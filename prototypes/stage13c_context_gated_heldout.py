@@ -113,10 +113,13 @@ def train_phase(model, features, targets, edge_index, train_idx, val_idx,
     n = len(train_idx)
     for epoch in range(epochs):
         model.train()
-        # Shuffle training order each epoch (indices into the training split).
-        perm = np.random.permutation(n)
+        # Fixed training order, matching the legacy context_gated_hybrid.py
+        # loop exactly. Do NOT shuffle here: 13-C is a re-test of the legacy
+        # claim under a better EVALUATION protocol, not a training change,
+        # and shuffling would also make the run depend on global numpy RNG
+        # state (i.e. non-reproducible).
         for b in range(0, n, batch_size):
-            sel = [train_idx[i] for i in perm[b:b + batch_size]]
+            sel = [train_idx[i] for i in range(b, min(b + batch_size, n))]
             x_batch = features[sel]
             y_batch = targets[sel]
             bs = x_batch.shape[0]
