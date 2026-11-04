@@ -34,6 +34,30 @@ def load(name):
         return json.load(f)
 
 
+def load_merged(names):
+    """Load one or more result files and merge their per_seed lists.
+
+    Stage 13-D may be split across parallel single-threaded jobs, each
+    writing its own part file. Merge them by seed value, sorted.
+    """
+    merged = []
+    seen = set()
+    for name in names:
+        d = load(name)
+        if not d:
+            continue
+        for ps in d.get('per_seed', []):
+            if ps['seed'] in seen:
+                continue
+            seen.add(ps['seed'])
+            merged.append(ps)
+    if not merged:
+        return None
+    merged.sort(key=lambda s: s['seed'])
+    return {'per_seed': merged,
+            'parts': [n for n in names if load(n)]}
+
+
 def norm(acc):
     return max(0.0, min(1.0, (acc - 0.5) / 0.5))
 
@@ -75,7 +99,12 @@ def index_per_seed(per_seed, key='held_out_acc'):
 
 def main():
     modular = load('stage13a_synthetic_proper_splits.json')
-    unified = load('stage13d_unified_heldout.json')
+    unified = load_merged([
+        'stage13d_unified_heldout.json',
+        'stage13d_unified_heldout_part1.json',
+        'stage13d_unified_heldout_part2.json',
+        'stage13d_unified_heldout_part3.json',
+    ])
     legacy_mod = load('stage7c_cognitive_benchmark_hierarchical.json')
     legacy_uni = load('stage8_unified_architecture.json')
 
