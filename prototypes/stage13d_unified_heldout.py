@@ -45,6 +45,16 @@ for p in (PROJECT_ROOT, PROTOTYPES_DIR):
         sys.path.insert(0, p)
 os.makedirs(RESULTS_DIR, exist_ok=True)
 
+# Thread count matters enormously here: the unified architecture runs tens of
+# thousands of TINY (30-node, hidden_dim=64) tensor ops, so OpenMP barrier
+# overhead dominates and extra threads make it slower, not faster. An earlier
+# run with 13 threads stalled to <8% CPU with the machine otherwise idle.
+# Pin the torch thread pool to the same value as the OMP env var.
+_THREADS = int(os.environ.get('OMP_NUM_THREADS', '2'))
+torch.set_num_threads(_THREADS)
+torch.set_num_interop_threads(1) if _THREADS > 1 else None
+print(f"[stage13d] torch threads = {_THREADS}")
+
 # Reuse the Stage 8 components verbatim.
 from stage8_unified_architecture import (
     UnifiedNeuralArchitecture,
@@ -224,6 +234,11 @@ def summarise(per_seed):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--seeds', type=int, default=5)
+    ap.add_argument('--seed-start', type=int, default=42,
+                    help='first seed value (default 42)')
+    ap.add_argument('--out', type=str, default='stage13d_unified_heldout.json',
+                    help='output JSON filename (use distinct names when '
+                         'splitting the seed range across parallel jobs)')
     ap.add_argument('--samples', type=int, default=200)
     ap.add_argument('--epochs', type=int, default=30)
     ap.add_argument('--pilot', action='store_true')
@@ -232,7 +247,7 @@ def main():
     if args.pilot:
         args.seeds, args.samples, args.epochs = 1, 40, 8
 
-    seeds = list(range(42, 42 + args.seeds))
+    seeds = list(range(args.seed_start, args.seed_start + args.seeds))
     num_nodes, delay_steps = 30, 5
 
     print("=" * 74)
@@ -293,7 +308,7 @@ def main():
         results['per_seed'] = list(per_seed)
         results['summary'] = summarise(per_seed)
         results['cognitive_index_heldout'] = cognitive_index(per_seed)
-        with open(os.path.join(RESULTS_DIR, 'stage13d_unified_heldout.json'), 'w') as f:
+        with open(os.path.join(RESULTS_DIR, args.out), 'w') as f:
             json.dump(results, f, indent=2)
 
     results['per_seed'] = per_seed
@@ -323,7 +338,7 @@ def main():
           f"adaptation {ci['adaptation_score']:.4f} | AGGREGATE {ci['aggregate']:.4f}")
     print("=" * 74)
 
-    path = os.path.join(RESULTS_DIR, 'stage13d_unified_heldout.json')
+    path = os.path.join(RESULTS_DIR, args.out)
     with open(path, 'w') as f:
         json.dump(results, f, indent=2)
     print(f"  Saved: {path}")
