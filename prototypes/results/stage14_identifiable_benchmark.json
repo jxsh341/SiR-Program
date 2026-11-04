@@ -24,7 +24,7 @@
   },
   "heldout": {
     "identity-recall|mean": {
-      "status": "IN PROGRESS",
+      "status": "OK",
       "gate": {
         "probe_acc": 1.0,
         "linear_probe_acc": 1.0,
@@ -37,6 +37,11 @@
         "identifiable": true,
         "lift_over_majority": 0.5
       },
+      "heldout_mean": 1.0,
+      "heldout_ci95": 0.0,
+      "majority_mean": 0.54,
+      "majority_ci95": 0.04707691720871094,
+      "verdict": "ABOVE baseline",
       "per_seed": [
         {
           "seed": 42,
@@ -50,6 +55,58 @@
           "val_acc": 1.0,
           "selected_epoch": 2,
           "seconds": 162.21948957443237
+        },
+        {
+          "seed": 43,
+          "held_out_acc": 1.0,
+          "final_epoch_acc": 1.0,
+          "majority": 0.55,
+          "test_class_counts": [
+            22,
+            18
+          ],
+          "val_acc": 1.0,
+          "selected_epoch": 2,
+          "seconds": 185.39619827270508
+        },
+        {
+          "seed": 44,
+          "held_out_acc": 1.0,
+          "final_epoch_acc": 1.0,
+          "majority": 0.525,
+          "test_class_counts": [
+            21,
+            19
+          ],
+          "val_acc": 1.0,
+          "selected_epoch": 5,
+          "seconds": 169.77570462226868
+        },
+        {
+          "seed": 45,
+          "held_out_acc": 1.0,
+          "final_epoch_acc": 1.0,
+          "majority": 0.6,
+          "test_class_counts": [
+            16,
+            24
+          ],
+          "val_acc": 1.0,
+          "selected_epoch": 3,
+          "seconds": 186.2120611667633
+        },
+        {
+          "seed": 46,
+          "held_out_acc": 1.0,
+          "final_epoch_acc": 1.0,
+          "majority": 0.525,
+          "test_class_counts": [
+            19,
+            21
+          ],
+          "val_acc": 1.0,
+          "selected_epoch": 10,
+          "seconds": 156.7305552959442
         }
       ]
     }
