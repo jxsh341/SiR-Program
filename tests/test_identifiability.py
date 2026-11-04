@@ -189,6 +189,99 @@ def test_verdict_uses_majority_baseline_not_hardcoded_half():
         f"0.52 against a 0.575 baseline must not be 'ABOVE baseline' (got {verdict})")
 
 
+# ------------------------------------------------------------------
+# 6. Phase discriminability: the adaptation defect, as a regression test
+# ------------------------------------------------------------------
+def test_legacy_adaptation_task_has_identical_phase_inputs():
+    """The Stage 7-C / Stage 9 adaptation task gave phase A and phase B
+    bit-identical inputs with exactly opposite labels. No deterministic
+    model can fit that. This test locks the defect in so it cannot
+    silently return."""
+    from stage7c_cognitive_benchmark_hierarchical import generate_adaptation_data
+    from stage14_identifiable_benchmark import phase_discriminability
+    fA, tA, fB, tB, A = generate_adaptation_data(NUM_NODES, SAMPLES, DELAY,
+                                                 seed=1000 + SEED)
+    r = phase_discriminability(fA, fB, tA, tB)
+    assert r['status'] == 'identical_inputs'
+    assert r['fatal'] is True
+    assert r['labels_are_exact_opposites'] is True
+
+
+def test_contextual_recall_phases_are_discriminable():
+    """The Stage 14 replacement must give the model a real context signal."""
+    from stage14_identifiable_benchmark import (generate_contextual_recall_pair,
+                                                phase_discriminability)
+    (xA, yA), (xB, yB), A = generate_contextual_recall_pair(NUM_NODES, 50,
+                                                            DELAY, seed=SEED)
+    r = phase_discriminability(xA, xB, yA, yB)
+    assert r['status'] == 'discriminable'
+    assert r['fatal'] is False
+    assert r['phase_separation_acc'] > 0.99
+
+
+def test_contextual_recall_label_is_recomputable():
+    from stage14_identifiable_benchmark import generate_contextual_recall
+    feat, tgt, A = generate_contextual_recall(NUM_NODES, SAMPLES, DELAY,
+                                              seed=1000 + SEED)
+    edge = A.nonzero().t().contiguous()
+    s = structural_task_check('contextual-recall', feat, tgt, edge,
+                               NUM_NODES, seed=SEED)
+    assert s['label_recomputes_from_features'] is True
+    assert s['permutation_invariant'] is True
+
+
+def test_contextual_recall_probe_exposes_the_label():
+    """The contextual task needs BOTH a nonlinear readout and per-node
+    scoring: the cue bit is swamped in the LMU (the context signal enters
+    every timestep), so only the per-node path preserves it, and the XOR of
+    cue and context needs a nonlinear readout.
+
+    Measured: mean readout probe 0.3750 (not identifiable), positional
+    readout probe 1.0000 (identifiable)."""
+    from stage14_identifiable_benchmark import generate_contextual_recall
+    feat, tgt, A = generate_contextual_recall(NUM_NODES, SAMPLES, DELAY,
+                                              seed=1000 + SEED)
+    edge = A.nonzero().t().contiguous()
+    gl = build_graph_lists(feat, edge)
+
+    torch.manual_seed(SEED)
+    mean_model = MeanPoolModel(node_feat_dim=4, hidden_dim=64, order=8,
+                               num_nodes=NUM_NODES, seed=SEED)
+    g_mean = probe_identifiability(mean_model, gl, tgt, SEED)
+
+    torch.manual_seed(SEED)
+    pos_model = PositionalModel(node_feat_dim=4, hidden_dim=64, order=8,
+                                num_nodes=NUM_NODES, seed=SEED)
+    g_pos = probe_identifiability(pos_model, gl, tgt, SEED)
+
+    assert g_pos['identifiable'] is True, (
+        f"contextual-recall should be identifiable with the positional "
+        f"readout but probe was {g_pos['probe_acc']:.4f} vs "
+        f"majority {g_pos['majority']:.4f}")
+    # the mean readout genuinely cannot do it - this is the architecture
+    # difference, not a bug
+    assert g_mean['identifiable'] is False, (
+        "the mean readout should NOT expose the contextual label")
+
+
+def test_mean_pool_cannot_expose_contextual_label():
+    """The context signal enters at every timestep and swamps the decayed
+    cue bit in the LMU - so the mean readout cannot recover the cue. This is
+    the mechanism behind the Stage 13-E adaptation null result."""
+    from stage14_identifiable_benchmark import generate_contextual_recall
+    feat, tgt, A = generate_contextual_recall(NUM_NODES, SAMPLES, DELAY,
+                                              seed=1000 + SEED)
+    edge = A.nonzero().t().contiguous()
+    gl = build_graph_lists(feat, edge)
+    torch.manual_seed(SEED)
+    model = MeanPoolModel(node_feat_dim=4, hidden_dim=64, order=8,
+                          num_nodes=NUM_NODES, seed=SEED)
+    g = probe_identifiability(model, gl, tgt, SEED)
+    assert g['identifiable'] is False, (
+        f"mean readout should not expose the contextual label "
+        f"(probe {g['probe_acc']:.4f})")
+
+
 if __name__ == '__main__':
     import pytest
     sys.exit(pytest.main([__file__, '-v']))

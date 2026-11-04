@@ -1,0 +1,132 @@
+{
+  "rows": [
+    {
+      "task": "memory (legacy)",
+      "label_source": "cue node INDEX (which half of the ring)",
+      "permutation_sensitive": true,
+      "encoder_has_node_identity": false,
+      "probe_acc": 0.575,
+      "majority_baseline": 0.575,
+      "test_class_counts": [
+        17,
+        23
+      ],
+      "lift_over_majority": 0.0,
+      "verdict": "UNIDENTIFIABLE (no node-identity mechanism)"
+    },
+    {
+      "task": "perception (legacy)",
+      "label_source": "hub vs uniform graph structure",
+      "permutation_sensitive": false,
+      "encoder_has_node_identity": false,
+      "probe_acc": 0.9125,
+      "majority_baseline": 0.5,
+      "test_class_counts": [
+        40,
+        40
+      ],
+      "lift_over_majority": 0.4125,
+      "verdict": "IDENTIFIABLE"
+    },
+    {
+      "task": "reasoning (legacy)",
+      "label_source": "cue A XOR cue B (cue CHANNELS)",
+      "permutation_sensitive": false,
+      "encoder_has_node_identity": false,
+      "probe_acc": 1.0,
+      "majority_baseline": 0.55,
+      "test_class_counts": [
+        18,
+        22
+      ],
+      "lift_over_majority": 0.44999999999999996,
+      "verdict": "IDENTIFIABLE"
+    },
+    {
+      "task": "adaptation (legacy)",
+      "label_source": "cue CHANNEL under a context flag",
+      "permutation_sensitive": false,
+      "encoder_has_node_identity": false,
+      "probe_acc": 0.5,
+      "majority_baseline": 0.5,
+      "test_class_counts": [
+        20,
+        20
+      ],
+      "lift_over_majority": 0.0,
+      "verdict": "UNIDENTIFIABLE (probe at baseline)"
+    },
+    {
+      "task": "reversal phase A (legacy)",
+      "label_source": "cue CHANNEL under a context flag",
+      "permutation_sensitive": false,
+      "encoder_has_node_identity": false,
+      "probe_acc": 1.0,
+      "majority_baseline": 0.5,
+      "test_class_counts": [
+        20,
+        20
+      ],
+      "lift_over_majority": 0.5,
+      "verdict": "IDENTIFIABLE"
+    },
+    {
+      "task": "identity-recall [mean]",
+      "label_source": "cue CHANNEL (cue identity)",
+      "permutation_sensitive": false,
+      "encoder_has_node_identity": false,
+      "probe_acc": 1.0,
+      "majority_baseline": 0.5,
+      "test_class_counts": [
+        20,
+        20
+      ],
+      "lift_over_majority": 0.5,
+      "verdict": "IDENTIFIABLE"
+    },
+    {
+      "task": "identity-recall [positional]",
+      "label_source": "cue CHANNEL (cue identity)",
+      "permutation_sensitive": false,
+      "encoder_has_node_identity": true,
+      "probe_acc": 1.0,
+      "majority_baseline": 0.5,
+      "test_class_counts": [
+        20,
+        20
+      ],
+      "lift_over_majority": 0.5,
+      "verdict": "IDENTIFIABLE"
+    },
+    {
+      "task": "position-recall [mean]",
+      "label_source": "cue node INDEX (which half of the ring)",
+      "permutation_sensitive": true,
+      "encoder_has_node_identity": false,
+      "probe_acc": 0.575,
+      "majority_baseline": 0.575,
+      "test_class_counts": [
+        17,
+        23
+      ],
+      "lift_over_majority": 0.0,
+      "verdict": "UNIDENTIFIABLE (no node-identity mechanism)"
+    },
+    {
+      "task": "position-recall [positional]",
+      "label_source": "cue node INDEX (which half of the ring)",
+      "permutation_sensitive": true,
+      "encoder_has_node_identity": true,
+      "probe_acc": 0.575,
+      "majority_baseline": 0.575,
+      "test_class_counts": [
+        17,
+        23
+      ],
+      "lift_over_majority": 0.0,
+      "verdict": "IDENTIFIABLE (needs learned node identity)"
+    }
+  ],
+  "n_identifiable": 6,
+  "n_total": 9
+}

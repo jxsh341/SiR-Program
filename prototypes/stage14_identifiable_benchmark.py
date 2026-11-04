@@ -164,6 +164,130 @@ def generate_position_recall(num_nodes, num_samples, delay_steps, seed=42):
     return torch.stack(features), torch.tensor(targets, dtype=torch.long), A
 
 
+def generate_contextual_recall(num_nodes, num_samples, delay_steps, seed=42):
+    """Context-dependent recall with a REAL context signal.
+
+    The Stage 7-C / Stage 9 "adaptation" task was unlearnable by
+    construction: phase A and phase B used bit-identical input sequences
+    with exactly opposite labels, so there was no context signal in the
+    input at all (verified: torch.equal(features_A, features_B) is True and
+    labels_B == 1 - labels_A for every sample). No deterministic model can
+    map one input to two different outputs, so the capacity could never be
+    demonstrated.
+
+    This generator fixes that:
+      - the context flag occupies its OWN feature channel (channel 3), set
+        to 1.0 for phase A and 0.0 for phase B, so the two phases are
+        linearly separable in the input;
+      - the label is the cue CHANNEL, flipped according to the context, so
+        it is permutation-invariant and a pooled encoder can express it.
+
+    Phase A: label = cue_channel.      Phase B: label = 1 - cue_channel.
+    """
+    torch.manual_seed(seed)
+    A = make_ring_adjacency(num_nodes, seed)
+    features, targets = [], []
+
+    for context in (1.0, 0.0):          # 1.0 = mapping A, 0.0 = mapping B
+        for _ in range(num_samples // 2):
+            cue_channel = torch.randint(0, 2, (1,)).item()
+            cue_node = torch.randint(0, num_nodes, (1,)).item()
+
+            seq = []
+            x_cue = torch.zeros(num_nodes, 4)
+            # NOTE: channels 0 and 1 are the cue-identity channels, so the
+            # blank marker must NOT be placed on channel 1 here - doing so
+            # collides with a cue in channel 1 and destroys the label's
+            # recoverability (the cue step leaves channels 0/1 carrying only
+            # the cue, exactly as identity-recall does).
+            x_cue[cue_node, cue_channel] = 2.0
+            x_cue[:, 3] = context          # <-- the context signal
+            seq.append(x_cue)
+
+            for _ in range(delay_steps):
+                x_blank = torch.zeros(num_nodes, 4)
+                x_blank[:, 1] = 1.0
+                x_blank[:, 3] = context
+                seq.append(x_blank)
+
+            x_resp = torch.zeros(num_nodes, 4)
+            x_resp[:, 2] = 1.0
+            x_resp[:, 1] = 1.0
+            x_resp[:, 3] = context
+            seq.append(x_resp)
+
+            label = cue_channel if context == 1.0 else 1 - cue_channel
+            features.append(torch.stack(seq))
+            targets.append(label)
+
+    return torch.stack(features), torch.tensor(targets, dtype=torch.long), A
+
+
+def generate_contextual_recall_pair(num_nodes, num_samples_per_phase,
+                                     delay_steps, seed=42):
+    """Phase A / phase B pair with a genuine context signal."""
+    fA, tA, A = generate_contextual_recall(num_nodes, num_samples_per_phase * 2,
+                                           delay_steps, seed=seed)
+    # split the interleaved output back into the two phases by the context
+    # channel (3): 1.0 = phase A, 0.0 = phase B
+    ctx = fA[:, 0, 0, 3]
+    mask_a = ctx > 0.5
+    return (fA[mask_a], tA[mask_a]), (fA[~mask_a], tA[~mask_a]), A
+
+
+def phase_discriminability(features_a, features_b, labels_a, labels_b,
+                           edge_index=None, seed=0):
+    """Can the model tell phase A from phase B?
+
+    The Stage 7-C / Stage 9 "adaptation" task gave phase A and phase B
+    BIT-IDENTICAL inputs with exactly opposite labels. No deterministic
+    model can map one input to two different outputs, so the capacity was
+    unlearnable by construction - and nothing in the pipeline noticed,
+    because the task trains, produces a plausible number, and gets
+    compared to 0.5.
+
+    This check is automatic: it compares the two phases' inputs directly
+    and, when they differ, verifies a probe can separate them.
+
+    Returns:
+      'identical_inputs'  - the phases are indistinguishable (fatal)
+      'discriminable'     - a probe separates the phases
+      'not_separable'     - the phases differ but no probe found it
+    """
+    same = features_a.shape == features_b.shape and \
+        bool(torch.equal(features_a, features_b))
+    if same:
+        opposite = bool((labels_b == 1 - labels_a).all()) if \
+            labels_a.shape == labels_b.shape else False
+        return {
+            'status': 'identical_inputs',
+            'fatal': True,
+            'details': ('phase A and phase B have bit-identical inputs; '
+                        + ('with exactly opposite labels - unlearnable by '
+                           'construction' if opposite else
+                           'so the phases cannot be distinguished')),
+            'labels_are_exact_opposites': opposite,
+        }
+
+    # phases differ: check a probe can tell them apart
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.preprocessing import StandardScaler
+    n = min(features_a.shape[0], features_b.shape[0])
+    Xa = features_a[:n].reshape(n, -1).numpy()
+    Xb = features_b[:n].reshape(n, -1).numpy()
+    X = np.concatenate([Xa, Xb], axis=0)
+    y = np.concatenate([np.zeros(n), np.ones(n)])
+    sc = StandardScaler().fit(X)
+    clf = LogisticRegression(max_iter=5000).fit(sc.transform(X), y)
+    acc = float(clf.score(sc.transform(X), y))
+    return {
+        'status': 'discriminable' if acc > 0.9 else 'not_separable',
+        'fatal': acc <= 0.9,
+        'phase_separation_acc': acc,
+        'details': f'a linear probe separates the phases with accuracy {acc:.4f}',
+    }
+
+
 def build_graph_lists(features, edge_index):
     out = []
     for i in range(features.shape[0]):
@@ -294,7 +418,18 @@ class PositionalModel(nn.Module):
         nn.init.normal_(self.node_identity, std=0.1)
         self.lmu = S7C_LMUCell(hidden_dim, hidden_dim, order=order, seed=seed)
         self.node_scorer = nn.Linear(hidden_dim, 2)      # per-node CLASS LOGITS
-        self.readout = nn.Linear(hidden_dim + order + 2, 2)
+        # NONLINEAR readout (one hidden layer). Required for any label that
+        # is a nonlinear function of the representation - e.g. an XOR of a
+        # cue bit and a context bit, which no linear readout can express.
+        # The real context-gated architecture has exactly this kind of
+        # nonlinear context mixing (gate * out_A + (1-gate) * out_B), so a
+        # linear readout here would make the benchmark stricter than the
+        # architecture it is meant to measure.
+        self.readout = nn.Sequential(
+            nn.Linear(hidden_dim + order + 2, hidden_dim),
+            nn.ReLU(),
+            nn.Linear(hidden_dim, 2),
+        )
 
     def init_memory(self, batch_size=1):
         return torch.zeros(batch_size, self.order,
@@ -393,6 +528,20 @@ def structural_task_check(task_name, features, labels, edge_index, num_nodes,
         recomputed = (torch.from_numpy(cue_old) >= half).long()
         agrees = bool((recomputed == labels).all())
         source = 'cue node INDEX (which half of the ring)'
+    elif task_name == 'contextual-recall':
+        # label = cue_channel if context == 1.0 else 1 - cue_channel
+        # Extract the cue channel robustly: find the node whose max over
+        # channels 0/1 equals 2.0, then read WHICH channel it fired in.
+        # (argmax over channels alone is ambiguous - every empty node ties
+        # at 0.)
+        cue_val = features[:, 0, :, :2].max(dim=2).values      # (N, nodes)
+        cue_idx = cue_val.argmax(dim=1)                        # (N,)
+        N = features.shape[0]
+        cue_ch = features[torch.arange(N), 0, cue_idx, :2].argmax(dim=1)
+        ctx = features[:, 0, 0, 3]
+        recomputed = torch.where(ctx > 0.5, cue_ch, 1 - cue_ch).long()
+        agrees = bool((recomputed == labels).all())
+        source = 'cue CHANNEL, flipped by a CONTEXT FLAG'
     else:
         agrees = True
         source = 'cue CHANNEL (cue identity)'
@@ -405,6 +554,41 @@ def structural_task_check(task_name, features, labels, edge_index, num_nodes,
         'requires_node_identity': perm_check['permutation_sensitive'],
         'label_recomputes_from_features': agrees,
     }
+
+
+def extract_features(model, graph_list):
+    """Feature vector the model routes to its decision.
+
+    Preferred: an explicit `representation()` method (Stage 14's models have
+    one). Fallback: a forward hook on the model's last nn.Linear, which
+    captures exactly the tensor that reaches the classifier. The fallback
+    lets the gate audit ANY architecture, including the legacy specialised
+    ones (HierarchicalXORModel, ContextGatedAdaptation) that do not expose a
+    representation method.
+    """
+    if hasattr(model, 'representation'):
+        return model.representation(graph_list)
+
+    captured = {}
+
+    def hook(_mod, _inp, _out):
+        captured['x'] = _inp[0].detach()
+
+    last_linear = None
+    for m in model.modules():
+        if isinstance(m, torch.nn.Linear):
+            last_linear = m
+    if last_linear is None:
+        raise ValueError('cannot extract features: model has no nn.Linear')
+    h = last_linear.register_forward_hook(hook)
+    try:
+        model(graph_list)
+    finally:
+        h.remove()
+    if 'x' not in captured:
+        raise ValueError('forward hook did not fire')
+    x = captured['x']
+    return x.flatten(1) if x.dim() > 2 else x
 
 
 def probe_identifiability(model, graph_lists, labels, split_seed):
@@ -427,7 +611,7 @@ def probe_identifiability(model, graph_lists, labels, split_seed):
     reps = []
     with torch.no_grad():
         for gl in graph_lists:
-            reps.append(model.representation(gl))
+            reps.append(extract_features(model, gl))
     X = torch.cat(reps, dim=0).numpy()
     y = np.asarray(labels)
 
@@ -442,12 +626,36 @@ def probe_identifiability(model, graph_lists, labels, split_seed):
     # the majority class even when the signal is plainly there
     # (measured: probe 0.5000 unscaled vs 1.0000 scaled, same features).
     scaler = StandardScaler().fit(X[tr])
+    Xtr = scaler.transform(X[tr])
+    Xte = scaler.transform(X[te])
+
+    # TWO probes, because the architecture's readout is NONLINEAR:
+    #  - linear: is the label a linear function of the representation?
+    #  - MLP:    can a small nonlinear readout express the label?
+    # The architecture has a ReLU readout, so a task whose label is a
+    # nonlinear function of the representation (e.g. an XOR of a cue bit and
+    # a context bit) IS expressible even though no linear probe can see it.
+    # Reporting only the linear probe would wrongly flag such tasks.
     clf = LogisticRegression(max_iter=5000, C=1.0)
-    clf.fit(scaler.transform(X[tr]), y[tr])
-    probe_acc = float(clf.score(scaler.transform(X[te]), y[te]))
+    clf.fit(Xtr, y[tr])
+    linear_acc = float(clf.score(Xte, y[te]))
+
+    mlp_acc = linear_acc
+    try:
+        from sklearn.neural_network import MLPClassifier
+        mlp = MLPClassifier(hidden_layer_sizes=(32,), max_iter=1500,
+                            random_state=0, early_stopping=False)
+        mlp.fit(Xtr, y[tr])
+        mlp_acc = float(mlp.score(Xte, y[te]))
+    except Exception:
+        pass
+
+    probe_acc = max(linear_acc, mlp_acc)
     maj, counts = majority_baseline(y, split_seed)
     return {
         'probe_acc': probe_acc,
+        'linear_probe_acc': linear_acc,
+        'mlp_probe_acc': mlp_acc,
         'majority': maj,
         'test_class_counts': counts,
         'identifiable': bool(probe_acc > maj + 0.05),
@@ -512,6 +720,7 @@ def ci95(values):
 TASKS = {
     'identity-recall': generate_identity_recall,
     'position-recall': generate_position_recall,
+    'contextual-recall': generate_contextual_recall,
 }
 MODELS = {'mean': MeanPoolModel, 'positional': PositionalModel}
 
@@ -653,6 +862,15 @@ def main():
                     print(f"  seed {seed}: held-out={held:.4f}  final={fin:.4f}  "
                           f"majority={maj:.4f}  (val={val:.4f} @ep{ep})  "
                           f"[{per_seed[-1]['seconds']:.1f}s]")
+
+                    # incremental save: a stalled or killed run must not
+                    # lose completed seeds
+                    results['heldout'][key] = {
+                        'status': 'IN PROGRESS', 'gate': gate,
+                        'per_seed': list(per_seed),
+                    }
+                    with open(out_path, 'w') as f:
+                        json.dump(results, f, indent=2)
 
                 held_vals = [p['held_out_acc'] for p in per_seed]
                 maj_vals = [p['majority'] for p in per_seed]
