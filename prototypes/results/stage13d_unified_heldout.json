@@ -1,0 +1,114 @@
+{
+  "protocol": {
+    "split": "stratified 60/20/20",
+    "selection": "best epoch by validation accuracy",
+    "test_usage": "evaluated exactly once per capacity, on the selected checkpoint",
+    "samples": 40,
+    "epochs": 8,
+    "nodes": 30,
+    "delay": 5,
+    "architecture": "stage8_unified_architecture.UnifiedNeuralArchitecture"
+  },
+  "per_seed": [
+    {
+      "seed": 42,
+      "memory": {
+        "held_out_acc": 0.625,
+        "final_epoch_test_acc": 0.625,
+        "val_acc_at_selection": 0.625,
+        "selected_epoch": 0,
+        "n_train": 24,
+        "n_val": 8,
+        "n_test": 8
+      },
+      "perception": {
+        "held_out_acc": 0.9375,
+        "final_epoch_test_acc": 1.0,
+        "val_acc_at_selection": 0.875,
+        "selected_epoch": 1,
+        "n_train": 48,
+        "n_val": 16,
+        "n_test": 16
+      },
+      "reasoning": {
+        "held_out_acc": 0.5,
+        "final_epoch_test_acc": 0.5,
+        "val_acc_at_selection": 0.625,
+        "selected_epoch": 0,
+        "n_train": 24,
+        "n_val": 8,
+        "n_test": 8
+      },
+      "adaptation": {
+        "phase_A_held_out": 0.5,
+        "phase_B_held_out": 0.5,
+        "phase_A_retention_after_B": 0.5,
+        "val_A": 0.5,
+        "val_B": 0.5,
+        "selected_epoch_A": 0,
+        "selected_epoch_B": 0,
+        "n_train": 24,
+        "n_val": 8,
+        "n_test": 8
+      },
+      "seconds": 247.27671360969543
+    }
+  ],
+  "summary": {
+    "memory": {
+      "mean": 0.625,
+      "ci95_halfwidth": 0.0,
+      "std": 0.0,
+      "values": [
+        0.625
+      ]
+    },
+    "perception": {
+      "mean": 0.9375,
+      "ci95_halfwidth": 0.0,
+      "std": 0.0,
+      "values": [
+        0.9375
+      ]
+    },
+    "reasoning": {
+      "mean": 0.5,
+      "ci95_halfwidth": 0.0,
+      "std": 0.0,
+      "values": [
+        0.5
+      ]
+    },
+    "adaptation_phase_A": {
+      "mean": 0.5,
+      "ci95_halfwidth": 0.0,
+      "std": 0.0,
+      "values": [
+        0.5
+      ]
+    },
+    "adaptation_phase_B": {
+      "mean": 0.5,
+      "ci95_halfwidth": 0.0,
+      "std": 0.0,
+      "values": [
+        0.5
+      ]
+    },
+    "adaptation_retention": {
+      "mean": 0.5,
+      "ci95_halfwidth": 0.0,
+      "std": 0.0,
+      "values": [
+        0.5
+      ]
+    }
+  },
+  "cognitive_index_heldout": {
+    "memory_score": 0.25,
+    "perception_score": 0.875,
+    "reasoning_score": 0.0,
+    "adaptation_score": 0.0,
+    "aggregate": 0.28125
+  }
+}
