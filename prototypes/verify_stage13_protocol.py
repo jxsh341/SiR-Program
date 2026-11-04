@@ -25,6 +25,11 @@ import sys
 import numpy as np
 import torch
 
+# These checks run many tiny (30-node, hidden_dim=64) tensor ops, where OpenMP
+# barrier overhead dominates. Pin the thread pool low so the verifier is fast
+# and does not thrash a busy machine.
+torch.set_num_threads(int(os.environ.get('OMP_NUM_THREADS', '1')))
+
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROTOTYPES_DIR = os.path.join(PROJECT_ROOT, 'prototypes')
 for p in (PROJECT_ROOT, PROTOTYPES_DIR):
