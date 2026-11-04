@@ -2,7 +2,10 @@
 
 **Project Directory:** `C:\Users\user\SIR program\`
 **Working Memory:** `C:\Users\user\SIR program\prototypes\`
-**Report Status:** Complete — Stages 1-11-B, including WCST and 2-back official cognitive benchmarks (2-back solved with discrete memory buffer)
+**Report Status:** Stages 1-12B, including WCST and 2-back official cognitive benchmarks (2-back solved with discrete memory buffer)
+**Audit:** 2026-11-04 full-codebase audit — see `AUDIT_REPORT.md`. Code defects fixed; measurement-methodology issues flagged inline below and in §14.
+
+> **Measurement note (applies to every "Best Acc" in this report).** Unless stated otherwise, accuracies are the **best epoch on the evaluation split**, not a held-out test score. `final_acc` (the converged value) is recorded in every result JSON but was not used for the Cognitive Index. Several final values sit at or below chance — see §14. Treat the scores below as optimistic upper bounds.
 
 ---
 
@@ -71,12 +74,14 @@ Added a slot-based discrete working memory buffer alongside the LMU:
 
 | Stage | Objective | Status |
 |-------|-----------|--------|
-| 1 | Unified Interface | ✅ Done |
-| 2 | Shared State | ✅ Done |
-| 3 | Joint Learning | ✅ Done |
-| 4 | Ablation | ✅ Done |
-| 5 | Cross-Task Transfer | ✅ Done |
-| 6 | Continual Learning | ✅ Done |
+| 1 | Unified Interface | ✅ Done (results near chance — see `AUDIT_REPORT.md` §4) |
+| 2 | Shared State | ✅ Done (results near chance) |
+| 3 | Joint Learning | ✅ Done (reversal 0.475 below chance) |
+| 4 | Ablation | ⚠️ **Inconclusive** — every with/without variant produced identical results; the LP toggle was a no-op (see `AUDIT_REPORT.md` §4.3) |
+| 5 | Cross-Task Transfer | ✅ Done (gain 0.0 on both transfers) |
+| 6 | Continual Learning | ⚠️ **Inconclusive** — context gating produced bit-identical results to shared weights (see `AUDIT_REPORT.md` §4.4) |
+
+Stages 1-6 are scaffolding and exploratory work; the load-bearing results are the standalone benchmark scripts (context-gated reversal, hierarchical XOR, GNN+LMU, WCST, 2-back, real-connectome validation).
 
 ---
 
@@ -98,27 +103,31 @@ Added a slot-based discrete working memory buffer alongside the LMU:
 
 ## 5. Stage 7-C: Cognitive Benchmarking (Hierarchical XOR)
 
-| Capacity | Best Acc | Chance | Score (0-1) |
-|----------|----------|--------|-------------|
-| Memory | 0.8125 | 0.50 | 0.6250 |
-| Perception | 1.0000 | 0.50 | 1.0000 |
-| Reasoning | 0.8750 | 0.50 | 0.7500 |
-| Adaptation | 0.6154 | 0.50 | 0.2308 |
-| **COGNITIVE INDEX** | | | **0.6514** |
+| Capacity | Best Acc | Final Acc | Chance | Score (0-1) |
+|----------|----------|-----------|--------|-------------|
+| Memory | 0.8125 | **0.1875** | 0.50 | 0.6250 |
+| Perception | 1.0000 | 1.0000 | 0.50 | 1.0000 |
+| Reasoning | 0.8750 | **0.5000** | 0.50 | 0.7500 |
+| Adaptation | 0.6154 | — | 0.50 | 0.2308 |
+| **COGNITIVE INDEX** | | | | **0.6514** |
+
+**How the Cognitive Index is computed:** each capacity is normalised as `(best_acc − 0.5) / 0.5`, clipped to [0, 1]; adaptation uses the mean of `phase_A_best` and `phase_B_best`. **`final_acc` is not used.** The index is therefore a best-epoch upper bound, not a generalisation estimate — and for memory and reasoning the converged model is at or below chance. See `AUDIT_REPORT.md` §4.1–4.2.
 
 ---
 
 ## 6. Stage 8: Unified Neural Architecture (SiLIF + GNN + LMU + BPTT)
 
-| Capacity | Best Acc | Chance | Score (0-1) |
-|----------|----------|--------|-------------|
-| Memory | 0.8125 | 0.50 | 0.6250 |
-| Perception | 1.0000 | 0.50 | 1.0000 |
-| Reasoning | 0.5000 | 0.50 | 0.0000 |
-| Adaptation | 0.6154 | 0.50 | 0.2308 |
-| **COGNITIVE INDEX** | | | **0.4639** |
+| Capacity | Best Acc | Final Acc | Chance | Score (0-1) |
+|----------|----------|-----------|--------|-------------|
+| Memory | 0.8125 | 0.8125 | 0.50 | 0.6250 |
+| Perception | 1.0000 | 1.0000 | 0.50 | 1.0000 |
+| Reasoning | 0.5000 | 0.5000 | 0.50 | 0.0000 |
+| Adaptation | 0.6154 | — | 0.50 | 0.2308 |
+| **COGNITIVE INDEX** | | | | **0.4639** |
 
 **Conclusion:** Modular integration (Option A) outperforms unified architecture (Option B) on reasoning and adaptation.
+
+*Caveat:* both indices are best-epoch statistics computed the same way, so the comparison is internally consistent — but neither is a held-out generalisation score, and Stage 8's own report records that adaptation **does** show forgetting (retention drops 0.6250 → 0.3750). See `AUDIT_REPORT.md` §4.1.
 
 ---
 
@@ -135,17 +144,21 @@ Added a slot-based discrete working memory buffer alongside the LMU:
 
 ## 8. Stage 9: Real Connectome Validation — All 4 Capacities
 
-**Data:** ds007739-main sub-02, 78 regions, 360 connections (5.9% density)
+**Data:** ds007739-main sub-02, 78 regions, 360 connections (12% of the 3003 possible undirected pairs)
 
-| Capacity | Best Acc | Chance | Status |
-|----------|----------|--------|--------|
-| Memory | 0.6667 | 0.50 | ✅ Above chance |
-| Perception | 0.5417 | 0.50 | ⚠️ Barely above chance |
-| Reasoning (delay=5) | 0.6667 | 0.50 | ✅ Above chance |
-| Reasoning (delay=10) | 1.0000 | 0.50 | ✅ Perfect |
-| Adaptation | 0.8000 | 0.50 | ✅ Above chance |
+| Capacity | Best Acc | Final Acc | Chance | Status |
+|----------|----------|-----------|--------|--------|
+| Memory | 0.6667 | 0.6667 | 0.50 | ✅ Above chance |
+| Perception | 0.5417 | **0.4167** | 0.50 | ⚠️ Best barely above chance; converged value below chance |
+| Reasoning (delay=5) | 0.6667 | 0.6667 | 0.50 | ✅ Above chance |
+| Reasoning (delay=10) | 1.0000 | 1.0000 | 0.50 | ✅ Perfect |
+| Adaptation | 0.8000 | — | 0.50 | ⚠️ `phase_A_best`; see below |
+
+**Adaptation detail (real connectome):** `phase_A_best` 0.8000, `phase_A_test` 0.6667, `phase_B_best` 0.8000, `phase_B_test` 0.6667, **`phase_A_retention_after_B` 0.3333** — i.e. the converged adaptation result is *below chance* retention, indicating forgetting rather than preserved performance. The "0.8000" headline is the best epoch of phase A, not the retained capability.
 
 **Previously documented:** Context-gated hybrid achieves **1.0/1.0/1.0** (Phase A / Phase B / Retention) on real human structural connectome for reversal learning.
+
+**Generalization caveat:** the same context-gated model family falls **below chance** on other task types — multi-cue XOR 0.3750 and long-delay-50 0.3125 (`prototypes/results/context_gated_hybrid_generalization.json`). The 1.0/1.0/1.0 reversal result therefore does not establish generalisation across tasks. See `AUDIT_REPORT.md` §4.5.
 
 ---
 
@@ -242,17 +255,17 @@ Compares with LMU-only result (0.8125 from Stage 7-C).
 
 | Insight | Evidence |
 |---------|----------|
-| Context-gated weight separation eliminates catastrophic forgetting | Reversal: 1.0/1.0/1.0 synthetic + real connectome; WCST: 0.8333 with 3 rule switches |
+| Context-gated weight separation eliminates catastrophic forgetting **on the reversal task** | Reversal: 1.0/1.0/1.0 synthetic + real connectome; WCST: 0.8333 with 3 rule switches. **Scope limit:** the same model family generalises *below chance* to XOR (0.3750) and long-delay-50 (0.3125) |
 | LMU provides mathematically stable long-delay continuous memory | Long delay: 0.8125 vs chance 0.50 |
-| Hierarchical separation (spatial detection + temporal integration) solves graph-based XOR | XOR: 0.72 avg / 0.85 best vs ~0.44 previous |
+| Hierarchical separation (spatial detection + temporal integration) solves graph-based XOR | XOR: 0.72 avg / 0.85 best over 6 seeds vs ~0.44 previous; `final_acc == best_acc` for every seed |
 | Stable LMU (LayerNorm) enables longer delays | XOR delay=20: 0.6667; delay=50: 0.6667 |
-| Local plasticity has no demonstrated benefit | Tested across 9+ architectures; norm ~0.0054, negligible vs BPTT |
+| Local plasticity: **not measured where it was logged** | The 0.0054 norm comes from scripts that computed the update but never applied it to the weights; the headline results ran with LP disabled. The `option*` family does apply a genuine three-factor rule. See `AUDIT_REPORT.md` §4.6 |
 | Manifold approaches are numerically unstable | NaN from cosh/sinh/arccosh overflow; abandoned |
 | Spatial intelligence ≠ temporal intelligence | GNN handles space, LMU handles time — separation is beneficial |
-| Weight separation > shared weights for conflicting mappings | Context gating solves reversal; shared weights fail |
-| Modular integration > unified architecture | Cognitive Index: 0.6514 (modular) vs 0.4639 (unified) |
+| Weight separation > shared weights for conflicting mappings | Context gating solves reversal (single seed per topology). **Stage 6 did not replicate this** — context-gated and shared-weight conditions were bit-identical |
+| Modular integration > unified architecture | Cognitive Index: 0.6514 (modular) vs 0.4639 (unified). Both are best-epoch statistics on the evaluation split, computed identically — internally consistent, but neither is held-out |
 | Different memory types need different mechanisms | LMU: continuous signal (long-delay: 0.8125); Discrete buffer: discrete items (2-back: d'=3.78→4.48). Hybrid handles both but doesn't help pure memory tasks (0.8125→0.4375). |
-| Real connectome validates 4 of 5 capacities | Memory 0.6667, Perception 0.5417, Reasoning 1.0000 (d=10), Adaptation 0.8000 |
+| Real connectome supports 4 of 5 capacities | Memory 0.6667, Perception 0.5417 (final 0.4167), Reasoning 1.0000 (d=10), Adaptation 0.8000 best / 0.3333 retention |
 
 ---
 
@@ -287,28 +300,62 @@ Compares with LMU-only result (0.8125 from Stage 7-C).
 | `prototypes/stage11b_fixed.py` | Stage 11-B: 2-back discrete buffer (fixed, working) |
 | `prototypes/stage12_dual_memory.py` | Stage 12: dual-memory 2-back (LMU + differentiable slot buffer) |
 | `prototypes/stage12b_dual_memory_memory_task.py` | Stage 12-B: dual-memory on memory task (LMU + discrete buffer) |
+| `prototypes/diagnose_ablation_identical.py` | Root-cause diagnostic for the Stage 4 / ablation no-op |
 | `prototypes/results/*.json` | All experiment results |
-| `src/core.py` | GraphData, GNNLayer, base classes |
+| `src/core.py` | GraphData, base classes, surrogate gradients |
+| `src/strategies/__init__.py` | Strategy package exports |
 | `src/strategies/silif_integration.py` | SiLIF + GNN + readout + local plasticity |
-| `ds007739-main/sub-02/dwi/connectome.npy` | Real structural connectome (78 regions) |
-| `ds007739-main/sub-02/dwi/FA.nii.gz` | FA map from DTI feed |
+| `src/verification.py` | 10-check standalone framework verification (no pytest needed) |
+| `tests/test_framework.py` | 30 pytest contract tests for the `src/` framework |
+| `pytest.ini`, `requirements.txt` | Test config and dependency pinning |
+| `AUDIT_REPORT.md` | 2026-11-04 full-codebase audit — findings, fixes, open items |
+| `ds007739-main/sub-02/dwi/connectome.npy` | Real structural connectome (78 regions) — **the only dataset file the experiments load** |
+| `ds007739-main/sub-02/dwi/region_map.npy` | Parcellation ↔ region mapping |
+| `ds007739-main/sub-02/dwi/sub-02_run-01_FA.nii.gz` | DTI FA map from the DWI fit |
 
 ---
 
 ## 13. Bottom Line
 
-The Icarus + ALS hybrid is **feasible and beneficial** for all tested cognitive capacities:
+The Icarus + ALS hybrid is **feasible** and produces above-chance results on every cognitive capacity tested. It is **not yet demonstrated to generalise** — the evidence is strong on some tasks, weak on others, and the measurement methodology has documented limitations.
 
-**All solved above chance:**
-1. **Reversal learning** — 1.0/1.0/1.0 (synthetic + real connectome); WCST 0.8333 vs chance 0.25
+**Solved above chance (best-epoch scores):**
+1. **Reversal learning** — 1.0/1.0/1.0 (synthetic, 3 topologies + real connectome); WCST 0.8333 vs chance 0.25. *Reproduced on re-run.*
 2. **Long-delay working memory** — 0.8125 vs chance 0.50 (synthetic); 0.6667 vs chance 0.50 (real connectome)
-3. **Multi-cue XOR** — 0.72 avg / 0.85 best at delay=5; 0.8125 at delay=10; 0.6667 at delay=20 and 50
-4. **Perception (hub detection)** — 1.0000 synthetic; 0.5417 real connectome
-5. **Adaptation (reversal)** — 0.8000 on real connectome
-6. **2-Back discrete working memory** — 0.96 vs chance 0.50, d'=4.48 (LMU + differentiable discrete buffer)
+3. **Multi-cue XOR** — 0.72 avg / 0.85 best at delay=5 (6 seeds, `final == best` throughout); 0.8125 at delay=10; 0.6667 at delay=20 and 50
+4. **Perception (hub detection)** — 1.0000 synthetic; 0.5417 real connectome (converged 0.4167)
+5. **Adaptation (reversal)** — 0.8000 best epoch on real connectome (retention after reversal 0.3333)
+6. **2-Back discrete working memory** — 0.96 vs chance 0.50, d'=4.48 (LMU + differentiable discrete buffer). *Reproduced on re-run.*
 
-**No failures remain.** Every cognitive capacity tested has been solved above chance.
+**What is *not* established:**
+- These are best-epoch scores on the evaluation split, not held-out generalisation numbers. The Cognitive Index (0.6514 modular vs 0.4639 unified) uses the same statistic on both sides, so the comparison stands, but neither is a generalisation estimate.
+- Several converged accuracies are at or below chance (Stage 7-C memory 0.1875, reasoning 0.5000; Stage 9 perception 0.4167, adaptation retention 0.3333).
+- The context-gated model generalises *below chance* to other task types (XOR 0.3750, long-delay-50 0.3125).
+- Stage 4 (ablation) and Stage 6 (continual learning) are inconclusive: every condition produced identical results.
+- Local plasticity was never applied to the weights in the scripts that logged its magnitude, so its effect on learning was not measured there.
 
-**Architectural philosophy:** Modular integration with architectural separation outperforms end-to-end unification. Spatial intelligence doesn't have to be temporal intelligence. Memory doesn't have to be implemented through the same mechanism as perception — different types of memory (continuous vs discrete) require different mechanisms, and a hybrid that combines them (LMU + discrete buffer) outperforms either alone for their respective tasks. However, combining components doesn't help every task: dual-memory helps discrete item memory (2-Back: d'=4.48) but hurts continuous signal memory (long-delay: 0.8125→0.4375). Components must be matched to task demands.
+**Architectural philosophy (still supported):** Modular integration with architectural separation outperforms end-to-end unification. Spatial intelligence doesn't have to be temporal intelligence. Memory doesn't have to be implemented through the same mechanism as perception — different types of memory (continuous vs discrete) require different mechanisms, and a hybrid that combines them (LMU + discrete buffer) outperforms either alone for their respective tasks. However, combining components doesn't help every task: dual-memory helps discrete item memory (2-Back: d'=4.48) but hurts continuous signal memory (long-delay: 0.8125→0.4375). Components must be matched to task demands.
 
-SIR now has experimentally demonstrated architectural foundations for all major cognitive capacities, validated on both synthetic graphs and real human brain imaging data (ds007739 sub-02 connectome).
+SIR has experimentally demonstrated architectural foundations for all major cognitive capacities, validated on both synthetic graphs and real human brain imaging data (ds007739 sub-02 connectome) — with the measurement caveats above.
+
+---
+
+## 14. Audit Findings (2026-11-04)
+
+Full detail in `AUDIT_REPORT.md`. Code defects were fixed and re-verified; measurement issues are documented rather than silently rewritten.
+
+### 14.1 Code defects fixed
+| Defect | Impact |
+|--------|--------|
+| `SiLIFIntegration.forward()` passed the `(u, w, s)` state tuple to `nn.Linear` | `TypeError` on **every** call — the only concrete `IntegrationStrategy` in `src/` could not run |
+| `IntegrationOutput.spiking_state` returned a tuple | Broke the spike-ratio metric in `final_experiment.py` / `extended_experiment.py` |
+| `init_state()` returned a tensor, `forward()` returned a tuple | `AttributeError: 'tuple' object has no attribute 'detach'` in truncated-BPTT loops |
+| `GNNLayer` hard-coded `in_dim * 2` message width | `RuntimeError` whenever `GraphData.edge_features` were supplied |
+| `src/strategies/__init__.py` missing | Package imported only via implicit namespace packages |
+| Unreachable single-output return branch in `forward()` | Dead code; contract now explicit |
+
+### 14.2 Structural gaps closed
+Version control initialised (196 files tracked, raw 1.2 GB imaging excluded, processed connectome artifacts tracked). Test suite added: **30 pytest contract tests + 10 standalone verification checks, all passing.** Dependency pinning (`requirements.txt`), `pytest.ini`, and `.gitattributes` added.
+
+### 14.3 Methodological issues (open — need a decision)
+The Cognitive Index uses best-epoch accuracy on the evaluation split. Re-running Stages 7-C and 9 with a proper train/validation/test split would make the modular-vs-unified comparison a genuine generalisation result — and would be the single highest-value next experiment.

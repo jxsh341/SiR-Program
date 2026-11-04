@@ -19,7 +19,7 @@ class GraphData:
     edge_features: Optional[Tensor] = None
     node_mask: Optional[Tensor] = None
     batch: Optional[Tensor] = None
-    metadata: Dict[str, Any] = None
+    metadata: Optional[Dict[str, Any]] = None
 
     def __post_init__(self):
         if self.metadata is None:
@@ -34,7 +34,7 @@ class IntegrationOutput:
     continuous_state: Optional[Tensor] = None # SSM/GNN states
     surrogate_gradients: Optional[Dict[str, Tensor]] = None
     local_plasticity_updates: Optional[Dict[str, Tensor]] = None
-    aux_losses: Dict[str, Tensor] = None   # Auxiliary losses (local errors, etc.)
+    aux_losses: Optional[Dict[str, Tensor]] = None   # Auxiliary losses (local errors, etc.)
 
     def __post_init__(self):
         if self.aux_losses is None:
