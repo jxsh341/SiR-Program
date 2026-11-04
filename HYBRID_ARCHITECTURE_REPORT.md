@@ -127,7 +127,7 @@ Stages 1-6 are scaffolding and exploratory work; the load-bearing results are th
 
 **Conclusion:** Modular integration (Option A) outperforms unified architecture (Option B) on reasoning and adaptation.
 
-> ⚠️ **Superseded by §16.** This conclusion is computed from best-epoch scores on the evaluation split. Under a paired held-out protocol the gap collapses from +0.1875 to +0.0462 ± 0.1373 (CI spans zero, 3 ties / 1 loss / 1 win across 5 seeds) — the two architectures are **statistically indistinguishable**. The legacy gap came entirely from the reasoning column, where the modular run got one lucky seed (best-epoch 0.8750) and the unified run got one unlucky seed (0.5000). See `AUDIT_REPORT.md` §4.1 and §16.3.
+> **Superseded by §16 and §17.** This conclusion is computed from best-epoch scores on the evaluation split. Under a paired held-out protocol the gap collapses from +0.1875 to +0.0462 ± 0.1373 (CI spans zero, 3 ties / 1 loss / 1 win across 5 seeds). **§17 then showed the deeper problem:** on 19 of 30 cells *both* architectures equal the majority-class baseline of their test split, so they are the same trivial predictor — the comparison never had the discriminating power to separate them, and the legacy gap came entirely from the reasoning column (one lucky seed's best-epoch score 0.8750 in the modular run against one unlucky seed's 0.5000 in the unified run). The architectures are **not** shown to be equivalent; the benchmark is shown to be incapable of distinguishing them. See `AUDIT_REPORT.md` §4.1 and §16.3, §17.2.
 
 ---
 
@@ -326,9 +326,11 @@ The Icarus + ALS hybrid is **feasible**. After the Stage 13 held-out validation 
 4. **Multi-cue XOR** — solved *perfectly* on some seeds (1.0000) and *not at all* on others (≈0.525). An optimisation bistability, not a general capability.
 
 **Not demonstrated under held-out evaluation:**
-- **Long-delay working memory** — 0.5350 ± 0.0416 synthetic, 0.5200 ± 0.0405 real (legacy 0.8125 was a best-epoch artefact; the converged model was at 0.1875).
-- **Adaptation in the Stage 7-C model** — at chance held-out, with retention *below* chance. (The separate `context_gated_hybrid.py` architecture does hold up — see above.)
-- **The modular-over-unified conclusion** — the legacy gap of +0.1875 shrinks to **+0.0462 ± 0.1373** under a paired held-out protocol (3 ties, 1 loss, 1 win across 5 seeds). The CI spans zero: the two architectures are **statistically indistinguishable** (§16). The legacy gap came entirely from one lucky seed's best-epoch reasoning score in the modular run versus one unlucky seed's in the unified run.
+- **Long-delay working memory** — the task is *provably unsolvable* in this architecture (§17.3): the label depends on which half of the ring the cue occupies, but the GNN's mean pooling over a ring is invariant to cue position (measured: 1.19e-07 representation change under a rotation that flips the label on 100% of samples). The held-out 0.5350 ± 0.0416 equals the majority-class baseline on 5/5 seeds. Not "the model failed to learn" — **the benchmark and the encoder are mismatched**.
+- **Adaptation in the Stage 7-C model** — equals the majority-class baseline on 5/5 seeds for both phases, with retention *below* it (0.4750 vs 0.5250). (The separate `context_gated_hybrid.py` architecture does hold up — see above.)
+- **The modular-over-unified conclusion** — inconclusive for a stronger reason than a wide CI: on **19 of 30 cells both architectures simply equal the majority-class baseline**, so they are the *same trivial predictor*. Their agreement was never evidence of architectural equivalence (§17.2).
+
+**Methodological finding that supersedes the above:** "chance = 0.50" was the wrong baseline for every capacity. The test splits are small (40 samples) and imbalanced — memory's majority-class rate is **0.5750**, which is exactly the reported seed-42 memory accuracy. Every capacity must now be scored against its own majority-class baseline, and the held-out CI must exclude it (§17).
 
 **Architectural philosophy (revised by the held-out data):** The modular-over-unified preference was the program's headline architectural claim, and it does not survive a proper generalisation measurement — not because unified wins, but because **both** architectures are at chance on memory and adaptation and both solve perception, so the comparison never had the discriminating power to separate them. What the held-out evidence *does* support: (a) spatial intelligence doesn't have to be temporal intelligence — the context-gated reversal architecture solves reversal perfectly on 15/15 synthetic runs while the same architecture falls *below* chance on XOR and long-delay (§15.5); (b) different types of memory need different mechanisms — the discrete buffer solves 2-back (d'=4.48) while the LMU-only model does not (d'=0.00), and combining them hurts continuous-signal recall (0.8125→0.4375); (c) an architecture specialised for switching between contradictory mappings can achieve zero forgetting, which is the one capability demonstrated robustly across seeds and topologies. The general principle that components must be matched to task demands stands; the claim that modular *beats* unified does not.
 
@@ -490,3 +492,100 @@ The legacy comparison was not merely optimistic about the magnitude of the gap; 
 Stage 13-D was run at `OMP_NUM_THREADS=1` after a multi-threaded run stalled to <8% CPU with the machine otherwise idle — the unified architecture executes tens of thousands of tiny (30-node, hidden_dim=64) tensor ops, so OpenMP barrier overhead dominates. Thread count does not change the results: seed 42 reproduced **exactly** (memory 0.5750, perception 0.9375, reasoning 0.5500, adaptation 0.5000/0.5000/0.5000) across 5-thread and 1-thread runs.
 
 *(Results: `prototypes/results/stage13d_unified_heldout_part*.json`, `prototypes/results/stage13_modular_vs_unified_heldout.json`.)*
+
+---
+
+## 17. Stage 13-E: What the Held-Out Numbers Actually Measure
+
+A follow-up probe asked a question the Stage 13 protocol did not: **is the held-out accuracy a learned capability, or is it the majority-class baseline of the split?**
+
+The answer for several capacities is the latter — and it explains the otherwise strange pattern where two architecturally *different* models produced **identical** accuracies on 26 of 30 cells.
+
+### 17.1 The majority-class baseline is not 0.5
+
+The reports used "chance = 0.50" for every capacity. But the test splits are small (40 samples) and the label distributions are *not* balanced:
+
+| Capacity | test class counts (seed 42) | majority-class baseline |
+|---|---|---|
+| Memory | [17, 23] | **0.5750** |
+| Reasoning | [18, 22] | **0.5500** |
+| Adaptation A / B | [20, 20] | 0.5000 |
+| Perception | [40, 40] | 0.5000 |
+
+A model that predicts one class for every sample scores the majority-class rate. For memory, that is **exactly 0.5750 — the reported held-out accuracy for seed 42**.
+
+### 17.2 The two architectures agree because they are the same trivial predictor
+
+`prototypes/diagnose_majority_class_baseline.py` compares every Stage 13-A and 13-D cell against its split's majority-class baseline:
+
+| Capacity | majority-class mean | modular | unified | cells where **both** = baseline |
+|---|---|---|---|---|
+| Memory | 0.5350 | 0.5350 | 0.5350 | **5/5** |
+| Perception | 0.5000 | 0.9700 | 0.9725 | 0/5 |
+| Reasoning | 0.5250 | 0.7200 | 0.6150 | 3/5 |
+| Adaptation phase A | 0.5250 | 0.5250 | 0.5250 | **5/5** |
+| Adaptation phase B | 0.5250 | 0.5250 | 0.5250 | **5/5** |
+| Retention | 0.5250 | 0.4750 | 0.4750 | 1/5 |
+
+**19 of 30 cells equal the majority-class baseline for both architectures.** On memory and adaptation, both models score *identically to the baseline on 5/5 seeds* — they are not two models that happen to agree, they are the same constant predictor. Their agreement was never evidence of architectural equivalence.
+
+Note also that **retention (0.4750) is *below* the majority-class baseline (0.5250)** on 4 of 5 seeds. The model is not merely failing to retain — it is systematically wrong, having learned the phase-B mapping and applied it to phase-A inputs.
+
+### 17.3 The memory task is unsolvable in this architecture — and this is provable
+
+`prototypes/probe_memory_task_identifiability.py` shows why, with no training involved:
+
+- The memory label is **which half of the ring the cue node occupies** (node index < 15).
+- The GNN encoder ends with `h.mean(dim=1)` — **mean pooling over nodes**.
+- In a regular ring every node has exactly 2 in-neighbours and 2 out-neighbours, so the pooled sum is *provably independent of where the cue sits*.
+- Measured: rotating the cue by N/2 changes the representation by **1.19e-07** (float noise), while flipping the label on **100%** of samples.
+
+**The label is not a function of the representation the model sees.** No amount of training can recover it.
+
+Linear probes confirm the mechanism from both sides:
+
+| Probe | Result |
+|---|---|
+| label from the pooled representation | 0.5750 (= majority-class rate; no signal) |
+| cue node *index* from the pooled representation | 0.0750 (chance 0.0333) |
+| label from the **raw per-node** features | **0.9500** |
+| perception label from the pooled representation | **0.9500** |
+
+The information is present in the node features and is destroyed by the pooling before the readout ever sees it. Perception survives because its label ("hub vs uniform") *is* permutation-invariant, so a permutation-invariant pooled representation can represent it.
+
+So the memory result is **not** "the model failed to learn". It is **"the task admits no solution in this architecture"** — the benchmark and the encoder are mismatched. The legacy 0.8125 was a best-epoch artefact on top of an impossible task.
+
+### 17.4 Which claims survive this audit
+
+| Claim | Verdict | Why |
+|---|---|---|
+| Perception (hub detection) 0.9700 ± 0.0322 / 0.6250 ± 0.0611 | **SAFE** | balanced splits [40,40]; probe confirms the label is recoverable from the pooled representation (0.9500) |
+| Context-gated reversal 1.0000 / 1.0000 / 1.0000 | **SAFE** | splits balanced; a constant predictor maxes at **0.5312** averaged over both phases and cannot reach 1.0 on phase A *and* phase B, which carry opposite mappings |
+| 2-back d'=4.4822, acc 0.9569 | **SAFE** | d' is bias-corrected: hit rate 1.0000 vs false-alarm rate 0.0820 are *separate*; a majority-class predictor has d'=0.0000 and accuracy 0.5233 |
+| WCST 0.8333 | **SAFE** | chance and majority-class baseline are both 0.2500; the score is far above, and all 3 rule switches completed |
+| Multi-cue XOR when solved (1.0000) | **SAFE** | XOR label is balanced by construction; the seeds at 1.0000 genuinely solve it |
+| Long-delay memory | **NOT DEMONSTRATED** | equals the majority-class baseline on 5/5 seeds, and the label is provably unrecoverable from the mean-pooled representation |
+| Adaptation (Stage 7-C model) | **NOT DEMONSTRATED** | equals the majority-class baseline on 5/5 seeds; retention is *below* it |
+| Modular vs unified | **INCONCLUSIVE** | both architectures are the same trivial predictor on 15 of the 30 cells; the comparison never had discriminating power |
+
+### 17.5 What this changes
+
+The Stage 13 re-run already showed that most headline numbers were optimistic. This probe shows something stronger: **two of the four "cognitive capacities" were never measured at all.** The Cognitive Index averaged a real capability (perception) with two baseline artefacts (memory, adaptation) and one genuinely bimodal one (reasoning), and then compared two architectures on that average.
+
+What survives is still substantial and worth building on:
+
+1. **A spiking GNN + LMU hybrid can detect spatial structure** (perception), and does so on the real human connectome better than the legacy number suggested.
+2. **Context-gated weight separation can learn a mapping, switch it, and retain the original with zero forgetting** — 15/15 synthetic runs at 1.0/1.0/1.0, on three topologies, and 4/5 perfect seeds on the real connectome. This is the program's strongest result and it is now structurally immune to the confound that undermines the others.
+3. **A differentiable discrete slot buffer solves 2-back** (d'=4.48) where an LMU cannot (d'=0.00) — a clean demonstration that memory mechanisms are task-specific.
+4. **WCST transfers**: the same weight-separation mechanism handles 3 rule switches at 0.8333.
+
+What does not survive is the claim that the program has demonstrated four cognitive capacities, and the claim that modular beats unified.
+
+### 17.6 The fix
+
+Two changes are needed before any further capacity work:
+
+1. **Report the majority-class baseline, not 0.5**, for every capacity, and require the held-out CI to exclude it.
+2. **Make the memory task identifiable** — either use a permutation-invariant label, or replace mean pooling with a readout that preserves node identity (per-node scoring + max/attention pooling, as the hierarchical XOR model already does). Until then, the memory capacity cannot be measured.
+
+*(Scripts: `prototypes/diagnose_majority_class_baseline.py`, `prototypes/probe_memory_task_identifiability.py`, `prototypes/probe_reversal_not_majority_class.py`, `prototypes/probe_remaining_claims.py`. Results: `prototypes/results/majority_class_baseline_diagnostic.json`.)*

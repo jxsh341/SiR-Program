@@ -1,0 +1,401 @@
+{
+  "cells": [
+    {
+      "capacity": "memory",
+      "seed": 42,
+      "majority_class_acc": 0.575,
+      "modular_held_out": 0.575,
+      "unified_held_out": 0.575,
+      "test_class_counts": [
+        17,
+        23
+      ],
+      "modular_equals_majority": true,
+      "unified_equals_majority": true
+    },
+    {
+      "capacity": "perception",
+      "seed": 42,
+      "majority_class_acc": 0.5,
+      "modular_held_out": 0.9375,
+      "unified_held_out": 0.9375,
+      "test_class_counts": [
+        40,
+        40
+      ],
+      "modular_equals_majority": false,
+      "unified_equals_majority": false
+    },
+    {
+      "capacity": "reasoning",
+      "seed": 42,
+      "majority_class_acc": 0.55,
+      "modular_held_out": 0.55,
+      "unified_held_out": 0.55,
+      "test_class_counts": [
+        18,
+        22
+      ],
+      "modular_equals_majority": true,
+      "unified_equals_majority": true
+    },
+    {
+      "capacity": "adaptA",
+      "seed": 42,
+      "majority_class_acc": 0.5,
+      "modular_held_out": 0.5,
+      "unified_held_out": 0.5,
+      "test_class_counts": [
+        20,
+        20
+      ],
+      "modular_equals_majority": true,
+      "unified_equals_majority": true
+    },
+    {
+      "capacity": "adaptB",
+      "seed": 42,
+      "majority_class_acc": 0.5,
+      "modular_held_out": 0.5,
+      "unified_held_out": 0.5,
+      "test_class_counts": [
+        20,
+        20
+      ],
+      "modular_equals_majority": true,
+      "unified_equals_majority": true
+    },
+    {
+      "capacity": "retention",
+      "seed": 42,
+      "majority_class_acc": 0.5,
+      "modular_held_out": 0.5,
+      "unified_held_out": 0.5,
+      "test_class_counts": [
+        20,
+        20
+      ],
+      "modular_equals_majority": true,
+      "unified_equals_majority": true
+    },
+    {
+      "capacity": "memory",
+      "seed": 43,
+      "majority_class_acc": 0.5,
+      "modular_held_out": 0.5,
+      "unified_held_out": 0.5,
+      "test_class_counts": [
+        20,
+        20
+      ],
+      "modular_equals_majority": true,
+      "unified_equals_majority": true
+    },
+    {
+      "capacity": "perception",
+      "seed": 43,
+      "majority_class_acc": 0.5,
+      "modular_held_out": 1.0,
+      "unified_held_out": 1.0,
+      "test_class_counts": [
+        40,
+        40
+      ],
+      "modular_equals_majority": false,
+      "unified_equals_majority": false
+    },
+    {
+      "capacity": "reasoning",
+      "seed": 43,
+      "majority_class_acc": 0.5,
+      "modular_held_out": 1.0,
+      "unified_held_out": 1.0,
+      "test_class_counts": [
+        20,
+        20
+      ],
+      "modular_equals_majority": false,
+      "unified_equals_majority": false
+    },
+    {
+      "capacity": "adaptA",
+      "seed": 43,
+      "majority_class_acc": 0.525,
+      "modular_held_out": 0.525,
+      "unified_held_out": 0.525,
+      "test_class_counts": [
+        21,
+        19
+      ],
+      "modular_equals_majority": true,
+      "unified_equals_majority": true
+    },
+    {
+      "capacity": "adaptB",
+      "seed": 43,
+      "majority_class_acc": 0.525,
+      "modular_held_out": 0.525,
+      "unified_held_out": 0.525,
+      "test_class_counts": [
+        19,
+        21
+      ],
+      "modular_equals_majority": true,
+      "unified_equals_majority": true
+    },
+    {
+      "capacity": "retention",
+      "seed": 43,
+      "majority_class_acc": 0.525,
+      "modular_held_out": 0.475,
+      "unified_held_out": 0.475,
+      "test_class_counts": [
+        21,
+        19
+      ],
+      "modular_equals_majority": false,
+      "unified_equals_majority": false
+    },
+    {
+      "capacity": "memory",
+      "seed": 44,
+      "majority_class_acc": 0.5,
+      "modular_held_out": 0.5,
+      "unified_held_out": 0.5,
+      "test_class_counts": [
+        20,
+        20
+      ],
+      "modular_equals_majority": true,
+      "unified_equals_majority": true
+    },
+    {
+      "capacity": "perception",
+      "seed": 44,
+      "majority_class_acc": 0.5,
+      "modular_held_out": 0.975,
+      "unified_held_out": 0.975,
+      "test_class_counts": [
+        40,
+        40
+      ],
+      "modular_equals_majority": false,
+      "unified_equals_majority": false
+    },
+    {
+      "capacity": "reasoning",
+      "seed": 44,
+      "majority_class_acc": 0.525,
+      "modular_held_out": 0.525,
+      "unified_held_out": 0.525,
+      "test_class_counts": [
+        19,
+        21
+      ],
+      "modular_equals_majority": true,
+      "unified_equals_majority": true
+    },
+    {
+      "capacity": "adaptA",
+      "seed": 44,
+      "majority_class_acc": 0.55,
+      "modular_held_out": 0.55,
+      "unified_held_out": 0.55,
+      "test_class_counts": [
+        22,
+        18
+      ],
+      "modular_equals_majority": true,
+      "unified_equals_majority": true
+    },
+    {
+      "capacity": "adaptB",
+      "seed": 44,
+      "majority_class_acc": 0.55,
+      "modular_held_out": 0.55,
+      "unified_held_out": 0.55,
+      "test_class_counts": [
+        18,
+        22
+      ],
+      "modular_equals_majority": true,
+      "unified_equals_majority": true
+    },
+    {
+      "capacity": "retention",
+      "seed": 44,
+      "majority_class_acc": 0.55,
+      "modular_held_out": 0.45,
+      "unified_held_out": 0.45,
+      "test_class_counts": [
+        22,
+        18
+      ],
+      "modular_equals_majority": false,
+      "unified_equals_majority": false
+    },
+    {
+      "capacity": "memory",
+      "seed": 45,
+      "majority_class_acc": 0.55,
+      "modular_held_out": 0.55,
+      "unified_held_out": 0.55,
+      "test_class_counts": [
+        18,
+        22
+      ],
+      "modular_equals_majority": true,
+      "unified_equals_majority": true
+    },
+    {
+      "capacity": "perception",
+      "seed": 45,
+      "majority_class_acc": 0.5,
+      "modular_held_out": 0.95,
+      "unified_held_out": 0.975,
+      "test_class_counts": [
+        40,
+        40
+      ],
+      "modular_equals_majority": false,
+      "unified_equals_majority": false
+    },
+    {
+      "capacity": "reasoning",
+      "seed": 45,
+      "majority_class_acc": 0.525,
+      "modular_held_out": 0.525,
+      "unified_held_out": 0.525,
+      "test_class_counts": [
+        21,
+        19
+      ],
+      "modular_equals_majority": true,
+      "unified_equals_majority": true
+    },
+    {
+      "capacity": "adaptA",
+      "seed": 45,
+      "majority_class_acc": 0.525,
+      "modular_held_out": 0.525,
+      "unified_held_out": 0.525,
+      "test_class_counts": [
+        21,
+        19
+      ],
+      "modular_equals_majority": true,
+      "unified_equals_majority": true
+    },
+    {
+      "capacity": "adaptB",
+      "seed": 45,
+      "majority_class_acc": 0.525,
+      "modular_held_out": 0.525,
+      "unified_held_out": 0.525,
+      "test_class_counts": [
+        19,
+        21
+      ],
+      "modular_equals_majority": true,
+      "unified_equals_majority": true
+    },
+    {
+      "capacity": "retention",
+      "seed": 45,
+      "majority_class_acc": 0.525,
+      "modular_held_out": 0.475,
+      "unified_held_out": 0.475,
+      "test_class_counts": [
+        21,
+        19
+      ],
+      "modular_equals_majority": false,
+      "unified_equals_majority": false
+    },
+    {
+      "capacity": "memory",
+      "seed": 46,
+      "majority_class_acc": 0.55,
+      "modular_held_out": 0.55,
+      "unified_held_out": 0.55,
+      "test_class_counts": [
+        18,
+        22
+      ],
+      "modular_equals_majority": true,
+      "unified_equals_majority": true
+    },
+    {
+      "capacity": "perception",
+      "seed": 46,
+      "majority_class_acc": 0.5,
+      "modular_held_out": 0.9875,
+      "unified_held_out": 0.975,
+      "test_class_counts": [
+        40,
+        40
+      ],
+      "modular_equals_majority": false,
+      "unified_equals_majority": false
+    },
+    {
+      "capacity": "reasoning",
+      "seed": 46,
+      "majority_class_acc": 0.525,
+      "modular_held_out": 1.0,
+      "unified_held_out": 0.525,
+      "test_class_counts": [
+        19,
+        21
+      ],
+      "modular_equals_majority": false,
+      "unified_equals_majority": true
+    },
+    {
+      "capacity": "adaptA",
+      "seed": 46,
+      "majority_class_acc": 0.525,
+      "modular_held_out": 0.525,
+      "unified_held_out": 0.525,
+      "test_class_counts": [
+        19,
+        21
+      ],
+      "modular_equals_majority": true,
+      "unified_equals_majority": true
+    },
+    {
+      "capacity": "adaptB",
+      "seed": 46,
+      "majority_class_acc": 0.525,
+      "modular_held_out": 0.525,
+      "unified_held_out": 0.525,
+      "test_class_counts": [
+        21,
+        19
+      ],
+      "modular_equals_majority": true,
+      "unified_equals_majority": true
+    },
+    {
+      "capacity": "retention",
+      "seed": 46,
+      "majority_class_acc": 0.525,
+      "modular_held_out": 0.475,
+      "unified_held_out": 0.475,
+      "test_class_counts": [
+        19,
+        21
+      ],
+      "modular_equals_majority": false,
+      "unified_equals_majority": false
+    }
+  ],
+  "summary": {
+    "n_cells": 30,
+    "modular_equals_majority": 19,
+    "unified_equals_majority": 20,
+    "both_equals_majority": 19,
+    "fraction_both_equals_majority": 0.6333333333333333
+  }
+}
