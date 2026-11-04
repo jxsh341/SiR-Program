@@ -134,6 +134,33 @@ def main():
               and 'Superseded by §16' in report,
               "unqualified claim without a supersession marker")
 
+    # ---- Stage 14 identifiable benchmark ----
+    s14_path = os.path.join(RESULTS, 'stage14_identifiable_benchmark.json')
+    if os.path.exists(s14_path):
+        with open(s14_path) as f:
+            s14 = json.load(f)
+        for key, ho in s14.get('heldout', {}).items():
+            if ho.get('status') != 'OK':
+                continue
+            token = fmt(ho['heldout_mean'], ho['heldout_ci95'])
+            check(f"14 {key} = {token} appears in report",
+                  token in report, f"not found: {token}")
+
+    # ---- Identifiability audit: the report must not call a broken task
+    #      merely "not demonstrated" without naming the reason ----
+    audit_path = os.path.join(RESULTS, 'task_identifiability_audit.json')
+    if os.path.exists(audit_path):
+        with open(audit_path) as f:
+            audit = json.load(f)
+        for row in audit['rows']:
+            if 'UNIDENTIFIABLE' in row['verdict']:
+                task = row['task'].split(' [')[0]
+                check(f"report explains why '{task}' is unidentifiable",
+                      task.lower() in report.lower() or
+                      'provably unsolvable' in report.lower() or
+                      'ill-posed' in report.lower(),
+                      f"no explanation found for {task}")
+
     # ---- Stale claims that must NOT be present any more ----
     check("superseded 13-C figure 0.9625 ± 0.1041 removed from report",
           '0.9625 ± 0.1041' not in report,
