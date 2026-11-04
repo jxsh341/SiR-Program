@@ -1,0 +1,95 @@
+{
+  "config": {
+    "arm": "modular",
+    "tasks": null,
+    "seeds": 2,
+    "seed_start": 45,
+    "samples": 200,
+    "epochs": 25,
+    "num_nodes": 30,
+    "delay": 5,
+    "out": "stage15_modular_p2.json"
+  },
+  "arms": {
+    "identity-recall|modular": {
+      "heldout_mean": 1.0,
+      "heldout_ci95": 0.0,
+      "majority_mean": 0.5625,
+      "majority_ci95": 0.4764826776065507,
+      "per_seed": [
+        {
+          "seed": 45,
+          "held_out_acc": 1.0,
+          "final_epoch_acc": 1.0,
+          "majority": 0.6,
+          "test_class_counts": [
+            16,
+            24
+          ],
+          "val_acc": 1.0,
+          "selected_epoch": 3,
+          "seconds": 204.57228183746338
+        },
+        {
+          "seed": 46,
+          "held_out_acc": 1.0,
+          "final_epoch_acc": 1.0,
+          "majority": 0.525,
+          "test_class_counts": [
+            19,
+            21
+          ],
+          "val_acc": 1.0,
+          "selected_epoch": 4,
+          "seconds": 181.95949506759644
+        }
+      ],
+      "n_seeds": 2,
+      "above_baseline": true,
+      "verdict": "ABOVE baseline",
+      "status": "OK",
+      "gate": {
+        "probe_acc": 1.0,
+        "linear_probe_acc": 1.0,
+        "mlp_probe_acc": 1.0,
+        "majority": 0.6,
+        "test_class_counts": [
+          16,
+          24
+        ],
+        "identifiable": true,
+        "lift_over_majority": 0.4,
+        "structural": {
+          "label_source": "cue CHANNEL (cue identity)",
+          "permutation_invariant": true,
+          "fraction_label_changes_under_permutation": 0.0,
+          "requires_node_identity": false,
+          "label_recomputes_from_features": true
+        },
+        "structural_verdict": "IDENTIFIABLE"
+      }
+    }
+  },
+  "gate": {
+    "identity-recall|modular": {
+      "probe_acc": 1.0,
+      "linear_probe_acc": 1.0,
+      "mlp_probe_acc": 1.0,
+      "majority": 0.6,
+      "test_class_counts": [
+        16,
+        24
+      ],
+      "identifiable": true,
+      "lift_over_majority": 0.4,
+      "structural": {
+        "label_source": "cue CHANNEL (cue identity)",
+        "permutation_invariant": true,
+        "fraction_label_changes_under_permutation": 0.0,
+        "requires_node_identity": false,
+        "label_recomputes_from_features": true
+      },
+      "structural_verdict": "IDENTIFIABLE"
+    }
+  }
+}

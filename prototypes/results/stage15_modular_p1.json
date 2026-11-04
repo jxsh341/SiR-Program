@@ -1,0 +1,108 @@
+{
+  "config": {
+    "arm": "modular",
+    "tasks": null,
+    "seeds": 3,
+    "seed_start": 42,
+    "samples": 200,
+    "epochs": 25,
+    "num_nodes": 30,
+    "delay": 5,
+    "out": "stage15_modular_p1.json"
+  },
+  "arms": {
+    "identity-recall|modular": {
+      "heldout_mean": 1.0,
+      "heldout_ci95": 0.0,
+      "majority_mean": 0.525,
+      "majority_ci95": 0.062103442793758304,
+      "per_seed": [
+        {
+          "seed": 42,
+          "held_out_acc": 1.0,
+          "final_epoch_acc": 1.0,
+          "majority": 0.5,
+          "test_class_counts": [
+            20,
+            20
+          ],
+          "val_acc": 1.0,
+          "selected_epoch": 2,
+          "seconds": 191.47999382019043
+        },
+        {
+          "seed": 43,
+          "held_out_acc": 1.0,
+          "final_epoch_acc": 1.0,
+          "majority": 0.55,
+          "test_class_counts": [
+            22,
+            18
+          ],
+          "val_acc": 1.0,
+          "selected_epoch": 2,
+          "seconds": 186.59729290008545
+        },
+        {
+          "seed": 44,
+          "held_out_acc": 1.0,
+          "final_epoch_acc": 1.0,
+          "majority": 0.525,
+          "test_class_counts": [
+            21,
+            19
+          ],
+          "val_acc": 1.0,
+          "selected_epoch": 2,
+          "seconds": 182.06239652633667
+        }
+      ],
+      "n_seeds": 3,
+      "above_baseline": true,
+      "verdict": "ABOVE baseline",
+      "status": "OK",
+      "gate": {
+        "probe_acc": 1.0,
+        "linear_probe_acc": 1.0,
+        "mlp_probe_acc": 1.0,
+        "majority": 0.5,
+        "test_class_counts": [
+          20,
+          20
+        ],
+        "identifiable": true,
+        "lift_over_majority": 0.5,
+        "structural": {
+          "label_source": "cue CHANNEL (cue identity)",
+          "permutation_invariant": true,
+          "fraction_label_changes_under_permutation": 0.0,
+          "requires_node_identity": false,
+          "label_recomputes_from_features": true
+        },
+        "structural_verdict": "IDENTIFIABLE"
+      }
+    }
+  },
+  "gate": {
+    "identity-recall|modular": {
+      "probe_acc": 1.0,
+      "linear_probe_acc": 1.0,
+      "mlp_probe_acc": 1.0,
+      "majority": 0.5,
+      "test_class_counts": [
+        20,
+        20
+      ],
+      "identifiable": true,
+      "lift_over_majority": 0.5,
+      "structural": {
+        "label_source": "cue CHANNEL (cue identity)",
+        "permutation_invariant": true,
+        "fraction_label_changes_under_permutation": 0.0,
+        "requires_node_identity": false,
+        "label_recomputes_from_features": true
+      },
+      "structural_verdict": "IDENTIFIABLE"
+    }
+  }
+}
