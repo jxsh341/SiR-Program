@@ -1,0 +1,128 @@
+{
+  "ring": {
+    "per_seed": [
+      {
+        "phase_A_held_out": 0.5,
+        "phase_B_held_out": 0.625,
+        "phase_A_retention_after_B": 0.5,
+        "val_A": 0.5,
+        "val_B": 0.5,
+        "selected_epoch_A": 0,
+        "selected_epoch_B": 0,
+        "n_train": 24,
+        "n_val": 8,
+        "n_test": 8
+      }
+    ],
+    "summary": {
+      "phase_A": {
+        "mean": 0.5,
+        "ci95_halfwidth": 0.0,
+        "std": 0.0,
+        "values": [
+          0.5
+        ]
+      },
+      "phase_B": {
+        "mean": 0.625,
+        "ci95_halfwidth": 0.0,
+        "std": 0.0,
+        "values": [
+          0.625
+        ]
+      },
+      "retention": {
+        "mean": 0.5,
+        "ci95_halfwidth": 0.0,
+        "std": 0.0,
+        "values": [
+          0.5
+        ]
+      }
+    }
+  },
+  "small_world": {
+    "per_seed": [
+      {
+        "phase_A_held_out": 0.5,
+        "phase_B_held_out": 0.625,
+        "phase_A_retention_after_B": 0.5,
+        "val_A": 0.5,
+        "val_B": 0.5,
+        "selected_epoch_A": 0,
+        "selected_epoch_B": 0,
+        "n_train": 24,
+        "n_val": 8,
+        "n_test": 8
+      }
+    ],
+    "summary": {
+      "phase_A": {
+        "mean": 0.5,
+        "ci95_halfwidth": 0.0,
+        "std": 0.0,
+        "values": [
+          0.5
+        ]
+      },
+      "phase_B": {
+        "mean": 0.625,
+        "ci95_halfwidth": 0.0,
+        "std": 0.0,
+        "values": [
+          0.625
+        ]
+      },
+      "retention": {
+        "mean": 0.5,
+        "ci95_halfwidth": 0.0,
+        "std": 0.0,
+        "values": [
+          0.5
+        ]
+      }
+    }
+  },
+  "modular": {
+    "per_seed": [
+      {
+        "phase_A_held_out": 0.5,
+        "phase_B_held_out": 0.625,
+        "phase_A_retention_after_B": 0.5,
+        "val_A": 0.5,
+        "val_B": 0.5,
+        "selected_epoch_A": 0,
+        "selected_epoch_B": 0,
+        "n_train": 24,
+        "n_val": 8,
+        "n_test": 8
+      }
+    ],
+    "summary": {
+      "phase_A": {
+        "mean": 0.5,
+        "ci95_halfwidth": 0.0,
+        "std": 0.0,
+        "values": [
+          0.5
+        ]
+      },
+      "phase_B": {
+        "mean": 0.625,
+        "ci95_halfwidth": 0.0,
+        "std": 0.0,
+        "values": [
+          0.625
+        ]
+      },
+      "retention": {
+        "mean": 0.5,
+        "ci95_halfwidth": 0.0,
+        "std": 0.0,
+        "values": [
+          0.5
+        ]
+      }
+    }
+  }
+}

@@ -349,6 +349,12 @@ def run_synthetic(seeds, samples, epochs, verbose=True):
             'seconds': time.time() - t0,
         })
         print(f"  ({per_seed[-1]['seconds']:.1f}s)")
+        # Incremental save: a stalled or killed run must not lose completed seeds.
+        results['per_seed'] = list(per_seed)
+        results['seeds'] = list(seeds)
+        results['summary'] = summarise(per_seed)
+        with open(os.path.join(RESULTS_DIR, 'stage13a_synthetic_proper_splits.json'), 'w') as f:
+            json.dump(results, f, indent=2)
 
     results['per_seed'] = per_seed
     results['seeds'] = list(seeds)
@@ -451,6 +457,12 @@ def run_real(seeds, samples, epochs, verbose=True):
             'seconds': time.time() - t0,
         })
         print(f"  ({per_seed[-1]['seconds']:.1f}s)")
+        # Incremental save: a stalled or killed run must not lose completed seeds.
+        results['per_seed'] = list(per_seed)
+        results['seeds'] = list(seeds)
+        results['summary'] = summarise(per_seed)
+        with open(os.path.join(RESULTS_DIR, 'stage13b_real_connectome_proper_splits.json'), 'w') as f:
+            json.dump(results, f, indent=2)
 
     results['per_seed'] = per_seed
     results['seeds'] = list(seeds)

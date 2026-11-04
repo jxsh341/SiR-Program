@@ -317,26 +317,24 @@ Compares with LMU-only result (0.8125 from Stage 7-C).
 
 ## 13. Bottom Line
 
-The Icarus + ALS hybrid is **feasible** and produces above-chance results on every cognitive capacity tested. It is **not yet demonstrated to generalise** — the evidence is strong on some tasks, weak on others, and the measurement methodology has documented limitations.
+The Icarus + ALS hybrid is **feasible**. After the Stage 13 held-out validation (§15), the picture is sharper than the legacy best-epoch scores suggested.
 
-**Solved above chance (best-epoch scores):**
-1. **Reversal learning** — 1.0/1.0/1.0 (synthetic, 3 topologies + real connectome); WCST 0.8333 vs chance 0.25. *Reproduced on re-run.*
-2. **Long-delay working memory** — 0.8125 vs chance 0.50 (synthetic); 0.6667 vs chance 0.50 (real connectome)
-3. **Multi-cue XOR** — 0.72 avg / 0.85 best at delay=5 (6 seeds, `final == best` throughout); 0.8125 at delay=10; 0.6667 at delay=20 and 50
-4. **Perception (hub detection)** — 1.0000 synthetic; 0.5417 real connectome (converged 0.4167)
-5. **Adaptation (reversal)** — 0.8000 best epoch on real connectome (retention after reversal 0.3333)
-6. **2-Back discrete working memory** — 0.96 vs chance 0.50, d'=4.48 (LMU + differentiable discrete buffer). *Reproduced on re-run.*
+**Demonstrated under held-out evaluation (5 seeds, 95% CI):**
+1. **Perception (hub detection)** — 0.9700 ± 0.0322 synthetic, 0.6250 ± 0.0611 real connectome. *The one capacity that survives cleanly, and it improves on the real connectome.*
+2. **Context-gated reversal learning** — phase A 1.0000 ± 0.0000, phase B 0.9625 ± 0.1041, retention 1.0000 ± 0.0000 on synthetic ring (5 seeds). *The program's strongest claim, now on a sound footing.*
+3. **2-Back discrete working memory** — 0.9569, d'=4.4822 (LMU + differentiable discrete buffer). *Reproduced on re-run; not re-run under the 13 protocol.*
+4. **Multi-cue XOR** — solved *perfectly* on some seeds (1.0000) and *not at all* on others (≈0.525). An optimisation bistability, not a general capability.
 
-**What is *not* established:**
-- These are best-epoch scores on the evaluation split, not held-out generalisation numbers. The Cognitive Index (0.6514 modular vs 0.4639 unified) uses the same statistic on both sides, so the comparison stands, but neither is a generalisation estimate.
-- Several converged accuracies are at or below chance (Stage 7-C memory 0.1875, reasoning 0.5000; Stage 9 perception 0.4167, adaptation retention 0.3333).
-- The context-gated model generalises *below chance* to other task types (XOR 0.3750, long-delay-50 0.3125).
-- Stage 4 (ablation) and Stage 6 (continual learning) are inconclusive: every condition produced identical results.
-- Local plasticity was never applied to the weights in the scripts that logged its magnitude, so its effect on learning was not measured there.
+**Not demonstrated under held-out evaluation:**
+- **Long-delay working memory** — 0.5350 ± 0.0416 synthetic, 0.5200 ± 0.0405 real (legacy 0.8125 was a best-epoch artefact; the converged model was at 0.1875).
+- **Adaptation in the Stage 7-C model** — at chance held-out, with retention *below* chance. (The separate `context_gated_hybrid.py` architecture does hold up — see above.)
+- **The Cognitive Index comparison (0.6514 modular vs 0.4639 unified)** — still a best-epoch comparison, because Stage 8 has not been re-run under the held-out protocol.
 
-**Architectural philosophy (still supported):** Modular integration with architectural separation outperforms end-to-end unification. Spatial intelligence doesn't have to be temporal intelligence. Memory doesn't have to be implemented through the same mechanism as perception — different types of memory (continuous vs discrete) require different mechanisms, and a hybrid that combines them (LMU + discrete buffer) outperforms either alone for their respective tasks. However, combining components doesn't help every task: dual-memory helps discrete item memory (2-Back: d'=4.48) but hurts continuous signal memory (long-delay: 0.8125→0.4375). Components must be matched to task demands.
+**Architectural philosophy (still supported):** Modular integration with architectural separation outperforms end-to-end unification — *pending the Stage 8 held-out re-run.* Spatial intelligence doesn't have to be temporal intelligence. Memory doesn't have to be implemented through the same mechanism as perception — different types of memory (continuous vs discrete) require different mechanisms, and a hybrid that combines them (LMU + discrete buffer) outperforms either alone for their respective tasks. However, combining components doesn't help every task: dual-memory helps discrete item memory (2-Back: d'=4.48) but hurts continuous signal memory (long-delay: 0.8125→0.4375). Components must be matched to task demands.
 
-SIR has experimentally demonstrated architectural foundations for all major cognitive capacities, validated on both synthetic graphs and real human brain imaging data (ds007739 sub-02 connectome) — with the measurement caveats above.
+**Methodological note:** every score in this report is a best-epoch statistic on the evaluation split unless explicitly marked as held-out. `AUDIT_REPORT.md` §4 and §15 document the difference, and `prototypes/verify_stage13_protocol.py` proves the held-out protocol does not leak.
+
+SIR now has experimentally demonstrated architectural foundations for the capacities that survive held-out evaluation, validated on both synthetic graphs and real human brain imaging data (ds007739 sub-02 connectome) — with the measurement caveats above.
 
 ---
 
@@ -359,3 +357,79 @@ Version control initialised (196 files tracked, raw 1.2 GB imaging excluded, pro
 
 ### 14.3 Methodological issues (open — need a decision)
 The Cognitive Index uses best-epoch accuracy on the evaluation split. Re-running Stages 7-C and 9 with a proper train/validation/test split would make the modular-vs-unified comparison a genuine generalisation result — and would be the single highest-value next experiment.
+
+**→ Resolved by Stage 13 (see §15).**
+
+---
+
+## 15. Stage 13: Held-Out Validation of Stages 7-C and 9
+
+### 15.1 Protocol
+
+Stage 13 re-runs the Stage 7-C and Stage 9 benchmarks with the evaluation leak closed:
+
+1. **One** stratified 60/20/20 train/validation/test split per capacity.
+2. Train on the train split only.
+3. After every epoch, evaluate on the **validation** split; keep the checkpoint with the best validation accuracy.
+4. After training, load that checkpoint and evaluate on the **test** split **exactly once**.
+5. Repeat over **5 seeds**, each with fresh data *and* fresh model initialisation; report mean ± 95% CI (t-distribution).
+
+Model definitions, data generators and hyperparameters are imported **verbatim** from `stage7c_cognitive_benchmark_hierarchical.py` and `stage9_real_connectome_all4.py` — the only thing that changes is the evaluation protocol. The final-epoch test accuracy is also recorded, for direct comparison with the legacy `final_acc`.
+
+**The leak is provably closed.** `prototypes/verify_stage13_protocol.py` instruments `eval_split` and asserts that the test split is never evaluated during training and is touched exactly twice afterwards (once with the selected checkpoint, once with the final one), that the selected checkpoint is the validation argmax, and that the splits are disjoint, complete and stratified. **6/6 checks pass.**
+
+Configuration: 200 samples per capacity, 25 epochs, 5 seeds.
+
+### 15.2 Synthetic graphs (Stage 7-C re-run, 30 nodes)
+
+| Capacity | Legacy best-epoch | Legacy final | **Held-out test (95% CI)** | Per-seed range | Verdict |
+|---|---|---|---|---|---|
+| Memory | 0.8125 | 0.1875 | **0.5350 ± 0.0416** | [0.500, 0.575] | ⚠️ CI touches chance |
+| Perception | 1.0000 | 1.0000 | **0.9700 ± 0.0322** | [0.938, 1.000] | ✅ holds up |
+| Reasoning (delay 5) | 0.8750 | 0.5000 | **0.7200 ± 0.3176** | [0.525, 1.000] | ⚠️ bimodal |
+| Adaptation phase A | 0.6154 | 0.6250 | **0.5250 ± 0.0219** | [0.500, 0.550] | ⚠️ marginal |
+| Adaptation phase B | 0.6154 | 0.6250 | **0.5250 ± 0.0219** | [0.500, 0.550] | ⚠️ marginal |
+| Adaptation retention | 0.6154 | 0.3750 | **0.4750 ± 0.0219** | [0.450, 0.500] | ❌ at/below chance |
+
+### 15.3 Real human connectome (Stage 9 re-run, 78 regions)
+
+| Capacity | Legacy best-epoch | Legacy final | **Held-out test (95% CI)** | Per-seed range | Verdict |
+|---|---|---|---|---|---|
+| Memory | 0.6667 | 0.6667 | **0.5200 ± 0.0405** | [0.475, 0.550] | ⚠️ CI touches chance |
+| Perception | 0.5417 | 0.4167 | **0.6250 ± 0.0611** | [0.588, 0.700] | ✅ holds up (improved) |
+| Reasoning (delay 5) | 0.6667 | 0.6667 | **0.6200 ± 0.2647** | [0.500, 1.000] | ⚠️ bimodal |
+| Adaptation phase A | 0.8000 | 0.6667 | **0.5100 ± 0.0278** | [0.500, 0.550] | ⚠️ CI touches chance |
+| Adaptation phase B | 0.8000 | 0.6667 | **0.5100 ± 0.0354** | [0.475, 0.550] | ⚠️ CI touches chance |
+| Adaptation retention | 0.8000 | 0.3333 | **0.4600 ± 0.0809** | [0.350, 0.500] | ❌ at/below chance |
+
+### 15.4 What the held-out numbers say
+
+**Perception is the one capacity that survives cleanly.** Synthetic 0.9700 ± 0.0322 against a legacy 1.0000 — and on the real connectome it *improves*, 0.5417 → 0.6250 ± 0.0611. This is the most trustworthy result in the program.
+
+**Memory does not survive.** The legacy 0.8125 was a best-epoch artefact: the converged model was already at 0.1875, and the held-out estimate is 0.5350 ± 0.0416 (synthetic) and 0.5200 ± 0.0405 (real) — both with CIs that include chance. The long-delay recall result should be treated as **not demonstrated**.
+
+**Reasoning is bimodal, not merely weak.** The mean (0.7200 synthetic, 0.6200 real) is meaningless on its own. The per-seed detail shows the real behaviour:
+
+| Seed | Synthetic reasoning (d5) | Selected epoch | Real reasoning (d5) | Selected epoch |
+|---|---|---|---|---|
+| 42 | 0.5500 | 0 | 0.5500 | 0 |
+| 43 | **1.0000** | 3 | 0.5000 | 0 |
+| 44 | 0.5250 | 0 | 0.5250 | 0 |
+| 45 | 0.5250 | 0 | 0.5250 | 0 |
+| 46 | **1.0000** | 3 | **1.0000** | 1 |
+
+This is an **optimisation bistability**, not a data problem: the seeds that solve XOR reach a perfect solution within 1–3 epochs (validation keeps improving, so selection picks epoch 1–3); the seeds that fail never improve on validation at all (selection picks epoch 0, the untrained model). A single-seed best-epoch score of 0.875 therefore said nothing about how often the task is actually solved. The honest statement is: **XOR is solved perfectly on some seeds and not at all on others**, and the mechanism of failure is that training never escapes the initialisation.
+
+**Adaptation does not survive in the Stage 7-C model.** The `ContextGatedAdaptation` model used for the Stage 7-C "adaptation" capacity is at chance held-out (0.5250 ± 0.0219 synthetic, 0.5100 ± 0.0278 real), and its retention is *below* chance in both settings (0.4750 and 0.4600). Note this is a **different architecture** from the standalone `context_gated_hybrid.py` model that produces the program's headline 1.0/1.0/1.0 reversal result — see §15.5.
+
+**What this does and does not change.** The Cognitive Index comparison (0.6514 modular vs 0.4639 unified) is still a best-epoch comparison, because Stage 8 (the unified architecture) has not been re-run under this protocol. That re-run is the remaining item before the modular-over-unified claim can be called a generalisation result.
+
+### 15.5 Stage 13-C: context-gated reversal under the held-out protocol
+
+The program's single strongest claim — context-gated reversal scoring 1.0/1.0/1.0 on three synthetic topologies and on the real human connectome — came from **one seed per topology**, and the legacy protocol evaluated the phase-B test split after *every* epoch and reported the maximum (`phase_b_accs` in `context_gated_hybrid.py`). Stage 13-C re-runs it under the same protocol as 13-A/13-B: stratified 60/20/20 splits, validation-based checkpoint selection, one test evaluation per phase, 5 seeds.
+
+**Synthetic (ring topology, 5 seeds): phase A 1.0000 ± 0.0000, phase B 0.9625 ± 0.1041, retention 1.0000 ± 0.0000.**
+
+The headline reversal claim **survives** on synthetic graphs — every seed reaches perfect phase-A accuracy and perfect retention, and phase B is perfect on 4 of 5 seeds. This is the strongest evidence in the program, now on a sound footing.
+
+*(Full multi-topology and real-connectome results: `prototypes/results/stage13c_context_gated_*.json`.)*

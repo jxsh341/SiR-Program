@@ -223,6 +223,11 @@ def run_synthetic(seeds, samples, epochs):
                   f"B={r['phase_B_held_out']:.4f}  "
                   f"retention={r['phase_A_retention_after_B']:.4f}  "
                   f"({time.time()-t0:.0f}s)")
+            # Incremental save so a stalled/killed run keeps completed seeds.
+            results[topo_name] = {'per_seed': list(per_seed), 'summary': summarise(per_seed)}
+            with open(os.path.join(RESULTS_DIR,
+                                   'stage13c_context_gated_synthetic_heldout.json'), 'w') as fh:
+                json.dump(results, fh, indent=2)
         s = summarise(per_seed)
         results[topo_name] = {'per_seed': per_seed, 'summary': s}
         print(f"  {topo_name:<12} A={s['phase_A']['mean']:.4f}±{s['phase_A']['ci95_halfwidth']:.4f}"
@@ -257,6 +262,11 @@ def run_real(seeds, samples, epochs):
               f"B={r['phase_B_held_out']:.4f}  "
               f"retention={r['phase_A_retention_after_B']:.4f}  "
               f"({time.time()-t0:.0f}s)")
+        # Incremental save so a stalled/killed run keeps completed seeds.
+        out = {'per_seed': list(per_seed), 'summary': summarise(per_seed)}
+        with open(os.path.join(RESULTS_DIR,
+                               'stage13c_context_gated_real_heldout.json'), 'w') as fh:
+            json.dump(out, fh, indent=2)
     s = summarise(per_seed)
     print(f"  real         A={s['phase_A']['mean']:.4f}±{s['phase_A']['ci95_halfwidth']:.4f}"
           f"  B={s['phase_B']['mean']:.4f}±{s['phase_B']['ci95_halfwidth']:.4f}"

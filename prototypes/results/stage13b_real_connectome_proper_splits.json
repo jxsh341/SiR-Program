@@ -1,0 +1,401 @@
+{
+  "per_seed": [
+    {
+      "seed": 42,
+      "memory": {
+        "held_out_acc": 0.5,
+        "final_epoch_test_acc": 0.5,
+        "val_acc_at_selection": 0.525,
+        "selected_epoch": 16,
+        "n_train": 120,
+        "n_val": 40,
+        "n_test": 40
+      },
+      "perception": {
+        "held_out_acc": 0.7,
+        "final_epoch_test_acc": 0.6875,
+        "val_acc_at_selection": 0.675,
+        "selected_epoch": 8,
+        "n_train": 240,
+        "n_val": 80,
+        "n_test": 80
+      },
+      "reasoning": {
+        "delay5": {
+          "held_out_acc": 0.55,
+          "final_epoch_test_acc": 0.55,
+          "val_acc_at_selection": 0.55,
+          "selected_epoch": 0,
+          "n_train": 120,
+          "n_val": 40,
+          "n_test": 40
+        },
+        "delay10": {
+          "held_out_acc": 0.55,
+          "final_epoch_test_acc": 0.45,
+          "val_acc_at_selection": 0.55,
+          "selected_epoch": 4,
+          "n_train": 120,
+          "n_val": 40,
+          "n_test": 40
+        }
+      },
+      "adaptation": {
+        "phase_A_held_out": 0.55,
+        "phase_B_held_out": 0.55,
+        "phase_A_retention_after_B": 0.45,
+        "val_A": 0.55,
+        "val_B": 0.55,
+        "selected_epoch_A": 0,
+        "selected_epoch_B": 0,
+        "n_train": 120,
+        "n_val": 40,
+        "n_test": 40
+      },
+      "seconds": 1158.420373916626
+    },
+    {
+      "seed": 43,
+      "memory": {
+        "held_out_acc": 0.55,
+        "final_epoch_test_acc": 0.55,
+        "val_acc_at_selection": 0.55,
+        "selected_epoch": 0,
+        "n_train": 120,
+        "n_val": 40,
+        "n_test": 40
+      },
+      "perception": {
+        "held_out_acc": 0.5875,
+        "final_epoch_test_acc": 0.6,
+        "val_acc_at_selection": 0.55,
+        "selected_epoch": 18,
+        "n_train": 240,
+        "n_val": 80,
+        "n_test": 80
+      },
+      "reasoning": {
+        "delay5": {
+          "held_out_acc": 0.5,
+          "final_epoch_test_acc": 0.5,
+          "val_acc_at_selection": 0.5,
+          "selected_epoch": 0,
+          "n_train": 120,
+          "n_val": 40,
+          "n_test": 40
+        },
+        "delay10": {
+          "held_out_acc": 0.775,
+          "final_epoch_test_acc": 0.5,
+          "val_acc_at_selection": 0.825,
+          "selected_epoch": 2,
+          "n_train": 120,
+          "n_val": 40,
+          "n_test": 40
+        }
+      },
+      "adaptation": {
+        "phase_A_held_out": 0.5,
+        "phase_B_held_out": 0.525,
+        "phase_A_retention_after_B": 0.35,
+        "val_A": 0.525,
+        "val_B": 0.6,
+        "selected_epoch_A": 7,
+        "selected_epoch_B": 14,
+        "n_train": 120,
+        "n_val": 40,
+        "n_test": 40
+      },
+      "seconds": 978.4059917926788
+    },
+    {
+      "seed": 44,
+      "memory": {
+        "held_out_acc": 0.525,
+        "final_epoch_test_acc": 0.525,
+        "val_acc_at_selection": 0.55,
+        "selected_epoch": 0,
+        "n_train": 120,
+        "n_val": 40,
+        "n_test": 40
+      },
+      "perception": {
+        "held_out_acc": 0.5875,
+        "final_epoch_test_acc": 0.575,
+        "val_acc_at_selection": 0.725,
+        "selected_epoch": 22,
+        "n_train": 240,
+        "n_val": 80,
+        "n_test": 80
+      },
+      "reasoning": {
+        "delay5": {
+          "held_out_acc": 0.525,
+          "final_epoch_test_acc": 0.525,
+          "val_acc_at_selection": 0.525,
+          "selected_epoch": 0,
+          "n_train": 120,
+          "n_val": 40,
+          "n_test": 40
+        },
+        "delay10": {
+          "held_out_acc": 0.525,
+          "final_epoch_test_acc": 0.525,
+          "val_acc_at_selection": 0.525,
+          "selected_epoch": 0,
+          "n_train": 120,
+          "n_val": 40,
+          "n_test": 40
+        }
+      },
+      "adaptation": {
+        "phase_A_held_out": 0.5,
+        "phase_B_held_out": 0.5,
+        "phase_A_retention_after_B": 0.5,
+        "val_A": 0.5,
+        "val_B": 0.5,
+        "selected_epoch_A": 0,
+        "selected_epoch_B": 0,
+        "n_train": 120,
+        "n_val": 40,
+        "n_test": 40
+      },
+      "seconds": 995.8351550102234
+    },
+    {
+      "seed": 45,
+      "memory": {
+        "held_out_acc": 0.475,
+        "final_epoch_test_acc": 0.525,
+        "val_acc_at_selection": 0.5,
+        "selected_epoch": 0,
+        "n_train": 120,
+        "n_val": 40,
+        "n_test": 40
+      },
+      "perception": {
+        "held_out_acc": 0.6,
+        "final_epoch_test_acc": 0.6,
+        "val_acc_at_selection": 0.7125,
+        "selected_epoch": 12,
+        "n_train": 240,
+        "n_val": 80,
+        "n_test": 80
+      },
+      "reasoning": {
+        "delay5": {
+          "held_out_acc": 0.525,
+          "final_epoch_test_acc": 0.525,
+          "val_acc_at_selection": 0.525,
+          "selected_epoch": 0,
+          "n_train": 120,
+          "n_val": 40,
+          "n_test": 40
+        },
+        "delay10": {
+          "held_out_acc": 0.525,
+          "final_epoch_test_acc": 0.475,
+          "val_acc_at_selection": 0.525,
+          "selected_epoch": 1,
+          "n_train": 120,
+          "n_val": 40,
+          "n_test": 40
+        }
+      },
+      "adaptation": {
+        "phase_A_held_out": 0.5,
+        "phase_B_held_out": 0.475,
+        "phase_A_retention_after_B": 0.5,
+        "val_A": 0.5,
+        "val_B": 0.5,
+        "selected_epoch_A": 0,
+        "selected_epoch_B": 0,
+        "n_train": 120,
+        "n_val": 40,
+        "n_test": 40
+      },
+      "seconds": 1170.525199174881
+    },
+    {
+      "seed": 46,
+      "memory": {
+        "held_out_acc": 0.55,
+        "final_epoch_test_acc": 0.55,
+        "val_acc_at_selection": 0.55,
+        "selected_epoch": 0,
+        "n_train": 120,
+        "n_val": 40,
+        "n_test": 40
+      },
+      "perception": {
+        "held_out_acc": 0.65,
+        "final_epoch_test_acc": 0.6625,
+        "val_acc_at_selection": 0.6125,
+        "selected_epoch": 23,
+        "n_train": 240,
+        "n_val": 80,
+        "n_test": 80
+      },
+      "reasoning": {
+        "delay5": {
+          "held_out_acc": 1.0,
+          "final_epoch_test_acc": 1.0,
+          "val_acc_at_selection": 1.0,
+          "selected_epoch": 1,
+          "n_train": 120,
+          "n_val": 40,
+          "n_test": 40
+        },
+        "delay10": {
+          "held_out_acc": 0.475,
+          "final_epoch_test_acc": 0.475,
+          "val_acc_at_selection": 0.5,
+          "selected_epoch": 2,
+          "n_train": 120,
+          "n_val": 40,
+          "n_test": 40
+        }
+      },
+      "adaptation": {
+        "phase_A_held_out": 0.5,
+        "phase_B_held_out": 0.5,
+        "phase_A_retention_after_B": 0.5,
+        "val_A": 0.5,
+        "val_B": 0.5,
+        "selected_epoch_A": 0,
+        "selected_epoch_B": 0,
+        "n_train": 120,
+        "n_val": 40,
+        "n_test": 40
+      },
+      "seconds": 4110.199297428131
+    }
+  ],
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "protocol": {
+    "split": "stratified 60/20/20",
+    "selection": "best epoch by validation accuracy",
+    "test_usage": "evaluated exactly once per capacity, on the selected checkpoint",
+    "samples": 200,
+    "epochs": 25,
+    "nodes": 78,
+    "delay": 5,
+    "dataset": "ds007739-main sub-02 DWI connectome"
+  },
+  "summary": {
+    "memory": {
+      "mean": 0.5200000000000001,
+      "ci95_halfwidth": 0.04047329461771761,
+      "std": 0.03259601202601327,
+      "values": [
+        0.5,
+        0.55,
+        0.525,
+        0.475,
+        0.55
+      ],
+      "final_epoch": {
+        "mean": 0.53,
+        "ci95_halfwidth": 0.025971265842089215,
+        "std": 0.02091650066335191,
+        "values": [
+          0.5,
+          0.55,
+          0.525,
+          0.525,
+          0.55
+        ]
+      }
+    },
+    "perception": {
+      "mean": 0.625,
+      "ci95_halfwidth": 0.06110545061708388,
+      "std": 0.0492125492125738,
+      "values": [
+        0.7,
+        0.5875,
+        0.5875,
+        0.6,
+        0.65
+      ],
+      "final_epoch": {
+        "mean": 0.625,
+        "ci95_halfwidth": 0.059101445525248014,
+        "std": 0.047598581911649444,
+        "values": [
+          0.6875,
+          0.6,
+          0.575,
+          0.6,
+          0.6625
+        ]
+      }
+    },
+    "reasoning": {
+      "mean": 0.62,
+      "ci95_halfwidth": 0.2646740135506913,
+      "std": 0.21316073747292205,
+      "values": [
+        0.55,
+        0.5,
+        0.525,
+        0.525,
+        1.0
+      ],
+      "final_epoch": {
+        "mean": 0.62,
+        "ci95_halfwidth": 0.2646740135506913,
+        "std": 0.21316073747292205,
+        "values": [
+          0.55,
+          0.5,
+          0.525,
+          0.525,
+          1.0
+        ]
+      }
+    },
+    "adaptation_phase_A": {
+      "mean": 0.51,
+      "ci95_halfwidth": 0.02776445105197796,
+      "std": 0.022360679774997918,
+      "values": [
+        0.55,
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "adaptation_phase_B": {
+      "mean": 0.51,
+      "ci95_halfwidth": 0.035392869424556835,
+      "std": 0.028504385627478476,
+      "values": [
+        0.55,
+        0.525,
+        0.5,
+        0.475,
+        0.5
+      ]
+    },
+    "adaptation_retention": {
+      "mean": 0.45999999999999996,
+      "ci95_halfwidth": 0.08094658923543517,
+      "std": 0.0651920240520265,
+      "values": [
+        0.45,
+        0.35,
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  }
+}

@@ -240,11 +240,18 @@ These were re-executed or re-checked against their JSON and **hold up**:
 
 ## 6. Open Items (Need a Decision)
 
-1. **Which metric is authoritative?** Options: (a) keep best-epoch as the headline but label it explicitly as an upper bound; (b) re-run Stages 7-C and 9 with a proper train/validation/test split and report held-out accuracy; (c) report both. **Recommendation: (c)**, because (b) invalidates the 0.4639-vs-0.6514 comparison, which is the main evidence for the modular-over-unified conclusion.
-2. **Stage 4 / Stage 6** produce non-discriminative results. They should be re-run with the ablations actually applied and with enough seeds, or explicitly marked as inconclusive.
-3. **`notes/` contains six conflicting "final" reports** (`final_report.md`, `final_report_v2.md`, `final_results.md`, `final_summary.md`, `final_results.md`, `FINAL_COMPLETE_REPORT.md`, plus `experimental_results.md` and `updated_results.md`). They predate Stages 1-12 and contain now-false claims. **Recommendation:** move to `notes/archive/` with a superseded banner, or delete — they will mislead a reviewer.
+1. ~~**Which metric is authoritative?**~~ **→ RESOLVED by Stage 13 (2026-11-04, after this audit).** Open Item 1 was implemented as `prototypes/stage13_proper_splits.py`: stratified 60/20/20 train/val/test, checkpoint selection by validation accuracy, test evaluated exactly once on the selected checkpoint, 5 seeds with fresh data and fresh init, mean ± 95% CI. The leak is provably closed — `prototypes/verify_stage13_protocol.py` (6/6 checks) instruments `eval_split` and asserts the test split is never evaluated during training.
+
+   **Outcome:** of the capacities re-run, only **perception** survives cleanly (0.9700 ± 0.0322 synthetic, 0.6250 ± 0.0611 real). **Memory** does not (0.5350 / 0.5200 vs legacy 0.8125 / 0.6667). **Adaptation** in the Stage 7-C model is at chance with retention below chance. **Reasoning** is bimodal — perfect on some seeds, chance on others (an optimisation bistability). The standalone `context_gated_hybrid.py` reversal architecture **does** survive: phase A 1.0000 ± 0.0000, phase B 0.9625 ± 0.1041, retention 1.0000 ± 0.0000 over 5 seeds.
+
+   **Still open:** Stage 8 (the unified architecture) has **not** been re-run under this protocol, so the modular-vs-unified Cognitive Index comparison (0.6514 vs 0.4639) remains a best-epoch comparison. That is the remaining item before the reviewer's Option A can be called a generalisation result.
+
+2. **Stage 4 / Stage 6** produce non-discriminative results. They should be re-run with the ablations actually applied and with enough seeds, or explicitly marked as inconclusive. *(Marked inconclusive in the main report.)*
+3. **`notes/` contains six conflicting "final" reports** (`final_report.md`, `final_report_v2.md`, `final_results.md`, `final_summary.md`, `final_results.md`, `FINAL_COMPLETE_REPORT.md`, plus `experimental_results.md` and `updated_results.md`). They predate Stages 1-12 and contain now-false claims. **Done:** `notes/README.md` now indexes them and marks each superseded, and lists the specific known issues.
 4. **Empty directories** `configs/`, `experiments/`, `papers/`, `results/` signal planned work that never started. Either populate or remove.
-5. **Generalization result should be added to the main report** (finding §4.5).
+5. **Generalization result added to the main report** (§8 of `HYBRID_ARCHITECTURE_REPORT.md` and §15). **Done.**
+6. **Stage 8 held-out re-run** — the one substantive item left. Same protocol as Stage 13; roughly the same runtime as Stage 13-A.
+7. **Operational note:** three concurrent torch jobs on this 12-core host oversubscribed the CPU badly enough to stall one run to a 3.9% CPU share for 30+ minutes. Cap concurrency at **two** jobs, set `OMP_NUM_THREADS`/`MKL_NUM_THREADS` to 5–6 each, and write results incrementally after every seed so a stall cannot lose completed work. (Incremental saving has now been added to `stage13_proper_splits.py` and `stage13c_context_gated_heldout.py`.)
 
 ---
 
