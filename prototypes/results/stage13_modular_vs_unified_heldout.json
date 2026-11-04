@@ -1,0 +1,57 @@
+{
+  "legacy": {
+    "modular_index": {
+      "memory_score": 0.625,
+      "perception_score": 1,
+      "reasoning_score": 0.75,
+      "adaptation_score": 0.23076923076923084,
+      "aggregate": 0.6514423076923077
+    },
+    "unified_index": {
+      "memory_score": 0.625,
+      "perception_score": 1,
+      "reasoning_score": 0,
+      "adaptation_score": 0.23076923076923084,
+      "aggregate": 0.4639423076923077
+    }
+  },
+  "heldout": {
+    "modular_index": {
+      "memory_score": 0.07000000000000002,
+      "perception_score": 0.9400000000000001,
+      "reasoning_score": 0.44000000000000006,
+      "adaptation_score": 0.050000000000000044,
+      "aggregate": 0.37500000000000006
+    },
+    "unified_index": {
+      "memory_score": 0.09000000000000004,
+      "perception_score": 0.9450000000000001,
+      "reasoning_score": 0.23000000000000004,
+      "adaptation_score": 0.050000000000000044,
+      "aggregate": 0.32875000000000004
+    },
+    "modular_index_mean": 0.375,
+    "modular_index_ci95": 0.16671318899663112,
+    "unified_index_mean": 0.32875000000000004,
+    "unified_index_ci95": 0.12770515730597082,
+    "gap": 0.04624999999999996,
+    "paired_difference_mean": 0.04624999999999999,
+    "paired_difference_ci95": 0.13725161980080422,
+    "modular_wins_seeds": 1,
+    "n_seeds": 5,
+    "per_seed_modular": [
+      0.28125,
+      0.5125,
+      0.275,
+      0.275,
+      0.53125
+    ],
+    "per_seed_unified": [
+      0.28125,
+      0.5125,
+      0.275,
+      0.28750000000000003,
+      0.28750000000000003
+    ]
+  }
+}

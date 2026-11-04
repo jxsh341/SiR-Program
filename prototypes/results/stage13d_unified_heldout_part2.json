@@ -1,0 +1,163 @@
+{
+  "protocol": {
+    "split": "stratified 60/20/20",
+    "selection": "best epoch by validation accuracy",
+    "test_usage": "evaluated exactly once per capacity, on the selected checkpoint",
+    "samples": 200,
+    "epochs": 30,
+    "nodes": 30,
+    "delay": 5,
+    "architecture": "stage8_unified_architecture.UnifiedNeuralArchitecture"
+  },
+  "per_seed": [
+    {
+      "seed": 45,
+      "memory": {
+        "held_out_acc": 0.55,
+        "final_epoch_test_acc": 0.55,
+        "val_acc_at_selection": 0.525,
+        "selected_epoch": 0,
+        "n_train": 120,
+        "n_val": 40,
+        "n_test": 40
+      },
+      "perception": {
+        "held_out_acc": 0.975,
+        "final_epoch_test_acc": 0.9625,
+        "val_acc_at_selection": 0.9625,
+        "selected_epoch": 6,
+        "n_train": 240,
+        "n_val": 80,
+        "n_test": 80
+      },
+      "reasoning": {
+        "held_out_acc": 0.525,
+        "final_epoch_test_acc": 0.525,
+        "val_acc_at_selection": 0.525,
+        "selected_epoch": 0,
+        "n_train": 120,
+        "n_val": 40,
+        "n_test": 40
+      },
+      "adaptation": {
+        "phase_A_held_out": 0.525,
+        "phase_B_held_out": 0.525,
+        "phase_A_retention_after_B": 0.475,
+        "val_A": 0.525,
+        "val_B": 0.525,
+        "selected_epoch_A": 0,
+        "selected_epoch_B": 1,
+        "n_train": 120,
+        "n_val": 40,
+        "n_test": 40
+      },
+      "seconds": 1857.953621149063
+    },
+    {
+      "seed": 46,
+      "memory": {
+        "held_out_acc": 0.55,
+        "final_epoch_test_acc": 0.55,
+        "val_acc_at_selection": 0.55,
+        "selected_epoch": 0,
+        "n_train": 120,
+        "n_val": 40,
+        "n_test": 40
+      },
+      "perception": {
+        "held_out_acc": 0.975,
+        "final_epoch_test_acc": 0.9625,
+        "val_acc_at_selection": 0.9875,
+        "selected_epoch": 10,
+        "n_train": 240,
+        "n_val": 80,
+        "n_test": 80
+      },
+      "reasoning": {
+        "held_out_acc": 0.525,
+        "final_epoch_test_acc": 0.525,
+        "val_acc_at_selection": 0.5,
+        "selected_epoch": 0,
+        "n_train": 120,
+        "n_val": 40,
+        "n_test": 40
+      },
+      "adaptation": {
+        "phase_A_held_out": 0.525,
+        "phase_B_held_out": 0.525,
+        "phase_A_retention_after_B": 0.475,
+        "val_A": 0.525,
+        "val_B": 0.525,
+        "selected_epoch_A": 0,
+        "selected_epoch_B": 0,
+        "n_train": 120,
+        "n_val": 40,
+        "n_test": 40
+      },
+      "seconds": 1989.2284514904022
+    }
+  ],
+  "summary": {
+    "memory": {
+      "mean": 0.55,
+      "ci95_halfwidth": 0.0,
+      "std": 0.0,
+      "values": [
+        0.55,
+        0.55
+      ]
+    },
+    "perception": {
+      "mean": 0.975,
+      "ci95_halfwidth": 0.0,
+      "std": 0.0,
+      "values": [
+        0.975,
+        0.975
+      ]
+    },
+    "reasoning": {
+      "mean": 0.525,
+      "ci95_halfwidth": 0.0,
+      "std": 0.0,
+      "values": [
+        0.525,
+        0.525
+      ]
+    },
+    "adaptation_phase_A": {
+      "mean": 0.525,
+      "ci95_halfwidth": 0.0,
+      "std": 0.0,
+      "values": [
+        0.525,
+        0.525
+      ]
+    },
+    "adaptation_phase_B": {
+      "mean": 0.525,
+      "ci95_halfwidth": 0.0,
+      "std": 0.0,
+      "values": [
+        0.525,
+        0.525
+      ]
+    },
+    "adaptation_retention": {
+      "mean": 0.475,
+      "ci95_halfwidth": 0.0,
+      "std": 0.0,
+      "values": [
+        0.475,
+        0.475
+      ]
+    }
+  },
+  "cognitive_index_heldout": {
+    "memory_score": 0.10000000000000009,
+    "perception_score": 0.95,
+    "reasoning_score": 0.050000000000000044,
+    "adaptation_score": 0.050000000000000044,
+    "aggregate": 0.28750000000000003
+  }
+}

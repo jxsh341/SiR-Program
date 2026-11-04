@@ -105,12 +105,36 @@ def main():
             check(f"13C real {label} = {token} appears in report",
                   token in report, f"not found: {token}")
 
+    # ---- Stage 13-D unified + modular-vs-unified comparison ----
+    cmp_path = os.path.join(RESULTS, 'stage13_modular_vs_unified_heldout.json')
+    if os.path.exists(cmp_path):
+        with open(cmp_path) as f:
+            cmp = json.load(f)
+        h = cmp['heldout']
+        for label, mean, half in [
+            ('modular index', h['modular_index_mean'], h['modular_index_ci95']),
+            ('unified index', h['unified_index_mean'], h['unified_index_ci95']),
+        ]:
+            token = fmt(mean, half)
+            check(f"13D {label} = {token} appears in report",
+                  token in report, f"not found: {token}")
+        for label, mean, half in [
+            ('paired gap', h['paired_difference_mean'], h['paired_difference_ci95']),
+        ]:
+            token = fmt(mean, half)
+            check(f"13D {label} = {token} appears in report",
+                  token in report, f"not found: {token}")
+
+        # The report must NOT still present the legacy gap as if it survived.
+        check("report states the legacy modular-over-unified gap is superseded",
+              'Superseded by §16' in report or 'does not survive' in report,
+              "supersession note missing")
+        check("report no longer claims modular beats unified unqualified",
+              'Modular integration (Option A) outperforms unified architecture' in report
+              and 'Superseded by §16' in report,
+              "unqualified claim without a supersession marker")
+
     # ---- Stale claims that must NOT be present any more ----
-    stale = {
-        '0.8125 (legacy memory best, if presented as held-out)': None,
-    }
-    # The report must still carry the legacy figures in the comparison tables,
-    # so instead assert that the superseded 13-C figure is gone.
     check("superseded 13-C figure 0.9625 ± 0.1041 removed from report",
           '0.9625 ± 0.1041' not in report,
           "stale with-shuffle figure still present")

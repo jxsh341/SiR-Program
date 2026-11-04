@@ -127,7 +127,7 @@ Stages 1-6 are scaffolding and exploratory work; the load-bearing results are th
 
 **Conclusion:** Modular integration (Option A) outperforms unified architecture (Option B) on reasoning and adaptation.
 
-*Caveat:* both indices are best-epoch statistics computed the same way, so the comparison is internally consistent — but neither is a held-out generalisation score, and Stage 8's own report records that adaptation **does** show forgetting (retention drops 0.6250 → 0.3750). See `AUDIT_REPORT.md` §4.1.
+> ⚠️ **Superseded by §16.** This conclusion is computed from best-epoch scores on the evaluation split. Under a paired held-out protocol the gap collapses from +0.1875 to +0.0462 ± 0.1373 (CI spans zero, 3 ties / 1 loss / 1 win across 5 seeds) — the two architectures are **statistically indistinguishable**. The legacy gap came entirely from the reasoning column, where the modular run got one lucky seed (best-epoch 0.8750) and the unified run got one unlucky seed (0.5000). See `AUDIT_REPORT.md` §4.1 and §16.3.
 
 ---
 
@@ -328,9 +328,9 @@ The Icarus + ALS hybrid is **feasible**. After the Stage 13 held-out validation 
 **Not demonstrated under held-out evaluation:**
 - **Long-delay working memory** — 0.5350 ± 0.0416 synthetic, 0.5200 ± 0.0405 real (legacy 0.8125 was a best-epoch artefact; the converged model was at 0.1875).
 - **Adaptation in the Stage 7-C model** — at chance held-out, with retention *below* chance. (The separate `context_gated_hybrid.py` architecture does hold up — see above.)
-- **The Cognitive Index comparison (0.6514 modular vs 0.4639 unified)** — still a best-epoch comparison, because Stage 8 has not been re-run under the held-out protocol.
+- **The modular-over-unified conclusion** — the legacy gap of +0.1875 shrinks to **+0.0462 ± 0.1373** under a paired held-out protocol (3 ties, 1 loss, 1 win across 5 seeds). The CI spans zero: the two architectures are **statistically indistinguishable** (§16). The legacy gap came entirely from one lucky seed's best-epoch reasoning score in the modular run versus one unlucky seed's in the unified run.
 
-**Architectural philosophy (still supported):** Modular integration with architectural separation outperforms end-to-end unification — *pending the Stage 8 held-out re-run.* Spatial intelligence doesn't have to be temporal intelligence. Memory doesn't have to be implemented through the same mechanism as perception — different types of memory (continuous vs discrete) require different mechanisms, and a hybrid that combines them (LMU + discrete buffer) outperforms either alone for their respective tasks. However, combining components doesn't help every task: dual-memory helps discrete item memory (2-Back: d'=4.48) but hurts continuous signal memory (long-delay: 0.8125→0.4375). Components must be matched to task demands.
+**Architectural philosophy (revised by the held-out data):** The modular-over-unified preference was the program's headline architectural claim, and it does not survive a proper generalisation measurement — not because unified wins, but because **both** architectures are at chance on memory and adaptation and both solve perception, so the comparison never had the discriminating power to separate them. What the held-out evidence *does* support: (a) spatial intelligence doesn't have to be temporal intelligence — the context-gated reversal architecture solves reversal perfectly on 15/15 synthetic runs while the same architecture falls *below* chance on XOR and long-delay (§15.5); (b) different types of memory need different mechanisms — the discrete buffer solves 2-back (d'=4.48) while the LMU-only model does not (d'=0.00), and combining them hurts continuous-signal recall (0.8125→0.4375); (c) an architecture specialised for switching between contradictory mappings can achieve zero forgetting, which is the one capability demonstrated robustly across seeds and topologies. The general principle that components must be matched to task demands stands; the claim that modular *beats* unified does not.
 
 **Methodological note:** every score in this report is a best-epoch statistic on the evaluation split unless explicitly marked as held-out. `AUDIT_REPORT.md` §4 and §15 document the difference, and `prototypes/verify_stage13_protocol.py` proves the held-out protocol does not leak.
 
@@ -442,3 +442,51 @@ The headline reversal claim **survives**. On all three synthetic topologies, eve
 *Two protocol notes on this result:* (1) Stage 13-C keeps the legacy training loop **byte-identical** to `context_gated_hybrid.py` — including its fixed (unshuffled) training order — because 13-C is a re-test of the legacy claim under a better *evaluation* protocol, not a training change. An earlier draft shuffled the training order each epoch; that made results depend on the unseeded global NumPy RNG state and was reverted. (2) The legacy protocol evaluated the phase-B test split after *every* epoch and reported the maximum (`phase_b_accs`), which is the same selection leak found elsewhere — so the legacy 1.0/1.0/1.0 and the held-out 1.0/1.0/1.0 are not the same statistic, and the held-out one is the one to trust.
 
 *(Full results: `prototypes/results/stage13c_context_gated_*.json`.)*
+
+---
+
+## 16. Stage 13-D: Modular vs Unified, Held-Out
+
+Stage 13-A re-ran the **modular** architecture (Stage 7-C). Stage 13-D re-ran the **unified** architecture (Stage 8) under the identical protocol, and — crucially — the two stages use **byte-identical data generators** (verified by diffing `generate_memory_data`, `generate_perception_data`, `generate_reasoning_data` and `generate_adaptation_data` across the two modules). The comparison is therefore properly *paired*: same data, same seeds, same protocol, different architecture.
+
+### 16.1 The Cognitive Index, both ways
+
+| Architecture | Memory | Perception | Reasoning | Adaptation | Cognitive Index |
+|---|---|---|---|---|---|
+| **Legacy** — modular (Stage 7-C) | 0.6250 | 1.0000 | 0.7500 | 0.2308 | **0.6514** |
+| **Legacy** — unified (Stage 8) | 0.6250 | 1.0000 | 0.0000 | 0.2308 | **0.4639** |
+| | | | | | legacy gap **+0.1875** |
+| **Held-out** — modular (Stage 13-A) | 0.0700 | 0.9400 | 0.4400 | 0.0500 | **0.3750 ± 0.1667** |
+| **Held-out** — unified (Stage 13-D) | 0.0900 | 0.9450 | 0.2300 | 0.0500 | **0.3288 ± 0.1277** |
+| | | | | | held-out gap **+0.0462** |
+
+**Paired per-seed difference: +0.0462 ± 0.1373 — the 95% CI spans zero.** Across the 5 paired seeds: 3 exact ties, 1 loss for modular (seed 45, −0.0125), 1 win (seed 46, +0.2437).
+
+### 16.2 Per-capacity held-out means
+
+| Capacity | Modular | Unified | Difference |
+|---|---|---|---|
+| Memory | 0.5350 | 0.5450 | −0.0100 |
+| Perception | 0.9700 | 0.9725 | −0.0025 |
+| Reasoning (delay 5) | 0.7200 | 0.6150 | +0.1050 |
+| Adaptation phase A | 0.5250 | 0.5250 | +0.0000 |
+| Adaptation phase B | 0.5250 | 0.5250 | +0.0000 |
+| Adaptation retention | 0.4750 | 0.4750 | +0.0000 |
+
+The two architectures produce **identical held-out accuracy on memory (5/5 seeds), adaptation (5/5), perception (4/5) and reasoning (4/5)** — they differ on exactly one capacity in one seed each.
+
+### 16.3 What this means for the program's central conclusion
+
+**The "modular beats unified" conclusion does not survive held-out evaluation.** The legacy +0.1875 gap was produced entirely by the *reasoning* column: the modular architecture's best-epoch reasoning accuracy was 0.8750 on one lucky seed and the unified architecture's was 0.5000 on one unlucky seed. Under a paired held-out protocol the gap shrinks to +0.0462 with a CI that includes zero, and modular does not even win most seeds.
+
+This is not a case of unified beating modular either. Both architectures are **at chance on memory** (0.5350 vs 0.5450) and **at chance with below-chance retention on adaptation** (0.5250 / 0.4750). Both solve perception (0.9700 vs 0.9725). Reasoning is seed-dependent for both. The honest conclusion is:
+
+> **On the evidence available, the modular and unified architectures are statistically indistinguishable.** The reviewer's Option A recommendation is not supported by a generalisation measurement — not because unified wins, but because neither architecture demonstrates the memory or adaptation capability that the comparison was supposed to discriminate.
+
+The legacy comparison was not merely optimistic about the magnitude of the gap; it was optimistic about its *existence*. Both the +0.1875 gap and the 0.4639-vs-0.6514 index were computed from best-epoch scores on the evaluation split, and those scores came from single seeds.
+
+### 16.4 Reproducibility note
+
+Stage 13-D was run at `OMP_NUM_THREADS=1` after a multi-threaded run stalled to <8% CPU with the machine otherwise idle — the unified architecture executes tens of thousands of tiny (30-node, hidden_dim=64) tensor ops, so OpenMP barrier overhead dominates. Thread count does not change the results: seed 42 reproduced **exactly** (memory 0.5750, perception 0.9375, reasoning 0.5500, adaptation 0.5000/0.5000/0.5000) across 5-thread and 1-thread runs.
+
+*(Results: `prototypes/results/stage13d_unified_heldout_part*.json`, `prototypes/results/stage13_modular_vs_unified_heldout.json`.)*
