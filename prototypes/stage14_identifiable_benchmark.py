@@ -725,6 +725,47 @@ TASKS = {
 MODELS = {'mean': MeanPoolModel, 'positional': PositionalModel}
 
 
+def compute_gate(task_name, readout_name, model_cls, args, seed):
+    """Full identifiability verdict for one (task, readout) pair.
+
+    Combines the structural check (does the label depend on node identity?)
+    with the representation probe (does the model expose it?), and applies
+    the architectural requirement:
+
+      - a task whose label depends on node identity is only identifiable if
+        the architecture HAS a node-identity mechanism;
+      - a task whose label does not is identifiable if the probe beats the
+        split's majority-class baseline.
+
+    Shared by the --gate and --run paths so they can never disagree.
+    """
+    gen = TASKS[task_name]
+    feat, tgt, A = gen(args.num_nodes, args.samples, args.delay,
+                       seed=1000 + seed)
+    edge = A.nonzero().t().contiguous()
+    st = structural_task_check(task_name, feat, tgt, edge, args.num_nodes,
+                                seed=seed)
+    gl = build_graph_lists(feat, edge)
+    torch.manual_seed(seed)
+    model = model_cls(node_feat_dim=4, hidden_dim=64, order=8,
+                      num_nodes=args.num_nodes, seed=seed)
+    g = probe_identifiability(model, gl, tgt, seed)
+    g['structural'] = st
+
+    model_has_identity = getattr(model, 'has_node_identity', False)
+    if st['requires_node_identity']:
+        if model_has_identity:
+            g['structural_verdict'] = 'IDENTIFIABLE (needs learned node identity)'
+            g['identifiable'] = True
+        else:
+            g['structural_verdict'] = 'UNIDENTIFIABLE (no node-identity mechanism)'
+            g['identifiable'] = False
+    else:
+        g['structural_verdict'] = ('IDENTIFIABLE' if g['identifiable']
+                                   else 'UNIDENTIFIABLE (probe at baseline)')
+    return g
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--gate', action='store_true', help='identifiability gate only')
@@ -734,10 +775,17 @@ def main():
     ap.add_argument('--epochs', type=int, default=25)
     ap.add_argument('--num-nodes', type=int, default=30)
     ap.add_argument('--delay', type=int, default=5)
+    ap.add_argument('--only', type=str, default=None,
+                    help='comma-separated task|readout pairs to run, e.g. '
+                         '"position-recall|positional". Default: all.')
     args = ap.parse_args()
 
     if not args.gate and not args.run:
         args.gate = args.run = True
+
+    only = None
+    if args.only:
+        only = set(s.strip() for s in args.only.split(',') if s.strip())
 
     seeds = list(range(42, 42 + args.seeds))
     out_path = os.path.join(RESULTS_DIR, 'stage14_identifiable_benchmark.json')
@@ -747,8 +795,23 @@ def main():
     print("=" * 78)
     print(f"  nodes={args.num_nodes} delay={args.delay} samples={args.samples} "
           f"epochs={args.epochs} seeds={seeds}")
+    if only:
+        print(f"  running only: {sorted(only)}")
 
+    # merge with any existing results so a partial run never discards
+    # completed work from a previous invocation
     results = {'config': vars(args), 'gate': {}, 'heldout': {}}
+    if os.path.exists(out_path):
+        try:
+            with open(out_path, encoding='utf-8') as f:
+                prev = json.load(f)
+            results['gate'].update(prev.get('gate', {}))
+            results['heldout'].update(prev.get('heldout', {}))
+            if prev.get('structural'):
+                results['structural'] = prev['structural']
+            print(f"  merged previous results: {len(results['heldout'])} held-out entries")
+        except Exception:
+            pass
 
     # ---------------- GATE ----------------
     if args.gate:
@@ -776,32 +839,12 @@ def main():
               f"{'lift':<10}{'verdict'}")
         for task_name, gen in TASKS.items():
             for readout_name, model_cls in MODELS.items():
+                key = f'{task_name}|{readout_name}'
+                if only and key not in only:
+                    continue
                 seed = seeds[0]
-                feat, tgt, A = gen(args.num_nodes, args.samples, args.delay,
-                                   seed=1000 + seed)
-                edge = A.nonzero().t().contiguous()
-                gl = build_graph_lists(feat, edge)
-                torch.manual_seed(seed)
-                model = model_cls(node_feat_dim=4, hidden_dim=64, order=8,
-                                  num_nodes=args.num_nodes, seed=seed)
-                g = probe_identifiability(model, gl, tgt, seed)
-                st = structural[task_name]
-                # Combined verdict:
-                #  - if the task needs node identity, the architecture must
-                #    HAVE a node-identity mechanism (else structurally dead)
-                #  - the probe then measures how much of it is exposed at init
-                model_has_identity = getattr(model, 'has_node_identity', False)
-                if st['requires_node_identity']:
-                    if model_has_identity:
-                        g['structural_verdict'] = 'IDENTIFIABLE (needs learned node identity)'
-                        g['identifiable'] = True
-                    else:
-                        g['structural_verdict'] = 'UNIDENTIFIABLE (no node-identity mechanism)'
-                        g['identifiable'] = False
-                else:
-                    g['structural_verdict'] = ('IDENTIFIABLE' if g['identifiable']
-                                               else 'UNIDENTIFIABLE (probe at baseline)')
-                results['gate'][f'{task_name}|{readout_name}'] = g
+                g = compute_gate(task_name, readout_name, model_cls, args, seed)
+                results['gate'][key] = g
                 print(f"  {task_name:<20}{readout_name:<14}{g['probe_acc']:<10.4f}"
                       f"{g['majority']:<11.4f}{g['lift_over_majority']:<+10.4f}"
                       f"{g['structural_verdict']}")
@@ -813,17 +856,17 @@ def main():
         for task_name, gen in TASKS.items():
             for readout_name, model_cls in MODELS.items():
                 key = f'{task_name}|{readout_name}'
+                if only and key not in only:
+                    continue
                 gate = results.get('gate', {}).get(key)
-                if gate is None:
-                    # compute the gate for this combination
-                    feat, tgt, A = gen(args.num_nodes, args.samples, args.delay,
-                                       seed=1000 + seeds[0])
-                    edge = A.nonzero().t().contiguous()
-                    gl = build_graph_lists(feat, edge)
-                    torch.manual_seed(seeds[0])
-                    m = model_cls(node_feat_dim=4, hidden_dim=64, order=8,
-                                  num_nodes=args.num_nodes, seed=seeds[0])
-                    gate = probe_identifiability(m, gl, tgt, seeds[0])
+                if gate is None or 'structural_verdict' not in gate:
+                    # Use the SAME gate helper as the --gate path, so the two
+                    # can never disagree. (An earlier version recomputed the
+                    # raw probe here and silently dropped the structural
+                    # override, which wrongly skipped position-recall under
+                    # the positional readout.)
+                    gate = compute_gate(task_name, readout_name, model_cls,
+                                         args, seeds[0])
                     results['gate'][key] = gate
 
                 print("\n" + "-" * 78)
