@@ -322,14 +322,15 @@ The Icarus + ALS hybrid is **feasible**. After the Stage 13 held-out validation 
 **Demonstrated under held-out evaluation (5 seeds, 95% CI):**
 1. **Perception (hub detection)** — 0.9700 ± 0.0322 synthetic, 0.6250 ± 0.0611 real connectome. *The one capacity that survives cleanly, and it improves on the real connectome.*
 2. **Context-gated reversal learning** — phase A 1.0000 ± 0.0000, phase B 1.0000 ± 0.0000, retention 1.0000 ± 0.0000 on synthetic ring (5/5 seeds perfect); 0.9437 ± 0.1562 / 0.9375 ± 0.1735 / 0.9437 ± 0.1562 on the real connectome (4/5 seeds perfect). *The program's strongest claim, now on a sound footing.*
-3. **Working memory (identity-recall, Stage 14)** — 1.0000 ± 0.0000 on 5/5 seeds, against majority baselines of 0.5000–0.6000. *The old "memory" result was 0.5350 because the task asked about cue POSITION, which a mean-pooled encoder provably cannot represent. The corrected task asks about cue IDENTITY and the existing architecture solves it perfectly — the fix was to the benchmark, not the model (§18.5).*
-4. **2-Back discrete working memory** — 0.9569, d'=4.4822 (LMU + differentiable discrete buffer). *Reproduced on re-run; not re-run under the 13 protocol.*
-5. **Multi-cue XOR** — solved *perfectly* on some seeds (1.0000) and *not at all* on others (≈0.525). An optimisation bistability, not a general capability. The gate confirms the task is identifiable (probe 1.0000), so the failures are real optimisation failures.
+3. **Working memory (identity-recall, Stage 14)** — 1.0000 ± 0.0000 on 5/5 seeds, against majority baselines of 0.5400 ± 0.0471. *The old "memory" result was 0.5350 because the task asked about cue POSITION, which a mean-pooled encoder provably cannot represent. The corrected task asks about cue IDENTITY and the existing architecture solves it perfectly — the fix was to the benchmark, not the model (§18.5).*
+4. **Context-dependent adaptation (contextual-recall, Stage 14)** — 1.0000 ± 0.0000 on 5/5 seeds, against a 0.5250 ± 0.0310 baseline. *The old "adaptation" task was ill-posed: phase A and phase B had bit-identical inputs with exactly opposite labels. The corrected task gives the phases a real context channel, and the phases are separable by construction (§18.2, §18.5).*
+5. **2-Back discrete working memory** — 0.9569, d'=4.4822 (LMU + differentiable discrete buffer). *Reproduced on re-run; not re-run under the 13 protocol.*
+6. **Multi-cue XOR** — solved *perfectly* on some seeds (1.0000) and *not at all* on others (≈0.525). An optimisation bistability, not a general capability. The gate confirms the task is identifiable (probe 1.0000), so the failures are real optimisation failures.
 
 **Not demonstrated under held-out evaluation:**
-- **The legacy memory task (position-recall)** — not "failed to learn": **provably unsolvable** in a permutation-invariant encoder. Rotating the cue by N/2 changes the representation by 1.19e-07 while flipping the label on 100% of samples (§17.3). A `positional` readout with a learned node-identity embedding is the architectural answer, and Stage 14 provides it.
-- **The legacy adaptation task** — **ill-posed**: phase A and phase B had bit-identical inputs with exactly opposite labels, so no deterministic model could fit it (§18.2). The capability itself is demonstrated by the context-gated architecture on a task whose phases are genuinely discriminable.
-- **The modular-over-unified conclusion** — inconclusive for a stronger reason than a wide CI: on **19 of 30 cells both architectures simply equal the majority-class baseline**, so they are the *same trivial predictor*. Their agreement was never evidence of architectural equivalence (§17.2).
+- **Position memory (the legacy memory task)** — not "failed to learn": **provably unsolvable** in a permutation-invariant encoder. Rotating the cue by N/2 changes the representation by 1.19e-07 while flipping the label on 100% of samples (§17.3). With a `positional` readout the task becomes *representable* and is solved outright on 2 of 5 seeds (1.0000, 1.0000) while the other 3 never escape initialisation — the same optimisation bistability as XOR (§18.5).
+- **The legacy adaptation task** — **ill-posed**: phase A and phase B had bit-identical inputs with exactly opposite labels, so no deterministic model could fit it (§18.2). The capability itself is demonstrated by the context-gated architecture (1.0/1.0/1.0, 15/15 synthetic runs) and by `contextual-recall` (1.0000 ± 0.0000).
+- **The modular-over-unified conclusion** — inconclusive for a stronger reason than a wide CI: on **19 of 30 cells both architectures simply equal the majority-class baseline**, so they are the *same trivial predictor*. Their agreement was never evidence of architectural equivalence (§17.2). It needs re-running on the Stage 14 benchmark, where both architectures have tasks they can actually solve.
 
 **Methodological finding that supersedes the above:** "chance = 0.50" was the wrong baseline for every capacity. The test splits are small (40 samples) and imbalanced — memory's majority-class rate is **0.5750**, which is exactly the reported seed-42 memory accuracy. Every capacity must now be scored against its own majority-class baseline, and the held-out CI must exclude it (§17). **Stage 14 adds the missing gate:** every task is now checked for *identifiability* before training — structurally (does the label depend on node identity?) and empirically (does the architecture's own representation expose it?) — so a broken benchmark can no longer produce a plausible-looking number (§18.1).
 
@@ -665,29 +666,62 @@ And the phase check:
 | context_gated reversal | probe separates phases at 1.0000 | OK |
 | contextual-recall (new) | probe separates phases at 1.0000 | OK |
 
-### 18.5 The result: the memory capacity *is* demonstrated
+### 18.5 The result: the memory and adaptation capacities *are* demonstrated
 
-**identity-recall, held-out: 1.0000 ± 0.0000 on all 5 seeds, with both readouts** — against majority-class baselines of 0.5000, 0.5500, 0.5250, 0.6000 and 0.5250.
+Stage 14, 5 seeds, held-out, scored against each split's own majority-class baseline:
 
-This is the resolution. The program **does** have a working memory capability; the old benchmark simply asked a question the architecture could not hear. The fix was to the *benchmark*, not the architecture: the existing GNN+LMU encoder already had the capability, and the legacy 0.8125 was a best-epoch artefact on top of an impossible task.
+| task | readout | held-out (95% CI) | majority baseline | verdict |
+|---|---|---|---|---|
+| identity-recall | mean | **1.0000 ± 0.0000** | 0.5400 ± 0.0471 | ABOVE baseline |
+| identity-recall | positional | **1.0000 ± 0.0000** | 0.5400 ± 0.0471 | ABOVE baseline |
+| contextual-recall | positional | **1.0000 ± 0.0000** | 0.5250 ± 0.0310 | ABOVE baseline |
+| contextual-recall | mean | — | 0.5000 | UNIDENTIFIABLE (probe 0.3750) |
+| position-recall | mean | — | 0.5750 | UNIDENTIFIABLE (no node-identity mechanism) |
+| position-recall | positional | 0.7250 ± 0.3135 | 0.5350 ± 0.0416 | **bimodal** (2/5 seeds solve it) |
 
-The contextual task exposes a genuine architectural difference:
+Per seed:
+
+| task | readout | s42 | s43 | s44 | s45 | s46 |
+|---|---|---|---|---|---|---|
+| identity-recall | mean | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 1.0000 |
+| identity-recall | positional | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 1.0000 |
+| contextual-recall | positional | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 1.0000 |
+| position-recall | positional | 0.5750 | **1.0000** | 0.5000 | 0.5500 | **1.0000** |
+
+This is the resolution. The program **does** have working memory and adaptation capabilities; the old benchmarks simply asked questions the architectures could not hear. The fix was to the *benchmark*, not the architecture: the existing GNN+LMU encoder already had the capability, and the legacy 0.8125 was a best-epoch artefact on top of an impossible task.
+
+**The three distinctions the gate makes, all real and all different:**
+
+| | meaning | example |
+|---|---|---|
+| **unidentifiable** | the label is not a function of the representation — no training can help | legacy memory task under a mean-pooled encoder |
+| **ill-posed** | the task contradicts itself — identical inputs, opposite labels | legacy adaptation task |
+| **bimodal** | the label *is* expressible, but optimisation either escapes initialisation immediately or not at all | position-recall under the positional readout |
+
+`position-recall` is the third case, and it is the same pattern the legacy XOR task showed. Seeds 43 and 46 solve it perfectly (validation reaches 1.0000 at epochs 9 and 23); seeds 42, 44 and 45 never improve on validation at all, so the selected checkpoint is the initialisation (`val @ep0`) and the held-out score is the baseline. The wide CI (0.7250 ± 0.3135) is the arithmetic consequence of that bimodality, not noise — the mean is not a meaningful description of this task and the per-seed values are the result.
+
+Getting there required the readout change described in §18.6: with a plain **sum** over per-node logits, all five seeds stayed at the baseline (the 29 non-cue nodes swamp the cue's evidence). With a **softmax attention** over a per-node cue detector, the model can route the answer through the cue node — and 2 of 5 seeds then solve the task outright. That the other 3 seeds still fail is an optimisation-bistability result, not a representation result: the structural gate confirms the architecture *can* express the label.
+
+### 18.6 A genuine architectural finding
+
+The contextual task separates the two readouts cleanly:
 
 | readout | probe | verdict |
 |---|---|---|
 | mean | 0.3750 | **NOT identifiable** |
-| positional | 1.0000 | IDENTIFIABLE |
+| positional | 1.0000 | IDENTIFIABLE, and held-out 1.0000 ± 0.0000 |
 
-Mechanism: the context signal enters at *every* timestep and swamps the decayed cue bit in the LMU, so only the per-node path (max over time) preserves it. This is a real finding about where contextual information must be routed — not an artefact of the task.
+Mechanism: the context signal enters at *every* timestep and swamps the decayed cue bit in the LMU, so only the per-node path (max over time) preserves it. This is a real finding about **where contextual information must be routed** — not an artefact of the task. It also explains the legacy adaptation null result: the Stage 7-C architecture routed everything through the LMU, which is precisely the wrong place for a signal that is present at every timestep.
 
-### 18.6 What this means for the program
+### 18.7 What this means for the program
 
 The picture is now coherent:
 
 - **Memory** — demonstrated, 1.0000 ± 0.0000 on an identifiable task. Previously "not demonstrated" only because the task was broken.
+- **Adaptation** — demonstrated, 1.0000 ± 0.0000 on `contextual-recall`, whose phases are separable by construction, plus the context-gated architecture's 1.0/1.0/1.0 on 15/15 synthetic reversal runs.
 - **Perception** — demonstrated, 0.9700 ± 0.0322 synthetic / 0.6250 ± 0.0611 real, on a task the gate confirms is identifiable.
 - **Reasoning** — genuinely bimodal: the gate confirms the task is identifiable (probe 1.0000), so the failures are real optimisation failures, not measurement failures.
-- **Adaptation** — the Stage 7-C/9 implementation was measuring an ill-posed task. The *capability* is demonstrated by the context-gated architecture (1.0/1.0/1.0, 15/15 synthetic runs) whose phases are genuinely discriminable; `contextual-recall` now measures it in a task whose phases are separable by construction.
-- **Modular vs unified** — still inconclusive, and now for a well-understood reason: the benchmark's two discriminating capacities were broken.
+- **Position memory** — representable but not yet learned; an optimisation problem, now correctly labelled as one.
+- **Modular vs unified** — still inconclusive, and now for a well-understood reason: the benchmark's two discriminating capacities were broken. It needs re-running on the Stage 14 benchmark, where both architectures have tasks they can actually solve.
 
 *(Scripts: `prototypes/stage14_identifiable_benchmark.py`, `prototypes/audit_all_task_identifiability.py`, `tests/test_identifiability.py` (16 tests).)*

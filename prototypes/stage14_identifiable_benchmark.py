@@ -418,6 +418,7 @@ class PositionalModel(nn.Module):
         nn.init.normal_(self.node_identity, std=0.1)
         self.lmu = S7C_LMUCell(hidden_dim, hidden_dim, order=order, seed=seed)
         self.node_scorer = nn.Linear(hidden_dim, 2)      # per-node CLASS LOGITS
+        self.node_detect = nn.Linear(hidden_dim, 1)      # per-node CUE DETECTOR
         # NONLINEAR readout (one hidden layer). Required for any label that
         # is a nonlinear function of the representation - e.g. an XOR of a
         # cue bit and a context bit, which no linear readout can express.
@@ -439,16 +440,24 @@ class PositionalModel(nn.Module):
         if memory is None:
             memory = self.init_memory(graph_list[0].node_features.size(0))
         best = None
+        graph_repr = None
         for g in graph_list:
             h = self.gnn(g.node_features, g.edge_index)
             h = h + self.node_identity.unsqueeze(0)      # node identity added
             node_logits = self.node_scorer(h)             # (B, N, 2)
-            best = node_logits if best is None else torch.maximum(best, node_logits)
+            # ATTENTION over nodes, not a plain sum. With a single cue, a
+            # plain SUM lets the 29 non-cue nodes swamp the cue's evidence -
+            # measured: the sum readout stayed at the baseline on
+            # position-recall. A softmax attention over the per-node
+            # detection scores lets the model route the answer through the
+            # cue node, which is where the position information lives.
+            detect = self.node_detect(h)                  # (B, N, 1)
+            attn = torch.softmax(detect, dim=1)           # (B, N, 1)
+            pooled = (attn * node_logits).sum(dim=1)      # (B, 2)
+            best = pooled if best is None else torch.maximum(best, pooled)
             graph_repr = h.mean(dim=1)
             memory, lmu_out = self.lmu(graph_repr, memory)
-        # SUM per-node class logits over nodes - keeps which nodes fired
-        pooled_logits = best.sum(dim=1)                   # (B, 2)
-        return torch.cat([graph_repr, memory, pooled_logits], dim=-1)
+        return torch.cat([graph_repr, memory, best], dim=-1)
 
     def forward(self, graph_list, memory=None):
         combined = self.representation(graph_list, memory)

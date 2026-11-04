@@ -6,7 +6,8 @@
     "samples": 200,
     "epochs": 25,
     "num_nodes": 30,
-    "delay": 5
+    "delay": 5,
+    "only": "position-recall|positional"
   },
   "gate": {
     "identity-recall|mean": {
@@ -54,8 +55,16 @@
         17,
         23
       ],
-      "identifiable": false,
-      "lift_over_majority": 0.0
+      "identifiable": true,
+      "lift_over_majority": 0.0,
+      "structural": {
+        "label_source": "cue node INDEX (which half of the ring)",
+        "permutation_invariant": false,
+        "fraction_label_changes_under_permutation": 0.445,
+        "requires_node_identity": true,
+        "label_recomputes_from_features": true
+      },
+      "structural_verdict": "IDENTIFIABLE (needs learned node identity)"
     },
     "contextual-recall|mean": {
       "probe_acc": 0.375,
@@ -273,7 +282,7 @@
       }
     },
     "position-recall|positional": {
-      "status": "UNIDENTIFIABLE",
+      "status": "OK",
       "gate": {
         "probe_acc": 0.575,
         "linear_probe_acc": 0.575,
@@ -283,9 +292,89 @@
           17,
           23
         ],
-        "identifiable": false,
-        "lift_over_majority": 0.0
-      }
+        "identifiable": true,
+        "lift_over_majority": 0.0,
+        "structural": {
+          "label_source": "cue node INDEX (which half of the ring)",
+          "permutation_invariant": false,
+          "fraction_label_changes_under_permutation": 0.445,
+          "requires_node_identity": true,
+          "label_recomputes_from_features": true
+        },
+        "structural_verdict": "IDENTIFIABLE (needs learned node identity)"
+      },
+      "heldout_mean": 0.725,
+      "heldout_ci95": 0.31350479204113296,
+      "majority_mean": 0.5349999999999999,
+      "majority_ci95": 0.04164667657796689,
+      "verdict": "indistinguishable",
+      "per_seed": [
+        {
+          "seed": 42,
+          "held_out_acc": 0.575,
+          "final_epoch_acc": 0.575,
+          "majority": 0.575,
+          "test_class_counts": [
+            17,
+            23
+          ],
+          "val_acc": 0.6,
+          "selected_epoch": 0,
+          "seconds": 277.19722390174866
+        },
+        {
+          "seed": 43,
+          "held_out_acc": 1.0,
+          "final_epoch_acc": 0.95,
+          "majority": 0.5,
+          "test_class_counts": [
+            20,
+            20
+          ],
+          "val_acc": 1.0,
+          "selected_epoch": 9,
+          "seconds": 218.57364773750305
+        },
+        {
+          "seed": 44,
+          "held_out_acc": 0.5,
+          "final_epoch_acc": 0.5,
+          "majority": 0.5,
+          "test_class_counts": [
+            20,
+            20
+          ],
+          "val_acc": 0.5,
+          "selected_epoch": 0,
+          "seconds": 324.319011926651
+        },
+        {
+          "seed": 45,
+          "held_out_acc": 0.55,
+          "final_epoch_acc": 0.55,
+          "majority": 0.55,
+          "test_class_counts": [
+            18,
+            22
+          ],
+          "val_acc": 0.525,
+          "selected_epoch": 0,
+          "seconds": 319.3130621910095
+        },
+        {
+          "seed": 46,
+          "held_out_acc": 1.0,
+          "final_epoch_acc": 1.0,
+          "majority": 0.55,
+          "test_class_counts": [
+            18,
+            22
+          ],
+          "val_acc": 1.0,
+          "selected_epoch": 23,
+          "seconds": 175.74212765693665
+        }
+      ]
     },
     "contextual-recall|mean": {
       "status": "UNIDENTIFIABLE",
