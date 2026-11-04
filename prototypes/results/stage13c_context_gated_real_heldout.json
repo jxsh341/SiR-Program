@@ -1,0 +1,42 @@
+{
+  "per_seed": [
+    {
+      "phase_A_held_out": 0.71875,
+      "phase_B_held_out": 1.0,
+      "phase_A_retention_after_B": 0.71875,
+      "val_A": 0.75,
+      "val_B": 1.0,
+      "selected_epoch_A": 21,
+      "selected_epoch_B": 22,
+      "n_train": 96,
+      "n_val": 32,
+      "n_test": 32
+    }
+  ],
+  "summary": {
+    "phase_A": {
+      "mean": 0.71875,
+      "ci95_halfwidth": 0.0,
+      "std": 0.0,
+      "values": [
+        0.71875
+      ]
+    },
+    "phase_B": {
+      "mean": 1.0,
+      "ci95_halfwidth": 0.0,
+      "std": 0.0,
+      "values": [
+        1.0
+      ]
+    },
+    "retention": {
+      "mean": 0.71875,
+      "ci95_halfwidth": 0.0,
+      "std": 0.0,
+      "values": [
+        0.71875
+      ]
+    }
+  }
+}
