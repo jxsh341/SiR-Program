@@ -1,0 +1,19 @@
+[
+  {
+    "task": "joint_multi_task",
+    "model": "joint_multi_task_model",
+    "config": {
+      "hidden_dim": 64,
+      "lmu_order": 8,
+      "num_samples": 40,
+      "delay_steps": 5,
+      "epochs": 30
+    },
+    "final_accs": {
+      "reversal": 0.475,
+      "xor": 0.625,
+      "long_delay": 0.575
+    },
+    "chance": 0.5
+  }
+]

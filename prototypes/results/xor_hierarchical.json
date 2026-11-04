@@ -1,0 +1,46 @@
+[
+  {
+    "task": "xor",
+    "num_nodes": 30,
+    "hidden_dim": 64,
+    "lmu_order": 8,
+    "delay_steps": 5,
+    "num_samples": 100,
+    "epochs": 40,
+    "best_acc": 0.75,
+    "final_acc": 0.75
+  },
+  {
+    "task": "xor",
+    "num_nodes": 30,
+    "hidden_dim": 128,
+    "lmu_order": 16,
+    "delay_steps": 5,
+    "num_samples": 100,
+    "epochs": 40,
+    "best_acc": 0.6,
+    "final_acc": 0.6
+  },
+  {
+    "task": "xor",
+    "num_nodes": 30,
+    "hidden_dim": 128,
+    "lmu_order": 16,
+    "delay_steps": 10,
+    "num_samples": 100,
+    "epochs": 40,
+    "best_acc": 0.6,
+    "final_acc": 0.6
+  },
+  {
+    "task": "xor",
+    "num_nodes": 30,
+    "hidden_dim": 128,
+    "lmu_order": 16,
+    "delay_steps": 20,
+    "num_samples": 100,
+    "epochs": 40,
+    "best_acc": 0.6,
+    "final_acc": 0.6
+  }
+]

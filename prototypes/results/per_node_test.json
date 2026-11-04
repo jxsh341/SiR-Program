@@ -1,0 +1,14 @@
+{
+  "per_node": {
+    "final_loss": 0.6920791029930115,
+    "best_test_acc": 0.7
+  },
+  "per_node_gnn": {
+    "final_loss": 0.692193078994751,
+    "best_test_acc": 0.7
+  },
+  "per_node_spiking": {
+    "final_loss": 0.6923548221588135,
+    "best_test_acc": 0.7
+  }
+}

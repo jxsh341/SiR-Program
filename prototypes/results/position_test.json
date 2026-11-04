@@ -1,0 +1,18 @@
+{
+  "gnn_pos_zero": {
+    "final_loss": 0.6919873595237732,
+    "best_test_acc": 0.7
+  },
+  "pernode_pos_zero": {
+    "final_loss": 0.6922464609146118,
+    "best_test_acc": 0.7
+  },
+  "channel_zero": {
+    "final_loss": 0.0006931057781912386,
+    "best_test_acc": 1.0
+  },
+  "pernode_channel_zero": {
+    "final_loss": 0.012701930664479732,
+    "best_test_acc": 1.0
+  }
+}

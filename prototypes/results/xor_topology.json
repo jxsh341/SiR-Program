@@ -1,0 +1,44 @@
+[
+  {
+    "task": "xor",
+    "topology": "ring",
+    "hidden_dim": 64,
+    "best_acc": 0.4375,
+    "final_acc": 0.4375
+  },
+  {
+    "task": "xor",
+    "topology": "ring",
+    "hidden_dim": 128,
+    "best_acc": 0.4375,
+    "final_acc": 0.4375
+  },
+  {
+    "task": "xor",
+    "topology": "small_world",
+    "hidden_dim": 64,
+    "best_acc": 0.4375,
+    "final_acc": 0.4375
+  },
+  {
+    "task": "xor",
+    "topology": "small_world",
+    "hidden_dim": 128,
+    "best_acc": 0.4375,
+    "final_acc": 0.4375
+  },
+  {
+    "task": "xor",
+    "topology": "fully_connected",
+    "hidden_dim": 64,
+    "best_acc": 0.4375,
+    "final_acc": 0.4375
+  },
+  {
+    "task": "xor",
+    "topology": "fully_connected",
+    "hidden_dim": 128,
+    "best_acc": 0.4375,
+    "final_acc": 0.4375
+  }
+]

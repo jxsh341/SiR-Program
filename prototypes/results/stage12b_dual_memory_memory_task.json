@@ -1,0 +1,10 @@
+{
+  "memory_dual": {
+    "num_samples": 80,
+    "delay_steps": 5,
+    "best_acc": 0.8125,
+    "final_acc": 0.1875,
+    "test_acc": 0.4375,
+    "chance": 0.5
+  }
+}

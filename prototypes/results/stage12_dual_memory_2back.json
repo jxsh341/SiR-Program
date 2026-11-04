@@ -1,0 +1,20 @@
+{
+  "dual_memory_2back": {
+    "seq_length": 60,
+    "num_stimuli": 6,
+    "target_rate": 0.5,
+    "num_sequences": 10,
+    "buffer_capacity": 60,
+    "n_targets": 286,
+    "n_nontargets": 314,
+    "best_acc": 0.9676724137931034,
+    "final_acc": 0.9655172413793104,
+    "test_acc": 0.9568965517241379,
+    "hit_rate": 1.0,
+    "fa_rate": 0.08196721311475409,
+    "miss_rate": 0.0,
+    "cr_rate": 0.9180327868852459,
+    "d_prime": 4.482192586130408,
+    "chance": 0.5
+  }
+}

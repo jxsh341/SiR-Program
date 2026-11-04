@@ -1,0 +1,38 @@
+[
+  {
+    "task": "reversal",
+    "variant": "full_context_gated",
+    "best_acc": 0.75,
+    "final_acc": 0.25
+  },
+  {
+    "task": "reversal",
+    "variant": "no_context_gate",
+    "best_acc": 0.75,
+    "final_acc": 0.25
+  },
+  {
+    "task": "long_delay",
+    "variant": "full_with_lmu",
+    "best_acc": 0.625,
+    "final_acc": 0.625
+  },
+  {
+    "task": "long_delay",
+    "variant": "no_lmu",
+    "best_acc": 0.625,
+    "final_acc": 0.625
+  },
+  {
+    "task": "xor",
+    "variant": "full_with_gnn",
+    "best_acc": 0.75,
+    "final_acc": 0.75
+  },
+  {
+    "task": "xor",
+    "variant": "no_gnn",
+    "best_acc": 0.75,
+    "final_acc": 0.75
+  }
+]

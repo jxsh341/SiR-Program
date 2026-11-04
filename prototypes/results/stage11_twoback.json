@@ -1,0 +1,19 @@
+{
+  "twoback": {
+    "seq_length": 100,
+    "num_stimuli": 8,
+    "target_rate": 0.5,
+    "num_sequences": 20,
+    "n_targets": 1023,
+    "n_nontargets": 977,
+    "best_acc": 0.5280612244897959,
+    "final_acc": 0.5261479591836735,
+    "test_acc": 0.5051020408163265,
+    "hit_rate": 1.0,
+    "fa_rate": 1.0,
+    "miss_rate": 0.0,
+    "cr_rate": 0.0,
+    "d_prime": 0.0,
+    "chance": 0.5
+  }
+}

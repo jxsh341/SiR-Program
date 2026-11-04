@@ -1,0 +1,68 @@
+{
+  "Option 1: SiLIF Neuron": {
+    "forward_ok": true,
+    "output_shape": [
+      4,
+      16
+    ],
+    "spike_ratio": 0.015625,
+    "backward_ok": true,
+    "has_gradients": true,
+    "param_count": 80,
+    "status": "OK",
+    "elapsed_seconds": 0.008
+  },
+  "Option 2: COS-GNN Bridge": {
+    "forward_ok": true,
+    "output_shape": [
+      20,
+      1
+    ],
+    "backward_ok": true,
+    "param_count": 1347,
+    "status": "OK",
+    "elapsed_seconds": 0.005
+  },
+  "Option 3: Global-Local HP": {
+    "forward_ok": true,
+    "output_shape": [
+      5,
+      1
+    ],
+    "backward_ok": true,
+    "local_plasticity_ok": true,
+    "local_update_count": 2,
+    "param_count": 3184,
+    "status": "OK",
+    "elapsed_seconds": 0.006
+  },
+  "Option 4: Manifold Spiking GNN": {
+    "forward_ok": true,
+    "output_shape": [
+      20,
+      1
+    ],
+    "spike_ratio": 0.0,
+    "manifold_state_shape": [
+      20,
+      4
+    ],
+    "backward_ok": true,
+    "param_count": 59,
+    "status": "OK",
+    "elapsed_seconds": 0.003
+  },
+  "Option 5: Combined Hybrid": {
+    "forward_ok": true,
+    "output_shape": [
+      4,
+      20,
+      3
+    ],
+    "backward_ok": true,
+    "local_plasticity_ok": true,
+    "param_count": 2149,
+    "status": "OK",
+    "elapsed_seconds": 0.011
+  }
+}

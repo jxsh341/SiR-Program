@@ -1,0 +1,15 @@
+{
+  "task_name": "xor",
+  "model_name": "hierarchical_xor_shared",
+  "config": {
+    "hidden_dim": 64,
+    "lmu_order": 8,
+    "epochs": 15,
+    "initialized_from_shared": true
+  },
+  "best_acc": 0.6,
+  "final_acc": 0.6,
+  "epochs": 15,
+  "train_time_s": 10.200711727142334,
+  "timestamp": 1793651983.8619752
+}

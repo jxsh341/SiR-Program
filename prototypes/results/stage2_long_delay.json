@@ -1,0 +1,15 @@
+{
+  "task_name": "long_delay",
+  "model_name": "gnn_lmu_shared",
+  "config": {
+    "hidden_dim": 64,
+    "lmu_order": 8,
+    "epochs": 15,
+    "initialized_from_shared": true
+  },
+  "best_acc": 0.55,
+  "final_acc": 0.55,
+  "epochs": 15,
+  "train_time_s": 85.07239770889282,
+  "timestamp": 1793652068.980065
+}

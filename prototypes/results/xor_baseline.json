@@ -1,0 +1,44 @@
+[
+  {
+    "task": "xor",
+    "model": "MLP",
+    "hidden_dim": 64,
+    "best_acc": 0.699999988079071,
+    "final_acc": 0.699999988079071
+  },
+  {
+    "task": "xor",
+    "model": "GCU-MLP",
+    "hidden_dim": 64,
+    "best_acc": 0.550000011920929,
+    "final_acc": 0.550000011920929
+  },
+  {
+    "task": "xor",
+    "model": "MLP",
+    "hidden_dim": 128,
+    "best_acc": 0.75,
+    "final_acc": 0.75
+  },
+  {
+    "task": "xor",
+    "model": "GCU-MLP",
+    "hidden_dim": 128,
+    "best_acc": 0.6000000238418579,
+    "final_acc": 0.550000011920929
+  },
+  {
+    "task": "xor",
+    "model": "MLP",
+    "hidden_dim": 256,
+    "best_acc": 0.75,
+    "final_acc": 0.75
+  },
+  {
+    "task": "xor",
+    "model": "GCU-MLP",
+    "hidden_dim": 256,
+    "best_acc": 0.550000011920929,
+    "final_acc": 0.5
+  }
+]

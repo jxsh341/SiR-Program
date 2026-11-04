@@ -1,0 +1,14 @@
+[
+  {
+    "task": "multi_cue_xor",
+    "nodes": 30,
+    "delay": 5,
+    "accuracy": 0.375
+  },
+  {
+    "task": "long_delay_50",
+    "nodes": 30,
+    "delay": 50,
+    "accuracy": 0.3125
+  }
+]

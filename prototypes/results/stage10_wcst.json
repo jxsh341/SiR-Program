@@ -1,0 +1,17 @@
+{
+  "wcst": {
+    "num_trials": 120,
+    "switch_every": 10,
+    "rule_switches": 3,
+    "categories_completed": [
+      1,
+      2,
+      0
+    ],
+    "best_acc": 0.8333333333333334,
+    "final_acc": 0.8333333333333334,
+    "test_acc": 0.8333333333333334,
+    "perseverative_score": 1.0,
+    "chance": 0.25
+  }
+}

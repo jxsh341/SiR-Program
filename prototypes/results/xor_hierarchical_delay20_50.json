@@ -1,0 +1,16 @@
+[
+  {
+    "delay": 20,
+    "lmu_order": 32,
+    "seed": 42,
+    "best_acc": 0.625,
+    "final_acc": 0.375
+  },
+  {
+    "delay": 50,
+    "lmu_order": 32,
+    "seed": 42,
+    "best_acc": 0.625,
+    "final_acc": 0.375
+  }
+]

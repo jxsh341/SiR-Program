@@ -1,0 +1,74 @@
+[
+  {
+    "task": "reversal",
+    "num_nodes": 30,
+    "hidden_dim": 128,
+    "delay_steps": 5,
+    "num_samples": 120,
+    "epochs": 60,
+    "acc_A": 0.6666666666666666,
+    "acc_B": 0.6666666666666666,
+    "retention": 0.6666666666666666
+  },
+  {
+    "task": "reversal",
+    "num_nodes": 30,
+    "hidden_dim": 256,
+    "delay_steps": 5,
+    "num_samples": 120,
+    "epochs": 60,
+    "acc_A": 0.6666666666666666,
+    "acc_B": 0.6666666666666666,
+    "retention": 0.6666666666666666
+  },
+  {
+    "task": "xor",
+    "num_nodes": 30,
+    "hidden_dim": 128,
+    "delay_steps": 5,
+    "num_samples": 120,
+    "epochs": 80,
+    "best_acc": 0.4166666666666667,
+    "final_acc": 0.4166666666666667
+  },
+  {
+    "task": "xor",
+    "num_nodes": 30,
+    "hidden_dim": 256,
+    "delay_steps": 5,
+    "num_samples": 120,
+    "epochs": 80,
+    "best_acc": 0.5833333333333334,
+    "final_acc": 0.4166666666666667
+  },
+  {
+    "task": "xor",
+    "num_nodes": 30,
+    "hidden_dim": 256,
+    "delay_steps": 10,
+    "num_samples": 120,
+    "epochs": 80,
+    "best_acc": 0.5833333333333334,
+    "final_acc": 0.4166666666666667
+  },
+  {
+    "task": "long_delay",
+    "num_nodes": 30,
+    "hidden_dim": 128,
+    "delay_steps": 50,
+    "num_samples": 120,
+    "epochs": 80,
+    "best_acc": 0.3333333333333333,
+    "final_acc": 0.3333333333333333
+  },
+  {
+    "task": "long_delay",
+    "num_nodes": 30,
+    "hidden_dim": 256,
+    "delay_steps": 50,
+    "num_samples": 120,
+    "epochs": 80,
+    "best_acc": 0.3333333333333333,
+    "final_acc": 0.3333333333333333
+  }
+]

@@ -1,0 +1,14 @@
+{
+  "task_name": "reversal",
+  "model_name": "context_gated_lmu_shared",
+  "config": {
+    "hidden_dim": 64,
+    "lmu_order": 8,
+    "epochs": 15
+  },
+  "best_acc": 0.55,
+  "final_acc": 0.55,
+  "epochs": 15,
+  "train_time_s": 23.65233826637268,
+  "timestamp": 1793651973.6281474
+}

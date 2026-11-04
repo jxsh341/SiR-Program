@@ -1,0 +1,11 @@
+{
+  "task": "xor",
+  "delay_steps": 10,
+  "seed": 42,
+  "hidden_dim": 64,
+  "lmu_order": 16,
+  "num_samples": 80,
+  "epochs": 40,
+  "best_acc": 0.8125,
+  "final_acc": 0.8125
+}

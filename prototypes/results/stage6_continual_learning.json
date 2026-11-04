@@ -1,0 +1,26 @@
+[
+  {
+    "condition": "shared_weights",
+    "task1_train": 0.5,
+    "task1_test": 0.4166666666666667,
+    "task2_train": 0.5,
+    "task2_test": 0.5833333333333334,
+    "task3_train": 0.7,
+    "task3_test": 0.75,
+    "task1_retention_after_task2": 0.4166666666666667,
+    "task1_retention_after_task3": 0.4166666666666667,
+    "task2_retention_after_task3": 0.5833333333333334
+  },
+  {
+    "condition": "context_gated",
+    "task1_train": 0.5,
+    "task1_test": 0.4166666666666667,
+    "task2_train": 0.5,
+    "task2_test": 0.5833333333333334,
+    "task3_train": 0.7,
+    "task3_test": 0.75,
+    "task1_retention_after_task2": 0.4166666666666667,
+    "task1_retention_after_task3": 0.4166666666666667,
+    "task2_retention_after_task3": 0.5833333333333334
+  }
+]

@@ -1,0 +1,68 @@
+[
+  {
+    "task": "xor",
+    "seed": 42,
+    "hidden_dim": 64,
+    "lmu_order": 8,
+    "delay_steps": 5,
+    "num_samples": 100,
+    "epochs": 60,
+    "best_acc": 0.75,
+    "final_acc": 0.75
+  },
+  {
+    "task": "xor",
+    "seed": 100,
+    "hidden_dim": 64,
+    "lmu_order": 8,
+    "delay_steps": 5,
+    "num_samples": 100,
+    "epochs": 60,
+    "best_acc": 0.6,
+    "final_acc": 0.6
+  },
+  {
+    "task": "xor",
+    "seed": 200,
+    "hidden_dim": 64,
+    "lmu_order": 8,
+    "delay_steps": 5,
+    "num_samples": 100,
+    "epochs": 60,
+    "best_acc": 0.6,
+    "final_acc": 0.6
+  },
+  {
+    "task": "xor",
+    "seed": 300,
+    "hidden_dim": 64,
+    "lmu_order": 8,
+    "delay_steps": 5,
+    "num_samples": 100,
+    "epochs": 60,
+    "best_acc": 0.85,
+    "final_acc": 0.85
+  },
+  {
+    "task": "xor",
+    "seed": 400,
+    "hidden_dim": 64,
+    "lmu_order": 8,
+    "delay_steps": 5,
+    "num_samples": 100,
+    "epochs": 60,
+    "best_acc": 0.8,
+    "final_acc": 0.8
+  },
+  {
+    "task": "xor",
+    "seed": 500,
+    "hidden_dim": 64,
+    "lmu_order": 8,
+    "delay_steps": 5,
+    "num_samples": 100,
+    "epochs": 60,
+    "best_acc": 0.7,
+    "final_acc": 0.7
+  }
+]

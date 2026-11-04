@@ -1,0 +1,19 @@
+# SIR program — Python dependencies
+#
+# Install with:
+#   pip install -r requirements.txt
+#
+# Verified environment (2026-11-04):
+#   Python 3.11.15 on Windows, torch 2.15.0+cpu
+#
+# NOTE: nibabel / dipy are NOT required by the experiments. They were used
+# once, offline, to preprocess ds007739 DWI into connectome.npy /
+# region_map.npy / FA.nii.gz. Every experiment in this repo loads only the
+# processed .npy artifacts via numpy.
+
+torch==2.15.0+cpu
+numpy==2.4.3
+scipy==1.17.1
+
+# --- Development / verification ---
+pytest>=8.0

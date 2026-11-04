@@ -1,0 +1,29 @@
+[
+  {
+    "phase_a_acc": 1.0,
+    "phase_b_acc": 0.75,
+    "phase_b_best_acc": 1.0,
+    "phase_a_retention": 1.0,
+    "num_nodes": 30,
+    "topology": "ring",
+    "delay_steps": 5
+  },
+  {
+    "phase_a_acc": 1.0,
+    "phase_b_acc": 1.0,
+    "phase_b_best_acc": 1.0,
+    "phase_a_retention": 1.0,
+    "num_nodes": 30,
+    "topology": "small_world",
+    "delay_steps": 5
+  },
+  {
+    "phase_a_acc": 1.0,
+    "phase_b_acc": 1.0,
+    "phase_b_best_acc": 1.0,
+    "phase_a_retention": 1.0,
+    "num_nodes": 30,
+    "topology": "modular",
+    "delay_steps": 5
+  }
+]

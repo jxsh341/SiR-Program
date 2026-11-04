@@ -1,0 +1,14 @@
+[
+  {
+    "transfer": "reversal->xor",
+    "scratch_acc": 0.5833333333333334,
+    "transfer_acc": 0.5833333333333334,
+    "gain": 0.0
+  },
+  {
+    "transfer": "reversal->long_delay",
+    "scratch_acc": 0.75,
+    "transfer_acc": 0.75,
+    "gain": 0.0
+  }
+]

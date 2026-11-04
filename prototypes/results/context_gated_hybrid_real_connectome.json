@@ -1,0 +1,11 @@
+[
+  {
+    "phase_a_acc": 1.0,
+    "phase_b_acc": 1.0,
+    "phase_b_best_acc": 1.0,
+    "phase_a_retention": 1.0,
+    "num_nodes": 78,
+    "data_source": "Connectome 2.0 ds007739 sub-02 DWI",
+    "delay_steps": 5
+  }
+]

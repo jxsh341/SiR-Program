@@ -1,0 +1,62 @@
+[
+  {
+    "num_nodes": 30,
+    "hidden_dim": 256,
+    "state_dim": 256,
+    "delay_steps": 5,
+    "data_fn": "strong",
+    "cue_strength": 5.0,
+    "num_samples": 120,
+    "epochs": 80,
+    "best_acc": 0.5833333333333334,
+    "final_acc": 0.4166666666666667
+  },
+  {
+    "num_nodes": 30,
+    "hidden_dim": 512,
+    "state_dim": 512,
+    "delay_steps": 5,
+    "data_fn": "strong",
+    "cue_strength": 5.0,
+    "num_samples": 120,
+    "epochs": 80,
+    "best_acc": 0.75,
+    "final_acc": 0.4166666666666667
+  },
+  {
+    "num_nodes": 30,
+    "hidden_dim": 256,
+    "state_dim": 256,
+    "delay_steps": 10,
+    "data_fn": "strong",
+    "cue_strength": 5.0,
+    "num_samples": 120,
+    "epochs": 80,
+    "best_acc": 0.5833333333333334,
+    "final_acc": 0.4166666666666667
+  },
+  {
+    "num_nodes": 30,
+    "hidden_dim": 256,
+    "state_dim": 256,
+    "delay_steps": 5,
+    "data_fn": "two_cues",
+    "cue_strength": null,
+    "num_samples": 120,
+    "epochs": 80,
+    "best_acc": 0.5833333333333334,
+    "final_acc": 0.4166666666666667
+  },
+  {
+    "num_nodes": 50,
+    "hidden_dim": 256,
+    "state_dim": 256,
+    "delay_steps": 5,
+    "data_fn": "strong",
+    "cue_strength": 5.0,
+    "num_samples": 120,
+    "epochs": 80,
+    "best_acc": 0.5833333333333334,
+    "final_acc": 0.4166666666666667
+  }
+]

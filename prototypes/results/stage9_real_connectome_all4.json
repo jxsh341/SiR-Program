@@ -1,0 +1,31 @@
+{
+  "memory": {
+    "best_acc": 0.6666666666666666,
+    "final_acc": 0.6666666666666666,
+    "chance": 0.5
+  },
+  "perception": {
+    "best_acc": 0.5416666666666666,
+    "final_acc": 0.4166666666666667,
+    "chance": 0.5
+  },
+  "reasoning_delay5": {
+    "best_acc": 0.6666666666666666,
+    "final_acc": 0.6666666666666666,
+    "chance": 0.5,
+    "delay": 5
+  },
+  "reasoning_delay10": {
+    "best_acc": 1.0,
+    "final_acc": 1.0,
+    "chance": 0.5,
+    "delay": 10
+  },
+  "adaptation": {
+    "phase_A_best": 0.8,
+    "phase_A_test": 0.6666666666666666,
+    "phase_B_best": 0.8,
+    "phase_B_test": 0.6666666666666666,
+    "phase_A_retention_after_B": 0.3333333333333333
+  }
+}

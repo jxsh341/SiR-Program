@@ -1,0 +1,33 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# --- Virtual environments ---
+.venv/
+venv/
+env/
+
+# --- Large raw imaging data ---
+# The ds007739 dataset is ~1.2 GB. The experiments only load the processed
+# artifacts (connectome.npy, region_map.npy, region_centers.npy,
+# connectome_info.json, FA.nii.gz, peaks.nii.gz, bval/bvec/json headers),
+# which ARE tracked. Everything below is raw imaging that would need nibabel
+# + dipy to regenerate and is not read by any experiment in this repo.
+ds007739-main/sub-02/dwi/*_dwi.nii.gz
+ds007739-main/sub-02/dwi/*brainmask.nii.gz
+ds007739-main/sub-02/anat/
+ds007739-main/sub-03/
+ds007739-main/sub-01/
+
+# --- Logs / scratch ---
+logs/
+*.log
+*.tmp
+
+# --- Empty scaffolding dirs (kept via .gitkeep where useful) ---
+results/*
+!results/.gitkeep

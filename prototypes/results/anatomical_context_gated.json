@@ -1,0 +1,56 @@
+[
+  {
+    "phase_a_acc": 0.8333333333333334,
+    "phase_b_acc": 0.5,
+    "phase_b_best_acc": 0.5,
+    "phase_a_retention": 0.8333333333333334,
+    "num_nodes": 83,
+    "topology": "small_world",
+    "delay_steps": 5
+  },
+  {
+    "phase_a_acc": 1.0,
+    "phase_b_acc": 0.5,
+    "phase_b_best_acc": 0.5,
+    "phase_a_retention": 1.0,
+    "num_nodes": 83,
+    "topology": "modular",
+    "delay_steps": 5
+  },
+  {
+    "phase_a_acc": 0.75,
+    "phase_b_acc": 0.5,
+    "phase_b_best_acc": 0.5,
+    "phase_a_retention": 0.75,
+    "num_nodes": 125,
+    "topology": "small_world",
+    "delay_steps": 5
+  },
+  {
+    "phase_a_acc": 0.75,
+    "phase_b_acc": 0.5,
+    "phase_b_best_acc": 0.5,
+    "phase_a_retention": 0.75,
+    "num_nodes": 125,
+    "topology": "modular",
+    "delay_steps": 5
+  },
+  {
+    "phase_a_acc": 0.75,
+    "phase_b_acc": 0.5,
+    "phase_b_best_acc": 0.5,
+    "phase_a_retention": 0.75,
+    "num_nodes": 234,
+    "topology": "small_world",
+    "delay_steps": 5
+  },
+  {
+    "phase_a_acc": 0.75,
+    "phase_b_acc": 0.5,
+    "phase_b_best_acc": 0.5,
+    "phase_a_retention": 0.75,
+    "num_nodes": 234,
+    "topology": "modular",
+    "delay_steps": 5
+  }
+]

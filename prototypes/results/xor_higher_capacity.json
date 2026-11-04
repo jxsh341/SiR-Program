@@ -1,0 +1,42 @@
+[
+  {
+    "num_nodes": 30,
+    "hidden_dim": 256,
+    "state_dim": 256,
+    "delay_steps": 5,
+    "num_samples": 120,
+    "epochs": 80,
+    "best_acc": 0.5208333333333334,
+    "final_acc": 0.5208333333333334
+  },
+  {
+    "num_nodes": 30,
+    "hidden_dim": 512,
+    "state_dim": 512,
+    "delay_steps": 5,
+    "num_samples": 120,
+    "epochs": 80,
+    "best_acc": 0.5208333333333334,
+    "final_acc": 0.5208333333333334
+  },
+  {
+    "num_nodes": 30,
+    "hidden_dim": 256,
+    "state_dim": 256,
+    "delay_steps": 10,
+    "num_samples": 120,
+    "epochs": 80,
+    "best_acc": 0.5208333333333334,
+    "final_acc": 0.5208333333333334
+  },
+  {
+    "num_nodes": 50,
+    "hidden_dim": 256,
+    "state_dim": 256,
+    "delay_steps": 5,
+    "num_samples": 120,
+    "epochs": 80,
+    "best_acc": 0.5208333333333334,
+    "final_acc": 0.5208333333333334
+  }
+]

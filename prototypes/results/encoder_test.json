@@ -1,0 +1,14 @@
+{
+  "maxpool_mlp": {
+    "final_loss": 0.6926989078521728,
+    "best_test_acc": 0.7
+  },
+  "attnpool_mlp": {
+    "final_loss": 0.6921494126319885,
+    "best_test_acc": 0.7
+  },
+  "gnn2_maxpool": {
+    "final_loss": 0.6931395649909973,
+    "best_test_acc": 0.7
+  }
+}

@@ -1,0 +1,20 @@
+[
+  {
+    "topology": "ring",
+    "phase_a_acc": 1.0,
+    "phase_b_acc": 1.0,
+    "phase_a_retention": 1.0
+  },
+  {
+    "topology": "small_world",
+    "phase_a_acc": 1.0,
+    "phase_b_acc": 1.0,
+    "phase_a_retention": 1.0
+  },
+  {
+    "topology": "modular",
+    "phase_a_acc": 0.9375,
+    "phase_b_acc": 1.0,
+    "phase_a_retention": 0.9375
+  }
+]

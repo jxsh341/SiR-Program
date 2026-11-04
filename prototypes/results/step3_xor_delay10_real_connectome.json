@@ -1,0 +1,11 @@
+[
+  {
+    "task": "xor",
+    "data": "real_connectome",
+    "delay_steps": 10,
+    "hidden_dim": 64,
+    "lmu_order": 16,
+    "best_acc": 0.6666666666666666,
+    "final_acc": 0.6666666666666666
+  }
+]

@@ -1,0 +1,14 @@
+{
+  "buffer_capacity": 60,
+  "num_sequences": 10,
+  "seq_length": 60,
+  "n_targets": 286,
+  "n_nontargets": 314,
+  "test_acc": 0.8706896551724138,
+  "hit_rate": 1.0,
+  "fa_rate": 0.2459016393442623,
+  "miss_rate": 0.0,
+  "cr_rate": 0.7540983606557377,
+  "d_prime": 3.7776758296176904,
+  "chance": 0.5
+}
