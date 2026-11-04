@@ -330,7 +330,12 @@ The Icarus + ALS hybrid is **feasible**. After the Stage 13 held-out validation 
 **Not demonstrated under held-out evaluation:**
 - **Position memory (the legacy memory task)** — not "failed to learn": **provably unsolvable** in a permutation-invariant encoder. Rotating the cue by N/2 changes the representation by 1.19e-07 while flipping the label on 100% of samples (§17.3). With a `positional` readout the task becomes *representable* and is solved outright on 2 of 5 seeds (1.0000, 1.0000) while the other 3 never escape initialisation — the same optimisation bistability as XOR (§18.5).
 - **The legacy adaptation task** — **ill-posed**: phase A and phase B had bit-identical inputs with exactly opposite labels, so no deterministic model could fit it (§18.2). The capability itself is demonstrated by the context-gated architecture (1.0/1.0/1.0, 15/15 synthetic runs) and by `contextual-recall` (1.0000 ± 0.0000).
-- **The modular-over-unified conclusion** — inconclusive for a stronger reason than a wide CI: on **19 of 30 cells both architectures simply equal the majority-class baseline**, so they are the *same trivial predictor*. Their agreement was never evidence of architectural equivalence (§17.2). It needs re-running on the Stage 14 benchmark, where both architectures have tasks they can actually solve.
+
+**Architecture comparison (Stage 15, §19) — resolved, with a different answer than the program originally claimed:**
+- On the tasks **both** architectures can represent, they are **exactly equivalent**: paired per-seed difference **+0.0000 ± 0.0000**, 5 exact ties out of 5, on *both* identity-recall and contextual-recall.
+- The difference is **the representational envelope, not the score**: the unified architecture (GNN → `h.mean(dim=1)` → SiLIF → LMU) is **structurally dead** on position-recall — no node-identity mechanism, so no training could make it answer "which half of the ring". The modular architecture can attempt it and solves it on 2 of 5 seeds.
+- **The original claim ("modular scores higher", legacy gap +0.1875) was an artefact** of one lucky best-epoch on the reasoning column, and Stage 13-D already showed it does not survive held-out evaluation.
+- **The defensible claim is:** modular integration extends the set of tasks the system can *express at all*. If the SIR integration needs spatial/topological memory — which a human connectome strongly suggests — a purely unified readout cannot deliver it, not because it trains badly but because it cannot represent the answer.
 
 **Methodological finding that supersedes the above:** "chance = 0.50" was the wrong baseline for every capacity. The test splits are small (40 samples) and imbalanced — memory's majority-class rate is **0.5750**, which is exactly the reported seed-42 memory accuracy. Every capacity must now be scored against its own majority-class baseline, and the held-out CI must exclude it (§17). **Stage 14 adds the missing gate:** every task is now checked for *identifiability* before training — structurally (does the label depend on node identity?) and empirically (does the architecture's own representation expose it?) — so a broken benchmark can no longer produce a plausible-looking number (§18.1).
 
@@ -702,16 +707,41 @@ This is the resolution. The program **does** have working memory and adaptation 
 
 Getting there required the readout change described in §18.6: with a plain **sum** over per-node logits, all five seeds stayed at the baseline (the 29 non-cue nodes swamp the cue's evidence). With a **softmax attention** over a per-node cue detector, the model can route the answer through the cue node — and 2 of 5 seeds then solve the task outright. That the other 3 seeds still fail is an optimisation-bistability result, not a representation result: the structural gate confirms the architecture *can* express the label.
 
-### 18.6 A genuine architectural finding
+### 18.6 A genuine architectural finding — and a correction
 
-The contextual task separates the two readouts cleanly:
+The contextual task separates the Stage 14 readouts:
 
 | readout | probe | verdict |
 |---|---|---|
 | mean | 0.3750 | **NOT identifiable** |
 | positional | 1.0000 | IDENTIFIABLE, and held-out 1.0000 ± 0.0000 |
 
-Mechanism: the context signal enters at *every* timestep and swamps the decayed cue bit in the LMU, so only the per-node path (max over time) preserves it. This is a real finding about **where contextual information must be routed** — not an artefact of the task. It also explains the legacy adaptation null result: the Stage 7-C architecture routed everything through the LMU, which is precisely the wrong place for a signal that is present at every timestep.
+The first explanation for this was that "the context signal enters at *every* timestep and swamps the decayed cue bit in the LMU, so only the per-node path preserves it". **Stage 15 falsified that explanation.** The unified architecture is *also* mean-pooled, yet it solves contextual-recall at 1.0000 on all 5 seeds.
+
+Decomposing the decision representation of all three models (`prototypes/probe_cue_trace_mechanism.py`):
+
+| model | representation | linear probe | MLP probe |
+|---|---|---|---|
+| Stage 14 MeanPoolModel | cat[mean-pool (64), LMU memory (8)] | 0.3750 | 0.3750 |
+| Stage 14 PositionalModel | cat[mean-pool (64), LMU memory (8), attention-pooled per-node logits (2)] | 0.4250 | 1.0000 |
+| Stage 8 Unified | cat[SiLIF spike state (64), LMU output (64)] | **1.0000** | 1.0000 |
+
+And splitting the unified model's two channels:
+
+| channel | linear probe | MLP probe |
+|---|---|---|
+| SiLIF spike state only | **1.0000** | 1.0000 |
+| LMU output only | 0.3750 | 1.0000 |
+| both (the actual readout input) | **1.0000** | 1.0000 |
+
+**The corrected finding:** there are **two independent mechanisms** that carry a decaying cue trace to the readout, and they are not the same thing:
+
+1. a **recurrent spiking state** (SiLIF) — the cue trace is present *linearly* in the spike channel;
+2. a **per-node path with max-over-time** — the trace is present, but only *nonlinearly* (the label is an XOR, so a linear probe cannot see it).
+
+The Stage 14 `MeanPoolModel` has **neither**: no recurrent nonlinearity between the GNN and the LMU, and no per-node path. Mean pooling is **not** the cause of its failure — the absence of any cue-trace mechanism is. The wrong explanation was caught only because the unified architecture was run on the same task, which is exactly what the gate exists to force.
+
+*(This is the second time in this program that a correct-looking mechanism story was falsified by a counterexample: the first was the "chance = 0.5" baseline.)*
 
 ### 18.7 What this means for the program
 
@@ -722,6 +752,79 @@ The picture is now coherent:
 - **Perception** — demonstrated, 0.9700 ± 0.0322 synthetic / 0.6250 ± 0.0611 real, on a task the gate confirms is identifiable.
 - **Reasoning** — genuinely bimodal: the gate confirms the task is identifiable (probe 1.0000), so the failures are real optimisation failures, not measurement failures.
 - **Position memory** — representable but not yet learned; an optimisation problem, now correctly labelled as one.
-- **Modular vs unified** — still inconclusive, and now for a well-understood reason: the benchmark's two discriminating capacities were broken. It needs re-running on the Stage 14 benchmark, where both architectures have tasks they can actually solve.
+- **Modular vs unified** — resolved by Stage 15 (§19): *exactly equivalent* on every task both architectures can represent (5/5 exact ties on both comparable tasks), but the unified architecture is **structurally dead** on node-identity tasks. The difference is the representational envelope, not the score.
 
-*(Scripts: `prototypes/stage14_identifiable_benchmark.py`, `prototypes/audit_all_task_identifiability.py`, `tests/test_identifiability.py` (16 tests).)*
+*(Scripts: `prototypes/stage14_identifiable_benchmark.py`, `prototypes/audit_all_task_identifiability.py`, `prototypes/probe_cue_trace_mechanism.py`, `tests/test_identifiability.py` (16 tests).)*
+
+---
+
+## 19. Stage 15: Modular vs Unified, on the Identifiable Benchmark
+
+Stage 13-D compared the two architectures on the **old** benchmark and found them statistically indistinguishable. Stage 13-E then explained why: on 19 of 30 cells **both architectures simply equalled the majority-class baseline**, so they were the *same trivial predictor* and their agreement was never evidence of architectural equivalence.
+
+Stage 15 re-runs the comparison where it can actually mean something: on tasks the gate has **proven** are identifiable, with the gate applied to **each arm separately**, so no accuracy is ever reported for a task an arm cannot represent.
+
+### 19.1 The arms
+
+Both arms share the *same* training code (`train_select` / `eval_split` from Stage 14), the same data, the same splits and the same seeds. Only the architecture differs.
+
+| | modular | unified |
+|---|---|---|
+| model | Stage 14 `PositionalModel` | Stage 8 `UnifiedNeuralArchitecture` |
+| spatial | GNN + learned node-identity embedding | GNN (mean-pooled) |
+| per-node path | per-node class logits + per-node cue detector with softmax attention | none |
+| temporal | LMU | **SiLIF recurrent spiking state** + LMU |
+| readout | nonlinear, over cat[pool, memory, per-node logits] | nonlinear, over cat[SiLIF spike, LMU output] |
+| parameters | one shared space, but with a dedicated node-identity mechanism | one shared parameter space, trained end-to-end via BPTT |
+
+### 19.2 Results (5 seeds, held-out, 60/20/20 split, validation-selected checkpoint, test touched once)
+
+| task | modular | unified |
+|---|---|---|
+| identity-recall | **1.0000 ± 0.0000** (majority 0.5400 ± 0.0471) | **1.0000 ± 0.0000** (majority 0.5400 ± 0.0471) |
+| contextual-recall | **1.0000 ± 0.0000** (majority 0.5250 ± 0.0310) | **1.0000 ± 0.0000** (majority 0.5250 ± 0.0310) |
+| position-recall | 0.7250 ± 0.3135 (majority 0.5350 ± 0.0416) | **UNIDENTIFIABLE — no node-identity mechanism** |
+
+Paired per-seed difference (unified − modular), the correct statistic:
+
+| task | paired difference | result |
+|---|---|---|
+| identity-recall | **+0.0000 ± 0.0000** (5 ties) | exact tie |
+| contextual-recall | **+0.0000 ± 0.0000** (5 ties) | exact tie |
+| position-recall | no paired comparison | unified arm structurally excluded |
+
+Structural coverage:
+
+| arm | identifiable | excluded |
+|---|---|---|
+| modular | identity-recall, contextual-recall, position-recall | — |
+| unified | identity-recall, contextual-recall | **position-recall** |
+
+**The modular arm reproduces the Stage 14 numbers exactly** (identity 1.0000/0.5400, contextual 1.0000/0.5250, position 0.7250 ± 0.3135, per-seed values identical), so the harness is self-checking: had Stage 15's modular numbers drifted, something would have been wrong.
+
+### 19.3 The conclusion, stated precisely
+
+This is **not** Stage 13-D's "the architectures are the same". It is a sharper and more useful statement:
+
+> **On the tasks both architectures can represent, they are exactly equivalent — 5 exact ties out of 5 seeds on both. The difference is in the representational envelope, not in the score.** The unified architecture is *structurally dead* on position-recall: its GNN ends in `h.mean(dim=1)` and it has no per-node path, so no amount of training could make it answer "which half of the ring is the cue in". The modular architecture can attempt it, and solves it outright on 2 of 5 seeds.
+
+This is exactly the evidence the reviewer asked for, and it is *not* the evidence the program originally claimed. The original claim was "modular scores higher than unified" (legacy gap +0.1875), which was an artefact of one lucky best-epoch on the reasoning column. The real, defensible claim is:
+
+> **Modular integration extends the set of tasks the system can express at all.** It does not score higher on the tasks both can do.
+
+### 19.4 What this changes for the design recommendation
+
+The reviewer's Option A (modular) is now supported — but by a *different and stronger* argument than the program previously made:
+
+- **Not** because modular scores higher (it does not; the paired difference is exactly 0.0000 on every comparable task).
+- **Because** a single unified parameter space with a single mean-pooled readout is *provably* unable to express node-identity tasks, while a modular design can add that capability without abandoning the parts that already work.
+
+The practical corollary is concrete: **if the SIR integration needs spatial/topological memory (which a human connectome strongly suggests), a purely unified architecture cannot deliver it** — not because it trains badly, but because its readout cannot represent the answer. The modular design is the one that *can* be extended to cover it.
+
+### 19.5 The correction this stage forced
+
+Stage 15 also **falsified a mechanism claim** made in §18.6 — that the contextual task was unidentifiable for mean-pooled architectures because the context signal swamps the cue bit in the LMU. The unified architecture is mean-pooled and solves it at 1.0000. The decomposition in §18.6 shows the real mechanism: the cue trace needs *some* carrier, and there are two independent ones (a recurrent spiking state, or a per-node path with max-over-time). The Stage 14 `MeanPoolModel` has neither.
+
+This is worth stating plainly because it is a methodological lesson, not a footnote: **a plausible mechanism story survived a full audit, a full re-run and a report rewrite, and was only killed by running a second architecture on the same task.**
+
+*(Scripts: `prototypes/stage15_modular_vs_unified_identifiable.py`, `prototypes/build_stage15_comparison.py`. Results: `prototypes/results/stage15_modular_vs_unified_summary.json`, `stage15_modular_p1.json`, `stage15_modular_p2.json`, `stage15_unified.json`.)*

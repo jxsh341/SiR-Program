@@ -68,6 +68,122 @@
         },
         "structural_verdict": "IDENTIFIABLE"
       }
+    },
+    "position-recall|modular": {
+      "heldout_mean": 0.775,
+      "heldout_ci95": 2.8588960656393057,
+      "majority_mean": 0.55,
+      "majority_ci95": 0.0,
+      "per_seed": [
+        {
+          "seed": 45,
+          "held_out_acc": 0.55,
+          "final_epoch_acc": 0.55,
+          "majority": 0.55,
+          "test_class_counts": [
+            18,
+            22
+          ],
+          "val_acc": 0.525,
+          "selected_epoch": 0,
+          "seconds": 180.83835911750793
+        },
+        {
+          "seed": 46,
+          "held_out_acc": 1.0,
+          "final_epoch_acc": 1.0,
+          "majority": 0.55,
+          "test_class_counts": [
+            18,
+            22
+          ],
+          "val_acc": 1.0,
+          "selected_epoch": 23,
+          "seconds": 138.05244994163513
+        }
+      ],
+      "n_seeds": 2,
+      "above_baseline": false,
+      "verdict": "indistinguishable from baseline",
+      "status": "OK",
+      "gate": {
+        "probe_acc": 0.7,
+        "linear_probe_acc": 0.7,
+        "mlp_probe_acc": 0.7,
+        "majority": 0.55,
+        "test_class_counts": [
+          18,
+          22
+        ],
+        "identifiable": true,
+        "lift_over_majority": 0.1499999999999999,
+        "structural": {
+          "label_source": "cue node INDEX (which half of the ring)",
+          "permutation_invariant": false,
+          "fraction_label_changes_under_permutation": 0.575,
+          "requires_node_identity": true,
+          "label_recomputes_from_features": true
+        },
+        "structural_verdict": "IDENTIFIABLE (arm has a node-identity mechanism)"
+      }
+    },
+    "contextual-recall|modular": {
+      "heldout_mean": 1.0,
+      "heldout_ci95": 0.0,
+      "majority_mean": 0.525,
+      "majority_ci95": 0.31765511840436766,
+      "per_seed": [
+        {
+          "seed": 45,
+          "held_out_acc": 1.0,
+          "final_epoch_acc": 1.0,
+          "majority": 0.55,
+          "test_class_counts": [
+            18,
+            22
+          ],
+          "val_acc": 1.0,
+          "selected_epoch": 8,
+          "seconds": 89.00104355812073
+        },
+        {
+          "seed": 46,
+          "held_out_acc": 1.0,
+          "final_epoch_acc": 1.0,
+          "majority": 0.5,
+          "test_class_counts": [
+            20,
+            20
+          ],
+          "val_acc": 1.0,
+          "selected_epoch": 15,
+          "seconds": 91.46236562728882
+        }
+      ],
+      "n_seeds": 2,
+      "above_baseline": true,
+      "verdict": "ABOVE baseline",
+      "status": "OK",
+      "gate": {
+        "probe_acc": 0.675,
+        "linear_probe_acc": 0.675,
+        "mlp_probe_acc": 0.675,
+        "majority": 0.55,
+        "test_class_counts": [
+          18,
+          22
+        ],
+        "identifiable": true,
+        "lift_over_majority": 0.125,
+        "structural": {
+          "label_source": "cue CHANNEL, flipped by a CONTEXT FLAG",
+          "permutation_invariant": true,
+          "fraction_label_changes_under_permutation": 0.0,
+          "requires_node_identity": false,
+          "label_recomputes_from_features": true
+        },
+        "structural_verdict": "IDENTIFIABLE"
+      }
     }
   },
   "gate": {
@@ -84,6 +200,46 @@
       "lift_over_majority": 0.4,
       "structural": {
         "label_source": "cue CHANNEL (cue identity)",
+        "permutation_invariant": true,
+        "fraction_label_changes_under_permutation": 0.0,
+        "requires_node_identity": false,
+        "label_recomputes_from_features": true
+      },
+      "structural_verdict": "IDENTIFIABLE"
+    },
+    "position-recall|modular": {
+      "probe_acc": 0.7,
+      "linear_probe_acc": 0.7,
+      "mlp_probe_acc": 0.7,
+      "majority": 0.55,
+      "test_class_counts": [
+        18,
+        22
+      ],
+      "identifiable": true,
+      "lift_over_majority": 0.1499999999999999,
+      "structural": {
+        "label_source": "cue node INDEX (which half of the ring)",
+        "permutation_invariant": false,
+        "fraction_label_changes_under_permutation": 0.575,
+        "requires_node_identity": true,
+        "label_recomputes_from_features": true
+      },
+      "structural_verdict": "IDENTIFIABLE (arm has a node-identity mechanism)"
+    },
+    "contextual-recall|modular": {
+      "probe_acc": 0.675,
+      "linear_probe_acc": 0.675,
+      "mlp_probe_acc": 0.675,
+      "majority": 0.55,
+      "test_class_counts": [
+        18,
+        22
+      ],
+      "identifiable": true,
+      "lift_over_majority": 0.125,
+      "structural": {
+        "label_source": "cue CHANNEL, flipped by a CONTEXT FLAG",
         "permutation_invariant": true,
         "fraction_label_changes_under_permutation": 0.0,
         "requires_node_identity": false,

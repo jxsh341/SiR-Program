@@ -25,6 +25,7 @@ import sys
 
 import numpy as np
 import torch
+import pytest
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROTOTYPES_DIR = os.path.join(PROJECT_ROOT, 'prototypes')
@@ -280,6 +281,122 @@ def test_mean_pool_cannot_expose_contextual_label():
     assert g['identifiable'] is False, (
         f"mean readout should not expose the contextual label "
         f"(probe {g['probe_acc']:.4f})")
+
+
+def test_silif_recurrent_state_preserves_the_cue_trace():
+    """Stage 15 FALSIFIED the Stage 18.6 mechanism claim.
+
+    The claim was that mean pooling / the LMU swamping the cue bit is why
+    the Stage 14 MeanPoolModel cannot do contextual-recall. But the UNIFIED
+    architecture is ALSO mean-pooled and solves contextual-recall at 1.0000.
+
+    The real mechanism: the cue trace needs a CARRIER, and there are two
+    independent ones:
+      1. a recurrent SPIKING state (SiLIF) - the cue is present LINEARLY
+         in the spike channel;
+      2. a per-node path with max-over-time (the modular readout) - present
+         but only nonlinearly, because the label is an XOR.
+
+    The Stage 14 MeanPoolModel has NEITHER. This test locks in the
+    decomposition so the corrected claim cannot silently regress."""
+    from stage14_identifiable_benchmark import generate_contextual_recall
+    from stage8_unified_architecture import UnifiedNeuralArchitecture
+    import numpy as np
+    from sklearn.preprocessing import StandardScaler
+    from sklearn.linear_model import LogisticRegression
+
+    feat, tgt, A = generate_contextual_recall(NUM_NODES, 200, DELAY,
+                                              seed=1000 + SEED)
+    edge = A.nonzero().t().contiguous()
+    gl = build_graph_lists(feat, edge)
+
+    torch.manual_seed(SEED)
+    um = UnifiedNeuralArchitecture(node_feat_dim=4, hidden_dim=64, order=8,
+                                   num_classes=2, seed=SEED)
+    cap = []
+
+    def hook(_m, _i, _o):
+        cap.append(_i[0].detach().flatten(1))
+
+    h = um.readout[0].register_forward_hook(hook)
+    try:
+        with torch.no_grad():
+            for g in gl:
+                um(g)
+    finally:
+        h.remove()
+    pre = torch.cat(cap, 0)
+    half = pre.shape[1] // 2
+    spike, lmu = pre[:, :half].numpy(), pre[:, half:].numpy()
+
+    y = tgt.numpy()
+    tr, va, te = stratified_split(tgt, seed=SEED)
+
+    def linear_acc(X):
+        sc = StandardScaler().fit(X[tr])
+        lr = LogisticRegression(max_iter=5000).fit(sc.transform(X[tr]), y[tr])
+        return float(lr.score(sc.transform(X[te]), y[te]))
+
+    # The SiLIF spike state carries the cue LINEARLY...
+    assert linear_acc(spike) > 0.90, (
+        f"the SiLIF spike state should expose the cue linearly, got "
+        f"{linear_acc(spike):.4f}")
+    # ...while the LMU output alone does not (the label is an XOR).
+    assert linear_acc(lmu) < 0.90, (
+        f"the LMU output alone should NOT expose the cue linearly, got "
+        f"{linear_acc(lmu):.4f}")
+
+
+def test_unified_architecture_has_no_node_identity_mechanism():
+    """The Stage 15 headline: the unified architecture is STRUCTURALLY DEAD
+    on position-recall, because its GNN ends in h.mean(dim=1) and it has no
+    per-node path. This is not a training failure - no training can fix it."""
+    from stage8_unified_architecture import UnifiedNeuralArchitecture
+    um = UnifiedNeuralArchitecture(node_feat_dim=4, hidden_dim=64, order=8,
+                                   num_classes=2, seed=SEED)
+    assert getattr(um, 'has_node_identity', False) is False
+
+    # and the modular arm does have one
+    from stage14_identifiable_benchmark import PositionalModel
+    pm = PositionalModel(node_feat_dim=4, hidden_dim=64, order=8,
+                         num_nodes=NUM_NODES, seed=SEED)
+    assert getattr(pm, 'has_node_identity', False) is True
+
+
+def test_stage15_modular_and_unified_tie_on_comparable_tasks():
+    """Stage 15: on the tasks BOTH architectures can represent, they are
+    EXACTLY equivalent - paired per-seed difference +0.0000, 5/5 ties. The
+    difference between them is the representational envelope, not the score.
+
+    Read from the stored results so the claim is checked against the data,
+    not re-derived."""
+    import json
+    import os
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                        'prototypes', 'results',
+                        'stage15_modular_vs_unified_summary.json')
+    if not os.path.exists(path):
+        pytest.skip('Stage 15 summary not present')
+    with open(path, encoding='utf-8') as f:
+        summary = json.load(f)
+    paired = summary.get('paired', {})
+    checked = 0
+    for task in ('identity-recall', 'contextual-recall'):
+        p = paired.get(task)
+        if p is None or p.get('status') == 'NOT COMPARABLE':
+            continue
+        assert abs(p['mean']) < 1e-9, (
+            f"{task}: the arms should tie exactly, got {p['mean']:+.4f}")
+        assert p['ties'] == p['n'], (
+            f"{task}: expected all seeds tied, got {p['wins']}W/"
+            f"{p['losses']}L/{p['ties']}T")
+        checked += 1
+    assert checked >= 1, 'no comparable Stage 15 tasks found'
+
+    # and the unified arm must be structurally excluded from position-recall
+    pos = paired.get('position-recall', {})
+    assert pos.get('status') == 'NOT COMPARABLE', (
+        'the unified arm should be structurally excluded from position-recall')
 
 
 if __name__ == '__main__':

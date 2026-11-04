@@ -1,0 +1,42 @@
+{
+  "task": "contextual-recall",
+  "seeds": [
+    42
+  ],
+  "samples": 200,
+  "delay": 5,
+  "models": {
+    "MeanPoolModel (Stage 14)": {
+      "representation": "cat[GNN mean-pool (64), LMU memory (8)]",
+      "linear_probe": 0.375,
+      "mlp_probe": 0.375,
+      "identifiable": false
+    },
+    "PositionalModel (Stage 14 modular)": {
+      "representation": "cat[mean-pool (64), LMU memory (8), attention-pooled per-node logits (2)]",
+      "linear_probe": 0.425,
+      "mlp_probe": 1.0,
+      "identifiable": true
+    },
+    "UnifiedNeuralArchitecture (Stage 8)": {
+      "representation": "cat[SiLIF spike state (64), LMU output (64)]",
+      "channels": {
+        "SiLIF spike state only": {
+          "linear_probe": 1.0,
+          "mlp_probe": 1.0
+        },
+        "LMU output only": {
+          "linear_probe": 0.375,
+          "mlp_probe": 1.0
+        },
+        "both (actual readout input)": {
+          "linear_probe": 1.0,
+          "mlp_probe": 1.0
+        }
+      },
+      "linear_probe": 1.0,
+      "mlp_probe": 1.0,
+      "identifiable": true
+    }
+  }
+}

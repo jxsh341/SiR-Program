@@ -1,0 +1,297 @@
+{
+  "config": {
+    "arm": "unified",
+    "tasks": null,
+    "seeds": 5,
+    "seed_start": 42,
+    "samples": 200,
+    "epochs": 25,
+    "num_nodes": 30,
+    "delay": 5,
+    "out": "stage15_unified.json"
+  },
+  "arms": {
+    "identity-recall|unified": {
+      "heldout_mean": 1.0,
+      "heldout_ci95": 0.0,
+      "majority_mean": 0.54,
+      "majority_ci95": 0.04707691720871094,
+      "per_seed": [
+        {
+          "seed": 42,
+          "held_out_acc": 1.0,
+          "final_epoch_acc": 1.0,
+          "majority": 0.5,
+          "test_class_counts": [
+            20,
+            20
+          ],
+          "val_acc": 1.0,
+          "selected_epoch": 2,
+          "seconds": 226.76818919181824
+        },
+        {
+          "seed": 43,
+          "held_out_acc": 1.0,
+          "final_epoch_acc": 1.0,
+          "majority": 0.55,
+          "test_class_counts": [
+            22,
+            18
+          ],
+          "val_acc": 1.0,
+          "selected_epoch": 2,
+          "seconds": 202.2286729812622
+        },
+        {
+          "seed": 44,
+          "held_out_acc": 1.0,
+          "final_epoch_acc": 1.0,
+          "majority": 0.525,
+          "test_class_counts": [
+            21,
+            19
+          ],
+          "val_acc": 1.0,
+          "selected_epoch": 4,
+          "seconds": 174.4394280910492
+        },
+        {
+          "seed": 45,
+          "held_out_acc": 1.0,
+          "final_epoch_acc": 1.0,
+          "majority": 0.6,
+          "test_class_counts": [
+            16,
+            24
+          ],
+          "val_acc": 1.0,
+          "selected_epoch": 3,
+          "seconds": 111.00043058395386
+        },
+        {
+          "seed": 46,
+          "held_out_acc": 1.0,
+          "final_epoch_acc": 1.0,
+          "majority": 0.525,
+          "test_class_counts": [
+            19,
+            21
+          ],
+          "val_acc": 1.0,
+          "selected_epoch": 13,
+          "seconds": 97.36658334732056
+        }
+      ],
+      "n_seeds": 5,
+      "above_baseline": true,
+      "verdict": "ABOVE baseline",
+      "status": "OK",
+      "gate": {
+        "probe_acc": 1.0,
+        "linear_probe_acc": 1.0,
+        "mlp_probe_acc": 1.0,
+        "majority": 0.5,
+        "test_class_counts": [
+          20,
+          20
+        ],
+        "identifiable": true,
+        "lift_over_majority": 0.5,
+        "structural": {
+          "label_source": "cue CHANNEL (cue identity)",
+          "permutation_invariant": true,
+          "fraction_label_changes_under_permutation": 0.0,
+          "requires_node_identity": false,
+          "label_recomputes_from_features": true
+        },
+        "structural_verdict": "IDENTIFIABLE"
+      }
+    },
+    "position-recall|unified": {
+      "status": "UNIDENTIFIABLE",
+      "gate": {
+        "probe_acc": 0.575,
+        "linear_probe_acc": 0.575,
+        "mlp_probe_acc": 0.575,
+        "majority": 0.575,
+        "test_class_counts": [
+          17,
+          23
+        ],
+        "identifiable": false,
+        "lift_over_majority": 0.0,
+        "structural": {
+          "label_source": "cue node INDEX (which half of the ring)",
+          "permutation_invariant": false,
+          "fraction_label_changes_under_permutation": 0.445,
+          "requires_node_identity": true,
+          "label_recomputes_from_features": true
+        },
+        "structural_verdict": "UNIDENTIFIABLE (arm has NO node-identity mechanism - structurally dead)"
+      },
+      "per_seed": [],
+      "heldout_mean": null,
+      "heldout_ci95": null
+    },
+    "contextual-recall|unified": {
+      "heldout_mean": 1.0,
+      "heldout_ci95": 0.0,
+      "majority_mean": 0.525,
+      "majority_ci95": 0.03104159995509413,
+      "per_seed": [
+        {
+          "seed": 42,
+          "held_out_acc": 1.0,
+          "final_epoch_acc": 1.0,
+          "majority": 0.5,
+          "test_class_counts": [
+            20,
+            20
+          ],
+          "val_acc": 1.0,
+          "selected_epoch": 12,
+          "seconds": 93.5348858833313
+        },
+        {
+          "seed": 43,
+          "held_out_acc": 1.0,
+          "final_epoch_acc": 1.0,
+          "majority": 0.55,
+          "test_class_counts": [
+            18,
+            22
+          ],
+          "val_acc": 1.0,
+          "selected_epoch": 9,
+          "seconds": 87.4554340839386
+        },
+        {
+          "seed": 44,
+          "held_out_acc": 1.0,
+          "final_epoch_acc": 1.0,
+          "majority": 0.525,
+          "test_class_counts": [
+            19,
+            21
+          ],
+          "val_acc": 1.0,
+          "selected_epoch": 17,
+          "seconds": 85.58869314193726
+        },
+        {
+          "seed": 45,
+          "held_out_acc": 1.0,
+          "final_epoch_acc": 1.0,
+          "majority": 0.55,
+          "test_class_counts": [
+            18,
+            22
+          ],
+          "val_acc": 1.0,
+          "selected_epoch": 12,
+          "seconds": 90.41928219795227
+        },
+        {
+          "seed": 46,
+          "held_out_acc": 1.0,
+          "final_epoch_acc": 1.0,
+          "majority": 0.5,
+          "test_class_counts": [
+            20,
+            20
+          ],
+          "val_acc": 1.0,
+          "selected_epoch": 12,
+          "seconds": 384.8107659816742
+        }
+      ],
+      "n_seeds": 5,
+      "above_baseline": true,
+      "verdict": "ABOVE baseline",
+      "status": "OK",
+      "gate": {
+        "probe_acc": 1.0,
+        "linear_probe_acc": 0.375,
+        "mlp_probe_acc": 1.0,
+        "majority": 0.5,
+        "test_class_counts": [
+          20,
+          20
+        ],
+        "identifiable": true,
+        "lift_over_majority": 0.5,
+        "structural": {
+          "label_source": "cue CHANNEL, flipped by a CONTEXT FLAG",
+          "permutation_invariant": true,
+          "fraction_label_changes_under_permutation": 0.0,
+          "requires_node_identity": false,
+          "label_recomputes_from_features": true
+        },
+        "structural_verdict": "IDENTIFIABLE"
+      }
+    }
+  },
+  "gate": {
+    "identity-recall|unified": {
+      "probe_acc": 1.0,
+      "linear_probe_acc": 1.0,
+      "mlp_probe_acc": 1.0,
+      "majority": 0.5,
+      "test_class_counts": [
+        20,
+        20
+      ],
+      "identifiable": true,
+      "lift_over_majority": 0.5,
+      "structural": {
+        "label_source": "cue CHANNEL (cue identity)",
+        "permutation_invariant": true,
+        "fraction_label_changes_under_permutation": 0.0,
+        "requires_node_identity": false,
+        "label_recomputes_from_features": true
+      },
+      "structural_verdict": "IDENTIFIABLE"
+    },
+    "position-recall|unified": {
+      "probe_acc": 0.575,
+      "linear_probe_acc": 0.575,
+      "mlp_probe_acc": 0.575,
+      "majority": 0.575,
+      "test_class_counts": [
+        17,
+        23
+      ],
+      "identifiable": false,
+      "lift_over_majority": 0.0,
+      "structural": {
+        "label_source": "cue node INDEX (which half of the ring)",
+        "permutation_invariant": false,
+        "fraction_label_changes_under_permutation": 0.445,
+        "requires_node_identity": true,
+        "label_recomputes_from_features": true
+      },
+      "structural_verdict": "UNIDENTIFIABLE (arm has NO node-identity mechanism - structurally dead)"
+    },
+    "contextual-recall|unified": {
+      "probe_acc": 1.0,
+      "linear_probe_acc": 0.375,
+      "mlp_probe_acc": 1.0,
+      "majority": 0.5,
+      "test_class_counts": [
+        20,
+        20
+      ],
+      "identifiable": true,
+      "lift_over_majority": 0.5,
+      "structural": {
+        "label_source": "cue CHANNEL, flipped by a CONTEXT FLAG",
+        "permutation_invariant": true,
+        "fraction_label_changes_under_permutation": 0.0,
+        "requires_node_identity": false,
+        "label_recomputes_from_features": true
+      },
+      "structural_verdict": "IDENTIFIABLE"
+    }
+  }
+}

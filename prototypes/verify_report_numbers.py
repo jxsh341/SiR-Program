@@ -146,6 +146,34 @@ def main():
             check(f"14 {key} = {token} appears in report",
                   token in report, f"not found: {token}")
 
+    # ---- Stage 15: modular vs unified on the identifiable benchmark ----
+    s15_path = os.path.join(RESULTS, 'stage15_modular_vs_unified_summary.json')
+    if os.path.exists(s15_path):
+        with open(s15_path) as f:
+            s15 = json.load(f)
+        for task, p in s15.get('paired', {}).items():
+            if p.get('status') == 'NOT COMPARABLE':
+                # the excluded arm must be named in the report
+                reasons = ' '.join(p.get('reasons', []))
+                if 'node-identity' in reasons:
+                    check(f"report explains why the unified arm is excluded "
+                          f"from {task}",
+                          'structurally dead' in report.lower()
+                          or 'no node-identity mechanism' in report.lower(),
+                          "the report must state the structural reason")
+                continue
+            # The report uses the +/- symbol; accept either form.
+            token_ascii = f"{p['mean']:+.4f} +/- {p['ci95']:.4f}"
+            token_unicode = f"{p['mean']:+.4f} ± {p['ci95']:.4f}"
+            check(f"15 {task} paired difference {token_ascii} appears in report",
+                  token_ascii in report or token_unicode in report,
+                  f"not found: {token_ascii}")
+        # the headline structural claim
+        check("report states the unified arm is structurally dead on "
+              "position-recall",
+              'structurally dead' in report.lower(),
+              'the structural exclusion must be stated')
+
     # ---- Identifiability audit: the report must not call a broken task
     #      merely "not demonstrated" without naming the reason ----
     audit_path = os.path.join(RESULTS, 'task_identifiability_audit.json')
