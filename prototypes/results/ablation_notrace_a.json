@@ -1,0 +1,225 @@
+{
+  "task": "contextual memory (remember cue, apply current context)",
+  "config": {
+    "seeds": 6,
+    "seed_start": 42,
+    "samples": 100,
+    "epochs": 60,
+    "delay": 30,
+    "out": "ablation_notrace_a.json",
+    "icarus_leak": 0.995,
+    "arms": "reverse_only_notrace",
+    "train_batch": 8,
+    "restarts": 3,
+    "init_seed": null
+  },
+  "arms": {
+    "reverse_only_notrace": {
+      "per_seed": [
+        {
+          "arm": "reverse_only_notrace",
+          "seed": 42,
+          "test_acc": 1.0,
+          "val_acc": 1.0,
+          "train_acc": 1.0,
+          "majority": 0.5454545454545454,
+          "test_class_counts": [
+            10,
+            12
+          ],
+          "above_baseline": true,
+          "train_above_baseline": true,
+          "restarts": 3,
+          "restarts_beating_baseline": 2,
+          "restart_outcomes": [
+            {
+              "train_acc": 0.576271186440678,
+              "val_acc": 0.5789473684210527,
+              "test_acc": 0.5454545454545454
+            },
+            {
+              "train_acc": 1.0,
+              "val_acc": 1.0,
+              "test_acc": 1.0
+            },
+            {
+              "train_acc": 1.0,
+              "val_acc": 1.0,
+              "test_acc": 1.0
+            }
+          ]
+        },
+        {
+          "arm": "reverse_only_notrace",
+          "seed": 43,
+          "test_acc": 0.6818181818181818,
+          "val_acc": 0.7894736842105263,
+          "train_acc": 0.711864406779661,
+          "majority": 0.5454545454545454,
+          "test_class_counts": [
+            12,
+            10
+          ],
+          "above_baseline": true,
+          "train_above_baseline": true,
+          "restarts": 3,
+          "restarts_beating_baseline": 2,
+          "restart_outcomes": [
+            {
+              "train_acc": 0.7457627118644068,
+              "val_acc": 0.5263157894736842,
+              "test_acc": 0.8181818181818182
+            },
+            {
+              "train_acc": 0.711864406779661,
+              "val_acc": 0.7894736842105263,
+              "test_acc": 0.6818181818181818
+            },
+            {
+              "train_acc": 0.4576271186440678,
+              "val_acc": 0.6842105263157895,
+              "test_acc": 0.45454545454545453
+            }
+          ]
+        },
+        {
+          "arm": "reverse_only_notrace",
+          "seed": 44,
+          "test_acc": 0.5,
+          "val_acc": 0.5263157894736842,
+          "train_acc": 0.5084745762711864,
+          "majority": 0.5,
+          "test_class_counts": [
+            11,
+            11
+          ],
+          "above_baseline": false,
+          "train_above_baseline": true,
+          "restarts": 3,
+          "restarts_beating_baseline": 0,
+          "restart_outcomes": [
+            {
+              "train_acc": 0.5084745762711864,
+              "val_acc": 0.5263157894736842,
+              "test_acc": 0.5
+            },
+            {
+              "train_acc": 0.5084745762711864,
+              "val_acc": 0.5263157894736842,
+              "test_acc": 0.5
+            },
+            {
+              "train_acc": 0.5084745762711864,
+              "val_acc": 0.5263157894736842,
+              "test_acc": 0.5
+            }
+          ]
+        },
+        {
+          "arm": "reverse_only_notrace",
+          "seed": 45,
+          "test_acc": 0.8636363636363636,
+          "val_acc": 0.7894736842105263,
+          "train_acc": 0.8135593220338984,
+          "majority": 0.5454545454545454,
+          "test_class_counts": [
+            10,
+            12
+          ],
+          "above_baseline": true,
+          "train_above_baseline": true,
+          "restarts": 3,
+          "restarts_beating_baseline": 3,
+          "restart_outcomes": [
+            {
+              "train_acc": 0.8135593220338984,
+              "val_acc": 0.7894736842105263,
+              "test_acc": 0.8636363636363636
+            },
+            {
+              "train_acc": 0.8135593220338984,
+              "val_acc": 0.7894736842105263,
+              "test_acc": 0.8636363636363636
+            },
+            {
+              "train_acc": 0.8135593220338984,
+              "val_acc": 0.7894736842105263,
+              "test_acc": 0.8636363636363636
+            }
+          ]
+        },
+        {
+          "arm": "reverse_only_notrace",
+          "seed": 46,
+          "test_acc": 1.0,
+          "val_acc": 1.0,
+          "train_acc": 1.0,
+          "majority": 0.5,
+          "test_class_counts": [
+            10,
+            10
+          ],
+          "above_baseline": true,
+          "train_above_baseline": true,
+          "restarts": 3,
+          "restarts_beating_baseline": 3,
+          "restart_outcomes": [
+            {
+              "train_acc": 1.0,
+              "val_acc": 1.0,
+              "test_acc": 1.0
+            },
+            {
+              "train_acc": 0.7833333333333333,
+              "val_acc": 0.65,
+              "test_acc": 0.65
+            },
+            {
+              "train_acc": 1.0,
+              "val_acc": 1.0,
+              "test_acc": 1.0
+            }
+          ]
+        },
+        {
+          "arm": "reverse_only_notrace",
+          "seed": 47,
+          "test_acc": 0.9090909090909091,
+          "val_acc": 0.7894736842105263,
+          "train_acc": 0.7627118644067796,
+          "majority": 0.5,
+          "test_class_counts": [
+            11,
+            11
+          ],
+          "above_baseline": true,
+          "train_above_baseline": true,
+          "restarts": 3,
+          "restarts_beating_baseline": 3,
+          "restart_outcomes": [
+            {
+              "train_acc": 0.5084745762711864,
+              "val_acc": 0.5263157894736842,
+              "test_acc": 0.6818181818181818
+            },
+            {
+              "train_acc": 0.7627118644067796,
+              "val_acc": 0.7894736842105263,
+              "test_acc": 0.9090909090909091
+            },
+            {
+              "train_acc": 0.7627118644067796,
+              "val_acc": 0.7894736842105263,
+              "test_acc": 0.9090909090909091
+            }
+          ]
+        }
+      ],
+      "mean": 0.8257575757575757,
+      "ci95": 0.20774406923332597,
+      "majority": 0.5454545454545454,
+      "above_baseline_all_seeds": false
+    }
+  },
+  "paired_vs_bidirectional": {}
+}

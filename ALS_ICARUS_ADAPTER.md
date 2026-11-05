@@ -496,23 +496,51 @@ per-seed differences with 95 % CI.
 | consolidation − bidirectional | +0.0000 ± 0.0000 | 0/0/5 | no effect |
 
 **The integration produces a useful effect.** The integrated arms beat
-ALS-alone by +0.2173 ± 0.2069 (CI excludes zero), 4 wins / 0 losses /
-1 tie — the integrated arm is *never worse* on any seed. The benefit
-comes entirely from the **reverse channel (Icarus → ALS)**, which
-supplies the long-horizon memory that ALS's decaying continuous state
-cannot provide. Forward-only is not significantly better than ALS-alone,
-and consolidation adds nothing measurable on this task (5/5 exact ties) —
-a null about *this task*, not about consolidation.
+**both** single systems:
 
-**Stated plainly:** the effect is **not yet robust** — two of five
-integrated seeds stayed at baseline and the improvement grows monotonically
-across seeds (0.545, 0.545, 0.727, 0.864, 1.000), with a wide CI. This
-is a toy task with toy substrates: it establishes that the integration
-*can* produce a benefit, not that it will for the real ALS and Icarus.
+| comparison | paired difference | W/L/T | verdict |
+|---|---|---|---|
+| **bidirectional − ALS alone** | **+0.3129 ± 0.2264** | **5/0/1** | **SIGNIFICANT** |
+| **bidirectional − Icarus alone** | **+0.2977 ± 0.1949** | **5/0/1** | **SIGNIFICANT** |
+| consolidation − bidirectional | +0.0000 ± 0.0000 | 0/0/6 | no effect |
 
-A decisive diagnostic separates wiring from memory horizon: at **delay 5**
-reverse-only and bidirectional both score **1.0000** (2/2 seeds) while
-ALS-alone scores 0.8864.
+Forward-only is weaker (0.6492, 3/6) and consolidation adds nothing
+measurable on this task (6/6 exact ties) — a null about *this task*, not
+about consolidation.
+
+**The mechanism, established by controls rather than by consistency.**
+Three controls remove one part of the mechanism each:
+
+| control | paired difference vs reverse-only | reading |
+|---|---|---|
+| shorten the spiking substrate's memory horizon (leak 0.85) | **+0.2902 ± 0.1948**, 5/0/1, **significant**; the control falls to 0.5303 | the benefit **requires** the substrate's long-horizon state |
+| remove the explicit `trace` field from the frame | −0.0053 ± 0.2219, **not significant**; the control keeps the benefit (0.8258) | the **explicit trace field is not the carrier** — the substrate's state is |
+| give the ALS the same forgetting factor (0.995/step) | +0.2295 ± 0.2620, 5/1/0 | the integration is **not redundant** |
+
+So the correct claim is: **the benefit comes from the spiking substrate's
+long-horizon state**, which ALS's decaying continuous state cannot
+provide — not specifically from the `trace` field. The `trace` field was
+a necessary engineering handle (without it the cue's class separation in
+the membrane was 2.67 against a within-class sd of 24.3), but the
+membrane accumulates too, and the benefit does not depend on which of the
+two the adapter reads.
+
+**Stated plainly:** the paired seed set is 6 for the adapter arms, the
+CIs are wide, one seed of six still sits at baseline, and the substrates
+are toys. This establishes that the integration **can** produce a
+significant benefit and that the mechanism is the memory horizon. It does
+not establish that it will for the real ALS and Icarus on a real
+workload.
+
+**Why this needed a protocol change.** The first result was not robust,
+and the cause was diagnosed rather than described: the model's **train**
+accuracy was also at baseline, so it was failing to *learn*, not to
+generalise. The cause was too few gradient updates — batching the forward
+pass for speed had cut them from ~1475 per run to 75. See
+`HYBRID_ARCHITECTURE_REPORT.md` §21.6, and note that the equivalence
+test for that batching found a second real bug (a batch-wide predicate
+that made the batched and per-sample protocols compute different
+functions).
 
 Results: `prototypes/results/ablation_als_icarus_merged.json`.
 

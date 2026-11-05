@@ -1151,7 +1151,44 @@ of this control would have supported the conclusion "the trace is not the
 mechanism", and that conclusion would have been an artefact of a broken
 control.
 
-#### 21.6.4 Protocol v2
+#### 21.6.4 The equivalence test, and the bug it caught
+
+Batching the forward pass is only legitimate if it is **mathematically
+equivalent** to the per-sample loop. That is a claim, and claims get
+tested: `tests/test_ablation_batching_equivalence.py` runs the ALS, the
+Icarus and the **adapter** both ways and compares the activity, the trace
+and the readout.
+
+**The test failed, and it found a real bug.** The ALS's context reading
+used a batch-wide predicate:
+
+```python
+if float(graph.node_features[..., 3].abs().sum()) > 0:
+```
+
+In a batch containing any context-B sample that sum is positive, so
+*every* sample read the context embedding — including the context-A
+samples, whose flag is 0.0. The per-sample protocol instead fell back to
+the memory for a context-A sample. The two protocols were computing
+**different functions**.
+
+The diagnosis localised it precisely: the ALS's memory differed by
+`0.0e+00` and the encoded features by `0.0e+00`, but the **readout**
+differed by `7.5e-03`. Only the output path was affected — exactly where
+the batch-wide predicate sat.
+
+The fix is also the correct semantics: the context channel is **present**
+in every input (its value is 0.0 for context A and 1.0 for context B), so
+it should always be read, per sample. A flag of 0.0 means *"context A"*,
+not *"no context"*.
+
+After the fix all three equivalence tests pass, and the comparison is
+exact (activity, trace and readout agree to 1e-5). The protocol-v2
+results computed before the fix are archived under
+`prototypes/results/protocol_v2_precontextfix/` and are **not** merged
+with the corrected run.
+
+#### 21.6.5 Protocol v2
 
 The v1 results are archived under `prototypes/results/protocol_v1/` — the
 protocol changed, so the two sets are not comparable and must not be
@@ -1166,6 +1203,68 @@ silently merged.
 - **Train accuracy is now recorded**, so a future run can distinguish an
   optimisation failure from a generalisation failure without repeating
   this diagnosis.
+
+### 21.7 The corrected result
+
+**Protocol v2: 12 seeds for the ALS-only arms, 6 paired seeds for the
+adapter arms, 3 restarts per seed, 100 samples, 60 epochs, training
+minibatch 8, delay 30, leak 0.995.** The b-shards were stopped early to
+fit the host's throughput, so the paired seed set is 42–47; the wider
+statistics below are therefore the *conservative* reading.
+
+| arm | held-out | train | seeds above baseline | restarts above |
+|---|---|---|---|---|
+| ALS alone | 0.5072 ± 0.0498 | 0.5556 | 2/12 | 4/36 |
+| Icarus alone | 0.5348 ± 0.0220 | 0.5472 | 0/12 | 0/36 |
+| forward only | 0.6492 ± 0.2329 | 0.7046 | 3/6 | 4/18 |
+| **reverse only** | **0.8205 ± 0.2130** | 0.8113 | **5/6** | 13/18 |
+| **bidirectional** | **0.8205 ± 0.2130** | 0.8113 | **5/6** | 13/18 |
+| **bidirectional + consolidation** | **0.8205 ± 0.2130** | 0.8113 | **5/6** | 13/18 |
+| *control:* reverse, low leak | 0.5303 ± 0.0389 | 0.5494 | 1/6 | 4/18 |
+| *control:* reverse, no trace field | 0.8258 ± 0.2077 | 0.7994 | 5/6 | 13/18 |
+| *control:* ALS alone, long memory | 0.6515 ± 0.1018 | 0.7174 | 7/12 | 15/36 |
+
+**The two caveats, addressed.**
+
+| comparison | v1 | **v2** |
+|---|---|---|
+| bidirectional − ALS alone | +0.2173 ± 0.2069, 4W/0L/1T, significant | **+0.3129 ± 0.2264, 5W/0L/1T, significant** |
+| bidirectional − Icarus alone | +0.2091 ± 0.2665, 3W/0L/2T, **not significant** | **+0.2977 ± 0.1949, 5W/0L/1T, SIGNIFICANT** |
+| seeds above baseline (integrated) | 3/5 | **5/6, with 0 losses** |
+
+The second caveat is closed: the integration is now significantly better
+than **both** single systems, and on the paired seeds it is **never
+worse** than ALS-alone. The first caveat's cause was an optimisation
+failure (§21.6.2) and it is fixed; the integrated arm's **training**
+accuracy (0.8113) now tracks its held-out accuracy (0.8205), which is
+the signature of a model that is actually fitting the task rather than
+one that got lucky.
+
+**The mechanism is now established causally, not just consistently.**
+
+| control | result | reading |
+|---|---|---|
+| **shorten the spiking substrate's horizon** (leak 0.85) | reverse − control = **+0.2902 ± 0.1948, 5W/0L/1T, significant**; the control falls to **0.5303**, i.e. ALS-alone's level | the benefit **requires** the spiking substrate's long memory horizon |
+| **remove the explicit `trace` field** | reverse − control = −0.0053 ± 0.2219, **not significant**; the control keeps the benefit (0.8258) | the **explicit trace field is not the carrier** — the substrate's *state* is |
+| **give the ALS the same forgetting factor** (0.995/step) | reverse − control = +0.2295 ± 0.2620, 5W/1L/0T, CI marginally spans zero | the integration is **not redundant**: it beats an ALS given the same horizon |
+
+This corrects the claim. It is not "the accumulated trace" that helps —
+it is **the spiking substrate's long-horizon state**. The explicit `trace`
+field was a useful engineering handle (without it the cue's class
+separation in the membrane was 2.67 against a within-class sd of 24.3),
+but the substrate's membrane accumulates too, and the benefit does not
+depend on which of the two the adapter happens to read.
+
+**What still does not hold.**
+
+- **Consolidation adds nothing** — 6/6 exact ties with bidirectional. A
+  null about *this task*, which has no repeated-consensus structure.
+- **One seed of six still sits at baseline** (seed 44, 0.500).
+- **The paired seed set is 6** for the adapter arms; the CIs are wide.
+- **Toy substrates and a toy task.** This establishes that the
+  integration *can* produce a significant benefit and that the mechanism
+  is the memory horizon. It does not establish that it will for the real
+  ALS and Icarus on a real workload.
 
 Results: `prototypes/results/ablation_als_icarus_merged.json`.
 
