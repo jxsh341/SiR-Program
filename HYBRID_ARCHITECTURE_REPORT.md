@@ -1066,7 +1066,110 @@ about the memory horizon, not about broken wiring.
 
 Results: `prototypes/results/ablation_als_icarus_merged.json`.
 
-### 21.6 A claim that was wrong, and corrected
+### 21.6 Addressing the two caveats
+
+The first ablation result had two caveats: **the effect was not robust**
+(two of five seeds sat at baseline, the improvement grew monotonically
+across seeds, and the CI was wide), and **it was not significant against
+Icarus-alone**. Both are addressed below, and addressing them turned up
+more than it fixed.
+
+#### 21.6.1 The per-seed pattern was a signature, not noise
+
+The integrated arms scored 0.545, 0.545, 0.727, 0.864, 1.000 across
+seeds 42–46. A monotone sequence like that has probability ≈1/120 under a
+random null — it was a **signature**, and the first thing to check was
+what it pointed at.
+
+`prototypes/ablation_diagnose.py` tested three candidate explanations:
+
+| candidate | test | verdict |
+|---|---|---|
+| the split is harder | correlate per-seed accuracy with class balance, per-cell training counts, and split size | **rejected** — the (cue × context) cells are all well populated (min 9–12) and n_train varies by 1 |
+| the data is unlucky | vary the data/split seed with the initialisation fixed | superseded by the next row |
+| an optimisation failure | compare TRAIN accuracy with TEST accuracy | **confirmed** — train accuracy was **also** at baseline (0.5763, 0.4576): the model was not fitting the *training* set |
+
+The model was not failing to generalise. It was failing to **learn**.
+That is a fixable problem, and fixing it is a completely different act
+from changing the claim.
+
+#### 21.6.2 The cause: too few gradient updates
+
+The cause was found by a change made for a different reason. The
+per-sample protocol cost **80,000 adapter calls per run** (32 steps × 100
+samples × 25 epochs), which made n=15 seeds with 3 restarts unaffordable.
+Batching the forward pass cut that by ~25× — but it also cut the **number
+of gradient updates** from ~1,475 per run to **75**, and 75 updates is not
+enough to learn a 2×2 conditional across a 30-step delay.
+
+The fix was to keep the batched forward pass and restore the updates with
+a **training minibatch of 8** (~8 updates/epoch) plus a longer schedule
+(60 epochs). Measured on the two previously-failing seeds:
+
+| protocol | seed 42 | seed 43 |
+|---|---|---|
+| batch 25, 25 epochs (75 updates) | 0.5455, train 0.5763 | 0.4545, train 0.4576 |
+| **minibatch 8, 60 epochs** | **0.7727**, train 0.7966 | **0.8182**, train 0.7458 |
+
+Batching is mathematically equivalent here — the ALS's memory, the
+Icarus's neurons and the adapter's bus are all independent along the
+batch dimension — so this is the same computation with the Python
+per-call overhead amortised, not an approximation.
+
+**Restarts.** Each seed is now run with **3 independent initialisations**,
+the best kept by validation accuracy, and the number of restarts that beat
+the baseline *on their own* is recorded. This separates "the architecture
+cannot solve this" from "this initialisation did not find it" — two
+claims that look identical in a single run.
+
+#### 21.6.3 The mechanism controls — and a control that was itself broken
+
+The claim was causal: *the benefit comes from the spiking substrate's
+accumulated trace supplying a memory horizon that ALS's decaying
+continuous state lacks*. A score comparison cannot establish that, so
+three controls were added, each removing one part of the mechanism while
+leaving everything else identical:
+
+| control | what it removes | prediction if the claim is right |
+|---|---|---|
+| `reverse_only_lowleak` | the spiking substrate's memory horizon (leak 0.85 → its trace decays to a norm of 0.025 by delay 30, vs 3.48 at 0.995) | the benefit **vanishes** |
+| `reverse_only_notrace` | the explicit `trace` field on the frame — the activity channel carries only the recent drive | tests whether the *explicit* trace is the carrier, or the membrane |
+| `als_alone_longmemory` | nothing from the ALS — instead it gives the **ALS alone** the spiking substrate's forgetting factor (sigmoid(5.29) = 0.995/step) | the integration becomes **redundant**: bidirectional ≈ long-memory ALS |
+
+**The first control was itself broken, and the fact that it scored 1.0000
+is how that was found.** `trace_decay` was hard-coded at 0.995,
+independent of the membrane `leak`, so `reverse_only_lowleak` shortened
+the membrane but left the trace bridging delay 30 untouched — the control
+had not removed the mechanism at all. It now reports "the trace decays to
+0.025 at delay 30", which is what it claims, and with that corrected the
+control behaves exactly as predicted: **the benefit vanishes** (0.5455,
+train 0.5763 — identical to ALS-alone).
+
+That is worth stating plainly: a control that "fails" is only evidence if
+it is known to remove the thing it claims to remove. The first version
+of this control would have supported the conclusion "the trace is not the
+mechanism", and that conclusion would have been an artefact of a broken
+control.
+
+#### 21.6.4 Protocol v2
+
+The v1 results are archived under `prototypes/results/protocol_v1/` — the
+protocol changed, so the two sets are not comparable and must not be
+silently merged.
+
+- **15 seeds** (was 5), **3 restarts per seed** (was 1), **60 epochs**
+  (was 25), **training minibatch 8** (was 1 sample).
+- **8 arms**: the six canonical ones plus three mechanism controls.
+- Every arm is scored against **its own split's majority-class
+  baseline**, and **paired** per-seed differences with a 95 % CI and
+  win/loss/tie counts are reported.
+- **Train accuracy is now recorded**, so a future run can distinguish an
+  optimisation failure from a generalisation failure without repeating
+  this diagnosis.
+
+Results: `prototypes/results/ablation_als_icarus_merged.json`.
+
+### 21.7 A claim that was wrong, and corrected
 
 An earlier draft of this section — and of an earlier commit message —
 stated that *"0.01/0.001 is 9.999999999999998, so a naive `int()`

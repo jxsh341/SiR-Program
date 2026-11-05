@@ -1,0 +1,81 @@
+{
+  "task": "contextual memory (remember cue, apply current context)",
+  "config": {
+    "seeds": 2,
+    "samples": 100,
+    "epochs": 25,
+    "delay": 30,
+    "out": "check_batched.json",
+    "icarus_leak": 0.995,
+    "arms": "reverse_only",
+    "restarts": 2,
+    "init_seed": null
+  },
+  "arms": {
+    "reverse_only": {
+      "per_seed": [
+        {
+          "arm": "reverse_only",
+          "seed": 42,
+          "test_acc": 0.5454545454545454,
+          "val_acc": 0.5789473684210527,
+          "train_acc": 0.576271186440678,
+          "majority": 0.5454545454545454,
+          "test_class_counts": [
+            10,
+            12
+          ],
+          "above_baseline": false,
+          "train_above_baseline": true,
+          "restarts": 2,
+          "restarts_beating_baseline": 0,
+          "restart_outcomes": [
+            {
+              "train_acc": 0.576271186440678,
+              "val_acc": 0.5789473684210527,
+              "test_acc": 0.5454545454545454
+            },
+            {
+              "train_acc": 0.576271186440678,
+              "val_acc": 0.5789473684210527,
+              "test_acc": 0.5454545454545454
+            }
+          ]
+        },
+        {
+          "arm": "reverse_only",
+          "seed": 43,
+          "test_acc": 0.45454545454545453,
+          "val_acc": 0.6842105263157895,
+          "train_acc": 0.4576271186440678,
+          "majority": 0.5454545454545454,
+          "test_class_counts": [
+            12,
+            10
+          ],
+          "above_baseline": false,
+          "train_above_baseline": false,
+          "restarts": 2,
+          "restarts_beating_baseline": 0,
+          "restart_outcomes": [
+            {
+              "train_acc": 0.4576271186440678,
+              "val_acc": 0.6842105263157895,
+              "test_acc": 0.45454545454545453
+            },
+            {
+              "train_acc": 0.5423728813559322,
+              "val_acc": 0.5263157894736842,
+              "test_acc": 0.5454545454545454
+            }
+          ]
+        }
+      ],
+      "mean": 0.5,
+      "ci95": 0.5775547607352132,
+      "majority": 0.5454545454545454,
+      "above_baseline_all_seeds": false
+    }
+  },
+  "paired_vs_bidirectional": {}
+}

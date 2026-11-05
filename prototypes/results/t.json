@@ -1,0 +1,49 @@
+{
+  "task": "contextual memory (remember cue, apply current context)",
+  "config": {
+    "seeds": 1,
+    "samples": 100,
+    "epochs": 60,
+    "delay": 30,
+    "out": "t.json",
+    "icarus_leak": 0.995,
+    "arms": "bidirectional",
+    "train_batch": 8,
+    "restarts": 1,
+    "init_seed": null
+  },
+  "arms": {
+    "bidirectional": {
+      "per_seed": [
+        {
+          "arm": "bidirectional",
+          "seed": 42,
+          "test_acc": 0.7727272727272727,
+          "val_acc": 0.7368421052631579,
+          "train_acc": 0.7966101694915254,
+          "majority": 0.5454545454545454,
+          "test_class_counts": [
+            10,
+            12
+          ],
+          "above_baseline": true,
+          "train_above_baseline": true,
+          "restarts": 1,
+          "restarts_beating_baseline": 1,
+          "restart_outcomes": [
+            {
+              "train_acc": 0.7966101694915254,
+              "val_acc": 0.7368421052631579,
+              "test_acc": 0.7727272727272727
+            }
+          ]
+        }
+      ],
+      "mean": 0.7727272727272727,
+      "ci95": 0.0,
+      "majority": 0.5454545454545454,
+      "above_baseline_all_seeds": true
+    }
+  },
+  "paired_vs_bidirectional": {}
+}

@@ -1,0 +1,72 @@
+{
+  "task": "contextual memory (remember cue, apply current context)",
+  "config": {
+    "seeds": 2,
+    "samples": 100,
+    "epochs": 60,
+    "delay": 30,
+    "out": "probe.json",
+    "icarus_leak": 0.995,
+    "arms": "reverse_only",
+    "train_batch": 8,
+    "restarts": 1,
+    "init_seed": null
+  },
+  "arms": {
+    "reverse_only": {
+      "per_seed": [
+        {
+          "arm": "reverse_only",
+          "seed": 42,
+          "test_acc": 0.7727272727272727,
+          "val_acc": 0.7368421052631579,
+          "train_acc": 0.7966101694915254,
+          "majority": 0.5454545454545454,
+          "test_class_counts": [
+            10,
+            12
+          ],
+          "above_baseline": true,
+          "train_above_baseline": true,
+          "restarts": 1,
+          "restarts_beating_baseline": 1,
+          "restart_outcomes": [
+            {
+              "train_acc": 0.7966101694915254,
+              "val_acc": 0.7368421052631579,
+              "test_acc": 0.7727272727272727
+            }
+          ]
+        },
+        {
+          "arm": "reverse_only",
+          "seed": 43,
+          "test_acc": 0.8181818181818182,
+          "val_acc": 0.631578947368421,
+          "train_acc": 0.7457627118644068,
+          "majority": 0.5454545454545454,
+          "test_class_counts": [
+            12,
+            10
+          ],
+          "above_baseline": true,
+          "train_above_baseline": true,
+          "restarts": 1,
+          "restarts_beating_baseline": 1,
+          "restart_outcomes": [
+            {
+              "train_acc": 0.7457627118644068,
+              "val_acc": 0.631578947368421,
+              "test_acc": 0.8181818181818182
+            }
+          ]
+        }
+      ],
+      "mean": 0.7954545454545454,
+      "ci95": 0.28877738036760714,
+      "majority": 0.5454545454545454,
+      "above_baseline_all_seeds": true
+    }
+  },
+  "paired_vs_bidirectional": {}
+}

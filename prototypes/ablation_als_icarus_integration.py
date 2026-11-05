@@ -86,6 +86,22 @@ HIDDEN = 32
 ACTIVITY_DIM = 8       # width of the Icarus -> ALS activity port
 ALPHA = 0.5
 N_CLASSES = 2
+# The batch size used for training and evaluation. Every substrate here is
+# independent along the batch dimension, so this is a pure implementation
+# optimisation - not an approximation - but it is the difference between
+# an ablation that can be run at n=15 seeds with 3 restarts and one that
+# cannot. The per-sample protocol cost 32 adapter calls per sample per
+# epoch: 80,000 calls per run.
+EVAL_BATCH = 50
+# The TRAINING minibatch is deliberately SMALL. Batching the forward
+# pass cuts the per-step Python overhead by ~25x, but it also cuts the
+# NUMBER OF GRADIENT UPDATES - and the number of updates is what decides
+# whether an architecture learns at all. Measured: with a batch of 25 the
+# model did 75 gradient updates per run and the TRAIN accuracy stayed at
+# the baseline (0.576, 0.458) - it was not fitting the training set, so
+# the failure was optimisation, not capability. A minibatch of 8 gives
+# ~8 updates per epoch.
+TRAIN_BATCH = 8
 
 # The two contexts give OPPOSITE mappings from cue channel to answer.
 # A model must remember the cue AND know which mapping is in force.
@@ -166,6 +182,28 @@ def static_graph_lists(features_4d, edge_index):
     return out
 
 
+def batched_sequence(features_4d, edge_index, idx):
+    """[T,B,N,F] + indices -> list of T graphs with node_features [b,N,F].
+
+    BATCHING IS MATHEMATICALLY EQUIVALENT to the per-sample loop for
+    every substrate here: the ALS's memory, the Icarus's neurons and the
+    adapter's bus are all independent along the batch dimension. It is
+    not an approximation - it is the same computation with the Python
+    per-call overhead amortised.
+
+    It matters because the per-sample protocol costs 32 adapter calls per
+    sample per epoch: 80,000 calls per run. The batched protocol costs 32
+    calls per BATCH per epoch. A rigorous ablation (8 arms x 15 seeds x
+    3 restarts) is only affordable batched.
+    """
+    idx_t = torch.as_tensor(idx, dtype=torch.long)
+    seq = []
+    for t in range(features_4d.shape[0]):
+        seq.append(GraphData(node_features=features_4d[t, idx_t].clone(),
+                             edge_index=edge_index))
+    return seq
+
+
 # ============================================================
 # Arm models
 # ============================================================
@@ -198,13 +236,16 @@ class ContextGatedALS(nn.Module):
     """
 
     def __init__(self, node_feat_dim=TASK_FEAT_DIM, hidden=HIDDEN,
-                 activity_dim=0, seed=42):
+                 activity_dim=0, seed=42, memory_decay_value=0.85):
         super().__init__()
         torch.manual_seed(seed)
         self.hidden = hidden
         self.activity_dim = activity_dim
         self.enc = nn.Linear(node_feat_dim, hidden)
-        self.memory_decay = nn.Parameter(torch.tensor(0.85))
+        # memory_decay_value is the RAW logit; sigmoid() of it is the
+        # per-step forgetting factor. 0.85 -> 0.69/step.
+        self.memory_decay = nn.Parameter(
+            torch.tensor(memory_decay_value))
         self.ctx_embed = nn.Linear(1, hidden)
         self.gate = nn.Sequential(nn.Linear(hidden * 2, hidden), nn.ReLU(),
                                   nn.Linear(hidden, 1))
@@ -252,7 +293,9 @@ class ContextGatedALS(nn.Module):
         """Run a whole sequence (used by the ALS-alone arm)."""
         if isinstance(graph_list, GraphData):
             graph_list = [graph_list]
-        state = self.initial_state(1, self.hidden)
+        first = graph_list[0].node_features
+        batch = first.size(0) if first.dim() == 3 else 1
+        state = self.initial_state(batch, self.hidden)
         out = None
         for g in graph_list:
             out, state = self.step(g, state, activity)
@@ -268,7 +311,7 @@ class ContextGatedIcarus(nn.Module):
     """
 
     def __init__(self, num_neurons=N_NEURONS, hidden=HIDDEN, seed=42,
-                 leak=0.85):
+                 leak=0.85, trace_decay=None):
         super().__init__()
         torch.manual_seed(seed)
         self.num_neurons = num_neurons
@@ -280,7 +323,14 @@ class ContextGatedIcarus(nn.Module):
         # a shorter one. It is a measured parameter, not a tuned
         # convenience - the ablation sweeps it.
         self.leak = leak
-        self.trace_decay = 0.995
+        # The trace's decay FOLLOWS THE LEAK. This matters: the
+        # `reverse_only_lowleak` control is supposed to shorten the
+        # spiking substrate's MEMORY HORIZON. With trace_decay pinned at
+        # 0.995 the control did nothing - the trace still bridged delay
+        # 30 and the control scored 1.0000, which would have been read
+        # as "the trace is not the mechanism" when in fact the control
+        # had not removed the trace at all.
+        self.trace_decay = trace_decay if trace_decay is not None else leak
         self.input_gain = nn.Parameter(torch.ones(num_neurons) * 1.5)
         feat_dim = num_neurons * 3   # [spikes, membrane, trace]
         # The context arrives as a scalar flag [B, 1]; it is embedded into
@@ -344,17 +394,20 @@ class ALSSubstrate(nn.Module):
     temporal state - which is what the Protocol says.
     """
 
-    def __init__(self, seed=42, activity_dim=0):
+    def __init__(self, seed=42, activity_dim=0, memory_decay_value=0.85):
         super().__init__()
         self.dt = 0.01
-        self.model = ContextGatedALS(seed=seed, activity_dim=activity_dim)
+        self.model = ContextGatedALS(seed=seed, activity_dim=activity_dim,
+                                     memory_decay_value=memory_decay_value)
         self._activity = None
         self._state = None
         self._out = None
 
     def als_step(self, graph, state=None):
         if self._state is None:
-            self._state = self.model.initial_state(1, self.model.hidden)
+            x = graph.node_features
+            batch = x.size(0) if x.dim() == 3 else 1
+            self._state = self.model.initial_state(batch, self.model.hidden)
         # The Icarus activity arrives on the adapter's SEPARATE input
         # port - graph.metadata['icarus_activity'] - which the adapter
         # populates with the PREVIOUS step's activity. Reading it here
@@ -396,8 +449,15 @@ class ALSSubstrate(nn.Module):
 class IcarusSubstrate(nn.Module):
     """Wraps ContextGatedIcarus to the adapter's Protocol."""
 
-    def __init__(self, seed=42, leak=0.85):
+    def __init__(self, seed=42, leak=0.85, report_trace=True,
+                 trace_decay=None):
         super().__init__()
+        # report_trace=False is the MECHANISM CONTROL: the substrate
+        # still accumulates a trace internally, but does not put it on
+        # the frame, so the activity channel carries only the recent
+        # drive. If the benefit survives this, the trace is not what is
+        # doing the work.
+        self.report_trace = report_trace
         # MATCHED CLOCKS for the ablation. With the ALS at 10 ms and
         # Icarus at 1 ms, one ALS step advances Icarus TEN times, so a
         # 32-step sequence costs 320 Icarus advances per sample and the
@@ -407,7 +467,8 @@ class IcarusSubstrate(nn.Module):
         # it belongs.
         self.dt = 0.01
         self.num_neurons = N_NEURONS
-        self.model = ContextGatedIcarus(seed=seed, leak=leak)
+        self.model = ContextGatedIcarus(seed=seed, leak=leak,
+                                        trace_decay=trace_decay)
         self._ctx = None
         # the adapter's shared bus, assigned by the harness after the
         # adapter is constructed
@@ -428,7 +489,9 @@ class IcarusSubstrate(nn.Module):
         # carry the substrate's memory horizon across the boundary
         return (IcarusFrame(spikes=new_state['s'], membrane=new_state['v'],
                             spiking_state=new_state,
-                            trace=new_state['trace']), new_state)
+                            trace=(new_state['trace']
+                                   if self.report_trace else None)),
+                new_state)
 
     def set_context(self, ctx_vec):
         self._ctx = ctx_vec
@@ -473,6 +536,28 @@ def ci95(values):
 ARMS = ['als_alone', 'icarus_alone', 'forward_only', 'reverse_only',
         'bidirectional', 'bidirectional_consolidation']
 
+# MECHANISM CONTROLS. The claim is that the benefit comes from the
+# SPIKING SUBSTRATE'S ACCUMULATED TRACE supplying a memory horizon that
+# ALS's decaying continuous state lacks. These two arms are the controls
+# that make that claim FALSIFIABLE rather than merely consistent with the
+# data:
+#
+#   reverse_only_lowleak  the Icarus's membrane leak is 0.85, so its
+#                         trace DIES over delay 30 (measured trace norm
+#                         0.025 at delay 30, vs 3.48 at leak 0.995). If
+#                         the mechanism claim is right, the benefit must
+#                         VANISH: the spiking substrate can no longer
+#                         hold the cue.
+#   reverse_only_notrace  the Icarus reports NO trace at all, so the
+#                         activity channel carries only the recent drive.
+#                         The benefit must VANISH here too.
+#
+# If either control still shows the benefit, the mechanism claim is
+# WRONG and something else is doing the work.
+CONTROL_ARMS = ['reverse_only_lowleak', 'reverse_only_notrace',
+                'als_alone_longmemory']
+ALL_ARMS = ARMS + CONTROL_ARMS
+
 
 class _Pair(nn.Module):
     """Holds both arms' parameters in one module so the optimiser and the
@@ -485,86 +570,113 @@ class _Pair(nn.Module):
 
 
 def run_arm(arm, features, targets, context, edge_index, split_seed,
-            epochs, seed, icarus_leak=0.85):
-    """Train and evaluate one arm. Returns a dict of results."""
+            epochs, seed, icarus_leak=0.995, restarts=1, init_seed=None):
+    """Train and evaluate one arm. Returns a dict of results.
+
+    `restarts` trains the arm several times with DIFFERENT model
+    initialisations and keeps the best by VALIDATION accuracy. This
+    separates two questions the original run conflated: can the
+    architecture solve the task at all, and did THIS initialisation
+    happen to find it. A run that fails on some seeds but succeeds on a
+    restart is an OPTIMISATION failure, not a capability limit - and the
+    remedy is restarts or a longer schedule, not a different claim.
+
+    `init_seed` overrides the model initialisation seed so the
+    initialisation can be varied INDEPENDENTLY of the data and split.
+    That is what distinguishes an optimisation failure from a
+    data-dependent one: the original seed controlled all three at once,
+    which is why the per-seed results looked ordered rather than random.
+    """
     tr, va, te = stratified_split(targets, seed=split_seed)
     gl = static_graph_lists(features, edge_index)
     y = targets.numpy()
     maj, counts = majority_baseline(targets, te)
 
-    torch.manual_seed(seed)
     use_forward = arm in ('forward_only', 'bidirectional',
                           'bidirectional_consolidation')
     use_reverse = arm in ('reverse_only', 'bidirectional',
-                          'bidirectional_consolidation')
+                          'bidirectional_consolidation',
+                          'reverse_only_lowleak', 'reverse_only_notrace')
     use_consol = arm == 'bidirectional_consolidation'
+
+    # the mechanism controls override the substrate parameters
+    leak = icarus_leak
+    no_trace = (arm == 'reverse_only_notrace')
+    als_memory_decay = 0.85
+    if arm == 'reverse_only_lowleak':
+        leak = 0.85          # the substrate's horizon dies over delay 30
+    if arm == 'als_alone_longmemory':
+        # sigmoid(5.29) = 0.995 per step - the SAME forgetting factor as
+        # the spiking substrate. This is the control that tests the
+        # SPECIFICITY of the claim: if the benefit is really about the
+        # memory-horizon asymmetry, then giving the ALS the spiking
+        # substrate's horizon must make the integration REDUNDANT.
+        als_memory_decay = 5.29
 
     als_model = None
     icarus_model = None
     adapter = None
-    if arm == 'als_alone':
-        als_model = ContextGatedALS(seed=seed)
-        model = als_model
-    elif arm == 'icarus_alone':
-        icarus_model = ContextGatedIcarus(seed=seed, leak=icarus_leak)
-        model = icarus_model
-    else:
-        als_sub = ALSSubstrate(seed=seed,
-                               activity_dim=ACTIVITY_DIM if use_reverse else 0)
-        icarus_sub = IcarusSubstrate(seed=seed, leak=icarus_leak)
-        cfg = AdapterConfig(
-            als_feature_dim=TASK_FEAT_DIM, icarus_feature_dim=ACTIVITY_DIM,
-            num_nodes=N_NODES,
-            icarus_context_channel=use_forward,
-            als_activity_channel=use_reverse,
-            share_activations=use_reverse,
-            share_knowledge=use_consol,
-            min_consecutive=2)
-        adapter = ALSICarusAdapter(als_sub, icarus_sub, cfg,
-                                   num_nodes=N_NODES)
-        # the shared bus is the architecture's own crossing mechanism
-        icarus_sub.bus = adapter.bus
-        als_model = als_sub.model
-        icarus_model = icarus_sub.model
-        model = _Pair(als_model, icarus_model)
+    model = None
+
+    def build(init_seed_value):
+        """Build a fresh model with a fresh initialisation."""
+        nonlocal als_model, icarus_model, adapter, model
+        torch.manual_seed(init_seed_value)
+        if arm == 'als_alone' or arm == 'als_alone_longmemory':
+            als_model = ContextGatedALS(seed=init_seed_value,
+                                        memory_decay_value=als_memory_decay)
+            model = als_model
+        elif arm == 'icarus_alone':
+            icarus_model = ContextGatedIcarus(seed=init_seed_value, leak=leak)
+            model = icarus_model
+        else:
+            als_sub = ALSSubstrate(
+                seed=init_seed_value,
+                activity_dim=ACTIVITY_DIM if use_reverse else 0,
+                memory_decay_value=als_memory_decay)
+            icarus_sub = IcarusSubstrate(seed=init_seed_value, leak=leak,
+                                         report_trace=not no_trace)
+            cfg = AdapterConfig(
+                als_feature_dim=TASK_FEAT_DIM,
+                icarus_feature_dim=ACTIVITY_DIM,
+                num_nodes=N_NODES,
+                icarus_context_channel=use_forward,
+                als_activity_channel=use_reverse,
+                share_activations=use_reverse,
+                share_knowledge=use_consol,
+                min_consecutive=2)
+            adapter = ALSICarusAdapter(als_sub, icarus_sub, cfg,
+                                       num_nodes=N_NODES)
+            # the shared bus is the architecture's own crossing mechanism
+            icarus_sub.bus = adapter.bus
+            als_model = als_sub.model
+            icarus_model = icarus_sub.model
+            model = _Pair(als_model, icarus_model)
 
     criterion = nn.CrossEntropyLoss()
-    params = list(model.parameters())
-    if adapter is not None:
-        # THE ADAPTER'S CODECS MUST BE TRAINED. The drive encoder and the
-        # activity encoder are the translation layer; leaving them out of
-        # the optimiser means the drive is a RANDOM projection, and a
-        # random projection of the node features mixes the cue with the
-        # context - the cue's class separation in the drive collapsed to
-        # 0.23 against a within-class spread driven by the context flag.
-        # The adapter's own parameters are part of the model.
-        #
-        # Only the CODECS: adapter.parameters() would also return the two
-        # SUBSTRATES' parameters (the adapter holds them as attributes),
-        # and those are already in model.parameters() - which PyTorch
-        # warns about as a duplicate parameter group.
-        params += list(adapter.drive_encoder.parameters())
-        params += list(adapter.activity_encoder.parameters())
-    opt = torch.optim.Adam(params, lr=1e-3)
 
     def forward_train(i):
-        if arm == 'als_alone':
-            out, _ = als_model(gl[i])
+        """Forward pass over a BATCH of sample indices."""
+        if isinstance(i, int):
+            i = [i]
+        idx = list(i)
+        batch = len(idx)
+        if arm in ('als_alone', 'als_alone_longmemory'):
+            out, _ = als_model(batched_sequence(features, edge_index, idx))
             return out
         if arm == 'icarus_alone':
             # drive the spiking substrate from the cue channel directly
-            drive = gl[i][0].node_features[..., :2].sum(dim=-1)
+            seq = batched_sequence(features, edge_index, idx)
+            drive = seq[0].node_features[..., :2].sum(dim=-1)
             if drive.dim() == 1:
                 drive = drive.unsqueeze(0)
             out, _ = icarus_model(drive)
             return out
         # adapter arms
-        adapter.reset(1)
+        adapter.reset(batch)
         adapter.als.reset()
         last = None
-        for t, g in enumerate(gl[i]):
-            step_graph = GraphData(node_features=g.node_features,
-                                   edge_index=g.edge_index)
+        for step_graph in batched_sequence(features, edge_index, idx):
             last = adapter.step(step_graph)
         if use_reverse:
             # The ALS's answer comes from its state AFTER the adapter ran,
@@ -598,34 +710,83 @@ def run_arm(arm, features, targets, context, edge_index, split_seed,
     def evaluate(idx, use_best=None):
         correct = 0
         with torch.no_grad():
-            for i in idx:
-                out = forward_train(int(i))
-                correct += int(out.argmax(dim=-1).item() == int(y[i]))
+            idx = list(idx)
+            for start in range(0, len(idx), EVAL_BATCH):
+                chunk = idx[start:start + EVAL_BATCH]
+                out = forward_train(chunk)
+                preds = out.argmax(dim=-1).tolist()
+                for k, j in enumerate(chunk):
+                    correct += int(preds[k] == int(y[j]))
         return correct / max(len(idx), 1)
 
-    best_val, best_state = -1.0, None
-    for ep in range(epochs):
-        model.train()
-        for i in tr:
-            out = forward_train(int(i))
-            loss = criterion(out, targets[int(i)].unsqueeze(0))
-            opt.zero_grad()
-            loss.backward()
-            torch.nn.utils.clip_grad_norm_(params, 1.0)
-            opt.step()
-        val = evaluate(va)
-        if val > best_val:
-            best_val = val
-            best_state = {k: v.detach().clone()
-                          for k, v in model.state_dict().items()}
-    if best_state is not None:
-        model.load_state_dict(best_state)
-    test_acc = evaluate(te)
+    # RESTARTS. Each restart is a fresh initialisation; the best by
+    # VALIDATION accuracy is kept. The number of restarts that beat the
+    # majority baseline on their own is recorded, because "the arm can
+    # solve this, some initialisations just do not find it" and "the arm
+    # cannot solve this" are different claims.
+    best = None
+    restart_outcomes = []
+    n_restarts = max(1, int(restarts))
+    for restart in range(n_restarts):
+        if init_seed is not None:
+            build(init_seed + restart)
+        else:
+            build(seed * 100 + restart)
 
+        params = list(model.parameters())
+        if adapter is not None:
+            # THE ADAPTER'S CODECS MUST BE TRAINED. The drive encoder and the
+            # activity encoder are the translation layer; leaving them out of
+            # the optimiser means the drive is a RANDOM projection, and a
+            # random projection of the node features mixes the cue with the
+            # context - the cue's class separation in the drive collapsed to
+            # 0.23 against a within-class spread driven by the context flag.
+            # The adapter's own parameters are part of the model.
+            #
+            # Only the CODECS: adapter.parameters() would also return the two
+            # SUBSTRATES' parameters (the adapter holds them as attributes),
+            # and those are already in model.parameters() - which PyTorch
+            # warns about as a duplicate parameter group.
+            params += list(adapter.drive_encoder.parameters())
+            params += list(adapter.activity_encoder.parameters())
+        opt = torch.optim.Adam(params, lr=1e-3)
+
+        best_val, best_state = -1.0, None
+        for ep in range(epochs):
+            model.train()
+            tr_list = list(tr)
+            for start in range(0, len(tr_list), TRAIN_BATCH):
+                chunk = tr_list[start:start + TRAIN_BATCH]
+                out = forward_train(chunk)
+                loss = criterion(out, targets[chunk])
+                opt.zero_grad()
+                loss.backward()
+                torch.nn.utils.clip_grad_norm_(params, 1.0)
+                opt.step()
+            val = evaluate(va)
+            if val > best_val:
+                best_val = val
+                best_state = {k: v.detach().clone()
+                              for k, v in model.state_dict().items()}
+        if best_state is not None:
+            model.load_state_dict(best_state)
+        outcome = {'train_acc': evaluate(tr), 'val_acc': best_val,
+                   'test_acc': evaluate(te)}
+        restart_outcomes.append(outcome)
+        if best is None or best_val > best['val_acc']:
+            best = outcome
+
+    n_beating = sum(1 for o in restart_outcomes
+                    if o['test_acc'] - maj > 0)
     return {
-        'arm': arm, 'seed': seed, 'test_acc': test_acc, 'val_acc': best_val,
+        'arm': arm, 'seed': seed, 'test_acc': best['test_acc'],
+        'val_acc': best['val_acc'], 'train_acc': best['train_acc'],
         'majority': maj, 'test_class_counts': counts,
-        'above_baseline': bool(test_acc - maj > 0),
+        'above_baseline': bool(best['test_acc'] - maj > 0),
+        'train_above_baseline': bool(best['train_acc'] - maj > 0),
+        'restarts': n_restarts,
+        'restarts_beating_baseline': n_beating,
+        'restart_outcomes': restart_outcomes,
     }
 
 
@@ -641,12 +802,26 @@ def main():
                          'memory horizon')
     ap.add_argument('--arms', default=None,
                     help='comma-separated subset of arms to run. Default: all.')
+    ap.add_argument('--train-batch', type=int, default=8,
+                    help='training minibatch size; controls the number of '
+                         'gradient updates per epoch')
+    ap.add_argument('--restarts', type=int, default=1,
+                    help='independent initialisations per seed; the best by '
+                         'validation accuracy is kept. This separates "cannot '
+                         'solve it" from "this initialisation did not find '
+                         'it".')
+    ap.add_argument('--init-seed', type=int, default=None,
+                    help='override the model initialisation seed, so the '
+                         'initialisation can be varied INDEPENDENTLY of the '
+                         'data and split seeds.')
     args = ap.parse_args()
+    global TRAIN_BATCH
+    TRAIN_BATCH = max(1, args.train_batch)
 
-    arms_to_run = ARMS
+    arms_to_run = ALL_ARMS
     if args.arms:
         wanted = set(a.strip() for a in args.arms.split(',') if a.strip())
-        arms_to_run = [a for a in ARMS if a in wanted]
+        arms_to_run = [a for a in ALL_ARMS if a in wanted]
 
     print("=" * 78)
     print("ABLATION: ALS <-> ICARUS INTEGRATION")
@@ -662,10 +837,14 @@ def main():
             features, targets, context, edge = generate_contextual_memory_task(
                 N_NODES, args.samples, args.delay, seed=1000 + seed)
             r = run_arm(arm, features, targets, context, edge, seed,
-                        args.epochs, seed, icarus_leak=args.icarus_leak)
+                        args.epochs, seed, icarus_leak=args.icarus_leak,
+                        restarts=args.restarts, init_seed=args.init_seed)
             results[arm].append(r)
             print(f"  {arm:<28} seed {seed}: test={r['test_acc']:.4f}  "
+                  f"train={r['train_acc']:.4f}  val={r['val_acc']:.4f}  "
                   f"majority={r['majority']:.4f}  "
+                  f"restarts_above={r['restarts_beating_baseline']}"
+                  f"/{r['restarts']}  "
                   f"{'ABOVE' if r['above_baseline'] else 'at/below'}",
                   flush=True)
         accs = [r['test_acc'] for r in results[arm]]
