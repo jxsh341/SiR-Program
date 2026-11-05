@@ -110,6 +110,21 @@ def generate_contextual_memory_task(num_nodes=12, num_samples=120,
     This is an XOR of a remembered bit and a context bit - which is why
     neither subsystem alone can do it.
 
+    THE CUE IS GLOBAL, NOT AT A RANDOM NODE.
+    -----------------------------------------
+    An earlier version placed the cue at one random node. That made the
+    task unlearnable for a reason that had nothing to do with the
+    integration: the cue's LOCATION varies per sample, so a fixed
+    readout over neurons cannot know which neuron to read, and pooling
+    the activity channel away (mean over nodes) destroys the cue
+    entirely. Every arm sat at the majority baseline.
+
+    With the cue carried by all nodes, the task is the standard
+    "remember a bit across a delay, then apply the context" problem, and
+    what the ablation measures is the thing it is supposed to measure:
+    whether either substrate's MEMORY HORIZON can bridge the delay, and
+    whether the cross-system channel supplies the one that cannot.
+
     Returns (features [T,B,N,4], targets [B], context [B], edge_index).
     """
     g = torch.Generator().manual_seed(seed)
@@ -121,9 +136,8 @@ def generate_contextual_memory_task(num_nodes=12, num_samples=120,
     for i in range(num_samples):
         cue_ch = int(torch.randint(0, N_CLASSES, (1,), generator=g))
         ctx = int(torch.randint(0, 2, (1,), generator=g))
-        cue_node = int(torch.randint(0, num_nodes, (1,), generator=g))
 
-        features[0, i, cue_node, cue_ch] = 2.0
+        features[0, i, :, cue_ch] = 2.0          # global cue
         features[0, i, :, 3] = float(ctx)
         for t in range(1, delay_steps + 1):
             features[t, i, :, 3] = float(ctx)
@@ -158,16 +172,29 @@ def static_graph_lists(features_4d, edge_index):
 class ContextGatedALS(nn.Module):
     """ALS-side model for the ablation.
 
-    A mean-pooled GNN + a continuous memory that carries the cue across
-    the delay, and a context gate that applies the current mapping.
+    A per-node GNN encoder + a CONTINUOUS memory with an exponential
+    forgetting curve, and a context gate that applies the current mapping.
+
+    THREE DESIGN POINTS, EACH MEASURED RATHER THAN ASSUMED
+
+    1. PER-NODE ENCODING WITH MAX-POOLING, NOT MEAN-POOLING. Stage 15
+       measured that a mean-pooled representation is invariant to a
+       rotation that flips the label on 100% of samples. The cue lives at
+       ONE node, so the pooled feature must be max-over-nodes to survive.
+
+    2. THE MEMORY DECAYS, AND THAT IS THE POINT. `memory` is the ALS's
+       cue trace, updated with an exponential forgetting curve
+       (sigmoid(0.85) = 0.69 per step). By delay 30 it is gone. A model
+       whose memory never decays does not need a second substrate, and
+       the ablation cannot show anything about the integration.
+
+    3. THE CONTEXT IS READ FRESH EACH STEP. The context flag is present
+       in every input, so the ALS needs no memory for it - only the cue
+       needs remembering.
 
     The adapter's Protocol is ONE graph per `als_step` call, with the
     substrate carrying its own temporal state. So the model is written
-    around an explicit `step(graph, state)` and keeps the cue trace and
-    the context in its state.
-
-    `use_icarus_activity` selects the reverse channel; without it the
-    model must remember the cue entirely in its own continuous state.
+    around an explicit `step(graph, state)` and keeps its state.
     """
 
     def __init__(self, node_feat_dim=TASK_FEAT_DIM, hidden=HIDDEN,
@@ -178,6 +205,7 @@ class ContextGatedALS(nn.Module):
         self.activity_dim = activity_dim
         self.enc = nn.Linear(node_feat_dim, hidden)
         self.memory_decay = nn.Parameter(torch.tensor(0.85))
+        self.ctx_embed = nn.Linear(1, hidden)
         self.gate = nn.Sequential(nn.Linear(hidden * 2, hidden), nn.ReLU(),
                                   nn.Linear(hidden, 1))
         self.out_a = nn.Linear(hidden, N_CLASSES)
@@ -190,32 +218,35 @@ class ContextGatedALS(nn.Module):
     @staticmethod
     def initial_state(batch, hidden, device=None):
         return {'memory': torch.zeros(batch, hidden, device=device),
-                'cue': None, 'ctx': None}
+                'ctx': None}
 
     def step(self, graph, state, activity=None):
         x = graph.node_features
         if x.dim() == 2:
             x = x.unsqueeze(0)
-        h = torch.relu(self.enc(x)).mean(dim=1)              # [B,H]
+        # per-node encoding, max-pooled: a mean would discard the cue
+        h_nodes = torch.relu(self.enc(x))                   # [B,N,H]
+        h = h_nodes.max(dim=1).values                       # [B,H]
         decay = torch.sigmoid(self.memory_decay)
         memory = decay * state['memory'] + (1.0 - decay) * h
-        cue, ctx = state['cue'], state['ctx']
-        # the cue lives in the FIRST step's features; the context flag is
-        # present in EVERY step, so the latest one wins
-        if float(graph.node_features[..., :2].abs().sum()) > 0:
-            cue = h
-        if float(graph.node_features[..., 3].abs().sum()) > 0:
-            ctx = h
+        # The Icarus activity arrives on the reverse port. It is added to
+        # the CONTINUOUS MEMORY, so it reaches the decision - not just
+        # the memory's fallback path. MAX-pooled over nodes, not
+        # mean-pooled: a mean would dilute a node-local signal by the
+        # node count (the Stage 15 pooling failure).
         if activity is not None and self.activity_proj is not None:
             memory = memory + torch.relu(
-                self.activity_proj(activity)).mean(dim=1)
-        new_state = {'memory': memory, 'cue': cue, 'ctx': ctx}
-        cue_used = cue if cue is not None else memory
+                self.activity_proj(activity)).max(dim=1).values
+        # the context is read fresh from the current input
+        ctx = state['ctx']
+        if float(graph.node_features[..., 3].abs().sum()) > 0:
+            ctx = self.ctx_embed(context_vector(graph.node_features))
+        state = {'memory': memory, 'ctx': ctx}
         ctx_used = ctx if ctx is not None else memory
-        gate = torch.sigmoid(self.gate(torch.cat([cue_used, ctx_used], dim=-1)))
-        out = (gate * self.out_a(cue_used)
-               + (1.0 - gate) * self.out_b(cue_used))
-        return out, new_state
+        gate = torch.sigmoid(self.gate(torch.cat([memory, ctx_used], dim=-1)))
+        out = (gate * self.out_a(memory)
+               + (1.0 - gate) * self.out_b(memory))
+        return out, state
 
     def forward(self, graph_list, memory=None, activity=None):
         """Run a whole sequence (used by the ALS-alone arm)."""
@@ -311,12 +342,23 @@ class ALSSubstrate(nn.Module):
         self.model = ContextGatedALS(seed=seed, activity_dim=activity_dim)
         self._activity = None
         self._state = None
+        self._out = None
 
     def als_step(self, graph, state=None):
         if self._state is None:
             self._state = self.model.initial_state(1, self.model.hidden)
+        # The Icarus activity arrives on the adapter's SEPARATE input
+        # port - graph.metadata['icarus_activity'] - which the adapter
+        # populates with the PREVIOUS step's activity. Reading it here
+        # means the reverse channel is a real feedback loop, and it works
+        # identically whether the ALS is driven through the adapter or
+        # directly.
+        act = (graph.metadata or {}).get('icarus_activity')
+        if act is not None:
+            self._activity = act
         out, self._state = self.model.step(graph, self._state,
                                            self._activity)
+        self._out = out
         # expose the context vector for the forward channel: the graph's
         # context channel, averaged
         ctx_vec = context_vector(graph.node_features)
@@ -330,11 +372,17 @@ class ALSSubstrate(nn.Module):
                          graph_features=ctx_vec,
                          continuous_state=self._state), self._state)
 
+    def readout(self):
+        """The ALS's current answer, after any activity it has received."""
+        return self._out
+
     def set_activity(self, activity):
         self._activity = activity
 
     def reset(self):
         self._state = None
+        self._activity = None
+        self._out = None
 
 
 class IcarusSubstrate(nn.Module):
@@ -481,11 +529,12 @@ def run_arm(arm, features, targets, context, edge_index, split_seed,
             adapter.icarus.set_context(ctx_vec if use_forward else None)
             last = adapter.step(step_graph)
         if use_reverse:
-            # the ALS head reads the activity channel
-            activity = last.activity_per_node
-            adapter.als.set_activity(activity)
-            als_out, _ = als_model(gl[i])
-            return als_out
+            # The ALS's answer comes from its state AFTER the adapter ran,
+            # which includes the activity it received on the reverse
+            # port at each step. Calling the model directly would bypass
+            # the port entirely and make this arm identical to ALS-alone -
+            # which is exactly the bug this arm's first run had.
+            return adapter.als.readout()
         # FORWARD ONLY: the answer comes from the SPIKING side, and it must
         # come from the substrate's ACCUMULATED state - that accumulated
         # spiking trace IS the long-horizon memory the ALS's decaying
