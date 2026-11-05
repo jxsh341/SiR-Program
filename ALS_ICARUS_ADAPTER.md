@@ -125,9 +125,38 @@ A general time accumulator in the adapter handles both regimes:
 Neither case silently changes either substrate's clock. The shared-state
 bus counts **bins**, so a step spanning ten bins advances it by ten.
 
+#### The three semantic rules
+
+A protocol that only says "advance by the right number of steps" can be
+satisfied by two implementations that disagree about what the numbers
+*mean*. `TimingContract.semantics()` states the three rules that remove
+that freedom, and `adapter.describe()` records them in every run log:
+
+1. **Input sampling.** The drive is sampled **once per ALS step**, at the
+   step boundary, from the ALS frame produced by that step. It is not
+   re-sampled per Icarus bin and not interpolated.
+2. **Drive validity.** A drive remains **valid for exactly `als.dt`
+   seconds**. In the ALS-slower regime it is held across
+   `bins_per_als_step` consecutive Icarus bins, unchanged. A drive is
+   never carried past its ALS step.
+3. **Boundary accumulation.** At a synchronisation boundary, the ALS
+   frames accumulated since the previous boundary are reduced by
+   `drive_reduction`. The **residual time** — the part of an ALS step that
+   does not divide evenly into Icarus bins — is **carried forward**, not
+   discarded, and not absorbed by changing either clock.
+
 *Measured:* ALS at 10 ms, Icarus at 1 ms → 10 Icarus bins per ALS step;
 ALS at 1 ms, Icarus at 10 ms → 10 ALS steps per Icarus bin, one Icarus
-advance.
+advance. Over 300 steps the bin count matches elapsed time exactly.
+
+#### Two numerical details that are part of the contract
+
+- **Float-safe bin counting.** `0.01 / 0.001` is `9.999999999999998`, so
+  a naive `int()` truncation advances Icarus **nine** times per 10 ms ALS
+  step. The adapter rounds to the nearest integer when the ratio is within
+  a relative epsilon of one, and truncates-and-carries otherwise.
+- **The residual is clamped at zero.** Float subtraction can leave it at
+  `-4.3e-18`, which would let the clock drift backwards.
 
 ### 2.5 How are learning updates coordinated?
 
@@ -152,6 +181,92 @@ so the two paths cannot interleave on the same tensor.
 *Measured:* a local update changes the Icarus parameter by exactly the
 submitted delta; a local update aimed at an ALS parameter is **blocked**;
 the ALS parameter is untouched.
+
+---
+
+## 2A. Rectangular correspondence
+
+A rectangular matrix **cannot be a bijection over both complete
+populations**. `CorrespondenceContract` defines the leftovers explicitly:
+
+Given `N` ALS nodes and `M` Icarus neurons:
+
+| | |
+|---|---|
+| matched pairs | `min(N, M)`, one-to-one |
+| unmatched nodes | `N - min(N, M)` — ALS nodes with no neuron |
+| unmatched neurons | `M - min(N, M)` — Icarus neurons with no node |
+
+Two **independent** policies, one per side:
+
+| policy | meaning |
+|---|---|
+| `zero` (default) | the unmatched side is **silent** — an unmatched node contributes nothing to any neuron; an unmatched neuron receives no drive and reports no activity |
+| `redistribute` | the unmatched side's contribution is spread evenly over the matched pairs, so it is not lost entirely |
+
+The contract is reported in `adapter.describe()['correspondence']`, which
+names the unmatched indices so a run log says exactly what was and was not
+connected.
+
+---
+
+## 2B. Runtime semantic validation
+
+Structural typing verifies **interface** compatibility, not **semantic**
+compatibility. A substrate can have every required member and still return
+frames with the wrong rank, a non-positive `dt`, or a neuron count that
+disagrees with its own output.
+
+`validate_als_substrate` / `validate_icarus_substrate` check what a type
+checker cannot:
+
+- `dt` is positive and finite;
+- the step method returns a frame of the expected **rank** and a non-`None`
+  state (the ALS probe infers the substrate's expected input width from
+  its first `nn.Linear`, so the validator never probes with a wrong width
+  and reports the substrate's correct behaviour as a violation);
+- the Icarus side's spike tensor has one column per declared neuron.
+
+Two rules the validator itself follows:
+
+- **It probes on a deep copy.** Validating a substrate must not perturb it.
+  This was caught by a recording substrate: the adapter advanced Icarus
+  ten times in one ALS step, but the recorder had *eleven* entries — the
+  extra one was the validator's own probe.
+- **The adapter also checks the frame it receives live**, during every
+  step. The construction-time probe uses a well-formed graph, so it cannot
+  catch a substrate that returns 2-D features for a 2-D input. That was a
+  real bug, found by the ablation harness, where it surfaced only as a
+  mis-shaped drive much later.
+
+---
+
+## 2C. Consolidation: provenance, confidence, contradiction
+
+**Consensus is not correctness.** A signal can be consistently wrong, and
+repeated agreement can reinforce an error. So:
+
+| element | role |
+|---|---|
+| `SharedSignal.provenance` | where the signal came from and how it was produced |
+| `SharedSignal.confidence` | how much the producer trusts it (0–1) |
+| `ConsolidationPolicy.min_confidence` | a signal below this confidence is never promoted |
+| `ConsolidationPolicy.contradiction_threshold` | an incoming value that disagrees with the consolidated knowledge by more than this is a **contradiction** |
+| `MemoryLedger` | records **what** was consolidated and **why** — streak, agreement, supervision, confidence, provenance — plus any contradictions |
+
+A contradiction is **flagged, not silently applied**: the signal is marked
+contested and the evidence is attached. The flag is **per-name**, so a
+later re-consolidation of the same signal does **not** quietly bury the
+dispute — a fresh consensus cannot erase the fact that the knowledge was
+contested. The flag is cleared only by explicit adjudication
+(`clear_contradiction`), and the historical evidence stays in the ledger
+(`has_contradiction_history`).
+
+*Measured:* a maximally different input produces an ALS context with
+cosine ≈ 0.69–0.78 against the consolidated value (the ALS frame is not a
+linear function of the input, so "opposite input" does not mean "opposite
+context"), so the contradiction threshold is a genuine policy choice: 0.9
+catches a regime change, 0.5 does not.
 
 ---
 
@@ -258,16 +373,76 @@ adapter is executable and testable without touching either repository.
 
 | artefact | what it checks |
 |---|---|
-| `tests/test_als_icarus_adapter.py` | 30 contract tests: per-neuron drive, per-node activity, no leakage, both clock regimes, ownership conflicts, consolidation semantics, separate memories |
-| `prototypes/demo_als_icarus_adapter.py` | 12 end-to-end measurements with printed numbers |
-| `prototypes/results/adapter_demo.json` | the stored measurements |
+| `tests/test_als_icarus_adapter.py` | **30 contract tests** — per-neuron drive, per-node activity, no leakage, both clock regimes, ownership conflicts, consolidation semantics, separate memories |
+| `tests/test_integration_stress.py` | **36 stress, isolation and long-duration tests** (reviewer priorities 3–5) plus the contract refinements |
+| `prototypes/demo_als_icarus_adapter.py` | **12 end-to-end measurements** with printed numbers |
+| `prototypes/reproduce_three_bugs.py` | re-introduces each of the three bugs and shows the **actual failure output** |
+| `prototypes/mutation_test_adapter_guards.py` | proves each bug guard is **live** — the test fails when the bug returns |
+| `prototypes/real_substrate_contract_test.py` | **priorities 1 and 2**: validates a real substrate against every clause of the Protocol |
+| `prototypes/ablation_als_icarus_integration.py` | the six-arm ablation |
+| `src/verification.py` | 16 framework checks (10 original + 6 adapter) |
 
 Run:
 
 ```
-python -m pytest tests/test_als_icarus_adapter.py -v
+python -m pytest tests/test_als_icarus_adapter.py tests/test_integration_stress.py -v
 python prototypes/demo_als_icarus_adapter.py
+python prototypes/reproduce_three_bugs.py
+python prototypes/mutation_test_adapter_guards.py
+python prototypes/real_substrate_contract_test.py
 ```
+
+---
+
+## 5A. The validation programme (must be green before real substrates)
+
+| priority | what | where | status |
+|---|---|---|---|
+| 1 | Real ALS contract test | `real_substrate_contract_test.py --als-module …` | **harness ready; not executable** — the real repository is outside the project directory and is not in scope |
+| 2 | Real Icarus contract test | `real_substrate_contract_test.py --icarus-module …` | **harness ready; not executable** — same reason |
+| 3 | Timing stress | `tests/test_integration_stress.py` (P3 block) | **done** — 8 clock pairs incl. exact, inexact, equal, 1000:1; residual carry-forward; drive validity |
+| 4 | State isolation | `tests/test_integration_stress.py` (P4 block) | **done** |
+| 5 | Long-duration | `tests/test_integration_stress.py` (P5 block) | **done** — 2000 steps, no drift |
+
+The harness never imports anything outside the project directory. It takes
+a `module:Attribute` spec and imports it at runtime, so the *harness* is in
+scope and the imported module is the caller's choice. Pointing it at the
+real ALS and Icarus **is** priorities 1 and 2.
+
+---
+
+## 5B. The ablation
+
+Six arms, same data, same split, same seeds, paired per-seed differences:
+
+```
+ALS alone
+Icarus alone
+ALS + Icarus, forward only
+ALS + Icarus, reverse only
+ALS + Icarus, bidirectional
+ALS + Icarus, bidirectional + consolidation
+```
+
+The task is a **contextual memory**: remember the cue across a delay, then
+apply the *current* context — an XOR of a remembered bit and a context bit.
+
+The **memory horizons were measured first**, because the ablation is only
+meaningful in a regime where the two substrates differ:
+
+| delay | leak 0.85 | 0.95 | 0.98 | 0.995 | 0.999 |
+|---|---|---|---|---|---|
+| 10 | 1.83 | 13.8 | 20.7 | 24.9 | 26.2 |
+| 30 | 0.025 | 0.152 | 0.125 | **3.48** | **5.85** |
+| 60 | 0.0002 | 0.033 | 0.068 | 0.388 | 0.812 |
+
+(trace norm at the response step, after a single cue drive at t=0). The
+ALS's continuous memory decays at ≈0.69/step, so it is gone by delay 30;
+the spiking trace survives delay 30 only at leak ≥ 0.995. The ablation
+therefore runs at **delay 30, leak 0.995** — the regime where the hybrid
+*can* help.
+
+Results are in `prototypes/results/ablation_als_icarus_merged.json`.
 
 ---
 

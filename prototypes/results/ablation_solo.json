@@ -1,0 +1,151 @@
+{
+  "task": "contextual memory (remember cue, apply current context)",
+  "config": {
+    "seeds": 5,
+    "samples": 100,
+    "epochs": 25,
+    "delay": 30,
+    "out": "ablation_solo.json",
+    "icarus_leak": 0.995,
+    "arms": "als_alone,icarus_alone"
+  },
+  "arms": {
+    "als_alone": {
+      "per_seed": [
+        {
+          "arm": "als_alone",
+          "seed": 42,
+          "test_acc": 0.6363636363636364,
+          "val_acc": 0.7368421052631579,
+          "majority": 0.5454545454545454,
+          "test_class_counts": [
+            10,
+            12
+          ],
+          "above_baseline": true
+        },
+        {
+          "arm": "als_alone",
+          "seed": 43,
+          "test_acc": 1.0,
+          "val_acc": 1.0,
+          "majority": 0.5454545454545454,
+          "test_class_counts": [
+            12,
+            10
+          ],
+          "above_baseline": true
+        },
+        {
+          "arm": "als_alone",
+          "seed": 44,
+          "test_acc": 1.0,
+          "val_acc": 1.0,
+          "majority": 0.5454545454545454,
+          "test_class_counts": [
+            12,
+            10
+          ],
+          "above_baseline": true
+        },
+        {
+          "arm": "als_alone",
+          "seed": 45,
+          "test_acc": 0.8181818181818182,
+          "val_acc": 0.8421052631578947,
+          "majority": 0.5909090909090909,
+          "test_class_counts": [
+            9,
+            13
+          ],
+          "above_baseline": true
+        },
+        {
+          "arm": "als_alone",
+          "seed": 46,
+          "test_acc": 1.0,
+          "val_acc": 1.0,
+          "majority": 0.5454545454545454,
+          "test_class_counts": [
+            12,
+            10
+          ],
+          "above_baseline": true
+        }
+      ],
+      "mean": 0.890909090909091,
+      "ci95": 0.20192328037802132,
+      "majority": 0.5454545454545454,
+      "above_baseline_all_seeds": true
+    },
+    "icarus_alone": {
+      "per_seed": [
+        {
+          "arm": "icarus_alone",
+          "seed": 42,
+          "test_acc": 0.5454545454545454,
+          "val_acc": 0.5263157894736842,
+          "majority": 0.5454545454545454,
+          "test_class_counts": [
+            10,
+            12
+          ],
+          "above_baseline": false
+        },
+        {
+          "arm": "icarus_alone",
+          "seed": 43,
+          "test_acc": 0.45454545454545453,
+          "val_acc": 0.3684210526315789,
+          "majority": 0.5454545454545454,
+          "test_class_counts": [
+            12,
+            10
+          ],
+          "above_baseline": false
+        },
+        {
+          "arm": "icarus_alone",
+          "seed": 44,
+          "test_acc": 0.5,
+          "val_acc": 0.5789473684210527,
+          "majority": 0.5454545454545454,
+          "test_class_counts": [
+            12,
+            10
+          ],
+          "above_baseline": false
+        },
+        {
+          "arm": "icarus_alone",
+          "seed": 45,
+          "test_acc": 0.45454545454545453,
+          "val_acc": 0.5263157894736842,
+          "majority": 0.5909090909090909,
+          "test_class_counts": [
+            9,
+            13
+          ],
+          "above_baseline": false
+        },
+        {
+          "arm": "icarus_alone",
+          "seed": 46,
+          "test_acc": 0.36363636363636365,
+          "val_acc": 0.631578947368421,
+          "majority": 0.5454545454545454,
+          "test_class_counts": [
+            12,
+            10
+          ],
+          "above_baseline": false
+        }
+      ],
+      "mean": 0.4636363636363637,
+      "ci95": 0.08371296968145368,
+      "majority": 0.5454545454545454,
+      "above_baseline_all_seeds": false
+    }
+  },
+  "paired_vs_bidirectional": {}
+}

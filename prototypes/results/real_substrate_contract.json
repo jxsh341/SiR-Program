@@ -1,0 +1,99 @@
+{
+  "reports": {
+    "als": {
+      "role": "als",
+      "checks": [
+        {
+          "check": "constructs",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "check": "satisfies ALSSubstrate protocol",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "check": "dt is positive and finite",
+          "passed": true,
+          "detail": "dt=0.01"
+        },
+        {
+          "check": "has als_step",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "check": "has als_step",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "check": "passes runtime semantic validation",
+          "passed": true,
+          "detail": "{\"role\": \"als\", \"dt\": 0.01, \"inferred_input_width\": 4, \"shape_probe_run\": true, \"probed_on_copy\": true, \"valid\": true}"
+        },
+        {
+          "check": "validation does not perturb the substrate",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "check": "adapter can be constructed around it",
+          "passed": true,
+          "detail": "{\"als_dt\": 0.01, \"icarus_dt\": 0.001, \"als_steps_per_bin\": 0.1, \"icarus_bins_per_als_step\": 10.0, \"als_is_faster\": false, \"drive_reduction\": \"mean\"}"
+        }
+      ],
+      "passed": true
+    },
+    "icarus": {
+      "role": "icarus",
+      "checks": [
+        {
+          "check": "constructs",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "check": "satisfies IcarusSubstrate protocol",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "check": "dt is positive and finite",
+          "passed": true,
+          "detail": "dt=0.001"
+        },
+        {
+          "check": "num_neurons is positive",
+          "passed": true,
+          "detail": "num_neurons=6"
+        },
+        {
+          "check": "has icarus_step",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "check": "passes runtime semantic validation",
+          "passed": true,
+          "detail": "{\"role\": \"icarus\", \"dt\": 0.001, \"num_neurons\": 6, \"probed_on_copy\": true, \"valid\": true}"
+        },
+        {
+          "check": "validation does not perturb the substrate",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "check": "adapter can be constructed around it",
+          "passed": true,
+          "detail": "{\"als_dt\": 0.01, \"icarus_dt\": 0.001, \"als_steps_per_bin\": 0.1, \"icarus_bins_per_als_step\": 10.0, \"als_is_faster\": false, \"drive_reduction\": \"mean\"}"
+        }
+      ],
+      "passed": true
+    }
+  },
+  "real_als_supplied": false,
+  "real_icarus_supplied": false,
+  "all_passed": true
+}

@@ -359,6 +359,19 @@ class ALSICarusAdapter(nn.Module):
                                                      self._als_state)
         self._als_state = new_als_state
 
+        # LIVE contract check. The construction-time validator probes the
+        # substrate with a well-formed graph, so it cannot catch a
+        # substrate that returns 2-D features for a 2-D input - a real
+        # bug, found by the ablation harness, where the mismatch only
+        # surfaced as a mis-shaped drive much later.
+        if (not isinstance(als_frame, ALSFrame)
+                or als_frame.node_features.dim() != 3):
+            shape = (tuple(als_frame.node_features.shape)
+                     if isinstance(als_frame, ALSFrame) else 'not an ALSFrame')
+            raise ContractViolation(
+                f"ALS substrate returned {shape}; the adapter's contract is "
+                f"[B, N, F]")
+
         # 2. collect this ALS frame's drive for the bin(s) it covers
         self._bin_buffer.append(self._drive_from_frame(als_frame))
 
