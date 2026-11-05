@@ -320,6 +320,24 @@ def test_substrate_state_object_is_passed_back_unchanged():
 # ============================================================
 # P5 - LONG DURATION
 # ============================================================
+def test_reverse_channel_is_bounded():
+    """The two substrates form a feedback loop: ALS -> drive -> Icarus
+    trace -> activity -> ALS memory -> ALS features -> drive. With the
+    trace accumulating, that loop has positive gain and diverges over a
+    long run. The activity encoder's output must be BOUNDED so the loop
+    gain is bounded whatever the substrate does.
+
+    (This was found by the long-duration test above reaching NaN at 2000
+    steps.)"""
+    adapter, als, icarus = make_adapter()
+    graph = make_graph()
+    adapter.reset(BATCH)
+    for _ in range(20):
+        out = adapter.step(graph)
+    assert out.activity_per_node.abs().max() <= 1.0 + 1e-6, \
+        "the activity the adapter delivers must be bounded"
+
+
 def test_long_run_is_stable():
     """2000 steps: no NaN, no Inf, bounded magnitudes."""
     adapter, als, icarus = make_adapter()

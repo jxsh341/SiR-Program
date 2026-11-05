@@ -892,3 +892,113 @@ It reaches them only through `typing.Protocol` (structural typing), so **no inhe
 - **No modification of either external repository.**
 - **No anatomical mapping.** The correspondence matrix is a learnable parameter initialised as a bijection; wiring in the real human-connectome or Drosophila anatomy is the next piece of work.
 - **No decision about what ALS does with the activity** — the adapter delivers it on a separate port; that is ALS's business.
+
+---
+
+## 21. Review Response: The Validation Programme and the Ablation
+
+This section answers the review that followed §20. It adds the validation
+programme the reviewer asked for **before** the real substrates are
+connected, and the ablation that tests whether the integration produces
+useful effects rather than merely permitting communication.
+
+### 21.1 The three bugs, shown
+
+The reviewer asked to see the three bugs the tests caught. They were caught
+during development and fixed before the adapter was committed, so the
+broken code exists only in `prototypes/reproduce_three_bugs.py`, which
+re-introduces each one, captures the **actual pytest failure output**,
+restores the tree from git, and verifies it is byte-identical to HEAD.
+
+| bug | what it actually was | consequence | guard |
+|---|---|---|---|
+| **1** | `steps_per_bin` was rounded to an int and **clamped to ≥ 1** | the legitimate ratio 0.1 (ALS slower than Icarus) was rewritten to 1, so the spiking substrate ran **10× too slow**; *and the test asserted the wrong value*, so it would have "passed" once the code was bent to match it | `test_timing_contract_derives_both_ratios` |
+| **2** | the cross-system channel was **concatenated** onto `node_features` | any ALS with a fixed input width died with `addmm: mat1 and mat2 shapes cannot be multiplied (24x48 and 16x64)` — i.e. the adapter **required a change to ALS**, which the design constraint forbids | `test_als_features_are_untouched_when_activity_is_attached` |
+| **3** | the correspondence was a **uniform mixture** (`softmax` over the wrong axis) | every neuron's activity leaked into every node — the Stage 15 pooling failure in disguise, passing every shape check while destroying the signal | `test_activity_is_per_node_not_pooled` |
+
+`prototypes/mutation_test_adapter_guards.py` proves all four guards are
+**live**: re-introducing each bug makes its test fail.
+
+### 21.2 The four qualifications, addressed
+
+| qualification | what changed |
+|---|---|
+| **(a)** structural typing verifies *interface*, not *semantic* compatibility | `validate_als_substrate` / `validate_icarus_substrate` check `dt`, rank, node count and neuron count at runtime, and **probe on a deep copy** so validating a substrate does not perturb it. The adapter also checks every frame it receives **live**. |
+| **(b)** a rectangular matrix cannot be a bijection over both populations | `CorrespondenceContract` defines the leftovers: `min(N,M)` one-to-one pairs, and independent `zero` / `redistribute` policies for unmatched nodes and unmatched neurons. Reported in `describe()`. |
+| **(c)** the timing contract must specify sampling, drive validity and boundary accumulation | `TimingContract.semantics()` states all three explicitly and `describe()` records them in every run log. Two numerical defects fixed: float-unsafe bin counting (`0.01/0.001` is `9.999…`, so a 10 ms ALS step advanced Icarus **nine** times) and a negative residual (`-4.3e-18`). |
+| **(d)** consensus is not correctness | `SharedSignal` gains **provenance** and **confidence**; `ConsolidationPolicy` gains `min_confidence` and **contradiction detection**; the ledger records **why** each signal was considered reliable. A contradiction flag is **per-name** and survives re-consolidation — a fresh consensus cannot quietly bury a dispute. |
+
+### 21.3 Priorities 1–5
+
+| priority | status |
+|---|---|
+| 1. Real ALS contract test | **harness ready** (`prototypes/real_substrate_contract_test.py --als-module …`), **not executable** — the real repository is outside the project directory and is out of scope |
+| 2. Real Icarus contract test | **harness ready**, same reason |
+| 3. Timing stress | **done** — 8 clock pairs incl. exact, inexact, equal and 1000:1; residual carry-forward; drive validity observed with a recording substrate |
+| 4. State isolation | **done** |
+| 5. Long duration | **done** — 2000 steps, no drift, no synchronisation error |
+
+### 21.4 The ablation — and five bugs in the harness itself
+
+The ablation is the reviewer's sharpest question: *is the integration
+producing useful effects, or merely allowing the two systems to
+communicate?* Answering it required fixing the ablation, and the fixes
+are more informative than the result.
+
+**Bug A — the task was solvable by one subsystem.** At delay 5,
+ALS-alone scored **1.0000**. The ablation could not discriminate anything.
+Fixed by measuring the two substrates' **memory horizons first** and
+choosing a delay in the window where they differ.
+
+**Bug B — the weaker subsystem's memory never decayed.** The cue lived in
+a separate, non-decaying slot, so the ALS held it perfectly across any
+delay and the spiking substrate had nothing to add. The cue now lives *in*
+the exponential-forgetting memory (0.69/step). Measured: ALS-alone scores
+**0.8864 at delay 5** and **0.4773 at delay 30** — it can do the task over
+a short delay and genuinely cannot bridge the long one.
+
+**Bug C — the reverse arm was identical to ALS-alone by construction.**
+The activity was set on the substrate but the model was called directly,
+so the port was never read. Visible as per-seed scores **exactly equal** to
+ALS-alone on all 5 seeds — a bug signature, not a finding. The ALS now
+reads the activity from the adapter's own input port.
+
+**Bug D — the adapter's codecs were never trained.** `adapter.parameters()`
+was not in the optimiser, so the drive was a **random projection** — and a
+random projection of the node features mixes the cue with the context,
+because the context flag is in the same channels. Measured: the cue's class
+separation in the drive was **0.23** against a within-class spread driven
+by the context flag, giving 50 % nearest-centroid accuracy. With the
+codecs in the optimiser, the arms learn.
+
+**Bug E — the activity channel carried only the recent drive.** A spiking
+substrate's value as a memory substrate is that it **accumulates**. The
+cue's class separation in the instantaneous membrane was **2.67** against
+a within-class standard deviation of **24.3** — a signal-to-noise ratio of
+about 0.1. `IcarusFrame` now carries an optional **`trace`**: the
+substrate's accumulated integration, reported alongside the spikes and the
+membrane, and read by the activity encoder.
+
+Two further design decisions were changed on the same evidence:
+
+- **The cue is global, not at a random node.** With the cue at a random
+  node, a fixed readout could not know which neuron to read and
+  mean-pooling destroyed it; every arm sat at baseline for a reason
+  unrelated to the channel under test.
+- **The context reaches Icarus through the shared bus**, not by a direct
+  call — otherwise the forward channel was never really being tested.
+
+**The regime is measured, not assumed.** Spiking trace norm at the
+response step:
+
+| delay | leak 0.85 | 0.95 | 0.98 | 0.995 | 0.999 |
+|---|---|---|---|---|---|
+| 10 | 1.83 | 13.8 | 20.7 | 24.9 | 26.2 |
+| 30 | 0.025 | 0.152 | 0.125 | **3.48** | **5.85** |
+| 60 | 0.0002 | 0.033 | 0.068 | 0.388 | 0.812 |
+
+The ALS's continuous memory (0.69/step) is gone by delay 30; the spiking
+trace survives only at leak ≥ 0.995. The ablation runs at **delay 30,
+leak 0.995** — the only window where the hybrid can help.
+
+Results: `prototypes/results/ablation_als_icarus_merged.json`.

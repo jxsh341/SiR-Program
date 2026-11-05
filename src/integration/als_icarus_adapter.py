@@ -181,10 +181,15 @@ class ActivityEncoder(nn.Module):
         super().__init__()
         self.num_neurons = num_neurons
         self.num_nodes = num_nodes
+        # three input channels per neuron: the spike, the instantaneous
+        # membrane, and the substrate's ACCUMULATED trace. The trace is
+        # what carries a cue across a delay; without it the activity
+        # channel carries only the recent drive.
         self.per_neuron = nn.Sequential(
-            nn.Linear(2, out_dim),        # [spike, membrane]
+            nn.Linear(3, out_dim),
             nn.GELU(),
             nn.Linear(out_dim, out_dim),
+            nn.Tanh(),          # BOUNDED - see below
         )
         self.correspondence = nn.Parameter(
             _identity_correspondence(num_nodes, num_neurons,
@@ -192,13 +197,30 @@ class ActivityEncoder(nn.Module):
                                      unmatched_neuron_policy))
 
     def forward(self, frame: IcarusFrame) -> Tuple[Tensor, Tensor]:
-        """Returns (per-node features [B, N, F], pooled [B, F])."""
+        """Returns (per-node features [B, N, F], pooled [B, F]).
+
+        THE OUTPUT IS BOUNDED ON PURPOSE. The two substrates form a
+        feedback loop: ALS -> drive -> Icarus trace -> activity -> ALS
+        memory -> ALS features -> drive. With the trace accumulating over
+        a delay, that loop has positive gain, and over a long run it
+        diverges: the 2000-step long-duration test reached NaN.
+
+        A `tanh` on the encoder's output bounds what the reverse channel
+        can inject, so the loop gain is bounded regardless of what the
+        substrate does. The information is preserved (the trace is
+        still legible through a bounded, monotone map); the unbounded
+        growth is not.
+        """
         spikes = frame.spikes.float()
         if frame.membrane is not None:
             membrane = frame.membrane.float()
         else:
             membrane = torch.zeros_like(spikes)
-        per_neuron = torch.stack([spikes, membrane], dim=-1)   # [B, M, 2]
+        if frame.trace is not None:
+            trace = frame.trace.float()
+        else:
+            trace = torch.zeros_like(spikes)
+        per_neuron = torch.stack([spikes, membrane, trace], dim=-1)  # [B,M,3]
         feats = self.per_neuron(per_neuron)                    # [B, M, F]
         w = _col_normalise(self.correspondence)                # [N, M]
         per_node = torch.einsum('bmf,nm->bnf', feats, w)       # [B, N, F]

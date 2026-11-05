@@ -101,10 +101,17 @@ class ToyIcarus(nn.Module):
 
     Discrete, neuron-indexed, with a local-plasticity rule on the
     recurrent weights (a three-factor eligibility-style update).
+
+    It maintains a SLOW ACCUMULATOR (`trace`) alongside the fast
+    membrane. The trace is the substrate's memory horizon: it is what
+    makes the cue from t=0 still legible at the response step. It is
+    reported on the frame as `trace`, so the adapter can carry it across
+    the boundary.
     """
     def __init__(self, num_neurons: int = 30, dt: float = 0.001,
                  threshold: float = 1.0, decay: float = 0.9,
-                 tau: float = 0.05, seed: int = 42):
+                 tau: float = 0.05, trace_decay: float = 0.995,
+                 seed: int = 42):
         super().__init__()
         torch.manual_seed(seed)
         self.dt = dt
@@ -112,6 +119,7 @@ class ToyIcarus(nn.Module):
         self.threshold = threshold
         self.decay = decay
         self.tau = tau
+        self.trace_decay = trace_decay
         # local weights: input gain and leak are what local plasticity
         # acts on, exactly as in a spiking substrate with STDP-ish rules
         self.input_gain = nn.Parameter(torch.ones(num_neurons) * 1.5)
@@ -130,24 +138,34 @@ class ToyIcarus(nn.Module):
                 's': torch.zeros(b, self.num_neurons, device=drive.device),
                 'last_spike': torch.zeros(b, self.num_neurons,
                                           device=drive.device),
+                'trace': torch.zeros(b, self.num_neurons,
+                                     device=drive.device),
             }
         v = state['v']
         s = state['s']
         last = state['last_spike']
+        trace = state.get('trace')
+        if trace is None:
+            trace = torch.zeros_like(v)
 
         current = drive * torch.relu(self.input_gain).unsqueeze(0)
         v_new = self.decay * v + (current / self.tau) * self.dt * 1000.0
         spikes = (v_new >= self.threshold).float()
         v_new = v_new - spikes * self.threshold
 
+        # the slow accumulator: this is the memory horizon
+        trace = self.trace_decay * trace + drive + spikes
+
         # local plasticity: eligibility accumulates pre-post correlation
         pre = drive
         self.eligibility.mul_(0.9).add_(
             torch.einsum('bm,bn->mn', spikes, pre), alpha=0.1)
 
-        new_state = {'v': v_new, 's': spikes, 'last_spike': last}
+        new_state = {'v': v_new, 's': spikes, 'last_spike': last,
+                     'trace': trace}
         frame = IcarusFrame(spikes=spikes, membrane=v_new,
-                            spiking_state=new_state, step_index=0)
+                            spiking_state=new_state, trace=trace,
+                            step_index=0)
         return frame, new_state
 
     def local_plasticity_update(self, lr: float = 1e-3) -> Tensor:

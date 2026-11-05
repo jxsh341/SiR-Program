@@ -27,8 +27,8 @@
         {
           "arm": "als_alone",
           "seed": 43,
-          "test_acc": 0.5454545454545454,
-          "val_acc": 0.5789473684210527,
+          "test_acc": 0.4090909090909091,
+          "val_acc": 0.6842105263157895,
           "majority": 0.5454545454545454,
           "test_class_counts": [
             12,
@@ -39,12 +39,12 @@
         {
           "arm": "als_alone",
           "seed": 44,
-          "test_acc": 0.5454545454545454,
+          "test_acc": 0.5,
           "val_acc": 0.5263157894736842,
-          "majority": 0.5454545454545454,
+          "majority": 0.5,
           "test_class_counts": [
-            12,
-            10
+            11,
+            11
           ],
           "above_baseline": false
         },
@@ -52,29 +52,29 @@
           "arm": "als_alone",
           "seed": 45,
           "test_acc": 0.5909090909090909,
-          "val_acc": 0.5789473684210527,
-          "majority": 0.5909090909090909,
+          "val_acc": 0.631578947368421,
+          "majority": 0.5454545454545454,
           "test_class_counts": [
-            9,
-            13
+            10,
+            12
           ],
-          "above_baseline": false
+          "above_baseline": true
         },
         {
           "arm": "als_alone",
           "seed": 46,
-          "test_acc": 0.5454545454545454,
-          "val_acc": 0.5263157894736842,
-          "majority": 0.5454545454545454,
+          "test_acc": 0.55,
+          "val_acc": 0.55,
+          "majority": 0.5,
           "test_class_counts": [
-            12,
+            10,
             10
           ],
-          "above_baseline": false
+          "above_baseline": true
         }
       ],
-      "mean": 0.5545454545454545,
-      "ci95": 0.025240410047252707,
+      "mean": 0.5190909090909092,
+      "ci95": 0.08618777738439057,
       "majority": 0.5454545454545454,
       "above_baseline_all_seeds": false
     },
@@ -84,7 +84,7 @@
           "arm": "icarus_alone",
           "seed": 42,
           "test_acc": 0.5454545454545454,
-          "val_acc": 0.5263157894736842,
+          "val_acc": 0.5789473684210527,
           "majority": 0.5454545454545454,
           "test_class_counts": [
             10,
@@ -95,8 +95,8 @@
         {
           "arm": "icarus_alone",
           "seed": 43,
-          "test_acc": 0.45454545454545453,
-          "val_acc": 0.3684210526315789,
+          "test_acc": 0.5454545454545454,
+          "val_acc": 0.5263157894736842,
           "majority": 0.5454545454545454,
           "test_class_counts": [
             12,
@@ -108,41 +108,41 @@
           "arm": "icarus_alone",
           "seed": 44,
           "test_acc": 0.5,
-          "val_acc": 0.5789473684210527,
-          "majority": 0.5454545454545454,
+          "val_acc": 0.5263157894736842,
+          "majority": 0.5,
           "test_class_counts": [
-            12,
-            10
+            11,
+            11
           ],
           "above_baseline": false
         },
         {
           "arm": "icarus_alone",
           "seed": 45,
-          "test_acc": 0.45454545454545453,
-          "val_acc": 0.5263157894736842,
-          "majority": 0.5909090909090909,
+          "test_acc": 0.5454545454545454,
+          "val_acc": 0.5789473684210527,
+          "majority": 0.5454545454545454,
           "test_class_counts": [
-            9,
-            13
+            10,
+            12
           ],
           "above_baseline": false
         },
         {
           "arm": "icarus_alone",
           "seed": 46,
-          "test_acc": 0.36363636363636365,
-          "val_acc": 0.631578947368421,
-          "majority": 0.5454545454545454,
+          "test_acc": 0.5,
+          "val_acc": 0.5,
+          "majority": 0.5,
           "test_class_counts": [
-            12,
+            10,
             10
           ],
           "above_baseline": false
         }
       ],
-      "mean": 0.4636363636363637,
-      "ci95": 0.08371296968145368,
+      "mean": 0.5272727272727272,
+      "ci95": 0.03091306275719341,
       "majority": 0.5454545454545454,
       "above_baseline_all_seeds": false
     }

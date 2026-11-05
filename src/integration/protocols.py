@@ -212,17 +212,40 @@ class ALSFrame:
 
 @dataclass
 class IcarusFrame:
-    """One Icarus timestep: spiking activity and the substrate's own state."""
+    """One Icarus timestep: spiking activity and the substrate's own state.
+
+    `trace` is an OPTIONAL accumulated activity signal - the substrate's
+    running integration of what it has been driven with. It is separate
+    from `membrane`, which is the instantaneous potential.
+
+    The distinction matters and was measured. A spiking substrate's value
+    as a memory substrate is precisely that it ACCUMULATES: the cue
+    present at t=0 is still legible in the trace at the response step,
+    while the instantaneous membrane has moved on. Reporting only the
+    instantaneous membrane buries the cue in the recent drive: measured on
+    the ablation task, the class separation of the cue in the membrane
+    was 2.67 against a within-class standard deviation of 24.3 - a
+    signal-to-noise ratio of about 0.1. The accumulated trace is what
+    carries it.
+
+    `trace` is optional so a substrate that has no such accumulator is
+    still a valid substrate.
+    """
     spikes: Tensor                      # [B, N_neurons] binary
     membrane: Optional[Tensor] = None   # [B, N_neurons] continuous
     spiking_state: Optional[Any] = None  # Icarus-owned state, opaque
     step_index: int = 0
+    trace: Optional[Tensor] = None      # [B, N_neurons] accumulated
 
     def __post_init__(self):
         if self.spikes.dim() != 2:
             raise ValueError(
                 f"IcarusFrame.spikes must be [B, N_neurons], got "
                 f"{tuple(self.spikes.shape)}")
+        if self.trace is not None and self.trace.dim() != 2:
+            raise ValueError(
+                f"IcarusFrame.trace must be [B, N_neurons], got "
+                f"{tuple(self.trace.shape)}")
 
 
 @dataclass

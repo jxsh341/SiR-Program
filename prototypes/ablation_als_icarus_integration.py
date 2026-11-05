@@ -280,8 +280,9 @@ class ContextGatedIcarus(nn.Module):
         # a shorter one. It is a measured parameter, not a tuned
         # convenience - the ablation sweeps it.
         self.leak = leak
+        self.trace_decay = 0.995
         self.input_gain = nn.Parameter(torch.ones(num_neurons) * 1.5)
-        feat_dim = num_neurons * 2          # [spikes, membrane]
+        feat_dim = num_neurons * 3   # [spikes, membrane, trace]
         # The context arrives as a scalar flag [B, 1]; it is embedded into
         # `hidden` dimensions before being projected onto the feature
         # space, so the model can learn a context-dependent effect rather
@@ -296,18 +297,25 @@ class ContextGatedIcarus(nn.Module):
     def forward(self, drive, state=None, context_vec=None):
         if state is None:
             state = {'v': torch.zeros(drive.size(0), self.num_neurons),
-                     's': torch.zeros(drive.size(0), self.num_neurons)}
+                     's': torch.zeros(drive.size(0), self.num_neurons),
+                     'trace': torch.zeros(drive.size(0), self.num_neurons)}
         v = state['v']
         current = drive * torch.relu(self.input_gain).unsqueeze(0)
         v = self.leak * v + current * 5.0
         spikes = (v >= 1.0).float()
         v = v - spikes
-        feat = torch.cat([spikes, v], dim=-1)          # [B, 2M]
+        # The SLOW ACCUMULATOR. This is the spiking substrate's memory
+        # horizon and the thing the reverse channel must carry across
+        # the boundary. Without it, the activity port carries only the
+        # recent drive, and the cue is buried in it.
+        trace = self.trace_decay * state.get(
+            'trace', torch.zeros_like(v)) + drive + spikes
+        feat = torch.cat([spikes, v, trace], dim=-1)          # [B, 3M]
         if context_vec is not None:
             feat = feat + self.ctx_proj(self.ctx_embed(context_vec))
         gate = torch.sigmoid(self.gate(feat))          # [B, 1]
         out = gate * self.out_a(feat) + (1.0 - gate) * self.out_b(feat)
-        return out, {'v': v, 's': spikes}
+        return out, {'v': v, 's': spikes, 'trace': trace}
 
 
 # ============================================================
@@ -401,11 +409,26 @@ class IcarusSubstrate(nn.Module):
         self.num_neurons = N_NEURONS
         self.model = ContextGatedIcarus(seed=seed, leak=leak)
         self._ctx = None
+        # the adapter's shared bus, assigned by the harness after the
+        # adapter is constructed
+        self.bus = None
 
     def icarus_step(self, drive, state=None):
-        out, new_state = self.model(drive, state, self._ctx)
+        # The CONTEXT arrives on the adapter's SHARED BUS, not by a direct
+        # call: the bus is the architecture's own mechanism for crossing
+        # the boundary, and routing the context around it would mean the
+        # forward channel was never really tested.
+        ctx = None
+        if self.bus is not None:
+            sig = self.bus.read('als_context')
+            if sig is not None:
+                ctx = sig.value
+        out, new_state = self.model(drive, state, ctx)
+        # the ACCUMULATED TRACE goes on the frame, so the adapter can
+        # carry the substrate's memory horizon across the boundary
         return (IcarusFrame(spikes=new_state['s'], membrane=new_state['v'],
-                            spiking_state=new_state), new_state)
+                            spiking_state=new_state,
+                            trace=new_state['trace']), new_state)
 
     def set_context(self, ctx_vec):
         self._ctx = ctx_vec
@@ -499,12 +522,29 @@ def run_arm(arm, features, targets, context, edge_index, split_seed,
             min_consecutive=2)
         adapter = ALSICarusAdapter(als_sub, icarus_sub, cfg,
                                    num_nodes=N_NODES)
+        # the shared bus is the architecture's own crossing mechanism
+        icarus_sub.bus = adapter.bus
         als_model = als_sub.model
         icarus_model = icarus_sub.model
         model = _Pair(als_model, icarus_model)
 
     criterion = nn.CrossEntropyLoss()
     params = list(model.parameters())
+    if adapter is not None:
+        # THE ADAPTER'S CODECS MUST BE TRAINED. The drive encoder and the
+        # activity encoder are the translation layer; leaving them out of
+        # the optimiser means the drive is a RANDOM projection, and a
+        # random projection of the node features mixes the cue with the
+        # context - the cue's class separation in the drive collapsed to
+        # 0.23 against a within-class spread driven by the context flag.
+        # The adapter's own parameters are part of the model.
+        #
+        # Only the CODECS: adapter.parameters() would also return the two
+        # SUBSTRATES' parameters (the adapter holds them as attributes),
+        # and those are already in model.parameters() - which PyTorch
+        # warns about as a duplicate parameter group.
+        params += list(adapter.drive_encoder.parameters())
+        params += list(adapter.activity_encoder.parameters())
     opt = torch.optim.Adam(params, lr=1e-3)
 
     def forward_train(i):
@@ -525,8 +565,6 @@ def run_arm(arm, features, targets, context, edge_index, split_seed,
         for t, g in enumerate(gl[i]):
             step_graph = GraphData(node_features=g.node_features,
                                    edge_index=g.edge_index)
-            ctx_vec = context_vector(g.node_features)
-            adapter.icarus.set_context(ctx_vec if use_forward else None)
             last = adapter.step(step_graph)
         if use_reverse:
             # The ALS's answer comes from its state AFTER the adapter ran,
@@ -542,9 +580,13 @@ def run_arm(arm, features, targets, context, edge_index, split_seed,
         # (and a fresh state) would throw the memory away and make the
         # arm fail for a reason that has nothing to do with the channel.
         istate = adapter._icarus_state
-        feat = torch.cat([istate['s'], istate['v']], dim=-1)       # [B, 2M]
+        feat = torch.cat([istate['s'], istate['v'], istate['trace']],
+                         dim=-1)                               # [B, 3M]
         if use_forward:
-            ctx = adapter.icarus._ctx
+            ctx = None
+            if adapter.bus is not None:
+                sig = adapter.bus.read('als_context')
+                ctx = sig.value if sig is not None else None
             if ctx is not None:
                 feat = feat + icarus_model.ctx_proj(
                     icarus_model.ctx_embed(ctx))
