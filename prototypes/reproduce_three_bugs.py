@@ -218,13 +218,11 @@ BUGS = [
             "    k = min(num_nodes, num_neurons)\n"
             "    if k > 0:\n"
             "        idx = torch.arange(k)\n"
-            "        c[idx, idx] = 1.0\n"
-            "    return c\n",
+            "        c[idx, idx] = 1.0\n",
             "    c = torch.zeros(num_nodes, num_neurons)\n"
             "    k = min(num_nodes, num_neurons)\n"
             "    if k > 0:\n"
-            "        c[:k, :k] = 1.0 / k\n"
-            "    return c\n",
+            "        c[:k, :k] = 1.0 / k\n",
         ),
     },
 ]

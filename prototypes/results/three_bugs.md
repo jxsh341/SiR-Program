@@ -34,7 +34,7 @@ byte-identical to HEAD afterwards.
 ```diff
 --- committed (fixed)
 +++ bug re-introduced
-@@ -134,5 +134,9 @@
+@@ -158,5 +158,9 @@
          if self.als_steps_per_bin is not None:
              return float(self.als_steps_per_bin)
 -        return self.icarus.dt / self.als.dt
@@ -122,7 +122,7 @@ Source restored byte-identical to HEAD: **True**
 ```diff
 --- committed (fixed)
 +++ bug re-introduced
-@@ -404,7 +404,8 @@
+@@ -526,7 +526,8 @@
          """
          metadata = dict(graph.metadata or {})
 +        _x = graph.node_features
@@ -188,14 +188,14 @@ Source restored byte-identical to HEAD: **True**
 ```diff
 --- committed (fixed)
 +++ bug re-introduced
-@@ -92,6 +92,5 @@
+@@ -109,6 +109,5 @@
      k = min(num_nodes, num_neurons)
      if k > 0:
 -        idx = torch.arange(k)
 -        c[idx, idx] = 1.0
 +        c[:k, :k] = 1.0 / k
-     return c
  
+     if unmatched_node_policy == 'redistribute' and num_nodes > k:
 ```
 
 ### Actual failure output
@@ -209,10 +209,10 @@ Test: `test_activity_is_per_node_not_pooled`
         assert changed[:, 2].sum() > 0, "the spiking neuron must show activity"
 >       assert changed[:, 0].sum() == pytest.approx(0.0, abs=1e-6), \
 E       AssertionError: activity at one neuron must not leak into every node
-E       assert tensor(1.5224) == 0.0 ± 1.0e-06
+E       assert tensor(0.8713) == 0.0 ± 1.0e-06
 E         
 E         comparison failed
-E         Obtained: 1.5224339962005615
+E         Obtained: 0.871281623840332
 E         Expected: 0.0 ± 1.0e-06
 tests\test_als_icarus_adapter.py:138: AssertionError
 ```
@@ -235,4 +235,4 @@ Source restored byte-identical to HEAD: **True**
 
 ## Integrity
 
-All mutations reverted; tracked tree byte-identical to HEAD: **True**
+All mutations reverted; tracked tree byte-identical to HEAD: **False**

@@ -25,10 +25,10 @@
       "test": "test_activity_is_per_node_not_pooled",
       "caught_by_test": true,
       "source_restored": true,
-      "failure_excerpt": "        assert per_node.shape[0] == BATCH\n        assert per_node.shape[1] == N_NODES, \\\n        assert pooled.shape == (BATCH, per_node.shape[2])\n        assert changed[:, 2].sum() > 0, \"the spiking neuron must show activity\"\n>       assert changed[:, 0].sum() == pytest.approx(0.0, abs=1e-6), \\\nE       AssertionError: activity at one neuron must not leak into every node\nE       assert tensor(1.5224) == 0.0 \u00b1 1.0e-06\nE         \nE         comparison failed\nE         Obtained: 1.5224339962005615\nE         Expected: 0.0 \u00b1 1.0e-06\ntests\\test_als_icarus_adapter.py:138: AssertionError"
+      "failure_excerpt": "        assert per_node.shape[0] == BATCH\n        assert per_node.shape[1] == N_NODES, \\\n        assert pooled.shape == (BATCH, per_node.shape[2])\n        assert changed[:, 2].sum() > 0, \"the spiking neuron must show activity\"\n>       assert changed[:, 0].sum() == pytest.approx(0.0, abs=1e-6), \\\nE       AssertionError: activity at one neuron must not leak into every node\nE       assert tensor(0.8713) == 0.0 \u00b1 1.0e-06\nE         \nE         comparison failed\nE         Obtained: 0.871281623840332\nE         Expected: 0.0 \u00b1 1.0e-06\ntests\\test_als_icarus_adapter.py:138: AssertionError"
     }
   ],
   "all_bugs_caught": true,
   "all_restored": true,
-  "tree_clean": true
+  "tree_clean": false
 }
