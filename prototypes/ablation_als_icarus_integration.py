@@ -278,12 +278,26 @@ class ContextGatedALS(nn.Module):
         if activity is not None and self.activity_proj is not None:
             memory = memory + torch.relu(
                 self.activity_proj(activity)).max(dim=1).values
-        # the context is read fresh from the current input
-        ctx = state['ctx']
-        if float(graph.node_features[..., 3].abs().sum()) > 0:
-            ctx = self.ctx_embed(context_vector(graph.node_features))
+        # THE CONTEXT IS READ FRESH FROM THE CURRENT INPUT, PER SAMPLE.
+        #
+        # The original code tested `float(node_features[..., 3].abs().sum())
+        # > 0` - a BATCH-WIDE sum. In a batch containing any context-B
+        # sample that sum is positive, so EVERY sample read the context
+        # embedding, including the context-A samples whose flag is 0.0.
+        # The batched and per-sample protocols therefore computed
+        # DIFFERENT FUNCTIONS, and the equivalence test
+        # (tests/test_ablation_batching_equivalence.py) caught it: the
+        # readout differed by 7.5e-03 while the memory and the encoded
+        # features were bit-identical.
+        #
+        # The fix is also the correct semantics. The context channel is
+        # PRESENT in every input - its value is 0.0 for context A and 1.0
+        # for context B - so it should always be read, per sample. A
+        # flag of 0.0 means "context A", not "no context".
+        ctx_vec = context_vector(graph.node_features)          # [B, 1]
+        ctx = self.ctx_embed(ctx_vec)                          # [B, H]
         state = {'memory': memory, 'ctx': ctx}
-        ctx_used = ctx if ctx is not None else memory
+        ctx_used = ctx
         gate = torch.sigmoid(self.gate(torch.cat([memory, ctx_used], dim=-1)))
         out = (gate * self.out_a(memory)
                + (1.0 - gate) * self.out_b(memory))
@@ -793,6 +807,10 @@ def run_arm(arm, features, targets, context, edge_index, split_seed,
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--seeds', type=int, default=5)
+    ap.add_argument('--seed-start', type=int, default=42,
+                    help='the first seed; seeds run seed_start..seed_start+N-1. '
+                         'This lets one arm be sharded across processes '
+                         'without changing the protocol.')
     ap.add_argument('--samples', type=int, default=120)
     ap.add_argument('--epochs', type=int, default=30)
     ap.add_argument('--delay', type=int, default=5)
@@ -833,7 +851,7 @@ def main():
     results = {arm: [] for arm in arms_to_run}
     for arm in arms_to_run:
         t0 = time.time()
-        for seed in range(42, 42 + args.seeds):
+        for seed in range(args.seed_start, args.seed_start + args.seeds):
             features, targets, context, edge = generate_contextual_memory_task(
                 N_NODES, args.samples, args.delay, seed=1000 + seed)
             r = run_arm(arm, features, targets, context, edge, seed,

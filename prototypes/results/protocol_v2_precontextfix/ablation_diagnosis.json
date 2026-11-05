@@ -1,0 +1,171 @@
+{
+  "per_seed": [
+    {
+      "seed": 42,
+      "n_train": 59,
+      "n_val": 19,
+      "n_test": 22,
+      "train_class_counts": [
+        25,
+        34
+      ],
+      "val_class_counts": [
+        8,
+        11
+      ],
+      "test_class_counts": [
+        10,
+        12
+      ],
+      "test_majority": 0.5454545454545454,
+      "min_train_cell": 12,
+      "cells": {
+        "00": 16,
+        "01": 12,
+        "10": 13,
+        "11": 18
+      }
+    },
+    {
+      "seed": 43,
+      "n_train": 59,
+      "n_val": 19,
+      "n_test": 22,
+      "train_class_counts": [
+        32,
+        27
+      ],
+      "val_class_counts": [
+        10,
+        9
+      ],
+      "test_class_counts": [
+        12,
+        10
+      ],
+      "test_majority": 0.5454545454545454,
+      "min_train_cell": 12,
+      "cells": {
+        "00": 12,
+        "01": 17,
+        "10": 15,
+        "11": 15
+      }
+    },
+    {
+      "seed": 44,
+      "n_train": 59,
+      "n_val": 19,
+      "n_test": 22,
+      "train_class_counts": [
+        30,
+        29
+      ],
+      "val_class_counts": [
+        10,
+        9
+      ],
+      "test_class_counts": [
+        11,
+        11
+      ],
+      "test_majority": 0.5,
+      "min_train_cell": 9,
+      "cells": {
+        "00": 9,
+        "01": 18,
+        "10": 12,
+        "11": 20
+      }
+    },
+    {
+      "seed": 45,
+      "n_train": 59,
+      "n_val": 19,
+      "n_test": 22,
+      "train_class_counts": [
+        25,
+        34
+      ],
+      "val_class_counts": [
+        8,
+        11
+      ],
+      "test_class_counts": [
+        10,
+        12
+      ],
+      "test_majority": 0.5454545454545454,
+      "min_train_cell": 10,
+      "cells": {
+        "00": 23,
+        "01": 15,
+        "10": 10,
+        "11": 11
+      }
+    },
+    {
+      "seed": 46,
+      "n_train": 60,
+      "n_val": 20,
+      "n_test": 20,
+      "train_class_counts": [
+        30,
+        30
+      ],
+      "val_class_counts": [
+        10,
+        10
+      ],
+      "test_class_counts": [
+        10,
+        10
+      ],
+      "test_majority": 0.5,
+      "min_train_cell": 12,
+      "cells": {
+        "00": 18,
+        "01": 13,
+        "10": 17,
+        "11": 12
+      }
+    }
+  ],
+  "observed": {
+    "als_alone": [
+      0.5455,
+      0.4091,
+      0.5,
+      0.5909,
+      0.55
+    ],
+    "icarus_alone": [
+      0.5455,
+      0.5455,
+      0.5,
+      0.5455,
+      0.5
+    ],
+    "forward_only": [
+      0.4545,
+      0.7273,
+      0.5,
+      0.5455,
+      0.65
+    ],
+    "reverse_only": [
+      0.5455,
+      0.5455,
+      0.7273,
+      0.8636,
+      1.0
+    ],
+    "bidirectional": [
+      0.5455,
+      0.5455,
+      0.7273,
+      0.8636,
+      1.0
+    ]
+  }
+}

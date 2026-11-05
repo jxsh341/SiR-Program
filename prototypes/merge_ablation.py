@@ -50,10 +50,16 @@ ARMS = ['als_alone', 'icarus_alone', 'forward_only', 'reverse_only',
 CONTROLS = ['reverse_only_lowleak', 'reverse_only_notrace',
             'als_alone_longmemory']
 
-FILES = ['ablation_solo.json', 'ablation_forward.json',
-         'ablation_reverse.json', 'ablation_bidirectional.json',
-         'ablation_consol.json', 'ablation_lowleak.json',
-         'ablation_notrace.json', 'ablation_longmem.json']
+# Each arm may be sharded across processes (same protocol, disjoint seed
+# ranges). load_all() deduplicates by seed.
+FILES = ['ablation_solo_a.json', 'ablation_solo_b.json',
+         'ablation_forward_a.json', 'ablation_forward_b.json',
+         'ablation_reverse_a.json', 'ablation_reverse_b.json',
+         'ablation_bidirectional_a.json', 'ablation_bidirectional_b.json',
+         'ablation_consol_a.json', 'ablation_consol_b.json',
+         'ablation_lowleak_a.json', 'ablation_lowleak_b.json',
+         'ablation_notrace_a.json', 'ablation_notrace_b.json',
+         'ablation_longmem_a.json', 'ablation_longmem_b.json']
 
 
 def ci95(values):
@@ -79,6 +85,14 @@ def load_all():
             if not entry.get('per_seed'):
                 continue
             arms.setdefault(arm, []).extend(entry['per_seed'])
+    # An arm may be sharded across processes (same protocol, disjoint seed
+    # ranges). Deduplicate by seed, keeping the first occurrence, and sort
+    # so the pairing is deterministic.
+    for arm, rows in arms.items():
+        seen = {}
+        for r in rows:
+            seen.setdefault(r['seed'], r)
+        arms[arm] = [seen[k] for k in sorted(seen)]
     return arms
 
 
