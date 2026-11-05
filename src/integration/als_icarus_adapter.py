@@ -50,11 +50,14 @@ import torch.nn as nn
 from torch import Tensor
 
 from ..core import GraphData
-from .protocols import (AdapterConfig, ALSSubstrate, ALSFrame, IcarusFrame,
-                        IcarusSubstrate, SharedSignal, TemporalSpec,
-                        TimingContract)
+from .protocols import (AdapterConfig, ALSSubstrate, ALSFrame,
+                        CorrespondenceContract, ContractViolation,
+                        IcarusFrame, IcarusSubstrate, SharedSignal,
+                        TemporalSpec, TimingContract, validate_als_substrate,
+                        validate_icarus_substrate)
 from .state import (ConsolidationPolicy, MemoryLedger, OwnershipRegistry,
-                    ParameterOwner, SharedStateBus, UpdateArbiter)
+                    ParameterOwner, SharedStateBus, UpdateArbiter,
+                    _cosine_similarity)
 
 
 # ============================================================
@@ -80,19 +83,44 @@ def _col_normalise(c: Tensor) -> Tensor:
     return w / w.sum(dim=1, keepdim=True).clamp(min=1e-8)
 
 
-def _identity_correspondence(num_nodes: int, num_neurons: int) -> Tensor:
-    """An explicit ONE-TO-ONE correspondence by default.
+def _identity_correspondence(num_nodes: int, num_neurons: int,
+                             unmatched_node_policy: str = 'zero',
+                             unmatched_neuron_policy: str = 'zero') -> Tensor:
+    """An explicit correspondence between ALS nodes and Icarus neurons.
+
+    A rectangular matrix cannot be a bijection over both complete
+    populations, so the contract has to say what happens to the
+    leftovers:
+
+      matched pairs     = min(N, M), one-to-one
+      unmatched nodes   = N - min(N, M)
+      unmatched neurons = M - min(N, M)
+
+    'zero' (default) leaves the unmatched side silent. 'redistribute'
+    spreads its contribution evenly over the matched pairs, so it is not
+    lost entirely.
 
     A uniform mixture would leak every neuron's activity into every node
     - which is exactly the pooling failure Stage 15 measured. The
     correspondence is a PARAMETER, so it can be learned or replaced with
-    an anatomical map, but it starts as a clean bijection.
+    an anatomical map, but it starts as a clean, explicit mapping.
     """
     c = torch.zeros(num_nodes, num_neurons)
     k = min(num_nodes, num_neurons)
     if k > 0:
         idx = torch.arange(k)
         c[idx, idx] = 1.0
+
+    if unmatched_node_policy == 'redistribute' and num_nodes > k:
+        # unmatched ALS nodes share their weight evenly over the matched
+        # neurons, so each matched neuron receives the same total
+        unmatched = c[k:, :k]
+        c[k:, :k] = unmatched + (1.0 / k)
+    if unmatched_neuron_policy == 'redistribute' and num_neurons > k:
+        # unmatched Icarus neurons have no ALS node; their row is empty,
+        # and redistribution means the MATCHED ALS nodes each give a
+        # little to them
+        c[:k, k:] = 1.0 / k
     return c
 
 
@@ -110,7 +138,9 @@ class DriveEncoder(nn.Module):
     with an anatomical map.
     """
     def __init__(self, als_feature_dim: int, num_neurons: int,
-                 num_nodes: int, drive_scale: float = 1.0):
+                 num_nodes: int, drive_scale: float = 1.0,
+                 unmatched_node_policy: str = 'zero',
+                 unmatched_neuron_policy: str = 'zero'):
         super().__init__()
         self.num_neurons = num_neurons
         self.num_nodes = num_nodes
@@ -122,7 +152,9 @@ class DriveEncoder(nn.Module):
             nn.Linear(als_feature_dim, 1),
         )
         self.correspondence = nn.Parameter(
-            _identity_correspondence(num_nodes, num_neurons))
+            _identity_correspondence(num_nodes, num_neurons,
+                                     unmatched_node_policy,
+                                     unmatched_neuron_policy))
 
     def forward(self, node_features: Tensor) -> Tensor:
         """node_features [B, N, F_als] -> drive [B, M]."""
@@ -143,7 +175,9 @@ class ActivityEncoder(nn.Module):
     The correspondence starts as a one-to-one bijection, so activity at
     one neuron does NOT leak into every node.
     """
-    def __init__(self, num_neurons: int, num_nodes: int, out_dim: int):
+    def __init__(self, num_neurons: int, num_nodes: int, out_dim: int,
+                 unmatched_node_policy: str = 'zero',
+                 unmatched_neuron_policy: str = 'zero'):
         super().__init__()
         self.num_neurons = num_neurons
         self.num_nodes = num_nodes
@@ -153,7 +187,9 @@ class ActivityEncoder(nn.Module):
             nn.Linear(out_dim, out_dim),
         )
         self.correspondence = nn.Parameter(
-            _identity_correspondence(num_nodes, num_neurons))
+            _identity_correspondence(num_nodes, num_neurons,
+                                     unmatched_node_policy,
+                                     unmatched_neuron_policy))
 
     def forward(self, frame: IcarusFrame) -> Tuple[Tensor, Tensor]:
         """Returns (per-node features [B, N, F], pooled [B, F])."""
@@ -214,12 +250,29 @@ class ALSICarusAdapter(nn.Module):
         self.num_nodes = n_nodes
         self.num_neurons = int(getattr(icarus, 'num_neurons', 1))
 
+        # --- runtime SEMANTIC validation (structural typing only checks
+        #     the interface; this checks the meaning) ---
+        self.validation = {
+            'als': validate_als_substrate(als, num_nodes=n_nodes),
+            'icarus': validate_icarus_substrate(icarus),
+        }
+
+        # --- the correspondence contract for rectangular populations ---
+        self.correspondence_contract = CorrespondenceContract(
+            num_nodes=n_nodes, num_neurons=self.num_neurons,
+            unmatched_node_policy=self.config.unmatched_node_policy,
+            unmatched_neuron_policy=self.config.unmatched_neuron_policy)
+
         # --- codecs ---
         self.drive_encoder = DriveEncoder(
             self.config.als_feature_dim, self.num_neurons, n_nodes,
-            drive_scale=self.config.drive_scale)
+            drive_scale=self.config.drive_scale,
+            unmatched_node_policy=self.config.unmatched_node_policy,
+            unmatched_neuron_policy=self.config.unmatched_neuron_policy)
         self.activity_encoder = ActivityEncoder(
-            self.num_neurons, n_nodes, self.config.icarus_feature_dim)
+            self.num_neurons, n_nodes, self.config.icarus_feature_dim,
+            unmatched_node_policy=self.config.unmatched_node_policy,
+            unmatched_neuron_policy=self.config.unmatched_neuron_policy)
 
         # --- timing ---
         self.timing = TimingContract(
@@ -232,7 +285,9 @@ class ALSICarusAdapter(nn.Module):
         self.bus = SharedStateBus()
         self.policy = ConsolidationPolicy(
             min_consecutive=self.config.min_consecutive,
-            require_supervision=self.config.require_supervision)
+            require_supervision=self.config.require_supervision,
+            min_confidence=self.config.min_confidence,
+            contradiction_threshold=self.config.contradiction_threshold)
         self.ledger = MemoryLedger()
 
         # --- learning coordination ---
@@ -252,6 +307,12 @@ class ALSICarusAdapter(nn.Module):
         self._time = 0.0
         self._step_index = 0
         self._last_activity: Optional[Tensor] = None
+        self.contradictions: List[Dict[str, Any]] = []
+        # provenance / confidence for the two standard shared signals
+        self.context_confidence = 1.0
+        self.activity_confidence = 1.0
+        self.context_provenance = 'als.als_step(graph_features)'
+        self.activity_provenance = 'icarus.icarus_step(spikes)'
 
     # ------------------------------------------------------------------
     # State management
@@ -302,13 +363,31 @@ class ALSICarusAdapter(nn.Module):
         self._bin_buffer.append(self._drive_from_frame(als_frame))
 
         # 3. advance the clock and let Icarus advance the right number of
-        #    times
+        #    times.
+        #
+        #    FLOATING POINT MATTERS HERE. 0.01 / 0.001 is 9.999999999999998,
+        #    so a naive int() truncation makes a 10 ms ALS step advance
+        #    Icarus NINE times, not ten - the drive-validity window would
+        #    be off by a bin from the very first step. When the ratio is
+        #    within a relative epsilon of an integer, it IS that integer;
+        #    otherwise truncate and carry the residual time forward.
         self._time += self.timing.als.dt
-        bins_elapsed = int(self._time / self.timing.icarus.dt)
+        raw_bins = self._time / self.timing.icarus.dt
+        nearest = round(raw_bins)
+        if abs(raw_bins - nearest) <= 1e-9 * max(1.0, abs(raw_bins)):
+            bins_elapsed = int(nearest)
+        else:
+            bins_elapsed = int(raw_bins)
         icarus_frame = None
         drive = None
         if bins_elapsed > 0:
             self._time -= bins_elapsed * self.timing.icarus.dt
+            # Floating-point subtraction can leave the residual a hair
+            # NEGATIVE (measured: -4.3e-18). A negative residual is
+            # meaningless and would let the clock drift backwards, so it
+            # is clamped rather than allowed to propagate.
+            if self._time < 0.0:
+                self._time = 0.0
             drive = self._reduce_buffer()
             self._bin_buffer = []
             for _ in range(bins_elapsed):
@@ -341,20 +420,28 @@ class ALSICarusAdapter(nn.Module):
                 ctx = als_frame.node_features.mean(dim=1)
             sig = SharedSignal(name='als_context', value=ctx,
                                lifetime='transient', origin='als',
-                               step_index=self._step_index)
+                               step_index=self._step_index,
+                               provenance=self.context_provenance,
+                               confidence=self.context_confidence)
             self.bus.publish(sig)
             shared['als_context'] = sig
             if self.config.share_knowledge and self._should_consolidate(
-                    'als_context', ctx, supervised):
+                    'als_context', ctx, supervised,
+                    confidence=self.context_confidence,
+                    provenance=self.context_provenance):
                 consolidated.append('als_context')
         if self.config.share_activations and per_node is not None:
             sig = SharedSignal(name='icarus_activity', value=pooled,
                                lifetime='transient', origin='icarus',
-                               step_index=self._step_index)
+                               step_index=self._step_index,
+                               provenance=self.activity_provenance,
+                               confidence=self.activity_confidence)
             self.bus.publish(sig)
             shared['icarus_activity'] = sig
             if self.config.share_knowledge and self._should_consolidate(
-                    'icarus_activity', pooled, supervised):
+                    'icarus_activity', pooled, supervised,
+                    confidence=self.activity_confidence,
+                    provenance=self.activity_provenance):
                 consolidated.append('icarus_activity')
 
         # 6. end of bin: drop transient activations, keep knowledge
@@ -413,20 +500,49 @@ class ALSICarusAdapter(nn.Module):
                          metadata=metadata)
 
     def _should_consolidate(self, name: str, value: Tensor,
-                             supervised: bool) -> bool:
-        """Decide whether this activation becomes persistent knowledge."""
+                             supervised: bool,
+                             confidence: float = 1.0,
+                             provenance: str = '') -> bool:
+        """Decide whether this activation becomes persistent knowledge.
+
+        Also checks the incoming value against ALREADY-CONSOLIDATED
+        knowledge: a value that disagrees with what we believe is a
+        CONTRADICTION, and is recorded rather than silently overwriting
+        the belief.
+        """
         if value is None or value.numel() == 0:
             return False
-        if not self.policy.observe(name, value, supervised=supervised):
+
+        # --- contradiction check against existing knowledge ---
+        existing = self.bus._persistent.get(name)
+        if existing is not None:
+            similarity = _cosine_similarity(existing.value, value)
+            if self.policy.note_contradiction(name, value, existing.value,
+                                              self._step_index, provenance):
+                self.ledger.note_contradiction(name, similarity,
+                                               self._step_index, provenance)
+                self.contradictions.append({
+                    'name': name, 'step_index': self._step_index,
+                    'similarity': similarity, 'provenance': provenance})
+
+        if not self.policy.observe(name, value, supervised=supervised,
+                                   confidence=confidence,
+                                   provenance=provenance):
             return False
         persistent = SharedSignal(name=name, value=value,
                                    lifetime='persistent',
                                    origin='adapter',
-                                   step_index=self._step_index)
+                                   step_index=self._step_index,
+                                   provenance=provenance,
+                                   confidence=confidence)
         self.bus.publish(persistent)
         self.ledger.record(name, value, origin='adapter',
                             step_index=self._step_index,
-                            streak=self.policy.streak(name))
+                            streak=self.policy.streak(name),
+                            agreement=self.policy.min_agreement,
+                            supervised=supervised,
+                            confidence=confidence,
+                            provenance=provenance)
         return True
 
     # ------------------------------------------------------------------
@@ -486,7 +602,12 @@ class ALSICarusAdapter(nn.Module):
                 'min_consecutive': self.config.min_consecutive,
                 'require_supervision': self.config.require_supervision,
                 'ledger_entries': len(self.ledger),
+                'contradictions': len(self.contradictions),
+                'reasons': self.ledger.reasons(),
             },
+            'correspondence': self.correspondence_contract.describe(),
+            'timing_semantics': self.timing.semantics(),
+            'validation': self.validation,
             'ownership': self.registry.counts(),
             'num_nodes': self.num_nodes,
             'num_neurons': self.num_neurons,

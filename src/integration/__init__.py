@@ -10,9 +10,11 @@ See `ALS_ICARUS_ADAPTER.md` at the repository root for the full contract
 description.
 """
 
-from .protocols import (AdapterConfig, ALSSubstrate, ALSFrame, IcarusFrame,
-                        IcarusSubstrate, Lifetime, Origin, SharedSignal,
-                        TemporalSpec, TimingContract)
+from .protocols import (AdapterConfig, ALSSubstrate, ALSFrame,
+                        CorrespondenceContract, ContractViolation,
+                        IcarusFrame, IcarusSubstrate, Lifetime, Origin,
+                        SharedSignal, TemporalSpec, TimingContract,
+                        validate_als_substrate, validate_icarus_substrate)
 from .state import (ConsolidationError, ConsolidationPolicy,
                     LearningConflictError, MemoryLedger, OwnershipRegistry,
                     ParameterOwner, SharedStateBus, UpdateArbiter)
@@ -22,9 +24,10 @@ from .reference_substrates import ToyALS, ToyIcarus
 
 __all__ = [
     # contracts
-    'AdapterConfig', 'ALSSubstrate', 'ALSFrame', 'IcarusFrame',
-    'IcarusSubstrate', 'Lifetime', 'Origin', 'SharedSignal',
-    'TemporalSpec', 'TimingContract',
+    'AdapterConfig', 'ALSSubstrate', 'ALSFrame', 'CorrespondenceContract',
+    'ContractViolation', 'IcarusFrame', 'IcarusSubstrate', 'Lifetime',
+    'Origin', 'SharedSignal', 'TemporalSpec', 'TimingContract',
+    'validate_als_substrate', 'validate_icarus_substrate',
     # shared state + learning coordination
     'ConsolidationError', 'ConsolidationPolicy', 'LearningConflictError',
     'MemoryLedger', 'OwnershipRegistry', 'ParameterOwner', 'SharedStateBus',

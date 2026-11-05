@@ -1,0 +1,34 @@
+{
+  "bugs": [
+    {
+      "id": "BUG 1",
+      "title": "timing ratio rounded to int and clamped to >= 1",
+      "severity": "the spiking substrate ran 10x too slow in the ALS-slower-than-Icarus regime",
+      "test": "test_timing_contract_derives_both_ratios",
+      "caught_by_test": true,
+      "source_restored": true,
+      "failure_excerpt": ">       assert t.steps_per_bin == pytest.approx(0.1), \\\nE       AssertionError: 0.1 ALS steps fit in one Icarus bin, got 1\nE       assert 1 == 0.1 \u00b1 1.0e-07\nE         \nE         comparison failed\nE         Obtained: 1\nE         Expected: 0.1 \u00b1 1.0e-07\ntests\\test_als_icarus_adapter.py:185: AssertionError"
+    },
+    {
+      "id": "BUG 2",
+      "title": "cross-system channel concatenated onto node_features",
+      "severity": "the adapter REQUIRED a change to ALS - the exact thing the design constraint forbids",
+      "test": "test_als_features_are_untouched_when_activity_is_attached",
+      "caught_by_test": true,
+      "source_restored": true,
+      "failure_excerpt": ">       assert augmented.node_features.shape == graph.node_features.shape\nE       assert torch.Size([3, 8, 48]) == torch.Size([3, 8, 16])\nE         \nE         At index 2 diff: 48 != 16\nE         Use -v to get more diff\ntests\\test_als_icarus_adapter.py:153: AssertionError"
+    },
+    {
+      "id": "BUG 3",
+      "title": "correspondence was a uniform mixture (activity leaked into every node)",
+      "severity": "the pooling failure Stage 15 measured, in disguise - passed every shape check while destroying the signal",
+      "test": "test_activity_is_per_node_not_pooled",
+      "caught_by_test": true,
+      "source_restored": true,
+      "failure_excerpt": "        assert per_node.shape[0] == BATCH\n        assert per_node.shape[1] == N_NODES, \\\n        assert pooled.shape == (BATCH, per_node.shape[2])\n        assert changed[:, 2].sum() > 0, \"the spiking neuron must show activity\"\n>       assert changed[:, 0].sum() == pytest.approx(0.0, abs=1e-6), \\\nE       AssertionError: activity at one neuron must not leak into every node\nE       assert tensor(1.5224) == 0.0 \u00b1 1.0e-06\nE         \nE         comparison failed\nE         Obtained: 1.5224339962005615\nE         Expected: 0.0 \u00b1 1.0e-06\ntests\\test_als_icarus_adapter.py:138: AssertionError"
+    }
+  ],
+  "all_bugs_caught": true,
+  "all_restored": true,
+  "tree_clean": true
+}

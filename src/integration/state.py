@@ -43,7 +43,7 @@ learning updates.
 """
 
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 import torch
 from torch import Tensor
@@ -137,7 +137,9 @@ class ConsolidationPolicy:
       1. the signal must have been CONSISTENT for `min_consecutive`
          consecutive bins (measured by cosine similarity of the values);
       2. if `require_supervision` is set, the bin must also carry a
-         supervision signal.
+         supervision signal;
+      3. if `min_confidence` is set, the signal's own confidence must be
+         at least that high.
 
     Consistency is tracked per signal name inside the policy, so the
     policy is the thing that distinguishes a repeated activation (noise
@@ -148,17 +150,31 @@ class ConsolidationPolicy:
     ledger with duplicates). If the signal breaks and re-establishes, it
     can consolidate again - which is a genuine new consolidation event,
     because the knowledge changed.
+
+    CONSENSUS IS NOT CORRECTNESS
+    -----------------------------
+    A signal can be consistently wrong, and repeated agreement can
+    reinforce an error. So the policy also tracks CONTRADICTIONS: when an
+    incoming value disagrees with the already-consolidated knowledge
+    beyond `contradiction_threshold`, the knowledge is flagged as
+    contradicted rather than silently overwritten. The flag is recorded
+    on the persistent signal and in the ledger.
     """
     min_consecutive: int = 3
     min_agreement: float = 0.9
     require_supervision: bool = False
+    min_confidence: float = 0.0
+    contradiction_threshold: float = 0.5
 
     _streaks: Dict[str, int] = field(default_factory=dict)
     _fired: Dict[str, bool] = field(default_factory=dict)
     _last_value: Dict[str, Tensor] = field(default_factory=dict)
+    _contradictions: Dict[str, List[Dict[str, Any]]] = field(default_factory=dict)
 
     def observe(self, name: str, value: Tensor,
-                supervised: bool = False) -> bool:
+                supervised: bool = False,
+                confidence: float = 1.0,
+                provenance: str = '') -> bool:
         """Record this bin's value. Return True if the signal should be
         consolidated into persistent knowledge NOW."""
         if name in self._last_value:
@@ -182,8 +198,29 @@ class ConsolidationPolicy:
         if self.require_supervision and not supervised:
             # stay armed: a later supervised bin can still fire
             return False
+        if confidence < self.min_confidence:
+            return False
         self._fired[name] = True
         return True
+
+    def note_contradiction(self, name: str, new_value: Tensor,
+                           reference: Tensor, step_index: int,
+                           provenance: str = '') -> bool:
+        """Record that an incoming value disagrees with the consolidated
+        knowledge. Returns True if this counts as a contradiction."""
+        similarity = _cosine_similarity(reference, new_value)
+        if similarity >= self.contradiction_threshold:
+            return False
+        entry = {'step_index': step_index, 'similarity': similarity,
+                 'provenance': provenance}
+        self._contradictions.setdefault(name, []).append(entry)
+        return True
+
+    def contradictions(self, name: str) -> List[Dict[str, Any]]:
+        return list(self._contradictions.get(name, []))
+
+    def contradiction_count(self, name: str) -> int:
+        return len(self._contradictions.get(name, []))
 
     def streak(self, name: str) -> int:
         return self._streaks.get(name, 0)
@@ -195,6 +232,7 @@ class ConsolidationPolicy:
         self._streaks.clear()
         self._fired.clear()
         self._last_value.clear()
+        self._contradictions.clear()
 
 
 def _cosine_similarity(a: Tensor, b: Tensor) -> float:
@@ -208,26 +246,125 @@ def _cosine_similarity(a: Tensor, b: Tensor) -> float:
 
 @dataclass
 class MemoryLedger:
-    """The record of what became knowledge, and when.
+    """The record of what became knowledge, and WHY.
 
     This is the explicit separation between "activation" and "knowledge":
     the ledger only ever contains consolidated (persistent) signals.
+
+    The reviewer's qualification: "The ledger should also distinguish
+    between what was consolidated and why it was considered reliable."
+    So each entry records:
+      - what      : the signal name, shape and norm
+      - why       : the evidence that justified the promotion (the
+                    agreement streak, the observed agreement, whether it
+                    was supervised, the producer's confidence, the
+                    provenance)
+      - when      : the step index
+      - conflicts : any contradictions recorded against it since
     """
     entries: List[Dict[str, Any]] = field(default_factory=list)
+    _contradicted: Set[str] = field(default_factory=set)
 
     def record(self, name: str, value: Tensor, origin: str,
-               step_index: int, streak: int) -> None:
+               step_index: int, streak: int,
+               agreement: float = 1.0,
+               supervised: bool = False,
+               confidence: float = 1.0,
+               provenance: str = '',
+               reason: str = '') -> None:
+        was_contradicted = name in self._contradicted
         self.entries.append({
             'name': name,
             'origin': origin,
             'step_index': step_index,
             'streak': streak,
+            'agreement': float(agreement),
+            'supervised': bool(supervised),
+            'confidence': float(confidence),
+            'provenance': provenance,
+            'reason': reason or (
+                f'consistent for {streak} bins '
+                f'(agreement {agreement:.3f})'
+                + (', supervised' if supervised else ', unsupervised')
+                + f', confidence {confidence:.3f}'),
             'shape': tuple(value.shape),
             'norm': float(value.detach().float().norm()),
+            'contradictions': [],
+            # A re-consolidation of a signal that was previously
+            # contradicted does NOT clear the flag: consensus is not
+            # correctness, and a fresh agreement must not quietly bury a
+            # contradiction. The flag survives until explicitly cleared.
+            'contradicted': was_contradicted,
         })
+
+    def note_contradiction(self, name: str, similarity: float,
+                           step_index: int, provenance: str = '') -> None:
+        """Flag `name` as contradicted and attach the evidence.
+
+        The flag is per-NAME, not per-entry: a later re-consolidation of
+        the same signal does not erase the fact that it was contested.
+        """
+        self._contradicted.add(name)
+        for entry in reversed(self.entries):
+            if entry['name'] == name:
+                entry['contradictions'].append({
+                    'step_index': step_index, 'similarity': similarity,
+                    'provenance': provenance})
+                entry['contradicted'] = True
+                return
+        # contradicted before it was ever consolidated - keep the record
+        self.entries.append({
+            'name': name, 'origin': 'adapter', 'step_index': step_index,
+            'streak': 0, 'agreement': 0.0, 'supervised': False,
+            'confidence': 0.0, 'provenance': provenance,
+            'reason': 'contradicted before consolidation',
+            'shape': (), 'norm': 0.0,
+            'contradictions': [{'step_index': step_index,
+                                 'similarity': similarity,
+                                 'provenance': provenance}],
+            'contradicted': True,
+        })
+
+    def clear_contradiction(self, name: str) -> None:
+        """Explicitly resolve a contradiction (e.g. after adjudication).
+
+        This clears the CURRENT flag. The historical evidence stays in the
+        entries - an audit trail must not be erased by resolving a
+        dispute.
+        """
+        self._contradicted.discard(name)
+        for entry in self.entries:
+            if entry['name'] == name:
+                entry['contradicted'] = False
 
     def names(self) -> List[str]:
         return [e['name'] for e in self.entries]
+
+    def entries_for(self, name: str) -> List[Dict[str, Any]]:
+        return [e for e in self.entries if e['name'] == name]
+
+    def is_contradicted(self, name: str) -> bool:
+        """Is this signal CURRENTLY contested?
+
+        This is the live flag, not the history: a contradiction that has
+        been explicitly adjudicated is no longer contested, even though
+        the evidence of it remains in the ledger.
+        """
+        return name in self._contradicted
+
+    def has_contradiction_history(self, name: str) -> bool:
+        """Was this signal EVER contested? (survives adjudication)"""
+        return any(e['contradictions'] for e in self.entries_for(name))
+
+    def contradicted_names(self) -> List[str]:
+        return sorted(self._contradicted)
+
+    def reasons(self) -> Dict[str, str]:
+        """name -> why it was considered reliable (most recent entry)."""
+        out: Dict[str, str] = {}
+        for entry in self.entries:
+            out[entry['name']] = entry['reason']
+        return out
 
     def __len__(self) -> int:
         return len(self.entries)
