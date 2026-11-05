@@ -1001,4 +1001,67 @@ The ALS's continuous memory (0.69/step) is gone by delay 30; the spiking
 trace survives only at leak ≥ 0.995. The ablation runs at **delay 30,
 leak 0.995** — the only window where the hybrid can help.
 
+### 21.5 The ablation result
+
+**5 seeds, 100 samples, 25 epochs, delay 30, leak 0.995, majority baseline
+0.5273.** Paired per-seed differences, 95 % CI.
+
+| arm | held-out | seeds above baseline | per seed |
+|---|---|---|---|
+| ALS alone | 0.5191 ± 0.0862 | 2/5 | 0.545, 0.409, 0.500, 0.591, 0.550 |
+| Icarus alone | 0.5273 ± 0.0309 | 0/5 | 0.545, 0.545, 0.500, 0.545, 0.500 |
+| forward only | 0.5755 ± 0.1386 | 2/5 | 0.455, 0.727, 0.500, 0.545, 0.650 |
+| **reverse only** | **0.7364 ± 0.2473** | 3/5 | 0.545, 0.545, 0.727, 0.864, **1.000** |
+| **bidirectional** | **0.7364 ± 0.2473** | 3/5 | 0.545, 0.545, 0.727, 0.864, **1.000** |
+| **bidirectional + consolidation** | **0.7364 ± 0.2473** | 3/5 | 0.545, 0.545, 0.727, 0.864, **1.000** |
+
+| comparison | paired difference | W/L/T | verdict |
+|---|---|---|---|
+| **bidirectional − ALS alone** | **+0.2173 ± 0.2069** | **4/0/1** | **SIGNIFICANT** (CI excludes zero) |
+| bidirectional − Icarus alone | +0.2091 ± 0.2665 | 3/0/2 | not significant (CI spans zero) |
+| ALS alone − forward only | +0.0564 ± 0.2018 | 2/2/1 | not significant |
+| consolidation − bidirectional | +0.0000 ± 0.0000 | 0/0/5 | no effect |
+
+**What this establishes.**
+
+1. **The integration produces a useful effect.** The integrated arms beat
+   ALS-alone by **+0.2173 ± 0.2069, 4 wins / 0 losses / 1 tie** — the CI
+   excludes zero, and the integrated arm is *never worse* on any seed.
+   The mechanism is the one the architecture was designed around: the
+   **reverse channel (Icarus → ALS) supplies the long-horizon memory**
+   that ALS's decaying continuous state cannot provide.
+2. **The benefit comes entirely from the reverse channel.** Forward-only
+   is *not* significantly better than ALS-alone. Bidirectional is
+   *identical* to reverse-only on all 5 seeds — legitimately, because in
+   the reverse arm the ALS makes the decision, so the context the Icarus
+   receives never enters the answer.
+3. **Consolidation adds nothing measurable here** — 5/5 exact ties. The
+   task has no repeated-consensus structure for consolidation to exploit.
+   That is a null about *this task*, not about consolidation.
+
+**What it does not establish — stated plainly.**
+
+- **The effect is not uniform.** Two of the five integrated seeds stayed
+  exactly at baseline, and the improvement grows monotonically across
+  seeds (0.545, 0.545, 0.727, 0.864, 1.000). The CI is wide
+  (± 0.2069). This is a real effect that is **not yet robust**.
+- The difference from Icarus-alone is *not* significant (CI spans zero).
+- This is a **toy task with toy substrates**. It tests whether the
+  integration *can* produce a benefit; it does not establish that it
+  will, for the real ALS and Icarus, on a real cognitive workload.
+
+**Why the substrate and task had to be fixed first.** The first ablation
+runs were uninformative, and the five harness bugs above are the reason:
+the task was solvable by ALS alone (1.0000 at delay 5); the ALS's memory
+never decayed; the reverse arm was identical to ALS-alone *by
+construction*; the adapter's codecs were never trained, so the drive was
+a random projection; and the activity channel carried only the recent
+drive rather than the substrate's accumulated trace. A null from an
+unfixed harness is not evidence of anything.
+
+A separate **decisive diagnostic**: at **delay 5**, where the signal is
+strong, reverse-only and bidirectional both score **1.0000** on 2/2 seeds
+while ALS-alone scores 0.8864. The channel works; the delay-30 result is
+about the memory horizon, not about broken wiring.
+
 Results: `prototypes/results/ablation_als_icarus_merged.json`.

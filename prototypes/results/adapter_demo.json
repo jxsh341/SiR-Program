@@ -43,8 +43,8 @@
     "activations_expired": true,
     "knowledge_persisted": true,
     "ledger_entries": [
-      "icarus_activity",
-      "als_context"
+      "als_context",
+      "icarus_activity"
     ],
     "ledger_size": 2
   },

@@ -88,9 +88,32 @@ drive (`max change elsewhere: 0.000e+00`).
 
 - `spikes` `[B, M]` — binary
 - `membrane` `[B, M]` — continuous
+- `trace` `[B, M]` — **optional**: the substrate's *accumulated*
+  integration of what it has been driven with
 - `spiking_state` — **Icarus's own state, opaque to the adapter**
 
 The adapter never inspects or mutates the spiking state.
+
+**Why `trace` is separate from `membrane`.** A spiking substrate's value
+as a memory substrate is precisely that it **accumulates**: the cue
+present at t=0 is still legible in the trace at the response step, while
+the instantaneous membrane has moved on. Measured on the ablation task,
+the cue's class separation in the instantaneous membrane was **2.67**
+against a within-class standard deviation of **24.3** — a signal-to-noise
+ratio of about 0.1. The accumulated trace is what carries it.
+
+`trace` is optional, so a substrate with no such accumulator is still a
+valid substrate.
+
+**The activity the adapter delivers is bounded.** The two substrates form
+a feedback loop (ALS → drive → Icarus trace → activity → ALS memory →
+ALS features → drive). With the trace accumulating, that loop has
+positive gain and **diverges over a long run** — the 2000-step
+long-duration test reached NaN, and the NaN propagated into the ALS
+frame. A `tanh` on the activity encoder's output bounds what the reverse
+channel can inject, so the loop gain is bounded whatever the substrate
+does. The information survives (the trace is still legible through a
+bounded, monotone map); the unbounded growth does not.
 
 ### 2.3 How is information represented across both?
 
@@ -437,12 +460,52 @@ meaningful in a regime where the two substrates differ:
 | 60 | 0.0002 | 0.033 | 0.068 | 0.388 | 0.812 |
 
 (trace norm at the response step, after a single cue drive at t=0). The
-ALS's continuous memory decays at ≈0.69/step, so it is gone by delay 30;
+The ALS's continuous memory decays at ≈0.69/step, so it is gone by delay 30;
 the spiking trace survives delay 30 only at leak ≥ 0.995. The ablation
 therefore runs at **delay 30, leak 0.995** — the regime where the hybrid
 *can* help.
 
-Results are in `prototypes/results/ablation_als_icarus_merged.json`.
+### Result
+
+**5 seeds, 100 samples, 25 epochs, majority baseline 0.5273.** Paired
+per-seed differences with 95 % CI.
+
+| arm | held-out | seeds above baseline |
+|---|---|---|
+| ALS alone | 0.5191 ± 0.0862 | 2/5 |
+| Icarus alone | 0.5273 ± 0.0309 | 0/5 |
+| forward only | 0.5755 ± 0.1386 | 2/5 |
+| **reverse only** | **0.7364 ± 0.2473** | 3/5 |
+| **bidirectional** | **0.7364 ± 0.2473** | 3/5 |
+| **bidirectional + consolidation** | **0.7364 ± 0.2473** | 3/5 |
+
+| comparison | paired difference | W/L/T | verdict |
+|---|---|---|---|
+| **bidirectional − ALS alone** | **+0.2173 ± 0.2069** | **4/0/1** | **SIGNIFICANT** |
+| bidirectional − Icarus alone | +0.2091 ± 0.2665 | 3/0/2 | not significant |
+| ALS alone − forward only | +0.0564 ± 0.2018 | 2/2/1 | not significant |
+| consolidation − bidirectional | +0.0000 ± 0.0000 | 0/0/5 | no effect |
+
+**The integration produces a useful effect.** The integrated arms beat
+ALS-alone by +0.2173 ± 0.2069 (CI excludes zero), 4 wins / 0 losses /
+1 tie — the integrated arm is *never worse* on any seed. The benefit
+comes entirely from the **reverse channel (Icarus → ALS)**, which
+supplies the long-horizon memory that ALS's decaying continuous state
+cannot provide. Forward-only is not significantly better than ALS-alone,
+and consolidation adds nothing measurable on this task (5/5 exact ties) —
+a null about *this task*, not about consolidation.
+
+**Stated plainly:** the effect is **not yet robust** — two of five
+integrated seeds stayed at baseline and the improvement grows monotonically
+across seeds (0.545, 0.545, 0.727, 0.864, 1.000), with a wide CI. This
+is a toy task with toy substrates: it establishes that the integration
+*can* produce a benefit, not that it will for the real ALS and Icarus.
+
+A decisive diagnostic separates wiring from memory horizon: at **delay 5**
+reverse-only and bidirectional both score **1.0000** (2/2 seeds) while
+ALS-alone scores 0.8864.
+
+Results: `prototypes/results/ablation_als_icarus_merged.json`.
 
 ---
 

@@ -5,8 +5,44 @@
         {
           "arm": "als_alone",
           "seed": 42,
-          "test_acc": 0.6363636363636364,
-          "val_acc": 0.7368421052631579,
+          "test_acc": 0.5454545454545454,
+          "val_acc": 0.5789473684210527,
+          "majority": 0.5454545454545454,
+          "test_class_counts": [
+            10,
+            12
+          ],
+          "above_baseline": false
+        },
+        {
+          "arm": "als_alone",
+          "seed": 43,
+          "test_acc": 0.4090909090909091,
+          "val_acc": 0.6842105263157895,
+          "majority": 0.5454545454545454,
+          "test_class_counts": [
+            12,
+            10
+          ],
+          "above_baseline": false
+        },
+        {
+          "arm": "als_alone",
+          "seed": 44,
+          "test_acc": 0.5,
+          "val_acc": 0.5263157894736842,
+          "majority": 0.5,
+          "test_class_counts": [
+            11,
+            11
+          ],
+          "above_baseline": false
+        },
+        {
+          "arm": "als_alone",
+          "seed": 45,
+          "test_acc": 0.5909090909090909,
+          "val_acc": 0.631578947368421,
           "majority": 0.5454545454545454,
           "test_class_counts": [
             10,
@@ -16,60 +52,24 @@
         },
         {
           "arm": "als_alone",
-          "seed": 43,
-          "test_acc": 1.0,
-          "val_acc": 1.0,
-          "majority": 0.5454545454545454,
-          "test_class_counts": [
-            12,
-            10
-          ],
-          "above_baseline": true
-        },
-        {
-          "arm": "als_alone",
-          "seed": 44,
-          "test_acc": 1.0,
-          "val_acc": 1.0,
-          "majority": 0.5454545454545454,
-          "test_class_counts": [
-            12,
-            10
-          ],
-          "above_baseline": true
-        },
-        {
-          "arm": "als_alone",
-          "seed": 45,
-          "test_acc": 0.8181818181818182,
-          "val_acc": 0.8421052631578947,
-          "majority": 0.5909090909090909,
-          "test_class_counts": [
-            9,
-            13
-          ],
-          "above_baseline": true
-        },
-        {
-          "arm": "als_alone",
           "seed": 46,
-          "test_acc": 1.0,
-          "val_acc": 1.0,
-          "majority": 0.5454545454545454,
+          "test_acc": 0.55,
+          "val_acc": 0.55,
+          "majority": 0.5,
           "test_class_counts": [
-            12,
+            10,
             10
           ],
           "above_baseline": true
         }
       ],
-      "mean": 0.890909090909091,
-      "ci95": 0.20192328037802132,
-      "majority_mean": 0.5545454545454545,
-      "majority_ci95": 0.025240410047252707,
+      "mean": 0.5190909090909092,
+      "ci95": 0.08618777738439057,
+      "majority_mean": 0.5272727272727272,
+      "majority_ci95": 0.03091306275719341,
       "n_seeds": 5,
-      "seeds_above_baseline": 5,
-      "all_seeds_above": true
+      "seeds_above_baseline": 2,
+      "all_seeds_above": false
     },
     "icarus_alone": {
       "per_seed": [
@@ -77,7 +77,7 @@
           "arm": "icarus_alone",
           "seed": 42,
           "test_acc": 0.5454545454545454,
-          "val_acc": 0.5263157894736842,
+          "val_acc": 0.5789473684210527,
           "majority": 0.5454545454545454,
           "test_class_counts": [
             10,
@@ -88,8 +88,8 @@
         {
           "arm": "icarus_alone",
           "seed": 43,
-          "test_acc": 0.45454545454545453,
-          "val_acc": 0.3684210526315789,
+          "test_acc": 0.5454545454545454,
+          "val_acc": 0.5263157894736842,
           "majority": 0.5454545454545454,
           "test_class_counts": [
             12,
@@ -101,43 +101,43 @@
           "arm": "icarus_alone",
           "seed": 44,
           "test_acc": 0.5,
-          "val_acc": 0.5789473684210527,
-          "majority": 0.5454545454545454,
+          "val_acc": 0.5263157894736842,
+          "majority": 0.5,
           "test_class_counts": [
-            12,
-            10
+            11,
+            11
           ],
           "above_baseline": false
         },
         {
           "arm": "icarus_alone",
           "seed": 45,
-          "test_acc": 0.45454545454545453,
-          "val_acc": 0.5263157894736842,
-          "majority": 0.5909090909090909,
+          "test_acc": 0.5454545454545454,
+          "val_acc": 0.5789473684210527,
+          "majority": 0.5454545454545454,
           "test_class_counts": [
-            9,
-            13
+            10,
+            12
           ],
           "above_baseline": false
         },
         {
           "arm": "icarus_alone",
           "seed": 46,
-          "test_acc": 0.36363636363636365,
-          "val_acc": 0.631578947368421,
-          "majority": 0.5454545454545454,
+          "test_acc": 0.5,
+          "val_acc": 0.5,
+          "majority": 0.5,
           "test_class_counts": [
-            12,
+            10,
             10
           ],
           "above_baseline": false
         }
       ],
-      "mean": 0.4636363636363637,
-      "ci95": 0.08371296968145368,
-      "majority_mean": 0.5545454545454545,
-      "majority_ci95": 0.025240410047252707,
+      "mean": 0.5272727272727272,
+      "ci95": 0.03091306275719341,
+      "majority_mean": 0.5272727272727272,
+      "majority_ci95": 0.03091306275719341,
       "n_seeds": 5,
       "seeds_above_baseline": 0,
       "all_seeds_above": false
@@ -147,7 +147,7 @@
         {
           "arm": "forward_only",
           "seed": 42,
-          "test_acc": 0.5454545454545454,
+          "test_acc": 0.45454545454545453,
           "val_acc": 0.5789473684210527,
           "majority": 0.5454545454545454,
           "test_class_counts": [
@@ -159,18 +159,77 @@
         {
           "arm": "forward_only",
           "seed": 43,
-          "test_acc": 0.5454545454545454,
-          "val_acc": 0.5789473684210527,
+          "test_acc": 0.7272727272727273,
+          "val_acc": 0.8947368421052632,
           "majority": 0.5454545454545454,
           "test_class_counts": [
             12,
             10
           ],
-          "above_baseline": false
+          "above_baseline": true
         },
         {
           "arm": "forward_only",
           "seed": 44,
+          "test_acc": 0.5,
+          "val_acc": 0.7894736842105263,
+          "majority": 0.5,
+          "test_class_counts": [
+            11,
+            11
+          ],
+          "above_baseline": false
+        },
+        {
+          "arm": "forward_only",
+          "seed": 45,
+          "test_acc": 0.5454545454545454,
+          "val_acc": 0.8421052631578947,
+          "majority": 0.5454545454545454,
+          "test_class_counts": [
+            10,
+            12
+          ],
+          "above_baseline": false
+        },
+        {
+          "arm": "forward_only",
+          "seed": 46,
+          "test_acc": 0.65,
+          "val_acc": 1.0,
+          "majority": 0.5,
+          "test_class_counts": [
+            10,
+            10
+          ],
+          "above_baseline": true
+        }
+      ],
+      "mean": 0.5754545454545454,
+      "ci95": 0.13856962128299657,
+      "majority_mean": 0.5272727272727272,
+      "majority_ci95": 0.03091306275719341,
+      "n_seeds": 5,
+      "seeds_above_baseline": 2,
+      "all_seeds_above": false
+    },
+    "reverse_only": {
+      "per_seed": [
+        {
+          "arm": "reverse_only",
+          "seed": 42,
+          "test_acc": 0.5454545454545454,
+          "val_acc": 0.5789473684210527,
+          "majority": 0.5454545454545454,
+          "test_class_counts": [
+            10,
+            12
+          ],
+          "above_baseline": false
+        },
+        {
+          "arm": "reverse_only",
+          "seed": 43,
           "test_acc": 0.5454545454545454,
           "val_acc": 0.5263157894736842,
           "majority": 0.5454545454545454,
@@ -181,45 +240,22 @@
           "above_baseline": false
         },
         {
-          "arm": "forward_only",
-          "seed": 45,
-          "test_acc": 0.5909090909090909,
-          "val_acc": 0.5789473684210527,
-          "majority": 0.5909090909090909,
+          "arm": "reverse_only",
+          "seed": 44,
+          "test_acc": 0.7272727272727273,
+          "val_acc": 0.7368421052631579,
+          "majority": 0.5,
           "test_class_counts": [
-            9,
-            13
+            11,
+            11
           ],
-          "above_baseline": false
+          "above_baseline": true
         },
         {
-          "arm": "forward_only",
-          "seed": 46,
-          "test_acc": 0.45454545454545453,
-          "val_acc": 0.47368421052631576,
-          "majority": 0.5454545454545454,
-          "test_class_counts": [
-            12,
-            10
-          ],
-          "above_baseline": false
-        }
-      ],
-      "mean": 0.5363636363636364,
-      "ci95": 0.06182612551438688,
-      "majority_mean": 0.5545454545454545,
-      "majority_ci95": 0.025240410047252707,
-      "n_seeds": 5,
-      "seeds_above_baseline": 0,
-      "all_seeds_above": false
-    },
-    "reverse_only": {
-      "per_seed": [
-        {
           "arm": "reverse_only",
-          "seed": 42,
-          "test_acc": 0.6363636363636364,
-          "val_acc": 0.7368421052631579,
+          "seed": 45,
+          "test_acc": 0.8636363636363636,
+          "val_acc": 0.7894736842105263,
           "majority": 0.5454545454545454,
           "test_class_counts": [
             10,
@@ -229,68 +265,68 @@
         },
         {
           "arm": "reverse_only",
-          "seed": 43,
-          "test_acc": 1.0,
-          "val_acc": 1.0,
-          "majority": 0.5454545454545454,
-          "test_class_counts": [
-            12,
-            10
-          ],
-          "above_baseline": true
-        },
-        {
-          "arm": "reverse_only",
-          "seed": 44,
-          "test_acc": 1.0,
-          "val_acc": 1.0,
-          "majority": 0.5454545454545454,
-          "test_class_counts": [
-            12,
-            10
-          ],
-          "above_baseline": true
-        },
-        {
-          "arm": "reverse_only",
-          "seed": 45,
-          "test_acc": 0.8181818181818182,
-          "val_acc": 0.8421052631578947,
-          "majority": 0.5909090909090909,
-          "test_class_counts": [
-            9,
-            13
-          ],
-          "above_baseline": true
-        },
-        {
-          "arm": "reverse_only",
           "seed": 46,
           "test_acc": 1.0,
           "val_acc": 1.0,
-          "majority": 0.5454545454545454,
+          "majority": 0.5,
           "test_class_counts": [
-            12,
+            10,
             10
           ],
           "above_baseline": true
         }
       ],
-      "mean": 0.890909090909091,
-      "ci95": 0.20192328037802132,
-      "majority_mean": 0.5545454545454545,
-      "majority_ci95": 0.025240410047252707,
+      "mean": 0.7363636363636363,
+      "ci95": 0.24730450205754753,
+      "majority_mean": 0.5272727272727272,
+      "majority_ci95": 0.03091306275719341,
       "n_seeds": 5,
-      "seeds_above_baseline": 5,
-      "all_seeds_above": true
+      "seeds_above_baseline": 3,
+      "all_seeds_above": false
     },
     "bidirectional": {
       "per_seed": [
         {
           "arm": "bidirectional",
           "seed": 42,
-          "test_acc": 0.6363636363636364,
+          "test_acc": 0.5454545454545454,
+          "val_acc": 0.5789473684210527,
+          "majority": 0.5454545454545454,
+          "test_class_counts": [
+            10,
+            12
+          ],
+          "above_baseline": false
+        },
+        {
+          "arm": "bidirectional",
+          "seed": 43,
+          "test_acc": 0.5454545454545454,
+          "val_acc": 0.5263157894736842,
+          "majority": 0.5454545454545454,
+          "test_class_counts": [
+            12,
+            10
+          ],
+          "above_baseline": false
+        },
+        {
+          "arm": "bidirectional",
+          "seed": 44,
+          "test_acc": 0.7272727272727273,
           "val_acc": 0.7368421052631579,
+          "majority": 0.5,
+          "test_class_counts": [
+            11,
+            11
+          ],
+          "above_baseline": true
+        },
+        {
+          "arm": "bidirectional",
+          "seed": 45,
+          "test_acc": 0.8636363636363636,
+          "val_acc": 0.7894736842105263,
           "majority": 0.5454545454545454,
           "test_class_counts": [
             10,
@@ -300,68 +336,68 @@
         },
         {
           "arm": "bidirectional",
-          "seed": 43,
-          "test_acc": 1.0,
-          "val_acc": 1.0,
-          "majority": 0.5454545454545454,
-          "test_class_counts": [
-            12,
-            10
-          ],
-          "above_baseline": true
-        },
-        {
-          "arm": "bidirectional",
-          "seed": 44,
-          "test_acc": 1.0,
-          "val_acc": 1.0,
-          "majority": 0.5454545454545454,
-          "test_class_counts": [
-            12,
-            10
-          ],
-          "above_baseline": true
-        },
-        {
-          "arm": "bidirectional",
-          "seed": 45,
-          "test_acc": 0.8181818181818182,
-          "val_acc": 0.8421052631578947,
-          "majority": 0.5909090909090909,
-          "test_class_counts": [
-            9,
-            13
-          ],
-          "above_baseline": true
-        },
-        {
-          "arm": "bidirectional",
           "seed": 46,
           "test_acc": 1.0,
           "val_acc": 1.0,
-          "majority": 0.5454545454545454,
+          "majority": 0.5,
           "test_class_counts": [
-            12,
+            10,
             10
           ],
           "above_baseline": true
         }
       ],
-      "mean": 0.890909090909091,
-      "ci95": 0.20192328037802132,
-      "majority_mean": 0.5545454545454545,
-      "majority_ci95": 0.025240410047252707,
+      "mean": 0.7363636363636363,
+      "ci95": 0.24730450205754753,
+      "majority_mean": 0.5272727272727272,
+      "majority_ci95": 0.03091306275719341,
       "n_seeds": 5,
-      "seeds_above_baseline": 5,
-      "all_seeds_above": true
+      "seeds_above_baseline": 3,
+      "all_seeds_above": false
     },
     "bidirectional_consolidation": {
       "per_seed": [
         {
           "arm": "bidirectional_consolidation",
           "seed": 42,
-          "test_acc": 0.6363636363636364,
+          "test_acc": 0.5454545454545454,
+          "val_acc": 0.5789473684210527,
+          "majority": 0.5454545454545454,
+          "test_class_counts": [
+            10,
+            12
+          ],
+          "above_baseline": false
+        },
+        {
+          "arm": "bidirectional_consolidation",
+          "seed": 43,
+          "test_acc": 0.5454545454545454,
+          "val_acc": 0.5263157894736842,
+          "majority": 0.5454545454545454,
+          "test_class_counts": [
+            12,
+            10
+          ],
+          "above_baseline": false
+        },
+        {
+          "arm": "bidirectional_consolidation",
+          "seed": 44,
+          "test_acc": 0.7272727272727273,
           "val_acc": 0.7368421052631579,
+          "majority": 0.5,
+          "test_class_counts": [
+            11,
+            11
+          ],
+          "above_baseline": true
+        },
+        {
+          "arm": "bidirectional_consolidation",
+          "seed": 45,
+          "test_acc": 0.8636363636363636,
+          "val_acc": 0.7894736842105263,
           "majority": 0.5454545454545454,
           "test_class_counts": [
             10,
@@ -371,60 +407,24 @@
         },
         {
           "arm": "bidirectional_consolidation",
-          "seed": 43,
-          "test_acc": 1.0,
-          "val_acc": 1.0,
-          "majority": 0.5454545454545454,
-          "test_class_counts": [
-            12,
-            10
-          ],
-          "above_baseline": true
-        },
-        {
-          "arm": "bidirectional_consolidation",
-          "seed": 44,
-          "test_acc": 1.0,
-          "val_acc": 1.0,
-          "majority": 0.5454545454545454,
-          "test_class_counts": [
-            12,
-            10
-          ],
-          "above_baseline": true
-        },
-        {
-          "arm": "bidirectional_consolidation",
-          "seed": 45,
-          "test_acc": 0.8181818181818182,
-          "val_acc": 0.8421052631578947,
-          "majority": 0.5909090909090909,
-          "test_class_counts": [
-            9,
-            13
-          ],
-          "above_baseline": true
-        },
-        {
-          "arm": "bidirectional_consolidation",
           "seed": 46,
           "test_acc": 1.0,
           "val_acc": 1.0,
-          "majority": 0.5454545454545454,
+          "majority": 0.5,
           "test_class_counts": [
-            12,
+            10,
             10
           ],
           "above_baseline": true
         }
       ],
-      "mean": 0.890909090909091,
-      "ci95": 0.20192328037802132,
-      "majority_mean": 0.5545454545454545,
-      "majority_ci95": 0.025240410047252707,
+      "mean": 0.7363636363636363,
+      "ci95": 0.24730450205754753,
+      "majority_mean": 0.5272727272727272,
+      "majority_ci95": 0.03091306275719341,
       "n_seeds": 5,
-      "seeds_above_baseline": 5,
-      "all_seeds_above": true
+      "seeds_above_baseline": 3,
+      "all_seeds_above": false
     }
   },
   "paired": {
@@ -437,20 +437,20 @@
         46
       ],
       "diffs": [
-        -0.09090909090909094,
-        -0.5454545454545454,
-        -0.5,
-        -0.3636363636363637,
-        -0.6363636363636364
+        0.0,
+        0.1363636363636363,
+        0.0,
+        -0.045454545454545525,
+        -0.050000000000000044
       ],
-      "mean": -0.42727272727272725,
-      "ci95": 0.2635176173039032,
-      "wins": 0,
-      "losses": 5,
-      "ties": 0,
+      "mean": 0.008181818181818146,
+      "ci95": 0.0937979280905031,
+      "wins": 1,
+      "losses": 2,
+      "ties": 2,
       "n": 5,
-      "excludes_zero": true,
-      "verdict": "SIGNIFICANT"
+      "excludes_zero": false,
+      "verdict": "not significant (CI spans zero)"
     },
     "als_alone - forward_only": {
       "seeds": [
@@ -461,20 +461,20 @@
         46
       ],
       "diffs": [
-        -0.09090909090909094,
-        -0.4545454545454546,
-        -0.4545454545454546,
-        -0.2272727272727273,
-        -0.5454545454545454
+        -0.09090909090909088,
+        0.3181818181818182,
+        0.0,
+        -0.045454545454545525,
+        0.09999999999999998
       ],
-      "mean": -0.35454545454545455,
-      "ci95": 0.2340699334480979,
-      "wins": 0,
-      "losses": 5,
-      "ties": 0,
+      "mean": 0.05636363636363635,
+      "ci95": 0.20182860664598515,
+      "wins": 2,
+      "losses": 2,
+      "ties": 1,
       "n": 5,
-      "excludes_zero": true,
-      "verdict": "SIGNIFICANT"
+      "excludes_zero": false,
+      "verdict": "not significant (CI spans zero)"
     },
     "als_alone - reverse_only": {
       "seeds": [
@@ -486,19 +486,19 @@
       ],
       "diffs": [
         0.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0
+        0.1363636363636363,
+        0.2272727272727273,
+        0.2727272727272727,
+        0.44999999999999996
       ],
-      "mean": 0.0,
-      "ci95": 0.0,
-      "wins": 0,
+      "mean": 0.21727272727272723,
+      "ci95": 0.20692518575452723,
+      "wins": 4,
       "losses": 0,
-      "ties": 5,
+      "ties": 1,
       "n": 5,
-      "excludes_zero": false,
-      "verdict": "not significant (CI spans zero)"
+      "excludes_zero": true,
+      "verdict": "SIGNIFICANT"
     },
     "als_alone - bidirectional": {
       "seeds": [
@@ -510,19 +510,19 @@
       ],
       "diffs": [
         0.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0
+        0.1363636363636363,
+        0.2272727272727273,
+        0.2727272727272727,
+        0.44999999999999996
       ],
-      "mean": 0.0,
-      "ci95": 0.0,
-      "wins": 0,
+      "mean": 0.21727272727272723,
+      "ci95": 0.20692518575452723,
+      "wins": 4,
       "losses": 0,
-      "ties": 5,
+      "ties": 1,
       "n": 5,
-      "excludes_zero": false,
-      "verdict": "not significant (CI spans zero)"
+      "excludes_zero": true,
+      "verdict": "SIGNIFICANT"
     },
     "als_alone - bidirectional_consolidation": {
       "seeds": [
@@ -534,19 +534,19 @@
       ],
       "diffs": [
         0.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0
+        0.1363636363636363,
+        0.2272727272727273,
+        0.2727272727272727,
+        0.44999999999999996
       ],
-      "mean": 0.0,
-      "ci95": 0.0,
-      "wins": 0,
+      "mean": 0.21727272727272723,
+      "ci95": 0.20692518575452723,
+      "wins": 4,
       "losses": 0,
-      "ties": 5,
+      "ties": 1,
       "n": 5,
-      "excludes_zero": false,
-      "verdict": "not significant (CI spans zero)"
+      "excludes_zero": true,
+      "verdict": "SIGNIFICANT"
     },
     "icarus_alone - als_alone": {
       "seeds": [
@@ -557,20 +557,20 @@
         46
       ],
       "diffs": [
-        0.09090909090909094,
-        0.5454545454545454,
-        0.5,
-        0.3636363636363637,
-        0.6363636363636364
+        0.0,
+        -0.1363636363636363,
+        0.0,
+        0.045454545454545525,
+        0.050000000000000044
       ],
-      "mean": 0.42727272727272725,
-      "ci95": 0.2635176173039032,
-      "wins": 5,
-      "losses": 0,
-      "ties": 0,
+      "mean": -0.008181818181818146,
+      "ci95": 0.0937979280905031,
+      "wins": 2,
+      "losses": 1,
+      "ties": 2,
       "n": 5,
-      "excludes_zero": true,
-      "verdict": "SIGNIFICANT"
+      "excludes_zero": false,
+      "verdict": "not significant (CI spans zero)"
     },
     "icarus_alone - forward_only": {
       "seeds": [
@@ -581,20 +581,20 @@
         46
       ],
       "diffs": [
+        -0.09090909090909088,
+        0.18181818181818188,
         0.0,
-        0.09090909090909088,
-        0.045454545454545414,
-        0.1363636363636364,
-        0.09090909090909088
+        0.0,
+        0.15000000000000002
       ],
-      "mean": 0.07272727272727272,
-      "ci95": 0.06435067168101238,
-      "wins": 4,
-      "losses": 0,
-      "ties": 1,
+      "mean": 0.0481818181818182,
+      "ci95": 0.14186367920146295,
+      "wins": 2,
+      "losses": 1,
+      "ties": 2,
       "n": 5,
-      "excludes_zero": true,
-      "verdict": "SIGNIFICANT"
+      "excludes_zero": false,
+      "verdict": "not significant (CI spans zero)"
     },
     "icarus_alone - reverse_only": {
       "seeds": [
@@ -605,20 +605,20 @@
         46
       ],
       "diffs": [
-        0.09090909090909094,
-        0.5454545454545454,
-        0.5,
-        0.3636363636363637,
-        0.6363636363636364
+        0.0,
+        0.0,
+        0.2272727272727273,
+        0.31818181818181823,
+        0.5
       ],
-      "mean": 0.42727272727272725,
-      "ci95": 0.2635176173039032,
-      "wins": 5,
+      "mean": 0.20909090909090908,
+      "ci95": 0.26652247630905357,
+      "wins": 3,
       "losses": 0,
-      "ties": 0,
+      "ties": 2,
       "n": 5,
-      "excludes_zero": true,
-      "verdict": "SIGNIFICANT"
+      "excludes_zero": false,
+      "verdict": "not significant (CI spans zero)"
     },
     "icarus_alone - bidirectional": {
       "seeds": [
@@ -629,20 +629,20 @@
         46
       ],
       "diffs": [
-        0.09090909090909094,
-        0.5454545454545454,
-        0.5,
-        0.3636363636363637,
-        0.6363636363636364
+        0.0,
+        0.0,
+        0.2272727272727273,
+        0.31818181818181823,
+        0.5
       ],
-      "mean": 0.42727272727272725,
-      "ci95": 0.2635176173039032,
-      "wins": 5,
+      "mean": 0.20909090909090908,
+      "ci95": 0.26652247630905357,
+      "wins": 3,
       "losses": 0,
-      "ties": 0,
+      "ties": 2,
       "n": 5,
-      "excludes_zero": true,
-      "verdict": "SIGNIFICANT"
+      "excludes_zero": false,
+      "verdict": "not significant (CI spans zero)"
     },
     "icarus_alone - bidirectional_consolidation": {
       "seeds": [
@@ -653,20 +653,20 @@
         46
       ],
       "diffs": [
-        0.09090909090909094,
-        0.5454545454545454,
-        0.5,
-        0.3636363636363637,
-        0.6363636363636364
+        0.0,
+        0.0,
+        0.2272727272727273,
+        0.31818181818181823,
+        0.5
       ],
-      "mean": 0.42727272727272725,
-      "ci95": 0.2635176173039032,
-      "wins": 5,
+      "mean": 0.20909090909090908,
+      "ci95": 0.26652247630905357,
+      "wins": 3,
       "losses": 0,
-      "ties": 0,
+      "ties": 2,
       "n": 5,
-      "excludes_zero": true,
-      "verdict": "SIGNIFICANT"
+      "excludes_zero": false,
+      "verdict": "not significant (CI spans zero)"
     },
     "forward_only - als_alone": {
       "seeds": [
@@ -677,20 +677,20 @@
         46
       ],
       "diffs": [
-        0.09090909090909094,
-        0.4545454545454546,
-        0.4545454545454546,
-        0.2272727272727273,
-        0.5454545454545454
+        0.09090909090909088,
+        -0.3181818181818182,
+        0.0,
+        0.045454545454545525,
+        -0.09999999999999998
       ],
-      "mean": 0.35454545454545455,
-      "ci95": 0.2340699334480979,
-      "wins": 5,
-      "losses": 0,
-      "ties": 0,
+      "mean": -0.05636363636363635,
+      "ci95": 0.20182860664598515,
+      "wins": 2,
+      "losses": 2,
+      "ties": 1,
       "n": 5,
-      "excludes_zero": true,
-      "verdict": "SIGNIFICANT"
+      "excludes_zero": false,
+      "verdict": "not significant (CI spans zero)"
     },
     "forward_only - icarus_alone": {
       "seeds": [
@@ -701,20 +701,20 @@
         46
       ],
       "diffs": [
+        0.09090909090909088,
+        -0.18181818181818188,
         0.0,
-        -0.09090909090909088,
-        -0.045454545454545414,
-        -0.1363636363636364,
-        -0.09090909090909088
+        0.0,
+        -0.15000000000000002
       ],
-      "mean": -0.07272727272727272,
-      "ci95": 0.06435067168101238,
-      "wins": 0,
-      "losses": 4,
-      "ties": 1,
+      "mean": -0.0481818181818182,
+      "ci95": 0.14186367920146295,
+      "wins": 1,
+      "losses": 2,
+      "ties": 2,
       "n": 5,
-      "excludes_zero": true,
-      "verdict": "SIGNIFICANT"
+      "excludes_zero": false,
+      "verdict": "not significant (CI spans zero)"
     },
     "forward_only - reverse_only": {
       "seeds": [
@@ -725,20 +725,20 @@
         46
       ],
       "diffs": [
-        0.09090909090909094,
-        0.4545454545454546,
-        0.4545454545454546,
+        0.09090909090909088,
+        -0.18181818181818188,
         0.2272727272727273,
-        0.5454545454545454
+        0.31818181818181823,
+        0.35
       ],
-      "mean": 0.35454545454545455,
-      "ci95": 0.2340699334480979,
-      "wins": 5,
-      "losses": 0,
+      "mean": 0.1609090909090909,
+      "ci95": 0.2686533091807223,
+      "wins": 4,
+      "losses": 1,
       "ties": 0,
       "n": 5,
-      "excludes_zero": true,
-      "verdict": "SIGNIFICANT"
+      "excludes_zero": false,
+      "verdict": "not significant (CI spans zero)"
     },
     "forward_only - bidirectional": {
       "seeds": [
@@ -749,20 +749,20 @@
         46
       ],
       "diffs": [
-        0.09090909090909094,
-        0.4545454545454546,
-        0.4545454545454546,
+        0.09090909090909088,
+        -0.18181818181818188,
         0.2272727272727273,
-        0.5454545454545454
+        0.31818181818181823,
+        0.35
       ],
-      "mean": 0.35454545454545455,
-      "ci95": 0.2340699334480979,
-      "wins": 5,
-      "losses": 0,
+      "mean": 0.1609090909090909,
+      "ci95": 0.2686533091807223,
+      "wins": 4,
+      "losses": 1,
       "ties": 0,
       "n": 5,
-      "excludes_zero": true,
-      "verdict": "SIGNIFICANT"
+      "excludes_zero": false,
+      "verdict": "not significant (CI spans zero)"
     },
     "forward_only - bidirectional_consolidation": {
       "seeds": [
@@ -773,20 +773,20 @@
         46
       ],
       "diffs": [
-        0.09090909090909094,
-        0.4545454545454546,
-        0.4545454545454546,
+        0.09090909090909088,
+        -0.18181818181818188,
         0.2272727272727273,
-        0.5454545454545454
+        0.31818181818181823,
+        0.35
       ],
-      "mean": 0.35454545454545455,
-      "ci95": 0.2340699334480979,
-      "wins": 5,
-      "losses": 0,
+      "mean": 0.1609090909090909,
+      "ci95": 0.2686533091807223,
+      "wins": 4,
+      "losses": 1,
       "ties": 0,
       "n": 5,
-      "excludes_zero": true,
-      "verdict": "SIGNIFICANT"
+      "excludes_zero": false,
+      "verdict": "not significant (CI spans zero)"
     },
     "reverse_only - als_alone": {
       "seeds": [
@@ -798,19 +798,19 @@
       ],
       "diffs": [
         0.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0
+        -0.1363636363636363,
+        -0.2272727272727273,
+        -0.2727272727272727,
+        -0.44999999999999996
       ],
-      "mean": 0.0,
-      "ci95": 0.0,
+      "mean": -0.21727272727272723,
+      "ci95": 0.20692518575452723,
       "wins": 0,
-      "losses": 0,
-      "ties": 5,
+      "losses": 4,
+      "ties": 1,
       "n": 5,
-      "excludes_zero": false,
-      "verdict": "not significant (CI spans zero)"
+      "excludes_zero": true,
+      "verdict": "SIGNIFICANT"
     },
     "reverse_only - icarus_alone": {
       "seeds": [
@@ -821,20 +821,20 @@
         46
       ],
       "diffs": [
-        -0.09090909090909094,
-        -0.5454545454545454,
-        -0.5,
-        -0.3636363636363637,
-        -0.6363636363636364
+        0.0,
+        0.0,
+        -0.2272727272727273,
+        -0.31818181818181823,
+        -0.5
       ],
-      "mean": -0.42727272727272725,
-      "ci95": 0.2635176173039032,
+      "mean": -0.20909090909090908,
+      "ci95": 0.26652247630905357,
       "wins": 0,
-      "losses": 5,
-      "ties": 0,
+      "losses": 3,
+      "ties": 2,
       "n": 5,
-      "excludes_zero": true,
-      "verdict": "SIGNIFICANT"
+      "excludes_zero": false,
+      "verdict": "not significant (CI spans zero)"
     },
     "reverse_only - forward_only": {
       "seeds": [
@@ -845,20 +845,20 @@
         46
       ],
       "diffs": [
-        -0.09090909090909094,
-        -0.4545454545454546,
-        -0.4545454545454546,
+        -0.09090909090909088,
+        0.18181818181818188,
         -0.2272727272727273,
-        -0.5454545454545454
+        -0.31818181818181823,
+        -0.35
       ],
-      "mean": -0.35454545454545455,
-      "ci95": 0.2340699334480979,
-      "wins": 0,
-      "losses": 5,
+      "mean": -0.1609090909090909,
+      "ci95": 0.2686533091807223,
+      "wins": 1,
+      "losses": 4,
       "ties": 0,
       "n": 5,
-      "excludes_zero": true,
-      "verdict": "SIGNIFICANT"
+      "excludes_zero": false,
+      "verdict": "not significant (CI spans zero)"
     },
     "reverse_only - bidirectional": {
       "seeds": [
@@ -918,19 +918,19 @@
       ],
       "diffs": [
         0.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0
+        -0.1363636363636363,
+        -0.2272727272727273,
+        -0.2727272727272727,
+        -0.44999999999999996
       ],
-      "mean": 0.0,
-      "ci95": 0.0,
+      "mean": -0.21727272727272723,
+      "ci95": 0.20692518575452723,
       "wins": 0,
-      "losses": 0,
-      "ties": 5,
+      "losses": 4,
+      "ties": 1,
       "n": 5,
-      "excludes_zero": false,
-      "verdict": "not significant (CI spans zero)"
+      "excludes_zero": true,
+      "verdict": "SIGNIFICANT"
     },
     "bidirectional - icarus_alone": {
       "seeds": [
@@ -941,20 +941,20 @@
         46
       ],
       "diffs": [
-        -0.09090909090909094,
-        -0.5454545454545454,
-        -0.5,
-        -0.3636363636363637,
-        -0.6363636363636364
+        0.0,
+        0.0,
+        -0.2272727272727273,
+        -0.31818181818181823,
+        -0.5
       ],
-      "mean": -0.42727272727272725,
-      "ci95": 0.2635176173039032,
+      "mean": -0.20909090909090908,
+      "ci95": 0.26652247630905357,
       "wins": 0,
-      "losses": 5,
-      "ties": 0,
+      "losses": 3,
+      "ties": 2,
       "n": 5,
-      "excludes_zero": true,
-      "verdict": "SIGNIFICANT"
+      "excludes_zero": false,
+      "verdict": "not significant (CI spans zero)"
     },
     "bidirectional - forward_only": {
       "seeds": [
@@ -965,20 +965,20 @@
         46
       ],
       "diffs": [
-        -0.09090909090909094,
-        -0.4545454545454546,
-        -0.4545454545454546,
+        -0.09090909090909088,
+        0.18181818181818188,
         -0.2272727272727273,
-        -0.5454545454545454
+        -0.31818181818181823,
+        -0.35
       ],
-      "mean": -0.35454545454545455,
-      "ci95": 0.2340699334480979,
-      "wins": 0,
-      "losses": 5,
+      "mean": -0.1609090909090909,
+      "ci95": 0.2686533091807223,
+      "wins": 1,
+      "losses": 4,
       "ties": 0,
       "n": 5,
-      "excludes_zero": true,
-      "verdict": "SIGNIFICANT"
+      "excludes_zero": false,
+      "verdict": "not significant (CI spans zero)"
     },
     "bidirectional - reverse_only": {
       "seeds": [
@@ -1038,19 +1038,19 @@
       ],
       "diffs": [
         0.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0
+        -0.1363636363636363,
+        -0.2272727272727273,
+        -0.2727272727272727,
+        -0.44999999999999996
       ],
-      "mean": 0.0,
-      "ci95": 0.0,
+      "mean": -0.21727272727272723,
+      "ci95": 0.20692518575452723,
       "wins": 0,
-      "losses": 0,
-      "ties": 5,
+      "losses": 4,
+      "ties": 1,
       "n": 5,
-      "excludes_zero": false,
-      "verdict": "not significant (CI spans zero)"
+      "excludes_zero": true,
+      "verdict": "SIGNIFICANT"
     },
     "bidirectional_consolidation - icarus_alone": {
       "seeds": [
@@ -1061,20 +1061,20 @@
         46
       ],
       "diffs": [
-        -0.09090909090909094,
-        -0.5454545454545454,
-        -0.5,
-        -0.3636363636363637,
-        -0.6363636363636364
+        0.0,
+        0.0,
+        -0.2272727272727273,
+        -0.31818181818181823,
+        -0.5
       ],
-      "mean": -0.42727272727272725,
-      "ci95": 0.2635176173039032,
+      "mean": -0.20909090909090908,
+      "ci95": 0.26652247630905357,
       "wins": 0,
-      "losses": 5,
-      "ties": 0,
+      "losses": 3,
+      "ties": 2,
       "n": 5,
-      "excludes_zero": true,
-      "verdict": "SIGNIFICANT"
+      "excludes_zero": false,
+      "verdict": "not significant (CI spans zero)"
     },
     "bidirectional_consolidation - forward_only": {
       "seeds": [
@@ -1085,20 +1085,20 @@
         46
       ],
       "diffs": [
-        -0.09090909090909094,
-        -0.4545454545454546,
-        -0.4545454545454546,
+        -0.09090909090909088,
+        0.18181818181818188,
         -0.2272727272727273,
-        -0.5454545454545454
+        -0.31818181818181823,
+        -0.35
       ],
-      "mean": -0.35454545454545455,
-      "ci95": 0.2340699334480979,
-      "wins": 0,
-      "losses": 5,
+      "mean": -0.1609090909090909,
+      "ci95": 0.2686533091807223,
+      "wins": 1,
+      "losses": 4,
       "ties": 0,
       "n": 5,
-      "excludes_zero": true,
-      "verdict": "SIGNIFICANT"
+      "excludes_zero": false,
+      "verdict": "not significant (CI spans zero)"
     },
     "bidirectional_consolidation - reverse_only": {
       "seeds": [
@@ -1160,19 +1160,19 @@
       ],
       "diffs": [
         0.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0
+        0.1363636363636363,
+        0.2272727272727273,
+        0.2727272727272727,
+        0.44999999999999996
       ],
-      "mean": 0.0,
-      "ci95": 0.0,
-      "wins": 0,
+      "mean": 0.21727272727272723,
+      "ci95": 0.20692518575452723,
+      "wins": 4,
       "losses": 0,
-      "ties": 5,
+      "ties": 1,
       "n": 5,
-      "excludes_zero": false,
-      "verdict": "not significant (CI spans zero)"
+      "excludes_zero": true,
+      "verdict": "SIGNIFICANT"
     },
     "bidirectional - icarus_alone": {
       "seeds": [
@@ -1183,20 +1183,20 @@
         46
       ],
       "diffs": [
-        0.09090909090909094,
-        0.5454545454545454,
-        0.5,
-        0.3636363636363637,
-        0.6363636363636364
+        0.0,
+        0.0,
+        0.2272727272727273,
+        0.31818181818181823,
+        0.5
       ],
-      "mean": 0.42727272727272725,
-      "ci95": 0.2635176173039032,
-      "wins": 5,
+      "mean": 0.20909090909090908,
+      "ci95": 0.26652247630905357,
+      "wins": 3,
       "losses": 0,
-      "ties": 0,
+      "ties": 2,
       "n": 5,
-      "excludes_zero": true,
-      "verdict": "SIGNIFICANT"
+      "excludes_zero": false,
+      "verdict": "not significant (CI spans zero)"
     },
     "consolidation - bidirectional": {
       "seeds": [

@@ -1,0 +1,83 @@
+{
+  "task": "contextual memory (remember cue, apply current context)",
+  "config": {
+    "seeds": 5,
+    "samples": 100,
+    "epochs": 25,
+    "delay": 30,
+    "out": "ablation_forward.json",
+    "icarus_leak": 0.995,
+    "arms": "forward_only"
+  },
+  "arms": {
+    "forward_only": {
+      "per_seed": [
+        {
+          "arm": "forward_only",
+          "seed": 42,
+          "test_acc": 0.45454545454545453,
+          "val_acc": 0.5789473684210527,
+          "majority": 0.5454545454545454,
+          "test_class_counts": [
+            10,
+            12
+          ],
+          "above_baseline": false
+        },
+        {
+          "arm": "forward_only",
+          "seed": 43,
+          "test_acc": 0.7272727272727273,
+          "val_acc": 0.8947368421052632,
+          "majority": 0.5454545454545454,
+          "test_class_counts": [
+            12,
+            10
+          ],
+          "above_baseline": true
+        },
+        {
+          "arm": "forward_only",
+          "seed": 44,
+          "test_acc": 0.5,
+          "val_acc": 0.7894736842105263,
+          "majority": 0.5,
+          "test_class_counts": [
+            11,
+            11
+          ],
+          "above_baseline": false
+        },
+        {
+          "arm": "forward_only",
+          "seed": 45,
+          "test_acc": 0.5454545454545454,
+          "val_acc": 0.8421052631578947,
+          "majority": 0.5454545454545454,
+          "test_class_counts": [
+            10,
+            12
+          ],
+          "above_baseline": false
+        },
+        {
+          "arm": "forward_only",
+          "seed": 46,
+          "test_acc": 0.65,
+          "val_acc": 1.0,
+          "majority": 0.5,
+          "test_class_counts": [
+            10,
+            10
+          ],
+          "above_baseline": true
+        }
+      ],
+      "mean": 0.5754545454545454,
+      "ci95": 0.13856962128299657,
+      "majority": 0.5454545454545454,
+      "above_baseline_all_seeds": false
+    }
+  },
+  "paired_vs_bidirectional": {}
+}

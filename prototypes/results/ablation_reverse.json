@@ -1,0 +1,83 @@
+{
+  "task": "contextual memory (remember cue, apply current context)",
+  "config": {
+    "seeds": 5,
+    "samples": 100,
+    "epochs": 25,
+    "delay": 30,
+    "out": "ablation_reverse.json",
+    "icarus_leak": 0.995,
+    "arms": "reverse_only"
+  },
+  "arms": {
+    "reverse_only": {
+      "per_seed": [
+        {
+          "arm": "reverse_only",
+          "seed": 42,
+          "test_acc": 0.5454545454545454,
+          "val_acc": 0.5789473684210527,
+          "majority": 0.5454545454545454,
+          "test_class_counts": [
+            10,
+            12
+          ],
+          "above_baseline": false
+        },
+        {
+          "arm": "reverse_only",
+          "seed": 43,
+          "test_acc": 0.5454545454545454,
+          "val_acc": 0.5263157894736842,
+          "majority": 0.5454545454545454,
+          "test_class_counts": [
+            12,
+            10
+          ],
+          "above_baseline": false
+        },
+        {
+          "arm": "reverse_only",
+          "seed": 44,
+          "test_acc": 0.7272727272727273,
+          "val_acc": 0.7368421052631579,
+          "majority": 0.5,
+          "test_class_counts": [
+            11,
+            11
+          ],
+          "above_baseline": true
+        },
+        {
+          "arm": "reverse_only",
+          "seed": 45,
+          "test_acc": 0.8636363636363636,
+          "val_acc": 0.7894736842105263,
+          "majority": 0.5454545454545454,
+          "test_class_counts": [
+            10,
+            12
+          ],
+          "above_baseline": true
+        },
+        {
+          "arm": "reverse_only",
+          "seed": 46,
+          "test_acc": 1.0,
+          "val_acc": 1.0,
+          "majority": 0.5,
+          "test_class_counts": [
+            10,
+            10
+          ],
+          "above_baseline": true
+        }
+      ],
+      "mean": 0.7363636363636363,
+      "ci95": 0.24730450205754753,
+      "majority": 0.5454545454545454,
+      "above_baseline_all_seeds": false
+    }
+  },
+  "paired_vs_bidirectional": {}
+}
