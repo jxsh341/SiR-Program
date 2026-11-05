@@ -30,5 +30,5 @@
   ],
   "all_bugs_caught": true,
   "all_restored": true,
-  "tree_clean": false
+  "tree_clean": true
 }

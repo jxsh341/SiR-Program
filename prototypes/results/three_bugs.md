@@ -235,4 +235,4 @@ Source restored byte-identical to HEAD: **True**
 
 ## Integrity
 
-All mutations reverted; tracked tree byte-identical to HEAD: **False**
+All mutations reverted; tracked tree byte-identical to HEAD: **True**
