@@ -925,7 +925,7 @@ restores the tree from git, and verifies it is byte-identical to HEAD.
 |---|---|
 | **(a)** structural typing verifies *interface*, not *semantic* compatibility | `validate_als_substrate` / `validate_icarus_substrate` check `dt`, rank, node count and neuron count at runtime, and **probe on a deep copy** so validating a substrate does not perturb it. The adapter also checks every frame it receives **live**. |
 | **(b)** a rectangular matrix cannot be a bijection over both populations | `CorrespondenceContract` defines the leftovers: `min(N,M)` one-to-one pairs, and independent `zero` / `redistribute` policies for unmatched nodes and unmatched neurons. Reported in `describe()`. |
-| **(c)** the timing contract must specify sampling, drive validity and boundary accumulation | `TimingContract.semantics()` states all three explicitly and `describe()` records them in every run log. Two numerical defects fixed: float-unsafe bin counting (`0.01/0.001` is `9.999…`, so a 10 ms ALS step advanced Icarus **nine** times) and a negative residual (`-4.3e-18`). |
+| **(c)** the timing contract must specify sampling, drive validity and boundary accumulation | `TimingContract.semantics()` states all three explicitly and `describe()` records them in every run log. One numerical defect fixed (a negative residual of `-4.3e-18` left by float subtraction, which could let the clock drift backwards). The float-safe bin counting is **defensive hardening, not a bug fix** — see §21.6. |
 | **(d)** consensus is not correctness | `SharedSignal` gains **provenance** and **confidence**; `ConsolidationPolicy` gains `min_confidence` and **contradiction detection**; the ledger records **why** each signal was considered reliable. A contradiction flag is **per-name** and survives re-consolidation — a fresh consensus cannot quietly bury a dispute. |
 
 ### 21.3 Priorities 1–5
@@ -1065,3 +1065,33 @@ while ALS-alone scores 0.8864. The channel works; the delay-30 result is
 about the memory horizon, not about broken wiring.
 
 Results: `prototypes/results/ablation_als_icarus_merged.json`.
+
+### 21.6 A claim that was wrong, and corrected
+
+An earlier draft of this section — and of an earlier commit message —
+stated that *"0.01/0.001 is 9.999999999999998, so a naive `int()`
+truncation advances Icarus nine times per 10 ms ALS step"*, and
+described the float-safe bin counting as a bug fix.
+
+**That was wrong, and the mutation harness caught it.** The single-step
+ratio `0.01/0.001` is exactly `10.0` in IEEE double. And because the
+consumed time is subtracted from the accumulator at every bin boundary,
+the accumulator stays small, so accumulated drift does not occur:
+measured **0 drift over 10,000 steps** with plain truncation.
+
+The evidence that it was wrong is that the mutation harness **refused to
+certify the guard**: removing the epsilon check broke *no* test. The
+"BUG 4" mutation entry was removed, the code comment was corrected to say
+what the check actually does, and this section was added.
+
+What the check genuinely protects against is a clock pair whose ratio
+lands just *below* an integer — for example an accumulated
+`99.99999999999999` where the true count is 100 — and it truncates and
+carries for genuinely inexact ratios such as 10 ms / 3 ms = 3.333….
+
+**Why this is recorded rather than quietly edited:** the distinction
+between *"I found a defect"* and *"I added a defensive check"* is the
+same distinction the whole project rests on. A null from an instrument you
+have not verified is not evidence. The one numerical defect that WAS real
+— a negative residual of `-4.3e-18` left by float subtraction, which
+could let the clock drift backwards — is fixed and guarded separately.

@@ -40,11 +40,28 @@ PY = sys.executable
 PROTOCOLS = os.path.join(ROOT, 'src', 'integration', 'protocols.py')
 ADAPTER = os.path.join(ROOT, 'src', 'integration', 'als_icarus_adapter.py')
 TEST_FILE = os.path.join(ROOT, 'tests', 'test_als_icarus_adapter.py')
+STRESS_FILE = os.path.join(ROOT, 'tests', 'test_integration_stress.py')
 
 
 # ============================================================
 # Each mutation: (name, file, old_text, new_text, test_to_run)
 # ============================================================
+# NOTE ON A CLAIM THAT WAS CORRECTED
+# ------------------------------------
+# An earlier version of this harness included a "BUG 4 - float-unsafe bin
+# counting" mutation, on the premise that 0.01/0.001 is 9.999999999999998
+# and that a naive int() truncation therefore advanced Icarus NINE times
+# per 10 ms ALS step. THAT PREMISE WAS WRONG: 0.01/0.001 is exactly 10.0
+# in IEEE double, and because the consumed time is subtracted from the
+# accumulator at every boundary, accumulated drift does not occur -
+# measured 0 drift over 10,000 steps with plain truncation.
+#
+# The mutation's guard was therefore DEAD: removing the epsilon check did
+# not make any test fail. That is the mutation harness doing its job -
+# it refused to certify a guard that guards nothing. The entry was
+# removed and the epsilon check retained as DEFENSIVE HARDENING, with the
+# code comment corrected to say what it actually does.
+
 MUTATIONS = [
     {
         'name': 'BUG 1 - inverted timing ratio',
@@ -73,33 +90,32 @@ MUTATIONS = [
                "    k = min(num_nodes, num_neurons)\n"
                "    if k > 0:\n"
                "        idx = torch.arange(k)\n"
-               "        c[idx, idx] = 1.0\n"
-               "    return c\n",
+               "        c[idx, idx] = 1.0\n",
         'new': "    c = torch.zeros(num_nodes, num_neurons)\n"
                "    k = min(num_nodes, num_neurons)\n"
                "    if k > 0:\n"
-               "        c[:k, :k] = 1.0 / k\n"
-               "    return c\n",
+               "        c[:k, :k] = 1.0 / k\n",
         'test': 'test_activity_is_per_node_not_pooled',
     },
     {
-        'name': 'BUG 3b - correspondence normalised over the wrong axis',
+        'name': 'BUG 5 - unbounded reverse channel (loop diverges to NaN)',
         'file': ADAPTER,
-        'old': "        w = _col_normalise(self.correspondence)                "
-               "# [N, M]\n",
-        'new': "        w = torch.softmax(self.correspondence, dim=0)            "
-               "# [N, M]\n",
-        'test': 'test_activity_is_per_node_not_pooled',
+        'old': "            nn.Linear(out_dim, out_dim),\n"
+               "            nn.Tanh(),          # BOUNDED - see below\n",
+        'new': "            nn.Linear(out_dim, out_dim),\n",
+        'test': 'test_reverse_channel_is_bounded',
+        'test_file': STRESS_FILE,
     },
 ]
 
 
-def run_pytest(test_name):
+def run_pytest(test_name, test_file=None):
     """Run one test; return (passed: bool, output: str)."""
     env = dict(os.environ)
     env['OMP_NUM_THREADS'] = '1'
+    path = test_file or TEST_FILE
     proc = subprocess.run(
-        [PY, '-m', 'pytest', f'{TEST_FILE}::{test_name}',
+        [PY, '-m', 'pytest', f'{path}::{test_name}',
          '-q', '--no-header', '-p', 'no:warnings'],
         cwd=ROOT, capture_output=True, text=True, env=env, timeout=300)
     out = proc.stdout + proc.stderr
@@ -127,7 +143,7 @@ def main():
     print("\nBASELINE (clean tree) - every targeted test must PASS")
     baseline_ok = True
     for m in MUTATIONS:
-        passed, out = run_pytest(m['test'])
+        passed, out = run_pytest(m['test'], m.get('test_file'))
         status = 'PASS' if passed else 'FAIL'
         print(f"  {status}  {m['test']}")
         if not passed:
@@ -155,7 +171,7 @@ def main():
         with open(m['file'], 'w', encoding='utf-8') as f:
             f.write(mutated)
 
-        passed, out = run_pytest(m['test'])
+        passed, out = run_pytest(m['test'], m.get('test_file'))
         guard_live = not passed
         print(f"  {'LIVE' if guard_live else 'DEAD'}  {m['name']}")
         print(f"          target test: {m['test']} -> "
@@ -170,7 +186,7 @@ def main():
     print("\nRESTORED - re-running every targeted test on the clean tree")
     restored_ok = True
     for m in MUTATIONS:
-        passed, out = run_pytest(m['test'])
+        passed, out = run_pytest(m['test'], m.get('test_file'))
         print(f"  {'PASS' if passed else 'FAIL'}  {m['test']}")
         if not passed:
             restored_ok = False

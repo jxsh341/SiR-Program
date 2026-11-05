@@ -174,10 +174,19 @@ advance. Over 300 steps the bin count matches elapsed time exactly.
 
 #### Two numerical details that are part of the contract
 
-- **Float-safe bin counting.** `0.01 / 0.001` is `9.999999999999998`, so
-  a naive `int()` truncation advances Icarus **nine** times per 10 ms ALS
-  step. The adapter rounds to the nearest integer when the ratio is within
-  a relative epsilon of one, and truncates-and-carries otherwise.
+- **Float-safe bin counting — defensive hardening, not a bug fix.** An
+  earlier draft of this document claimed `0.01 / 0.001` is
+  `9.999999999999998` and that naive truncation therefore advanced Icarus
+  nine times per 10 ms ALS step. **That was wrong**: the single-step
+  ratio is exactly `10.0` in IEEE double, and because the consumed time
+  is subtracted from the accumulator at every boundary, the accumulator
+  stays small and no drift occurs — measured **0 drift over 10,000 steps**
+  with plain truncation. The mutation harness confirmed this by refusing
+  to certify the guard: removing the epsilon check broke no test. The
+  check is retained because it does protect a real edge case — a clock
+  pair whose ratio lands just *below* an integer (e.g. an accumulated
+  `99.99999999999999` where the true count is 100) — and it truncates
+  and carries for genuinely inexact ratios such as 10 ms / 3 ms.
 - **The residual is clamped at zero.** Float subtraction can leave it at
   `-4.3e-18`, which would let the clock drift backwards.
 
