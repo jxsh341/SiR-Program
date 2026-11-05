@@ -1,0 +1,85 @@
+{
+  "node_identity": {
+    "drive_shape": [
+      4,
+      12
+    ],
+    "neurons_whose_drive_changed": [
+      3
+    ],
+    "n_neurons_changed": 1,
+    "expected_neuron": 3,
+    "one_to_one": true,
+    "max_change_at_expected": 0.07201600074768066,
+    "max_change_elsewhere": 0.0
+  },
+  "no_leakage": {
+    "nodes_whose_activity_changed": [
+      5
+    ],
+    "expected_node": 5,
+    "one_to_one": true,
+    "activity_shape": [
+      4,
+      12,
+      16
+    ]
+  },
+  "timing": {
+    "als_dt_s": 0.01,
+    "icarus_dt_s": 0.001,
+    "als_steps_per_icarus_bin": 0.1,
+    "icarus_bins_per_als_step": 10.0,
+    "als_is_faster": false,
+    "drive_reduction": "mean"
+  },
+  "shared_state": {
+    "steps": 12,
+    "transient_after_run": [],
+    "persistent_after_run": [
+      "als_context",
+      "icarus_activity"
+    ],
+    "activations_expired": true,
+    "knowledge_persisted": true,
+    "ledger_entries": [
+      "icarus_activity",
+      "als_context"
+    ],
+    "ledger_size": 2
+  },
+  "learning": {
+    "local_update_applied_to": [
+      "input_gain"
+    ],
+    "icarus_parameter_changed": true,
+    "icarus_delta_matches": true,
+    "local_update_to_als_parameter_blocked": true,
+    "als_parameter_untouched_by_local": true,
+    "ownership_counts": {
+      "als_global": 23,
+      "icarus_local": 2
+    }
+  },
+  "separate_memories": {
+    "max_state_difference": 0.0,
+    "identical": true,
+    "als_state_owned_by_als": true
+  },
+  "checks": {
+    "drive is per-neuron": true,
+    "drive preserves node identity": true,
+    "activity is per-node": true,
+    "activity does not leak": true,
+    "clocks reconciled explicitly": true,
+    "activations expire": true,
+    "knowledge persists": true,
+    "ledger records only knowledge": true,
+    "local update reaches Icarus": true,
+    "local update cannot touch ALS": true,
+    "ALS parameter untouched by local": true,
+    "ALS memory unaffected by adapter": true
+  },
+  "passed": 12,
+  "total": 12
+}

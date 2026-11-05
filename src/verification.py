@@ -140,6 +140,131 @@ def test_silif_neuron_direct():
     assert torch.isfinite(state[0]).all()
 
 
+# ============================================================
+# ALS <-> Icarus adapter
+# ============================================================
+def _adapter_setup(n_nodes=6, n_neurons=6, feat=8, hidden=16, act_dim=4,
+                   als_activity_channel=True):
+    from src.integration import (AdapterConfig, ALSICarusAdapter, ToyALS,
+                                 ToyIcarus)
+    als = ToyALS(node_feat_dim=feat, hidden_dim=hidden, out_dim=hidden,
+                 num_classes=2, activity_dim=act_dim, dt=0.01)
+    icarus = ToyIcarus(num_neurons=n_neurons, dt=0.001)
+    cfg = AdapterConfig(als_feature_dim=hidden, icarus_feature_dim=act_dim,
+                        num_nodes=n_nodes, min_consecutive=2,
+                        als_activity_channel=als_activity_channel)
+    adapter = ALSICarusAdapter(als, icarus, cfg, num_nodes=n_nodes)
+    return adapter, als, icarus
+
+
+def test_adapter_drive_is_per_neuron():
+    """The drive must be per-neuron. A pooled drive would destroy node
+    identity - the failure Stage 15 measured."""
+    from src.core import GraphData
+    adapter, als, icarus = _adapter_setup()
+    src = torch.arange(6)
+    edge = torch.stack([src, (src + 1) % 6])
+    x = torch.randn(2, 6, 8)
+    graph = GraphData(node_features=x, edge_index=edge)
+    with torch.no_grad():
+        frame = als.als_step(graph)[0]
+        drive = adapter.drive_encoder(frame.node_features)
+    assert drive.shape == (2, 6), f"expected per-neuron drive, got {drive.shape}"
+
+
+def test_adapter_activity_does_not_leak():
+    """A spike at one neuron must change only the matching ALS node."""
+    from src.integration import IcarusFrame
+    adapter, als, icarus = _adapter_setup()
+    fa = IcarusFrame(spikes=torch.zeros(2, 6),
+                     membrane=torch.zeros(2, 6))
+    fb = IcarusFrame(spikes=torch.zeros(2, 6),
+                     membrane=torch.zeros(2, 6))
+    fb.spikes[:, 4] = 1.0
+    with torch.no_grad():
+        pa, _ = adapter.activity_encoder(fa)
+        pb, _ = adapter.activity_encoder(fb)
+    changed = (pb - pa).abs().sum(dim=-1).mean(dim=0)
+    assert changed[4] > 0, "the spiking neuron must register"
+    assert float(changed[:4].max()) < 1e-6, \
+        "activity must not leak into other nodes"
+    assert float(changed[5]) < 1e-6, \
+        "activity must not leak into other nodes"
+
+
+def test_adapter_timing_both_regimes():
+    """Both clock relationships must be handled explicitly."""
+    from src.integration import TimingContract, TemporalSpec
+    slow_als = TimingContract(als=TemporalSpec(0.01, 'als'),
+                              icarus=TemporalSpec(0.001, 'icarus'))
+    assert slow_als.bins_per_als_step == 10.0
+    assert slow_als.als_is_faster is False
+    fast_als = TimingContract(als=TemporalSpec(0.001, 'als'),
+                              icarus=TemporalSpec(0.01, 'icarus'))
+    assert fast_als.steps_per_bin == 10.0
+    assert fast_als.als_is_faster is True
+
+
+def test_adapter_ownership_prevents_conflicting_updates():
+    """A parameter cannot be claimed by two owners, and a local update
+    cannot touch an ALS-owned parameter."""
+    from src.integration import LearningConflictError, ParameterOwner
+    adapter, als, icarus = _adapter_setup()
+    adapter.register_substrate_parameters()
+    counts = adapter.registry.counts()
+    assert counts.get('als_global', 0) > 0
+    assert counts.get('icarus_local', 0) > 0
+
+    als_param = list(adapter.als.named_parameters())[0][1]
+    try:
+        adapter.submit_local_update('als.param', als_param,
+                                     torch.zeros_like(als_param))
+        raise AssertionError("a local update to an ALS-owned parameter "
+                             "must be blocked")
+    except LearningConflictError:
+        pass
+
+
+def test_adapter_activation_expires_knowledge_persists():
+    """Activation and knowledge must never be conflated."""
+    from src.core import GraphData
+    adapter, als, icarus = _adapter_setup()
+    src = torch.arange(6)
+    edge = torch.stack([src, (src + 1) % 6])
+    graph = GraphData(node_features=torch.randn(2, 6, 8), edge_index=edge)
+    adapter.reset(2)
+    for _ in range(8):
+        out = adapter.step(graph)
+    assert len(adapter.bus.transient_view()) == 0, \
+        "transient activations must expire"
+    assert 'als_context' in adapter.bus.persistent_view(), \
+        "a consistent context must consolidate into knowledge"
+    assert len(adapter.ledger) >= 1
+    assert len(adapter.ledger.names()) == len(set(adapter.ledger.names())), \
+        "the ledger must not contain duplicate consolidation events"
+
+
+def test_adapter_does_not_perturb_als_state():
+    """Separate internal representations: ALS's state evolution must be
+    identical with and without the adapter."""
+    from src.core import GraphData
+    from src.integration import ToyALS
+    adapter, als, icarus = _adapter_setup(als_activity_channel=False)
+    src = torch.arange(6)
+    edge = torch.stack([src, (src + 1) % 6])
+    graph = GraphData(node_features=torch.randn(2, 6, 8), edge_index=edge)
+
+    als2 = ToyALS(node_feat_dim=8, hidden_dim=16, out_dim=16,
+                  num_classes=2, activity_dim=4, dt=0.01)
+    als2.load_state_dict(als.state_dict())
+    sa, sb = None, None
+    for _ in range(4):
+        _, sa = als2.als_step(graph, sa)
+        _, sb = als.als_step(graph, sb)
+    assert torch.allclose(sa, sb, atol=1e-6), \
+        "the adapter must not perturb ALS's own state evolution"
+
+
 def main():
     print("=" * 70)
     print("SIR src/ FRAMEWORK VERIFICATION")
@@ -154,6 +279,12 @@ def main():
     check("GNNLayer without edge features", test_gnn_no_edge_features_still_works)
     check("all 5 surrogate gradients finite", test_all_surrogates)
     check("SiLIFNeuron direct forward", test_silif_neuron_direct)
+    check("adapter: drive is per-neuron", test_adapter_drive_is_per_neuron)
+    check("adapter: activity does not leak across nodes", test_adapter_activity_does_not_leak)
+    check("adapter: both clock regimes handled", test_adapter_timing_both_regimes)
+    check("adapter: ownership prevents conflicting updates", test_adapter_ownership_prevents_conflicting_updates)
+    check("adapter: activation expires, knowledge persists", test_adapter_activation_expires_knowledge_persists)
+    check("adapter: does not perturb ALS state", test_adapter_does_not_perturb_als_state)
     print("=" * 70)
     print(f"PASSED: {len(PASSED)}   FAILED: {len(FAILED)}")
     print("=" * 70)

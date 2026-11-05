@@ -828,3 +828,67 @@ Stage 15 also **falsified a mechanism claim** made in §18.6 — that the contex
 This is worth stating plainly because it is a methodological lesson, not a footnote: **a plausible mechanism story survived a full audit, a full re-run and a report rewrite, and was only killed by running a second architecture on the same task.**
 
 *(Scripts: `prototypes/stage15_modular_vs_unified_identifiable.py`, `prototypes/build_stage15_comparison.py`. Results: `prototypes/results/stage15_modular_vs_unified_summary.json`, `stage15_modular_p1.json`, `stage15_modular_p2.json`, `stage15_unified.json`.)*
+
+---
+
+## 20. The ALS ↔ Icarus Adapter
+
+§19 established *why* a modular integration is the right design: the two architectures are functionally equivalent on what they share, and the modular one covers strictly more of the task space. This section builds the adapter that realises it — as a **separate integration module**, with **neither external repository modified**.
+
+Full contract: [`ALS_ICARUS_ADAPTER.md`](ALS_ICARUS_ADAPTER.md). Code: `src/integration/`.
+
+### 20.1 Why a separate module, and why Protocols
+
+`src/strategies/` contains strategies that **merge** the two paradigms into one parameter space. The adapter does the opposite: it keeps the two architectures **separate** and puts a translation layer between them.
+
+It reaches them only through `typing.Protocol` (structural typing), so **no inheritance, no imports from the external repositories, and no patches to either core**. Any object with the right members satisfies the contract.
+
+| side | required members |
+|---|---|
+| `ALSSubstrate` | `dt`, `als_step(graph, state) -> (ALSFrame, state)`, `parameters()`, `named_parameters()` |
+| `IcarusSubstrate` | `dt`, `num_neurons`, `icarus_step(drive, state) -> (IcarusFrame, state)`, `parameters()`, `named_parameters()` |
+
+### 20.2 The five questions, answered
+
+**How does ALS send information to Icarus?** `ALSFrame.node_features` `[B,N,F]` → `DriveEncoder` → a **per-neuron drive** `[B,M]`. Never pooled: Stage 15 measured that a mean-pooled representation is invariant to a rotation that flips the label on 100 % of samples, so pooling at the boundary would destroy the node identity the integration exists to carry. When `N ≠ M`, an explicit learnable **correspondence matrix** `[N,M]` maps nodes to neurons, initialised as a one-to-one bijection.
+*Measured:* a signal at ALS node 3 changes **only** Icarus neuron 3's drive — max change elsewhere **0.000e+00**.
+
+**How does Icarus return neural activity and state?** `IcarusFrame` carries `spikes` `[B,M]`, `membrane` `[B,M]`, and `spiking_state` — Icarus's own state, which the adapter never inspects or mutates.
+
+**How is information represented across both?** Two distinct representations bridged by two learned codecs: ALS side continuous dense (node-level + graph-level), Icarus side binary spikes + continuous membrane. Neither side is forced into the other's representation.
+
+**How does each subsystem handle timing?** `TimingContract` exposes **two inverse ratios** because the relationship can go either way: `als_steps_per_bin` and `icarus_bins_per_als_step`. A general time accumulator handles both regimes — ALS faster ⇒ several ALS steps reduce to one drive and Icarus advances once; ALS slower ⇒ one drive is held and Icarus advances several times. Neither substrate's clock is silently changed.
+*Measured:* ALS 10 ms / Icarus 1 ms → 10 bins per ALS step; ALS 1 ms / Icarus 10 ms → 10 ALS steps per bin, one Icarus advance.
+
+**How are learning updates coordinated?** Two structural layers. `OwnershipRegistry` gives every parameter **exactly one owner** (ALS global BPTT / Icarus local plasticity / frozen) and **raises** on a double claim — a conflict cannot be set up, not merely detected. `UpdateArbiter` sequences global-then-local and applies local deltas only to parameters they own; a local update aimed at an ALS-owned parameter **raises** rather than clobbering the global update.
+*Measured:* the local update changes the Icarus parameter by exactly the submitted delta; the same update aimed at an ALS parameter is **blocked**; the ALS parameter is untouched.
+
+### 20.3 Shared state and memory coordination
+
+| question | answer | enforced how |
+|---|---|---|
+| Should Icarus provide activity patterns to ALS? | **Yes**, independently switchable | per-node features `[B,N,F_act]`, delivered on a **separate input port** (`metadata['icarus_activity']`), *not* concatenated — so **ALS's input width never changes** and ALS need not be modified |
+| Should ALS provide context to Icarus? | **Yes**, independently switchable | ALS's graph context drives the per-neuron drive current |
+| Should both maintain independent memories? | **Yes** | the adapter owns **no substrate memory**; `SharedStateBus` is **one-way** (substrates read, never written to) |
+| How are conflicting updates prevented? | **structurally** | ownership registry (construction) + update arbiter (step) |
+| Activation vs knowledge? | **explicitly separated** | `SharedSignal.lifetime` is `transient` (activation, expires at the bin) or `persistent` (knowledge, survives) |
+
+*Measured:* a spike at Icarus neuron 5 changes **only** ALS node 5's activity; ALS's own state evolution is **bit-identical** with and without the adapter (max difference **0.000e+00**); after 12 steps the transient view is **empty** while the persistent view holds the consolidated signals and the ledger holds exactly one entry per signal.
+
+`ConsolidationPolicy` decides when an activation becomes knowledge: it requires **consecutive agreement** (cosine ≥ `min_agreement` over `min_consecutive` bins) and optionally a supervision signal, and fires **once per consensus episode** — a continuing consensus does not re-consolidate every bin, but a broken-and-re-established one can, because the knowledge genuinely changed. The ledger therefore contains **knowledge only**, never activation.
+
+### 20.4 Verification
+
+| artefact | content |
+|---|---|
+| `tests/test_als_icarus_adapter.py` | **30 contract tests** — per-neuron drive, per-node activity, no leakage, both clock regimes, ownership conflicts, consolidation semantics, separate memories |
+| `prototypes/demo_als_icarus_adapter.py` | **12 end-to-end measurements**, all passing |
+| `src/verification.py` | 6 new framework checks (10 → **16**) |
+| full suite | **79 pytest**, all passing |
+
+### 20.5 What is deliberately not in it
+
+- **No merging into one parameter space** — Stage 15 showed a unified space with a mean-pooled readout is structurally blind to node-identity tasks.
+- **No modification of either external repository.**
+- **No anatomical mapping.** The correspondence matrix is a learnable parameter initialised as a bijection; wiring in the real human-connectome or Drosophila anatomy is the next piece of work.
+- **No decision about what ALS does with the activity** — the adapter delivers it on a separate port; that is ALS's business.
