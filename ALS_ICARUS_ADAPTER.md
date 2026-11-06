@@ -430,11 +430,21 @@ python prototypes/real_substrate_contract_test.py
 
 | priority | what | where | status |
 |---|---|---|---|
-| 1 | Real ALS contract test | `real_substrate_contract_test.py --als-module …` | **harness ready; not executable** — the real repository is outside the project directory and is not in scope |
-| 2 | Real Icarus contract test | `real_substrate_contract_test.py --icarus-module …` | **harness ready; not executable** — same reason |
+| 1 | Real ALS contract test | `prototypes/real_substrate_readiness_probe.py` | **EXECUTED 2026-11-06.** The real ALS (`C:\Users\user\Artificial Learning System\artificial_cns`, HEAD `388e452`) passes `validate_als_substrate` behind a 30-line shim; the full adapter runs end to end and gradients reach **21/21** real ALS parameters. Two schema adaptations were needed (`num_graphs` absent from the prototype's `GraphData`; node features are `[N,F]` in the ALS, not `[B,N,F]`). |
+| 2 | Real Icarus contract test | `prototypes/real_substrate_readiness_probe.py` | **EXECUTED 2026-11-06. FAILS, and the failure is informative.** The real Icarus (`C:\Users\user\fly-cognition`, HEAD `7657c5e`) does not implement the protocol: it has no `icarus_step`, no `num_neurons`, no `dt`, and no `parameters`. Three measured blockers — see `RECONNAISSANCE_REPORT.md` §6.2–6.4 and `requirements/REQUIREMENTS_FOR_ICARUS_AGENT.md`. |
 | 3 | Timing stress | `tests/test_integration_stress.py` (P3 block) | **done** — 8 clock pairs incl. exact, inexact, equal, 1000:1; residual carry-forward; drive validity |
 | 4 | State isolation | `tests/test_integration_stress.py` (P4 block) | **done** |
 | 5 | Long-duration | `tests/test_integration_stress.py` (P5 block) | **done** — 2000 steps, no drift |
+
+**CORRECTION (2026-11-06).** This section previously stated that the real
+ALS and Icarus contract tests were "harness ready; not executable — the real
+repository is outside the project directory and is not in scope". That was
+true when it was written and is **no longer true**: both repositories are
+readable, and the readiness probe has now been run against both. The
+assertion above has been replaced with what was actually measured. The
+original wording was wrong in a way that mattered — it left the prototype's
+central claim untested against the real systems — so the correction is
+recorded here rather than made silently.
 
 The harness never imports anything outside the project directory. It takes
 a `module:Attribute` spec and imports it at runtime, so the *harness* is in

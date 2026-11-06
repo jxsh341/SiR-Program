@@ -1,0 +1,141 @@
+{
+  "probe": "real_substrate_readiness_probe",
+  "als_repo": "C:\\Users\\user\\Artificial Learning System\\artificial_cns",
+  "icarus_repo": "C:\\Users\\user\\fly-cognition",
+  "note": "Read-only reconnaissance. Neither external repository was modified.",
+  "als_integration": {
+    "validator": {
+      "role": "als",
+      "dt": 1.0,
+      "inferred_input_width": 8,
+      "shape_probe_run": true,
+      "probed_on_copy": true,
+      "valid": true
+    },
+    "validator_passed": true,
+    "adapter_step_ok": true,
+    "adapter_supervision": 1,
+    "drive_shape": [
+      1,
+      10
+    ],
+    "activity_per_node_shape": [
+      1,
+      10,
+      8
+    ],
+    "shared_signals": [
+      "als_context",
+      "icarus_activity"
+    ],
+    "real_als_params_total": 21,
+    "real_als_params_with_nonzero_grad": 21,
+    "gradient_reaches_real_als": true,
+    "sample_grad_params": [
+      "graph_encoder.input_proj.weight",
+      "graph_encoder.input_proj.bias",
+      "graph_encoder.layers.0.lin_message.weight",
+      "graph_encoder.layers.0.lin_message.bias",
+      "graph_encoder.layers.0.lin_update.weight",
+      "graph_encoder.layers.0.lin_update.bias"
+    ],
+    "adapter_params_with_nonzero_grad": 0,
+    "adapter_sample_grad_params": [],
+    "loss_value": 1.3975567817687988,
+    "_seconds": 0.64
+  },
+  "icarus_inspection": {
+    "api_version": "1.0.0",
+    "schema_version": 1,
+    "required_members_present": {},
+    "required_members_absent": {
+      "icarus_step": true,
+      "num_neurons": true,
+      "dt": true,
+      "parameters": true,
+      "named_parameters": true
+    },
+    "snapshot": {
+      "path": "C:\\Users\\user\\fly-cognition\\data\\processed\\neuprint_snapshots\\run-007",
+      "nodes": 40290,
+      "matrix_shape": [
+        40290,
+        40290
+      ],
+      "matrix_nnz": 336245,
+      "load_seconds": 0.015
+    },
+    "real_step": {
+      "seconds": 0.116,
+      "n_spikes": 0,
+      "spike_count_entries": 0,
+      "observation_keys": [
+        "body",
+        "duration_ms",
+        "n_spikes",
+        "rates_hz",
+        "schema_version",
+        "seed",
+        "spike_counts",
+        "trial_index",
+        "weight_hash"
+      ],
+      "per_neuron_spike_tensor": false,
+      "note": "Observation reports spike COUNTS per body_id. It is a trial-level summary, not a per-timestep spike tensor."
+    },
+    "lif_params": {
+      "dt_ms": 0.1,
+      "tau_mbr_ms": 20.0,
+      "tau_syn_ms": 5.0,
+      "t_delay_ms": 1.8,
+      "t_refractory_ms": 2.2
+    },
+    "_seconds": 0.32
+  },
+  "icarus_state_carry": {
+    "single_call_10ms": 3,
+    "two_calls_5ms_each": 6,
+    "identical": false,
+    "difference": -3,
+    "interpretation": "DIFFERENT: driving the substrate in bins does NOT reproduce the single-trial trajectory, so state (at minimum the synaptic conductance g and the pending-kick ring buffer) is lost at a bin boundary. The memory horizon cannot cross an adapter step.",
+    "state_in_state_out_api": {
+      "simulate_lif_has_initial_state_arg": true,
+      "simulate_lif_args": [
+        "connectivity",
+        "node_ids",
+        "params",
+        "duration_ms",
+        "stimulated",
+        "silenced",
+        "stimulated2",
+        "r_poisson2_Hz",
+        "stim2_start_ms",
+        "stimulated3",
+        "r_poisson3_Hz",
+        "init_v_mV",
+        "seed"
+      ],
+      "note": "Only the membrane potential v can be seeded. The synaptic conductance g, the refractory history and the pending-kick ring buffer are internal to one call and cannot be carried."
+    },
+    "_seconds": 0.04
+  },
+  "icarus_drive_channel_limit": {
+    "same_slot_two_rates": {
+      "n_spikes": 7,
+      "spike_count_entries": 2,
+      "note": "Both ports target slot 1. fly/api.py `_run` assigns rate[p.slot] = p.rate_hz, so the LAST port's rate wins for the whole slot - a per-neuron drive cannot be expressed."
+    },
+    "two_slots": {
+      "n_spikes": 2
+    },
+    "max_independent_rate_channels": 3,
+    "verdict": "The real Icarus accepts at most THREE independent population RATES (slots 1/2/3), each shared by every body id in that slot. The adapter's per-neuron current tensor `[B, M]` cannot be delivered without either (a) an extension to the Icarus input schema, or (b) a lossy quantisation in the adapter.",
+    "_seconds": 0.01
+  },
+  "cross_boundary_gradient": {
+    "icarus_output_is_torch": false,
+    "icarus_output_type": "dict",
+    "verdict": "The real Icarus returns Python ints in a dict. There is no autograd edge from Icarus activity into the ALS. Any gradient flowing through the reverse channel must come from a torch re-implementation of the substrate, or from the adapter's own learned projections rather than from Icarus itself.",
+    "_seconds": 0.0
+  }
+}

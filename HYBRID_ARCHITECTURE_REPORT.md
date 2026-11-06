@@ -932,8 +932,8 @@ restores the tree from git, and verifies it is byte-identical to HEAD.
 
 | priority | status |
 |---|---|
-| 1. Real ALS contract test | **harness ready** (`prototypes/real_substrate_contract_test.py --als-module …`), **not executable** — the real repository is outside the project directory and is out of scope |
-| 2. Real Icarus contract test | **harness ready**, same reason |
+| 1. Real ALS contract test | **EXECUTED 2026-11-06** (`prototypes/real_substrate_readiness_probe.py`). The real ALS passes the protocol validator behind a shim; the adapter drives it end to end; gradients reach 21/21 real ALS parameters. |
+| 2. Real Icarus contract test | **EXECUTED 2026-11-06. FAILS.** The real Icarus cannot be driven in bins (10 ms in one call → 3 spikes; two 5 ms calls → 6 spikes), accepts only 3 population rates, and has no state carry. Requirements documented in `requirements/REQUIREMENTS_FOR_ICARUS_AGENT.md`. |
 | 3. Timing stress | **done** — 8 clock pairs incl. exact, inexact, equal and 1000:1; residual carry-forward; drive validity observed with a recording substrate |
 | 4. State isolation | **done** |
 | 5. Long duration | **done** — 2000 steps, no drift, no synchronisation error |
