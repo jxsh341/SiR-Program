@@ -1,0 +1,427 @@
+"""Option A: the REAL Project Icarus as a trial-granular substrate.
+
+Why this module exists
+----------------------
+The Hybrid Prototype's adapter speaks a step-level protocol
+(`icarus_step(drive, state) -> (IcarusFrame, state)`). The real Icarus's
+`FlySubstrate` speaks a TRIAL-level protocol: one `simulate_lif` call per
+trial, stimulated by at most THREE population rates.
+
+`RECONNAISSANCE_REPORT.md` §6.2–6.3 established, by measurement, that the
+real Icarus cannot be driven in bins (state does not carry) and accepts only
+three independent rates. Option A is the architecture that works within
+those facts:
+
+    one ALS step  <->  one Icarus trial
+
+The adapter is UNCHANGED. This module makes the real substrate satisfy the
+existing protocol, honestly:
+
+ - `icarus_step` runs ONE trial and returns the trial's spike COUNTS as the
+   frame's `spikes` tensor. These are counts over the trial, not
+   per-timestep spikes - the frame documents this, and the Icarus's
+   per-timestep output is a separate open requirement (REQ-ICA-3).
+ - The frame's `membrane` is the substrate's final membrane potential per
+   neuron, which `LIFRun.v_final_mV` does provide.
+ - The frame's `trace` is None: the real substrate has no accumulator that
+   survives a trial boundary.
+
+The three-slot limit is not worked around by pretending it does not exist:
+`PopulationRateQuantiser` reduces the adapter's per-neuron drive to the
+real substrate's three population rates, and REPORTS the error it
+introduces. The cost of that reduction is a measurement, not an assumption.
+
+Anatomical wiring
+-----------------
+The correspondence is the real one, not an identity fallback: Icarus's own
+embodiment defines three named populations (cue GNG521, sugar GRNs, bitter
+GRNs) and one traced motor neuron (MN9_L = 10331, the proboscis actuator).
+`anatomical_correspondence` maps ALS nodes onto exactly those populations.
+
+An identity correspondence over 40,290 neurons would be meaningless, and a
+uniform mixture would leak every neuron's activity into every node - the
+pooling failure this programme has already measured.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Sequence, Tuple
+
+import torch
+from torch import Tensor
+
+from .protocols import IcarusFrame
+
+# The real repository's location. Overridable so the prototype stays
+# independently executable when the repository is absent.
+ICARUS_REPO = Path(r"C:\Users\user\fly-cognition")
+
+# Icarus's embodiment constants (fly/embodiment/body_graph.py).
+CUE_GRNS = [15957, 16327]
+MN9_L = 10331
+POPULATION_ROLES = ("cue", "sugar", "bitter")
+
+
+# ---------------------------------------------------------------------------
+# Population rate quantiser
+# ---------------------------------------------------------------------------
+
+@dataclass
+class QuantisationReport:
+    """What the three-rate reduction cost. Always reported, never assumed."""
+
+    requested_mean_drive: float = 0.0
+    delivered_rate_hz: float = 0.0
+    neurons_in_population: int = 0
+    neurons_driven: int = 0
+    per_neuron_spread: float = 0.0
+
+    def as_dict(self) -> Dict[str, Any]:
+        return {
+            'requested_mean_drive': self.requested_mean_drive,
+            'delivered_rate_hz': self.delivered_rate_hz,
+            'neurons_in_population': self.neurons_in_population,
+            'neurons_driven': self.neurons_driven,
+            'per_neuron_spread': self.per_neuron_spread,
+        }
+
+
+class PopulationRateQuantiser:
+    """Per-neuron drive -> the real Icarus's three population rates.
+
+    The adapter's `DriveEncoder` produces a current for every neuron:
+    `[B, M]`. The real Icarus accepts, per slot, a SET of body ids sharing
+    ONE Poisson rate. So a per-neuron drive must be reduced.
+
+    The reduction is: for each named population, take the MEAN drive over
+    that population's neurons, map it to a rate, and deliver that one rate
+    to the whole population. The within-population spread is recorded, so
+    the information the reduction discards is visible rather than implied.
+
+    `hz_per_drive` maps a unit of drive to Hz. Drive may be negative; a
+    negative drive means "do not stimulate", and maps to 0 Hz - the real
+    substrate has no inhibitory input channel.
+    """
+
+    def __init__(self, populations: Dict[str, Sequence[int]],
+                 neuron_index: Dict[int, int],
+                 hz_per_drive: float = 250.0,
+                 max_hz: float = 1000.0):
+        self.populations = {k: list(v) for k, v in populations.items()}
+        self.neuron_index = neuron_index
+        self.hz_per_drive = float(hz_per_drive)
+        self.max_hz = float(max_hz)
+
+    def _columns(self, body_ids: Sequence[int]) -> List[int]:
+        cols = []
+        for b in body_ids:
+            j = self.neuron_index.get(b)
+            if j is not None:
+                cols.append(j)
+        return cols
+
+    def rates(self, drive: Tensor) -> Tuple[Dict[str, float], Dict[str, QuantisationReport]]:
+        """`drive` [B, M] -> {population: rate_hz} and the cost report.
+
+        A batch is reduced by its FIRST sample: the real substrate runs one
+        trial at a time, so a batch of drives has no meaning beyond the
+        first. This is stated rather than silently averaged - averaging
+        would hide the fact that the batch dimension is not carried.
+        """
+        d = drive.detach()
+        if d.dim() != 2:
+            raise ValueError(f"drive must be [B, M], got {tuple(d.shape)}")
+        row = d[0]
+        out: Dict[str, float] = {}
+        report: Dict[str, QuantisationReport] = {}
+        for name, body_ids in self.populations.items():
+            cols = self._columns(body_ids)
+            rep = QuantisationReport(neurons_in_population=len(body_ids))
+            if not cols:
+                out[name] = 0.0
+                report[name] = rep
+                continue
+            vals = row[cols]
+            mean = float(vals.mean().item())
+            rep.requested_mean_drive = mean
+            rep.per_neuron_spread = float(vals.std().item()) if len(cols) > 1 else 0.0
+            rep.neurons_driven = int((vals > 0).sum().item())
+            rate = max(0.0, min(self.max_hz, mean * self.hz_per_drive))
+            out[name] = float(rate)
+            rep.delivered_rate_hz = float(rate)
+            report[name] = rep
+        return out, report
+
+
+# ---------------------------------------------------------------------------
+# Anatomical correspondence
+# ---------------------------------------------------------------------------
+
+def anatomical_correspondence(node_names: Sequence[str],
+                              populations: Dict[str, Sequence[int]],
+                              neuron_index: Dict[int, int],
+                              num_neurons: int) -> Tensor:
+    """`[N_nodes, M_neurons]` correspondence over Icarus's real populations.
+
+    Each ALS node is tied to the Icarus neurons of the population it
+    represents, so a neuron's activity reaches exactly the node that owns
+    it. Neurons outside every population stay silent - which is correct:
+    the substrate's own connectivity carries their activity internally.
+
+    Rows are normalised by `_row_normalise` inside the encoder, so a row
+    with no neurons contributes nothing rather than dividing by zero.
+    """
+    c = torch.zeros(len(node_names), num_neurons)
+    for i, name in enumerate(node_names):
+        for b in populations.get(name, ()):
+            j = neuron_index.get(b)
+            if j is not None:
+                c[i, j] = 1.0
+    return c
+
+
+# ---------------------------------------------------------------------------
+# The real substrate
+# ---------------------------------------------------------------------------
+
+@dataclass
+class IcarusTrialState:
+    """The substrate's own state, carried opaquely across trials.
+
+    The adapter never inspects this. It is passed back untouched, which is
+    the whole point of the substrate boundary.
+    """
+
+    trial_index: int = 0
+    weight_hash: str = ''
+    body_extension: float = 0.0
+
+
+class RealIcarusSubstrate:
+    """The real `FlySubstrate`, wrapped to satisfy the adapter's protocol.
+
+    `dt` is ONE ALS STEP, not a physical duration: under Option A one ALS
+    step corresponds to exactly one Icarus trial. The physical trial length
+    is `trial_duration_ms`. Keeping them separate means the adapter's
+    TimingContract sees a 1:1 ratio and never tries to drive the real
+    substrate in bins - which the reconnaissance measured it cannot survive.
+    """
+
+    def __init__(self, substrate, node_ids: Sequence[int],
+                 populations: Dict[str, Sequence[int]],
+                 readout_neuron: int = MN9_L,
+                 trial_duration_ms: float = 100.0,
+                 dt: float = 1.0,
+                 seed: int = 0,
+                 hz_per_drive: float = 250.0,
+                 max_hz: float = 1000.0,
+                 learn: bool = False):
+        self.substrate = substrate
+        self.node_ids = list(node_ids)
+        self.num_neurons = len(self.node_ids)
+        self.dt = float(dt)
+        self.trial_duration_ms = float(trial_duration_ms)
+        self.seed = int(seed)
+        self.learn = bool(learn)
+        self.readout_neuron = int(readout_neuron)
+
+        self.neuron_index = {b: i for i, b in enumerate(self.node_ids)}
+        self.populations = {k: [b for b in v if b in self.neuron_index]
+                            for k, v in populations.items()}
+        self.quantiser = PopulationRateQuantiser(
+            self.populations, self.neuron_index,
+            hz_per_drive=hz_per_drive, max_hz=max_hz)
+
+        self.last_quantisation: Dict[str, QuantisationReport] = {}
+        self.last_rates: Dict[str, float] = {}
+        self.last_observation = None
+        self._step_index = 0
+        self._ensure_running()
+
+    # -- lifecycle ----------------------------------------------------------
+
+    def _ensure_running(self) -> None:
+        phase = getattr(self.substrate, 'phase', None)
+        name = getattr(phase, 'value', phase)
+        if name == 'created':
+            self.substrate.initialize()
+            self.substrate.resume()
+        elif name == 'initialized':
+            self.substrate.resume()
+        elif name == 'paused':
+            self.substrate.resume()
+
+    def reset(self) -> None:
+        """Start fresh: restore the pristine weight matrix and re-arm."""
+        self._ensure_running()
+        self.substrate.reset()
+        self.substrate.resume()
+        self._step_index = 0
+
+    # -- the protocol -------------------------------------------------------
+
+    def icarus_step(self, drive: Tensor,
+                     state: Optional[Any] = None) -> Tuple[IcarusFrame, IcarusTrialState]:
+        """Run ONE Icarus trial and report what it did.
+
+        `drive` is `[B, M]` per-neuron drive from the adapter's
+        `DriveEncoder`. Only the first row is used: the real substrate runs
+        one trial at a time, so a batch of drives has no meaning beyond the
+        first.
+        """
+        from fly.api import InputEvent, StimulusPort
+
+        if state is None:
+            self.reset()
+
+        rates, report = self.quantiser.rates(drive)
+        self.last_rates = rates
+        self.last_quantisation = report
+
+        # slot 1 = cue (plasticity-eligible), slot 2 = sugar, slot 3 = bitter
+        ports = []
+        for slot, (name, role) in enumerate(
+                zip(("cue", "sugar", "bitter"), ("cue", "drive", "gate")), start=1):
+            body_ids = [b for b in self.populations.get(name, ())
+                        if rates.get(name, 0.0) > 0.0]
+            if not body_ids:
+                continue
+            ports.append(StimulusPort(name=name, slot=slot, role=role,
+                                      body_ids=body_ids, rate_hz=rates[name]))
+
+        event = InputEvent(seed=self.seed + self._step_index,
+                           duration_ms=self.trial_duration_ms,
+                           ports=ports)
+        if self.learn:
+            obs = self.substrate.run_trial(event)
+        else:
+            obs = self.substrate.step(event)
+        self.last_observation = obs
+        self._step_index += 1
+
+        # --- frame ---
+        # spike COUNTS over the trial, placed at the neuron columns.
+        spikes = torch.zeros(1, self.num_neurons)
+        for body_id, count in obs.spike_counts.items():
+            j = self.neuron_index.get(body_id)
+            if j is not None:
+                spikes[0, j] = float(count)
+
+        membrane = self._final_membrane()
+
+        frame = IcarusFrame(
+            spikes=spikes,
+            membrane=membrane,
+            spiking_state=None,
+            step_index=self._step_index,
+            trace=None,
+        )
+        new_state = IcarusTrialState(
+            # The OBSERVATION carries the PRE-increment trial index
+            # (`FlySubstrate.step` builds it, then increments the
+            # counter), so it reads 0 after the first trial. The
+            # substrate's own counter is authoritative.
+            trial_index=int(getattr(self.substrate, 'trial_index',
+                                    self._step_index)),
+            weight_hash=str(getattr(obs, 'weight_hash', '')),
+            body_extension=float(getattr(getattr(obs, 'body', None),
+                                         'proboscis_extension', 0.0) or 0.0),
+        )
+        return frame, new_state
+
+    def _final_membrane(self) -> Optional[Tensor]:
+        """The substrate's final membrane potential per neuron.
+
+        `LIFRun.v_final_mV` is available only through the internal
+        `simulate_lif` call, and `FlySubstrate.step` does not return it.
+        It is therefore reported as None here rather than reconstructed by
+        a second simulation - a reconstruction would not be the same run.
+        """
+        return None
+
+    # -- learning coordination ---------------------------------------------
+
+    def parameters(self):
+        """The real substrate's weights are a sparse matrix, not tensors.
+
+        Returning an empty iterator is the honest answer: there is no
+        torch parameter here for a global optimiser to touch. The ALS's
+        global path and Icarus's local path own disjoint surfaces, and the
+        OwnershipRegistry treats "no torch parameters" as a valid case.
+        """
+        return iter(())
+
+    def named_parameters(self):
+        return iter(())
+
+    # -- reporting ----------------------------------------------------------
+
+    def describe(self) -> Dict[str, Any]:
+        return {
+            'kind': 'RealIcarusSubstrate',
+            'num_neurons': self.num_neurons,
+            'dt': self.dt,
+            'trial_duration_ms': self.trial_duration_ms,
+            'populations': {k: len(v) for k, v in self.populations.items()},
+            'readout_neuron': self.readout_neuron,
+            'readout_present': self.readout_neuron in self.neuron_index,
+            'learn': self.learn,
+            'last_rates': dict(self.last_rates),
+            'last_quantisation': {k: v.as_dict()
+                                  for k, v in self.last_quantisation.items()},
+        }
+
+
+# ---------------------------------------------------------------------------
+# Loading
+# ---------------------------------------------------------------------------
+
+def _load_populations(repo: Path) -> Dict[str, List[int]]:
+    """The real GRN populations, from Icarus's own wp6c seed file."""
+    grn_path = (repo / "data/processed/neuprint_snapshots/wp6c_grn_seeds.json")
+    sugar: List[int] = []
+    bitter: List[int] = []
+    if grn_path.exists():
+        grn = json.loads(grn_path.read_text(encoding="utf-8"))
+        sugar = [int(r["bodyId"]) for r in grn.get("sugar_R", [])]
+        bitter = [int(r["bodyId"]) for r in grn.get("bitter_R", [])]
+    return {'cue': list(CUE_GRNS), 'sugar': sugar, 'bitter': bitter}
+
+
+def load_real_icarus(repo: Path = ICARUS_REPO,
+                     run: str = 'run-007',
+                     trial_duration_ms: float = 100.0,
+                     seed: int = 0,
+                     learn: bool = False,
+                     hz_per_drive: float = 250.0,
+                     max_hz: float = 1000.0,
+                     ) -> RealIcarusSubstrate:
+    """Build the real substrate on a real snapshot.
+
+    `run-007` is the GRN-seeded depth-2 closure and is the only snapshot
+    that contains the cue, sugar and bitter populations AND the MN9_L
+    motor neuron (measured: run-005 contains none of them).
+    """
+    repo = Path(repo)
+    if str(repo) not in sys.path:
+        sys.path.insert(0, str(repo))
+    from fly.api import FlySubstrate  # noqa: E402
+
+    snap = repo / "data/processed/neuprint_snapshots" / run
+    if not (snap / "connectivity_matrix_signed.npz").exists():
+        raise FileNotFoundError(
+            f"Icarus snapshot not found: {snap}. The Icarus repository is "
+            f"outside the prototype directory; this loader is the only "
+            f"place that reaches into it, and it never writes.")
+
+    substrate = FlySubstrate.from_snapshot(snap)
+    populations = _load_populations(repo)
+    return RealIcarusSubstrate(
+        substrate, substrate.node_ids, populations,
+        readout_neuron=MN9_L,
+        trial_duration_ms=trial_duration_ms, seed=seed, learn=learn,
+        hz_per_drive=hz_per_drive, max_hz=max_hz)

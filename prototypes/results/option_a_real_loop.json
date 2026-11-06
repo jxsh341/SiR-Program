@@ -1,0 +1,88 @@
+{
+  "probe": "option_a_real_loop",
+  "note": "REAL ALS + REAL Project Icarus, trial-granular (Option A). Read-only with respect to both external repositories.",
+  "icarus_build_seconds": 0.22,
+  "icarus": {
+    "kind": "RealIcarusSubstrate",
+    "num_neurons": 40290,
+    "dt": 1.0,
+    "trial_duration_ms": 20.0,
+    "populations": {
+      "cue": 2,
+      "sugar": 17,
+      "bitter": 19
+    },
+    "readout_neuron": 10331,
+    "readout_present": true,
+    "learn": false,
+    "last_rates": {},
+    "last_quantisation": {}
+  },
+  "per_trial_seconds": 0.2791,
+  "per_trial_neurons": 40290,
+  "quantisation": {
+    "cue": {
+      "requested_mean_drive": 4.0,
+      "delivered_rate_hz": 1000.0,
+      "neurons_in_population": 2,
+      "neurons_driven": 2,
+      "per_neuron_spread": 0.0
+    },
+    "sugar": {
+      "requested_mean_drive": 2.0,
+      "delivered_rate_hz": 500.0,
+      "neurons_in_population": 17,
+      "neurons_driven": 17,
+      "per_neuron_spread": 0.0
+    },
+    "bitter": {
+      "requested_mean_drive": -1.0,
+      "delivered_rate_hz": 0.0,
+      "neurons_in_population": 19,
+      "neurons_driven": 0,
+      "per_neuron_spread": 0.0
+    }
+  },
+  "delivered_rates_hz": {
+    "cue": 1000.0,
+    "sugar": 500.0,
+    "bitter": 0.0
+  },
+  "reserved_channel": {
+    "logits_with_zero_activity": [
+      -0.382121,
+      0.243909
+    ],
+    "logits_with_high_activity": [
+      1.087568,
+      -0.057345
+    ],
+    "max_abs_logit_change": 1.4696887731552124,
+    "prediction_changed": true,
+    "note": "The two graphs differ ONLY in the reserved Icarus channel. A non-zero logit change means the real ALS consumes the Icarus's response."
+  },
+  "stimulus_responses": [
+    {
+      "stimulus": "sugar",
+      "total_spikes": 524.0,
+      "nonzero_neurons": 219
+    },
+    {
+      "stimulus": "bitter",
+      "total_spikes": 660.0,
+      "nonzero_neurons": 287
+    }
+  ],
+  "responses_differ": true,
+  "full_loop": {
+    "steps": 3,
+    "seconds": 0.479,
+    "activity_per_node_final": [
+      20.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "note": "ALS features -> three population rates -> one Icarus trial -> spike counts -> reserved channel -> ALS features."
+  }
+}

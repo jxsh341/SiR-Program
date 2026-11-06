@@ -21,6 +21,10 @@ from .state import (ConsolidationError, ConsolidationPolicy,
 from .als_icarus_adapter import (ActivityEncoder, AdapterStep, DriveEncoder,
                                  ALSICarusAdapter)
 from .reference_substrates import ToyALS, ToyIcarus
+from .als_real import RealALSShim, load_real_als
+from .icarus_real import (RealIcarusSubstrate, PopulationRateQuantiser,
+                           QuantisationReport, anatomical_correspondence,
+                           load_real_icarus)
 
 __all__ = [
     # contracts
@@ -36,4 +40,9 @@ __all__ = [
     'ActivityEncoder', 'AdapterStep', 'DriveEncoder', 'ALSICarusAdapter',
     # reference substrates (test doubles, not the real ALS/Icarus)
     'ToyALS', 'ToyIcarus',
+    # the REAL ALS, behind the adapter's protocol
+    'RealALSShim', 'load_real_als',
+    # the REAL Project Icarus, as a trial-granular substrate (Option A)
+    'RealIcarusSubstrate', 'PopulationRateQuantiser', 'QuantisationReport',
+    'anatomical_correspondence', 'load_real_icarus',
 ]
