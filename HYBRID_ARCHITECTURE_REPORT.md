@@ -1297,3 +1297,123 @@ same distinction the whole project rests on. A null from an instrument you
 have not verified is not evidence. The one numerical defect that WAS real
 — a negative residual of `-4.3e-18` left by float subtraction, which
 could let the clock drift backwards — is fixed and guarded separately.
+---
+
+## 22. STAGE 16 / E0 — THE REAL ALS AND THE REAL PROJECT ICARUS
+
+**The first result on real substrates.** Everything in §4–§21 was measured
+on `ToyALS` and `ToyIcarus`. This section is not.
+
+**Artefacts:** `prototypes/stage16_option_a_real.py`,
+`prototypes/results/e0_task.json`, `e0_{arm}.json`, `e0_merged.json`,
+`prototypes/verify_e0.py` (41 checks).
+
+### 22.1 The task, and why the Icarus's part is a computation
+
+Three world states, equally likely: `sugar_only`, `bitter_only`, `both`.
+The label is **"the feeding circuit fires"**, and it is computed by the
+connectome, not transcribed from the input.
+
+Measured on the real substrate (120 real trials, 200 ms each, across the
+Poisson noise):
+
+| world state | MN9_L rate (Hz) | fires? |
+|---|---|---|
+| `sugar_only` | 75–90 (mean 84.7) | **yes** |
+| `bitter_only` | 0 (always) | no |
+| `both` | 30–40 (mean 32.9) | no |
+
+The substrate's **own documented threshold** (`MN9_FIRE_HZ = 41.5 Hz`)
+separates all three states with margin on both sides, and reproduces the
+label with **100% agreement** over the 120 real trials. This is a genuine
+conjunction with inhibition — the bitter GRN **suppresses** the
+sugar-driven feeding response — and it is the connectome doing the work.
+
+**What each system sees.** The ALS sees a *noisy bitter flag* and per-node
+noise; it cannot see sugar, so its own representation cannot determine the
+label. The Icarus sees the true sugar and bitter populations and computes
+the conjunction. The two systems have **complementary representation** —
+which is the premise the whole programme rests on.
+
+### 22.2 The identifiability gate, passed
+
+Before any result is read, the task is gated:
+
+| probe | value |
+|---|---|
+| label from the ALS's own features — linear | **0.6111** |
+| label from the ALS's own features — nonlinear | **0.6667** |
+| majority-class rate of the split | **0.7167** |
+| label from the Icarus's readout count | **1.0000** |
+| the substrate's own 41.5 Hz threshold reproduces the label | **1.0000 agreement** |
+
+Both probes on the ALS's own features sit **below** the majority rate: the
+label is genuinely absent from that representation. A hybrid gain here
+therefore cannot be the ALS reading a label that was in its input all
+along. And the separation is the **substrate's** threshold, not a fitted
+probe — the harness did not learn the classification.
+
+### 22.3 The result
+
+Held-out protocol: stratified train/validation/test, checkpoint selected on
+validation, test evaluated once, 5 seeds × 2 restarts. The baseline is the
+**majority-class rate of the exact test split — 0.6923, not 0.5**.
+
+| arm | held-out | train | seeds above baseline |
+|---|---|---|---|
+| ALS alone (reserved channel = zeros) | 0.6308 ± 0.1099 | 0.8169 | 1/5 |
+| **hybrid (the Icarus's real response)** | **0.9846 ± 0.0427** | 0.9972 | **5/5** |
+| hybrid, response shuffled across samples | 0.6231 ± 0.1449 | 0.7859 | 1/5 |
+| hybrid, scale-matched random channel | 0.6462 ± 0.0623 | 0.7859 | 0/5 |
+
+| paired comparison | difference | W/L/T | verdict |
+|---|---|---|---|
+| **hybrid − ALS alone** | **+0.3538 ± 0.0919** | **5/0/0** | **SIGNIFICANT** |
+| **hybrid − shuffled response** | **+0.3615 ± 0.1150** | **5/0/0** | **SIGNIFICANT** |
+| **hybrid − random channel** | **+0.3385 ± 0.0785** | **5/0/0** | **SIGNIFICANT** |
+| ALS alone − shuffled response | +0.0077 ± 0.0708 | 2/1/2 | not significant |
+| shuffled − random | −0.0231 ± 0.1569 | 1/2/2 | not significant |
+
+**This is the right pattern, and it is the pattern the controls exist to
+produce.** The hybrid beats the ALS alone. It also beats a channel filled
+with *another sample's* real Icarus response, and a channel filled with
+noise. The three controls are statistically indistinguishable from one
+another — so the extra input width buys nothing, and the gain comes from
+the Icarus's *specific* response.
+
+A detail worth recording: on seed 44 the ALS-alone arm reaches **1.0000
+train accuracy and 0.5385 test accuracy** — it memorised the training set
+while failing the test. That is what a model does when the task is
+unidentifiable from its representation, and it is the expected signature of
+this design rather than a malfunction.
+
+### 22.4 What E0 does NOT show
+
+- **Not equal information access.** The Icarus was given the true sugar
+  and bitter populations; the ALS was given only a noisy bitter flag. The
+  result shows that **complementary representations combine into a
+  capability neither has alone**. It does **not** show that the Icarus's
+  architecture is better than the ALS's.
+- **The ALS's graph processing contributed nothing.** Its features are
+  noise plus one flag, by construction. E0 says nothing about the GNN.
+- **The ALS → Icarus direction was not exercised.** The channel was
+  one-way. The drive path exists and is implemented (`PopulationRateQuantiser`
+  → three population rates) but was not part of this experiment.
+- **The memory-horizon mechanism is still untested on real substrates.**
+  That needs REQ-ICA-1: the reconnaissance measured that the real
+  Icarus's state does not survive a bin boundary, so its horizon exists
+  *within* a trial but cannot be *addressed* mid-trial.
+- **n = 5 seeds**, one task, three world states, and a 2-way label.
+- **The reserved channel is an interim mechanism.** It works because the
+  ALS consumes `node_features` through its ordinary input path; the
+  adapter's own documented port (`graph.metadata['icarus_activity']`) is
+  still inert against the real ALS until REQ-ALS-1 lands.
+
+### 22.5 Cost
+
+The real substrate is not cheap: **7.3 s per 200 ms trial** on 40,290
+neurons (876 s to precompute 120 trials). The responses are cached, so the
+training loop does not pay it repeatedly. A fully coupled variant — the
+Icarus re-run every epoch — costs `samples × epochs × 7.3 s`, which is why
+E0 is the cached design and why a longer trial would be the first thing to
+optimise.

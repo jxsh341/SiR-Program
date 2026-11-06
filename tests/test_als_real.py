@@ -85,15 +85,17 @@ def test_a_batched_graph_is_flattened_with_its_batch_vector_rebuilt(shim):
     `[N, F]` with a disjoint-union batch vector. The wrapper must bridge
     the two without breaking the ALS's own validation."""
     frame, _ = shim.als_step(_graph(batch=2))
-    assert frame.node_features.shape == (1, 2 * N, H)
+    # [B, N, H] - the batch dimension is real, and the frame keeps it.
+    assert frame.node_features.shape == (2, N, H)
     # The ALS's own GraphData.validate() must accept what we built.
     from artificial_system.data.schema import GraphData as ALSGraphData
-    converted = RealALSShim._to_als_graph(_graph(batch=2))
+    converted, batch_shape = RealALSShim._to_als_graph(_graph(batch=2))
     assert isinstance(converted, ALSGraphData)
     converted.validate()
     assert converted.node_features.shape == (2 * N, F)
     assert converted.batch is not None
     assert int(converted.batch.max()) == 1
+    assert batch_shape == (2, N)
 
 
 def test_gradients_reach_the_real_als(shim):
@@ -140,3 +142,53 @@ def test_a_non_tensor_feature_rank_is_rejected(shim):
                     edge_index=torch.zeros(2, 0, dtype=torch.long))
     with pytest.raises(ValueError):
         shim.als_step(bad)
+
+
+def test_batching_is_equivalent_to_the_per_sample_loop(shim):
+    """Batching is only legitimate if it is MATHEMATICALLY EQUIVALENT to
+    the per-sample loop. This is the same discipline the ablation harness
+    uses, applied to the real ALS.
+
+    The failure this catches is real: the ALS's message passing indexes
+    `h[src]`, so a disjoint union needs every graph's edges shifted by
+    its own node offset. Without the offset, messages leak ACROSS the
+    batch elements - the batched result differs from the per-sample one,
+    while still passing every shape check.
+    """
+    shim.model.eval()
+    g = torch.Generator().manual_seed(11)
+    feats = torch.randn(3, N, F, generator=g)
+    edges = torch.tensor([[0, 1, 2, 3, 4, 5, 0], [1, 2, 3, 4, 5, 0, 2]],
+                         dtype=torch.long)
+
+    with torch.no_grad():
+        # Batched: one call, state initialised for the batch.
+        batched_graph = GraphData(node_features=feats, edge_index=edges)
+        st_b = shim.model.initial_state(3)
+        shim.als_step(batched_graph, st_b)
+        logits_b = shim.last_logits.clone()
+
+        # Per sample: each starts from ITS OWN freshly initialised state.
+        # (Threading the batched state into the single-sample calls would
+        # be a shape mismatch, not a comparison.)
+        per = []
+        for b in range(3):
+            single = GraphData(node_features=feats[b], edge_index=edges)
+            st1 = shim.model.initial_state(1)
+            shim.als_step(single, st1)
+            per.append(shim.last_logits.clone())
+
+    assert logits_b.shape[0] == 3
+    for b in range(3):
+        assert torch.allclose(logits_b[b], per[b][0], atol=1e-5), (
+            f"sample {b}: batched {logits_b[b].tolist()} != "
+            f"per-sample {per[b][0].tolist()}")
+
+
+def test_the_frame_shape_is_restored_after_batching(shim):
+    frame, _ = shim.als_step(_graph(batch=3))
+    assert frame.node_features.dim() == 3
+    assert frame.node_features.shape == (3, N, H)
+    # the single-graph case keeps a leading batch dimension of 1
+    frame1, _ = shim.als_step(_graph(batch=1))
+    assert frame1.node_features.shape == (1, N, H)

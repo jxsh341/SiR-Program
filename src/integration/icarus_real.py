@@ -265,13 +265,20 @@ class RealIcarusSubstrate:
     # -- the protocol -------------------------------------------------------
 
     def icarus_step(self, drive: Tensor,
-                     state: Optional[Any] = None) -> Tuple[IcarusFrame, IcarusTrialState]:
+                     state: Optional[Any] = None,
+                     trial_seed: Optional[int] = None) -> Tuple[IcarusFrame, IcarusTrialState]:
         """Run ONE Icarus trial and report what it did.
 
         `drive` is `[B, M]` per-neuron drive from the adapter's
         `DriveEncoder`. Only the first row is used: the real substrate runs
         one trial at a time, so a batch of drives has no meaning beyond the
         first.
+
+        `trial_seed` selects the substrate's Poisson stream. It MATTERS:
+        the real substrate's stochasticity is the source of trial-to-trial
+        variability, and without distinct seeds every trial is identical.
+        (Note that `reset()` zeroes the internal step counter, so the seed
+        must be passed explicitly rather than derived from it.)
         """
         from fly.api import InputEvent, StimulusPort
 
@@ -293,9 +300,11 @@ class RealIcarusSubstrate:
             ports.append(StimulusPort(name=name, slot=slot, role=role,
                                       body_ids=body_ids, rate_hz=rates[name]))
 
-        event = InputEvent(seed=self.seed + self._step_index,
-                           duration_ms=self.trial_duration_ms,
-                           ports=ports)
+        event = InputEvent(
+            seed=self.seed + self._step_index if trial_seed is None
+            else int(trial_seed),
+            duration_ms=self.trial_duration_ms,
+            ports=ports)
         if self.learn:
             obs = self.substrate.run_trial(event)
         else:

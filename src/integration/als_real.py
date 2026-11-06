@@ -63,38 +63,80 @@ class RealALSShim:
 
     @staticmethod
     def _to_als_graph(graph: SIRGraphData):
+        """SIR GraphData -> the ALS's own GraphData class.
+
+        THREE real schema differences between the two GraphData classes,
+        all found by running the code rather than reading it:
+
+        1. `num_graphs`. The ALS's GraphData carries it; the Hybrid
+           Prototype's GraphData does NOT (it has node_features,
+           edge_index, edge_features, node_mask, batch, metadata).
+           Default it.
+
+        2. NODE-FEATURE RANK. The adapter's contract probes with
+           `[B, N, F]` (batched). The ALS declares `node_features` as
+           `[N, F_node]` - a SINGLE graph, with a `batch` vector for
+           disjoint-union batching. A batched input must be flattened to
+           `[B*N, F]`.
+
+        3. THE EDGE INDEX MUST BE OFFSET. The ALS's message passing
+           indexes `h[src]`, so a disjoint union needs every graph's
+           edges shifted by its own node offset. Without the offset, a
+           batched graph sends messages ACROSS samples - the messages
+           leak between the batch elements, and the batched result
+           differs from the per-sample result. This is the same
+           class of bug the batching-equivalence test was written for.
+
+        Returns `(als_graph, batch_shape)` so the caller can restore the
+        frame's shape.
+        """
         from artificial_system.data.schema import GraphData as ALSGraphData
 
         nf = graph.node_features
+        edge_index = graph.edge_index
         batch_vec = graph.batch
         num_graphs = int(getattr(graph, "num_graphs", 1))
+        batch_shape = None
 
         if nf.dim() == 3:
             B, N, F = nf.shape
             nf = nf.reshape(B * N, F)
             if batch_vec is None:
                 batch_vec = torch.arange(B, device=nf.device).repeat_interleave(N)
+            else:
+                batch_vec = batch_vec.reshape(B, N).reshape(-1)
             num_graphs = max(num_graphs, B)
+            if edge_index.numel() > 0:
+                offsets = (torch.arange(B, device=edge_index.device) * N)
+                src = edge_index[0].unsqueeze(1) + offsets.unsqueeze(0)
+                dst = edge_index[1].unsqueeze(1) + offsets.unsqueeze(0)
+                edge_index = torch.cat([src, dst], dim=0).reshape(2, -1)
+            batch_shape = (B, N)
         elif nf.dim() != 2:
             raise ValueError(
                 f"node_features must be 2-D or 3-D, got {tuple(nf.shape)}")
 
-        return ALSGraphData(
+        als_graph = ALSGraphData(
             node_features=nf,
-            edge_index=graph.edge_index,
+            edge_index=edge_index,
             edge_features=graph.edge_features,
             node_mask=graph.node_mask,
             batch=batch_vec,
             num_graphs=num_graphs,
             metadata=graph.metadata or {},
         )
+        return als_graph, batch_shape
 
     def als_step(self, graph: SIRGraphData,
                  state: Optional[Any] = None) -> Tuple[ALSFrame, Any]:
+        als_graph, batch_shape = self._to_als_graph(graph)
         logits, new_state, aux = self.model.step(
-            self._to_als_graph(graph), state, return_aux=True)
-        node_embeddings = aux["node_embeddings"]          # [N, H]
-        node_features = (node_embeddings.unsqueeze(0)     # [1, N, H]
+            als_graph, state, return_aux=True)
+        node_embeddings = aux["node_embeddings"]          # [N_total, H]
+        if batch_shape is not None:
+            B, N = batch_shape
+            node_embeddings = node_embeddings.reshape(B, N, -1)
+        node_features = (node_embeddings.unsqueeze(0)     # [1, B, N, H]
                          if node_embeddings.dim() == 2 else node_embeddings)
         frame = ALSFrame(
             node_features=node_features,

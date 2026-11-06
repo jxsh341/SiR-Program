@@ -55,6 +55,41 @@ that has been requested but not delivered is `REQUESTED`, never `PASS`.
 
 ---
 
+
+---
+
+## Stage 16 / E0 — status after the first real-substrate experiment
+
+| id | requirement | status | evidence |
+|---|---|---|---|
+| A1 | `als_step` contract | **PASS — in production code** | `src/integration/als_real.py`; `tests/test_als_real.py` (9 tests), including a batching-equivalence test |
+| A2 | per-node features, no pooling | **PASS** | the frame's features ARE the ALS's per-node embeddings (`torch.allclose`) |
+| A4 | ALS state carries across calls | **PASS** | the caller threads it; a test catches a caller that forgets |
+| A7 | schema differences handled by the adapter | **PASS** | `num_graphs`, node-feature rank, and the **edge-index offset** for disjoint-union batching — the last was a real bug, caught by the batching-equivalence test |
+| A3 | ALS consumes an external activity signal | **BYPASSED — interim** | the real ALS cannot read `metadata`; E0 delivers the response through a **reserved node-feature column** instead, which the ALS consumes through its ordinary `input_proj`. `REQ-ALS-1` still outstanding; the upgrade is a delivery-route change, not a code change |
+| I1 | `icarus_step` contract | **PASS — in production code** | `src/integration/icarus_real.py`; `tests/test_icarus_real.py` (9 tests) |
+| I2 | substrate state carries across calls | **FAIL — unchanged** | still a whole-trial simulator; Option A drives one trial per ALS step instead of asking for bin-level stepping |
+| I3 | per-neuron drive accepted | **BYPASSED — lossy, and the loss is reported** | `PopulationRateQuantiser` reduces the per-neuron drive to the three population rates and records the requested drive, the delivered rate and the within-population spread discarded |
+| I4 | per-timestep spike output | **FAIL — unchanged** | the frame carries trial spike COUNTS, and says so |
+| I5 | plasticity genuinely applied | **PASS** | unchanged; `step()` still never learns, and a test asserts the weight hash is unchanged |
+
+### E0 result (real ALS + real Icarus, held-out, 5 seeds × 2 restarts)
+
+| comparison | difference | verdict |
+|---|---|---|
+| hybrid − ALS alone | **+0.3538 ± 0.0919** (5W/0L/0T) | **SIGNIFICANT** |
+| hybrid − shuffled response | **+0.3615 ± 0.1150** (5W/0L/0T) | **SIGNIFICANT** |
+| hybrid − random channel | **+0.3385 ± 0.0785** (5W/0L/0T) | **SIGNIFICANT** |
+| ALS alone − shuffled response | +0.0077 ± 0.0708 | not significant |
+
+Baseline: the **majority-class rate of the exact test split, 0.6923 — not
+0.5**. Identifiability gate passed: the label is below the majority rate
+from the ALS's own features (linear 0.6111, nonlinear 0.6667) and 1.0000
+from the Icarus's readout, with the substrate's own 41.5 Hz threshold
+reproducing the label at 100% agreement.
+
+Verified by `prototypes/verify_e0.py` — 41 checks, 0 failures.
+
 ## Requirements register
 
 | id | to | summary | status | blocks |
