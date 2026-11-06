@@ -76,6 +76,48 @@ def main() -> int:
     resp = np.asarray(task['icarus']['responses'], dtype=float)
     hz = np.asarray(task['icarus']['mn9_hz'], dtype=float)
 
+    # ---- 0. the SPLIT CONSISTENCY artefact must exist and agree ---------
+    # Technical review (2026-11-06) caught that the identifiability gate
+    # was computed over the whole 120-sample task (majority 0.7167) while
+    # the arms reported the 26-sample test split's majority (0.6923). Two
+    # different populations, quoted side by side. The gate has been re-run
+    # on the arms' own test split; this checks that artefact is present,
+    # consistent with the task file, and that the gate now holds THERE.
+    consistency_path = RESULTS / "e0_split_consistency.json"
+    check(consistency_path.exists(),
+          "the split-consistency artefact is missing - the gate and the "
+          "arms must be evaluated on the same population")
+    consistency = None
+    if consistency_path.exists():
+        consistency = json.loads(consistency_path.read_text(encoding="utf-8"))
+        pops = consistency['populations']
+        check(pops['whole_task']['n'] == len(y),
+              "the split-consistency artefact disagrees with the task size")
+        check(abs(pops['whole_task']['majority'] - majority(y)) < 1e-6,
+              "the whole-task majority in the artefact disagrees with the "
+              "task labels")
+        check(pops['test_split']['n'] == 26,
+              f"the test split has {pops['test_split']['n']} samples, "
+              f"expected 26")
+        check(abs(pops['test_split']['majority'] - 0.6923) < 5e-4,
+              f"the test-split majority is "
+              f"{pops['test_split']['majority']}, expected 0.6923")
+        # the gate, ON THE TEST SPLIT
+        gate = consistency['gate_on_test_split']
+        tmaj = consistency['test_split_majority']
+        check(gate['linear']['own_features_test_acc'] <= tmaj + 0.12,
+              "the label IS recoverable from the ALS's own features on the "
+              "TEST split - the experiment is confounded")
+        check(gate['nonlinear']['own_features_test_acc'] <= tmaj + 0.12,
+              "the label IS recoverable from the ALS's own features "
+              "(nonlinear) on the TEST split")
+        check(gate['linear']['icarus_readout_test_acc'] >= 0.90,
+              "the label is NOT recoverable from the Icarus's readout on "
+              "the TEST split")
+        check(abs(consistency['substrate_threshold_agreement_test_split'] - 1.0) < 1e-9,
+              "the substrate's own threshold does not reproduce the label "
+              "on the test split")
+
     # ---- 1. the identifiability gate -------------------------------------
     maj = majority(y)
     reserved = task['reserved_column']
@@ -179,7 +221,27 @@ def main() -> int:
                   f"{key} is significant - the controls are supposed to be "
                   f"indistinguishable from one another")
 
-    # ---- 3. the external repositories ------------------------------------
+    # ---- 3. the E0 FREEZE manifest ---------------------------------------
+    # E0 is a frozen milestone: its results must not drift.
+    frozen_path = RESULTS / "e0_FROZEN.json"
+    check(frozen_path.exists(),
+          "the E0 freeze manifest is missing - E0 must be preserved as a "
+          "frozen experimental milestone")
+    if frozen_path.exists():
+        import hashlib
+        frozen = json.loads(frozen_path.read_text(encoding="utf-8"))
+        for name, expect in frozen['files'].items():
+            fp = ROOT / "prototypes/results" / name
+            check(fp.exists(), f"the frozen E0 artefact {name} is missing")
+            if fp.exists():
+                got = hashlib.sha256(fp.read_bytes()).hexdigest()
+                check(got == expect['sha256'],
+                      f"{name} has CHANGED since E0 was frozen "
+                      f"(sha256 {got[:16]} != {expect['sha256'][:16]}) - E0 "
+                      f"is a frozen milestone and its results must not be "
+                      f"modified")
+
+    # ---- 4. the external repositories ------------------------------------
     from verify_reconnaissance import ALS_REPO, ICARUS_REPO, git_dirty
     for name, repo in (("ALS", ALS_REPO), ("Icarus", ICARUS_REPO)):
         n = git_dirty(repo)

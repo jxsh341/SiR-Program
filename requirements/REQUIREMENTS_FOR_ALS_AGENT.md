@@ -93,3 +93,36 @@ contract**, not the mechanism.
 
 The probe's `adapter_params_with_nonzero_grad` goes from **0 to > 0**, and
 the ALS's own test suite stays green with the port unused.
+
+### A PROVEN REFERENCE IMPLEMENTATION IS INCLUDED (2026-11-06)
+
+`requirements/reference/ALS_activity_port.patch` — 86 lines, two files, and
+every claim below is **PROVED**, not asserted
+(`prototypes/verify_req_als_1.py` → `prototypes/results/req_als_1_proof.json`):
+
+| claim | result |
+|---|---|
+| **Additivity** — the ALS's own test suite is unaffected | **126 passed** before, **126 passed** after (run against COPIES of the repository; nothing was written to the ALS repository) |
+| **Consumption** — the ALS's representation depends on the activity | max change **1.1663**; the port is not inert |
+| **Learnability** — gradients reach the activity projection | **non-zero** on every `activity_proj` parameter |
+| **Optionality** — a graph with no activity works unchanged | yes, logits `[1, 2]` |
+| **Input width unchanged** | the projection is created only when `activity_dim > 0`, so an existing model keeps exactly its parameters |
+
+The change is minimal: `GraphData` gains `activity_features: Tensor | None`
+carried through `validate()` and `to()`; `GraphEncoder` gains an optional
+`activity_dim` and **projects the activity and ADDS it after `input_proj`**.
+Adding after the projection (rather than concatenating before it) is what
+keeps the input width fixed — the constraint stated above, satisfied by
+construction.
+
+**Four of the ALS's test files were excluded from the additivity run**
+(`test_coupling_rescue.py`, `test_curriculum_study.py`,
+`test_readout_diagnostics.py`, `test_training_smoke.py`): they import
+`pandas`, which is not in this environment, and a pandas collection error
+aborts the whole pytest run. They were excluded **identically** in both
+copies, so the comparison is exact; the 126 tests that do run are
+unaffected. They should be run in the ALS's own `gpu_env`, which has
+pandas.
+
+**This patch is a proposal, not an application.** It has not been applied
+to the ALS repository, and the ALS development agent owns that decision.

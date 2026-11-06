@@ -1337,21 +1337,50 @@ which is the premise the whole programme rests on.
 
 ### 22.2 The identifiability gate, passed
 
-Before any result is read, the task is gated:
+Before any result is read, the task is gated. **The gate and the arms are
+evaluated on the SAME population** — the exact test split, with the same
+split function and the same seed:
 
 | probe | value |
 |---|---|
-| label from the ALS's own features — linear | **0.6111** |
-| label from the ALS's own features — nonlinear | **0.6667** |
-| majority-class rate of the split | **0.7167** |
+| **baseline — majority-class rate of the TEST split** | **0.6923** |
+| label from the ALS's own features — linear | **0.6538** |
+| label from the ALS's own features — nonlinear | **0.5769** |
 | label from the Icarus's readout count | **1.0000** |
 | the substrate's own 41.5 Hz threshold reproduces the label | **1.0000 agreement** |
 
-Both probes on the ALS's own features sit **below** the majority rate: the
-label is genuinely absent from that representation. A hybrid gain here
-therefore cannot be the ALS reading a label that was in its input all
-along. And the separation is the **substrate's** threshold, not a fitted
-probe — the harness did not learn the classification.
+Both probes on the ALS's own features sit **below** the test split's
+majority rate: the label is genuinely absent from that representation. A
+hybrid gain here therefore cannot be the ALS reading a label that was in
+its input all along. And the separation is the **substrate's** threshold,
+not a fitted probe — the harness did not learn the classification.
+
+**CORRECTION (2026-11-06, after technical review).** This section
+originally reported a majority rate of **0.7167** next to the arms'
+**0.6923**, and did not say why they differed. They were computed on
+**different populations**: the gate used the whole 120-sample task
+(86/34 → 86/120 = 0.7167) while the arms used the 26-sample test split
+(18/8 → 18/26 = 0.6923). Neither number was wrong, but the report quoted
+them side by side as though they were comparable, and they were not. A
+reader comparing a 120-sample majority against a 26-sample one would be
+drawing a conclusion the data does not support.
+
+The gate has been re-run on the arms' own test split — fitted on
+train+val, evaluated on the same 26 samples — and the table above is that
+result. **The conclusion is unchanged**: the label is below the majority
+rate from the ALS's own features (0.6538 linear, 0.5769 nonlinear) and
+perfectly recoverable from the Icarus's readout (1.0000).
+
+Artefact: `prototypes/e0_split_consistency.py` →
+`prototypes/results/e0_split_consistency.json`, which records every
+split's size, class counts and majority rate side by side.
+
+| split | n | class counts | majority | used by |
+|---|---|---|---|---|
+| whole task | 120 | 86 / 34 | 0.716667 | the ORIGINAL gate |
+| train | 71 | 51 / 20 | 0.718310 | training |
+| validation | 23 | 17 / 6 | 0.739130 | checkpoint selection |
+| **test** | **26** | **18 / 8** | **0.692308** | **the arms AND the corrected gate** |
 
 ### 22.3 The result
 
@@ -1409,7 +1438,16 @@ this design rather than a malfunction.
   adapter's own documented port (`graph.metadata['icarus_activity']`) is
   still inert against the real ALS until REQ-ALS-1 lands.
 
-### 22.5 Cost
+### 22.5 FROZEN MILESTONE
+
+E0 is a **frozen experimental milestone**. Its task, its arms, its
+protocol, its results and its success criteria are fixed; later
+experiments must not modify them or re-interpret them. The result files
+are checksummed in `prototypes/results/e0_FROZEN.json` and the commit is
+tagged `e0-frozen`. Any later work that touches E0's artefacts must state
+explicitly that it is doing so and why.
+
+### 22.6 Cost
 
 The real substrate is not cheap: **7.3 s per 200 ms trial** on 40,290
 neurons (876 s to precompute 120 trials). The responses are cached, so the

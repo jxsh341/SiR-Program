@@ -1,0 +1,32 @@
+{
+ "additivity": {
+  "unpatched_als_tests_exit": 0,
+  "unpatched_als_tests_summary": "126 passed in 12.14s",
+  "patched_als_tests_exit": 0,
+  "patched_als_tests_summary": "126 passed in 11.86s",
+  "note": "Both suites were run against COPIES of the repository, so nothing was written to the ALS repository."
+ },
+ "consumption": {
+  "max_abs_representation_change": 1.1662750244140625,
+  "prediction_depends_on_activity": true
+ },
+ "input_width_unchanged": {
+  "no_activity_proj_params_when_activity_dim_zero": 1808,
+  "with_activity_proj_params": 1872,
+  "extra_params_only_the_projection": true
+ },
+ "learnability": {
+  "activity_proj_params": [
+   "graph_encoder.activity_proj.weight",
+   "graph_encoder.activity_proj.bias"
+  ],
+  "activity_proj_grad_nonzero": true
+ },
+ "port_optional": {
+  "ok": true,
+  "logits_shape": [
+   1,
+   2
+  ]
+ }
+}

@@ -1,0 +1,67 @@
+{
+ "purpose": "Reconcile the identifiability gate with the held-out arms by putting both on the SAME evaluation population.",
+ "populations": {
+  "whole_task": {
+   "n": 120,
+   "class_counts": [
+    86,
+    34
+   ],
+   "majority": 0.7166666666666667,
+   "used_by": "the ORIGINAL identifiability gate"
+  },
+  "test_split": {
+   "n": 26,
+   "class_counts": [
+    18,
+    8
+   ],
+   "majority": 0.6923076923076923,
+   "used_by": "the held-out arms (their reported baseline)"
+  },
+  "train": {
+   "n": 71,
+   "class_counts": [
+    51,
+    20
+   ],
+   "majority": 0.7183098591549296
+  },
+  "val": {
+   "n": 23,
+   "class_counts": [
+    17,
+    6
+   ],
+   "majority": 0.7391304347826086
+  }
+ },
+ "discrepancy": {
+  "whole_task_majority": 0.7166666666666667,
+  "test_split_majority": 0.6923076923076923,
+  "difference": 0.024358974358974383,
+  "explanation": "The two figures were computed on different populations: the gate used all 120 samples, the arms used the 26-sample test split. Neither was wrong; they were not comparable, and the report did not say so.",
+  "resolution": "The gate is re-run below on the TEST split, fitted on train+val, so both speak about the same 26 samples with the same baseline."
+ },
+ "gate_on_test_split": {
+  "linear": {
+   "own_features_test_acc": 0.6538461538461539,
+   "icarus_readout_test_acc": 1.0
+  },
+  "nonlinear": {
+   "own_features_test_acc": 0.5769230769230769,
+   "icarus_readout_test_acc": 1.0
+  }
+ },
+ "test_split_majority": 0.6923076923076923,
+ "label_unrecoverable_from_own_features": true,
+ "label_recoverable_from_icarus_readout": true,
+ "substrate_threshold_agreement_test_split": 1.0,
+ "substrate_threshold_agreement_whole_task": 1.0,
+ "gate_on_whole_task": {
+  "linear_own_features": 0.6111111111111112,
+  "nonlinear_own_features": 0.6666666666666666,
+  "linear_icarus_readout": 1.0,
+  "whole_task_majority": 0.7166666666666667
+ }
+}

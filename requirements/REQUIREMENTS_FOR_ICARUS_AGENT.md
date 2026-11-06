@@ -149,6 +149,46 @@ the `Observation` contract.
   workaround if REQ-ICA-2 is not forthcoming — and **measure the cost of that
   quantisation** rather than assuming it is acceptable.
 
+## A PROVEN REFERENCE IMPLEMENTATION IS INCLUDED (2026-11-06)
+
+`requirements/reference/lif_stateful.py` — proposed as an **ADDITIVE**
+module at `fly/dynamics/lif_stateful.py`. `fly/dynamics/lif.py` is not
+modified, and `simulate_lif` remains the function every frozen harness
+imports.
+
+Every claim below is **PROVED** against the real repository
+(`prototypes/verify_req_ica_1.py` → `prototypes/results/req_ica_1_proof.json`):
+
+| claim | result |
+|---|---|
+| **Equivalence** — `simulate_lif_stateful` reproduces `simulate_lif` | **spike times identical**, final membrane **bitwise identical** (max abs diff **0.000e+00**), 5 spikes both ways |
+| **The point of REQ-ICA-1** — bin-wise driving reproduces the single trial | one 10 ms call → **3 spikes**; two 5 ms bins → **3 spikes**. **Identical.** |
+| **REQ-ICA-2 hook** — a per-neuron membrane drive | accepted; with `drive=None` the dynamics stay bit-identical to the original |
+| **REQ-ICA-3 hook** — per-timestep spikes | 200 timesteps of 0.1 ms, 5 spikes, each visible per step |
+
+**The contrast with today's behaviour is the requirement's whole point:**
+
+| | one 10 ms call | two 5 ms calls |
+|---|---|---|
+| current `simulate_lif` | 3 spikes | **6 spikes — a different trajectory** |
+| with `lif_stateful.py` | 3 spikes | **3 spikes — identical** |
+
+The state the module carries is exactly the state the original keeps
+internal to one call: `v` (membrane), `g` (synaptic conductance),
+`last_spike` (refractory history), the delayed-kick **ring buffer** and
+its target lists, the step index, and the **RNG state** — because the
+substrate's stochasticity is part of its state, and a bin boundary that
+reset it would make the trajectory depend on the bin size.
+
+`step_lif` is a single-timestep transcription of the original's inner loop
+including the order of every operation and the order in which the Poisson
+streams are drawn (slot 1, then 2, then 3). The bit-for-bit equivalence is
+what makes the decomposition safe to adopt.
+
+**This module is a proposal, not an application.** It has not been applied
+to the Icarus repository, and the Icarus development agent owns that
+decision.
+
 ## Verification that closes the requirements
 
 - **REQ-ICA-1:** one call of 10 ms and two calls of 5 ms produce identical

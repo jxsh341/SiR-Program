@@ -1,0 +1,45 @@
+{
+ "milestone": "E0",
+ "frozen": true,
+ "frozen_at": "2026-11-06",
+ "commit": "bf57943",
+ "note": "E0 is a FROZEN experimental milestone. Its task, arms, protocol, results and success criteria are fixed. Later experiments must not modify these artefacts or re-interpret them; any work that touches them must say so explicitly and say why.",
+ "criteria": {
+  "primary": "hybrid beats the ALS alone, with a paired CI excluding zero, against the majority-class baseline of the exact test split",
+  "controls": [
+   "hybrid_shuffled",
+   "hybrid_random"
+  ],
+  "gate": "the label must be unrecoverable from the ALS own features and recoverable from the Icarus readout, on the SAME evaluation population as the arms"
+ },
+ "files": {
+  "e0_task.json": {
+   "sha256": "f5e394b4ca83243cd73df6e1d8660a455ecdb8381e81cb2775ef37d776dd0c0b",
+   "bytes": 77079
+  },
+  "e0_als_only.json": {
+   "sha256": "8b11496e71de36b9b82917cce736b0a1a823f7e2653cb658d2dde201cca4f624",
+   "bytes": 3376
+  },
+  "e0_hybrid.json": {
+   "sha256": "9feb09ef2f890e11bbf4527185645d7ce4873eaaf7a02cb4ce881abfc4270b7e",
+   "bytes": 2806
+  },
+  "e0_hybrid_shuffled.json": {
+   "sha256": "566a53b78a9fbded6e82bae41fc84f622f100c1150b0d0093181514beb39acec",
+   "bytes": 3433
+  },
+  "e0_hybrid_random.json": {
+   "sha256": "d0f60b35552c322259bb0671ae98cfc6637516bd67e029d46f99e5ba336949f9",
+   "bytes": 3436
+  },
+  "e0_merged.json": {
+   "sha256": "dd8d235e892d4e20f57f102868c39a9137f30c225e62deb91951bedd47f9eda3",
+   "bytes": 6851
+  },
+  "e0_split_consistency.json": {
+   "sha256": "13613226c681fa6b2debf55d261b15e54f512b3158807510c48d583354cb5e2d",
+   "bytes": 1947
+  }
+ }
+}
