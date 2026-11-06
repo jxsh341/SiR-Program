@@ -374,10 +374,19 @@ def main() -> int:
         return 1
     res.update(json.loads(r.stdout))
 
+    # The exclusion list is PROVENANCE: the report cites it, so the
+    # artefact must carry it, not just the console output.
+    res['additivity']['excluded_files_requiring_pandas'] = list(PANDAS_FREE)
+    res['additivity']['excluded_reason'] = (
+        'these files import pandas, which is absent from this environment '
+        '(the ALS gpu_env has pandas but no pytest; the Hermes venv has '
+        'pytest but no pandas), and a pandas COLLECTION ERROR aborts the '
+        'whole pytest run. They were excluded IDENTICALLY in both copies, '
+        'so the before/after comparison is exact. They should be run in '
+        'the ALS own gpu_env.')
     OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
     OUT_JSON.write_text(json.dumps(res, indent=1), encoding="utf-8")
 
-    res['additivity']['excluded_files_requiring_pandas'] = list(PANDAS_FREE)
     ok = True
     print("\n=== CLAIM 1: additivity - the ALS's own suite is unaffected ===")
     print(f"  unpatched : {res['additivity']['unpatched_als_tests_summary']}")

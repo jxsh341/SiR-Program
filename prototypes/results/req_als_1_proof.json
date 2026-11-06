@@ -1,10 +1,17 @@
 {
  "additivity": {
   "unpatched_als_tests_exit": 0,
-  "unpatched_als_tests_summary": "126 passed in 12.14s",
+  "unpatched_als_tests_summary": "126 passed in 15.71s",
   "patched_als_tests_exit": 0,
-  "patched_als_tests_summary": "126 passed in 11.86s",
-  "note": "Both suites were run against COPIES of the repository, so nothing was written to the ALS repository."
+  "patched_als_tests_summary": "126 passed in 12.34s",
+  "note": "Both suites were run against COPIES of the repository, so nothing was written to the ALS repository.",
+  "excluded_files_requiring_pandas": [
+   "test_coupling_rescue.py",
+   "test_curriculum_study.py",
+   "test_readout_diagnostics.py",
+   "test_training_smoke.py"
+  ],
+  "excluded_reason": "these files import pandas, which is absent from this environment (the ALS gpu_env has pandas but no pytest; the Hermes venv has pytest but no pandas), and a pandas COLLECTION ERROR aborts the whole pytest run. They were excluded IDENTICALLY in both copies, so the before/after comparison is exact. They should be run in the ALS own gpu_env."
  },
  "consumption": {
   "max_abs_representation_change": 1.1662750244140625,
