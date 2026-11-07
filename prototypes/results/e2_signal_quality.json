@@ -1,0 +1,438 @@
+{
+ "p4_stability_saturation": [
+  {
+   "population": "sugar",
+   "windows_ms_start": [
+    0,
+    250,
+    500,
+    750,
+    1000,
+    1250,
+    1500,
+    1750,
+    2000,
+    2250,
+    2500,
+    2750,
+    3000,
+    3250,
+    3500,
+    3750
+   ],
+   "residual_sugar": [
+    5,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "residual_bitter": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "residual_total": [
+    2734,
+    2449,
+    1327,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "population": "bitter",
+   "windows_ms_start": [
+    0,
+    250,
+    500,
+    750,
+    1000,
+    1250,
+    1500,
+    1750,
+    2000,
+    2250,
+    2500,
+    2750,
+    3000,
+    3250,
+    3500,
+    3750
+   ],
+   "residual_sugar": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "residual_bitter": [
+    183,
+    188,
+    183,
+    190,
+    179,
+    185,
+    184,
+    191,
+    182,
+    176,
+    186,
+    192,
+    184,
+    183,
+    190,
+    182
+   ],
+   "residual_total": [
+    4955,
+    4970,
+    5041,
+    5072,
+    4953,
+    4987,
+    5010,
+    5092,
+    4925,
+    4859,
+    5030,
+    5176,
+    5009,
+    4898,
+    4977,
+    4987
+   ]
+  }
+ ],
+ "p5_discriminability": [
+  {
+   "gap_ms": 10,
+   "n_trials_per_history": 6,
+   "sugar_history_residual_sugar": [
+    1.0,
+    3.0,
+    2.0,
+    2.0,
+    2.0,
+    0.0
+   ],
+   "bitter_history_residual_sugar": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "sugar_history_total": [
+    315.0,
+    304.0,
+    309.0,
+    335.0,
+    337.0,
+    339.0
+   ],
+   "bitter_history_total": [
+    360.0,
+    346.0,
+    362.0,
+    350.0,
+    326.0,
+    356.0
+   ],
+   "mean_total_sugar_history": 323.1666666666667,
+   "mean_total_bitter_history": 350.0,
+   "probe_accuracy": 1.0,
+   "margin_units": 1.613743060919757
+  },
+  {
+   "gap_ms": 20,
+   "n_trials_per_history": 6,
+   "sugar_history_residual_sugar": [
+    1.0,
+    3.0,
+    2.0,
+    2.0,
+    2.0,
+    0.0
+   ],
+   "bitter_history_residual_sugar": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "sugar_history_total": [
+    460.0,
+    438.0,
+    487.0,
+    459.0,
+    465.0,
+    470.0
+   ],
+   "bitter_history_total": [
+    547.0,
+    556.0,
+    555.0,
+    524.0,
+    482.0,
+    525.0
+   ],
+   "mean_total_sugar_history": 463.1666666666667,
+   "mean_total_bitter_history": 531.5,
+   "probe_accuracy": 1.0,
+   "margin_units": 1.613743060919757
+  },
+  {
+   "gap_ms": 50,
+   "n_trials_per_history": 6,
+   "sugar_history_residual_sugar": [
+    1.0,
+    3.0,
+    2.0,
+    2.0,
+    2.0,
+    0.0
+   ],
+   "bitter_history_residual_sugar": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "sugar_history_total": [
+    836.0,
+    644.0,
+    735.0,
+    566.0,
+    707.0,
+    634.0
+   ],
+   "bitter_history_total": [
+    1133.0,
+    1152.0,
+    1086.0,
+    1116.0,
+    1057.0,
+    1072.0
+   ],
+   "mean_total_sugar_history": 687.0,
+   "mean_total_bitter_history": 1102.6666666666667,
+   "probe_accuracy": 1.0,
+   "margin_units": 1.613743060919757
+  },
+  {
+   "gap_ms": 100,
+   "n_trials_per_history": 6,
+   "sugar_history_residual_sugar": [
+    1.0,
+    3.0,
+    2.0,
+    2.0,
+    2.0,
+    0.0
+   ],
+   "bitter_history_residual_sugar": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "sugar_history_total": [
+    1307.0,
+    1135.0,
+    1281.0,
+    1005.0,
+    1172.0,
+    1035.0
+   ],
+   "bitter_history_total": [
+    2112.0,
+    2104.0,
+    2076.0,
+    2126.0,
+    2046.0,
+    2055.0
+   ],
+   "mean_total_sugar_history": 1155.8333333333333,
+   "mean_total_bitter_history": 2086.5,
+   "probe_accuracy": 1.0,
+   "margin_units": 1.613743060919757
+  },
+  {
+   "gap_ms": 200,
+   "n_trials_per_history": 6,
+   "sugar_history_residual_sugar": [
+    1.0,
+    3.0,
+    2.0,
+    2.0,
+    2.0,
+    0.0
+   ],
+   "bitter_history_residual_sugar": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "sugar_history_total": [
+    2332.0,
+    2052.0,
+    2049.0,
+    2048.0,
+    2298.0,
+    1992.0
+   ],
+   "bitter_history_total": [
+    4037.0,
+    4034.0,
+    4141.0,
+    4063.0,
+    4101.0,
+    4040.0
+   ],
+   "mean_total_sugar_history": 2128.5,
+   "mean_total_bitter_history": 4069.3333333333335,
+   "probe_accuracy": 1.0,
+   "margin_units": 1.613743060919757
+  },
+  {
+   "gap_ms": 500,
+   "n_trials_per_history": 6,
+   "sugar_history_residual_sugar": [
+    1.0,
+    3.0,
+    2.0,
+    2.0,
+    2.0,
+    0.0
+   ],
+   "bitter_history_residual_sugar": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "sugar_history_total": [
+    4391.0,
+    4550.0,
+    4651.0,
+    4918.0,
+    3089.0,
+    3827.0
+   ],
+   "bitter_history_total": [
+    10112.0,
+    9920.0,
+    10160.0,
+    10165.0,
+    10095.0,
+    10108.0
+   ],
+   "mean_total_sugar_history": 4237.666666666667,
+   "mean_total_bitter_history": 10093.333333333334,
+   "probe_accuracy": 1.0,
+   "margin_units": 1.613743060919757
+  },
+  {
+   "gap_ms": 1000,
+   "n_trials_per_history": 6,
+   "sugar_history_residual_sugar": [
+    1.0,
+    3.0,
+    2.0,
+    2.0,
+    2.0,
+    0.0
+   ],
+   "bitter_history_residual_sugar": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "sugar_history_total": [
+    4391.0,
+    8262.0,
+    5917.0,
+    9240.0,
+    3089.0,
+    3827.0
+   ],
+   "bitter_history_total": [
+    20197.0,
+    19865.0,
+    20188.0,
+    20064.0,
+    20200.0,
+    20263.0
+   ],
+   "mean_total_sugar_history": 5787.666666666667,
+   "mean_total_bitter_history": 20129.5,
+   "probe_accuracy": 1.0,
+   "margin_units": 1.613743060919757
+  }
+ ],
+ "stim_ms": 20.0,
+ "rate_hz": 1000.0
+}

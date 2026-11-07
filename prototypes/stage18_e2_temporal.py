@@ -90,7 +90,9 @@ REF_ICA = ROOT / "requirements/reference/lif_stateful.py"
 PY = r"C:\Users\user\AppData\Local\hermes\hermes-agent\venv\Scripts\python.exe"
 
 # --- the task geometry ---
-GAP_STEPS = 32            # blank ALS steps; the ALS's memory is gone by ~16
+GAP_STEPS = 12            # MEASURED compromise: the sugar signature dies
+                          # by ~750 ms and the ALS's memory by ~16 steps;
+                          # 12 steps = 600 ms is where both hold
 STEP_MS = 50.0            # substrate time per ALS step
 N_SEQUENCES = 120
 N_NODES = 2               # the ALS's nodes: sugar, bitter
@@ -250,6 +252,9 @@ def phase_task(n_sequences: int, gap_steps: int) -> Dict[str, Any]:
         seqs.append({"seq": i, "v1": v1, "v2": v2})
         labels.append(1 if v1 == v2 else 0)
     task = {"sequences": seqs, "labels": labels, "gap_steps": gap_steps,
+            "gap_basis": ("12 ALS steps x 50 ms = 600 ms: inside the sugar "
+                          "signature's ~750 ms life (measured) and past most "
+                          "of the ALS's own memory decay (measured)"),
             "step_ms": STEP_MS, "stim_ms": 20.0,
             "n_sequences": n_sequences}
     tp = work / "task.json"

@@ -132,6 +132,76 @@ applied when the eligible slot is used still stands.
 
 ---
 
+## 1bis. SIGNAL QUALITY — the measurement that changed the gap
+
+`prototypes/e2_signal_quality.py`, on the real substrate. The reviewer's
+safeguard — growing activity is not growing memory quality — was made
+concrete as two measurements.
+
+### 1bis.1 Stability: the two populations behave OPPOSITELY
+
+Residual spikes per 250 ms window after a 20 ms stimulation, over a
+4000 ms gap:
+
+| population | window 1 | window 2 | window 3 | window 4 | … | window 16 |
+|---|---|---|---|---|---|---|
+| sugar | 2734 | 2449 | 1327 | **0** | 0 | 0 |
+| bitter | 4955 | 4970 | 5041 | 5072 | … | 5176 |
+
+**The sugar signature is TRANSIENT — it decays to zero within ~750 ms.**
+The bitter signature is self-sustaining and flat (~5000 spikes per
+window, no explosion, across 4000 ms).
+
+This overturns the reading of §1.1: the bitter residual's growth is not
+"memory getting stronger", it is a self-sustaining population that never
+switches off. The sugar residual, the only one that decays, is gone
+within about a second.
+
+### 1bis.2 Discriminability: perfect at every gap tested
+
+Six trials per history, read at the gap's end, held-out linear probe:
+
+| gap (ms) | probe accuracy | margin | mean total activity (sugar-hist / bitter-hist) |
+|---|---|---|---|
+| 10 | 1.000 | 1.614 | 323 / 350 |
+| 20 | 1.000 | 1.614 | 463 / 532 |
+| 50 | 1.000 | 1.614 | 687 / 1103 |
+| 100 | 1.000 | 1.614 | 1156 / 2087 |
+| 200 | 1.000 | 1.614 | 2129 / 4069 |
+| 500 | 1.000 | 1.614 | 4238 / 10093 |
+| 1000 | 1.000 | 1.614 | 5788 / 20130 |
+
+The histories remain **perfectly separable at every gap tested**, so the
+signal is discriminative and not merely present. The margin is constant
+because both the separation and the spread scale with the gap.
+
+### 1bis.3 The gap is a MEASURED compromise, and the window is narrow
+
+Two measured constraints now bound the gap, and they **point in opposite
+directions**:
+
+- the ALS's own memory must have decayed → the gap should be **≥ 16
+  blank steps** (measured: 0.0068 at 16, 0.0006 at 32);
+- the sugar signature must still be alive → the gap must be **≤ ~750 ms**
+  (measured: the sugar residual is zero from the fourth 250 ms window).
+
+At 50 ms per ALS step those conflict: 16 steps is 800 ms, which is past
+the sugar signature's death.
+
+**Chosen: 12 ALS steps = 600 ms.** The sugar residual is still non-zero
+(inside its third 250 ms window) and the ALS's logit-level memory of the
+first value is ~0.013 — two orders of magnitude below the substrate's
+signal.
+
+**This narrowness is itself a finding.** The substrate's retained state
+is not a general-purpose memory: one population's signature is
+self-sustaining and the other's is transient, so the usable temporal
+window is bounded by the *decaying* population. A task needing a longer
+delay would need a different encoding, and the experiment must not be
+arranged to hide that.
+
+---
+
 ## 2. The task
 
 ### 2.1 E2-A — "hidden history" (the substrate is the only route)
