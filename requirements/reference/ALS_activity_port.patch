@@ -84,3 +84,16 @@
          return h
  
  
+--- a/src/artificial_system/models/gnn_ssm.py
++++ b/src/artificial_system/models/gnn_ssm.py
+@@ -116,6 +116,10 @@
+         aggregation=gnn_cfg.get("aggregation", "mean"),
+         residual=bool(gnn_cfg.get("residual", True)),
+         dropout=float(gnn_cfg.get("dropout", 0.0)),
++        # The OPTIONAL external activity port. Zero by default, so every
++        # existing config builds exactly the model it built before; a
++        # config that sets it gets the port.
++        activity_dim=int(gnn_cfg.get("activity_dim", 0)),
+     )
+     pooling = make_pooling(
+         ro_cfg.get("pooling", "mean"),

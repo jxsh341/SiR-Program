@@ -1,9 +1,9 @@
 {
  "additivity": {
   "unpatched_als_tests_exit": 0,
-  "unpatched_als_tests_summary": "126 passed in 15.71s",
+  "unpatched_als_tests_summary": "126 passed in 13.51s",
   "patched_als_tests_exit": 0,
-  "patched_als_tests_summary": "126 passed in 12.34s",
+  "patched_als_tests_summary": "126 passed in 13.31s",
   "note": "Both suites were run against COPIES of the repository, so nothing was written to the ALS repository.",
   "excluded_files_requiring_pandas": [
    "test_coupling_rescue.py",

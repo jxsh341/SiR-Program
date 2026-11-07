@@ -171,12 +171,37 @@ GNN_FWD_NEW = """        for layer, norm in zip(self.layers, self.norms):
                     h = h * mask_f
         return h"""
 
+BUILD_MODEL_OLD = '''    encoder = GraphEncoder(
+        in_dim=node_feature_dim,
+        hidden_dim=hidden,
+        layers=int(gnn_cfg.get("layers", 2)),
+        edge_dim=edge_dim,
+        aggregation=gnn_cfg.get("aggregation", "mean"),
+        residual=bool(gnn_cfg.get("residual", True)),
+        dropout=float(gnn_cfg.get("dropout", 0.0)),
+    )'''
+
+BUILD_MODEL_NEW = '''    encoder = GraphEncoder(
+        in_dim=node_feature_dim,
+        hidden_dim=hidden,
+        layers=int(gnn_cfg.get("layers", 2)),
+        edge_dim=edge_dim,
+        aggregation=gnn_cfg.get("aggregation", "mean"),
+        residual=bool(gnn_cfg.get("residual", True)),
+        dropout=float(gnn_cfg.get("dropout", 0.0)),
+        # The OPTIONAL external activity port. Zero by default, so every
+        # existing config builds exactly the model it built before; a
+        # config that sets it gets the port.
+        activity_dim=int(gnn_cfg.get("activity_dim", 0)),
+    )'''
+
 EDITS = [
     ("src/artificial_system/data/schema.py", SCHEMA_OLD, SCHEMA_NEW),
     ("src/artificial_system/data/schema.py", SCHEMA_VALIDATE_OLD, SCHEMA_VALIDATE_NEW),
     ("src/artificial_system/data/schema.py", SCHEMA_TO_OLD, SCHEMA_TO_NEW),
     ("src/artificial_system/models/gnn.py", GNN_INIT_OLD, GNN_INIT_NEW),
     ("src/artificial_system/models/gnn.py", GNN_FWD_OLD, GNN_FWD_NEW),
+    ("src/artificial_system/models/gnn_ssm.py", BUILD_MODEL_OLD, BUILD_MODEL_NEW),
 ]
 
 
