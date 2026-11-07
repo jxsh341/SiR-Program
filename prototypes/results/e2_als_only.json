@@ -51,22 +51,22 @@
   {
    "arm": "als_only",
    "seed": 43,
-   "test_acc": 0.8571428571428571,
-   "val_acc": 0.8181818181818182,
-   "train_acc": 0.8571428571428571,
+   "test_acc": 0.5,
+   "val_acc": 0.5454545454545454,
+   "train_acc": 0.5428571428571428,
    "majority": 0.5,
    "test_class_counts": [
     7,
     7
    ],
-   "above_baseline": true,
-   "restarts_above_baseline": 1,
+   "above_baseline": false,
+   "restarts_above_baseline": 0,
    "n_train": 35,
    "n_val": 11,
    "n_test": 14,
    "per_class": {
     "history_sugar": {
-     "acc": 1.0,
+     "acc": 0.5454545454545454,
      "n": 11
     },
     "history_bitter": {
@@ -78,15 +78,15 @@
      "n": 7
     },
     "label_different": {
-     "acc": 0.7142857142857143,
+     "acc": 0.0,
      "n": 7
     }
    },
    "restarts": [
     {
-     "train_acc": 0.8571428571428571,
-     "val_acc": 0.8181818181818182,
-     "test_acc": 0.8571428571428571
+     "train_acc": 0.5428571428571428,
+     "val_acc": 0.5454545454545454,
+     "test_acc": 0.5
     },
     {
      "train_acc": 0.5428571428571428,

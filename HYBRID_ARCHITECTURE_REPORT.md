@@ -1669,3 +1669,126 @@ reporting on every arm, the identifiability gate measured three ways
 channel 0.5000). Artefacts: `prototypes/results/e2_task.json`,
 `e2_<arm>.json` × 5, `e2_merged.json`. E0's frozen artefacts are
 unchanged; both external repositories untouched.
+---
+
+## 25. STAGE 18b / E2-A — THE POSITIVE RESULT, AND WHY IT WAS HIDDEN
+
+E2-B's null was not the architecture failing; it was the **read step**
+masking the retained state behind a concurrent drive, and the ALS's own
+memory making the substrate redundant. E2-A removes both, using the
+**same substrate run** — no new substrate compute.
+
+**Two changes, each made for a measured reason:**
+
+1. **The substrate is read at an UNSTIMULATED step.** The channel is the
+   residual after the gap, not the response to the v2 drive — so the
+   retained state is not swamped by a concurrent stimulus (E2-B: 36
+   retained spikes invisible next to ~870 driven ones).
+2. **The history is HIDDEN from the ALS.** Its features carry only v2 at
+   the read step. The substrate is the **only** route to v1, so the ALS's
+   own memory cannot make the substrate redundant (E2-B: `als_only`
+   reached 0.7429 on its own attenuated memory).
+
+### 25.1 The result
+
+| arm | held-out | above baseline |
+|---|---|---|
+| ALS alone | 0.6714 ± 0.1611 | 4/5 |
+| **hybrid stateful** | **1.0000 ± 0.0000** | **5/5** |
+| hybrid stateless | 0.6714 ± 0.1611 | 4/5 |
+| hybrid, history shuffled | 0.5714 ± 0.1881 | 3/5 |
+| hybrid, random channel | 0.5143 ± 0.0397 | 1/5 |
+
+| paired comparison | mean | CI | verdict |
+|---|---|---|---|
+| **stateful − stateless** | **+0.3286 ± 0.1611** | **5W/0L/0T** | **SIGNIFICANT** |
+| stateful − ALS alone | +0.3286 ± 0.1611 | 5W/0L/0T | SIGNIFICANT |
+| stateful − shuffled | +0.4286 ± 0.1881 | 5W/0L/0T | SIGNIFICANT |
+| stateful − random | +0.4857 ± 0.0397 | 5W/0L/0T | SIGNIFICANT |
+
+**The stateful arm beats every control, 5W/0L/0T on all four, and reaches
+a perfect 1.0000 on every seed.**
+
+### 25.2 The identifiability gate, three ways
+
+| probe | accuracy |
+|---|---|
+| the label from v2 alone (the ALS's own features) | 0.5000 = baseline |
+| the label from the stateless channel (a reset substrate) | 0.5000 = baseline |
+| the label from the retained residual alone | 0.5000 = baseline |
+
+**None of the three determines the label alone.** The residual carries
+the *history* (bitter → 36.7 residual spikes, sugar → 0.0), v2 is in the
+ALS's features, and the **label is their conjunction** — which is exactly
+what the trained hybrid computes. The gate therefore rules out every
+single-channel explanation, including the substrate's.
+
+### 25.3 The per-class breakdown — the review's warning, vindicated twice
+
+| | stateful | stateless |
+|---|---|---|
+| history = sugar (n=10/seed) | **1.0000** | 0.9091 |
+| history = bitter (n=4/seed) | **1.0000** | **0.0667** |
+| label = same | 1.0000 | 0.7429 |
+| label = different | 1.0000 | 0.6000 |
+
+The two zero-channel arms (`als_only` and `hybrid_stateless` — in this
+variant they receive literally identical inputs, so their identical
+scores are expected) **collapsed to a degenerate constant predictor**:
+they always guess "the history was sugar", which scores 0.91 on
+sugar-history sequences and 0.07 on bitter-history ones. Their aggregate
+0.6714 looks like it is "above baseline"; the per-class split shows it is
+a majority-class guess on the history, learned from a chance imbalance in
+the training split.
+
+**This is the review's warning working exactly as intended** — the
+aggregate concealed a degenerate predictor, and the per-class split
+exposed it.
+
+And the stateful − stateless advantage by history:
+sugar **+0.0909** (n.s. — the stateless arm was already guessing right on
+sugar), bitter **+0.9333 ± 0.1851, SIGNIFICANT** — the retained state is
+what makes the *bitter* history decodable. The sugar history is decodable
+through the *absence* of a residual, which is a weaker and asymmetric
+code, and the report says so rather than claiming a symmetric memory.
+
+### 25.4 What E2 now establishes
+
+> **Persistent internal substrate state can preserve task-relevant
+> information across a delay, and deliver it to the learning system in a
+> form it can use — where neither the learning system's own memory nor a
+> reset substrate can.**
+
+This is the reviewer's expected conclusion, now met with the mandatory
+controls, a three-way identifiability gate, sequence-level splits, and a
+per-class breakdown.
+
+**The honest qualifications:**
+
+- The substrate's contribution is **asymmetric**: the bitter history is
+  decoded from a *present* residual; the sugar history from an *absent*
+  one. The substrate is not a symmetric, general-purpose memory — §24.5's
+  finding stands.
+- The delay is 600 ms, bounded by the sugar transient (measured), not
+  chosen freely.
+- n = 60 sequences, 14 per test split, 5 seeds. The stateless arm's
+  0.6714 is a degenerate predictor, not a competitor.
+- The claim is about **this** task and **this** encoding. It does not
+  establish a general temporal-memory capability.
+
+### 25.5 Why E2-B's null and E2-A's positive are both required
+
+E2-B alone would have read as "the architecture does not help". E2-A
+alone would have read as "the architecture helps". Together they
+localise the mechanism precisely:
+
+- the retained state **is** usable when it is not masked by a concurrent
+  drive (E2-A);
+- it is **not** usable when the read is made through a stimulus on the
+  same population (E2-B);
+- and it is **redundant** when the learning system has its own access to
+  the history (E2-B's `als_only` arm).
+
+That three-way localisation is a much stronger result than either experiment
+alone, and it is the direct product of running the review's mandatory
+control rather than stopping at a demonstration.

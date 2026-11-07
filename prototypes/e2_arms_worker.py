@@ -45,6 +45,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -56,6 +57,9 @@ import torch.nn.functional as Fnn
 
 RESULTS = Path(sys.argv[2])
 ALS_ROOT = Path(sys.argv[3])
+# The task file can be overridden so variant A can reuse the SAME substrate
+# run under a different reading of it, without recomputing the substrate.
+TASK_FILE = os.environ.get("E2_TASK_FILE", "e2_task.json")
 
 N_NODES = 2            # the ALS's nodes: sugar, bitter
 N_FEATURES = 6
@@ -95,23 +99,52 @@ def ci95(values):
     return float(v.mean()), float(student_t.ppf(0.975, len(v) - 1) * sd / np.sqrt(len(v)))
 
 
+VARIANT = "B"   # overridden by --variant
+
+
+def _gap_residual(task):
+    """The substrate's residual at the READ step - the step where the
+    substrate is NOT being driven, so the retained state is not swamped
+    by a concurrent stimulus. This is E2-A's channel."""
+    return np.array([[g["sugar"], g["bitter"]]
+                     for g in task["substrate"]["gap_residuals"]], dtype=float)
+
+
+def _drive_response(task, which):
+    """The substrate's response to the v2 drive (E2-B's channel)."""
+    return np.asarray(task["substrate"][which], dtype=float)[:, :2]
+
+
 def build_channel(arm, task, seed):
-    """The documented activity port's contents, per sequence, [n, 2]."""
+    """The documented activity port's contents, per sequence, [n, 2].
+
+    Variant B (as run): the channel is the substrate's response to the
+    v2 DRIVE. The retained state is largely swamped by that drive.
+
+    Variant A (hidden history): the channel is the substrate's residual
+    at an UNSTIMULATED read step, so the retained state is unmasked. The
+    ALS never sees v1 at all, so the substrate is the ONLY route to it.
+    """
     n = task["n_sequences"]
+    variant = task.get("variant", VARIANT)
+    if variant == "A":
+        stateful = _gap_residual(task)
+        stateless = np.zeros((n, ACTIVITY_DIM), dtype=float)   # a reset substrate
+    else:
+        stateful = _drive_response(task, "responses_stateful")
+        stateless = _drive_response(task, "responses_stateless")
     if arm == "als_only":
         return np.zeros((n, ACTIVITY_DIM), dtype=float)
     if arm == "hybrid_stateful":
-        return np.asarray(task["substrate"]["responses_stateful"], dtype=float)[:, :2]
+        return stateful.copy()
     if arm == "hybrid_stateless":
-        return np.asarray(task["substrate"]["responses_stateless"], dtype=float)[:, :2]
+        return stateless.copy()
     if arm == "hybrid_shuffled_history":
         rng = np.random.default_rng(seed + 7717)
-        base = np.asarray(task["substrate"]["responses_stateful"], dtype=float)[:, :2]
-        return base[rng.permutation(n)]
+        return stateful[rng.permutation(n)]
     if arm == "hybrid_random":
         rng = np.random.default_rng(seed + 3313)
-        base = np.asarray(task["substrate"]["responses_stateful"], dtype=float)[:, :2]
-        return rng.normal(0.0, base.std(axis=0) + 1e-9, size=(n, ACTIVITY_DIM))
+        return rng.normal(0.0, stateful.std(axis=0) + 1e-9, size=(n, ACTIVITY_DIM))
     raise ValueError(f"unknown arm {arm!r}")
 
 
@@ -121,6 +154,7 @@ def run_arm(arm, task, seed, epochs, restarts, batch_size=8):
 
     labels = np.asarray(task["labels"])
     seqs = task["sequences"]
+    variant = task.get("variant", VARIANT)
     n = task["n_sequences"]
     channel = build_channel(arm, task, seed).astype(np.float32)
     # z-score the channel with TRAIN statistics, so the arms are comparable
@@ -138,7 +172,9 @@ def run_arm(arm, task, seed, epochs, restarts, batch_size=8):
         """[B, N_NODES, N_FEATURES]: the v1 marker at step 0, v2 at the last."""
         B = len(seq_idx)
         f = np.zeros((B, N_NODES, N_FEATURES), dtype=np.float32)
-        if step == 0:
+        if step == 0 and variant == "B":
+            # variant B only: the ALS also sees the history. In variant A
+            # the history is HIDDEN, so the substrate is the only route.
             for k, si in enumerate(seq_idx):
                 f[k, POP[seqs[si]["v1"]], 0] = 1.0
         elif step == SEQ_STEPS - 1:
@@ -257,7 +293,7 @@ def run_arm(arm, task, seed, epochs, restarts, batch_size=8):
 
 
 def phase_run(arm, seed_start, seeds, epochs, restarts):
-    task = json.loads((RESULTS / "e2_task.json").read_text(encoding="utf-8"))
+    task = json.loads((RESULTS / TASK_FILE).read_text(encoding="utf-8"))
     runs = []
     for seed in range(seed_start, seed_start + seeds):
         r = run_arm(arm, task, seed, epochs, restarts)
@@ -349,12 +385,20 @@ def phase_merge():
         # (which carry only v2 at the final step and v1 attenuated at step 1)
         # and recoverable from the substrate's retained state.
         import numpy as _np
-        task = json.loads((RESULTS / "e2_task.json").read_text(encoding="utf-8"))
+        task = json.loads((RESULTS / TASK_FILE).read_text(encoding="utf-8"))
         labels = _np.asarray(task["labels"])
         v1 = _np.array([1 if s["v1"] == "bitter" else 0 for s in task["sequences"]])
         v2 = _np.array([1 if s["v2"] == "bitter" else 0 for s in task["sequences"]])
-        stateful = _np.asarray(task["substrate"]["responses_stateful"], dtype=float)[:, :2]
-        stateless = _np.asarray(task["substrate"]["responses_stateless"], dtype=float)[:, :2]
+        # The gate must use the SAME channel the arms used. In variant A
+        # that is the residual at an UNSTIMULATED read step (stateful) and
+        # zeros (stateless) - not the drive response, which carries only
+        # v2 and would make the gate test the wrong thing.
+        if task.get("variant", VARIANT) == "A":
+            stateful = _gap_residual(task)
+            stateless = _np.zeros((len(labels), ACTIVITY_DIM), dtype=float)
+        else:
+            stateful = _np.asarray(task["substrate"]["responses_stateful"], dtype=float)[:, :2]
+            stateless = _np.asarray(task["substrate"]["responses_stateless"], dtype=float)[:, :2]
         from sklearn.linear_model import LogisticRegression
         from sklearn.model_selection import train_test_split
         tr, va, te = stratified_split(list(range(len(labels))), labels, seed=42)

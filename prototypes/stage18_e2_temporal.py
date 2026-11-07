@@ -308,13 +308,17 @@ def _build_als_sandbox(work: Path) -> Dict[str, Path]:
     return {"als_src": als_root / "src", "als_root": als_root}
 
 
-def _run_arms_worker(phase: str, extra: List[str]) -> Dict[str, Any]:
+def _run_arms_worker(phase: str, extra: List[str],
+                     variant: str = "B") -> Dict[str, Any]:
     work = SCRATCH / "e2_task"
     box = _build_als_sandbox(work)
     shutil.copy(HERE / "e2_arms_worker.py", work / "e2_arms_worker.py")
     env = {k: v for k, v in os.environ.items()
            if k not in ("PYTHONPATH", "PYTHONHOME")}
     env["PYTHONPATH"] = str(box["als_src"])
+    env["E2_TASK_FILE"] = (RESULTS / f"e2_task_{a.variant}.json").name
+    if a.variant == "B":
+        env["E2_TASK_FILE"] = "e2_task.json"
     cmd = [PY, "-u", str(work / "e2_arms_worker.py"), phase,
            str(RESULTS), str(box["als_root"])] + extra
     r = subprocess.run(cmd, capture_output=True, text=True, timeout=14000, env=env)
@@ -339,17 +343,32 @@ if __name__ == "__main__":
     ap.add_argument('--seeds', type=int, default=5)
     ap.add_argument('--epochs', type=int, default=40)
     ap.add_argument('--restarts', type=int, default=2)
+    ap.add_argument('--variant', choices=('A', 'B'), default='B')
     a = ap.parse_args()
     if a.phase == 'task':
         phase_task(a.n, a.gap)
-    elif a.phase == 'run':
-        out = _run_arms_worker('run', [
-            '--arm', a.arm, '--seed-start', str(a.seed_start),
-            '--seeds', str(a.seeds), '--epochs', str(a.epochs),
-            '--restarts', str(a.restarts)])
-        print(json.dumps(out, indent=1)[:1500])
-    elif a.phase == 'merge':
-        out = _run_arms_worker('merge', [])
-        (RESULTS / "e2_merged.json").write_text(
+    elif a.phase in ('run', 'merge'):
+        if a.variant == 'A':
+            # Variant A reads the SAME substrate run differently: the
+            # channel is the residual at an UNSTIMULATED read step, and the
+            # ALS never sees the history. No substrate compute is needed.
+            base = json.loads((RESULTS / "e2_task.json").read_text(encoding="utf-8"))
+            base["variant"] = "A"
+            base["variant_note"] = (
+                "hidden history: the ALS never sees v1, so the substrate is "
+                "the only route to it; the channel is the substrate's "
+                "residual at an UNSTIMULATED read step, so the retained "
+                "state is not swamped by a concurrent drive")
+            (RESULTS / "e2_task_A.json").write_text(
+                json.dumps(base), encoding="utf-8")
+        if a.phase == 'run':
+            out = _run_arms_worker('run', [
+                '--arm', a.arm, '--seed-start', str(a.seed_start),
+                '--seeds', str(a.seeds), '--epochs', str(a.epochs),
+                '--restarts', str(a.restarts)], variant=a.variant)
+            print(json.dumps(out, indent=1)[:1500])
+        else:
+            out = _run_arms_worker('merge', [], variant=a.variant)
+        (RESULTS / f"e2_merged_{a.variant}.json").write_text(
             json.dumps(out, indent=1), encoding="utf-8")
         print(json.dumps(out, indent=1)[:2500])
