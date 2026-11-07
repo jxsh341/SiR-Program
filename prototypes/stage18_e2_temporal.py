@@ -72,6 +72,8 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -178,25 +180,28 @@ for si, sq in enumerate(seqs):
     rng = np.random.default_rng(99000 + si)
     st.rng_state = copy.deepcopy(rng.bit_generator.state)
 
-    def advance(n_als_steps, stimulated):
+    # `st` is passed and returned explicitly: assigning to it inside a
+    # nested function makes it LOCAL, and reading it before that
+    # assignment raises UnboundLocalError.
+    def advance(state, n_als_steps, stimulated):
         tot = {"sugar": 0, "bitter": 0, "total": 0}
         for _ in range(n_als_steps):
             for _ in range(steps_per_als_step):
-                sp, st = step_lif(M, ids, params, st,
-                                  stimulated2=pops[stimulated] if stimulated else None,
-                                  r_poisson2_Hz=RATE if stimulated else None)
+                sp, state = step_lif(M, ids, params, state,
+                                     stimulated2=pops[stimulated] if stimulated else None,
+                                     r_poisson2_Hz=RATE if stimulated else None)
                 if sp.any():
                     for k in ("sugar", "bitter"):
                         if cols[k]:
                             tot[k] += int(sp[cols[k]].sum())
                     tot["total"] += int(sp.sum())
-        return tot
+        return tot, state
 
     # step 1: v1 appears
-    advance(1, sq["v1"])
+    _, st = advance(st, 1, sq["v1"])
     # the gap: no stimulation
-    advance(GAP, None)
-    gap_tot = advance(1, None)
+    _, st = advance(st, GAP, None)
+    gap_tot, st = advance(st, 1, None)
     gap_res.append({"seq": si, **gap_tot})
     # BRANCH: the stateless arm RESETS the substrate here; the stateful
     # arm carries it. Everything else is identical.
@@ -204,7 +209,7 @@ for si, sq in enumerate(seqs):
     rng2 = np.random.default_rng(99000 + si)
     st_stateless.rng_state = copy.deepcopy(rng2.bit_generator.state)
     # step N+2: v2 appears, on BOTH branches
-    a_stateful = advance(1, sq["v2"])
+    a_stateful, st = advance(st, 1, sq["v2"])
     # replay the same step on the reset branch
     tot_sl = {"sugar": 0, "bitter": 0, "total": 0}
     for _ in range(steps_per_als_step):
@@ -281,11 +286,70 @@ def phase_task(n_sequences: int, gap_steps: int) -> Dict[str, Any]:
     return task
 
 
+def _build_als_sandbox(work: Path) -> Dict[str, Path]:
+    """Copy the ALS's src/ and apply the PROVEN reference patch, so the
+    documented `activity_features` port is the interface exercised. The
+    real repository is never written to."""
+    import importlib.util
+    als_root = work / "als"
+    if not (als_root / "src").exists():
+        als_root.mkdir(parents=True)
+        shutil.copytree(ALS_REPO / "src", als_root / "src")
+        spec = importlib.util.spec_from_file_location(
+            "vreq", ROOT / "prototypes/verify_req_als_1.py")
+        vreq = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(vreq)
+        for rel, old_t, new_t in vreq.EDITS:
+            fp = als_root / rel
+            txt = fp.read_text(encoding="utf-8")
+            if old_t not in txt:
+                raise SystemExit(f"the patch anchor is stale in {rel}")
+            fp.write_text(txt.replace(old_t, new_t, 1), encoding="utf-8")
+    return {"als_src": als_root / "src", "als_root": als_root}
+
+
+def _run_arms_worker(phase: str, extra: List[str]) -> Dict[str, Any]:
+    work = SCRATCH / "e2_task"
+    box = _build_als_sandbox(work)
+    shutil.copy(HERE / "e2_arms_worker.py", work / "e2_arms_worker.py")
+    env = {k: v for k, v in os.environ.items()
+           if k not in ("PYTHONPATH", "PYTHONHOME")}
+    env["PYTHONPATH"] = str(box["als_src"])
+    cmd = [PY, "-u", str(work / "e2_arms_worker.py"), phase,
+           str(RESULTS), str(box["als_root"])] + extra
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=14000, env=env)
+    if r.returncode != 0:
+        print(r.stdout[-3000:])
+        print(r.stderr[-3000:])
+        raise SystemExit(f"the E2 arms worker failed in phase {phase}")
+    art = RESULTS / f"e2_{phase}_result.json"
+    if not art.exists():
+        print(r.stdout[-2000:])
+        raise SystemExit(f"the worker wrote no result file for phase {phase}")
+    return json.loads(art.read_text(encoding="utf-8"))
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument('--phase', required=True)
     ap.add_argument('--n', type=int, default=N_SEQUENCES)
     ap.add_argument('--gap', type=int, default=GAP_STEPS)
+    ap.add_argument('--arm', default=None)
+    ap.add_argument('--seed-start', type=int, default=42)
+    ap.add_argument('--seeds', type=int, default=5)
+    ap.add_argument('--epochs', type=int, default=40)
+    ap.add_argument('--restarts', type=int, default=2)
     a = ap.parse_args()
     if a.phase == 'task':
         phase_task(a.n, a.gap)
+    elif a.phase == 'run':
+        out = _run_arms_worker('run', [
+            '--arm', a.arm, '--seed-start', str(a.seed_start),
+            '--seeds', str(a.seeds), '--epochs', str(a.epochs),
+            '--restarts', str(a.restarts)])
+        print(json.dumps(out, indent=1)[:1500])
+    elif a.phase == 'merge':
+        out = _run_arms_worker('merge', [])
+        (RESULTS / "e2_merged.json").write_text(
+            json.dumps(out, indent=1), encoding="utf-8")
+        print(json.dumps(out, indent=1)[:2500])

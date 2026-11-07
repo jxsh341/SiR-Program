@@ -1541,3 +1541,131 @@ the conclusion is reached.** E0's numbers remain the frozen milestone.
   — is **E2**, and it is still untested.
 - **n = 5 seeds, one task.** E1 is an interoperability check, not a new
   scientific result.
+
+---
+
+## 24. STAGE 18 / E2 — A NULL, AND WHAT IT ESTABLISHES
+
+**Result: the hybrid's retained substrate state did NOT improve performance.**
+`hybrid_stateful` did not beat `hybrid_stateless` (the reviewer's mandatory
+control). This is reported as the null it is, with the diagnosis the
+programme's standard requires.
+
+### 24.1 The task
+
+"Delayed match": an object **v1** appears (the substrate is stimulated with
+its population); 12 blank ALS steps (600 ms); then **v2** appears (the
+substrate is stimulated again). **Label: `v1 == v2`.** Five arms,
+including the mandatory stateless control, on the real ALS through the
+documented `activity_features` port, with **sequence-level** splits and
+per-class reporting.
+
+### 24.2 The numbers
+
+| arm | held-out | above baseline |
+|---|---|---|
+| **ALS alone** | **0.7429 ± 0.1345** | **5/5** |
+| hybrid stateful | 0.6429 ± 0.1774 | 4/5 |
+| hybrid stateless | 0.6857 ± 0.1345 | 5/5 |
+| hybrid, history shuffled | 0.5143 ± 0.1706 | 2/5 |
+| hybrid, random channel | 0.5429 ± 0.1011 | 3/5 |
+
+| paired comparison | mean | CI | verdict |
+|---|---|---|---|
+| **stateful − stateless** | **−0.0429 ± 0.0793** | 0W/2L/3T | **not significant** |
+| stateful − ALS alone | −0.1000 ± 0.2313 | 0W/2L/3T | not significant |
+| stateful − shuffled | +0.1286 ± 0.1818 | 3W/0L/2T | not significant |
+| stateful − random | +0.1000 ± 0.1611 | 3W/1L/1T | not significant |
+
+### 24.3 WHY: three measured facts, not speculation
+
+**(a) The task is solvable by the ALS alone.** `als_only` reached 0.7429,
+above baseline on 5/5 seeds. The ALS's *raw* logit-level memory of the
+step-1 value at a 12-step gap measured ~0.013, and the design took that
+to mean "effectively gone". **That inference was wrong**: a *trained*
+readout exploits a small but consistent signal. The gate as designed — a
+probe on raw features — did not catch this, because the thing that
+matters is whether a TRAINED ALS can recover the label from its own
+features, and it can.
+
+**(b) The substrate's transient signature is gone by the read step.**
+Measured on the task's own sequences: after the 600 ms gap plus the
+unstimulated read step, the **sugar** residual is **0.0** in both
+populations. The stateful and stateless responses to a sugar-history
+sequence are therefore essentially identical (771.7 vs 776.5 spikes). The
+600 ms gap outlived the sugar transient, exactly as the 4000 ms stability
+measurement predicted it would at ~750 ms.
+
+**(c) The persistent signature survives but is SWAMPED by the drive.** The
+**bitter** residual survives the gap (36.7 spikes). But when v2 is also
+bitter, the drive produces ~870 spikes and the retained 36 is
+indistinguishable (870.0 stateful vs 866.9 stateless). The retained state
+is visible ONLY when v2 is the *other* population — 9 of 60 sequences
+(15%).
+
+**Net: the retained signal is usable in 15% of sequences, and the ALS's
+own memory already covers the other 85%.**
+
+### 24.4 The per-class breakdown — the review's warning, confirmed
+
+| history | stateful − stateless | verdict |
+|---|---|---|
+| sugar (transient) | −0.0545 ± 0.1010 | not significant |
+| bitter (self-sustaining) | +0.0000 ± 0.2927 | not significant |
+
+The review warned that the self-sustaining bitter population could
+dominate the aggregate and conceal a failure of the transient sugar
+pathway. It did not dominate — **both pathways contribute nothing**. For
+bitter histories the retained signal is swamped by the drive; for sugar
+histories it no longer exists.
+
+### 24.5 What this establishes
+
+1. **The substrate's retained state is NOT a general-purpose memory.** It
+   is (a) a transient that dies within ~750 ms and (b) a self-sustaining
+   state in one population that persists but is not a *timing* memory —
+   it does not encode how long ago the stimulus occurred.
+2. **There is no window, for this encoding, in which the substrate
+   remembers and the ALS does not.** Where the substrate's transient
+   pathway still works, the ALS's own memory also works. Where the ALS
+   has forgotten, the substrate's transient pathway has failed too.
+3. **The ALS's own memory is a real competitor**, not a nuisance
+   variable. Any future claim that the substrate contributes temporal
+   information must be measured against a trained ALS with access to the
+   same history, not against a raw logit-influence number.
+
+### 24.6 The interpretation, stated precisely
+
+Per the review's requirement: **12 steps establishes substantial
+attenuation of the ALS's memory, not complete forgetting** — and in this
+experiment the attenuation was not enough. The claim this experiment
+*can* support is narrow: at a 600 ms delay with this encoding, the
+substrate's retained state added nothing that the ALS's own attenuated
+memory did not already provide. It does **not** support "the Icarus
+remembers something the ALS has entirely forgotten", and it does **not**
+refute the architecture — it bounds where the architecture's advantage
+can appear.
+
+### 24.7 What a positive result would require
+
+Three changes, each measured rather than assumed:
+
+- **A gap beyond the ALS's usable memory** — which the ALS's own learning
+  sets, not the raw logit number. The ALS solved the task at 600 ms; the
+  gap would have to be longer, and the ALS's limit measured directly.
+- **An encoding whose transient pathway survives that gap.** The sugar
+  signature does not. Either a different population pair, or reading the
+  retained state at an UNSTIMULATED step (the design's E2-A variant),
+  where the persistent signature is not swamped by the drive.
+- **A task where the retained state is not redundant with the ALS's own.**
+  The cleanest version: the ALS never sees the history at all (the
+  design's "hidden history" variant), so the substrate is the only route.
+
+### 24.8 Bookkeeping
+
+60 sequences, 5 seeds × 2 restarts, sequence-level splits, per-class
+reporting on every arm, the identifiability gate measured three ways
+(v2 alone 0.5000 = baseline; the stateless channel 0.6429; the stateful
+channel 0.5000). Artefacts: `prototypes/results/e2_task.json`,
+`e2_<arm>.json` × 5, `e2_merged.json`. E0's frozen artefacts are
+unchanged; both external repositories untouched.

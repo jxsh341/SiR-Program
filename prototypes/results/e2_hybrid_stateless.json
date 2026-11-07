@@ -1,0 +1,240 @@
+{
+ "arm": "hybrid_stateless",
+ "runs": [
+  {
+   "arm": "hybrid_stateless",
+   "seed": 42,
+   "test_acc": 0.7142857142857143,
+   "val_acc": 0.6363636363636364,
+   "train_acc": 0.5428571428571428,
+   "majority": 0.5,
+   "test_class_counts": [
+    7,
+    7
+   ],
+   "above_baseline": true,
+   "restarts_above_baseline": 2,
+   "n_train": 35,
+   "n_val": 11,
+   "n_test": 14,
+   "per_class": {
+    "history_sugar": {
+     "acc": 1.0,
+     "n": 10
+    },
+    "history_bitter": {
+     "acc": 0.0,
+     "n": 4
+    },
+    "label_same": {
+     "acc": 0.7142857142857143,
+     "n": 7
+    },
+    "label_different": {
+     "acc": 0.7142857142857143,
+     "n": 7
+    }
+   },
+   "restarts": [
+    {
+     "train_acc": 0.5428571428571428,
+     "val_acc": 0.6363636363636364,
+     "test_acc": 0.7142857142857143
+    },
+    {
+     "train_acc": 0.5428571428571428,
+     "val_acc": 0.6363636363636364,
+     "test_acc": 0.7142857142857143
+    }
+   ]
+  },
+  {
+   "arm": "hybrid_stateless",
+   "seed": 43,
+   "test_acc": 0.5714285714285714,
+   "val_acc": 0.7272727272727273,
+   "train_acc": 0.5142857142857142,
+   "majority": 0.5,
+   "test_class_counts": [
+    7,
+    7
+   ],
+   "above_baseline": true,
+   "restarts_above_baseline": 1,
+   "n_train": 35,
+   "n_val": 11,
+   "n_test": 14,
+   "per_class": {
+    "history_sugar": {
+     "acc": 0.6363636363636364,
+     "n": 11
+    },
+    "history_bitter": {
+     "acc": 0.3333333333333333,
+     "n": 3
+    },
+    "label_same": {
+     "acc": 1.0,
+     "n": 7
+    },
+    "label_different": {
+     "acc": 0.14285714285714285,
+     "n": 7
+    }
+   },
+   "restarts": [
+    {
+     "train_acc": 0.5428571428571428,
+     "val_acc": 0.5454545454545454,
+     "test_acc": 0.5
+    },
+    {
+     "train_acc": 0.5142857142857142,
+     "val_acc": 0.7272727272727273,
+     "test_acc": 0.5714285714285714
+    }
+   ]
+  },
+  {
+   "arm": "hybrid_stateless",
+   "seed": 44,
+   "test_acc": 0.7857142857142857,
+   "val_acc": 0.6363636363636364,
+   "train_acc": 0.5142857142857142,
+   "majority": 0.5,
+   "test_class_counts": [
+    7,
+    7
+   ],
+   "above_baseline": true,
+   "restarts_above_baseline": 1,
+   "n_train": 35,
+   "n_val": 11,
+   "n_test": 14,
+   "per_class": {
+    "history_sugar": {
+     "acc": 1.0,
+     "n": 11
+    },
+    "history_bitter": {
+     "acc": 0.0,
+     "n": 3
+    },
+    "label_same": {
+     "acc": 0.5714285714285714,
+     "n": 7
+    },
+    "label_different": {
+     "acc": 1.0,
+     "n": 7
+    }
+   },
+   "restarts": [
+    {
+     "train_acc": 0.5142857142857142,
+     "val_acc": 0.6363636363636364,
+     "test_acc": 0.7857142857142857
+    },
+    {
+     "train_acc": 0.5428571428571428,
+     "val_acc": 0.5454545454545454,
+     "test_acc": 0.5
+    }
+   ]
+  },
+  {
+   "arm": "hybrid_stateless",
+   "seed": 45,
+   "test_acc": 0.5714285714285714,
+   "val_acc": 0.6363636363636364,
+   "train_acc": 0.6,
+   "majority": 0.5,
+   "test_class_counts": [
+    7,
+    7
+   ],
+   "above_baseline": true,
+   "restarts_above_baseline": 1,
+   "n_train": 35,
+   "n_val": 11,
+   "n_test": 14,
+   "per_class": {
+    "history_sugar": {
+     "acc": 1.0,
+     "n": 8
+    },
+    "history_bitter": {
+     "acc": 0.0,
+     "n": 6
+    },
+    "label_same": {
+     "acc": 0.5714285714285714,
+     "n": 7
+    },
+    "label_different": {
+     "acc": 0.5714285714285714,
+     "n": 7
+    }
+   },
+   "restarts": [
+    {
+     "train_acc": 0.6,
+     "val_acc": 0.6363636363636364,
+     "test_acc": 0.5714285714285714
+    },
+    {
+     "train_acc": 0.5714285714285714,
+     "val_acc": 0.6363636363636364,
+     "test_acc": 0.5
+    }
+   ]
+  },
+  {
+   "arm": "hybrid_stateless",
+   "seed": 46,
+   "test_acc": 0.7857142857142857,
+   "val_acc": 0.6363636363636364,
+   "train_acc": 0.5142857142857142,
+   "majority": 0.5,
+   "test_class_counts": [
+    7,
+    7
+   ],
+   "above_baseline": true,
+   "restarts_above_baseline": 2,
+   "n_train": 35,
+   "n_val": 11,
+   "n_test": 14,
+   "per_class": {
+    "history_sugar": {
+     "acc": 1.0,
+     "n": 11
+    },
+    "history_bitter": {
+     "acc": 0.0,
+     "n": 3
+    },
+    "label_same": {
+     "acc": 0.8571428571428571,
+     "n": 7
+    },
+    "label_different": {
+     "acc": 0.7142857142857143,
+     "n": 7
+    }
+   },
+   "restarts": [
+    {
+     "train_acc": 0.5142857142857142,
+     "val_acc": 0.6363636363636364,
+     "test_acc": 0.7857142857142857
+    },
+    {
+     "train_acc": 0.5142857142857142,
+     "val_acc": 0.6363636363636364,
+     "test_acc": 0.7857142857142857
+    }
+   ]
+  }
+ ]
+}
