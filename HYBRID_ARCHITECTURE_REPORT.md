@@ -1455,3 +1455,89 @@ training loop does not pay it repeatedly. A fully coupled variant — the
 Icarus re-run every epoch — costs `samples × epochs × 7.3 s`, which is why
 E0 is the cached design and why a longer trial would be the first thing to
 optimise.
+
+---
+
+## 23. STAGE 17 / E1 — THE SAME EXPERIMENT THROUGH THE DOCUMENTED ROUTES
+
+E0 used two **interim** routes, because the documented ones did not exist
+when it was written. E1 runs the *same* experiment through the
+**documented** routes and asks whether the conclusion holds.
+
+| | E0 (interim) | E1 (documented) |
+|---|---|---|
+| Icarus → ALS | the response in a reserved node-feature column | the ALS's `GraphData.activity_features` port (**REQ-ALS-1**) |
+| ALS → Icarus | one whole trial per ALS step | the Icarus driven in **50 ms bins with the state carried** (**REQ-ICA-1**) |
+
+Both are exercised as the *documenting* teams define them: the worker uses
+the ALS's own `GraphData` and the ALS's own `build_model` with
+`gnn.activity_dim`, and the Icarus's own `lif_stateful.step_lif`. Not
+through the prototype's adapter — that would test the adapter rather than
+the port.
+
+**A SANDBOX, NOT A MODIFICATION.** The script copies the ALS's `src/` and
+the Icarus's `fly/` into the scratch directory, applies the two proven
+reference implementations there, and runs everything as a subprocess.
+Neither external repository was written to.
+
+### 23.1 The Icarus route is the same substrate
+
+All 120 responses were recomputed through the bin-wise route — 2000 steps
+of 0.1 ms in 4 bins of 500 steps, the state carried across every
+boundary — and compared against E0's cached whole-trial responses.
+
+**Every response is bit-identical** (max absolute difference **0.000e+00**).
+
+This is a stronger claim than the earlier 600-neuron probe, because it is
+now measured on the **real 40,290-neuron substrate** over the **whole
+120-sample task**, and it re-confirms that the state carried across a bin
+boundary (membrane, conductance, refractory history, the pending-kick
+ring buffer, and the RNG state) is exactly what the whole-trial route
+keeps internal.
+
+A separate direct diagnostic on the full substrate — the original
+`simulate_lif` against `step_lif`, one 200 ms trial — gave 9641 spikes
+both ways, `v_final` maximum absolute difference **0.0**, and **zero**
+neurons differing in spike count.
+
+### 23.2 The result through the documented routes
+
+Held-out protocol, stratified split, checkpoint on validation, test once,
+5 seeds × 2 restarts. The baseline is the majority-class rate of the
+exact test split: **0.6923**, not 0.5.
+
+| arm | E0 (interim) | **E1 (documented)** | above baseline |
+|---|---|---|---|
+| ALS alone | 0.6308 ± 0.1099 | 0.6077 ± 0.0919 | 0/5 |
+| **hybrid** | 0.9846 ± 0.0427 | **1.0000 ± 0.0000** | **5/5** |
+| response shuffled | 0.6231 ± 0.1449 | 0.6154 ± 0.1218 | 0/5 |
+| random channel | 0.6462 ± 0.0623 | 0.6462 ± 0.0785 | 0/5 |
+
+| paired comparison | E0 | **E1** | same sign | same significance |
+|---|---|---|---|---|
+| hybrid − ALS alone | +0.3538 ± 0.0919 | **+0.3923 ± 0.0919** | yes | yes |
+| hybrid − shuffled | +0.3615 ± 0.1150 | **+0.3846 ± 0.1218** | yes | yes |
+| hybrid − random | +0.3385 ± 0.0785 | **+0.3538 ± 0.0785** | yes | yes |
+| ALS alone − shuffled | +0.0077 ± 0.0708 | −0.0077 ± 0.1409 | — | both n.s. |
+
+**The conclusion holds.** Every headline comparison keeps its sign and its
+significance, and the controls remain statistically indistinguishable from
+one another. Through the documented routes the hybrid reaches **1.0000**
+on every seed — a perfect score on the held-out split.
+
+**E1 does not change E0's conclusion; it changes the mechanism by which
+the conclusion is reached.** E0's numbers remain the frozen milestone.
+
+### 23.3 What E1 does not establish
+
+- **The reference implementations are not adopted.** They are proven and
+  handed over; the ALS and Icarus development agents own the decision to
+  adopt them. Until then, the production adapter still uses the interim
+  routes.
+- **The Icarus route being equivalent is not the same as the memory
+  horizon being usable.** Equivalence says the bin-wise route is the same
+  substrate. Whether the substrate's horizon can be *addressed* at the
+  partner's clock rate — and whether the long-horizon mechanism transfers
+  — is **E2**, and it is still untested.
+- **n = 5 seeds, one task.** E1 is an interoperability check, not a new
+  scientific result.

@@ -50,6 +50,8 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List
 
+import numpy as np
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 RESULTS = ROOT / "prototypes/results"
@@ -107,13 +109,20 @@ def run_worker(box: Dict[str, Path], phase: str,
         print(r.stdout[-4000:])
         print(r.stderr[-4000:])
         raise SystemExit(f"the E1 worker failed in phase {phase}")
-    lines = [ln for ln in r.stdout.strip().splitlines() if ln.strip()]
-    return json.loads(lines[-1]) if lines else {}
+    # The worker writes its result to a FILE; stdout is only a marker.
+    # (Parsing stdout fails whenever the payload exceeds the worker's
+    # printed slice, which truncates the JSON into something invalid.)
+    art = RESULTS / f"e1_{phase}_result.json"
+    if not art.exists():
+        print(r.stdout[-2000:])
+        raise SystemExit(f"the E1 worker wrote no result file for phase {phase}")
+    return json.loads(art.read_text(encoding="utf-8"))
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument('--phase', choices=('task', 'run', 'merge'), required=True)
+    ap.add_argument('--limit', type=int, default=0)
     ap.add_argument('--arm', default=None)
     ap.add_argument('--seed-start', type=int, default=42)
     ap.add_argument('--seeds', type=int, default=5)
@@ -126,10 +135,28 @@ def main() -> None:
     print(f"sandbox: {box['work']}")
 
     if args.phase == 'task':
-        out = run_worker(box, 'task', [])
-        print(json.dumps(out, indent=1))
+        extra = ['--limit', str(args.limit)] if args.limit else []
+        run_worker(box, 'task', extra)
+        # The worker's stdout is a TRUNCATED JSON blob for this phase (the
+        # artefact carries 120 responses), so the ARTEFACT is the source of
+        # truth - not the console output.
+        art = RESULTS / "e1_icarus_bins.json"
+        out = json.loads(art.read_text(encoding="utf-8"))
+        report = {k: v for k, v in out.items() if k != "responses"}
+        cached = np.asarray(
+            json.loads((RESULTS / "e0_task.json").read_text(encoding="utf-8"))
+            ["icarus"]["responses"], dtype=float)
+        new = np.asarray(out["responses"], dtype=float)
+        n = new.shape[0]
+        idx = out.get("orig_index") or list(range(n))
+        report["compared_against_indices"] = idx
+        report["responses_identical_to_e0_whole_trial_route"] = bool(
+            np.array_equal(cached[idx], new))
+        report["max_abs_difference"] = float(np.max(np.abs(cached[idx] - new)))
+        report["n_samples"] = int(n)
+        print(json.dumps(report, indent=1))
         (RESULTS / "e1_route_equivalence.json").write_text(
-            json.dumps(out, indent=1), encoding="utf-8")
+            json.dumps(report, indent=1), encoding="utf-8")
         return
 
     if args.phase == 'run':

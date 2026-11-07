@@ -1,0 +1,334 @@
+{
+ "summary": {
+  "als_only": {
+   "held_out_mean": 0.6076923076923076,
+   "held_out_ci95": 0.09186109184999924,
+   "train_mean": 0.8056338028169014,
+   "majority_mean": 0.6923076923076923,
+   "n_seeds": 5,
+   "seeds_above_baseline": 0,
+   "per_seed": {
+    "42": 0.6923076923076923,
+    "43": 0.6538461538461539,
+    "44": 0.5769230769230769,
+    "45": 0.6153846153846154,
+    "46": 0.5
+   }
+  },
+  "hybrid": {
+   "held_out_mean": 1.0,
+   "held_out_ci95": 0.0,
+   "train_mean": 1.0,
+   "majority_mean": 0.6923076923076923,
+   "n_seeds": 5,
+   "seeds_above_baseline": 5,
+   "per_seed": {
+    "42": 1.0,
+    "43": 1.0,
+    "44": 1.0,
+    "45": 1.0,
+    "46": 1.0
+   }
+  },
+  "hybrid_shuffled": {
+   "held_out_mean": 0.6153846153846155,
+   "held_out_ci95": 0.12175517223397363,
+   "train_mean": 0.7943661971830986,
+   "majority_mean": 0.6923076923076923,
+   "n_seeds": 5,
+   "seeds_above_baseline": 0,
+   "per_seed": {
+    "42": 0.6923076923076923,
+    "43": 0.6538461538461539,
+    "44": 0.46153846153846156,
+    "45": 0.5769230769230769,
+    "46": 0.6923076923076923
+   }
+  },
+  "hybrid_random": {
+   "held_out_mean": 0.6461538461538462,
+   "held_out_ci95": 0.07847162084518336,
+   "train_mean": 0.8169014084507042,
+   "majority_mean": 0.6923076923076923,
+   "n_seeds": 5,
+   "seeds_above_baseline": 0,
+   "per_seed": {
+    "42": 0.6923076923076923,
+    "43": 0.5769230769230769,
+    "44": 0.6923076923076923,
+    "45": 0.5769230769230769,
+    "46": 0.6923076923076923
+   }
+  }
+ },
+ "paired": {
+  "als_only - hybrid": {
+   "mean": -0.39230769230769236,
+   "ci95": 0.09186109184999924,
+   "n": 5,
+   "wins": 0,
+   "losses": 5,
+   "ties": 0,
+   "excludes_zero": true,
+   "verdict": "SIGNIFICANT",
+   "diffs": [
+    -0.3076923076923077,
+    -0.34615384615384615,
+    -0.42307692307692313,
+    -0.3846153846153846,
+    -0.5
+   ]
+  },
+  "als_only - hybrid_shuffled": {
+   "mean": -0.0076923076923076875,
+   "ci95": 0.14086087031142788,
+   "n": 5,
+   "wins": 2,
+   "losses": 1,
+   "ties": 2,
+   "excludes_zero": false,
+   "verdict": "not significant (CI spans zero)",
+   "diffs": [
+    0.0,
+    0.0,
+    0.11538461538461531,
+    0.03846153846153855,
+    -0.1923076923076923
+   ]
+  },
+  "als_only - hybrid_random": {
+   "mean": -0.038461538461538436,
+   "ci95": 0.13923236621321985,
+   "n": 5,
+   "wins": 2,
+   "losses": 2,
+   "ties": 1,
+   "excludes_zero": false,
+   "verdict": "not significant (CI spans zero)",
+   "diffs": [
+    0.0,
+    0.07692307692307698,
+    -0.11538461538461542,
+    0.03846153846153855,
+    -0.1923076923076923
+   ]
+  },
+  "hybrid - als_only": {
+   "mean": 0.39230769230769236,
+   "ci95": 0.09186109184999924,
+   "n": 5,
+   "wins": 5,
+   "losses": 0,
+   "ties": 0,
+   "excludes_zero": true,
+   "verdict": "SIGNIFICANT",
+   "diffs": [
+    0.3076923076923077,
+    0.34615384615384615,
+    0.42307692307692313,
+    0.3846153846153846,
+    0.5
+   ]
+  },
+  "hybrid - hybrid_shuffled": {
+   "mean": 0.38461538461538464,
+   "ci95": 0.12175517223397363,
+   "n": 5,
+   "wins": 5,
+   "losses": 0,
+   "ties": 0,
+   "excludes_zero": true,
+   "verdict": "SIGNIFICANT",
+   "diffs": [
+    0.3076923076923077,
+    0.34615384615384615,
+    0.5384615384615384,
+    0.42307692307692313,
+    0.3076923076923077
+   ]
+  },
+  "hybrid - hybrid_random": {
+   "mean": 0.35384615384615387,
+   "ci95": 0.07847162084518336,
+   "n": 5,
+   "wins": 5,
+   "losses": 0,
+   "ties": 0,
+   "excludes_zero": true,
+   "verdict": "SIGNIFICANT",
+   "diffs": [
+    0.3076923076923077,
+    0.42307692307692313,
+    0.3076923076923077,
+    0.42307692307692313,
+    0.3076923076923077
+   ]
+  },
+  "hybrid_shuffled - als_only": {
+   "mean": 0.0076923076923076875,
+   "ci95": 0.14086087031142788,
+   "n": 5,
+   "wins": 1,
+   "losses": 2,
+   "ties": 2,
+   "excludes_zero": false,
+   "verdict": "not significant (CI spans zero)",
+   "diffs": [
+    0.0,
+    0.0,
+    -0.11538461538461531,
+    -0.03846153846153855,
+    0.1923076923076923
+   ]
+  },
+  "hybrid_shuffled - hybrid": {
+   "mean": -0.38461538461538464,
+   "ci95": 0.12175517223397363,
+   "n": 5,
+   "wins": 0,
+   "losses": 5,
+   "ties": 0,
+   "excludes_zero": true,
+   "verdict": "SIGNIFICANT",
+   "diffs": [
+    -0.3076923076923077,
+    -0.34615384615384615,
+    -0.5384615384615384,
+    -0.42307692307692313,
+    -0.3076923076923077
+   ]
+  },
+  "hybrid_shuffled - hybrid_random": {
+   "mean": -0.03076923076923075,
+   "ci95": 0.14485205294987988,
+   "n": 5,
+   "wins": 1,
+   "losses": 1,
+   "ties": 3,
+   "excludes_zero": false,
+   "verdict": "not significant (CI spans zero)",
+   "diffs": [
+    0.0,
+    0.07692307692307698,
+    -0.23076923076923073,
+    0.0,
+    0.0
+   ]
+  },
+  "hybrid_random - als_only": {
+   "mean": 0.038461538461538436,
+   "ci95": 0.13923236621321985,
+   "n": 5,
+   "wins": 2,
+   "losses": 2,
+   "ties": 1,
+   "excludes_zero": false,
+   "verdict": "not significant (CI spans zero)",
+   "diffs": [
+    0.0,
+    -0.07692307692307698,
+    0.11538461538461542,
+    -0.03846153846153855,
+    0.1923076923076923
+   ]
+  },
+  "hybrid_random - hybrid": {
+   "mean": -0.35384615384615387,
+   "ci95": 0.07847162084518336,
+   "n": 5,
+   "wins": 0,
+   "losses": 5,
+   "ties": 0,
+   "excludes_zero": true,
+   "verdict": "SIGNIFICANT",
+   "diffs": [
+    -0.3076923076923077,
+    -0.42307692307692313,
+    -0.3076923076923077,
+    -0.42307692307692313,
+    -0.3076923076923077
+   ]
+  },
+  "hybrid_random - hybrid_shuffled": {
+   "mean": 0.03076923076923075,
+   "ci95": 0.14485205294987988,
+   "n": 5,
+   "wins": 1,
+   "losses": 1,
+   "ties": 3,
+   "excludes_zero": false,
+   "verdict": "not significant (CI spans zero)",
+   "diffs": [
+    0.0,
+    -0.07692307692307698,
+    0.23076923076923073,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "comparison_with_e0": {
+  "als_only": {
+   "e0_held_out": 0.6307692307692306,
+   "e1_held_out": 0.6076923076923076,
+   "difference": -0.023076923076922995,
+   "e0_seeds_above": 1,
+   "e1_seeds_above": 0
+  },
+  "hybrid": {
+   "e0_held_out": 0.9846153846153847,
+   "e1_held_out": 1.0,
+   "difference": 0.01538461538461533,
+   "e0_seeds_above": 5,
+   "e1_seeds_above": 5
+  },
+  "hybrid_shuffled": {
+   "e0_held_out": 0.6230769230769231,
+   "e1_held_out": 0.6153846153846155,
+   "difference": -0.007692307692307554,
+   "e0_seeds_above": 1,
+   "e1_seeds_above": 0
+  },
+  "hybrid_random": {
+   "e0_held_out": 0.6461538461538462,
+   "e1_held_out": 0.6461538461538462,
+   "difference": 0.0,
+   "e0_seeds_above": 0,
+   "e1_seeds_above": 0
+  }
+ },
+ "headline_comparison": {
+  "hybrid - als_only": {
+   "e0_mean": 0.3538461538461539,
+   "e0_ci95": 0.09186109184999923,
+   "e0_verdict": "SIGNIFICANT",
+   "e1_mean": 0.39230769230769236,
+   "e1_ci95": 0.09186109184999924,
+   "e1_verdict": "SIGNIFICANT",
+   "same_sign": true,
+   "same_significance": true
+  },
+  "hybrid - hybrid_shuffled": {
+   "e0_mean": 0.3615384615384616,
+   "e0_ci95": 0.1150124189957847,
+   "e0_verdict": "SIGNIFICANT",
+   "e1_mean": 0.38461538461538464,
+   "e1_ci95": 0.12175517223397363,
+   "e1_verdict": "SIGNIFICANT",
+   "same_sign": true,
+   "same_significance": true
+  },
+  "hybrid - hybrid_random": {
+   "e0_mean": 0.3384615384615385,
+   "e0_ci95": 0.07847162084518332,
+   "e0_verdict": "SIGNIFICANT",
+   "e1_mean": 0.35384615384615387,
+   "e1_ci95": 0.07847162084518336,
+   "e1_verdict": "SIGNIFICANT",
+   "same_sign": true,
+   "same_significance": true
+  }
+ },
+ "route": "the Icarus driven in bins with the state carried (REQ-ICA-1) and the activity delivered through the ALS's documented activity_features port (REQ-ALS-1)",
+ "conclusion_holds": true
+}

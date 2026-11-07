@@ -39,6 +39,7 @@ N_NODES = 4
 N_FEATURES = 8
 ACTIVITY_DIM = 1
 EDGES = [[0, 1, 2, 1, 2], [1, 2, 3, 3, 3]]
+RATE_HZ = 1000.0     # the rate E0's quantiser actually delivered
 STIM = {"sugar_only": {"sugar": True, "bitter": False},
         "bitter_only": {"sugar": False, "bitter": True},
         "both": {"sugar": True, "bitter": True}}
@@ -83,7 +84,7 @@ def ci95(values):
 # Phase: task - the Icarus route
 # ---------------------------------------------------------------------------
 
-def phase_task() -> Dict[str, Any]:
+def phase_task(limit: int = 0) -> Dict[str, Any]:
     from scipy import sparse
     from fly.dynamics.lif import LIFParams
     from fly.dynamics.lif_stateful import initial_state, step_lif
@@ -113,24 +114,63 @@ def phase_task() -> Dict[str, Any]:
     mn9_idx = idx_of.get(10331)
     pop_cols = {k: [idx_of[b] for b in v] for k, v in pops.items()}
 
+    # The ORIGINAL sample index of every sample. The trial seed is
+    # derived from it, so a subset MUST carry the original index - using
+    # the position in a truncated list silently re-seeds the samples and
+    # compares different trials. (This was caught by a subset check whose
+    # only matching samples were exactly those whose original index
+    # happened to equal their position.)
+    orig_index = list(range(len(states)))
+    if limit:
+        by_state: Dict[str, List[int]] = {}
+        for i, st_name in enumerate(states):
+            by_state.setdefault(st_name, []).append(i)
+        picked: List[int] = []
+        k = 0
+        while len(picked) < limit:
+            added = False
+            for st_name in ("sugar_only", "bitter_only", "both"):
+                if k < len(by_state.get(st_name, [])) and len(picked) < limit:
+                    picked.append(by_state[st_name][k]); added = True
+            if not added:
+                break
+            k += 1
+        states = [states[i] for i in picked]
+        orig_index = picked
+        n = len(states)
+
     responses = np.zeros((n, 4), dtype=float)
     mn9_hz = np.zeros(n, dtype=float)
     t0 = time.time()
     for i, state_name in enumerate(states):
         st = initial_state(ids, params)
-        rng = np.random.default_rng(42 * 100003 + i)
+        rng = np.random.default_rng(42 * 100003 + orig_index[i])
         st.rng_state = copy.deepcopy(rng.bit_generator.state)
         want = STIM[state_name]
-        stim1 = pops["sugar"] if want["sugar"] else None
+        # THE SLOT MAPPING IS PART OF THE PROTOCOL. E0 drove the sugar
+        # population through slot 2 (stimulated2 / r_poisson2_Hz) and the
+        # bitter population through slot 3 (stimulated3 /
+        # r_poisson3_Hz), with cue on slot 1. Using slot 1 for sugar is a
+        # DIFFERENT stimulation and produces a different response - which
+        # is exactly what the first comparison caught.
+        stim1 = None
+        stim2 = pops["sugar"] if want["sugar"] else None
         stim3 = pops["bitter"] if want["bitter"] else None
-        r3 = params.r_poisson_Hz if stim3 else None
+        # THE RATE MUST MATCH E0's DELIVERED RATE, not the default.
+        # E0 drove the populations at drive 4.0, which
+        # PopulationRateQuantiser maps to 4.0 * 250 Hz/drive = 1000 Hz
+        # (clamped at max_hz=1000). Using params.r_poisson_Hz (150) is a
+        # SIX-TIME-WEAKER stimulation and a different experiment.
+        r2 = RATE_HZ if stim2 else None
+        r3 = RATE_HZ if stim3 else None
         tot = {"cue": 0, "sugar": 0, "bitter": 0}
         mn9_spikes = 0
         n_bins = 0
         for step in range(n_steps):
             sp, st = step_lif(M, ids, params, st,
-                              stimulated=stim1, stimulated3=stim3,
-                              r_poisson3_Hz=r3)
+                              stimulated=stim1, stimulated2=stim2,
+                              r_poisson2_Hz=r2,
+                              stimulated3=stim3, r_poisson3_Hz=r3)
             if sp.any():
                 for name in tot:
                     if pop_cols[name]:
@@ -145,7 +185,11 @@ def phase_task() -> Dict[str, Any]:
         responses[i, 3] = mn9_spikes
         mn9_hz[i] = mn9_spikes / (TRIAL_MS / 1000.0)
 
-    cached = np.asarray(task["icarus"]["responses"], dtype=float)
+    cached_all = np.asarray(task["icarus"]["responses"], dtype=float)
+    # Compare against the ORIGINAL sample indices. With a subset, the
+    # responses are for `orig_index`, not for the first n rows - and the
+    # trial seed is derived from the original index too.
+    cached = cached_all[orig_index]
     same = bool(np.array_equal(cached, responses))
     out = {
         'route': 'stateful, bin-wise (lif_stateful.step_lif)',
@@ -154,6 +198,8 @@ def phase_task() -> Dict[str, Any]:
         'seconds': round(time.time() - t0, 2),
         'responses_identical_to_e0_whole_trial_route': same,
         'max_abs_difference': float(np.max(np.abs(cached - responses))),
+        'limit': limit,
+        'orig_index': orig_index,
         'note': ('The whole-trial route and the bin-wise route must be the '
                  'SAME substrate. All 120 responses are recomputed through '
                  "the stateful route and compared with E0's cached ones."),
@@ -408,7 +454,10 @@ def phase_merge() -> Dict[str, Any]:
 def main() -> None:
     phase = sys.argv[1]
     if phase == "task":
-        out = phase_task()
+        limit = 0
+        if "--limit" in sys.argv:
+            limit = int(sys.argv[sys.argv.index("--limit") + 1])
+        out = phase_task(limit)
     elif phase == "run":
         ap = argparse.ArgumentParser()
         ap.add_argument("--arm", required=True)
@@ -424,7 +473,14 @@ def main() -> None:
         out = phase_merge()
     else:
         raise SystemExit(f"unknown phase {phase!r}")
-    print(json.dumps(out, default=str)[-4000:])
+    # The result is written to a FILE, not just printed: the payload can
+    # exceed 4000 characters, and a truncated JSON blob on stdout is not
+    # parseable. The file is the source of truth.
+    (RESULTS / f"e1_{phase}_result.json").write_text(
+        json.dumps(out, indent=1, default=str), encoding="utf-8")
+    print(json.dumps({"phase": phase, "written":
+                      str(RESULTS / f"e1_{phase}_result.json"),
+                      "keys": sorted(out.keys()) if isinstance(out, dict) else None}))
 
 
 if __name__ == "__main__":
