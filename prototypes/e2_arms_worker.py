@@ -105,9 +105,23 @@ VARIANT = "B"   # overridden by --variant
 def _gap_residual(task):
     """The substrate's residual at the READ step - the step where the
     substrate is NOT being driven, so the retained state is not swamped
-    by a concurrent stimulus. This is E2-A's channel."""
+    by a concurrent stimulus. This is E2-A's channel.
+
+    Two formats:
+      E2   - "gap_residuals": one read per sequence.
+      E2-R - "reads": a residual read at EACH delay point along the same
+             gap, keyed by the delay in ms. `delay_point_ms` selects
+             which one the arm sees, so the delay curve and the
+             delay-transfer test come from ONE substrate run.
+    """
+    sub = task["substrate"]
+    if "reads" in sub:
+        delay = str(task.get("delay_point_ms", 600))
+        rows = sub["reads"]
+        return np.array([[r[delay]["sugar"], r[delay]["bitter"]]
+                         for r in rows], dtype=float)
     return np.array([[g["sugar"], g["bitter"]]
-                     for g in task["substrate"]["gap_residuals"]], dtype=float)
+                     for g in sub["gap_residuals"]], dtype=float)
 
 
 def _drive_response(task, which):
@@ -148,7 +162,8 @@ def build_channel(arm, task, seed):
     raise ValueError(f"unknown arm {arm!r}")
 
 
-def run_arm(arm, task, seed, epochs, restarts, batch_size=8):
+def run_arm(arm, task, seed, epochs, restarts, batch_size=8,
+             return_model=False):
     from artificial_system.data.schema import GraphData
     from artificial_system.models.gnn_ssm import build_model
 
@@ -258,6 +273,9 @@ def run_arm(arm, task, seed, epochs, restarts, batch_size=8):
             best = {"val_acc": best_val, "test_acc": test_acc,
                     "train_acc": train_acc, "per_sequence": per}
 
+    if return_model:
+        return model, best
+
     # ---- PER-CLASS reporting (the review's requirement 5) ----
     per = best["per_sequence"]
     def cls_acc(pred):
@@ -306,6 +324,108 @@ def phase_run(arm, seed_start, seeds, epochs, restarts):
     (RESULTS / f"e2_{arm}.json").write_text(
         json.dumps({"arm": arm, "runs": runs}, indent=1), encoding="utf-8")
     return {"arm": arm, "runs": runs}
+
+
+def phase_transfer(source_file, delay, targets):
+    from artificial_system.data.schema import GraphData
+    from artificial_system.models.gnn_ssm import build_model
+
+    """TRAIN ONCE, EVALUATE ELSEWHERE.
+
+    The review's test 5: "does the learned conjunction transfer to a
+    different stimulus configuration WITHOUT retraining the entire
+    hybrid?" The model is trained on the source task at one delay and
+    then evaluated on the target tasks/deltas, with the weights frozen.
+    """
+    src = json.loads((RESULTS / source_file).read_text(encoding="utf-8"))
+    src["variant"] = "A"
+    src["delay_point_ms"] = delay
+    model, best = run_arm("hybrid_stateful", src, 42, 40, 2,
+                          return_model=True)
+    results = {"source": source_file, "delay_point_ms": delay,
+               "source_test_acc": best["test_acc"], "targets": {}}
+    for tgt_file, tgt_delay in targets:
+        tgt = json.loads((RESULTS / tgt_file).read_text(encoding="utf-8"))
+        tgt["variant"] = "A"
+        tgt["delay_point_ms"] = tgt_delay
+        acc, per = _evaluate_with(model, tgt)
+        results["targets"][f"{tgt_file}@{tgt_delay}ms"] = {
+            "held_out_acc": acc,
+            "n_test": len(per),
+            "per_class": _per_class(per, tgt)}
+    (RESULTS / "e2r_transfer_result.json").write_text(
+        json.dumps(results, indent=1), encoding="utf-8")
+    return results
+
+
+def _evaluate_with(model, task):
+    """Evaluate a FROZEN model on a task, no retraining."""
+    labels = np.asarray(task["labels"])
+    seqs = task["sequences"]
+    channel = build_channel("hybrid_stateful", task, 42).astype(np.float32)
+    tr, va, te = stratified_split(list(range(task["n_sequences"])), labels, seed=42)
+    mu = channel[tr].mean(axis=0)
+    sd = channel[tr].std(axis=0) + 1e-9
+    channel = (channel - mu) / sd
+    POP = {"sugar": 0, "bitter": 1}
+    variant = "A"
+
+    def features(seq_idx, step):
+        B = len(seq_idx)
+        f = np.zeros((B, N_NODES, N_FEATURES), dtype=np.float32)
+        if step == SEQ_STEPS - 1:
+            for k, si in enumerate(seq_idx):
+                f[k, POP[seqs[si]["v2"]], 0] = 1.0
+        return f
+
+    def graph(seq_idx, step, with_activity):
+        B = len(seq_idx)
+        nf = torch.tensor(features(seq_idx, step))
+        offs = np.arange(B)[:, None] * N_NODES
+        e = np.array([[0], [1]])
+        src = (e[0][None, :] + offs).reshape(-1)
+        dst = (e[1][None, :] + offs).reshape(-1)
+        edge_index = torch.tensor(np.stack([src, dst]), dtype=torch.long)
+        batch = torch.tensor(np.repeat(np.arange(B), N_NODES), dtype=torch.long)
+        g = GraphData(node_features=nf.reshape(B * N_NODES, N_FEATURES),
+                      edge_index=edge_index, batch=batch, num_graphs=B)
+        if with_activity:
+            act = np.zeros((B, N_NODES, ACTIVITY_DIM), dtype=np.float32)
+            for k, si in enumerate(seq_idx):
+                act[k, :, :] = channel[si]
+            g.activity_features = torch.tensor(act.reshape(B * N_NODES, ACTIVITY_DIM))
+        return g
+
+    correct, per = 0, {}
+    with torch.no_grad():
+        for s in range(0, len(te), 16):
+            chunk = list(te[s:s + 16])
+            state = model.initial_state(len(chunk))
+            for step in range(SEQ_STEPS):
+                lg, state, _ = model.step(
+                    graph(chunk, step, with_activity=(step == SEQ_STEPS - 1)),
+                    state)
+            pred = lg.argmax(-1).tolist()
+            for k, si in enumerate(chunk):
+                ok = int(pred[k] == int(labels[si]))
+                correct += ok
+                per[si] = (ok, seqs[si]["v1"], int(labels[si]))
+    return correct / max(len(te), 1), per
+
+
+def _per_class(per, task):
+    te = list(per.keys())
+    def acc(pred):
+        rows = [per[si] for si in te if pred(per[si])]
+        return (float(np.mean([r[0] for r in rows])) if rows else None, len(rows))
+    out = {}
+    for key, p in (("history_sugar", lambda r: r[1] == "sugar"),
+                   ("history_bitter", lambda r: r[1] == "bitter"),
+                   ("label_same", lambda r: r[2] == 1),
+                   ("label_different", lambda r: r[2] == 0)):
+        a, n = acc(p)
+        out[key] = {"acc": a, "n": n}
+    return out
 
 
 def phase_merge():
@@ -440,6 +560,18 @@ def main():
         out = phase_run(a.arm, a.seed_start, a.seeds, a.epochs, a.restarts)
     elif phase == "merge":
         out = phase_merge()
+    elif phase == "transfer":
+        ap = argparse.ArgumentParser()
+        ap.add_argument("--source", required=True)
+        ap.add_argument("--delay", type=int, default=600)
+        ap.add_argument("--targets", required=True,
+                        help="comma-separated taskfile:delay pairs")
+        a = ap.parse_args(sys.argv[4:])
+        tgts = []
+        for item in a.targets.split(","):
+            tf, _, dl = item.partition(":")
+            tgts.append((tf, int(dl)))
+        out = phase_transfer(a.source, a.delay, tgts)
     else:
         raise SystemExit(f"unknown phase {phase!r}")
     (RESULTS / f"e2_{phase}_result.json").write_text(
