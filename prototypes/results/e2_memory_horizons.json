@@ -1,0 +1,314 @@
+{
+ "probe": "e2_memory_horizons",
+ "substrate": {
+  "p1b_carry_encodes_history": [
+   {
+    "gap_ms": 2,
+    "rows": [
+     {
+      "history": "sugar",
+      "sugar": 2,
+      "bitter": 0
+     },
+     {
+      "history": "bitter",
+      "sugar": 0,
+      "bitter": 1
+     },
+     {
+      "history": "none",
+      "sugar": 0,
+      "bitter": 0
+     }
+    ]
+   },
+   {
+    "gap_ms": 5,
+    "rows": [
+     {
+      "history": "sugar",
+      "sugar": 2,
+      "bitter": 0
+     },
+     {
+      "history": "bitter",
+      "sugar": 0,
+      "bitter": 2
+     },
+     {
+      "history": "none",
+      "sugar": 0,
+      "bitter": 0
+     }
+    ]
+   },
+   {
+    "gap_ms": 10,
+    "rows": [
+     {
+      "history": "sugar",
+      "sugar": 2,
+      "bitter": 0
+     },
+     {
+      "history": "bitter",
+      "sugar": 0,
+      "bitter": 3
+     },
+     {
+      "history": "none",
+      "sugar": 0,
+      "bitter": 0
+     }
+    ]
+   },
+   {
+    "gap_ms": 20,
+    "rows": [
+     {
+      "history": "sugar",
+      "sugar": 2,
+      "bitter": 0
+     },
+     {
+      "history": "bitter",
+      "sugar": 0,
+      "bitter": 12
+     },
+     {
+      "history": "none",
+      "sugar": 0,
+      "bitter": 0
+     }
+    ]
+   }
+  ],
+  "p1c_residual_encodes_rate": [
+   {
+    "drive_hz": 250.0,
+    "gap_ms": 20,
+    "residual_sugar": 0,
+    "residual_bitter": 0
+   },
+   {
+    "drive_hz": 250.0,
+    "gap_ms": 100,
+    "residual_sugar": 0,
+    "residual_bitter": 0
+   },
+   {
+    "drive_hz": 500.0,
+    "gap_ms": 20,
+    "residual_sugar": 0,
+    "residual_bitter": 0
+   },
+   {
+    "drive_hz": 500.0,
+    "gap_ms": 100,
+    "residual_sugar": 0,
+    "residual_bitter": 0
+   },
+   {
+    "drive_hz": 1000.0,
+    "gap_ms": 20,
+    "residual_sugar": 2,
+    "residual_bitter": 0
+   },
+   {
+    "drive_hz": 1000.0,
+    "gap_ms": 100,
+    "residual_sugar": 2,
+    "residual_bitter": 0
+   },
+   {
+    "drive_hz": 2000.0,
+    "gap_ms": 20,
+    "residual_sugar": 4,
+    "residual_bitter": 0
+   },
+   {
+    "drive_hz": 2000.0,
+    "gap_ms": 100,
+    "residual_sugar": 4,
+    "residual_bitter": 0
+   }
+  ],
+  "p2_plastic_carry": [
+   {
+    "history": "sugar",
+    "weight_changed": false,
+    "probe_sugar_spikes": 0,
+    "probe_bitter_spikes": 0,
+    "probe_total_spikes": 459
+   },
+   {
+    "history": "bitter",
+    "weight_changed": false,
+    "probe_sugar_spikes": 0,
+    "probe_bitter_spikes": 0,
+    "probe_total_spikes": 459
+   },
+   {
+    "history": "none",
+    "weight_changed": false,
+    "probe_sugar_spikes": 0,
+    "probe_bitter_spikes": 0,
+    "probe_total_spikes": 459
+   }
+  ],
+  "tau_syn_ms": 5.0,
+  "tau_mbr_ms": 20.0,
+  "t_refractory_ms": 2.2
+ },
+ "substrate_fast_state_carry": [
+  {
+   "population": "sugar",
+   "gap_ms": 0,
+   "residual_sugar": 0,
+   "residual_bitter": 0,
+   "total_residual": 0
+  },
+  {
+   "population": "sugar",
+   "gap_ms": 2,
+   "residual_sugar": 3,
+   "residual_bitter": 0,
+   "total_residual": 3
+  },
+  {
+   "population": "sugar",
+   "gap_ms": 5,
+   "residual_sugar": 4,
+   "residual_bitter": 0,
+   "total_residual": 4
+  },
+  {
+   "population": "sugar",
+   "gap_ms": 10,
+   "residual_sugar": 4,
+   "residual_bitter": 0,
+   "total_residual": 4
+  },
+  {
+   "population": "sugar",
+   "gap_ms": 20,
+   "residual_sugar": 4,
+   "residual_bitter": 0,
+   "total_residual": 4
+  },
+  {
+   "population": "sugar",
+   "gap_ms": 50,
+   "residual_sugar": 4,
+   "residual_bitter": 0,
+   "total_residual": 4
+  },
+  {
+   "population": "sugar",
+   "gap_ms": 100,
+   "residual_sugar": 4,
+   "residual_bitter": 0,
+   "total_residual": 4
+  },
+  {
+   "population": "sugar",
+   "gap_ms": 500,
+   "residual_sugar": 4,
+   "residual_bitter": 0,
+   "total_residual": 4
+  },
+  {
+   "population": "bitter",
+   "gap_ms": 0,
+   "residual_sugar": 0,
+   "residual_bitter": 0,
+   "total_residual": 0
+  },
+  {
+   "population": "bitter",
+   "gap_ms": 2,
+   "residual_sugar": 0,
+   "residual_bitter": 1,
+   "total_residual": 1
+  },
+  {
+   "population": "bitter",
+   "gap_ms": 5,
+   "residual_sugar": 0,
+   "residual_bitter": 3,
+   "total_residual": 3
+  },
+  {
+   "population": "bitter",
+   "gap_ms": 10,
+   "residual_sugar": 0,
+   "residual_bitter": 4,
+   "total_residual": 4
+  },
+  {
+   "population": "bitter",
+   "gap_ms": 20,
+   "residual_sugar": 0,
+   "residual_bitter": 10,
+   "total_residual": 10
+  },
+  {
+   "population": "bitter",
+   "gap_ms": 50,
+   "residual_sugar": 0,
+   "residual_bitter": 32,
+   "total_residual": 32
+  },
+  {
+   "population": "bitter",
+   "gap_ms": 100,
+   "residual_sugar": 0,
+   "residual_bitter": 68,
+   "total_residual": 68
+  },
+  {
+   "population": "bitter",
+   "gap_ms": 500,
+   "residual_sugar": 0,
+   "residual_bitter": 364,
+   "total_residual": 364
+  }
+ ],
+ "als_memory_horizon": [
+  {
+   "blank_steps": 0,
+   "max_abs_logit_dependence_on_v1": 0.3789235055446625,
+   "remembers": true
+  },
+  {
+   "blank_steps": 1,
+   "max_abs_logit_dependence_on_v1": 0.3067532181739807,
+   "remembers": true
+  },
+  {
+   "blank_steps": 2,
+   "max_abs_logit_dependence_on_v1": 0.2258286476135254,
+   "remembers": true
+  },
+  {
+   "blank_steps": 4,
+   "max_abs_logit_dependence_on_v1": 0.10796302556991577,
+   "remembers": true
+  },
+  {
+   "blank_steps": 8,
+   "max_abs_logit_dependence_on_v1": 0.027379110455513,
+   "remembers": true
+  },
+  {
+   "blank_steps": 16,
+   "max_abs_logit_dependence_on_v1": 0.006801307201385498,
+   "remembers": true
+  },
+  {
+   "blank_steps": 32,
+   "max_abs_logit_dependence_on_v1": 0.0006273984909057617,
+   "remembers": true
+  }
+ ]
+}
