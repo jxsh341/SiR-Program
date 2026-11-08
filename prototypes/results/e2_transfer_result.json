@@ -1,0 +1,157 @@
+{
+ "source": "e2r_task_A_600.json",
+ "delay_point_ms": 600,
+ "seeds": [
+  42,
+  43,
+  44,
+  45,
+  46
+ ],
+ "n_seeds": 5,
+ "source_test_acc_mean": 1.0,
+ "source_test_acc_ci95": 0.0,
+ "source_per_seed": [
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0
+ ],
+ "zero_shot": true,
+ "zero_shot_note": "the model weights AND the channel normalisation statistics are frozen from the source; no calibration, threshold adjustment or preprocessing is fitted on any target condition",
+ "targets": {
+  "e2r_task_A_100.json@100ms": {
+   "held_out_acc_mean": 1.0,
+   "held_out_acc_ci95": 0.0,
+   "per_seed": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "per_class": {
+    "history_sugar": {
+     "mean": 1.0,
+     "ci95": 0.0,
+     "n": 12
+    },
+    "history_bitter": {
+     "mean": 1.0,
+     "ci95": 0.0,
+     "n": 10
+    },
+    "label_same": {
+     "mean": 1.0,
+     "ci95": 0.0,
+     "n": 13
+    },
+    "label_different": {
+     "mean": 1.0,
+     "ci95": 0.0,
+     "n": 9
+    }
+   }
+  },
+  "e2r_task_A_300.json@300ms": {
+   "held_out_acc_mean": 0.990909090909091,
+   "held_out_acc_ci95": 0.025240410047252644,
+   "per_seed": [
+    1.0,
+    0.9545454545454546,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "per_class": {
+    "history_sugar": {
+     "mean": 1.0,
+     "ci95": 0.0,
+     "n": 12
+    },
+    "history_bitter": {
+     "mean": 0.9800000000000001,
+     "ci95": 0.05552890210395585,
+     "n": 10
+    },
+    "label_same": {
+     "mean": 1.0,
+     "ci95": 0.0,
+     "n": 13
+    },
+    "label_different": {
+     "mean": 0.9777777777777779,
+     "ci95": 0.061698780115506544,
+     "n": 9
+    }
+   }
+  },
+  "e2r_task_B.json@600ms": {
+   "held_out_acc_mean": 1.0,
+   "held_out_acc_ci95": 0.0,
+   "per_seed": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "per_class": {
+    "history_sugar": {
+     "mean": 1.0,
+     "ci95": 0.0,
+     "n": 6
+    },
+    "history_bitter": {
+     "mean": 1.0,
+     "ci95": 0.0,
+     "n": 4
+    },
+    "label_same": {
+     "mean": 1.0,
+     "ci95": 0.0,
+     "n": 6
+    },
+    "label_different": {
+     "mean": 1.0,
+     "ci95": 0.0,
+     "n": 4
+    }
+   }
+  },
+  "e2r_task_C.json@600ms": {
+   "held_out_acc_mean": 0.4,
+   "held_out_acc_ci95": 0.06941112762994482,
+   "per_seed": [
+    0.375,
+    0.5,
+    0.375,
+    0.375,
+    0.375
+   ],
+   "per_class": {
+    "history_sugar": {
+     "mean": 0.04,
+     "ci95": 0.11105780420791173,
+     "n": 5
+    },
+    "history_bitter": {
+     "mean": 1.0,
+     "ci95": 0.0,
+     "n": 3
+    },
+    "label_same": {
+     "mean": 0.39999999999999997,
+     "ci95": 0.18509634034651956,
+     "n": 3
+    },
+    "label_different": {
+     "mean": 0.4,
+     "ci95": 0.0,
+     "n": 5
+    }
+   }
+  }
+ }
+}

@@ -1792,3 +1792,180 @@ localise the mechanism precisely:
 That three-way localisation is a much stronger result than either experiment
 alone, and it is the direct product of running the review's mandatory
 control rather than stopping at a demonstration.
+---
+
+## 26. STAGE 18c / E2-R — ROBUSTNESS AND TRANSFER
+
+The review's brief: *is E2-A a reproducible computational capability, or
+a successful solution to one narrowly configured task?* Five robustness
+tests, the architecture **frozen** throughout — no new memory mechanism,
+no change to the neural populations, no change to the integration logic.
+Only the experimental conditions vary.
+
+### 26.1 The reference condition reproduces on independently generated data
+
+Run A: **100 NEW sequences** from a new generation seed (nothing shared
+with E2's 60), **40 in the test split** against E2's 14.
+
+| arm | held-out | above baseline |
+|---|---|---|
+| ALS alone | 0.5909 ± 0.0000 | 0/5 |
+| **hybrid stateful** | **1.0000 ± 0.0000** | **5/5** |
+| hybrid stateless | 0.5909 ± 0.0000 | 0/5 |
+| hybrid, history shuffled | 0.6182 ± 0.0505 | 2/5 |
+
+The result reproduces at 1.0000 on every seed, and **every control now
+sits exactly at the majority-class baseline**. E2-A's 5-seed run had the
+two zero-channel arms at 0.6714 — a degenerate "the history was sugar"
+predictor that the aggregate had hidden. With 40 test sequences instead
+of 14 that artifact is gone. The larger held-out set did not merely
+confirm the result; it **removed a confound from the original**.
+
+### 26.2 The review's statistical warning was correct, and it bit
+
+At 5 seeds, the review's standard was not met:
+
+| test | p |
+|---|---|
+| Wilcoxon signed-rank (exact) | 0.02535 |
+| sign test (weaker assumption) | **0.06250** |
+| Holm-corrected over the family of 4 | **0.07604 → not rejected** |
+
+**With 5 paired seeds the two-sided sign test cannot reach 0.05 — the
+minimum attainable value is 2/32 = 0.0625.** A 5/5 win record is not
+sufficient to establish significance under every test. Exactly as the
+review said.
+
+**Fixed by raising the seed count to 12**, which the power calculation
+requires (≥8 for a Holm-corrected family of 4):
+
+| arm | held-out | above baseline |
+|---|---|---|
+| **hybrid stateful** | **1.0000 ± 0.0000** | **12/12** |
+| hybrid stateless | 0.5909 ± 0.0000 | 0/12 |
+
+| test | p |
+|---|---|
+| Wilcoxon signed-rank (exact) | **0.0004883** |
+| sign test (weaker assumption) | **0.0004883** — the two agree |
+| Holm-corrected over the family of 4 | **0.0019533 → REJECTED** |
+
+The exact test, the weaker-assumption cross-check and the family-wise
+correction all agree.
+
+*A reporting correction:* the symmetry check had been reporting a failed
+assumption when all 12 differences are identical. The distribution is a
+point mass — symmetric by construction — and the skewness is undefined
+(0/0), so the check is **degenerate, not failed**. It now says so.
+
+### 26.3 Zero-shot transfer — the most consequential test
+
+The review's warning: *"Frozen model weights alone do not guarantee that
+the entire evaluation pipeline is transfer-free."* Correct, and acted on:
+the channel's **normalisation statistics are frozen from the source too**,
+so no calibration, threshold adjustment or target-fitted preprocessing
+can influence any target evaluation. The artefact records this.
+
+Source: trained at 600 ms, 1000 Hz, no distractor → 1.0000.
+
+| zero-shot target | held-out | sugar class | bitter class |
+|---|---|---|---|
+| A @ **100 ms** | **1.0000 ± 0.0000** | 1.000 | 1.000 |
+| A @ **300 ms** | **0.9909 ± 0.0252** | 1.000 | 0.980 |
+| B @ 600 ms, **250 Hz** | **1.0000 ± 0.0000** | 1.000 | 1.000 |
+| C @ 600 ms, **with a distractor** | **0.4000 ± 0.0694** | **0.040** | 1.000 |
+
+**The learned conjunction transfers across delay (100, 300, 600 ms) and
+across a 4× change in stimulus intensity, with zero retraining.** ALS
+learned something reusable about the substrate's representation — not a
+memorised mapping.
+
+### 26.4 The distractor failure is a substrate result, not a hybrid failure
+
+The review asked to distinguish two things: *the original memory signal
+surviving the distractor*, versus *the hybrid learning to compensate for
+a predictable distractor*. Those are different findings, and the
+substrate measurement settles it.
+
+**The residual at the read step, by history (substrate level, no hybrid
+involved):**
+
+| run | history | sugar residual | bitter residual |
+|---|---|---|---|
+| A (1000 Hz) | sugar | 0.00 ± 0.00 | **0.00 ± 0.00** |
+| A (1000 Hz) | bitter | 0.00 ± 0.00 | **37.09 ± 2.33** |
+| B (250 Hz) | sugar | 0.00 ± 0.00 | **0.00 ± 0.00** |
+| B (250 Hz) | bitter | 0.00 ± 0.00 | **37.45 ± 2.29** |
+| C (+bitter distractor) | sugar | 0.00 ± 0.00 | **37.88 ± 1.74** |
+| C (+bitter distractor) | bitter | 0.00 ± 0.00 | **37.22 ± 2.30** |
+
+Best-threshold separability of the history from the residual: **A 1.000,
+B 1.000, C 0.600.**
+
+1. **Intensity: the residual representation is completely insensitive to a
+   4× reduction in input magnitude** (B: 37.45 ± 2.29 vs A's
+   37.09 ± 2.33 — statistically indistinguishable). The substrate's
+   response saturates. This answers the review's test 4 at the source,
+   not just at the hybrid.
+2. **The distractor destroyed the information at the substrate.** With the
+   bitter population driven during the gap, its residual is present
+   *regardless of history* (37.88 for sugar histories, 37.22 for bitter
+   histories — fully overlapping). The "absence of bitter residual" code
+   that carries the sugar history is **gone**, because the distractor
+   itself makes the carrier active.
+
+So the zero-shot 0.400 is **not** the hybrid failing to compensate: there
+is nothing left to compensate *with*. The history is no longer present
+in the channel. The model is not broken — it is faithfully reading a
+residual that has been overwritten, and the per-class split shows
+precisely that: sugar histories 0.040 (systematically misread as bitter),
+bitter histories 1.000 (correct, because the distractor's bitter activity
+happens to agree with a bitter history).
+
+**This is the architecture's operating boundary, located at the
+substrate rather than in the learning system.**
+
+### 26.5 The delay curve
+
+The residual is read at three delays along one gap, because reading does
+not disturb the substrate. The curve and the delay-transfer test come
+from a single run.
+
+| delay | stateful | stateless |
+|---|---|---|
+| 100 ms | 1.0000 | 0.5909 |
+| 300 ms | 0.9909 | 0.5909 |
+| 600 ms | 1.0000 | 0.5909 |
+
+**Performance is stable across the tested interval** — the representation
+is not dependent on a narrow timing window. And a model trained at
+600 ms transfers to 100 ms and 300 ms with zero retraining, so the
+operating range is a property of the *representation*, not of a
+particular training point.
+
+### 26.6 What E2-R establishes
+
+> The E2-A mechanism is **not** a narrow benchmark result. It reproduces
+> at 1.0000 on 100 independently generated sequences with a 40-sequence
+> held-out set; it survives a Holm-corrected exact test with 12 seeds; it
+> transfers **zero-shot** across delay (100–600 ms) and across a 4×
+> change in stimulus intensity; and it has a precisely located failure
+> mode — interference that drives the memory carrier itself destroys the
+> information **in the substrate**, before the learning system ever sees
+> it.
+
+**The qualifications the review asked for, carried forward:**
+
+- The architecture was **frozen** throughout. Nothing was changed to
+  rescue a condition.
+- The delay range tested is 100–600 ms, bounded by the measured
+  sugar-survival window, not arbitrarily extended.
+- The distractor used was the **memory carrier itself** — the most
+  adversarial interference available, because the substrate provides only
+  two named populations (`sugar_R`, `bitter_R`). Run D adds the
+  complementary case, the *other* population as distractor, which
+  separates "interference per se" from "interference by the carrier".
+- **Task-relevant retained state, not general-purpose memory.** §24.5's
+  asymmetry stands: bitter is carried by a *present* residual, sugar by
+  an *absent* one — and run C shows exactly how fragile an absence-based
+  code is.
