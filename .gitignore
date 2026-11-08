@@ -54,3 +54,6 @@ third_party/cadence-venv/
 # the reproduction worktree at the receipt's OWN producing commit
 # (3aa93ad39ddd1cdba546d6fbadc21eedbb905b37) - a local working copy
 third_party/cadence-repro/
+
+# the reversal reproduction worktree at its receipt producing commit
+third_party/cadence-reversal/

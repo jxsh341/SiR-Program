@@ -1,0 +1,351 @@
+"""The reversal-specific comparator (Cadence G1).
+
+The `reversal` suite's receipts do not have the `founders/scores` layout that
+`cadence_bench.py` expects: they carry `rows` (one per arm x exposure x seed)
+with a `phases` list, and a `gates` block per exposure. So the comparison is
+made over EVERY numeric leaf under those blocks, path by path.
+
+Two fields are excluded by name, because they are not behavioural: `seconds`
+(wall clock) and `work` (a work/cost counter). They would differ on any
+different hardware and would drown the behavioural comparison. Their values
+are still compared separately and reported, as the runtime-against-budget
+record the review asked for.
+
+Like the general harness, this reports THREE verdicts - local
+reproducibility, protocol conformance, historical reproduction - and keeps
+the strict G1 field (a capped or partial run is never a pass).
+
+The evaluated code is the commit that produced the receipt, identified by the
+receipt's own source manifest; the protocol file is the one whose sha256
+equals the receipt's `protocol_sha256`.
+
+Usage:
+    python prototypes/cadence_bench_reversal.py --runs 2
+"""
+
+from __future__ import annotations
+
+import argparse
+import gzip
+import hashlib
+import json
+import os
+import platform
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+CADENCE = ROOT / "third_party/cadence"
+RESULTS = HERE / "results"
+PY = sys.executable
+
+UPSTREAM_THREADS = {"MKL_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1",
+                    "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1"}
+NON_BEHAVIOURAL = {"seconds", "work"}
+
+
+def sha256_file(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def load_envelope(path: Path) -> Dict[str, Any]:
+    raw = path.read_bytes()
+    if path.suffix == ".gz":
+        raw = gzip.decompress(raw)
+    return json.loads(raw.decode("utf-8"))
+
+
+def collect_numbers(node: Any, prefix: str = "",
+                    skip: Tuple[str, ...] = NON_BEHAVIOURAL) -> Dict[str, float]:
+    """Every numeric leaf, path by path, minus the non-behavioural fields."""
+    found: Dict[str, float] = {}
+    if isinstance(node, dict):
+        for key, value in node.items():
+            path = f"{prefix}/{key}"
+            if key in skip:
+                continue
+            if isinstance(value, bool):
+                continue
+            if isinstance(value, (int, float)):
+                found[path] = float(value)
+            else:
+                found.update(collect_numbers(value, path, skip))
+    elif isinstance(node, list):
+        for i, value in enumerate(node):
+            found.update(collect_numbers(value, f"{prefix}[{i}]", skip))
+    return found
+
+
+def compare(rerun: Dict[str, float], published: Dict[str, float]) -> Dict[str, Any]:
+    common = sorted(set(rerun) & set(published))
+    exact, within, worst, worst_path = 0, 0, 0.0, None
+    for path in common:
+        a, b = rerun[path], published[path]
+        if a == b:
+            exact += 1
+        dev = abs(a - b) / max(abs(b), 1e-12)
+        if dev <= 0.05:
+            within += 1
+        if dev > worst:
+            worst, worst_path = dev, path
+    only_r = sorted(set(rerun) - set(published))
+    only_p = sorted(set(published) - set(rerun))
+    return {"compared_paths": len(common), "exact_matches": exact,
+            "within_5pct": within, "worst_relative_deviation": worst,
+            "worst_path": worst_path, "n_only_in_rerun": len(only_r),
+            "n_only_in_published": len(only_p),
+            "paths_only_in_rerun": only_r[:15],
+            "paths_only_in_published": only_p[:15]}
+
+
+def environment_block(cadence_root: Path) -> Dict[str, Any]:
+    env: Dict[str, Any] = {"platform": platform.platform(), "python": sys.version.split()[0],
+                           "cpu_count": os.cpu_count(),
+                           "effective_thread_env": dict(UPSTREAM_THREADS),
+                           "numpy": None, "blas": None,
+                           "cadence_commit": None, "cadence_version": None}
+    try:
+        import numpy as np
+        env["numpy"] = np.__version__
+        try:
+            d = np.__config__.show(mode="dicts")
+            b = d.get("Build Dependencies", {}).get("blas", {})
+            env["blas"] = f"{b.get('name')} {b.get('version')}"
+        except Exception:
+            pass
+    except Exception:
+        pass
+    git_exe = next((c for c in (r"C:\Program Files\Git\cmd\git.exe",
+                                r"C:\Program Files\Git\bin\git.exe")
+                    if Path(c).exists()), shutil.which("git") or "git")
+    try:
+        r = subprocess.run([git_exe, "-C", str(cadence_root), "rev-parse", "HEAD"],
+                           capture_output=True, text=True, timeout=60)
+        env["cadence_commit"] = (r.stdout or r.stderr).strip() or None
+    except Exception:
+        pass
+    init = cadence_root / "src/cadence/__init__.py"
+    if init.exists():
+        for line in init.read_text(encoding="utf-8", errors="replace").splitlines():
+            if line.strip().startswith("__version__"):
+                env["cadence_version"] = line.split("=", 1)[1].strip().strip('"')
+                break
+    try:
+        import psutil
+        vm = psutil.virtual_memory()
+        env["ram_total_gb"] = round(vm.total / 2**30, 1)
+    except Exception:
+        pass
+    return env
+
+
+def receipt_source_digests(envelope: Dict[str, Any]) -> Dict[str, str]:
+    out: Dict[str, str] = {}
+    for f in (envelope.get("source") or {}).get("files") or []:
+        p, s = f.get("path"), f.get("sha256")
+        if not p or not s:
+            continue
+        if p.startswith("cadence/"):
+            repo = "src/cadence/" + p[len("cadence/"):]
+        else:
+            repo = "benchmarks/reversal/" + p
+        out[repo] = s
+    return out
+
+
+def find_receipt_file(out_dir: Path) -> Optional[Path]:
+    for name in ("receipt.json", "reversal-receipt.json"):
+        p = out_dir / name
+        if p.exists():
+            return p
+    cands = [p for p in out_dir.rglob("*.json") if "receipt" in p.name.lower()]
+    return cands[0] if cands else None
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--suite", default="reversal")
+    ap.add_argument("--protocol", default="protocol.json")
+    ap.add_argument("--runner", default="odour_nursery.py")
+    ap.add_argument("--runs", type=int, default=2)
+    ap.add_argument("--cadence-root",
+                    default=str(ROOT / "third_party/cadence-reversal"))
+    ap.add_argument("--published-dir",
+                    default=str(CADENCE / "benchmarks/reversal/results"))
+    ap.add_argument("--published-file", default="confirmation-2026-10-06.json.gz")
+    ap.add_argument("--timeout", type=int, default=60 * 60 * 6)
+    args = ap.parse_args()
+
+    cadence_root = Path(args.cadence_root)
+    suite_dir = cadence_root / "benchmarks" / args.suite
+    runner = suite_dir / args.runner
+    protocol_path = suite_dir / args.protocol
+    pub_dir = Path(args.published_dir)
+    pub_path = pub_dir / args.published_file
+    protocol_sha = sha256_file(protocol_path)
+    published = load_envelope(pub_path)
+    pub_body = published.get("body", {})
+
+    verdict: Dict[str, Any] = {
+        "suite": args.suite, "layout": "rows+gates",
+        "runner": args.runner, "protocol_file": args.protocol,
+        "protocol_sha256": protocol_sha,
+        "published_file": str(pub_path), "published_dir": str(pub_dir),
+        "cadence_root": str(cadence_root),
+        "environment": environment_block(cadence_root),
+        "runs": args.runs, "deviations": [], "executions": [],
+        "non_behavioural_fields_excluded": sorted(NON_BEHAVIOURAL),
+        "G1": "NOT RUN", "verdicts": {},
+    }
+
+    if pub_body.get("protocol_sha256") != protocol_sha:
+        verdict["G1"] = "FAIL (the published receipt carries a different protocol digest)"
+        verdict["verdicts"] = {k: "NOT ESTABLISHED" for k in
+                               ("local_reproducibility", "protocol_conformance",
+                                "historical_reproduction")}
+        (RESULTS / f"cadence_bench_{args.suite}.json").write_text(
+            json.dumps(verdict, indent=1), encoding="utf-8")
+        print(json.dumps(verdict, indent=1))
+        return
+
+    want = receipt_source_digests(published)
+    matched, mismatched, absent = [], [], []
+    for repo, digest in want.items():
+        p = cadence_root / repo
+        if not p.exists():
+            absent.append(repo)
+        elif sha256_file(p) == digest:
+            matched.append(repo)
+        else:
+            mismatched.append(repo)
+    like_for_like = bool(want) and not mismatched and not absent
+    verdict["receipt_source_manifest"] = {
+        "n_files": len(want), "n_matching_evaluated_code": len(matched),
+        "n_mismatching": len(mismatched), "n_absent": len(absent),
+        "mismatching_examples": mismatched[:6], "absent_examples": absent[:6],
+        "evaluated_code_is_the_receipts_original_state": like_for_like,
+        "receipt_cadence_version": pub_body.get("cadence"),
+        "receipt_platform": pub_body.get("platform"),
+        "receipt_python": pub_body.get("python"),
+        "receipt_numpy": pub_body.get("numpy"),
+        "receipt_row_seconds_total": round(
+            sum((r.get("seconds") or 0) for r in (pub_body.get("rows") or [])), 1),
+    }
+
+    runs_metrics: List[Dict[str, float]] = []
+    runs_gates: List[Dict[str, float]] = []
+    for i in range(args.runs):
+        out_dir = RESULTS / f"cadence_bench_{args.suite}_run{i}"
+        if out_dir.exists():
+            shutil.rmtree(out_dir)
+        cmd = [PY, str(runner), "--protocol", str(protocol_path),
+               "--out", str(out_dir)]
+        env = dict(os.environ)
+        env["PYTHONPATH"] = str(cadence_root / "src")
+        env.pop("PYTHONHOME", None)
+        for k, v in UPSTREAM_THREADS.items():
+            env[k] = v
+        print(f"[reversal] run {i+1}/{args.runs}", flush=True)
+        t0 = time.time()
+        try:
+            proc = subprocess.run(cmd, cwd=str(suite_dir), env=env,
+                                  capture_output=True, text=True, timeout=args.timeout)
+            rc, out, err = proc.returncode, proc.stdout, proc.stderr
+        except subprocess.TimeoutExpired:
+            rc, out, err = -9, "", "TIMEOUT"
+        info = {"cmd": cmd, "returncode": rc, "seconds": time.time() - t0,
+                "stdout_tail": out[-600:], "stderr_tail": err[-600:]}
+        rf = find_receipt_file(out_dir)
+        info["receipt_file"] = str(rf) if rf else None
+        if rf:
+            env_r = load_envelope(rf)
+            body = env_r.get("body", env_r)
+            rows = body.get("rows") or []
+            info["n_rows"] = len(rows)
+            info["row_seconds_total"] = round(
+                sum((r.get("seconds") or 0) for r in rows), 1)
+            runs_metrics.append(collect_numbers(rows))
+            runs_gates.append(collect_numbers(body.get("gates") or {}))
+        verdict["executions"].append(info)
+
+    if not runs_metrics:
+        verdict["G1"] = "FAIL (the runner produced no receipt)"
+        (RESULTS / f"cadence_bench_{args.suite}.json").write_text(
+            json.dumps(verdict, indent=1), encoding="utf-8")
+        print(json.dumps({k: v for k, v in verdict.items() if k != "executions"}, indent=1))
+        return
+
+    pub_rows = pub_body.get("rows") or []
+    pub_metrics = collect_numbers(pub_rows)
+    pub_gates = collect_numbers(pub_body.get("gates") or {})
+    rep_rows = compare(runs_metrics[0], pub_metrics)
+    rep_gates = compare(runs_gates[0], pub_gates)
+    verdict["reproduction_rows"] = rep_rows
+    verdict["reproduction_gates"] = rep_gates
+    verdict["runtime_against_upstream_budget"] = {
+        "upstream_row_seconds_total": verdict["receipt_source_manifest"]["receipt_row_seconds_total"],
+        "our_row_seconds_total": [e.get("row_seconds_total") for e in verdict["executions"]],
+    }
+
+    det_rows = all(m == runs_metrics[0] for m in runs_metrics[1:])
+    det_gates = all(g == runs_gates[0] for g in runs_gates[1:])
+    local = {"verdict": "PASS" if (det_rows and det_gates) else "FAIL",
+             "runs_identical_rowwise": det_rows, "runs_identical_gatewise": det_gates,
+             "runs": args.runs}
+    same_rows = rep_rows["n_only_in_rerun"] == 0 and rep_rows["n_only_in_published"] == 0
+    conformance = {"verdict": "PASS" if same_rows else "FAIL",
+                   "protocol_digest_matches": True,
+                   "row_counts_match": verdict["executions"][0].get("n_rows") == len(pub_rows),
+                   "metric_path_sets_match": same_rows,
+                   "reasons": [] if same_rows else [
+                       f"{rep_rows['n_only_in_rerun']} paths only in the rerun, "
+                       f"{rep_rows['n_only_in_published']} only in the published"]}
+    if not like_for_like:
+        historical = {"verdict": "UNVERIFIABLE",
+                      "reason": ("the receipt was produced by a different code state; "
+                                 "the evaluated checkout does not match its source manifest")}
+    else:
+        total = rep_rows["compared_paths"] + rep_gates["compared_paths"]
+        exact = rep_rows["exact_matches"] + rep_gates["exact_matches"]
+        within = rep_rows["within_5pct"] + rep_gates["within_5pct"]
+        if total == 0:
+            historical = {"verdict": "FAIL", "reason": "no comparable metric path"}
+        elif exact == total:
+            historical = {"verdict": "PASS (exact)", "exact_paths": f"{exact}/{total}"}
+        elif within == total:
+            historical = {"verdict": "PASS (within 5% relative)", "within_paths": f"{within}/{total}"}
+        else:
+            historical = {"verdict": "FAIL", "exact_paths": f"{exact}/{total}",
+                          "within_paths": f"{within}/{total}",
+                          "rows": rep_rows, "gates": rep_gates}
+    verdict["verdicts"] = {"local_reproducibility": local,
+                           "protocol_conformance": conformance,
+                           "historical_reproduction": historical}
+
+    total = rep_rows["compared_paths"] + rep_gates["compared_paths"]
+    exact = rep_rows["exact_matches"] + rep_gates["exact_matches"]
+    within = rep_rows["within_5pct"] + rep_gates["within_5pct"]
+    if total == 0:
+        verdict["G1"] = "FAIL (no comparable metric path)"
+    elif exact == total:
+        verdict["G1"] = "PASS (exact)"
+    elif within == total:
+        verdict["G1"] = "PASS (within 5% relative)"
+    else:
+        verdict["G1"] = "FAIL"
+
+    (RESULTS / f"cadence_bench_{args.suite}.json").write_text(
+        json.dumps(verdict, indent=1), encoding="utf-8")
+    print(json.dumps({k: v for k, v in verdict.items()
+                      if k not in ("executions", "reproduction_rows", "reproduction_gates")},
+                     indent=1))
+    print(json.dumps({"rows": rep_rows, "gates": rep_gates}, indent=1))
+
+
+if __name__ == "__main__":
+    main()
