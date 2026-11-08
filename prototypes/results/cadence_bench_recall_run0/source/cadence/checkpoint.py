@@ -5,10 +5,7 @@ populations), the brain's parameters (every synapse's efficacy, every neuron's g
 the neuron model, the learner's configuration, plasticity masks, tie groups, momentum and
 normalisation state, and the update count, plus the library version that wrote it. ``load``
 rebuilds a ``Learner`` on any backend, so a brain trained on an accelerator runs on a CPU in a
-body and keeps learning where it left off.
-These are learner checkpoints; a complete composed life uses ``Brain.save/load`` instead.
-When changing machine, backend or precision, check numerical and behavioural parity on the
-intended workload. Checkpoint portability does not guarantee identical cross-machine results.
+body and keeps learning where it left off. Checkpoints in the first format load as well.
 """
 
 from __future__ import annotations
@@ -22,29 +19,30 @@ from typing import Any
 
 import numpy as np
 
-from ._configuration import removed_on_load
-from .brain import Apical, Backend, Brain
+from .brain import Backend, Brain
 from .connectome import Connectome
 from .learning import Learner, LearnerConfig
 from .neuron import Adaptation, NeuronModel
-from .receipts import canonical_json
 
 FORMAT = "cadence-checkpoint/2"
-# A learner saved by 0.86.0 to 0.92.1 with the numerical policy ``initial_damping`` above 0,
-# which 0.93.0 retired: refused by name.
-INITIAL_DAMPING_FORMAT = "cadence-checkpoint/4"
-# A graph with an apical compartment, or a learner with the settings that came with it
-# (``normalize_relative``, ``nudged_fixed``): older loaders must refuse it instead of settling or
-# teaching the brain without them.
-APICAL_FORMAT = "cadence-checkpoint/5"
+FIRST_FORMAT = "cadence-checkpoint/1"
 
 __all__ = ["FORMAT", "load", "save"]
+
+# The first format's names for the entries that the second format renamed.
+_FIRST_META = {"populations": "sets", "neuron_model": "rule", "reciprocal": "symmetric"}
+_FIRST_ARRAYS = {
+    "efficacy": "edge_scale",
+    "plastic_synapses": "trainable_overlaps",
+    "plastic_neurons": "trainable_owners",
+}
+_FIRST_MODEL: dict[str, str] = {"clamp_amplitude": "stimulus_amplitude"}
+
 
 def _learner_data(learner: Learner) -> dict[str, np.ndarray]:
     from . import __version__
 
     brain = learner.brain
-    config = learner.config.to_dict()
     c = brain.connectome
     meta = {
         "format": FORMAT,
@@ -53,7 +51,7 @@ def _learner_data(learner: Learner) -> dict[str, np.ndarray]:
         "label": c.label,
         "populations": {k: [int(i) for i in v] for k, v in c.populations.items()},
         "neuron_model": brain.neuron_model.to_dict(),
-        "config": config,
+        "config": learner.config.to_dict(),
         "reciprocal": bool(learner.reciprocal),
         "slots": [int(k) for k in learner.slot_sizes],
         "updates": int(learner.updates),
@@ -62,20 +60,9 @@ def _learner_data(learner: Learner) -> dict[str, np.ndarray]:
         "precision": brain.precision,
         "dense_limit": int(brain.dense_limit),
     }
-    compartment: dict[str, np.ndarray] = {}
-    if learner.config.normalize_relative or learner.config.nudged_fixed:
-        meta["format"] = APICAL_FORMAT
-    if brain.apical is not None:
-        meta["format"] = APICAL_FORMAT
-        meta["apical"] = {"fraction": brain.apical.fraction, "floor": brain.apical.floor}
-        compartment = {
-            "apical_synapses": brain.apical.synapses,
-            "apical_groups": brain.apical.groups,
-        }
     assert learner.plastic_synapses is not None and learner.plastic_neurons is not None
     return dict(
-        **compartment,
-        meta=np.array(canonical_json(meta)),
+        meta=np.array(json.dumps(meta, sort_keys=True)),
         pre=c.pre,
         post=c.post,
         count=c.count,
@@ -124,15 +111,8 @@ def save(learner: Learner, path: str | Path, *, compressed: bool = True) -> Path
 
 
 def _known_config(saved: dict[str, Any]) -> dict[str, Any]:
-    """The saved config's fields that ``LearnerConfig`` has; any other saved field is dropped
-    silently, so a checkpoint carrying settings this version lacks loads without them. A
-    field the learner retired (``LearnerConfig.RETIRED``) loads at the one value at which its
-    law is this version's and is refused otherwise, with the release that retired it."""
-    for name, (_, kept, _) in LearnerConfig.RETIRED.items():
-        if name in saved:
-            value = saved[name]
-            if isinstance(value, bool) != isinstance(kept, bool) or value != kept:
-                raise ValueError(removed_on_load("learner", name, value, f"learning_{name}"))
+    """The saved config's fields that this version still has: a checkpoint written by an
+    earlier release loads, its retired knobs (the consolidation of 0.7) silently dropped."""
     fields = {f.name for f in dataclasses.fields(LearnerConfig)}
     return {k: v for k, v in saved.items() if k in fields}
 
@@ -152,48 +132,15 @@ def load(
     """
     with np.load(Path(path), allow_pickle=False) as data:
         meta: dict[str, Any] = json.loads(str(data["meta"]))
-        saved = meta.get("format")
-        apical_format = saved == APICAL_FORMAT
-        if saved == INITIAL_DAMPING_FORMAT or "numerical_policy" in meta:
-            policy = meta.get("numerical_policy")
-            value = policy.get("initial_damping") if isinstance(policy, dict) else policy
-            release, _, instead = LearnerConfig.RETIRED["initial_damping"]
-            raise ValueError(
-                f"this checkpoint was saved under {INITIAL_DAMPING_FORMAT} with the learner's "
-                f"initial_damping={value!r}, which was retired in {release}: {instead}"
-            )
-        if saved not in (FORMAT, APICAL_FORMAT):
-            raise ValueError(
-                f"not a checkpoint this version reads: {saved!r}; it reads {FORMAT} and "
-                f"{APICAL_FORMAT}, and cadence 0.94.0 loads cadence-checkpoint/1"
-            )
-        compartment_arrays = {"apical_synapses", "apical_groups"} & set(data.files)
-        if (
-            ("apical" in meta and compartment_arrays != {"apical_synapses", "apical_groups"})
-            or ("apical" not in meta and compartment_arrays)
-            or ("apical" in meta and not apical_format)
-        ):
-            raise ValueError(
-                "an apical compartment belongs to checkpoint format cadence-checkpoint/5"
-            )
-        depth_settings = bool(
-            meta["config"].get("normalize_relative") or meta["config"].get("nudged_fixed")
-        )
-        if apical_format and "apical" not in meta and not depth_settings:
-            raise ValueError(
-                "a cadence-checkpoint/5 file holds an apical compartment or the learner's "
-                "normalize_relative or nudged_fixed"
-            )
-        if depth_settings and not apical_format:
-            raise ValueError(
-                "normalize_relative and nudged_fixed belong to checkpoint format "
-                "cadence-checkpoint/5"
-            )
-        # An ordinary checkpoint keeps the documented complete-config override, including
-        # when the saved config contains unsupported old settings.
-        effective_config = config or LearnerConfig(**_known_config(meta["config"]))
-        target_backend = backend or meta["backend"]
-        target_precision = precision if precision is not None else meta.get("precision")
+        first = meta.get("format") == FIRST_FORMAT
+        if not first and meta.get("format") != FORMAT:
+            raise ValueError(f"not a cadence checkpoint: {meta.get('format')!r}")
+
+        def entry(name: str) -> Any:
+            return meta[_FIRST_META[name] if first else name]
+
+        def array(name: str) -> np.ndarray:
+            return np.asarray(data[_FIRST_ARRAYS[name] if first else name])
 
         connectome = Connectome(
             n=int(meta["n"]),
@@ -201,46 +148,35 @@ def load(
             post=data["post"],
             count=data["count"],
             sign=data["sign"],
-            populations={k: tuple(v) for k, v in meta["populations"].items()},
+            populations={k: tuple(v) for k, v in entry("populations").items()},
             label=str(meta["label"]),
         )
-        model: dict[str, Any] = dict(meta["neuron_model"])
+        saved_model: dict[str, Any] = dict(entry("neuron_model"))
+        model = {(_FIRST_MODEL[k] if k in _FIRST_MODEL else k): v for k, v in saved_model.items()}
         adaptation = model.pop("adaptation", None)
         neuron_model = NeuronModel(
             **model, adaptation=Adaptation(**adaptation) if adaptation else None
         )
-        apical = None
-        if "apical" in meta:
-            spec = meta["apical"]
-            if not isinstance(spec, dict) or set(spec) != {"fraction", "floor"}:
-                raise ValueError("invalid checkpoint apical compartment")
-            apical = Apical(
-                np.asarray(data["apical_synapses"]),
-                np.asarray(data["apical_groups"]),
-                spec["fraction"],
-                spec["floor"],
-            )
         brain = Brain(
             connectome,
             neuron_model,
-            backend=target_backend,
-            efficacy=np.asarray(data["efficacy"]),
+            backend=backend or meta["backend"],
+            efficacy=array("efficacy"),
             log_gain=data["log_gain"],
             bias=data["bias"],
             device=device,
             dense_limit=int(meta["dense_limit"]),
-            precision=target_precision,
-            apical=apical,
+            precision=precision if precision is not None else meta.get("precision"),
         )
         tie = data["tie_groups"]
         rate = data["synapse_rate"] if "synapse_rate" in data.files else np.zeros(0)
         learner = Learner(
             brain,
             data["outputs"].tolist(),
-            effective_config,
-            plastic_synapses=np.asarray(data["plastic_synapses"]),
-            plastic_neurons=np.asarray(data["plastic_neurons"]),
-            reciprocal=bool(meta["reciprocal"]),
+            config or LearnerConfig(**_known_config(meta["config"])),
+            plastic_synapses=array("plastic_synapses"),
+            plastic_neurons=array("plastic_neurons"),
+            reciprocal=bool(entry("reciprocal")),
             tie_groups=tie if len(tie) else None,
             synapse_rate=rate.astype(float) if len(rate) else None,
             slots=meta.get("slots", 1),

@@ -15,14 +15,13 @@ range, an outgoing product is reused only when its activation is bit-for-bit
 what it was at the previous step. Products from ranges that receive feedback
 are recomputed. Nothing changes in what a neuron reads: the
 synaptic input is the same sum of the same messages, in a different association order,
-and the conformance check against the neuron-by-neuron reference holds to
+and the conformance check against the neuron-by-neuron reference still holds to
 rounding. The same blocks give the learning rule its contrast as one small
 Gram product per block instead of one over the whole net.
 """
 
 from __future__ import annotations
 
-from collections.abc import Sequence
 from dataclasses import dataclass
 from functools import cached_property
 
@@ -31,15 +30,6 @@ import numpy as np
 from .connectome import Connectome
 
 __all__ = ["Layout", "layout", "BlockTransport", "block_contrast"]
-
-
-def _compiled() -> bool:
-    """Whether the compiled passes of ``cadence.fused`` are in use (same bits either way)."""
-    try:
-        from .fused import compiled
-    except ImportError:  # pragma: no cover
-        return False
-    return compiled()
 
 
 @dataclass(frozen=True)
@@ -77,42 +67,12 @@ class Layout:
 
     def flat(self, weights: np.ndarray) -> np.ndarray:
         """The flat block array, summing parallel synapses at their shared endpoints."""
-        if not self.parallel_synapses and _compiled():
-            from .fused import scatter
-
-            held = self._flat_order
-            if held is None:
-                return scatter(self.size, self.edge_index, weights)
-            # the entries written front to back: the synapses gathered in their order first
-            order, sorted_index = held
-            gathered = weights[order]
-            if len(order) == self.size:  # a synapse at every entry: gathered, it is the array
-                return np.asarray(gathered, dtype=float)
-            return scatter(self.size, sorted_index, gathered)
         out = np.zeros(self.size)
         if self.parallel_synapses:
             np.add.at(out, self.edge_index, weights)
         else:
             out[self.edge_index] = weights
         return out
-
-    @cached_property
-    def _flat_order(self) -> tuple[np.ndarray, np.ndarray] | None:
-        """The synapses in the order of their entries in the flat array, and the entries in
-        that order; found once per layout. None when the entries are already in order. A
-        scatter in this order writes the array front to back, which costs half of writing it
-        in synapse order on a wide brain (the same array either way); where a synapse sits at
-        every entry, the weights gathered in this order are the array."""
-        index = self.edge_index
-        if len(index) < 2 or bool(np.all(index[1:] > index[:-1])):
-            return None
-        order = np.asarray(np.argsort(index, kind="stable"))
-        return order, np.ascontiguousarray(index[order])
-
-    @cached_property
-    def block_of_edge(self) -> np.ndarray:
-        """The block each synapse's entry lies in, one index per synapse; made once per layout."""
-        return np.asarray(np.searchsorted(self.offset, self.edge_index, side="right") - 1)
 
     @cached_property
     def parallel_synapses(self) -> bool:
@@ -140,7 +100,7 @@ def layout(connectome: Connectome, *, max_pairs: int = 256) -> Layout:
     """Cut the neurons at the boundaries of the connectome's contiguous sets and pair the ranges.
 
     A connectome with no contiguous sets, or one whose sets fragment it into more than
-    ``max_pairs`` blocks, gets one range and, when it has synapses, one block over the full matrix.
+    ``max_pairs`` blocks, gets one block: the full matrix, as before.
     """
     n = connectome.n
     cuts = {0, n}
@@ -182,14 +142,9 @@ class BlockTransport:
     recomputed on every call.
     """
 
-    def __init__(
-        self, layout: Layout, flat: np.ndarray, pairs: Sequence[int] | None = None
-    ) -> None:
+    def __init__(self, layout: Layout, flat: np.ndarray) -> None:
         self.layout = layout
         self.blocks = layout.blocks(flat)
-        # the blocks this transport sums, every block by default: a brain with an apical
-        # compartment sums its basal and its apical blocks apart
-        self.pairs = range(layout.pairs) if pairs is None else [int(k) for k in pairs]
         self.previous: np.ndarray | None = None
         self.cache: list[np.ndarray | None] = [None] * layout.pairs
         self.still = layout.sources()  # only a range that hears nothing is worth checking
@@ -202,7 +157,7 @@ class BlockTransport:
             for r in self.still:
                 a0, a1 = int(lay.starts[r]), int(lay.starts[r + 1])
                 moved[r] = not np.array_equal(s[:, a0:a1], self.previous[:, a0:a1])
-        for k in self.pairs:
+        for k in range(lay.pairs):
             a0, a1, b0, b1 = lay.bounds(k)
             cached = self.cache[k]
             if cached is None or moved[int(lay.pair_pre[k])]:
@@ -213,31 +168,19 @@ class BlockTransport:
         return out
 
 
-def block_contrast(
-    layout: Layout, s_plus: np.ndarray, s_minus: np.ndarray, divisor: float = 1.0
-) -> np.ndarray:
-    """``sum_b s+[b, pre] s+[b, post] - s-[b, pre] s-[b, post]`` for every synapse, by blocks,
-    divided by ``divisor``.
+def block_contrast(layout: Layout, s_plus: np.ndarray, s_minus: np.ndarray) -> np.ndarray:
+    """``sum_b s+[b, pre] s+[b, post] - s-[b, pre] s-[b, post]`` for every synapse, by blocks.
 
     A range whose activation is the same in both phases (the stimulated inputs)
-    contributes ``A.T @ (B+ - B-)``: one product instead of two. Products made in float64
-    are written into their place in the flat array; another precision's are made apart and
-    then copied there.
+    contributes ``A.T @ (B+ - B-)``: one product instead of two.
     """
     g = np.empty(layout.size)
-    direct = np.result_type(s_plus, s_minus) == np.float64
     for k in range(layout.pairs):
         a0, a1, b0, b1 = layout.bounds(k)
         a_plus, a_minus = s_plus[:, a0:a1], s_minus[:, a0:a1]
         b_plus, b_minus = s_plus[:, b0:b1], s_minus[:, b0:b1]
-        place = g[layout.offset[k] : layout.offset[k + 1]].reshape(a1 - a0, b1 - b0)
-        block = np.matmul(a_plus.T, b_plus - b_minus, out=place if direct else None)
+        block = a_plus.T @ (b_plus - b_minus)
         if not np.array_equal(a_plus, a_minus):
-            block = np.add(block, (a_plus - a_minus).T @ b_minus, out=place if direct else None)
-        if not direct:
-            place[...] = block
-    if _compiled():
-        from .fused import gather
-
-        return gather(g, layout.edge_index, divisor)
-    return np.asarray(g[layout.edge_index] / divisor)
+            block = block + (a_plus - a_minus).T @ b_minus
+        g[layout.offset[k] : layout.offset[k + 1]] = block.ravel()
+    return np.asarray(g[layout.edge_index])

@@ -9,14 +9,13 @@ effective weight sum of any neuron, the step contracts the sup norm by
 whenever ``L rho < 1``. Then the equilibrium is unique, ``k`` steps from any start leave at
 most ``q^k / (1 - q)`` times the first movement, the last observed movement bounds the
 remaining error by ``movement / (1 - q)``, and a warm start after a stimulus change of size
-``delta`` needs about ``log(dt delta / ((1 - q) tol)) / log(1 / q)`` steps. These follow from
-the Banach fixed-point theorem.
+``delta`` needs about ``log(dt delta / ((1 - q) tol)) / log(1 / q)`` steps. These statements
+are proved for the library's activation in the flagship paper's Lean library.
 
-The certificate applies to the free phase without adaptation. A nudge adds a term and
-adaptation adds a slow variable; neither is covered. For them, ``Brain.residual`` and
-``Brain.equilibrate`` check the equations at the measured state, without a uniqueness or
-convergence guarantee. A brain that is not certified may settle in practice; the certificate
-then says nothing either way.
+The certificate applies to the free phase without adaptation. A nudge adds a term, and
+adaptation adds a slow variable; neither is covered, and the residual (``Brain.residual``)
+stays the only check for them. A brain that is not certified may settle in practice; the
+certificate then says nothing, one way or the other.
 """
 
 from __future__ import annotations
@@ -137,14 +136,8 @@ def certificate(brain: Brain) -> Certificate:
 
     Reads the effective weights, the neuron model's slope and leak, and whether adaptation
     is present. Ablation masks only remove synapses, so a certified brain stays certified
-    under any mask. The argument bounds a plain synaptic sum, so a brain with an apical
-    compartment is refused.
+    under any mask.
     """
-    if brain.apical is not None:
-        raise ValueError(
-            "the settling certificate bounds a plain synaptic sum; a brain with an apical "
-            "compartment normalizes its top-down input, which the certificate does not cover"
-        )
     model = brain.neuron_model
     return Certificate(
         row_mass=row_mass(brain),
@@ -194,10 +187,7 @@ def ep_structure(
     bias, parameter tying, or the contact/gain and loss-temperature conversion of a raw
     contrast. Inspect those separately before interpreting a contrast as a gradient.
     Parallel effective edges are summed before comparing the free/free matrix.
-    Apical normalization is outside this plain-sum structural argument and is refused.
     """
-    if brain.apical is not None:
-        raise ValueError("ep_structure does not cover a graph with an apical compartment")
     if not np.isfinite(tolerance) or tolerance < 0:
         raise ValueError("tolerance must be finite and nonnegative")
     n, graph = brain.connectome.n, brain.connectome

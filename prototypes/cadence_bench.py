@@ -198,9 +198,10 @@ def environment_block(cadence_root: Path) -> Dict[str, Any]:
     return env
 
 
-def find_published_for_protocol(suite_dir: Path, protocol_sha: str) -> Tuple[Optional[Path], int]:
+def find_published_for_protocol(pub_dir: Path, protocol_sha: str) -> Tuple[Optional[Path], int]:
+    """`pub_dir` is the directory that HOLDS the receipts (.json.gz)."""
     matches, seen = [], 0
-    for path in sorted(suite_dir.glob("results/*.json.gz")):
+    for path in sorted(pub_dir.glob("*.json.gz")):
         try:
             env = load_envelope(path)
         except Exception:
@@ -261,6 +262,9 @@ def main() -> None:
     ap.add_argument("--cadence-root", default=str(DEFAULT_CADENCE))
     ap.add_argument("--label", default=None,
                     help="suffix for the verdict file, e.g. a budget label")
+    ap.add_argument("--published-file", default=None,
+                    help="the specific published receipt to compare against "
+                         "(default: the first whose protocol_sha256 matches)")
     ap.add_argument("--published-dir", default=None,
                     help="where the upstream's published receipts live (default: "
                          "<cadence-root>/benchmarks/<suite>/results)")
@@ -307,6 +311,23 @@ def main() -> None:
         raise SystemExit(f"no published-results directory: {pub_dir}")
     verdict["published_dir"] = str(pub_dir)
     pub_path, scanned = find_published_for_protocol(pub_dir, protocol_sha)
+    if args.published_file:
+        candidate = Path(args.published_file)
+        if not candidate.is_absolute():
+            candidate = pub_dir / candidate.name
+        if candidate.exists():
+            chosen = load_envelope(candidate)
+            if chosen.get("body", {}).get("protocol_sha256") == protocol_sha:
+                pub_path = candidate
+                verdict["published_selection"] = (
+                    f"explicitly selected {candidate.name}; its protocol_sha256 "
+                    f"matches the protocol being run")
+            else:
+                verdict["published_selection"] = (
+                    f"{candidate.name} does NOT carry the protocol digest "
+                    f"{protocol_sha[:16]}...; falling back to the digest match")
+        else:
+            verdict["published_selection"] = f"{candidate} not found; using the digest match"
     verdict["published_receipts_scanned"] = scanned
     if pub_path is None:
         verdict["G1"] = "FAIL (no published receipt for this protocol digest)"

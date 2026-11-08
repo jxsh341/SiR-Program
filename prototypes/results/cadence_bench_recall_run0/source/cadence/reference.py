@@ -4,9 +4,9 @@ Everything in ``Brain`` is a vectorized scatter. This module is the
 slow, literal version: neurons are rows, a transport carries one transmission
 per declared synapse into a synaptic input, and every neuron updates from its own
 row and its synaptic input slice alone. A ledger counts transmissions. Comparing a
-backend against this reference checks that it settles by neuron-local dynamics
-only: if the fast path computed anything the neurons could not, the two would
-diverge.
+backend against this reference is how a lane certifies that it settles by
+neuron-local dynamics only: if the fast path computed anything the neurons
+could not, the two would part.
 """
 
 from __future__ import annotations
@@ -88,14 +88,7 @@ def settle_neuron_by_neuron(
 
 
 def conformance(brain: Brain, stimulus: Any, *, steps: int = 60) -> dict[str, Any]:
-    """Compare ``brain`` with the neuron-by-neuron reference on the same stimulus. The
-    reference sums every synapse, so a brain with an apical compartment (whose top-down input
-    is normalized over a region) is refused."""
-    if brain.apical is not None:
-        raise ValueError(
-            "the neuron-by-neuron reference sums every synapse; a brain with an apical "
-            "compartment normalizes its top-down input over a region, which it does not model"
-        )
+    """Compare ``brain`` with the neuron-by-neuron reference on the same stimulus."""
     drive = brain.stimulus_vector(stimulus)
     state = brain.settle(drive, steps=steps, trajectory=True)
     assert state.trajectory is not None

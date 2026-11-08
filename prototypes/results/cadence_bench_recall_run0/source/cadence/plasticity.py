@@ -1,27 +1,25 @@
 """Three factors: a trace at every synapse, a critic, and a dopamine neuron.
 
-Learning from reward happens online, at every step of one life. Every
+Learning from reward in a body is not a nudge at the end of a rollout. Every
 synapse keeps an eligibility trace, the recent history of what it would have
 moved by for the actions that were taken; a critic population reads the
 settled state and learns to predict return; and a dopamine neuron broadcasts
-the temporal-difference error of that prediction. The trace and the dopamine
-multiply at every synapse, every step:
+the temporal-difference error of that prediction. The three multiply, at
+every synapse, every step:
 
     e[e]     <- gamma * lam * e[e] + contrast[e]        (the action's eligibility)
     delta    =  r + gamma * V(s') - V(s)                 (the dopamine signal)
     scale[e] += eta * delta * e[e]
 
-There is no buffer and no epoch. The contrast is the difference between the
-two nudged phases (at +beta and -beta), per row, with the nudge's target the
-action that was taken, so the eligibility is the score of that
-action and the goal enters only through the nudge. The critic is a linear
-reading of the neurons named for it, trained by its own trace, divided by the
-trace's energy, on the actor's dopamine: the prediction error capped at
-``dopamine_cap``. A ``memory`` with learned
-parameters of its own (``contrast_rows``, ``propose`` and ``accept``, as ``Recall`` has)
-keeps their eligibility in a trace of its own, ``trace_memory``: each sampled act's
-per-row contrast joins it, it decays as every synapse's trace does, and the same dopamine
-steps the parameters on it.
+There is no buffer and no epoch: one life, one pass. The contrast is the
+free/nudged difference the learner already computes, per row, with the
+nudge's target the action that was taken, so the eligibility is the score of
+that action and the goal still enters only through the nudge. The critic is a
+linear reading of the neurons named for it, trained by its own trace and the
+prediction error selected by ``critic_signal``. Use ``"td"`` to fit return in
+reward units; ``"modulated"`` retains the bounded legacy critic update.
+``normalize`` divides each synapse's step by the running RMS of its own
+steps, the local counterpart of an adaptive optimiser.
 """
 
 from __future__ import annotations
@@ -29,32 +27,19 @@ from __future__ import annotations
 import warnings
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Literal
 
 import numpy as np
 
 from .brain import _FUSED as _FUSED_TRACE
-from .brain import Brain, BrainState, Nudge, _host_copy, _resident
+from .brain import Brain, BrainState, Nudge
 from .learning import Learner
-from .resident import _CriticOnDevice, _forgotten
 
 __all__ = [
     "ActorCritic",
     "ActorCriticConfig",
-    "Maturity",
+    "Bins",
 ]
-
-
-def _kept(value: Any) -> Any:
-    """An eligibility as a refused outcome restores it: the host's in-place steps need a copy; a
-    resident memory's steps make new tensors."""
-    return value.copy() if isinstance(value, np.ndarray) else value
-
-
-def _held_drive(drive: Any) -> Any:
-    """A drive as the actor keeps it for the next read: the host's a caller may write, a
-    resident one nothing writes once it settled."""
-    return drive if _resident(drive) else drive.copy()
 
 
 def _batch_of(state: BrainState) -> int:
@@ -65,41 +50,110 @@ def _batch_of(state: BrainState) -> int:
     return int(np.atleast_2d(state.v).shape[0])
 
 
-SATURATION_BAND = 0.02  # an output within this of 0 or 1 has no slope left for a nudge
+@dataclass(frozen=True)
+class Bins:
+    """A continuous action as one softmax choice per dimension over ``size`` levels.
 
-
-@dataclass(slots=True)
-class Maturity:
-    """A brain's maturity (#253): one slow variable, the use of its plasticity.
-
-    Each actor update adds its applied magnitude in the brain's own step units per synapse,
-    ``use += sum |dw| / (eta N)``; every accepted moment of life keeps ``1 - 1 / recovery`` of
-    ``use``. The step factor ``m = 1 / (1 + (use / scale) ** ORDER)`` multiplies the actor's
-    synapse and bias steps and engages the store's surprise-gated writes with strength ``1 - m``.
-    No count is kept: a busy brain matures and one that lives without learning returns toward
-    its youth.
+    Each dimension owns ``size`` output neurons standing for levels in ``[-1, 1]``; an
+    action is a draw from the softmax over each dimension's neurons (a discrete choice
+    per dimension), and learning is the cross-entropy nudge of that group toward the
+    level taken, the same rule that learns a discrete action. Discretised actions match
+    Gaussian ones on continuous control (Tang and Agrawal 2020); here they let one rule
+    serve every kind of action.
     """
 
-    scale: float
-    recovery: float
-    use: float = 0.0
+    dims: int
+    size: int = 9
 
-    ORDER = 4.0
-    # the largest use a brain holds: at the smallest scale (1e-12) the factor's power stays
-    # finite, and no life comes near it
-    LIMIT = 1e64
+    def __post_init__(self) -> None:
+        for name, minimum in (("dims", 1), ("size", 2)):
+            value = getattr(self, name)
+            if (
+                isinstance(value, bool)
+                or not isinstance(value, (int, np.integer))
+                or value < minimum
+            ):
+                raise ValueError(f"{name} must be an integer >= {minimum}")
 
-    def factor(self) -> float:
-        try:
-            return float(1.0 / (1.0 + (self.use / self.scale) ** self.ORDER))
-        except OverflowError:  # a use set beyond the limit: no step is left
-            return 0.0
+    @property
+    def centres(self) -> np.ndarray:
+        return np.linspace(-1.0, 1.0, self.size)
 
-    def relax(self) -> None:
-        self.use *= 1.0 - 1.0 / self.recovery
+    def groups(self, output_index: np.ndarray, n: int) -> np.ndarray:
+        gid = np.full(n, -1, dtype=np.int64)
+        gid[output_index] = np.repeat(np.arange(self.dims), self.size)
+        return gid
 
-    def to_dict(self) -> dict[str, float]:
-        return {"scale": self.scale, "recovery": self.recovery, "use": self.use}
+    def read(self, activation: np.ndarray, temperature: float) -> np.ndarray:
+        """The most likely level per dimension: ``(batch, dims)`` values in ``[-1, 1]``."""
+        s = activation.reshape(len(activation), self.dims, self.size)
+        return np.asarray(self.centres[np.argmax(s, axis=2)])
+
+
+@dataclass
+class Valence:
+    """The reward less its expectation, made into the signal that moves the synapses: the dopamine.
+
+    ``delta`` is what came less what was expected (a critic's prediction error, or the
+    reward alone). The valence takes it less its running level per stream (``level`` is the
+    forgetting factor of that level, 0 for no centring), in the reward's own units
+    (``units``) or over its running scale; nothing within ``floor`` scales of the level
+    (quiet while the reward is what it usually is); capped at ``cap`` (0 for no cap).
+    """
+
+    level: float = 0.0
+    floor: float = 0.0
+    cap: float = 1.0
+    units: bool = True
+    per_stream: bool = True
+    mean: Any = 0.0
+    var: Any = 1.0
+
+    def __post_init__(self) -> None:
+        if not 0 <= self.level < 1:
+            raise ValueError("level must lie in [0, 1)")
+        if not np.isfinite([self.floor, self.cap]).all() or min(self.floor, self.cap) < 0:
+            raise ValueError("floor and cap must be finite and nonnegative")
+
+    def __call__(self, delta: np.ndarray, *, observed: np.ndarray | None = None) -> np.ndarray:
+        delta = np.asarray(delta, dtype=float)
+        if delta.ndim != 1 or not delta.size or not np.isfinite(delta).all():
+            raise ValueError("delta must be a nonempty finite vector, one value per stream")
+        known = np.ones(len(delta), dtype=bool) if observed is None else np.asarray(observed)
+        if known.shape != delta.shape or known.dtype != np.bool_:
+            raise ValueError("observed must be a boolean vector matching delta")
+        if not known.any():
+            return np.zeros_like(delta)
+        if self.level > 0:
+            rho = self.level
+            mean, var = self.mean, self.var
+            if self.per_stream:
+                if not isinstance(mean, np.ndarray) or len(mean) != len(delta):
+                    mean, var = np.zeros(len(delta)), np.zeros(len(delta))
+                mean = np.where(known, rho * mean + (1 - rho) * delta, mean)
+                var = np.where(known, rho * var + (1 - rho) * (delta - mean) ** 2, var)
+            else:
+                mean = rho * mean + (1 - rho) * float(delta[known].mean())
+                var = rho * var + (1 - rho) * float(((delta[known] - mean) ** 2).mean())
+            if not np.isfinite(mean).all() or not np.isfinite(var).all():
+                raise ValueError("valence moments must remain finite")
+            self.mean, self.var = mean, var
+            scale = np.sqrt(self.var) + 1e-6
+            centred = delta - self.mean if self.units else (delta - self.mean) / scale
+            if self.floor > 0:
+                within = np.abs(centred) < self.floor * (scale if self.units else 1.0)
+                centred = np.where(within, 0.0, centred)
+            delta = centred
+        if self.cap > 0:
+            delta = np.clip(delta, -self.cap, self.cap)
+        out: np.ndarray = np.asarray(np.where(known, delta, 0.0), dtype=float)
+        return out
+
+    def reset(self) -> None:
+        self.mean, self.var = 0.0, 1.0
+
+
+SATURATION_BAND = 0.02  # an output within this of 0 or 1 has no slope left for a nudge
 
 
 @dataclass(frozen=True, slots=True)
@@ -107,21 +161,44 @@ class ActorCriticConfig:
     gamma: float = 0.99  # discount
     lam: float = 0.9  # trace decay of the actor's eligibility
     eta: float = 0.5  # actor step per unit dopamine per unit trace
-    eta_bias: float | None = None  # bias step; None derives eta / 10 at construction
+    eta_bias: float | None = None  # bias step; None derives eta / 10 at construction (issue 143)
     eta_critic: float = 0.05
+    normalize: float = 0.0  # >0: forgetting factor of the per-synapse RMS that divides its step
+    # >0: each synapse steps on a running average of its own steps, so sign noise cancels before
+    # the RMS divides it
+    momentum: float = 0.0
     dopamine_cap: float = 1.0  # actor modulation saturates here (0: no cap)
-    # settle steps of the two nudged phases that score a sampled action; None uses the
-    # learner's nudged_steps
+    # >0: forgetting factor of a running mean and scale of delta; the phasic signal is the
+    # deviation from the tonic level
+    dopamine_center: float = 0.0
+    # >0: the centred signal within this many scales of its mean is nothing; the dopamine is
+    # quiet while the reward is what it usually is and speaks only for a surprise
+    dopamine_floor: float = 0.0
+    # the centred signal divided by its running scale (a unit signal whatever the reward's
+    # size) or left in the reward's own units, so a stage cleared is ten coins, not one
+    center_scale: bool = True
+    critic_normalize: bool = (
+        True  # the critic's step is divided by its trace's energy, so its step size is scale-free
+    )
+
+    # Legacy modulation can stabilize control, but does not generally fit mean return.
+    # "auto": the raw error ("td") whenever the dopamine is centred, the modulated one otherwise;
+    # a critic fed the centred signal chases a moving target and its value runs away.
+    critic_signal: Literal["modulated", "td", "auto"] = "auto"
+    # Reward credit uses finite nudged phases, independently of a supervised
+    # learner's qualification budget. None keeps standalone learner inheritance.
     eligibility_steps: int | None = None
 
+    @property
+    def critic_target(self) -> str:
+        """The signal the critic learns from: ``"td"`` or ``"modulated"``, ``"auto"`` resolved."""
+        if self.critic_signal == "auto":
+            return "td" if self.dopamine_center > 0 else "modulated"
+        return self.critic_signal
+
     def __post_init__(self) -> None:
-        # Use the same scalar arithmetic before and after JSON checkpointing.
-        for name in self.__slots__:
-            value = getattr(self, name)
-            if isinstance(value, np.integer):
-                object.__setattr__(self, name, int(value))
-            elif isinstance(value, np.floating):
-                object.__setattr__(self, name, float(value))
+        if self.critic_signal not in ("modulated", "td", "auto"):
+            raise ValueError("critic_signal must be modulated, td or auto")
         if self.eligibility_steps is not None and (
             isinstance(self.eligibility_steps, (bool, np.bool_))
             or not isinstance(self.eligibility_steps, (int, np.integer))
@@ -129,7 +206,8 @@ class ActorCriticConfig:
         ):
             raise ValueError("eligibility_steps must be a nonnegative integer, or None")
         if self.eta_bias is None:
-            # The bias rate follows the synapse rate unless chosen.
+            # The bias rate follows the synapse rate unless chosen: issue 143, the rule of
+            # issue 126 for the actor. Under RMS normalization both are absolute steps.
             if not np.isfinite(self.eta) or self.eta < 0:
                 raise ValueError("eta must be finite and nonnegative")
             object.__setattr__(self, "eta_bias", self.eta / 10.0)
@@ -138,17 +216,29 @@ class ActorCriticConfig:
         for name in ("gamma", "lam"):
             if not 0 <= getattr(self, name) <= 1:
                 raise ValueError(f"{name} must lie in [0, 1]")
-        for name in ("eta", "eta_bias", "eta_critic", "dopamine_cap"):
+        for name in ("normalize", "momentum", "dopamine_center"):
+            if not 0 <= getattr(self, name) < 1:
+                raise ValueError(f"{name} must lie in [0, 1)")
+        for name in ("eta", "eta_bias", "eta_critic", "dopamine_cap", "dopamine_floor"):
             value = getattr(self, name)
             if not np.isfinite(value) or value < 0:
                 raise ValueError(f"{name} must be finite and nonnegative")
+        if self.normalize > 0 and max(self.eta, eta_bias) > 0.05:
+            warnings.warn(
+                "ActorCriticConfig with normalize > 0 and eta or eta_bias above 0.05: "
+                "RMS normalization can make parameter steps much larger than raw contrasts "
+                "suggest and may saturate the policy. Consider smaller actor rates; "
+                "see docs/reward.md#rates-under-normalization.",
+                RuntimeWarning,
+                stacklevel=3,
+            )
         if self.eta > 0 and eta_bias > self.eta:
             warnings.warn(
                 f"ActorCriticConfig with eta_bias ({eta_bias:g}) above eta ({self.eta:g}): "
                 "the actor's bias step dominates its synapse step and the greedy policy tends "
                 "to one action whatever the observation. The default couples eta_bias to "
                 "eta / 10; when lowering eta through dataclasses.replace, set eta_bias too, or "
-                "pass eta_bias=None to re-derive it. See docs/reward.md#actor-rates.",
+                "pass eta_bias=None to re-derive it. See docs/reward.md#rates-under-normalization.",
                 RuntimeWarning,
                 stacklevel=3,
             )
@@ -180,10 +270,22 @@ class ActorCritic:
         critic: Sequence[int],
         config: ActorCriticConfig | None = None,
         seed: int = 0,
+        population: Bins | None = None,
     ) -> None:
         self.learner = learner
         self.config = config or ActorCriticConfig()
-        self.group_id: np.ndarray | None = learner.output_groups
+        if (
+            population is not None
+            and len(learner.output_index) != population.dims * population.size
+        ):
+            raise ValueError("the output set must hold dims * size neurons for a population code")
+        self.bins = population
+        if self.bins is not None:
+            self.group_id: np.ndarray | None = self.bins.groups(
+                learner.output_index, learner.brain.connectome.n
+            )
+        else:
+            self.group_id = learner.output_groups
         index = np.asarray(list(critic))
         if (
             index.ndim != 1
@@ -205,27 +307,16 @@ class ActorCritic:
         self.trace: np.ndarray | None = None
         self.trace_bias: np.ndarray | None = None
         self.trace_critic: np.ndarray | None = None
-        # the critic's weights and eligibility when they rest on the device of the brain; then the
-        # two attributes are absent, and reading one brings both back
-        self._critic_device: _CriticOnDevice | None = None
-        # a memory whose learned parameters reward trains beside the synapses (the brain that
-        # owns it sets it), their eligibility per row, and the contrast of the action that
-        # awaits its outcome
-        self.memory: Any = None
-        self.trace_memory: np.ndarray | None = None
-        self._pending_memory: np.ndarray | None = None
-        # the carried routes' learned gains (``Hearing``), stepped by the dopamine on their own
-        # eligibility; the owner sets them
-        self.hearing: Any = None
-        self.trace_hearing: np.ndarray | None = None
-        self._pending_hearing: np.ndarray | None = None
         # one stream's traces on the torch device, when it settles there
         self._trace_device: Any = None
-        # the eligibility on the MLX device: by block, over the neurons, and each row's factor on
-        # the host
-        self._trace_mlx: tuple[list[Any], Any, np.ndarray] | None = None
-        # (batch, neurons): when set before ``learn``, each synapse's eligibility is weighted by
-        # its pre neuron's salience (a ``Trace.ringing``: what is still ringing gets written)
+        self.second_moment = np.zeros(self.synapses)
+        self.second_moment_bias = np.zeros(self.n)
+        self.velocity = np.zeros(self.synapses)
+        self.velocity_bias = np.zeros(self.n)
+        self._valence: Valence | None = None
+        # (batch, neurons): each synapse's eligibility is weighted by its pre neuron's salience,
+        # when
+        # set before ``learn`` (a ``Trace.ringing``: what is still ringing is what gets written)
         self.salience: np.ndarray | None = None
         self._drive: np.ndarray | None = None
         self._free: BrainState | None = None
@@ -233,46 +324,6 @@ class ActorCritic:
         # ("phases", plus, minus, value) as activations, or ("states", plus, minus, value) as states
         self._pending: tuple[str, Any, Any, np.ndarray] | None = None
         self.updates = 0
-        # the brain's maturity (``Maturity``), which scales the steps; None: the founder's steps
-        self.maturity: Maturity | None = None
-
-    # -- the critic on the device
-
-    def __getattr__(self, name: str) -> Any:
-        """The critic's weights or eligibility resting on the device, read on the host: both come
-        back, and the next moment places them there again."""
-        if self.__dict__.get("_critic_device") is not None and name in _CriticOnDevice.OWNED:
-            self.leave_device()
-            return self.__dict__[name]
-        raise AttributeError(f"{type(self).__name__!r} object has no attribute {name!r}")
-
-    def __getstate__(self) -> dict[str, Any]:
-        self.leave_device()
-        return self.__dict__
-
-    def reside(self, kernel: Any) -> None:
-        """The critic's weights and eligibility on the device of a brain's ``kernel``, read and
-        written there each moment. An array written on the host since brings the other back
-        first."""
-        if kernel is None:
-            self.leave_device()
-            return
-        if self._critic_device is not None:
-            if not any(name in self.__dict__ for name in _CriticOnDevice.OWNED):
-                return
-            self.leave_device()
-        self._critic_device = _CriticOnDevice(self, kernel)
-
-    def leave_device(self) -> None:
-        held = self.__dict__.get("_critic_device")
-        if held is not None:
-            written = {
-                name: self.__dict__.pop(name) for name in _CriticOnDevice.OWNED
-                if name in self.__dict__
-            }
-            held.give_back()
-            self.__dict__.update(written)
-            self._critic_device = None
 
     # -- readings
 
@@ -282,63 +333,31 @@ class ActorCritic:
         return self._free
 
     def value(self, state: BrainState) -> np.ndarray:
-        if self._critic_device is not None:
-            return self._critic_device.value(state)
-        return np.asarray(state.part(self.critic_index) @ self.w_critic + self.b_critic)
+        return np.asarray(state.activation[:, self.critic_index] @ self.w_critic + self.b_critic)
 
-    def probabilities(
-        self,
-        state: BrainState,
-        temperature: float | Sequence[float] | np.ndarray | None = None,
-        *,
-        bias: np.ndarray | None = None,
-    ) -> np.ndarray:
+    def probabilities(self, state: BrainState, temperature: float | None = None) -> np.ndarray:
         """Action probabilities, normalized separately for each motor slot.
 
         Multiple categorical slots return ``(batch, slots, max_size)`` with
-        zero padding for shorter slots.
+        zero padding for shorter slots. Bins keeps its uniform population shape.
         ``temperature`` reads the same settled outputs at another softmax
-        temperature, or one temperature per motor slot; left unset it is the learner's.
-        ``bias`` adds a ``(batch, motor)`` value per motor neuron to the settled outputs
-        before each slot's softmax: a vote from outside the readout, such as the records
-        of an episodic memory.
+        temperature; left unset it is the learner's, the policy that learning credits.
         """
         temperature = self._temperature(temperature)
-        s = state.part(self.learner.output_index)
-        if bias is not None:
-            bias = np.asarray(bias, dtype=float)
-            if bias.shape != s.shape or not np.isfinite(bias).all():
-                raise ValueError("bias must be a finite (batch, motor) array")
-            s = s + bias
-        if self.learner.slot_count > 1:
+        s = state.activation[:, self.learner.output_index]
+        if self.bins is not None:
+            s = s.reshape(len(s), self.bins.dims, self.bins.size)
+        elif self.learner.slot_count > 1:
             p = np.zeros((len(s), self.learner.slot_count, int(self.learner.slot_sizes.max())))
             for j, (start, size) in enumerate(
                 zip(self.learner.slot_offsets, self.learner.slot_sizes, strict=True)
             ):
-                slot_temperature = (
-                    temperature[j] if isinstance(temperature, np.ndarray) else temperature
-                )
-                p[:, j, :size] = self._softmax(s[:, start : start + size], slot_temperature)
+                p[:, j, :size] = self._softmax(s[:, start : start + size], temperature)
             return p
-        elif isinstance(temperature, np.ndarray):
-            temperature = float(temperature[0])
         return self._softmax(s, temperature)
 
-    def _clear_greedy(self, state: BrainState) -> np.ndarray | None:
-        """The greedy action of one output slot without its softmax, where every row's most active
-        motor neuron stands clear of the others (``fused.clear_choice``); None otherwise."""
-        try:
-            from .fused import clear_choice, compiled
-        except ImportError:  # pragma: no cover
-            return None
-        if not compiled():
-            return None
-        return clear_choice(
-            state.part(self.learner.output_index), float(self.learner.config.temperature)
-        )
-
     @staticmethod
-    def _softmax(s: np.ndarray, temperature: float | np.ndarray) -> np.ndarray:
+    def _softmax(s: np.ndarray, temperature: float) -> np.ndarray:
         with np.errstate(over="ignore", divide="ignore", invalid="ignore"):
             z = s / temperature
             if not np.isfinite(z).all():
@@ -352,22 +371,10 @@ class ActorCritic:
         p = np.exp(z)
         return np.asarray(p / p.sum(axis=-1, keepdims=True))
 
-    def _temperature(
-        self, temperature: float | Sequence[float] | np.ndarray | None
-    ) -> float | np.ndarray:
-        """A scalar or one temperature per motor slot, validated before state changes."""
+    def _temperature(self, temperature: float | None) -> float:
+        """The softmax temperature of a reading: the learner's unless another is given."""
         if temperature is None:
             return float(self.learner.config.temperature)
-        if isinstance(temperature, (Sequence, np.ndarray)) and not isinstance(temperature, str):
-            values = np.asarray(temperature)
-            slots = self.learner.slot_count
-            if values.shape != (slots,) or values.dtype.kind not in "iuf":
-                raise ValueError("temperature must be finite and positive, one per motor slot")
-            with np.errstate(over="ignore", under="ignore"):
-                values = values.astype(float, copy=True)
-            if not np.isfinite(values).all() or (values <= 0).any():
-                raise ValueError("temperature must be finite and positive, one per motor slot")
-            return values
         if (
             isinstance(temperature, (bool, np.bool_))
             or not isinstance(temperature, (int, float, np.integer, np.floating))
@@ -375,10 +382,7 @@ class ActorCritic:
             or temperature <= 0
         ):
             raise ValueError("temperature must be finite and positive")
-        converted = float(temperature)
-        if not np.isfinite(converted) or converted <= 0:
-            raise ValueError("temperature must remain finite and positive in float64")
-        return converted
+        return float(temperature)
 
     def settle(self, drive: np.ndarray) -> BrainState:
         """The free phase for ``drive``, warm from the last one; cached for ``act``."""
@@ -387,16 +391,11 @@ class ActorCritic:
             self.reset()
         self._free = self.learner.free(drive, warm=self._free)
         self._free_brain = self.learner.brain
-        self._drive = _held_drive(drive)
+        self._drive = drive.copy()
         self._pending = None
-        self._pending_memory = None
         return self._free
 
     def _validated_drive(self, drive: np.ndarray) -> np.ndarray:
-        if _resident(drive):  # a resident drive reads finite memories at finite observations
-            if drive.ndim != 2 or drive.shape[1] != self.n or not len(drive):
-                raise ValueError(f"drive must be a nonempty finite (batch, {self.n}) array")
-            return drive
         drive = np.asarray(drive, dtype=float)
         if (
             drive.ndim != 2
@@ -410,53 +409,33 @@ class ActorCritic:
     # -- acting
 
     def act(
-        self,
-        drive: np.ndarray,
-        greedy: bool = False,
-        temperature: float | Sequence[float] | np.ndarray | None = None,
-        *,
-        bias: np.ndarray | None = None,
+        self, drive: np.ndarray, greedy: bool = False, temperature: float | None = None
     ) -> np.ndarray:
         """Settle (or reuse the cached free phase), sample an action per row, keep its eligibility.
 
         Discrete: an action index per row, or one index per categorical motor slot.
+        With ``Bins``: one softmax draw per dimension of a population code.
         ``temperature`` samples the same settled outputs at another softmax
-        temperature, or one per motor slot. Eligibility uses those same temperatures
-        for the sampled action's policy score. A greedy read ignores them.
-        ``bias`` joins the choice as in ``probabilities``, greedy or sampled; the
-        eligibility of a sampled action still scores the readout's own policy, so
-        reward teaches the readout the actions that the bias helped choose. With a
-        ``memory`` whose parameters keep an eligibility, its contrast between the two
-        nudged phases is kept for the outcome too.
+        temperature, a behaviour that explores more (above the learner's) or less.
+        The eligibility kept for the sampled action remains the score of the
+        learner's own policy, so credit for an explored action is an on-policy
+        estimate only at the learner's temperature. A greedy read ignores it.
         """
         drive = self._validated_drive(drive)
         if temperature is not None:
             temperature = self._temperature(temperature)  # before any state changes
-        if bias is not None:
-            bias = np.asarray(bias, dtype=float)
-            if bias.shape != (len(drive), len(self.learner.output_index)) or not np.isfinite(
-                bias
-            ).all():
-                raise ValueError("bias must be a finite (batch, motor) array")
         free = (
             self._free
             if self._free is not None
             and self._drive is not None
             and self._free_brain is self.learner.brain
-            and (self._drive is drive or (
-                not _resident(drive) and not _resident(self._drive)
-                and np.array_equal(self._drive, drive)
-            ))
+            and np.array_equal(self._drive, drive)
             else self.settle(drive)
         )
         self._pending = None  # eligibility always belongs to this decision, including greedy reads
-        self._pending_memory = None
-        self._pending_hearing = None
-        if greedy and bias is None and self.learner.slot_count == 1:
-            action = self._clear_greedy(free)
-            if action is not None:
-                return np.asarray(action, dtype=np.int64)
-        p = self.probabilities(free, None if greedy else temperature, bias=bias)
+        if self.bins is not None:
+            return self._act_bins(drive, free, greedy, temperature)
+        p = self.probabilities(free, None if greedy else temperature)
         if greedy:
             action = np.argmax(p, axis=-1)
         else:
@@ -466,111 +445,52 @@ class ActorCritic:
             action = np.minimum(action, limit)
         if not greedy:
             target = self.learner.targets(action)
-            # Credit differentiates the policy that actually sampled the action.
+            # Credit differentiates the learner's policy, including explored actions.
             # A learner may use quadratic imitation; its loss must not silently
             # replace the categorical log-policy score in reward eligibility.
             beta = self.learner.config.beta
-            plus = self._nudged_groups(drive, free, target, beta, temperature)
-            minus = self._nudged_groups(drive, free, target, -beta, temperature)
+            plus = self._nudged_groups(drive, free, target, beta)
+            minus = self._nudged_groups(drive, free, target, -beta)
             self._pending = ("states", plus, minus, self.value(free))
-            self._pending_memory = self._memory_contrast(plus, minus)
-            if self.hearing is not None:
-                self._pending_hearing = self.hearing.contrast_rows(
-                    self.learner.brain, plus, minus, beta
-                )
         return np.asarray(action, dtype=np.int64)
 
-    def _memory_contrast(self, plus: BrainState, minus: BrainState) -> np.ndarray | None:
-        """The per-row contrast of the memory's learned parameters between a sampled act's
-        two nudged phases, read through the current graph; None without such a memory, or
-        when it keeps no eligibility."""
-        rows = None if self.memory is None else getattr(self.memory, "contrast_rows", None)
-        if rows is None:
-            return None
-        contrast = rows(self.learner.brain, plus, minus)
-        if contrast is None or not isinstance(contrast, (np.ndarray, list)):
-            return contrast  # None, or a resident memory's on the device
-        return np.asarray(contrast, dtype=float)
-
-    def _memory_eligibility(self, batch: int, decay: float) -> None:
-        """The memory's trace after an outcome, as every synapse's: ``e <- gamma lam e +
-        contrast``. A pending action that kept no contrast belongs to a memory that learns
-        nothing by reward, and the trace is dropped, as is a trace of another batch."""
-        contrast, trace = self._pending_memory, self.trace_memory
-        if contrast is None or len(contrast) != batch:
-            self.trace_memory = None
-            return
-        if getattr(self.memory, "_device", None) is not None:  # never in place
-            self.trace_memory = self.memory.joined_eligibility(trace, contrast, decay)
-            return
-        if not isinstance(contrast, np.ndarray):
-            contrast = _host_copy(contrast)
-        if trace is not None and not isinstance(trace, np.ndarray):
-            trace = _host_copy(trace)
-        if trace is None or trace.shape != contrast.shape:
-            trace = np.zeros_like(contrast)
-        trace *= decay
-        trace += contrast
-        self.trace_memory = trace
-
-    def _hearing_eligibility(self, batch: int, decay: float) -> None:
-        """The carried routes' gains' trace after an outcome, as every synapse's."""
-        contrast, trace = self._pending_hearing, self.trace_hearing
-        if contrast is None or len(contrast) != batch:
-            self.trace_hearing = None
-            return
-        if trace is None or trace.shape != contrast.shape:
-            trace = np.zeros_like(contrast)
-        trace *= decay
-        trace += contrast
-        self.trace_hearing = trace
-
-    def _hearing_step(self, delta: np.ndarray) -> None:
-        """The carried routes' gains stepped on their trace by the dopamine."""
-        if self.trace_hearing is not None and self.hearing is not None:
-            self.hearing.step((delta[:, None] * self.trace_hearing).mean(axis=0))
-
-    def _memory_proposal(self, delta: np.ndarray) -> Any:
-        """The memory's parameters stepped on their trace by the dopamine, as every synapse
-        steps: proposed and checked by the memory, not installed. None without a trace, or
-        when the memory takes no step."""
-        trace = self.trace_memory
-        if trace is None or self.memory is None:
-            return None
-        if not isinstance(trace, np.ndarray):  # the memory's on the device
-            return self.memory.propose(self.memory._device.weighted(trace, delta))
-        weighted = delta.reshape(-1, *([1] * (trace.ndim - 1))) * trace
-        return self.memory.propose(weighted.mean(axis=0))
+    def _act_bins(
+        self, drive: np.ndarray, free: BrainState, greedy: bool, temperature: float | None = None
+    ) -> np.ndarray:
+        """One softmax draw per dimension; the taken levels' one-hots are the nudge's target,
+        per group."""
+        bins = self.bins
+        assert bins is not None
+        cfg = self.learner.config
+        batch = len(drive)
+        p = self.probabilities(free, None if greedy else temperature)
+        if greedy:
+            choice = np.argmax(p, axis=2)
+        else:
+            u = self.rng.random((batch, bins.dims))
+            choice = np.minimum((p.cumsum(axis=2) < u[:, :, None]).sum(axis=2), bins.size - 1)
+        action = bins.centres[choice]
+        if not greedy:
+            onehot = np.zeros((batch, bins.dims, bins.size))
+            np.put_along_axis(onehot, choice[:, :, None], 1.0, axis=2)
+            target = np.zeros((batch, self.n))
+            target[:, self.learner.output_index] = onehot.reshape(batch, -1)
+            plus = self._nudged_groups(drive, free, target, cfg.beta)
+            minus = self._nudged_groups(drive, free, target, -cfg.beta)
+            self._pending = ("states", plus, minus, self.value(free))
+        out: np.ndarray = np.asarray(action, dtype=float)
+        return out
 
     def _nudged_groups(
-        self,
-        drive: np.ndarray,
-        free: BrainState,
-        target: np.ndarray,
-        beta: float,
-        temperature: float | Sequence[float] | np.ndarray | None = None,
+        self, drive: np.ndarray, free: BrainState, target: np.ndarray, beta: float
     ) -> BrainState:
         cfg = self.learner.config
-        actual = self._temperature(temperature)
-        # One common scale times the joint log-policy score. The bounded mask
-        # keeps colder, even subnormal, temperatures representable; the base
-        # policy retains its existing unit mask and learning rate.
-        scale = min(float(cfg.temperature), float(np.min(actual)))
-        if isinstance(actual, np.ndarray):
-            sizes = self.learner.slot_sizes
-            expanded = np.full(self.n, cfg.temperature)
-            expanded[self.learner.output_index] = np.repeat(actual, sizes)
-            actual = expanded
-        with np.errstate(under="ignore"):
-            mask = self.learner.output_mask * (scale / actual)
         nudge = Nudge(
             target,
-            mask,
+            self.learner.output_mask,
             beta,
-            softmax_temperature=actual,
+            softmax_temperature=cfg.temperature,
             groups=self.group_id,
-            # an apical compartment passes the nudge's change at the gain the free phase set
-            apical_gain=self.learner.brain.apical_gain(drive, free, own_precision=True),
         )
         return self.learner.brain.settle_batch(
             drive,
@@ -579,8 +499,43 @@ class ActorCritic:
             else self.config.eligibility_steps,
             state=free,
             nudge=nudge,
-            tolerance=None if cfg.nudged_fixed else cfg.tolerance,
+            tolerance=cfg.tolerance,
         )
+
+    @property
+    def valence(self) -> Valence:
+        """The dopamine as a Valence built from the config; its running level is the agent's."""
+        v = self._valence
+        if v is None:
+            cfg = self.config
+            v = self._valence = Valence(
+                level=cfg.dopamine_center,
+                floor=cfg.dopamine_floor,
+                cap=0.0,  # the cap is applied by learn, after the centring
+                units=not cfg.center_scale,
+                per_stream=True,
+            )
+        return v
+
+    @property
+    def delta_mean(self) -> Any:
+        return self.valence.mean
+
+    @delta_mean.setter
+    def delta_mean(self, value: Any) -> None:
+        self.valence.mean = value
+
+    @property
+    def delta_var(self) -> Any:
+        return self.valence.var
+
+    @delta_var.setter
+    def delta_var(self, value: Any) -> None:
+        self.valence.var = value
+
+    def _centre(self, delta: np.ndarray, observed: np.ndarray | None = None) -> np.ndarray:
+        """The phasic signal through the Valence (the cap is learn's, applied after)."""
+        return self.valence(delta, observed=observed)
 
     def learn(
         self,
@@ -590,7 +545,6 @@ class ActorCritic:
         bootstrap: np.ndarray | None = None,
         *,
         observed: np.ndarray | None = None,
-        warm: BrainState | None = None,
     ) -> dict[str, float]:
         """Dopamine from the reward and the next state's value; every synapse moves on its trace.
 
@@ -600,66 +554,35 @@ class ActorCritic:
         ``observed`` excludes padding rows from plasticity and reward statistics;
         their traces reset. At least one real transition is required. Updates are
         averaged over the observed rows, independent of padding.
-        ``warm`` is the state the next state settles from when the streams' activity
-        moved on after the action (``Brain.wait``); by default it is the free phase the
-        action was chosen in, which always carries the critic's eligibility. A ``memory``'s
-        parameters step on their own trace by the same dopamine, checked before the graph's
-        update and installed after it; a refused update leaves them and their trace as they
-        were, and the report names the step (``address_reward_step``). With a ``maturity``
-        the synapse and bias steps are its ``factor()`` times the config's, and the synapse
-        step applied adds to its ``use``; the critic and the memory keep their steps.
         """
-        arrays = ("trace", "trace_bias", "trace_memory", "trace_hearing")
+        arrays = ("trace", "trace_bias", "trace_critic")
         saved = {
-            name: _kept(getattr(self, name))
+            name: None if getattr(self, name) is None else getattr(self, name).copy()
             for name in arrays
         }
         saved.update(
             {
                 name: getattr(self, name)
-                for name in ("_trace_device", "_trace_mlx", "_critic_device", "updates")
+                for name in (
+                    "_trace_device",
+                    "velocity",
+                    "velocity_bias",
+                    "second_moment",
+                    "second_moment_bias",
+                    "updates",
+                    "_valence",
+                )
             }
         )
-        critic = self._critic_device
-        critic_trace = None
-        if critic is None:
-            saved["trace_critic"] = _kept(self.trace_critic)
-        else:
-            critic_trace = critic.trace
-        # a mature brain's use grows by the synapse step applied, measured on the torch backend
-        # on the device (an update replaces the kernel's scale tensor): one number to the host
-        maturity, kernel, before = self.maturity, self.learner.brain._torch, None
-        if maturity is not None:
-            before = kernel.scale if kernel is not None else np.array(self.learner.brain.efficacy)
-        self.__dict__["_outcome"] = saved  # what a refusal restores, held for as long as it can
+        valence = None if self._valence is None else (self._valence.mean, self._valence.var)
         try:
-            report = self._learn(reward, done, next_drive, bootstrap, observed=observed, warm=warm)
+            return self._learn(reward, done, next_drive, bootstrap, observed=observed)
         except Exception:
-            if critic is not None:  # as it rested, whichever way the outcome went
-                for name in _CriticOnDevice.OWNED:
-                    self.__dict__.pop(name, None)
-                critic.trace = critic_trace
             self.__dict__.update(saved)
+            if valence is not None:
+                assert self._valence is not None
+                self._valence.mean, self._valence.var = valence
             raise
-        finally:
-            self.__dict__.pop("_outcome", None)
-        if maturity is not None and self.config.eta > 0:
-            after = self.learner.brain
-            if kernel is not None:
-                moved = float((after._torch.scale - before).abs().sum())
-            else:
-                moved = float(np.abs(after.efficacy - before).sum())
-            maturity.use = min(
-                maturity.use + moved / (float(self.config.eta) * self.synapses), Maturity.LIMIT
-            )
-        return report
-
-    def _rates(self) -> tuple[float, float]:
-        """The actor's synapse and bias steps: the config's, times the maturity's factor."""
-        cfg = self.config
-        assert cfg.eta_bias is not None  # derived at construction
-        factor = 1.0 if self.maturity is None else self.maturity.factor()
-        return factor * cfg.eta, factor * cfg.eta_bias
 
     def _learn(
         self,
@@ -669,7 +592,6 @@ class ActorCritic:
         bootstrap: np.ndarray | None = None,
         *,
         observed: np.ndarray | None = None,
-        warm: BrainState | None = None,
     ) -> dict[str, float]:
         reward, done, next_drive, bootstrap = self._validated_transition(
             reward, done, next_drive, bootstrap
@@ -677,8 +599,6 @@ class ActorCritic:
         observed = np.ones(len(reward), dtype=bool) if observed is None else np.asarray(observed)
         if observed.shape != reward.shape or observed.dtype != np.bool_ or not observed.any():
             raise ValueError("observed must match the batch and include a real transition")
-        if warm is not None and _batch_of(warm) != len(reward):
-            raise ValueError("warm must be a state of the action batch")
         done = done | ~observed
         cfg = self.config
         assert self._pending is not None
@@ -689,38 +609,20 @@ class ActorCritic:
         decay = cfg.gamma * cfg.lam
         device_kernel = None
         if kind == "states":  # the two phases as states: on the device when they settled there
-            device_kernel = self.learner._device_kernel(first, second)
-            tables = None if self.salience is not None or self.maturity is not None else (
-                self.learner._mlx_update_tables(first, second)
-            )
-            if tables is not None:
-                return self._learn_mlx(
-                    tables, first, second, value, reward, done, next_drive, bootstrap, observed,
-                    warm,
-                )
+            if cfg.momentum == 0 and cfg.normalize == 0:
+                device_kernel = self.learner._device_kernel(first, second)
             if device_kernel is None:
                 first, second = first.activation, second.activation
                 kind = "phases"
         if device_kernel is not None:
             return self._learn_device(
-                device_kernel,
-                first,
-                second,
-                value,
-                reward,
-                done,
-                next_drive,
-                bootstrap,
-                observed,
-                warm,
+                device_kernel, first, second, value, reward, done, next_drive, bootstrap, observed
             )
-        self.leave_device()
         if self._trace_device is not None:
             self.trace, self.trace_bias = (
                 tensor.detach().cpu().double().numpy().copy() for tensor in self._trace_device
             )
             self._trace_device = None
-        self._host_trace()
         if self.trace is None or self.trace.shape[0] != batch:
             self.trace = np.zeros((batch, self.synapses))
             self.trace_bias = np.zeros((batch, self.n))
@@ -751,10 +653,8 @@ class ActorCritic:
         self.trace_critic *= cfg.gamma * cfg.lam
         self.trace_critic[:, :-1] += free.activation[:, self.critic_index]
         self.trace_critic[:, -1] += 1.0
-        self._memory_eligibility(batch, decay)
-        self._hearing_eligibility(batch, decay)
         # the next state, warm from this one; a finished row starts its next life from rest
-        next_state = self._next_state(next_drive, done, warm)
+        next_state = self._next_state(next_drive, done)
         next_value_raw = self.value(next_state)
         next_value = np.where(
             done, 0.0 if bootstrap is None else np.asarray(bootstrap, dtype=float), next_value_raw
@@ -764,6 +664,8 @@ class ActorCritic:
         if not np.isfinite(td_error).all():
             raise ValueError("TD errors must remain finite")
         delta = td_error
+        if cfg.dopamine_center > 0:
+            delta = self._centre(delta, observed)
         capped = self._capped(delta, observed)
         if cfg.dopamine_cap > 0:
             delta = np.clip(delta, -cfg.dopamine_cap, cfg.dopamine_cap)
@@ -788,35 +690,43 @@ class ActorCritic:
             step_scale = (delta[:, None] * self.trace).mean(axis=0)
             step_bias = (delta[:, None] * self.trace_bias).mean(axis=0)
         self.updates += 1
-        eta, eta_bias = self._rates()
-        step_scale = eta * step_scale
-        step_bias = eta_bias * step_bias
-        critic_weights, critic_bias = self._critic_candidate(delta)
-        # the memory's parameters step on their trace by the same dopamine, checked before
-        # anything is installed
-        proposal = self._memory_proposal(delta)
+        raw_scale, raw_bias = step_scale, step_bias
+        if (
+            cfg.momentum > 0
+        ):  # a running average of each synapse's own steps, corrected for its short history
+            self.velocity = cfg.momentum * self.velocity + (1 - cfg.momentum) * step_scale
+            self.velocity_bias = cfg.momentum * self.velocity_bias + (1 - cfg.momentum) * step_bias
+            correction = 1.0 - cfg.momentum**self.updates
+            step_scale, step_bias = self.velocity / correction, self.velocity_bias / correction
+        if (
+            cfg.normalize > 0
+        ):  # divided by the running RMS of each synapse's own raw steps, corrected likewise
+            rho = cfg.normalize
+            self.second_moment = rho * self.second_moment + (1 - rho) * raw_scale**2
+            self.second_moment_bias = rho * self.second_moment_bias + (1 - rho) * raw_bias**2
+            correction = 1.0 - rho**self.updates
+            step_scale = step_scale / (np.sqrt(self.second_moment / correction) + 1e-3)
+            step_bias = step_bias / (np.sqrt(self.second_moment_bias / correction) + 1e-3)
+        step_scale = cfg.eta * step_scale
+        step_bias = cfg.eta_bias * step_bias
+        if not all(
+            np.isfinite(getattr(self, name)).all()
+            for name in ("velocity", "velocity_bias", "second_moment", "second_moment_bias")
+        ):
+            raise ValueError("optimizer moments must remain finite")
+        critic_weights, critic_bias = self._critic_candidate(td_error, delta, observed)
         next_brain = self.learner.brain
         report = self.learner.apply(step_scale, step_bias)
         self.w_critic, self.b_critic = critic_weights, critic_bias
-        if proposal is not None:
-            self.memory.accept(proposal)
-            report["address_reward_step"] = float(proposal[3])
-        self._hearing_step(delta)
         # a finished row forgets its traces
         if done.any():
             self.trace[done] = 0.0
             self.trace_bias[done] = 0.0
             self.trace_critic[done] = 0.0
-            if self.trace_memory is not None:
-                self.trace_memory = _forgotten(self.trace_memory, done)
-            if self.trace_hearing is not None:
-                self.trace_hearing[done] = 0.0
         self._free = next_state
         self._free_brain = next_brain
-        self._drive = _held_drive(next_drive)
+        self._drive = next_drive.copy()
         self._pending = None
-        self._pending_memory = None
-        self._pending_hearing = None
         report["delta"] = float(np.abs(delta).mean())
         report["dopamine"] = float(delta.mean())
         report["td_error"] = float(np.abs(td_error[observed]).mean())
@@ -830,41 +740,22 @@ class ActorCritic:
         report["trace"] = float(np.abs(traces).mean())
         return report
 
-    def _critic_eligibility(self, free: BrainState, batch: int) -> None:
-        """The critic's eligibility of a moment's free state: its neurons' activity and the bias."""
-        decay = self.config.gamma * self.config.lam
-        if self._critic_device is not None:
-            self._critic_device.add(free, batch, decay)
-            return
-        if self.trace_critic is None or self.trace_critic.shape[0] != batch:
-            self.trace_critic = np.zeros((batch, len(self.critic_index) + 1))
-        self.trace_critic *= decay
-        self.trace_critic[:, :-1] += free.part(self.critic_index)
-        self.trace_critic[:, -1] += 1.0
-
-    def _accept_critic(self, candidate: tuple[Any, float]) -> None:
-        if self._critic_device is not None:
-            self._critic_device.weights, self.b_critic = candidate
-        else:
-            self.w_critic, self.b_critic = candidate
-
-    def _forget_critic(self, done: np.ndarray) -> None:
-        if self._critic_device is not None:
-            self._critic_device.forget(done)
-        elif self.trace_critic is not None:
-            self.trace_critic[done] = 0.0
-
-    def _critic_candidate(self, delta: np.ndarray) -> tuple[Any, float]:
-        if self._critic_device is not None:
-            return self._critic_device.candidate(delta)
+    def _critic_candidate(
+        self, td_error: np.ndarray, delta: np.ndarray, observed: np.ndarray
+    ) -> tuple[np.ndarray, float]:
         cfg = self.config
         critic_trace = self.trace_critic
         assert critic_trace is not None
-        # the step is divided by the trace's energy, so its size is free of the activity's scale
-        critic_trace = critic_trace / (1.0 + (critic_trace**2).sum(axis=1, keepdims=True))
-        # the critic learns from the actor's bounded dopamine, which stabilizes control and
-        # need not fit the mean return in reward units
-        critic_step = cfg.eta_critic * (delta[:, None] * critic_trace).mean(axis=0)
+        if cfg.critic_normalize:
+            critic_trace = critic_trace / (1.0 + (critic_trace**2).sum(axis=1, keepdims=True))
+        # Calibrated TD retains reward units; legacy mode uses the same bounded
+        # signal as the actor. Modulation can change the critic's fixed point.
+        critic_delta = (
+            np.where(observed, td_error / observed.mean(), 0.0)
+            if cfg.critic_target == "td"
+            else delta
+        )
+        critic_step = cfg.eta_critic * (critic_delta[:, None] * critic_trace).mean(axis=0)
         weights = self.w_critic + critic_step[:-1]
         bias = self.b_critic + float(critic_step[-1])
         if not np.isfinite(weights).all() or not np.isfinite(bias):
@@ -885,7 +776,7 @@ class ActorCritic:
         """The fraction of output activations within ``SATURATION_BAND`` of 0 or 1, where the
         activation has no slope and a nudge cannot move it: a latch shows here before it shows
         in the reward."""
-        s = free.part(self.learner.output_index)
+        s = np.asarray(free.activation)[:, self.learner.output_index]
         return float(((s < SATURATION_BAND) | (s > 1.0 - SATURATION_BAND)).mean())
 
     def _validated_transition(
@@ -917,11 +808,8 @@ class ActorCritic:
                 raise ValueError("salience must be a finite (batch, neurons) array")
         return reward, done, next_drive, bootstrap
 
-    def _next_state(
-        self, drive: np.ndarray, done: np.ndarray, warm: BrainState | None = None
-    ) -> BrainState:
-        if warm is None:
-            warm = self._free
+    def _next_state(self, drive: np.ndarray, done: np.ndarray) -> BrainState:
+        warm = self._free
         assert warm is not None
         if done.any():
             kernel = self.learner.brain._torch
@@ -952,41 +840,43 @@ class ActorCritic:
         next_drive: np.ndarray,
         bootstrap: np.ndarray | None,
         observed: np.ndarray,
-        warm: BrainState | None = None,
     ) -> dict[str, float]:
         """``learn`` for streams whose phases rest on the torch device: each stream's contrast,
-        eligibility trace and the mean step never come to the host; a value per stream does, and
-        the dopamine goes back. The critic rests with them from the size its memories do
-        (``_CriticOnDevice``), and otherwise a row of its neurons comes to the host."""
+        eligibility trace and the mean step never come to the host; the critic and the
+        dopamine do (a value per stream and a row of the critic's neurons)."""
         cfg = self.config
         torch = kernel.torch
         span = 2.0 * self.learner.config.beta
         decay = cfg.gamma * cfg.lam
         batch = len(reward)
-        s_plus, s_minus = plus.device["s"], minus.device["s"]
-        neurons = s_plus - s_minus  # the eligibility in the brain's precision, and the step with it
-        synapses = self.synapses
-        if self._trace_device is None or tuple(self._trace_device[0].shape) != (batch, synapses):
-            if self.trace is not None and self.trace.shape == (batch, synapses):
-                # one copy on the device: at speech size the streams' trace is 50 MB each
-                self._trace_device = tuple(
-                    torch.from_numpy(array).to(neurons.device, neurons.dtype, copy=True)
-                    for array in (self.trace, self.trace_bias)
+        edges, neurons = kernel.contrast_rows(plus.device["s"], minus.device["s"])
+        if self.salience is not None:
+            salience = torch.as_tensor(
+                np.asarray(self.salience), dtype=edges.dtype, device=edges.device
+            )
+            edges = edges * salience[:, kernel._row_index[0]]
+        if self._trace_device is None or self._trace_device[0].shape != edges.shape:
+            if self.trace is not None and self.trace.shape == tuple(edges.shape):
+                self._trace_device = (
+                    torch.as_tensor(self.trace, dtype=edges.dtype, device=edges.device).clone(),
+                    torch.as_tensor(
+                        self.trace_bias, dtype=neurons.dtype, device=neurons.device
+                    ).clone(),
                 )
             else:
-                self._trace_device = (
-                    torch.zeros((batch, synapses), dtype=neurons.dtype, device=neurons.device),
-                    torch.zeros_like(neurons),
-                )
+                self._trace_device = (torch.zeros_like(edges), torch.zeros_like(neurons))
             self.trace = self.trace_bias = None
         trace, trace_bias = self._trace_device
+        trace = decay * trace + edges / span
         trace_bias = decay * trace_bias + neurons / span
+        if self.trace_critic is None or self.trace_critic.shape[0] != batch:
+            self.trace_critic = np.zeros((batch, len(self.critic_index) + 1))
         free = self._free
         assert free is not None
-        self._critic_eligibility(free, batch)
-        self._memory_eligibility(batch, decay)
-        self._hearing_eligibility(batch, decay)
-        next_state = self._next_state(next_drive, done, warm)
+        self.trace_critic *= cfg.gamma * cfg.lam
+        self.trace_critic[:, :-1] += free.activation[:, self.critic_index]
+        self.trace_critic[:, -1] += 1.0
+        next_state = self._next_state(next_drive, done)
         next_value_raw = self.value(next_state)
         next_value = np.where(
             done, 0.0 if bootstrap is None else np.asarray(bootstrap, dtype=float), next_value_raw
@@ -996,54 +886,31 @@ class ActorCritic:
         if not np.isfinite(td_error).all():
             raise ValueError("TD errors must remain finite")
         delta = td_error
+        if cfg.dopamine_center > 0:
+            delta = self._centre(delta, observed)
         capped = self._capped(delta, observed)
         if cfg.dopamine_cap > 0:
             delta = np.clip(delta, -cfg.dopamine_cap, cfg.dopamine_cap)
         delta = np.where(observed, delta / observed.mean(), 0.0)
         self.updates += 1
-        critic = self._critic_candidate(delta)
+        critic_weights, critic_bias = self._critic_candidate(td_error, delta, observed)
         d = torch.as_tensor(np.asarray(delta, dtype=float), dtype=trace.dtype, device=trace.device)
-        proposal = self._memory_proposal(delta)  # checked before anything is installed
+        d = d[:, None]
         next_brain = self.learner.brain
-        eta, eta_bias = self._rates()
-        step_bias = eta_bias * (d[:, None] * trace_bias).mean(dim=0)
-        salience = None if self.salience is None else torch.as_tensor(
-            np.asarray(self.salience), dtype=trace.dtype, device=trace.device
+        report = self.learner._apply_device(
+            kernel, cfg.eta * (d * trace).mean(dim=0), cfg.eta_bias * (d * trace_bias).mean(dim=0)
         )
-        # the mean over the streams of d e, with e <- decay e + contrast: a row's contrast is a
-        # product of two short rows, so the step needs no array of them; the trace moves only after
-        # the last refusal, in place, so the streams hold one array of it
-        step = decay * torch.mv(trace.T, d)
-        if salience is None:
-            step += kernel.contrast_edges(s_plus, s_minus, d) / span
-        else:
-            for first, stop, part in kernel.contrast_parts(s_plus, s_minus):
-                part = (part * salience[first:stop][:, kernel._row_index[0]]).div_(span)
-                step += torch.mv(part.T, d[first:stop])
-        report = self.learner._apply_device(kernel, eta * (step / batch), step_bias)
-        trace.mul_(decay)
-        kernel.add_contrast(trace, s_plus, s_minus, span, salience)
-        self._accept_critic(critic)
-        if proposal is not None:
-            self.memory.accept(proposal)
-            report["address_reward_step"] = float(proposal[3])
-        self._hearing_step(delta)
+        self.w_critic, self.b_critic = critic_weights, critic_bias
         if done.any():  # a finished stream forgets its traces
-            ended = torch.as_tensor(np.flatnonzero(done), device=trace.device)
-            trace[ended] = 0.0
-            trace_bias[ended] = 0.0
-            self._forget_critic(done)
-            if self.trace_memory is not None:
-                self.trace_memory = _forgotten(self.trace_memory, done)
-            if self.trace_hearing is not None:
-                self.trace_hearing[done] = 0.0
+            keep = torch.as_tensor(~done, dtype=trace.dtype, device=trace.device)[:, None]
+            trace = trace * keep
+            trace_bias = trace_bias * keep
+            self.trace_critic[done] = 0.0
         self._trace_device = (trace, trace_bias)
         self._free = next_state
         self._free_brain = next_brain
-        self._drive = _held_drive(next_drive)
+        self._drive = next_drive.copy()
         self._pending = None
-        self._pending_memory = None
-        self._pending_hearing = None
         report["delta"] = float(np.abs(delta).mean())
         report["dopamine"] = float(delta.mean())
         report["td_error"] = float(np.abs(td_error[observed]).mean())
@@ -1053,128 +920,11 @@ class ActorCritic:
         report["saturation"] = self._saturation(free)
         plastic = self.learner.plastic_synapses
         assert plastic is not None
-        # the mean magnitude row by row: no array of the streams' size
-        total = trace.new_zeros(())
-        index = None
-        if not plastic.all():
+        if plastic.all():
+            report["trace"] = float(trace.abs().mean())
+        else:
             index = torch.as_tensor(np.flatnonzero(plastic), device=trace.device)
-        for row in trace:
-            total += (row if index is None else row[index]).abs().sum()
-        kept = trace.shape[1] if index is None else index.shape[0]
-        report["trace"] = float(total / (batch * kept))
-        return report
-
-    def _host_trace(self) -> None:
-        """The eligibility on the MLX device, back on the host where ``trace`` holds it."""
-        held = self._trace_mlx
-        if held is not None:
-            kernel = self.learner.brain._mlx
-            factor = held[2][:, None]
-            self.trace = factor * kernel.rows_to_edges(held[0])
-            self.trace_bias = factor * np.array(held[1], dtype=np.float64)
-            self._trace_mlx = None
-
-    def _learn_mlx(
-        self,
-        tables: dict[str, Any],
-        plus: BrainState,
-        minus: BrainState,
-        value: np.ndarray,
-        reward: np.ndarray,
-        done: np.ndarray,
-        next_drive: np.ndarray,
-        bootstrap: np.ndarray | None,
-        observed: np.ndarray,
-        warm: BrainState | None = None,
-    ) -> dict[str, float]:
-        """``learn`` for streams whose phases rest on the MLX device, in float32: each stream's
-        contrast, eligibility and the mean steps never come to the host. The dopamine is the host's,
-        in float64, and the critic rests on whichever side the memories do. A moment that adds no
-        eligibility changes a factor per row on the host (``fade``)."""
-        cfg = self.config
-        learner = self.learner
-        span = 2.0 * learner.config.beta
-        decay = cfg.gamma * cfg.lam
-        batch = len(reward)
-        kernel = learner.brain._mlx
-        assert kernel is not None
-        held = self._trace_mlx
-        if held is not None and len(held[2]) != batch:
-            held = None
-        if held is None and self.trace is not None and self.trace.shape[0] == batch:
-            held = (
-                kernel.rows_to_blocks(self.trace),
-                kernel.mx.array(np.asarray(self.trace_bias, dtype=np.float32)), np.ones(batch),
-            )
-        self.trace = self.trace_bias = None
-        free = self._free
-        assert free is not None
-        self._critic_eligibility(free, batch)
-        self._memory_eligibility(batch, decay)
-        self._hearing_eligibility(batch, decay)
-        next_state = self._next_state(next_drive, done, warm)
-        next_value_raw = self.value(next_state)
-        next_value = np.where(
-            done, 0.0 if bootstrap is None else np.asarray(bootstrap, dtype=float), next_value_raw
-        )
-        raw_target = reward + cfg.gamma * next_value
-        td_error = raw_target - value
-        if not np.isfinite(td_error).all():
-            raise ValueError("TD errors must remain finite")
-        delta = td_error
-        capped = self._capped(delta, observed)
-        if cfg.dopamine_cap > 0:
-            delta = np.clip(delta, -cfg.dopamine_cap, cfg.dopamine_cap)
-        delta = np.where(observed, delta / observed.mean(), 0.0)
-        self.updates += 1
-        critic = self._critic_candidate(delta)
-        proposal = self._memory_proposal(delta)  # checked before anything is installed
-        next_brain = learner.brain
-        eta, eta_bias = self._rates()
-        scale = kernel.scale if kernel.scale is not None else kernel.to_blocks(next_brain.efficacy)
-        decays = decay * (np.ones(batch) if held is None else held[2])
-        new, bias_trace, size, bias_size = kernel.rewarded(
-            plus.device, minus.device, None if held is None else held[0],
-            None if held is None else held[1], decays, span, delta, eta, eta_bias, scale, tables,
-            learner.config.scale_cap,
-        )
-        # nothing refuses from here: what alone holds the eligibility lets it be written over
-        old = None if held is None else list(held[0])
-        held = self._trace_mlx = None
-        self.__dict__["_outcome"]["_trace_mlx"] = None
-        blocks, sizes = kernel.eligible(
-            plus.device, minus.device, old, decays, span, tables["synapses"]
-        )
-        learner.brain = next_brain._with_mlx_parameters(new)
-        learner.updates += 1
-        report: dict[str, float] = {"scale_step": size, "bias_step": bias_size}
-        self._accept_critic(critic)
-        if proposal is not None:
-            self.memory.accept(proposal)
-            report["address_reward_step"] = float(proposal[3])
-        self._hearing_step(delta)
-        factor = np.where(done, 0.0, 1.0)  # a finished stream forgets its traces
-        if done.any():
-            self._forget_critic(done)
-            if self.trace_memory is not None:
-                self.trace_memory = _forgotten(self.trace_memory, done)
-            if self.trace_hearing is not None:
-                self.trace_hearing[done] = 0.0
-        self._trace_mlx = (blocks, bias_trace, factor)
-        self._free = next_state
-        self._free_brain = next_brain
-        self._drive = _held_drive(next_drive)
-        self._pending = None
-        self._pending_memory = None
-        self._pending_hearing = None
-        report["delta"] = float(np.abs(delta).mean())
-        report["dopamine"] = float(delta.mean())
-        report["td_error"] = float(np.abs(td_error[observed]).mean())
-        report["capped"] = capped
-        report["value"] = float(value[observed].mean())
-        report["free_steps"] = float(next_state.steps)
-        report["saturation"] = self._saturation(free)
-        report["trace"] = float((factor * sizes).mean())
+            report["trace"] = float(trace[:, index].abs().mean())
         return report
 
     def value_of(self, drive: np.ndarray) -> np.ndarray:
@@ -1186,72 +936,49 @@ class ActorCritic:
 
         Every eligibility trace decays by ``gamma * lam``, the step ``learn`` applies
         between two sampled actions, so the credit of earlier actions keeps fading with
-        time while nothing is learned; a memory's trace decays with them. ``done`` rows
-        forget their traces, as in ``learn``. Parameters and the critic are unchanged.
+        time while nothing is learned. ``done`` rows forget their traces, as in
+        ``learn``. Parameters, the critic and optimizer history are unchanged.
         """
         decay = self.config.gamma * self.config.lam
         ended = None if done is None else np.asarray(done)
         if ended is not None and (ended.ndim != 1 or ended.dtype != np.bool_):
             raise ValueError("done must be a boolean vector")
-        critic = self._critic_device
         present = [
             name
-            for name in ("trace", "trace_bias", "trace_memory", "trace_hearing")
+            for name in ("trace", "trace_bias", "trace_critic")
             if getattr(self, name) is not None
         ]
-        if critic is None and self.trace_critic is not None:
-            present.append("trace_critic")
         rows = {len(getattr(self, name)) for name in present}
-        if critic is not None and critic.trace is not None:
-            rows.add(len(critic.trace))
         if self._trace_device is not None:
             rows.add(int(self._trace_device[0].shape[0]))
-        if self._trace_mlx is not None:
-            rows.add(len(self._trace_mlx[2]))
         if ended is not None and any(count != len(ended) for count in rows):
             raise ValueError("done must match the streams of the eligibility traces")
-        if self._trace_mlx is not None:
-            factor = decay * self._trace_mlx[2]
-            if ended is not None and ended.any():
-                factor[ended] = 0.0
-            self._trace_mlx = (self._trace_mlx[0], self._trace_mlx[1], factor)
         if self._trace_device is not None:
-            trace, trace_bias = self._trace_device
-            trace.mul_(decay)
-            trace_bias.mul_(decay)
+            trace, trace_bias = (decay * tensor for tensor in self._trace_device)
             if ended is not None and ended.any():
-                gone = np.flatnonzero(ended)
-                trace[gone] = 0.0
-                trace_bias[gone] = 0.0
-        if critic is not None:
-            critic.fade(decay, ended)
+                keep = trace.new_tensor((~ended).astype(float))[:, None]
+                trace, trace_bias = trace * keep, trace_bias * keep
+            self._trace_device = (trace, trace_bias)
         for name in present:
             value = getattr(self, name)
             value *= decay
             if ended is not None and ended.any():
-                setattr(self, name, _forgotten(value, ended))
+                value[ended] = 0.0
 
     def reset(self) -> None:
-        """Clear stream state and eligibility; keep learned parameters."""
+        """Clear stream state and eligibility; keep learned parameters and optimizer history."""
         self._free = None
         self._free_brain = None
         self._drive = None
         self._pending = None
-        self._pending_memory = None
-        self._pending_hearing = None
-        self.trace = self.trace_bias = None
-        if self._critic_device is not None:
-            self._critic_device.trace = None
-        else:
-            self.trace_critic = None
-        self.trace_memory = None
-        self.trace_hearing = None
+        self.trace = self.trace_bias = self.trace_critic = None
         self._trace_device = None
-        self._trace_mlx = None
         self.salience = None
+        if self._valence is not None:
+            self._valence.reset()
 
     def parameters(self) -> int:
-        return self.learner.parameters() + len(self.critic_index) + 1 + (self.maturity is not None)
+        return self.learner.parameters() + len(self.w_critic) + 1
 
     def to_dict(self) -> dict[str, Any]:
         return {
