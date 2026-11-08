@@ -45,6 +45,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import sys
 import time
@@ -60,6 +61,7 @@ ALS_ROOT = Path(sys.argv[3])
 # The task file can be overridden so variant A can reuse the SAME substrate
 # run under a different reading of it, without recomputing the substrate.
 TASK_FILE = os.environ.get("E2_TASK_FILE", "e2_task.json")
+OUT_PREFIX = os.environ.get("E2_OUT_PREFIX", "e2")
 
 N_NODES = 2            # the ALS's nodes: sugar, bitter
 N_FEATURES = 6
@@ -321,7 +323,7 @@ def phase_run(arm, seed_start, seeds, epochs, restarts):
               f"  hist sugar {pc['history_sugar']['acc']}/{pc['history_sugar']['n']}"
               f"  bitter {pc['history_bitter']['acc']}/{pc['history_bitter']['n']}",
               flush=True)
-    (RESULTS / f"e2_{arm}.json").write_text(
+    (RESULTS / f"{OUT_PREFIX}_{arm}.json").write_text(
         json.dumps({"arm": arm, "runs": runs}, indent=1), encoding="utf-8")
     return {"arm": arm, "runs": runs}
 
@@ -340,32 +342,87 @@ def phase_transfer(source_file, delay, targets):
     src = json.loads((RESULTS / source_file).read_text(encoding="utf-8"))
     src["variant"] = "A"
     src["delay_point_ms"] = delay
-    model, best = run_arm("hybrid_stateful", src, 42, 40, 2,
-                          return_model=True)
+    seeds = [42, 43, 44, 45, 46]
+    # the SOURCE task's normalisation statistics - applied unchanged to
+    # every target, so the evaluation is genuinely zero-shot
+    src_channel = build_channel("hybrid_stateful", src, 42).astype(np.float32)
+    tr, va, te = stratified_split(list(range(src["n_sequences"])),
+                                  np.asarray(src["labels"]), seed=42)
+    norm = (src_channel[tr].mean(axis=0), src_channel[tr].std(axis=0) + 1e-9)
+
+    src_accs = []
+    tgt_accs = {f"{tf}@{td}ms": [] for tf, td in targets}
+    tgt_cls = {f"{tf}@{td}ms": [] for tf, td in targets}
+    for sd_seed in seeds:
+        model, best = run_arm("hybrid_stateful", src, sd_seed, 40, 2,
+                              return_model=True)
+        src_accs.append(best["test_acc"])
+        for tgt_file, tgt_delay in targets:
+            tgt = json.loads((RESULTS / tgt_file).read_text(encoding="utf-8"))
+            tgt["variant"] = "A"
+            tgt["delay_point_ms"] = tgt_delay
+            acc, per = _evaluate_with(model, tgt, norm=norm)
+            key = f"{tgt_file}@{tgt_delay}ms"
+            tgt_accs[key].append(acc)
+            tgt_cls[key].append(_per_class(per, tgt))
+
+    from scipy.stats import t as student_t
+    def ci(v):
+        v = np.asarray(v, dtype=float)
+        n = len(v)
+        if n < 2:
+            return 0.0
+        return float(student_t.ppf(0.975, n - 1) * v.std(ddof=1) / math.sqrt(n))
     results = {"source": source_file, "delay_point_ms": delay,
-               "source_test_acc": best["test_acc"], "targets": {}}
-    for tgt_file, tgt_delay in targets:
-        tgt = json.loads((RESULTS / tgt_file).read_text(encoding="utf-8"))
-        tgt["variant"] = "A"
-        tgt["delay_point_ms"] = tgt_delay
-        acc, per = _evaluate_with(model, tgt)
-        results["targets"][f"{tgt_file}@{tgt_delay}ms"] = {
-            "held_out_acc": acc,
-            "n_test": len(per),
-            "per_class": _per_class(per, tgt)}
+               "seeds": seeds, "n_seeds": len(seeds),
+               "source_test_acc_mean": float(np.mean(src_accs)),
+               "source_test_acc_ci95": ci(src_accs),
+               "source_per_seed": src_accs,
+               "zero_shot": True,
+               "zero_shot_note": ("the model weights AND the channel "
+                                  "normalisation statistics are frozen from "
+                                  "the source; no calibration, threshold "
+                                  "adjustment or preprocessing is fitted on "
+                                  "any target condition"),
+               "targets": {}}
+    for key, accs in tgt_accs.items():
+        cls = {}
+        for k in ("history_sugar", "history_bitter", "label_same", "label_different"):
+            vals = [c[k]["acc"] for c in tgt_cls[key] if c[k]["acc"] is not None]
+            cls[k] = {"mean": float(np.mean(vals)) if vals else None,
+                      "ci95": ci(vals), "n": tgt_cls[key][0][k]["n"]}
+        results["targets"][key] = {
+            "held_out_acc_mean": float(np.mean(accs)),
+            "held_out_acc_ci95": ci(accs),
+            "per_seed": accs,
+            "per_class": cls}
     (RESULTS / "e2r_transfer_result.json").write_text(
         json.dumps(results, indent=1), encoding="utf-8")
     return results
 
 
-def _evaluate_with(model, task):
-    """Evaluate a FROZEN model on a task, no retraining."""
+def _evaluate_with(model, task, norm=None):
+    from artificial_system.data.schema import GraphData
+    from artificial_system.models.gnn_ssm import build_model
+    """Evaluate a FROZEN model on a task, with NO retraining.
+
+    ZERO-SHOT, as the review requires: the channel's normalisation
+    statistics come from the SOURCE task (the one the model was trained
+    on). Nothing about the target condition - no calibration, no
+    threshold adjustment, no preprocessing fitted on the target - is
+    allowed to influence the evaluation. `norm` is (mu, sd) from the
+    source; if it is None the task's own statistics are used, which is
+    only appropriate when the task IS the source.
+    """
     labels = np.asarray(task["labels"])
     seqs = task["sequences"]
     channel = build_channel("hybrid_stateful", task, 42).astype(np.float32)
     tr, va, te = stratified_split(list(range(task["n_sequences"])), labels, seed=42)
-    mu = channel[tr].mean(axis=0)
-    sd = channel[tr].std(axis=0) + 1e-9
+    if norm is None:
+        mu = channel[tr].mean(axis=0)
+        sd = channel[tr].std(axis=0) + 1e-9
+    else:
+        mu, sd = norm
     channel = (channel - mu) / sd
     POP = {"sugar": 0, "bitter": 1}
     variant = "A"

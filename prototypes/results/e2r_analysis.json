@@ -1,0 +1,669 @@
+{
+ "reference_condition": "A600",
+ "conditions": {
+  "A600": {
+   "meta": {
+    "label": "A - reference, 1000 Hz, 600 ms",
+    "run": "A",
+    "delay": 600,
+    "n_seq": 100,
+    "stim_hz": 1000.0,
+    "distractor": null
+   },
+   "arms": {
+    "als_only": {
+     "held_out_mean": 0.5909090909090909,
+     "held_out_ci95": 0.0,
+     "per_seed": {
+      "42": 0.5909090909090909,
+      "43": 0.5909090909090909,
+      "44": 0.5909090909090909,
+      "45": 0.5909090909090909,
+      "46": 0.5909090909090909
+     },
+     "majority_mean": 0.5909090909090909,
+     "seeds_above_baseline": 0,
+     "n_seeds": 5,
+     "per_class": {
+      "history_sugar": {
+       "mean": 0.6252380952380951,
+       "ci95": 0.1152897906462821,
+       "n": 12
+      },
+      "history_bitter": {
+       "mean": 0.5657142857142857,
+       "ci95": 0.17586637339126268,
+       "n": 10
+      },
+      "label_same": {
+       "mean": 1.0,
+       "ci95": 0.0,
+       "n": 13
+      },
+      "label_different": {
+       "mean": 0.0,
+       "ci95": 0.0,
+       "n": 9
+      }
+     }
+    },
+    "hybrid_stateful": {
+     "held_out_mean": 1.0,
+     "held_out_ci95": 0.0,
+     "per_seed": {
+      "42": 1.0,
+      "43": 1.0,
+      "44": 1.0,
+      "45": 1.0,
+      "46": 1.0
+     },
+     "majority_mean": 0.5909090909090909,
+     "seeds_above_baseline": 5,
+     "n_seeds": 5,
+     "per_class": {
+      "history_sugar": {
+       "mean": 1.0,
+       "ci95": 0.0,
+       "n": 12
+      },
+      "history_bitter": {
+       "mean": 1.0,
+       "ci95": 0.0,
+       "n": 10
+      },
+      "label_same": {
+       "mean": 1.0,
+       "ci95": 0.0,
+       "n": 13
+      },
+      "label_different": {
+       "mean": 1.0,
+       "ci95": 0.0,
+       "n": 9
+      }
+     }
+    },
+    "hybrid_stateless": {
+     "held_out_mean": 0.5909090909090909,
+     "held_out_ci95": 0.0,
+     "per_seed": {
+      "42": 0.5909090909090909,
+      "43": 0.5909090909090909,
+      "44": 0.5909090909090909,
+      "45": 0.5909090909090909,
+      "46": 0.5909090909090909
+     },
+     "majority_mean": 0.5909090909090909,
+     "seeds_above_baseline": 0,
+     "n_seeds": 5,
+     "per_class": {
+      "history_sugar": {
+       "mean": 0.6252380952380951,
+       "ci95": 0.1152897906462821,
+       "n": 12
+      },
+      "history_bitter": {
+       "mean": 0.5657142857142857,
+       "ci95": 0.17586637339126268,
+       "n": 10
+      },
+      "label_same": {
+       "mean": 1.0,
+       "ci95": 0.0,
+       "n": 13
+      },
+      "label_different": {
+       "mean": 0.0,
+       "ci95": 0.0,
+       "n": 9
+      }
+     }
+    },
+    "hybrid_shuffled_history": {
+     "held_out_mean": 0.6181818181818182,
+     "held_out_ci95": 0.05048082009450528,
+     "per_seed": {
+      "42": 0.6363636363636364,
+      "43": 0.6818181818181818,
+      "44": 0.5909090909090909,
+      "45": 0.5909090909090909,
+      "46": 0.5909090909090909
+     },
+     "majority_mean": 0.5909090909090909,
+     "seeds_above_baseline": 2,
+     "n_seeds": 5,
+     "per_class": {
+      "history_sugar": {
+       "mean": 0.687142857142857,
+       "ci95": 0.2060297371928182,
+       "n": 12
+      },
+      "history_bitter": {
+       "mean": 0.5457142857142857,
+       "ci95": 0.21630249714822689,
+       "n": 10
+      },
+      "label_same": {
+       "mean": 0.9230769230769231,
+       "ci95": 0.0955126152464434,
+       "n": 13
+      },
+      "label_different": {
+       "mean": 0.17777777777777776,
+       "ci95": 0.2506216295887822,
+       "n": 9
+      }
+     }
+    }
+   },
+   "paired_stateful_minus_stateless": {
+    "labels": [
+     "hybrid_stateful",
+     "hybrid_stateless"
+    ],
+    "n": 5,
+    "mean_difference": 0.40909090909090906,
+    "ci95_t": [
+     0.40909090909090906,
+     0.40909090909090906
+    ],
+    "ci95_halfwidth": 0.0,
+    "sd_of_differences": 0.0,
+    "per_seed_differences": [
+     0.40909090909090906,
+     0.40909090909090906,
+     0.40909090909090906,
+     0.40909090909090906,
+     0.40909090909090906
+    ],
+    "wilcoxon": {
+     "p_exact": 0.025347318677468252,
+     "method": "normal approximation (n < 6, exact not trusted)",
+     "n_nonzero": 5,
+     "wins": 5,
+     "losses": 0,
+     "ties": 0,
+     "skewness": NaN,
+     "symmetry_ok": false,
+     "symmetry_note": "Wilcoxon's signed-rank assumes the differences are symmetric about their median; |skew| < 1 is the rule of thumb used here",
+     "p_sign_test": 0.0625,
+     "sign_test_note": "the sign test needs only that the differences be ordinal - reported as a weaker-assumption cross-check"
+    },
+    "significant_at_0.05_unadjusted": true,
+    "assumptions": {
+     "pairs_independent_across_seeds": true,
+     "same_test_split_for_both_arms": true,
+     "differences_symmetric_about_median": false,
+     "weaker_sign_test_p": 0.0625
+    }
+   },
+   "paired_stateful_minus_als_only": {
+    "labels": [
+     "hybrid_stateful",
+     "als_only"
+    ],
+    "n": 5,
+    "mean_difference": 0.40909090909090906,
+    "ci95_t": [
+     0.40909090909090906,
+     0.40909090909090906
+    ],
+    "ci95_halfwidth": 0.0,
+    "sd_of_differences": 0.0,
+    "per_seed_differences": [
+     0.40909090909090906,
+     0.40909090909090906,
+     0.40909090909090906,
+     0.40909090909090906,
+     0.40909090909090906
+    ],
+    "wilcoxon": {
+     "p_exact": 0.025347318677468252,
+     "method": "normal approximation (n < 6, exact not trusted)",
+     "n_nonzero": 5,
+     "wins": 5,
+     "losses": 0,
+     "ties": 0,
+     "skewness": NaN,
+     "symmetry_ok": false,
+     "symmetry_note": "Wilcoxon's signed-rank assumes the differences are symmetric about their median; |skew| < 1 is the rule of thumb used here",
+     "p_sign_test": 0.0625,
+     "sign_test_note": "the sign test needs only that the differences be ordinal - reported as a weaker-assumption cross-check"
+    },
+    "significant_at_0.05_unadjusted": true,
+    "assumptions": {
+     "pairs_independent_across_seeds": true,
+     "same_test_split_for_both_arms": true,
+     "differences_symmetric_about_median": false,
+     "weaker_sign_test_p": 0.0625
+    }
+   },
+   "paired_stateful_minus_hybrid_shuffled_history": {
+    "labels": [
+     "hybrid_stateful",
+     "hybrid_shuffled_history"
+    ],
+    "n": 5,
+    "mean_difference": 0.38181818181818183,
+    "ci95_t": [
+     0.33133736172367656,
+     0.4322990019126871
+    ],
+    "ci95_halfwidth": 0.05048082009450528,
+    "sd_of_differences": 0.040655781409087044,
+    "per_seed_differences": [
+     0.36363636363636365,
+     0.31818181818181823,
+     0.40909090909090906,
+     0.40909090909090906,
+     0.40909090909090906
+    ],
+    "wilcoxon": {
+     "p_exact": 0.039359508888249725,
+     "method": "normal approximation (n < 6, exact not trusted)",
+     "n_nonzero": 5,
+     "wins": 5,
+     "losses": 0,
+     "ties": 0,
+     "skewness": -0.8437500000000024,
+     "symmetry_ok": true,
+     "symmetry_note": "Wilcoxon's signed-rank assumes the differences are symmetric about their median; |skew| < 1 is the rule of thumb used here",
+     "p_sign_test": 0.0625,
+     "sign_test_note": "the sign test needs only that the differences be ordinal - reported as a weaker-assumption cross-check"
+    },
+    "significant_at_0.05_unadjusted": true,
+    "assumptions": {
+     "pairs_independent_across_seeds": true,
+     "same_test_split_for_both_arms": true,
+     "differences_symmetric_about_median": true,
+     "weaker_sign_test_p": 0.0625
+    }
+   }
+  },
+  "A600x12": {
+   "meta": {
+    "label": "A - reference, 1000 Hz, 600 ms, 12 SEEDS (powered)",
+    "run": "A",
+    "delay": 600,
+    "n_seq": 100,
+    "stim_hz": 1000.0,
+    "distractor": null
+   },
+   "arms": {
+    "hybrid_stateful": {
+     "held_out_mean": 1.0,
+     "held_out_ci95": 0.0,
+     "per_seed": {
+      "42": 1.0,
+      "43": 1.0,
+      "44": 1.0,
+      "45": 1.0,
+      "46": 1.0,
+      "47": 1.0,
+      "48": 1.0,
+      "49": 1.0,
+      "50": 1.0,
+      "51": 1.0,
+      "52": 1.0,
+      "53": 1.0
+     },
+     "majority_mean": 0.5909090909090909,
+     "seeds_above_baseline": 12,
+     "n_seeds": 12,
+     "per_class": {
+      "history_sugar": {
+       "mean": 1.0,
+       "ci95": 0.0,
+       "n": 12
+      },
+      "history_bitter": {
+       "mean": 1.0,
+       "ci95": 0.0,
+       "n": 10
+      },
+      "label_same": {
+       "mean": 1.0,
+       "ci95": 0.0,
+       "n": 13
+      },
+      "label_different": {
+       "mean": 1.0,
+       "ci95": 0.0,
+       "n": 9
+      }
+     }
+    },
+    "hybrid_stateless": {
+     "held_out_mean": 0.5909090909090909,
+     "held_out_ci95": 0.0,
+     "per_seed": {
+      "42": 0.5909090909090909,
+      "43": 0.5909090909090909,
+      "44": 0.5909090909090909,
+      "45": 0.5909090909090909,
+      "46": 0.5909090909090909,
+      "47": 0.5909090909090909,
+      "48": 0.5909090909090909,
+      "49": 0.5909090909090909,
+      "50": 0.5909090909090909,
+      "51": 0.5909090909090909,
+      "52": 0.5909090909090909,
+      "53": 0.5909090909090909
+     },
+     "majority_mean": 0.5909090909090909,
+     "seeds_above_baseline": 0,
+     "n_seeds": 12,
+     "per_class": {
+      "history_sugar": {
+       "mean": 0.6193078850973589,
+       "ci95": 0.04590107712706064,
+       "n": 12
+      },
+      "history_bitter": {
+       "mean": 0.5803189865689866,
+       "ci95": 0.06312035843440587,
+       "n": 10
+      },
+      "label_same": {
+       "mean": 1.0,
+       "ci95": 0.0,
+       "n": 13
+      },
+      "label_different": {
+       "mean": 0.0,
+       "ci95": 0.0,
+       "n": 9
+      }
+     }
+    }
+   },
+   "paired_stateful_minus_stateless": {
+    "labels": [
+     "hybrid_stateful",
+     "hybrid_stateless"
+    ],
+    "n": 12,
+    "mean_difference": 0.4090909090909091,
+    "ci95_t": [
+     0.40909090909090906,
+     0.40909090909090917
+    ],
+    "ci95_halfwidth": 3.683842092566305e-17,
+    "sd_of_differences": 5.797950651443767e-17,
+    "per_seed_differences": [
+     0.40909090909090906,
+     0.40909090909090906,
+     0.40909090909090906,
+     0.40909090909090906,
+     0.40909090909090906,
+     0.40909090909090906,
+     0.40909090909090906,
+     0.40909090909090906,
+     0.40909090909090906,
+     0.40909090909090906,
+     0.40909090909090906,
+     0.40909090909090906
+    ],
+    "wilcoxon": {
+     "p_exact": 0.00048828125,
+     "method": "exact",
+     "n_nonzero": 12,
+     "wins": 12,
+     "losses": 0,
+     "ties": 0,
+     "skewness": NaN,
+     "symmetry_ok": false,
+     "symmetry_note": "Wilcoxon's signed-rank assumes the differences are symmetric about their median; |skew| < 1 is the rule of thumb used here",
+     "p_sign_test": 0.00048828125,
+     "sign_test_note": "the sign test needs only that the differences be ordinal - reported as a weaker-assumption cross-check"
+    },
+    "significant_at_0.05_unadjusted": true,
+    "assumptions": {
+     "pairs_independent_across_seeds": true,
+     "same_test_split_for_both_arms": true,
+     "differences_symmetric_about_median": false,
+     "weaker_sign_test_p": 0.00048828125
+    }
+   }
+  }
+ },
+ "delay_curve": [
+  {
+   "delay_ms": 600,
+   "stateful": 1.0,
+   "stateful_ci95": 0.0,
+   "stateless": 0.5909090909090909,
+   "per_class_stateful": {
+    "history_sugar": {
+     "mean": 1.0,
+     "ci95": 0.0,
+     "n": 12
+    },
+    "history_bitter": {
+     "mean": 1.0,
+     "ci95": 0.0,
+     "n": 10
+    },
+    "label_same": {
+     "mean": 1.0,
+     "ci95": 0.0,
+     "n": 13
+    },
+    "label_different": {
+     "mean": 1.0,
+     "ci95": 0.0,
+     "n": 9
+    }
+   },
+   "n_test": 12
+  }
+ ],
+ "transfer": {},
+ "e2_reference": {
+  "als_only": {
+   "held_out_mean": 0.6714285714285714,
+   "held_out_ci95": 0.1611139047356457,
+   "per_seed": {
+    "42": 0.7142857142857143,
+    "43": 0.5,
+    "44": 0.7857142857142857,
+    "45": 0.5714285714285714,
+    "46": 0.7857142857142857
+   },
+   "majority_mean": 0.5,
+   "seeds_above_baseline": 4,
+   "n_seeds": 5,
+   "per_class": {
+    "history_sugar": {
+     "mean": 0.909090909090909,
+     "ci95": 0.2524041004725267,
+     "n": 10
+    },
+    "history_bitter": {
+     "mean": 0.06666666666666667,
+     "ci95": 0.18509634034651956,
+     "n": 4
+    },
+    "label_same": {
+     "mean": 0.7428571428571428,
+     "ci95": 0.2312759692441005,
+     "n": 7
+    },
+    "label_different": {
+     "mean": 0.6,
+     "ci95": 0.45913822439028434,
+     "n": 7
+    }
+   }
+  },
+  "hybrid_stateful": {
+   "held_out_mean": 1.0,
+   "held_out_ci95": 0.0,
+   "per_seed": {
+    "42": 1.0,
+    "43": 1.0,
+    "44": 1.0,
+    "45": 1.0,
+    "46": 1.0
+   },
+   "majority_mean": 0.5,
+   "seeds_above_baseline": 5,
+   "n_seeds": 5,
+   "per_class": {
+    "history_sugar": {
+     "mean": 1.0,
+     "ci95": 0.0,
+     "n": 10
+    },
+    "history_bitter": {
+     "mean": 1.0,
+     "ci95": 0.0,
+     "n": 4
+    },
+    "label_same": {
+     "mean": 1.0,
+     "ci95": 0.0,
+     "n": 7
+    },
+    "label_different": {
+     "mean": 1.0,
+     "ci95": 0.0,
+     "n": 7
+    }
+   }
+  },
+  "hybrid_stateless": {
+   "held_out_mean": 0.6714285714285714,
+   "held_out_ci95": 0.1611139047356457,
+   "per_seed": {
+    "42": 0.7142857142857143,
+    "43": 0.5,
+    "44": 0.7857142857142857,
+    "45": 0.5714285714285714,
+    "46": 0.7857142857142857
+   },
+   "majority_mean": 0.5,
+   "seeds_above_baseline": 4,
+   "n_seeds": 5,
+   "per_class": {
+    "history_sugar": {
+     "mean": 0.909090909090909,
+     "ci95": 0.2524041004725267,
+     "n": 10
+    },
+    "history_bitter": {
+     "mean": 0.06666666666666667,
+     "ci95": 0.18509634034651956,
+     "n": 4
+    },
+    "label_same": {
+     "mean": 0.7428571428571428,
+     "ci95": 0.2312759692441005,
+     "n": 7
+    },
+    "label_different": {
+     "mean": 0.6,
+     "ci95": 0.45913822439028434,
+     "n": 7
+    }
+   }
+  },
+  "hybrid_shuffled_history": {
+   "held_out_mean": 0.5714285714285714,
+   "held_out_ci95": 0.1881405070896606,
+   "per_seed": {
+    "42": 0.42857142857142855,
+    "43": 0.6428571428571429,
+    "44": 0.5714285714285714,
+    "45": 0.42857142857142855,
+    "46": 0.7857142857142857
+   },
+   "majority_mean": 0.5,
+   "seeds_above_baseline": 3,
+   "n_seeds": 5,
+   "per_class": {
+    "history_sugar": {
+     "mean": 0.595,
+     "ci95": 0.24203500226475178,
+     "n": 10
+    },
+    "history_bitter": {
+     "mean": 0.5,
+     "ci95": 0.4627408508662989,
+     "n": 4
+    },
+    "label_same": {
+     "mean": 0.6571428571428571,
+     "ci95": 0.2690109554783483,
+     "n": 7
+    },
+    "label_different": {
+     "mean": 0.48571428571428577,
+     "ci95": 0.3222278094712914,
+     "n": 7
+    }
+   }
+  },
+  "hybrid_random": {
+   "held_out_mean": 0.5142857142857142,
+   "held_out_ci95": 0.039663501502825604,
+   "per_seed": {
+    "42": 0.5,
+    "43": 0.5,
+    "44": 0.5,
+    "45": 0.5714285714285714,
+    "46": 0.5
+   },
+   "majority_mean": 0.5,
+   "seeds_above_baseline": 1,
+   "n_seeds": 5,
+   "per_class": {
+    "history_sugar": {
+     "mean": 0.6718181818181818,
+     "ci95": 0.06415236405482895,
+     "n": 10
+    },
+    "history_bitter": {
+     "mean": 0.06666666666666667,
+     "ci95": 0.18509634034651956,
+     "n": 4
+    },
+    "label_same": {
+     "mean": 0.5428571428571429,
+     "ci95": 0.4234903092952306,
+     "n": 7
+    },
+    "label_different": {
+     "mean": 0.48571428571428565,
+     "ci95": 0.40836074156957464,
+     "n": 7
+    }
+   }
+  }
+ },
+ "statistics_note": "Primary paired test: the EXACT Wilcoxon signed-rank test. Its symmetry assumption is measured (skewness of the differences) and reported, and the weaker-assumption sign test is reported as a cross-check. 95% CIs are paired-t intervals on the per-seed differences. Holm-Bonferroni controls the family-wise error across each comparison family.",
+ "multiplicity": {
+  "family_size": 4,
+  "alpha": 0.05,
+  "correction": "Holm-Bonferroni (step-down), family-wise error controlled",
+  "tests": {
+   "A600x12: stateful - stateless": {
+    "p_raw": 0.00048828125,
+    "p_holm": 0.001953125,
+    "reject_at_0.05": true,
+    "rank": 1,
+    "family_size": 4
+   },
+   "A600: stateful - stateless": {
+    "p_raw": 0.025347318677468252,
+    "p_holm": 0.07604195603240475,
+    "reject_at_0.05": false,
+    "rank": 2,
+    "family_size": 4
+   }
+  },
+  "rejected": [
+   "A600x12: stateful - stateless"
+  ]
+ }
+}
