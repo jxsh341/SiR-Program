@@ -1,0 +1,216 @@
+{
+ "suite": "recall",
+ "label": "repro",
+ "runner": "finite_horizon.py",
+ "protocol_file": "protocol-finite-2.json",
+ "protocol_sha256": "a91ddb6755ed476b1408ecc1c07c362fb9b8d8969ac5df3d665bad4d885237bb",
+ "protocol_seeds": [
+  304,
+  305,
+  306
+ ],
+ "runs": 2,
+ "repeats_override": null,
+ "cadence_root": "C:\\Users\\user\\SIR program\\third_party\\cadence-repro",
+ "environment": {
+  "platform": "Windows-10-10.0.26300-SP0",
+  "python": "3.11.15",
+  "cpu_count": 12,
+  "parent_thread_env": {
+   "MKL_NUM_THREADS": null,
+   "NUMEXPR_NUM_THREADS": null,
+   "OMP_NUM_THREADS": null,
+   "OPENBLAS_NUM_THREADS": null
+  },
+  "effective_thread_env": {
+   "MKL_NUM_THREADS": "1",
+   "NUMEXPR_NUM_THREADS": "1",
+   "OMP_NUM_THREADS": "1",
+   "OPENBLAS_NUM_THREADS": "1"
+  },
+  "thread_env": {
+   "MKL_NUM_THREADS": "1",
+   "NUMEXPR_NUM_THREADS": "1",
+   "OMP_NUM_THREADS": "1",
+   "OPENBLAS_NUM_THREADS": "1"
+  },
+  "numpy": "2.4.3",
+  "blas": "scipy-openblas 0.3.31.dev",
+  "cadence_commit": "3aa93ad39ddd1cdba546d6fbadc21eedbb905b37",
+  "cadence_version": "0.77.0",
+  "ram_total_gb": 15.7,
+  "ram_available_gb": 0.7
+ },
+ "deviations": [],
+ "executions": [
+  {
+   "cmd": [
+    "C:\\Users\\user\\AppData\\Local\\hermes\\hermes-agent\\venv\\Scripts\\python.exe",
+    "C:\\Users\\user\\SIR program\\third_party\\cadence-repro\\benchmarks\\recall\\finite_horizon.py",
+    "--protocol",
+    "C:\\Users\\user\\SIR program\\third_party\\cadence-repro\\benchmarks\\recall\\protocol-finite-2.json",
+    "--seeds",
+    "304",
+    "305",
+    "306",
+    "--out",
+    "C:\\Users\\user\\SIR program\\prototypes\\results\\cadence_bench_recall_run0"
+   ],
+   "returncode": 0,
+   "seconds": 418.87474036216736,
+   "stdout_tail": "\": \"vanished\", \"trained\": true, \"evaluated\": true, \"seconds\": 62.4}\n{\"seed\": 304, \"arm\": \"default\", \"trained\": true, \"evaluated\": true, \"seconds\": 115.3}\n{\"seed\": 304, \"arm\": \"history\", \"trained\": true, \"evaluated\": true, \"seconds\": 136.5}\n{\"seed\": 304, \"horizon\": -1, \"nuisance\": false, \"closure\": false, \"capped\": false, \"seconds\": 136.5}\n{\"seed\": 305, \"arm\": \"vanished\", \"trained\": true, \"evaluated\": true, \"seconds\": 54.9}\n{\"seed\": 305, \"arm\": \"default\", \"trained\": true, \"evaluated\": true, \"seconds\": 107.2}\n{\"seed\": 305, \"arm\": \"history\", \"trained\": true, \"evaluated\": true, \"seconds\": 136.2}\n{\"seed\": 305, \"horizon\": -1, \"nuisance\": false, \"closure\": false, \"capped\": false, \"seconds\": 136.3}\n{\"seed\": 306, \"arm\": \"vanished\", \"trained\": true, \"evaluated\": true, \"seconds\": 57.1}\n{\"seed\": 306, \"arm\": \"default\", \"trained\": true, \"evaluated\": true, \"seconds\": 110.9}\n{\"seed\": 306, \"arm\": \"history\", \"trained\": true, \"evaluated\": true, \"seconds\": 143.1}\n{\"seed\": 306, \"horizon\": 0, \"nuisance\": false, \"closure\": false, \"capped\": false, \"seconds\": 143.1}\n{\"verified\": true, \"closure\": false, \"summary\": \"C:\\\\Users\\\\user\\\\SIR program\\\\prototypes\\\\results\\\\cadence_bench_recall_run0\\\\summary.json\"}\n",
+   "stderr_tail": "C:\\Users\\user\\SIR program\\third_party\\cadence-repro\\benchmarks\\recall\\finite_horizon.py:81: RuntimeWarning: LearnerConfig with qualified=True and nudged_steps (128) below free_steps (1024): qualified teaching checks every phase against the full equations within its budget, and a nudged budget sized for finite teaching refuses lessons the free budget would settle. Set nudged_steps comparable to free_steps; see docs/learning.md#qualified-teaching-budgets.\n  learning = LearnerConfig(**protocol[\"learning\"])\nC:\\Users\\user\\SIR program\\third_party\\cadence-repro\\src\\cadence\\checkpoint.py:176: RuntimeWarning: LearnerConfig with qualified=True and nudged_steps (128) below free_steps (1024): qualified teaching checks every phase against the full equations within its budget, and a nudged budget sized for finite teaching refuses lessons the free budget would settle. Set nudged_steps comparable to free_steps; see docs/learning.md#qualified-teaching-budgets.\n  config or LearnerConfig(**_known_config(meta[\"config\"])),\n",
+   "out_dir": "C:\\Users\\user\\SIR program\\prototypes\\results\\cadence_bench_recall_run0",
+   "summary_exists": true,
+   "founder_seeds": [
+    304,
+    305,
+    306
+   ],
+   "founder_seconds": [
+    136.5,
+    136.3,
+    143.1
+   ],
+   "founder_capped": [
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "cmd": [
+    "C:\\Users\\user\\AppData\\Local\\hermes\\hermes-agent\\venv\\Scripts\\python.exe",
+    "C:\\Users\\user\\SIR program\\third_party\\cadence-repro\\benchmarks\\recall\\finite_horizon.py",
+    "--protocol",
+    "C:\\Users\\user\\SIR program\\third_party\\cadence-repro\\benchmarks\\recall\\protocol-finite-2.json",
+    "--seeds",
+    "304",
+    "305",
+    "306",
+    "--out",
+    "C:\\Users\\user\\SIR program\\prototypes\\results\\cadence_bench_recall_run1"
+   ],
+   "returncode": 0,
+   "seconds": 428.6432406902313,
+   "stdout_tail": "\": \"vanished\", \"trained\": true, \"evaluated\": true, \"seconds\": 52.0}\n{\"seed\": 304, \"arm\": \"default\", \"trained\": true, \"evaluated\": true, \"seconds\": 116.2}\n{\"seed\": 304, \"arm\": \"history\", \"trained\": true, \"evaluated\": true, \"seconds\": 139.6}\n{\"seed\": 304, \"horizon\": -1, \"nuisance\": false, \"closure\": false, \"capped\": false, \"seconds\": 139.7}\n{\"seed\": 305, \"arm\": \"vanished\", \"trained\": true, \"evaluated\": true, \"seconds\": 56.0}\n{\"seed\": 305, \"arm\": \"default\", \"trained\": true, \"evaluated\": true, \"seconds\": 131.3}\n{\"seed\": 305, \"arm\": \"history\", \"trained\": true, \"evaluated\": true, \"seconds\": 155.1}\n{\"seed\": 305, \"horizon\": -1, \"nuisance\": false, \"closure\": false, \"capped\": false, \"seconds\": 155.2}\n{\"seed\": 306, \"arm\": \"vanished\", \"trained\": true, \"evaluated\": true, \"seconds\": 49.7}\n{\"seed\": 306, \"arm\": \"default\", \"trained\": true, \"evaluated\": true, \"seconds\": 102.9}\n{\"seed\": 306, \"arm\": \"history\", \"trained\": true, \"evaluated\": true, \"seconds\": 131.8}\n{\"seed\": 306, \"horizon\": 0, \"nuisance\": false, \"closure\": false, \"capped\": false, \"seconds\": 131.8}\n{\"verified\": true, \"closure\": false, \"summary\": \"C:\\\\Users\\\\user\\\\SIR program\\\\prototypes\\\\results\\\\cadence_bench_recall_run1\\\\summary.json\"}\n",
+   "stderr_tail": "C:\\Users\\user\\SIR program\\third_party\\cadence-repro\\benchmarks\\recall\\finite_horizon.py:81: RuntimeWarning: LearnerConfig with qualified=True and nudged_steps (128) below free_steps (1024): qualified teaching checks every phase against the full equations within its budget, and a nudged budget sized for finite teaching refuses lessons the free budget would settle. Set nudged_steps comparable to free_steps; see docs/learning.md#qualified-teaching-budgets.\n  learning = LearnerConfig(**protocol[\"learning\"])\nC:\\Users\\user\\SIR program\\third_party\\cadence-repro\\src\\cadence\\checkpoint.py:176: RuntimeWarning: LearnerConfig with qualified=True and nudged_steps (128) below free_steps (1024): qualified teaching checks every phase against the full equations within its budget, and a nudged budget sized for finite teaching refuses lessons the free budget would settle. Set nudged_steps comparable to free_steps; see docs/learning.md#qualified-teaching-budgets.\n  config or LearnerConfig(**_known_config(meta[\"config\"])),\n",
+   "out_dir": "C:\\Users\\user\\SIR program\\prototypes\\results\\cadence_bench_recall_run1",
+   "summary_exists": true,
+   "founder_seeds": [
+    304,
+    305,
+    306
+   ],
+   "founder_seconds": [
+    139.7,
+    155.2,
+    131.8
+   ],
+   "founder_capped": [
+    false,
+    false,
+    false
+   ]
+  }
+ ],
+ "G1": "PASS (exact)",
+ "verdicts": {
+  "local_reproducibility": {
+   "verdict": "PASS",
+   "runs_identical_metricwise": true,
+   "runs_identical_gatewise": true
+  },
+  "protocol_conformance": {
+   "verdict": "PASS",
+   "reasons": [],
+   "protocol_digest_matches": true,
+   "founder_seeds_match": true,
+   "metric_path_sets_match": true
+  },
+  "historical_reproduction": {
+   "verdict": "PASS (exact)",
+   "metric_comparison": {
+    "compared_paths": 624,
+    "exact_matches": 624,
+    "within_5pct": 624,
+    "worst_relative_deviation": 0.0,
+    "worst_path": null,
+    "n_only_in_rerun": 0,
+    "n_only_in_published": 0,
+    "paths_only_in_rerun": [],
+    "paths_only_in_published": []
+   }
+  }
+ },
+ "published_dir": "C:\\Users\\user\\SIR program\\third_party\\cadence\\benchmarks\\recall\\results",
+ "published_selection": "explicitly selected finite-2-2026-10-08.json.gz; its protocol_sha256 matches the protocol being run",
+ "published_receipts_scanned": 26,
+ "published_file": "C:\\Users\\user\\SIR program\\third_party\\cadence\\benchmarks\\recall\\results\\finite-2-2026-10-08.json.gz",
+ "receipt_source_manifest": {
+  "n_files": 57,
+  "n_matching_evaluated_code": 57,
+  "n_mismatching": 0,
+  "n_absent": 0,
+  "mismatching_examples": [],
+  "absent_examples": [],
+  "evaluated_code_is_the_receipts_original_state": true,
+  "receipt_cadence_version": "0.77.0",
+  "receipt_platform": "macOS-15.3-arm64-arm-64bit-Mach-O",
+  "receipt_python": "3.13.0 (main, Oct 25 2025, 10:45:11) [Clang 17.0.0 (clang-1700.0.13.5)]",
+  "receipt_numpy": "2.5.3",
+  "receipt_threads": {
+   "MKL_NUM_THREADS": "1",
+   "NUMEXPR_NUM_THREADS": "1",
+   "OMP_NUM_THREADS": "1",
+   "OPENBLAS_NUM_THREADS": "1"
+  },
+  "receipt_total_seconds": 184.73195083305473,
+  "receipt_founder_seconds": [
+   60.4,
+   73.1,
+   51.0
+  ]
+ },
+ "rerun_founder_capped": [
+  {
+   "seed": 304,
+   "capped": false,
+   "seconds": 136.5
+  },
+  {
+   "seed": 305,
+   "capped": false,
+   "seconds": 136.3
+  },
+  {
+   "seed": 306,
+   "capped": false,
+   "seconds": 143.1
+  }
+ ],
+ "n_rerun_finders_capped": 0,
+ "reproduction": {
+  "compared_paths": 624,
+  "exact_matches": 624,
+  "within_5pct": 624,
+  "worst_relative_deviation": 0.0,
+  "worst_path": null,
+  "n_only_in_rerun": 0,
+  "n_only_in_published": 0,
+  "paths_only_in_rerun": [],
+  "paths_only_in_published": []
+ },
+ "published_founder_seeds": [
+  304,
+  305,
+  306
+ ],
+ "rerun_founder_seeds": [
+  304,
+  305,
+  306
+ ],
+ "gates_agree": true,
+ "note": "A reproduced FAILURE is still a G1 pass: the question at G1 is whether the implementation reproduces its documented behaviour, not whether the documented behaviour is good. G2 asks the second question. And the three verdicts are separate: local reproducibility and protocol conformance can pass while historical reproduction is UNVERIFIABLE."
+}

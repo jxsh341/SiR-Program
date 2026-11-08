@@ -13,10 +13,10 @@ on the difference between what its two endpoints did in the two phases:
 
 That is a contrastive Hebbian rule. It reads two numbers per synapse and
 one per neuron, so it is as local as settling itself; and the goal
-enters through exactly one door, the nudge of the second phase. The learner
-runs the nudge both ways, ``+beta`` and ``-beta``, from the same free state
-and contrasts those two; that cancels the leading error of a one-sided nudge
-on a smooth equilibrium branch.
+enters through exactly one door, the nudge of the second phase. With
+``centered`` set the learner runs the nudge both ways, ``+beta`` and
+``-beta``, from the same free state and contrasts those two; that cancels
+the leading error of a one-sided nudge on a smooth equilibrium branch.
 
 For the rule to reach hidden neurons the connectome needs feedback: a synapse
 from the output neurons back toward the hidden ones. ``layered`` builds such
@@ -25,16 +25,16 @@ optional lateral inhibition among the outputs, and named populations for the
 layers.
 
 The rule is exact in a limit. With symmetric effective recurrent weights and a
-smooth stable equilibrium branch, converged phases give a gradient in the
-small-nudge limit. The raw contrast concerns effective weights; efficacy
-derivatives also need the contact/gain factor. The cross-entropy nudge uses T
-times that loss. See docs/settling.md#learning-the-freenudged-rule for the parameter convention and
-finite-step limits. Two things break that in practice, and
-``learning_neuron_model`` is chosen to avoid them: a neuron below rest with a
-hard rectifier publishes nothing and cannot be moved (hence a small ``leak``),
-and a neuron on a steep sigmoid sits either silent or saturated (hence unit
-slope). The equilibrium tests check the alignment of the rule against finite
-differences.
+smooth stable equilibrium
+branch, converged phases give a gradient in the small-nudge limit. The
+raw contrast concerns effective weights; efficacy derivatives also need
+the contact/gain factor. The cross-entropy nudge uses T times that loss.
+See docs/learning.md for the parameter convention and finite-step limits. Two
+things break that in practice, and ``learning_neuron_model`` is chosen so they do
+not: a neuron below rest with a hard rectifier publishes nothing and cannot
+be moved (hence a small ``leak``), and a neuron on a steep sigmoid sits
+either silent or saturated (hence unit slope). The equilibrium tests check
+the alignment of the rule against finite differences.
 """
 
 from __future__ import annotations
@@ -43,18 +43,16 @@ import warnings
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from pathlib import Path
-from types import MappingProxyType
 from typing import Any, cast
 
 import numpy as np
 
 from .blocks import block_contrast
-from .brain import Backend, Brain, BrainState, Equilibrium, Nudge, _MlxState, _resident
+from .brain import Backend, Brain, BrainState, Equilibrium, Nudge
 from .connectome import Connectome
 from .neuron import NeuronModel
 
 __all__ = [
-    "GraphHolder",
     "Learner",
     "LearnerConfig",
     "LearningPhaseError",
@@ -70,21 +68,6 @@ __all__ = [
 
 
 SCALE_CAP = 8.0  # the default of LearnerConfig.scale_cap: the magnitude a synapse may not exceed
-# added to a relative floor's divisor: a projection whose synapses never moved divides its
-# zero step by this rather than by zero
-_RELATIVE_TINY = 1e-12
-
-
-def _compiled_passes() -> bool:
-    """Whether the compiled per-synapse passes of ``cadence.fused`` are in use (same bits)."""
-    try:
-        from .fused import compiled
-    except ImportError:  # pragma: no cover
-        return False
-    return compiled()
-
-
-_PROJECTION_ROOM = 64  # a matrix of one row per projection holds this many times its values at most
 _MOMENTS = ("velocity", "velocity_bias", "second_moment", "second_moment_bias")
 
 
@@ -93,6 +76,7 @@ class LearnerConfig:
     beta: float = 0.1  # nudge strength
     eta: float = 0.2  # synapse learning rate, divided by beta in the update
     eta_bias: float | None = None  # bias learning rate; None derives eta / 10 at construction
+    centered: bool = True  # contrast +beta against -beta rather than against the free state
     free_steps: int = 100  # most steps the free phase may take
     nudged_steps: int = 50  # most steps a nudged phase may take
     tolerance: float | None = 1e-4  # finite movement tolerance; qualified equation residual
@@ -103,73 +87,16 @@ class LearnerConfig:
     normalize: float = 0.0
     normalize_floor: float = 1e-3  # added to the RMS so a quiet synapse does not blow up
     momentum: float = 0.0  # >0: each synapse steps on a running average of its own contrast
+    decay: float = 0.0  # >0: every update shrinks each trainable synapse and bias by this fraction
     # the magnitude a plastic synapse's efficacy may not exceed; a smaller cap keeps a readout
     # neuron out of saturation, where a nudge has no slope and nothing can move again
     scale_cap: float = SCALE_CAP
     qualified: bool = False  # opt-in: require free and teaching equation residuals
     damping: int = 3  # candidate numerical strategy: at most this many dt halvings
-    # opt-in: a lesson teaches only the rows whose free answer differs from the label; a row the
-    # net already answers as shown gets no nudged phase and no update: the lesson is the surprise
-    surprise: bool = False
-    # with ``surprise``, opt-in: a lesson's step is scaled by the share of its rows it taught, so
-    # one wrong row of sixteen moves the net a sixteenth as far as sixteen do; the contrast and
-    # the optimizer's running moments still read the taught rows alone
-    surprise_share: bool = False
-    # >0: in place of normalize_floor, each synapse's RMS gets this share of the RMS of its
-    # projection (the block of synapses between its two neuron ranges) added, and each bias
-    # this share of its range's; a constant floor binds where credit is faint (a deep module)
-    # and is too small where it is strong, so the projection's own scale is the reference
-    normalize_relative: float = 0.0
-    # finite teaching only: the nudged phases run their whole ``nudged_steps`` instead of
-    # stopping at ``tolerance``; a nudge's effect on a region several synapses from the output
-    # moves less than a coarse tolerance in a sweep, and the opposite phases' common drift
-    # cancels in the contrast, so the free phase may stay coarse
-    nudged_fixed: bool = False
-    # opt-in (#238), a composed brain's: after each lesson this many times its rows (at least one
-    # row), drawn from a reservoir of the lessons' rows kept over the life, each with the moments
-    # its stream heard in its episode, are replayed on fresh streams and taught again under the
-    # same rule (``Brain``); with ``surprise`` only the rows the brain now answers wrong move it.
-    # A learner alone replays nothing.
-    rehearsal: float = 0.0
-    # the lesson rows the reservoir keeps, each with its episode: a uniform sample of every row
-    rehearsal_capacity: int = 512
-    # opt-in, a composed brain's free solves on the compiled CPU path: a row stops at the check
-    # it qualifies and the activation is made in arithmetic that vectorizes
-    # (``Brain.equilibrate``); the same equations, order and tolerance, other bits
-    fast_settle: bool = False
-
-    # Fields this library no longer takes, each with the release that retired it, the one
-    # value at which a saved config still loads (the law of this version) and what the learner
-    # does instead. ``checkpoint.load`` refuses another saved value by name, and a composed
-    # brain refuses the public name ``learning_<field>`` (``cadence._configuration.RETIRED``).
-    RETIRED = MappingProxyType({
-        "centered": ("0.85.0", True, "every lesson contrasts the +beta and -beta phases; "
-                     "cadence-net 0.84.3 takes it"),
-        "decay": ("0.85.0", 0.0, "no leak: a synapse moves on its contrast alone; cadence-net "
-                  "0.84.3 takes it"),
-        "initial_damping": ("0.93.0", 0, "every qualified phase starts at the full step of the "
-                            "damping ladder; cadence 0.92.1 takes it"),
-    })
 
     def __post_init__(self) -> None:
-        # Config fields have host scalar semantics, including before a save/load.
-        # NumPy float32 arithmetic must not silently differ from restored floats.
-        for name in self.__slots__:
-            value = getattr(self, name)
-            if isinstance(value, np.integer):
-                object.__setattr__(self, name, int(value))
-            elif isinstance(value, np.floating):
-                object.__setattr__(self, name, float(value))
-        if not np.isfinite(self.rehearsal) or self.rehearsal < 0:
-            raise ValueError("rehearsal must be finite and nonnegative")
-        if (
-            isinstance(self.rehearsal_capacity, bool)
-            or not isinstance(self.rehearsal_capacity, int)
-            or self.rehearsal_capacity < 1
-        ):
-            raise ValueError("rehearsal_capacity must be a positive integer")
         if self.eta_bias is None:
-            # Unless chosen, the bias rate follows the synapse rate.
+            # The bias rate follows the synapse rate unless chosen: issue 126.
             if not np.isfinite(self.eta) or self.eta < 0:
                 raise ValueError(
                     "beta must be finite and positive; learning rates finite and nonnegative"
@@ -194,18 +121,12 @@ class LearnerConfig:
             raise ValueError("normalize is a forgetting factor in [0, 1)")
         if not 0 <= self.momentum < 1:
             raise ValueError("momentum lies in [0, 1)")
+        if not 0 <= self.decay < 1:
+            raise ValueError("decay is a fraction in [0, 1)")
         if not np.isfinite(self.temperature) or self.temperature <= 0:
             raise ValueError("temperature must be finite and positive")
         if not np.isfinite(self.normalize_floor) or self.normalize_floor <= 0:
             raise ValueError("normalize_floor must be finite and positive")
-        if not np.isfinite(self.normalize_relative) or self.normalize_relative < 0:
-            raise ValueError("normalize_relative must be finite and nonnegative")
-        if self.normalize_relative and not self.normalize:
-            raise ValueError("normalize_relative needs normalize above zero")
-        if not isinstance(self.nudged_fixed, bool):
-            raise ValueError("nudged_fixed must be boolean")
-        if not isinstance(self.fast_settle, bool):
-            raise ValueError("fast_settle must be boolean")
         if self.tolerance is not None and (not np.isfinite(self.tolerance) or self.tolerance < 0):
             raise ValueError("tolerance must be finite and nonnegative, or None")
         if not isinstance(self.qualified, bool):
@@ -227,7 +148,7 @@ class LearnerConfig:
                 "LearnerConfig with normalize > 0 and eta or eta_bias above 0.05: "
                 "RMS normalization can make parameter steps much larger than raw contrasts "
                 "suggest and may saturate the readout. Consider smaller rates; "
-                "see docs/teach.md#rates-under-normalization.",
+                "see docs/learning.md#rates-under-normalization.",
                 RuntimeWarning,
                 stacklevel=3,
             )
@@ -237,15 +158,7 @@ class LearnerConfig:
                 "the bias step dominates the synapse step. The default couples "
                 "eta_bias to eta / 10; when lowering eta through dataclasses.replace, "
                 "set eta_bias too, or pass eta_bias=None to re-derive it. "
-                "See docs/settling.md#7-every-knob.",
-                RuntimeWarning,
-                stacklevel=3,
-            )
-        if self.surprise_share and not self.surprise:
-            warnings.warn(
-                "LearnerConfig with surprise_share=True and surprise=False: the share scales "
-                "surprise lessons only, so it changes nothing here; set surprise=True "
-                "(learning_surprise) to teach by surprise.",
+                "See docs/learning.md#7-every-knob.",
                 RuntimeWarning,
                 stacklevel=3,
             )
@@ -256,125 +169,20 @@ class LearnerConfig:
                 "phase against the full equations within its budget, and a nudged budget "
                 "sized for finite teaching refuses lessons the free budget would settle. "
                 "Set nudged_steps comparable to free_steps; "
-                "see docs/settling.md#qualified-teaching-budgets.",
+                "see docs/learning.md#qualified-teaching-budgets.",
                 RuntimeWarning,
                 stacklevel=3,
             )
 
     def to_dict(self) -> dict[str, Any]:
-        # a new setting at its neutral value is left out, so a record of a config without it
-        # reads the same as before the setting existed
-        return {
-            k: getattr(self, k) for k in self.__slots__
-            if not (k in _NEUTRAL and getattr(self, k) == _NEUTRAL[k])
-        }
-
-
-_NEUTRAL: dict[str, Any] = {
-    "normalize_relative": 0.0, "nudged_fixed": False, "rehearsal": 0.0, "rehearsal_capacity": 512,
-    "surprise_share": False, "fast_settle": False,
-}
-
-
-# The rehearsal's reservoir (``LearnerConfig.rehearsal``), which the composed brain keeps: its
-# draws, replacements and cut are keyed by counts, so a checkpoint continues them without a
-# random state.
-def _mixed(count: int) -> int:
-    """A fixed pseudo-random 64-bit number for each count (splitmix64): the rehearsal's draws
-    and the reservoir's replacements, the same after a checkpoint without a random state."""
-    mask = (1 << 64) - 1
-    z = (int(count) + 0x9E3779B97F4A7C15) & mask
-    z = ((z ^ (z >> 30)) * 0xBF58476D1CE4E5B9) & mask
-    z = ((z ^ (z >> 27)) * 0x94D049BB133111EB) & mask
-    return z ^ (z >> 31)
-
-
-def _reservoir_slot(seen: int, kept: int, capacity: int) -> int | None:
-    """Where a rehearsal reservoir of ``kept`` items puts the item offered as its ``seen``-th:
-    after them within ``capacity``; beyond it in place of the item at a fixed draw from
-    ``0..seen``, when the draw falls within ``capacity`` (None: the item is not kept), so the
-    reservoir is a uniform sample of every item offered."""
-    if kept < capacity:
-        return kept
-    slot = _mixed(seen) % (seen + 1)
-    return slot if slot < capacity else None
-
-
-def _reservoir_draws(draws: int, count: int, kept: int) -> np.ndarray:
-    """The items of a reservoir of ``kept`` items that ``count`` rehearsal draws take, the draws
-    counted on from ``draws``."""
-    return np.array([_mixed(draws + i) % kept for i in range(count)], dtype=np.int64)
-
-
-def _reservoir_cut(seen: int, kept: int, capacity: int) -> np.ndarray:
-    """The items a reservoir of ``kept`` items keeps within ``capacity``: all of them, or a
-    uniform choice keyed by the count of items seen (so the same after a checkpoint), in
-    their order."""
-    if kept <= capacity:
-        return np.arange(kept)
-    keys = [_mixed(seen + (1 << 40) + row) for row in range(kept)]
-    return np.sort(np.argsort(keys, kind="stable")[:capacity])
+        return {k: getattr(self, k) for k in self.__slots__}
 
 
 @dataclass(frozen=True)
 class LearnedState:
-    free: BrainState | None
-    nudged: BrainState | None
-    opposite: BrainState | None = None  # the -beta phase
-    # per offered row, True where the nudged phases ran, under ``surprise`` only; the three
-    # states then hold those rows. A batch without a disagreeing row has ``free`` as ``nudged``
-    # when the free phase judged it, and no state at all when the caller's answer did.
-    taught: np.ndarray | None = None
-
-
-_PHASE_KEYS = (
-    "steps", "residual", "residual_checks", "damping_halvings", "stagnation_checks",
-    "row_sweeps", "row_residual_checks",
-)
-
-
-def _rows(state: BrainState, rows: np.ndarray, drive: Any = None) -> BrainState:
-    """The host copy of a batched state restricted to the rows of a boolean mask; a state a launch
-    made stays on the MLX device, and ``drive`` is those rows' own there."""
-    change = state.activity_change
-    handle = state.device
-    if isinstance(handle, _MlxState):
-        unread: Any = None
-        return BrainState(
-            unread, unread, unread, state.steps,
-            activity_change=None if change is None else np.asarray(change)[rows],
-            device=handle["plan"].rows_of(handle, rows, drive),
-        )
-    return BrainState(
-        np.asarray(state.v)[rows], np.asarray(state.activation)[rows],
-        np.asarray(state.adaptation)[rows], state.steps,
-        activity_change=None if change is None else np.asarray(change)[rows],
-    )
-
-
-def _taken_rows(drive: Any, taught: np.ndarray) -> Any:
-    """The rows of a drive a boolean mask marks; an MLX array takes their indices."""
-    if type(drive).__module__ == "mlx.core":
-        import mlx.core as mx
-
-        return drive[mx.array(np.flatnonzero(taught).astype(np.int32))]
-    return drive[taught]
-
-
-def _restrict(state: BrainState, taught: np.ndarray | None, drive: Any = None) -> BrainState:
-    """``state`` restricted to the taught rows, or itself when every row is taught; ``drive`` is
-    those rows' own, where it is the one the state settled under."""
-    return state if taught is None or bool(taught.all()) else _rows(state, taught, drive)
-
-
-def _taught_report(taught: np.ndarray | None, batch: int) -> dict[str, float]:
-    """How many rows were offered, how many the lesson taught, and how many it agreed with."""
-    count = float(batch if taught is None else int(taught.sum()))
-    return {
-        "attempted_presentations": float(batch),
-        "accepted_presentations": count,
-        "agreed_presentations": float(batch) - count,
-    }
+    free: BrainState
+    nudged: BrainState
+    opposite: BrainState | None = None  # the -beta phase, when centered
 
 
 def _phase_report(
@@ -436,30 +244,9 @@ class LearningPhaseError(RuntimeError):
         )
 
 
-class GraphHolder:
-    """The current graph of every learner built on it.
-
-    ``Learner.brain`` reads the graph held here, and a learner's update replaces it here in
-    one assignment, after every check has passed: each learner on one holder settles and
-    teaches the graph the latest update left, and a refused update replaces nothing. A
-    learner built from a graph has a holder of its own; ``Learner.sharing`` builds one on
-    another learner's holder. A checkpoint holds the graph, not the sharing.
-    """
-
-    def __init__(self, brain: Brain) -> None:
-        self.brain = brain
-
-    def __repr__(self) -> str:
-        return f"GraphHolder({self.brain!r})"
-
-
 @dataclass
 class Learner:
-    """Owns the plastic ``efficacy`` and ``bias`` of a brain and applies the learning rule.
-
-    ``brain`` is read from the learner's ``holder`` (``GraphHolder``); ``Learner.sharing``
-    builds a second learner on the same holder, so each one's updates reach the other.
-    """
+    """Owns the plastic ``efficacy`` and ``bias`` of a brain and applies the learning rule."""
 
     brain: Brain
     outputs: Sequence[int]
@@ -595,22 +382,6 @@ class Learner:
                 )
                 self._member_count = np.bincount(self._member_groups).astype(float)
 
-    @property
-    def holder(self) -> GraphHolder:
-        """The holder of this learner's current graph, shared by the learners built on it."""
-        holder: GraphHolder = self.__dict__["_holder"]
-        return holder
-
-    @classmethod
-    def sharing(cls, other: Learner, outputs: Sequence[int], **options: Any) -> Learner:
-        """A learner on ``other``'s holder: it settles and teaches the graph ``other`` holds,
-        and each one's updates replace the graph both read. ``options`` are the constructor's
-        fields after ``outputs`` (``config``, ``plastic_synapses``, ``slots``, ...); masks
-        that keep the two learners' synapses apart keep one's decay off the other's."""
-        learner = cls(other.brain, outputs, **options)
-        learner.__dict__["_holder"] = other.holder
-        return learner
-
     # -- phases
 
     def free(self, drive: np.ndarray, warm: BrainState | None = None) -> BrainState:
@@ -631,13 +402,7 @@ class Learner:
             drive, steps=cfg.free_steps, state=warm, tolerance=cfg.tolerance
         )
 
-    def nudge_for(
-        self,
-        target: np.ndarray,
-        beta: float,
-        weight: np.ndarray | None = None,
-        apical_gain: np.ndarray | None = None,
-    ) -> Nudge:
+    def nudge_for(self, target: np.ndarray, beta: float, weight: np.ndarray | None = None) -> Nudge:
         cfg = self.config
         temperature = cfg.temperature if cfg.nudge == "cross_entropy" else None
         # With several slots each slot's nudge carries beta / slots, so the contrast over 2 beta is
@@ -649,7 +414,6 @@ class Learner:
             softmax_temperature=temperature,
             weight=weight,
             groups=self.output_groups,
-            apical_gain=apical_gain,
         )
 
     def nudged(
@@ -666,28 +430,13 @@ class Learner:
         contrast. ``weight`` scales the pull row by row (an advantage, when the
         target is an action that was taken).
         """
-        # an apical compartment passes the nudge's change at the gain the free phase set
-        held = self.brain.apical_gain(drive, free, own_precision=True)
-        return self._nudged(
-            drive, free, self.nudge_for(target, sign * self.config.beta, weight, held),
-            "nudged" if sign >= 0 else "opposite",
-        )
-
-    def _diagnostic(
-        self, drive: np.ndarray, state: BrainState, nudge: Nudge | None = None
-    ) -> np.ndarray:
-        """A finite phase's residual for its report: in a device brain's own precision, since it
-        counts work and certifies nothing, and a float64 copy of the kernel would pay float64."""
-        return self.brain.residual(drive, state, nudge=nudge, own_precision=True)
-
-    def _nudged(
-        self, drive: np.ndarray, free: BrainState, nudge: Nudge, name: str
-    ) -> BrainState:
-        """The phase ``name`` (``nudged`` or ``opposite``) under ``nudge``, from the free state;
-        the caller built the nudge, so a check that follows can read the same one."""
         cfg = self.config
         if cfg.qualified:
-            phase = self._qualified_phase(drive, free, cfg.nudged_steps, nudge)
+            phase = self._qualified_phase(
+                drive, free, cfg.nudged_steps,
+                self.nudge_for(target, sign * cfg.beta, weight),
+            )
+            name = "nudged" if sign >= 0 else "opposite"
             if not np.all(phase.qualified):
                 raise LearningPhaseError(name, {name: phase}, self._nudged_budget_hint())
             return replace(phase.state, steps=phase.steps)
@@ -695,8 +444,8 @@ class Learner:
             drive,
             steps=cfg.nudged_steps,
             state=free,
-            nudge=nudge,
-            tolerance=None if cfg.nudged_fixed else cfg.tolerance,
+            nudge=self.nudge_for(target, sign * cfg.beta, weight),
+            tolerance=cfg.tolerance,
         )
 
     def _nudged_budget_hint(self) -> str | None:
@@ -707,7 +456,7 @@ class Learner:
         return (
             f"the nudged budget ({cfg.nudged_steps}) is below the free budget "
             f"({cfg.free_steps}); qualified nudged phases settle to the same tolerance, "
-            "see docs/settling.md#qualified-teaching-budgets"
+            "see docs/learning.md#qualified-teaching-budgets"
         )
 
     def _qualified_phase(
@@ -756,7 +505,7 @@ class Learner:
         """A contrast pairs the same streams, never NumPy's broadcast rows.
 
         Read resident tensor shapes without fetching activations from a device.
-        The check covers shapes only; it certifies neither equilibrium nor provenance.
+        This is a shape contract, not an equilibrium or provenance certificate.
         """
         shapes = []
         for state in (free, nudged) if opposite is None else (free, nudged, opposite):
@@ -782,9 +531,7 @@ class Learner:
         w = self.brain.connectome
         beta = self.config.beta
         minus_state, span = (free, beta) if opposite is None else (opposite, 2.0 * beta)
-        on_device = None if self.brain._small_contrast(nudged) else self.brain.contrast_on_device(
-            nudged, minus_state
-        )
+        on_device = self.brain.contrast_on_device(nudged, minus_state)
         if on_device is not None:  # both phases still on the accelerator: read the contrast there
             edges, neurons = on_device
             assert nudged.device is not None
@@ -792,8 +539,8 @@ class Learner:
             return edges / (batch * span), neurons / (batch * span)
         s_plus, s_minus = nudged.activation, minus_state.activation
         if self.brain._blocked and w.synapses > 4 * w.n:
-            gram = block_contrast(self.brain.layout, s_plus, s_minus, len(s_plus) * span)
-            return gram, (s_plus - s_minus).mean(axis=0) / span
+            gram = block_contrast(self.brain.layout, s_plus, s_minus)
+            return gram / (len(s_plus) * span), (s_plus - s_minus).mean(axis=0) / span
         if not self.brain._blocked:
             # Sparse graphs must not materialize the layout's potentially n-by-n matrix.
             # Bound each temporary to about one million batch/synapse entries.
@@ -839,7 +586,7 @@ class Learner:
         cfg = self.config
         assert self.plastic_synapses is not None
         all_trainable = bool(self.plastic_synapses.all())
-        delta_scale = np.asarray(delta_scale, dtype=float)
+        delta_scale = np.array(delta_scale, dtype=float)  # this update's own copy
         delta_bias = np.asarray(delta_bias, dtype=float)
         if (
             delta_scale.shape != (self.brain.connectome.synapses,)
@@ -848,10 +595,6 @@ class Learner:
             or not np.isfinite(delta_bias).all()
         ):
             raise ValueError("steps must be finite vectors, one per synapse and one per neuron")
-        if (all_trainable and self.synapse_rate is None and not len(self._members)
-                and len(delta_scale) and self.brain._torch is None and _compiled_passes()):
-            return self._compiled_apply(delta_scale, delta_bias)  # reads the step, moves nothing
-        delta_scale = np.array(delta_scale, dtype=float)  # this update's own copy
         if not all_trainable:
             delta_scale[~self.plastic_synapses] = 0.0
         if self.synapse_rate is not None:  # each synapse's own step, before tying
@@ -872,6 +615,9 @@ class Learner:
         assert self.plastic_neurons is not None
         delta_bias = np.where(self.plastic_neurons, delta_bias, 0.0)
         bias = self.brain.bias + delta_bias
+        if cfg.decay > 0:  # a leak on the synapses: what is not relearned fades away
+            scale = np.where(self.plastic_synapses, scale * (1.0 - cfg.decay), scale)
+            bias = np.where(self.plastic_neurons, bias * (1.0 - cfg.decay), bias)
         cap = cfg.scale_cap
         scale = np.where(self.plastic_synapses, np.clip(scale, -cap, cap), scale)
         kernel = self.brain._torch
@@ -892,39 +638,10 @@ class Learner:
             "bias_step": float(np.abs(delta_bias).mean()),
         }
 
-    def _compiled_apply(self, delta_scale: np.ndarray, delta_bias: np.ndarray) -> dict[str, float]:
-        """``apply`` for an all-plastic learner without per-synapse rates or tied groups: the
-        pair tying, the bound and the effective weights in one compiled pass (``fused.tied_step``,
-        the same bits), which the brain takes as they are."""
-        from .fused import tied_step
-
-        partner = self.__dict__.get("_partner")
-        if partner is None or partner[0] is not self._paired:
-            full = np.full(self.brain.connectome.synapses, -1, dtype=np.int64)
-            full[self._paired] = self._paired_reverse
-            partner = (self._paired, full)
-            self.__dict__["_partner"] = partner
-        delta_scale, scale, weights, finite = tied_step(
-            delta_scale, partner[1], self.brain.efficacy, self.brain._gain_pre,
-            self.config.scale_cap,
-        )
-        if not finite[0]:
-            raise ValueError("scaled and tied steps must remain finite")
-        assert self.plastic_neurons is not None
-        delta_bias = np.where(self.plastic_neurons, delta_bias, 0.0)
-        self.brain = self.brain._with_update(
-            scale, weights, self.brain.bias + delta_bias, finite[1:]
-        )
-        self.updates += 1
-        return {
-            "scale_step": float(np.abs(delta_scale).mean()),
-            "bias_step": float(np.abs(delta_bias).mean()),
-        }
-
     def _device_kernel(self, plus: BrainState, minus: BrainState) -> Any:
         """The torch kernel both states rest on, when the update can stay on the device."""
         kernel = self.brain._torch
-        if kernel is None:
+        if kernel is None or kernel.layout is None:
             return None
         for state in (plus, minus):
             if state.device is None or state.device.get("holder") is not kernel:
@@ -935,15 +652,8 @@ class Learner:
         """Materialise optimizer history only when a host caller reads or edits it."""
         held = self.__dict__.get("_device_moments")
         if held is not None:
-            kernel = self.brain._mlx
-            if kernel is not None:  # by block, and over the neurons
-                for name in ("velocity", "second_moment"):
-                    self.__dict__["_" + name] = kernel.to_edges(held[name])
-                for name in ("velocity_bias", "second_moment_bias"):
-                    self.__dict__["_" + name] = np.array(held[name], dtype=np.float64)
-            else:
-                for name in _MOMENTS:
-                    self.__dict__["_" + name] = held[name].detach().cpu().double().numpy().copy()
+            for name in _MOMENTS:
+                self.__dict__["_" + name] = held[name].detach().cpu().double().numpy().copy()
             self.__dict__["_device_moments"] = None
 
     def _moments_on_device(self, kernel: Any) -> dict[str, Any]:
@@ -982,73 +692,15 @@ class Learner:
             held["second_moment"].mul_(rho).addcmul_(raw_edges, raw_edges, value=1.0 - rho)
             held["second_moment_bias"].mul_(rho).addcmul_(raw_neurons, raw_neurons, value=1.0 - rho)
             correction = 1.0 - rho**count
-            if cfg.normalize_relative:
-                rms = (held["second_moment"] / correction).sqrt()
-                rms_bias = (held["second_moment_bias"] / correction).sqrt()
-                torch = kernel.torch
-                divisors = []
-                for values, group in zip(
-                    (rms, rms_bias), self._projections_on_device(kernel), strict=True
-                ):
-                    # each group's values in a row of their own, summed in a fixed order: atomic
-                    # adds onto a few sums take far longer and their order varies from run to run
-                    if group[4] is not None:
-                        group[4].view(-1)[group[3]] = values * values
-                        power = group[4].sum(dim=1)
-                    else:
-                        power = torch.zeros(int(group[1]), dtype=values.dtype, device=values.device)
-                        power.index_add_(0, group[0], values * values)
-                    floor = (power / group[2]).sqrt()[group[0]]
-                    divisors.append(values + cfg.normalize_relative * floor + _RELATIVE_TINY)
-                edges, neurons = edges / divisors[0], neurons / divisors[1]
-            else:
-                edges = edges / ((held["second_moment"] / correction).sqrt() + cfg.normalize_floor)
-                neurons = neurons / (
-                    (held["second_moment_bias"] / correction).sqrt() + cfg.normalize_floor
-                )
+            edges = edges / ((held["second_moment"] / correction).sqrt() + cfg.normalize_floor)
+            neurons = neurons / (
+                (held["second_moment_bias"] / correction).sqrt() + cfg.normalize_floor
+            )
         if not bool(kernel.torch.stack([
             kernel.torch.isfinite(held[name]).all() for name in _MOMENTS
         ]).all()):
             raise ValueError("optimizer moments must remain finite")
         return edges, neurons
-
-    def _projections_on_device(self, kernel: Any) -> list[tuple[Any, ...]]:
-        """``_projections`` on the kernel's device: per value its group, the group count, each
-        group's member count, where the value lies in a matrix of one row per group, and that
-        matrix, made once per kernel and layout."""
-        held = self.__dict__.get("_projection_device")
-        layout = self.brain.layout
-        if held is None or held[0] is not kernel or held[1] is not layout:
-            torch = kernel.torch
-            groups = []
-            for group in self._projections():
-                size = int(group.max()) + 1 if len(group) else 0
-                members = np.bincount(group, minlength=size)
-                widest = int(members.max()) if size else 0
-                place, matrix = None, None
-                if size * widest <= _PROJECTION_ROOM * max(len(group), 1):
-                    order = np.argsort(group, kind="stable")
-                    first = np.cumsum(members) - members
-                    place = np.empty(len(group), dtype=np.int64)
-                    place[order] = (
-                        group[order] * widest + np.arange(len(group)) - first[group[order]]
-                    )
-                    place = torch.from_numpy(place).to(kernel.device)
-                    matrix = torch.zeros(
-                        size, widest, dtype=kernel.param_dtype, device=kernel.device
-                    )
-                groups.append((
-                    torch.from_numpy(np.ascontiguousarray(group)).to(kernel.device),
-                    size,
-                    torch.from_numpy(np.maximum(members, 1).astype(float)).to(
-                        kernel.device, kernel.param_dtype
-                    ),
-                    place,
-                    matrix,
-                ))
-            held = (kernel, layout, groups)
-            self.__dict__["_projection_device"] = held
-        return cast(list[tuple[Any, ...]], held[2])
 
     def _device_indices(self, kernel: Any) -> dict[str, Any]:
         """Index tensors of the update on the kernel's device, made once per kernel and masks."""
@@ -1065,10 +717,13 @@ class Learner:
             cache.get("key") != key
             or not np.array_equal(cache.get("host_synapses"), self.plastic_synapses)
             or not np.array_equal(cache.get("host_neurons"), self.plastic_neurons)
+            or (
+                cache.get("host_rate") is not None
+                if self.synapse_rate is None
+                else not np.array_equal(cache.get("host_rate"), self.synapse_rate)
+            )
         ):
             dev = kernel.device
-            if self.synapse_rate is not None:
-                self.synapse_rate.flags.writeable = False
 
             def to(x: np.ndarray, dtype: Any = None) -> Any:
                 return torch.from_numpy(np.ascontiguousarray(x)).to(dev, dtype)
@@ -1080,10 +735,10 @@ class Learner:
                 key=key,
                 host_synapses=self.plastic_synapses.copy(),
                 host_neurons=self.plastic_neurons.copy(),
-                host_rate=self.synapse_rate,  # read-only from here: a new array is a new key
+                host_rate=None if self.synapse_rate is None else self.synapse_rate.copy(),
                 rate=None
                 if self.synapse_rate is None
-                else to(self.synapse_rate.copy(), kernel.param_dtype),
+                else to(self.synapse_rate, kernel.param_dtype),
                 paired=to(self._paired) if len(self._paired) else None,
                 paired_reverse=to(self._paired_reverse) if len(self._paired) else None,
                 members=to(self._members) if len(self._members) else None,
@@ -1128,6 +783,14 @@ class Learner:
         scale = kernel.scale + d
         db = delta_bias if ix["neurons"] is None else delta_bias * ix["neurons"]
         bias = kernel.bias_param + db
+        if cfg.decay > 0:  # a leak on the synapses: what is not relearned fades away
+            keep_scale = (
+                1.0 - cfg.decay if ix["synapses"] is None else 1.0 - cfg.decay * ix["synapses"]
+            )
+            plastic = ix["neurons"]
+            keep_bias = 1.0 - cfg.decay if plastic is None else 1.0 - cfg.decay * plastic
+            scale = scale * keep_scale
+            bias = bias * keep_bias
         bounded = torch.clamp(scale, -cfg.scale_cap, cfg.scale_cap)
         scale = (
             bounded
@@ -1141,190 +804,34 @@ class Learner:
             "bias_step": float(db.abs().mean()),
         }
 
-    def _projections(self) -> tuple[np.ndarray, np.ndarray]:
-        """Each synapse's projection (its block of the layout) and each neuron's range."""
-        layout = self.brain.layout
-        held = self.__dict__.get("_projection_index")
-        if held is None or held[0] is not layout:
-            ranges = np.searchsorted(layout.starts, np.arange(self.brain.connectome.n), "right") - 1
-            held = (layout, np.asarray(layout.block_of_edge), np.asarray(ranges))
-            self.__dict__["_projection_index"] = held
-        return held[1], held[2]
-
-    def _relative_rms(self, rms: np.ndarray, rms_bias: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-        """The divisors of a relative floor: each RMS plus ``normalize_relative`` times the RMS
-        of its projection (synapses) or its range (biases)."""
-        synapses, neurons = self._projections()
-        return self._relative_divisor(rms, synapses), self._relative_divisor(rms_bias, neurons)
-
-    def _relative_divisor(self, values: np.ndarray, group: np.ndarray) -> np.ndarray:
-        share = self.config.normalize_relative
-        size = int(group.max()) + 1 if len(group) else 0
-        if len(group) and _compiled_passes():  # the same sums in one compiled pass
-            from .fused import relative_floor
-
-            return relative_floor(values, group, size, share, _RELATIVE_TINY)
-        power = np.bincount(group, weights=values * values, minlength=size)
-        count = np.maximum(np.bincount(group, minlength=size), 1)
-        return np.asarray(values + share * np.sqrt(power / count)[group] + _RELATIVE_TINY)
-
-    def _compiled_step(
-        self, raw_synapse: np.ndarray, raw_neuron: np.ndarray, count: int
-    ) -> tuple[np.ndarray, np.ndarray]:
-        """``_update``'s step from the contrasts: the per-synapse arithmetic in compiled passes
-        (``fused.optimizer_step``, the same bits), the per-neuron one as written below."""
-        from .fused import optimizer_step
-
-        cfg = self.config
-        m, rho = cfg.momentum, cfg.normalize
-        momentum_correction = 1.0 - m**count if m > 0 else 1.0
-        rho_correction = 1.0 - rho**count if rho > 0 else 1.0
-        neuron_term = raw_neuron
-        if m > 0:
-            self.velocity_bias = m * self.velocity_bias + (1 - m) * raw_neuron
-            neuron_term = self.velocity_bias / momentum_correction
-        group = self._projections()[0]
-        velocity, second, delta_scale = optimizer_step(
-            raw_synapse, self.velocity, self.second_moment, m, momentum_correction, rho,
-            rho_correction, cfg.eta, cfg.normalize_floor, cfg.normalize_relative, _RELATIVE_TINY,
-            group, int(group.max()) + 1,
-        )
-        if m > 0:
-            self.velocity = velocity
-        if rho > 0:
-            self.second_moment = second
-            self.second_moment_bias = rho * self.second_moment_bias + (1 - rho) * raw_neuron**2
-            root = np.sqrt(self.second_moment_bias / rho_correction)
-            if cfg.normalize_relative:
-                rms_bias = self._relative_divisor(root, self._projections()[1])
-            else:
-                rms_bias = root + cfg.normalize_floor
-            neuron_term = neuron_term / rms_bias
-        assert cfg.eta_bias is not None  # resolved at construction
-        return delta_scale, cfg.eta_bias * neuron_term
-
-    def _mlx_update_tables(self, plus: BrainState, minus: BrainState) -> dict[str, Any] | None:
-        """What a lesson's update reads on the MLX device, where both phases rest there and the
-        update takes this learner: every synapse plastic, no group but ties, each synapse's step
-        as ``synapse_rate`` gives it. A rate moves by a new array: the one read here is read-only,
-        since comparing millions of them would cost a lesson's fifth."""
-        kernel = self.brain._mlx
-        if (
-            kernel is None or kernel.plain or plus.device is None or minus.device is None
-            or plus.device.get("holder") is not kernel.root
-            or minus.device.get("holder") is not kernel.root
-            or len(self._members)
-            or not bool(np.all(self.plastic_synapses))
-        ):
-            return None
-        rate = self.synapse_rate
-        held = self.__dict__.get("_mlx_tables")
-        if (
-            held is None or held[0] is not kernel.root or held[1] is not self._paired
-            or held[3] is not rate or (rate is not None and rate.flags.writeable)
-        ):
-            tables = kernel.update_tables(self.brain._gain_pre, self._paired, self._paired_reverse)
-            if tables is not None:
-                assert self.plastic_neurons is not None
-                tables["plastic_neurons"] = kernel.mx.array(
-                    np.asarray(self.plastic_neurons, dtype=np.float32)
-                )
-                if rate is not None:
-                    rate.flags.writeable = False
-                    tables["rates"] = kernel.block_rates(rate)
-            held = (kernel.root, self._paired, tables, rate)
-            self.__dict__["_mlx_tables"] = held
-        return cast("dict[str, Any] | None", held[2])
-
-    def _update_on_mlx(
-        self, plus: BrainState, minus: BrainState, span: float, share: float,
-        tables: dict[str, Any],
-    ) -> dict[str, float]:
-        """``_update`` on the MLX device, in float32: the contrast, the moments, the ties, the
-        bound, the blocks and the biases, in one launch."""
-        kernel = self.brain._mlx
-        assert kernel is not None and plus.device is not None and minus.device is not None
-        cfg = self.config
-        assert cfg.eta_bias is not None  # resolved at construction
-        count = self.contrast_updates + 1
-        m, rho = cfg.momentum, cfg.normalize
-        held = self.__dict__.get("_device_moments")
-        if held is None or held["holder"] is not kernel.root:
-            self._host_moments()
-            held = {
-                "holder": kernel.root,
-                "velocity": kernel.to_blocks(self.__dict__["_velocity"]),
-                "second_moment": kernel.to_blocks(self.__dict__["_second_moment"]),
-                "velocity_bias": kernel.mx.array(
-                    np.asarray(self.__dict__["_velocity_bias"], dtype=np.float32)
-                ),
-                "second_moment_bias": kernel.mx.array(
-                    np.asarray(self.__dict__["_second_moment_bias"], dtype=np.float32)
-                ),
-            }
-        if kernel.scale is None:
-            held = {**held, "scale": kernel.to_blocks(self.brain.efficacy)}
-        rows = int(plus.device["vm"].shape[0] if "vm" in plus.device else plus.device["s"].shape[0])
-        new, moments, size, bias_size = kernel.taught(
-            plus.device, minus.device, rows * span, held, tables,
-            (
-                m, 1 - m, 1.0 - m**count if m > 0 else 1.0, rho, 1 - rho,
-                1.0 - rho**count if rho > 0 else 1.0, share * cfg.eta, cfg.normalize_floor,
-                cfg.normalize_relative, _RELATIVE_TINY,
-            ),
-            share * cfg.eta_bias, cfg.scale_cap, m > 0, rho > 0, bool(cfg.normalize_relative),
-        )
-        self.__dict__["_device_moments"] = moments
-        self.brain = self.brain._with_mlx_parameters(new)
-        self.updates += 1
-        self.contrast_updates += 1
-        return {"scale_step": size, "bias_step": bias_size}
-
     def update(
-        self,
-        free: BrainState,
-        nudged: BrainState,
-        opposite: BrainState | None = None,
-        *,
-        share: float = 1.0,
+        self, free: BrainState, nudged: BrainState, opposite: BrainState | None = None
     ) -> dict[str, float]:
-        """Move every trainable synapse and every neuron on its own two-phase difference.
-        ``share`` scales the step the optimizer takes (``surprise_share``: the share of the
-        lesson's rows it taught); the contrast and the running moments are read in full."""
+        """Move every trainable synapse and every neuron on its own two-phase difference."""
         # Proposed optimizer history is part of the update transaction. A bad
         # contrast or an unrepresentable parameter step must not poison a retry.
         moments = {"_" + name: self.__dict__.get("_" + name) for name in _MOMENTS}
         held = self.__dict__.get("_device_moments")
         try:
-            return self._update(free, nudged, opposite, share)
+            return self._update(free, nudged, opposite)
         except Exception:
             self.__dict__.update(moments)
             self.__dict__["_device_moments"] = held
             raise
 
     def _update(
-        self,
-        free: BrainState,
-        nudged: BrainState,
-        opposite: BrainState | None = None,
-        share: float = 1.0,
+        self, free: BrainState, nudged: BrainState, opposite: BrainState | None = None
     ) -> dict[str, float]:
         self._validate_phases(free, nudged, opposite)
         cfg = self.config
         assert cfg.eta_bias is not None  # resolved at construction
         minus_state, span = (free, cfg.beta) if opposite is None else (opposite, 2.0 * cfg.beta)
-        tables = self._mlx_update_tables(nudged, minus_state)
-        if tables is not None:
-            report = self._update_on_mlx(nudged, minus_state, span, share, tables)
-            return report
         kernel = self._device_kernel(nudged, minus_state)
         if kernel is not None:  # both phases rest on the torch device: the whole update stays there
             edges, neurons = kernel.contrast_tensors(nudged.device["s"], minus_state.device["s"])
             norm = float(nudged.device["s"].shape[0]) * span
             edges, neurons = self._adaptive_device(kernel, edges / norm, neurons / norm)
-            report = self._apply_device(
-                kernel, share * cfg.eta * edges, share * cfg.eta_bias * neurons
-            )
+            report = self._apply_device(kernel, cfg.eta * edges, cfg.eta_bias * neurons)
             self.contrast_updates += 1
             return report
         synapse_term, neuron_term = self.contrast(free, nudged, opposite)
@@ -1332,35 +839,22 @@ class Learner:
             raise ValueError("phase contrasts must be finite")
         raw_synapse, raw_neuron = synapse_term, neuron_term
         count = self.contrast_updates + 1  # only this optimizer's own history
-        if len(raw_synapse) and _compiled_passes():
-            delta_scale, delta_bias = self._compiled_step(raw_synapse, raw_neuron, count)
-            if not all(np.isfinite(getattr(self, name)).all() for name in _MOMENTS):
-                raise ValueError("optimizer moments must remain finite")
-            report = self.apply(share * delta_scale, share * delta_bias)
-            self.contrast_updates += 1
-            return report
-        if cfg.momentum > 0:  # local: a synapse accumulates only its own contrast
+        if cfg.momentum > 0:  # still local: a synapse accumulates only its own contrast
             m = cfg.momentum
             self.velocity = m * self.velocity + (1 - m) * synapse_term
             self.velocity_bias = m * self.velocity_bias + (1 - m) * neuron_term
             correction = 1.0 - m**count  # a short history is an average over fewer updates
             synapse_term, neuron_term = self.velocity / correction, self.velocity_bias / correction
-        if cfg.normalize > 0:  # local: a synapse reads only its own history
+        if cfg.normalize > 0:  # still local: a synapse reads only its own history
             rho = cfg.normalize
             self.second_moment = rho * self.second_moment + (1 - rho) * raw_synapse**2
             self.second_moment_bias = rho * self.second_moment_bias + (1 - rho) * raw_neuron**2
             correction = 1.0 - rho**count
-            if cfg.normalize_relative:
-                rms, rms_bias = self._relative_rms(
-                    np.sqrt(self.second_moment / correction),
-                    np.sqrt(self.second_moment_bias / correction),
-                )
-            else:
-                rms = np.sqrt(self.second_moment / correction) + cfg.normalize_floor
-                rms_bias = np.sqrt(self.second_moment_bias / correction) + cfg.normalize_floor
+            rms = np.sqrt(self.second_moment / correction) + cfg.normalize_floor
+            rms_bias = np.sqrt(self.second_moment_bias / correction) + cfg.normalize_floor
             synapse_term, neuron_term = synapse_term / rms, neuron_term / rms_bias
-        delta_scale = share * cfg.eta * synapse_term
-        delta_bias = share * cfg.eta_bias * neuron_term
+        delta_scale = cfg.eta * synapse_term
+        delta_bias = cfg.eta_bias * neuron_term
         if not all(np.isfinite(getattr(self, name)).all() for name in _MOMENTS):
             raise ValueError("optimizer moments must remain finite")
         report = self.apply(delta_scale, delta_bias)
@@ -1373,8 +867,6 @@ class Learner:
         labels: np.ndarray,
         warm: BrainState | None = None,
         weight: np.ndarray | None = None,
-        *,
-        answer: np.ndarray | None = None,
     ) -> tuple[LearnedState, dict[str, float]]:
         """One free phase, the nudged phase(s), one update; returns the states and step sizes.
 
@@ -1382,173 +874,70 @@ class Learner:
         row's label is pulled. With actions as labels and advantages as weights
         this is the policy-gradient step, and the goal still enters only through
         the nudge.
-
-        With ``surprise`` set, the net's answer for every row is compared with its label;
-        only the rows that disagree get the nudged phases and the update, read over those
-        rows alone, and ``LearnedState.taught`` marks them. ``answer`` is that answer as the
-        caller read it before the lesson, ``(batch,)`` or ``(batch, slots)`` like the labels
-        (the composed brain passes the settle its act reads); the agreeing rows are then
-        dropped before the free phase, and a batch without a disagreeing row runs no phase.
-        Without ``answer`` the free phase's own answer judges, after it ran on every row. In
-        both cases ``accepted_presentations`` counts the rows taught and
-        ``agreed_presentations`` the rest.
         """
-        labels = self._labels(labels)
         target = self.targets(labels)
-        if not _resident(drive):
-            drive = np.asarray(drive, dtype=float)
+        drive = np.asarray(drive, dtype=float)
         if drive.ndim == 1:
             drive = drive[None, :]
         if drive.ndim != 2 or drive.shape[0] != target.shape[0]:
             raise ValueError("drive and labels must have the same batch size")
         cfg = self.config
-        batch = len(labels)
-        judged = None
-        if cfg.surprise and answer is not None:
-            judged = self._differs(np.asarray(answer), labels)
-            if not judged.any():
-                return self._untaught(judged)
-            drive, target, weight = self._lesson(judged, drive, target, weight)
-            warm = None if warm is None else _restrict(warm, judged)
         if cfg.qualified:
             phases: dict[str, Equilibrium] = {}
             phases["free"] = self._qualified_phase(drive, warm, cfg.free_steps)
             if not np.all(phases["free"].qualified):
                 raise LearningPhaseError("free", phases)
             free = replace(phases["free"].state, steps=phases["free"].steps)
-            taught = judged if judged is not None else self._taught(free, labels)
-            if taught is not None and not taught.any():
-                return self._agreed(free, phases, taught)
-            if judged is None:
-                drive, target, weight = self._lesson(taught, drive, target, weight)
-                free = _restrict(free, taught, drive)
-            held = self.brain.apical_gain(drive, free, own_precision=True)
             for name, sign in (("nudged", 1.0), ("opposite", -1.0)):
+                if name == "opposite" and not cfg.centered:
+                    break
                 phases[name] = self._qualified_phase(
                     drive, free, cfg.nudged_steps,
-                    self.nudge_for(target, sign * cfg.beta, weight, held),
+                    self.nudge_for(target, sign * cfg.beta, weight),
                 )
                 if not np.all(phases[name].qualified):
                     raise LearningPhaseError(name, phases, self._nudged_budget_hint())
             nudged = replace(phases["nudged"].state, steps=phases["nudged"].steps)
-            opposite = replace(phases["opposite"].state, steps=phases["opposite"].steps)
-            report = self.update(free, nudged, opposite, share=self._share(taught))
+            opposite = (replace(phases["opposite"].state, steps=phases["opposite"].steps)
+                        if "opposite" in phases else None)
+            report = self.update(free, nudged, opposite)
             report.update(_phase_report(phases, accepted=True, qualified=True))
-            report.update(_taught_report(taught, batch))
-            return LearnedState(free, nudged, opposite, taught), report
+            return LearnedState(free, nudged, opposite), report
         free = self.free(drive, warm)
-        # Finite phases get post-solve residual diagnostics. They count additional
-        # work and do not certify the lesson.
+        nudged = self.nudged(drive, free, target, weight=weight)
+        opposite = (
+            self.nudged(drive, free, target, sign=-1.0, weight=weight)
+            if self.config.centered
+            else None
+        )
+        # Finite phases retain the original update law. Their post-solve
+        # diagnostics count additional work and do not certify the lesson.
         phases = {
-            "free": Equilibrium(free, self._diagnostic(drive, free), free.steps,
+            "free": Equilibrium(free, self.brain.residual(drive, free), free.steps,
                                 cfg.tolerance if cfg.tolerance is not None else 0.0,
                                 residual_checks=1),
+            "nudged": Equilibrium(
+                nudged, self.brain.residual(drive, nudged,
+                    nudge=self.nudge_for(target, cfg.beta, weight)),
+                nudged.steps, cfg.tolerance if cfg.tolerance is not None else 0.0,
+                residual_checks=1,
+            ),
         }
+        if opposite is not None:
+            phases["opposite"] = Equilibrium(
+                opposite, self.brain.residual(drive, opposite,
+                    nudge=self.nudge_for(target, -cfg.beta, weight)),
+                opposite.steps, cfg.tolerance if cfg.tolerance is not None else 0.0,
+                residual_checks=1,
+            )
+        report = self.update(free, nudged, opposite)
+        report.update(_phase_report(phases, accepted=True, qualified=False))
         # Finite teaching updates from whatever state the budget reached. A free
         # phase that used its entire budget usually did not reach the movement
         # stop; the lesson was then learned from a state that may not have
-        # settled. The report counts it and a warning says so.
+        # settled. Count it and say so instead of hiding it (issue 127).
         exhausted = cfg.tolerance is not None and free.steps >= cfg.free_steps > 0
-        taught = judged if judged is not None else self._taught(free, labels)
-        if taught is not None and not taught.any():
-            state, report = self._agreed(free, phases, taught)
-            report["free_budget_exhausted"] = float(exhausted)
-            self._warn_exhausted(exhausted)
-            return state, report
-        if judged is None:
-            drive, target, weight = self._lesson(taught, drive, target, weight)
-            free = _restrict(free, taught, drive)
-        held = self.brain.apical_gain(drive, free, own_precision=True)  # read once, by both phases
-        # one nudge per phase, read by the phase and by its diagnostic check
-        pull = self.nudge_for(target, cfg.beta, weight, held)
-        push = self.nudge_for(target, -cfg.beta, weight, held)
-        nudged = self._nudged(drive, free, pull, "nudged")
-        opposite = self._nudged(drive, free, push, "opposite")
-        phases["nudged"] = Equilibrium(
-            nudged, self._diagnostic(drive, nudged, pull),
-            nudged.steps, cfg.tolerance if cfg.tolerance is not None else 0.0,
-            residual_checks=1,
-        )
-        phases["opposite"] = Equilibrium(
-            opposite, self._diagnostic(drive, opposite, push),
-            opposite.steps, cfg.tolerance if cfg.tolerance is not None else 0.0,
-            residual_checks=1,
-        )
-        report = self.update(free, nudged, opposite, share=self._share(taught))
-        report.update(_phase_report(phases, accepted=True, qualified=False))
-        report.update(_taught_report(taught, batch))
         report["free_budget_exhausted"] = float(exhausted)
-        self._warn_exhausted(exhausted)
-        return LearnedState(free, nudged, opposite, taught), report
-
-    def _differs(self, answer: np.ndarray, labels: np.ndarray) -> np.ndarray:
-        """True per row where an answer differs from its label in any slot."""
-        if answer.shape != labels.shape:
-            raise ValueError("answer must have the labels' shape")
-        differs = np.asarray(answer != labels, dtype=bool)
-        return np.asarray(differs.any(axis=1)) if differs.ndim == 2 else differs
-
-    def _share(self, taught: np.ndarray | None) -> float:
-        """Under ``surprise_share``, the share of the lesson's rows it taught; else one."""
-        if taught is None or not (self.config.surprise and self.config.surprise_share):
-            return 1.0
-        return float(np.mean(taught))
-
-    def _taught(self, free: BrainState, labels: np.ndarray) -> np.ndarray | None:
-        """Under ``surprise``, True per row where the free answer differs from its label."""
-        if not self.config.surprise:
-            return None
-        return self._differs(self._answer(free), labels)
-
-    def _lesson(
-        self,
-        taught: np.ndarray | None,
-        drive: np.ndarray,
-        target: np.ndarray,
-        weight: np.ndarray | None,
-    ) -> tuple[np.ndarray, np.ndarray, np.ndarray | None]:
-        """The rows the phases run on: every row, or the disagreeing ones."""
-        if taught is None or bool(taught.all()):
-            return drive, target, weight
-        rows = _taken_rows(drive, taught)
-        return rows, target[taught], None if weight is None else np.asarray(weight)[taught]
-
-    def _untaught(self, taught: np.ndarray) -> tuple[LearnedState, dict[str, float]]:
-        """The lesson of a batch whose caller-read answer matches every label: no phase runs,
-        nothing changes; every phase counts zero work."""
-        cfg = self.config
-        report = {
-            "accepted": 1.0,
-            "qualified": float(cfg.qualified),
-            "qualification_required": float(cfg.qualified),
-            "attempted_presentations": float(len(taught)),
-        }
-        for name in ("free", "nudged", "opposite"):
-            for key in _PHASE_KEYS:
-                report[f"{name}_{key}"] = 0.0
-        for key in ("steps", "residual_checks", "stagnation_checks", "row_sweeps",
-                    "row_residual_checks"):
-            report[f"total_{key}"] = 0.0
-        report.update(_taught_report(taught, len(taught)))
-        if not cfg.qualified:
-            report["free_budget_exhausted"] = 0.0
-        return LearnedState(None, None, None, taught), report
-
-    def _agreed(
-        self, free: BrainState, phases: Mapping[str, Equilibrium], taught: np.ndarray
-    ) -> tuple[LearnedState, dict[str, float]]:
-        """The lesson of a batch whose free answer matches every label: the free phase alone,
-        no nudged phase, no update; the phases that did not run count zero work."""
-        cfg = self.config
-        report = _phase_report(phases, accepted=True, qualified=cfg.qualified)
-        for name in ("nudged", "opposite"):
-            for key in _PHASE_KEYS:
-                report[f"{name}_{key}"] = 0.0
-        report.update(_taught_report(taught, len(taught)))
-        return LearnedState(free, free, None, taught), report
-
-    @staticmethod
-    def _warn_exhausted(exhausted: bool) -> None:
         if exhausted:
             warnings.warn(
                 "finite teaching free phase used its entire free_steps budget; the "
@@ -1556,10 +945,11 @@ class Learner:
                 "(free_residual in the report holds the equation residual). Raise "
                 "free_steps, lower the gain, or opt into qualified=True to refuse "
                 "such lessons; "
-                "see docs/settling.md#finite-free-phases-that-run-out-of-budget.",
+                "see docs/learning.md#finite-free-phases-that-run-out-of-budget.",
                 RuntimeWarning,
-                stacklevel=3,
+                stacklevel=2,
             )
+        return LearnedState(free, nudged, opposite), report
 
     # -- calibration
 
@@ -1569,11 +959,11 @@ class Learner:
         """Choose the sampled gain whose free output operating point is nearest the target.
 
         Left unset, the target is competitive: the mean over rows and output
-        slots of the highest output activation, at 0.5: one choice up, the
+        slots of the highest output activation, at 0.5 — one choice up, the
         others wherever the competition puts them. An explicit ``level``
         instead targets the mean over every output neuron, which on a readout
         of n choices pushes all n toward that level together and saturates a
-        competitive readout well before the winner is useful.
+        competitive readout well before the winner is useful (issue 125).
 
         The default grid tries the current gain first, then its powers-of-two
         multiples from 1/256 to 256. An explicit grid retains its order and
@@ -1714,18 +1104,14 @@ class Learner:
             dense_limit=self.brain.dense_limit,
             layout=self.brain.layout,
             precision=self.brain.precision,
-            apical=self.brain.apical,
         )
 
     # -- readout
 
     def predict(self, drive: np.ndarray) -> np.ndarray:
         """Most active output neuron after the free phase; ``(batch, slots)`` when slotted."""
-        return self._answer(self.free(drive))
-
-    def _answer(self, state: BrainState) -> np.ndarray:
-        """Most active output neuron of a settled state; ``(batch, slots)`` when slotted."""
-        out = np.asarray(state.activation)[:, self.output_index]
+        free = self.free(drive)
+        out = free.activation[:, self.output_index]
         if self.slot_count > 1 and self.slot_size == 0:  # unequal slots: one argmax each
             choice = [
                 np.argmax(out[:, o : o + k], axis=1)
@@ -1806,8 +1192,7 @@ class Learner:
 
 
 def _moment_property(name: str) -> property:
-    """An optimizer moment as a mutable NumPy attribute, copied from the device only when
-    read or assigned, so device updates make no per-step transfer."""
+    """Keep the existing mutable NumPy attributes while avoiding per-step transfers."""
 
     def get(learner: Learner) -> np.ndarray:
         learner._host_moments()
@@ -1822,29 +1207,6 @@ def _moment_property(name: str) -> property:
 
 for _moment_name in _MOMENTS:
     setattr(Learner, _moment_name, _moment_property(_moment_name))
-
-
-def _graph_property() -> property:
-    """``Learner.brain``: the graph the learner's holder carries. Assigning a graph replaces
-    the holder's, for every learner built on it; construction gives a learner its own."""
-
-    def get(learner: Learner) -> Brain:
-        holder: GraphHolder = learner.__dict__["_holder"]
-        return holder.brain
-
-    def put(learner: Learner, brain: Brain) -> None:
-        holder = learner.__dict__.get("_holder")
-        if holder is None:
-            learner.__dict__["_holder"] = GraphHolder(brain)
-        else:
-            holder.brain = brain
-
-    return property(get, put, doc=get.__doc__)
-
-
-# The dataclass field ``brain`` stays the constructor's argument and keeps its type for readers;
-# the property reads and replaces it through the holder.
-setattr(Learner, "brain", _graph_property())  # noqa: B010
 
 
 def layered(
@@ -1870,8 +1232,8 @@ def layered(
     among the outputs carry ``lateral`` (negative: winner takes most); with
     ``skip`` every input also reaches every output directly. ``skip_init`` overrides
     the initialization scale of only those direct projections; ``None`` uses ``init``.
-    Zero starts them at zero: they are trainable, and the initial effective weights and
-    predictions equal those of the same net without ``skip``.
+    Zero keeps the new projections trainable while preserving the original effective
+    weights and initial predictions.
     Forward synapses start with random signs and fan-scaled magnitudes times
     ``init`` (positive only when ``excitatory_forward``); each feedback
     synapse starts equal to its forward partner scaled by ``feedback``, so a
@@ -2104,10 +1466,10 @@ def calibrate_bias(
     Numerical qualification does not guarantee that the targets are reached.
 
     This is the operating point a connectome does not carry: the wiring says who talks to
-    whom, not how excitable each cell is. A threshold cannot tame a runaway excitatory loop;
-    that needs a gain, ``Brain(log_gain=...)`` selected by protocol. A qualified responsive
-    candidate can put a readout in the range where a nudge has a slope; inspect its final
-    means and target gaps.
+    whom, not how excitable each cell is. A threshold cannot tame a runaway loop (the fly's
+    antennal lobe stayed ignited at a bias of -6: that needs a gain, ``Brain(log_gain=...)``
+    selected by protocol). A qualified responsive candidate can put a readout in
+    the range where a nudge has a slope; inspect its final means and target gaps.
     """
     for name, value, minimum in (
         ("rounds", rounds, 1), ("iterations", iterations, 1),
@@ -2199,7 +1561,6 @@ def calibrate_bias(
             efficacy=efficacy, log_gain=brain.log_gain, bias=b,
             device=str(brain._torch.device) if brain._torch is not None else None,
             dense_limit=brain.dense_limit, layout=brain.layout, precision=brain.precision,
-            apical=brain.apical,
         )
 
     def solve(b: np.ndarray, *, kind: str, round_index: int, group: int | None) -> BrainState:
@@ -2295,8 +1656,8 @@ def naive_efficacy(connectome: Connectome, plastic: np.ndarray) -> np.ndarray:
     On the plastic set the efficacy is the class's sign times the set's mean count over the
     class's own count, so ``gain * count * efficacy`` is one number for every class; the
     other synapses keep their sign. A specimen's synapse counts at a memory site are that
-    specimen's memories, and they can favour one stimulus before any lesson; a lesson that
-    should start naive starts here.
+    specimen's memories (the fly's Kenyon-cell-to-MBON counts made one odour aversive and the
+    other attractive before any lesson); a lesson that should start naive starts here.
     """
     plastic = np.asarray(plastic, dtype=bool)
     if plastic.shape != (connectome.synapses,):
@@ -2315,8 +1676,9 @@ def seam_report(
 
     ``coverage_pre`` is the fraction of pre neurons with a class onto some post neuron,
     ``classes_per_post`` the number of classes into each post neuron (by index). A seam
-    thinned by custody shows here: a synapse floor that removes noise elsewhere also removes
-    a distributed memory, whose synapses are many and weak.
+    thinned by custody shows here: a synapse floor that removes noise elsewhere removes a
+    distributed memory, whose synapses are many and weak (the fly's floor of five kept 231
+    of 1,079 Kenyon cell classes onto one output neuron and 14 of 336 onto the other).
     """
 
     def members(who: str | Sequence[int]) -> np.ndarray:
@@ -2359,7 +1721,8 @@ def preflight(
     """The checks a lesson needs before its first decision, each with the block that repairs it.
 
     The brain settles under ``drives`` (rows of stimulus drive, the situations it will decide
-    in) and four conditions are read:
+    in) and three conditions are read, the ones that stopped the fruit fly from learning a
+    discrimination on its measured wiring:
 
     - a readout in ``outputs`` within ``saturation`` of 0 or 1 under every drive has no slope
       for a nudge, so no lesson moves it: ``calibrate_bias``;
@@ -2371,8 +1734,9 @@ def preflight(
       drive leaves the lesson almost no eligibility there: the seam is thin, most often cut by
       a synapse floor in custody (``seam_report``);
     - two drives whose driven neurons overlap beyond ``shared_max`` of their union are the
-      same situation to the brain before it settles anything; the senses must tell them
-      apart.
+      same situation to the brain before it settles anything: the senses, not the wiring, are
+      to be told apart (the fly's two odours reached both receptor classes near saturation at
+      either fruit, from one wide odour field).
 
     Returns ``{"outputs", "shared", "inputs", "eligibility", "warnings"}``: the readings and one
     warning per finding, in words, naming the remedy. An empty ``warnings`` list is what a

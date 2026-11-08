@@ -2166,3 +2166,78 @@ substrate's encoding and not in the learning system, and it is the condition
 under which the integration genuinely breaks. Every other interference we
 tested - scale, timing, and activity in the other population - leaves the
 result intact.
+
+
+---
+
+## 30. CADENCE G1 — THE UPSTREAM'S PUBLISHED BENCHMARK REPRODUCES EXACTLY
+
+After three invalid attempts (section 31), the `recall` suite was reproduced
+**exactly**, with no deviations and no change to the 900-second cap.
+
+### 30.1 The reproduction setup
+
+| | |
+|---|---|
+| **code** | `3aa93ad39ddd1cdba546d6fbadc21eedbb905b37` — the commit that produced the receipt (**57/57** of the receipt's source-manifest digests match) |
+| **protocol** | `protocol-finite-2.json`, sha256 `a91ddb67...` — byte-identical to the receipt's `protocol_sha256` |
+| **receipt** | `finite-2-2026-10-08.json.gz` (selected explicitly; the maintainer's audit copy has a *patched* runner and is not interchangeable) |
+| **threads** | MKL/NUMEXPR/OMP/OPENBLAS all = 1 — the upstream's own declared configuration |
+| **deviations** | **none** |
+
+### 30.2 The three verdicts
+
+| verdict | result | evidence |
+|---|---|---|
+| **local reproducibility** | **PASS** | two independent runs identical metric-wise **and** gate-wise |
+| **protocol conformance** | **PASS** | protocol digest matches, founder seeds match (304/305/306), metric-path sets match, no reasons |
+| **historical reproduction** | **PASS (exact)** | **624 / 624 metric paths exactly equal, worst deviation 0.0**, gate vectors identical |
+
+The strict `G1` field reads **PASS (exact)**. Zero founders capped.
+
+### 30.3 The numbers
+
+| | upstream (macOS arm64) | ours (Windows x86-64) |
+|---|---|---|
+| founder 304 | 60.4 s | 136.5 / 139.7 s (two runs) |
+| founder 305 | 73.1 s | 136.3 / 155.2 s |
+| founder 306 | 51.0 s | 143.1 / 131.8 s |
+| total | 184.7 s | 419 s / 429 s |
+
+Our hardware is ~2x slower — a normal cross-platform gap — and the results are
+**bit-identical** despite it.
+
+### 30.4 What this does and does not establish
+
+The upstream's published `recall` result is now **independently verified**:
+by digest, from the released history, on different hardware, with the
+receipt's own code state. That is the strongest form of reproduction
+available, and it also means the upstream's benchmark is usable as an
+independent reference for Cadence.
+
+**It reproduces the upstream's failures too, which is what G1 means.** The
+published gates for this suite are mostly *false*: the receipt's own intact
+accuracies are 0.458-0.500 against a gate of `intact >= 0.8`, and our rerun
+reproduces that gate vector exactly: of the 39 condition-founder pairs, the
+same **3** pass in both the published receipt and our rerun, and every metric
+path is equal. The upstream's README says the
+instrument "tests one declared neural-graph/trace recipe; it does not
+establish general recall". So:
+
+- **G1 (reproduction): PASS.** The implementation reproduces its documented
+  behaviour.
+- **G2 (competence) is a separate question, and for this suite the answer is
+  already visible in the published result: Cadence does not clear the recall
+  suite's own gates at these horizons.** That is a statement about Cadence's
+  capability, established against its own upstream protocol, and it is
+  recorded as such rather than smoothed over by the reproduction.
+
+### 30.5 What this says about the programme
+
+The two failed attempts were not wasted: they produced the rules that made
+this one valid (the capped-run rule, the three-verdict structure, the
+receipt-selection trap, the environment record) and they located the
+producing commit by digest. The net result is that Cadence's published
+benchmark is now an independently verified reference rather than an
+unverifiable claim — which is exactly what the ALS-Cadence comparison needs
+before it means anything.
