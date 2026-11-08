@@ -1,0 +1,240 @@
+{
+ "arm": "hybrid_shuffled_history",
+ "runs": [
+  {
+   "arm": "hybrid_shuffled_history",
+   "seed": 42,
+   "test_acc": 0.4,
+   "val_acc": 0.7142857142857143,
+   "train_acc": 0.6956521739130435,
+   "majority": 0.5,
+   "test_class_counts": [
+    5,
+    5
+   ],
+   "above_baseline": false,
+   "restarts_above_baseline": 0,
+   "n_train": 23,
+   "n_val": 7,
+   "n_test": 10,
+   "per_class": {
+    "history_sugar": {
+     "acc": 0.6666666666666666,
+     "n": 6
+    },
+    "history_bitter": {
+     "acc": 0.0,
+     "n": 4
+    },
+    "label_same": {
+     "acc": 0.8,
+     "n": 5
+    },
+    "label_different": {
+     "acc": 0.0,
+     "n": 5
+    }
+   },
+   "restarts": [
+    {
+     "train_acc": 0.6956521739130435,
+     "val_acc": 0.7142857142857143,
+     "test_acc": 0.4
+    },
+    {
+     "train_acc": 0.7391304347826086,
+     "val_acc": 0.7142857142857143,
+     "test_acc": 0.3
+    }
+   ]
+  },
+  {
+   "arm": "hybrid_shuffled_history",
+   "seed": 43,
+   "test_acc": 0.5,
+   "val_acc": 0.5714285714285714,
+   "train_acc": 0.5652173913043478,
+   "majority": 0.5,
+   "test_class_counts": [
+    5,
+    5
+   ],
+   "above_baseline": false,
+   "restarts_above_baseline": 0,
+   "n_train": 23,
+   "n_val": 7,
+   "n_test": 10,
+   "per_class": {
+    "history_sugar": {
+     "acc": 0.5,
+     "n": 6
+    },
+    "history_bitter": {
+     "acc": 0.5,
+     "n": 4
+    },
+    "label_same": {
+     "acc": 0.0,
+     "n": 5
+    },
+    "label_different": {
+     "acc": 1.0,
+     "n": 5
+    }
+   },
+   "restarts": [
+    {
+     "train_acc": 0.5652173913043478,
+     "val_acc": 0.5714285714285714,
+     "test_acc": 0.5
+    },
+    {
+     "train_acc": 0.8260869565217391,
+     "val_acc": 0.42857142857142855,
+     "test_acc": 0.5
+    }
+   ]
+  },
+  {
+   "arm": "hybrid_shuffled_history",
+   "seed": 44,
+   "test_acc": 0.5,
+   "val_acc": 0.5714285714285714,
+   "train_acc": 0.5652173913043478,
+   "majority": 0.5,
+   "test_class_counts": [
+    5,
+    5
+   ],
+   "above_baseline": false,
+   "restarts_above_baseline": 1,
+   "n_train": 23,
+   "n_val": 7,
+   "n_test": 10,
+   "per_class": {
+    "history_sugar": {
+     "acc": 0.6,
+     "n": 5
+    },
+    "history_bitter": {
+     "acc": 0.4,
+     "n": 5
+    },
+    "label_same": {
+     "acc": 0.0,
+     "n": 5
+    },
+    "label_different": {
+     "acc": 1.0,
+     "n": 5
+    }
+   },
+   "restarts": [
+    {
+     "train_acc": 0.5652173913043478,
+     "val_acc": 0.5714285714285714,
+     "test_acc": 0.5
+    },
+    {
+     "train_acc": 0.6956521739130435,
+     "val_acc": 0.42857142857142855,
+     "test_acc": 0.6
+    }
+   ]
+  },
+  {
+   "arm": "hybrid_shuffled_history",
+   "seed": 45,
+   "test_acc": 0.7,
+   "val_acc": 0.8571428571428571,
+   "train_acc": 0.5217391304347826,
+   "majority": 0.5,
+   "test_class_counts": [
+    5,
+    5
+   ],
+   "above_baseline": true,
+   "restarts_above_baseline": 2,
+   "n_train": 23,
+   "n_val": 7,
+   "n_test": 10,
+   "per_class": {
+    "history_sugar": {
+     "acc": 0.7142857142857143,
+     "n": 7
+    },
+    "history_bitter": {
+     "acc": 0.6666666666666666,
+     "n": 3
+    },
+    "label_same": {
+     "acc": 1.0,
+     "n": 5
+    },
+    "label_different": {
+     "acc": 0.4,
+     "n": 5
+    }
+   },
+   "restarts": [
+    {
+     "train_acc": 0.5217391304347826,
+     "val_acc": 0.8571428571428571,
+     "test_acc": 0.7
+    },
+    {
+     "train_acc": 0.6521739130434783,
+     "val_acc": 0.7142857142857143,
+     "test_acc": 0.6
+    }
+   ]
+  },
+  {
+   "arm": "hybrid_shuffled_history",
+   "seed": 46,
+   "test_acc": 0.7,
+   "val_acc": 0.7142857142857143,
+   "train_acc": 0.5652173913043478,
+   "majority": 0.5,
+   "test_class_counts": [
+    5,
+    5
+   ],
+   "above_baseline": true,
+   "restarts_above_baseline": 2,
+   "n_train": 23,
+   "n_val": 7,
+   "n_test": 10,
+   "per_class": {
+    "history_sugar": {
+     "acc": 0.6666666666666666,
+     "n": 6
+    },
+    "history_bitter": {
+     "acc": 0.75,
+     "n": 4
+    },
+    "label_same": {
+     "acc": 0.6,
+     "n": 5
+    },
+    "label_different": {
+     "acc": 0.8,
+     "n": 5
+    }
+   },
+   "restarts": [
+    {
+     "train_acc": 0.5652173913043478,
+     "val_acc": 0.7142857142857143,
+     "test_acc": 0.7
+    },
+    {
+     "train_acc": 0.5652173913043478,
+     "val_acc": 0.7142857142857143,
+     "test_acc": 0.7
+    }
+   ]
+  }
+ ]
+}

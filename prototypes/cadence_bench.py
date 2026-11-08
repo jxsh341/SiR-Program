@@ -303,8 +303,15 @@ def main() -> None:
         all(v for v in pub_gates.values()) if pub_gates else None)
 
     # requirement 6: the verdict
-    if rep["compared_paths"] == 0:
-        verdict["G1"] = "FAIL (the published metric could not be located)"
+    if not metric_maps[0]:
+        # the harness found no metric-bearing field in THIS suite's layout.
+        # That is a limitation of the harness, NOT a reproduction failure, and
+        # it must not be reported as one.
+        verdict["G1"] = ("NOT COMPARABLE (this suite's result layout is not yet "
+                         "handled by the harness; no metric-bearing field was found "
+                         "in the rerun's founders)")
+    elif rep["compared_paths"] == 0:
+        verdict["G1"] = "FAIL (the rerun produced metrics but the published metric could not be located)"
     elif rep["exact_matches"] == rep["compared_paths"]:
         verdict["G1"] = "PASS (exact)"
     elif rep["within_5pct"] == rep["compared_paths"]:
