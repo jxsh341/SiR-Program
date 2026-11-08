@@ -246,9 +246,94 @@ reported as exploratory.**
 | item | state |
 |---|---|
 | G0 upstream integrity | **PASSED** (151 published copies verified, byte-exact) |
-| G1 reproduction | pending |
-| G2 independent competence | pending |
+| provenance record | **PASSED** (`provenance/CADENCE_PROVENANCE.md` + `prototypes/results/cadence_provenance.json`: repo URL, commit, version, licence text preserved and digested, 32 protocol digests, 149 published receipts, protocol→receipt mapping by digest) |
+| G1 reproduction | **RUNNING** (`recall`, protocol-finite-2.json, seeds 304/305/306, 2 repeated executions) |
+| G2 independent competence | pending, blocked on G1 |
 | G3 ALS–Cadence comparison | pending, blocked on G1–G2 |
 | IPC protocol specification | pending, to be written before the ALS+Cadence arm |
-| E2-R run D (the other population as distractor) | in progress |
-| E2-R retrained A300 / A100 / B600 arms | in progress |
+| E2-R run D (the other population as distractor) | substrate done; arms running |
+| E2-R retrained A300 / A100 / B600 / C600 arms | **DONE** |
+
+---
+
+## 9. G1's six requirements (added after the review)
+
+G1 asks one question: **does the implementation reproduce its own published
+behaviour?** It does not ask whether that behaviour is good. G2 asks the second
+question ("can Cadence independently demonstrate the capability under our
+conditions?"), and G3 the third ("does combining it with ALS produce a
+measurable advantage?"). **A system can pass G1 and fail G2, and that is still
+a useful research outcome.**
+
+For every selected suite, G1 requires all six of the following, each recorded
+as evidence in `prototypes/results/cadence_bench_<suite>.json`:
+
+| # | requirement | how it is established |
+|---|---|---|
+| 1 | **exact upstream version and commit** | recorded from the clone: `cadence-net 0.95.0`, commit `d4a2cd09513daf0e49364d5bfee4a56bdab84f31` |
+| 2 | **verified benchmark input and result digests** | the sha256 of the protocol file being run is matched against the published receipt's `protocol_sha256`; the published copies are digest-verified by the upstream's own `verify_publication.py`; both are recorded |
+| 3 | **identical or documented execution protocol** | the protocol file whose digest matches the published receipt is the one that is run; any override is recorded as a deviation |
+| 4 | **reproduction within the preregistered tolerance** | section 2's rule, applied path-by-path over every metric-bearing field |
+| 5 | **repeated execution sufficient to identify nondeterminism** | the suite is run N times (default 2) and the runs are compared metric-wise and gate-wise |
+| 6 | **explicit reporting of failures, with no silent change to the implementation** | a failed suite is reported as failed and excluded; the upstream clone is never edited to make a suite pass |
+
+### 9.1 Two facts about the upstream's published results that G1 must handle
+
+**A. The published results include FAILURES, and reproducing a failure is a
+G1 pass.** The upstream's own `finite-*` receipts for this suite show intact
+accuracies of 0.458–0.500 against a gate of `intact >= 0.8`, with
+`passed: false` on several conditions. The upstream's README is explicit that
+the instrument "tests one declared neural-graph/trace recipe; it does not
+establish general recall". G1 therefore compares **gate vectors and per-condition
+scores**, not "did it look good". If our rerun reproduces the upstream's
+failures exactly, G1 has passed and G2 has failed — and both are reported.
+
+**B. The protocol-to-receipt mapping is by digest, never by filename.** Six
+protocol files ship for this suite, and the published receipts reference
+different ones. The harness matches on `protocol_sha256`; a filename
+assumption would have compared a rerun against the wrong published result.
+
+### 9.2 A standing rule for every external research dependency
+
+**Verify the bytes being evaluated, not merely the repository's reported
+version.** On this host a default clone of Cadence had `core.autocrlf=true`,
+which rewrote LF→CRLF and changed published files from 3030 bytes (in git) to
+3082 bytes (on disk). The upstream's own digest verifier failed on that
+checkout. Had the version number been trusted instead of the bytes, every
+published artefact would have looked corrupted and the upstream would have been
+wrongly suspected. This is now recorded in the provenance artefact and in the
+project's integration skill.
+
+---
+
+## 10. Better memory or better retrieval? (added after the review)
+
+When Cadence reaches G3, its contribution must be decomposed. Two different
+capabilities would look similar in an accuracy comparison but imply completely
+different architecture:
+
+| contribution | what it means | how the interference experiment separates them |
+|---|---|---|
+| **A. Better memory** | Cadence **retains** information that the other system loses | the other system's channel is empty or uninformative under interference |
+| **B. Better retrieval** | both systems **retain** the information, but Cadence **selects** the relevant item when queried | the other system's buffer holds the history but the query selects it poorly |
+
+This is preregistered as a **decomposition rule for the interference
+experiment**, and it changes what the ALS's own buffer arm is for. The
+ALS's fixed-position buffer is tested under the same distractor for two
+reasons at once: as the **control** (Cadence must beat it to matter) and as
+the **diagnostic** (if the buffer still holds the history but the hybrid cannot
+use it, the contribution is retrieval; if the buffer's contents are destroyed
+too, the contribution is memory).
+
+**Pre-registered decision rule:**
+
+| observation under interference | conclusion |
+|---|---|
+| Cadence retains, ALS buffer does not | **A. better memory** |
+| ALS buffer retains but is poorly selected; Cadence retrieves correctly | **B. better retrieval** |
+| both retain and both select | no contribution on this task; the difference is efficiency, horizon or learning cost |
+| neither retains | the interference destroys the information for every available mechanism; the finding is about the task and architecture class |
+
+The rule is fixed before the data exists, and it is reported whichever way it
+falls — including the last row, which would be a negative result about the
+whole architecture class rather than about Cadence.

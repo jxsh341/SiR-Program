@@ -2019,3 +2019,112 @@ reported as a null: the paired mean difference is +0.0000 with a spread of
 proof that no effect could ever exist. And the distractor used was the memory
 carrier itself — run D (the other population as distractor) tests the milder case
 and is in progress.
+
+
+---
+
+## 28. STAGE 18e — E2-R CONSOLIDATED: THE DELAY CURVE AND THE INTENSITY CURVE
+
+### 28.1 Performance versus delay (retrained, same substrate run)
+
+The residual reads at 100/300/600 ms do not disturb the substrate, so all
+three delays come from ONE run of 100 independently generated sequences.
+
+| delay | hybrid stateful | majority | above baseline | hybrid stateless |
+|---|---|---|---|---|
+| **100 ms** | **1.0000 +/- 0.0000** | 0.5909 | **5/5** | 0.5909 (0/5) |
+| **300 ms** | **1.0000 +/- 0.0000** | 0.5909 | **5/5** | 0.5909 (0/5) |
+| **600 ms** | **1.0000 +/- 0.0000** | 0.5909 | 5/5 (12/12 at 12 seeds) | 0.5909 (0/12) |
+
+**Performance is STABLE across the tested interval.** In the review's terms:
+not a gradual decline, not bitter-reliable-sugar-deteriorates, not a narrow
+timing window. The first quantitative estimate of the useful temporal
+operating range of this integration mechanism is therefore **at least 600 ms**
+- and it is a *lower* bound, because 600 ms was the longest delay read from
+the run; nothing beyond it was tested.
+
+The zero-shot transfer curve agrees with the retrained one: weights frozen at
+600 ms transfer to 100 ms (1.0000) and 300 ms (0.9909 +/- 0.0252) with no
+target-fitted preprocessing.
+
+### 28.2 Run B: stimulus intensity (250 Hz, one quarter of the reference)
+
+| arm | held-out | majority | above baseline |
+|---|---|---|---|
+| ALS alone | 0.5400 +/- 0.0600 | 0.6000 | 0/5 |
+| **hybrid stateful** | **1.0000 +/- 0.0000** | 0.6000 | **5/5** |
+| hybrid stateless | 0.5400 +/- 0.0600 | 0.6000 | 0/5 |
+| hybrid, history shuffled | 0.4800 +/- 0.1068 | 0.6000 | 1/5 |
+| hybrid, random channel | 0.5600 +/- 0.0245 | 0.6000 | 0/5 |
+
+**The hybrid solves the task at a quarter of the reference intensity when
+trained there, and at full intensity with frozen weights** (zero-shot, 1.0000).
+The substrate explains why: its residual is *insensitive* to a 4x reduction in
+input magnitude (37.45 +/- 2.29 at 250 Hz vs 37.09 +/- 2.33 at 1000 Hz), so the
+representation saturates and the identity of the stimulus survives the change
+in scale. Intensity is not the substrate's fragile dimension; the carrier
+population's activity during the gap is (section 27).
+
+### 28.3 The E2-R picture in one table
+
+| dimension | reference | result |
+|---|---|---|
+| new sequences, new generation seed | 100 (test 40) | reproduced, 1.0000 |
+| statistical strength | 12 seeds | Wilcoxon p=0.0004883, sign p=0.0004883, Holm p=0.00195 |
+| delay 100-600 ms | retrained + zero-shot | **stable** |
+| intensity 4x weaker | retrained + zero-shot | **1.0000 both ways** |
+| interference (carrier population) | retrained | **fails, and is not recoverable by learning** (0/5 above baseline) |
+| where the failure lives | substrate | separability 1.000 -> 0.600 |
+
+
+---
+
+## 29. STAGE 18f — RUN D: THE INTERFERENCE MECHANISM IS POPULATION-SPECIFIC
+
+Run C drove the **bitter** population during the gap - the population that
+carries the memory code - and the code was destroyed. Run D drives the
+**sugar** population instead: the same amount of neural activity during the
+same interval, in the other population. 40 sequences, seed 780, 1000 Hz,
+same architecture, same read point.
+
+### 29.1 Substrate measurement (no hybrid involved), 600 ms
+
+| condition | distractor | v1=sugar: bitter residual | v1=bitter: bitter residual | **separability** |
+|---|---|---|---|---|
+| A reference | none | 0.00 (n=56) | 37.09 (n=44) | **1.000** |
+| B | none, 250 Hz | 0.00 (n=20) | 37.45 (n=20) | **1.000** |
+| **C** | **bitter (the carrier)** | **37.88 (n=17)** | **37.22 (n=23)** | **0.600** |
+| **D** | **sugar (not the carrier)** | **0.00 (n=25)** | **36.80 (n=15)** | **1.000** |
+
+Run D is preserved at **every** read point - 100 ms (1.000), 300 ms (1.000) and
+600 ms (1.000) - with 25 of 40 sequences showing exactly zero residual, the
+same signature as the reference condition.
+
+**The interference is population-specific.** The representation is not
+"vulnerable to distractors" in general: it is robust to a substantial amount
+of concurrent neural activity during the retention interval, and it fails only
+when that activity occurs **in the population that carries the code**.
+
+This is the distinction the review asked for. A system that merely failed
+under interference would have told us the architecture is fragile. What we
+have instead is a specific mechanism with a specific boundary:
+
+> The substrate encodes the sugar history by the **absence** of bitter
+> population activity. Any activity in that population during the gap is
+> therefore indistinguishable from a bitter history. Activity anywhere else
+> is invisible to the code.
+
+### 29.2 What this means for the architecture
+
+The failure mode is not noise, not capacity, and not the learning system. It
+is an **aliasing** in the encoding: the code uses one population's silence as
+a bit, and therefore cannot distinguish "silent because sugar" from "active
+because a distractor". The architectural remedy is therefore not a better
+learner but a **code that does not alias** - for example a second carrier with
+its own silence bit, or an error-correcting code across populations. That is a
+substrate-design question, and it is now precisely stated.
+
+It also sharpens the asymmetry already documented in section 24.5: the bitter
+history is carried by a *positive* residual and the sugar history by an
+*absence*. A positive code and a negative code are not equally robust, and
+this experiment measures the asymmetry directly.

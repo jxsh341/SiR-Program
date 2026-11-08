@@ -1,0 +1,35 @@
+{
+  "schema": "finite-recall/1",
+  "instrument_revision": 3,
+  "trace_encoding": "stacked-trace/1",
+  "query_encoding": "query-arrays/1",
+  "evidence_scope": "Corrected instrument; previously used seeds provide an audit, not fresh confirmation.",
+  "protocol_sha256": "a91ddb6755ed476b1408ecc1c07c362fb9b8d8969ac5df3d665bad4d885237bb",
+  "frozen_protocol": false,
+  "repeats": null,
+  "effective_repeats": {
+    "train": 32,
+    "test": 24
+  },
+  "seeds": [
+    304,
+    305,
+    306
+  ],
+  "seed_override": true,
+  "python": "3.11.15 (main, Jun 23 2026, 15:20:37) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "cadence_version": "0.95.0",
+  "cadence_import": "C:\\Users\\user\\SIR program\\third_party\\cadence\\src\\cadence\\__init__.py",
+  "numpy": "2.4.3",
+  "blas_configuration": "Build Dependencies:\n  blas:\n    detection method: pkgconfig\n    found: true\n    include directory: C:/Users/runneradmin/AppData/Local/Temp/cibw-run-_1md9tqo/cp311-win_amd64/build/venv/Lib/site-packages/scipy_openblas64/include\n    lib directory: C:/Users/runneradmin/AppData/Local/Temp/cibw-run-_1md9tqo/cp311-win_amd64/build/venv/Lib/site-packages/scipy_openblas64/lib\n    name: scipy-openblas\n    openblas configuration: OpenBLAS 0.3.31.dev  USE64BITINT DYNAMIC_ARCH NO_AFFINITY\n      Haswell MAX_THREADS=24\n    pc file directory: D:/a/numpy-release/numpy-release/.openblas\n    version: 0.3.31.dev\n  lapack:\n    detection method: pkgconfig\n    found: true\n    include directory: C:/Users/runneradmin/AppData/Local/Temp/cibw-run-_1md9tqo/cp311-win_amd64/build/venv/Lib/site-packages/scipy_openblas64/include\n    lib directory: C:/Users/runneradmin/AppData/Local/Temp/cibw-run-_1md9tqo/cp311-win_amd64/build/venv/Lib/site-packages/scipy_openblas64/lib\n    name: scipy-openblas\n    openblas configuration: OpenBLAS 0.3.31.dev  USE64BITINT DYNAMIC_ARCH NO_AFFINITY\n      Haswell MAX_THREADS=24\n    pc file directory: D:/a/numpy-release/numpy-release/.openblas\n    version: 0.3.31.dev\nCompilers:\n  c:\n    commands: cl\n    linker: link\n    name: msvc\n    version: 19.44.35223\n  c++:\n    commands: cl\n    linker: link\n    name: msvc\n    version: 19.44.35223\n  cython:\n    commands: cython\n    linker: cython\n    name: cython\n    version: 3.2.4\nMachine Information:\n  build:\n    cpu: x86_64\n    endian: little\n    family: x86_64\n    system: windows\n  host:\n    cpu: x86_64\n    endian: little\n    family: x86_64\n    system: windows\nPython Information:\n  path: C:\\Users\\runneradmin\\AppData\\Local\\Temp\\build-env-6u81f7zm\\Scripts\\python.exe\n  version: '3.11'\nSIMD Extensions:\n  baseline:\n  - X86_V2\n  found:\n  - X86_V3\n\n",
+  "float64_eps": 2.220446049250313e-16,
+  "longdouble_eps": 2.220446049250313e-16,
+  "threads": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1",
+    "VECLIB_MAXIMUM_THREADS": "1"
+  }
+}

@@ -1,1 +1,954 @@
-{"sequences": [{"seq": 0, "v1": "sugar", "v2": "bitter"}, {"seq": 1, "v1": "sugar", "v2": "bitter"}, {"seq": 2, "v1": "bitter", "v2": "sugar"}, {"seq": 3, "v1": "sugar", "v2": "bitter"}, {"seq": 4, "v1": "sugar", "v2": "bitter"}, {"seq": 5, "v1": "sugar", "v2": "sugar"}, {"seq": 6, "v1": "bitter", "v2": "sugar"}, {"seq": 7, "v1": "sugar", "v2": "sugar"}, {"seq": 8, "v1": "sugar", "v2": "sugar"}, {"seq": 9, "v1": "bitter", "v2": "bitter"}, {"seq": 10, "v1": "sugar", "v2": "sugar"}, {"seq": 11, "v1": "bitter", "v2": "sugar"}, {"seq": 12, "v1": "sugar", "v2": "bitter"}, {"seq": 13, "v1": "bitter", "v2": "sugar"}, {"seq": 14, "v1": "bitter", "v2": "sugar"}, {"seq": 15, "v1": "bitter", "v2": "bitter"}, {"seq": 16, "v1": "bitter", "v2": "bitter"}, {"seq": 17, "v1": "sugar", "v2": "bitter"}, {"seq": 18, "v1": "sugar", "v2": "bitter"}, {"seq": 19, "v1": "bitter", "v2": "bitter"}, {"seq": 20, "v1": "sugar", "v2": "bitter"}, {"seq": 21, "v1": "sugar", "v2": "bitter"}, {"seq": 22, "v1": "bitter", "v2": "sugar"}, {"seq": 23, "v1": "sugar", "v2": "sugar"}, {"seq": 24, "v1": "sugar", "v2": "sugar"}, {"seq": 25, "v1": "sugar", "v2": "sugar"}, {"seq": 26, "v1": "sugar", "v2": "bitter"}, {"seq": 27, "v1": "sugar", "v2": "sugar"}, {"seq": 28, "v1": "sugar", "v2": "sugar"}, {"seq": 29, "v1": "sugar", "v2": "bitter"}, {"seq": 30, "v1": "sugar", "v2": "sugar"}, {"seq": 31, "v1": "bitter", "v2": "bitter"}, {"seq": 32, "v1": "bitter", "v2": "sugar"}, {"seq": 33, "v1": "sugar", "v2": "bitter"}, {"seq": 34, "v1": "bitter", "v2": "sugar"}, {"seq": 35, "v1": "sugar", "v2": "sugar"}, {"seq": 36, "v1": "bitter", "v2": "sugar"}, {"seq": 37, "v1": "sugar", "v2": "bitter"}, {"seq": 38, "v1": "bitter", "v2": "bitter"}, {"seq": 39, "v1": "sugar", "v2": "sugar"}], "labels": [0, 0, 0, 0, 0, 1, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0, 1, 1, 0, 1, 1, 0, 0, 0, 1, 0, 0, 1, 1], "n_sequences": 40, "delay_points_ms": [100, 300, 600], "step_ms": 50.0, "stim_ms": 50.0, "stim_hz": 1000.0, "distractor": "sugar", "generation_seed": 780, "generation_note": "independently generated: a NEW seed from E2's 4242, so no sequence is shared with the E2 run", "substrate": {"reads": [{"100": {"sugar": 0, "bitter": 0, "total": 405}, "300": {"sugar": 0, "bitter": 0, "total": 466}, "600": {"sugar": 0, "bitter": 0, "total": 550}}, {"100": {"sugar": 0, "bitter": 0, "total": 52}, "300": {"sugar": 0, "bitter": 0, "total": 569}, "600": {"sugar": 0, "bitter": 0, "total": 380}}, {"100": {"sugar": 0, "bitter": 40, "total": 1074}, "300": {"sugar": 0, "bitter": 34, "total": 945}, "600": {"sugar": 0, "bitter": 38, "total": 976}}, {"100": {"sugar": 0, "bitter": 0, "total": 559}, "300": {"sugar": 0, "bitter": 0, "total": 500}, "600": {"sugar": 0, "bitter": 0, "total": 2}}, {"100": {"sugar": 0, "bitter": 0, "total": 490}, "300": {"sugar": 0, "bitter": 0, "total": 225}, "600": {"sugar": 0, "bitter": 0, "total": 0}}, {"100": {"sugar": 0, "bitter": 0, "total": 460}, "300": {"sugar": 0, "bitter": 0, "total": 0}, "600": {"sugar": 0, "bitter": 0, "total": 0}}, {"100": {"sugar": 0, "bitter": 36, "total": 1014}, "300": {"sugar": 0, "bitter": 35, "total": 1005}, "600": {"sugar": 0, "bitter": 38, "total": 990}}, {"100": {"sugar": 0, "bitter": 0, "total": 441}, "300": {"sugar": 0, "bitter": 0, "total": 95}, "600": {"sugar": 0, "bitter": 0, "total": 0}}, {"100": {"sugar": 0, "bitter": 0, "total": 0}, "300": {"sugar": 0, "bitter": 0, "total": 343}, "600": {"sugar": 0, "bitter": 0, "total": 339}}, {"100": {"sugar": 0, "bitter": 37, "total": 986}, "300": {"sugar": 0, "bitter": 41, "total": 1022}, "600": {"sugar": 0, "bitter": 35, "total": 970}}, {"100": {"sugar": 0, "bitter": 0, "total": 89}, "300": {"sugar": 0, "bitter": 0, "total": 410}, "600": {"sugar": 0, "bitter": 0, "total": 527}}, {"100": {"sugar": 0, "bitter": 35, "total": 968}, "300": {"sugar": 0, "bitter": 37, "total": 1018}, "600": {"sugar": 0, "bitter": 38, "total": 1069}}, {"100": {"sugar": 0, "bitter": 0, "total": 517}, "300": {"sugar": 0, "bitter": 0, "total": 414}, "600": {"sugar": 0, "bitter": 0, "total": 524}}, {"100": {"sugar": 0, "bitter": 38, "total": 1029}, "300": {"sugar": 0, "bitter": 36, "total": 1020}, "600": {"sugar": 0, "bitter": 39, "total": 1002}}, {"100": {"sugar": 0, "bitter": 33, "total": 926}, "300": {"sugar": 0, "bitter": 40, "total": 953}, "600": {"sugar": 0, "bitter": 34, "total": 1013}}, {"100": {"sugar": 0, "bitter": 38, "total": 982}, "300": {"sugar": 0, "bitter": 38, "total": 1048}, "600": {"sugar": 0, "bitter": 39, "total": 1017}}, {"100": {"sugar": 0, "bitter": 38, "total": 968}, "300": {"sugar": 0, "bitter": 42, "total": 997}, "600": {"sugar": 0, "bitter": 36, "total": 925}}, {"100": {"sugar": 0, "bitter": 0, "total": 337}, "300": {"sugar": 0, "bitter": 0, "total": 445}, "600": {"sugar": 0, "bitter": 0, "total": 466}}, {"100": {"sugar": 0, "bitter": 0, "total": 389}, "300": {"sugar": 0, "bitter": 0, "total": 0}, "600": {"sugar": 0, "bitter": 0, "total": 0}}, {"100": {"sugar": 0, "bitter": 34, "total": 937}, "300": {"sugar": 0, "bitter": 35, "total": 1038}, "600": {"sugar": 0, "bitter": 36, "total": 959}}, {"100": {"sugar": 0, "bitter": 0, "total": 486}, "300": {"sugar": 0, "bitter": 0, "total": 546}, "600": {"sugar": 0, "bitter": 0, "total": 327}}, {"100": {"sugar": 0, "bitter": 0, "total": 512}, "300": {"sugar": 0, "bitter": 0, "total": 0}, "600": {"sugar": 0, "bitter": 0, "total": 0}}, {"100": {"sugar": 0, "bitter": 41, "total": 1077}, "300": {"sugar": 0, "bitter": 35, "total": 958}, "600": {"sugar": 0, "bitter": 38, "total": 1001}}, {"100": {"sugar": 0, "bitter": 0, "total": 340}, "300": {"sugar": 0, "bitter": 0, "total": 342}, "600": {"sugar": 0, "bitter": 0, "total": 464}}, {"100": {"sugar": 0, "bitter": 0, "total": 420}, "300": {"sugar": 0, "bitter": 0, "total": 21}, "600": {"sugar": 0, "bitter": 0, "total": 0}}, {"100": {"sugar": 0, "bitter": 0, "total": 492}, "300": {"sugar": 0, "bitter": 0, "total": 0}, "600": {"sugar": 0, "bitter": 0, "total": 0}}, {"100": {"sugar": 0, "bitter": 0, "total": 383}, "300": {"sugar": 0, "bitter": 0, "total": 393}, "600": {"sugar": 0, "bitter": 0, "total": 409}}, {"100": {"sugar": 0, "bitter": 0, "total": 464}, "300": {"sugar": 0, "bitter": 0, "total": 496}, "600": {"sugar": 0, "bitter": 0, "total": 0}}, {"100": {"sugar": 0, "bitter": 0, "total": 513}, "300": {"sugar": 0, "bitter": 0, "total": 267}, "600": {"sugar": 0, "bitter": 0, "total": 382}}, {"100": {"sugar": 0, "bitter": 0, "total": 0}, "300": {"sugar": 0, "bitter": 0, "total": 411}, "600": {"sugar": 0, "bitter": 0, "total": 361}}, {"100": {"sugar": 0, "bitter": 0, "total": 531}, "300": {"sugar": 0, "bitter": 0, "total": 0}, "600": {"sugar": 0, "bitter": 0, "total": 0}}, {"100": {"sugar": 0, "bitter": 37, "total": 991}, "300": {"sugar": 0, "bitter": 37, "total": 984}, "600": {"sugar": 0, "bitter": 37, "total": 1019}}, {"100": {"sugar": 0, "bitter": 40, "total": 1062}, "300": {"sugar": 0, "bitter": 38, "total": 1009}, "600": {"sugar": 0, "bitter": 38, "total": 1085}}, {"100": {"sugar": 0, "bitter": 0, "total": 430}, "300": {"sugar": 0, "bitter": 0, "total": 309}, "600": {"sugar": 0, "bitter": 0, "total": 545}}, {"100": {"sugar": 0, "bitter": 39, "total": 1063}, "300": {"sugar": 0, "bitter": 39, "total": 1022}, "600": {"sugar": 0, "bitter": 38, "total": 991}}, {"100": {"sugar": 0, "bitter": 0, "total": 480}, "300": {"sugar": 0, "bitter": 0, "total": 545}, "600": {"sugar": 0, "bitter": 0, "total": 436}}, {"100": {"sugar": 0, "bitter": 35, "total": 1045}, "300": {"sugar": 0, "bitter": 38, "total": 1013}, "600": {"sugar": 0, "bitter": 34, "total": 1039}}, {"100": {"sugar": 0, "bitter": 0, "total": 400}, "300": {"sugar": 0, "bitter": 0, "total": 382}, "600": {"sugar": 0, "bitter": 0, "total": 454}}, {"100": {"sugar": 0, "bitter": 36, "total": 957}, "300": {"sugar": 0, "bitter": 37, "total": 1006}, "600": {"sugar": 0, "bitter": 34, "total": 1013}}, {"100": {"sugar": 0, "bitter": 0, "total": 482}, "300": {"sugar": 0, "bitter": 0, "total": 404}, "600": {"sugar": 0, "bitter": 0, "total": 411}}], "seconds": 3875.76, "delay_points_ms": [100, 300, 600], "stim_hz": 1000.0, "distractor": "sugar", "note": "The residual is read at several points along ONE gap; reading does not disturb the substrate, so one run yields the whole delay curve."}}
+{
+ "sequences": [
+  {
+   "seq": 0,
+   "v1": "sugar",
+   "v2": "bitter"
+  },
+  {
+   "seq": 1,
+   "v1": "sugar",
+   "v2": "bitter"
+  },
+  {
+   "seq": 2,
+   "v1": "bitter",
+   "v2": "sugar"
+  },
+  {
+   "seq": 3,
+   "v1": "sugar",
+   "v2": "bitter"
+  },
+  {
+   "seq": 4,
+   "v1": "sugar",
+   "v2": "bitter"
+  },
+  {
+   "seq": 5,
+   "v1": "sugar",
+   "v2": "sugar"
+  },
+  {
+   "seq": 6,
+   "v1": "bitter",
+   "v2": "sugar"
+  },
+  {
+   "seq": 7,
+   "v1": "sugar",
+   "v2": "sugar"
+  },
+  {
+   "seq": 8,
+   "v1": "sugar",
+   "v2": "sugar"
+  },
+  {
+   "seq": 9,
+   "v1": "bitter",
+   "v2": "bitter"
+  },
+  {
+   "seq": 10,
+   "v1": "sugar",
+   "v2": "sugar"
+  },
+  {
+   "seq": 11,
+   "v1": "bitter",
+   "v2": "sugar"
+  },
+  {
+   "seq": 12,
+   "v1": "sugar",
+   "v2": "bitter"
+  },
+  {
+   "seq": 13,
+   "v1": "bitter",
+   "v2": "sugar"
+  },
+  {
+   "seq": 14,
+   "v1": "bitter",
+   "v2": "sugar"
+  },
+  {
+   "seq": 15,
+   "v1": "bitter",
+   "v2": "bitter"
+  },
+  {
+   "seq": 16,
+   "v1": "bitter",
+   "v2": "bitter"
+  },
+  {
+   "seq": 17,
+   "v1": "sugar",
+   "v2": "bitter"
+  },
+  {
+   "seq": 18,
+   "v1": "sugar",
+   "v2": "bitter"
+  },
+  {
+   "seq": 19,
+   "v1": "bitter",
+   "v2": "bitter"
+  },
+  {
+   "seq": 20,
+   "v1": "sugar",
+   "v2": "bitter"
+  },
+  {
+   "seq": 21,
+   "v1": "sugar",
+   "v2": "bitter"
+  },
+  {
+   "seq": 22,
+   "v1": "bitter",
+   "v2": "sugar"
+  },
+  {
+   "seq": 23,
+   "v1": "sugar",
+   "v2": "sugar"
+  },
+  {
+   "seq": 24,
+   "v1": "sugar",
+   "v2": "sugar"
+  },
+  {
+   "seq": 25,
+   "v1": "sugar",
+   "v2": "sugar"
+  },
+  {
+   "seq": 26,
+   "v1": "sugar",
+   "v2": "bitter"
+  },
+  {
+   "seq": 27,
+   "v1": "sugar",
+   "v2": "sugar"
+  },
+  {
+   "seq": 28,
+   "v1": "sugar",
+   "v2": "sugar"
+  },
+  {
+   "seq": 29,
+   "v1": "sugar",
+   "v2": "bitter"
+  },
+  {
+   "seq": 30,
+   "v1": "sugar",
+   "v2": "sugar"
+  },
+  {
+   "seq": 31,
+   "v1": "bitter",
+   "v2": "bitter"
+  },
+  {
+   "seq": 32,
+   "v1": "bitter",
+   "v2": "sugar"
+  },
+  {
+   "seq": 33,
+   "v1": "sugar",
+   "v2": "bitter"
+  },
+  {
+   "seq": 34,
+   "v1": "bitter",
+   "v2": "sugar"
+  },
+  {
+   "seq": 35,
+   "v1": "sugar",
+   "v2": "sugar"
+  },
+  {
+   "seq": 36,
+   "v1": "bitter",
+   "v2": "sugar"
+  },
+  {
+   "seq": 37,
+   "v1": "sugar",
+   "v2": "bitter"
+  },
+  {
+   "seq": 38,
+   "v1": "bitter",
+   "v2": "bitter"
+  },
+  {
+   "seq": 39,
+   "v1": "sugar",
+   "v2": "sugar"
+  }
+ ],
+ "labels": [
+  0,
+  0,
+  0,
+  0,
+  0,
+  1,
+  0,
+  1,
+  1,
+  1,
+  1,
+  0,
+  0,
+  0,
+  0,
+  1,
+  1,
+  0,
+  0,
+  1,
+  0,
+  0,
+  0,
+  1,
+  1,
+  1,
+  0,
+  1,
+  1,
+  0,
+  1,
+  1,
+  0,
+  0,
+  0,
+  1,
+  0,
+  0,
+  1,
+  1
+ ],
+ "n_sequences": 40,
+ "delay_points_ms": [
+  100,
+  300,
+  600
+ ],
+ "step_ms": 50.0,
+ "stim_ms": 50.0,
+ "stim_hz": 1000.0,
+ "distractor": "sugar",
+ "generation_seed": 780,
+ "generation_note": "independently generated: a NEW seed from E2's 4242, so no sequence is shared with the E2 run",
+ "substrate": {
+  "reads": [
+   {
+    "100": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 405
+    },
+    "300": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 466
+    },
+    "600": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 550
+    }
+   },
+   {
+    "100": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 52
+    },
+    "300": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 569
+    },
+    "600": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 380
+    }
+   },
+   {
+    "100": {
+     "sugar": 0,
+     "bitter": 40,
+     "total": 1074
+    },
+    "300": {
+     "sugar": 0,
+     "bitter": 34,
+     "total": 945
+    },
+    "600": {
+     "sugar": 0,
+     "bitter": 38,
+     "total": 976
+    }
+   },
+   {
+    "100": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 559
+    },
+    "300": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 500
+    },
+    "600": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 2
+    }
+   },
+   {
+    "100": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 490
+    },
+    "300": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 225
+    },
+    "600": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 0
+    }
+   },
+   {
+    "100": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 460
+    },
+    "300": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 0
+    },
+    "600": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 0
+    }
+   },
+   {
+    "100": {
+     "sugar": 0,
+     "bitter": 36,
+     "total": 1014
+    },
+    "300": {
+     "sugar": 0,
+     "bitter": 35,
+     "total": 1005
+    },
+    "600": {
+     "sugar": 0,
+     "bitter": 38,
+     "total": 990
+    }
+   },
+   {
+    "100": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 441
+    },
+    "300": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 95
+    },
+    "600": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 0
+    }
+   },
+   {
+    "100": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 0
+    },
+    "300": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 343
+    },
+    "600": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 339
+    }
+   },
+   {
+    "100": {
+     "sugar": 0,
+     "bitter": 37,
+     "total": 986
+    },
+    "300": {
+     "sugar": 0,
+     "bitter": 41,
+     "total": 1022
+    },
+    "600": {
+     "sugar": 0,
+     "bitter": 35,
+     "total": 970
+    }
+   },
+   {
+    "100": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 89
+    },
+    "300": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 410
+    },
+    "600": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 527
+    }
+   },
+   {
+    "100": {
+     "sugar": 0,
+     "bitter": 35,
+     "total": 968
+    },
+    "300": {
+     "sugar": 0,
+     "bitter": 37,
+     "total": 1018
+    },
+    "600": {
+     "sugar": 0,
+     "bitter": 38,
+     "total": 1069
+    }
+   },
+   {
+    "100": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 517
+    },
+    "300": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 414
+    },
+    "600": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 524
+    }
+   },
+   {
+    "100": {
+     "sugar": 0,
+     "bitter": 38,
+     "total": 1029
+    },
+    "300": {
+     "sugar": 0,
+     "bitter": 36,
+     "total": 1020
+    },
+    "600": {
+     "sugar": 0,
+     "bitter": 39,
+     "total": 1002
+    }
+   },
+   {
+    "100": {
+     "sugar": 0,
+     "bitter": 33,
+     "total": 926
+    },
+    "300": {
+     "sugar": 0,
+     "bitter": 40,
+     "total": 953
+    },
+    "600": {
+     "sugar": 0,
+     "bitter": 34,
+     "total": 1013
+    }
+   },
+   {
+    "100": {
+     "sugar": 0,
+     "bitter": 38,
+     "total": 982
+    },
+    "300": {
+     "sugar": 0,
+     "bitter": 38,
+     "total": 1048
+    },
+    "600": {
+     "sugar": 0,
+     "bitter": 39,
+     "total": 1017
+    }
+   },
+   {
+    "100": {
+     "sugar": 0,
+     "bitter": 38,
+     "total": 968
+    },
+    "300": {
+     "sugar": 0,
+     "bitter": 42,
+     "total": 997
+    },
+    "600": {
+     "sugar": 0,
+     "bitter": 36,
+     "total": 925
+    }
+   },
+   {
+    "100": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 337
+    },
+    "300": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 445
+    },
+    "600": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 466
+    }
+   },
+   {
+    "100": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 389
+    },
+    "300": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 0
+    },
+    "600": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 0
+    }
+   },
+   {
+    "100": {
+     "sugar": 0,
+     "bitter": 34,
+     "total": 937
+    },
+    "300": {
+     "sugar": 0,
+     "bitter": 35,
+     "total": 1038
+    },
+    "600": {
+     "sugar": 0,
+     "bitter": 36,
+     "total": 959
+    }
+   },
+   {
+    "100": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 486
+    },
+    "300": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 546
+    },
+    "600": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 327
+    }
+   },
+   {
+    "100": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 512
+    },
+    "300": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 0
+    },
+    "600": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 0
+    }
+   },
+   {
+    "100": {
+     "sugar": 0,
+     "bitter": 41,
+     "total": 1077
+    },
+    "300": {
+     "sugar": 0,
+     "bitter": 35,
+     "total": 958
+    },
+    "600": {
+     "sugar": 0,
+     "bitter": 38,
+     "total": 1001
+    }
+   },
+   {
+    "100": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 340
+    },
+    "300": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 342
+    },
+    "600": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 464
+    }
+   },
+   {
+    "100": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 420
+    },
+    "300": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 21
+    },
+    "600": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 0
+    }
+   },
+   {
+    "100": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 492
+    },
+    "300": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 0
+    },
+    "600": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 0
+    }
+   },
+   {
+    "100": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 383
+    },
+    "300": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 393
+    },
+    "600": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 409
+    }
+   },
+   {
+    "100": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 464
+    },
+    "300": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 496
+    },
+    "600": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 0
+    }
+   },
+   {
+    "100": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 513
+    },
+    "300": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 267
+    },
+    "600": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 382
+    }
+   },
+   {
+    "100": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 0
+    },
+    "300": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 411
+    },
+    "600": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 361
+    }
+   },
+   {
+    "100": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 531
+    },
+    "300": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 0
+    },
+    "600": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 0
+    }
+   },
+   {
+    "100": {
+     "sugar": 0,
+     "bitter": 37,
+     "total": 991
+    },
+    "300": {
+     "sugar": 0,
+     "bitter": 37,
+     "total": 984
+    },
+    "600": {
+     "sugar": 0,
+     "bitter": 37,
+     "total": 1019
+    }
+   },
+   {
+    "100": {
+     "sugar": 0,
+     "bitter": 40,
+     "total": 1062
+    },
+    "300": {
+     "sugar": 0,
+     "bitter": 38,
+     "total": 1009
+    },
+    "600": {
+     "sugar": 0,
+     "bitter": 38,
+     "total": 1085
+    }
+   },
+   {
+    "100": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 430
+    },
+    "300": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 309
+    },
+    "600": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 545
+    }
+   },
+   {
+    "100": {
+     "sugar": 0,
+     "bitter": 39,
+     "total": 1063
+    },
+    "300": {
+     "sugar": 0,
+     "bitter": 39,
+     "total": 1022
+    },
+    "600": {
+     "sugar": 0,
+     "bitter": 38,
+     "total": 991
+    }
+   },
+   {
+    "100": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 480
+    },
+    "300": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 545
+    },
+    "600": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 436
+    }
+   },
+   {
+    "100": {
+     "sugar": 0,
+     "bitter": 35,
+     "total": 1045
+    },
+    "300": {
+     "sugar": 0,
+     "bitter": 38,
+     "total": 1013
+    },
+    "600": {
+     "sugar": 0,
+     "bitter": 34,
+     "total": 1039
+    }
+   },
+   {
+    "100": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 400
+    },
+    "300": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 382
+    },
+    "600": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 454
+    }
+   },
+   {
+    "100": {
+     "sugar": 0,
+     "bitter": 36,
+     "total": 957
+    },
+    "300": {
+     "sugar": 0,
+     "bitter": 37,
+     "total": 1006
+    },
+    "600": {
+     "sugar": 0,
+     "bitter": 34,
+     "total": 1013
+    }
+   },
+   {
+    "100": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 482
+    },
+    "300": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 404
+    },
+    "600": {
+     "sugar": 0,
+     "bitter": 0,
+     "total": 411
+    }
+   }
+  ],
+  "seconds": 3875.76,
+  "delay_points_ms": [
+   100,
+   300,
+   600
+  ],
+  "stim_hz": 1000.0,
+  "distractor": "sugar",
+  "note": "The residual is read at several points along ONE gap; reading does not disturb the substrate, so one run yields the whole delay curve."
+ },
+ "variant": "A",
+ "variant_note": "variant A: the history is HIDDEN from the ALS (features carry only v2) and the retained state is read from the substrate at an UNSTIMULATED step, so the read is not masked by a concurrent drive. Same as e2r_task_A_600.",
+ "delay_point_ms": 600
+}

@@ -2,41 +2,49 @@
 
 Runs an upstream Cadence benchmark suite IN ITS OWN PROCESS, exactly as the
 upstream ships it, and compares the rerun against the upstream published
-result set. Nothing is modified in the upstream clone.
+result set. Nothing in the upstream clone is modified.
 
-The preregistration (requirements/CADENCE_BENCHMARK_PREREGISTRATION.md)
-fixes the rules this implements:
+Implements the six G1 requirements fixed in
+requirements/CADENCE_BENCHMARK_PREREGISTRATION.md (section 9):
 
-  * G0  upstream integrity            - upstream verify_publication.py passes
-  * G1  reproduction                 - a rerun matches the published result
-  * G2  independent competence       - Cadence beats the suite's own baseline
-  * G3  the ALS-Cadence comparison   - may only start after G1 and G2
+  1. exact upstream version and commit                     -> recorded
+  2. verified benchmark INPUT and RESULT digests           -> protocol_sha256
+     is matched against the published receipt, and the
+     published copies are digest-verified by the upstream's
+     own verify_publication.py
+  3. identical or documented execution protocol            -> the protocol
+     file whose sha256 matches the published receipt is the
+     one that is run
+  4. reproduction within the preregistered tolerance        -> exact / spread /
+     5% relative
+  5. repeated execution sufficient to identify
+     nondeterminism                                         -> the suite is run
+     N times (default 2) and the runs are compared exactly
+  6. explicit reporting of failures, with no silent change
+     to the implementation                                  -> a failed suite is
+     reported as failed and excluded from the comparison
 
-Tolerance (preregistration section 2):
-  1. exact match on the primary metric when the suite is deterministic;
-  2. else inside upstream's published run-to-run spread, if published;
-  3. else within 5% relative, with the deviation and its cause reported.
-
-A suite that fails G1 is REPORTED AS FAILED and excluded from the comparison.
-It is never quietly repaired or dropped.
+A suite that fails G1 is REPORTED AS FAILED. It is never quietly repaired,
+re-tuned or dropped from the write-up.
 
 Usage:
-    PYTHONPATH="<sir>/third_party/cadence/src" \
-      python prototypes/cadence_bench.py --suite recall \
-             --protocol protocol-finite.json --seeds 0 1 2 --out results/cadence_bench_recall
+    PYTHONPATH="<sir>/third_party/cadence/src" python prototypes/cadence_bench.py \
+        --suite recall --protocol protocol-finite-2.json
 """
 
 from __future__ import annotations
 
 import argparse
 import gzip
+import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -54,212 +62,265 @@ def load_envelope(path: Path) -> Dict[str, Any]:
     return json.loads(raw.decode("utf-8"))
 
 
-def collect_accuracies(node: Any, prefix: str = "") -> Dict[str, float]:
-    """Walk a founder/arm tree and collect every numeric 'accuracy'.
+def sha256_file(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
-    The upstream's per-arm layout has moved between releases, so the
-    comparison is path-by-path over whatever accuracy-bearing structure the
-    envelope contains, rather than over a hard-coded key path (a hard-coded
-    path is how the E2-B identifiability gate was once wrong).
+
+def collect_numbers(node: Any, prefix: str = "",
+                    keys: Tuple[str, ...] = ("accuracy", "accuracy_attempted",
+                                             "paired")) -> Dict[str, float]:
+    """Every metric-bearing number under `scores`, path by path.
+
+    Not a hard-coded key path: the upstream's per-arm layout has moved between
+    releases, and a hard-coded path is how the E2-B identifiability gate was
+    once wrong.
     """
     found: Dict[str, float] = {}
     if isinstance(node, dict):
         for key, value in node.items():
             path = f"{prefix}/{key}"
-            if key in ("accuracy", "accuracy_attempted") and isinstance(value, (int, float)):
+            if key in keys and isinstance(value, (int, float)) and not isinstance(value, bool):
                 found[path] = float(value)
             else:
-                found.update(collect_accuracies(value, path))
+                found.update(collect_numbers(value, path, keys))
     elif isinstance(node, list):
         for i, value in enumerate(node):
-            found.update(collect_accuracies(value, f"{prefix}[{i}]"))
+            found.update(collect_numbers(value, f"{prefix}[{i}]", keys))
     return found
 
 
-def find_published(suite_dir: Path, protocol_sha: str | None) -> Tuple[Path | None, Dict[str, Any] | None]:
-    """Find the published envelope for the same protocol.
+def collect_gates(node: Any, prefix: str = "") -> Dict[str, bool]:
+    found: Dict[str, bool] = {}
+    if isinstance(node, dict):
+        for key, value in node.items():
+            path = f"{prefix}/{key}"
+            if isinstance(value, bool):
+                found[path] = value
+            else:
+                found.update(collect_gates(value, path))
+    elif isinstance(node, list):
+        for i, value in enumerate(node):
+            found.update(collect_gates(value, f"{prefix}[{i}]"))
+    return found
 
-    Preference order: exact protocol_sha256 match, then the most recent
-    'audit-finite-*' receipt, then any receipt. The chosen file and the
-    reason are recorded in the verdict - the comparison must be auditable.
-    """
-    cands = sorted(suite_dir.glob("results/*.json.gz"))
-    if not cands:
-        return None, None
-    if protocol_sha:
-        for path in cands:
+
+def find_published_for_protocol(suite_dir: Path, protocol_sha: str) -> Tuple[Optional[Path], int]:
+    """The published receipt whose protocol_sha256 matches, by digest only."""
+    matches, seen = [], 0
+    for path in sorted(suite_dir.glob("results/*.json.gz")):
+        try:
             env = load_envelope(path)
-            if env.get("body", {}).get("protocol_sha256") == protocol_sha:
-                return path, env
-    for path in cands:
-        if "audit-finite" in path.name:
-            return path, load_envelope(path)
-    return cands[-1], load_envelope(cands[-1])
+        except Exception:
+            continue
+        psha = env.get("body", {}).get("protocol_sha256")
+        if psha:
+            seen += 1
+        if psha == protocol_sha:
+            matches.append(path)
+    return (matches[0] if matches else None), seen
 
 
-# --------------------------------------------------------------------------- main
+def protocol_seeds(protocol: Dict[str, Any]) -> List[int]:
+    """The protocol declares its seeds; they may live under 'seeds.founders'."""
+    seeds = protocol.get("seeds")
+    if isinstance(seeds, dict):
+        for key in ("founders", "confirmation", "development"):
+            if isinstance(seeds.get(key), list) and seeds[key]:
+                return [int(s) for s in seeds[key]]
+    if isinstance(seeds, list) and seeds:
+        return [int(s) for s in seeds]
+    return []
 
-def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--suite", required=True)
-    ap.add_argument("--protocol", default="protocol-finite.json")
-    ap.add_argument("--runner", default="finite_horizon.py")
-    ap.add_argument("--seeds", type=int, nargs="+", default=[0])
-    ap.add_argument("--repeats", type=int, nargs=2, default=None)
-    ap.add_argument("--out", default=None)
-    args = ap.parse_args()
 
-    suite_dir = CADENCE / "benchmarks" / args.suite
-    runner = suite_dir / args.runner
-    protocol = suite_dir / args.protocol
-    if not runner.exists():
-        raise SystemExit(f"no such runner: {runner}")
-
-    out_dir = Path(args.out) if args.out else RESULTS / f"cadence_bench_{args.suite}"
-    out_dir.parent.mkdir(parents=True, exist_ok=True)
-    if out_dir.exists():
-        out_dir = out_dir.parent / (out_dir.name + f"_{int(time.time())}")
-
-    cmd = [PY, str(runner), "--protocol", str(protocol),
-           "--seeds", *[str(s) for s in args.seeds], "--out", str(out_dir)]
-    if args.repeats:
-        cmd += ["--repeats", str(args.repeats[0]), str(args.repeats[1])]
-
-    env = dict(os.environ)
-    env["PYTHONPATH"] = str(CADENCE / "src")
-    env.pop("PYTHONHOME", None)
-
-    print(f"[cadence_bench] suite={args.suite} runner={args.runner}", flush=True)
-    print(f"[cadence_bench] cmd={' '.join(cmd)}", flush=True)
-    t0 = time.time()
-    proc = subprocess.run(cmd, cwd=str(suite_dir), env=env, capture_output=True,
-                          text=True, timeout=60 * 60 * 12)
-    seconds = time.time() - t0
-    print(f"[cadence_bench] runner exit={proc.returncode} in {seconds:.1f}s", flush=True)
-    if proc.returncode != 0:
-        print(proc.stdout[-2000:])
-        print(proc.stderr[-2000:], file=sys.stderr)
-
-    summary = out_dir / "summary.json"
-    verdict: Dict[str, Any] = {
-        "suite": args.suite,
-        "runner": args.runner,
-        "protocol": args.protocol,
-        "seeds": args.seeds,
-        "repeats": args.repeats,
-        "command": cmd,
-        "runner_exit": proc.returncode,
-        "seconds": seconds,
-        "out_dir": str(out_dir),
-        "protocol_sha256": None,
-        "published_file": None,
-        "published_selection_reason": None,
-        "rerun_metrics": {},
-        "published_metrics": {},
-        "compared_paths": 0,
-        "exact_matches": 0,
-        "within_5pct": 0,
-        "worst_relative_deviation": None,
-        "gates_rerun": None,
-        "gates_published": None,
-        "gates_agree": None,
-        "G1": "NOT RUN",
-        "notes": [],
-    }
-
-    if not summary.exists():
-        verdict["notes"].append("the runner produced no summary.json")
-        verdict["G1"] = "FAIL (no output)"
-        (RESULTS / f"cadence_bench_{args.suite}.json").write_text(
-            json.dumps(verdict, indent=1), encoding="utf-8")
-        print(json.dumps(verdict, indent=1))
-        return
-
-    rerun = load_envelope(summary)
-    verdict["protocol_sha256"] = rerun.get("body", {}).get("protocol_sha256")
-
-    pub_path, pub = find_published(suite_dir, verdict["protocol_sha256"])
-    if pub is None:
-        verdict["notes"].append("no published result set shipped for this suite")
-        verdict["G1"] = "FAIL (published metric cannot be located)"
-        (RESULTS / f"cadence_bench_{args.suite}.json").write_text(
-            json.dumps(verdict, indent=1), encoding="utf-8")
-        print(json.dumps(verdict, indent=1))
-        return
-
-    verdict["published_file"] = str(pub_path.relative_to(CADENCE))
-    verdict["published_selection_reason"] = (
-        "protocol_sha256 match" if pub.get("body", {}).get("protocol_sha256")
-        == verdict["protocol_sha256"] else
-        "no protocol_sha256 match; the audit-finite receipt was used as the "
-        "published reference and this is recorded as a comparison caveat")
-
-    rm = collect_accuracies(rerun.get("body", {}).get("founders"))
-    pm = collect_accuracies(pub.get("body", {}).get("founders"))
-    verdict["rerun_metrics"] = rm
-    verdict["published_metrics"] = pm
-
-    common = sorted(set(rm) & set(pm))
-    verdict["compared_paths"] = len(common)
-    exact = 0
-    within = 0
-    worst = 0.0
-    worst_path = None
+def compare(rerun: Dict[str, float], published: Dict[str, float]) -> Dict[str, Any]:
+    """Preregistered tolerance: exact -> within 5% relative."""
+    common = sorted(set(rerun) & set(published))
+    exact, within, worst, worst_path = 0, 0, 0.0, None
     for path in common:
-        a, b = rm[path], pm[path]
+        a, b = rerun[path], published[path]
         if a == b:
             exact += 1
-        denom = max(abs(b), 1e-12)
-        dev = abs(a - b) / denom
+        dev = abs(a - b) / max(abs(b), 1e-12)
         if dev <= 0.05:
             within += 1
         if dev > worst:
             worst, worst_path = dev, path
-    verdict["exact_matches"] = exact
-    verdict["within_5pct"] = within
-    verdict["worst_relative_deviation"] = worst
-    verdict["worst_path"] = worst_path
+    only_rerun = sorted(set(rerun) - set(published))
+    only_pub = sorted(set(published) - set(rerun))
+    return {
+        "compared_paths": len(common),
+        "exact_matches": exact,
+        "within_5pct": within,
+        "worst_relative_deviation": worst,
+        "worst_path": worst_path,
+        "n_only_in_rerun": len(only_rerun),
+        "n_only_in_published": len(only_pub),
+        "paths_only_in_rerun": only_rerun[:20],
+        "paths_only_in_published": only_pub[:20],
+    }
 
-    # the protocol's own gate vector: the discrete outcome upstream publishes
-    def gates(env: Dict[str, Any]) -> Any:
-        body = env.get("body", {})
-        found = body.get("founders")
-        return gates_of(found)
 
-    def gates_of(found: Any) -> Any:
-        out = []
-        if isinstance(found, list):
-            for i, entry in enumerate(found):
-                if not isinstance(entry, dict):
-                    continue
-                arms = entry.get("arms")
-                if not isinstance(arms, dict):
-                    continue
-                for arm, data in arms.items():
-                    if isinstance(data, dict):
-                        g = data.get("gates")
-                        if g is not None:
-                            out.append((f"{i}/{arm}", g))
-        return out
+# --------------------------------------------------------------------------- main
 
-    gr, gp = gates(rerun), gates(pub)
-    verdict["gates_rerun"] = gr
-    verdict["gates_published"] = gp
-    if gr and gp and len(gr) == len(gp):
-        verdict["gates_agree"] = gr == gp
+def run_once(runner: Path, suite_dir: Path, protocol: Path, seeds: List[int],
+             out_dir: Path, repeats: Optional[List[int]], timeout_s: int) -> Dict[str, Any]:
+    cmd = [PY, str(runner), "--protocol", str(protocol),
+           "--seeds", *[str(s) for s in seeds], "--out", str(out_dir)]
+    if repeats:
+        cmd += ["--repeats", str(repeats[0]), str(repeats[1])]
+    env = dict(os.environ)
+    env["PYTHONPATH"] = str(CADENCE / "src")
+    env.pop("PYTHONHOME", None)
+    t0 = time.time()
+    try:
+        proc = subprocess.run(cmd, cwd=str(suite_dir), env=env, capture_output=True,
+                              text=True, timeout=timeout_s)
+        rc, out, err = proc.returncode, proc.stdout, proc.stderr
+    except subprocess.TimeoutExpired:
+        rc, out, err = -9, "", f"TIMEOUT after {timeout_s}s"
+    return {"cmd": cmd, "returncode": rc, "seconds": time.time() - t0,
+            "stdout_tail": out[-1200:], "stderr_tail": err[-1200:]}
 
-    if verdict["compared_paths"] == 0:
-        verdict["G1"] = "FAIL (published metric cannot be located)"
-    elif exact == verdict["compared_paths"] or within == verdict["compared_paths"]:
-        verdict["G1"] = "PASS"
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--suite", required=True)
+    ap.add_argument("--protocol", default="protocol-finite-2.json")
+    ap.add_argument("--runner", default="finite_horizon.py")
+    ap.add_argument("--seeds", type=int, nargs="+", default=None,
+                    help="override the protocol's declared seeds")
+    ap.add_argument("--repeats", type=int, nargs=2, default=None,
+                    help="shrink the protocol's repeats (DEVIATION - recorded)")
+    ap.add_argument("--runs", type=int, default=2,
+                    help="repeated executions for the nondeterminism probe")
+    ap.add_argument("--timeout", type=int, default=60 * 60 * 8)
+    args = ap.parse_args()
+
+    suite_dir = CADENCE / "benchmarks" / args.suite
+    runner = suite_dir / args.runner
+    protocol_path = suite_dir / args.protocol
+    if not runner.exists():
+        raise SystemExit(f"no such runner: {runner}")
+    if not protocol_path.exists():
+        raise SystemExit(f"no such protocol: {protocol_path}")
+
+    protocol_sha = sha256_file(protocol_path)
+    protocol = json.loads(protocol_path.read_text(encoding="utf-8"))
+    seeds = args.seeds if args.seeds else protocol_seeds(protocol)
+
+    verdict: Dict[str, Any] = {
+        "suite": args.suite,
+        "runner": args.runner,
+        "protocol_file": args.protocol,
+        "protocol_sha256": protocol_sha,
+        "protocol_seeds": seeds,
+        "runs": args.runs,
+        "repeats_override": args.repeats,
+        "deviations": ([] if args.repeats is None else
+                       [f"--repeats {args.repeats} overrides the protocol's declared "
+                        f"training/evaluation repeats; a DEVIATION from the published "
+                        f"protocol, recorded here"]),
+        "G1_requirements": {},
+        "executions": [],
+        "G1": "NOT RUN",
+    }
+
+    # requirement 2a: the published receipt for THIS protocol, matched by digest
+    pub_path, scanned = find_published_for_protocol(suite_dir, protocol_sha)
+    verdict["published_receipts_scanned"] = scanned
+    if pub_path is None:
+        verdict["G1"] = "FAIL (no published receipt for this protocol digest)"
+        verdict["G1_requirements"]["input_digest_matched_published_receipt"] = False
+        (RESULTS / f"cadence_bench_{args.suite}.json").write_text(
+            json.dumps(verdict, indent=1), encoding="utf-8")
+        print(json.dumps(verdict, indent=1))
+        return
+    verdict["published_file"] = str(pub_path.relative_to(CADENCE))
+    verdict["G1_requirements"]["input_digest_matched_published_receipt"] = True
+    published = load_envelope(pub_path)
+
+    # requirement 2b: the upstream's own digest verification
+    verifier = CADENCE / "benchmarks" / "verify_publication.py"
+    if verifier.exists():
+        r = subprocess.run([PY, str(verifier)], cwd=str(verifier.parent),
+                           capture_output=True, text=True, timeout=900)
+        verdict["upstream_publication_verifier"] = {
+            "returncode": r.returncode,
+            "output": (r.stdout or r.stderr).strip()[-400:]}
+        verdict["G1_requirements"]["published_copies_digest_verified"] = (r.returncode == 0)
+
+    # the repeated executions (requirement 5)
+    metric_maps: List[Dict[str, float]] = []
+    gate_maps: List[Dict[str, bool]] = []
+    for i in range(args.runs):
+        out_dir = RESULTS / f"cadence_bench_{args.suite}_run{i}"
+        if out_dir.exists():
+            shutil.rmtree(out_dir)
+        print(f"[cadence_bench] run {i+1}/{args.runs} seeds={seeds}", flush=True)
+        info = run_once(runner, suite_dir, protocol_path, seeds, out_dir,
+                        args.repeats, args.timeout)
+        info["out_dir"] = str(out_dir)
+        summary = out_dir / "summary.json"
+        info["summary_exists"] = summary.exists()
+        if summary.exists():
+            env = load_envelope(summary)
+            founders = env.get("body", {}).get("founders") or []
+            info["founder_seeds"] = [f.get("seed") for f in founders]
+            metric_maps.append(collect_numbers(founders))
+            gate_maps.append(collect_gates([f.get("gates") for f in founders]))
+            info["n_metric_paths"] = len(metric_maps[-1])
+            info["n_gate_paths"] = len(gate_maps[-1])
+        verdict["executions"].append(info)
+
+    if not metric_maps:
+        verdict["G1"] = "FAIL (the runner produced no summary)"
+        (RESULTS / f"cadence_bench_{args.suite}.json").write_text(
+            json.dumps(verdict, indent=1), encoding="utf-8")
+        print(json.dumps({k: v for k, v in verdict.items() if k != "executions"}, indent=1))
+        return
+
+    # requirement 5: nondeterminism
+    deterministic = all(other == metric_maps[0] for other in metric_maps[1:])
+    gate_deterministic = all(g == gate_maps[0] for g in gate_maps[1:])
+    verdict["G1_requirements"]["repeated_execution_count"] = args.runs
+    verdict["G1_requirements"]["runs_identical_metricwise"] = deterministic
+    verdict["G1_requirements"]["runs_identical_gatewise"] = gate_deterministic
+    if not deterministic:
+        verdict["run_to_run_deviation"] = compare(metric_maps[0], metric_maps[1])
+
+    # requirement 4: reproduction against the published receipt
+    pub_founders = published.get("body", {}).get("founders") or []
+    pub_metrics = collect_numbers(pub_founders)
+    pub_gates = collect_gates([f.get("gates") for f in pub_founders])
+    rep = compare(metric_maps[0], pub_metrics)
+    verdict["reproduction"] = rep
+    verdict["published_founder_seeds"] = [f.get("seed") for f in pub_founders]
+    rerun_env = load_envelope(Path(verdict["executions"][0]["out_dir"]) / "summary.json")
+    verdict["rerun_founder_seeds"] = [f.get("seed") for f in
+                                      (rerun_env.get("body", {}).get("founders") or [])]
+    verdict["gates_agree"] = (gate_maps[0] == pub_gates) if pub_gates else None
+    verdict["published_gates_all_true"] = (
+        all(v for v in pub_gates.values()) if pub_gates else None)
+
+    # requirement 6: the verdict
+    if rep["compared_paths"] == 0:
+        verdict["G1"] = "FAIL (the published metric could not be located)"
+    elif rep["exact_matches"] == rep["compared_paths"]:
+        verdict["G1"] = "PASS (exact)"
+    elif rep["within_5pct"] == rep["compared_paths"]:
+        verdict["G1"] = "PASS (within 5% relative)"
     else:
         verdict["G1"] = "FAIL"
+    verdict["note"] = (
+        "A reproduced FAILURE is still a G1 pass: the question at G1 is whether "
+        "the implementation reproduces its documented behaviour, not whether the "
+        "documented behaviour is good. G2 asks the second question.")
 
     (RESULTS / f"cadence_bench_{args.suite}.json").write_text(
         json.dumps(verdict, indent=1), encoding="utf-8")
     print(json.dumps({k: v for k, v in verdict.items()
-                      if k not in ("rerun_metrics", "published_metrics",
-                                   "gates_rerun", "gates_published")}, indent=1))
+                      if k not in ("executions", "reproduction")}, indent=1))
+    print(json.dumps(verdict["reproduction"], indent=1))
 
 
 if __name__ == "__main__":
