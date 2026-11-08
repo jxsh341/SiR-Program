@@ -57,3 +57,6 @@ third_party/cadence-repro/
 
 # the reversal reproduction worktree at its receipt producing commit
 third_party/cadence-reversal/
+
+# the disposable worktree used to run the upstream suites
+third_party/cadence-run/

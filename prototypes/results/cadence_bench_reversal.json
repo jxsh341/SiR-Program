@@ -1,0 +1,80 @@
+{
+ "suite": "reversal",
+ "layout": "rows+gates",
+ "runner": "odour_nursery.py",
+ "protocol_file": "protocol.json",
+ "protocol_sha256": "2f60a49656f101f7a2489a99b98c1fc724178dd2e29100f3285ac431b45eab2c",
+ "published_file": "C:\\Users\\user\\SIR program\\third_party\\cadence\\benchmarks\\reversal\\results\\confirmation-2026-10-06.json.gz",
+ "published_dir": "C:\\Users\\user\\SIR program\\third_party\\cadence\\benchmarks\\reversal\\results",
+ "cadence_root": "C:\\Users\\user\\SIR program\\third_party\\cadence-reversal",
+ "environment": {
+  "platform": "Windows-10-10.0.26300-SP0",
+  "python": "3.11.15",
+  "cpu_count": 12,
+  "effective_thread_env": {
+   "MKL_NUM_THREADS": "1",
+   "NUMEXPR_NUM_THREADS": "1",
+   "OMP_NUM_THREADS": "1",
+   "OPENBLAS_NUM_THREADS": "1"
+  },
+  "numpy": "2.4.3",
+  "blas": "scipy-openblas 0.3.31.dev",
+  "cadence_commit": "45e48cf906251a74ced524c0575d4e3aaac1b406",
+  "cadence_version": "0.74.0",
+  "ram_total_gb": 15.7
+ },
+ "runs": 2,
+ "deviations": [],
+ "executions": [
+  {
+   "cmd": [
+    "C:\\Users\\user\\AppData\\Local\\hermes\\hermes-agent\\venv\\Scripts\\python.exe",
+    "C:\\Users\\user\\SIR program\\third_party\\cadence-reversal\\benchmarks\\reversal\\odour_nursery.py",
+    "--protocol",
+    "C:\\Users\\user\\SIR program\\third_party\\cadence-reversal\\benchmarks\\reversal\\protocol.json",
+    "--out",
+    "C:\\Users\\user\\SIR program\\prototypes\\results\\cadence_bench_reversal_run0"
+   ],
+   "returncode": 1073807364,
+   "seconds": 3067.969816684723,
+   "stdout_tail": "",
+   "stderr_tail": "",
+   "receipt_file": null
+  },
+  {
+   "cmd": [
+    "C:\\Users\\user\\AppData\\Local\\hermes\\hermes-agent\\venv\\Scripts\\python.exe",
+    "C:\\Users\\user\\SIR program\\third_party\\cadence-reversal\\benchmarks\\reversal\\odour_nursery.py",
+    "--protocol",
+    "C:\\Users\\user\\SIR program\\third_party\\cadence-reversal\\benchmarks\\reversal\\protocol.json",
+    "--out",
+    "C:\\Users\\user\\SIR program\\prototypes\\results\\cadence_bench_reversal_run1"
+   ],
+   "returncode": 3221226091,
+   "seconds": 0.1681678295135498,
+   "stdout_tail": "",
+   "stderr_tail": "",
+   "receipt_file": null
+  }
+ ],
+ "non_behavioural_fields_excluded": [
+  "seconds",
+  "work"
+ ],
+ "G1": "FAIL (the runner produced no receipt)",
+ "verdicts": {},
+ "receipt_source_manifest": {
+  "n_files": 56,
+  "n_matching_evaluated_code": 56,
+  "n_mismatching": 0,
+  "n_absent": 0,
+  "mismatching_examples": [],
+  "absent_examples": [],
+  "evaluated_code_is_the_receipts_original_state": true,
+  "receipt_cadence_version": "0.74.0",
+  "receipt_platform": "macOS-15.3-arm64-arm-64bit-Mach-O",
+  "receipt_python": "3.13.0",
+  "receipt_numpy": "2.5.3",
+  "receipt_row_seconds_total": 4745.9
+ }
+}

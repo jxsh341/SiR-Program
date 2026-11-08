@@ -1,0 +1,93 @@
+{
+ "suite": "local_equilibrium",
+ "layout": "receipt+verification",
+ "evaluated_commit": "d4a2cd09513daf0e49364d5bfee4a56bdab84f31",
+ "worktree": "C:\\Users\\user\\SIR program\\third_party\\cadence-run",
+ "protocol_sha256_shipped": "1ddcd7909ac6f8d32997f6591bad3d37a287a06e2168fae27f55bcd3059295f6",
+ "protocol_sha256_to_run": "1ddcd7909ac6f8d32997f6591bad3d37a287a06e2168fae27f55bcd3059295f6",
+ "protocol_digest_matches": true,
+ "shipped_receipt_pins": 46,
+ "shipped_receipt_predeclared_acceptance_met": false,
+ "shipped_verification_predeclared_acceptance_met": false,
+ "cost_fields_excluded": [
+  "wall_seconds",
+  "solve_seconds",
+  "solve_calls",
+  "settling_steps",
+  "row_steps",
+  "seconds",
+  "work"
+ ],
+ "runs": 2,
+ "executions": [
+  {
+   "returncode": 0,
+   "seconds": 1.2261013984680176,
+   "stdout_tail": "",
+   "stderr_tail": "",
+   "receipt_written": true,
+   "receipt_copy": "C:\\Users\\user\\SIR program\\prototypes\\results\\cadence_bench_local_equilibrium_run0_receipt.json",
+   "predeclared_acceptance_met": false
+  },
+  {
+   "returncode": 0,
+   "seconds": 0.9848029613494873,
+   "stdout_tail": "",
+   "stderr_tail": "",
+   "receipt_written": true,
+   "receipt_copy": "C:\\Users\\user\\SIR program\\prototypes\\results\\cadence_bench_local_equilibrium_run1_receipt.json",
+   "predeclared_acceptance_met": false
+  }
+ ],
+ "deviations": [],
+ "G1": "NOT COMPARABLE (historical reproduction unavailable)",
+ "verdicts": {
+  "local_reproducibility": {
+   "verdict": "PASS",
+   "comparison": {
+    "compared_paths": 30,
+    "exact_matches": 30,
+    "within_5pct": 30,
+    "worst_relative_deviation": 0.0,
+    "worst_path": null,
+    "n_only_in_first": 0,
+    "n_only_in_second": 0
+   },
+   "note": "two independent local runs of run.py, compared field by field"
+  },
+  "protocol_conformance": {
+   "verdict": "PASS",
+   "reasons": [],
+   "protocol_digest_matches": true,
+   "protocol_object_matches": true,
+   "seed_set_matches": true
+  },
+  "historical_reproduction": {
+   "verdict": "UNVERIFIABLE",
+   "reason": "the shipped receipt pins 46 source hashes; no commit in the upstream's released history matches that state (630 candidate commits checked), so the code that produced it cannot be run here. The metric comparison above is reported as informative, not as a reproduction.",
+   "informative_comparison": {
+    "compared_paths": 30,
+    "exact_matches": 30,
+    "within_5pct": 30,
+    "worst_relative_deviation": 0.0,
+    "worst_path": null,
+    "n_only_in_first": 0,
+    "n_only_in_second": 405
+   }
+  }
+ },
+ "comparison_with_shipped_receipt": {
+  "compared_paths": 30,
+  "exact_matches": 30,
+  "within_5pct": 30,
+  "worst_relative_deviation": 0.0,
+  "worst_path": null,
+  "n_only_in_first": 0,
+  "n_only_in_second": 405
+ },
+ "G2_competence_signal": {
+  "shipped_predeclared_acceptance_met": false,
+  "our_predeclared_acceptance_met": false,
+  "note": "the upstream's own predeclared acceptance criterion for this suite was not met in the shipped result; G2 asks whether Cadence demonstrates the equilibrium property the suite claims to test"
+ }
+}

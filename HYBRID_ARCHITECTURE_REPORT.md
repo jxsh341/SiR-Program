@@ -2241,3 +2241,93 @@ producing commit by digest. The net result is that Cadence's published
 benchmark is now an independently verified reference rather than an
 unverifiable claim — which is exactly what the ALS-Cadence comparison needs
 before it means anything.
+
+
+---
+
+## 31. THE THREE INVALID G1 ATTEMPTS, AND THE INVESTIGATION THEY SUPERSEDED
+
+Section 30 records a G1 pass. It was not the first attempt, and the earlier
+attempts are kept here so the reasoning history is not replaced by the
+successful rerun.
+
+### 31.1 Attempt 1 — contended
+
+The `recall` suite was run on the 0.95.0 checkout while the `reversal` runner
+(11 worker processes) and the E2-R D600 arms were also running: 24 python
+processes on a 12-core host.
+
+| | |
+|---|---|
+| metric paths exact | 513 / 923 |
+| gate vectors agreeing | 36 / 39 condition-founder pairs |
+| every rerun founder | `capped: true` |
+| upstream's founders | 60.4 / 73.1 / 51.0 s, `capped: false` |
+| run 0 vs run 1 | 137 of 468 common paths differ, in the form `0.4375 -> 0.0` |
+
+The tell-tales said the runs were **cut off**, not different: at every
+disagreeing condition our side had `attempted = 0/192`; 169 published metric
+paths had no counterpart (the bookkeeping for rows never reached); and the
+run-to-run differences had the form "a path evaluated in one run and not
+evaluated in the other". A wall-clock cutoff makes completion depend on
+machine load, so the nondeterminism probe was measuring the cap.
+
+### 31.2 Attempt 2 — isolated, and still invalid
+
+With the machine to itself and every founder still capped, contention was
+eliminated as the cause. The protocol caps each founder at 900 seconds of wall
+clock, and our founders exceeded it while upstream's took ~60 s. Two
+hypotheses were tested and eliminated:
+
+- **thread thrash**: setting all four thread variables to 1 - the upstream's
+  own declared configuration - moved a founder from 44.5 s to 40.9 s. An 8%
+  gain, not the missing 15x.
+- **numba**: the upstream's own `fast` extra, whose fused settling kernel
+  states that it "keeps the NumPy's loop's bits". It engages only when no
+  trajectory or settlement recording is requested (`Brain._solves_compiled`
+  requires `_solves_alone()`), and this suite records traces for its audit. On
+  a reduced protocol it made the run *slower* (142.7 s vs 40.9 s) because JIT
+  compilation dominates a short run.
+
+### 31.3 The investigation that was SUPERSEDED
+
+An intermediate scan reported that the receipt's producing code state was
+**not present in the upstream's released history**. That conclusion was
+**wrong**, and the record keeps it with the reason it was wrong:
+
+- the scan checked only the commits that touched `src/cadence/brain.py`
+  (99 of 632) rather than the whole history;
+- it compared **truncated digest prefixes** (20 hex characters) instead of
+  full digests;
+- it required the library files alone, so a commit that matched the library
+  but not the benchmark's working-copy runner was missed.
+
+**What corrected it:** a full scan of all 632 commits against all 55 library
+files named by the receipt's own source manifest, matching full sha256
+digests. It finds **exactly one** commit: `3aa93ad39ddd1cdba546d6fbadc21eedbb905b37`
+(2026-10-08), whose 57 source-manifest entries - library **and** runner -
+match the receipt exactly. The commit is in the released history (first
+released in `v0.78.0`).
+
+The same full-scan method then found the `reversal` receipt's producing commit
+(`45e48cf9...`, released in v0.75.0-v0.77.0) and established that the
+`local_equilibrium` receipt's producing state is genuinely **not** in the
+released history - a difference of kind, now recorded as its own finding
+rather than as a reproduction failure.
+
+### 31.4 The rules the invalid attempts produced
+
+1. **A capped run is an incomplete run.** The receipt's `capped` flag is
+   checked *before* any metric comparison; a capped rerun is reported as
+   `NOT COMPARABLE (CAPPED)`, never as a pass and never as a failure.
+2. **The wall-clock budget is part of the protocol.** A reproduction that does
+   not fit inside it is void; the environment difference (BLAS, OS, library
+   version) belongs in the record.
+3. **Nothing heavy may share the machine with a benchmark run.**
+4. **A receipt must be reproduced with the code state that produced it**, and
+   that state is identified by digest, not by a version string.
+5. **Failed attempts are preserved**, not overwritten: their verdicts and
+   diagnoses sit beside the later attempt.
+
+These rules are now in the preregistration (sections 9.3-9.5), in the harness
+(it enforces them), and in the project skill.

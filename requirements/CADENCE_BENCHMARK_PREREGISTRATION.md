@@ -437,6 +437,33 @@ attempts were capped.
 
 ---
 
+## 9.6 The three claims, in increasing strength (added after the review)
+
+Three questions are asked of Cadence, and they are not interchangeable. Each
+is strictly stronger than the one before it, and each is answered by a
+different gate:
+
+| # | claim | gate | what a pass would mean |
+|---|---|---|---|
+| 1 | **Does Cadence reproduce its own published results?** | **G1** | the published benchmark is independently verified here, and is usable as a reference |
+| 2 | **Does Cadence demonstrate the capability its benchmark claims to measure?** | **G2** | Cadence can do the thing, measured against its own upstream protocol |
+| 3 | **Does adding Cadence improve ALS on a task where ALS alone is insufficient?** | **G3** | Cadence earns its place in the architecture |
+
+**A G1 pass does not imply a G2 pass, and a G2 pass does not imply a G3
+result.** The `recall` suite has already shown why: it reproduces exactly
+(G1, 624/624 metric paths), and it demonstrates poor competence at the tested
+horizons (G2: 3 of 39 gate pairs pass, intact accuracy 0.458-0.500 against a
+gate of 0.8). Its learned retrieval must therefore be treated as a hypothesis
+to test against ALS's fixed-position buffer, not as an architectural
+advantage to presume.
+
+The same discipline applies across suites: **each suite gets its own verdict
+for each gate.** A successful `recall` reproduction qualifies nothing about
+`reversal` or `local_equilibrium`, and a successful G2 on one suite qualifies
+nothing about the other two candidate properties.
+
+---
+
 ## 10. Better memory or better retrieval? (added after the review)
 
 When Cadence reaches G3, its contribution must be decomposed. Two different
