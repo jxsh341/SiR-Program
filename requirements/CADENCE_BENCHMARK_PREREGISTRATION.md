@@ -1,0 +1,254 @@
+# PREREGISTRATION — Cadence independent benchmark and the ALS–Cadence comparison
+
+**Status:** registered **before** any benchmark suite was run and before any
+Cadence outcome was inspected. Written after reconnaissance only (version,
+API, suite inventory); **no suite result was read before this document existed.**
+
+**Pinned upstream:** `cadence-net` **0.95.0**, commit
+`d4a2cd09513daf0e49364d5bfee4a56bdab84f31`, clone at `third_party/cadence/`,
+`core.autocrlf=false` (see Gate 0 — a Windows checkout otherwise breaks the
+upstream digests).
+
+**Authorisation being exercised:** Cadence as an **independently executing
+research system**; separate process, own runtime, no combined distributable;
+communication, if needed, through a documented implementation-neutral IPC
+interface; no Cadence source copied into the ALS or the Hybrid prototype.
+
+---
+
+## 0. The chain of gates. Nothing downstream runs until the gate above it passes.
+
+| gate | what it establishes | status at registration |
+|---|---|---|
+| **G0** | upstream integrity: the pinned clone is byte-exact and the published benchmark copies verify | **PASSED** — `verify_publication.py`: *"Verified 151 published benchmark copies and their receipt digests."* (It FAILED before `core.autocrlf=false`: the Windows checkout had rewritten LF→CRLF, changing published file sizes 3030→3082 bytes.) |
+| **G1** | **reproduction**: Cadence, run here, reproduces its own published results on the selected suites | pending |
+| **G2** | **independent competence**: on each selected suite, Cadence beats that suite's own declared baseline | pending |
+| **G3** | the ALS–Cadence comparison may begin | pending |
+
+**A suite that fails G1 is reported as failed and excluded from the comparison.
+It is never quietly repaired, re-tuned or dropped from the write-up.**
+
+---
+
+## 1. Suite selection — decided by criteria, not by results
+
+### 1.1 Inclusion criteria (all must hold)
+
+- **C-A** The suite exercises one of the three preregistered candidate properties:
+  - **P-1 learned retrieval** — a query- and position-conditioned read over
+    stored slots, with the maps learned online.
+  - **P-2 online learning without backpropagation** — learning during life from
+    local rules, with no training phase and no backward pass.
+  - **P-3 equilibrium and refusal** — the answer is a fixed point, and the brain
+    can refuse an answer it cannot settle.
+- **C-B** The suite ships a machine-readable protocol **and** a published result
+  set, so reproduction is a like-for-like comparison against upstream's own
+  numbers rather than against our reading of them.
+- **C-C** The suite runs on CPU, in the existing interpreter, without CUDA.
+- **C-D** The suite is deterministic under a fixed seed, so a reproduction is
+  exact or a bounded deviation with a declared cause.
+
+### 1.2 Exclusion criteria
+
+- Any suite selected or retained **because of how well Cadence performs in it**.
+  Selection was made from the suite inventory and the property map only. The
+  inventory (32 suite directories, 370 Python files) was read from the clone;
+  **no published result file was opened before this document was written.**
+- Any suite requiring GPU/CUDA (`system1_cuda`, `torch_gpu`).
+- Any suite whose protocol is not machine-readable.
+
+### 1.3 The selected suites
+
+**PRIMARY (one per candidate property; these carry the comparison):**
+
+| suite | property | why it is here |
+|---|---|---|
+| `recall` | **P-1** | The recall heads, the learned position term and the address lesson — the mechanism that maps onto the ALS's fixed-position buffer limitation |
+| `reversal` | **P-2** | Rule reversal during life; the paper reports it fails 30/30 lives when the arousal shortfall term is removed, so it tests the learning machinery rather than a task score |
+| `local_equilibrium` | **P-3** | The settlement certificate itself: qualification, residual, refusal |
+
+**SECONDARY (confirmatory; reported, and they may not overturn a primary
+finding, but a secondary failure is reported as a failure):**
+
+| suite | property |
+|---|---|
+| `attention` | P-1 / P-2 |
+| `retention` | P-1 (the memory-horizon analogue of our delayed-match work) |
+| `keydoor` | P-1 (compound retrieval) |
+| `depth` | P-2 (the apical compartment's credit assignment) |
+
+### 1.4 The ALS-side counterpart suites
+
+The ALS is evaluated on the same task instances with the same seeds, using the
+ALS's own established protocol: validation-selected checkpoint, test evaluated
+once, majority-class baseline computed from that arm's exact test split.
+
+---
+
+## 2. G1 — reproduction tolerance, fixed in advance
+
+For each selected suite, the rerun here is compared against the suite's
+published result set:
+
+1. **Exact match on the primary metric** where the suite is deterministic
+   (seeded, no wall-clock or hardware dependence). This is the expected case
+   under C-D.
+2. If upstream publishes a run-to-run spread for that metric, the rerun must
+   lie inside it.
+3. If neither holds, the rerun must lie within **5% relative** of the published
+   value, and the deviation and its cause are reported explicitly.
+
+**Pre-registered failure definition:** a suite fails G1 if it errors, if it
+exceeds the tolerance, or if its published metric cannot be located. A failure
+is reported as a failure.
+
+**Pre-registered non-selection rule:** if a suite cannot be run at all in this
+environment (dependency, hardware, protocol assumptions), that is reported as an
+**environment limitation**, the suite is marked `NOT RUN`, and it is not
+replaced by a substitute suite chosen after the fact. Any replacement must
+satisfy C-A…C-D and must be declared as a deviation from this preregistration.
+
+---
+
+## 3. G2 — independent competence
+
+For each suite that passes G1, Cadence must beat that suite's **own declared
+baseline** (its chance level, its untrained control, or its declared trivial
+policy — whichever the suite defines). A suite where Cadence does not beat its
+declared baseline is reported as such and **may not** be cited as evidence that
+Cadence contributes anything.
+
+---
+
+## 4. The ALS–Cadence comparison (G3)
+
+### 4.1 Protocol
+
+| element | rule |
+|---|---|
+| arms | ALS; Cadence; ALS+Icarus (E2-R reference); ALS+Cadence |
+| data | one task, one instance set, identical for every arm |
+| seeds | **≥ 8** for a Holm-corrected family of 4 (the two-sided sign test's floor is `2/2^n`; at 5 seeds it is 0.0625 and can never reject at α=0.05) — the rule that caught the E2-R 5-seed underpowering |
+| statistics | exact Wilcoxon signed-rank as primary; sign test as the assumption-light cross-check; Holm–Bonferroni across the comparison family; 95% CIs; per-seed differences reported |
+| baselines | majority-class baseline from **each arm's own** exact test split; never a hard-coded 0.5 |
+| identifiability | the identifiability gate is run **per arm, on that arm's own split**. A gate hard-coded to one variant's channels is a bug — this is exactly the bug that was found and fixed in E2-B/E2-A. |
+| classes | the two history classes (sugar / bitter) reported **independently** throughout, never only in aggregate |
+| process | Cadence runs in its **own process**; communication through the documented IPC interface; **no Cadence source copied into the ALS or the Hybrid prototype**; no combined distributable produced |
+
+### 4.2 What counts as evidence that Cadence contributes something
+
+Cadence must clear **all** of:
+
+- **E1** it passes G1 (reproduces its own published result on that suite);
+- **E2** it beats the suite's declared baseline (G2);
+- **E3** in the head-to-head with the ALS, the paired difference's CI excludes
+  the majority baseline of the comparison, after Holm correction;
+- **E4** the effect is not explained by the ALS's own contribution alone —
+  i.e. the ALS+Cadence arm exceeds both single-system arms.
+
+**A negative result is a publishable outcome.** "Cadence did not add anything
+measurable here" is a legitimate conclusion of this preregistration and will be
+reported in the same form as a positive one.
+
+### 4.3 Pre-registered hypotheses and their falsifiers
+
+| # | hypothesis | falsified if |
+|---|---|---|
+| **H1** | Cadence's learned recall preserves history across a delay better than the ALS's fixed-position buffer | the paired difference favours the ALS-only arm, or the CI includes zero after Holm |
+| **H2** | Cadence's online learning reaches a given task performance without backpropagation and without a training phase | on G1/G2 suites its performance is below its own declared baseline |
+| **H3** | Cadence's settlement certificate identifies when an answer is not sufficiently determined, a capability neither ALS nor Icarus has | the certificate fails to predict answer correctness on a held-out set (calibration curve no better than chance) |
+| **H4** | Cadence's learned retrieval preserves useful information **under interference**, where the current Icarus representation cannot | on the preregistered interference task, Cadence's held-out accuracy is at or below its majority baseline |
+
+---
+
+## 5. The interference comparison — and the baseline that must not be a strawman
+
+The review raised this: *can learned retrieval or online learning preserve
+useful information under interference where the current Icarus representation
+cannot?* and *we must not design the experiment to assume Cadence will succeed.*
+
+**The design must not pit Cadence against a system that was already shown to
+fail.** Run C established that Icarus's representation **cannot** carry the
+history under interference (separability 1.000 → 0.600; retraining did not
+help; 0/5 seeds above baseline). So the honest question is not "Cadence vs
+Icarus under interference" but:
+
+> **Does ANY component in the programme retain the history under interference?**
+
+with **three preregistered retainers** and one shared task:
+
+| retainer | mechanism | status |
+|---|---|---|
+| **Icarus** | physical persistent state in the spiking substrate | **known to fail** under a carrier-population distractor (Run C) |
+| **the ALS's own discrete buffer** | fixed-position slot buffer (Stage 11-B) | **UNTESTED under interference** — and it is the obvious baseline |
+| **Cadence** | learned recall heads with a learned position term | untested |
+
+**The ALS's buffer is the control that matters most.** If the ALS's own
+fixed-position buffer carries the history under the same distractor, then the
+ALS+buffer arm — not Cadence — is the reference, and Cadence must beat it.
+Comparing Cadence only against a broken Icarus would manufacture a result.
+
+**Pre-registered outcomes for H4 (three-way, all publishable):**
+
+1. Cadence retains the history and the ALS's buffer does not → learned
+   retrieval is the mechanism that matters here.
+2. The ALS's buffer retains it and Cadence does not → the fixed-position buffer
+   suffices for this horizon; Cadence's extra machinery is not needed here.
+3. **Neither** retains it → the interference destroys the information for every
+   available mechanism, and the finding is about the task/architecture class,
+   not about Cadence.
+4. Both retain it → the interference is survivable in principle, and the
+   comparison becomes about efficiency, horizon and learning cost.
+
+The interference condition is preregistered to be **the carrier population**
+(the same one that broke Icarus), because that is the condition under which the
+question is sharp.
+
+---
+
+## 6. IPC interface requirements (implementation-neutral)
+
+For the ALS+Cadence arm, the only permitted coupling is a documented,
+implementation-neutral interface between two separate processes:
+
+- **Transport:** line-delimited JSON over a local socket or the two processes'
+  standard streams. No shared memory, no shared address space, no in-process
+  import of Cadence.
+- **Schema:** versioned, with an explicit `schema_version` field; every message
+  carries a request id. Specification to be written in
+  `docs/CADENCE_IPC_PROTOCOL.md` **before** the ALS+Cadence arm is built.
+- **Data permitted to cross:** task observations, the requested answer, the
+  settlement record (residual, steps, qualification), and the episode boundary.
+  **Weights, internals and source code do not cross.**
+- **Determinism:** the interface must not change the order or timing of what
+  either side computes, so that an arm's result is reproducible from its seed
+  alone.
+- **Licence hygiene:** the interface is written against the *observable
+  behaviour* of the two systems. No Cadence source is copied, adapted or
+  translated into the ALS or the Hybrid prototype. **Licensing advice is to be
+  obtained before any integrated product is distributed** — separate processes
+  do not by themselves settle the question.
+
+---
+
+## 7. Deviations from this preregistration
+
+Any departure is recorded in `prototypes/results/cadence_prereg_deviations.json`
+with: what changed, why, when it was noticed (before or after seeing the
+relevant result), and whether the result was seen before the change. **A
+deviation noticed after seeing a result is labelled as such and the result is
+reported as exploratory.**
+
+---
+
+## 8. Status
+
+| item | state |
+|---|---|
+| G0 upstream integrity | **PASSED** (151 published copies verified, byte-exact) |
+| G1 reproduction | pending |
+| G2 independent competence | pending |
+| G3 ALS–Cadence comparison | pending, blocked on G1–G2 |
+| IPC protocol specification | pending, to be written before the ALS+Cadence arm |
+| E2-R run D (the other population as distractor) | in progress |
+| E2-R retrained A300 / A100 / B600 arms | in progress |
