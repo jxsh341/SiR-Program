@@ -50,3 +50,7 @@ prototypes/results/cadence_bench_*/guard.json
 # local working copies, not part of this repository's history
 third_party/cadence-0.77.0/
 third_party/cadence-venv/
+
+# the reproduction worktree at the receipt's OWN producing commit
+# (3aa93ad39ddd1cdba546d6fbadc21eedbb905b37) - a local working copy
+third_party/cadence-repro/

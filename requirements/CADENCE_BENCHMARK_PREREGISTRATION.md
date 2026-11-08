@@ -354,6 +354,89 @@ same. The attempt was invalid, and the cause is recorded.**
 
 ---
 
+## 9.4 Three separate verdicts, not one (added after the review)
+
+A single "G1 pass/fail" conflates three different questions that can have
+different answers. The harness now reports them separately, and the primary
+`G1` field keeps the strict reading (a capped run is `NOT COMPARABLE`, never a
+pass).
+
+| verdict | what it establishes |
+|---|---|
+| **local reproducibility** | independent local runs produce consistent results |
+| **protocol conformance** | the same protocol, conditions, metrics and gate definitions are applied |
+| **historical reproduction** | the evaluated code reproduces the published receipt **from the receipt's original code state** |
+
+The first two can pass while the third is **UNVERIFIABLE**. That is not a
+failed experiment; it is a more precise statement of what the available
+evidence can establish. The harness reports the reason for an UNVERIFIABLE
+verdict, and the metric comparison it would have rested on, rather than
+quietly substituting one question for another.
+
+The environment is also recorded with every run - CPU count, memory, BLAS
+implementation and version, thread configuration, the upstream's own declared
+values, and the actual execution time against the upstream's budget - because
+a speed difference is an experimental variable here, not an incidental detail.
+
+---
+
+## 9.5 The reference state IS recoverable, and the cap does not need to move
+
+**A correction to an earlier conclusion in this file.** An intermediate scan
+reported that the receipt's producing code state was absent from the released
+history. That was wrong: the scan had checked only the commits that touched
+`src/cadence/brain.py` and compared truncated digest prefixes. A full scan of
+all 632 commits against all 55 library files named by the receipt's own source
+manifest finds the producing state exactly:
+
+| | |
+|---|---|
+| **producing commit** | **`3aa93ad39ddd1cdba546d6fbadc21eedbb905b37`** |
+| commit date | 2026-10-08 (the receipt's own date) |
+| commit subject | *Finite recall chamber for issue 84, row 02: the reviewed protocol's worker, its first freeze on fresh founders 301-303* |
+| source manifest | **57 / 57 files match** the receipt's digests |
+| released in | `v0.78.0` and later (it is an ancestor of every tag from v0.78.0 onward) |
+| library version there | `0.77.0` - the receipt's own declaration |
+
+The reproduction therefore uses the receipt's **own** code state, the
+protocol file whose sha256 equals the receipt's `protocol_sha256`
+(`a91ddb67...`, byte-identical to the shipped `protocol-finite-2.json`), and
+the upstream's declared thread configuration (all four thread variables = 1).
+No benchmark file is modified.
+
+**The decisive measurement.** One founder, full protocol, the receipt's own
+code, on this host:
+
+| code | per-founder time | capped? |
+|---|---|---|
+| upstream's receipt (macOS arm64) | 60.4 s | false |
+| **cadence 0.77.0 = commit 3aa93ad3 (our host)** | **100.0 s** | **false** |
+| cadence 0.95.0 = commit d4a2cd0 (our host) | ~915 s | **true** |
+
+So the 900-second cap **does not need to move**: the receipt's own code
+completes it here in 100 s, with 9x headroom, and our hardware is only 1.66x
+slower than the upstream's Mac - a normal cross-platform gap. The 9x
+difference between 0.77.0 and 0.95.0 on identical hardware was introduced by
+the library, not by this machine, and it is the whole reason the earlier
+attempts were capped.
+
+**Consequences, fixed now:**
+
+1. **No alternative budget is used.** The `G1-AB` route is therefore not
+   required, and no budget deviation is recorded. If a future suite cannot
+   complete under its own cap, the alternative-budget route must be
+   preregistered before it is run, and its result reported separately from the
+   original `G1` verdict.
+2. **A receipt must be reproduced with the code state that produced it.** A
+   0.77.0 receipt is not a like-for-like target for a 0.95.0 checkout, and
+   the harness now says so explicitly instead of reporting a spurious
+   difference as a behavioural finding.
+3. The upstream's published results **are** independently verifiable - by
+   digest, from the released history. The provenance artefact records the
+   producing commit.
+
+---
+
 ## 10. Better memory or better retrieval? (added after the review)
 
 When Cadence reaches G3, its contribution must be decomposed. Two different

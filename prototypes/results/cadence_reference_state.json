@@ -1,0 +1,36 @@
+{
+ "question": "does any commit in the upstream's released history match the source digests named by the published receipt?",
+ "receipt": "benchmarks\\recall\\results\\finite-2-2026-10-08.json.gz",
+ "receipt_declaration": {
+  "cadence_version": "0.77.0",
+  "python": "3.13.0 (main, Oct 25 2025, 10:45:11) [Clang 17.0.0 (clang-1700.0.13.5)]",
+  "platform": "macOS-15.3-arm64-arm-64bit-Mach-O",
+  "numpy": "2.5.3",
+  "threads": {
+   "MKL_NUM_THREADS": "1",
+   "NUMEXPR_NUM_THREADS": "1",
+   "OMP_NUM_THREADS": "1",
+   "OPENBLAS_NUM_THREADS": "1"
+  }
+ },
+ "evaluated_checkout": {
+  "commit": "d4a2cd09513daf0e49364d5bfee4a56bdab84f31",
+  "version": "0.95.0"
+ },
+ "protocol_sha256": "a91ddb6755ed476b1408ecc1c07c362fb9b8d8969ac5df3d665bad4d885237bb",
+ "n_source_files_named": 57,
+ "n_remote_tags": 158,
+ "n_commits_touching_brain_py": 99,
+ "n_commits_in_history": 632,
+ "matching_commits": [
+  {
+   "commit": "0a0a0d7402cc9afae2370045901af0ede93d648f",
+   "date": "2026-10-08T11:11:03+07:00",
+   "subject": "Audit reward rhythm custody and prepare release 0.77.0"
+  }
+ ],
+ "verdict": "RECOVERABLE",
+ "commits_checked": 632,
+ "library_files_checked": 55,
+ "conclusion": "the receipt's producing code state IS present in the released history; a faithful reproduction is possible by checking that commit out"
+}

@@ -1,5 +1,6 @@
 {
  "suite": "recall",
+ "label": "repro",
  "runner": "finite_horizon.py",
  "protocol_file": "protocol-finite-2.json",
  "protocol_sha256": "a91ddb6755ed476b1408ecc1c07c362fb9b8d8969ac5df3d665bad4d885237bb",
@@ -10,120 +11,44 @@
  ],
  "runs": 2,
  "repeats_override": null,
- "deviations": [],
- "G1_requirements": {
-  "input_digest_matched_published_receipt": true,
-  "published_copies_digest_verified": true,
-  "repeated_execution_count": 2,
-  "runs_identical_metricwise": true,
-  "runs_identical_gatewise": true
- },
- "executions": [
-  {
-   "cmd": [
-    "C:\\Users\\user\\AppData\\Local\\hermes\\hermes-agent\\venv\\Scripts\\python.exe",
-    "C:\\Users\\user\\SIR program\\third_party\\cadence\\benchmarks\\recall\\finite_horizon.py",
-    "--protocol",
-    "C:\\Users\\user\\SIR program\\third_party\\cadence\\benchmarks\\recall\\protocol-finite-2.json",
-    "--seeds",
-    "304",
-    "305",
-    "306",
-    "--out",
-    "C:\\Users\\user\\SIR program\\prototypes\\results\\cadence_bench_recall_run0"
-   ],
-   "returncode": 0,
-   "seconds": 2725.8912947177887,
-   "stdout_tail": "{\"seed\": 304, \"horizon\": -1, \"nuisance\": false, \"closure\": false, \"capped\": true, \"seconds\": null}\n{\"seed\": 305, \"horizon\": -1, \"nuisance\": false, \"closure\": false, \"capped\": true, \"seconds\": null}\n{\"seed\": 306, \"horizon\": -1, \"nuisance\": false, \"closure\": false, \"capped\": true, \"seconds\": null}\n{\"verified\": true, \"closure\": false, \"summary\": \"C:\\\\Users\\\\user\\\\SIR program\\\\prototypes\\\\results\\\\cadence_bench_recall_run0\\\\summary.json\"}\n",
-   "stderr_tail": "",
-   "out_dir": "C:\\Users\\user\\SIR program\\prototypes\\results\\cadence_bench_recall_run0",
-   "summary_exists": true,
-   "founder_seeds": [
-    304,
-    305,
-    306
-   ],
-   "n_metric_paths": 1053,
-   "n_gate_paths": 375
+ "cadence_root": "C:\\Users\\user\\SIR program\\third_party\\cadence-repro",
+ "environment": {
+  "platform": "Windows-10-10.0.26300-SP0",
+  "python": "3.11.15",
+  "cpu_count": 12,
+  "parent_thread_env": {
+   "MKL_NUM_THREADS": null,
+   "NUMEXPR_NUM_THREADS": null,
+   "OMP_NUM_THREADS": null,
+   "OPENBLAS_NUM_THREADS": null
   },
-  {
-   "cmd": [
-    "C:\\Users\\user\\AppData\\Local\\hermes\\hermes-agent\\venv\\Scripts\\python.exe",
-    "C:\\Users\\user\\SIR program\\third_party\\cadence\\benchmarks\\recall\\finite_horizon.py",
-    "--protocol",
-    "C:\\Users\\user\\SIR program\\third_party\\cadence\\benchmarks\\recall\\protocol-finite-2.json",
-    "--seeds",
-    "304",
-    "305",
-    "306",
-    "--out",
-    "C:\\Users\\user\\SIR program\\prototypes\\results\\cadence_bench_recall_run1"
-   ],
-   "returncode": 0,
-   "seconds": 2726.920088291168,
-   "stdout_tail": "{\"seed\": 304, \"horizon\": -1, \"nuisance\": false, \"closure\": false, \"capped\": true, \"seconds\": null}\n{\"seed\": 305, \"horizon\": -1, \"nuisance\": false, \"closure\": false, \"capped\": true, \"seconds\": null}\n{\"seed\": 306, \"horizon\": -1, \"nuisance\": false, \"closure\": false, \"capped\": true, \"seconds\": null}\n{\"verified\": true, \"closure\": false, \"summary\": \"C:\\\\Users\\\\user\\\\SIR program\\\\prototypes\\\\results\\\\cadence_bench_recall_run1\\\\summary.json\"}\n",
-   "stderr_tail": "",
-   "out_dir": "C:\\Users\\user\\SIR program\\prototypes\\results\\cadence_bench_recall_run1",
-   "summary_exists": true,
-   "founder_seeds": [
-    304,
-    305,
-    306
-   ],
-   "n_metric_paths": 1053,
-   "n_gate_paths": 375
-  }
- ],
- "G1": "FAIL",
- "published_receipts_scanned": 26,
- "published_file": "benchmarks\\recall\\results\\audit-finite-2-maintainer-2026-10-08.json.gz",
- "upstream_publication_verifier": {
-  "returncode": 0,
-  "output": "Verified 151 published benchmark copies and their receipt digests."
+  "effective_thread_env": {
+   "MKL_NUM_THREADS": "1",
+   "NUMEXPR_NUM_THREADS": "1",
+   "OMP_NUM_THREADS": "1",
+   "OPENBLAS_NUM_THREADS": "1"
+  },
+  "thread_env": {
+   "MKL_NUM_THREADS": "1",
+   "NUMEXPR_NUM_THREADS": "1",
+   "OMP_NUM_THREADS": "1",
+   "OPENBLAS_NUM_THREADS": "1"
+  },
+  "numpy": "2.4.3",
+  "blas": "scipy-openblas 0.3.31.dev",
+  "cadence_commit": "3aa93ad39ddd1cdba546d6fbadc21eedbb905b37",
+  "cadence_version": "0.77.0",
+  "ram_total_gb": 15.7,
+  "ram_available_gb": 3.3
  },
- "reproduction": {
-  "compared_paths": 1053,
-  "exact_matches": 702,
-  "within_5pct": 810,
-  "worst_relative_deviation": 500000000000.0,
-  "worst_path": "[1]/scores/default/clean-0/shuffled/accuracy",
-  "n_only_in_rerun": 0,
-  "n_only_in_published": 39,
-  "paths_only_in_rerun": [],
-  "paths_only_in_published": [
-   "[0]/scores/history/capacity-2-first-1/answer/accuracy_attempted",
-   "[0]/scores/history/capacity-4-first-1/answer/accuracy_attempted",
-   "[0]/scores/history/clean-0/answer/accuracy_attempted",
-   "[0]/scores/history/clean-1/answer/accuracy_attempted",
-   "[0]/scores/history/clean-2/answer/accuracy_attempted",
-   "[0]/scores/history/clean-4/answer/accuracy_attempted",
-   "[0]/scores/history/clean-8/answer/accuracy_attempted",
-   "[0]/scores/history/distractor-1/answer/accuracy_attempted",
-   "[0]/scores/history/distractor-2/answer/accuracy_attempted",
-   "[0]/scores/history/noise-1/answer/accuracy_attempted",
-   "[0]/scores/history/order-latest-1/answer/accuracy_attempted",
-   "[0]/scores/history/partial-1/answer/accuracy_attempted",
-   "[0]/scores/history/replacement-1/answer/accuracy_attempted",
-   "[1]/scores/history/capacity-2-first-1/answer/accuracy_attempted",
-   "[1]/scores/history/capacity-4-first-1/answer/accuracy_attempted",
-   "[1]/scores/history/clean-0/answer/accuracy_attempted",
-   "[1]/scores/history/clean-1/answer/accuracy_attempted",
-   "[1]/scores/history/clean-2/answer/accuracy_attempted",
-   "[1]/scores/history/clean-4/answer/accuracy_attempted",
-   "[1]/scores/history/clean-8/answer/accuracy_attempted"
-  ]
+ "deviations": [],
+ "executions": [],
+ "G1": "FAIL (no published receipt for this protocol digest)",
+ "verdicts": {
+  "local_reproducibility": "NOT ESTABLISHED",
+  "protocol_conformance": "NOT ESTABLISHED",
+  "historical_reproduction": "NOT ESTABLISHED"
  },
- "published_founder_seeds": [
-  304,
-  305,
-  306
- ],
- "rerun_founder_seeds": [
-  304,
-  305,
-  306
- ],
- "gates_agree": false,
- "published_gates_all_true": false,
- "note": "A reproduced FAILURE is still a G1 pass: the question at G1 is whether the implementation reproduces its documented behaviour, not whether the documented behaviour is good. G2 asks the second question."
+ "published_dir": "C:\\Users\\user\\SIR program\\third_party\\cadence\\benchmarks\\recall\\results",
+ "published_receipts_scanned": 0
 }
