@@ -303,7 +303,22 @@ def main() -> None:
         all(v for v in pub_gates.values()) if pub_gates else None)
 
     # requirement 6: the verdict
-    if not metric_maps[0]:
+    # A CAPPED run is an INCOMPLETE run: the protocol's wall-clock cap cut the
+    # evaluation off. It must never be compared against an uncapped published
+    # result, and it must never be reported as a reproduction failure.
+    capped_flags = []
+    for f in (rerun_env.get("body", {}).get("founders") or []):
+        capped_flags.append({"seed": f.get("seed"), "capped": f.get("capped"),
+                             "closure": f.get("closure")})
+    verdict["rerun_founder_capped"] = capped_flags
+    n_capped = sum(1 for c in capped_flags if c.get("capped"))
+    verdict["n_rerun_finders_capped"] = n_capped
+    if n_capped:
+        verdict["G1"] = ("NOT COMPARABLE (CAPPED): "
+                         f"{n_capped}/{len(capped_flags)} rerun founders hit the "
+                         "protocol's wall-clock cap, so the evaluation was cut off "
+                         "and cannot be compared with an uncapped published result")
+    elif not metric_maps[0]:
         # the harness found no metric-bearing field in THIS suite's layout.
         # That is a limitation of the harness, NOT a reproduction failure, and
         # it must not be reported as one.

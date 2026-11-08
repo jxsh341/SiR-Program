@@ -1,0 +1,161 @@
+{
+ "suite": "recall",
+ "runner": "finite_horizon.py",
+ "protocol_file": "protocol-finite-2.json",
+ "protocol_sha256": "a91ddb6755ed476b1408ecc1c07c362fb9b8d8969ac5df3d665bad4d885237bb",
+ "protocol_seeds": [
+  304,
+  305,
+  306
+ ],
+ "runs": 2,
+ "repeats_override": null,
+ "deviations": [],
+ "G1_requirements": {
+  "input_digest_matched_published_receipt": true,
+  "published_copies_digest_verified": true,
+  "repeated_execution_count": 2,
+  "runs_identical_metricwise": false,
+  "runs_identical_gatewise": false
+ },
+ "executions": [
+  {
+   "cmd": [
+    "C:\\Users\\user\\AppData\\Local\\hermes\\hermes-agent\\venv\\Scripts\\python.exe",
+    "C:\\Users\\user\\SIR program\\third_party\\cadence\\benchmarks\\recall\\finite_horizon.py",
+    "--protocol",
+    "C:\\Users\\user\\SIR program\\third_party\\cadence\\benchmarks\\recall\\protocol-finite-2.json",
+    "--seeds",
+    "304",
+    "305",
+    "306",
+    "--out",
+    "C:\\Users\\user\\SIR program\\prototypes\\results\\cadence_bench_recall_run0"
+   ],
+   "returncode": 0,
+   "seconds": 2783.417696237564,
+   "stdout_tail": "{\"seed\": 304, \"horizon\": -1, \"nuisance\": false, \"closure\": false, \"capped\": true, \"seconds\": null}\n{\"seed\": 305, \"horizon\": -1, \"nuisance\": false, \"closure\": false, \"capped\": true, \"seconds\": null}\n{\"seed\": 306, \"horizon\": -1, \"nuisance\": false, \"closure\": false, \"capped\": true, \"seconds\": null}\n{\"verified\": true, \"closure\": false, \"summary\": \"C:\\\\Users\\\\user\\\\SIR program\\\\prototypes\\\\results\\\\cadence_bench_recall_run0\\\\summary.json\"}\n",
+   "stderr_tail": "",
+   "out_dir": "C:\\Users\\user\\SIR program\\prototypes\\results\\cadence_bench_recall_run0",
+   "summary_exists": true,
+   "founder_seeds": [
+    304,
+    305,
+    306
+   ],
+   "n_metric_paths": 923,
+   "n_gate_paths": 375
+  },
+  {
+   "cmd": [
+    "C:\\Users\\user\\AppData\\Local\\hermes\\hermes-agent\\venv\\Scripts\\python.exe",
+    "C:\\Users\\user\\SIR program\\third_party\\cadence\\benchmarks\\recall\\finite_horizon.py",
+    "--protocol",
+    "C:\\Users\\user\\SIR program\\third_party\\cadence\\benchmarks\\recall\\protocol-finite-2.json",
+    "--seeds",
+    "304",
+    "305",
+    "306",
+    "--out",
+    "C:\\Users\\user\\SIR program\\prototypes\\results\\cadence_bench_recall_run1"
+   ],
+   "returncode": 0,
+   "seconds": 2770.7076740264893,
+   "stdout_tail": "{\"seed\": 304, \"horizon\": -1, \"nuisance\": false, \"closure\": false, \"capped\": true, \"seconds\": null}\n{\"seed\": 305, \"horizon\": -1, \"nuisance\": false, \"closure\": false, \"capped\": true, \"seconds\": null}\n{\"seed\": 306, \"horizon\": -1, \"nuisance\": false, \"closure\": false, \"capped\": true, \"seconds\": null}\n{\"verified\": true, \"closure\": false, \"summary\": \"C:\\\\Users\\\\user\\\\SIR program\\\\prototypes\\\\results\\\\cadence_bench_recall_run1\\\\summary.json\"}\n",
+   "stderr_tail": "",
+   "out_dir": "C:\\Users\\user\\SIR program\\prototypes\\results\\cadence_bench_recall_run1",
+   "summary_exists": true,
+   "founder_seeds": [
+    304,
+    305,
+    306
+   ],
+   "n_metric_paths": 858,
+   "n_gate_paths": 375
+  }
+ ],
+ "G1": "FAIL",
+ "published_receipts_scanned": 26,
+ "published_file": "benchmarks\\recall\\results\\audit-finite-2-maintainer-2026-10-08.json.gz",
+ "upstream_publication_verifier": {
+  "returncode": 0,
+  "output": "Verified 151 published benchmark copies and their receipt digests."
+ },
+ "run_to_run_deviation": {
+  "compared_paths": 858,
+  "exact_matches": 689,
+  "within_5pct": 719,
+  "worst_relative_deviation": 875000000000.0,
+  "worst_path": "[0]/scores/default/clean-0/intact/accuracy",
+  "n_only_in_rerun": 65,
+  "n_only_in_published": 0,
+  "paths_only_in_rerun": [
+   "[0]/scores/default/capacity-2-first-1/erased/accuracy_attempted",
+   "[0]/scores/default/capacity-2-first-1/intact/accuracy_attempted",
+   "[0]/scores/default/capacity-2-first-1/reset/accuracy_attempted",
+   "[0]/scores/default/capacity-2-first-1/shuffled/accuracy_attempted",
+   "[0]/scores/default/capacity-2-first-1/shuffled_vs_transplanted/accuracy_attempted",
+   "[0]/scores/default/capacity-4-first-1/erased/accuracy_attempted",
+   "[0]/scores/default/capacity-4-first-1/intact/accuracy_attempted",
+   "[0]/scores/default/capacity-4-first-1/reset/accuracy_attempted",
+   "[0]/scores/default/capacity-4-first-1/shuffled/accuracy_attempted",
+   "[0]/scores/default/capacity-4-first-1/shuffled_vs_transplanted/accuracy_attempted",
+   "[0]/scores/default/clean-0/erased/accuracy_attempted",
+   "[0]/scores/default/clean-0/intact/accuracy_attempted",
+   "[0]/scores/default/clean-0/reset/accuracy_attempted",
+   "[0]/scores/default/clean-0/shuffled/accuracy_attempted",
+   "[0]/scores/default/clean-0/shuffled_vs_transplanted/accuracy_attempted",
+   "[0]/scores/default/clean-1/erased/accuracy_attempted",
+   "[0]/scores/default/clean-1/intact/accuracy_attempted",
+   "[0]/scores/default/clean-1/reset/accuracy_attempted",
+   "[0]/scores/default/clean-1/shuffled/accuracy_attempted",
+   "[0]/scores/default/clean-1/shuffled_vs_transplanted/accuracy_attempted"
+  ],
+  "paths_only_in_published": []
+ },
+ "reproduction": {
+  "compared_paths": 923,
+  "exact_matches": 513,
+  "within_5pct": 561,
+  "worst_relative_deviation": 11.333333333333334,
+  "worst_path": "[2]/scores/vanished/distractor-1/shuffled/accuracy",
+  "n_only_in_rerun": 0,
+  "n_only_in_published": 169,
+  "paths_only_in_rerun": [],
+  "paths_only_in_published": [
+   "[0]/scores/history/capacity-2-first-1/answer/accuracy_attempted",
+   "[0]/scores/history/capacity-4-first-1/answer/accuracy_attempted",
+   "[0]/scores/history/clean-0/answer/accuracy_attempted",
+   "[0]/scores/history/clean-1/answer/accuracy_attempted",
+   "[0]/scores/history/clean-2/answer/accuracy_attempted",
+   "[0]/scores/history/clean-4/answer/accuracy_attempted",
+   "[0]/scores/history/clean-8/answer/accuracy_attempted",
+   "[0]/scores/history/distractor-1/answer/accuracy_attempted",
+   "[0]/scores/history/distractor-2/answer/accuracy_attempted",
+   "[0]/scores/history/noise-1/answer/accuracy_attempted",
+   "[0]/scores/history/order-latest-1/answer/accuracy_attempted",
+   "[0]/scores/history/partial-1/answer/accuracy_attempted",
+   "[0]/scores/history/replacement-1/answer/accuracy_attempted",
+   "[1]/scores/default/capacity-2-first-1/erased/accuracy_attempted",
+   "[1]/scores/default/capacity-2-first-1/intact/accuracy_attempted",
+   "[1]/scores/default/capacity-2-first-1/reset/accuracy_attempted",
+   "[1]/scores/default/capacity-2-first-1/shuffled/accuracy_attempted",
+   "[1]/scores/default/capacity-2-first-1/shuffled_vs_transplanted/accuracy_attempted",
+   "[1]/scores/default/capacity-4-first-1/erased/accuracy_attempted",
+   "[1]/scores/default/capacity-4-first-1/intact/accuracy_attempted"
+  ]
+ },
+ "published_founder_seeds": [
+  304,
+  305,
+  306
+ ],
+ "rerun_founder_seeds": [
+  304,
+  305,
+  306
+ ],
+ "gates_agree": false,
+ "published_gates_all_true": false,
+ "note": "A reproduced FAILURE is still a G1 pass: the question at G1 is whether the implementation reproduces its documented behaviour, not whether the documented behaviour is good. G2 asks the second question."
+}

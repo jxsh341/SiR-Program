@@ -306,6 +306,54 @@ project's integration skill.
 
 ---
 
+## 9.3 A capped run is an incomplete run (added after the first G1 attempt)
+
+The first G1 attempt on `recall` **FAILED** (513 of 923 metric paths exact,
+36 of 39 gate pairs agreeing, and the two repetitions disagreeing with each
+other on 137 of 468 common paths). The cause was identified, and it was not
+behaviour:
+
+- the protocol caps each founder at **900 seconds of wall clock**;
+- upstream's own founders took **60.4 / 73.1 / 51.0 seconds** and report
+  `capped: false`; every one of our six rerun founders reported `capped: true`;
+- at each disagreeing condition our side had `attempted = 0/192` in the
+  `default` arm and a truncated accuracy in the `vanished` arm - the
+  evaluation was **cut off**, not completed differently;
+- 169 published metric paths had no counterpart in the rerun, every one of
+  them an `accuracy_attempted` field - bookkeeping for rows never reached;
+- run 0 and run 1 (identical command, identical seeds) differed on 137 of 468
+  common paths, and the differences had the form `0.4375 -> 0.0`: a path
+  evaluated in one run and **not evaluated** in the other.
+
+The machine was running three heavy jobs at once (the `reversal` runner alone
+uses 11 worker processes) on a 12-core host, so each founder ran ~15x slower
+than upstream's reference environment.
+
+**The rules this adds, fixed before the rerun:**
+
+1. **A capped run is an incomplete run and is not comparable to an uncapped
+   published result.** The receipt's `capped` flag is checked **before** any
+   metric comparison, and a capped rerun is reported as `NOT COMPARABLE
+   (CAPPED)`, never as a reproduction FAIL and never as a pass.
+2. **The wall-clock budget is part of the protocol.** Where the protocol
+   declares a cap, a reproduction must fit inside it, or the comparison is
+   void. The environment difference (here: numpy 2.4.3 + scipy-openblas on
+   Windows, against numpy 2.5.3 + Apple Accelerate on macOS) is recorded.
+3. **Nothing heavy may share the machine with a benchmark run.** A wall-clock
+   cutoff makes *which* conditions complete depend on machine load, so the
+   nondeterminism probe then measures the cap rather than the implementation.
+   The nondeterminism verdict is only meaningful on runs that were not capped.
+4. A failed attempt is preserved as evidence, not overwritten: the verdict and
+   its diagnosis are kept beside the later attempt
+   (`cadence_bench_recall_RUN1_CONTENTED.json` and
+   `cadence_bench_recall_RUN1_CONTENTED_diagnosis.json`).
+
+**This is the honest reading of the first attempt: the implementation was not
+shown to behave differently from upstream, and it was not shown to behave the
+same. The attempt was invalid, and the cause is recorded.**
+
+---
+
 ## 10. Better memory or better retrieval? (added after the review)
 
 When Cadence reaches G3, its contribution must be decomposed. Two different

@@ -1,0 +1,69 @@
+{
+ "experiment": "Cadence G1 reproduction, suite=recall, protocol=protocol-finite-2.json",
+ "verdict": "FAIL",
+ "preserved_verdict_file": "prototypes/results/cadence_bench_recall_RUN1_CONTENTED.json",
+ "note": "The two run receipts were overwritten by the subsequent clean re-run (the harness clears its run directory). These are the measured diagnostic numbers, recorded at the time of measurement.",
+ "conditions": {
+  "machine_contention": "the first attempt ran concurrently with the `reversal` suite's runner (11 worker processes) and the E2-R D600 arms: 24 python processes on a 12-core host",
+  "protocol_wall_clock_cap_seconds": 900,
+  "published_founder_seconds": {
+   "304": 60.4,
+   "305": 73.1,
+   "306": 51.0
+  },
+  "rerun_founder_capped": {
+   "304": true,
+   "305": true,
+   "306": true
+  },
+  "rerun_founder_seconds": "not recorded by the rerun (capped runs do not emit it)",
+  "rerun_total_seconds_per_repetition": {
+   "run0": 2783.4,
+   "run1": 2770.7
+  }
+ },
+ "reproduction": {
+  "compared_paths": 923,
+  "exact_matches": 513,
+  "within_5pct": 561,
+  "worst_relative_deviation": 11.333333333333334,
+  "worst_path": "[2]/scores/vanished/distractor-1/shuffled/accuracy",
+  "paths_only_in_published": 169,
+  "paths_only_in_rerun": 0
+ },
+ "gate_agreement": {
+  "pairs": 39,
+  "agree": 36,
+  "disagreements": [
+   {
+    "seed": 306,
+    "condition": "clean-0",
+    "published_passed": true,
+    "rerun_passed": false
+   },
+   {
+    "seed": 306,
+    "condition": "clean-1",
+    "published_passed": true,
+    "rerun_passed": false
+   },
+   {
+    "seed": 306,
+    "condition": "clean-2",
+    "published_passed": true,
+    "rerun_passed": false
+   }
+  ]
+ },
+ "evidence_that_the_cause_is_the_cap_not_behaviour": [
+  "at every disagreeing condition our side has attempted=0/192 in the `default` arm and a truncated accuracy in the `vanished` arm (0.552 / 0.776 / 0.755 against a published 1.0) - i.e. the evaluation was CUT OFF, not completed differently",
+  "169 published metric paths have no counterpart in the rerun, all of them `accuracy_attempted` fields - the bookkeeping for rows that were never reached",
+  "run0 and run1 (identical command, identical seeds) differ on 137 of 468 common metric paths, and the differences are of the form 0.4375 -> 0.0: a path evaluated in one run and NOT evaluated in the other. A wall-clock cutoff makes completion depend on machine load, so the nondeterminism probe was measuring the cap, not the implementation",
+  "all six rerun founders report capped=True; all three published founders report capped=False"
+ ],
+ "conclusion": "G1 = FAIL for this attempt, with the cause identified: the reruns were cut off by the protocol's own 900-second wall-clock cap because the local environment was too slow under CPU contention (upstream founders took ~60 s; ours exceeded 900 s). A capped run is an INCOMPLETE run and is not comparable to an uncapped published result. The comparison must be redone with the machine to itself, and the `capped` flag must be checked BEFORE any metric comparison.",
+ "environment_difference": {
+  "ours": "numpy 2.4.3, scipy-openblas 0.3.31.dev, Windows, 12 cores",
+  "upstream": "numpy 2.5.3, Apple Accelerate, macOS (Clang 17), python 3.13.0"
+ }
+}
