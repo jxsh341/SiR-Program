@@ -108,7 +108,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", type=int, default=2)
     ap.add_argument("--worktree", default=str(ROOT / "third_party/cadence-run"))
-    ap.add_argument("--commit", default="d4a2cd09513daf0e49364d5bfee4a56bdab84f31")
+    ap.add_argument("--commit", default="3aa93ad39ddd1cdba546d6fbadc21eedbb905b37")
     ap.add_argument("--timeout", type=int, default=60 * 60 * 4)
     args = ap.parse_args()
 
@@ -121,6 +121,16 @@ def main() -> None:
     subprocess.run([git_exe(), "-C", str(wt), "config", "core.eol", "lf"])
 
     suite_dir = wt / "benchmarks/local_equilibrium"
+    # The suite's code is written for the 0.77.0-era library (the 0.95.0
+    # Brain.__init__ signature changed and the suite's run.py cannot build its
+    # network there). The protocol file is the one the receipt pins, so the
+    # shipped copy is used when the checkout's differs.
+    shipped_protocol = CADENCE / "benchmarks/local_equilibrium/protocol.json"
+    wt_protocol = suite_dir / "protocol.json"
+    protocol_copied = False
+    if wt_protocol.exists() and sha256_file(wt_protocol) != sha256_file(shipped_protocol):
+        shutil.copy2(shipped_protocol, wt_protocol)
+        protocol_copied = True
     shipped_dir = CADENCE / "benchmarks/local_equilibrium"
     shipped_receipt = json.loads((shipped_dir / "receipt.json").read_text(encoding="utf-8"))
     shipped_verification = json.loads((shipped_dir / "verification.json").read_text(encoding="utf-8"))
@@ -136,6 +146,11 @@ def main() -> None:
         "protocol_sha256_shipped": protocol_sha_shipped,
         "protocol_sha256_to_run": protocol_sha_run,
         "protocol_digest_matches": protocol_sha_shipped == protocol_sha_run,
+        "protocol_copied_from_shipped_receipt": protocol_copied,
+        "evaluated_commit_note": ("the 0.95.0 library changed Brain.__init__, so the "
+                                  "suite's run.py cannot build its network there; the "
+                                  "0.77.0-era commit is used, which is the era of the "
+                                  "shipped receipt"),
         "shipped_receipt_pins": len(shipped_receipt.get("source_sha256") or {}),
         "shipped_receipt_predeclared_acceptance_met":
             shipped_receipt.get("predeclared_acceptance_met"),

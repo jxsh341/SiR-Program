@@ -158,13 +158,18 @@ def receipt_source_digests(envelope: Dict[str, Any]) -> Dict[str, str]:
     return out
 
 
-def find_receipt_file(out_dir: Path) -> Optional[Path]:
-    for name in ("receipt.json", "reversal-receipt.json"):
-        p = out_dir / name
-        if p.exists():
-            return p
-    cands = [p for p in out_dir.rglob("*.json") if "receipt" in p.name.lower()]
-    return cands[0] if cands else None
+def find_receipt_file(out_path: Path) -> Optional[Path]:
+    """The runner writes the receipt to the --out PATH ITSELF (a file)."""
+    if out_path.is_file():
+        return out_path
+    if out_path.is_dir():
+        for name in ("receipt.json", "reversal-receipt.json"):
+            p = out_path / name
+            if p.exists():
+                return p
+        cands = [p for p in out_path.rglob("*.json") if "receipt" in p.name.lower()]
+        return cands[0] if cands else None
+    return None
 
 
 def main() -> None:
@@ -179,6 +184,10 @@ def main() -> None:
                     default=str(CADENCE / "benchmarks/reversal/results"))
     ap.add_argument("--published-file", default="confirmation-2026-10-06.json.gz")
     ap.add_argument("--timeout", type=int, default=60 * 60 * 6)
+    ap.add_argument("--workers", type=int, default=None,
+                    help="worker processes for the runner's spawn pool "
+                         "(default: the runner's own default, which is what the "
+                         "upstream used on a 12-core machine)")
     args = ap.parse_args()
 
     cadence_root = Path(args.cadence_root)
@@ -240,33 +249,47 @@ def main() -> None:
     runs_metrics: List[Dict[str, float]] = []
     runs_gates: List[Dict[str, float]] = []
     for i in range(args.runs):
-        out_dir = RESULTS / f"cadence_bench_{args.suite}_run{i}"
-        if out_dir.exists():
-            shutil.rmtree(out_dir)
+        out_path = RESULTS / f"cadence_bench_{args.suite}_run{i}.json"
+        if out_path.exists():
+            out_path.unlink()
         cmd = [PY, str(runner), "--protocol", str(protocol_path),
-               "--out", str(out_dir)]
+               "--out", str(out_path)]
+        if args.workers:
+            cmd += ["--workers", str(args.workers)]
         env = dict(os.environ)
         env["PYTHONPATH"] = str(cadence_root / "src")
         env.pop("PYTHONHOME", None)
         for k, v in UPSTREAM_THREADS.items():
             env[k] = v
         print(f"[reversal] run {i+1}/{args.runs}", flush=True)
+        log = RESULTS / f"cadence_bench_{args.suite}_run{i}.log"
         t0 = time.time()
+        with open(log, "w", encoding="utf-8", errors="replace") as fh:
+            fh.write(" ".join(cmd) + "\n")
+            fh.flush()
+            try:
+                proc = subprocess.run(cmd, cwd=str(suite_dir), env=env,
+                                      stdout=fh, stderr=subprocess.STDOUT,
+                                      timeout=args.timeout)
+                rc = proc.returncode
+            except subprocess.TimeoutExpired:
+                rc = -9
+        out, err = "", ""
         try:
-            proc = subprocess.run(cmd, cwd=str(suite_dir), env=env,
-                                  capture_output=True, text=True, timeout=args.timeout)
-            rc, out, err = proc.returncode, proc.stdout, proc.stderr
-        except subprocess.TimeoutExpired:
-            rc, out, err = -9, "", "TIMEOUT"
+            tail = log.read_text(encoding="utf-8", errors="replace")[-800:]
+        except Exception:
+            tail = ""
         info = {"cmd": cmd, "returncode": rc, "seconds": time.time() - t0,
-                "stdout_tail": out[-600:], "stderr_tail": err[-600:]}
-        rf = find_receipt_file(out_dir)
+                "log": str(log), "log_tail": tail}
+        rf = find_receipt_file(out_path)
         info["receipt_file"] = str(rf) if rf else None
         if rf:
             env_r = load_envelope(rf)
             body = env_r.get("body", env_r)
             rows = body.get("rows") or []
             info["n_rows"] = len(rows)
+            info["receipt_workers"] = body.get("workers")
+            info["receipt_frozen_protocol"] = body.get("frozen_protocol")
             info["row_seconds_total"] = round(
                 sum((r.get("seconds") or 0) for r in rows), 1)
             runs_metrics.append(collect_numbers(rows))

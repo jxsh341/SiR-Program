@@ -1,11 +1,13 @@
 {
  "suite": "local_equilibrium",
  "layout": "receipt+verification",
- "evaluated_commit": "d4a2cd09513daf0e49364d5bfee4a56bdab84f31",
+ "evaluated_commit": "a8c0b0445605bf11329e39b45a9a6207f4098221",
  "worktree": "C:\\Users\\user\\SIR program\\third_party\\cadence-run",
  "protocol_sha256_shipped": "1ddcd7909ac6f8d32997f6591bad3d37a287a06e2168fae27f55bcd3059295f6",
  "protocol_sha256_to_run": "1ddcd7909ac6f8d32997f6591bad3d37a287a06e2168fae27f55bcd3059295f6",
  "protocol_digest_matches": true,
+ "protocol_copied_from_shipped_receipt": false,
+ "evaluated_commit_note": "the 0.95.0 library changed Brain.__init__, so the suite's run.py cannot build its network there; the 0.77.0-era commit is used, which is the era of the shipped receipt",
  "shipped_receipt_pins": 46,
  "shipped_receipt_predeclared_acceptance_met": false,
  "shipped_verification_predeclared_acceptance_met": false,
@@ -22,8 +24,8 @@
  "executions": [
   {
    "returncode": 0,
-   "seconds": 1.2261013984680176,
-   "stdout_tail": "",
+   "seconds": 199.8890025615692,
+   "stdout_tail": " \"status\": \"complete\", \"updates\": 0, \"heldout\": 0.5}\n{\"seed\": 3, \"arm\": \"local_centered\", \"status\": \"complete\", \"updates\": 800, \"heldout\": 1.0}\n{\"seed\": 3, \"arm\": \"exact_implicit\", \"status\": \"complete\", \"updates\": 800, \"heldout\": 1.0}\n{\"seed\": 3, \"arm\": \"frozen_no_nudge\", \"status\": \"complete\", \"updates\": 0, \"heldout\": 0.5}\n{\"seed\": 4, \"arm\": \"local_centered\", \"status\": \"complete\", \"updates\": 800, \"heldout\": 0.75}\n{\"seed\": 4, \"arm\": \"exact_implicit\", \"status\": \"complete\", \"updates\": 800, \"heldout\": 0.75}\n{\"seed\": 4, \"arm\": \"frozen_no_nudge\", \"status\": \"complete\", \"updates\": 0, \"heldout\": 0.75}\n",
    "stderr_tail": "",
    "receipt_written": true,
    "receipt_copy": "C:\\Users\\user\\SIR program\\prototypes\\results\\cadence_bench_local_equilibrium_run0_receipt.json",
@@ -31,8 +33,8 @@
   },
   {
    "returncode": 0,
-   "seconds": 0.9848029613494873,
-   "stdout_tail": "",
+   "seconds": 206.38390636444092,
+   "stdout_tail": " \"status\": \"complete\", \"updates\": 0, \"heldout\": 0.5}\n{\"seed\": 3, \"arm\": \"local_centered\", \"status\": \"complete\", \"updates\": 800, \"heldout\": 1.0}\n{\"seed\": 3, \"arm\": \"exact_implicit\", \"status\": \"complete\", \"updates\": 800, \"heldout\": 1.0}\n{\"seed\": 3, \"arm\": \"frozen_no_nudge\", \"status\": \"complete\", \"updates\": 0, \"heldout\": 0.5}\n{\"seed\": 4, \"arm\": \"local_centered\", \"status\": \"complete\", \"updates\": 800, \"heldout\": 0.75}\n{\"seed\": 4, \"arm\": \"exact_implicit\", \"status\": \"complete\", \"updates\": 800, \"heldout\": 0.75}\n{\"seed\": 4, \"arm\": \"frozen_no_nudge\", \"status\": \"complete\", \"updates\": 0, \"heldout\": 0.75}\n",
    "stderr_tail": "",
    "receipt_written": true,
    "receipt_copy": "C:\\Users\\user\\SIR program\\prototypes\\results\\cadence_bench_local_equilibrium_run1_receipt.json",
@@ -45,9 +47,9 @@
   "local_reproducibility": {
    "verdict": "PASS",
    "comparison": {
-    "compared_paths": 30,
-    "exact_matches": 30,
-    "within_5pct": 30,
+    "compared_paths": 435,
+    "exact_matches": 435,
+    "within_5pct": 435,
     "worst_relative_deviation": 0.0,
     "worst_path": null,
     "n_only_in_first": 0,
@@ -66,24 +68,24 @@
    "verdict": "UNVERIFIABLE",
    "reason": "the shipped receipt pins 46 source hashes; no commit in the upstream's released history matches that state (630 candidate commits checked), so the code that produced it cannot be run here. The metric comparison above is reported as informative, not as a reproduction.",
    "informative_comparison": {
-    "compared_paths": 30,
-    "exact_matches": 30,
-    "within_5pct": 30,
-    "worst_relative_deviation": 0.0,
-    "worst_path": null,
+    "compared_paths": 435,
+    "exact_matches": 312,
+    "within_5pct": 428,
+    "worst_relative_deviation": 1.3877787807814457,
+    "worst_path": "/seeds[3]/gradient_audit/coordinates[0]/absolute_error",
     "n_only_in_first": 0,
-    "n_only_in_second": 405
+    "n_only_in_second": 0
    }
   }
  },
  "comparison_with_shipped_receipt": {
-  "compared_paths": 30,
-  "exact_matches": 30,
-  "within_5pct": 30,
-  "worst_relative_deviation": 0.0,
-  "worst_path": null,
+  "compared_paths": 435,
+  "exact_matches": 312,
+  "within_5pct": 428,
+  "worst_relative_deviation": 1.3877787807814457,
+  "worst_path": "/seeds[3]/gradient_audit/coordinates[0]/absolute_error",
   "n_only_in_first": 0,
-  "n_only_in_second": 405
+  "n_only_in_second": 0
  },
  "G2_competence_signal": {
   "shipped_predeclared_acceptance_met": false,

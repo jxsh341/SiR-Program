@@ -2331,3 +2331,69 @@ rather than as a reproduction failure.
 
 These rules are now in the preregistration (sections 9.3-9.5), in the harness
 (it enforces them), and in the project skill.
+
+
+---
+
+## 32. CADENCE `local_equilibrium`: TWO VERDICTS PASS, THE THIRD IS UNVERIFIABLE
+
+### 32.1 The suite does not run at either end of the version range
+
+This suite calls `Brain(graph, model, efficacy=..., bias=...)`. That signature
+does not exist at either end of the released history:
+
+| code | what happens |
+|---|---|
+| 0.95.0 (`d4a2cd0`) | `TypeError: Brain.__init__() takes 2 positional arguments but 3 were given` |
+| 0.77.0 (`3aa93ad3`) | `TypeError: Brain.__init__() got an unexpected keyword argument 'efficacy'` |
+| **2026-09 era (`a8c0b04`)** | **runs** - the commit that introduced the suite, with its NumPy verifier |
+
+So the suite is unrunnable at the current HEAD while being perfectly runnable
+at an older commit. `git log --all -S"efficacy" -- src/cadence/brain.py` finds
+the era in one command. The protocol file at `a8c0b04` is already identical to
+the shipped one (no substitution needed), and the run happens in a disposable
+worktree, so the upstream clone is never written to.
+
+### 32.2 The verdicts
+
+| verdict | result | evidence |
+|---|---|---|
+| **local reproducibility** | **PASS** | two independent runs, **435 / 435** numeric paths exactly equal, worst deviation **0.0** (199.9 s and 206.4 s) |
+| **protocol conformance** | **PASS** | protocol digest matches, the run's protocol object equals the shipped receipt's, the seed set matches |
+| **historical reproduction** | **UNVERIFIABLE** | the shipped receipt pins 46 source hashes and **no commit in the released history matches that state** (630 candidate commits checked) |
+
+Strict `G1`: **NOT COMPARABLE (historical reproduction unavailable)** - not a
+failure, and not a pass.
+
+### 32.3 The informative comparison, and what differs
+
+Our 2026-09-era run against the shipped receipt (reported as informative, not
+as reproduction): **312 / 435 exact, 428 / 435 within 5%**, worst relative
+deviation 1.388 at
+`/seeds[3]/gradient_audit/coordinates[0]/absolute_error`.
+
+Of 3572 comparable numeric leaves, 605 differ. The differences are almost
+entirely numerical, not behavioural:
+
+| field | n | max deviation |
+|---|---:|---:|
+| `absolute_error` (finite-difference gradient audit) | 42 | 1.388 |
+| every other differing field (`probabilities`, `cross_entropy`, `implicit`, ...) | 563 | **0.000** at the reported precision |
+
+The large deviations are confined to finite-difference gradient-audit
+residuals, which are the most numerically sensitive quantities in the receipt
+and are expected to move between two different code states. The accuracy-like
+quantities agree to the last digit.
+
+### 32.4 The competence signal
+
+The upstream's own predeclared acceptance criterion for this suite was **not
+met** in the shipped result (`predeclared_acceptance_met: false`), and our run
+does not meet it either. So this suite's G2 answer is already available:
+**Cadence does not demonstrate the equilibrium property this suite claims to
+test**, on the upstream's own criterion and on our own run.
+
+That is the second suite in which Cadence's published result is a *failure*
+that reproduces faithfully. The pattern is now consistent across two suites
+and three properties: the reproduction machinery works, and the capability
+claims are not supported by the upstream's own results.

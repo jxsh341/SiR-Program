@@ -92,30 +92,50 @@
  "source_sha256": {
   "benchmarks\\local_equilibrium\\run.py": "17e95341a207ef9faaf86b287785bbb6aa27bdc0226d5cfad9b78c7f261c6a53",
   "benchmarks\\local_equilibrium\\protocol.json": "1ddcd7909ac6f8d32997f6591bad3d37a287a06e2168fae27f55bcd3059295f6",
-  "src\\cadence\\__init__.py": "f2d4aca88c30dbb9236902c26c55b01a1bec494a3bfc552b839fe91aa99189ac",
-  "src\\cadence\\_configuration.py": "25856f316d3303f3b3c29f297c9a4ea3572b18014af0c67b6c518dbdce0885ae",
-  "src\\cadence\\arousal.py": "b8698dbb101e527be26d0b8a441a050e8df360f5eab2cf20fa1a9f2883414431",
-  "src\\cadence\\blocks.py": "320de2e0707b4436bf0512a5db1a994d9f80da4f6248d220eae967b7e2550861",
-  "src\\cadence\\brain.py": "c6e88a7fdd541bf04f9f73197989128780359b6ab3689a8ccc1351f06dd93a24",
-  "src\\cadence\\certificate.py": "ade91d5ea1f6e119c8ec29edfe533b409d9b7caaa4c192212c13ba7d03ae10fb",
-  "src\\cadence\\checkpoint.py": "24637b6b62b372c5a4d35901adfde50673b451596e72eaf991fc6b42d542633a",
-  "src\\cadence\\code.py": "cbf4fb0dcbaccf162dca10e1bd0f8cad822f6845046a618c7fcb5f92f248413b",
-  "src\\cadence\\connectome.py": "fdc13d240db56ebd80d8ad2b0c1cddce24007ae8147c2315de8c11394105c51f",
-  "src\\cadence\\fused.py": "2e3151c940b0c65fd5135db719635d5e981d3b7eaa33ff9233d8833a7e550945",
-  "src\\cadence\\generic.py": "6fc27ef78b1b7970dbc42930ab157a989cd02fd96ff08781ad2ddb235f5c289b",
-  "src\\cadence\\genome.py": "6a87233806a406b3ba4f67048fdbbc18ef226d68b389f68ad781f3b73a32156c",
-  "src\\cadence\\learning.py": "ca747e373ca9d224758ce441c8bbdbb03024466342d163699abacddac61da7d3",
-  "src\\cadence\\memories.py": "a8925b7f78ac409cdb628a5e405aeb463a8f998fd7da2d9874d0b6fe10e18101",
-  "src\\cadence\\memory.py": "276d048dde3fda1aa31ffa09cd70124d76b99164a9308e28e2cbb268550d0865",
-  "src\\cadence\\neuron.py": "443dda78969d6d32ca10649d43a1a7ea7fe9de18b04d82c289abfcc6ee46dff8",
-  "src\\cadence\\plasticity.py": "cee7a7ddff865363fde752bf2842d3c2ef46dea371e793d4f41a810db9b59441",
+  "src\\cadence\\__init__.py": "728b6cc2a0ee3b9cd10d4579ae9797599877dfcc6603b5e8c6a2fcad21cdf51c",
+  "src\\cadence\\actor.py": "3b72a7b5cf8152971ed128042843fa98d2aed27959ca651c9e1f3a4b48f0de33",
+  "src\\cadence\\atlas.py": "9d4b73e8bb0f45b90d9f64fbe1bcca2c5eb65ded39d21ce69973c04bfce7c8fc",
+  "src\\cadence\\belief.py": "dcf0945bbfe893039dc2156d5ae11224684fd1ecd80dba9b8aedfbfe7119b7df",
+  "src\\cadence\\belief_torch.py": "fce128409f29e3ebc73dfa79c9349908c4b455b7f03e39ce1312dec06e938ebb",
+  "src\\cadence\\blocks.py": "b6764aeffad73259f25e5ef9b84a2841f25399c5b712c534d7d87bd2dbacc008",
+  "src\\cadence\\brain.py": "452b65727105fead891bfc140ba7f5b2c4f1732550e52923f9a9a46f669f3cea",
+  "src\\cadence\\certificate.py": "d0caac73cc3f4c155cf98e79b744a94e2eb7c5346c1a31c0034121a0364837ea",
+  "src\\cadence\\checkpoint.py": "b2de46973d83d5750c6a637cdc45785fe053b7c527155ab98dc273ddfe175526",
+  "src\\cadence\\circuits\\__init__.py": "e01af2eb97487c56bd272ce63a115c298345982d1f6342d59a2959de9da61a84",
+  "src\\cadence\\circuits\\assembly.py": "5386b09c833ad005dcfef42eac66e31ec950246f5fe68b512a8c2a87e25ef68e",
+  "src\\cadence\\circuits\\deliberation.py": "c43002b51da841b881188b015141d8b7a68609ce7cd67c9646eb14b869f803a6",
+  "src\\cadence\\connectome.py": "4a01f371493f1cdfa5a1d698b00071117c2ccd317a7a8b7f9eef326f1e63e954",
+  "src\\cadence\\content_memory.py": "9e2041ffb1423fd1514a12f206e23006f596a13e3df25cbc2eca6c68cd1dc9ca",
+  "src\\cadence\\demo.py": "8dcbce86fa9955425f74a155a9943777366759de015d4fbbf2e4584f1b179d12",
+  "src\\cadence\\experimental\\__init__.py": "e5d3c48c6b095306c53b7b2e9ea0e781badd3173506561aacc7969cbb4a8e715",
+  "src\\cadence\\experimental\\partitioned.py": "75ec1dfdab7943ef45528f31abf51a6651add2064d60d436b90002d62b49e914",
+  "src\\cadence\\fused.py": "2195f5b65a4c18bbe64bc5be95dcb7be5e9f2652e6770d2f166f12bf52ed7472",
+  "src\\cadence\\generic.py": "86fa9ed90cfa7aec5b44a164ef757b77c3570c25e5954d98fd59e01935294065",
+  "src\\cadence\\genome.py": "8aecf293f9a955aa6fa5678a6d564ac41a1487397282bfdee7253d729ae8fa23",
+  "src\\cadence\\learning.py": "7ee3b14cc9b720ffa59477744c743204dc16863edf37a762caa2c43ff8b74a8c",
+  "src\\cadence\\memory.py": "e1665d6d315fd3d4e79c38c8820708d72af1ee603c6ad26a614fcf97b19b11c1",
+  "src\\cadence\\neuron.py": "25cd3c09d26c9a8c6b717c57eff9f32547ac8f73e736ce1ac9696a94002fd27e",
+  "src\\cadence\\patch.py": "5a1edd9b550265f12bbdb391fc7dbd741d4d044f5c3e6f4eae6a42fc8b9aad17",
+  "src\\cadence\\planning.py": "6d12eb465d48961f18ac06e5d742af3722c39bf865c1259e13a5bf53da2cbb36",
+  "src\\cadence\\plasticity.py": "a723a3dfd486242c10e325e3b9ecd3fdc7796dfae2d2dcc0af932d2d04678e5a",
+  "src\\cadence\\population.py": "7ddf8efac7c2f5902253c4b96213e50329153cd43376cdf03c138eb99c244ea2",
+  "src\\cadence\\ports.py": "0b7883ae39fd64c9cc5fe61b01b0dba573f8e63f2fa88b27934dc285a117029c",
+  "src\\cadence\\protocol.py": "b98b5b2ac4c5a9529efe9af484c092b961ba97c588456da1d5db2dd3d5f95804",
   "src\\cadence\\receipts.py": "75b7f4bd0b3d1248aa130cff13dc7f31f88345f63400322e60d01f4c7130b276",
-  "src\\cadence\\recording.py": "ba4dc25bd568d3d995b283da2fafe73744d57bf81084754482fe9f0f7197b74d",
-  "src\\cadence\\reference.py": "005abc3edffdb55d750241582f213f82d8cc53a02eecca3d5826983603c0c0ce",
-  "src\\cadence\\regions.py": "36218a821405c2f2fb43bc448247771987c9b2d6b5f13e62b3c608e45e332ee4",
-  "src\\cadence\\resident.py": "4a76eb0cd80a440bd5dba6dc07a299309bbd242326f0fa06c4a46c101a08a89e",
+  "src\\cadence\\record_patch.py": "676d2b332a3b156f55c769bb3b8199d21832a6a37722ed5d742fd24379e29d25",
+  "src\\cadence\\record_ports.py": "76d099104f782b8df343efb50803a54db8f1a0cb14d129bbc255728002933c46",
+  "src\\cadence\\record_stack.py": "3851bbe2efbd6407623b0ea4f503bca668ca97dbf3d2fdba9b4ac3a6042e74b4",
+  "src\\cadence\\recording.py": "3e5feb98096b672cac848e780b33dbcc94e26f90c88290db864c4529e3301cb2",
+  "src\\cadence\\records.py": "578a122384c52114442d2ce519e87d89258291c22e71ff143882000ae983a7f6",
+  "src\\cadence\\reference.py": "ae66b866ccdfec649f6b890bbeb1afdef359759f3b06f7703af0ce560e892b4f",
+  "src\\cadence\\regions.py": "804aa7dc045303825b0b1ea02409cf9b570cd614d11d0585e77b5b299ea31d03",
+  "src\\cadence\\replay.py": "c61613285e537b4d1da62d2d56b83b097a6643a77a364692754f6255d5f2aea2",
+  "src\\cadence\\sequence.py": "0433ae0e9fd5733b8463e54d770cd877279f5ba93f5d121cd276772f5d5031e6",
   "src\\cadence\\sparse.py": "1ada55e8fc711460292e31ae3185ea32fc0aa3da42f64e7196719718295fd516",
-  "src\\cadence\\stream.py": "ebffd33eef130cac2b5c86198d856fef7e6650a36cec6f4849024c1758ae6397"
+  "src\\cadence\\stream.py": "8667a3cac8441591b16d064fa600cd4abe920f2f241f28599d079a71200d3380",
+  "src\\cadence\\temporal.py": "6922eff7ac4503bad91961f2da72f0ae24b3bf896e264502f3bd13b11b9cbac5",
+  "src\\cadence\\temporal_memory.py": "3b7e58f3cc5814c06358d18aba00c7abf8e0c4b9f9d6b2a5265f4cc44d7cab11",
+  "src\\cadence\\timing.py": "f25229ce3baa970f20dfc135fd128cff62d11a3b88326aa0b91afde0dcb1192e"
  },
  "environment": {
   "python": "3.11.15",
@@ -360,7 +380,7 @@
   "arm": "linear_logistic",
   "independent_parameters": 22,
   "updates": 800,
-  "wall_seconds": 0.021405600011348724,
+  "wall_seconds": 0.019985299999916606,
   "final": {
    "train": {
     "cross_entropy": 0.6931471805599453,
@@ -543,30 +563,6628 @@
  "seeds": [
   {
    "seed": 0,
-   "arms": [],
-   "gradient_audit_failure": "Traceback (most recent call last):\n  File \"C:\\Users\\user\\SIR program\\third_party\\cadence-run\\benchmarks\\local_equilibrium\\run.py\", line 323, in main\n    result[\"gradient_audit\"] = gradient_audit(build(seed), x[~held], y[~held])\n                                              ^^^^^^^^^^^\n  File \"C:\\Users\\user\\SIR program\\third_party\\cadence-run\\benchmarks\\local_equilibrium\\run.py\", line 76, in build\n    cd.Brain(graph, model, efficacy=weights / model.gain, bias=bias),\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: Brain.__init__() takes 2 positional arguments but 3 were given\n"
+   "arms": [
+    {
+     "arm": "local_centered",
+     "work": {
+      "solve_seconds": 29.053949099991314,
+      "solve_calls": 2402,
+      "settling_steps": 154080,
+      "row_steps": 3699200,
+      "maximum_residual": 9.997708216857859e-11
+     },
+     "updates": 800,
+     "independent_parameters": 159,
+     "status": "complete",
+     "maximum_free_row_mass": 1.5,
+     "free_contraction_bound": 0.875,
+     "detuned_contraction_bound": 0.89375,
+     "initial": {
+      "train": {
+       "cross_entropy": 0.7077496873160841,
+       "accuracy": 0.4583333333333333,
+       "predictions": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+       ],
+       "probabilities": [
+        [
+         0.6011080844447912,
+         0.39889191555520886
+        ],
+        [
+         0.46089451927913216,
+         0.5391054807208677
+        ],
+        [
+         0.620628943728648,
+         0.379371056271352
+        ],
+        [
+         0.47515545690820166,
+         0.5248445430917984
+        ],
+        [
+         0.5572709967152959,
+         0.44272900328470416
+        ],
+        [
+         0.40806578208374533,
+         0.5919342179162547
+        ],
+        [
+         0.5170183459621343,
+         0.48298165403786586
+        ],
+        [
+         0.37992042594569725,
+         0.6200795740543028
+        ],
+        [
+         0.5215054726201188,
+         0.4784945273798812
+        ],
+        [
+         0.38063551951120556,
+         0.6193644804887944
+        ],
+        [
+         0.493036445218467,
+         0.506963554781533
+        ],
+        [
+         0.3463389474075155,
+         0.6536610525924844
+        ],
+        [
+         0.5860090663531183,
+         0.4139909336468817
+        ],
+        [
+         0.44719502380970494,
+         0.5528049761902951
+        ],
+        [
+         0.6079337116775854,
+         0.3920662883224146
+        ],
+        [
+         0.46904384227744644,
+         0.5309561577225536
+        ],
+        [
+         0.5505059398197013,
+         0.44949406018029875
+        ],
+        [
+         0.4072508522053343,
+         0.5927491477946656
+        ],
+        [
+         0.5659805010794381,
+         0.43401949892056185
+        ],
+        [
+         0.4267078812139809,
+         0.5732921187860192
+        ],
+        [
+         0.5548300856135728,
+         0.44516991438642717
+        ],
+        [
+         0.42422198630675234,
+         0.5757780136932477
+        ],
+        [
+         0.5859196633313581,
+         0.41408033666864175
+        ],
+        [
+         0.4448825484428881,
+         0.5551174515571119
+        ]
+       ]
+      },
+      "heldout": {
+       "cross_entropy": 0.7018449429026281,
+       "accuracy": 0.5,
+       "predictions": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+       ],
+       "probabilities": [
+        [
+         0.6032815637037248,
+         0.3967184362962751
+        ],
+        [
+         0.4592655932729646,
+         0.5407344067270354
+        ],
+        [
+         0.5547627768871338,
+         0.4452372231128662
+        ],
+        [
+         0.4033139746189604,
+         0.5966860253810397
+        ],
+        [
+         0.5809517798644216,
+         0.4190482201355785
+        ],
+        [
+         0.4410032801588599,
+         0.55899671984114
+        ],
+        [
+         0.5284225999948892,
+         0.4715774000051107
+        ],
+        [
+         0.3813368687654248,
+         0.6186631312345752
+        ]
+       ],
+       "wrong_sentences": [
+        {
+         "sentence": "the pilot near the guard smiles",
+         "grammatical": true,
+         "predicted_grammatical": false
+        },
+        {
+         "sentence": "the pilot near the guard smile",
+         "grammatical": false,
+         "predicted_grammatical": true
+        },
+        {
+         "sentence": "the sailor near the guards smiles",
+         "grammatical": true,
+         "predicted_grammatical": false
+        },
+        {
+         "sentence": "the sailor near the guards smile",
+         "grammatical": false,
+         "predicted_grammatical": true
+        }
+       ]
+      }
+     },
+     "final": {
+      "train": {
+       "cross_entropy": 0.5020979516877251,
+       "accuracy": 0.9166666666666666,
+       "predictions": [
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+       ],
+       "probabilities": [
+        [
+         0.5752504558863378,
+         0.4247495441136623
+        ],
+        [
+         0.5704976201781041,
+         0.4295023798218959
+        ],
+        [
+         0.4744302937356013,
+         0.5255697062643987
+        ],
+        [
+         0.6467674749165928,
+         0.3532325250834072
+        ],
+        [
+         0.4636353460291654,
+         0.5363646539708347
+        ],
+        [
+         0.6505812014469567,
+         0.3494187985530433
+        ],
+        [
+         0.5932426352548099,
+         0.4067573647451901
+        ],
+        [
+         0.32486877609959103,
+         0.675131223900409
+        ],
+        [
+         0.6177316526302572,
+         0.38226834736974286
+        ],
+        [
+         0.2798997374237246,
+         0.7201002625762755
+        ],
+        [
+         0.5453514830861554,
+         0.4546485169138445
+        ],
+        [
+         0.4070890108694415,
+         0.5929109891305584
+        ],
+        [
+         0.507703901583295,
+         0.492296098416705
+        ],
+        [
+         0.6945019946992952,
+         0.3054980053007048
+        ],
+        [
+         0.3957555108446729,
+         0.604244489155327
+        ],
+        [
+         0.6372727977165863,
+         0.36272720228341365
+        ],
+        [
+         0.3890148555825831,
+         0.610985144417417
+        ],
+        [
+         0.6612298720104601,
+         0.3387701279895398
+        ],
+        [
+         0.5657838085528197,
+         0.43421619144718016
+        ],
+        [
+         0.26238135961841524,
+         0.7376186403815849
+        ],
+        [
+         0.6146911572717793,
+         0.3853088427282208
+        ],
+        [
+         0.25409767642559616,
+         0.7459023235744039
+        ],
+        [
+         0.5403974639635373,
+         0.45960253603646267
+        ],
+        [
+         0.3584402269957756,
+         0.6415597730042245
+        ]
+       ]
+      },
+      "heldout": {
+       "cross_entropy": 0.5863092655208082,
+       "accuracy": 0.625,
+       "predictions": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1
+       ],
+       "probabilities": [
+        [
+         0.5718713373425925,
+         0.4281286626574074
+        ],
+        [
+         0.6401957627841641,
+         0.35980423721583576
+        ],
+        [
+         0.5745580646874906,
+         0.42544193531250935
+        ],
+        [
+         0.416214738536069,
+         0.583785261463931
+        ],
+        [
+         0.5079423881399272,
+         0.4920576118600728
+        ],
+        [
+         0.612619170049234,
+         0.387380829950766
+        ],
+        [
+         0.4936681523169982,
+         0.5063318476830018
+        ],
+        [
+         0.32882283626862424,
+         0.6711771637313758
+        ]
+       ],
+       "wrong_sentences": [
+        {
+         "sentence": "the pilot near the guard smiles",
+         "grammatical": true,
+         "predicted_grammatical": false
+        },
+        {
+         "sentence": "the sailor near the guards smiles",
+         "grammatical": true,
+         "predicted_grammatical": false
+        },
+        {
+         "sentence": "the sailors near the farmers smiles",
+         "grammatical": false,
+         "predicted_grammatical": true
+        }
+       ]
+      }
+     },
+     "checkpoint": {
+      "path": "seed-0-local_centered.npz",
+      "sha256": "b6c1f658e864a11c02695b857fcdee0a954d1086bff40d1850eb332b07e5e3a7"
+     },
+     "wall_seconds": 29.628447999999935
+    },
+    {
+     "arm": "exact_implicit",
+     "work": {
+      "solve_seconds": 8.376556799988975,
+      "solve_calls": 802,
+      "settling_steps": 55232,
+      "row_steps": 1326848,
+      "maximum_residual": 9.983214255271378e-11
+     },
+     "updates": 800,
+     "independent_parameters": 159,
+     "status": "complete",
+     "maximum_free_row_mass": 1.5,
+     "free_contraction_bound": 0.875,
+     "detuned_contraction_bound": 0.89375,
+     "initial": {
+      "train": {
+       "cross_entropy": 0.7077496873160841,
+       "accuracy": 0.4583333333333333,
+       "predictions": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+       ],
+       "probabilities": [
+        [
+         0.6011080844447912,
+         0.39889191555520886
+        ],
+        [
+         0.46089451927913216,
+         0.5391054807208677
+        ],
+        [
+         0.620628943728648,
+         0.379371056271352
+        ],
+        [
+         0.47515545690820166,
+         0.5248445430917984
+        ],
+        [
+         0.5572709967152959,
+         0.44272900328470416
+        ],
+        [
+         0.40806578208374533,
+         0.5919342179162547
+        ],
+        [
+         0.5170183459621343,
+         0.48298165403786586
+        ],
+        [
+         0.37992042594569725,
+         0.6200795740543028
+        ],
+        [
+         0.5215054726201188,
+         0.4784945273798812
+        ],
+        [
+         0.38063551951120556,
+         0.6193644804887944
+        ],
+        [
+         0.493036445218467,
+         0.506963554781533
+        ],
+        [
+         0.3463389474075155,
+         0.6536610525924844
+        ],
+        [
+         0.5860090663531183,
+         0.4139909336468817
+        ],
+        [
+         0.44719502380970494,
+         0.5528049761902951
+        ],
+        [
+         0.6079337116775854,
+         0.3920662883224146
+        ],
+        [
+         0.46904384227744644,
+         0.5309561577225536
+        ],
+        [
+         0.5505059398197013,
+         0.44949406018029875
+        ],
+        [
+         0.4072508522053343,
+         0.5927491477946656
+        ],
+        [
+         0.5659805010794381,
+         0.43401949892056185
+        ],
+        [
+         0.4267078812139809,
+         0.5732921187860192
+        ],
+        [
+         0.5548300856135728,
+         0.44516991438642717
+        ],
+        [
+         0.42422198630675234,
+         0.5757780136932477
+        ],
+        [
+         0.5859196633313581,
+         0.41408033666864175
+        ],
+        [
+         0.4448825484428881,
+         0.5551174515571119
+        ]
+       ]
+      },
+      "heldout": {
+       "cross_entropy": 0.7018449429026281,
+       "accuracy": 0.5,
+       "predictions": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+       ],
+       "probabilities": [
+        [
+         0.6032815637037248,
+         0.3967184362962751
+        ],
+        [
+         0.4592655932729646,
+         0.5407344067270354
+        ],
+        [
+         0.5547627768871338,
+         0.4452372231128662
+        ],
+        [
+         0.4033139746189604,
+         0.5966860253810397
+        ],
+        [
+         0.5809517798644216,
+         0.4190482201355785
+        ],
+        [
+         0.4410032801588599,
+         0.55899671984114
+        ],
+        [
+         0.5284225999948892,
+         0.4715774000051107
+        ],
+        [
+         0.3813368687654248,
+         0.6186631312345752
+        ]
+       ],
+       "wrong_sentences": [
+        {
+         "sentence": "the pilot near the guard smiles",
+         "grammatical": true,
+         "predicted_grammatical": false
+        },
+        {
+         "sentence": "the pilot near the guard smile",
+         "grammatical": false,
+         "predicted_grammatical": true
+        },
+        {
+         "sentence": "the sailor near the guards smiles",
+         "grammatical": true,
+         "predicted_grammatical": false
+        },
+        {
+         "sentence": "the sailor near the guards smile",
+         "grammatical": false,
+         "predicted_grammatical": true
+        }
+       ]
+      }
+     },
+     "final": {
+      "train": {
+       "cross_entropy": 0.5018723226051949,
+       "accuracy": 0.9166666666666666,
+       "predictions": [
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+       ],
+       "probabilities": [
+        [
+         0.5747342695219548,
+         0.4252657304780452
+        ],
+        [
+         0.5700978007744611,
+         0.42990219922553874
+        ],
+        [
+         0.47393257903659464,
+         0.5260674209634052
+        ],
+        [
+         0.6467626318523504,
+         0.35323736814764956
+        ],
+        [
+         0.4629432662464463,
+         0.5370567337535537
+        ],
+        [
+         0.6505822661227003,
+         0.34941773387729963
+        ],
+        [
+         0.5931544525749622,
+         0.4068455474250377
+        ],
+        [
+         0.32502735202743754,
+         0.6749726479725625
+        ],
+        [
+         0.6179262697501178,
+         0.38207373024988217
+        ],
+        [
+         0.28010651773251044,
+         0.7198934822674895
+        ],
+        [
+         0.5453272927054236,
+         0.45467270729457654
+        ],
+        [
+         0.40750471349085976,
+         0.5924952865091402
+        ],
+        [
+         0.5071522695323031,
+         0.492847730467697
+        ],
+        [
+         0.6945475352928909,
+         0.3054524647071091
+        ],
+        [
+         0.39523935308140357,
+         0.6047606469185964
+        ],
+        [
+         0.6374635684689266,
+         0.3625364315310734
+        ],
+        [
+         0.3883644049621469,
+         0.611635595037853
+        ],
+        [
+         0.6614274611057127,
+         0.3385725388942872
+        ],
+        [
+         0.5658650882089344,
+         0.43413491179106567
+        ],
+        [
+         0.2625107048578423,
+         0.7374892951421578
+        ],
+        [
+         0.6149567952865221,
+         0.3850432047134779
+        ],
+        [
+         0.25435138970305887,
+         0.7456486102969411
+        ],
+        [
+         0.5407040239665395,
+         0.45929597603346045
+        ],
+        [
+         0.3587966828905438,
+         0.6412033171094562
+        ]
+       ]
+      },
+      "heldout": {
+       "cross_entropy": 0.5861398748664918,
+       "accuracy": 0.625,
+       "predictions": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1
+       ],
+       "probabilities": [
+        [
+         0.571274888562304,
+         0.42872511143769604
+        ],
+        [
+         0.640049360991781,
+         0.3599506390082189
+        ],
+        [
+         0.5748251196370391,
+         0.4251748803629609
+        ],
+        [
+         0.41662613647496544,
+         0.5833738635250346
+        ],
+        [
+         0.5073906744788654,
+         0.4926093255211345
+        ],
+        [
+         0.6124513962087965,
+         0.3875486037912035
+        ],
+        [
+         0.4936621080341808,
+         0.5063378919658191
+        ],
+        [
+         0.3290929651620409,
+         0.670907034837959
+        ]
+       ],
+       "wrong_sentences": [
+        {
+         "sentence": "the pilot near the guard smiles",
+         "grammatical": true,
+         "predicted_grammatical": false
+        },
+        {
+         "sentence": "the sailor near the guards smiles",
+         "grammatical": true,
+         "predicted_grammatical": false
+        },
+        {
+         "sentence": "the sailors near the farmers smiles",
+         "grammatical": false,
+         "predicted_grammatical": true
+        }
+       ]
+      }
+     },
+     "checkpoint": {
+      "path": "seed-0-exact_implicit.npz",
+      "sha256": "20e36a4f346b9147e50c2b976f7985aed0c2c8a7421940ad7f1b7987f0f0f38a"
+     },
+     "wall_seconds": 9.03603720000001
+    },
+    {
+     "arm": "frozen_no_nudge",
+     "work": {
+      "solve_seconds": 0.01848040000004403,
+      "solve_calls": 2,
+      "settling_steps": 128,
+      "row_steps": 4096,
+      "maximum_residual": 5.6343818499726694e-15
+     },
+     "updates": 0,
+     "independent_parameters": 159,
+     "status": "complete",
+     "maximum_free_row_mass": 1.0720092094438094,
+     "free_contraction_bound": 0.875,
+     "detuned_contraction_bound": 0.89375,
+     "initial": {
+      "train": {
+       "cross_entropy": 0.7077496873160841,
+       "accuracy": 0.4583333333333333,
+       "predictions": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+       ],
+       "probabilities": [
+        [
+         0.6011080844447912,
+         0.39889191555520886
+        ],
+        [
+         0.46089451927913216,
+         0.5391054807208677
+        ],
+        [
+         0.620628943728648,
+         0.379371056271352
+        ],
+        [
+         0.47515545690820166,
+         0.5248445430917984
+        ],
+        [
+         0.5572709967152959,
+         0.44272900328470416
+        ],
+        [
+         0.40806578208374533,
+         0.5919342179162547
+        ],
+        [
+         0.5170183459621343,
+         0.48298165403786586
+        ],
+        [
+         0.37992042594569725,
+         0.6200795740543028
+        ],
+        [
+         0.5215054726201188,
+         0.4784945273798812
+        ],
+        [
+         0.38063551951120556,
+         0.6193644804887944
+        ],
+        [
+         0.493036445218467,
+         0.506963554781533
+        ],
+        [
+         0.3463389474075155,
+         0.6536610525924844
+        ],
+        [
+         0.5860090663531183,
+         0.4139909336468817
+        ],
+        [
+         0.44719502380970494,
+         0.5528049761902951
+        ],
+        [
+         0.6079337116775854,
+         0.3920662883224146
+        ],
+        [
+         0.46904384227744644,
+         0.5309561577225536
+        ],
+        [
+         0.5505059398197013,
+         0.44949406018029875
+        ],
+        [
+         0.4072508522053343,
+         0.5927491477946656
+        ],
+        [
+         0.5659805010794381,
+         0.43401949892056185
+        ],
+        [
+         0.4267078812139809,
+         0.5732921187860192
+        ],
+        [
+         0.5548300856135728,
+         0.44516991438642717
+        ],
+        [
+         0.42422198630675234,
+         0.5757780136932477
+        ],
+        [
+         0.5859196633313581,
+         0.41408033666864175
+        ],
+        [
+         0.4448825484428881,
+         0.5551174515571119
+        ]
+       ]
+      },
+      "heldout": {
+       "cross_entropy": 0.7018449429026281,
+       "accuracy": 0.5,
+       "predictions": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+       ],
+       "probabilities": [
+        [
+         0.6032815637037248,
+         0.3967184362962751
+        ],
+        [
+         0.4592655932729646,
+         0.5407344067270354
+        ],
+        [
+         0.5547627768871338,
+         0.4452372231128662
+        ],
+        [
+         0.4033139746189604,
+         0.5966860253810397
+        ],
+        [
+         0.5809517798644216,
+         0.4190482201355785
+        ],
+        [
+         0.4410032801588599,
+         0.55899671984114
+        ],
+        [
+         0.5284225999948892,
+         0.4715774000051107
+        ],
+        [
+         0.3813368687654248,
+         0.6186631312345752
+        ]
+       ],
+       "wrong_sentences": [
+        {
+         "sentence": "the pilot near the guard smiles",
+         "grammatical": true,
+         "predicted_grammatical": false
+        },
+        {
+         "sentence": "the pilot near the guard smile",
+         "grammatical": false,
+         "predicted_grammatical": true
+        },
+        {
+         "sentence": "the sailor near the guards smiles",
+         "grammatical": true,
+         "predicted_grammatical": false
+        },
+        {
+         "sentence": "the sailor near the guards smile",
+         "grammatical": false,
+         "predicted_grammatical": true
+        }
+       ]
+      }
+     },
+     "final": {
+      "train": {
+       "cross_entropy": 0.7077496873160841,
+       "accuracy": 0.4583333333333333,
+       "predictions": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+       ],
+       "probabilities": [
+        [
+         0.6011080844447912,
+         0.39889191555520886
+        ],
+        [
+         0.46089451927913216,
+         0.5391054807208677
+        ],
+        [
+         0.620628943728648,
+         0.379371056271352
+        ],
+        [
+         0.47515545690820166,
+         0.5248445430917984
+        ],
+        [
+         0.5572709967152959,
+         0.44272900328470416
+        ],
+        [
+         0.40806578208374533,
+         0.5919342179162547
+        ],
+        [
+         0.5170183459621343,
+         0.48298165403786586
+        ],
+        [
+         0.37992042594569725,
+         0.6200795740543028
+        ],
+        [
+         0.5215054726201188,
+         0.4784945273798812
+        ],
+        [
+         0.38063551951120556,
+         0.6193644804887944
+        ],
+        [
+         0.493036445218467,
+         0.506963554781533
+        ],
+        [
+         0.3463389474075155,
+         0.6536610525924844
+        ],
+        [
+         0.5860090663531183,
+         0.4139909336468817
+        ],
+        [
+         0.44719502380970494,
+         0.5528049761902951
+        ],
+        [
+         0.6079337116775854,
+         0.3920662883224146
+        ],
+        [
+         0.46904384227744644,
+         0.5309561577225536
+        ],
+        [
+         0.5505059398197013,
+         0.44949406018029875
+        ],
+        [
+         0.4072508522053343,
+         0.5927491477946656
+        ],
+        [
+         0.5659805010794381,
+         0.43401949892056185
+        ],
+        [
+         0.4267078812139809,
+         0.5732921187860192
+        ],
+        [
+         0.5548300856135728,
+         0.44516991438642717
+        ],
+        [
+         0.42422198630675234,
+         0.5757780136932477
+        ],
+        [
+         0.5859196633313581,
+         0.41408033666864175
+        ],
+        [
+         0.4448825484428881,
+         0.5551174515571119
+        ]
+       ]
+      },
+      "heldout": {
+       "cross_entropy": 0.7018449429026281,
+       "accuracy": 0.5,
+       "predictions": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+       ],
+       "probabilities": [
+        [
+         0.6032815637037248,
+         0.3967184362962751
+        ],
+        [
+         0.4592655932729646,
+         0.5407344067270354
+        ],
+        [
+         0.5547627768871338,
+         0.4452372231128662
+        ],
+        [
+         0.4033139746189604,
+         0.5966860253810397
+        ],
+        [
+         0.5809517798644216,
+         0.4190482201355785
+        ],
+        [
+         0.4410032801588599,
+         0.55899671984114
+        ],
+        [
+         0.5284225999948892,
+         0.4715774000051107
+        ],
+        [
+         0.3813368687654248,
+         0.6186631312345752
+        ]
+       ],
+       "wrong_sentences": [
+        {
+         "sentence": "the pilot near the guard smiles",
+         "grammatical": true,
+         "predicted_grammatical": false
+        },
+        {
+         "sentence": "the pilot near the guard smile",
+         "grammatical": false,
+         "predicted_grammatical": true
+        },
+        {
+         "sentence": "the sailor near the guards smiles",
+         "grammatical": true,
+         "predicted_grammatical": false
+        },
+        {
+         "sentence": "the sailor near the guards smile",
+         "grammatical": false,
+         "predicted_grammatical": true
+        }
+       ]
+      }
+     },
+     "checkpoint": {
+      "path": "seed-0-frozen_no_nudge.npz",
+      "sha256": "02dbed2f89e1701aaf5e89a5dd369c1349c1e86bc4ae8c6f187618f671cc5694"
+     },
+     "wall_seconds": 0.023980999999821506
+    }
+   ],
+   "gradient_audit": {
+    "coordinates": [
+     {
+      "family": "source",
+      "coordinate": 0,
+      "finite_difference": 2.1559554141958866e-05,
+      "implicit": 2.1559554948279412e-05,
+      "absolute_error": 8.063205458137476e-13
+     },
+     {
+      "family": "source",
+      "coordinate": 72,
+      "finite_difference": 7.818165836948054e-05,
+      "implicit": 7.81816590426711e-05,
+      "absolute_error": 6.731905614551503e-13
+     },
+     {
+      "family": "source",
+      "coordinate": 141,
+      "finite_difference": 4.267412812009041e-05,
+      "implicit": 4.2674127939987575e-05,
+      "absolute_error": 1.8010283341736086e-13
+     },
+     {
+      "family": "reciprocal",
+      "coordinate": 144,
+      "finite_difference": 0.0016950896034040317,
+      "implicit": 0.0016950896054588013,
+      "absolute_error": 2.054769548953672e-12
+     },
+     {
+      "family": "reciprocal",
+      "coordinate": 157,
+      "finite_difference": -0.0017903832388865835,
+      "implicit": -0.00179038323927668,
+      "absolute_error": 3.90096592181588e-13
+     },
+     {
+      "family": "reciprocal",
+      "coordinate": 169,
+      "finite_difference": -0.0013766093404088406,
+      "implicit": -0.0013766093401632545,
+      "absolute_error": 2.4558610353664356e-13
+     },
+     {
+      "family": "bias",
+      "coordinate": 10,
+      "finite_difference": -8.578436294648383e-05,
+      "implicit": -8.578436286967618e-05,
+      "absolute_error": 7.680764661441297e-14
+     },
+     {
+      "family": "bias",
+      "coordinate": 17,
+      "finite_difference": -8.24227422424606e-05,
+      "implicit": -8.242274225568338e-05,
+      "absolute_error": 1.3222780617834495e-14
+     },
+     {
+      "family": "bias",
+      "coordinate": 23,
+      "finite_difference": 0.004281891578805652,
+      "implicit": 0.00428189158049292,
+      "absolute_error": 1.6872675132062476e-12
+     }
+    ],
+    "centered_comparison": [
+     {
+      "beta": 0.03,
+      "efficacy_max_error": 7.122413714743094e-05,
+      "bias_max_error": 1.943365368670038e-05
+     },
+     {
+      "beta": 0.015,
+      "efficacy_max_error": 1.7787491319528692e-05,
+      "bias_max_error": 4.859085910363312e-06
+     }
+    ],
+    "work": {
+     "solve_seconds": 0.08790599999929327,
+     "solve_calls": 23,
+     "settling_steps": 1472,
+     "row_steps": 35328,
+     "maximum_residual": 5.384581669432009e-15
+    }
+   }
   },
   {
    "seed": 1,
-   "arms": [],
-   "gradient_audit_failure": "Traceback (most recent call last):\n  File \"C:\\Users\\user\\SIR program\\third_party\\cadence-run\\benchmarks\\local_equilibrium\\run.py\", line 323, in main\n    result[\"gradient_audit\"] = gradient_audit(build(seed), x[~held], y[~held])\n                                              ^^^^^^^^^^^\n  File \"C:\\Users\\user\\SIR program\\third_party\\cadence-run\\benchmarks\\local_equilibrium\\run.py\", line 76, in build\n    cd.Brain(graph, model, efficacy=weights / model.gain, bias=bias),\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: Brain.__init__() takes 2 positional arguments but 3 were given\n"
+   "arms": [
+    {
+     "arm": "local_centered",
+     "work": {
+      "solve_seconds": 34.06392520001373,
+      "solve_calls": 2402,
+      "settling_steps": 164832,
+      "row_steps": 3957248,
+      "maximum_residual": 9.95466209463558e-11
+     },
+     "updates": 800,
+     "independent_parameters": 159,
+     "status": "complete",
+     "maximum_free_row_mass": 1.5,
+     "free_contraction_bound": 0.875,
+     "detuned_contraction_bound": 0.89375,
+     "initial": {
+      "train": {
+       "cross_entropy": 0.7096670639577957,
+       "accuracy": 0.4583333333333333,
+       "predictions": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+       ],
+       "probabilities": [
+        [
+         0.6766521001344997,
+         0.32334789986550017
+        ],
+        [
+         0.6265113062747332,
+         0.3734886937252669
+        ],
+        [
+         0.5263661008489072,
+         0.4736338991510928
+        ],
+        [
+         0.4621819462720928,
+         0.5378180537279071
+        ],
+        [
+         0.5074070188008131,
+         0.4925929811991869
+        ],
+        [
+         0.4442331308880474,
+         0.5557668691119525
+        ],
+        [
+         0.5903831230841651,
+         0.4096168769158349
+        ],
+        [
+         0.5273007347244956,
+         0.4726992652755046
+        ],
+        [
+         0.6331115587174911,
+         0.36688844128250886
+        ],
+        [
+         0.5823263296612496,
+         0.4176736703387504
+        ],
+        [
+         0.46149726888587067,
+         0.5385027311141294
+        ],
+        [
+         0.40154430123006346,
+         0.5984556987699364
+        ],
+        [
+         0.6079085998210887,
+         0.39209140017891136
+        ],
+        [
+         0.5501033997932665,
+         0.44989660020673344
+        ],
+        [
+         0.49339330465671416,
+         0.5066066953432858
+        ],
+        [
+         0.43566574914252715,
+         0.5643342508574728
+        ],
+        [
+         0.4773793355818545,
+         0.5226206644181454
+        ],
+        [
+         0.42077374113726157,
+         0.5792262588627385
+        ],
+        [
+         0.6182137005641076,
+         0.3817862994358924
+        ],
+        [
+         0.5594801086411808,
+         0.44051989135881925
+        ],
+        [
+         0.6507835734938638,
+         0.34921642650613616
+        ],
+        [
+         0.6085382744213191,
+         0.3914617255786809
+        ],
+        [
+         0.5046070524979943,
+         0.4953929475020057
+        ],
+        [
+         0.44687094569133834,
+         0.5531290543086618
+        ]
+       ]
+      },
+      "heldout": {
+       "cross_entropy": 0.7068611329049954,
+       "accuracy": 0.5,
+       "predictions": [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1
+       ],
+       "probabilities": [
+        [
+         0.6330616820494117,
+         0.3669383179505882
+        ],
+        [
+         0.574358318989541,
+         0.425641681010459
+        ],
+        [
+         0.4774946584828703,
+         0.5225053415171298
+        ],
+        [
+         0.41539392388509133,
+         0.5846060761149087
+        ],
+        [
+         0.6442816277080446,
+         0.35571837229195535
+        ],
+        [
+         0.6006132997794015,
+         0.39938670022059863
+        ],
+        [
+         0.4865413015169994,
+         0.5134586984830006
+        ],
+        [
+         0.42762045364063256,
+         0.5723795463593673
+        ]
+       ],
+       "wrong_sentences": [
+        {
+         "sentence": "the pilot near the guard smiles",
+         "grammatical": true,
+         "predicted_grammatical": false
+        },
+        {
+         "sentence": "the pilots near the farmer smiles",
+         "grammatical": false,
+         "predicted_grammatical": true
+        },
+        {
+         "sentence": "the sailor near the guards smiles",
+         "grammatical": true,
+         "predicted_grammatical": false
+        },
+        {
+         "sentence": "the sailors near the farmers smiles",
+         "grammatical": false,
+         "predicted_grammatical": true
+        }
+       ]
+      }
+     },
+     "final": {
+      "train": {
+       "cross_entropy": 0.42810623724514074,
+       "accuracy": 0.9166666666666666,
+       "predictions": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1
+       ],
+       "probabilities": [
+        [
+         0.4507217612824495,
+         0.5492782387175505
+        ],
+        [
+         0.6788823770325416,
+         0.32111762296745827
+        ],
+        [
+         0.33495968536014964,
+         0.6650403146398504
+        ],
+        [
+         0.7715813832005103,
+         0.22841861679948974
+        ],
+        [
+         0.34490139724478575,
+         0.6550986027552141
+        ],
+        [
+         0.7620450185764677,
+         0.23795498142353225
+        ],
+        [
+         0.5869250409930814,
+         0.41307495900691865
+        ],
+        [
+         0.29302653320984906,
+         0.7069734667901509
+        ],
+        [
+         0.6456748565092983,
+         0.3543251434907017
+        ],
+        [
+         0.3373630555908081,
+         0.662636944409192
+        ],
+        [
+         0.48427035313286415,
+         0.5157296468671358
+        ],
+        [
+         0.3115005324707334,
+         0.6884994675292666
+        ],
+        [
+         0.388351215215835,
+         0.6116487847841651
+        ],
+        [
+         0.6708783757183319,
+         0.32912162428166813
+        ],
+        [
+         0.33502506870095156,
+         0.6649749312990484
+        ],
+        [
+         0.7838741855951933,
+         0.2161258144048067
+        ],
+        [
+         0.34546451066456074,
+         0.6545354893354394
+        ],
+        [
+         0.7755313101800065,
+         0.2244686898199935
+        ],
+        [
+         0.5895853444145638,
+         0.41041465558543627
+        ],
+        [
+         0.30096668595817216,
+         0.6990333140418278
+        ],
+        [
+         0.6434780899386936,
+         0.3565219100613064
+        ],
+        [
+         0.34106045004291097,
+         0.658939549957089
+        ],
+        [
+         0.46991027681602815,
+         0.5300897231839719
+        ],
+        [
+         0.3156470589438204,
+         0.6843529410561795
+        ]
+       ]
+      },
+      "heldout": {
+       "cross_entropy": 0.5131677031291748,
+       "accuracy": 0.75,
+       "predictions": [
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1
+       ],
+       "probabilities": [
+        [
+         0.395365267197021,
+         0.604634732802979
+        ],
+        [
+         0.6634871722310571,
+         0.3365128277689429
+        ],
+        [
+         0.47227242010362686,
+         0.5277275798963731
+        ],
+        [
+         0.30649157736093013,
+         0.6935084226390699
+        ],
+        [
+         0.4382718318493476,
+         0.5617281681506525
+        ],
+        [
+         0.6821065578099739,
+         0.31789344219002624
+        ],
+        [
+         0.47934854183177145,
+         0.5206514581682286
+        ],
+        [
+         0.31691774741350376,
+         0.6830822525864962
+        ]
+       ],
+       "wrong_sentences": [
+        {
+         "sentence": "the pilots near the farmer smiles",
+         "grammatical": false,
+         "predicted_grammatical": true
+        },
+        {
+         "sentence": "the sailors near the farmers smiles",
+         "grammatical": false,
+         "predicted_grammatical": true
+        }
+       ]
+      }
+     },
+     "checkpoint": {
+      "path": "seed-1-local_centered.npz",
+      "sha256": "53182153f4ba800d2178edf4522631697d575e696f2fa01f3c648609a8e3cfb1"
+     },
+     "wall_seconds": 34.66986009999982
+    },
+    {
+     "arm": "exact_implicit",
+     "work": {
+      "solve_seconds": 8.720272900005057,
+      "solve_calls": 802,
+      "settling_steps": 62464,
+      "row_steps": 1500416,
+      "maximum_residual": 9.968187386633076e-11
+     },
+     "updates": 800,
+     "independent_parameters": 159,
+     "status": "complete",
+     "maximum_free_row_mass": 1.5,
+     "free_contraction_bound": 0.875,
+     "detuned_contraction_bound": 0.89375,
+     "initial": {
+      "train": {
+       "cross_entropy": 0.7096670639577957,
+       "accuracy": 0.4583333333333333,
+       "predictions": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+       ],
+       "probabilities": [
+        [
+         0.6766521001344997,
+         0.32334789986550017
+        ],
+        [
+         0.6265113062747332,
+         0.3734886937252669
+        ],
+        [
+         0.5263661008489072,
+         0.4736338991510928
+        ],
+        [
+         0.4621819462720928,
+         0.5378180537279071
+        ],
+        [
+         0.5074070188008131,
+         0.4925929811991869
+        ],
+        [
+         0.4442331308880474,
+         0.5557668691119525
+        ],
+        [
+         0.5903831230841651,
+         0.4096168769158349
+        ],
+        [
+         0.5273007347244956,
+         0.4726992652755046
+        ],
+        [
+         0.6331115587174911,
+         0.36688844128250886
+        ],
+        [
+         0.5823263296612496,
+         0.4176736703387504
+        ],
+        [
+         0.46149726888587067,
+         0.5385027311141294
+        ],
+        [
+         0.40154430123006346,
+         0.5984556987699364
+        ],
+        [
+         0.6079085998210887,
+         0.39209140017891136
+        ],
+        [
+         0.5501033997932665,
+         0.44989660020673344
+        ],
+        [
+         0.49339330465671416,
+         0.5066066953432858
+        ],
+        [
+         0.43566574914252715,
+         0.5643342508574728
+        ],
+        [
+         0.4773793355818545,
+         0.5226206644181454
+        ],
+        [
+         0.42077374113726157,
+         0.5792262588627385
+        ],
+        [
+         0.6182137005641076,
+         0.3817862994358924
+        ],
+        [
+         0.5594801086411808,
+         0.44051989135881925
+        ],
+        [
+         0.6507835734938638,
+         0.34921642650613616
+        ],
+        [
+         0.6085382744213191,
+         0.3914617255786809
+        ],
+        [
+         0.5046070524979943,
+         0.4953929475020057
+        ],
+        [
+         0.44687094569133834,
+         0.5531290543086618
+        ]
+       ]
+      },
+      "heldout": {
+       "cross_entropy": 0.7068611329049954,
+       "accuracy": 0.5,
+       "predictions": [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1
+       ],
+       "probabilities": [
+        [
+         0.6330616820494117,
+         0.3669383179505882
+        ],
+        [
+         0.574358318989541,
+         0.425641681010459
+        ],
+        [
+         0.4774946584828703,
+         0.5225053415171298
+        ],
+        [
+         0.41539392388509133,
+         0.5846060761149087
+        ],
+        [
+         0.6442816277080446,
+         0.35571837229195535
+        ],
+        [
+         0.6006132997794015,
+         0.39938670022059863
+        ],
+        [
+         0.4865413015169994,
+         0.5134586984830006
+        ],
+        [
+         0.42762045364063256,
+         0.5723795463593673
+        ]
+       ],
+       "wrong_sentences": [
+        {
+         "sentence": "the pilot near the guard smiles",
+         "grammatical": true,
+         "predicted_grammatical": false
+        },
+        {
+         "sentence": "the pilots near the farmer smiles",
+         "grammatical": false,
+         "predicted_grammatical": true
+        },
+        {
+         "sentence": "the sailor near the guards smiles",
+         "grammatical": true,
+         "predicted_grammatical": false
+        },
+        {
+         "sentence": "the sailors near the farmers smiles",
+         "grammatical": false,
+         "predicted_grammatical": true
+        }
+       ]
+      }
+     },
+     "final": {
+      "train": {
+       "cross_entropy": 0.4283199996629989,
+       "accuracy": 0.9166666666666666,
+       "predictions": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1
+       ],
+       "probabilities": [
+        [
+         0.45068157651078666,
+         0.5493184234892133
+        ],
+        [
+         0.6785341566535059,
+         0.32146584334649403
+        ],
+        [
+         0.335165467333092,
+         0.664834532666908
+        ],
+        [
+         0.7714332468668963,
+         0.2285667531331038
+        ],
+        [
+         0.34510216083282136,
+         0.6548978391671786
+        ],
+        [
+         0.7619036932643082,
+         0.2380963067356919
+        ],
+        [
+         0.5868890622009239,
+         0.41311093779907604
+        ],
+        [
+         0.29317635668166364,
+         0.7068236433183362
+        ],
+        [
+         0.6456261223211751,
+         0.35437387767882483
+        ],
+        [
+         0.3375258693935289,
+         0.662474130606471
+        ],
+        [
+         0.4843707227210782,
+         0.5156292772789218
+        ],
+        [
+         0.31191089656308507,
+         0.688089103436915
+        ],
+        [
+         0.3883372652474797,
+         0.6116627347525202
+        ],
+        [
+         0.6704186296294435,
+         0.32958137037055657
+        ],
+        [
+         0.335218618278115,
+         0.6647813817218851
+        ],
+        [
+         0.7837022788440864,
+         0.21629772115591356
+        ],
+        [
+         0.34564486548075113,
+         0.654355134519249
+        ],
+        [
+         0.7753717000407112,
+         0.22462829995928887
+        ],
+        [
+         0.5895401432462223,
+         0.41045985675377783
+        ],
+        [
+         0.30114111596385473,
+         0.6988588840361453
+        ],
+        [
+         0.6434373948852771,
+         0.35656260511472293
+        ],
+        [
+         0.3412564667549919,
+         0.6587435332450081
+        ],
+        [
+         0.47002330687109917,
+         0.5299766931289008
+        ],
+        [
+         0.31606605827134804,
+         0.683933941728652
+        ]
+       ]
+      },
+      "heldout": {
+       "cross_entropy": 0.5134048826558029,
+       "accuracy": 0.75,
+       "predictions": [
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1
+       ],
+       "probabilities": [
+        [
+         0.3953434966105688,
+         0.6046565033894312
+        ],
+        [
+         0.663065267155006,
+         0.33693473284499403
+        ],
+        [
+         0.47237647283304246,
+         0.5276235271669575
+        ],
+        [
+         0.30687716746170474,
+         0.6931228325382951
+        ],
+        [
+         0.4382503157170362,
+         0.5617496842829637
+        ],
+        [
+         0.6817110494780415,
+         0.3182889505219585
+        ],
+        [
+         0.47946219943067014,
+         0.5205378005693299
+        ],
+        [
+         0.3173663003515024,
+         0.6826336996484976
+        ]
+       ],
+       "wrong_sentences": [
+        {
+         "sentence": "the pilots near the farmer smiles",
+         "grammatical": false,
+         "predicted_grammatical": true
+        },
+        {
+         "sentence": "the sailors near the farmers smiles",
+         "grammatical": false,
+         "predicted_grammatical": true
+        }
+       ]
+      }
+     },
+     "checkpoint": {
+      "path": "seed-1-exact_implicit.npz",
+      "sha256": "8486aa8f895db0b9eb2b2e0516dfd55cb47bd1715c1f5fc4331c8f1461ae101a"
+     },
+     "wall_seconds": 9.333775199999764
+    },
+    {
+     "arm": "frozen_no_nudge",
+     "work": {
+      "solve_seconds": 0.01743739999983518,
+      "solve_calls": 2,
+      "settling_steps": 128,
+      "row_steps": 4096,
+      "maximum_residual": 3.855249453010856e-14
+     },
+     "updates": 0,
+     "independent_parameters": 159,
+     "status": "complete",
+     "maximum_free_row_mass": 1.4258621941420644,
+     "free_contraction_bound": 0.875,
+     "detuned_contraction_bound": 0.89375,
+     "initial": {
+      "train": {
+       "cross_entropy": 0.7096670639577957,
+       "accuracy": 0.4583333333333333,
+       "predictions": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+       ],
+       "probabilities": [
+        [
+         0.6766521001344997,
+         0.32334789986550017
+        ],
+        [
+         0.6265113062747332,
+         0.3734886937252669
+        ],
+        [
+         0.5263661008489072,
+         0.4736338991510928
+        ],
+        [
+         0.4621819462720928,
+         0.5378180537279071
+        ],
+        [
+         0.5074070188008131,
+         0.4925929811991869
+        ],
+        [
+         0.4442331308880474,
+         0.5557668691119525
+        ],
+        [
+         0.5903831230841651,
+         0.4096168769158349
+        ],
+        [
+         0.5273007347244956,
+         0.4726992652755046
+        ],
+        [
+         0.6331115587174911,
+         0.36688844128250886
+        ],
+        [
+         0.5823263296612496,
+         0.4176736703387504
+        ],
+        [
+         0.46149726888587067,
+         0.5385027311141294
+        ],
+        [
+         0.40154430123006346,
+         0.5984556987699364
+        ],
+        [
+         0.6079085998210887,
+         0.39209140017891136
+        ],
+        [
+         0.5501033997932665,
+         0.44989660020673344
+        ],
+        [
+         0.49339330465671416,
+         0.5066066953432858
+        ],
+        [
+         0.43566574914252715,
+         0.5643342508574728
+        ],
+        [
+         0.4773793355818545,
+         0.5226206644181454
+        ],
+        [
+         0.42077374113726157,
+         0.5792262588627385
+        ],
+        [
+         0.6182137005641076,
+         0.3817862994358924
+        ],
+        [
+         0.5594801086411808,
+         0.44051989135881925
+        ],
+        [
+         0.6507835734938638,
+         0.34921642650613616
+        ],
+        [
+         0.6085382744213191,
+         0.3914617255786809
+        ],
+        [
+         0.5046070524979943,
+         0.4953929475020057
+        ],
+        [
+         0.44687094569133834,
+         0.5531290543086618
+        ]
+       ]
+      },
+      "heldout": {
+       "cross_entropy": 0.7068611329049954,
+       "accuracy": 0.5,
+       "predictions": [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1
+       ],
+       "probabilities": [
+        [
+         0.6330616820494117,
+         0.3669383179505882
+        ],
+        [
+         0.574358318989541,
+         0.425641681010459
+        ],
+        [
+         0.4774946584828703,
+         0.5225053415171298
+        ],
+        [
+         0.41539392388509133,
+         0.5846060761149087
+        ],
+        [
+         0.6442816277080446,
+         0.35571837229195535
+        ],
+        [
+         0.6006132997794015,
+         0.39938670022059863
+        ],
+        [
+         0.4865413015169994,
+         0.5134586984830006
+        ],
+        [
+         0.42762045364063256,
+         0.5723795463593673
+        ]
+       ],
+       "wrong_sentences": [
+        {
+         "sentence": "the pilot near the guard smiles",
+         "grammatical": true,
+         "predicted_grammatical": false
+        },
+        {
+         "sentence": "the pilots near the farmer smiles",
+         "grammatical": false,
+         "predicted_grammatical": true
+        },
+        {
+         "sentence": "the sailor near the guards smiles",
+         "grammatical": true,
+         "predicted_grammatical": false
+        },
+        {
+         "sentence": "the sailors near the farmers smiles",
+         "grammatical": false,
+         "predicted_grammatical": true
+        }
+       ]
+      }
+     },
+     "final": {
+      "train": {
+       "cross_entropy": 0.7096670639577957,
+       "accuracy": 0.4583333333333333,
+       "predictions": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+       ],
+       "probabilities": [
+        [
+         0.6766521001344997,
+         0.32334789986550017
+        ],
+        [
+         0.6265113062747332,
+         0.3734886937252669
+        ],
+        [
+         0.5263661008489072,
+         0.4736338991510928
+        ],
+        [
+         0.4621819462720928,
+         0.5378180537279071
+        ],
+        [
+         0.5074070188008131,
+         0.4925929811991869
+        ],
+        [
+         0.4442331308880474,
+         0.5557668691119525
+        ],
+        [
+         0.5903831230841651,
+         0.4096168769158349
+        ],
+        [
+         0.5273007347244956,
+         0.4726992652755046
+        ],
+        [
+         0.6331115587174911,
+         0.36688844128250886
+        ],
+        [
+         0.5823263296612496,
+         0.4176736703387504
+        ],
+        [
+         0.46149726888587067,
+         0.5385027311141294
+        ],
+        [
+         0.40154430123006346,
+         0.5984556987699364
+        ],
+        [
+         0.6079085998210887,
+         0.39209140017891136
+        ],
+        [
+         0.5501033997932665,
+         0.44989660020673344
+        ],
+        [
+         0.49339330465671416,
+         0.5066066953432858
+        ],
+        [
+         0.43566574914252715,
+         0.5643342508574728
+        ],
+        [
+         0.4773793355818545,
+         0.5226206644181454
+        ],
+        [
+         0.42077374113726157,
+         0.5792262588627385
+        ],
+        [
+         0.6182137005641076,
+         0.3817862994358924
+        ],
+        [
+         0.5594801086411808,
+         0.44051989135881925
+        ],
+        [
+         0.6507835734938638,
+         0.34921642650613616
+        ],
+        [
+         0.6085382744213191,
+         0.3914617255786809
+        ],
+        [
+         0.5046070524979943,
+         0.4953929475020057
+        ],
+        [
+         0.44687094569133834,
+         0.5531290543086618
+        ]
+       ]
+      },
+      "heldout": {
+       "cross_entropy": 0.7068611329049954,
+       "accuracy": 0.5,
+       "predictions": [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1
+       ],
+       "probabilities": [
+        [
+         0.6330616820494117,
+         0.3669383179505882
+        ],
+        [
+         0.574358318989541,
+         0.425641681010459
+        ],
+        [
+         0.4774946584828703,
+         0.5225053415171298
+        ],
+        [
+         0.41539392388509133,
+         0.5846060761149087
+        ],
+        [
+         0.6442816277080446,
+         0.35571837229195535
+        ],
+        [
+         0.6006132997794015,
+         0.39938670022059863
+        ],
+        [
+         0.4865413015169994,
+         0.5134586984830006
+        ],
+        [
+         0.42762045364063256,
+         0.5723795463593673
+        ]
+       ],
+       "wrong_sentences": [
+        {
+         "sentence": "the pilot near the guard smiles",
+         "grammatical": true,
+         "predicted_grammatical": false
+        },
+        {
+         "sentence": "the pilots near the farmer smiles",
+         "grammatical": false,
+         "predicted_grammatical": true
+        },
+        {
+         "sentence": "the sailor near the guards smiles",
+         "grammatical": true,
+         "predicted_grammatical": false
+        },
+        {
+         "sentence": "the sailors near the farmers smiles",
+         "grammatical": false,
+         "predicted_grammatical": true
+        }
+       ]
+      }
+     },
+     "checkpoint": {
+      "path": "seed-1-frozen_no_nudge.npz",
+      "sha256": "3eca653b214670b9654b60c7059a981eafc7819ce4f712900d08eeebc4739dfe"
+     },
+     "wall_seconds": 0.022797799999807467
+    }
+   ],
+   "gradient_audit": {
+    "coordinates": [
+     {
+      "family": "source",
+      "coordinate": 0,
+      "finite_difference": 0.0001774054569914085,
+      "implicit": 0.00017740545924746067,
+      "absolute_error": 2.2560521701665837e-12
+     },
+     {
+      "family": "source",
+      "coordinate": 72,
+      "finite_difference": -3.1120575560983355e-05,
+      "implicit": -3.112057483557274e-05,
+      "absolute_error": 7.254106169918284e-13
+     },
+     {
+      "family": "source",
+      "coordinate": 141,
+      "finite_difference": 1.7985697653433164e-05,
+      "implicit": 1.7985697819134004e-05,
+      "absolute_error": 1.6570084063541324e-13
+     },
+     {
+      "family": "reciprocal",
+      "coordinate": 144,
+      "finite_difference": 0.0011876035529989615,
+      "implicit": 0.0011876035524782786,
+      "absolute_error": 5.206828891657356e-13
+     },
+     {
+      "family": "reciprocal",
+      "coordinate": 157,
+      "finite_difference": -0.001116440548343256,
+      "implicit": -0.0011164405501036395,
+      "absolute_error": 1.760383505633456e-12
+     },
+     {
+      "family": "reciprocal",
+      "coordinate": 169,
+      "finite_difference": -0.0015815630319271354,
+      "implicit": -0.0015815630317411928,
+      "absolute_error": 1.8594262414517448e-13
+     },
+     {
+      "family": "bias",
+      "coordinate": 10,
+      "finite_difference": 0.0015875356418337814,
+      "implicit": 0.0015875356433877913,
+      "absolute_error": 1.5540099589095302e-12
+     },
+     {
+      "family": "bias",
+      "coordinate": 17,
+      "finite_difference": 0.0015725134722144316,
+      "implicit": 0.0015725134706187141,
+      "absolute_error": 1.5957174817615716e-12
+     },
+     {
+      "family": "bias",
+      "coordinate": 23,
+      "finite_difference": -0.01677930002441652,
+      "implicit": -0.0167793000250536,
+      "absolute_error": 6.370771965524824e-13
+     }
+    ],
+    "centered_comparison": [
+     {
+      "beta": 0.03,
+      "efficacy_max_error": 7.218180706215771e-05,
+      "bias_max_error": 4.471191410317099e-06
+     },
+     {
+      "beta": 0.015,
+      "efficacy_max_error": 1.8027278732918577e-05,
+      "bias_max_error": 1.0799085002691222e-06
+     }
+    ],
+    "work": {
+     "solve_seconds": 0.2893675999989682,
+     "solve_calls": 23,
+     "settling_steps": 1472,
+     "row_steps": 35328,
+     "maximum_residual": 3.450018049022674e-14
+    }
+   }
   },
   {
    "seed": 2,
-   "arms": [],
-   "gradient_audit_failure": "Traceback (most recent call last):\n  File \"C:\\Users\\user\\SIR program\\third_party\\cadence-run\\benchmarks\\local_equilibrium\\run.py\", line 323, in main\n    result[\"gradient_audit\"] = gradient_audit(build(seed), x[~held], y[~held])\n                                              ^^^^^^^^^^^\n  File \"C:\\Users\\user\\SIR program\\third_party\\cadence-run\\benchmarks\\local_equilibrium\\run.py\", line 76, in build\n    cd.Brain(graph, model, efficacy=weights / model.gain, bias=bias),\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: Brain.__init__() takes 2 positional arguments but 3 were given\n"
+   "arms": [
+    {
+     "arm": "local_centered",
+     "work": {
+      "solve_seconds": 29.209060099994076,
+      "solve_calls": 2402,
+      "settling_steps": 148832,
+      "row_steps": 3572992,
+      "maximum_residual": 9.921495222608989e-11
+     },
+     "updates": 800,
+     "independent_parameters": 159,
+     "status": "complete",
+     "maximum_free_row_mass": 1.5,
+     "free_contraction_bound": 0.875,
+     "detuned_contraction_bound": 0.89375,
+     "initial": {
+      "train": {
+       "cross_entropy": 0.6981900565881457,
+       "accuracy": 0.5,
+       "predictions": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "probabilities": [
+        [
+         0.430489085232035,
+         0.5695109147679649
+        ],
+        [
+         0.42500323533739043,
+         0.5749967646626096
+        ],
+        [
+         0.47352964369893313,
+         0.5264703563010669
+        ],
+        [
+         0.46546832856294534,
+         0.5345316714370547
+        ],
+        [
+         0.499153965146745,
+         0.5008460348532551
+        ],
+        [
+         0.49685913837548945,
+         0.5031408616245105
+        ],
+        [
+         0.47306755257415656,
+         0.5269324474258434
+        ],
+        [
+         0.46476282666533664,
+         0.5352371733346634
+        ],
+        [
+         0.4470601159375819,
+         0.5529398840624181
+        ],
+        [
+         0.4531461809261671,
+         0.5468538190738329
+        ],
+        [
+         0.5194919349403813,
+         0.48050806505961874
+        ],
+        [
+         0.5254200399902466,
+         0.4745799600097535
+        ],
+        [
+         0.4960191898360356,
+         0.5039808101639645
+        ],
+        [
+         0.4885125228926662,
+         0.5114874771073339
+        ],
+        [
+         0.5149271375235737,
+         0.4850728624764264
+        ],
+        [
+         0.5080422943308549,
+         0.49195770566914504
+        ],
+        [
+         0.5450298535858559,
+         0.4549701464141441
+        ],
+        [
+         0.5374541943878817,
+         0.4625458056121184
+        ],
+        [
+         0.546833735529215,
+         0.45316626447078495
+        ],
+        [
+         0.5426037897293928,
+         0.45739621027060706
+        ],
+        [
+         0.5237031513328056,
+         0.4762968486671944
+        ],
+        [
+         0.519770499000545,
+         0.480229500999455
+        ],
+        [
+         0.5658156621569217,
+         0.4341843378430783
+        ],
+        [
+         0.5560342856711668,
+         0.44396571432883325
+        ]
+       ]
+      },
+      "heldout": {
+       "cross_entropy": 0.700449206178863,
+       "accuracy": 0.5,
+       "predictions": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+       ],
+       "probabilities": [
+        [
+         0.4587781349734188,
+         0.5412218650265812
+        ],
+        [
+         0.44575735288656837,
+         0.5542426471134316
+        ],
+        [
+         0.49147947014814386,
+         0.5085205298518561
+        ],
+        [
+         0.4868680332966314,
+         0.5131319667033686
+        ],
+        [
+         0.4713438394000538,
+         0.5286561605999461
+        ],
+        [
+         0.4665363793590461,
+         0.5334636206409539
+        ],
+        [
+         0.5976580038703738,
+         0.4023419961296262
+        ],
+        [
+         0.5891622466575338,
+         0.41083775334246625
+        ]
+       ],
+       "wrong_sentences": [
+        {
+         "sentence": "the pilot near the guard smile",
+         "grammatical": false,
+         "predicted_grammatical": true
+        },
+        {
+         "sentence": "the pilots near the farmer smiles",
+         "grammatical": false,
+         "predicted_grammatical": true
+        },
+        {
+         "sentence": "the sailor near the guards smile",
+         "grammatical": false,
+         "predicted_grammatical": true
+        },
+        {
+         "sentence": "the sailors near the farmers smile",
+         "grammatical": true,
+         "predicted_grammatical": false
+        }
+       ]
+      }
+     },
+     "final": {
+      "train": {
+       "cross_entropy": 0.6027703387092956,
+       "accuracy": 0.875,
+       "predictions": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1
+       ],
+       "probabilities": [
+        [
+         0.4675368364099397,
+         0.5324631635900602
+        ],
+        [
+         0.5413000730184258,
+         0.45869992698157425
+        ],
+        [
+         0.4746263712555709,
+         0.525373628744429
+        ],
+        [
+         0.6413879164156162,
+         0.3586120835843838
+        ],
+        [
+         0.4417786549068764,
+         0.5582213450931235
+        ],
+        [
+         0.6691154875423143,
+         0.33088451245768574
+        ],
+        [
+         0.5087388372399753,
+         0.4912611627600247
+        ],
+        [
+         0.472887530988118,
+         0.5271124690118821
+        ],
+        [
+         0.5382781732044806,
+         0.4617218267955195
+        ],
+        [
+         0.40258640982378835,
+         0.5974135901762118
+        ],
+        [
+         0.4769341563801379,
+         0.5230658436198621
+        ],
+        [
+         0.4989862123206616,
+         0.5010137876793384
+        ],
+        [
+         0.4736092052543824,
+         0.5263907947456176
+        ],
+        [
+         0.5844393867669854,
+         0.41556061323301463
+        ],
+        [
+         0.49581370863257035,
+         0.5041862913674297
+        ],
+        [
+         0.6018074080913003,
+         0.39819259190869966
+        ],
+        [
+         0.4476025419030149,
+         0.5523974580969852
+        ],
+        [
+         0.636448189923178,
+         0.3635518100768219
+        ],
+        [
+         0.46288403257166794,
+         0.537115967428332
+        ],
+        [
+         0.4260192964577781,
+         0.573980703542222
+        ],
+        [
+         0.5078147209290756,
+         0.49218527907092435
+        ],
+        [
+         0.40000880069617467,
+         0.5999911993038253
+        ],
+        [
+         0.4343321709180575,
+         0.5656678290819425
+        ],
+        [
+         0.3953292635490193,
+         0.6046707364509807
+        ]
+       ]
+      },
+      "heldout": {
+       "cross_entropy": 0.6491276708216772,
+       "accuracy": 0.625,
+       "predictions": [
+        1,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1
+       ],
+       "probabilities": [
+        [
+         0.43554543202595514,
+         0.5644545679740449
+        ],
+        [
+         0.6173109542143747,
+         0.3826890457856253
+        ],
+        [
+         0.49865087758506993,
+         0.50134912241493
+        ],
+        [
+         0.47076116132781354,
+         0.5292388386721865
+        ],
+        [
+         0.5112980671914984,
+         0.4887019328085016
+        ],
+        [
+         0.5304638941582213,
+         0.46953610584177874
+        ],
+        [
+         0.43247544895866846,
+         0.5675245510413316
+        ],
+        [
+         0.4611636805651124,
+         0.5388363194348876
+        ]
+       ],
+       "wrong_sentences": [
+        {
+         "sentence": "the pilots near the farmer smiles",
+         "grammatical": false,
+         "predicted_grammatical": true
+        },
+        {
+         "sentence": "the sailor near the guards smiles",
+         "grammatical": true,
+         "predicted_grammatical": false
+        },
+        {
+         "sentence": "the sailors near the farmers smiles",
+         "grammatical": false,
+         "predicted_grammatical": true
+        }
+       ]
+      }
+     },
+     "checkpoint": {
+      "path": "seed-2-local_centered.npz",
+      "sha256": "668ac54844092240c9498a6f0d0c810d8f3f205073ca0ff198a1653c32d8ad09"
+     },
+     "wall_seconds": 29.775759800000287
+    },
+    {
+     "arm": "exact_implicit",
+     "work": {
+      "solve_seconds": 7.253891500000009,
+      "solve_calls": 802,
+      "settling_steps": 51328,
+      "row_steps": 1232896,
+      "maximum_residual": 6.691133758174317e-12
+     },
+     "updates": 800,
+     "independent_parameters": 159,
+     "status": "complete",
+     "maximum_free_row_mass": 1.5,
+     "free_contraction_bound": 0.875,
+     "detuned_contraction_bound": 0.89375,
+     "initial": {
+      "train": {
+       "cross_entropy": 0.6981900565881457,
+       "accuracy": 0.5,
+       "predictions": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "probabilities": [
+        [
+         0.430489085232035,
+         0.5695109147679649
+        ],
+        [
+         0.42500323533739043,
+         0.5749967646626096
+        ],
+        [
+         0.47352964369893313,
+         0.5264703563010669
+        ],
+        [
+         0.46546832856294534,
+         0.5345316714370547
+        ],
+        [
+         0.499153965146745,
+         0.5008460348532551
+        ],
+        [
+         0.49685913837548945,
+         0.5031408616245105
+        ],
+        [
+         0.47306755257415656,
+         0.5269324474258434
+        ],
+        [
+         0.46476282666533664,
+         0.5352371733346634
+        ],
+        [
+         0.4470601159375819,
+         0.5529398840624181
+        ],
+        [
+         0.4531461809261671,
+         0.5468538190738329
+        ],
+        [
+         0.5194919349403813,
+         0.48050806505961874
+        ],
+        [
+         0.5254200399902466,
+         0.4745799600097535
+        ],
+        [
+         0.4960191898360356,
+         0.5039808101639645
+        ],
+        [
+         0.4885125228926662,
+         0.5114874771073339
+        ],
+        [
+         0.5149271375235737,
+         0.4850728624764264
+        ],
+        [
+         0.5080422943308549,
+         0.49195770566914504
+        ],
+        [
+         0.5450298535858559,
+         0.4549701464141441
+        ],
+        [
+         0.5374541943878817,
+         0.4625458056121184
+        ],
+        [
+         0.546833735529215,
+         0.45316626447078495
+        ],
+        [
+         0.5426037897293928,
+         0.45739621027060706
+        ],
+        [
+         0.5237031513328056,
+         0.4762968486671944
+        ],
+        [
+         0.519770499000545,
+         0.480229500999455
+        ],
+        [
+         0.5658156621569217,
+         0.4341843378430783
+        ],
+        [
+         0.5560342856711668,
+         0.44396571432883325
+        ]
+       ]
+      },
+      "heldout": {
+       "cross_entropy": 0.700449206178863,
+       "accuracy": 0.5,
+       "predictions": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+       ],
+       "probabilities": [
+        [
+         0.4587781349734188,
+         0.5412218650265812
+        ],
+        [
+         0.44575735288656837,
+         0.5542426471134316
+        ],
+        [
+         0.49147947014814386,
+         0.5085205298518561
+        ],
+        [
+         0.4868680332966314,
+         0.5131319667033686
+        ],
+        [
+         0.4713438394000538,
+         0.5286561605999461
+        ],
+        [
+         0.4665363793590461,
+         0.5334636206409539
+        ],
+        [
+         0.5976580038703738,
+         0.4023419961296262
+        ],
+        [
+         0.5891622466575338,
+         0.41083775334246625
+        ]
+       ],
+       "wrong_sentences": [
+        {
+         "sentence": "the pilot near the guard smile",
+         "grammatical": false,
+         "predicted_grammatical": true
+        },
+        {
+         "sentence": "the pilots near the farmer smiles",
+         "grammatical": false,
+         "predicted_grammatical": true
+        },
+        {
+         "sentence": "the sailor near the guards smile",
+         "grammatical": false,
+         "predicted_grammatical": true
+        },
+        {
+         "sentence": "the sailors near the farmers smile",
+         "grammatical": true,
+         "predicted_grammatical": false
+        }
+       ]
+      }
+     },
+     "final": {
+      "train": {
+       "cross_entropy": 0.6018511323779921,
+       "accuracy": 0.875,
+       "predictions": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1
+       ],
+       "probabilities": [
+        [
+         0.4683700353558554,
+         0.5316299646441446
+        ],
+        [
+         0.542263604169144,
+         0.457736395830856
+        ],
+        [
+         0.4757244328651279,
+         0.5242755671348721
+        ],
+        [
+         0.6407253405007206,
+         0.3592746594992794
+        ],
+        [
+         0.4419290309532125,
+         0.5580709690467874
+        ],
+        [
+         0.6690218011249774,
+         0.3309781988750225
+        ],
+        [
+         0.5097451455977006,
+         0.4902548544022995
+        ],
+        [
+         0.47140598570660225,
+         0.5285940142933977
+        ],
+        [
+         0.5396096332065878,
+         0.4603903667934122
+        ],
+        [
+         0.4008411244793096,
+         0.5991588755206905
+        ],
+        [
+         0.4795244990090993,
+         0.5204755009909007
+        ],
+        [
+         0.498957026316986,
+         0.501042973683014
+        ],
+        [
+         0.4729198301323905,
+         0.5270801698676095
+        ],
+        [
+         0.5838914666569577,
+         0.41610853334304226
+        ],
+        [
+         0.4968200276772091,
+         0.5031799723227909
+        ],
+        [
+         0.6007082352345475,
+         0.39929176476545236
+        ],
+        [
+         0.44806915640122186,
+         0.5519308435987781
+        ],
+        [
+         0.6363089840348055,
+         0.36369101596519443
+        ],
+        [
+         0.4635463379587566,
+         0.5364536620412435
+        ],
+        [
+         0.4251859912017795,
+         0.5748140087982203
+        ],
+        [
+         0.5090686190631672,
+         0.49093138093683264
+        ],
+        [
+         0.39874704386282783,
+         0.6012529561371722
+        ],
+        [
+         0.43579666841035997,
+         0.5642033315896401
+        ],
+        [
+         0.39324322468076267,
+         0.6067567753192373
+        ]
+       ]
+      },
+      "heldout": {
+       "cross_entropy": 0.6475788208593256,
+       "accuracy": 0.75,
+       "predictions": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1
+       ],
+       "probabilities": [
+        [
+         0.4351065252801165,
+         0.5648934747198836
+        ],
+        [
+         0.616939864977425,
+         0.3830601350225749
+        ],
+        [
+         0.50063364769356,
+         0.4993663523064401
+        ],
+        [
+         0.46820054474995265,
+         0.5317994552500473
+        ],
+        [
+         0.5119848793973416,
+         0.48801512060265845
+        ],
+        [
+         0.5308732873101547,
+         0.46912671268984524
+        ],
+        [
+         0.4349146916005583,
+         0.5650853083994417
+        ],
+        [
+         0.4620087817100168,
+         0.5379912182899832
+        ]
+       ],
+       "wrong_sentences": [
+        {
+         "sentence": "the sailor near the guards smiles",
+         "grammatical": true,
+         "predicted_grammatical": false
+        },
+        {
+         "sentence": "the sailors near the farmers smiles",
+         "grammatical": false,
+         "predicted_grammatical": true
+        }
+       ]
+      }
+     },
+     "checkpoint": {
+      "path": "seed-2-exact_implicit.npz",
+      "sha256": "69b73fa4900150b549b7a51aaeed93eebbacbaad692a37a8d4aa8e8cd762fbdd"
+     },
+     "wall_seconds": 7.845856799999638
+    },
+    {
+     "arm": "frozen_no_nudge",
+     "work": {
+      "solve_seconds": 0.01913990000002741,
+      "solve_calls": 2,
+      "settling_steps": 128,
+      "row_steps": 4096,
+      "maximum_residual": 2.0261570199409107e-15
+     },
+     "updates": 0,
+     "independent_parameters": 159,
+     "status": "complete",
+     "maximum_free_row_mass": 0.9997911096522988,
+     "free_contraction_bound": 0.875,
+     "detuned_contraction_bound": 0.89375,
+     "initial": {
+      "train": {
+       "cross_entropy": 0.6981900565881457,
+       "accuracy": 0.5,
+       "predictions": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "probabilities": [
+        [
+         0.430489085232035,
+         0.5695109147679649
+        ],
+        [
+         0.42500323533739043,
+         0.5749967646626096
+        ],
+        [
+         0.47352964369893313,
+         0.5264703563010669
+        ],
+        [
+         0.46546832856294534,
+         0.5345316714370547
+        ],
+        [
+         0.499153965146745,
+         0.5008460348532551
+        ],
+        [
+         0.49685913837548945,
+         0.5031408616245105
+        ],
+        [
+         0.47306755257415656,
+         0.5269324474258434
+        ],
+        [
+         0.46476282666533664,
+         0.5352371733346634
+        ],
+        [
+         0.4470601159375819,
+         0.5529398840624181
+        ],
+        [
+         0.4531461809261671,
+         0.5468538190738329
+        ],
+        [
+         0.5194919349403813,
+         0.48050806505961874
+        ],
+        [
+         0.5254200399902466,
+         0.4745799600097535
+        ],
+        [
+         0.4960191898360356,
+         0.5039808101639645
+        ],
+        [
+         0.4885125228926662,
+         0.5114874771073339
+        ],
+        [
+         0.5149271375235737,
+         0.4850728624764264
+        ],
+        [
+         0.5080422943308549,
+         0.49195770566914504
+        ],
+        [
+         0.5450298535858559,
+         0.4549701464141441
+        ],
+        [
+         0.5374541943878817,
+         0.4625458056121184
+        ],
+        [
+         0.546833735529215,
+         0.45316626447078495
+        ],
+        [
+         0.5426037897293928,
+         0.45739621027060706
+        ],
+        [
+         0.5237031513328056,
+         0.4762968486671944
+        ],
+        [
+         0.519770499000545,
+         0.480229500999455
+        ],
+        [
+         0.5658156621569217,
+         0.4341843378430783
+        ],
+        [
+         0.5560342856711668,
+         0.44396571432883325
+        ]
+       ]
+      },
+      "heldout": {
+       "cross_entropy": 0.700449206178863,
+       "accuracy": 0.5,
+       "predictions": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+       ],
+       "probabilities": [
+        [
+         0.4587781349734188,
+         0.5412218650265812
+        ],
+        [
+         0.44575735288656837,
+         0.5542426471134316
+        ],
+        [
+         0.49147947014814386,
+         0.5085205298518561
+        ],
+        [
+         0.4868680332966314,
+         0.5131319667033686
+        ],
+        [
+         0.4713438394000538,
+         0.5286561605999461
+        ],
+        [
+         0.4665363793590461,
+         0.5334636206409539
+        ],
+        [
+         0.5976580038703738,
+         0.4023419961296262
+        ],
+        [
+         0.5891622466575338,
+         0.41083775334246625
+        ]
+       ],
+       "wrong_sentences": [
+        {
+         "sentence": "the pilot near the guard smile",
+         "grammatical": false,
+         "predicted_grammatical": true
+        },
+        {
+         "sentence": "the pilots near the farmer smiles",
+         "grammatical": false,
+         "predicted_grammatical": true
+        },
+        {
+         "sentence": "the sailor near the guards smile",
+         "grammatical": false,
+         "predicted_grammatical": true
+        },
+        {
+         "sentence": "the sailors near the farmers smile",
+         "grammatical": true,
+         "predicted_grammatical": false
+        }
+       ]
+      }
+     },
+     "final": {
+      "train": {
+       "cross_entropy": 0.6981900565881457,
+       "accuracy": 0.5,
+       "predictions": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "probabilities": [
+        [
+         0.430489085232035,
+         0.5695109147679649
+        ],
+        [
+         0.42500323533739043,
+         0.5749967646626096
+        ],
+        [
+         0.47352964369893313,
+         0.5264703563010669
+        ],
+        [
+         0.46546832856294534,
+         0.5345316714370547
+        ],
+        [
+         0.499153965146745,
+         0.5008460348532551
+        ],
+        [
+         0.49685913837548945,
+         0.5031408616245105
+        ],
+        [
+         0.47306755257415656,
+         0.5269324474258434
+        ],
+        [
+         0.46476282666533664,
+         0.5352371733346634
+        ],
+        [
+         0.4470601159375819,
+         0.5529398840624181
+        ],
+        [
+         0.4531461809261671,
+         0.5468538190738329
+        ],
+        [
+         0.5194919349403813,
+         0.48050806505961874
+        ],
+        [
+         0.5254200399902466,
+         0.4745799600097535
+        ],
+        [
+         0.4960191898360356,
+         0.5039808101639645
+        ],
+        [
+         0.4885125228926662,
+         0.5114874771073339
+        ],
+        [
+         0.5149271375235737,
+         0.4850728624764264
+        ],
+        [
+         0.5080422943308549,
+         0.49195770566914504
+        ],
+        [
+         0.5450298535858559,
+         0.4549701464141441
+        ],
+        [
+         0.5374541943878817,
+         0.4625458056121184
+        ],
+        [
+         0.546833735529215,
+         0.45316626447078495
+        ],
+        [
+         0.5426037897293928,
+         0.45739621027060706
+        ],
+        [
+         0.5237031513328056,
+         0.4762968486671944
+        ],
+        [
+         0.519770499000545,
+         0.480229500999455
+        ],
+        [
+         0.5658156621569217,
+         0.4341843378430783
+        ],
+        [
+         0.5560342856711668,
+         0.44396571432883325
+        ]
+       ]
+      },
+      "heldout": {
+       "cross_entropy": 0.700449206178863,
+       "accuracy": 0.5,
+       "predictions": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+       ],
+       "probabilities": [
+        [
+         0.4587781349734188,
+         0.5412218650265812
+        ],
+        [
+         0.44575735288656837,
+         0.5542426471134316
+        ],
+        [
+         0.49147947014814386,
+         0.5085205298518561
+        ],
+        [
+         0.4868680332966314,
+         0.5131319667033686
+        ],
+        [
+         0.4713438394000538,
+         0.5286561605999461
+        ],
+        [
+         0.4665363793590461,
+         0.5334636206409539
+        ],
+        [
+         0.5976580038703738,
+         0.4023419961296262
+        ],
+        [
+         0.5891622466575338,
+         0.41083775334246625
+        ]
+       ],
+       "wrong_sentences": [
+        {
+         "sentence": "the pilot near the guard smile",
+         "grammatical": false,
+         "predicted_grammatical": true
+        },
+        {
+         "sentence": "the pilots near the farmer smiles",
+         "grammatical": false,
+         "predicted_grammatical": true
+        },
+        {
+         "sentence": "the sailor near the guards smile",
+         "grammatical": false,
+         "predicted_grammatical": true
+        },
+        {
+         "sentence": "the sailors near the farmers smile",
+         "grammatical": true,
+         "predicted_grammatical": false
+        }
+       ]
+      }
+     },
+     "checkpoint": {
+      "path": "seed-2-frozen_no_nudge.npz",
+      "sha256": "337155ead70b1b77a0203ec0be7f08144c0d4c3d54306b60815027030cc904fb"
+     },
+     "wall_seconds": 0.02472059999990961
+    }
+   ],
+   "gradient_audit": {
+    "coordinates": [
+     {
+      "family": "source",
+      "coordinate": 0,
+      "finite_difference": 0.00024115922314660307,
+      "implicit": 0.00024115922295926042,
+      "absolute_error": 1.8734265441050502e-13
+     },
+     {
+      "family": "source",
+      "coordinate": 72,
+      "finite_difference": 8.395045908438091e-05,
+      "implicit": 8.39504595343773e-05,
+      "absolute_error": 4.499963905191598e-13
+     },
+     {
+      "family": "source",
+      "coordinate": 141,
+      "finite_difference": -2.9212327001815197e-07,
+      "implicit": -2.9212270934536014e-07,
+      "absolute_error": 5.606727918310711e-13
+     },
+     {
+      "family": "reciprocal",
+      "coordinate": 144,
+      "finite_difference": -0.0014584929874938977,
+      "implicit": -0.0014584929867297316,
+      "absolute_error": 7.641660741686263e-13
+     },
+     {
+      "family": "reciprocal",
+      "coordinate": 157,
+      "finite_difference": 0.001551571032765153,
+      "implicit": 0.0015515710329218704,
+      "absolute_error": 1.5671730406452422e-13
+     },
+     {
+      "family": "reciprocal",
+      "coordinate": 169,
+      "finite_difference": -0.0004397254754762158,
+      "implicit": -0.00043972547538481823,
+      "absolute_error": 9.139759261922453e-14
+     },
+     {
+      "family": "bias",
+      "coordinate": 10,
+      "finite_difference": 0.0003134715376162944,
+      "implicit": 0.00031347153657087617,
+      "absolute_error": 1.0454182550016788e-12
+     },
+     {
+      "family": "bias",
+      "coordinate": 17,
+      "finite_difference": 1.3784663688287678e-05,
+      "implicit": 1.3784663472660106e-05,
+      "absolute_error": 2.1562757140805924e-13
+     },
+     {
+      "family": "bias",
+      "coordinate": 23,
+      "finite_difference": -0.00045063572179371286,
+      "implicit": -0.0004506357193584827,
+      "absolute_error": 2.435230185907078e-12
+     }
+    ],
+    "centered_comparison": [
+     {
+      "beta": 0.03,
+      "efficacy_max_error": 9.389785838882862e-05,
+      "bias_max_error": 3.90181162239565e-06
+     },
+     {
+      "beta": 0.015,
+      "efficacy_max_error": 2.343228906379535e-05,
+      "bias_max_error": 9.765295622926975e-07
+     }
+    ],
+    "work": {
+     "solve_seconds": 0.24280419999831793,
+     "solve_calls": 23,
+     "settling_steps": 1472,
+     "row_steps": 35328,
+     "maximum_residual": 1.3322676295501878e-15
+    }
+   }
   },
   {
    "seed": 3,
-   "arms": [],
-   "gradient_audit_failure": "Traceback (most recent call last):\n  File \"C:\\Users\\user\\SIR program\\third_party\\cadence-run\\benchmarks\\local_equilibrium\\run.py\", line 323, in main\n    result[\"gradient_audit\"] = gradient_audit(build(seed), x[~held], y[~held])\n                                              ^^^^^^^^^^^\n  File \"C:\\Users\\user\\SIR program\\third_party\\cadence-run\\benchmarks\\local_equilibrium\\run.py\", line 76, in build\n    cd.Brain(graph, model, efficacy=weights / model.gain, bias=bias),\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: Brain.__init__() takes 2 positional arguments but 3 were given\n"
+   "arms": [
+    {
+     "arm": "local_centered",
+     "work": {
+      "solve_seconds": 30.183129999989887,
+      "solve_calls": 2402,
+      "settling_steps": 153728,
+      "row_steps": 3690496,
+      "maximum_residual": 5.568739913641707e-11
+     },
+     "updates": 800,
+     "independent_parameters": 159,
+     "status": "complete",
+     "maximum_free_row_mass": 1.5,
+     "free_contraction_bound": 0.875,
+     "detuned_contraction_bound": 0.89375,
+     "initial": {
+      "train": {
+       "cross_entropy": 0.7120939471057247,
+       "accuracy": 0.4583333333333333,
+       "predictions": [
+        1,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1
+       ],
+       "probabilities": [
+        [
+         0.49358356471803966,
+         0.5064164352819603
+        ],
+        [
+         0.358384255041535,
+         0.641615744958465
+        ],
+        [
+         0.5908522206084821,
+         0.4091477793915179
+        ],
+        [
+         0.4462714457721235,
+         0.5537285542278765
+        ],
+        [
+         0.5357336815852244,
+         0.4642663184147756
+        ],
+        [
+         0.39518832505059703,
+         0.6048116749494029
+        ],
+        [
+         0.5571208418344097,
+         0.4428791581655903
+        ],
+        [
+         0.4206311819593731,
+         0.5793688180406269
+        ],
+        [
+         0.4729948657979475,
+         0.5270051342020525
+        ],
+        [
+         0.3485359369246456,
+         0.6514640630753544
+        ],
+        [
+         0.5139677720938582,
+         0.48603222790614176
+        ],
+        [
+         0.38257272610221804,
+         0.617427273897782
+        ],
+        [
+         0.5894337034464595,
+         0.4105662965535404
+        ],
+        [
+         0.43774158253918055,
+         0.5622584174608194
+        ],
+        [
+         0.5953069706889516,
+         0.4046930293110486
+        ],
+        [
+         0.44935133765737256,
+         0.5506486623426274
+        ],
+        [
+         0.5428026363038118,
+         0.45719736369618824
+        ],
+        [
+         0.40419015068669706,
+         0.5958098493133029
+        ],
+        [
+         0.5550788482209387,
+         0.44492115177906133
+        ],
+        [
+         0.41319685479109863,
+         0.5868031452089013
+        ],
+        [
+         0.4698513390282384,
+         0.5301486609717616
+        ],
+        [
+         0.3411614776780417,
+         0.6588385223219582
+        ],
+        [
+         0.5651617251200953,
+         0.43483827487990473
+        ],
+        [
+         0.42726376843117125,
+         0.5727362315688287
+        ]
+       ]
+      },
+      "heldout": {
+       "cross_entropy": 0.7126728494136354,
+       "accuracy": 0.5,
+       "predictions": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+       ],
+       "probabilities": [
+        [
+         0.5780455797723989,
+         0.4219544202276011
+        ],
+        [
+         0.439535126178272,
+         0.5604648738217282
+        ],
+        [
+         0.5646526409710337,
+         0.4353473590289662
+        ],
+        [
+         0.4425420202154871,
+         0.557457979784513
+        ],
+        [
+         0.5020475595902437,
+         0.4979524404097563
+        ],
+        [
+         0.3627133631600305,
+         0.6372866368399694
+        ],
+        [
+         0.5114683882928641,
+         0.4885316117071359
+        ],
+        [
+         0.38041903719612224,
+         0.6195809628038778
+        ]
+       ],
+       "wrong_sentences": [
+        {
+         "sentence": "the pilot near the guard smiles",
+         "grammatical": true,
+         "predicted_grammatical": false
+        },
+        {
+         "sentence": "the pilot near the guard smile",
+         "grammatical": false,
+         "predicted_grammatical": true
+        },
+        {
+         "sentence": "the sailor near the guards smiles",
+         "grammatical": true,
+         "predicted_grammatical": false
+        },
+        {
+         "sentence": "the sailor near the guards smile",
+         "grammatical": false,
+         "predicted_grammatical": true
+        }
+       ]
+      }
+     },
+     "final": {
+      "train": {
+       "cross_entropy": 0.4291993553253099,
+       "accuracy": 0.9583333333333334,
+       "predictions": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1
+       ],
+       "probabilities": [
+        [
+         0.4051751872864429,
+         0.594824812713557
+        ],
+        [
+         0.7345586628200151,
+         0.2654413371799847
+        ],
+        [
+         0.31092019217862366,
+         0.6890798078213763
+        ],
+        [
+         0.7040726929967421,
+         0.2959273070032578
+        ],
+        [
+         0.3977920502437431,
+         0.6022079497562569
+        ],
+        [
+         0.7640222999277376,
+         0.2359777000722623
+        ],
+        [
+         0.6038017971144826,
+         0.3961982028855174
+        ],
+        [
+         0.35609049691475375,
+         0.6439095030852463
+        ],
+        [
+         0.6083566871727623,
+         0.39164331282723774
+        ],
+        [
+         0.3298666509494266,
+         0.6701333490505735
+        ],
+        [
+         0.570764683274231,
+         0.42923531672576887
+        ],
+        [
+         0.3356521224821744,
+         0.6643478775178256
+        ],
+        [
+         0.31387896368867524,
+         0.6861210363113248
+        ],
+        [
+         0.7296296483644741,
+         0.27037035163552586
+        ],
+        [
+         0.27138305126441503,
+         0.728616948735585
+        ],
+        [
+         0.7113249033088982,
+         0.2886750966911019
+        ],
+        [
+         0.3144828437467765,
+         0.6855171562532235
+        ],
+        [
+         0.7260795479240718,
+         0.27392045207592824
+        ],
+        [
+         0.597031803770009,
+         0.40296819622999097
+        ],
+        [
+         0.4051501458391199,
+         0.5948498541608801
+        ],
+        [
+         0.6033699750402239,
+         0.39663002495977606
+        ],
+        [
+         0.3651829336825122,
+         0.6348170663174877
+        ],
+        [
+         0.49202211857942535,
+         0.5079778814205747
+        ],
+        [
+         0.3367384020568669,
+         0.6632615979431332
+        ]
+       ]
+      },
+      "heldout": {
+       "cross_entropy": 0.4513768227384909,
+       "accuracy": 1.0,
+       "predictions": [
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1
+       ],
+       "probabilities": [
+        [
+         0.37801680797495835,
+         0.6219831920250416
+        ],
+        [
+         0.7429449919375422,
+         0.2570550080624579
+        ],
+        [
+         0.5076350977090449,
+         0.4923649022909551
+        ],
+        [
+         0.281969707681226,
+         0.7180302923187739
+        ],
+        [
+         0.33066851583158285,
+         0.6693314841684171
+        ],
+        [
+         0.6929535297277969,
+         0.3070464702722031
+        ],
+        [
+         0.560371738929236,
+         0.439628261070764
+        ],
+        [
+         0.38268761984805943,
+         0.6173123801519405
+        ]
+       ],
+       "wrong_sentences": []
+      }
+     },
+     "checkpoint": {
+      "path": "seed-3-local_centered.npz",
+      "sha256": "beac2fb0f80a9b7c38e236ea2210fc4496a04b010325edb21216ae9f31a9d0dd"
+     },
+     "wall_seconds": 30.749500500000067
+    },
+    {
+     "arm": "exact_implicit",
+     "work": {
+      "solve_seconds": 7.2181523999911406,
+      "solve_calls": 802,
+      "settling_steps": 51328,
+      "row_steps": 1232896,
+      "maximum_residual": 5.5770998930171345e-11
+     },
+     "updates": 800,
+     "independent_parameters": 159,
+     "status": "complete",
+     "maximum_free_row_mass": 1.5,
+     "free_contraction_bound": 0.875,
+     "detuned_contraction_bound": 0.89375,
+     "initial": {
+      "train": {
+       "cross_entropy": 0.7120939471057247,
+       "accuracy": 0.4583333333333333,
+       "predictions": [
+        1,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1
+       ],
+       "probabilities": [
+        [
+         0.49358356471803966,
+         0.5064164352819603
+        ],
+        [
+         0.358384255041535,
+         0.641615744958465
+        ],
+        [
+         0.5908522206084821,
+         0.4091477793915179
+        ],
+        [
+         0.4462714457721235,
+         0.5537285542278765
+        ],
+        [
+         0.5357336815852244,
+         0.4642663184147756
+        ],
+        [
+         0.39518832505059703,
+         0.6048116749494029
+        ],
+        [
+         0.5571208418344097,
+         0.4428791581655903
+        ],
+        [
+         0.4206311819593731,
+         0.5793688180406269
+        ],
+        [
+         0.4729948657979475,
+         0.5270051342020525
+        ],
+        [
+         0.3485359369246456,
+         0.6514640630753544
+        ],
+        [
+         0.5139677720938582,
+         0.48603222790614176
+        ],
+        [
+         0.38257272610221804,
+         0.617427273897782
+        ],
+        [
+         0.5894337034464595,
+         0.4105662965535404
+        ],
+        [
+         0.43774158253918055,
+         0.5622584174608194
+        ],
+        [
+         0.5953069706889516,
+         0.4046930293110486
+        ],
+        [
+         0.44935133765737256,
+         0.5506486623426274
+        ],
+        [
+         0.5428026363038118,
+         0.45719736369618824
+        ],
+        [
+         0.40419015068669706,
+         0.5958098493133029
+        ],
+        [
+         0.5550788482209387,
+         0.44492115177906133
+        ],
+        [
+         0.41319685479109863,
+         0.5868031452089013
+        ],
+        [
+         0.4698513390282384,
+         0.5301486609717616
+        ],
+        [
+         0.3411614776780417,
+         0.6588385223219582
+        ],
+        [
+         0.5651617251200953,
+         0.43483827487990473
+        ],
+        [
+         0.42726376843117125,
+         0.5727362315688287
+        ]
+       ]
+      },
+      "heldout": {
+       "cross_entropy": 0.7126728494136354,
+       "accuracy": 0.5,
+       "predictions": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+       ],
+       "probabilities": [
+        [
+         0.5780455797723989,
+         0.4219544202276011
+        ],
+        [
+         0.439535126178272,
+         0.5604648738217282
+        ],
+        [
+         0.5646526409710337,
+         0.4353473590289662
+        ],
+        [
+         0.4425420202154871,
+         0.557457979784513
+        ],
+        [
+         0.5020475595902437,
+         0.4979524404097563
+        ],
+        [
+         0.3627133631600305,
+         0.6372866368399694
+        ],
+        [
+         0.5114683882928641,
+         0.4885316117071359
+        ],
+        [
+         0.38041903719612224,
+         0.6195809628038778
+        ]
+       ],
+       "wrong_sentences": [
+        {
+         "sentence": "the pilot near the guard smiles",
+         "grammatical": true,
+         "predicted_grammatical": false
+        },
+        {
+         "sentence": "the pilot near the guard smile",
+         "grammatical": false,
+         "predicted_grammatical": true
+        },
+        {
+         "sentence": "the sailor near the guards smiles",
+         "grammatical": true,
+         "predicted_grammatical": false
+        },
+        {
+         "sentence": "the sailor near the guards smile",
+         "grammatical": false,
+         "predicted_grammatical": true
+        }
+       ]
+      }
+     },
+     "final": {
+      "train": {
+       "cross_entropy": 0.42953704399958026,
+       "accuracy": 0.9583333333333334,
+       "predictions": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1
+       ],
+       "probabilities": [
+        [
+         0.4053982990411813,
+         0.5946017009588186
+        ],
+        [
+         0.7345395360835966,
+         0.2654604639164035
+        ],
+        [
+         0.3112043701174623,
+         0.6887956298825377
+        ],
+        [
+         0.7038772500863609,
+         0.29612274991363907
+        ],
+        [
+         0.3980469458760944,
+         0.6019530541239055
+        ],
+        [
+         0.7640140706203082,
+         0.2359859293796917
+        ],
+        [
+         0.6035242967659828,
+         0.39647570323401704
+        ],
+        [
+         0.3562265302897203,
+         0.6437734697102796
+        ],
+        [
+         0.6081020380666267,
+         0.39189796193337345
+        ],
+        [
+         0.33005412821590796,
+         0.669945871784092
+        ],
+        [
+         0.5705292375873949,
+         0.4294707624126051
+        ],
+        [
+         0.3358623828025759,
+         0.6641376171974239
+        ],
+        [
+         0.3141719928478148,
+         0.6858280071521853
+        ],
+        [
+         0.7294251311536396,
+         0.27057486884636034
+        ],
+        [
+         0.27164593283095295,
+         0.728354067169047
+        ],
+        [
+         0.7109773418488083,
+         0.2890226581511916
+        ],
+        [
+         0.3148240678922484,
+         0.6851759321077516
+        ],
+        [
+         0.7259468000840336,
+         0.27405319991596644
+        ],
+        [
+         0.5967544109085899,
+         0.40324558909141
+        ],
+        [
+         0.4053645134017052,
+         0.5946354865982948
+        ],
+        [
+         0.603106072019589,
+         0.39689392798041107
+        ],
+        [
+         0.3654453034759567,
+         0.6345546965240433
+        ],
+        [
+         0.4918466015439404,
+         0.5081533984560596
+        ],
+        [
+         0.336877570631523,
+         0.663122429368477
+        ]
+       ]
+      },
+      "heldout": {
+       "cross_entropy": 0.4516923403861307,
+       "accuracy": 1.0,
+       "predictions": [
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1
+       ],
+       "probabilities": [
+        [
+         0.378250218655657,
+         0.621749781344343
+        ],
+        [
+         0.7428475542295659,
+         0.25715244577043395
+        ],
+        [
+         0.5074492158609902,
+         0.4925507841390098
+        ],
+        [
+         0.28207081732358713,
+         0.7179291826764129
+        ],
+        [
+         0.33098202175991553,
+         0.6690179782400845
+        ],
+        [
+         0.6928256902389497,
+         0.30717430976105026
+        ],
+        [
+         0.5601460632438003,
+         0.43985393675619977
+        ],
+        [
+         0.3829682937677587,
+         0.6170317062322414
+        ]
+       ],
+       "wrong_sentences": []
+      }
+     },
+     "checkpoint": {
+      "path": "seed-3-exact_implicit.npz",
+      "sha256": "e9402eafb98071dbb1588172cb6b91ad6b9792bf705b87859a9e5bbf6722955a"
+     },
+     "wall_seconds": 7.7973243999999795
+    },
+    {
+     "arm": "frozen_no_nudge",
+     "work": {
+      "solve_seconds": 0.019019400000161113,
+      "solve_calls": 2,
+      "settling_steps": 128,
+      "row_steps": 4096,
+      "maximum_residual": 3.0531133177191805e-15
+     },
+     "updates": 0,
+     "independent_parameters": 159,
+     "status": "complete",
+     "maximum_free_row_mass": 1.1136414925154587,
+     "free_contraction_bound": 0.875,
+     "detuned_contraction_bound": 0.89375,
+     "initial": {
+      "train": {
+       "cross_entropy": 0.7120939471057247,
+       "accuracy": 0.4583333333333333,
+       "predictions": [
+        1,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1
+       ],
+       "probabilities": [
+        [
+         0.49358356471803966,
+         0.5064164352819603
+        ],
+        [
+         0.358384255041535,
+         0.641615744958465
+        ],
+        [
+         0.5908522206084821,
+         0.4091477793915179
+        ],
+        [
+         0.4462714457721235,
+         0.5537285542278765
+        ],
+        [
+         0.5357336815852244,
+         0.4642663184147756
+        ],
+        [
+         0.39518832505059703,
+         0.6048116749494029
+        ],
+        [
+         0.5571208418344097,
+         0.4428791581655903
+        ],
+        [
+         0.4206311819593731,
+         0.5793688180406269
+        ],
+        [
+         0.4729948657979475,
+         0.5270051342020525
+        ],
+        [
+         0.3485359369246456,
+         0.6514640630753544
+        ],
+        [
+         0.5139677720938582,
+         0.48603222790614176
+        ],
+        [
+         0.38257272610221804,
+         0.617427273897782
+        ],
+        [
+         0.5894337034464595,
+         0.4105662965535404
+        ],
+        [
+         0.43774158253918055,
+         0.5622584174608194
+        ],
+        [
+         0.5953069706889516,
+         0.4046930293110486
+        ],
+        [
+         0.44935133765737256,
+         0.5506486623426274
+        ],
+        [
+         0.5428026363038118,
+         0.45719736369618824
+        ],
+        [
+         0.40419015068669706,
+         0.5958098493133029
+        ],
+        [
+         0.5550788482209387,
+         0.44492115177906133
+        ],
+        [
+         0.41319685479109863,
+         0.5868031452089013
+        ],
+        [
+         0.4698513390282384,
+         0.5301486609717616
+        ],
+        [
+         0.3411614776780417,
+         0.6588385223219582
+        ],
+        [
+         0.5651617251200953,
+         0.43483827487990473
+        ],
+        [
+         0.42726376843117125,
+         0.5727362315688287
+        ]
+       ]
+      },
+      "heldout": {
+       "cross_entropy": 0.7126728494136354,
+       "accuracy": 0.5,
+       "predictions": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+       ],
+       "probabilities": [
+        [
+         0.5780455797723989,
+         0.4219544202276011
+        ],
+        [
+         0.439535126178272,
+         0.5604648738217282
+        ],
+        [
+         0.5646526409710337,
+         0.4353473590289662
+        ],
+        [
+         0.4425420202154871,
+         0.557457979784513
+        ],
+        [
+         0.5020475595902437,
+         0.4979524404097563
+        ],
+        [
+         0.3627133631600305,
+         0.6372866368399694
+        ],
+        [
+         0.5114683882928641,
+         0.4885316117071359
+        ],
+        [
+         0.38041903719612224,
+         0.6195809628038778
+        ]
+       ],
+       "wrong_sentences": [
+        {
+         "sentence": "the pilot near the guard smiles",
+         "grammatical": true,
+         "predicted_grammatical": false
+        },
+        {
+         "sentence": "the pilot near the guard smile",
+         "grammatical": false,
+         "predicted_grammatical": true
+        },
+        {
+         "sentence": "the sailor near the guards smiles",
+         "grammatical": true,
+         "predicted_grammatical": false
+        },
+        {
+         "sentence": "the sailor near the guards smile",
+         "grammatical": false,
+         "predicted_grammatical": true
+        }
+       ]
+      }
+     },
+     "final": {
+      "train": {
+       "cross_entropy": 0.7120939471057247,
+       "accuracy": 0.4583333333333333,
+       "predictions": [
+        1,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1
+       ],
+       "probabilities": [
+        [
+         0.49358356471803966,
+         0.5064164352819603
+        ],
+        [
+         0.358384255041535,
+         0.641615744958465
+        ],
+        [
+         0.5908522206084821,
+         0.4091477793915179
+        ],
+        [
+         0.4462714457721235,
+         0.5537285542278765
+        ],
+        [
+         0.5357336815852244,
+         0.4642663184147756
+        ],
+        [
+         0.39518832505059703,
+         0.6048116749494029
+        ],
+        [
+         0.5571208418344097,
+         0.4428791581655903
+        ],
+        [
+         0.4206311819593731,
+         0.5793688180406269
+        ],
+        [
+         0.4729948657979475,
+         0.5270051342020525
+        ],
+        [
+         0.3485359369246456,
+         0.6514640630753544
+        ],
+        [
+         0.5139677720938582,
+         0.48603222790614176
+        ],
+        [
+         0.38257272610221804,
+         0.617427273897782
+        ],
+        [
+         0.5894337034464595,
+         0.4105662965535404
+        ],
+        [
+         0.43774158253918055,
+         0.5622584174608194
+        ],
+        [
+         0.5953069706889516,
+         0.4046930293110486
+        ],
+        [
+         0.44935133765737256,
+         0.5506486623426274
+        ],
+        [
+         0.5428026363038118,
+         0.45719736369618824
+        ],
+        [
+         0.40419015068669706,
+         0.5958098493133029
+        ],
+        [
+         0.5550788482209387,
+         0.44492115177906133
+        ],
+        [
+         0.41319685479109863,
+         0.5868031452089013
+        ],
+        [
+         0.4698513390282384,
+         0.5301486609717616
+        ],
+        [
+         0.3411614776780417,
+         0.6588385223219582
+        ],
+        [
+         0.5651617251200953,
+         0.43483827487990473
+        ],
+        [
+         0.42726376843117125,
+         0.5727362315688287
+        ]
+       ]
+      },
+      "heldout": {
+       "cross_entropy": 0.7126728494136354,
+       "accuracy": 0.5,
+       "predictions": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+       ],
+       "probabilities": [
+        [
+         0.5780455797723989,
+         0.4219544202276011
+        ],
+        [
+         0.439535126178272,
+         0.5604648738217282
+        ],
+        [
+         0.5646526409710337,
+         0.4353473590289662
+        ],
+        [
+         0.4425420202154871,
+         0.557457979784513
+        ],
+        [
+         0.5020475595902437,
+         0.4979524404097563
+        ],
+        [
+         0.3627133631600305,
+         0.6372866368399694
+        ],
+        [
+         0.5114683882928641,
+         0.4885316117071359
+        ],
+        [
+         0.38041903719612224,
+         0.6195809628038778
+        ]
+       ],
+       "wrong_sentences": [
+        {
+         "sentence": "the pilot near the guard smiles",
+         "grammatical": true,
+         "predicted_grammatical": false
+        },
+        {
+         "sentence": "the pilot near the guard smile",
+         "grammatical": false,
+         "predicted_grammatical": true
+        },
+        {
+         "sentence": "the sailor near the guards smiles",
+         "grammatical": true,
+         "predicted_grammatical": false
+        },
+        {
+         "sentence": "the sailor near the guards smile",
+         "grammatical": false,
+         "predicted_grammatical": true
+        }
+       ]
+      }
+     },
+     "checkpoint": {
+      "path": "seed-3-frozen_no_nudge.npz",
+      "sha256": "c49a96df5a997f2c671c13810a5ac10b6ca8e297a4e18f88aca925c74f3b1b16"
+     },
+     "wall_seconds": 0.024309200000061537
+    }
+   ],
+   "gradient_audit": {
+    "coordinates": [
+     {
+      "family": "source",
+      "coordinate": 0,
+      "finite_difference": -0.00016523421797476345,
+      "implicit": -0.00016523421625735092,
+      "absolute_error": 1.717412534884763e-12
+     },
+     {
+      "family": "source",
+      "coordinate": 72,
+      "finite_difference": -5.845847694807559e-05,
+      "implicit": -5.8458477388361354e-05,
+      "absolute_error": 4.402857608663477e-13
+     },
+     {
+      "family": "source",
+      "coordinate": 141,
+      "finite_difference": 0.000216607272396363,
+      "implicit": 0.0002166072734002801,
+      "absolute_error": 1.00391711003317e-12
+     },
+     {
+      "family": "reciprocal",
+      "coordinate": 144,
+      "finite_difference": -0.006708161115476229,
+      "implicit": -0.006708161115846483,
+      "absolute_error": 3.702541745420618e-13
+     },
+     {
+      "family": "reciprocal",
+      "coordinate": 157,
+      "finite_difference": 0.006567477707497548,
+      "implicit": 0.006567477707326376,
+      "absolute_error": 1.7117210426853546e-13
+     },
+     {
+      "family": "reciprocal",
+      "coordinate": 169,
+      "finite_difference": -0.0017449695993709822,
+      "implicit": -0.0017449696016363777,
+      "absolute_error": 2.2653955534385206e-12
+     },
+     {
+      "family": "bias",
+      "coordinate": 10,
+      "finite_difference": -0.0008568309325940325,
+      "implicit": -0.0008568309351383111,
+      "absolute_error": 2.5442785898943665e-12
+     },
+     {
+      "family": "bias",
+      "coordinate": 17,
+      "finite_difference": -0.0009776203069300493,
+      "implicit": -0.0009776203057877623,
+      "absolute_error": 1.1422870028338084e-12
+     },
+     {
+      "family": "bias",
+      "coordinate": 23,
+      "finite_difference": 0.015390127459935508,
+      "implicit": 0.01539012746367791,
+      "absolute_error": 3.742402221451613e-12
+     }
+    ],
+    "centered_comparison": [
+     {
+      "beta": 0.03,
+      "efficacy_max_error": 8.188082769221739e-05,
+      "bias_max_error": 1.1834826423419778e-05
+     },
+     {
+      "beta": 0.015,
+      "efficacy_max_error": 2.0448672128936442e-05,
+      "bias_max_error": 2.994040597706707e-06
+     }
+    ],
+    "work": {
+     "solve_seconds": 0.2229348999994727,
+     "solve_calls": 23,
+     "settling_steps": 1472,
+     "row_steps": 35328,
+     "maximum_residual": 2.9976021664879227e-15
+    }
+   }
   },
   {
    "seed": 4,
-   "arms": [],
-   "gradient_audit_failure": "Traceback (most recent call last):\n  File \"C:\\Users\\user\\SIR program\\third_party\\cadence-run\\benchmarks\\local_equilibrium\\run.py\", line 323, in main\n    result[\"gradient_audit\"] = gradient_audit(build(seed), x[~held], y[~held])\n                                              ^^^^^^^^^^^\n  File \"C:\\Users\\user\\SIR program\\third_party\\cadence-run\\benchmarks\\local_equilibrium\\run.py\", line 76, in build\n    cd.Brain(graph, model, efficacy=weights / model.gain, bias=bias),\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: Brain.__init__() takes 2 positional arguments but 3 were given\n"
+   "arms": [
+    {
+     "arm": "local_centered",
+     "work": {
+      "solve_seconds": 30.11233589999074,
+      "solve_calls": 2402,
+      "settling_steps": 153728,
+      "row_steps": 3690496,
+      "maximum_residual": 2.6589022650291838e-11
+     },
+     "updates": 800,
+     "independent_parameters": 159,
+     "status": "complete",
+     "maximum_free_row_mass": 1.5,
+     "free_contraction_bound": 0.875,
+     "detuned_contraction_bound": 0.89375,
+     "initial": {
+      "train": {
+       "cross_entropy": 0.7166327327773203,
+       "accuracy": 0.5416666666666666,
+       "predictions": [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+       ],
+       "probabilities": [
+        [
+         0.5256542728392851,
+         0.4743457271607149
+        ],
+        [
+         0.47122627318164634,
+         0.5287737268183536
+        ],
+        [
+         0.43303979295585465,
+         0.5669602070441453
+        ],
+        [
+         0.3838265710207388,
+         0.6161734289792613
+        ],
+        [
+         0.4231007159184822,
+         0.5768992840815178
+        ],
+        [
+         0.3758952021646571,
+         0.6241047978353428
+        ],
+        [
+         0.4448131437652632,
+         0.5551868562347367
+        ],
+        [
+         0.3927714819409107,
+         0.6072285180590893
+        ],
+        [
+         0.6121943281342477,
+         0.3878056718657523
+        ],
+        [
+         0.5587699872532151,
+         0.44123001274678486
+        ],
+        [
+         0.5003832527931088,
+         0.49961674720689114
+        ],
+        [
+         0.4522496582217529,
+         0.5477503417782471
+        ],
+        [
+         0.3225483705990551,
+         0.6774516294009449
+        ],
+        [
+         0.2771413763940735,
+         0.7228586236059266
+        ],
+        [
+         0.3910582738483673,
+         0.6089417261516327
+        ],
+        [
+         0.3391122870930294,
+         0.6608877129069706
+        ],
+        [
+         0.39578526055079866,
+         0.6042147394492013
+        ],
+        [
+         0.3422012392176706,
+         0.6577987607823295
+        ],
+        [
+         0.4635003173532261,
+         0.5364996826467738
+        ],
+        [
+         0.4112807385498999,
+         0.5887192614501002
+        ],
+        [
+         0.640284002711736,
+         0.35971599728826403
+        ],
+        [
+         0.5874248027635504,
+         0.4125751972364497
+        ],
+        [
+         0.5417589056420804,
+         0.4582410943579196
+        ],
+        [
+         0.4862778915319976,
+         0.5137221084680024
+        ]
+       ]
+      },
+      "heldout": {
+       "cross_entropy": 0.7108296987919503,
+       "accuracy": 0.75,
+       "predictions": [
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1
+       ],
+       "probabilities": [
+        [
+         0.37070880437399434,
+         0.6292911956260057
+        ],
+        [
+         0.3192923518357138,
+         0.6807076481642862
+        ],
+        [
+         0.5123464212303653,
+         0.4876535787696346
+        ],
+        [
+         0.4652833502129794,
+         0.5347166497870206
+        ],
+        [
+         0.4899344607133101,
+         0.51006553928669
+        ],
+        [
+         0.43788949080899997,
+         0.562110509191
+        ],
+        [
+         0.5332419878658574,
+         0.4667580121341426
+        ],
+        [
+         0.48277174164004094,
+         0.5172282583599592
+        ]
+       ],
+       "wrong_sentences": [
+        {
+         "sentence": "the pilot near the guard smile",
+         "grammatical": false,
+         "predicted_grammatical": true
+        },
+        {
+         "sentence": "the sailor near the guards smile",
+         "grammatical": false,
+         "predicted_grammatical": true
+        }
+       ]
+      }
+     },
+     "final": {
+      "train": {
+       "cross_entropy": 0.6146776283850376,
+       "accuracy": 0.7083333333333334,
+       "predictions": [
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        0,
+        1
+       ],
+       "probabilities": [
+        [
+         0.5298281694726079,
+         0.4701718305273921
+        ],
+        [
+         0.5953811156084562,
+         0.40461888439154386
+        ],
+        [
+         0.48691667223077917,
+         0.5130833277692208
+        ],
+        [
+         0.6113404011440353,
+         0.3886595988559647
+        ],
+        [
+         0.4849819140029524,
+         0.5150180859970476
+        ],
+        [
+         0.6090915942337188,
+         0.3909084057662812
+        ],
+        [
+         0.4840802897920493,
+         0.5159197102079508
+        ],
+        [
+         0.3816547768598467,
+         0.6183452231401532
+        ],
+        [
+         0.5313454599788563,
+         0.4686545400211437
+        ],
+        [
+         0.40602142440089134,
+         0.5939785755991086
+        ],
+        [
+         0.49397692760676115,
+         0.5060230723932388
+        ],
+        [
+         0.43547376562739093,
+         0.5645262343726091
+        ],
+        [
+         0.4900399328647434,
+         0.5099600671352565
+        ],
+        [
+         0.4871947956196602,
+         0.5128052043803397
+        ],
+        [
+         0.514927680043765,
+         0.485072319956235
+        ],
+        [
+         0.5773891589334178,
+         0.4226108410665822
+        ],
+        [
+         0.5306541379584576,
+         0.4693458620415424
+        ],
+        [
+         0.5869467936949985,
+         0.4130532063050015
+        ],
+        [
+         0.49604678820366666,
+         0.5039532117963333
+        ],
+        [
+         0.37116360744337357,
+         0.6288363925566264
+        ],
+        [
+         0.5435287823914995,
+         0.4564712176085005
+        ],
+        [
+         0.4170316875690063,
+         0.5829683124309936
+        ],
+        [
+         0.5212154739289948,
+         0.47878452607100513
+        ],
+        [
+         0.4530998035242936,
+         0.5469001964757063
+        ]
+       ]
+      },
+      "heldout": {
+       "cross_entropy": 0.6550818012852756,
+       "accuracy": 0.75,
+       "predictions": [
+        1,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+       ],
+       "probabilities": [
+        [
+         0.4924901230095566,
+         0.5075098769904435
+        ],
+        [
+         0.5588923072201211,
+         0.44110769277987905
+        ],
+        [
+         0.4960339467235275,
+         0.5039660532764725
+        ],
+        [
+         0.4590468430699181,
+         0.5409531569300817
+        ],
+        [
+         0.5652702980902812,
+         0.4347297019097189
+        ],
+        [
+         0.5619592072103193,
+         0.43804079278968056
+        ],
+        [
+         0.5240925151336296,
+         0.47590748486637036
+        ],
+        [
+         0.45645318294241904,
+         0.543546817057581
+        ]
+       ],
+       "wrong_sentences": [
+        {
+         "sentence": "the pilots near the farmer smiles",
+         "grammatical": false,
+         "predicted_grammatical": true
+        },
+        {
+         "sentence": "the sailor near the guards smiles",
+         "grammatical": true,
+         "predicted_grammatical": false
+        }
+       ]
+      }
+     },
+     "checkpoint": {
+      "path": "seed-4-local_centered.npz",
+      "sha256": "88a83aad2d1d5702c546eb3c5ad21366d779422c6d4ac2f770eefd3a3c5e168e"
+     },
+     "wall_seconds": 30.66548950000015
+    },
+    {
+     "arm": "exact_implicit",
+     "work": {
+      "solve_seconds": 7.37667549999378,
+      "solve_calls": 802,
+      "settling_steps": 51328,
+      "row_steps": 1232896,
+      "maximum_residual": 3.013454763500789e-11
+     },
+     "updates": 800,
+     "independent_parameters": 159,
+     "status": "complete",
+     "maximum_free_row_mass": 1.5,
+     "free_contraction_bound": 0.875,
+     "detuned_contraction_bound": 0.89375,
+     "initial": {
+      "train": {
+       "cross_entropy": 0.7166327327773203,
+       "accuracy": 0.5416666666666666,
+       "predictions": [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+       ],
+       "probabilities": [
+        [
+         0.5256542728392851,
+         0.4743457271607149
+        ],
+        [
+         0.47122627318164634,
+         0.5287737268183536
+        ],
+        [
+         0.43303979295585465,
+         0.5669602070441453
+        ],
+        [
+         0.3838265710207388,
+         0.6161734289792613
+        ],
+        [
+         0.4231007159184822,
+         0.5768992840815178
+        ],
+        [
+         0.3758952021646571,
+         0.6241047978353428
+        ],
+        [
+         0.4448131437652632,
+         0.5551868562347367
+        ],
+        [
+         0.3927714819409107,
+         0.6072285180590893
+        ],
+        [
+         0.6121943281342477,
+         0.3878056718657523
+        ],
+        [
+         0.5587699872532151,
+         0.44123001274678486
+        ],
+        [
+         0.5003832527931088,
+         0.49961674720689114
+        ],
+        [
+         0.4522496582217529,
+         0.5477503417782471
+        ],
+        [
+         0.3225483705990551,
+         0.6774516294009449
+        ],
+        [
+         0.2771413763940735,
+         0.7228586236059266
+        ],
+        [
+         0.3910582738483673,
+         0.6089417261516327
+        ],
+        [
+         0.3391122870930294,
+         0.6608877129069706
+        ],
+        [
+         0.39578526055079866,
+         0.6042147394492013
+        ],
+        [
+         0.3422012392176706,
+         0.6577987607823295
+        ],
+        [
+         0.4635003173532261,
+         0.5364996826467738
+        ],
+        [
+         0.4112807385498999,
+         0.5887192614501002
+        ],
+        [
+         0.640284002711736,
+         0.35971599728826403
+        ],
+        [
+         0.5874248027635504,
+         0.4125751972364497
+        ],
+        [
+         0.5417589056420804,
+         0.4582410943579196
+        ],
+        [
+         0.4862778915319976,
+         0.5137221084680024
+        ]
+       ]
+      },
+      "heldout": {
+       "cross_entropy": 0.7108296987919503,
+       "accuracy": 0.75,
+       "predictions": [
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1
+       ],
+       "probabilities": [
+        [
+         0.37070880437399434,
+         0.6292911956260057
+        ],
+        [
+         0.3192923518357138,
+         0.6807076481642862
+        ],
+        [
+         0.5123464212303653,
+         0.4876535787696346
+        ],
+        [
+         0.4652833502129794,
+         0.5347166497870206
+        ],
+        [
+         0.4899344607133101,
+         0.51006553928669
+        ],
+        [
+         0.43788949080899997,
+         0.562110509191
+        ],
+        [
+         0.5332419878658574,
+         0.4667580121341426
+        ],
+        [
+         0.48277174164004094,
+         0.5172282583599592
+        ]
+       ],
+       "wrong_sentences": [
+        {
+         "sentence": "the pilot near the guard smile",
+         "grammatical": false,
+         "predicted_grammatical": true
+        },
+        {
+         "sentence": "the sailor near the guards smile",
+         "grammatical": false,
+         "predicted_grammatical": true
+        }
+       ]
+      }
+     },
+     "final": {
+      "train": {
+       "cross_entropy": 0.6115383562412249,
+       "accuracy": 0.7083333333333334,
+       "predictions": [
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        0,
+        1
+       ],
+       "probabilities": [
+        [
+         0.5306555700721483,
+         0.46934442992785186
+        ],
+        [
+         0.5983630270552347,
+         0.4016369729447653
+        ],
+        [
+         0.48559508102025156,
+         0.5144049189797484
+        ],
+        [
+         0.6133504724056915,
+         0.38664952759430843
+        ],
+        [
+         0.4840189802794432,
+         0.5159810197205569
+        ],
+        [
+         0.6112077935990361,
+         0.38879220640096396
+        ],
+        [
+         0.48504513654661047,
+         0.5149548634533896
+        ],
+        [
+         0.37843562099031086,
+         0.6215643790096892
+        ],
+        [
+         0.532913243325308,
+         0.4670867566746921
+        ],
+        [
+         0.4027892782157367,
+         0.5972107217842634
+        ],
+        [
+         0.49457904289407356,
+         0.5054209571059264
+        ],
+        [
+         0.4330501594954634,
+         0.5669498405045367
+        ],
+        [
+         0.49044982783568447,
+         0.5095501721643156
+        ],
+        [
+         0.4892681058359296,
+         0.5107318941640704
+        ],
+        [
+         0.5139214189888008,
+         0.48607858101119905
+        ],
+        [
+         0.5795826688526606,
+         0.4204173311473393
+        ],
+        [
+         0.5299797240557279,
+         0.470020275944272
+        ],
+        [
+         0.5890877435102642,
+         0.4109122564897358
+        ],
+        [
+         0.4977044041145457,
+         0.5022955958854544
+        ],
+        [
+         0.367752149215942,
+         0.632247850784058
+        ],
+        [
+         0.545595706503235,
+         0.454404293496765
+        ],
+        [
+         0.4134752195703396,
+         0.5865247804296604
+        ],
+        [
+         0.5220341246538696,
+         0.4779658753461305
+        ],
+        [
+         0.4502041488609298,
+         0.54979585113907
+        ]
+       ]
+      },
+      "heldout": {
+       "cross_entropy": 0.6526704685297837,
+       "accuracy": 0.75,
+       "predictions": [
+        1,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+       ],
+       "probabilities": [
+        [
+         0.4919275516608333,
+         0.5080724483391669
+        ],
+        [
+         0.5611403715336963,
+         0.4388596284663037
+        ],
+        [
+         0.496537301030823,
+         0.503462698969177
+        ],
+        [
+         0.45665582546378025,
+         0.5433441745362196
+        ],
+        [
+         0.566451324915479,
+         0.43354867508452105
+        ],
+        [
+         0.564244891168634,
+         0.435755108831366
+        ],
+        [
+         0.5252857549521257,
+         0.4747142450478743
+        ],
+        [
+         0.45365702993297774,
+         0.5463429700670223
+        ]
+       ],
+       "wrong_sentences": [
+        {
+         "sentence": "the pilots near the farmer smiles",
+         "grammatical": false,
+         "predicted_grammatical": true
+        },
+        {
+         "sentence": "the sailor near the guards smiles",
+         "grammatical": true,
+         "predicted_grammatical": false
+        }
+       ]
+      }
+     },
+     "checkpoint": {
+      "path": "seed-4-exact_implicit.npz",
+      "sha256": "afb87495336f79de6dd7b1498fd0456b49f1b10deed705f9dbf5d9216f6c475d"
+     },
+     "wall_seconds": 7.97537229999989
+    },
+    {
+     "arm": "frozen_no_nudge",
+     "work": {
+      "solve_seconds": 0.021869000000151573,
+      "solve_calls": 2,
+      "settling_steps": 128,
+      "row_steps": 4096,
+      "maximum_residual": 3.569367024169878e-14
+     },
+     "updates": 0,
+     "independent_parameters": 159,
+     "status": "complete",
+     "maximum_free_row_mass": 1.1293541822279638,
+     "free_contraction_bound": 0.875,
+     "detuned_contraction_bound": 0.89375,
+     "initial": {
+      "train": {
+       "cross_entropy": 0.7166327327773203,
+       "accuracy": 0.5416666666666666,
+       "predictions": [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+       ],
+       "probabilities": [
+        [
+         0.5256542728392851,
+         0.4743457271607149
+        ],
+        [
+         0.47122627318164634,
+         0.5287737268183536
+        ],
+        [
+         0.43303979295585465,
+         0.5669602070441453
+        ],
+        [
+         0.3838265710207388,
+         0.6161734289792613
+        ],
+        [
+         0.4231007159184822,
+         0.5768992840815178
+        ],
+        [
+         0.3758952021646571,
+         0.6241047978353428
+        ],
+        [
+         0.4448131437652632,
+         0.5551868562347367
+        ],
+        [
+         0.3927714819409107,
+         0.6072285180590893
+        ],
+        [
+         0.6121943281342477,
+         0.3878056718657523
+        ],
+        [
+         0.5587699872532151,
+         0.44123001274678486
+        ],
+        [
+         0.5003832527931088,
+         0.49961674720689114
+        ],
+        [
+         0.4522496582217529,
+         0.5477503417782471
+        ],
+        [
+         0.3225483705990551,
+         0.6774516294009449
+        ],
+        [
+         0.2771413763940735,
+         0.7228586236059266
+        ],
+        [
+         0.3910582738483673,
+         0.6089417261516327
+        ],
+        [
+         0.3391122870930294,
+         0.6608877129069706
+        ],
+        [
+         0.39578526055079866,
+         0.6042147394492013
+        ],
+        [
+         0.3422012392176706,
+         0.6577987607823295
+        ],
+        [
+         0.4635003173532261,
+         0.5364996826467738
+        ],
+        [
+         0.4112807385498999,
+         0.5887192614501002
+        ],
+        [
+         0.640284002711736,
+         0.35971599728826403
+        ],
+        [
+         0.5874248027635504,
+         0.4125751972364497
+        ],
+        [
+         0.5417589056420804,
+         0.4582410943579196
+        ],
+        [
+         0.4862778915319976,
+         0.5137221084680024
+        ]
+       ]
+      },
+      "heldout": {
+       "cross_entropy": 0.7108296987919503,
+       "accuracy": 0.75,
+       "predictions": [
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1
+       ],
+       "probabilities": [
+        [
+         0.37070880437399434,
+         0.6292911956260057
+        ],
+        [
+         0.3192923518357138,
+         0.6807076481642862
+        ],
+        [
+         0.5123464212303653,
+         0.4876535787696346
+        ],
+        [
+         0.4652833502129794,
+         0.5347166497870206
+        ],
+        [
+         0.4899344607133101,
+         0.51006553928669
+        ],
+        [
+         0.43788949080899997,
+         0.562110509191
+        ],
+        [
+         0.5332419878658574,
+         0.4667580121341426
+        ],
+        [
+         0.48277174164004094,
+         0.5172282583599592
+        ]
+       ],
+       "wrong_sentences": [
+        {
+         "sentence": "the pilot near the guard smile",
+         "grammatical": false,
+         "predicted_grammatical": true
+        },
+        {
+         "sentence": "the sailor near the guards smile",
+         "grammatical": false,
+         "predicted_grammatical": true
+        }
+       ]
+      }
+     },
+     "final": {
+      "train": {
+       "cross_entropy": 0.7166327327773203,
+       "accuracy": 0.5416666666666666,
+       "predictions": [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+       ],
+       "probabilities": [
+        [
+         0.5256542728392851,
+         0.4743457271607149
+        ],
+        [
+         0.47122627318164634,
+         0.5287737268183536
+        ],
+        [
+         0.43303979295585465,
+         0.5669602070441453
+        ],
+        [
+         0.3838265710207388,
+         0.6161734289792613
+        ],
+        [
+         0.4231007159184822,
+         0.5768992840815178
+        ],
+        [
+         0.3758952021646571,
+         0.6241047978353428
+        ],
+        [
+         0.4448131437652632,
+         0.5551868562347367
+        ],
+        [
+         0.3927714819409107,
+         0.6072285180590893
+        ],
+        [
+         0.6121943281342477,
+         0.3878056718657523
+        ],
+        [
+         0.5587699872532151,
+         0.44123001274678486
+        ],
+        [
+         0.5003832527931088,
+         0.49961674720689114
+        ],
+        [
+         0.4522496582217529,
+         0.5477503417782471
+        ],
+        [
+         0.3225483705990551,
+         0.6774516294009449
+        ],
+        [
+         0.2771413763940735,
+         0.7228586236059266
+        ],
+        [
+         0.3910582738483673,
+         0.6089417261516327
+        ],
+        [
+         0.3391122870930294,
+         0.6608877129069706
+        ],
+        [
+         0.39578526055079866,
+         0.6042147394492013
+        ],
+        [
+         0.3422012392176706,
+         0.6577987607823295
+        ],
+        [
+         0.4635003173532261,
+         0.5364996826467738
+        ],
+        [
+         0.4112807385498999,
+         0.5887192614501002
+        ],
+        [
+         0.640284002711736,
+         0.35971599728826403
+        ],
+        [
+         0.5874248027635504,
+         0.4125751972364497
+        ],
+        [
+         0.5417589056420804,
+         0.4582410943579196
+        ],
+        [
+         0.4862778915319976,
+         0.5137221084680024
+        ]
+       ]
+      },
+      "heldout": {
+       "cross_entropy": 0.7108296987919503,
+       "accuracy": 0.75,
+       "predictions": [
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1
+       ],
+       "probabilities": [
+        [
+         0.37070880437399434,
+         0.6292911956260057
+        ],
+        [
+         0.3192923518357138,
+         0.6807076481642862
+        ],
+        [
+         0.5123464212303653,
+         0.4876535787696346
+        ],
+        [
+         0.4652833502129794,
+         0.5347166497870206
+        ],
+        [
+         0.4899344607133101,
+         0.51006553928669
+        ],
+        [
+         0.43788949080899997,
+         0.562110509191
+        ],
+        [
+         0.5332419878658574,
+         0.4667580121341426
+        ],
+        [
+         0.48277174164004094,
+         0.5172282583599592
+        ]
+       ],
+       "wrong_sentences": [
+        {
+         "sentence": "the pilot near the guard smile",
+         "grammatical": false,
+         "predicted_grammatical": true
+        },
+        {
+         "sentence": "the sailor near the guards smile",
+         "grammatical": false,
+         "predicted_grammatical": true
+        }
+       ]
+      }
+     },
+     "checkpoint": {
+      "path": "seed-4-frozen_no_nudge.npz",
+      "sha256": "1df4365c31317be5b2f3ff37dfadb1af1142949559710335b6df70c256318e55"
+     },
+     "wall_seconds": 0.02935539999998582
+    }
+   ],
+   "gradient_audit": {
+    "coordinates": [
+     {
+      "family": "source",
+      "coordinate": 0,
+      "finite_difference": -0.00035425696265356516,
+      "implicit": -0.00035425696351356863,
+      "absolute_error": 8.600034746841789e-13
+     },
+     {
+      "family": "source",
+      "coordinate": 72,
+      "finite_difference": -0.00012941238775043828,
+      "implicit": -0.00012941238835340925,
+      "absolute_error": 6.029709609216283e-13
+     },
+     {
+      "family": "source",
+      "coordinate": 141,
+      "finite_difference": -0.0004186631888392078,
+      "implicit": -0.0004186631890605558,
+      "absolute_error": 2.2134800502920937e-13
+     },
+     {
+      "family": "reciprocal",
+      "coordinate": 144,
+      "finite_difference": 0.0008658429723196192,
+      "implicit": 0.0008658429720275393,
+      "absolute_error": 2.920798368791222e-13
+     },
+     {
+      "family": "reciprocal",
+      "coordinate": 157,
+      "finite_difference": -0.0007220805287033726,
+      "implicit": -0.0007220805281702449,
+      "absolute_error": 5.331276869621759e-13
+     },
+     {
+      "family": "reciprocal",
+      "coordinate": 169,
+      "finite_difference": -0.0024120200850519247,
+      "implicit": -0.0024120200831619547,
+      "absolute_error": 1.8899699513741375e-12
+     },
+     {
+      "family": "bias",
+      "coordinate": 10,
+      "finite_difference": -0.0014779168347467395,
+      "implicit": -0.001477916835883884,
+      "absolute_error": 1.1371444150892751e-12
+     },
+     {
+      "family": "bias",
+      "coordinate": 17,
+      "finite_difference": 0.00027512623013148385,
+      "implicit": 0.00027512622794077985,
+      "absolute_error": 2.1907039984142562e-12
+     },
+     {
+      "family": "bias",
+      "coordinate": 23,
+      "finite_difference": 0.02685328925472463,
+      "implicit": 0.026853289257422242,
+      "absolute_error": 2.6976129663403015e-12
+     }
+    ],
+    "centered_comparison": [
+     {
+      "beta": 0.03,
+      "efficacy_max_error": 7.802323926503789e-05,
+      "bias_max_error": 3.624658604309966e-05
+     },
+     {
+      "beta": 0.015,
+      "efficacy_max_error": 1.9490256905269673e-05,
+      "bias_max_error": 8.99066890217709e-06
+     }
+    ],
+    "work": {
+     "solve_seconds": 0.21367529999997714,
+     "solve_calls": 23,
+     "settling_steps": 1472,
+     "row_steps": 35328,
+     "maximum_residual": 3.5860203695392556e-14
+    }
+   }
   }
  ],
- "complete": false,
+ "complete": true,
  "predeclared_acceptance_met": false
 }
