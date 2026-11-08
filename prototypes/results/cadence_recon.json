@@ -1,0 +1,299 @@
+{
+ "repo": {
+  "path": "C:\\Users\\user\\SIR program\\third_party\\cadence",
+  "commit": "d4a2cd09513daf0e49364d5bfee4a56bdab84f31",
+  "commit_subject": "Merge pull request #277 from muellerberndt/release-0.95",
+  "version": "0.95.0",
+  "pyproject_version": "0.95.0",
+  "license": "{ file = \"LICENSE\" }",
+  "requires_python": ">=3.11",
+  "dependencies": "[\"numpy>=1.26\"]"
+ },
+ "paper_version": "0.91.0 (29 October 2026) - THE REPO IS NEWER",
+ "public_api": [
+  "ActorCritic",
+  "ActorCriticConfig",
+  "Adaptation",
+  "Apical",
+  "Arousal",
+  "ArousalConfig",
+  "Brain",
+  "BrainState",
+  "Certificate",
+  "Connectome",
+  "EPStructure",
+  "Efference",
+  "Equilibrium",
+  "FastSynapses",
+  "Genome",
+  "GraphHolder",
+  "History",
+  "LearnedCode",
+  "Learner",
+  "LearnerConfig",
+  "LearningPhaseError",
+  "Maturity",
+  "NeuralGraph",
+  "NeuronModel",
+  "Nudge",
+  "PatternSeparator",
+  "Projection",
+  "Recall",
+  "Receipt",
+  "Region",
+  "SettlementRecord",
+  "SynapticMemory",
+  "Trace",
+  "annotations",
+  "arousal",
+  "available_backends",
+  "blocks",
+  "brain",
+  "calibrate_bias",
+  "canonical_json",
+  "certificate",
+  "checkpoint",
+  "code",
+  "conformance",
+  "connectome",
+  "develop",
+  "embedded",
+  "ep_structure",
+  "evolve",
+  "fused",
+  "generic",
+  "genes",
+  "genome",
+  "layered",
+  "learning",
+  "learning_neuron_model",
+  "lipschitz_constant",
+  "load",
+  "memories",
+  "memory",
+  "naive_efficacy",
+  "neuron",
+  "plasticity",
+  "preflight",
+  "receipts",
+  "record_settlements",
+  "recording",
+  "reference",
+  "regions",
+  "resident",
+  "row_mass",
+  "save",
+  "seam_report",
+  "stream"
+ ],
+ "signatures": {
+  "Brain.compose": "(inputs: 'int | Sequence[int]', actions: 'int', *, connectome: 'Connectome | None' = None, modules: 'Sequence[int]' = (64,), observers: 'Sequence[int]' = (), lateral: 'float | None' = None, teaching: 'str | None' = None, scales: 'Mapping[str, float] | None' = None, features: 'int' = 8, field: 'int' = 3, code: 'int | None' = None, learned_code: 'int | None' = None, attention: 'bool' = False, seed: 'int' = 0, slots: 'int | Sequence[int]' = 1, **options: 'Any') -> 'Brain'",
+  "Brain.live": "(self, observations: 'Any', *, reward: 'Any' = None, done: 'Any' = None, salience: 'Any' = None, decision_id: 'Any' = None) -> 'np.ndarray'",
+  "Brain.step": "(self, observations: 'Any', *, reward: 'Any' = None, done: 'Any' = None, teacher: 'Any' = None, salience: 'Any' = None, bootstrap: 'Any' = None) -> 'np.ndarray'"
+ },
+ "smoke": {
+  "ok": true,
+  "actions": [
+   1,
+   1,
+   1,
+   0,
+   0
+  ],
+  "last_settlement_keys": [
+   "budget",
+   "damping_halvings",
+   "max_residual",
+   "operation",
+   "qualified",
+   "residual",
+   "residual_checks",
+   "row_qualified",
+   "stagnation_checks",
+   "steps",
+   "tolerance"
+  ]
+ },
+ "api_drift": {
+  "paper_compose_call": {
+   "ok": true,
+   "note": "the paper's compose kwargs are ACCEPTED"
+  },
+  "paper_live_call": {
+   "ok": false,
+   "error": "ValueError: observations must be a nonempty finite batch; use [observation] for one"
+  },
+  "paper_quickstart": {
+   "ok": false,
+   "error": "ValueError: observations must be a nonempty finite batch; use [observation] for one"
+  },
+  "live_with_unbatched_observation": {
+   "ok": false,
+   "error": "ValueError: live needs arousal genes; construct the brain with arousal=True"
+  }
+ },
+ "benchmark_suites": [
+  {
+   "name": "acquisition",
+   "n_python_files": 31,
+   "has_publication": false
+  },
+  {
+   "name": "arena_confirmation",
+   "n_python_files": 2,
+   "has_publication": false
+  },
+  {
+   "name": "arena_income",
+   "n_python_files": 1,
+   "has_publication": false
+  },
+  {
+   "name": "arena_memory",
+   "n_python_files": 0,
+   "has_publication": false
+  },
+  {
+   "name": "arena_phase_budget",
+   "n_python_files": 0,
+   "has_publication": false
+  },
+  {
+   "name": "arena_policy",
+   "n_python_files": 2,
+   "has_publication": false
+  },
+  {
+   "name": "attention",
+   "n_python_files": 11,
+   "has_publication": false
+  },
+  {
+   "name": "binding",
+   "n_python_files": 16,
+   "has_publication": false
+  },
+  {
+   "name": "chain",
+   "n_python_files": 3,
+   "has_publication": false
+  },
+  {
+   "name": "competing",
+   "n_python_files": 2,
+   "has_publication": false
+  },
+  {
+   "name": "context_key",
+   "n_python_files": 2,
+   "has_publication": false
+  },
+  {
+   "name": "credit",
+   "n_python_files": 3,
+   "has_publication": false
+  },
+  {
+   "name": "depth",
+   "n_python_files": 4,
+   "has_publication": false
+  },
+  {
+   "name": "extinction",
+   "n_python_files": 2,
+   "has_publication": false
+  },
+  {
+   "name": "grammar",
+   "n_python_files": 8,
+   "has_publication": false
+  },
+  {
+   "name": "instruments",
+   "n_python_files": 6,
+   "has_publication": false
+  },
+  {
+   "name": "keydoor",
+   "n_python_files": 6,
+   "has_publication": false
+  },
+  {
+   "name": "learned_code",
+   "n_python_files": 4,
+   "has_publication": false
+  },
+  {
+   "name": "local_equilibrium",
+   "n_python_files": 2,
+   "has_publication": false
+  },
+  {
+   "name": "local_equilibrium_longer",
+   "n_python_files": 1,
+   "has_publication": false
+  },
+  {
+   "name": "long_context",
+   "n_python_files": 4,
+   "has_publication": false
+  },
+  {
+   "name": "population",
+   "n_python_files": 0,
+   "has_publication": false
+  },
+  {
+   "name": "recall",
+   "n_python_files": 8,
+   "has_publication": false
+  },
+  {
+   "name": "relevance",
+   "n_python_files": 3,
+   "has_publication": false
+  },
+  {
+   "name": "replay",
+   "n_python_files": 1,
+   "has_publication": false
+  },
+  {
+   "name": "retention",
+   "n_python_files": 5,
+   "has_publication": false
+  },
+  {
+   "name": "reversal",
+   "n_python_files": 3,
+   "has_publication": false
+  },
+  {
+   "name": "rhythm",
+   "n_python_files": 16,
+   "has_publication": false
+  },
+  {
+   "name": "sequence",
+   "n_python_files": 4,
+   "has_publication": false
+  },
+  {
+   "name": "stream_words",
+   "n_python_files": 2,
+   "has_publication": false
+  },
+  {
+   "name": "system1_cuda",
+   "n_python_files": 5,
+   "has_publication": false
+  },
+  {
+   "name": "torch_gpu",
+   "n_python_files": 1,
+   "has_publication": false
+  }
+ ],
+ "n_benchmark_suites": 32,
+ "n_python_files_in_repo": 370
+}

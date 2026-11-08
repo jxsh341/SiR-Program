@@ -31,3 +31,8 @@ logs/
 # --- Empty scaffolding dirs (kept via .gitkeep where useful) ---
 results/*
 !results/.gitkeep
+
+# upstream Cadence clone: read-only reference, pinned by version
+# and commit in requirements/REQUIREMENTS_FOR_CADENCE_AGENT.md and
+# prototypes/results/cadence_recon.json - not part of this repo's history
+third_party/cadence/

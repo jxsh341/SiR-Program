@@ -1969,3 +1969,53 @@ particular training point.
   asymmetry stands: bitter is carried by a *present* residual, sugar by
   an *absent* one — and run C shows exactly how fragile an absence-based
   code is.
+---
+
+## 27. STAGE 18d — THE DISTRACTOR LIMITATION IS NOT RECOVERABLE BY LEARNING
+
+§26.4 located the interference failure **in the substrate**: with the bitter
+population driven during the gap, its residual is present regardless of history
+(37.88 for sugar histories, 37.22 for bitter), so the history's separability from
+the channel collapsed from 1.000 to **0.600**. That predicts a specific outcome:
+if the information is gone before the receiver sees it, **no amount of training on
+that condition can recover it** — the hybrid cannot learn to compensate for a
+signal that no longer carries the history.
+
+**Run C retrained, 40 sequences, 5 seeds, 2 restarts, 40 epochs:**
+
+| arm | held-out | majority baseline | above baseline |
+|---|---|---|---|
+| ALS alone | 0.5750 ± 0.0500 | 0.6250 | 0/5 |
+| **hybrid stateful** | **0.5750 ± 0.0306** | 0.6250 | **0/5** |
+| hybrid stateless | 0.5750 ± 0.0500 | 0.6250 | 0/5 |
+| hybrid, history shuffled | 0.5750 ± 0.0500 | 0.6250 | 0/5 |
+| hybrid, random channel | 0.6250 ± 0.0000 | 0.6250 | 0/5 |
+
+| paired | per-seed differences | mean |
+|---|---|---|
+| stateful − stateless | [0.0, 0.0, 0.0, −0.125, +0.125] | **+0.0000** |
+
+**The prediction holds.** The stateful arm does not beat the majority baseline on
+any seed, and the paired difference against the stateless arm is exactly zero on
+average with one win, one loss and three exact ties. **No arm solves the distractor
+condition — not the hybrid, not the controls, and not with retraining.**
+
+This is the review's distinction settled cleanly:
+
+| question | answer | evidence |
+|---|---|---|
+| Does the memory signal survive the distractor? | **No.** | substrate separability 1.000 → 0.600 |
+| Can the hybrid learn to compensate for a predictable distractor? | **No.** | retrained stateful arm 0/5 above baseline |
+
+**The limitation is a property of the substrate's information-retention mechanism,
+not of the learning system.** Fixing it would require changing how the substrate
+retains information (or using a non-carrier population for the interfering
+activity), not changing what ALS learns. That is exactly the distinction §26.4
+drew, now confirmed by a second measurement rather than by inference.
+
+**Honest scope:** n = 40 sequences, 8 in the test split, 5 seeds. The null is
+reported as a null: the paired mean difference is +0.0000 with a spread of
+±0.0884, so this is a *measured absence of an effect under this condition*, not a
+proof that no effect could ever exist. And the distractor used was the memory
+carrier itself — run D (the other population as distractor) tests the milder case
+and is in progress.
