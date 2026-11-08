@@ -44,3 +44,9 @@ prototypes/results/cadence_bench_*/founder-*/
 prototypes/results/cadence_bench_*/source-manifest.json
 prototypes/results/cadence_bench_*/declaration.json
 prototypes/results/cadence_bench_*/guard.json
+
+# the v0.77.0 worktree (the code version that produced the published
+# receipts) and the isolated benchmark venv (numpy + numba + scipy) are
+# local working copies, not part of this repository's history
+third_party/cadence-0.77.0/
+third_party/cadence-venv/

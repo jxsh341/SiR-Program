@@ -15,8 +15,8 @@
   "input_digest_matched_published_receipt": true,
   "published_copies_digest_verified": true,
   "repeated_execution_count": 2,
-  "runs_identical_metricwise": false,
-  "runs_identical_gatewise": false
+  "runs_identical_metricwise": true,
+  "runs_identical_gatewise": true
  },
  "executions": [
   {
@@ -33,7 +33,7 @@
     "C:\\Users\\user\\SIR program\\prototypes\\results\\cadence_bench_recall_run0"
    ],
    "returncode": 0,
-   "seconds": 2783.417696237564,
+   "seconds": 2725.8912947177887,
    "stdout_tail": "{\"seed\": 304, \"horizon\": -1, \"nuisance\": false, \"closure\": false, \"capped\": true, \"seconds\": null}\n{\"seed\": 305, \"horizon\": -1, \"nuisance\": false, \"closure\": false, \"capped\": true, \"seconds\": null}\n{\"seed\": 306, \"horizon\": -1, \"nuisance\": false, \"closure\": false, \"capped\": true, \"seconds\": null}\n{\"verified\": true, \"closure\": false, \"summary\": \"C:\\\\Users\\\\user\\\\SIR program\\\\prototypes\\\\results\\\\cadence_bench_recall_run0\\\\summary.json\"}\n",
    "stderr_tail": "",
    "out_dir": "C:\\Users\\user\\SIR program\\prototypes\\results\\cadence_bench_recall_run0",
@@ -43,7 +43,7 @@
     305,
     306
    ],
-   "n_metric_paths": 923,
+   "n_metric_paths": 1053,
    "n_gate_paths": 375
   },
   {
@@ -60,7 +60,7 @@
     "C:\\Users\\user\\SIR program\\prototypes\\results\\cadence_bench_recall_run1"
    ],
    "returncode": 0,
-   "seconds": 2770.7076740264893,
+   "seconds": 2726.920088291168,
    "stdout_tail": "{\"seed\": 304, \"horizon\": -1, \"nuisance\": false, \"closure\": false, \"capped\": true, \"seconds\": null}\n{\"seed\": 305, \"horizon\": -1, \"nuisance\": false, \"closure\": false, \"capped\": true, \"seconds\": null}\n{\"seed\": 306, \"horizon\": -1, \"nuisance\": false, \"closure\": false, \"capped\": true, \"seconds\": null}\n{\"verified\": true, \"closure\": false, \"summary\": \"C:\\\\Users\\\\user\\\\SIR program\\\\prototypes\\\\results\\\\cadence_bench_recall_run1\\\\summary.json\"}\n",
    "stderr_tail": "",
    "out_dir": "C:\\Users\\user\\SIR program\\prototypes\\results\\cadence_bench_recall_run1",
@@ -70,7 +70,7 @@
     305,
     306
    ],
-   "n_metric_paths": 858,
+   "n_metric_paths": 1053,
    "n_gate_paths": 375
   }
  ],
@@ -81,46 +81,14 @@
   "returncode": 0,
   "output": "Verified 151 published benchmark copies and their receipt digests."
  },
- "run_to_run_deviation": {
-  "compared_paths": 858,
-  "exact_matches": 689,
-  "within_5pct": 719,
-  "worst_relative_deviation": 875000000000.0,
-  "worst_path": "[0]/scores/default/clean-0/intact/accuracy",
-  "n_only_in_rerun": 65,
-  "n_only_in_published": 0,
-  "paths_only_in_rerun": [
-   "[0]/scores/default/capacity-2-first-1/erased/accuracy_attempted",
-   "[0]/scores/default/capacity-2-first-1/intact/accuracy_attempted",
-   "[0]/scores/default/capacity-2-first-1/reset/accuracy_attempted",
-   "[0]/scores/default/capacity-2-first-1/shuffled/accuracy_attempted",
-   "[0]/scores/default/capacity-2-first-1/shuffled_vs_transplanted/accuracy_attempted",
-   "[0]/scores/default/capacity-4-first-1/erased/accuracy_attempted",
-   "[0]/scores/default/capacity-4-first-1/intact/accuracy_attempted",
-   "[0]/scores/default/capacity-4-first-1/reset/accuracy_attempted",
-   "[0]/scores/default/capacity-4-first-1/shuffled/accuracy_attempted",
-   "[0]/scores/default/capacity-4-first-1/shuffled_vs_transplanted/accuracy_attempted",
-   "[0]/scores/default/clean-0/erased/accuracy_attempted",
-   "[0]/scores/default/clean-0/intact/accuracy_attempted",
-   "[0]/scores/default/clean-0/reset/accuracy_attempted",
-   "[0]/scores/default/clean-0/shuffled/accuracy_attempted",
-   "[0]/scores/default/clean-0/shuffled_vs_transplanted/accuracy_attempted",
-   "[0]/scores/default/clean-1/erased/accuracy_attempted",
-   "[0]/scores/default/clean-1/intact/accuracy_attempted",
-   "[0]/scores/default/clean-1/reset/accuracy_attempted",
-   "[0]/scores/default/clean-1/shuffled/accuracy_attempted",
-   "[0]/scores/default/clean-1/shuffled_vs_transplanted/accuracy_attempted"
-  ],
-  "paths_only_in_published": []
- },
  "reproduction": {
-  "compared_paths": 923,
-  "exact_matches": 513,
-  "within_5pct": 561,
-  "worst_relative_deviation": 11.333333333333334,
-  "worst_path": "[2]/scores/vanished/distractor-1/shuffled/accuracy",
+  "compared_paths": 1053,
+  "exact_matches": 702,
+  "within_5pct": 810,
+  "worst_relative_deviation": 500000000000.0,
+  "worst_path": "[1]/scores/default/clean-0/shuffled/accuracy",
   "n_only_in_rerun": 0,
-  "n_only_in_published": 169,
+  "n_only_in_published": 39,
   "paths_only_in_rerun": [],
   "paths_only_in_published": [
    "[0]/scores/history/capacity-2-first-1/answer/accuracy_attempted",
@@ -136,13 +104,13 @@
    "[0]/scores/history/order-latest-1/answer/accuracy_attempted",
    "[0]/scores/history/partial-1/answer/accuracy_attempted",
    "[0]/scores/history/replacement-1/answer/accuracy_attempted",
-   "[1]/scores/default/capacity-2-first-1/erased/accuracy_attempted",
-   "[1]/scores/default/capacity-2-first-1/intact/accuracy_attempted",
-   "[1]/scores/default/capacity-2-first-1/reset/accuracy_attempted",
-   "[1]/scores/default/capacity-2-first-1/shuffled/accuracy_attempted",
-   "[1]/scores/default/capacity-2-first-1/shuffled_vs_transplanted/accuracy_attempted",
-   "[1]/scores/default/capacity-4-first-1/erased/accuracy_attempted",
-   "[1]/scores/default/capacity-4-first-1/intact/accuracy_attempted"
+   "[1]/scores/history/capacity-2-first-1/answer/accuracy_attempted",
+   "[1]/scores/history/capacity-4-first-1/answer/accuracy_attempted",
+   "[1]/scores/history/clean-0/answer/accuracy_attempted",
+   "[1]/scores/history/clean-1/answer/accuracy_attempted",
+   "[1]/scores/history/clean-2/answer/accuracy_attempted",
+   "[1]/scores/history/clean-4/answer/accuracy_attempted",
+   "[1]/scores/history/clean-8/answer/accuracy_attempted"
   ]
  },
  "published_founder_seeds": [
