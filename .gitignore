@@ -36,3 +36,11 @@ results/*
 # and commit in requirements/REQUIREMENTS_FOR_CADENCE_AGENT.md and
 # prototypes/results/cadence_recon.json - not part of this repo's history
 third_party/cadence/
+
+# Cadence benchmark run artefacts: the upstream's own per-founder traces and
+# numpy chunks are large, transient and rewritten on every run. The receipt
+# (summary.json) IS kept, because it is the evidence; the traces are not.
+prototypes/results/cadence_bench_*/founder-*/
+prototypes/results/cadence_bench_*/source-manifest.json
+prototypes/results/cadence_bench_*/declaration.json
+prototypes/results/cadence_bench_*/guard.json

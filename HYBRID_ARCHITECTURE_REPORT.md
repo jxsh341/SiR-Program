@@ -2128,3 +2128,41 @@ It also sharpens the asymmetry already documented in section 24.5: the bitter
 history is carried by a *positive* residual and the sugar history by an
 *absence*. A positive code and a negative code are not equally robust, and
 this experiment measures the asymmetry directly.
+
+
+### 29.3 Behavioural confirmation: the hybrid still solves it under D
+
+The substrate measurement predicts that run D should be solved like the
+reference. It is. 40 sequences, seed 780, 5 seeds, 2 restarts, 40 epochs:
+
+| arm | held-out | majority | above baseline |
+|---|---|---|---|
+| ALS alone | 0.5200 +/- 0.0200 | 0.5000 | 1/5 |
+| **hybrid stateful** | **0.9800 +/- 0.0200** | 0.5000 | **5/5** |
+| hybrid stateless | 0.5200 +/- 0.0200 | 0.5000 | 1/5 |
+| hybrid, history shuffled | 0.5600 +/- 0.0600 | 0.5000 | 2/5 |
+
+Per class, the stateful arm reads sugar 1.000 (n=6) and bitter 0.750-1.000
+(n=4). The hybrid's answer under D is essentially the reference answer
+(1.0000 -> 0.9800), which is what the substrate's separability predicted.
+
+### 29.4 The complete interference picture
+
+| condition | distractor | substrate separability | hybrid held-out |
+|---|---|---|---|
+| A reference | none | 1.000 | 1.0000 (12/12 seeds) |
+| B | none, 250 Hz (4x weaker) | 1.000 | 1.0000 (5/5) |
+| C | **bitter - the memory carrier** | **0.600** | **0.5750 (0/5)** - and not recoverable by retraining |
+| **D** | **sugar - not the carrier** | **1.000** | **0.9800 (5/5)** |
+
+The representation tolerates a fourfold reduction in stimulus magnitude, every
+delay from 100 to 600 ms, and substantial concurrent neural activity during the
+retention interval. It fails in exactly one place: when the activity occurs in
+the population that carries the code, where the encoding aliases "silent
+because sugar" into "active because a distractor".
+
+That is a **population-specific interference mechanism**, located in the
+substrate's encoding and not in the learning system, and it is the condition
+under which the integration genuinely breaks. Every other interference we
+tested - scale, timing, and activity in the other population - leaves the
+result intact.
