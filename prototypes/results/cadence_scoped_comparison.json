@@ -1,0 +1,325 @@
+{
+ "question": "does the trajectory divergence found against the 2026-10-06 receipt also occur against a receipt produced by a DIFFERENT source state?",
+ "scope": {
+  "arms": [
+   "defaults",
+   "live"
+  ],
+  "seeds": "300-309 (10-05) / 500-509 (10-06)",
+  "exposures": [
+   100,
+   300,
+   1000,
+   3000,
+   10000
+  ],
+  "note": "a scope reduction, declared in advance: the other eight arms reproduced exactly against the 2026-10-06 receipt and carry no information about this question"
+ },
+ "receipts": [
+  {
+   "label": "2026-10-06 (full reproduction)",
+   "published_receipt": "confirmation-2026-10-06.json.gz",
+   "receipt": "C:\\Users\\user\\SIR program\\prototypes\\results\\cadence_bench_reversal_run1.json",
+   "cadence_version": "0.74.0",
+   "protocol_sha256": "2f60a49656f101f7a2489a99b98c1fc724178dd2e29100f3285ac431b45eab2c",
+   "per_arm": {
+    "defaults": {
+     "lives": 50,
+     "exact": 13,
+     "differing": 37,
+     "matches_exactly": false
+    },
+    "live": {
+     "lives": 50,
+     "exact": 50,
+     "differing": 0,
+     "matches_exactly": true
+    }
+   },
+   "overall": {
+    "lives": 100,
+    "exact": 63,
+    "differing": 37,
+    "matches_published_exactly": false
+   },
+   "gates": {
+    "per_exposure": [
+     {
+      "exposure": "100",
+      "identical": true,
+      "n_differing": 0,
+      "n_only_on_one_side": 0
+     },
+     {
+      "exposure": "300",
+      "identical": true,
+      "n_differing": 0,
+      "n_only_on_one_side": 0
+     },
+     {
+      "exposure": "1000",
+      "identical": true,
+      "n_differing": 0,
+      "n_only_on_one_side": 0
+     },
+     {
+      "exposure": "3000",
+      "identical": true,
+      "n_differing": 0,
+      "n_only_on_one_side": 0
+     },
+     {
+      "exposure": "10000",
+      "identical": true,
+      "n_differing": 0,
+      "n_only_on_one_side": 0
+     },
+     {
+      "exposure": "pooled",
+      "identical": true,
+      "n_differing": 0,
+      "n_only_on_one_side": 0
+     },
+     {
+      "exposure": "reversal_lag",
+      "identical": true,
+      "n_differing": 0,
+      "n_only_on_one_side": 0
+     }
+    ],
+    "our_decision_passed": true,
+    "published_decision_passed": true,
+    "decision_matches": true,
+    "all_exposures_identical": true
+   },
+   "fields_differing": {
+    "executed_probability": 82,
+    "whole": 59,
+    "final": 32,
+    "stable": 27,
+    "turned": 6,
+    "flip": 5,
+    "first_try": 5,
+    "witnesses": 4,
+    "greedy_lag": 4
+   }
+  },
+  {
+   "label": "2026-10-05 (scoped reproduction 1)",
+   "published_receipt": "confirmation-2026-10-05.json.gz",
+   "receipt": "C:\\Users\\user\\SIR program\\prototypes\\results\\cadence_divergence_1005_s1_w11.json",
+   "cadence_version": "0.74.0",
+   "protocol_sha256": "0a5f2b4e6c2e2767aebc57588caf3e338a0348f5ec14ab099f637413f09652c4",
+   "per_arm": {
+    "defaults": {
+     "lives": 50,
+     "exact": 28,
+     "differing": 22,
+     "matches_exactly": false
+    },
+    "live": {
+     "lives": 50,
+     "exact": 50,
+     "differing": 0,
+     "matches_exactly": true
+    }
+   },
+   "overall": {
+    "lives": 100,
+    "exact": 78,
+    "differing": 22,
+    "matches_published_exactly": false
+   },
+   "gates": {
+    "per_exposure": [
+     {
+      "exposure": "100",
+      "identical": true,
+      "n_differing": 0,
+      "n_only_on_one_side": 0
+     },
+     {
+      "exposure": "300",
+      "identical": true,
+      "n_differing": 0,
+      "n_only_on_one_side": 0
+     },
+     {
+      "exposure": "1000",
+      "identical": true,
+      "n_differing": 0,
+      "n_only_on_one_side": 0
+     },
+     {
+      "exposure": "3000",
+      "identical": true,
+      "n_differing": 0,
+      "n_only_on_one_side": 0
+     },
+     {
+      "exposure": "10000",
+      "identical": true,
+      "n_differing": 0,
+      "n_only_on_one_side": 0
+     },
+     {
+      "exposure": "pooled",
+      "identical": true,
+      "n_differing": 0,
+      "n_only_on_one_side": 0
+     },
+     {
+      "exposure": "reversal_lag",
+      "identical": true,
+      "n_differing": 0,
+      "n_only_on_one_side": 0
+     }
+    ],
+    "our_decision_passed": true,
+    "published_decision_passed": true,
+    "decision_matches": true,
+    "all_exposures_identical": true
+   },
+   "fields_differing": {
+    "whole": 49,
+    "final": 36,
+    "stable": 24,
+    "first_try": 13,
+    "turned": 9,
+    "flip": 7,
+    "witnesses": 7,
+    "greedy_lag": 2
+   }
+  },
+  {
+   "label": "2026-10-05 (scoped reproduction 2)",
+   "published_receipt": "confirmation-2026-10-05.json.gz",
+   "receipt": "C:\\Users\\user\\SIR program\\prototypes\\results\\cadence_divergence_1005_s2_w11.json",
+   "cadence_version": "0.74.0",
+   "protocol_sha256": "0a5f2b4e6c2e2767aebc57588caf3e338a0348f5ec14ab099f637413f09652c4",
+   "per_arm": {
+    "defaults": {
+     "lives": 50,
+     "exact": 28,
+     "differing": 22,
+     "matches_exactly": false
+    },
+    "live": {
+     "lives": 50,
+     "exact": 50,
+     "differing": 0,
+     "matches_exactly": true
+    }
+   },
+   "overall": {
+    "lives": 100,
+    "exact": 78,
+    "differing": 22,
+    "matches_published_exactly": false
+   },
+   "gates": {
+    "per_exposure": [
+     {
+      "exposure": "100",
+      "identical": true,
+      "n_differing": 0,
+      "n_only_on_one_side": 0
+     },
+     {
+      "exposure": "300",
+      "identical": true,
+      "n_differing": 0,
+      "n_only_on_one_side": 0
+     },
+     {
+      "exposure": "1000",
+      "identical": true,
+      "n_differing": 0,
+      "n_only_on_one_side": 0
+     },
+     {
+      "exposure": "3000",
+      "identical": true,
+      "n_differing": 0,
+      "n_only_on_one_side": 0
+     },
+     {
+      "exposure": "10000",
+      "identical": true,
+      "n_differing": 0,
+      "n_only_on_one_side": 0
+     },
+     {
+      "exposure": "pooled",
+      "identical": true,
+      "n_differing": 0,
+      "n_only_on_one_side": 0
+     },
+     {
+      "exposure": "reversal_lag",
+      "identical": true,
+      "n_differing": 0,
+      "n_only_on_one_side": 0
+     }
+    ],
+    "our_decision_passed": true,
+    "published_decision_passed": true,
+    "decision_matches": true,
+    "all_exposures_identical": true
+   },
+   "fields_differing": {
+    "whole": 49,
+    "final": 36,
+    "stable": 24,
+    "first_try": 13,
+    "turned": 9,
+    "flip": 7,
+    "witnesses": 7,
+    "greedy_lag": 2
+   }
+  }
+ ],
+ "local_reproducibility_10_05": {
+  "runs": 2,
+  "identical_per_arm": true,
+  "identical_overall": true,
+  "gates_identical": true,
+  "per_arm": {
+   "defaults": {
+    "lives": 50,
+    "exact": 28,
+    "differing": 22,
+    "matches_exactly": false
+   },
+   "live": {
+    "lives": 50,
+    "exact": 50,
+    "differing": 0,
+    "matches_exactly": true
+   }
+  }
+ },
+ "verdicts": [
+  {
+   "receipt": "confirmation-2026-10-06.json.gz",
+   "defaults_arm_reproduces_exactly": false,
+   "live_arm_reproduces_exactly": true,
+   "gate_decision_matches": true,
+   "gates_identical": true
+  },
+  {
+   "receipt": "confirmation-2026-10-05.json.gz",
+   "defaults_arm_reproduces_exactly": false,
+   "live_arm_reproduces_exactly": true,
+   "gate_decision_matches": true,
+   "gates_identical": true
+  },
+  {
+   "receipt": "confirmation-2026-10-05.json.gz",
+   "defaults_arm_reproduces_exactly": false,
+   "live_arm_reproduces_exactly": true,
+   "gate_decision_matches": true,
+   "gates_identical": true
+  }
+ ]
+}

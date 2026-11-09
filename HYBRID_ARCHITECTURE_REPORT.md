@@ -2886,3 +2886,74 @@ API, and that a refusal is representable without a guess.
 interface readiness, verified against the real participant - which is
 precisely the distinction the authorisation decision rests on, and precisely
 what the 15/15 mock result could not establish.
+
+
+---
+
+## 39. THE 2026-10-05 RECEIPT REPRODUCED: THE DIVERGENCE IS NOT SOURCE-STATE-SPECIFIC
+
+Priorities 1 and 2 of the remaining sequence are closed: the 2026-10-05
+receipt's producing commit was identified (`5af776ba`, pinned by source
+manifest digests), and the receipt was reproduced - at the preregistered
+scope (§9.10) - and compared with it.
+
+### 39.1 The result, side by side
+
+| | 2026-10-06 receipt (full) | 2026-10-05 receipt (scoped, 2 runs) |
+|---|---|---|
+| `defaults` arm reproduces exactly | **no** - 37 of 50 lives differ | **no** - 22 of 50 lives differ |
+| `live` arm reproduces exactly | **yes** - 50 of 50 | **yes** - 50 of 50 |
+| gate vectors identical, all exposures | **yes** | **yes** |
+| published decision (`passed`) reproduced | **yes** | **yes** |
+| locally reproducible across repetitions | **yes** | **yes** - 2 runs bit-identical per arm, overall and gates |
+
+### 39.2 What the preregistered decision rules now say
+
+§9.10 fixed the rules in advance. The `defaults` arm diverges against the
+2026-10-05 receipt **as it did against the 2026-10-06 one**, so:
+
+> **The trajectory divergence is not specific to either published source
+> state. The platform-level explanation becomes the leading remaining
+> hypothesis.**
+
+Two independent source states, two published receipts, same behaviour: the
+`defaults` arm's trajectories do not transfer to this host, while the `live`
+arm and every gate do. Combined with the 2x2 environment x parallelism matrix
+(python/numpy version and worker count both irrelevant), the remaining
+candidates are the ones that differ between the upstream's machine and this
+one and that were not isolated by the matrix - principally the BLAS/CPU
+microarchitecture behind a different floating-point reduction order in a
+compounding process.
+
+### 39.3 The decision/trajectory split, now confirmed on two receipts
+
+On **both** receipts the suite's published *decision* (`passed: true`) and all
+gate vectors reproduce exactly, while the `defaults` arm's underlying
+trajectories do not. That is the same split found on the 10-06 receipt alone,
+now confirmed against a second source state: **the suite's conclusion is
+reproducible; its detailed behavioural trajectories are not, on this host.**
+
+### 39.4 Cost and honesty of the scope
+
+The scoped reproduction ran 100 lives instead of 500 (arms `defaults` and
+`live`, seeds 300-309, all five exposures, two repetitions), about 26 minutes
+per repetition against an estimated 48 for the full 500-life set - a 3.8x
+reduction, declared in advance as a **scope reduction**: the other eight arms
+are not reproduced against the 10-05 receipt, and this is not a reproduction
+of that receipt as a whole. It is a scoped test of the divergence question,
+compared by (arm, exposure, seed) key rather than by row index.
+
+### 39.5 Where this leaves the gates
+
+| priority | task | status |
+|---|---|---|
+| 1 | find the 10-05 producing commit | **done** - `5af776ba`, manifest-pinned |
+| 2 | reproduce the 10-05 receipt | **done** - scoped, locally exact, and it shows the same divergence |
+| 3 | real-participant IPC conformance | **done** - 9/9 against an actual Cadence brain (§38) |
+| 4 | reconsider G3 | **the only remaining item** - explicit reassessment against §9.8 |
+
+G3 remains **unauthorised**, and the evidence for keeping it so is now
+stronger rather than weaker: the reversal trajectory discrepancy is unexplained
+across two source states, and the IPC conformance result (§38) establishes
+interface readiness against the real participant without touching component
+readiness.

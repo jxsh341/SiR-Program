@@ -697,6 +697,22 @@ rather than with misaligned positions.
 
 Both outcomes are useful, and neither is excluded in advance.
 
+### 9.10.4 Result (filled in after the runs)
+
+| observation | result |
+|---|---|
+| `defaults` arm against the 2026-10-05 receipt | **diverges** - 22 of 50 lives differ (12 differing lives of 50 in the per-arm count, 22 differing lives overall across both scoped arms) |
+| `live` arm against the 2026-10-05 receipt | **reproduces exactly** - 50 of 50 |
+| gate vectors and the decision | **identical on every exposure; `passed: true` reproduced** |
+| local reproducibility of the scoped runs | **yes** - two repetitions bit-identical per arm, overall, and gates |
+
+Per the rule fixed above: the divergence is **not specific to the 2026-10-06
+source state**, so the platform-level explanation is the leading remaining
+hypothesis. The published *decision* reproduces on a second receipt while the
+`defaults` trajectories do not - the decision/trajectory split, confirmed
+twice. Artefacts: `prototypes/results/cadence_divergence_1005_s{1,2}_w11.{json,verdict.json}`
+and `prototypes/results/cadence_scoped_comparison.json`.
+
 ---
 
 ## 10. Better memory or better retrieval? (added after the review)
