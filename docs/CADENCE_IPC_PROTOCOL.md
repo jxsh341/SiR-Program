@@ -244,6 +244,7 @@ Either side can be tested independently against a mock of the other.
 | protocol implementation | **written** — `prototypes/cadence_ipc/protocol.py` (envelope, the twelve message types, the error codes, newline-delimited JSON framing) |
 | mock agent / mock host | **written** — `prototypes/cadence_ipc/mock_agent.py`, `prototypes/cadence_ipc/mock_host.py` |
 | conformance tests | **written — 15/15 pass** — `prototypes/cadence_ipc/conformance.py`, verdict in `prototypes/results/cadence_ipc_conformance.json` |
+| **real-participant conformance** | **written — 9/9 pass against an actual Cadence brain** — `prototypes/cadence_ipc/conformance_real.py` + `cadence_agent.py`, verdict in `prototypes/results/cadence_ipc_conformance_real.json` |
 | ALS+Cadence arm | **not built** — blocked on the authorisation decision, which follows Cadence G1, G2 and the controlled diagnosis of the reversal divergence |
 
 Two checklist items are deliberately tested against a negative case, because a

@@ -1,0 +1,137 @@
+{
+ "protocol": "cadence-ipc/1.0",
+ "reference": "docs/CADENCE_IPC_PROTOCOL.md section 6",
+ "participant": "a REAL Cadence brain, driven through the public API only",
+ "cadence_commit": "3aa93ad39ddd1cdba546d6fbadc21eedbb905b37",
+ "cadence_src": "C:/Users/user/SIR program/third_party/cadence-repro/src",
+ "python": "3.11.15",
+ "n_checks": 9,
+ "n_passed": 9,
+ "all_passed": true,
+ "checks": [
+  {
+   "check": "the real agent rejects an unknown schema_version with unsupported_version",
+   "pass": true,
+   "evidence": {
+    "code": "unsupported_version",
+    "fatal": true,
+    "id": "0",
+    "message": "schema_version '2.0' is not implemented",
+    "schema_version": "1.0",
+    "type": "error"
+   }
+  },
+  {
+   "check": "the real agent rejects an unknown message type with unsupported_message_type",
+   "pass": true,
+   "evidence": {
+    "code": "unsupported_message_type",
+    "fatal": true,
+    "id": "0",
+    "message": "unknown message type 'teleport'",
+    "schema_version": "1.0",
+    "type": "error"
+   }
+  },
+  {
+   "check": "the real agent echoes every id exactly",
+   "pass": true,
+   "evidence": {
+    "sent": [
+     "real-1",
+     "42"
+    ],
+    "echoed": [
+     "real-1",
+     "42"
+    ]
+   }
+  },
+  {
+   "check": "the real agent advertises the capabilities it implements",
+   "pass": true,
+   "evidence": {
+    "advertised": [
+     "observation",
+     "teacher",
+     "reward",
+     "settlement_record",
+     "episode_boundary"
+    ],
+    "expected": [
+     "observation",
+     "teacher",
+     "reward",
+     "settlement_record",
+     "episode_boundary"
+    ]
+   }
+  },
+  {
+   "check": "the real agent returns a settlement record with every protocol field",
+   "pass": true,
+   "evidence": {
+    "steps": 3,
+    "missing_fields": [],
+    "a_settlement": {
+     "budget": 0,
+     "damping_halvings": 0,
+     "max_residual": Infinity,
+     "qualified": false,
+     "residual": Infinity,
+     "row_qualified": false,
+     "stagnation_checks": 0,
+     "steps": 0,
+     "tolerance": 0.0
+    }
+   }
+  },
+  {
+   "check": "the real agent forwards neither teacher nor reward on a non-teaching step",
+   "pass": true,
+   "evidence": {
+    "steps_audited": 4,
+    "steps_that_forwarded_a_teacher_or_reward": 0
+   }
+  },
+  {
+   "check": "the real agent reports an unqualifiable step as a refusal with no action",
+   "pass": true,
+   "evidence": {
+    "refusals": 3,
+    "refusals_that_still_carried_an_action": 0,
+    "a_refusal": {
+     "id": "s0",
+     "refused": true,
+     "schema_version": "1.0",
+     "settlement": {
+      "budget": 1,
+      "damping_halvings": 0,
+      "max_residual": 0.1667496627076157,
+      "qualified": false,
+      "residual": 0.1667496627076157,
+      "row_qualified": false,
+      "stagnation_checks": 0,
+      "steps": 1,
+      "tolerance": 0.003
+     },
+     "type": "step_result"
+    }
+   }
+  },
+  {
+   "check": "the real agent is reproducible from the seed alone",
+   "pass": true,
+   "evidence": {
+    "same_actions_and_settlements": true
+   }
+  },
+  {
+   "check": "the real agent exits cleanly on shutdown",
+   "pass": true,
+   "evidence": {
+    "exit_code": 0
+   }
+  }
+ ]
+}

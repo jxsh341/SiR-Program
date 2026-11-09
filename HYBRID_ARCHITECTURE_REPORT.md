@@ -2826,3 +2826,63 @@ between the two published source states rather than with the tested platform
 factors. If it does not, the cause remains open - and now we will have a
 second, differently-produced receipt that diverges in the same way, which
 would be a much stronger statement about the platform.
+
+
+---
+
+## 38. REAL-PARTICIPANT IPC CONFORMANCE: 9/9 AGAINST AN ACTUAL CADENCE BRAIN
+
+The mock suite established that the **protocol** and the tested mock
+participants behave as specified. It did not establish that **Cadence's actual
+`step` and `settlement` semantics** satisfy the protocol. That is what
+`prototypes/cadence_ipc/conformance_real.py` does, and it is the exit
+condition for priority 3.
+
+### 38.1 What the real participant showed
+
+| check | result |
+|---|---|
+| rejects an unknown `schema_version` with `unsupported_version` | **PASS** |
+| rejects an unknown message type with `unsupported_message_type` | **PASS** |
+| echoes every `id` exactly | **PASS** |
+| advertises the capabilities it implements | **PASS** |
+| returns a settlement record with **every** protocol field | **PASS** |
+| forwards neither teacher nor reward on a non-teaching step | **PASS** |
+| reports an unqualifiable step as a **refusal with no action** | **PASS** |
+| reproducible from the seed alone | **PASS** |
+| exits cleanly on `shutdown` | **PASS** |
+
+### 38.2 The mapping that made it work
+
+Cadence's own settlement report carries **exactly** the protocol's certificate
+fields - `qualified`, `row_qualified`, `residual`, `max_residual`, `steps`,
+`budget`, `tolerance`, `damping_halvings` - so the protocol was written against
+the real API, not against a guess.
+
+Two protocol semantics needed a real decision:
+
+- **There is no training/inference switch in Cadence.** A step learns from a
+  reward event and from a teacher label. So the protocol's `teach` flag is
+  honoured by forwarding **neither** a reward nor a teacher on a `teach: false`
+  step - that is what makes the step non-learning, and it is checked directly.
+- **A refusal is a real Cadence outcome.** With a free-phase budget of one
+  step the solver raises `RuntimeError: brain did not settle within 1 steps:
+  residual=0.127202, tolerance=0.003; **no action issued**`. The adapter turns
+  that into `refused: true` with no action and the settlement record attached -
+  a refusal carried through as data, never converted into a guess.
+
+The agent uses Cadence's public API only, imports it without copying any
+source, and runs in its own process: no combined distributable, and the GPL
+position is unchanged.
+
+### 38.3 What this does and does not establish
+
+**It establishes** that a real Cadence brain can be driven through the
+protocol as specified, that its settlement semantics satisfy the certificate
+the protocol requires, that the teach-gating is enforceable against the real
+API, and that a refusal is representable without a guess.
+
+**It does not establish** that Cadence contributes anything to SiR. It is
+interface readiness, verified against the real participant - which is
+precisely the distinction the authorisation decision rests on, and precisely
+what the 15/15 mock result could not establish.
