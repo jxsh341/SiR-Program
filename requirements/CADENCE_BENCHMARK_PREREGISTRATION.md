@@ -525,10 +525,29 @@ exposures is inside this slice (rows 100-109 and 130-139).
 
 | observation | conclusion |
 |---|---|
-| B matches the published trajectories exactly | the environment difference **explains** the divergence |
+| B matches the published trajectories exactly | the tested **software-version** component of the environment difference **explains** the divergence |
 | A and B differ from each other, and both differ from the published | the trajectory is **environment-sensitive**, and the published configuration is not reproducible here |
-| A and B are identical to each other, and both differ from the published | the environment pair is **not** the cause; the cause is still open |
+| A and B are identical to each other, and both differ from the published | the software-version pair is **not** the cause; the cause is still open |
 | workers 1 and workers 11 differ within one environment | **parallelism affects the result**, and the worker count is part of the protocol although the receipt does not record it - a protocol gap to report |
+
+**The four-way reading, fixed in advance:**
+
+| result | what it would establish |
+|---|---|
+| environment changes trajectories; parallelism does not | evidence that the **tested software environment** explains the divergence |
+| parallelism changes trajectories; environment does not | evidence of sensitivity to **execution scheduling** |
+| both matter | multiple contributing factors |
+| neither matters | the leading hypotheses are **insufficient**; other sources of variation must be investigated |
+
+**The bound on the interpretation.** Configuration B reproduces the upstream's
+*software versions* (python 3.13, numpy 2.5.3) but not its *platform* (macOS
+15.3 arm64 against our Windows x86-64), and the prebuilt numpy wheel bundles
+its own OpenBLAS build (0.3.34 there against 0.3.31 here), so the environment
+factor cannot be fully separated into python and numpy. A positive result
+would support the environment hypothesis for the **software-version**
+component; it would NOT establish that the entire platform difference is
+responsible, and it would not establish that the whole 500-life receipt
+reproduces under B.
 
 **Cost.** A and B at 11 workers: about 7 min each. A at 1 worker, exposure 100
 only (10 lives): about 9 min. Total about 25 minutes, against 77 minutes for
@@ -538,6 +557,57 @@ one full 500-life repetition.
 the environment explains THIS divergence; it would not establish that the
 whole 500-life receipt reproduces under B, which would require the full
 repetition again (another 77 min) and is a separate, later question.
+
+---
+
+## 9.8 The criteria for authorising the ALS+Cadence arm (fixed in advance)
+
+**G3 is not authorised.** This section fixes what would have to be true for
+that decision to be made, so that the decision follows from criteria rather
+than from the result it would be based on.
+
+### 9.8.1 The arm that would be authorised
+
+Cadence would be added to the ALS through the IPC protocol, in a separate
+process, with no combined distributable. Its candidate contribution is the
+one property it has demonstrated: **learned, query-conditioned retrieval**
+(reversal: suite-level competence PASS). Recall and local equilibrium do not
+currently support an arm, and no arm would be built on them.
+
+### 9.8.2 The criteria
+
+| # | criterion | why |
+|---|---|---|
+| C1 | the arm is compared against **ALS alone** and **ALS+Icarus** on the same task, splits and seeds | ALS+Icarus is the existing integration baseline; a gain over ALS alone is not enough |
+| C2 | the metric is the **majority-class baseline of that split**, never a hard-coded 0.5, and the CI must exclude it | the discipline already used throughout this project |
+| C3 | the task passes the **identifiability gate per arm, on that arm's own split** | otherwise a gain can be leakage rather than capability; the gate is implemented and tested in `prototypes/cadence_ipc/mock_host.py` |
+| C4 | the host's **teacher discipline** holds: the evaluated answer never crosses to the agent, and a teacher is sent only on training steps | the protocol's central fairness property; tested in the conformance suite |
+| C5 | **refusals are carried through as refusals** and reported as a separate count | a refusal converted to a guess would fabricate competence |
+| C6 | **separate processes, no combined distributable** | the GPL position authorised in the earlier decision |
+| C7 | the incremental value survives the **delay and intensity axes** on the same protocol, not one operating point | the E2-R lesson: a capability claim must be a capability, not a lucky configuration |
+| C8 | the result is reported **with the trajectory-robustness caveat** if the divergence probe implicates the software environment | an environment-sensitive contribution must not be presented as environment-independent |
+
+### 9.8.3 The decision rule
+
+- **Authorise** iff C1-C8 are all met and the paired per-seed test against both
+  baselines excludes the majority baseline.
+- **Refuse** if the arm's advantage does not exceed ALS+Icarus, or if it rests
+  on an arm that fails the identifiability gate, or if the trajectory
+  divergence turns out to be caused by the agent's own non-determinism rather
+  than by the environment.
+- **Revisit** if the probe shows that the upstream's software configuration
+  reproduces the published trajectories exactly: in that case the arm should be
+  built in that configuration, and the arm's own numbers must be reported in
+  it.
+
+### 9.8.4 What G3 would NOT be allowed to claim
+
+G3 establishes **incremental value over the existing baselines on a specific
+task**. It does not establish that Cadence is a generally capable cognitive
+subsystem: two of the three candidate properties fail their own competence
+criteria, and the third carries a trajectory-robustness limitation. The
+programme's position remains that there is no justification for treating
+Cadence as a uniformly capable subsystem.
 
 ---
 

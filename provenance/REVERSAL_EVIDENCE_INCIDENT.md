@@ -77,10 +77,43 @@ any path that can remove it. And a file that has not been committed is not
 recoverable - an evidence artefact that matters must be committed as soon as
 it is produced, not at the end of the session.
 
+## The three records, kept separate
+
+| # | record | sha256 (first 16) | written | status |
+|---|---|---|---|---|
+| 1 | the original run-0 raw receipt (500 lives) | - | 2026-11-09 09:44:13 | **unrecoverable** - deleted, never committed |
+| 2 | the original **analytical** verdict | `55efb0a5f37a1b40` | 2026-11-09 11:02:47 | **preserved** - holds run 0's complete comparison |
+| 3 | the **regenerated** run-0 receipt | `0dec28de7a7d6c71` | 2026-11-09 13:03:49 | **new evidence** - 970 920 bytes, independently timestamped and hashed |
+
+The regenerated receipt is not a restoration of record 1. It is a different
+file, produced later, under different operational conditions.
+
+## The regenerated run is ALSO a control
+
+The regenerated run took **105.8 minutes** against the original's 77.6, because
+the IPC conformance suite was competing for the machine - an operational
+failure to maintain resource isolation, recorded as such.
+
+It also supplies a control the original did not have. Its comparison against
+the published receipt is **identical** to the original's:
+
+| | regenerated run | original run |
+|---|---|---|
+| row metrics exactly equal | 17 525 / 17 749 | 17 525 / 17 749 |
+| paths only in the rerun | 20 | 20 |
+| paths only in the published | 16 | 16 |
+| gate paths exactly equal | 46 / 46 | 46 / 46 |
+
+So the divergence is **not** an artefact of machine load. It is a property of
+the evaluated environment, not of contention - and the two runs remain
+identical row-wise and gate-wise with respect to each other, so local
+reliability holds even when one of them ran under contention.
+
 ## Artefacts
 
-- `prototypes/results/cadence_bench_reversal_run0.json` - the replacement raw
-  evidence, with its own timestamp and digest (regenerated, not recovered)
+- `prototypes/results/cadence_bench_reversal_run0.json` - record 3, the
+  replacement raw evidence: sha256 `0dec28de7a7d6c71`, written
+  2026-11-09 13:03:49 (regenerated, not recovered)
 - `prototypes/results/cadence_bench_reversal_run1.json` - the surviving run 1
 - `prototypes/results/cadence_bench_reversal_raw1.json` - the first complete
   verdict, holding run 0's comparison

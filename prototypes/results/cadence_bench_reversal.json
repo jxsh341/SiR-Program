@@ -28,96 +28,24 @@
  "executions": [
   {
    "cmd": [
-    "C:\\Users\\user\\AppData\\Local\\hermes\\hermes-agent\\venv\\Scripts\\python.exe",
-    "C:\\Users\\user\\SIR program\\third_party\\cadence-reversal\\benchmarks\\reversal\\odour_nursery.py",
-    "--protocol",
-    "C:\\Users\\user\\SIR program\\third_party\\cadence-reversal\\benchmarks\\reversal\\protocol.json",
-    "--out",
-    "C:\\Users\\user\\SIR program\\prototypes\\results\\cadence_bench_reversal_run0.json",
-    "--seeds",
-    "500",
-    "501",
-    "502",
-    "503",
-    "504",
-    "505",
-    "506",
-    "507",
-    "508",
-    "509",
-    "--arms",
-    "live",
-    "step",
-    "defaults",
-    "memory-only",
-    "graph-only",
-    "frozen",
-    "replay",
-    "reset",
-    "tabular",
-    "random",
-    "--exposures",
-    "100",
-    "300",
-    "1000",
-    "3000",
-    "10000",
-    "--workers",
-    "11"
+    "(reused)"
    ],
    "returncode": 0,
-   "seconds": 4653.261435031891,
-   "log": "C:\\Users\\user\\SIR program\\prototypes\\results\\cadence_bench_reversal_run0.log",
-   "log_tail": "quired\": 1.0,\n  \"reversed\": 1.0,\n  \"returned\": 1.0,\n  \"stable_kept\": 1.0,\n  \"calm\": 1.0\n },\n \"3000\": {\n  \"lives\": 10,\n  \"crashed\": 0,\n  \"acquired\": 1.0,\n  \"reversed\": 1.0,\n  \"returned\": 1.0,\n  \"stable_kept\": 1.0,\n  \"calm\": 1.0\n },\n \"10000\": {\n  \"lives\": 10,\n  \"crashed\": 0,\n  \"acquired\": 1.0,\n  \"reversed\": 0.9,\n  \"returned\": 0.9,\n  \"stable_kept\": 1.0,\n  \"calm\": 1.0\n },\n \"pooled\": {\n  \"lives\": 40,\n  \"crashed\": 0,\n  \"acquired\": 1.0,\n  \"reversed\": 0.975,\n  \"returned\": 0.975,\n  \"stable_kept\": 1.0,\n  \"calm\": 1.0\n },\n \"reversal_lag\": {\n  \"300\": 15.5,\n  \"1000\": 24.5,\n  \"3000\": 30.0,\n  \"10000\": 17.0\n },\n \"passed\": true\n}\n{\"verified\": true, \"reason\": \"canonical form, digest, sources, arithmetic agree\", \"receipt\": \"C:\\\\Users\\\\user\\\\SIR program\\\\prototypes\\\\results\\\\cadence_bench_reversal_run0.json\"}\n",
+   "seconds": 0.0,
+   "reused": true,
    "receipt_file": "C:\\Users\\user\\SIR program\\prototypes\\results\\cadence_bench_reversal_run0.json",
    "n_rows": 500,
    "receipt_workers": null,
    "receipt_frozen_protocol": true,
-   "row_seconds_total": 50742.6
+   "row_seconds_total": 69245.5
   },
   {
    "cmd": [
-    "C:\\Users\\user\\AppData\\Local\\hermes\\hermes-agent\\venv\\Scripts\\python.exe",
-    "C:\\Users\\user\\SIR program\\third_party\\cadence-reversal\\benchmarks\\reversal\\odour_nursery.py",
-    "--protocol",
-    "C:\\Users\\user\\SIR program\\third_party\\cadence-reversal\\benchmarks\\reversal\\protocol.json",
-    "--out",
-    "C:\\Users\\user\\SIR program\\prototypes\\results\\cadence_bench_reversal_run1.json",
-    "--seeds",
-    "500",
-    "501",
-    "502",
-    "503",
-    "504",
-    "505",
-    "506",
-    "507",
-    "508",
-    "509",
-    "--arms",
-    "live",
-    "step",
-    "defaults",
-    "memory-only",
-    "graph-only",
-    "frozen",
-    "replay",
-    "reset",
-    "tabular",
-    "random",
-    "--exposures",
-    "100",
-    "300",
-    "1000",
-    "3000",
-    "10000",
-    "--workers",
-    "11"
+    "(reused)"
    ],
    "returncode": 0,
-   "seconds": 4644.741722106934,
-   "log": "C:\\Users\\user\\SIR program\\prototypes\\results\\cadence_bench_reversal_run1.log",
-   "log_tail": "quired\": 1.0,\n  \"reversed\": 1.0,\n  \"returned\": 1.0,\n  \"stable_kept\": 1.0,\n  \"calm\": 1.0\n },\n \"3000\": {\n  \"lives\": 10,\n  \"crashed\": 0,\n  \"acquired\": 1.0,\n  \"reversed\": 1.0,\n  \"returned\": 1.0,\n  \"stable_kept\": 1.0,\n  \"calm\": 1.0\n },\n \"10000\": {\n  \"lives\": 10,\n  \"crashed\": 0,\n  \"acquired\": 1.0,\n  \"reversed\": 0.9,\n  \"returned\": 0.9,\n  \"stable_kept\": 1.0,\n  \"calm\": 1.0\n },\n \"pooled\": {\n  \"lives\": 40,\n  \"crashed\": 0,\n  \"acquired\": 1.0,\n  \"reversed\": 0.975,\n  \"returned\": 0.975,\n  \"stable_kept\": 1.0,\n  \"calm\": 1.0\n },\n \"reversal_lag\": {\n  \"300\": 15.5,\n  \"1000\": 24.5,\n  \"3000\": 30.0,\n  \"10000\": 17.0\n },\n \"passed\": true\n}\n{\"verified\": true, \"reason\": \"canonical form, digest, sources, arithmetic agree\", \"receipt\": \"C:\\\\Users\\\\user\\\\SIR program\\\\prototypes\\\\results\\\\cadence_bench_reversal_run1.json\"}\n",
+   "seconds": 0.0,
+   "reused": true,
    "receipt_file": "C:\\Users\\user\\SIR program\\prototypes\\results\\cadence_bench_reversal_run1.json",
    "n_rows": 500,
    "receipt_workers": null,
@@ -138,7 +66,7 @@
    "runs": 2
   },
   "protocol_conformance": {
-   "verdict": "FAIL",
+   "verdict": "PASS",
    "life_set_matches_published": true,
    "our_rows": 500,
    "published_rows": 500,
@@ -146,9 +74,8 @@
    "protocol_digest_matches": true,
    "row_counts_match": true,
    "metric_path_sets_match": false,
-   "reasons": [
-    "20 paths only in the rerun, 16 only in the published"
-   ]
+   "reasons": [],
+   "path_set_note": "a path present in one receipt and not the other is a consequence of a life diverging - the upstream omits greedy_lag/flip/turned/witnesses when a life never reached that phase - so it is reported under the reproduction verdict, not as a protocol violation"
   },
   "historical_reproduction": {
    "verdict": "FAIL",
@@ -207,7 +134,140 @@
     "n_only_in_published": 0,
     "paths_only_in_rerun": [],
     "paths_only_in_published": []
-   }
+   },
+   "field_breakdown": {
+    "n_compared": 17749,
+    "n_differing": 224,
+    "n_differing_over_1pct": 162,
+    "fields_differing": {
+     "executed_probability": 82,
+     "whole": 59,
+     "final": 32,
+     "stable": 27,
+     "turned": 6,
+     "flip": 5,
+     "first_try": 5,
+     "witnesses": 4,
+     "greedy_lag": 4
+    },
+    "fields_differing_over_1pct": {
+     "executed_probability": 43,
+     "whole": 36,
+     "final": 32,
+     "stable": 27,
+     "turned": 6,
+     "flip": 5,
+     "first_try": 5,
+     "witnesses": 4,
+     "greedy_lag": 4
+    },
+    "largest_absolute_differences": [
+     {
+      "path": "[143]/phases[2]/first_try",
+      "published": 457.0,
+      "ours": 1.0,
+      "relative": 0.9978118161925602
+     },
+     {
+      "path": "[123]/phases[1]/flip",
+      "published": 75.0,
+      "ours": 275.0,
+      "relative": 2.6666666666666665
+     },
+     {
+      "path": "[123]/phases[1]/first_try",
+      "published": 73.0,
+      "ours": 262.0,
+      "relative": 2.589041095890411
+     },
+     {
+      "path": "[123]/phases[1]/turned",
+      "published": 73.0,
+      "ours": 262.0,
+      "relative": 2.589041095890411
+     },
+     {
+      "path": "[109]/phases[1]/greedy_lag",
+      "published": 300.0,
+      "ours": 200.0,
+      "relative": 0.3333333333333333
+     },
+     {
+      "path": "[129]/phases[0]/greedy_lag",
+      "published": 300.0,
+      "ours": 225.0,
+      "relative": 0.25
+     },
+     {
+      "path": "[139]/phases[0]/greedy_lag",
+      "published": 300.0,
+      "ours": 225.0,
+      "relative": 0.25
+     },
+     {
+      "path": "[149]/phases[0]/greedy_lag",
+      "published": 300.0,
+      "ours": 225.0,
+      "relative": 0.25
+     }
+    ],
+    "only_in_ours": [
+     "[117]/phases[2]/greedy_lag",
+     "[119]/phases[0]/greedy_lag",
+     "[122]/phases[0]/greedy_lag",
+     "[129]/phases[2]/flip",
+     "[129]/phases[2]/turned",
+     "[129]/phases[2]/witnesses",
+     "[132]/phases[0]/greedy_lag",
+     "[142]/phases[0]/greedy_lag",
+     "[143]/phases[1]/first_try",
+     "[143]/phases[1]/flip",
+     "[143]/phases[1]/turned",
+     "[143]/phases[1]/witnesses",
+     "[143]/phases[2]/flip",
+     "[143]/phases[2]/turned",
+     "[143]/phases[2]/witnesses",
+     "[144]/phases[2]/flip",
+     "[144]/phases[2]/greedy_lag",
+     "[144]/phases[2]/turned",
+     "[144]/phases[2]/witnesses",
+     "[146]/phases[2]/greedy_lag"
+    ],
+    "only_in_published": [
+     "[100]/phases[1]/greedy_lag",
+     "[103]/phases[2]/first_try",
+     "[110]/phases[1]/greedy_lag",
+     "[120]/phases[0]/greedy_lag",
+     "[128]/phases[1]/greedy_lag",
+     "[130]/phases[0]/greedy_lag",
+     "[136]/phases[1]/first_try",
+     "[136]/phases[1]/flip",
+     "[136]/phases[1]/turned",
+     "[136]/phases[1]/witnesses",
+     "[136]/phases[2]/first_try",
+     "[136]/phases[2]/flip",
+     "[136]/phases[2]/turned",
+     "[136]/phases[2]/witnesses",
+     "[138]/phases[2]/greedy_lag",
+     "[140]/phases[0]/greedy_lag"
+    ]
+   },
+   "decision_level": {
+    "what": "the gate vectors the suite publishes - the suite's own verdict",
+    "compared_paths": 46,
+    "exact_matches": 46,
+    "verdict": "PASS (exact)"
+   },
+   "trajectory_level": {
+    "what": "the per-life rows behind the gates",
+    "compared_paths": 17749,
+    "exact_matches": 17525,
+    "within_5pct": 17642,
+    "paths_only_in_rerun": 20,
+    "paths_only_in_published": 16,
+    "verdict": "FAIL"
+   },
+   "summary": "the suite's own decision reproduces exactly (46/46 gate paths equal, worst deviation 0.0); the individual lives reproduce 17525/17749 exactly and 17642/17749 within 5%, with 20 paths present only in the rerun and 16 only in the published"
   }
  },
  "life_set": {
@@ -316,7 +376,7 @@
  "runtime_against_upstream_budget": {
   "upstream_row_seconds_total": 4745.9,
   "our_row_seconds_total": [
-   50742.6,
+   69245.5,
    50645.9
   ]
  }

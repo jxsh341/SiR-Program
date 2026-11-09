@@ -40,22 +40,22 @@
    "suite": "reversal",
    "G1": {
     "local_reproducibility": "PASS",
-    "protocol_conformance": "FAIL",
-    "historical_reproduction_decision": null,
-    "historical_reproduction_trajectory": null,
+    "protocol_conformance": "PASS",
+    "historical_reproduction_decision": "PASS (exact)",
+    "historical_reproduction_trajectory": "FAIL",
     "strict_G1_field": "FAIL"
    },
    "G2": {
     "suite_level_competence": {
      "verdict": "PASS",
      "criterion": "the suite's published gate vector, per exposure",
-     "evidence": "the published gates pass (passed: true) and the decision reproduces exactly: None/None gate paths equal, worst deviation None",
+     "evidence": "the published gates pass (passed: true) and the decision reproduces exactly: 46/46 gate paths equal, worst deviation None",
      "source": "prototypes/results/cadence_bench_reversal.json"
     },
     "trajectory_robustness": {
      "verdict": "FAIL",
      "criterion": "do the behavioural trajectories survive a change of execution environment?",
-     "evidence": "None/None row metrics exactly equal; None paths only in the rerun and None only in the published; all divergent rows are in the 'defaults' arm. The cause is NOT established - an environment difference is the leading hypothesis, and the controlled experiment is preregistered in section 9.7",
+     "evidence": "17525/17749 row metrics exactly equal; 20 paths only in the rerun and 16 only in the published; all divergent rows are in the 'defaults' arm. The cause is NOT established - an environment difference is the leading hypothesis, and the controlled experiment is preregistered in section 9.7",
      "source": "prototypes/results/cadence_bench_reversal.json"
     },
     "local_reliability": {

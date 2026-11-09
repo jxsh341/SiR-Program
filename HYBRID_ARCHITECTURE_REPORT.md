@@ -2473,3 +2473,80 @@ holds run 0's full comparison; the **raw** evidence is being regenerated as
 new evidence with its own timestamp and digest, and the record does not claim
 it is a restoration of the deleted file. No result was lost: run 0 and run 1
 produce identical counts against the published receipt.
+
+
+---
+
+## 34. IPC CONFORMANCE, AND THE BOUNDARY OF WHAT IT ESTABLISHES
+
+### 34.1 The boundary, stated first
+
+**15/15 establishes conformance of the protocol and of the tested mock
+participants. It does NOT establish conformance of a real Cadence-to-ALS
+integration.** That is what the eventual G3 work must establish, and it cannot
+be inferred from this result.
+
+### 34.2 What was built
+
+| artefact | what it is |
+|---|---|
+| `prototypes/cadence_ipc/protocol.py` | the envelope (schema_version, type, id), the twelve message types, the error codes, newline-delimited JSON framing |
+| `prototypes/cadence_ipc/mock_agent.py` | a Cadence-side stand-in: settlement records, refusal rather than a guess, teach-gating, seed reproducibility, clean shutdown; its own state never crosses the wire |
+| `prototypes/cadence_ipc/mock_host.py` | an ALS-side stand-in: teacher discipline, own-split baseline, per-arm identifiability gate on that arm's own split, per-step settlement and refusal records, wait-for-exit, refusal as data |
+| `prototypes/cadence_ipc/conformance.py` | all fifteen checklist items of protocol section 6, with the evidence for each |
+
+No Cadence source is imported and the ALS tree outside this directory is not
+touched. The verdict is in `prototypes/results/cadence_ipc_conformance.json`.
+
+### 34.3 Two checks are tested negatively, because a check that cannot fail guards nothing
+
+- **Identifiability must reject a leaky arm.** The gate must FAIL on an arm
+  whose features encode the answer and PASS on one whose features do not.
+  Without this, an integration result could be an information-leak artefact
+  that looks like a capability.
+- **A missing capability must terminate the run.** The host must STOP when the
+  agent does not advertise a required capability, rather than proceed with a
+  reduced configuration and produce results that look valid.
+
+The per-step refusal requirement is enforced separately: a refused step must
+carry **no action** (a refusal is never converted into a guess), while the
+steps the agent could settle still act.
+
+### 34.4 Three bugs the suite found in my own mocks - kept in the development record
+
+Protocol documentation alone is insufficient: an implementation can violate its
+own specification in ways that ordinary happy-path tests miss.
+
+| bug | what the happy path missed |
+|---|---|
+| the envelope validator rejected the protocol's own **reply types** | every episode-driven check failed at the first reply, with a confusing "unknown message type" |
+| the agent **died** on a malformed message instead of answering with the specified error code | the two error-handling checks read an empty pipe and raised `JSONDecodeError` |
+| the refusal trigger keyed on an observation value that **never occurs** | the refusal check failed while every other check passed - a trigger that could never fire |
+
+The refusal check was then tightened to look **per step** rather than per
+episode, after the first version asserted the wrong thing (that no step ever
+acts, which is false for the steps that do settle).
+
+### 34.5 The three records of the reversal incident
+
+| record | state |
+|---|---|
+| the original run-0 raw receipt (500 lives) | **unrecoverable** - deleted by the `--reuse` ordering bug, never committed |
+| the original **analytical** verdict | **preserved** - `cadence_bench_reversal_raw1.json`, holding run 0's complete comparison against the receipt |
+| the **regenerated** run-0 receipt | **new evidence**, independently timestamped and hashed - not a restoration of the deleted file |
+
+The regenerated run also supplies a control the original did not have: it ran
+while the IPC conformance suite was competing for the machine, and it produced
+the **identical** comparison counts against the published receipt as the
+original isolated run. So the divergence is not an artefact of machine load -
+it is a property of the evaluated environment, not of contention.
+
+### 34.6 The operational failure, recorded as such
+
+The regenerated run took **91 minutes** against the original's 77. That is an
+**operational failure to maintain resource isolation** - I ran the IPC
+conformance suite, which spawns many agent subprocesses, alongside a benchmark
+run, which is exactly the rule the earlier failed attempts produced. It is not
+a scientific failure, but it is also not a clean run, and it is not treated as
+one: the original 77-minute run was the isolated one, and the regenerated run
+is labelled as having run under contention.
