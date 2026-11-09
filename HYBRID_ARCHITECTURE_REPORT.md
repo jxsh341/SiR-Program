@@ -2638,3 +2638,105 @@ the upstream's own two runs disagree with each other. That test is running.
 trajectory-robustness limitation stands, its cause is still open, and
 criterion C8 of the G3 authorisation criteria (the caveat travels with the
 result) applies unchanged.
+
+
+---
+
+## 36. THE SECOND UPSTREAM RECEIPT, A PROVENANCE FINDING, AND THE AUTHORISATION DECISION
+
+### 36.1 The second target, and why it is confounded
+
+The upstream published two confirmation receipts from consecutive days with the
+same protocol and the same declared version:
+
+| receipt | seeds | cadence | python | numpy |
+|---|---|---|---|---|
+| `confirmation-2026-10-05.json.gz` | 300-309 | 0.74.0 | 3.13.0 | 2.5.3 |
+| `confirmation-2026-10-06.json.gz` | 500-509 | 0.74.0 | 3.13.0 | 2.5.3 |
+
+Our run of the `defaults` arm with seeds 300-309, compared with the 2026-10-05
+receipt, matched **0 of 20** lives (against 6 of 20 for the 2026-10-06
+receipt). Neither side has a crashed life, so the comparison is not an artefact
+of error rows.
+
+**That comparison is confounded, and the confound is itself the finding.** The
+two receipts pin **different digests for four files**:
+
+| file | 2026-10-05 | 2026-10-06 |
+|---|---|---|
+| `cadence/arousal.py` | `d0ae29ee513e` | `2165d1e5a726` |
+| `cadence/generic.py` | `3e6276260a9e` | `f756026d991f` |
+| `cadence/plasticity.py` | `6c198a0434fb` | `0570aeec42b9` |
+| `odour_nursery.py` | `3b2fd1156691` | `1c0ea02da665` |
+
+52 of the 56 pinned files are identical; **four differ, including three
+library files** (`arousal`, `generic`, `plasticity`) - exactly the kind of
+file that changes behaviour. So the upstream published two "confirmation"
+receipts under the **same version string, 0.74.0, from different code
+states**. The 2026-10-05 receipt cannot serve as a platform cross-check,
+because it was produced by different code.
+
+**Consequences, stated precisely:**
+
+1. **`cadence: 0.74.0` is not a unique state.** A version string does not
+   identify a receipt's code; the source manifest does. This is the same
+   lesson as the recall suite's producing commit, now found inside a single
+   version line.
+2. Our reproduction remains valid: it uses the 2026-10-06 receipt's own code
+   state, matched **56/56**, and compares against that same receipt ✓.
+3. The platform question is **still open**. The clean test would be to find
+   the 2026-10-05 producing commit, reproduce THAT receipt here, and ask
+   whether our reproduction of it diverges in the same way. That is a further
+   77-minute repetition plus a history scan, and it is the next step, not a
+   result.
+
+### 36.2 The divergence diagnosis, as it stands
+
+| candidate cause | status |
+|---|---|
+| python / numpy version | **excluded** - 0 differing values between configurations A and B |
+| BLAS build (OpenBLAS 0.3.31 vs 0.3.34) | **excluded** - same result, included in the A/B comparison |
+| execution scheduling (1 vs 11 workers) | **excluded** - 0 differing values |
+| machine load / contention | **excluded** - the regenerated run under contention produced identical comparison counts |
+| floating-point cascade | **refuted** - the first difference in every divergent life is material (median 0.0102, max 0.158), none below 1e-9 |
+| proximity to the published gate threshold | **refuted** - divergent lives are no closer to the 0.9 gate (0.3564) than non-divergent ones (0.3433) |
+| hash/random-seed nondeterminism | **excluded** - two independent processes agree exactly |
+| **platform-level numerics (OS, architecture, libm, wheel build)** | **open** - the leading remaining hypothesis |
+| **upstream-side code-state sensitivity** | **open** - the 2026-10-05 receipt shows a same-version, different-code state whose behaviour may be the real story |
+
+### 36.3 The authorisation decision
+
+**G3 is NOT authorised.** The decision follows the criteria fixed in advance
+in section 9.8 of the preregistration, and the criteria are not met:
+
+| criterion | status |
+|---|---|
+| C1 compare against ALS alone **and** ALS+Icarus | not attempted - no arm exists |
+| C2 the split's own majority-class baseline | machinery exists and is tested |
+| C3 identifiability gate per arm, on that arm's own split | machinery exists and is tested |
+| C4 teacher discipline | machinery exists and is tested (15/15 conformance) |
+| C5 refusals carried through as refusals | machinery exists and is tested |
+| C6 separate processes, no combined distributable | architecture fixed, not exercised |
+| C7 the gain survives the delay and intensity axes | not attempted |
+| C8 the trajectory-robustness caveat travels with the result | **the caveat is now stronger than a caveat: the cause is open** |
+
+The "revisit" branch of section 9.8 does not apply: the probe did **not** show
+that the upstream's software configuration reproduces the published
+trajectories exactly - it showed that no tested software configuration changes
+them, and that the cause lies elsewhere.
+
+**What the decision is based on, in one line:** of three candidate
+properties, one passes its suite's competence criterion (`reversal`), two fail
+(`recall`, `local_equilibrium`), and the one that passes carries an
+unexplained cross-environment trajectory limitation that is **confined to the
+arm built on the library's released defaults** - which is to say, the part of
+Cadence that would most plausibly be relied on in an integration is the part
+whose behaviour is least portable.
+
+**What G3 would still have to establish if it were authorised:** incremental
+value over ALS alone **and** over ALS+Icarus on a task where ALS alone is
+insufficient, with the split's own baseline, the identifiability gate per arm,
+the teacher discipline, refusals as data, and the result surviving the delay
+and intensity axes. Nothing about the current evidence establishes any of
+that, and the IPC conformance result establishes only that the interface
+would be ready - not that the component contributes anything.
