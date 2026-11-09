@@ -1,0 +1,255 @@
+{
+ "preregistered_tolerances": {
+  "raster_agreement_min": 0.999,
+  "count_correlation_min": 0.999,
+  "max_final_u_abs_diff": 1e-06,
+  "speedup_min_for_practical_value": 1.0
+ },
+ "workload": {
+  "workload": "C:\\Users\\user\\SIR program\\prototypes\\results\\brainpy_b2_workload.npz",
+  "n_nodes": 78,
+  "n_edges": 360,
+  "density": 0.05917159763313609,
+  "scale_node_counts": [
+   78,
+   780
+  ],
+  "sources": [
+   21,
+   29,
+   31,
+   34,
+   42,
+   49,
+   52,
+   54,
+   62,
+   73
+  ],
+  "steps": 2000,
+  "dt_ms": 0.1
+ },
+ "calibrated_amplitude": 64.0,
+ "engines": [
+  {
+   "engine": "numpy_ref",
+   "scale": 78,
+   "amplitude": 64.0,
+   "wall_seconds": [
+    0.011805900008766912,
+    0.011073000001488253,
+    0.01192550000268966
+   ],
+   "warmup_seconds": 0.011805900008766912,
+   "steady_state_seconds": 0.011499250002088957,
+   "total_spikes": 270,
+   "rate": 0.0017307692307692308,
+   "final_u_sum": 8.809480578562416,
+   "final_u_head": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "raster_sha256": "a0cd81d30b902ff1a60b638601e8b6566a631512372de25de933a93a09850324"
+  },
+  {
+   "engine": "brainpy_f32",
+   "scale": 78,
+   "amplitude": 64.0,
+   "wall_seconds": [
+    0.2210402999917278,
+    0.19684740000229795,
+    0.17728440000792034
+   ],
+   "warmup_seconds": 0.2210402999917278,
+   "steady_state_seconds": 0.18706590000510914,
+   "total_spikes": 270,
+   "rate": 0.0017307692307692308,
+   "final_u_sum": 8.809478759765625,
+   "final_u_head": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "x64_enabled": false,
+   "dtype": "float32",
+   "backend": "cpu",
+   "raster_sha256": "a0cd81d30b902ff1a60b638601e8b6566a631512372de25de933a93a09850324"
+  },
+  {
+   "engine": "brainpy_f64",
+   "scale": 78,
+   "amplitude": 64.0,
+   "wall_seconds": [
+    0.22071150000556372,
+    0.21317719999933615,
+    0.2648520999937318
+   ],
+   "warmup_seconds": 0.22071150000556372,
+   "steady_state_seconds": 0.239014649996534,
+   "total_spikes": 270,
+   "rate": 0.0017307692307692308,
+   "final_u_sum": 8.809480578562455,
+   "final_u_head": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "x64_enabled": true,
+   "dtype": "float64",
+   "backend": "cpu",
+   "raster_sha256": "a0cd81d30b902ff1a60b638601e8b6566a631512372de25de933a93a09850324"
+  },
+  {
+   "engine": "numpy_ref",
+   "scale": 780,
+   "amplitude": 64.0,
+   "wall_seconds": [
+    0.742651599997771,
+    0.5782692999928258,
+    0.692295999993803
+   ],
+   "warmup_seconds": 0.742651599997771,
+   "steady_state_seconds": 0.6352826499933144,
+   "total_spikes": 2700,
+   "rate": 0.0017307692307692308,
+   "final_u_sum": 88.09480578562415,
+   "final_u_head": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "raster_sha256": "dba1ef1919967b0a855d788bdeaaf0d6b4fe375c7c9bd79ae8f84589aa17a7db"
+  },
+  {
+   "engine": "brainpy_f32",
+   "scale": 780,
+   "amplitude": 64.0,
+   "wall_seconds": [
+    0.3174228999996558,
+    0.43659670000488404,
+    0.2868663999979617
+   ],
+   "warmup_seconds": 0.3174228999996558,
+   "steady_state_seconds": 0.3617315500014229,
+   "total_spikes": 2700,
+   "rate": 0.0017307692307692308,
+   "final_u_sum": 88.09480285644531,
+   "final_u_head": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "x64_enabled": false,
+   "dtype": "float32",
+   "backend": "cpu",
+   "raster_sha256": "dba1ef1919967b0a855d788bdeaaf0d6b4fe375c7c9bd79ae8f84589aa17a7db"
+  },
+  {
+   "engine": "brainpy_f64",
+   "scale": 780,
+   "amplitude": 64.0,
+   "wall_seconds": [
+    0.5415924999979325,
+    0.4845721000019694,
+    0.4598194999998668
+   ],
+   "warmup_seconds": 0.5415924999979325,
+   "steady_state_seconds": 0.4721958000009181,
+   "total_spikes": 2700,
+   "rate": 0.0017307692307692308,
+   "final_u_sum": 88.09480578562454,
+   "final_u_head": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "x64_enabled": true,
+   "dtype": "float64",
+   "backend": "cpu",
+   "raster_sha256": "dba1ef1919967b0a855d788bdeaaf0d6b4fe375c7c9bd79ae8f84589aa17a7db"
+  }
+ ],
+ "comparisons": [
+  {
+   "raster_agreement": 1.0,
+   "per_neuron_count_correlation": 0.9999999999999998,
+   "max_final_u_abs_diff": 1.8187967913974035e-06,
+   "total_spikes_ref": 270,
+   "total_spikes_other": 270,
+   "scale": 78,
+   "other": "brainpy_f32",
+   "speedup_vs_numpy": 0.0614716525126968,
+   "numerical_pass": null
+  },
+  {
+   "raster_agreement": 1.0,
+   "per_neuron_count_correlation": 0.9999999999999998,
+   "max_final_u_abs_diff": 3.907985046680551e-14,
+   "total_spikes_ref": 270,
+   "total_spikes_other": 270,
+   "scale": 78,
+   "other": "brainpy_f64",
+   "speedup_vs_numpy": 0.048111067678302186,
+   "numerical_pass": true
+  },
+  {
+   "raster_agreement": 1.0,
+   "per_neuron_count_correlation": 0.9999999999999998,
+   "max_final_u_abs_diff": 2.9291788337104663e-06,
+   "total_spikes_ref": 2700,
+   "total_spikes_other": 2700,
+   "scale": 780,
+   "other": "brainpy_f32",
+   "speedup_vs_numpy": 1.7562268206652571,
+   "numerical_pass": null
+  },
+  {
+   "raster_agreement": 1.0,
+   "per_neuron_count_correlation": 0.9999999999999998,
+   "max_final_u_abs_diff": 3.979039320256561e-13,
+   "total_spikes_ref": 2700,
+   "total_spikes_other": 2700,
+   "scale": 780,
+   "other": "brainpy_f64",
+   "speedup_vs_numpy": 1.3453797132292986,
+   "numerical_pass": true
+  }
+ ],
+ "decisions": {
+  "functional_suitability": "PASS",
+  "numerical_suitability_f64": "PASS",
+  "numerical_suitability_f32": "informational (no preregistered threshold)",
+  "practical_value": "FAIL"
+ }
+}

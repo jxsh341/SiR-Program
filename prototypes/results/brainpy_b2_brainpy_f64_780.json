@@ -1,0 +1,29 @@
+{
+ "engine": "brainpy_f64",
+ "scale": 780,
+ "amplitude": 64.0,
+ "wall_seconds": [
+  0.5415924999979325,
+  0.4845721000019694,
+  0.4598194999998668
+ ],
+ "warmup_seconds": 0.5415924999979325,
+ "steady_state_seconds": 0.4721958000009181,
+ "total_spikes": 2700,
+ "rate": 0.0017307692307692308,
+ "final_u_sum": 88.09480578562454,
+ "final_u_head": [
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0
+ ],
+ "x64_enabled": true,
+ "dtype": "float64",
+ "backend": "cpu",
+ "raster_sha256": "dba1ef1919967b0a855d788bdeaaf0d6b4fe375c7c9bd79ae8f84589aa17a7db"
+}
