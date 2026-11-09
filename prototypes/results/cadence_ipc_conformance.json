@@ -1,0 +1,179 @@
+{
+ "protocol": "cadence-ipc/1.0",
+ "reference": "docs/CADENCE_IPC_PROTOCOL.md section 6",
+ "n_checks": 15,
+ "n_passed": 15,
+ "all_passed": true,
+ "checks": [
+  {
+   "check": "agent rejects an unknown schema_version with unsupported_version",
+   "pass": true,
+   "evidence": {
+    "code": "unsupported_version",
+    "fatal": true,
+    "id": "0",
+    "message": "schema_version '2.0' is not implemented",
+    "schema_version": "1.0",
+    "type": "error"
+   }
+  },
+  {
+   "check": "agent rejects an unknown message type with unsupported_message_type",
+   "pass": true,
+   "evidence": {
+    "code": "unsupported_message_type",
+    "fatal": true,
+    "id": "0",
+    "message": "unknown message type 'teleport'",
+    "schema_version": "1.0",
+    "type": "error"
+   }
+  },
+  {
+   "check": "agent echoes every id exactly",
+   "pass": true,
+   "evidence": {
+    "sent": [
+     "abc-1",
+     "42",
+     "x/y"
+    ],
+    "echoed": [
+     "abc-1",
+     "42",
+     "x/y"
+    ]
+   }
+  },
+  {
+   "check": "agent advertises only capabilities it implements",
+   "pass": true,
+   "evidence": {
+    "advertised": [
+     "episode_boundary",
+     "observation",
+     "reward",
+     "settlement_record",
+     "teacher"
+    ],
+    "implemented": [
+     "episode_boundary",
+     "observation",
+     "reward",
+     "settlement_record",
+     "teacher"
+    ]
+   }
+  },
+  {
+   "check": "agent returns a settlement record on every step_result",
+   "pass": true,
+   "evidence": {
+    "steps": 12,
+    "all_have_settlement": true
+   }
+  },
+  {
+   "check": "agent reports refused: true rather than guessing when it cannot settle",
+   "pass": true,
+   "evidence": {
+    "refusals": 2,
+    "an_action_was_guessed_on_a_refusal": 0,
+    "a_settled_step_carried_no_action": 0
+   }
+  },
+  {
+   "check": "agent does not update its parameters when teach is false",
+   "pass": true,
+   "evidence": {
+    "updates_with_teach": 12,
+    "updates_without_teach": 0,
+    "actions_differ": true
+   }
+  },
+  {
+   "check": "agent is reproducible from the seed alone",
+   "pass": true,
+   "evidence": {
+    "same_actions": true,
+    "same_settlements": true
+   }
+  },
+  {
+   "check": "agent exits cleanly on shutdown",
+   "pass": true,
+   "evidence": {
+    "exit_code": 0,
+    "host_waited_for_exit": true
+   }
+  },
+  {
+   "check": "host never sends a teacher containing the evaluated answer",
+   "pass": true,
+   "evidence": {
+    "teacher_on_the_query_step": 0,
+    "teacher_equal_to_the_evaluated_answer": 0,
+    "teacher_steps": 6
+   }
+  },
+  {
+   "check": "host computes its baseline from its own exact test split",
+   "pass": true,
+   "evidence": {
+    "this_arm_own_test_split_baseline": 0.5666666666666667,
+    "the_other_arm_baseline": 0.6666666666666666,
+    "computed_from_the_arm_own_indices": true
+   }
+  },
+  {
+   "check": "host runs the identifiability gate per arm, on that arm's own split",
+   "pass": true,
+   "evidence": {
+    "hidden_arm": {
+     "arm": "hidden",
+     "own_split_baseline": 0.5666666666666667,
+     "own_split_probe_accuracy": 0.4666666666666667,
+     "both_classes_present": true,
+     "identifiable": true,
+     "reason": "the label is not trivially decodable from this arm's own features"
+    },
+    "observable_arm": {
+     "arm": "observable",
+     "own_split_baseline": 0.6666666666666666,
+     "own_split_probe_accuracy": 1.0,
+     "both_classes_present": true,
+     "identifiable": false,
+     "reason": "the label is linearly decodable from this arm's own features"
+    }
+   }
+  },
+  {
+   "check": "host records the settlement record and the refusal flag for every step",
+   "pass": true,
+   "evidence": {
+    "records": 12,
+    "every_record_has_a_settlement": true,
+    "refusal_flags_present": true,
+    "refusals": 2
+   }
+  },
+  {
+   "check": "host waits for the agent process to exit before recording an episode",
+   "pass": true,
+   "evidence": {
+    "exit_code": 0,
+    "process_exited": true,
+    "recorded_only_after_exit": true
+   }
+  },
+  {
+   "check": "host treats a refusal as data, not as a failure",
+   "pass": true,
+   "evidence": {
+    "episode": 0,
+    "steps": 12,
+    "refusals": 2
+   }
+  }
+ ]
+}

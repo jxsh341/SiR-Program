@@ -241,9 +241,16 @@ Either side can be tested independently against a mock of the other.
 | item | state |
 |---|---|
 | specification | **written (this document)** |
-| mock agent / mock host | not written |
-| conformance tests | not written |
-| ALS+Cadence arm | **not built** — blocked on Cadence G1 and G2 |
+| protocol implementation | **written** — `prototypes/cadence_ipc/protocol.py` (envelope, the twelve message types, the error codes, newline-delimited JSON framing) |
+| mock agent / mock host | **written** — `prototypes/cadence_ipc/mock_agent.py`, `prototypes/cadence_ipc/mock_host.py` |
+| conformance tests | **written — 15/15 pass** — `prototypes/cadence_ipc/conformance.py`, verdict in `prototypes/results/cadence_ipc_conformance.json` |
+| ALS+Cadence arm | **not built** — blocked on the authorisation decision, which follows Cadence G1, G2 and the controlled diagnosis of the reversal divergence |
+
+Two checklist items are deliberately tested against a negative case, because a
+check that cannot fail guards nothing: the identifiability gate must **fail**
+on an arm whose features encode the answer and pass on one whose features do
+not, and the host must **stop** when the agent does not advertise a required
+capability rather than proceed with a reduced one.
 
 Building the arm requires, in order: G1 (reproduction) → G2 (independent
 competence) → the IPC conformance tests → the arm. Skipping a step is not
