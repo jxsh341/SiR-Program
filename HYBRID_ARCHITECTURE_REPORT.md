@@ -2957,3 +2957,59 @@ stronger rather than weaker: the reversal trajectory discrepancy is unexplained
 across two source states, and the IPC conformance result (§38) establishes
 interface readiness against the real participant without touching component
 readiness.
+
+
+---
+
+## 40. CADENCE RECONNAISSANCE FORMALLY CLOSED — G3 REMAINS UNAUTHORISED
+
+The reviewer's close-out is accepted in full. The authoritative summary now
+lives in `docs/CADENCE_RECONNAISSANCE_CLOSEOUT.md`; this section records the
+decision and the two distinctions that must survive it.
+
+### 40.1 The decision
+
+- The Cadence reconnaissance phase is **closed**. Cadence is retained as an
+  isolated research candidate.
+- **G3 (integration) remains unauthorised; §9.8 is not relaxed.** The strongest
+  positive evidence is reversal competence, but it carries an unresolved
+  trajectory discrepancy in the `defaults` arm — the arm most relevant to
+  relying on Cadence's ordinary released behaviour. An isolated research arm
+  could investigate the discrepancy in principle, but since §9.8 makes
+  trajectory resolution or bounding a prerequisite, that experiment stays
+  unauthorised until the prerequisite is met.
+- Attention returns to **ALS and Icarus, whose frozen architecture is not
+  changed** by anything in this phase.
+
+### 40.2 The distinctions, made explicit
+
+1. **Established vs hypothesised.** The evidence establishes an arm-specific
+   reproducibility limitation — `defaults` trajectories do not transfer to
+   this host, deterministically, against two independently identified source
+   states, while `live` and every gate do. It does not establish the
+   mechanism. Platform-level floating-point behaviour in a compounding process
+   (the 2×2 matrix ruled out python/numpy and worker count) is the leading
+   remaining hypothesis, not a proven cause.
+2. **Interface readiness vs component readiness.** 9/9 real-participant IPC
+   conformance shows the protocol accommodates Cadence's actual semantics. A
+   component can implement an interface correctly and still be unsuitable for
+   the system using it; IPC conformance resolves none of trajectory portability,
+   recall competence, local-equilibrium competence, or incremental value over
+   ALS.
+3. **Three separate local-equilibrium properties.** Historical reproduction:
+   unverifiable. Local reliability: pass. Competence: fail. Recorded
+   separately, never conflated.
+
+### 40.3 Permanent project rule
+
+A version string alone is insufficient provenance (two `0.74.0` receipts pin
+different source states). The minimum identity for any external evaluation is
+**version + producing commit + source-manifest digests + protocol digest +
+execution environment** — project-wide, not Cadence-specific.
+
+### 40.4 Reopening conditions for Cadence
+
+All three must be evidenced: (1) the `defaults`-arm discrepancy resolved or
+bounded; (2) at least one competence beyond reversal decision-level; (3)
+incremental value over ALS tested on a task where ALS alone is insufficient,
+with the identifiability gate armed.
