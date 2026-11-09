@@ -1,0 +1,117 @@
+{
+ "G2_question": "does Cadence demonstrate the capability its benchmark claims to measure, on each suite, under its own upstream protocol?",
+ "claim_ladder": {
+  "G1": "does Cadence reproduce its own published results?",
+  "G2": "does Cadence demonstrate the capability its benchmark claims to measure?",
+  "G3": "does adding Cadence improve ALS on a task where ALS alone is insufficient?",
+  "note": "a G1 pass does not imply a G2 pass, and a G2 pass does not imply a G3 result"
+ },
+ "suites": [
+  {
+   "suite": "recall",
+   "G1": {
+    "local_reproducibility": "PASS",
+    "protocol_conformance": "PASS",
+    "historical_reproduction": "PASS (exact)",
+    "strict_G1_field": "PASS (exact)"
+   },
+   "G2": {
+    "suite_level_competence": {
+     "verdict": "FAIL",
+     "criterion": "the suite's published gate vector, per condition-founder pair",
+     "evidence": "3 (published: 3) of 39 (published: 39) condition-founder gate pairs pass - the same pairs pass in the published receipt and in our rerun; the published intact accuracies are 0.458-0.500 against a gate of intact >= 0.8",
+     "source": "prototypes/results/cadence_bench_recall_repro.json"
+    },
+    "trajectory_robustness": {
+     "verdict": "PASS (exact)",
+     "criterion": "do the per-condition metric trajectories survive a change of execution environment?",
+     "evidence": "624/624 metric paths exactly equal, worst relative deviation 0.0, on a different platform, with a different numpy version",
+     "source": "prototypes/results/cadence_bench_recall_repro.json"
+    },
+    "local_reliability": {
+     "verdict": "PASS",
+     "criterion": "do two independent local runs agree?",
+     "evidence": "two runs, identical metric-wise and gate-wise",
+     "source": "prototypes/results/cadence_bench_recall_repro.json"
+    }
+   }
+  },
+  {
+   "suite": "reversal",
+   "G1": {
+    "local_reproducibility": "PASS",
+    "protocol_conformance": "FAIL",
+    "historical_reproduction_decision": null,
+    "historical_reproduction_trajectory": null,
+    "strict_G1_field": "FAIL"
+   },
+   "G2": {
+    "suite_level_competence": {
+     "verdict": "PASS",
+     "criterion": "the suite's published gate vector, per exposure",
+     "evidence": "the published gates pass (passed: true) and the decision reproduces exactly: None/None gate paths equal, worst deviation None",
+     "source": "prototypes/results/cadence_bench_reversal.json"
+    },
+    "trajectory_robustness": {
+     "verdict": "FAIL",
+     "criterion": "do the behavioural trajectories survive a change of execution environment?",
+     "evidence": "None/None row metrics exactly equal; None paths only in the rerun and None only in the published; all divergent rows are in the 'defaults' arm. The cause is NOT established - an environment difference is the leading hypothesis, and the controlled experiment is preregistered in section 9.7",
+     "source": "prototypes/results/cadence_bench_reversal.json"
+    },
+    "local_reliability": {
+     "verdict": "PASS",
+     "criterion": "do two independent local runs agree?",
+     "evidence": "two 500-life repetitions, identical row-wise and gate-wise",
+     "source": "prototypes/results/cadence_bench_reversal.json"
+    }
+   }
+  },
+  {
+   "suite": "local_equilibrium",
+   "G1": {
+    "local_reproducibility": "PASS",
+    "protocol_conformance": "PASS",
+    "historical_reproduction": "UNVERIFIABLE",
+    "strict_G1_field": "NOT COMPARABLE (historical reproduction unavailable)"
+   },
+   "G2": {
+    "suite_level_competence": {
+     "verdict": "FAIL",
+     "criterion": "the suite's predeclared acceptance flag",
+     "evidence": "predeclared_acceptance_met = False in the shipped receipt and False in our own run - the upstream's own criterion was not met",
+     "source": "prototypes/results/cadence_bench_local_equilibrium.json"
+    },
+    "trajectory_robustness": {
+     "verdict": "NOT ESTABLISHED",
+     "criterion": "do the trajectories survive a change of execution environment?",
+     "evidence": "the receipt's producing code state is not in the released history, so no cross-environment comparison is possible against the published result",
+     "source": "prototypes/results/cadence_bench_local_equilibrium.json"
+    },
+    "local_reliability": {
+     "verdict": "PASS",
+     "criterion": "do two independent local runs agree?",
+     "evidence": "two runs, 435/435 numeric paths exactly equal, worst deviation 0.0",
+     "source": "prototypes/results/cadence_bench_local_equilibrium.json"
+    }
+   }
+  }
+ ],
+ "summary": {
+  "suite_level_competence": {
+   "recall": "FAIL",
+   "reversal": "PASS",
+   "local_equilibrium": "FAIL"
+  },
+  "trajectory_robustness": {
+   "recall": "PASS (exact)",
+   "reversal": "FAIL",
+   "local_equilibrium": "NOT ESTABLISHED"
+  },
+  "local_reliability": {
+   "recall": "PASS",
+   "reversal": "PASS",
+   "local_equilibrium": "PASS"
+  },
+  "G3_status": "not started - requires the ALS+Cadence arm, which is not authorised"
+ }
+}
