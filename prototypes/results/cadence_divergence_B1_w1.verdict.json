@@ -1,0 +1,357 @@
+{
+ "label": "B1",
+ "workers": 1,
+ "python": "C:/Users/user/AppData/Local/hermes/cache/scratch/cadence-py313/Scripts/python.exe",
+ "returncode": 0,
+ "seconds": 0.0,
+ "cmd": [
+  "C:/Users/user/AppData/Local/hermes/cache/scratch/cadence-py313/Scripts/python.exe",
+  "C:\\Users\\user\\SIR program\\third_party\\cadence-reversal\\benchmarks\\reversal\\odour_nursery.py",
+  "--protocol",
+  "C:\\Users\\user\\SIR program\\third_party\\cadence-reversal\\benchmarks\\reversal\\protocol.json",
+  "--out",
+  "C:\\Users\\user\\SIR program\\prototypes\\results\\cadence_divergence_B1_w1.json",
+  "--arms",
+  "defaults",
+  "--seeds",
+  "500",
+  "501",
+  "502",
+  "503",
+  "504",
+  "505",
+  "506",
+  "507",
+  "508",
+  "509",
+  "--exposures",
+  "100",
+  "--workers",
+  "1"
+ ],
+ "log": "C:\\Users\\user\\SIR program\\prototypes\\results\\cadence_divergence_B1_w1.log",
+ "slice": {
+  "arms": [
+   "defaults"
+  ],
+  "seeds": [
+   500,
+   501,
+   502,
+   503,
+   504,
+   505,
+   506,
+   507,
+   508,
+   509
+  ],
+  "exposures": [
+   100
+  ]
+ },
+ "receipt": "C:\\Users\\user\\SIR program\\prototypes\\results\\cadence_divergence_B1_w1.json",
+ "receipt_sha256": "ecf79406e7f553d194ff8185d814f78dd52baa3e22b722e106d2bedf0efdca02",
+ "environment_reported_by_the_receipt": {
+  "python": "3.13.3",
+  "numpy": "2.5.3",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "cadence": "0.74.0",
+  "frozen_protocol": true,
+  "protocol_sha256": "2f60a49656f101f7a2489a99b98c1fc724178dd2e29100f3285ac431b45eab2c"
+ },
+ "numpy_here": "2.4.3",
+ "published_file": "C:\\Users\\user\\SIR program\\third_party\\cadence\\benchmarks\\reversal\\results\\confirmation-2026-10-06.json.gz",
+ "comparison_with_published": {
+  "n_lives_compared": 10,
+  "exact_lives": 3,
+  "n_differing_lives": 7,
+  "differing_lives": [
+   {
+    "life": [
+     "defaults",
+     100,
+     500
+    ],
+    "n_differing": 13,
+    "n_only_in_ours": 0,
+    "n_only_in_published": 1,
+    "largest": [
+     {
+      "path": "/phases[1]/flip",
+      "published": 50.0,
+      "ours": 0.0,
+      "relative": 1.0
+     },
+     {
+      "path": "/phases[1]/witnesses",
+      "published": 2.0,
+      "ours": 0.0,
+      "relative": 1.0
+     },
+     {
+      "path": "/phases[1]/turned",
+      "published": 10.0,
+      "ours": 9.0,
+      "relative": 0.1
+     },
+     {
+      "path": "/phases[1]/stable",
+      "published": 0.20833333333333334,
+      "ours": 0.0,
+      "relative": 1.0
+     },
+     {
+      "path": "/phases[1]/executed_probability",
+      "published": 0.8616,
+      "ours": 0.6982,
+      "relative": 0.1896471680594243
+     },
+     {
+      "path": "/phases[2]/final",
+      "published": 0.57,
+      "ours": 0.61,
+      "relative": 0.0701754385964913
+     }
+    ]
+   },
+   {
+    "life": [
+     "defaults",
+     100,
+     502
+    ],
+    "n_differing": 5,
+    "n_only_in_ours": 0,
+    "n_only_in_published": 0,
+    "largest": [
+     {
+      "path": "/phases[2]/executed_probability",
+      "published": 0.9869,
+      "ours": 0.9514,
+      "relative": 0.03597122302158271
+     },
+     {
+      "path": "/phases[1]/final",
+      "published": 0.44,
+      "ours": 0.45,
+      "relative": 0.02272727272727275
+     },
+     {
+      "path": "/phases[2]/whole",
+      "published": 0.5,
+      "ours": 0.49166666666666664,
+      "relative": 0.01666666666666672
+     },
+     {
+      "path": "/phases[1]/executed_probability",
+      "published": 0.9664,
+      "ours": 0.9647,
+      "relative": 0.0017591059602649365
+     },
+     {
+      "path": "/phases[1]/whole",
+      "published": 0.5033333333333333,
+      "ours": 0.505,
+      "relative": 0.003311258278145772
+     }
+    ]
+   },
+   {
+    "life": [
+     "defaults",
+     100,
+     503
+    ],
+    "n_differing": 4,
+    "n_only_in_ours": 0,
+    "n_only_in_published": 1,
+    "largest": [
+     {
+      "path": "/phases[2]/executed_probability",
+      "published": 0.9815,
+      "ours": 0.9921,
+      "relative": 0.010799796230259747
+     },
+     {
+      "path": "/phases[2]/final",
+      "published": 0.51,
+      "ours": 0.5,
+      "relative": 0.01960784313725492
+     },
+     {
+      "path": "/phases[2]/whole",
+      "published": 0.515,
+      "ours": 0.5133333333333333,
+      "relative": 0.0032362459546926314
+     },
+     {
+      "path": "/phases[1]/executed_probability",
+      "published": 0.9868,
+      "ours": 0.9884,
+      "relative": 0.0016214025131738293
+     }
+    ]
+   },
+   {
+    "life": [
+     "defaults",
+     100,
+     504
+    ],
+    "n_differing": 5,
+    "n_only_in_ours": 0,
+    "n_only_in_published": 0,
+    "largest": [
+     {
+      "path": "/phases[1]/executed_probability",
+      "published": 0.8679,
+      "ours": 0.7289,
+      "relative": 0.16015670008065447
+     },
+     {
+      "path": "/phases[1]/whole",
+      "published": 0.5316666666666666,
+      "ours": 0.5716666666666667,
+      "relative": 0.07523510971786841
+     },
+     {
+      "path": "/phases[2]/executed_probability",
+      "published": 0.9931,
+      "ours": 0.9616,
+      "relative": 0.031718860134931
+     },
+     {
+      "path": "/phases[1]/final",
+      "published": 0.53,
+      "ours": 0.55,
+      "relative": 0.03773584905660381
+     },
+     {
+      "path": "/phases[2]/whole",
+      "published": 0.5233333333333333,
+      "ours": 0.5383333333333333,
+      "relative": 0.02866242038216563
+     }
+    ]
+   },
+   {
+    "life": [
+     "defaults",
+     100,
+     505
+    ],
+    "n_differing": 1,
+    "n_only_in_ours": 0,
+    "n_only_in_published": 0,
+    "largest": [
+     {
+      "path": "/phases[1]/executed_probability",
+      "published": 0.992,
+      "ours": 0.9921,
+      "relative": 0.00010080645161289213
+     }
+    ]
+   },
+   {
+    "life": [
+     "defaults",
+     100,
+     506
+    ],
+    "n_differing": 2,
+    "n_only_in_ours": 0,
+    "n_only_in_published": 0,
+    "largest": [
+     {
+      "path": "/phases[2]/executed_probability",
+      "published": 0.902,
+      "ours": 0.9092,
+      "relative": 0.007982261640798209
+     },
+     {
+      "path": "/phases[2]/whole",
+      "published": 0.5433333333333333,
+      "ours": 0.54,
+      "relative": 0.006134969325153312
+     }
+    ]
+   },
+   {
+    "life": [
+     "defaults",
+     100,
+     509
+    ],
+    "n_differing": 7,
+    "n_only_in_ours": 0,
+    "n_only_in_published": 0,
+    "largest": [
+     {
+      "path": "/phases[1]/greedy_lag",
+      "published": 300.0,
+      "ours": 200.0,
+      "relative": 0.3333333333333333
+     },
+     {
+      "path": "/phases[1]/flip",
+      "published": 150.0,
+      "ours": 125.0,
+      "relative": 0.16666666666666666
+     },
+     {
+      "path": "/phases[1]/stable",
+      "published": 0.3333333333333333,
+      "ours": 0.4583333333333333,
+      "relative": 0.375
+     },
+     {
+      "path": "/phases[1]/executed_probability",
+      "published": 0.6174,
+      "ours": 0.6276,
+      "relative": 0.01652089407191464
+     },
+     {
+      "path": "/phases[1]/whole",
+      "published": 0.55,
+      "ours": 0.5433333333333333,
+      "relative": 0.012121212121212198
+     },
+     {
+      "path": "/phases[2]/executed_probability",
+      "published": 0.9912,
+      "ours": 0.994,
+      "relative": 0.002824858757062172
+     }
+    ]
+   }
+  ],
+  "fields_differing": {
+   "executed_probability": 13,
+   "whole": 11,
+   "final": 6,
+   "flip": 2,
+   "stable": 2,
+   "turned": 1,
+   "witnesses": 1,
+   "greedy_lag": 1
+  },
+  "lives_missing_from_published": [],
+  "matches_published_exactly": false
+ },
+ "gates_with_published": {
+  "n_lives_compared": 1,
+  "exact_lives": 0,
+  "n_differing_lives": 0,
+  "differing_lives": [],
+  "fields_differing": {},
+  "lives_missing_from_published": [
+   [
+    "gates",
+    0,
+    0
+   ]
+  ],
+  "matches_published_exactly": false
+ }
+}

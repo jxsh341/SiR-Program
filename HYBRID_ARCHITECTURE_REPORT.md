@@ -2564,9 +2564,12 @@ machine.
 
 | configuration | python | numpy | workers | lives | exactly equal to the published | differing |
 |---|---|---|---:|---:|---:|---:|
+The complete 2x2:
+
 | **A** | 3.11.15 | 2.4.3 | 11 | 20 | 6 | **14** |
 | **B** | 3.13.3 | **2.5.3** | 11 | 20 | 6 | **14** |
 | **A** | 3.11.15 | 2.4.3 | **1** | 10 | 3 | **7** |
+| **B** | 3.13.3 | **2.5.3** | **1** | 10 | 3 | **7** |
 
 And the cross-configurations:
 
@@ -2574,6 +2577,7 @@ And the cross-configurations:
 |---|---|
 | A (workers 11) vs **B** (python 3.13, numpy 2.5.3, workers 11) | **0** |
 | A (workers 11) vs A (**workers 1**) | **0** |
+| A (workers 1) vs **B** (workers 1) | **0** |
 
 **The four-way reading, applied:**
 
