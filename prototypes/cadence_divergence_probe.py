@@ -38,7 +38,10 @@ RESULTS = HERE / "results"
 CADENCE = ROOT / "third_party/cadence-reversal"
 RUNNER = CADENCE / "benchmarks/reversal/odour_nursery.py"
 PROTOCOL = CADENCE / "benchmarks/reversal/protocol.json"
-PUBLISHED = CADENCE / "benchmarks/reversal/results/confirmation-2026-10-06.json.gz"
+# the published receipts live in the main clone; the reproduction worktree has
+# no results/ directory of its own
+PUBLISHED_DIR = ROOT / "third_party/cadence/benchmarks/reversal/results"
+DEFAULT_PUBLISHED = PUBLISHED_DIR / "confirmation-2026-10-06.json.gz"
 
 UPSTREAM_THREADS = {"MKL_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1",
                     "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1"}
@@ -127,6 +130,11 @@ def main() -> None:
     ap.add_argument("--seeds", nargs="*", type=int, default=list(range(500, 510)))
     ap.add_argument("--exposures", nargs="*", type=int, default=[100, 3000])
     ap.add_argument("--timeout", type=int, default=60 * 90)
+    ap.add_argument("--published-file", default=None,
+                    help="the published receipt to compare against "
+                         "(default: confirmation-2026-10-06.json.gz)")
+    ap.add_argument("--reuse", action="store_true",
+                    help="reuse an existing receipt instead of recomputing it")
     args = ap.parse_args()
 
     RESULTS.mkdir(parents=True, exist_ok=True)
@@ -145,13 +153,16 @@ def main() -> None:
            "--exposures", *[str(e) for e in args.exposures],
            "--workers", str(args.workers)]
 
-    started = time.time()
-    with open(log, "w", encoding="utf-8", errors="replace") as fh:
-        fh.write(" ".join(cmd) + "\n")
-        fh.flush()
-        rc = subprocess.run(cmd, cwd=str(RUNNER.parent), env=env, stdout=fh,
-                            stderr=subprocess.STDOUT, timeout=args.timeout).returncode
-    seconds = time.time() - started
+    if args.reuse and out.exists():
+        rc, seconds = 0, 0.0
+    else:
+        started = time.time()
+        with open(log, "w", encoding="utf-8", errors="replace") as fh:
+            fh.write(" ".join(cmd) + "\n")
+            fh.flush()
+            rc = subprocess.run(cmd, cwd=str(RUNNER.parent), env=env, stdout=fh,
+                                stderr=subprocess.STDOUT, timeout=args.timeout).returncode
+        seconds = time.time() - started
 
     record: Dict[str, Any] = {
         "label": args.label, "workers": args.workers,
@@ -175,7 +186,9 @@ def main() -> None:
             record["numpy_here"] = np.__version__
         except Exception:
             pass
-        pub = load_json(PUBLISHED)["body"]
+        published_path = (PUBLISHED_DIR / args.published_file) if args.published_file else DEFAULT_PUBLISHED
+        record["published_file"] = str(published_path)
+        pub = load_json(published_path)["body"]
         record["comparison_with_published"] = compare_slice(body.get("rows") or [],
                                                             pub.get("rows") or [])
         record["gates_with_published"] = compare_slice(

@@ -2550,3 +2550,91 @@ run, which is exactly the rule the earlier failed attempts produced. It is not
 a scientific failure, but it is also not a clean run, and it is not treated as
 one: the original 77-minute run was the isolated one, and the regenerated run
 is labelled as having run under contention.
+
+
+---
+
+## 35. THE CONTROLLED DIAGNOSIS: THE LEADING HYPOTHESES ARE INSUFFICIENT
+
+The probe was preregistered in section 9.7 of the benchmark preregistration -
+slice, factors and decision rules fixed in advance - and was run on a clean
+machine.
+
+### 35.1 The result
+
+| configuration | python | numpy | workers | lives | exactly equal to the published | differing |
+|---|---|---|---:|---:|---:|---:|
+| **A** | 3.11.15 | 2.4.3 | 11 | 20 | 6 | **14** |
+| **B** | 3.13.3 | **2.5.3** | 11 | 20 | 6 | **14** |
+| **A** | 3.11.15 | 2.4.3 | **1** | 10 | 3 | **7** |
+
+And the cross-configurations:
+
+| comparison | differing values on the common lives |
+|---|---|
+| A (workers 11) vs **B** (python 3.13, numpy 2.5.3, workers 11) | **0** |
+| A (workers 11) vs A (**workers 1**) | **0** |
+
+**The four-way reading, applied:**
+
+| result | what it would establish |
+|---|---|
+| environment changes trajectories; parallelism does not | - |
+| parallelism changes trajectories; environment does not | - |
+| both matter | - |
+| **neither matters** | **the leading hypotheses are insufficient; other sources of variation must be investigated** |
+
+So: **neither the tested software-version component of the environment nor the
+execution scheduling changes a single value.** The upstream's own python 3.13
+and numpy 2.5.3 - and, incidentally, a different OpenBLAS build (0.3.34
+against 0.3.31) - produce **bit-identical** trajectories to our python 3.11
+and numpy 2.4.3.
+
+### 35.2 Two explanations refuted by the data
+
+**The floating-point cascade is refuted.** If the divergence were a last-bit
+difference amplified by compounding, the *first* difference in each life would
+be at machine precision. It is not:
+
+| | value |
+|---|---:|
+| lives whose first difference is a value change | 14 of 14 |
+| smallest first difference | 0.0001 |
+| median first difference | **0.0102** |
+| largest first difference | **0.158** |
+| first differences below 1e-9 relative | **0** |
+
+The first recorded quantity in every divergent life already differs materially,
+in `executed_probability`. That is a **structural** difference in how the life
+begins, not a numerical wobble that then diverges.
+
+**The gate-threshold explanation is refuted.** If the lives flipped because
+they sat on a threshold, they would sit close to one. They do not - the
+published gate is `final >= 0.9`, and:
+
+| | mean distance of the published `final` values from the gate |
+|---|---:|
+| divergent lives | 0.3564 |
+| non-divergent lives | 0.3433 |
+
+The divergent lives are, if anything, slightly *farther* from the gate.
+
+### 35.3 What remains, and the next test
+
+With the software versions, the BLAS build, the worker count, the gate
+threshold and the floating-point cascade all excluded, the remaining
+candidates are platform-level (the OS, the architecture, the platform's
+libm, the numpy wheel build) or upstream-side.
+
+The upstream published **two** confirmation receipts from consecutive days with
+the same code and the same protocol - `confirmation-2026-10-05` (seeds
+300-309) and `confirmation-2026-10-06` (seeds 500-509) - which makes a
+second like-for-like target available: running the `defaults` arm with seeds
+300-309 under our environment and comparing it with the 2026-10-05 receipt
+tests whether our divergence is a stable property of this platform or whether
+the upstream's own two runs disagree with each other. That test is running.
+
+**The consequence for the programme is unchanged by this outcome.** The
+trajectory-robustness limitation stands, its cause is still open, and
+criterion C8 of the G3 authorisation criteria (the caveat travels with the
+result) applies unchanged.

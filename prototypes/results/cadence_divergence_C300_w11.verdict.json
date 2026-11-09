@@ -1,0 +1,363 @@
+{
+ "label": "C300",
+ "workers": 11,
+ "python": "C:/Users/user/AppData/Local/hermes/hermes-agent/venv/Scripts/python.exe",
+ "returncode": 0,
+ "seconds": 203.7,
+ "cmd": [
+  "C:/Users/user/AppData/Local/hermes/hermes-agent/venv/Scripts/python.exe",
+  "C:\\Users\\user\\SIR program\\third_party\\cadence-reversal\\benchmarks\\reversal\\odour_nursery.py",
+  "--protocol",
+  "C:\\Users\\user\\SIR program\\third_party\\cadence-reversal\\benchmarks\\reversal\\protocol.json",
+  "--out",
+  "C:\\Users\\user\\SIR program\\prototypes\\results\\cadence_divergence_C300_w11.json",
+  "--arms",
+  "defaults",
+  "--seeds",
+  "300",
+  "301",
+  "302",
+  "303",
+  "304",
+  "305",
+  "306",
+  "307",
+  "308",
+  "309",
+  "--exposures",
+  "100",
+  "3000",
+  "--workers",
+  "11"
+ ],
+ "log": "C:\\Users\\user\\SIR program\\prototypes\\results\\cadence_divergence_C300_w11.log",
+ "slice": {
+  "arms": [
+   "defaults"
+  ],
+  "seeds": [
+   300,
+   301,
+   302,
+   303,
+   304,
+   305,
+   306,
+   307,
+   308,
+   309
+  ],
+  "exposures": [
+   100,
+   3000
+  ]
+ },
+ "receipt": "C:\\Users\\user\\SIR program\\prototypes\\results\\cadence_divergence_C300_w11.json",
+ "receipt_sha256": "e01e937231d750a954125a42d0d363898e2c704426020d424d6fcd10a812cc80",
+ "environment_reported_by_the_receipt": {
+  "python": "3.11.15",
+  "numpy": "2.4.3",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "cadence": "0.74.0",
+  "frozen_protocol": true,
+  "protocol_sha256": "2f60a49656f101f7a2489a99b98c1fc724178dd2e29100f3285ac431b45eab2c"
+ },
+ "numpy_here": "2.4.3",
+ "published_file": "C:\\Users\\user\\SIR program\\third_party\\cadence\\benchmarks\\reversal\\results\\confirmation-2026-10-05.json.gz",
+ "comparison_with_published": {
+  "n_lives_compared": 20,
+  "exact_lives": 0,
+  "n_differing_lives": 20,
+  "differing_lives": [
+   {
+    "life": [
+     "defaults",
+     100,
+     300
+    ],
+    "n_differing": 0,
+    "n_only_in_ours": 3,
+    "n_only_in_published": 0,
+    "largest": []
+   },
+   {
+    "life": [
+     "defaults",
+     100,
+     301
+    ],
+    "n_differing": 7,
+    "n_only_in_ours": 3,
+    "n_only_in_published": 0,
+    "largest": [
+     {
+      "path": "/phases[2]/flip",
+      "published": 25.0,
+      "ours": 0.0,
+      "relative": 1.0
+     },
+     {
+      "path": "/phases[2]/first_try",
+      "published": 13.0,
+      "ours": 2.0,
+      "relative": 0.8461538461538461
+     },
+     {
+      "path": "/phases[2]/turned",
+      "published": 13.0,
+      "ours": 2.0,
+      "relative": 0.8461538461538461
+     },
+     {
+      "path": "/phases[2]/witnesses",
+      "published": 1.0,
+      "ours": 0.0,
+      "relative": 1.0
+     },
+     {
+      "path": "/phases[1]/final",
+      "published": 0.5,
+      "ours": 0.51,
+      "relative": 0.020000000000000018
+     },
+     {
+      "path": "/phases[2]/whole",
+      "published": 0.5216666666666666,
+      "ours": 0.515,
+      "relative": 0.012779552715654823
+     }
+    ]
+   },
+   {
+    "life": [
+     "defaults",
+     100,
+     302
+    ],
+    "n_differing": 0,
+    "n_only_in_ours": 3,
+    "n_only_in_published": 0,
+    "largest": []
+   },
+   {
+    "life": [
+     "defaults",
+     100,
+     303
+    ],
+    "n_differing": 1,
+    "n_only_in_ours": 3,
+    "n_only_in_published": 0,
+    "largest": [
+     {
+      "path": "/phases[1]/whole",
+      "published": 0.5,
+      "ours": 0.49833333333333335,
+      "relative": 0.0033333333333332993
+     }
+    ]
+   },
+   {
+    "life": [
+     "defaults",
+     100,
+     304
+    ],
+    "n_differing": 0,
+    "n_only_in_ours": 3,
+    "n_only_in_published": 0,
+    "largest": []
+   },
+   {
+    "life": [
+     "defaults",
+     100,
+     305
+    ],
+    "n_differing": 0,
+    "n_only_in_ours": 3,
+    "n_only_in_published": 0,
+    "largest": []
+   },
+   {
+    "life": [
+     "defaults",
+     100,
+     306
+    ],
+    "n_differing": 0,
+    "n_only_in_ours": 3,
+    "n_only_in_published": 0,
+    "largest": []
+   },
+   {
+    "life": [
+     "defaults",
+     100,
+     307
+    ],
+    "n_differing": 0,
+    "n_only_in_ours": 3,
+    "n_only_in_published": 0,
+    "largest": []
+   },
+   {
+    "life": [
+     "defaults",
+     100,
+     308
+    ],
+    "n_differing": 0,
+    "n_only_in_ours": 3,
+    "n_only_in_published": 0,
+    "largest": []
+   },
+   {
+    "life": [
+     "defaults",
+     100,
+     309
+    ],
+    "n_differing": 8,
+    "n_only_in_ours": 5,
+    "n_only_in_published": 0,
+    "largest": [
+     {
+      "path": "/phases[2]/first_try",
+      "published": 7.0,
+      "ours": 9.0,
+      "relative": 0.2857142857142857
+     },
+     {
+      "path": "/phases[2]/turned",
+      "published": 7.0,
+      "ours": 9.0,
+      "relative": 0.2857142857142857
+     },
+     {
+      "path": "/phases[1]/stable",
+      "published": 0.0,
+      "ours": 0.25,
+      "relative": 250000000000.0
+     },
+     {
+      "path": "/phases[2]/stable",
+      "published": 0.0,
+      "ours": 0.125,
+      "relative": 125000000000.0
+     },
+     {
+      "path": "/phases[1]/final",
+      "published": 0.43,
+      "ours": 0.49,
+      "relative": 0.13953488372093023
+     },
+     {
+      "path": "/phases[2]/whole",
+      "published": 0.5333333333333333,
+      "ours": 0.48333333333333334,
+      "relative": 0.09374999999999999
+     }
+    ]
+   },
+   {
+    "life": [
+     "defaults",
+     3000,
+     300
+    ],
+    "n_differing": 2,
+    "n_only_in_ours": 3,
+    "n_only_in_published": 0,
+    "largest": [
+     {
+      "path": "/phases[1]/whole",
+      "published": 0.48833333333333334,
+      "ours": 0.4866666666666667,
+      "relative": 0.0034129692832764154
+     },
+     {
+      "path": "/phases[0]/whole",
+      "published": 0.49033333333333334,
+      "ours": 0.49066666666666664,
+      "relative": 0.000679809653297002
+     }
+    ]
+   },
+   {
+    "life": [
+     "defaults",
+     3000,
+     301
+    ],
+    "n_differing": 10,
+    "n_only_in_ours": 7,
+    "n_only_in_published": 0,
+    "largest": [
+     {
+      "path": "/phases[1]/turned",
+      "published": 171.0,
+      "ours": 0.0,
+      "relative": 1.0
+     },
+     {
+      "path": "/phases[1]/first_try",
+      "published": 170.0,
+      "ours": 0.0,
+      "relative": 1.0
+     },
+     {
+      "path": "/phases[1]/flip",
+      "published": 175.0,
+      "ours": 50.0,
+      "relative": 0.7142857142857143
+     },
+     {
+      "path": "/phases[1]/witnesses",
+      "published": 2.0,
+      "ours": 1.0,
+      "relative": 0.5
+     },
+     {
+      "path": "/phases[2]/final",
+      "published": 0.44,
+      "ours": 0.56,
+      "relative": 0.2727272727272728
+     },
+     {
+      "path": "/phases[1]/final",
+      "published": 0.52,
+      "ours": 0.47,
+      "relative": 0.09615384615384624
+     }
+    ]
+   }
+  ],
+  "fields_differing": {
+   "whole": 20,
+   "final": 11,
+   "stable": 7,
+   "first_try": 4,
+   "turned": 3,
+   "flip": 2,
+   "witnesses": 2
+  },
+  "lives_missing_from_published": [],
+  "matches_published_exactly": false
+ },
+ "gates_with_published": {
+  "n_lives_compared": 1,
+  "exact_lives": 0,
+  "n_differing_lives": 0,
+  "differing_lives": [],
+  "fields_differing": {},
+  "lives_missing_from_published": [
+   [
+    "gates",
+    0,
+    0
+   ]
+  ],
+  "matches_published_exactly": false
+ }
+}

@@ -125,7 +125,8 @@ def reversal_record() -> Dict[str, Any]:
                 "criterion": GATES["reversal"]["criterion"],
                 "evidence": ("the published gates pass (passed: true) and the decision reproduces "
                              f"exactly: {decision.get('exact_matches')}/{decision.get('compared_paths')} "
-                             f"gate paths equal, worst deviation {decision.get('worst_relative_deviation')}"),
+                             f"gate paths equal, worst deviation "
+                             f"{(v.get('reproduction_gates') or {}).get('worst_relative_deviation')}"),
                 "source": GATES["reversal"]["source"],
             },
             "trajectory_robustness": {
