@@ -1,0 +1,47 @@
+{
+ "gate": "B1 - functional reproduction + local determinism (category A)",
+ "workload": "documented-style LIF(256) + Expon synapse, 200 steps, jit-compiled, CPU",
+ "runs": [
+  {
+   "run": 1,
+   "n_neurons": 256,
+   "steps": 200,
+   "wall_seconds": 9.411994099995354,
+   "rollout_mode": "python_loop",
+   "total_spikes": 3854,
+   "final_V_checksum": 148.13864135742188,
+   "spike_checksum": 388478.0,
+   "spike_rate_per_neuron_per_step": 0.07527343928813934,
+   "x64_enabled": false,
+   "backend": "cpu",
+   "dtype": "float32",
+   "deviations": [
+    "bst.transform.for_loop(net, inputs) returned shape (200, 256) (expected (200, 256)); falling back to per-step calls"
+   ]
+  },
+  {
+   "run": 2,
+   "n_neurons": 256,
+   "steps": 200,
+   "wall_seconds": 9.339936100004707,
+   "rollout_mode": "python_loop",
+   "total_spikes": 3854,
+   "final_V_checksum": 148.13864135742188,
+   "spike_checksum": 388478.0,
+   "spike_rate_per_neuron_per_step": 0.07527343928813934,
+   "x64_enabled": false,
+   "backend": "cpu",
+   "dtype": "float32",
+   "deviations": [
+    "bst.transform.for_loop(net, inputs) returned shape (200, 256) (expected (200, 256)); falling back to per-step calls"
+   ]
+  }
+ ],
+ "cross_process_deterministic": true,
+ "deviations": [
+  "bst.transform.for_loop(net, inputs) returned shape (200, 256) (expected (200, 256)); falling back to per-step calls"
+ ],
+ "notes": [
+  "brainpy.state is present in 2.8.2 via the brainpy-state 0.1.0 shim; the state models themselves live in brainstate 0.5.4"
+ ]
+}

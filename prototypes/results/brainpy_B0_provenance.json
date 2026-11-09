@@ -1,0 +1,417 @@
+{
+ "gate": "B0 - provenance",
+ "generated": "2026-11-09T22:44:12+0200",
+ "subject": {
+  "package": "brainpy",
+  "version": "2.8.2",
+  "pypi_latest_at_check": "2.9.0",
+  "git_tag": "V2.8.2",
+  "git_commit": "a13eef5aa83f1e75ebf0305ccabfb2fc4cb822c6",
+  "wheel_sha256": "dfc7896c8baeec64474d508aaa8ec9442e274d4bf023593a32c1aba42c30519c",
+  "license": "GPL-3.0-only",
+  "note": "pinned to the reviewed 2.8.2; 2.9.0 exists on PyPI and is a separate candidate for later gates, not evaluated here"
+ },
+ "python": "3.11.9",
+ "platform": "Windows-10-10.0.26300-SP0",
+ "processors": 12,
+ "venv": "C:\\Users\\user\\SIR program\\.venvs\\brainpy-recon",
+ "jax": {
+  "version": "0.10.2",
+  "backend": "cpu",
+  "devices": [
+   "cpu:0"
+  ],
+  "x64_enabled": false,
+  "default_dtype": "float32"
+ },
+ "brainpy": {
+  "version": "2.8.2",
+  "brainpy_state_present": true
+ },
+ "ecosystem_packages": [
+  "brainevent==0.2.1",
+  "brainpy==2.8.2",
+  "brainpy_state==0.1.0",
+  "brainstate==0.5.4",
+  "braintools==0.3.0",
+  "brainunit==0.5.2",
+  "jax==0.10.2",
+  "jaxlib==0.10.2",
+  "numpy==2.4.6",
+  "optax==0.2.8",
+  "saiunit==0.5.2",
+  "scipy==1.17.1"
+ ],
+ "installed_distributions": [
+  {
+   "name": "absl_py",
+   "version": "2.5.1",
+   "files_installed": 32,
+   "record_sha256": "69fb18c2c16358b5c34259a46a891000fcd175ddde9938fc8202c86be2a3963f",
+   "pypi": {
+    "filename": "absl_py-2.5.1-py3-none-any.whl",
+    "sha256": "721200f2f0e9960f2ca9dc3a2a706b201f5f75d812c158f059cbbe29eeafbdb8",
+    "size": 137673,
+    "upload_time": "2026-10-09T08:38:56"
+   }
+  },
+  {
+   "name": "array_api_compat",
+   "version": "1.16.0",
+   "files_installed": 56,
+   "record_sha256": "1db463c8da4ed24ab58b14fa722b99fe1c95ad1cdc2db36bd50fb96a855a900f",
+   "pypi": {
+    "filename": "array_api_compat-1.16.0-py3-none-any.whl",
+    "sha256": "0464934d7d5f1e9b728b2e248da52400630b1fcb46b70073eab3c7ae084290aa",
+    "size": 81744,
+    "upload_time": "2026-10-25T18:37:15"
+   }
+  },
+  {
+   "name": "brainevent",
+   "version": "0.2.1",
+   "files_installed": 201,
+   "record_sha256": "fb37c541587c12e83d89a523bce01f22697d6a820f5ffde7b151443bfbc45351",
+   "pypi": {
+    "filename": "brainevent-0.2.1-py3-none-any.whl",
+    "sha256": "28d352988363e6566c70ac9e8d90f55cd51e2358356fb4913dce94cd2e2f141e",
+    "size": 914148,
+    "upload_time": "2026-08-09T05:14:21"
+   }
+  },
+  {
+   "name": "brainpy",
+   "version": "2.8.2",
+   "files_installed": 439,
+   "record_sha256": "4144a83d59e52c46ec0465e2d973722a086f24d7a3aa312a99a4e2901d059b97",
+   "pypi": {
+    "filename": "brainpy-2.8.2-py3-none-any.whl",
+    "sha256": "dfc7896c8baeec64474d508aaa8ec9442e274d4bf023593a32c1aba42c30519c",
+    "size": 1095127,
+    "upload_time": "2026-07-23T08:33:10"
+   }
+  },
+  {
+   "name": "brainpy_state",
+   "version": "0.1.0",
+   "files_installed": 503,
+   "record_sha256": "f9e0b4b5022ab7866b6d1c8cca60d451149103e34b5f20f299ada745877088fb",
+   "pypi": {
+    "filename": "brainpy_state-0.1.0-py3-none-any.whl",
+    "sha256": "8d37dfa3b85a7289247fdd31d6184e17821cab9f8bb09d0b1ecee37372834112",
+    "size": 2179889,
+    "upload_time": "2026-06-17T13:45:13"
+   }
+  },
+  {
+   "name": "brainstate",
+   "version": "0.5.4",
+   "files_installed": 212,
+   "record_sha256": "5ac09804a5aeb4b5ba1df6b2462a2c1c73db7d3578a965aedf145ab90cfa69cc",
+   "pypi": {
+    "filename": "brainstate-0.5.4-py3-none-any.whl",
+    "sha256": "5766831c37f4e857d4a411e651b4986bfc21e6fb9d740a815aa100c6cfb5cc03",
+    "size": 1117673,
+    "upload_time": "2026-08-18T03:42:05"
+   }
+  },
+  {
+   "name": "braintools",
+   "version": "0.3.0",
+   "files_installed": 212,
+   "record_sha256": "caeb682bda6b1ab8ef7dab7b5d74e77e78dd0c1c296c5a84139ab1e4b6a4e053",
+   "pypi": {
+    "filename": "braintools-0.3.0-py3-none-any.whl",
+    "sha256": "7846be0329b9d1927d8d8ead899ca36aa45e9a6ea64ffd094125f159271d10cf",
+    "size": 931708,
+    "upload_time": "2026-06-18T16:36:57"
+   }
+  },
+  {
+   "name": "brainunit",
+   "version": "0.5.2",
+   "files_installed": 58,
+   "record_sha256": "a30b21dbbae613f07edf21ba3baa595be750f2031f3b30ac06d2cff63cfcf810",
+   "pypi": {
+    "filename": "brainunit-0.5.2-py3-none-any.whl",
+    "sha256": "a863df4cc78d9f4f9b4b5ec92f204e7d78903864a7492554cac384cdbb000ad6",
+    "size": 37030,
+    "upload_time": "2026-07-22T10:06:56"
+   }
+  },
+  {
+   "name": "colorama",
+   "version": "0.4.6",
+   "files_installed": 19,
+   "record_sha256": "88413e126edc8a81419b409279ef89424081f27bccd4aeec0140d6f03f1ade7f",
+   "pypi": {
+    "filename": "colorama-0.4.6-py2.py3-none-any.whl",
+    "sha256": "4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6",
+    "size": 25335,
+    "upload_time": "2022-10-25T02:36:20"
+   }
+  },
+  {
+   "name": "contourpy",
+   "version": "1.3.3",
+   "files_installed": 27,
+   "record_sha256": "b6539d48e1788a84f56f4abacfea6c5d35965e78c9786234b408161f0b664625",
+   "pypi": {
+    "filename": "contourpy-1.3.3-cp311-cp311-macosx_10_9_x86_64.whl",
+    "sha256": "709a48ef9a690e1343202916450bc48b9e51c049b089c7f79a267b46cffcdaa1",
+    "size": 288773,
+    "upload_time": "2025-07-26T12:01:02"
+   }
+  },
+  {
+   "name": "cycler",
+   "version": "0.12.1",
+   "files_installed": 9,
+   "record_sha256": "cbcbee5f18d75bd4935199b135aa33c3ed62df14991110a35c428883798d7979",
+   "pypi": {
+    "filename": "cycler-0.12.1-py3-none-any.whl",
+    "sha256": "85cef7cff222d8644161529808465972e51340599459b8ac3ccbac5a854e0d30",
+    "size": 8321,
+    "upload_time": "2023-10-07T05:32:16"
+   }
+  },
+  {
+   "name": "fonttools",
+   "version": "4.68.0",
+   "files_installed": 374,
+   "record_sha256": "d44f32fdb8ad476a6370ca54bc87d74c1a780e8b5450e4358c70ec4343c539f8",
+   "pypi": {
+    "filename": "fonttools-4.68.0-cp311-cp311-macosx_10_9_universal2.whl",
+    "sha256": "362443ab355701d6fd26b10d022cd6c8456e1e248f80103c44cbe5ef0228f87f",
+    "size": 3135538,
+    "upload_time": "2026-10-27T16:28:02"
+   }
+  },
+  {
+   "name": "jax",
+   "version": "0.10.2",
+   "files_installed": 629,
+   "record_sha256": "03ded90bce657cbde1d8013f934372b1115cc1da20656391718ec280fdc1f163",
+   "pypi": {
+    "filename": "jax-0.10.2-py3-none-any.whl",
+    "sha256": "724d73c4678d8b06f6a6ab4db1b8a2fea8cd4f1e2c2564f99601634ec7b8d1c6",
+    "size": 3219515,
+    "upload_time": "2026-06-17T23:42:41"
+   }
+  },
+  {
+   "name": "jaxlib",
+   "version": "0.10.2",
+   "files_installed": 132,
+   "record_sha256": "c77547f069e4d82edb1de0c11da5fca12f8d0ca0efbf9ad3b5dc5fb2ec45a756",
+   "pypi": {
+    "filename": "jaxlib-0.10.2-cp311-cp311-macosx_11_0_arm64.whl",
+    "sha256": "5a98873fc867623b81f2bee15d554b8edd6588a183d01fa50d21b1e3db96ff2b",
+    "size": 61429039,
+    "upload_time": "2026-06-17T23:43:44"
+   }
+  },
+  {
+   "name": "kiwisolver",
+   "version": "1.5.1",
+   "files_installed": 12,
+   "record_sha256": "ee0c994ef225f7489b4ec53ac8fd4edcab466d7b16af6e96b0015635c15a76ae",
+   "pypi": {
+    "filename": "kiwisolver-1.5.1-cp310-cp310-macosx_10_9_universal2.whl",
+    "sha256": "1acc7e5b7ef05e9da8bb70cd6c7c4513090213d2e1ad9720f599f0bf6c52aec5",
+    "size": 123362,
+    "upload_time": "2026-08-28T10:24:43"
+   }
+  },
+  {
+   "name": "matplotlib",
+   "version": "3.11.2",
+   "files_installed": 603,
+   "record_sha256": "316af829ed56914c7b45b21509af7fb6c922769fae440724ba02dc4c46af0563",
+   "pypi": {
+    "filename": "matplotlib-3.11.2-cp311-cp311-macosx_10_12_x86_64.whl",
+    "sha256": "5e1e923a3fc3326b99ec0a6ff1ab1338ac6c6cc62ad9d8a9c944197c7f8c6221",
+    "size": 9461046,
+    "upload_time": "2026-09-11T19:02:59"
+   }
+  },
+  {
+   "name": "ml_dtypes",
+   "version": "0.6.0",
+   "files_installed": 14,
+   "record_sha256": "6f7136253b0c316f1b3f6929807253d386d046910780ff77cf5b0c66d4c2a137",
+   "pypi": {
+    "filename": "ml_dtypes-0.6.0-cp310-cp310-macosx_10_9_universal2.whl",
+    "sha256": "bad8d1dd5bed060a29332b99d63d0e5c2969081e1c6ea54adfbccfdfa783be44",
+    "size": 566808,
+    "upload_time": "2026-08-13T14:13:50"
+   }
+  },
+  {
+   "name": "msgpack",
+   "version": "1.2.4",
+   "files_installed": 12,
+   "record_sha256": "978d12fcd926a2256569bbce48db24b7fca2a68725698616f15825ee1eec2910",
+   "pypi": {
+    "filename": "msgpack-1.2.4-cp310-cp310-macosx_10_9_x86_64.whl",
+    "sha256": "2a4e141a9c91d1502cf98f9ca9f87af222c7857e2bfa49c1d81343157c38a28e",
+    "size": 91412,
+    "upload_time": "2026-10-26T17:53:31"
+   }
+  },
+  {
+   "name": "numpy",
+   "version": "2.4.6",
+   "files_installed": 1065,
+   "record_sha256": "88e155c1f34d3cab50e6b1fc59e4ed91f2175b1ed751399d487f328a9e85cbfe",
+   "pypi": {
+    "filename": "numpy-2.4.6-cp311-cp311-macosx_10_9_x86_64.whl",
+    "sha256": "0280e0356c0829a18d9de1cb7eee50ec22ca639878d7240307ca0943d73cd2c4",
+    "size": 16969194,
+    "upload_time": "2026-05-18T23:33:13"
+   }
+  },
+  {
+   "name": "opt_einsum",
+   "version": "3.4.0",
+   "files_installed": 34,
+   "record_sha256": "c431fe9ffaab9d65aa05b655877de9c19bb485e1f02b0a1950c6626fd2523ac0",
+   "pypi": {
+    "filename": "opt_einsum-3.4.0-py3-none-any.whl",
+    "sha256": "69bb92469f86a1565195ece4ac0323943e83477171b91d24c35afe028a90d7cd",
+    "size": 71932,
+    "upload_time": "2024-09-26T14:33:23"
+   }
+  },
+  {
+   "name": "optax",
+   "version": "0.2.8",
+   "files_installed": 136,
+   "record_sha256": "d197040cffbd94463548d3bfc79640c2e95e62be5ee2ec989478d76abe8b1de1",
+   "pypi": {
+    "filename": "optax-0.2.8-py3-none-any.whl",
+    "sha256": "e3ca2d36c99daab1800ae9dbc0545034382d6bc780b24d969e1b0df65fa31cb4",
+    "size": 402960,
+    "upload_time": "2026-03-20T23:30:03"
+   }
+  },
+  {
+   "name": "packaging",
+   "version": "26.3",
+   "files_installed": 31,
+   "record_sha256": "1b8655965b0d83e9a067fd7f84b977bd1e117e0fb9f2874b2572781bdc9e2147",
+   "pypi": {
+    "filename": "packaging-26.3-py3-none-any.whl",
+    "sha256": "d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c",
+    "size": 129956,
+    "upload_time": "2026-08-04T18:15:27"
+   }
+  },
+  {
+   "name": "pillow",
+   "version": "13.0.0",
+   "files_installed": 122,
+   "record_sha256": "d9a679267b32ea2ad9c30a90ff41c7ae8e4a3fae540102649e63a357afa1664a",
+   "pypi": {
+    "filename": "pillow-13.0.0-cp311-cp311-macosx_10_10_x86_64.whl",
+    "sha256": "6f38f3f885a09cafc93fd667b1173a92f379e43785d635e7983c893f0da319fb",
+    "size": 5592324,
+    "upload_time": "2026-10-16T22:15:24"
+   }
+  },
+  {
+   "name": "pyparsing",
+   "version": "3.3.3",
+   "files_installed": 25,
+   "record_sha256": "dbc82867d6a4a3b935f9a9f3f2c876e3056dfffb104e1c8b3a3117d90aa21ad3",
+   "pypi": {
+    "filename": "pyparsing-3.3.3-py3-none-any.whl",
+    "sha256": "ece8c00a69cf01b45d0b1dedabb469c90d8caf996d4fda40f147627a122849a4",
+    "size": 126420,
+    "upload_time": "2026-09-20T20:59:04"
+   }
+  },
+  {
+   "name": "python_dateutil",
+   "version": "4.0.0",
+   "files_installed": 28,
+   "record_sha256": "8eb8af9b580133411716fcc5be769bb547e537bc127a4a6ebf2d92e182e80cfd",
+   "pypi": {
+    "filename": "python_dateutil-4.0.0-py3-none-any.whl",
+    "sha256": "a5e246f79eb80475e691bf93862cead98decd8a498cf53ba0516fcdc0f50dc1c",
+    "size": 92853,
+    "upload_time": "2026-11-01T07:02:40"
+   }
+  },
+  {
+   "name": "saiunit",
+   "version": "0.5.2",
+   "files_installed": 137,
+   "record_sha256": "160d9c160540d56b2b8a5740dc7d86cc2c8c9c53008fd980ea45c70abb96f543",
+   "pypi": {
+    "filename": "saiunit-0.5.2-py3-none-any.whl",
+    "sha256": "c580fed0200c60610720a898673e2906985537126e37d383878bab8c64e54c9c",
+    "size": 581967,
+    "upload_time": "2026-07-22T10:06:44"
+   }
+  },
+  {
+   "name": "scipy",
+   "version": "1.17.1",
+   "files_installed": 1534,
+   "record_sha256": "b0b4de9043045734b6c5582ced9729b6c30c3c8cec7d12a5ad5f9912214c0aea",
+   "pypi": {
+    "filename": "scipy-1.17.1-cp311-cp311-macosx_10_14_x86_64.whl",
+    "sha256": "1f95b894f13729334fb990162e911c9e5dc1ab390c58aa6cbecb389c5b5e28ec",
+    "size": 31613675,
+    "upload_time": "2026-02-23T00:16:00"
+   }
+  },
+  {
+   "name": "tqdm",
+   "version": "4.70.1",
+   "files_installed": 42,
+   "record_sha256": "6fc1078df13a81f7709c852a95df63d0b59599b176ad1f1e6b725fd415fea6c4",
+   "pypi": {
+    "filename": "tqdm-4.70.1-py3-none-any.whl",
+    "sha256": "c293e525e6fef9c20e8728fd4612df02a0aa31bb5fe91ecd93e123b1b7bffa73",
+    "size": 80199,
+    "upload_time": "2026-09-11T07:25:14"
+   }
+  },
+  {
+   "name": "typing_extensions",
+   "version": "4.16.0",
+   "files_installed": 7,
+   "record_sha256": "9e07fea845cac76293d927afa7157a14ecba39b318bc8af236b8de530b7656c1",
+   "pypi": {
+    "filename": "typing_extensions-4.16.0-py3-none-any.whl",
+    "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8",
+    "size": 45571,
+    "upload_time": "2026-07-02T08:40:04"
+   }
+  },
+  {
+   "name": "tzdata",
+   "version": "2026.6",
+   "files_installed": 635,
+   "record_sha256": "7264b3a15cf0a62ca4fe8429e35ae78fe380d58878647cefc95c42f19210ad1e",
+   "pypi": {
+    "filename": "tzdata-2026.6-py2.py3-none-any.whl",
+    "sha256": "0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec",
+    "size": 348210,
+    "upload_time": "2026-10-28T09:57:07"
+   }
+  }
+ ],
+ "adoption_boundary": {
+  "als_architecture": "no modification",
+  "icarus_architecture": "no modification",
+  "hybrid_prototype": "no modification initially",
+  "connectome_simulation": "approved for isolated evaluation only",
+  "bptt_comparison": "approved for preregistered evaluation only",
+  "replacing_icarus_simulator": "NOT authorised",
+  "brainpy_inside_sir_runtime": "NOT authorised",
+  "combined_distributable": "NOT authorised"
+ }
+}

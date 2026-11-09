@@ -63,3 +63,6 @@ third_party/cadence-run/
 
 # the 2026-10-05 reversal receipt reproduction worktree
 third_party/cadence-1005/
+
+# isolated recon venvs (never committed)
+.venvs/
