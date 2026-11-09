@@ -464,6 +464,83 @@ nothing about the other two candidate properties.
 
 ---
 
+## 9.7 Controlled diagnosis of the `reversal` trajectory divergence (preregistered)
+
+### 9.7.1 The observation
+
+`reversal` reproduces its **decision** exactly (46/46 gate paths equal, worst
+deviation 0.0, the suite's own published `passed: true` matched) but its
+**trajectories** only partially (17 525/17 749 row metrics exactly equal;
+224 differ, 162 by more than 1%). The evaluated code is the receipt's own
+state - 56/56 source-manifest digests match - so the divergence is NOT
+explained by evaluating the wrong release.
+
+**The cause is not established.** A difference in execution environment is the
+leading hypothesis, not a proven cause, and this section is the experiment that
+can settle it. It is written before the experiment runs.
+
+### 9.7.2 What is known about the divergence
+
+| | |
+|---|---|
+| rows that diverge | 37 of 500 |
+| **arms involved** | **only `defaults`** - no other arm diverges at all |
+| exposures involved | all five (100, 300, 1000, 3000, 10000) |
+| seeds involved | 500, 502-509 (501 never diverges) |
+| published row-time for the divergent set | 552.2 s |
+
+`defaults` is the arm that uses the library's released default operating
+point rather than the protocol's tuned point, so it is the arm most exposed to
+a difference in numerical behaviour. That is consistent with the
+threshold-sensitivity hypothesis, and it also makes the divergent set cheap to
+re-run: it is 11% of the published row-time.
+
+### 9.7.3 The environment difference
+
+| | upstream | ours |
+|---|---|---|
+| python | 3.13.0 | 3.11.15 |
+| numpy | 2.5.3 | 2.4.3 |
+| platform | macOS 15.3 arm64 | Windows x86-64 |
+| BLAS | not recorded | scipy-openblas 0.3.31 |
+
+numpy 2.5.3 **requires Python >= 3.12**, so the upstream's environment cannot
+even be constructed on our Python 3.11. The two versions are therefore
+coupled, and this experiment varies them together as one factor.
+
+### 9.7.4 The experiment
+
+**Slice (fixed in advance):** arm `defaults`; seeds 500-509; exposures 100 and
+3000. 20 lives, 137 s of published row-time. Every divergent row at both
+exposures is inside this slice (rows 100-109 and 130-139).
+
+**Factors:**
+
+| factor | levels |
+|---|---|
+| **environment** | **A** = python 3.11.15 + numpy 2.4.3 (ours) · **B** = python 3.13 + numpy 2.5.3 (the upstream's pair) |
+| **parallelism** | workers 1 · workers 11 (the upstream's default on a 12-core machine) |
+
+**Decision rules (fixed in advance):**
+
+| observation | conclusion |
+|---|---|
+| B matches the published trajectories exactly | the environment difference **explains** the divergence |
+| A and B differ from each other, and both differ from the published | the trajectory is **environment-sensitive**, and the published configuration is not reproducible here |
+| A and B are identical to each other, and both differ from the published | the environment pair is **not** the cause; the cause is still open |
+| workers 1 and workers 11 differ within one environment | **parallelism affects the result**, and the worker count is part of the protocol although the receipt does not record it - a protocol gap to report |
+
+**Cost.** A and B at 11 workers: about 7 min each. A at 1 worker, exposure 100
+only (10 lives): about 9 min. Total about 25 minutes, against 77 minutes for
+one full 500-life repetition.
+
+**What is NOT being claimed.** A positive result for B would establish that
+the environment explains THIS divergence; it would not establish that the
+whole 500-life receipt reproduces under B, which would require the full
+repetition again (another 77 min) and is a separate, later question.
+
+---
+
 ## 10. Better memory or better retrieval? (added after the review)
 
 When Cadence reaches G3, its contribution must be decomposed. Two different
