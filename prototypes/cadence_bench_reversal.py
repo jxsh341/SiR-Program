@@ -209,6 +209,10 @@ def main() -> None:
     ap.add_argument("--reuse", action="store_true",
                     help="reuse existing per-run receipts instead of recomputing "
                          "(re-derives the verdict from the stored evidence)")
+    ap.add_argument("--label", default=None,
+                    help="suffix for the per-run receipts and the verdict file, "
+                         "so a second receipt's reproduction does not overwrite "
+                         "the first's")
     ap.add_argument("--seeds", nargs="*", default=None,
                     help="the seed numbers to run (default: the published "
                          "receipt's own seed set)")
@@ -249,7 +253,7 @@ def main() -> None:
         verdict["verdicts"] = {k: "NOT ESTABLISHED" for k in
                                ("local_reproducibility", "protocol_conformance",
                                 "historical_reproduction")}
-        (RESULTS / f"cadence_bench_{args.suite}.json").write_text(
+        (RESULTS / f"cadence_bench_{args.suite}{suffix}.json").write_text(
             json.dumps(verdict, indent=1), encoding="utf-8")
         print(json.dumps(verdict, indent=1))
         return
@@ -293,10 +297,11 @@ def main() -> None:
             sum((r.get("seconds") or 0) for r in (pub_body.get("rows") or [])), 1),
     }
 
+    suffix = f"_{args.label}" if args.label else ""
     runs_metrics: List[Dict[str, float]] = []
     runs_gates: List[Dict[str, float]] = []
     for i in range(args.runs):
-        out_path = RESULTS / f"cadence_bench_{args.suite}_run{i}.json"
+        out_path = RESULTS / f"cadence_bench_{args.suite}{suffix}_run{i}.json"
         cmd = [PY, str(runner), "--protocol", str(protocol_path),
                "--out", str(out_path)]
         # The runner's default seed set is the protocol's 24-seed "development"
@@ -334,7 +339,7 @@ def main() -> None:
         print(f"[reversal] run {i+1}/{args.runs}", flush=True)
         if out_path.exists():
             out_path.unlink()
-        log = RESULTS / f"cadence_bench_{args.suite}_run{i}.log"
+        log = RESULTS / f"cadence_bench_{args.suite}{suffix}_run{i}.log"
         t0 = time.time()
         with open(log, "w", encoding="utf-8", errors="replace") as fh:
             fh.write(" ".join(cmd) + "\n")
@@ -370,7 +375,7 @@ def main() -> None:
 
     if not runs_metrics:
         verdict["G1"] = "FAIL (the runner produced no receipt)"
-        (RESULTS / f"cadence_bench_{args.suite}.json").write_text(
+        (RESULTS / f"cadence_bench_{args.suite}{suffix}.json").write_text(
             json.dumps(verdict, indent=1), encoding="utf-8")
         print(json.dumps({k: v for k, v in verdict.items() if k != "executions"}, indent=1))
         return
@@ -491,7 +496,7 @@ def main() -> None:
     else:
         verdict["G1"] = "FAIL"
 
-    (RESULTS / f"cadence_bench_{args.suite}.json").write_text(
+    (RESULTS / f"cadence_bench_{args.suite}{suffix}.json").write_text(
         json.dumps(verdict, indent=1), encoding="utf-8")
     print(json.dumps({k: v for k, v in verdict.items()
                       if k not in ("executions", "reproduction_rows", "reproduction_gates")},

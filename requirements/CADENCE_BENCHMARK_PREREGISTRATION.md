@@ -646,6 +646,59 @@ The working rules that follow from it:
 
 ---
 
+## 9.10 The scoped 2026-10-05 reproduction (preregistered scope reduction)
+
+### 9.10.1 Why the scope is reduced, and why it is not a shortcut
+
+The 2026-10-05 receipt is to be reproduced to answer one question: **does the
+trajectory divergence that we found against the 2026-10-06 receipt also occur
+against a receipt produced by a different source state?** The full 500-life
+reproduction would answer it, at a cost of about 48 minutes per repetition on
+this host (our per-life cost is 10.7x the upstream's) - roughly 95 minutes for
+the two repetitions that local reproducibility requires.
+
+The scope is reduced to the two arms that carry the question, on the evidence
+already in hand:
+
+| arm | why it is in scope | published row-time (10-05) |
+|---|---|---:|
+| **`defaults`** | the ONLY arm that diverged against the 2026-10-06 receipt - 37 of its 50 lives differed, and no other arm diverged at all | 438.5 s |
+| **`live`** | the arm the suite's **gates** are computed over, so the decision itself can be compared, not only the trajectories | 338.4 s |
+
+The other eight arms reproduced **exactly** against the 2026-10-06 receipt, so
+they carry no information about the divergence question.
+
+**Scope:** arm `defaults` and arm `live`; seeds 300-309 (the 2026-10-05
+receipt's own seeds); all five exposures; two repetitions.
+
+**Cost:** 100 lives instead of 500 - about **12.6 minutes per repetition**,
+roughly 25 minutes for both, a **3.8x** reduction - with the two decisive
+arms and all five exposures intact.
+
+### 9.10.2 What it is and is not
+
+This is a **scope reduction, recorded as one**: the receipt's other eight arms
+are not reproduced here, and this result is therefore **not** a reproduction of
+the whole 2026-10-05 receipt. It is a scoped test of the divergence question,
+and the scope is declared in advance so that the result cannot be read as more
+than it is.
+
+The comparison is by **(arm, exposure, seed) key**, not by row index, so a
+scoped run is compared with the corresponding lives of the published receipt
+rather than with misaligned positions.
+
+### 9.10.3 Decision rules, fixed in advance
+
+| observation | conclusion |
+|---|---|
+| the `defaults` arm **reproduces exactly** against the 2026-10-05 receipt | the divergence is associated with the difference between the two published **source states**, not with the platform |
+| the `defaults` arm **diverges** against the 2026-10-05 receipt as it did against the 2026-10-06 one | the divergence is **not** specific to the 2026-10-06 source state, and the platform-level explanation becomes the leading remaining hypothesis |
+| the `live` arm and the gate decision reproduce exactly in either case | the suite's published **decision** is reproducible across both receipts, while its trajectories are not - and the decision/trajectory split is confirmed on a second receipt |
+
+Both outcomes are useful, and neither is excluded in advance.
+
+---
+
 ## 10. Better memory or better retrieval? (added after the review)
 
 When Cadence reaches G3, its contribution must be decomposed. Two different

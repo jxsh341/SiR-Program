@@ -35,9 +35,7 @@ from typing import Any, Dict, List, Optional, Tuple
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 RESULTS = HERE / "results"
-CADENCE = ROOT / "third_party/cadence-reversal"
-RUNNER = CADENCE / "benchmarks/reversal/odour_nursery.py"
-PROTOCOL = CADENCE / "benchmarks/reversal/protocol.json"
+DEFAULT_CADENCE = ROOT / "third_party/cadence-reversal"
 # the published receipts live in the main clone; the reproduction worktree has
 # no results/ directory of its own
 PUBLISHED_DIR = ROOT / "third_party/cadence/benchmarks/reversal/results"
@@ -130,6 +128,9 @@ def main() -> None:
     ap.add_argument("--seeds", nargs="*", type=int, default=list(range(500, 510)))
     ap.add_argument("--exposures", nargs="*", type=int, default=[100, 3000])
     ap.add_argument("--timeout", type=int, default=60 * 90)
+    ap.add_argument("--cadence-root", default=None,
+                    help="the checkout to run (default: third_party/cadence-reversal, "
+                         "the receipt's own producing commit)")
     ap.add_argument("--published-file", default=None,
                     help="the published receipt to compare against "
                          "(default: confirmation-2026-10-06.json.gz)")
@@ -137,17 +138,20 @@ def main() -> None:
                     help="reuse an existing receipt instead of recomputing it")
     args = ap.parse_args()
 
+    cadence = Path(args.cadence_root) if args.cadence_root else DEFAULT_CADENCE
+    runner = cadence / "benchmarks/reversal/odour_nursery.py"
+    protocol = cadence / "benchmarks/reversal/protocol.json"
     RESULTS.mkdir(parents=True, exist_ok=True)
     out = RESULTS / f"cadence_divergence_{args.label}_w{args.workers}.json"
     log = RESULTS / f"cadence_divergence_{args.label}_w{args.workers}.log"
 
     env = dict(os.environ)
-    env["PYTHONPATH"] = str(CADENCE / "src")
+    env["PYTHONPATH"] = str(cadence / "src")
     env.pop("PYTHONHOME", None)
     for k, v in UPSTREAM_THREADS.items():
         env[k] = v
 
-    cmd = [args.python, str(RUNNER), "--protocol", str(PROTOCOL),
+    cmd = [args.python, str(runner), "--protocol", str(protocol),
            "--out", str(out), "--arms", *args.arms,
            "--seeds", *[str(s) for s in args.seeds],
            "--exposures", *[str(e) for e in args.exposures],
@@ -160,12 +164,13 @@ def main() -> None:
         with open(log, "w", encoding="utf-8", errors="replace") as fh:
             fh.write(" ".join(cmd) + "\n")
             fh.flush()
-            rc = subprocess.run(cmd, cwd=str(RUNNER.parent), env=env, stdout=fh,
+            rc = subprocess.run(cmd, cwd=str(runner.parent), env=env, stdout=fh,
                                 stderr=subprocess.STDOUT, timeout=args.timeout).returncode
         seconds = time.time() - started
 
     record: Dict[str, Any] = {
         "label": args.label, "workers": args.workers,
+        "cadence_root": str(cadence),
         "python": args.python, "returncode": rc,
         "seconds": round(seconds, 1), "cmd": cmd, "log": str(log),
         "slice": {"arms": args.arms, "seeds": args.seeds, "exposures": args.exposures},
@@ -191,9 +196,46 @@ def main() -> None:
         pub = load_json(published_path)["body"]
         record["comparison_with_published"] = compare_slice(body.get("rows") or [],
                                                             pub.get("rows") or [])
-        record["gates_with_published"] = compare_slice(
-            [{"arm": "gates", "exposure": 0, "seed": 0,
-              "phases": body.get("gates") or {}}], [])
+        # the suite's gates are computed over the 'live' arm; compare them by
+        # exposure, plus the overall decision and the reversal lags
+        our_gates = body.get("gates") or {}
+        pub_gates = pub.get("gates") or {}
+        gate_rows, gate_only_ours, gate_only_pub = [], [], []
+        for exposure in sorted(set(our_gates) | set(pub_gates),
+                               key=lambda k: (len(str(k)), str(k))):
+            ours_e = our_gates.get(exposure)
+            pubs_e = pub_gates.get(exposure)
+            if not isinstance(ours_e, dict) or not isinstance(pubs_e, dict):
+                if ours_e is not None and pubs_e is None:
+                    gate_only_ours.append(exposure)
+                elif pubs_e is not None and ours_e is None:
+                    gate_only_pub.append(exposure)
+                continue
+            a = collect_numbers(ours_e)
+            b = collect_numbers(pubs_e)
+            diffs = [(p, b[p], a[p]) for p in sorted(set(a) & set(b)) if a[p] != b[p]]
+            only_a = sorted(set(a) - set(b))
+            only_b = sorted(set(b) - set(a))
+            if not diffs and not only_a and not only_b:
+                gate_rows.append({"exposure": exposure, "identical": True})
+            else:
+                gate_rows.append({"exposure": exposure, "identical": False,
+                                  "n_differing": len(diffs),
+                                  "n_only_in_ours": len(only_a),
+                                  "n_only_in_published": len(only_b),
+                                  "largest": [{"path": p, "published": x, "ours": y,
+                                               "relative": abs(x - y) / max(abs(x), 1e-12)}
+                                              for p, x, y in sorted(diffs, key=lambda t: abs(t[1] - t[2]),
+                                                                    reverse=True)[:5]]})
+        record["gates_with_published"] = {
+            "per_exposure": gate_rows,
+            "exposures_only_in_ours": gate_only_ours,
+            "exposures_only_in_published": gate_only_pub,
+            "our_decision_passed": our_gates.get("passed"),
+            "published_decision_passed": pub_gates.get("passed"),
+            "decision_matches": our_gates.get("passed") == pub_gates.get("passed"),
+            "all_exposures_identical": all(g["identical"] for g in gate_rows) and not gate_only_ours,
+        }
     else:
         record["error"] = "no receipt was written"
     (RESULTS / f"cadence_divergence_{args.label}_w{args.workers}.verdict.json").write_text(
