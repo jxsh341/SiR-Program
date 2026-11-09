@@ -611,6 +611,41 @@ Cadence as a uniformly capable subsystem.
 
 ---
 
+## 9.9 The standing provenance rule for every external result
+
+Every result obtained from an external system - a benchmark receipt, a
+published number, a component's behaviour - must be identified by the full
+tuple:
+
+> **version + producing commit + source-manifest digests + protocol digest +
+> execution environment**
+
+**The version is the weakest element of the tuple.** In this project two
+receipts carry the same `cadence: 0.74.0` while pinning different source
+states (4 of 56 files differ) *and* different protocol digests
+(`0a5f2b4e...` against `2f60a496...`). A version string therefore does not
+establish experimental provenance.
+
+The working rules that follow from it:
+
+1. **Resolve the producing commit by digest**, with a scan over every commit
+   that touched any pinned file, comparing FULL sha256 digests. Never a
+   one-directory scan, never truncated prefixes, never the library files alone.
+2. **Record the protocol digest** and treat a protocol difference as a
+   different experiment, not a variant of the same one.
+3. **Record the execution environment** - platform, python, numpy, the BLAS
+   implementation and version, the thread configuration and the actual
+   runtime - and compare it with the receipt's own recorded environment.
+4. **If the producing state cannot be resolved**, say so and report the
+   historical dimension as UNVERIFIABLE, rather than substituting a nearby
+   version and calling the result a reproduction.
+5. **Distinguish deterministic local behaviour from an unexplained historical
+   divergence.** A stable difference is a finding about the difference; it is
+   not evidence of instability, and it is not evidence of inherent
+   non-portability unless it is demonstrated across more than one environment.
+
+---
+
 ## 10. Better memory or better retrieval? (added after the review)
 
 When Cadence reaches G3, its contribution must be decomposed. Two different

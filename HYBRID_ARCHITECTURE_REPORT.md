@@ -2735,7 +2735,8 @@ properties, one passes its suite's competence criterion (`reversal`), two fail
 unexplained cross-environment trajectory limitation that is **confined to the
 arm built on the library's released defaults** - which is to say, the part of
 Cadence that would most plausibly be relied on in an integration is the part
-whose behaviour is least portable.
+whose behaviour diverges from the published reference in a way that is still
+unexplained.
 
 **What G3 would still have to establish if it were authorised:** incremental
 value over ALS alone **and** over ALS+Icarus on a task where ALS alone is
@@ -2744,3 +2745,84 @@ the teacher discipline, refusals as data, and the result surviving the delay
 and intensity axes. Nothing about the current evidence establishes any of
 that, and the IPC conformance result establishes only that the interface
 would be ready - not that the component contributes anything.
+
+
+---
+
+## 37. THE 2026-10-05 RECEIPT: ITS ORIGIN RESOLVED, AND THE STANDING PROVENANCE RULE
+
+### 37.1 The characterisation, corrected
+
+The result is **deterministic local behaviour with unexplained historical
+trajectory divergence**. It is *not* established that the behaviour is
+inherently non-portable: divergence has been demonstrated across one tested
+historical reference (the published receipt) and one local environment, not
+across every possible platform. The earlier phrasing in section 36.3 - "the
+part whose behaviour is least portable" - overstated it and is corrected here.
+
+What is established:
+
+| question | finding |
+|---|---|
+| does the python/numpy version explain the divergence? | no |
+| does the worker count explain it? | no |
+| does their interaction explain it? | no |
+| does machine contention explain it? | no |
+| does the tested BLAS difference explain it? | no |
+| **is the divergence reproducible locally?** | **yes - it is a stable difference, not instability** |
+
+### 37.2 The 2026-10-05 receipt's origin is resolved
+
+Its source manifest (56 files) matches **exactly one** commit in the released
+history:
+
+| | |
+|---|---|
+| **producing commit** | **`5af776ba49b5d7b88c8f0abb1bae42ec5f35d275`** |
+| date | 2026-10-05 21:52:52 +07:00 |
+| subject | *Eligibility fades through routine moments; source-bound receipts; second freeze* |
+| library version there | **0.74.0** - the receipt's own declaration |
+| released in | v0.75.0, v0.76.0, v0.77.0, v0.78.0 |
+| protocol digest at that commit | `0a5f2b4e...` - **byte-identical to the receipt's `protocol_sha256`** |
+
+And a second fact fell out of the scan: **the 2026-10-05 receipt carries its
+own protocol digest**, `0a5f2b4e...`, which differs from the 2026-10-06
+receipt's `2f60a496...`. So the two "confirmation" receipts differ in **three**
+respects - the version string is the same, while the source state and the
+protocol both differ.
+
+That is what makes the second receipt a genuine second experiment rather than
+a duplicate, and it is being reproduced now at its own producing commit with
+its own protocol file.
+
+### 37.3 The standing provenance rule
+
+**A receipt's identity is the tuple**
+
+> **version + producing commit + source-manifest digests + protocol digest +
+> execution environment**
+
+and **the version is the weakest element of it**. Two receipts in this project
+carry the same `cadence: 0.74.0` while pinning different source states *and*
+different protocols. A version string does not establish experimental
+provenance; the source manifest does, and the protocol digest says which
+question was asked.
+
+This is now a permanent rule for the project, not a Cadence special case, and
+it is recorded in the benchmark preregistration and in the project skill.
+
+### 37.4 The remaining sequence, with exit conditions
+
+| priority | task | exit condition | state |
+|---|---|---|---|
+| 1 | find the 2026-10-05 producing commit | exact source-manifest identification | **done** - `5af776ba...`, one commit, 56/56 |
+| 2 | reproduce the 2026-10-05 receipt | independent comparison against that receipt | **running** (2 repetitions, ~78 min each) |
+| 3 | real-participant IPC conformance | Cadence's actual `step` and `settlement` semantics satisfy the protocol | pending |
+| 4 | reconsider G3 | explicit reassessment against section 9.8 | pending |
+
+**Either outcome of priority 2 is useful.** If the 2026-10-05 receipt
+reproduces exactly, the earlier divergence is associated with the difference
+between the two published source states rather than with the tested platform
+factors. If it does not, the cause remains open - and now we will have a
+second, differently-produced receipt that diverges in the same way, which
+would be a much stronger statement about the platform.
