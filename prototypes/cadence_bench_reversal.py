@@ -184,6 +184,13 @@ def main() -> None:
                     default=str(CADENCE / "benchmarks/reversal/results"))
     ap.add_argument("--published-file", default="confirmation-2026-10-06.json.gz")
     ap.add_argument("--timeout", type=int, default=60 * 60 * 6)
+    ap.add_argument("--seeds", nargs="*", default=None,
+                    help="the seed numbers to run (default: the published "
+                         "receipt's own seed set)")
+    ap.add_argument("--arms", nargs="*", default=None,
+                    help="arms to run (default: the published receipt's arms)")
+    ap.add_argument("--exposures", nargs="*", type=int, default=None,
+                    help="exposures to run (default: the published receipt's)")
     ap.add_argument("--workers", type=int, default=None,
                     help="worker processes for the runner's spawn pool "
                          "(default: the runner's own default, which is what the "
@@ -222,6 +229,21 @@ def main() -> None:
         print(json.dumps(verdict, indent=1))
         return
 
+    # the life set the published receipt declares is part of the protocol
+    pub_seeds = [str(s) for s in (pub_body.get("seeds") or [])]
+    pub_arms = [str(a) for a in (pub_body.get("arms") or [])]
+    pub_exposures = [str(e) for e in (pub_body.get("exposures") or [])]
+    if args.seeds is None:
+        args.seeds = pub_seeds
+    if args.arms is None:
+        args.arms = pub_arms
+    if args.exposures is None:
+        args.exposures = pub_exposures
+    verdict["life_set"] = {"seeds": args.seeds, "arms": args.arms,
+                           "exposures": args.exposures,
+                           "from": "the published receipt",
+                           "expected_rows": (len(args.seeds) * len(args.arms)
+                                             * len(args.exposures))}
     want = receipt_source_digests(published)
     matched, mismatched, absent = [], [], []
     for repo, digest in want.items():
@@ -254,6 +276,15 @@ def main() -> None:
             out_path.unlink()
         cmd = [PY, str(runner), "--protocol", str(protocol_path),
                "--out", str(out_path)]
+        # The runner's default seed set is the protocol's 24-seed "development"
+        # set; the published receipt declares 500-509. Without this the run
+        # produces 1200 lives instead of 500 and the comparison is void.
+        if args.seeds:
+            cmd += ["--seeds", *args.seeds]
+        if args.arms:
+            cmd += ["--arms", *args.arms]
+        if args.exposures:
+            cmd += ["--exposures", *args.exposures]
         if args.workers:
             cmd += ["--workers", str(args.workers)]
         env = dict(os.environ)
@@ -321,13 +352,23 @@ def main() -> None:
              "runs_identical_rowwise": det_rows, "runs_identical_gatewise": det_gates,
              "runs": args.runs}
     same_rows = rep_rows["n_only_in_rerun"] == 0 and rep_rows["n_only_in_published"] == 0
-    conformance = {"verdict": "PASS" if same_rows else "FAIL",
+    n_rows_ours = verdict["executions"][0].get("n_rows")
+    life_set_ok = (n_rows_ours == verdict["life_set"]["expected_rows"]
+                   == len(pub_rows))
+    conformance = {"verdict": "PASS" if (same_rows and life_set_ok) else "FAIL",
+                   "life_set_matches_published": life_set_ok,
+                   "our_rows": n_rows_ours,
+                   "published_rows": len(pub_rows),
+                   "expected_rows": verdict["life_set"]["expected_rows"],
                    "protocol_digest_matches": True,
                    "row_counts_match": verdict["executions"][0].get("n_rows") == len(pub_rows),
                    "metric_path_sets_match": same_rows,
-                   "reasons": [] if same_rows else [
-                       f"{rep_rows['n_only_in_rerun']} paths only in the rerun, "
-                       f"{rep_rows['n_only_in_published']} only in the published"]}
+                   "reasons": ([] if (same_rows and life_set_ok) else
+                               ([f"the run produced {n_rows_ours} lives; the published "
+                                 f"receipt declares {len(pub_rows)}"] if not life_set_ok else [])
+                               + ([f"{rep_rows['n_only_in_rerun']} paths only in the rerun, "
+                                   f"{rep_rows['n_only_in_published']} only in the published"]
+                                  if not same_rows else []))}
     if not like_for_like:
         historical = {"verdict": "UNVERIFIABLE",
                       "reason": ("the receipt was produced by a different code state; "
