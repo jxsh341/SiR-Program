@@ -2397,3 +2397,79 @@ That is the second suite in which Cadence's published result is a *failure*
 that reproduces faithfully. The pattern is now consistent across two suites
 and three properties: the reproduction machinery works, and the capability
 claims are not supported by the upstream's own results.
+
+
+---
+
+## 33. CADENCE `reversal`: THREE VERDICTS, KEPT INDEPENDENTLY
+
+### 33.1 The three verdicts (none of them collapses into the others)
+
+| verdict | result | evidence |
+|---|---|---|
+| **local reproducibility** | **PASS** | the two repetitions are identical row-wise **and** gate-wise, and each produces the identical comparison against the published receipt |
+| **historical reproduction - the suite's DECISION** | **PASS (exact)** | **46 / 46** gate paths exactly equal, worst deviation **0.0**, and the suite's own published `passed: true` matched |
+| **historical reproduction - the individual TRAJECTORIES** | **PARTIAL** | **17 525 / 17 749** row metrics exactly equal (98.7%); 224 differ, 162 by more than 1%; 20 paths present only in the rerun and 16 only in the published |
+
+Supporting facts: the evaluated code is the receipt's own state (**56/56**
+source-manifest digests match), the protocol bytes are identical, `frozen_protocol`
+is true, and the life set is identical (500 lives: seeds 500-509, all 10 arms,
+all 5 exposures).
+
+The strict `G1` field keeps the strict reading and is **not** a pass.
+
+### 33.2 The divergence is behavioural, and it is confined to one arm
+
+All 37 divergent rows are in the **`defaults` arm**; no other arm diverges at
+all. `defaults` is the arm that uses the library's released default operating
+point rather than the protocol's tuned point, so it is the arm most exposed to
+a difference in numerical behaviour. Example: life (defaults, 100, 500) - the
+published run reverses 50 times with `stable 0.208` and `witnesses 2`; ours
+never reverses (`flip 0, stable 0, witnesses 0`).
+
+**The cause is not established.** A difference in execution environment is the
+**leading hypothesis, not a proven cause**. The environment difference is
+larger than a patch version: numpy 2.5.3 requires Python >= 3.12, so the
+upstream's environment (python 3.13.0, numpy 2.5.3, macOS arm64) cannot be
+constructed on our python 3.11 at all. The controlled experiment that can
+settle it - slice, factors and decision rules fixed in advance - is
+preregistered in section 9.7 of the benchmark preregistration and is reported
+in section 34.
+
+### 33.3 The capability picture across the three suites
+
+| capability | recall | reversal | local equilibrium |
+|---|---|---|---|
+| local reproducibility | **PASS** (2 runs, identical) | **PASS** (2 runs, identical) | **PASS** (2 runs, **435/435** exact) |
+| protocol conformance | **PASS** (digest, seeds, path sets) | **PASS** (life set, protocol bytes) | **PASS** (digest, protocol object, seed set) |
+| historical reproduction - decision | **PASS (exact)** (624/624 metrics, gates identical) | **PASS (exact)** (46/46 gate paths) | **UNVERIFIABLE** (the producing code state is not in the released history) |
+| historical reproduction - trajectory | **PASS (exact)** | **PARTIAL** (98.7%) | **UNVERIFIABLE** |
+| **competence (the suite's own criterion)** | **FAIL** - 3 of 39 condition-founder pairs pass; intact accuracy 0.458-0.500 against a gate of 0.8 | **PASS** - the published gates pass, and the decision reproduces | **FAIL** - the upstream's own predeclared acceptance was **not met** (in the shipped receipt and in ours) |
+| **trajectory robustness across environments** | not applicable - exact | **FAIL** - lives diverge materially | not established |
+
+Cadence cannot be evaluated as one undifferentiated capability: its recall is
+weak at the tested horizons, its reversal benchmark carries a positive
+published decision, and its local-equilibrium criterion was not met by the
+upstream's own result.
+
+### 33.4 G2 has three parts, and the reversal result answers them differently
+
+| G2 question | reversal's answer |
+|---|---|
+| **suite-level competence** - does Cadence satisfy the published reversal gates? | **yes** - the gates pass, and the decision reproduces exactly |
+| **trajectory robustness** - does it produce the same behavioural outcomes in a different execution environment? | **no** - a minority of lives diverge materially |
+| **local reliability** - does the implementation produce consistent outcomes in the evaluated environment? | **yes** - across two independent 500-life repetitions |
+
+The divergence finding is retained in the G2 record; it is not absorbed by the
+reproduced gate decision.
+
+### 33.5 The evidence-handling incident
+
+Recorded in `provenance/REVERSAL_EVIDENCE_INCIDENT.md`, with digests and
+timestamps. In short: a `--reuse` ordering bug deleted the 500-life run-0
+receipt, which was never committed and is therefore unrecoverable. The
+**analytical** evidence survived in the job's first complete verdict, which
+holds run 0's full comparison; the **raw** evidence is being regenerated as
+new evidence with its own timestamp and digest, and the record does not claim
+it is a restoration of the deleted file. No result was lost: run 0 and run 1
+produce identical counts against the published receipt.
