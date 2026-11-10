@@ -185,3 +185,77 @@ by the stage-wise measurement the reviewer asked for). The remedy is therefore
 a bounded recurrent state and a truncated backpropagation horizon, both of
 which are implementation choices and change neither the task, the seeds nor
 the information conditions.
+
+
+### 7.4 Arm B: the gradient decay measurement, and what it settles
+
+`prototypes/brainpy/b3/arm_b_gradient_decay.py` measures the per-group
+gradient norm at unroll lengths 1, 5, 10, 20, 50, 100 and 1000, estimates the
+recurrent path's per-step contraction, and separates the four candidate
+mechanisms the reviewer listed. The result is that **three distinct
+mechanisms are present at different horizons**, and no single explanation
+covers the data:
+
+| unroll | loss | input grad | recurrent grad | readout grad | reading |
+|---:|---:|---:|---:|---:|---|
+| 1 | 0.6931 | 0 | 0 | 0 | no gradient at all |
+| 5 | 0.6931 | 0 | 0 | 0 | no gradient at all |
+| 10 | 0.6931 | 0 | 0 | 0 | no gradient at all |
+| 20 | 0.6931 | 0 | 0 | 0 | no gradient at all |
+| 50 | 0.6931 | 0 | 0 | 0 | no gradient at all |
+| 100 | 0.2691 | **inf** | **3.3e18** | 1.6e-2 | overflow |
+| 1000 | 0.2115 | 0 | 0 | 1.7e-2 | vanished |
+
+The loss of exactly 0.6931 = ln(2) at every short horizon is the key clue:
+the readout has not yet produced a differentiated value, so **no spikes means
+no gradient**. This is *spike starvation*, not a disconnected graph - and it
+also shows the readout's own LIF spike path is what carries the gradient.
+
+The contraction estimate settles the recurrent question:
+
+| quantity | value |
+|---|---|
+| mean \|tanh'\| over the recurrent path | **1.000** |
+| mean surrogate slope at the bounded argument | 0.0231 |
+| per-step contraction (product) | **0.0231** |
+| predicted recurrent-gradient scale at L=1000 | 0.0231^1000 = 0 |
+
+So **saturation is excluded** (the recurrent transform is not saturating), and
+the vanishing at L=1000 is **exactly** what repeated contraction predicts.
+At L=100 the same path instead **overflows to inf** - the membrane reaches
+~1e5 on the shared drive, and the input gradient overflows float32.
+
+**Consequence for the remedy, which is now specific rather than exploratory:**
+
+1. *Spike starvation*: the BPTT arms must take the logits from an accumulated
+   readout **membrane** rather than from readout spikes, so a gradient exists
+   even before any spike occurs.
+2. *Overflow*: the membrane magnitude must be bounded in the gradient path.
+3. *Contraction*: the surrogate's slope is the binding term (0.0231 per step,
+   which annihilates a gradient over even 40 steps). A surrogate with a
+   **unit slope over a window** (triangular/boxcar) is the standard remedy and
+   keeps the per-step contraction at ~1. Both BPTT arms must then use the
+   **same** surrogate, and it must be recorded, because the surrogate is part
+   of the learning-rule implementation.
+4. *Truncated BPTT*: the horizon becomes an explicit experimental parameter.
+   The task's context dependency is 40 steps (40 ms at 1 ms per step), so a
+   horizon shorter than that **cannot** carry the credit assignment the task
+   requires, and the horizon must be shown to reach the context-encoding part
+   of the sequence. A horizon that passes a gradient check while failing the
+   context-retention requirement is a false pass.
+
+None of these changes the task, the seeds or the information conditions.
+
+### 7.5 Arm C: the minimal model's fault is now in the Linear, not the carry
+
+The carry coercion did not change the failure. The traceback localises it to
+`self.rec_layer(carry)` inside the traced update: **brainstate's `nn.Linear`
+forward is the failing call**, and the error - JAX indexing with the string
+'weight' - means the Linear's parameter is being resolved as a *state tree*
+rather than as a tensor. It is not the recurrent carry, and it is not the
+gradient machinery.
+
+The next probe is therefore minimal in the other direction: call the Linear
+**alone**, outside any traced loop and without any LIF, and check what
+`layer.weight` actually resolves to. Only once the Linear executes on its own
+is the minimal 20-step model worth attempting.

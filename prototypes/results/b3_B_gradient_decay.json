@@ -1,0 +1,94 @@
+{
+ "arm": "B",
+ "rows": [
+  {
+   "unroll": 1,
+   "loss": 0.6931471824645996,
+   "groups": {
+    "input": 0.0,
+    "recurrent": 0.0,
+    "readout": 0.0
+   },
+   "total_grad_norm": 0.0,
+   "all_finite": true,
+   "groups_finite": true
+  },
+  {
+   "unroll": 5,
+   "loss": 0.6931471824645996,
+   "groups": {
+    "input": 0.0,
+    "recurrent": 0.0,
+    "readout": 0.0
+   },
+   "total_grad_norm": 0.0,
+   "all_finite": true,
+   "groups_finite": true
+  },
+  {
+   "unroll": 10,
+   "loss": 0.6931471824645996,
+   "groups": {
+    "input": 0.0,
+    "recurrent": 0.0,
+    "readout": 0.0
+   },
+   "total_grad_norm": 0.0,
+   "all_finite": true,
+   "groups_finite": true
+  },
+  {
+   "unroll": 20,
+   "loss": 0.6931471824645996,
+   "groups": {
+    "input": 0.0,
+    "recurrent": 0.0,
+    "readout": 0.0
+   },
+   "total_grad_norm": 0.0,
+   "all_finite": true,
+   "groups_finite": true
+  },
+  {
+   "unroll": 50,
+   "loss": 0.6931471824645996,
+   "groups": {
+    "input": 0.0,
+    "recurrent": 0.0,
+    "readout": 0.0
+   },
+   "total_grad_norm": 0.0,
+   "all_finite": true,
+   "groups_finite": true
+  },
+  {
+   "unroll": 100,
+   "loss": 0.2690875232219696,
+   "groups": {
+    "input": Infinity,
+    "recurrent": 3.312351896198447e+18,
+    "readout": 0.015836481004953384
+   },
+   "total_grad_norm": Infinity,
+   "all_finite": true,
+   "groups_finite": false
+  },
+  {
+   "unroll": 1000,
+   "loss": 0.21149416267871857,
+   "groups": {
+    "input": 0.0,
+    "recurrent": 0.0,
+    "readout": 0.01654788851737976
+   },
+   "total_grad_norm": 0.01654788851737976,
+   "all_finite": false,
+   "groups_finite": true
+  }
+ ],
+ "jacobian_estimate": {
+  "mean_tanh_slope": 1.0,
+  "mean_surrogate_slope": 0.023148149251937866
+ },
+ "per_step_contraction": 0.023148149251937866
+}

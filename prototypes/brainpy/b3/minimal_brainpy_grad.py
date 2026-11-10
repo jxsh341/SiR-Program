@@ -56,9 +56,10 @@ def main() -> None:
             self.in_layer = bst.nn.Linear(N_IN, N_HID, w_init=braintools.init.Constant(0.0), b_init=None)
             self.rec_layer = bst.nn.Linear(N_HID, N_HID, w_init=braintools.init.Constant(0.0), b_init=None)
             self.out_layer = bst.nn.Linear(N_HID, N_OUT, w_init=braintools.init.Constant(0.0), b_init=None)
-            self.in_layer.weight.value = W_in
-            self.rec_layer.weight.value = W_rec
-            self.out_layer.weight.value = W_out
+            # the Linear layers initialise their own weights; the seeded values
+            # are assigned AFTER init_all_states, because assigning to an
+            # uninitialised State leaves 'weight' in a state-tree shape and the
+            # next Linear call then tries to index it with the string 'weight'
             self.hidden = bp.state.LIF(N_HID, tau=TAU_MS * u.ms, V_rest=0.0 * u.mV,
                                        V_reset=0.0 * u.mV, V_th=THRESHOLD * u.mV,
                                        R=1.0 * u.mV / u.mA,
@@ -70,7 +71,13 @@ def main() -> None:
             self.s_prev = bst.ShortTermState(jnp.zeros(N_HID))
 
         def update(self, x):
-            rec = self.rec_layer(self.s_prev.value)
+            # the recurrent carry must reach the Linear as a TENSOR: reading a
+            # ShortTermState can yield a nested state structure, and the Linear
+            # then tries to index it with the string 'weight'
+            carry = self.s_prev.value
+            if not hasattr(carry, "shape"):
+                carry = jnp.asarray(carry)
+            rec = self.rec_layer(carry)
             I = (self.in_layer(x) + rec) * (1.0 * u.mA)
             s = self.hidden(I)
             self.s_prev.value = s
@@ -79,6 +86,9 @@ def main() -> None:
 
     net = Net()
     net.init_all_states()
+    net.in_layer.weight.value = W_in
+    net.rec_layer.weight.value = W_rec
+    net.out_layer.weight.value = W_out
 
     def loss_fn():
         bst.transform.for_loop(lambda x: net(x), X)
