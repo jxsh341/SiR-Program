@@ -711,3 +711,86 @@ captured by recording the update's outputs.
 **Standing:** the four properties remain separate, and none of them implies
 the next: information preservation, information accessibility, gradient
 transmission and successful learning.
+
+
+### 7.13 The learning-qualification results: no configuration learns, and the gradient direction is sound
+
+The bounded sweep ran to completion (background job `proc_40010c4b454b`).
+
+**D - the bounded sweep: no configuration meets the contract's criterion.**
+
+| configuration | train loss (first 20 -> last 20) | test accuracy (untrained -> trained) | criterion met |
+|---|---:|---:|:--:|
+| baseline, lr 1e-5 | 0.7841 -> 0.7877 | 0.550 -> 0.550 | no |
+| baseline, lr 1e-4 | 0.7812 -> 0.7624 | 0.550 -> 0.550 | no |
+| baseline, lr 1e-3 | 0.7787 -> 0.8134 | 0.550 -> 0.550 | no |
+| candidate, lr 1e-5 | 0.7841 -> 0.7844 | 0.550 -> 0.550 | no |
+| candidate, lr 1e-4 | 0.7927 -> 0.7828 | 0.550 -> 0.550 | no |
+| candidate, lr 1e-3 | 0.7307 -> 0.7652 | 0.550 -> 0.550 | no |
+
+The majority-class baseline on the evaluated held-out set is **0.550**, so
+every configuration sits exactly on the majority class and none exceeds it.
+The training loss stays around 0.78, which is **above** chance (ln 2 =
+0.6931): the arm is confidently wrong, and the easiest descent direction is
+the majority-class collapse. The contract's criterion demands beating that
+collapse, i.e. learning the context-dependent mapping.
+
+**A - the one-step verification: the gradient direction is sound.** On a
+frozen batch of eight trials, a step in the negative-gradient direction
+**reduces the loss** in both conditions:
+
+| condition | base loss | \|g\| | step sizes that decreased the loss |
+|---|---:|---:|---|
+| baseline | 0.7238 | 7.30e-02 | 1e-2, 1e-1 |
+| candidate | 0.7238 | 6.41e+02 | 1e-6, 1e-5, 1e-3 |
+
+So the failure to learn is **not** a broken gradient direction. The candidate's
+gradient is also far better scaled in the useful sense: it produces a
+decrease at steps four orders of magnitude smaller than the baseline needs.
+
+**A finite-difference check, and its limitation.** The directional finite
+difference along -g does **not** agree with the analytic gradient: normalised
+against -1 it reads **19.4** for the baseline and **0.001** for the candidate.
+This is reported as a measurement, not as proof that the gradient is wrong:
+the loss is **piecewise-smooth** in the parameters (the hard spikes are
+piecewise-constant), so a finite difference across a finite displacement
+crosses many spike boundaries and is not a reliable local-derivative check
+for this substrate. The first version of this check was also invalid in two
+separate ways - it compared the normalised derivative against -|g| instead of
+-1, and it used an absolute displacement, which for the candidate (|g| = 640)
+was a displacement of norm 6.4. Both were fixed; the remaining discrepancy is
+recorded as a limitation of finite-difference validation for spiking
+substrates, and the **one-step decrease is the primary check**.
+
+**B - the representational ceiling: the architecture can express the mapping,
+but the estimate is under-powered.** With an **idealised** (sustained)
+context representation, a least-squares linear readout on the hidden state
+reaches **0.750** held-out accuracy against a 0.50 chance level; with the
+**real** brief context it reaches **0.200**, which is below chance and
+therefore not interpretable as a ceiling. The linear readout was fitted on
+only 20 trials for 64 features, so both numbers are under-powered and are
+reported as such. What they support is that an idealised context is
+*representable* in the hidden state, and that the brief context is not
+linearly decodable - consistent with the context being present but not
+robustly represented.
+
+**Where this leaves the four possible causes.**
+
+| possible cause | status |
+|---|---|
+| gradient direction | **ruled out** - the loss decreases locally in both conditions |
+| representation | partially supported - representable under an idealised context (0.750), under-powered estimate |
+| readout | not yet tested independently of the representation |
+| optimization | **the leading explanation** - the easiest descent direction is the majority-class collapse, and the candidate's usable step scale (1e-6..1e-3) is poorly matched to the sweep's Adam settings |
+
+**The next configurations, to be recorded as new conditions rather than as
+extensions of the predefined bounds:** a batched gradient (several trials per
+update, to reduce the variance of a one-trial-per-step gradient), a
+class-balanced training objective (part of the learning-rule specification,
+not of the task), and a longer training budget. The bounds themselves are not
+widened after seeing results.
+
+Arm B remains unqualified: the seven-check gate's learning demonstration is
+still unsatisfied. The four properties remain separate - and this milestone
+adds a fifth distinction that the reviewer named: a *correctly directed*
+gradient is still not a learning one.

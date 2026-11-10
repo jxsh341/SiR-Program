@@ -126,21 +126,31 @@ def one_step_verification(net, reset_detach, trials):
             for p, gi in zip(params, g):
                 p += eta * gi
         steps[str(eta)] = {"loss_after": after, "decreased": after < base}
-    # directional finite difference along -g
-    eps = 1e-6
-    with torch.no_grad():
-        for p, gi in zip(params, g):
-            p -= eps * gi
-    minus = float(np.mean([float(task_loss(forward(net, t, reset_detach), t.target))
-                           for t in trials]))
-    with torch.no_grad():
-        for p, gi in zip(params, g):
-            p += eps * gi
-    fd = (minus - base) / (-eps * gnorm2) if gnorm2 > 0 else float("nan")
+    # Directional finite difference along -g.
+    #   (L(theta - eps*g) - L(theta)) / (-eps*|g|^2)  must approach -1
+    # The displacement is made RELATIVE (norm eps), because an absolute eps
+    # is far below float32 resolution and yields a meaningless difference.
+    # The displacement must be RELATIVE: with |g| = 640 for the candidate, an
+    # absolute per-component step of 1e-2 is a displacement of norm 6.4, which
+    # destroys the finite-difference estimate. delta is the displacement NORM.
+    fds = {}
+    for delta in (1e-3, 1e-2):
+        eps = delta / np.sqrt(gnorm2) if gnorm2 > 0 else 0.0
+        with torch.no_grad():
+            for p, gi in zip(params, g):
+                p -= eps * gi
+        minus = float(np.mean([float(task_loss(forward(net, t, reset_detach), t.target))
+                               for t in trials]))
+        with torch.no_grad():
+            for p, gi in zip(params, g):
+                p += eps * gi
+        fds[str(delta)] = ((minus - base) / (-delta * np.sqrt(gnorm2))
+                           if gnorm2 > 0 else float("nan"))
+    fd_norm = fds[str(1e-3)]
     return {"baseline_loss": base, "grad_norm": float(np.sqrt(gnorm2)),
-            "steps": steps, "directional_fd": fd,
-            "fd_matches_grad": bool(abs(fd + np.sqrt(gnorm2)) / max(abs(fd), 1e-30) < 0.5)
-            if np.isfinite(fd) else False,
+            "steps": steps, "directional_fd_normalised": fd_norm,
+            "directional_fd_by_displacement": fds,
+            "fd_matches_grad": bool(np.isfinite(fd_norm) and abs(fd_norm + 1.0) < 0.5),
             "any_step_decreases": any(v["decreased"] for v in steps.values())}
 
 
@@ -234,6 +244,7 @@ def main():
     # recorded run are the predefined ones above; the smoke mode is never
     # used as evidence.
     global LEARNING_RATES, TRAIN_STEPS, EVAL_SEEDS, STEP_SIZES
+    only_a = "--only-a" in sys.argv
     if "--smoke" in sys.argv:
         LEARNING_RATES = (1e-4,)
         TRAIN_STEPS = 3
@@ -248,18 +259,26 @@ def main():
         net = SiLIFBPTT(seed=0)
         batch = C.build_split("train", "normal", 8)
         a = one_step_verification(net, detach, batch)
-        b = representational_ceiling(net, detach)
+        b = ({"idealised_context_accuracy": None, "real_context_accuracy": None,
+              "chance": 1.0 / C.N_CHOICES} if only_a
+             else representational_ceiling(net, detach))
         results.setdefault(label, {})["one_step_verification"] = a
-        results[label]["representational_ceiling"] = b
+        if only_a:
+            results[label]["representational_ceiling"] = {"skipped": True}
+            b = {"idealised_context_accuracy": None, "real_context_accuracy": None,
+                 "chance": 1.0 / C.N_CHOICES}
+        else:
+            results[label]["representational_ceiling"] = b
         print(f"[{label}] A: base_loss={a['baseline_loss']:.4f} |g|={a['grad_norm']:.3e} "
+              f"fd_norm={a['directional_fd_normalised']:.3f} "
               f"fd_matches_grad={a['fd_matches_grad']} any_step_decreases={a['any_step_decreases']}")
         print(f"[{label}] A steps: " + " ".join(
             f"{k}:{'down' if v['decreased'] else 'up'}" for k, v in a["steps"].items()))
-        print(f"[{label}] B: idealised={b['idealised_context_accuracy']:.3f} "
-              f"real={b['real_context_accuracy']:.3f} chance={b['chance']:.2f}")
+        print(f"[{label}] B: idealised={b['idealised_context_accuracy']} "
+              f"real={b['real_context_accuracy']} chance={b['chance']:.2f}")
 
     # ---------------- D: the bounded sweep, with the fixed evaluation
-    for label, detach in conditions.items():
+    for label, detach in (() if only_a else conditions.items()):
         for lr in LEARNING_RATES:
             torch.manual_seed(0)
             net = SiLIFBPTT(seed=0)
