@@ -364,3 +364,143 @@ now bounded by measurement rather than by assumption.
 Artefacts: `prototypes/results/brainpy_B2b_crossover.json`, the per-engine
 rasters `brainpy_b2b_raster_*.npy`, the per-scale engine records
 `brainpy_b2b_{numpy,brainpy_*}_*.json`.
+
+
+## 11. B2 / B2b CLOSED: BrainPy is a faithful implementation, not a justified engine
+
+### 11.1 The closing conclusion
+
+> **BrainPy is a functionally faithful alternative implementation of the tested
+> sparse LIF computation, but its CPU sparse backend is materially inferior to
+> SciPy CSR for the tested SiR workloads. It is not justified as a replacement
+> simulation engine.**
+
+B2's practical-value failure is retained exactly as recorded; no rule was
+changed retroactively.
+
+### 11.2 What BrainPy has and has not demonstrated
+
+| capability | finding |
+|---|---|
+| sparse LIF functional reproduction | **PASS** (agreement 1.000000, identical spike counts, every scale) |
+| float32 / float64 fidelity for the tested workload | **PASS** (float64 final-u difference ~1e-13) |
+| CPU sparse performance against SciPy CSR | **FAIL** (4.5-5.3x slower warm, 5-10x whole-process) |
+| CPU memory efficiency | **FAIL** (2-7x the peak RSS) |
+| GPU sparse performance | **untested** (no GPU on this host) |
+| larger-scale sparse performance beyond 7800 nodes | **untested** |
+| plasticity equivalence | **untested** |
+| refractory / event-handling equivalence | **untested** |
+
+The untested rows are legitimate research questions; they do not influence the
+present CPU adoption decision.
+
+### 11.3 The regression suite is now permanent
+
+`prototypes/brainpy/test_harness_regressions.py` (run with the isolated BrainPy
+venv) carries four tests, all passing:
+
+1. **sparse blocks store no explicit zeros** - the stored edge count must equal
+   the real edge count (360 per block), because a sparse data structure is not
+   necessarily a sparse computation;
+2. **the drive amplitude is applied exactly once** - the BrainPy and reference
+   spike totals must agree, which is exactly what the double-application bug
+   broke;
+3. **the precision guard fails closed** - a requested float64 run that cannot
+   honour the request must raise rather than proceed;
+4. **the precision record separates the three precisions** - requested,
+   effective-framework and observed-output are three distinct facts.
+
+### 11.4 The three precisions in the provenance record
+
+`precision_guard.guard_precision` now returns, separately:
+`requested_precision`, `effective_framework_precision`, `observed_output_dtype`
+(plus the `jax_enable_x64` flag and any float64-truncation warning). The
+BrainPy venv now contains 34 distributions (pytest added for the regression
+suite) and the B0 manifest was refreshed accordingly.
+
+### 11.5 The project benefit, stated plainly
+
+An external neuroscience framework was evaluated as a *candidate*, its useful
+scope was identified (a faithful implementation; a research and scaling
+candidate; a source of established neuron/synapse models and a BPTT
+implementation), its limitations were measured, and a large dependency was
+**not** introduced into ALS, Icarus or the Hybrid Prototype without evidence.
+
+---
+
+## 12. B3 preregistration: the learning-mechanism comparison
+
+### 12.1 Purpose and the safeguard it must satisfy
+
+B3 asks a different question from B2: not whether BrainPy is a faster
+simulator, but **what gradient-based learning through a spiking network offers
+that local biological-style plasticity does not** - and what each costs.
+
+**The safeguard: the quality of the learning algorithm must be separable from
+the quality of the simulator.** Otherwise an apparent BPTT advantage could be
+an artefact of different numerical behaviour or simulation semantics. B3 is
+therefore **factorial**: simulator x learning rule, four arms, one shared task
+and one shared evaluation.
+
+| arm | simulator | learning rule |
+|---|---|---|
+| A | our NumPy/SciPy LIF | local plasticity (Icarus-style) |
+| B | our NumPy/SciPy LIF | surrogate-gradient BPTT |
+| C | BrainPy 2.8.2 | surrogate-gradient BPTT |
+| D | BrainPy 2.8.2 | local plasticity (STDP-family) |
+
+The contrasts then read directly:
+
+| contrast | isolates |
+|---|---|
+| B - A | the learning rule, in our simulator |
+| C - D | the learning rule, in BrainPy |
+| C - B | the simulator, under BPTT |
+| D - A | the simulator, under local plasticity |
+
+An interaction (the learning rule mattering more in one simulator) is itself a
+result, and is reported rather than averaged away.
+
+### 12.2 Matching requirements
+
+Equivalent **task information**; matched **training and evaluation data**
+exposure; explicitly reported **parameter counts** (trainable and total, per
+arm); comparable **computational budgets** (wall time, peak memory); multiple
+**seeds**; **identical behavioural evaluation criteria**.
+
+**Supervision accounting is explicit.** BPTT receives the correct answer
+through a supervised loss; a local mechanism learns from its own eligibility
+and activity signals. These are different information channels, so B3 reports
+(i) the information each mechanism receives, (ii) a matched-information
+variant where one is available (for example reward-modulated local learning
+against a reward-modulated loss), and (iii) the consequence of any remaining
+difference. A BPTT win under a different information channel is **not**
+reported as a learning-mechanism win.
+
+### 12.3 The three measurement families
+
+1. **Learning effectiveness** - final performance, learning speed (performance
+   against training budget), generalisation (held-out conditions).
+2. **Learning cost** - compute time, memory, and energy where measurable.
+3. **Learning behaviour** - stability (no collapse over training), retention
+   (performance after a delay), interference (between-task or between-condition
+   degradation), hyperparameter sensitivity.
+
+### 12.4 Simulation fidelity is a covariate, not an assumption
+
+Because B2 established that BrainPy reproduces our LIF computation exactly,
+every B3 arm reports its simulator's fidelity check (raster agreement and
+membrane difference against the reference) **in the same run**, so that a
+learning-mechanism difference can never be silently attributed to a simulation
+difference. The effective precision is asserted by the precision guard in every
+arm, and the requested / effective-framework / observed-output precisions are
+recorded.
+
+### 12.5 Scope and what B3 cannot do
+
+B3 changes nothing in ALS, Icarus or the Hybrid Prototype. It is a comparison
+of learning mechanisms in an isolated harness. **B3 cannot authorise replacing
+Icarus's learning rule**: that would additionally require the factorial
+separation above, matched information, multiple seeds and a preregistered
+threshold, and even a positive BPTT result identifies where BPTT helps - it
+does not by itself justify changing the substrate under test.

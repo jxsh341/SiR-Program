@@ -47,6 +47,13 @@ def guard_precision(requested: str = "float64") -> Dict[str, Any]:
         truncations = [str(w.message)[:160] for w in caught
                        if "truncated" in str(w.message).lower()]
     return {
+        # three distinct facts, deliberately not collapsed into one:
+        #   requested            - what the experiment asked for
+        #   effective_framework  - what the framework actually permits
+        #   observed_output_dtype- what the produced arrays actually are
+        "requested_precision": requested,
+        "effective_framework_precision": "float64" if effective_x64 else "float32",
+        "observed_output_dtype": effective_dtype,
         "requested": requested,
         "effective_dtype": effective_dtype,
         "jax_enable_x64": effective_x64,
