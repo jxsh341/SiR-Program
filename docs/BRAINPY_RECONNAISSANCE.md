@@ -227,3 +227,140 @@ sparse matmuls in both engines at the larger point).
 
 Artefacts: `prototypes/results/brainpy_B2.json`, the per-engine rasters
 `brainpy_b2_raster_*.npy`, the shared workload `brainpy_b2_workload.npz`.
+
+
+## 9. B2b preregistration: measure the crossover (fixed before the run)
+
+### 9.1 Purpose
+
+B2 showed two operating regimes - framework/compilation overhead dominates on a
+small network, execution efficiency dominates on a larger one - and the
+preregistered practical-value rule **failed** at the 78-region point. That
+failure is retained exactly as recorded; the rule is not changed retroactively.
+
+B2b does not re-run B2's decision. It **measures the crossover** instead of
+assuming it, and it measures the cost of a *complete* experimental run, which
+is what matters for SiR.
+
+### 9.2 Scales and engines
+
+78 -> 780 -> 7800 nodes, block-diagonal copies of the same real connectome.
+**Both engines use sparse matmuls at every scale**, so the comparison is
+like-for-like (a dense 7800-node matrix would not fit). The reference is the
+same SiLIF update in NumPy over a SciPy CSR matrix; BrainPy uses a JAX CSR
+matrix inside the same brainstate `for_loop` rollout.
+
+### 9.3 The four timings, separated
+
+| timing | definition | why it matters |
+|---|---|---|
+| cold start | process start -> framework imported | what a fresh process costs before any model exists |
+| JIT compile | framework imported -> first rollout finished | the one-off compilation cost |
+| warm steady state | median of the rollouts after the first | the per-step execution regime |
+| **total run** | the whole process | **what one experimental run actually costs** |
+
+A simulator that is faster per step but expensive to initialise still loses on
+short experiments, so the total-run comparison is the decisive one for SiR.
+
+### 9.4 Precision is asserted, not requested
+
+`precision_guard.guard_precision` is imported after every framework import and
+called immediately before execution: it re-applies `jax_enable_x64` if the
+framework reset it, **asserts** that the effective dtype is the requested one,
+and returns the effective precision record for the run's provenance identity.
+A run that cannot honour its requested precision fails rather than proceeding.
+
+### 9.5 Scope
+
+B2b changes nothing in ALS, Icarus or the hybrid prototype, and produces no
+adoption decision of its own: it characterises the regime in which BrainPy
+could ever be useful for us. Its output is the input to a future,
+scale-aware adoption question.
+
+
+## 10. B2b results: the crossover measured, and it is not where the dense result suggested
+
+78 -> 780 -> 7800 nodes, **sparse matmuls in both engines** at every scale, each
+engine in its own process, precision asserted after all imports.
+
+### 10.1 Fidelity: perfect at every scale
+
+| scale | raster agreement | per-neuron count r | total spikes (ref / BrainPy) | max abs final-u diff f64 |
+|---|---|---:|---|---:|
+| 78 | **1.000000** | 1.00000000 | 270 / 270 | 3.91e-14 |
+| 780 | **1.000000** | 1.00000000 | 1050 / 1050 | 1.42e-13 |
+| 7800 | **1.000000** | 1.00000000 | 1600 / 1600 | 2.27e-13 |
+
+### 10.2 The four timings
+
+| scale | engine | cold start | JIT compile | warm steady | total run | peak RSS |
+|---|---|---:|---:|---:|---:|---:|
+| 78 | NumPy (SciPy CSR) | 0.13 s | - | **0.0156 s** | **0.56 s** | 54 MB |
+| 78 | BrainPy float64 | 4.83 s | 0.38 s | 0.3444 s | 6.06 s | 369 MB |
+| 780 | NumPy (SciPy CSR) | 0.12 s | - | **0.0276 s** | **0.69 s** | 70 MB |
+| 780 | BrainPy float64 | 4.80 s | 0.36 s | 0.3445 s | 6.03 s | 398 MB |
+| 7800 | NumPy (SciPy CSR) | 0.13 s | - | **0.1230 s** | **1.62 s** | 227 MB |
+| 7800 | BrainPy float64 | 6.08 s | 0.63 s | 0.6480 s | 8.25 s | 642 MB |
+
+### 10.3 What this changes
+
+**Against a sparse reference, BrainPy is slower at every scale we tested on
+CPU**: warm steady-state by 4.5-5.3x, whole-process by 5-10x, with 2-7x the
+peak memory.
+
+That reverses B2's dense result, where BrainPy beat dense NumPy by 1.35-1.76x
+at 780 nodes. The reason is that **SciPy's CSR matvec is very fast on CPU and
+JAX's sparse CSR is not well optimised there**: the crossover is not a
+property of BrainPy alone, it is a property of *the sparsity regime and the
+backend*. Against dense NumPy, BrainPy wins at moderate scale; against sparse
+NumPy/SciPy - which is what our actual workload is - it loses at every size
+tested.
+
+**The reviewer's concern about initialisation cost is confirmed empirically.**
+BrainPy's cold start is a fixed 4.7-6.1 s (importing JAX and brainstate),
+which dominates any short experiment regardless of per-step speed.
+
+### 10.4 Two bugs caught by the harness, both recorded
+
+1. **The drive amplitude was applied twice** in the BrainPy path (`ext * amp`
+   on an array that had already been scaled), giving amp^2 = 4096x the
+   intended drive: 19,916 spikes against the reference's 270. It was caught
+   because the comparison reports spike totals, not just agreement ratios.
+2. **`scipy.sparse.block_diag` keeps explicit zeros for dense blocks** (6084
+   stored entries instead of 360), which would have made the "sparse" engine
+   secretly dense at every scale.
+
+Both are recorded here rather than quietly fixed, and the harness now reports
+edge counts, spike totals and the effective precision on every run.
+
+### 10.5 The precision guard, now enforced everywhere
+
+`precision_guard.guard_precision` is called after all framework imports and
+immediately before execution in every BrainPy run. It re-applies
+`jax_enable_x64` if the framework reset it, **asserts** the effective dtype,
+captures any float64-truncation warning, and returns the effective precision
+for the run's provenance identity. A run that cannot honour its requested
+precision now fails instead of proceeding silently.
+
+### 10.6 The claim, at its true scope
+
+BrainPy reproduces **the tested sparse LIF computation** on our workload
+exactly, at either precision, at every scale tested. That establishes
+numerical equivalence **for the SiLIF update and this workload** - it does
+**not** establish equivalence across every Icarus operation, in particular
+plasticity, refractory behaviour, event handling, or longer recurrent
+trajectories.
+
+### 10.7 What B2b permits
+
+B2b produces **no adoption decision**; it characterises the regime. On this
+host, with sparse connectivity and CPU execution, **SciPy CSR is the better
+engine** and BrainPy has no performance case. BrainPy's remaining possible
+advantages - GPU execution, and scale beyond 7800 nodes with sparse kernels -
+are untested here (no GPU available). Its standing as an isolated research
+and scaling candidate is unchanged; its standing as a performance candidate is
+now bounded by measurement rather than by assumption.
+
+Artefacts: `prototypes/results/brainpy_B2b_crossover.json`, the per-engine
+rasters `brainpy_b2b_raster_*.npy`, the per-scale engine records
+`brainpy_b2b_{numpy,brainpy_*}_*.json`.

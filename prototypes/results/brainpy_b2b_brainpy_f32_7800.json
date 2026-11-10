@@ -1,0 +1,31 @@
+{
+ "engine": "brainpy_f32",
+ "scale": 7800,
+ "n_edges": 36000,
+ "amplitude": 16.0,
+ "wall_seconds": [
+  0.5706823999935295,
+  0.6519184999924619,
+  0.5248518000007607
+ ],
+ "cold_start_seconds": 6.143641499991645,
+ "jit_compile_seconds": 0.5706823999935295,
+ "warm_steady_seconds": 0.5883851499966113,
+ "total_run_seconds": 8.119075499998871,
+ "total_spikes": 1600,
+ "rate": 0.00010256410256410256,
+ "final_u_sum": 668.8331298828125,
+ "peak_rss_bytes": 649863168,
+ "precision": {
+  "requested": "float32",
+  "effective_dtype": "float32",
+  "jax_enable_x64": false,
+  "float64_truncation_warnings": [
+   "Explicitly requested dtype float64 requested in asarray is not available, and will be truncated to dtype float32. To enable more dtypes, set the jax_enable_x64 "
+  ],
+  "backend": "cpu",
+  "devices": [
+   "cpu:0"
+  ]
+ }
+}

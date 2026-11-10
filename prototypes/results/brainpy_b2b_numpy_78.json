@@ -1,0 +1,19 @@
+{
+ "engine": "numpy_ref",
+ "scale": 78,
+ "n_edges": 360,
+ "amplitude": 64.0,
+ "wall_seconds": [
+  0.016495900010340847,
+  0.016008599995984696,
+  0.015103400000953116
+ ],
+ "cold_start_seconds": 0.12663790000078734,
+ "jit_compile_seconds": 0.0,
+ "warm_steady_seconds": 0.015555999998468906,
+ "total_run_seconds": 0.56350580000435,
+ "total_spikes": 270,
+ "rate": 0.0017307692307692308,
+ "final_u_sum": 8.809480578562416,
+ "peak_rss_bytes": 54050816
+}

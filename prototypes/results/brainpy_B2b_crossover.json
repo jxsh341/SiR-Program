@@ -1,0 +1,318 @@
+{
+ "scales": [
+  78,
+  780,
+  7800
+ ],
+ "engines": [
+  {
+   "engine": "numpy_ref",
+   "scale": 78,
+   "n_edges": 360,
+   "amplitude": 64.0,
+   "wall_seconds": [
+    0.016495900010340847,
+    0.016008599995984696,
+    0.015103400000953116
+   ],
+   "cold_start_seconds": 0.12663790000078734,
+   "jit_compile_seconds": 0.0,
+   "warm_steady_seconds": 0.015555999998468906,
+   "total_run_seconds": 0.56350580000435,
+   "total_spikes": 270,
+   "rate": 0.0017307692307692308,
+   "final_u_sum": 8.809480578562416,
+   "peak_rss_bytes": 54050816
+  },
+  {
+   "engine": "brainpy_f32",
+   "scale": 78,
+   "n_edges": 360,
+   "amplitude": 64.0,
+   "wall_seconds": [
+    0.3360374000039883,
+    0.29769459999806713,
+    0.2668229999981122
+   ],
+   "cold_start_seconds": 4.719140800007153,
+   "jit_compile_seconds": 0.3360374000039883,
+   "warm_steady_seconds": 0.28225879999808967,
+   "total_run_seconds": 5.827210699993884,
+   "total_spikes": 270,
+   "rate": 0.0017307692307692308,
+   "final_u_sum": 8.809478759765625,
+   "peak_rss_bytes": 372645888,
+   "precision": {
+    "requested": "float32",
+    "effective_dtype": "float32",
+    "jax_enable_x64": false,
+    "float64_truncation_warnings": [
+     "Explicitly requested dtype float64 requested in asarray is not available, and will be truncated to dtype float32. To enable more dtypes, set the jax_enable_x64 "
+    ],
+    "backend": "cpu",
+    "devices": [
+     "cpu:0"
+    ]
+   }
+  },
+  {
+   "engine": "brainpy_f64",
+   "scale": 78,
+   "n_edges": 360,
+   "amplitude": 64.0,
+   "wall_seconds": [
+    0.37947640000493266,
+    0.28410590000567026,
+    0.4047405000019353
+   ],
+   "cold_start_seconds": 4.827091699989978,
+   "jit_compile_seconds": 0.37947640000493266,
+   "warm_steady_seconds": 0.3444232000038028,
+   "total_run_seconds": 6.060488599992823,
+   "total_spikes": 270,
+   "rate": 0.0017307692307692308,
+   "final_u_sum": 8.809480578562455,
+   "peak_rss_bytes": 369352704,
+   "precision": {
+    "requested": "float64",
+    "effective_dtype": "float64",
+    "jax_enable_x64": true,
+    "float64_truncation_warnings": [],
+    "backend": "cpu",
+    "devices": [
+     "cpu:0"
+    ]
+   }
+  },
+  {
+   "engine": "numpy_ref",
+   "scale": 780,
+   "n_edges": 3600,
+   "amplitude": 32.0,
+   "wall_seconds": [
+    0.027265000011539087,
+    0.028488600000855513,
+    0.02661179999995511
+   ],
+   "cold_start_seconds": 0.12071849999483675,
+   "jit_compile_seconds": 0.0,
+   "warm_steady_seconds": 0.02755020000040531,
+   "total_run_seconds": 0.6921039000008022,
+   "total_spikes": 1050,
+   "rate": 0.000673076923076923,
+   "final_u_sum": 70.97158233902243,
+   "peak_rss_bytes": 69644288
+  },
+  {
+   "engine": "brainpy_f32",
+   "scale": 780,
+   "n_edges": 3600,
+   "amplitude": 32.0,
+   "wall_seconds": [
+    0.3408507999993162,
+    0.27844270000059623,
+    0.4208556999947177
+   ],
+   "cold_start_seconds": 4.884191300006933,
+   "jit_compile_seconds": 0.3408507999993162,
+   "warm_steady_seconds": 0.349649199997657,
+   "total_run_seconds": 6.100639800002682,
+   "total_spikes": 1050,
+   "rate": 0.000673076923076923,
+   "final_u_sum": 70.97158813476562,
+   "peak_rss_bytes": 401346560,
+   "precision": {
+    "requested": "float32",
+    "effective_dtype": "float32",
+    "jax_enable_x64": false,
+    "float64_truncation_warnings": [
+     "Explicitly requested dtype float64 requested in asarray is not available, and will be truncated to dtype float32. To enable more dtypes, set the jax_enable_x64 "
+    ],
+    "backend": "cpu",
+    "devices": [
+     "cpu:0"
+    ]
+   }
+  },
+  {
+   "engine": "brainpy_f64",
+   "scale": 780,
+   "n_edges": 3600,
+   "amplitude": 32.0,
+   "wall_seconds": [
+    0.35488499999337364,
+    0.3884243000065908,
+    0.30064149999816436
+   ],
+   "cold_start_seconds": 4.798706599991419,
+   "jit_compile_seconds": 0.35488499999337364,
+   "warm_steady_seconds": 0.3445329000023776,
+   "total_run_seconds": 6.03493680000247,
+   "total_spikes": 1050,
+   "rate": 0.000673076923076923,
+   "final_u_sum": 70.97158233902258,
+   "peak_rss_bytes": 398196736,
+   "precision": {
+    "requested": "float64",
+    "effective_dtype": "float64",
+    "jax_enable_x64": true,
+    "float64_truncation_warnings": [],
+    "backend": "cpu",
+    "devices": [
+     "cpu:0"
+    ]
+   }
+  },
+  {
+   "engine": "numpy_ref",
+   "scale": 7800,
+   "n_edges": 36000,
+   "amplitude": 16.0,
+   "wall_seconds": [
+    0.12446120000095107,
+    0.12098369999148417,
+    0.12495209999906365
+   ],
+   "cold_start_seconds": 0.12599140001111664,
+   "jit_compile_seconds": 0.0,
+   "warm_steady_seconds": 0.12296789999527391,
+   "total_run_seconds": 1.6211094000027515,
+   "total_spikes": 1600,
+   "rate": 0.00010256410256410256,
+   "final_u_sum": 668.8331097922714,
+   "peak_rss_bytes": 226508800
+  },
+  {
+   "engine": "brainpy_f32",
+   "scale": 7800,
+   "n_edges": 36000,
+   "amplitude": 16.0,
+   "wall_seconds": [
+    0.5706823999935295,
+    0.6519184999924619,
+    0.5248518000007607
+   ],
+   "cold_start_seconds": 6.143641499991645,
+   "jit_compile_seconds": 0.5706823999935295,
+   "warm_steady_seconds": 0.5883851499966113,
+   "total_run_seconds": 8.119075499998871,
+   "total_spikes": 1600,
+   "rate": 0.00010256410256410256,
+   "final_u_sum": 668.8331298828125,
+   "peak_rss_bytes": 649863168,
+   "precision": {
+    "requested": "float32",
+    "effective_dtype": "float32",
+    "jax_enable_x64": false,
+    "float64_truncation_warnings": [
+     "Explicitly requested dtype float64 requested in asarray is not available, and will be truncated to dtype float32. To enable more dtypes, set the jax_enable_x64 "
+    ],
+    "backend": "cpu",
+    "devices": [
+     "cpu:0"
+    ]
+   }
+  },
+  {
+   "engine": "brainpy_f64",
+   "scale": 7800,
+   "n_edges": 36000,
+   "amplitude": 16.0,
+   "wall_seconds": [
+    0.6263139999937266,
+    0.705554399988614,
+    0.5903562000021338
+   ],
+   "cold_start_seconds": 6.080202400000417,
+   "jit_compile_seconds": 0.6263139999937266,
+   "warm_steady_seconds": 0.6479552999953739,
+   "total_run_seconds": 8.246708699996816,
+   "total_spikes": 1600,
+   "rate": 0.00010256410256410256,
+   "final_u_sum": 668.8331097922717,
+   "peak_rss_bytes": 641937408,
+   "precision": {
+    "requested": "float64",
+    "effective_dtype": "float64",
+    "jax_enable_x64": true,
+    "float64_truncation_warnings": [],
+    "backend": "cpu",
+    "devices": [
+     "cpu:0"
+    ]
+   }
+  }
+ ],
+ "comparisons": [
+  {
+   "raster_agreement": 1.0,
+   "per_neuron_count_correlation": 0.9999999999999998,
+   "max_final_u_abs_diff": 1.8187967913974035e-06,
+   "total_spikes_ref": 270,
+   "total_spikes_other": 270,
+   "scale": 78,
+   "other": "brainpy_f32",
+   "warm_speedup": 0.05511254210169599,
+   "total_run_speedup": 0.09670249267028244
+  },
+  {
+   "raster_agreement": 1.0,
+   "per_neuron_count_correlation": 0.9999999999999998,
+   "max_final_u_abs_diff": 3.907985046680551e-14,
+   "total_spikes_ref": 270,
+   "total_spikes_other": 270,
+   "scale": 78,
+   "other": "brainpy_f64",
+   "warm_speedup": 0.045165366323456586,
+   "total_run_speedup": 0.09298025905122853
+  },
+  {
+   "raster_agreement": 1.0,
+   "per_neuron_count_correlation": 1.0,
+   "max_final_u_abs_diff": 5.795743192038572e-06,
+   "total_spikes_ref": 1050,
+   "total_spikes_other": 1050,
+   "scale": 780,
+   "other": "brainpy_f32",
+   "warm_speedup": 0.07879383107580377,
+   "total_run_speedup": 0.11344775674192369
+  },
+  {
+   "raster_agreement": 1.0,
+   "per_neuron_count_correlation": 1.0,
+   "max_final_u_abs_diff": 1.4210854715202004e-13,
+   "total_spikes_ref": 1050,
+   "total_spikes_other": 1050,
+   "scale": 780,
+   "other": "brainpy_f64",
+   "warm_speedup": 0.07996391636390948,
+   "total_run_speedup": 0.11468287455810953
+  },
+  {
+   "raster_agreement": 1.0,
+   "per_neuron_count_correlation": 1.0,
+   "max_final_u_abs_diff": 2.009054105656105e-05,
+   "total_spikes_ref": 1600,
+   "total_spikes_other": 1600,
+   "scale": 7800,
+   "other": "brainpy_f32",
+   "warm_speedup": 0.2089921881882677,
+   "total_run_speedup": 0.19966674777232665
+  },
+  {
+   "raster_agreement": 1.0,
+   "per_neuron_count_correlation": 1.0,
+   "max_final_u_abs_diff": 2.2737367544323206e-13,
+   "total_spikes_ref": 1600,
+   "total_spikes_other": 1600,
+   "scale": 7800,
+   "other": "brainpy_f64",
+   "warm_speedup": 0.1897783689648836,
+   "total_run_speedup": 0.1965765324053919
+  }
+ ],
+ "notes": [
+  "both engines use SPARSE matmuls at every scale",
+  "precision is asserted after all imports, before execution"
+ ]
+}
