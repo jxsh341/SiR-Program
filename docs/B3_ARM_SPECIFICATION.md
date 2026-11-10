@@ -114,6 +114,36 @@ usage with the parameter tree unflattened in the form the transform expects.
 Neither is resolved here: the rule for this project is that an unresolved
 mechanism is reported, not approximated.
 
-**Consequence:** the factorial cannot be run until both BPTT arms show a
-non-zero gradient and a bounded loss. Arms A and D are unaffected and remain
-valid.
+### 7.1 The gradient qualification gate
+
+`prototypes/brainpy/b3/qualification_schema.py` declares seven checks, and
+`gradient_gate.py` evaluates them per arm and exits non-zero unless every arm
+passes every check. A missing record counts as a failure - an arm that was not
+qualified did not qualify silently.
+
+| check | required outcome |
+|---|---|
+| initial loss | finite |
+| gradient norm | nonzero |
+| gradient reachability | nonzero gradients in the **input, recurrent and readout** parameter groups - not merely the output layer |
+| gradient stability | no NaN/Inf gradient entries during the unrolled sequence |
+| repeated updates | finite loss and finite gradients across the updates |
+| learning demonstration | an improvement beyond the untrained baseline |
+| reproducibility | the same seed reproduces the same result |
+
+A nonzero gradient proves differentiation works, **not** that the learning
+algorithm works - which is why the learning demonstration and reproducibility
+are separate checks.
+
+### 7.2 The blockers after the second attempt
+
+| arm | blocker | measured evidence |
+|---|---|---|
+| **B** (torch) | gradients are **NaN**, not merely small | the shared input gain drives the membrane to ~1e5 over the 1000-step sequence; the surrogate's argument is now bounded in (-1,1) and the recurrence is bounded with `tanh`, but the gradient is still NaN, with 8 non-finite gradient entries; the readout group alone has a finite norm (0.0165) while the input and recurrent groups are 0. The next attempt must address the membrane magnitude itself (a bounded membrane in the gradient path) rather than the surrogate's argument |
+| **C** (BrainPy) | the gradient interface is still unresolved | three measured failures: `ParamState` wrappers rejected ("cannot be an instance of State"); raw values rejected ("JAX does not support string indexing; got idx='weight'"); the module itself rejected ("Cannot interpret value of type Net as an abstract array"). **brainstate's state semantics were not bypassed to force a pass** - the gradients must be shown to propagate back to the module's own ParameterState variables |
+
+Arms A and D are unaffected and remain valid.
+
+**Consequence:** the factorial cannot be run until both BPTT arms pass all
+seven checks of the qualification gate. The task, the seeds and the
+information conditions were **not** changed to rescue either arm.

@@ -27,6 +27,25 @@ THRESHOLD = 1.0
 LR = 1e-3
 
 
+class _BoundedSpkFun:
+    """Wrap a surrogate so it is evaluated on a bounded, normalised distance."""
+
+    def __init__(self, inner):
+        self.inner = inner
+
+    def surrogate_fun(self, x):
+        return self.inner.surrogate_fun(x)
+
+    def surrogate_grad(self, x):
+        import jax.numpy as jnp
+        d = x / (1.0 + jnp.abs(x))
+        return self.inner.surrogate_grad(d)
+
+    def __call__(self, x):
+        import jax.numpy as jnp
+        return self.inner(x / (1.0 + jnp.abs(x)))
+
+
 def build(seed: int = 0):
     import jax
     import jax.numpy as jnp
@@ -66,6 +85,9 @@ def build(seed: int = 0):
                                        V_reset=0.0 * u.mV, V_th=THRESHOLD * u.mV,
                                        R=1.0 * u.mV / u.mA,
                                        spk_fun=braintools.surrogate.ReluGrad())
+            # the surrogate sees a BOUNDED distance: the raw distance reaches
+            # ~1e5 on this drive, where the derivative overflows
+            self.hidden.spk_fun = _BoundedSpkFun(braintools.surrogate.ReluGrad())
             self.readout = bp.state.LIF(C.N_CHOICES, tau=TAU_MS * u.ms, V_rest=0.0 * u.mV,
                                         V_reset=0.0 * u.mV, V_th=THRESHOLD * u.mV,
                                         R=1.0 * u.mV / u.mA,
@@ -90,6 +112,8 @@ def main() -> None:
     ap.add_argument("--limit", type=int, default=3)
     ap.add_argument("--lr", type=float, default=LR)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--qualify", action="store_true",
+                    help="run the seven-check gradient qualification and write its record")
     args = ap.parse_args()
 
     import jax
@@ -121,16 +145,16 @@ def main() -> None:
             choice = jnp.argmax(logits)
             return -reward * jax.nn.log_softmax(logits)[choice]
 
+        # The state-semantics path: the transform differentiates the whole
+        # simulation with respect to the module's own ParamState variables and
+        # writes the gradients back into them. Passing the State wrappers
+        # directly is rejected ("cannot be an instance of State"), so the
+        # module itself is the argument.
         params = net.states(bst.ParamState)
-        # brainstate transformations take the parameter VALUES, not the State
-        # wrappers ("Inputs/outputs for brainstate transformations cannot be an
-        # instance of State")
-        param_values = jax.tree_util.tree_map(
-            lambda p: p.value if hasattr(p, "value") else p, params)
         try:
             # the documented pattern: transform.grad differentiates the whole
             # simulation (including the for_loop rollout) wrt the ParamState
-            loss, grads = bst.transform.grad(loss_fn, argnums=0)(param_values, x)
+            loss, grads = bst.transform.grad(loss_fn, argnums=0)(net, x)
             gn = float(jnp.sqrt(sum(jnp.sum(jnp.square(g)) for g in jax.tree_util.tree_leaves(grads))))
         except Exception as exc:
             loss, grads, gn = None, None, 0.0

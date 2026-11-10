@@ -1,0 +1,42 @@
+{
+ "initial_loss": 0.21149416267871857,
+ "gradient_norms": [
+  NaN,
+  NaN,
+  NaN
+ ],
+ "gradient_groups": {
+  "input": 0.0,
+  "recurrent": 0.0,
+  "readout": 0.01654788851737976
+ },
+ "required_gradient_groups": [
+  "input",
+  "recurrent",
+  "readout"
+ ],
+ "nonfinite_gradients": 8,
+ "losses_over_updates": [
+  0.21149416267871857,
+  null,
+  null
+ ],
+ "baseline_metric": 0.7326753586530685,
+ "trained_metric": NaN,
+ "metric_direction": "lower_is_better",
+ "reproducibility": {
+  "seed": 0,
+  "run_a": [
+   1.1844946146011353,
+   -0.528223991394043
+  ],
+  "run_b": [
+   1.1844946146011353,
+   -0.528223991394043
+  ],
+  "identical": true
+ },
+ "arm": "B",
+ "simulator": "torch_silif",
+ "learning": "bptt_surrogate"
+}

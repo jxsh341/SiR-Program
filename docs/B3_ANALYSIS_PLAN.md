@@ -50,11 +50,37 @@ For each information condition:
 
 | contrast | isolates | statistic |
 |---|---|---|
-| `B - A` | learning rule, in our substrate | difference in test accuracy (and in cost) |
-| `C - D` | learning rule, in BrainPy | difference in test accuracy (and in cost) |
-| `C - B` | simulator, under BPTT | difference in test accuracy |
-| `D - A` | simulator, under local plasticity | difference in test accuracy |
-| interaction | `(C - D) - (B - A)` | reported explicitly, never averaged away |
+| `B - A` | the learning rule, in our substrate (BPTT vs Icarus-style local) | difference in test accuracy (and in cost) |
+| `C - D` | the learning rule, in BrainPy (BPTT vs STDP-family local) | difference in test accuracy (and in cost) |
+| `C - B` | the simulator, under BPTT | difference in test accuracy |
+| `D - A` | **NOT a clean simulator contrast** - it combines the simulator change with a change of local-plasticity implementation | difference in test accuracy, reported as a combined difference |
+| interaction | `(C - D) - (B - A)` | reported explicitly, never averaged away, **and qualified**: the two local mechanisms are different implementations, so the interaction mixes a learning-rule effect with a rule-implementation effect |
+
+**The factorial is not perfectly controlled, and the report must not pretend it
+is.** The two local mechanisms differ: arm A is Icarus-style Hebbian updating
+with an explicit exponential eligibility trace applied at the end of the step;
+arm D is a pairwise spike-triggered STDP-family rule with decaying traces
+applied on the event, with no separate eligibility state. They are reported as
+**two specific implementations within a broader local-plasticity family**.
+
+Consequences, stated in advance:
+
+- `B - A` and `C - D` are learning-rule contrasts, each within one simulator.
+- `C - B` is a clean simulator contrast, because both arms use the same
+  learning rule (surrogate-gradient BPTT).
+- `D - A` is a **combined** simulator-and-rule difference and is labelled as
+  such wherever it appears.
+- The interaction is **qualified**: a difference between the two learning-rule
+  contrasts may reflect the local rule implementations rather than a
+  simulator-specific effect.
+- A clean simulator comparison under local learning would require the **same**
+  local rule implemented in both environments. That is not the present
+  experiment; if it is wanted later it is a separate, additional arm.
+
+Even if both BPTT arms qualify, the result compares **two specific
+local-plasticity implementations against BPTT** on one task. It does not
+establish a universal ranking of local learning against gradient-based
+learning.
 
 Reported with per-seed paired differences (the same trial seeds in every arm),
 a bootstrap confidence interval over seeds, and the effect size. Where the

@@ -21,6 +21,8 @@ import os
 import sys
 import time
 
+from pathlib import Path
+
 import numpy as np
 import torch
 import torch.nn.functional as F
@@ -69,7 +71,14 @@ class SiLIFBPTT(torch.nn.Module):
             # straight-through: the forward value is the hard spike, the backward
             # gradient is the project's surrogate derivative
             hard = (u >= THRESHOLD).float()
-            soft = surrogate(u - THRESHOLD)
+            # the surrogate is evaluated on a BOUNDED distance: the raw
+            # distance is of order 1e3 here, where the surrogate derivative
+            # underflows to zero in float32 and the gradient vanishes
+            dist = u - THRESHOLD
+            # bounded in (-1, 1): the raw distance reaches ~1e5 on this drive,
+            # where the surrogate derivative overflows to NaN in float32
+            dist = dist / (THRESHOLD + dist.abs())
+            soft = surrogate(dist)
             s = hard + (soft - soft.detach())
             u = u - s * (THRESHOLD - RESET)
             o = BETA * o + (1.0 - BETA) * (s @ self.W_out)
@@ -81,6 +90,81 @@ def trainable_count(model) -> int:
     return int(sum(p.numel() for p in model.parameters() if p.requires_grad))
 
 
+def qualify(args) -> dict:
+    """The seven-check qualification record for this arm."""
+    torch.manual_seed(args.seed)
+    model = SiLIFBPTT(seed=args.seed)
+    opt = torch.optim.Adam(model.parameters(), lr=args.lr)
+    trials = C.build_split("train", "normal", 3)
+    losses_over_updates, grad_norms, group_norms = [], [], {}
+    nonfinite = 0
+    initial_loss = None
+    for trial in trials:
+        observed = check_information(args.arm, args.condition, trial)
+        x = torch.tensor(observed["inputs"] * C.INPUT_GAIN, dtype=torch.float32)
+        readout = model(x)
+        scale = readout.detach().abs().max() + 1e-6
+        target = torch.tensor(int(observed["label"]), dtype=torch.long)
+        loss = F.cross_entropy((readout / scale).unsqueeze(0), target.unsqueeze(0))
+        opt.zero_grad()
+        loss.backward()
+        gn = float(torch.sqrt(sum((p.grad ** 2).sum() for p in model.parameters()
+                                  if p.grad is not None)))
+        for name, p_ in (("input", model.W_in), ("recurrent", model.W_rec), ("readout", model.W_out)):
+            g = p_.grad
+            n = float(torch.sqrt((g ** 2).sum())) if g is not None else 0.0
+            group_norms[name] = max(group_norms.get(name, 0.0), n)
+            if g is not None and not bool(torch.isfinite(g).all()):
+                nonfinite += 1
+        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+        grad_norms.append(gn)
+        if initial_loss is None:
+            initial_loss = float(loss)
+        losses_over_updates.append(float(loss) if bool(torch.isfinite(loss)) else None)
+        if bool(torch.isfinite(loss)):
+            opt.step()
+        else:
+            opt.zero_grad()
+    # the untrained baseline and the trained score, on the SAME trials
+    torch.manual_seed(args.seed)
+    fresh = SiLIFBPTT(seed=args.seed)
+    base_scores, trained_scores = [], []
+    for trial in trials:
+        x = torch.tensor(trial.inputs * C.INPUT_GAIN, dtype=torch.float32)
+        r_fresh = fresh(x)
+        r_trained = model(x)
+        base_scores.append(float(F.cross_entropy((r_fresh / (r_fresh.detach().abs().max() + 1e-6)).unsqueeze(0),
+                                                 torch.tensor([trial.target]))))
+        trained_scores.append(float(F.cross_entropy((r_trained / (r_trained.detach().abs().max() + 1e-6)).unsqueeze(0),
+                                                    torch.tensor([trial.target]))))
+    # reproducibility: the same seed twice
+    def run_once():
+        torch.manual_seed(args.seed)
+        m = SiLIFBPTT(seed=args.seed)
+        t = trials[0]
+        x = torch.tensor(t.inputs * C.INPUT_GAIN, dtype=torch.float32)
+        r = m(x)
+        return [float(v) for v in r.detach()]
+    a, b = run_once(), run_once()
+    record = {
+        "initial_loss": initial_loss,
+        "gradient_norms": grad_norms,
+        "gradient_groups": group_norms,
+        "required_gradient_groups": ["input", "recurrent", "readout"],
+        "nonfinite_gradients": nonfinite,
+        "losses_over_updates": losses_over_updates,
+        "baseline_metric": sum(base_scores) / len(base_scores),
+        "trained_metric": sum(trained_scores) / len(trained_scores),
+        "metric_direction": "lower_is_better",
+        "reproducibility": {"seed": args.seed, "run_a": a, "run_b": b, "identical": a == b},
+        "arm": "B", "simulator": "torch_silif", "learning": "bptt_surrogate",
+    }
+    path = Path(__file__).resolve().parents[2] / "results" / "b3_B_gradient_qualification.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(record, indent=1), encoding="utf-8")
+    return record
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--arm", default="B")
@@ -90,9 +174,19 @@ def main() -> None:
     ap.add_argument("--steps", type=int, default=1)
     ap.add_argument("--lr", type=float, default=1e-4)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--qualify", action="store_true",
+                    help="run the seven-check gradient qualification and write its record")
     args = ap.parse_args()
 
     t0 = time.perf_counter()
+    if args.qualify:
+        rec = qualify(args)
+        print(json.dumps({"arm": "B", "gradient_norms": rec["gradient_norms"],
+                          "gradient_groups": rec["gradient_groups"],
+                          "baseline_metric": rec["baseline_metric"],
+                          "trained_metric": rec["trained_metric"],
+                          "nonfinite_gradients": rec["nonfinite_gradients"]}))
+        return
     torch.manual_seed(args.seed)
     model = SiLIFBPTT(seed=args.seed)
     opt = torch.optim.Adam(model.parameters(), lr=args.lr)

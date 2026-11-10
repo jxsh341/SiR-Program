@@ -79,8 +79,8 @@
  },
  "documents": {
   "B3_TASK_CONTRACT.md": "b1438769f3ff5e36f3a76f968623a5bea28fe837c01caece988c333827fb93c6",
-  "B3_ARM_SPECIFICATION.md": "16261f27db7b3c621f06c1d91a417120c040a50eb3f8ba17e1468b98d9507570",
-  "B3_ANALYSIS_PLAN.md": "5fce5be6abe0ab400dfba005acae06d4fb319f3d8ec111b9d22a34c3ae4898bc"
+  "B3_ARM_SPECIFICATION.md": "753ad73801f39c39c18232cb91b9612dc37831af670526851902454ef0fc6c0f",
+  "B3_ANALYSIS_PLAN.md": "7132758753505c383bc9c9e9893d6e7666a953e26295b860832f90d790287557"
  },
  "split_digests": {
   "train": "745267207afdd927303976cb09f1d3ec07176e9821a51c95b9edb5e65989fdad",
@@ -108,8 +108,8 @@
  },
  "arm_sources": {
   "arm_a_torch_icarus_local.py": "a87f9bf6f36db9de2702c5ae748b57b8dc2631de85d729f34cb7b91f79f1f2b1",
-  "arm_b_torch_bptt.py": "7b6b66dbf67f1b5c1c703f5f8fcf8d817e9c254959f5e5bdc6e0ced07c270381",
-  "arm_c_brainpy_bptt.py": "fa9fd2966466d3a006d8401b7513ad25bdaa8e2e4fee3ada94fa00685970787c",
+  "arm_b_torch_bptt.py": "0850ec6400e82c62b771dce238791180843d2ac36099d0339c00fcd472c8b077",
+  "arm_c_brainpy_bptt.py": "39a70ed2f8feeee5b0ae500f9aeacf4870cda050894f49d26e136d7c2167b51d",
   "arm_common.py": "1ac5fa5f068306866ce0a9000c382e103e1474410cae6bc7f4e2e45592c573a2",
   "arm_d_brainpy_stdp.py": "9cf2e279d5b968872c412344463cab488ec35ce8f06b2e11a36dcd6de974811e"
  },
