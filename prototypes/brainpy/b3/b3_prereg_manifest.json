@@ -1,0 +1,113 @@
+{
+ "contract_digest": "e5b553223d74e14f7e19a2a28692ed720c3be7e6a63d892f018abc644fb414c6",
+ "contract_constants": {
+  "task_name": "b3-context-delayed-2afc",
+  "task_version": "1.0.0",
+  "dt_ms": 0.1,
+  "windows": {
+   "context": [
+    0,
+    100
+   ],
+   "delay": [
+    100,
+    500
+   ],
+   "stimulus": [
+    500,
+    700
+   ],
+   "response": [
+    700,
+    900
+   ],
+   "intertrial": [
+    900,
+    1000
+   ]
+  },
+  "total_steps": 1000,
+  "n_input_channels": 4,
+  "n_choices": 2,
+  "behaviour_rule": "readout_membrane_at_response_end",
+  "context_rate_hz": 120.0,
+  "stimulus_rate_hz": 200.0,
+  "noise_rate_hz": 2.0,
+  "input_gain": 2000.0,
+  "readout_gain": 50.0,
+  "hidden_units": 64,
+  "split_seeds": {
+   "train": [
+    0,
+    1000
+   ],
+   "validation": [
+    1000,
+    1500
+   ],
+   "test": [
+    1500,
+    2000
+   ]
+  },
+  "test_mappings": [
+   "normal",
+   "reversed"
+  ],
+  "information_conditions": [
+   "native",
+   "matched"
+  ],
+  "arms": {
+   "A": {
+    "simulator": "torch_silif",
+    "learning": "local_icarus_style"
+   },
+   "B": {
+    "simulator": "torch_silif",
+    "learning": "bptt_surrogate"
+   },
+   "C": {
+    "simulator": "brainpy",
+    "learning": "bptt_surrogate"
+   },
+   "D": {
+    "simulator": "brainpy",
+    "learning": "local_stdp_family"
+   }
+  }
+ },
+ "documents": {
+  "B3_TASK_CONTRACT.md": "b1438769f3ff5e36f3a76f968623a5bea28fe837c01caece988c333827fb93c6",
+  "B3_ARM_SPECIFICATION.md": "9c683d955cede932895c81061a3d88980cd82e92c6872e4af38ea76e5016582b",
+  "B3_ANALYSIS_PLAN.md": "5fce5be6abe0ab400dfba005acae06d4fb319f3d8ec111b9d22a34c3ae4898bc"
+ },
+ "split_digests": {
+  "train": "745267207afdd927303976cb09f1d3ec07176e9821a51c95b9edb5e65989fdad",
+  "validation": "2c5064490ebb199c358796ef3fca879bca074b826a59ae27312748b66f644fac",
+  "test": "99bb451e45f7196b7e64b779f547864b4519573b25b20609a97e8de5e81e6e81",
+  "test_reversed": "314920dedd1408b3e36f676e681339774ed005f1ff9d550f63b06a1afb739434"
+ },
+ "arms": {
+  "A": {
+   "simulator": "torch_silif",
+   "learning": "local_icarus_style"
+  },
+  "B": {
+   "simulator": "torch_silif",
+   "learning": "bptt_surrogate"
+  },
+  "C": {
+   "simulator": "brainpy",
+   "learning": "bptt_surrogate"
+  },
+  "D": {
+   "simulator": "brainpy",
+   "learning": "local_stdp_family"
+  }
+ },
+ "information_conditions": [
+  "native",
+  "matched"
+ ]
+}

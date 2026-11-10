@@ -1,0 +1,65 @@
+{
+ "arm": "D",
+ "arm_spec": {
+  "simulator": "brainpy",
+  "learning": "local_stdp_family"
+ },
+ "information_condition": "native",
+ "contract_digest": "e5b553223d74e14f7e19a2a28692ed720c3be7e6a63d892f018abc644fb414c6",
+ "n_trials": 2,
+ "records": [
+  {
+   "seed": 0,
+   "target": 0,
+   "choice": 0,
+   "correct": true,
+   "readout_counts": [
+    0.0,
+    0.0
+   ],
+   "readout_membrane": [
+    -1.0755368253508377,
+    -1.6235188319271634
+   ],
+   "reward_seen": null,
+   "label_seen": null
+  },
+  {
+   "seed": 1,
+   "target": 0,
+   "choice": 0,
+   "correct": true,
+   "readout_counts": [
+    0.0,
+    0.0
+   ],
+   "readout_membrane": [
+    -0.4130835088722031,
+    -0.7757698746287429
+   ],
+   "reward_seen": null,
+   "label_seen": null
+  }
+ ],
+ "trainable_parameters": 4096,
+ "total_parameters": 4096,
+ "learning_rule": "STDP-family (pairwise, decaying traces, no eligibility state)",
+ "eta_plus": 0.0001,
+ "eta_minus": 0.0001,
+ "trace_decay": 0.9,
+ "precision": {
+  "requested_precision": "float64",
+  "effective_framework_precision": "float64",
+  "observed_output_dtype": "float64",
+  "requested": "float64",
+  "effective_dtype": "float64",
+  "jax_enable_x64": true,
+  "float64_truncation_warnings": [],
+  "backend": "cpu",
+  "devices": [
+   "cpu:0"
+  ]
+ },
+ "wall_seconds": 5.806868599989684,
+ "status": "SKELETON"
+}

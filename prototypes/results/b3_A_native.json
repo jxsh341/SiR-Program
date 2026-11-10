@@ -1,0 +1,51 @@
+{
+ "arm": "A",
+ "arm_spec": {
+  "simulator": "torch_silif",
+  "learning": "local_icarus_style"
+ },
+ "information_condition": "native",
+ "contract_digest": "e5b553223d74e14f7e19a2a28692ed720c3be7e6a63d892f018abc644fb414c6",
+ "n_trials": 2,
+ "records": [
+  {
+   "seed": 0,
+   "target": 0,
+   "choice": 0,
+   "correct": true,
+   "readout_counts": [
+    0.0,
+    0.0
+   ],
+   "readout_membrane": [
+    0.11824150383472443,
+    -0.5600869059562683
+   ],
+   "reward_seen": null,
+   "label_seen": null
+  },
+  {
+   "seed": 1,
+   "target": 0,
+   "choice": 0,
+   "correct": true,
+   "readout_counts": [
+    0.0,
+    0.0
+   ],
+   "readout_membrane": [
+    0.013811559416353703,
+    -0.0654042661190033
+   ],
+   "reward_seen": null,
+   "label_seen": null
+  }
+ ],
+ "trainable_parameters": 4480,
+ "total_parameters": 4480,
+ "learning_rule": "Icarus-style local plasticity (Hebbian + eligibility trace)",
+ "eligibility_decay": 0.9,
+ "plasticity_lr": 0.0001,
+ "wall_seconds": 0.2179982999805361,
+ "status": "SKELETON"
+}
