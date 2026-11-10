@@ -27,6 +27,36 @@ THRESHOLD = 1.0
 LR = 1e-3
 
 
+class WindowedSpkFun:
+    """The SHARED surrogate specification, identical to arm B's.
+
+        sigma(d) = clip(1 - |d| / DELTA, 0, 1),  DELTA = 1.0
+
+    support |d| <= DELTA; slope 1 inside, 0 outside; sigma(0) = 1,
+    sigma(+-DELTA) = 0, continuous at the boundary; maximum derivative exactly
+    1 - a bounded WINDOW, not an arbitrary gradient amplifier. The argument is
+    bounded first as d_b = d / (1 + |d|) in (-1, 1), exactly as in arm B.
+
+    Both BPTT arms must use this same specification, or the B-versus-C
+    comparison acquires another uncontrolled difference.
+    """
+
+    DELTA = 1.0
+
+    def surrogate_fun(self, x):
+        import jax.numpy as jnp
+        d = x / (1.0 + jnp.abs(x))
+        return jnp.clip(1.0 - jnp.abs(d) / self.DELTA, 0.0, 1.0)
+
+    def surrogate_grad(self, x):
+        import jax.numpy as jnp
+        d = x / (1.0 + jnp.abs(x))
+        return -jnp.sign(d) / self.DELTA * (jnp.abs(d) < self.DELTA)
+
+    def __call__(self, x):
+        return self.surrogate_fun(x)
+
+
 class _BoundedSpkFun:
     """Wrap a surrogate so it is evaluated on a bounded, normalised distance."""
 
@@ -84,14 +114,12 @@ def build(seed: int = 0):
             self.hidden = bp.state.LIF(C.HIDDEN_UNITS, tau=TAU_MS * u.ms, V_rest=0.0 * u.mV,
                                        V_reset=0.0 * u.mV, V_th=THRESHOLD * u.mV,
                                        R=1.0 * u.mV / u.mA,
-                                       spk_fun=braintools.surrogate.ReluGrad())
-            # the surrogate sees a BOUNDED distance: the raw distance reaches
-            # ~1e5 on this drive, where the derivative overflows
-            self.hidden.spk_fun = _BoundedSpkFun(braintools.surrogate.ReluGrad())
+                                       spk_fun=WindowedSpkFun())
+
             self.readout = bp.state.LIF(C.N_CHOICES, tau=TAU_MS * u.ms, V_rest=0.0 * u.mV,
                                         V_reset=0.0 * u.mV, V_th=THRESHOLD * u.mV,
                                         R=1.0 * u.mV / u.mA,
-                                        spk_fun=braintools.surrogate.ReluGrad())
+                                        spk_fun=WindowedSpkFun())
 
         def update(self, x):
             rec = self.rec_layer(self.s_prev.value)
@@ -176,7 +204,7 @@ def main() -> None:
                                     + C.HIDDEN_UNITS * C.N_CHOICES),
         "total_parameters": int(C.HIDDEN_UNITS ** 2 + C.N_INPUT_CHANNELS * C.HIDDEN_UNITS
                                 + C.HIDDEN_UNITS * C.N_CHOICES),
-        "learning_rule": "surrogate-gradient BPTT (braintools.surrogate.ReluGrad)",
+        "learning_rule": "surrogate-gradient BPTT (shared windowed triangular surrogate, DELTA=1.0)",
         "lr": args.lr, "optimizer": "optax (declared; the skeleton does not yet step)",
         "loss_first": losses[0] if losses else None,
         "loss_last": losses[-1] if losses else None,

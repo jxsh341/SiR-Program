@@ -33,6 +33,25 @@ TAU_MS = 20.0
 THRESHOLD = 1.0
 
 
+class WindowedSpkFun:
+    """The SHARED surrogate specification, identical to arm B's."""
+
+    DELTA = 1.0
+
+    def surrogate_fun(self, x):
+        import jax.numpy as jnp
+        d = x / (1.0 + jnp.abs(x))
+        return jnp.clip(1.0 - jnp.abs(d) / self.DELTA, 0.0, 1.0)
+
+    def surrogate_grad(self, x):
+        import jax.numpy as jnp
+        d = x / (1.0 + jnp.abs(x))
+        return -jnp.sign(d) / self.DELTA * (jnp.abs(d) < self.DELTA)
+
+    def __call__(self, x):
+        return self.surrogate_fun(x)
+
+
 def main() -> None:
     import jax
     import jax.numpy as jnp
@@ -63,11 +82,11 @@ def main() -> None:
             self.hidden = bp.state.LIF(N_HID, tau=TAU_MS * u.ms, V_rest=0.0 * u.mV,
                                        V_reset=0.0 * u.mV, V_th=THRESHOLD * u.mV,
                                        R=1.0 * u.mV / u.mA,
-                                       spk_fun=braintools.surrogate.ReluGrad())
+                                       spk_fun=WindowedSpkFun())
             self.readout = bp.state.LIF(N_OUT, tau=TAU_MS * u.ms, V_rest=0.0 * u.mV,
                                         V_reset=0.0 * u.mV, V_th=THRESHOLD * u.mV,
                                         R=1.0 * u.mV / u.mA,
-                                        spk_fun=braintools.surrogate.ReluGrad())
+                                        spk_fun=WindowedSpkFun())
             self.s_prev = bst.ShortTermState(jnp.zeros(N_HID))
 
         def update(self, x):

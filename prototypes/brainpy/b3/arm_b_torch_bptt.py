@@ -92,7 +92,7 @@ class SiLIFBPTT(torch.nn.Module):
         self.W_out = torch.nn.Parameter(torch.tensor(rng.normal(0, 0.3, (n_hidden, n_out)), dtype=torch.float32) * C.READOUT_GAIN)
         self.n_hidden, self.n_out = n_hidden, n_out
 
-    def forward(self, inputs: torch.Tensor, horizon: int = None):
+    def forward(self, inputs: torch.Tensor, horizon: int = None, trace: bool = False):
         """inputs: (steps, n_in) -> the readout membrane at the horizon.
 
         The hidden layer and the READOUT are both LIF units with the same
@@ -112,11 +112,13 @@ class SiLIFBPTT(torch.nn.Module):
             horizon = steps
         h = torch.zeros(self.n_hidden, dtype=torch.float32)
         v = torch.zeros(self.n_out, dtype=torch.float32)
+        trace_rows = []
         for t in range(steps):
             x = inputs[t]
             # the recurrent contribution is bounded: an unbounded recurrent
             # matrix over a long BPTT horizon with this drive explodes
-            I = x @ self.W_in + torch.tanh(h @ self.W_rec)
+            h_in = x @ self.W_in
+            I = h_in + torch.tanh(h @ self.W_rec)
             u = BETA * h + (1.0 - BETA) * I
             hard = (u >= THRESHOLD).float()
             soft = windowed_surrogate(bounded_distance(u))
@@ -129,9 +131,18 @@ class SiLIFBPTT(torch.nn.Module):
             soft_o = windowed_surrogate(bounded_distance(v))
             so = hard_o + (soft_o - soft_o.detach())
             v = v - so * (THRESHOLD - RESET)
+            if trace:
+                for name, obj in (("input", x), ("after_input_projection", h_in),
+                                  ("hidden_state", u), ("readout_state", v)):
+                    if obj.requires_grad:
+                        obj.retain_grad()
+                trace_rows.append({"step": t, "input": x, "after_input_projection": h_in,
+                                   "hidden_state": u, "readout_state": v})
             if t >= horizon:
                 break
             h = u
+        if trace:
+            return v, trace_rows
         return v
 
 def trainable_count(model) -> int:

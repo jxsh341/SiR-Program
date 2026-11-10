@@ -1,0 +1,104 @@
+{
+ "arm": "B",
+ "surrogate": "windowed_triangular_Delta1.0",
+ "horizon": 900,
+ "loss": 0.32129475474357605,
+ "layerwise_transmission": {
+  "input": {
+   "context": 8.282924779054968e-21,
+   "delay": 1.047020867313333e-11,
+   "stimulus": 1.046365941588529e-07,
+   "response": 1.8904739649421026e-06
+  },
+  "after_input_projection": {
+   "context": 3.4883872660497156e-22,
+   "delay": 5.318784189357748e-13,
+   "stimulus": 1.3034416597175362e-08,
+   "response": 7.629875827623179e-07
+  },
+  "hidden_state": {
+   "context": 7.322698793045421e-20,
+   "delay": 1.2170509532991786e-10,
+   "stimulus": 2.6430540606952327e-06,
+   "response": 0.0001572576303410162
+  },
+  "readout_state": {
+   "context": 7.146622168056567e-46,
+   "delay": 4.611673246092973e-44,
+   "stimulus": 2.5668198788959458e-21,
+   "response": 0.0017845040508155405
+  }
+ },
+ "temporal_profile": [
+  {
+   "distance": 0,
+   "step": 899,
+   "grad": 4.523156530922279e-05
+  },
+  {
+   "distance": 10,
+   "step": 889,
+   "grad": 4.9616777687333524e-05
+  },
+  {
+   "distance": 50,
+   "step": 849,
+   "grad": 5.084550139144994e-06
+  },
+  {
+   "distance": 100,
+   "step": 799,
+   "grad": 2.477574071235722e-06
+  },
+  {
+   "distance": 200,
+   "step": 699,
+   "grad": 8.65680362949206e-07
+  },
+  {
+   "distance": 300,
+   "step": 599,
+   "grad": 3.306660687485419e-07
+  },
+  {
+   "distance": 400,
+   "step": 499,
+   "grad": 6.068684998972174e-10
+  },
+  {
+   "distance": 600,
+   "step": 299,
+   "grad": 3.419856481614325e-17
+  },
+  {
+   "distance": 800,
+   "step": 99,
+   "grad": 3.896375468059363e-20
+  },
+  {
+   "distance": 899,
+   "step": 0,
+   "grad": 6.030274734972567e-30
+  }
+ ],
+ "context_sensitivity": {
+  "context": {
+   "n": 20,
+   "mean_abs_response_change": 0.0,
+   "max_abs_response_change": 0.0,
+   "base_drive_norm": 82.14199829101562
+  },
+  "stimulus": {
+   "n": 20,
+   "mean_abs_response_change": 0.0,
+   "max_abs_response_change": 0.0,
+   "base_drive_norm": 82.14199829101562
+  },
+  "response": {
+   "n": 20,
+   "mean_abs_response_change": 0.0,
+   "max_abs_response_change": 0.0,
+   "base_drive_norm": 82.14199829101562
+  }
+ }
+}

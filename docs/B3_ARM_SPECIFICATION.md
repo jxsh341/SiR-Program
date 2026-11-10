@@ -344,3 +344,85 @@ needs the **same windowed surrogate as arm B** (both BPTT arms must use the
 same surrogate specification, or the B-versus-C comparison acquires another
 uncontrolled difference) and a horizon long enough for the units to spike.
 The minimal model can then be scaled to the full task.
+
+
+### 7.8 The context-to-response transmission milestone
+
+The next milestone was specified as context-to-response gradient transmission
+rather than general gradient health, with the surrogate's maximum slope held
+at 1 so that any attenuation is attributable to the recurrent path and not to
+the surrogate.
+
+#### 7.8.1 Arm C: THE MINIMAL MODEL NOW PASSES
+
+With the **shared surrogate** implemented (the same windowed specification as
+arm B, so that the B-versus-C comparison acquires no further uncontrolled
+difference), the 20-step minimal model qualifies:
+
+| quantity | before (ReluGrad) | after (shared windowed surrogate) |
+|---|---:|---:|
+| input gradient | **0** | 0.168 (finite) |
+| recurrent gradient | **0** | 0.0377 (finite) |
+| readout gradient | 0.147 | 2.55 (finite) |
+| finite difference vs analytic | - | fd = -0.626581, analytic = -0.626272, rel_err 4.94e-04 |
+
+**MINIMAL GRADIENT REPRODUCER: PASS.** Arm C's gradient path is now complete
+and verified: the interface works, the spike starvation is resolved by the
+shared surrogate, and the gradients are verified against the module's actual
+registered `ParameterState` variables. The next step is to scale it to the
+full task and run the seven-check qualification.
+
+#### 7.8.2 Arm B: the attenuation is located, and a deeper defect is exposed
+
+`arm_b_transmission.py` measures the three requested quantities.
+
+**Layer-wise gradient transmission** (mean |gradient| per task window):
+
+| stage | context | delay | stimulus | response |
+|---|---:|---:|---:|---:|
+| input | 8.28e-21 | 1.05e-11 | 1.05e-07 | 1.89e-06 |
+| after input projection | 3.49e-22 | 5.32e-13 | 1.30e-08 | 7.63e-07 |
+| hidden state | 7.32e-20 | 1.22e-10 | 2.64e-06 | 1.57e-04 |
+| readout state | 7.15e-46 | 4.61e-44 | 2.57e-21 | 1.79e-03 |
+
+The attenuation is **not** uniform along the path. The input projection loses
+about one order; the hidden state *recovers* two; and the **readout stage
+collapses by a factor of ~1e-26** from the hidden state. So the context
+gradient is lost principally at the readout, and the temporal decay adds a
+second, gradual loss.
+
+**Temporal Jacobian profile** (|dL/dx| against distance from the response):
+4.52e-05 at d=0, 2.48e-06 at d=100, 6.07e-10 at d=400, 3.42e-17 at d=600 and
+6.03e-30 at d=899 - roughly four orders of magnitude per hundred steps.
+
+**Context-state sensitivity: EXACTLY ZERO, for every window** - including the
+stimulus window, which must not be possible for a working network. The cause
+is a defect in the arm rather than in the probe: **arm B's readout is
+saturated**. The hidden layer fires densely, so the readout's drive exceeds
+the threshold on essentially every step; its membrane is reset on every step
+and its post-reset value is exactly zero, and the accumulated response-window
+drive is likewise saturated and input-independent.
+
+This is a more fundamental finding than the gradient problem: arm B's
+behaviour quantity - the readout membrane at the response end, which is the
+contract's behaviour rule - is **degenerate** for this arm. A gradient
+profile measured through a saturated readout is not a faithful account of
+credit assignment.
+
+It also vindicates the safeguard recorded at milestone 1, that firing-rate
+and activity-distribution checks must precede learning evaluations: arm B
+passed its smoke test while its readout was saturated.
+
+**Consequences.**
+
+1. Arm B needs its **activity distribution checked and brought into the same
+   regime as arms A and D** before any further gradient work, otherwise the
+   measurements are of a saturated model. This is a substrate/regime question,
+   not a task change.
+2. The readout-stage collapse must then be re-measured; the 1e-26 factor may
+   be an artefact of saturation rather than a property of the recurrent path.
+3. The surrogate slope is deliberately **not** increased yet: raising it
+   before the saturation is resolved would move the instability elsewhere.
+4. The boundary the reviewer drew holds: **BPTT implementation failure is not
+   evidence that local learning is superior.** Until B and C both demonstrate
+   valid context-dependent learning, the comparison remains unresolved.
