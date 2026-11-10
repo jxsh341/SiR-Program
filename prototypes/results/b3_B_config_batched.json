@@ -168,6 +168,38 @@
    "loss_last20": 0.7877242207527161,
    "train_loss_decreased": false,
    "meets_criterion": false
+  },
+  "candidate_lr0.001": {
+   "untrained": {
+    "normal": {
+     "accuracy": 0.55,
+     "n": 20
+    },
+    "reversed": {
+     "accuracy": 0.45,
+     "n": 20
+    },
+    "majority_class_baseline": 0.55,
+    "chance": 0.5,
+    "meets_contract_criterion": false
+   },
+   "trained": {
+    "normal": {
+     "accuracy": 0.55,
+     "n": 20
+    },
+    "reversed": {
+     "accuracy": 0.45,
+     "n": 20
+    },
+    "majority_class_baseline": 0.55,
+    "chance": 0.5,
+    "meets_contract_criterion": false
+   },
+   "loss_first20": 0.7261086739599705,
+   "loss_last20": 0.7259899534285068,
+   "train_loss_decreased": true,
+   "meets_criterion": false
   }
  }
 }

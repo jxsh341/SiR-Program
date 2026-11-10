@@ -794,3 +794,36 @@ Arm B remains unqualified: the seven-check gate's learning demonstration is
 still unsatisfied. The four properties remain separate - and this milestone
 adds a fifth distinction that the reviewer named: a *correctly directed*
 gradient is still not a learning one.
+
+
+### 7.14 The batched condition (own configuration identity, own frozen protocol)
+
+Configuration `b3_B_config_batched` (record `prototypes/results/b3_B_config_batched.json`,
+background job `proc_6ab1ed6679e1`, exit 0): the ONLY change from the previous sweep is
+that each optimiser update accumulates the gradient over BATCH_SIZE = 8
+trials (mean over the batch). Same lr set, same 100 steps, same evaluation, same
+criterion. No class balancing and no longer budget were combined - those are the next
+separate configurations, in that order.
+
+| configuration | train loss (first 20 -> last 20) | test acc (untrained -> trained) | majority | criterion met |
+|---|---:|---:|---:|:--:|
+| baseline_lr1e-05 | 0.8003 -> 0.7773 | 0.550 -> 0.550 | 0.550 | no |
+| baseline_lr0.0001 | 0.7935 -> 0.6755 | 0.550 -> 0.550 | 0.550 | no |
+| baseline_lr0.001 | 0.6913 -> 0.6913 | 0.550 -> 0.550 | 0.550 | no |
+| candidate_lr1e-05 | 0.7851 -> 0.7830 | 0.550 -> 0.550 | 0.550 | no |
+| candidate_lr0.0001 | 0.7809 -> 0.7877 | 0.550 -> 0.550 | 0.550 | no |
+| candidate_lr0.001 | 0.7261 -> 0.7260 | 0.550 -> 0.550 | 0.550 | no |
+
+**Result: batching alone does not produce learning either.** All six configurations again
+sit exactly on the 0.550 majority baseline on held-out data. Notably the baseline at
+lr 1e-3 drives the *training* loss down to chance level (0.6913 -> 0.6913) while the
+held-out accuracy stays at the majority class - the training objective and the
+contract's held-out criterion are being satisfied by different things, which is exactly
+why the majority-collapse diagnosis matters. The candidate's gradients remain locally
+useful (previous milestone) but still do not convert into held-out task performance.
+
+Arm B remains unqualified. The gradient-direction / gradient-magnitude / gradient-
+correctness distinctions stand as recorded; the finite-difference discrepancies remain
+unresolved, not dismissed. Next configuration in the reviewer's strict sequence:
+the class-balanced objective (a distinct learning-rule condition, own identity and
+record), then a longer training budget.
