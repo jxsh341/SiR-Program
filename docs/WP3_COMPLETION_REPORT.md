@@ -24,27 +24,32 @@ implemented and not achieved.**
 
 ## 2. How the WP1/WP2 evidence was used
 
-Classifications follow the audit systems (DEMONSTRATED / PARTIALLY DEMONSTRATED /
+Grounded in the completed audit reports — `Artificial Learning System/artificial_cns/ALS_COGNITIVE_READINESS.md`
+(WP1, ALS @ `388e452`) and `fly-cognition/ICARUS_COGNITIVE_READINESS.md` (WP2, Icarus @
+`7657c5e`) — using their classification categories (DEMONSTRATED / PARTIALLY DEMONSTRATED /
 IMPLEMENTED BUT UNTESTED / ABSENT). ALS contributes only WP1-DEMONSTRATED capabilities
-(within-episode working memory, state maintenance/inspection/restoration, across-episode
-adaptive learning, intermediate computational state). Icarus contributes only
-WP2-DEMONSTRATED capabilities (local-plasticity associative learning, synaptic retention,
-cue-triggered retrieval, selective/graded erasure, learned-state checkpointing). Every
-function neither has demonstrated — goals, planning, multi-step reasoning, evaluation,
-self-regulation, continuity orchestration, episodic memory — is **coordinator-owned or
-explicitly unassigned pending research**, never disguised as a subsystem capability.
+(causally verified within-episode working memory with capture/query/substitution/restore,
+intermediate-state maintenance across delays, measured and guardable across-episode
+adaptive learning). Icarus contributes only WP2-DEMONSTRATED capabilities (local-plasticity
+associative acquisition with hash-verified retention, cue-triggered retrieval, certified
+selective/graded erasure, one-step closed-loop conditioning, hash-verified learned-state
+checkpointing via `fly/api.py` v1.0.0). Audit bounds that shaped the design: ALS persistent
+store / goal representation / reward-driven action selection are ABSENT and its checkpoints
+omit RNG/env-stream (episode-boundary resume only); Icarus full simulation state is ABSENT
+by design, segmented=continuous UNTESTED, reversal NEGATIVE, transfer weak, multi-step
+reasoning ABSENT. Every function neither has demonstrated — goals, planning, multi-step
+reasoning, evaluation, self-regulation, continuity orchestration, episodic memory — is
+**coordinator-owned or explicitly unassigned pending research**, never disguised as a
+subsystem capability.
 Per the B3 review, M1's learning criterion depends only on demonstrated mechanisms; B3
 Arm B remains unqualified and the loop must verify that learning occurred rather than
 trusting an update signal.
 
 ## 3. What remains unresolved
 
-- OD-1 recovery granularity (blocked on REQ-ICA-4 evidence).
-- OD-2 ALS input route for phase 1 (interim column vs REQ-ALS-1).
-- OD-3 direct ALS↔Icarus channel (decide after E4).
-- OD-4/5/6 reasoning implementation and episodic/semantic memory ownership.
-- OD-7 B3 independence (recommended; Arm B unqualified).
-- REQ-ALS-1…4 and REQ-ICA-1…6 await the respective agents; all are REQUESTED, none PASS.
+- OD-1…OD-10 (incl. OD-10: criteria A/D run only inside Icarus's characterized
+  learnability regime — P1 predictor failed, reversal NEGATIVE).
+- REQ-ALS-1…6 and REQ-ICA-1…9 await the respective agents; all are REQUESTED, none PASS.
 - Acceptance thresholds await review confirmation (OD-8); they are preregistered here and
   must not change post-hoc.
 

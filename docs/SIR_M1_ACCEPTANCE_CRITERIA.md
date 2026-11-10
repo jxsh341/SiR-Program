@@ -20,6 +20,8 @@ checkpoint ids, result JSON, subsystem snapshot ids.
   re-presentation of the T1 observation (sanity that the location is choosable at all).
 - **Pass threshold:** ≥ 4/5 seeds correct, **and** memory-disabled control ≤ 1/5,
   **and** shuffled-cue ≤ 1/5 (distinguishes genuine retrieval from leakage/fixed sequence).
+  Icarus transfer is weak (WP2: P1 NEGATIVE-ACQUISITION, 4/6) and retrieval uses a single
+  readout (MN9_L), so the shuffled-cue negative control is load-bearing, not optional.
 - **Failure conditions:** any seed where the system re-asks for T1 inputs, or reads
   evaluator state, voids that seed.
 
@@ -57,6 +59,9 @@ checkpoint ids, result JSON, subsystem snapshot ids.
   and no change in ≥ 4/5 seeds learning-disabled.
 - **Constraint:** learning must be Icarus-demonstrated local plasticity or ALS
   across-episode adaptation. The loop must **not** rely on B3 Arm B, which is unqualified.
+  Run inside the characterized acquisition regime only (GNG521-class, P2 8/8; OD-10) —
+  do **not** require reversal (Icarus reversal is NEGATIVE: coincidence waste) or transfer
+  beyond the characterized regime.
 
 ## E. Continuity and self-regulation
 

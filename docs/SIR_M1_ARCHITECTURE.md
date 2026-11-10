@@ -2,9 +2,18 @@
 
 **Status:** specification for review. Not implemented. No capability claimed here is
 asserted to exist today unless the WP1/WP2 audits or the Hybrid register establish it.
-**Evidence constraints:** WP1 ALS Cognitive Capability Readiness Audit; WP2 Icarus
-Cognitive Substrate Readiness Audit (Icarus @ `7657c5e`); `INTEGRATION_COMPATIBILITY_REGISTER.md`
-(Hybrid @ HEAD); `EXPERIMENT_PROGRAMME.md` (E0 frozen-complete, E1 ready).
+**Evidence base:** the completed audits — `Artificial Learning System/artificial_cns/ALS_COGNITIVE_READINESS.md`
+(WP1, ALS @ `388e452`, 150 pytest) and `fly-cognition/ICARUS_COGNITIVE_READINESS.md`
+(WP2, Icarus @ `7657c5e`, 198 tests) — plus `INTEGRATION_COMPATIBILITY_REGISTER.md`
+(Hybrid @ HEAD) and `EXPERIMENT_PROGRAMME.md` (E0 frozen-complete, E1 ready). Every
+ownership row below cites one of these. Headline audit bounds carried into the design:
+ALS has **no persistent store, no goal representation, no reward-driven action
+selection** (reward recorded but unused), and checkpoints omit RNG/env-stream
+(episode-boundary resume only, 12/12 @ 1e-6). Icarus checkpoints weights+config+learning
+state hash-verified (cross-process, tamper-evident), but full simulation state is
+**ABSENT by design** and segmented=continuous is **UNTESTED**, reversal learning
+**FAILS** (coincidence waste), transfer is weak (P1 NEGATIVE-ACQUISITION), and
+multi-step reasoning is ABSENT.
 
 ---
 
@@ -84,13 +93,13 @@ verified interface today.
 | capability | primary owner | supporting | evidence classification | use now? | M1 acceptance requirement? |
 |---|---|---|---|---|---|
 | Active working memory | ALS | coordinator mirror | DEMONSTRATED (WP1) | yes (A1/A2/A4) | yes |
-| Persistent associative memory | Icarus | persistence layer (snapshot ids) | DEMONSTRATED (WP2) | yes (I9) | yes (criterion A) |
+| Persistent associative memory | Icarus | persistence layer (snapshot ids) | DEMONSTRATED but bounded (WP2): cue→1-hop on structural edges, single readout MN9_L, retention tested ~30 trials, aliasing under interference untested | yes (I9) | yes (criterion A) |
 | Episodic memory | **unassigned pending research** | coordinator journal (interim) | ABSENT (both audits) | interim only | no (journal covers continuity) |
 | Semantic/factual knowledge | **unassigned pending research** | — | ABSENT (both) | no | no |
 | State inspection and manipulation | ALS | coordinator probes | DEMONSTRATED (WP1) | yes (REQ-ALS-3 contract) | yes (evaluation) |
-| Adaptive learning | Shared: ALS + Icarus | coordinator verifies (CTR-EVAL-1) | DEMONSTRATED both, bounded | yes | yes (criterion D) |
+| Adaptive learning | Shared: ALS + Icarus | coordinator verifies (CTR-EVAL-1) | ALS DEMONSTRATED (supervised episodic; interference measured 0.735–1.000 with measured mitigations); Icarus DEMONSTRATED but bounded (P2 8/8 in a narrow characterized regime; reversal NEGATIVE; transfer weak, P1 4/6) | yes | yes (criterion D) |
 | Selective forgetting | Icarus | ALS interference mitigation (partial) | DEMONSTRATED (graded erasure, WP2) | yes | supporting |
-| Multi-step computation | **Hybrid coordinator** (explicit dependent-step processor) | ALS intermediate-state maintenance | coordinator: new, specified; ALS: DEMONSTRATED as computation, not reasoning; Icarus: ABSENT | yes (to be built) | yes (criterion B) |
+| Multi-step computation | **Hybrid coordinator** (explicit dependent-step processor) | ALS intermediate-state maintenance | coordinator: new, specified; ALS: DEMONSTRATED as computation-with-state (delay-30 family, WP1 §B17–18), reasoning ABSENT; Icarus: only one-step closed loop (E1 PASS 4/4), multi-step ABSENT | yes (to be built) | yes (criterion B) |
 | Reasoning | **Hybrid coordinator** (bounded, task-specific) | — | ABSENT in both subsystems; not claimed as neural reasoning | yes (to be built) | criterion B covers dependent operations |
 | Goal representation | Hybrid coordinator | — | ABSENT in both | yes (to be built) | yes (criterion C) |
 | Planning | Hybrid coordinator | — | ABSENT in both | yes (to be built) | yes (criterion C) |
@@ -98,8 +107,8 @@ verified interface today.
 | Environment interaction | Hybrid coordinator + env | — | new (specified) | yes | yes |
 | Outcome evaluation | Hybrid coordinator | — | new (specified) | yes | yes |
 | Uncertainty/failure detection | Hybrid coordinator | — | new (specified, bounded policy) | yes | yes (criterion E) |
-| Task continuity | Shared: coordinator + persistence | ALS save/restore (within-episode DEMONSTRATED; cross-execution REQ-ALS-2), Icarus learned-state checkpoint (DEMONSTRATED) | mixed — boundary recovery specified | yes (action boundaries, OD-1) | yes (criterion E) |
-| Checkpointing and recovery | Shared: coordinator checkpoint store | Icarus snapshots (DEMONSTRATED, learned state); full sim-state recovery PARTIALLY DEMONSTRATED (REQ-ICA-4) | partial | yes at boundaries | yes (criterion E) |
+| Task continuity | Shared: coordinator + persistence | ALS checkpoints omit RNG/env-stream → PARTIALLY DEMONSTRATED (episode-boundary resume 12/12 @1e-6; REQ-ALS-2); Icarus learned-state checkpoint DEMONSTRATED (hash-verified, cross-process) but full sim state ABSENT by design | mixed — boundary recovery specified | yes (action boundaries, OD-1) | yes (criterion E) |
+| Checkpointing and recovery | Shared: coordinator checkpoint store | Icarus weight+config+learning-state checkpoint DEMONSTRATED (hash-verified, tamper-evident, cross-process); full sim-state ABSENT by design; segmented=continuous UNTESTED (REQ-ICA-4) | partial | yes at boundaries | yes (criterion E) |
 
 ## 6. What M1 deliberately does not include
 

@@ -39,8 +39,11 @@ environment state, never from system-generated text.
    an uninterrupted twin run on the same seed.
 4. **T2 — retention probe (next session).** A related task presents a **cue** that was
    associated with the resource location during T1 (the association is formed through
-   Icarus local plasticity while T1 runs). T2 tests whether the learned association is
-   retrieved and used: correct cue → correct location choice without re-presenting T1.
+   Icarus local plasticity while T1 runs, inside the characterized acquisition regime).
+   T2 tests whether the learned association is retrieved and used: correct cue → correct
+   location choice without re-presenting T1. Bounded by WP2: transfer is weak (P1) and
+   retrieval is single-readout, so T2's shuffled-cue control is mandatory; no reversal
+   is required of any component.
 
 ## 3. Required conditions / controls (smallest defensible set)
 
