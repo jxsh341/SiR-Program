@@ -56,7 +56,7 @@ class SiLIFNetwork:
     def trainable_parameters(self) -> int:
         return int(self.W_in.numel() + self.W_rec.numel() + self.W_out.numel())
 
-    def run_trial(self, inputs: np.ndarray):
+    def run_trial(self, inputs: np.ndarray, trace: bool = False):
         """Return (readout counts, pre/post traces, eligibility state)."""
         h = torch.zeros(self.n_hidden)
         o = torch.zeros(self.n_out)
@@ -64,6 +64,7 @@ class SiLIFNetwork:
         post = torch.zeros(self.n_hidden)
         elig = torch.zeros(self.n_hidden, self.n_hidden)
         counts = torch.zeros(self.n_out)
+        trace_rows = []
         r0, r1 = C.RESPONSE_WINDOW
         for t in range(inputs.shape[0]):
             x = torch.tensor(inputs[t] * C.INPUT_GAIN, dtype=torch.float32)
@@ -79,10 +80,17 @@ class SiLIFNetwork:
             o = BETA * o + (1.0 - BETA) * (s @ self.W_out)
             so = (o >= THRESHOLD).float()
             o = o - so * (THRESHOLD - RESET)
+            if trace:
+                trace_rows.append({"step": t, "hidden_spikes": s.detach().clone(),
+                                   "hidden_membrane": u.detach().clone(),
+                                   "readout_spikes": so.detach().clone(),
+                                   "readout_membrane": o.detach().clone()})
             pre = 0.9 * pre + s
             h = u
             if r0 <= t < r1:
                 counts += so
+        if trace:
+            return counts, elig, o.clone(), trace_rows
         return counts, elig, o.clone()
 
     def apply_local_update(self, elig):

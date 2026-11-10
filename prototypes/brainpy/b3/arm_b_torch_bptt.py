@@ -111,6 +111,7 @@ class SiLIFBPTT(torch.nn.Module):
         if horizon is None:
             horizon = steps
         h = torch.zeros(self.n_hidden, dtype=torch.float32)
+        pre = torch.zeros(self.n_hidden, dtype=torch.float32)
         v = torch.zeros(self.n_out, dtype=torch.float32)
         trace_rows = []
         for t in range(steps):
@@ -118,7 +119,11 @@ class SiLIFBPTT(torch.nn.Module):
             # the recurrent contribution is bounded: an unbounded recurrent
             # matrix over a long BPTT horizon with this drive explodes
             h_in = x @ self.W_in
-            I = h_in + torch.tanh(h @ self.W_rec)
+            # the recurrent term is the PREVIOUS SPIKES, exactly as in arm A.
+            # Using the previous membrane (tanh(h @ W_rec)) saturates at +-1 on
+            # this drive and injects a large constant current, which makes the
+            # hidden layer fire densely and saturates the readout.
+            I = h_in + pre @ self.W_rec
             u = BETA * h + (1.0 - BETA) * I
             hard = (u >= THRESHOLD).float()
             soft = windowed_surrogate(bounded_distance(u))
@@ -133,14 +138,17 @@ class SiLIFBPTT(torch.nn.Module):
             v = v - so * (THRESHOLD - RESET)
             if trace:
                 for name, obj in (("input", x), ("after_input_projection", h_in),
-                                  ("hidden_state", u), ("readout_state", v)):
+                                  ("hidden_state", u), ("readout_state", v),
+                                  ("hidden_spikes", s), ("readout_spikes", so)):
                     if obj.requires_grad:
                         obj.retain_grad()
                 trace_rows.append({"step": t, "input": x, "after_input_projection": h_in,
-                                   "hidden_state": u, "readout_state": v})
+                                   "hidden_state": u, "readout_state": v,
+                                   "hidden_spikes": s, "readout_spikes": so})
             if t >= horizon:
                 break
             h = u
+            pre = s
         if trace:
             return v, trace_rows
         return v

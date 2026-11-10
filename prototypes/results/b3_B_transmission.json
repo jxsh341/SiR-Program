@@ -2,83 +2,83 @@
  "arm": "B",
  "surrogate": "windowed_triangular_Delta1.0",
  "horizon": 900,
- "loss": 0.32129475474357605,
+ "loss": 0.2570415139198303,
  "layerwise_transmission": {
   "input": {
-   "context": 8.282924779054968e-21,
-   "delay": 1.047020867313333e-11,
-   "stimulus": 1.046365941588529e-07,
-   "response": 1.8904739649421026e-06
+   "context": 1.864936247369092e-23,
+   "delay": 2.776392667227762e-12,
+   "stimulus": 6.184896163230981e-08,
+   "response": 1.4104738890828404e-06
   },
   "after_input_projection": {
-   "context": 3.4883872660497156e-22,
-   "delay": 5.318784189357748e-13,
-   "stimulus": 1.3034416597175362e-08,
-   "response": 7.629875827623179e-07
+   "context": 3.292173036485417e-24,
+   "delay": 3.832382695954589e-13,
+   "stimulus": 1.244658290914931e-08,
+   "response": 5.994364602365309e-07
   },
   "hidden_state": {
-   "context": 7.322698793045421e-20,
-   "delay": 1.2170509532991786e-10,
-   "stimulus": 2.6430540606952327e-06,
-   "response": 0.0001572576303410162
+   "context": 6.885457482379205e-22,
+   "delay": 8.82097630382541e-11,
+   "stimulus": 2.5156223470653795e-06,
+   "response": 0.00012269456813372227
   },
   "readout_state": {
    "context": 7.146622168056567e-46,
-   "delay": 4.611673246092973e-44,
-   "stimulus": 2.5668198788959458e-21,
-   "response": 0.0017845040508155405
+   "delay": 2.1543155623187652e-37,
+   "stimulus": 2.2377226715613204e-18,
+   "response": 0.001320556569201263
   }
  },
  "temporal_profile": [
   {
    "distance": 0,
    "step": 899,
-   "grad": 4.523156530922279e-05
+   "grad": 4.2864077840931714e-05
   },
   {
    "distance": 10,
    "step": 889,
-   "grad": 4.9616777687333524e-05
+   "grad": 3.6552068195305765e-05
   },
   {
    "distance": 50,
    "step": 849,
-   "grad": 5.084550139144994e-06
+   "grad": 3.5752414078160655e-06
   },
   {
    "distance": 100,
    "step": 799,
-   "grad": 2.477574071235722e-06
+   "grad": 1.701045334812079e-06
   },
   {
    "distance": 200,
    "step": 699,
-   "grad": 8.65680362949206e-07
+   "grad": 5.442721544568485e-07
   },
   {
    "distance": 300,
    "step": 599,
-   "grad": 3.306660687485419e-07
+   "grad": 1.859948213223106e-07
   },
   {
    "distance": 400,
    "step": 499,
-   "grad": 6.068684998972174e-10
+   "grad": 1.7903888094306097e-10
   },
   {
    "distance": 600,
    "step": 299,
-   "grad": 3.419856481614325e-17
+   "grad": 2.598362746112357e-19
   },
   {
    "distance": 800,
    "step": 99,
-   "grad": 3.896375468059363e-20
+   "grad": 8.890317251434242e-23
   },
   {
    "distance": 899,
    "step": 0,
-   "grad": 6.030274734972567e-30
+   "grad": 1.1834619984689548e-32
   }
  ],
  "context_sensitivity": {
@@ -86,19 +86,19 @@
    "n": 20,
    "mean_abs_response_change": 0.0,
    "max_abs_response_change": 0.0,
-   "base_drive_norm": 82.14199829101562
+   "base_drive_norm": 120.36778259277344
   },
   "stimulus": {
    "n": 20,
-   "mean_abs_response_change": 0.0,
-   "max_abs_response_change": 0.0,
-   "base_drive_norm": 82.14199829101562
+   "mean_abs_response_change": 5.396810531616211,
+   "max_abs_response_change": 11.360549926757812,
+   "base_drive_norm": 120.36778259277344
   },
   "response": {
    "n": 20,
    "mean_abs_response_change": 0.0,
    "max_abs_response_change": 0.0,
-   "base_drive_norm": 82.14199829101562
+   "base_drive_norm": 120.36778259277344
   }
  }
 }

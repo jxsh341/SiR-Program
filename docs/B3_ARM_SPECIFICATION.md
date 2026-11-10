@@ -426,3 +426,93 @@ passed its smoke test while its readout was saturated.
 4. The boundary the reviewer drew holds: **BPTT implementation failure is not
    evidence that local learning is superior.** Until B and C both demonstrate
    valid context-dependent learning, the comparison remains unresolved.
+
+
+### 7.9 Activity-regime qualification, and the permanent validation rule
+
+**The rule, now in force:**
+
+> No gradient-transmission result is interpreted as evidence of temporal credit
+> assignment unless the arm first demonstrates a non-saturated,
+> input-sensitive behavioural readout.
+
+`activity_regime.py` measures the six quantities - hidden and readout
+firing-rate distributions, the fraction of timesteps with a membrane reset,
+the membrane-potential distribution, the response-end membrane variance, and
+the response's sensitivity to context and to stimulus - and
+`gradient_gate.py` now treats the activity-regime record as a **prerequisite**
+for every arm. A missing record counts as a failure.
+
+#### 7.9.1 The saturation's actual cause, and the regime match
+
+Arm B's saturated readout was **not** a property of the task or the drive. It
+came from a **substrate mismatch inside the torch axis**: arm A's recurrent
+term is the previous step's **spikes** (`pre @ W_rec`), while arm B used the
+previous step's **membrane** (`tanh(h @ W_rec)`). On this drive the membrane
+is of order 1e5, so the `tanh` saturates at +-1 and injects a large constant
+current: the hidden layer fires densely and the readout saturates in turn.
+Arm B now uses arm A's recurrent form exactly, which is both the regime fix
+and the substrate matching the factorial requires.
+
+| measurement | arm A | arm B (before) | arm B (after) |
+|---|---:|---:|---:|
+| hidden firing rate (mean) | 0.0058 | dense | 0.0064 |
+| readout firing rate (mean) | 0.0030 | saturated | 0.0033 |
+| readout reset fraction | 0.0030 | ~1.0 | 0.0033 |
+| response-end membrane (mean / sd) | 0.348 / 0.208 | degenerate | 0.583 / 0.342 |
+| context sensitivity | 0.046 | 0.000 | 0.085 |
+| stimulus sensitivity | 0.338 | 0.000 | 0.559 |
+| **non-degenerate readout** | **PASS** | **FAIL** | **PASS** |
+
+Arms A and B are now in the **same operating regime**, matched on meaningful
+operating characteristics rather than on identical firing patterns.
+
+One methodological correction: the first regime measurement compared arm A's
+readout **spike counts** with arm B's readout **membrane** and so reported
+zero sensitivity for arm A. The probe now measures the same quantity for
+every arm - the response-end readout membrane, which is the contract's
+behaviour rule.
+
+#### 7.9.2 The gradient investigation, repeated on a non-degenerate arm
+
+With the saturation removed, the previous gradient profile is interpretable
+again, and it is **unchanged**:
+
+| distance from response | 0 | 100 | 300 | 400 | 600 | 899 |
+|---|---:|---:|---:|---:|---:|---:|
+| \|dL/dx\| | 4.29e-05 | 1.70e-06 | 1.86e-07 | 1.79e-10 | 2.60e-19 | 1.18e-32 |
+
+So the earlier 21-order-of-magnitude context-gradient deficit **was not** an
+artefact of saturation: with a non-degenerate readout the gradient still decays
+by roughly four orders of magnitude per hundred steps across the 900-step
+context-to-response span. The earlier mechanistic conclusion is **superseded**
+and replaced by one that the evidence now permits: the decay is a property of
+the recurrent path, measured through a readout that demonstrably responds to
+its inputs.
+
+The layer-wise profile also survives the fix: the hidden state still *recovers*
+two orders relative to the input projection (6.89e-22 against 1.87e-23 in the
+context window), and the **readout stage still collapses by ~1e-24**. That
+collapse is therefore an intrinsic property of the readout's gradient path
+(the LIF readout's reset gates the dependence of its membrane on the input),
+not a saturation artefact.
+
+**A necessary distinction:** the untrained arm B is sensitive to the input but
+does not yet distinguish the context from the stimulus - the context
+perturbation produces no measurable change in the response while the stimulus
+perturbation does. That is expected before learning: the context-dependent
+mapping is exactly what the arm has yet to acquire. It does mean that
+"input-sensitive" and "context-sensitive" are different properties, and only
+the first is claimed here.
+
+**What this means for the arms:**
+
+- Arm B: the regime is now matched and the readout is non-degenerate; the
+  remaining obstacle is the recurrent path's attenuation of the
+  context-to-response credit across 900 steps.
+- Arm C: the minimal gradient model passes; it must now be scaled to the full
+  task and given the same activity-regime record.
+- Arms C and D have **no activity-regime record yet**, so the gate reports
+  them as MISSING - correctly, because the prerequisite is not satisfied.
+- The comparison remains open: BPTT implementation failure is not evidence
+  that local learning is superior.
