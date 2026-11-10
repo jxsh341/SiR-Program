@@ -92,7 +92,8 @@ class SiLIFBPTT(torch.nn.Module):
         self.W_out = torch.nn.Parameter(torch.tensor(rng.normal(0, 0.3, (n_hidden, n_out)), dtype=torch.float32) * C.READOUT_GAIN)
         self.n_hidden, self.n_out = n_hidden, n_out
 
-    def forward(self, inputs: torch.Tensor, horizon: int = None, trace: bool = False):
+    def forward(self, inputs: torch.Tensor, horizon: int = None, trace: bool = False,
+                no_reset: bool = False):
         """inputs: (steps, n_in) -> the readout membrane at the horizon.
 
         The hidden layer and the READOUT are both LIF units with the same
@@ -128,14 +129,16 @@ class SiLIFBPTT(torch.nn.Module):
             hard = (u >= THRESHOLD).float()
             soft = windowed_surrogate(bounded_distance(u))
             s = hard + (soft - soft.detach())
-            u = u - s * (THRESHOLD - RESET)
+            if not no_reset:
+                u = u - s * (THRESHOLD - RESET)
             # the readout is an LIF unit, exactly as in arms A and D
             I_o = s @ self.W_out
             v = BETA * v + (1.0 - BETA) * I_o
             hard_o = (v >= THRESHOLD).float()
             soft_o = windowed_surrogate(bounded_distance(v))
             so = hard_o + (soft_o - soft_o.detach())
-            v = v - so * (THRESHOLD - RESET)
+            if not no_reset:
+                v = v - so * (THRESHOLD - RESET)
             if trace:
                 for name, obj in (("input", x), ("after_input_projection", h_in),
                                   ("hidden_state", u), ("readout_state", v),

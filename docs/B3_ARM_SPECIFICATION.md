@@ -516,3 +516,72 @@ the first is claimed here.
   them as MISSING - correctly, because the prerequisite is not satisfied.
 - The comparison remains open: BPTT implementation failure is not evidence
   that local learning is superior.
+
+
+### 7.10 The recurrent Jacobian and the LIF reset path
+
+`arm_b_jacobian_reset.py` runs the reviewer's four-part investigation in the
+now-valid regime, with the surrogate slope unchanged.
+
+**1 and 2 - transmission through the recurrent dynamics independently of the
+readout, and the reset's contribution.** A loss defined on the HIDDEN STATE
+alone (so the readout's LIF cannot contribute) is compared with the same loss
+under a **no-reset diagnostic ablation** (the arm itself is unchanged; the
+ablation exists only to measure the reset's contribution).
+
+| configuration | context-window grad | d=0 | d=100 | d=300 | d=400 | d=600 | d=899 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| hidden-state loss, **with** reset | 1.23e-20 | 2.02e-03 | 3.33e-04 | 5.52e-05 | 6.99e-08 | 1.35e-16 | 8.29e-30 |
+| hidden-state loss, **no-reset ablation** | **6.37e-05** | 4.32e-03 | 2.61e-03 | 9.59e-04 | 5.86e-04 | 2.23e-04 | **4.94e-05** |
+
+Two conclusions:
+
+- The attenuation is **not** caused by the readout: the readout-independent
+  path shows the same collapse (8.29e-30 at d=899) as the readout-dependent
+  one.
+- **The LIF reset accounts for essentially all of it.** Without the reset the
+  gradient at d=899 is 4.94e-05 against 8.29e-30 with it - a factor of
+  **1e24** - and the context-window gradient rises from 1.23e-20 to 6.37e-05.
+  The reset is the dominant term in the attenuation, not the recurrent
+  contraction alone.
+
+(The readout-dependent rows of this diagnostic are recorded as UNDEFINED: the
+cross-entropy raised a RuntimeError in this script, while the same loss
+computes correctly in `arm_b_transmission.py`. The readout-dependent numbers
+quoted elsewhere come from that script; the two readout rows are not used as
+evidence.)
+
+**3 - the decisive distinction: forward retention versus backpropagation
+failure.** Perturbing a context-window step and measuring the forward state
+at the response end:
+
+| perturbation | change in the hidden state at the response | change in the readout state |
+|---|---:|---:|
+| context window | **1.70e-01** | 6.62e-03 |
+| stimulus window | 5.09e-01 | 4.95e-02 |
+
+**The context is still present in the forward state.** The hidden layer at the
+response end responds to a context perturbation (1.70e-01) as well as to a
+stimulus perturbation (5.09e-01), with the stimulus the stronger influence.
+So the failure is **not** forgetting the context in the forward dynamics; it
+is that the learning signal cannot reach the context-encoding steps.
+The three properties are therefore separated and must be reported separately:
+
+| property | arm B status |
+|---|---|
+| input sensitivity | demonstrated |
+| context-dependent competence | not demonstrated (expected before training) |
+| temporal credit assignment | **not demonstrated** - the context is retained forward but the gradient does not reach it |
+
+**4 - what follows, and what does not yet follow.** A modification to the
+BPTT implementation is now *motivated* rather than speculative: the reset is
+the identified dominant term, so a surrogate whose derivative does not vanish
+at the reset point is the natural candidate. It is **not** implemented here.
+Any such change must be mathematically specified, applied identically to arms B
+and C, and recorded as part of the learning-rule implementation, or the
+B-versus-C comparison acquires another uncontrolled difference.
+
+Two further obligations stand: arms C and D still have **no activity-regime
+record**, so the gate reports them MISSING; and the reviewer's boundary holds
+- a BPTT implementation failure is not evidence that local learning is
+superior.

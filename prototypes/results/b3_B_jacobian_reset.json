@@ -1,0 +1,42 @@
+{
+ "readout_loss/with_reset": {
+  "error": "RuntimeError: 0D or 1D target tensor expected, multi-target not supported"
+ },
+ "hidden_state_loss/with_reset": {
+  "temporal_profile": {
+   "0": 0.0020169266499578953,
+   "100": 0.0003326554433442652,
+   "300": 5.5165899539133534e-05,
+   "400": 6.992993206722531e-08,
+   "600": 1.354385565627129e-16,
+   "899": 8.29011278346794e-30
+  },
+  "context_window_grad": 1.2278992937957488e-20,
+  "loss": 7.713158130645752
+ },
+ "readout_loss/no_reset_ablation": {
+  "error": "RuntimeError: 0D or 1D target tensor expected, multi-target not supported"
+ },
+ "hidden_state_loss/no_reset_ablation": {
+  "temporal_profile": {
+   "0": 0.004316889215260744,
+   "100": 0.002608243376016617,
+   "300": 0.0009594231378287077,
+   "400": 0.0005861796089448035,
+   "600": 0.0002234013081761077,
+   "899": 4.9417521950090304e-05
+  },
+  "context_window_grad": 6.368923641275615e-05,
+  "loss": 15.423194885253906
+ },
+ "forward_context_retention": {
+  "context_perturbation": {
+   "hidden_state_change": 0.16982879340648652,
+   "readout_state_change": 0.006617210805416107
+  },
+  "stimulus_perturbation": {
+   "hidden_state_change": 0.509274685382843,
+   "readout_state_change": 0.04951353371143341
+  }
+ }
+}
