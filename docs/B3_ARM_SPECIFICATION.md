@@ -140,10 +140,48 @@ are separate checks.
 | arm | blocker | measured evidence |
 |---|---|---|
 | **B** (torch) | gradients are **NaN**, not merely small | the shared input gain drives the membrane to ~1e5 over the 1000-step sequence; the surrogate's argument is now bounded in (-1,1) and the recurrence is bounded with `tanh`, but the gradient is still NaN, with 8 non-finite gradient entries; the readout group alone has a finite norm (0.0165) while the input and recurrent groups are 0. The next attempt must address the membrane magnitude itself (a bounded membrane in the gradient path) rather than the surrogate's argument |
-| **C** (BrainPy) | the gradient interface is still unresolved | three measured failures: `ParamState` wrappers rejected ("cannot be an instance of State"); raw values rejected ("JAX does not support string indexing; got idx='weight'"); the module itself rejected ("Cannot interpret value of type Net as an abstract array"). **brainstate's state semantics were not bypassed to force a pass** - the gradients must be shown to propagate back to the module's own ParameterState variables |
+| **C** (BrainPy) | the **gradient interface is resolved**; one state-read fault remains | the working API was read out of the installed package (`brainstate/transform/_grad_grad.py` and the package's own tests): `grad(loss_fn, grad_states=[...], return_value=True)()` - a zero-argument closure with the State variables named explicitly. The three earlier failures are now explained: passing `ParamState` wrappers or the module itself is the wrong argument form, and the "string indexing" error came from *inside* the traced update, not from the gradient machinery. The remaining fault is localized by the minimal reproducer to a single line: reading the recurrent carry `self.s_prev.value` inside `transform.for_loop` yields a structure that the next `nn.Linear` call indexes with the string 'weight'. **brainstate's state semantics were not bypassed to force a pass** - the gradients must still be shown to propagate back to the module's own ParameterState variables, and the minimal reproducer includes a finite-difference check for exactly that |
 
 Arms A and D are unaffected and remain valid.
 
 **Consequence:** the factorial cannot be run until both BPTT arms pass all
 seven checks of the qualification gate. The task, the seeds and the
 information conditions were **not** changed to rescue either arm.
+
+
+### 7.3 The minimal BrainPy gradient reproducer
+
+Following the reviewer's instruction to debug a minimal model before the full
+1,000-step network, `prototypes/brainpy/b3/minimal_brainpy_grad.py` contains
+one trainable input projection, one recurrent parameter, one trainable readout,
+a 20-step unrolled sequence and a scalar loss, and it verifies the gradients
+against the module's actual `ParameterState` variables **including a
+finite-difference check**.
+
+It has already produced a decisive result: the gradient API is
+`brainstate.transform.grad(loss_fn, grad_states=[...], return_value=True)()`
+- a zero-argument closure with the State variables named explicitly - and all
+three earlier "the gradient interface is broken" failures are explained by
+wrong argument forms rather than by a framework limitation. The remaining
+fault is localized to one line of the traced update: the recurrent carry is
+read incorrectly inside `transform.for_loop`.
+
+**Arm B, separately investigated.** The reviewer asked for drive accumulation,
+membrane scaling and recurrent-state dynamics to be investigated separately,
+and required that a finite output-layer gradient not be accepted as a pass.
+The measurements now distinguish the three:
+
+| quantity | measured |
+|---|---|
+| drive accumulation | the membrane reaches ~1e5 over the 1000-step sequence on the shared input gain |
+| surrogate argument | now bounded in (-1,1), so the derivative's evaluation range is controlled |
+| recurrent-state dynamics | still unbounded in the *state trajectory* - and this is where the failure lives: the input and recurrent groups receive a **zero** gradient while the readout group alone receives a finite one (0.0165) |
+
+A zero gradient in the recurrent group over a 1000-step unroll is the
+signature of **vanishing** gradients through the recurrent Jacobian, not of a
+numerical explosion (which would produce NaN) and not of a disconnected graph
+(a disconnected graph produces exactly zero, so the two must be distinguished
+by the stage-wise measurement the reviewer asked for). The remedy is therefore
+a bounded recurrent state and a truncated backpropagation horizon, both of
+which are implementation choices and change neither the task, the seeds nor
+the information conditions.

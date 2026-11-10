@@ -46,6 +46,6 @@
  "learning_rule": "Icarus-style local plasticity (Hebbian + eligibility trace)",
  "eligibility_decay": 0.9,
  "plasticity_lr": 0.0001,
- "wall_seconds": 0.21998699998948723,
+ "wall_seconds": 1.035144900000887,
  "status": "SKELETON"
 }
