@@ -86,15 +86,20 @@ def main() -> None:
 
     net = Net()
     net.init_all_states()
-    net.in_layer.weight.value = W_in
-    net.rec_layer.weight.value = W_rec
-    net.out_layer.weight.value = W_out
+    # A ParamState's .value is a DICT keyed by {'weight', 'bias'}: assigning a
+    # tensor to it replaces the dict, and the Linear's forward then indexes
+    # the state tree with the string 'weight' - the exact error seen. The
+    # correct assignment writes the dict ENTRY, leaving brainstate's state
+    # semantics intact.
+    net.in_layer.weight.value["weight"] = W_in
+    net.rec_layer.weight.value["weight"] = W_rec
+    net.out_layer.weight.value["weight"] = W_out
 
     def loss_fn():
         bst.transform.for_loop(lambda x: net(x), X)
         v = net.readout.V.value
         v = jnp.asarray(getattr(v, "magnitude", v))
-        return jnp.sum(v ** 2) + jnp.mean(net.out_layer.weight.value ** 2)
+        return jnp.sum(v ** 2) + jnp.mean(net.out_layer.weight.value['weight'] ** 2)
 
     states = [net.in_layer.weight, net.rec_layer.weight, net.out_layer.weight]
     grads, loss = bst.transform.grad(loss_fn, grad_states=states, return_value=True)()
@@ -103,6 +108,9 @@ def main() -> None:
     names = ["input", "recurrent", "readout"]
     norms = {}
     for name, g in zip(names, grads):
+        # each ParamState's gradient is a dict keyed like its value
+        if hasattr(g, "keys"):
+            g = g["weight"]
         g = jnp.asarray(getattr(g, "magnitude", g))
         n = float(jnp.linalg.norm(g))
         finite = bool(jnp.all(jnp.isfinite(g)))
@@ -111,23 +119,26 @@ def main() -> None:
 
     # ---- finite-difference verification against the actual ParameterState ----
     def loss_with(weight_value):
-        net.out_layer.weight.value = weight_value
+        net.out_layer.weight.value["weight"] = weight_value
         net.init_all_states()
         bst.transform.for_loop(lambda x: net(x), X)
         v = net.readout.V.value
         v = jnp.asarray(getattr(v, "magnitude", v))
-        return float(jnp.sum(v ** 2) + jnp.mean(net.out_layer.weight.value ** 2))
+        return float(jnp.sum(v ** 2) + jnp.mean(net.out_layer.weight.value['weight'] ** 2))
 
     idx = (0, 0)
-    base_w = net.out_layer.weight.value
+    base_w = net.out_layer.weight.value['weight']
     eps = 1e-5
     plus = base_w.at[idx].add(eps)
     minus = base_w.at[idx].add(-eps)
     fd = (loss_with(plus) - loss_with(minus)) / (2 * eps)
-    net.out_layer.weight.value = base_w
+    net.out_layer.weight.value["weight"] = base_w
     net.init_all_states()
     grads2, _ = bst.transform.grad(loss_fn, grad_states=states, return_value=True)()
-    analytic = float(jnp.asarray(getattr(grads2[2], "magnitude", grads2[2]))[idx])
+    g2 = grads2[2]
+    if hasattr(g2, "keys"):
+        g2 = g2["weight"]
+    analytic = float(jnp.asarray(getattr(g2, "magnitude", g2))[idx])
     rel = abs(fd - analytic) / max(abs(fd), abs(analytic), 1e-12)
     print(f"finite difference: fd={fd:.6g} analytic={analytic:.6g} rel_err={rel:.3g}")
     ok = all(n > 0 for n in norms.values()) and rel < 1e-3

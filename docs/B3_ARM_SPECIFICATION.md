@@ -238,8 +238,11 @@ At L=100 the same path instead **overflows to inf** - the membrane reaches
    **same** surrogate, and it must be recorded, because the surrogate is part
    of the learning-rule implementation.
 4. *Truncated BPTT*: the horizon becomes an explicit experimental parameter.
-   The task's context dependency is 40 steps (40 ms at 1 ms per step), so a
-   horizon shorter than that **cannot** carry the credit assignment the task
+   **CORRECTION:** an earlier commit said the context dependency is 40 steps.
+   It is not. The contract's `DT_MS` is **0.1 ms**, so the delay window
+   (steps 100-500) is **400 steps**, and the context dependency runs from the
+   context cue (step 0) to the response (step 900) - **900 steps**. A horizon
+   shorter than that span **cannot** carry the credit assignment the task
    requires, and the horizon must be shown to reach the context-encoding part
    of the sequence. A horizon that passes a gradient check while failing the
    context-retention requirement is a false pass.
@@ -259,3 +262,85 @@ The next probe is therefore minimal in the other direction: call the Linear
 **alone**, outside any traced loop and without any LIF, and check what
 `layer.weight` actually resolves to. Only once the Linear executes on its own
 is the minimal 20-step model worth attempting.
+
+
+### 7.6 Arm B: the remedy, validated against a gradient profile
+
+`prototypes/brainpy/b3/arm_b_horizon_profile.py` measures the per-group
+gradient norm and the per-window input gradient at horizons 100, 300, 500,
+700, 900 and 1000.
+
+The windowed surrogate is specified mathematically, as the reviewer required:
+
+    sigma(d) = clip(1 - |d| / DELTA, 0, 1),  DELTA = 1.0 (threshold units)
+
+- support: `|d| <= DELTA`
+- slope: 1 inside the support, 0 outside
+- values: sigma(0) = 1, sigma(+-DELTA) = 0, continuous at the boundary
+- normalisation: the maximum derivative is exactly 1 - a bounded window, **not**
+  an arbitrary gradient amplifier
+- the argument is bounded before the surrogate sees it:
+  `d_b = d / (THRESHOLD + |d|)` in (-1, 1)
+
+The readout is now an **LIF unit with the same dynamics as arms A and D**, so
+the contract's behaviour rule is computed by the same mechanism in every arm
+(rather than by a linear readout that only the BPTT arms had).
+
+| horizon | loss | input grad | recurrent grad | readout grad | finite | context-window input grad |
+|---:|---:|---:|---:|---:|:--:|---:|
+| 100 | 0.1923 | 1.11e-01 | 5.38e-02 | 1.53e-04 | yes | 1.05e-05 |
+| 300 | 0.1923 | 6.86e-05 | 7.45e-02 | 0 | yes | 3.83e-09 |
+| 500 | 0.1923 | 1.14e-11 | 9.32e-02 | 0 | yes | 8.56e-16 |
+| 700 | 0.1559 | 9.53e-02 | 8.70e-02 | 1.25e-04 | yes | 4.99e-20 |
+| 900 | 0.3213 | 8.44e-02 | 1.06e-01 | 6.14e-05 | yes | 8.28e-21 |
+| 1000 | 0.3213 | 7.26e-03 | 1.09e-01 | 2.09e-11 | yes | 2.65e-21 |
+
+**What the remedy fixed:** the overflow is gone (no inf, no NaN at any
+horizon), the recurrent gradient is nonzero and healthy at every horizon, and
+the gradient reaches the context-encoding steps at short horizons.
+
+**What it did not fix - and this is the substantive finding:** at the full
+task-relevant horizon (900), the gradient reaching the **context window is
+8.3e-21 against 8.1e-06 in the response window** - twenty-one orders of
+magnitude smaller. The learning signal does not reach the context encoding.
+The recurrent weights are being updated, but the input projection that encodes
+the context is effectively not.
+
+**Therefore arm B remains unqualified**, and the reviewer's distinction is
+exactly right: healthy gradients are not sufficient - an arm that cannot
+assign credit to the context-encoding steps has not solved the task, however
+clean its gradient norm looks. The next lever must raise the *per-step
+contraction of the context-to-response path*; truncating the horizon is not
+available, because the task's credit span is 900 steps.
+
+### 7.7 Arm C: the gradient interface is RESOLVED and VERIFIED
+
+The standalone probes (`brainpy_linear_probe.py`, `brainpy_state_probe.py`)
+established the root cause and the fix.
+
+**Root cause:** a `ParameterState`'s `.value` is a **dict** keyed by
+`{'weight', 'bias'}`, not a tensor. Assigning `weight.value = W` replaced that
+dict with a tensor, and the Linear's forward then indexed the state tree with
+the string `'weight'` - producing the exact observed error. The correct
+assignment writes the dict **entry** (`weight.value['weight'] = W`), which
+leaves brainstate's state semantics intact. Nothing was bypassed.
+
+**The gradient works** in all three `grad_states` forms (the state, the
+module's `ParamState` tree, or a list of them), and the **finite-difference
+check passes**:
+
+    finite difference: fd = 0.00603786
+    analytic         = 0.00603786
+    relative error   = 7.13e-11
+
+So the gradients are verified against the module's actual registered
+`ParameterState` variables, not against detached equivalents.
+
+**What remains:** in the 20-step minimal model the readout gradient is
+nonzero (0.147) while the **input and recurrent gradients are exactly zero** -
+the same **spike starvation** that arm B exhibited, because the LIF spike
+gates the gradient and no unit has spiked within 20 steps. Arm C therefore
+needs the **same windowed surrogate as arm B** (both BPTT arms must use the
+same surrogate specification, or the B-versus-C comparison acquires another
+uncontrolled difference) and a horizon long enough for the units to spike.
+The minimal model can then be scaled to the full task.
