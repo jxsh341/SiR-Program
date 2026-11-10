@@ -670,3 +670,44 @@ gate's learning demonstration is still unsatisfied.
 - The remaining question is now specific: with a correctly transmitted
   gradient, why does the task remain unlearned? That is a question about the
   task's difficulty and the network's capacity, not about gradient transport.
+
+
+### 7.12 BPTT Learning Qualification (the milestone now in progress)
+
+The question has moved from *can the learning signal reach the past?* to *can
+the network use that signal to learn?* `123515b` remains the baseline and
+`40d68b0` the candidate-derivative diagnostic checkpoint; the candidate is
+**not** promoted into the official learning rule.
+
+`arm_b_learning_qualification.py` runs the four experiments, in the order the
+reviewer specified, with the baseline and the candidate kept as separate
+experimental conditions.
+
+| experiment | what it establishes |
+|---|---|
+| **A** one-step gradient verification | on a frozen batch, does a step in the negative-gradient direction reduce the loss *locally*, and does a directional finite difference agree with the analytic gradient? If the loss does not decrease locally, the loss/gradient implementation is at fault before any longer training is attempted |
+| **B** representational ceiling | can the untrained architecture represent the context-dependent mapping when supplied with an **idealised** (sustained) context representation? A least-squares linear readout on the hidden state is fitted on the train split and evaluated on held-out trials. This is a diagnostic, not a replacement task |
+| **D** bounded optimization sweep | only after A-C: a **predefined** set of learning rates, a fixed step budget and a fixed evaluation procedure, with the success criterion taken from the contract |
+| **C** context ablation | on any model that meets the criterion: correct / shuffled / removed context, to establish whether the behaviour depends on the context rather than on stimulus correlations |
+
+**The bounds were fixed before the run and are not extended after seeing
+results:** learning rates (1e-5, 1e-4, 1e-3), 100 training steps, 20 held-out
+evaluation seeds per mapping, and a one-step verification over step sizes
+(1e-6 ... 1e-1). A `--smoke` mode exists for code-path validation only and is
+never used as evidence.
+
+**The success criterion is the contract's**, unchanged: the held-out test
+accuracy on the normal mapping must exceed the majority-class baseline **and**
+the validation chance level, across the preregistered seeds. A loss below
+chance at initialisation is not evidence of learning; what counts is a
+reproducible improvement from the untrained baseline on held-out trials.
+
+**Also pending in this milestone:** arms C and D still have no activity-regime
+record, so the gate reports them MISSING. The measurement is straightforward
+once instrumented - in BrainPy 2.8.2 a LIF registers only `V` as a state and
+its spike is the *return value* of the update call, so the per-step spikes are
+captured by recording the update's outputs.
+
+**Standing:** the four properties remain separate, and none of them implies
+the next: information preservation, information accessibility, gradient
+transmission and successful learning.
