@@ -1,4 +1,9 @@
-"""Arm A - Icarus-style local plasticity on our SiLIF substrate (torch).
+"""Arm A - Icarus-style local plasticity on our SiLIF substrate (TORCH).
+
+SIMULATOR IDENTITY (explicit, because the factorial depends on it): torch
+simulates the NEURONS as well as the learning rule in this arm. The
+NumPy/SciPy LIF is the FIDELITY REFERENCE, not an experimental arm: arm
+A's dynamics are checked against it in the same run.
 
 The local rule is the project's own, taken from
 src/strategies/silif_integration.py:compute_local_plasticity:

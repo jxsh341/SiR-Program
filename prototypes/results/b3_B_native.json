@@ -1,0 +1,68 @@
+{
+ "arm": "B",
+ "arm_spec": {
+  "simulator": "torch_silif",
+  "learning": "bptt_surrogate"
+ },
+ "information_condition": "native",
+ "contract_digest": "e5b553223d74e14f7e19a2a28692ed720c3be7e6a63d892f018abc644fb414c6",
+ "n_trials": 3,
+ "records": [
+  {
+   "seed": 0,
+   "target": 0,
+   "choice": 0,
+   "correct": true,
+   "readout_membrane": [
+    1.1844946146011353,
+    -0.528223991394043
+   ],
+   "loss_before_update": 0.21149416267871857,
+   "label_seen": 0,
+   "reward_seen": null
+  },
+  {
+   "seed": 1,
+   "target": 0,
+   "choice": 0,
+   "correct": true,
+   "readout_membrane": [
+    NaN,
+    NaN
+   ],
+   "loss_before_update": NaN,
+   "label_seen": 0,
+   "reward_seen": null
+  },
+  {
+   "seed": 2,
+   "target": 1,
+   "choice": 0,
+   "correct": false,
+   "readout_membrane": [
+    NaN,
+    NaN
+   ],
+   "loss_before_update": NaN,
+   "label_seen": 1,
+   "reward_seen": null
+  }
+ ],
+ "trainable_parameters": 4480,
+ "total_parameters": 4480,
+ "learning_rule": "surrogate-gradient BPTT (project's SurrogateGradients.fast_sigmoid)",
+ "surrogate": "fast_sigmoid",
+ "lr": 0.0001,
+ "optimizer": "Adam",
+ "nonfinite_losses": 2,
+ "loss_first": 0.21149416267871857,
+ "loss_last": null,
+ "gradient_norms": [
+  NaN,
+  NaN,
+  NaN
+ ],
+ "gradient_flow_verified": false,
+ "wall_seconds": 7.066697900008876,
+ "status": "SKELETON"
+}

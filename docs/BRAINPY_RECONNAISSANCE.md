@@ -461,6 +461,41 @@ The contrasts then read directly:
 An interaction (the learning rule mattering more in one simulator) is itself a
 result, and is reported rather than averaged away.
 
+### 12.1a DESIGN CORRECTION (recorded before any B3 execution)
+
+The factorial as first written specified a **"NumPy/SciPy LIF + BPTT"** arm.
+That specification is **not implementable as written**: neither NumPy nor SciPy
+provides autodiff, so a backpropagation-through-time arm cannot run on them
+without importing a second autodiff stack - at which point the "simulator" is
+that stack, not NumPy/SciPy.
+
+The corrected axes, now frozen in the contract (`ARMS`) and the arm
+specification, are:
+
+| axis | levels |
+|---|---|
+| simulator | **our project's SiLIF substrate (torch)** and **BrainPy 2.8.2 (JAX)** |
+| learning rule | local plasticity (Icarus-style in torch; STDP-family in BrainPy) and surrogate-gradient BPTT |
+
+**Torch simulates the neurons in arms A and B, not only the learning rule.**
+The NumPy/SciPy LIF remains the **fidelity reference** - the implementation
+against which each simulator's dynamics are checked in the same run - and is
+not an experimental arm.
+
+The four contrasts are therefore:
+
+| contrast | isolates |
+|---|---|
+| B - A | the learning rule, in our own substrate |
+| C - D | the learning rule, in BrainPy |
+| C - B | the simulator, under BPTT |
+| D - A | the simulator, under local plasticity (with the documented Icarus-vs-STDP rule difference, which is itself a finding, not a nuisance) |
+
+This correction changes the *simulator* axis from what was first written and
+nothing else: the task, the information channels, the failure handling and the
+seed list are unchanged. The contract digest was re-frozen after the
+correction.
+
 ### 12.2 Matching requirements
 
 Equivalent **task information**; matched **training and evaluation data**

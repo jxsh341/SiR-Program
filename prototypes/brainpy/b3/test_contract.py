@@ -107,7 +107,7 @@ def test_contract_digest_covers_the_constants():
 
 def test_smoke_arm_a_end_to_end():
     """The project-environment arm runs the task under the contract."""
-    r = subprocess.run([sys.executable, str(HERE / "arm_a_torch_local.py"),
+    r = subprocess.run([sys.executable, str(HERE / "arm_a_torch_icarus_local.py"),
                         "--arm", "A", "--condition", "native",
                         "--split", "train", "--limit", "2"],
                        capture_output=True, text=True)

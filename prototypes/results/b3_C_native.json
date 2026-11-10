@@ -1,0 +1,65 @@
+{
+ "arm": "C",
+ "arm_spec": {
+  "simulator": "brainpy",
+  "learning": "bptt_surrogate"
+ },
+ "information_condition": "native",
+ "contract_digest": "e5b553223d74e14f7e19a2a28692ed720c3be7e6a63d892f018abc644fb414c6",
+ "n_trials": 2,
+ "records": [
+  {
+   "seed": 0,
+   "target": 0,
+   "choice": 0,
+   "correct": true,
+   "readout_membrane": [
+    0.0,
+    0.0
+   ],
+   "loss_before_update": null,
+   "label_seen": 0,
+   "reward_seen": null
+  },
+  {
+   "seed": 1,
+   "target": 0,
+   "choice": 0,
+   "correct": true,
+   "readout_membrane": [
+    0.0,
+    0.0
+   ],
+   "loss_before_update": null,
+   "label_seen": 0,
+   "reward_seen": null
+  }
+ ],
+ "trainable_parameters": 4480,
+ "total_parameters": 4480,
+ "learning_rule": "surrogate-gradient BPTT (braintools.surrogate.ReluGrad)",
+ "lr": 0.001,
+ "optimizer": "optax (declared; the skeleton does not yet step)",
+ "loss_first": null,
+ "loss_last": null,
+ "gradient_norms": [
+  0.0,
+  0.0
+ ],
+ "gradient_flow_verified": false,
+ "precision": {
+  "requested_precision": "float64",
+  "effective_framework_precision": "float64",
+  "observed_output_dtype": "float64",
+  "requested": "float64",
+  "effective_dtype": "float64",
+  "jax_enable_x64": true,
+  "float64_truncation_warnings": [],
+  "backend": "cpu",
+  "devices": [
+   "cpu:0"
+  ]
+ },
+ "wall_seconds": 3.534192000020994,
+ "status": "SKELETON"
+}

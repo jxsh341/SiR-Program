@@ -53,6 +53,10 @@ def build_manifest() -> dict:
             "test_reversed": C.split_digest("test", "reversed", 50),
         },
         "arms": C.ARMS,
+        "arm_sources": {
+            f.name: sha256_file(f)
+            for f in sorted(HERE.glob("arm_*.py"))
+        },
         "information_conditions": list(C.INFORMATION_CONDITIONS),
     }
 

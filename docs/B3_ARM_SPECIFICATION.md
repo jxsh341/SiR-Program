@@ -2,12 +2,18 @@
 
 Four arms, two simulators, two learning rules, one shared task.
 
-| arm | substrate | learning rule |
+| arm | substrate (simulates the neurons) | learning rule |
 |---|---|---|
-| **A** | our SiLIF substrate (torch) | **Icarus-style local plasticity** |
-| **B** | our SiLIF substrate (torch) | **surrogate-gradient BPTT** |
-| **C** | BrainPy 2.8.2 | **surrogate-gradient BPTT** |
-| **D** | BrainPy 2.8.2 | **STDP-family local plasticity** |
+| **A** | **our SiLIF substrate (torch)** - torch simulates the neurons as well as the rule | **Icarus-style local plasticity** |
+| **B** | **our SiLIF substrate (torch)** | **surrogate-gradient BPTT** |
+| **C** | **BrainPy 2.8.2 (JAX)** | **surrogate-gradient BPTT** |
+| **D** | **BrainPy 2.8.2 (JAX)** | **STDP-family local plasticity** |
+
+**Torch is not merely the learning-rule calculator in arms A and B: it
+simulates the neurons.** The NumPy/SciPy LIF is the fidelity reference, not an
+experimental arm. (The original memo's "NumPy/SciPy LIF + BPTT" arm is not
+implementable: neither NumPy nor SciPy has autodiff. See the design correction
+in `docs/BRAINPY_RECONNAISSANCE.md` section 12.1a.)
 
 The contrasts: `B - A` and `C - D` isolate the **learning rule**;
 `C - B` and `D - A` isolate the **simulator**; the interaction is retained as
@@ -88,3 +94,26 @@ finding to be reported, not smoothed over.
 - No arm may change the task, the windows, the input rates or the splits.
 - No arm may use a learning rule outside its specification.
 - No arm's output may be substituted into an existing NumPy benchmark receipt.
+
+## 7. Open blockers (recorded, not worked around)
+
+Both BPTT arms currently fail their **gradient-flow check**, which the analysis
+plan requires before any comparison is meaningful. Neither is papered over:
+each arm reports `gradient_flow_verified: false` and an `open_blocker` tag, and
+no result from either arm may be used.
+
+| arm | blocker | evidence |
+|---|---|---|
+| **B** (torch BPTT) | the loss is well-conditioned (0.21 at the first trial) but the **gradient norm is zero** and the loss becomes non-finite after one update | the straight-through surrogate `SurrogateGradients.fast_sigmoid(u - threshold)` is evaluated at membrane distances of order 10^3, where the surrogate derivative underflows to ~0 in float32; the recurrence was bounded with `tanh` after the first non-finite update, which removed the explosion but not the zero gradient |
+| **C** (BrainPy BPTT) | `bst.transform.grad` rejects the parameter tree | two measured failures: (a) passing the `ParamState` wrappers raises "Inputs/outputs for brainstate transformations cannot be an instance of State"; (b) passing the raw values raises "JAX does not support string indexing; got idx='weight'", i.e. the documented `net.states(bst.ParamState)` tree is keyed by name and the transform expects a flat structure |
+
+The likely resolution for both is a **surrogate evaluated on a bounded
+quantity** (the distance to threshold normalised, or the surrogate applied to a
+saturating readout) and, for arm C, the documented `brainstate.transform.grad`
+usage with the parameter tree unflattened in the form the transform expects.
+Neither is resolved here: the rule for this project is that an unresolved
+mechanism is reported, not approximated.
+
+**Consequence:** the factorial cannot be run until both BPTT arms show a
+non-zero gradient and a bounded loss. Arms A and D are unaffected and remain
+valid.
