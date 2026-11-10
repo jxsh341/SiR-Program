@@ -93,7 +93,7 @@ class SiLIFBPTT(torch.nn.Module):
         self.n_hidden, self.n_out = n_hidden, n_out
 
     def forward(self, inputs: torch.Tensor, horizon: int = None, trace: bool = False,
-                no_reset: bool = False):
+                no_reset: bool = False, reset_detach: bool = False):
         """inputs: (steps, n_in) -> the readout membrane at the horizon.
 
         The hidden layer and the READOUT are both LIF units with the same
@@ -130,7 +130,16 @@ class SiLIFBPTT(torch.nn.Module):
             soft = windowed_surrogate(bounded_distance(u))
             s = hard + (soft - soft.detach())
             if not no_reset:
-                u = u - s * (THRESHOLD - RESET)
+                if reset_detach:
+                    # CANDIDATE: the reset is a CONSTANT in the backward pass.
+                    #   forward:  u_{t+1} = u_t - THRESHOLD * s_t   (unchanged)
+                    #   backward: d u_{t+1} / d u_t  is treated as 1
+                    # The baseline instead differentiates the reset through the
+                    # surrogate, giving 1 - THRESHOLD * sigma'(d), which is
+                    # contractive and dominates the attenuation.
+                    u = u - (s * (THRESHOLD - RESET)).detach()
+                else:
+                    u = u - s * (THRESHOLD - RESET)
             # the readout is an LIF unit, exactly as in arms A and D
             I_o = s @ self.W_out
             v = BETA * v + (1.0 - BETA) * I_o
@@ -138,7 +147,10 @@ class SiLIFBPTT(torch.nn.Module):
             soft_o = windowed_surrogate(bounded_distance(v))
             so = hard_o + (soft_o - soft_o.detach())
             if not no_reset:
-                v = v - so * (THRESHOLD - RESET)
+                if reset_detach:
+                    v = v - (so * (THRESHOLD - RESET)).detach()
+                else:
+                    v = v - so * (THRESHOLD - RESET)
             if trace:
                 for name, obj in (("input", x), ("after_input_projection", h_in),
                                   ("hidden_state", u), ("readout_state", v),

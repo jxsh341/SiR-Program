@@ -585,3 +585,88 @@ Two further obligations stand: arms C and D still have **no activity-regime
 record**, so the gate reports them MISSING; and the reviewer's boundary holds
 - a BPTT implementation failure is not evidence that local learning is
 superior.
+
+
+### 7.11 The reset-gradient investigation (narrowly scoped)
+
+The current surrogate is retained as the **baseline**, not replaced. The
+candidate was tested first in a small recurrent model and then in the complete
+task, with the forward substrate, task, seeds and information conditions
+unchanged.
+
+**The exact derivative assigned to the spike/reset operation.**
+
+Forward, in both modes and bit-identical:
+
+    u_{t+1} = beta*u_t + (1-beta)*I_t - THRESHOLD * s_t
+    s_t     = 1[u_t >= THRESHOLD] + (sigma(d_b) - stopgrad(sigma(d_b)))
+    d_b     = (u_t - THRESHOLD) / (THRESHOLD + |u_t - THRESHOLD|)
+
+| | d u_{t+1} / d u_t |
+|---|---|
+| **baseline** | `1 - THRESHOLD * sigma'(d_b)` - the reset is differentiated through the surrogate, and is contractive |
+| **candidate** (reset-detached) | `1` - the reset is a **constant** in the backward pass |
+
+The spike's surrogate is **not** abandoned: the spike still enters the loss
+through the readout drive `s_t @ W_out`, where its surrogate derivative
+applies. What changes is that the membrane's dependence on the input current
+no longer passes through the spike gate - the path the no-reset ablation
+showed to survive.
+
+**The five required checks.**
+
+| check | result |
+|---|---|
+| 1. the exact derivative | specified above, and implemented identically in the arm's forward |
+| 2. useful gradients across repeated firing and reset events | **PASS** - see below |
+| 3. the forward LIF behaviour unchanged | **PASS** - the forward signature (readout membrane, hidden spike sum and hash, readout-state hash) is **bit-identical** between baseline and candidate, in both the small model and the full task |
+| 4. gradients finite and stable across the full 900-step sequence | **PASS** - finite in every configuration measured |
+| 5. context-window gradients meaningfully larger, without unstable or misleading gradient paths | **PARTIAL** - the gradients are meaningfully larger and stable, but a short training run shows **no learning in either arm** |
+
+**The gradient measurements.** Full task, readout loss:
+
+| distance from response | baseline | candidate |
+|---:|---:|---:|
+| context window | 1.87e-23 | **7.96e-04** |
+| 100 | 4.29e-05 | 6.85e-05 |
+| 300 | 5.44e-07 | 3.58e-03 |
+| 400 | 1.86e-07 | 3.61e-03 |
+| 600 | 9.80e-16 | 2.31e-03 |
+| 899 | 9.08e-23 | **9.47e-04** |
+
+The candidate's temporal profile is essentially **flat**: the gradient no
+longer decays with distance from the response. The readout-independent
+(hidden-state) loss behaves the same way, with the context-window gradient
+rising from 1.23e-20 to 3.32e-05 and the d=899 gradient from 5.93e-20 to
+4.20e-05. In the small recurrent model the forward is likewise identical and
+the context gradient rises from 1.35e-01 to 6.59e+02.
+
+**Why check 5 is only partial.** With the candidate's larger gradients the
+training run diverged at lr = 1e-3, so two smaller rates were compared, 60
+steps each:
+
+| configuration | mean loss over the first 10 steps | over the last 10 | improved |
+|---|---:|---:|:--:|
+| baseline, lr 1e-5 | 0.6240 | 0.6231 | marginally |
+| candidate, lr 1e-5 | 0.6240 | 0.6235 | marginally |
+| baseline, lr 1e-4 | 0.6221 | 0.6403 | no |
+| candidate, lr 1e-4 | 0.6404 | 0.6315 | marginally |
+
+Chance is ln 2 = 0.693, so **neither arm demonstrates learning**: the loss
+stays near chance in every configuration. The candidate's gradient is
+transmitted correctly and stably, but a correctly transmitted gradient is not
+yet a learning one. Arm B therefore remains unqualified, and the seven-check
+gate's learning demonstration is still unsatisfied.
+
+**What follows.**
+
+- The candidate is **not** adopted yet: it satisfies checks 1-4 and only part
+  of check 5, and adopting it would change the learning rule before the arm
+  learns.
+- If adopted, it must be implemented **identically in arm C** and recorded as
+  part of both arms' learning-rule specifications, with the baseline retained
+  for comparison. The B-versus-C comparison must not acquire another
+  uncontrolled difference.
+- The remaining question is now specific: with a correctly transmitted
+  gradient, why does the task remain unlearned? That is a question about the
+  task's difficulty and the network's capacity, not about gradient transport.
