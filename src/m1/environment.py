@@ -178,9 +178,13 @@ class GridFetchEnv:
             pocket = (2, GRID_H - 2)
             self.resource_pos = pocket
             self.grid[pocket[1]][pocket[0]] = RESOURCE
+            sealed = {pocket, (1, pocket[1]), (3, pocket[1]), (pocket[0], pocket[1] - 1)}
             for neighbour in ((1, pocket[1]), (3, pocket[1]), (pocket[0], pocket[1] - 1)):
                 self.grid[neighbour[1]][neighbour[0]] = WALL
-            self.goal_pos = self._rng.choice([c for c in lower if c != pocket])
+            # The goal must not land on a sealing wall: placing it there would
+            # unseal the pocket and make the "impossible" task solvable (this
+            # actually happened for seed 2 before the fix).
+            self.goal_pos = self._rng.choice([c for c in lower if c not in sealed])
             self.grid[self.goal_pos[1]][self.goal_pos[0]] = GOAL
 
         self.grid[self.key_pos[1]][self.key_pos[0]] = KEY

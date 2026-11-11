@@ -182,6 +182,8 @@ class RealIcarusAssociativeMemory:
             "readout_hz": out.get("readout_hz"),
             "retrieved": out.get("retrieved"),
             "n_associations": len(out.get("associations", [])),
+            "weight_hash": out.get("weight_hash"),
+            "confidence": out.get("confidence"),
         }
 
 

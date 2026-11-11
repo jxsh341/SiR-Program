@@ -281,7 +281,11 @@ class Coordinator:
                 revision=self.state.replans,
             )
             if not plan.steps:
-                self._stopped_reason = "no_plan_found"
+                self._stopped_reason = self._classify_no_plan(goal, observation)
+                self.journal.append(
+                    "coordinator", "stop_and_report", reason=self._stopped_reason,
+                    goal=goal,
+                )
                 return Action("report_failure")
             self.state.current_plan = plan
             self.journal.append(
@@ -293,6 +297,42 @@ class Coordinator:
         if step is None:
             return None
         return Action(op=step.action["op"], params=step.action.get("params", {}))
+
+    def _classify_no_plan(self, goal: str, observation: Observation) -> str:
+        """A machine-verifiable reason for an empty plan.
+
+        The known map is never *less* permissive than the true world: hidden
+        obstacles only remove edges and the door state is passed explicitly.
+        So a waypoint with no path in the known map has no path in truth
+        either, and an empty plan for the current goal means that dependency
+        is genuinely unreachable — not merely undiscovered.
+        """
+        grid = self.env.known_grid()
+        planner = self.planner
+        pos = observation.position
+        door_open = observation.door_open
+        blocked = observation.known_blocked
+        if goal == "key":
+            if planner.path(grid, pos, self._key_position(), door_open, blocked) is None:
+                return "GOAL_UNREACHABLE:key_unreachable"
+        elif goal == "door":
+            approachable = any(
+                planner.path(grid, pos, c, door_open, blocked)
+                for c in planner.door_approach_cells(self._door_position())
+            )
+            if not approachable:
+                if "key" in observation.inventory:
+                    return "GOAL_UNREACHABLE:door_unreachable"
+                return "GOAL_UNREACHABLE:no_key_for_door"
+        elif goal == "resource":
+            if self.resource_position is None:
+                return "GOAL_UNREACHABLE:resource_unknown"
+            if planner.path(grid, pos, self.resource_position, door_open, blocked) is None:
+                return "GOAL_UNREACHABLE:resource_unreachable"
+        elif goal == "deliver":
+            if planner.path(grid, pos, self._goal_position(), door_open, blocked) is None:
+                return "GOAL_UNREACHABLE:goal_unreachable"
+        return "no_plan_found"
 
     def _plan_stale(self, goal: str, observation: Observation) -> bool:
         """A plan is stale when the dependency it was built for has changed."""

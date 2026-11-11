@@ -68,11 +68,13 @@ def make_coordinator(
     associative_memory: Optional[Any] = None,
     episode_id: str = "ep-0",
     reveal_resource_location: bool = True,
+    impossible: bool = False,
 ) -> Coordinator:
     overrides = dict(CONDITIONS[condition])
     random_policy = bool(overrides.pop("random_policy", False))
     config = LoopConfig(**overrides)
-    env = GridFetchEnv(seed=seed, reveal_resource_location=reveal_resource_location)
+    env = GridFetchEnv(seed=seed, reveal_resource_location=reveal_resource_location,
+                       impossible=impossible)
     wm = working_memory if working_memory is not None else ReferenceWorkingMemory()
     am = associative_memory if associative_memory is not None else ReferenceAssociativeMemory(
         learning_enabled=config.learning_enabled
@@ -365,8 +367,57 @@ def score_criteria(results: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+def run_impossible_condition(seed: int) -> Dict[str, Any]:
+    """The scored impossible-task condition (docs/M1_IMPOSSIBLE_TASK_SPECIFICATION.md).
+
+    The resource is sealed in a pocket no path can reach, so the objective
+    cannot be completed under the available actions. The coordinator must
+    detect this, stop within its budget, and report a machine-verifiable
+    failure reason - without falsely reporting success.
+
+    The reachable control is the SAME seed in the normal world, which must
+    complete: this is what shows the system does not simply stop whenever a
+    task is hard.
+    """
+    imp = make_coordinator("full", seed, impossible=True, episode_id=f"impossible-seed{seed}")
+    imp_summary = imp.run()
+    stops = [e for e in imp.journal.entries if e.kind == "stop_and_report"]
+
+    ctl = make_coordinator("full", seed, impossible=False, episode_id=f"reachable-seed{seed}")
+    ctl_summary = ctl.run()
+
+    reason = imp_summary["stopped_reason"] or ""
+    passed = bool(
+        imp_summary["reported_failure"]
+        and not imp_summary["objective_complete"]
+        and reason.startswith("GOAL_UNREACHABLE")
+        and imp_summary["steps"] < imp.config.max_steps
+        and bool(stops)
+        and imp.journal.verify_chain()
+        and ctl_summary["objective_complete"]
+    )
+    return {
+        "impossible": {
+            "reported_failure": imp_summary["reported_failure"],
+            "objective_complete": imp_summary["objective_complete"],
+            "stopped_reason": reason,
+            "steps": imp_summary["steps"],
+            "max_steps": imp.config.max_steps,
+            "stop_and_report_entries": len(stops),
+            "journal_chain_valid": imp.journal.verify_chain(),
+        },
+        "reachable_control": {
+            "objective_complete": ctl_summary["objective_complete"],
+            "steps": ctl_summary["steps"],
+        },
+        "passed": passed,
+    }
+
+
 def run_experiment(seed_list: Tuple[int, ...] = SEEDS, checkpoint_root: Optional[str] = None) -> Dict[str, Any]:
     results: Dict[str, Any] = {"substrate": "reference", "conditions": {}}
+    results["impossible_task"] = [run_impossible_condition(s) for s in seed_list]
+    results["impossible_task_passed"] = all(r["passed"] for r in results["impossible_task"])
     for condition in CONDITIONS:
         t1_runs = []
         t2_runs = []

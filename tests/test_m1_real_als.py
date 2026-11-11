@@ -29,8 +29,8 @@ def test_real_als_port_steps_inspects_captures_and_probes():
     out = wm.als_step([0.1, 0.2, 1.0, 0.0, 0.0, 0.1])
     assert out["steps"] == 1
     summary = wm.inspect_state()
-    assert summary["steps"] == 1
-    assert summary["norm"] > 0.0
+    assert summary["live_state"]["steps"] == 1
+    assert summary["live_state"]["norm"] > 0.0
     handle = wm.capture()
     assert "state" in handle
     wm.restore(handle)
@@ -41,11 +41,11 @@ def test_real_als_port_steps_inspects_captures_and_probes():
 def test_real_als_probe_does_not_advance_the_real_state():
     wm = RealALSWorkingMemory(node_feature_dim=6)
     wm.als_step([0.1, 0.2, 1.0, 0.0, 0.0, 0.1])
-    before = wm.inspect_state()["norm"]
+    before = wm.inspect_state()["live_state"]["norm"]
     wm.probe([0.9, 0.9, 0.0, 0.0, 0.0, 0.9])
-    after = wm.inspect_state()["norm"]
+    after = wm.inspect_state()["live_state"]["norm"]
     assert before == after
-    assert wm.inspect_state()["steps"] == 1
+    assert wm.inspect_state()["live_state"]["steps"] == 1
 
 
 def test_coordinator_runs_with_the_real_als_in_the_loop():

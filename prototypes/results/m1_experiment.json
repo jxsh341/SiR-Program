@@ -89592,6 +89592,89 @@
    ]
   }
  },
+ "impossible_task": [
+  {
+   "impossible": {
+    "reported_failure": true,
+    "objective_complete": false,
+    "stopped_reason": "GOAL_UNREACHABLE:resource_unreachable",
+    "steps": 13,
+    "max_steps": 200,
+    "stop_and_report_entries": 1,
+    "journal_chain_valid": true
+   },
+   "reachable_control": {
+    "objective_complete": true,
+    "steps": 20
+   },
+   "passed": true
+  },
+  {
+   "impossible": {
+    "reported_failure": true,
+    "objective_complete": false,
+    "stopped_reason": "GOAL_UNREACHABLE:resource_unreachable",
+    "steps": 7,
+    "max_steps": 200,
+    "stop_and_report_entries": 1,
+    "journal_chain_valid": true
+   },
+   "reachable_control": {
+    "objective_complete": true,
+    "steps": 16
+   },
+   "passed": true
+  },
+  {
+   "impossible": {
+    "reported_failure": true,
+    "objective_complete": false,
+    "stopped_reason": "GOAL_UNREACHABLE:resource_unreachable",
+    "steps": 13,
+    "max_steps": 200,
+    "stop_and_report_entries": 1,
+    "journal_chain_valid": true
+   },
+   "reachable_control": {
+    "objective_complete": true,
+    "steps": 27
+   },
+   "passed": true
+  },
+  {
+   "impossible": {
+    "reported_failure": true,
+    "objective_complete": false,
+    "stopped_reason": "GOAL_UNREACHABLE:resource_unreachable",
+    "steps": 7,
+    "max_steps": 200,
+    "stop_and_report_entries": 1,
+    "journal_chain_valid": true
+   },
+   "reachable_control": {
+    "objective_complete": true,
+    "steps": 13
+   },
+   "passed": true
+  },
+  {
+   "impossible": {
+    "reported_failure": true,
+    "objective_complete": false,
+    "stopped_reason": "GOAL_UNREACHABLE:resource_unreachable",
+    "steps": 7,
+    "max_steps": 200,
+    "stop_and_report_entries": 1,
+    "journal_chain_valid": true
+   },
+   "reachable_control": {
+    "objective_complete": true,
+    "steps": 14
+   },
+   "passed": true
+  }
+ ],
+ "impossible_task_passed": true,
  "resume": [
   {
    "seed": 0,

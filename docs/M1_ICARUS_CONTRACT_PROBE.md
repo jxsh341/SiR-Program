@@ -91,7 +91,40 @@ characterized operating point rather than broadened.
 
 ## 5. Results
 
-*(appended after the run — see §7 for the machine-readable artefact)*
+**Run:** `python -m src.m1.real_probe` in Icarus's own venv
+(`C:/Users/user/fly-cognition/.venv`, numpy 1.26.4), after the preregistration
+commit `7d4541b`. n = 1 repetition, elapsed 274.8 s.
+Artefacts: `prototypes/results/m1_real_icarus_probe.json`,
+`prototypes/results/m1_real_icarus_probe.log`.
+
+| measurement | value |
+|---|---|
+| pre-acquisition cue-only readout | **0.0 Hz** |
+| acquisition | `assoc_43313db60de5`, footprint sha256 registered, **25 edges**, weight hash changed |
+| post-acquisition cue-only readout | **83.0 Hz**, `retrieved=True` (threshold 41.5 Hz) |
+| 5 blank (no-port) trials | weight hash **unchanged**; readout still **83.0 Hz**, `retrieved=True` |
+| stability guard | never fired |
+
+| criterion | met |
+|---|---|
+| 1 acquisition | yes (id + footprint + n_edges=25 + weight hash moved) |
+| 2 stability | yes |
+| 3 cue-only retrieval | yes (83.0 ≥ 41.5 Hz, no drive stimulus) |
+| 4 behavioural change | yes (83.0 > 0.0) |
+| 5 retention | yes (retrieval held at 83.0 Hz; weights unchanged across the blank trials) |
+
+**VERDICT: PASS** — n = 1.
+
+**What this establishes (bounded):** the delivered v1.1.0 contract works
+end-to-end on the real substrate for the characterized cue — acquire registers
+a 25-edge footprint, cue-only presentation drives the frozen MN9_L readout from
+0.0 to 83.0 Hz (2× the 41.5 Hz threshold), and the association survives five
+intervening no-stimulus trials with the weight matrix bit-identical.
+
+**What this does NOT establish:** integrated M1 memory; learnability of
+arbitrary task symbols as cues; retention beyond the 5 blank trials; any ALS
+contribution; any multi-repetition rate claim (n = 1, and the n = 8 protocol in
+§6 is proposed for review, not executed).
 
 ## 6. Proposed multi-repetition protocol — FOR REVIEW, NOT EXECUTED
 

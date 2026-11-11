@@ -28,9 +28,10 @@ touched. **M1 is not achieved, and nothing here claims it is.**
 | `experiment.py` | the 7-condition matrix and the preregistered criterion scoring | experiment spec |
 | `real_probe.py` | the real-substrate contract probe (separately labelled) | — |
 
-Tests: `tests/test_m1_scaffold.py` (21 contract tests), `tests/test_m1_real_als.py` (3),
-`tests/test_m1_real_icarus.py` (2, opt-in), `tests/test_m1_cross_process_resume.py` (1).
-**Full suite: 166 passed, 2 skipped** (the real-substrate tests skip unless
+Tests: `tests/test_m1_scaffold.py` (21), `tests/test_m1_real_als.py` (3),
+`tests/test_m1_als_inspection.py` (5), `tests/test_m1_real_icarus.py` (2, opt-in),
+`tests/test_m1_cross_process_resume.py` (1), `tests/test_m1_impossible_task.py` (11).
+**Full suite: 182 passed, 2 skipped** (the real-Icarus tests skip unless
 `M1_REAL_TESTS=1`; the pre-existing suite was 141).
 
 ## 2. What the reference-substrate run shows — and what it does NOT
@@ -82,12 +83,12 @@ It establishes **nothing** about ALS or Icarus competence.
 
 | item | status |
 |---|---|
-| **Real-substrate condition matrix** (the five criteria on the real ALS + real Icarus) | **NOT DONE.** The task-level mapping from a grid location to a neural cue population is unproven (WP2 P1 NEGATIVE-ACQUISITION; reversal NEGATIVE). This is a research question, not a wiring detail. |
-| **Real Icarus contract probe** | `src/m1/real_probe.py` — acquire → present_cue → behavioural change on the real substrate, judged by the substrate's own frozen MN9_L threshold (41.5 Hz). First attempt failed honestly: driving the whole sugar population as the cue tripped Icarus's own stability guard (163,356 spikes > 150,000). The probe now drives the characterized cue population (GNG521 = 2 bodies) with the sugar drive (17 bodies). |
-| **Real ALS port inside the loop** | **DONE.** `src/m1/real_als.py` wraps the real `GraphTemporalModel` (through the existing `src/integration/als_real.py` shim) behind the M1 `WorkingMemoryPort`: step / inspect / capture / restore / probe. A full episode runs with the real ALS in the loop (`tests/test_m1_real_als.py`), and the ALS state is explicitly **not** authoritative for progress. |
-| **Cross-process resume** | **DONE.** `src/m1/resume_worker.py` restores a checkpoint in a genuinely separate process; `tests/test_m1_cross_process_resume.py` asserts the resumed trajectory and final world hash are identical to the uninterrupted twin's, with the objective retained, the journal chain valid, and no repeated completed action. The scenario rules live in `src/m1/scenario.py` so both processes apply exactly the same protocol — otherwise the comparison would test two different protocols. |
-| **The impossible-task / stop-and-report condition** | the environment supports it and the coordinator reports failure within its budget; it is not yet a scored condition in the matrix. |
-| **Real-substrate T2 with a learned location cue** | blocked on the location→cue mapping above |
+| **Real-substrate condition matrix** (the five criteria on the real ALS + real Icarus) | **NOT DONE — blocked on REQ-ICA-M1-1** (the task-level mapping from a grid location to a neural cue population is unproven: WP2 P1 NEGATIVE-ACQUISITION, reversal NEGATIVE). Plan: `docs/M1_REAL_SUBSTRATE_QUALIFICATION_PLAN.md` |
+| **Real Icarus contract probe** | **DONE — PASS, n=1** (preregistered commit `7d4541b`): acquire → 25-edge footprint → cue-only readout 0.0 → 83.0 Hz vs the frozen 41.5 Hz threshold; retained across 5 blank trials with the weight hash unchanged; guard never fired. Bounded component capability only. n=8 protocol proposed for review, NOT executed. `docs/M1_ICARUS_CONTRACT_PROBE.md` |
+| **Real ALS port inside the loop** | **DONE** — `src/m1/real_als.py`, full episode with the real ALS, `authoritative_for_progress=False`. **Inspection now uses the delivered `inspection.SystemHandle`** (summary/probe/inspect_state), tested read-only (param hash unchanged; identical subsequent behaviour). Live-session inspection is a documented blocker (REQ-ALS-M1-1). `docs/M1_ALS_INSPECTION_INTEGRATION.md` |
+| **Cross-process resume** | **DONE** — separate process, trajectory + final hash identical to the twin. Coordinator/environment continuity only; no neural-state recovery claimed. |
+| **Impossible-task / stop-and-report** | **DONE as a scored condition** — all 5 seeds: `GOAL_UNREACHABLE:resource_unreachable`, no false success, bounded stop, valid journal, same-seed reachable control completes. `docs/M1_IMPOSSIBLE_TASK_SPECIFICATION.md` |
+| **Real-substrate T2 with a learned location cue** | blocked on REQ-ICA-M1-1 |
 
 ## 5. The honest bottom line
 

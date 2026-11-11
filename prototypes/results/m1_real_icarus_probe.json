@@ -1,0 +1,215 @@
+{
+ "protocol": "docs/M1_ICARUS_CONTRACT_PROBE.md",
+ "preregistration_commit": "7d4541b",
+ "substrate": "real-icarus",
+ "api": "fly/api.py v1.1.0",
+ "snapshot": "run-007",
+ "configuration": {
+  "cue": "cue",
+  "cue_body_ids": [
+   15957,
+   16327
+  ],
+  "drive": "sugar",
+  "drive_body_ids": [
+   163597,
+   183084,
+   187492,
+   209155,
+   557646,
+   213650853,
+   72059,
+   92440,
+   101087,
+   120303,
+   140015,
+   142827,
+   202888,
+   215556,
+   516217,
+   942168,
+   957530
+  ],
+  "n_trials": 20,
+  "seed_base": 3300000,
+  "trial_seeds": [
+   3300000,
+   3300001,
+   3300002,
+   3300003,
+   3300004,
+   3300005,
+   3300006,
+   3300007,
+   3300008,
+   3300009,
+   3300010,
+   3300011,
+   3300012,
+   3300013,
+   3300014,
+   3300015,
+   3300016,
+   3300017,
+   3300018,
+   3300019
+  ],
+  "duration_ms": 1000.0,
+  "blank_trial_seeds": [
+   3400000,
+   3400001,
+   3400002,
+   3400003,
+   3400004
+  ],
+  "readout_body_id": 10331,
+  "retrieval_threshold_hz": 41.5,
+  "guard_max_spikes_per_trial": 150000
+ },
+ "criteria": {
+  "1_acquisition": {
+   "met": true,
+   "n_edges": 25,
+   "id": "assoc_43313db60de5",
+   "footprint_sha256": "43313db60de5c3faad5ed932a5c0fe31649a21628fbfbf7444a230acdf9f2589",
+   "weight_hash_after_acquire": "ecf691f2f90321bb",
+   "weight_hash_before_acquire": "384406e9278ae0c0",
+   "weights_changed": true
+  },
+  "2_stability": {
+   "met": true,
+   "detail": "no guard fired"
+  },
+  "3_cue_only_retrieval": {
+   "met": true,
+   "readout_hz": 83.0,
+   "threshold_hz": 41.5
+  },
+  "4_behavioural_change": {
+   "met": true,
+   "pre_hz": 0.0,
+   "post_hz": 83.0
+  },
+  "5_retention": {
+   "met": true,
+   "retained_readout_hz": 83.0,
+   "weight_hash_before_blanks": "ecf691f2f90321bb",
+   "weight_hash_after_blanks": "ecf691f2f90321bb",
+   "weights_unchanged": true,
+   "retrieval_held": true
+  }
+ },
+ "measurements": {
+  "pre_probe": {
+   "cue": "cue",
+   "readout_hz": 0.0,
+   "retrieved": false,
+   "n_associations": 0,
+   "weight_hash": "384406e9278ae0c0",
+   "confidence": 0.0
+  },
+  "acquire": {
+   "schema_version": 1,
+   "id": "assoc_43313db60de5",
+   "cue": [
+    15957,
+    16327
+   ],
+   "footprint_sha256": "43313db60de5c3faad5ed932a5c0fe31649a21628fbfbf7444a230acdf9f2589",
+   "n_edges": 25,
+   "weight_hash": "ecf691f2f90321bb",
+   "trial_index": 21
+  },
+  "post_probe": {
+   "cue": "cue",
+   "readout_hz": 83.0,
+   "retrieved": true,
+   "n_associations": 1,
+   "weight_hash": "ecf691f2f90321bb",
+   "confidence": 1.0
+  },
+  "retrieval": {
+   "cue": "cue",
+   "associations": [
+    {
+     "id": "assoc_43313db60de5",
+     "value": [
+      "p",
+      "r",
+      "o",
+      "b",
+      "e"
+     ],
+     "footprint_sha256": null
+    }
+   ],
+   "confidence": 1.0,
+   "source": "real-icarus-v1.1.0"
+  },
+  "blank_trials": [
+   {
+    "seed": 3400000,
+    "n_spikes": 0,
+    "weight_hash": "ecf691f2f90321bb"
+   },
+   {
+    "seed": 3400001,
+    "n_spikes": 0,
+    "weight_hash": "ecf691f2f90321bb"
+   },
+   {
+    "seed": 3400002,
+    "n_spikes": 0,
+    "weight_hash": "ecf691f2f90321bb"
+   },
+   {
+    "seed": 3400003,
+    "n_spikes": 0,
+    "weight_hash": "ecf691f2f90321bb"
+   },
+   {
+    "seed": 3400004,
+    "n_spikes": 0,
+    "weight_hash": "ecf691f2f90321bb"
+   }
+  ],
+  "post_blank_probe": {
+   "cue": "cue",
+   "readout_hz": 83.0,
+   "retrieved": true,
+   "n_associations": 1,
+   "weight_hash": "ecf691f2f90321bb",
+   "confidence": 1.0
+  },
+  "post_blank_retrieval": {
+   "cue": "cue",
+   "associations": [
+    {
+     "id": "assoc_43313db60de5",
+     "value": [
+      "p",
+      "r",
+      "o",
+      "b",
+      "e"
+     ],
+     "footprint_sha256": null
+    }
+   ],
+   "confidence": 1.0,
+   "source": "real-icarus-v1.1.0"
+  }
+ },
+ "failures": [],
+ "verdict": "PASS",
+ "failure_class": null,
+ "n_repetitions": 1,
+ "scope_note": "n=1 repetition. The multi-repetition protocol is PROPOSED FOR REVIEW in docs/M1_ICARUS_CONTRACT_PROBE.md section 6 and was NOT executed: no preregistered sample size existed for this probe.",
+ "non_claims": [
+  "does not establish integrated M1 memory",
+  "does not establish that arbitrary task content can be encoded as a neural cue",
+  "does not establish retention beyond the 5 blank trials measured",
+  "does not establish any ALS contribution"
+ ],
+ "elapsed_s": 274.8
+}
