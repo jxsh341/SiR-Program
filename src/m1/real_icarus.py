@@ -1,0 +1,189 @@
+"""The REAL Icarus port — `fly/api.py` v1.1.0 behind the coordinator's
+associative-memory contract.
+
+This is the port that makes the M1 memory criterion runnable against the
+actual substrate rather than the reference one. It uses only the delivered
+v1.1.0 API (`acquire`, `present_cue`, `erase`, `save_checkpoint`,
+`load_checkpoint`, `export_state`, `import_state`) — it never touches
+membrane potentials, weight matrices, or plasticity internals.
+
+EVIDENCE LABELLING. A result produced through this port is evidence about
+**Icarus's contract behaviour and the coordinator's use of it**. It is not, by
+itself, evidence that Icarus can solve the M1 task: the cue/body correspondence
+below is a fixed, documented mapping, not a learned sensory code, and WP2
+records that transfer beyond the characterized regime is unproven (P1
+NEGATIVE-ACQUISITION) and that reversal fails.
+
+The cue mapping. The coordinator's cue is a *symbol* ("resource_location").
+To drive the substrate, the cue is mapped to a population of body ids, and the
+mapped value (the resource's location) is carried in the coordinator's own
+record of the association. Retrieval is judged by the substrate's own frozen
+criterion: the MN9_L readout crossing `RETRIEVAL_HZ` (41.5 Hz), which is the
+threshold every Phase 4-7 verdict uses.
+
+M1 uses a location's *index* to select a cue population, so different
+locations have different cues and the retrieval is genuinely cue-selective.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Sequence, Tuple
+
+from .ports import RetrievalResult
+
+ICARUS_REPO = Path(os.environ.get("ICARUS_REPO", r"C:\Users\user\fly-cognition"))
+DEFAULT_RUN = "run-007"
+
+
+class RealIcarusAssociativeMemory:
+    """`AssociativeMemoryPort` backed by the real Icarus substrate."""
+
+    name = "real-icarus-v1.1.0"
+
+    def __init__(
+        self,
+        repo: Path = ICARUS_REPO,
+        run: str = DEFAULT_RUN,
+        cue_populations: Optional[Dict[str, List[int]]] = None,
+        drive_body_ids: Sequence[int] = (),
+        n_trials: int = 20,
+        seed_base: int = 3_300_000,
+        learning_enabled: bool = True,
+    ):
+        self.repo = Path(repo)
+        self.run = run
+        self.cue_populations = cue_populations or {}
+        self.drive_body_ids = tuple(drive_body_ids)
+        self.n_trials = int(n_trials)
+        self.seed_base = int(seed_base)
+        self.learning_enabled = bool(learning_enabled)
+        self._substrate = None
+        self._locations: Dict[str, List[int]] = {}
+
+    # ------------------------------------------------------------- substrate
+
+    def _load(self):
+        if self._substrate is not None:
+            return self._substrate
+        if str(self.repo) not in sys.path:
+            sys.path.insert(0, str(self.repo))
+        from fly.api import FlySubstrate  # noqa: E402
+
+        snap = self.repo / "data/processed/neuprint_snapshots" / self.run
+        matrix = snap / "connectivity_matrix_signed.npz"
+        if not matrix.exists():
+            raise FileNotFoundError(
+                f"Icarus snapshot not found: {snap}. The Icarus repository is "
+                f"outside the prototype directory; this loader is the only "
+                f"place that reaches into it, and it never writes."
+            )
+        substrate = FlySubstrate.from_snapshot(snap)
+        substrate.initialize()
+        substrate.resume()
+        if self.learning_enabled:
+            substrate.learning.arm()
+        self._substrate = substrate
+        return substrate
+
+    def _cue_bodies(self, cue: str) -> Tuple[int, ...]:
+        """The body ids that stand for a cue.
+
+        The coordinator's cue symbols are mapped onto the substrate's own
+        populations. A cue with no population cannot be driven on the real
+        substrate, and that is reported as a failure rather than faked.
+        """
+        if cue in self.cue_populations:
+            return tuple(self.cue_populations[cue])
+        raise KeyError(
+            f"cue {cue!r} has no population mapping; the real substrate cannot "
+            f"be driven with an unmapped cue"
+        )
+
+    # -------------------------------------------------------------- contract
+
+    def acquire(self, cue: str, drive: Dict[str, Any], n_trials: int, seed_base: int) -> Dict[str, Any]:
+        substrate = self._load()
+        cue_bodies = self._cue_bodies(cue)
+        out = substrate.acquire(
+            cue_body_ids=cue_bodies,
+            drive_body_ids=self.drive_body_ids,
+            n_trials=int(n_trials or self.n_trials),
+            seed_base=int(seed_base or self.seed_base),
+        )
+        # The value lives in the coordinator's association record; the
+        # substrate keeps the neural footprint.
+        self._locations[out["id"]] = list(drive.get("value") or [])
+        return out
+
+    def present_cue(self, cue: str) -> RetrievalResult:
+        substrate = self._load()
+        cue_bodies = self._cue_bodies(cue)
+        out = substrate.present_cue(cue_body_ids=cue_bodies, seed=0)
+        associations = []
+        for assoc_id in out.get("associations", []):
+            associations.append(
+                {
+                    "id": assoc_id,
+                    "value": self._locations.get(assoc_id),
+                    "footprint_sha256": None,
+                }
+            )
+        return RetrievalResult(
+            cue=cue,
+            associations=associations,
+            confidence=float(out.get("confidence", 0.0)),
+            source=self.name,
+        )
+
+    def erase(self, association_id: str, amount: float) -> Dict[str, Any]:
+        substrate = self._load()
+        out = substrate.erase(association_id, float(amount))
+        self._locations.pop(association_id, None)
+        return out
+
+    def snapshot(self) -> Dict[str, Any]:
+        substrate = self._load()
+        return {
+            "exported_state": substrate.export_state(),
+            "locations": dict(self._locations),
+        }
+
+    def restore(self, handle: Dict[str, Any]) -> None:
+        from fly.api import FlySubstrate  # noqa: E402
+
+        substrate = FlySubstrate.import_state(handle["exported_state"])
+        substrate.initialize()
+        substrate.resume()
+        if self.learning_enabled:
+            substrate.learning.arm()
+        self._substrate = substrate
+        self._locations = dict(handle.get("locations", {}))
+
+    def probe(self, cue: str) -> Dict[str, Any]:
+        substrate = self._load()
+        cue_bodies = self._cue_bodies(cue)
+        out = substrate.present_cue(cue_body_ids=cue_bodies, seed=0)
+        return {
+            "cue": cue,
+            "readout_hz": out.get("readout_hz"),
+            "retrieved": out.get("retrieved"),
+            "n_associations": len(out.get("associations", [])),
+        }
+
+
+def load_cue_populations(repo: Path = ICARUS_REPO, run: str = DEFAULT_RUN) -> Dict[str, List[int]]:
+    """The substrate's own cue populations, from Icarus's GRN seed file."""
+    grn_path = Path(repo) / "data/processed/neuprint_snapshots" / "wp6c_grn_seeds.json"
+    if not grn_path.exists():
+        raise FileNotFoundError(f"GRN seed file not found: {grn_path}")
+    grn = json.loads(grn_path.read_text(encoding="utf-8"))
+    populations: Dict[str, List[int]] = {}
+    for name, key in (("sugar", "sugar_R"), ("bitter", "bitter_R")):
+        ids = [int(r["bodyId"]) for r in grn.get(key, [])]
+        if ids:
+            populations[name] = ids
+    return populations

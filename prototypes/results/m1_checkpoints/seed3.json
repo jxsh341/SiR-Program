@@ -1,0 +1,1018 @@
+{
+ "associative_memory": {
+  "associations": {},
+  "counter": 0
+ },
+ "cognitive_state": {
+  "active_objective": {
+   "acquire_key": {
+    "at": [
+     4,
+     1
+    ],
+    "id": "key"
+   },
+   "acquire_resource": {
+    "at": [
+     3,
+     5
+    ],
+    "id": "resource"
+   },
+   "deliver": {
+    "item": "resource",
+    "to": [
+     2,
+     5
+    ]
+   },
+   "kind": "resource_acquisition",
+   "open_door": {
+    "at": [
+     4,
+     3
+    ],
+    "id": "door",
+    "key": "key"
+   }
+  },
+  "beliefs": [
+   {
+    "current_goal": "key",
+    "step": 0
+   },
+   {
+    "known_blocked": [],
+    "step": 1
+   },
+   {
+    "current_goal": "key",
+    "step": 1
+   },
+   {
+    "known_blocked": [],
+    "step": 2
+   },
+   {
+    "current_goal": "key",
+    "step": 2
+   },
+   {
+    "known_blocked": [],
+    "step": 3
+   },
+   {
+    "current_goal": "key",
+    "step": 3
+   },
+   {
+    "known_blocked": [],
+    "step": 4
+   },
+   {
+    "current_goal": "door",
+    "step": 4
+   },
+   {
+    "known_blocked": [],
+    "step": 5
+   },
+   {
+    "current_goal": "door",
+    "step": 5
+   }
+  ],
+  "completion_criteria": [
+   "resource delivered to the goal"
+  ],
+  "conflicts": [],
+  "current_observation": {
+   "door_open": false,
+   "inventory": [
+    "key"
+   ],
+   "known_blocked": [],
+   "message": "",
+   "objective": {
+    "acquire_key": {
+     "at": [
+      4,
+      1
+     ],
+     "id": "key"
+    },
+    "acquire_resource": {
+     "at": [
+      3,
+      5
+     ],
+     "id": "resource"
+    },
+    "deliver": {
+     "item": "resource",
+     "to": [
+      2,
+      5
+     ]
+    },
+    "kind": "resource_acquisition",
+    "open_door": {
+     "at": [
+      4,
+      3
+     ],
+     "id": "door",
+     "key": "key"
+    }
+   },
+   "position": [
+    4,
+    2
+   ],
+   "step": 5
+  },
+  "current_plan": {
+   "plan_id": "p002",
+   "revision": 0,
+   "steps": [
+    {
+     "action": {
+      "op": "move_south",
+      "params": {}
+     },
+     "effects": [
+      "moved"
+     ],
+     "preconditions": [],
+     "status": "done",
+     "step_id": "s00"
+    },
+    {
+     "action": {
+      "op": "use_key",
+      "params": {}
+     },
+     "effects": [
+      "door open"
+     ],
+     "preconditions": [
+      "adjacent to door",
+      "key held"
+     ],
+     "status": "done",
+     "step_id": "s01"
+    }
+   ]
+  },
+  "episode_id": "resume-seed3",
+  "execution_results": [
+   {
+    "action": {
+     "op": "move_east",
+     "params": {}
+    },
+    "ok": true,
+    "step": 1
+   },
+   {
+    "action": {
+     "op": "move_east",
+     "params": {}
+    },
+    "ok": true,
+    "step": 2
+   },
+   {
+    "action": {
+     "op": "move_east",
+     "params": {}
+    },
+    "ok": true,
+    "step": 3
+   },
+   {
+    "action": {
+     "op": "pick",
+     "params": {}
+    },
+    "ok": true,
+    "step": 4
+   },
+   {
+    "action": {
+     "op": "move_south",
+     "params": {}
+    },
+    "ok": true,
+    "step": 5
+   },
+   {
+    "action": {
+     "op": "use_key",
+     "params": {}
+    },
+    "ok": true,
+    "step": 6
+   }
+  ],
+  "failures": 0,
+  "learned_associations_ref": [],
+  "progress": {
+   "completed_steps": 6,
+   "objective_met": false
+  },
+  "recovery": {},
+  "replans": 0,
+  "retrieved_memories": [
+   {
+    "associations": [],
+    "confidence": 0.0,
+    "cue": "resource_location",
+    "source": "reference-associative-memory"
+   }
+  ],
+  "schema_version": "cognitive_state.v1",
+  "step": 5,
+  "uncertainty": [],
+  "unresolved_problems": [],
+  "working_memory": {
+   "als_state_ref": "opaque-handle",
+   "authoritative_for_progress": false,
+   "inspect": {
+    "dim": 16,
+    "norm": 0.5013305691486917,
+    "state": [
+     0.311072,
+     0.15630933333333336,
+     0.36000000000000004,
+     0.0,
+     0.0,
+     0.023107200000000005,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "steps": 6
+   }
+  }
+ },
+ "config": {
+  "als_enabled": true,
+  "icarus_enabled": true,
+  "learning_enabled": true,
+  "max_failures": 3,
+  "max_replans": 3,
+  "max_steps": 200,
+  "memory_enabled": true,
+  "planning_enabled": true,
+  "resource_cue": "resource_location"
+ },
+ "content_hash": "9741814c8cee39b3df3a8df8935401462245c4a8d92e7dbb8abfbe8ed97cbcfa",
+ "counters": {
+  "consecutive_failures": 0,
+  "plan_counter": 2,
+  "stopped_reason": null
+ },
+ "env": {
+  "events": [
+   {
+    "kind": "reset",
+    "seed": 3,
+    "step": 0
+   },
+   {
+    "kind": "move",
+    "op": "move_east",
+    "step": 1,
+    "to": [
+     2,
+     1
+    ]
+   },
+   {
+    "kind": "move",
+    "op": "move_east",
+    "step": 2,
+    "to": [
+     3,
+     1
+    ]
+   },
+   {
+    "kind": "move",
+    "op": "move_east",
+    "step": 3,
+    "to": [
+     4,
+     1
+    ]
+   },
+   {
+    "item": "key",
+    "kind": "pick",
+    "position": [
+     4,
+     1
+    ],
+    "step": 4
+   },
+   {
+    "kind": "move",
+    "op": "move_south",
+    "step": 5,
+    "to": [
+     4,
+     2
+    ]
+   },
+   {
+    "at": [
+     4,
+     3
+    ],
+    "kind": "use_key",
+    "step": 6
+   }
+  ],
+  "ground_truth": {
+   "agent": [
+    4,
+    2
+   ],
+   "door_open": true,
+   "goal_pos": [
+    2,
+    5
+   ],
+   "grid": [
+    "#########",
+    "#.......#",
+    "#.......#",
+    "####.####",
+    "#.......#",
+    "#.GR....#",
+    "#########"
+   ],
+   "impossible": false,
+   "inventory": [],
+   "key_pos": [
+    4,
+    1
+   ],
+   "last_pick_item": "key",
+   "objective_complete": false,
+   "obstacle_cells": [],
+   "reported_failure": false,
+   "resource_pos": [
+    3,
+    5
+   ],
+   "reveal_resource_location": true,
+   "seed": 3,
+   "start": [
+    1,
+    1
+   ],
+   "step": 6
+  },
+  "known_blocked": []
+ },
+ "journal": [
+  {
+   "actor": "coordinator",
+   "hash": "bbb4081536d73ae096f85d5893328c40bb5fc07cee163de3d822ef022c1d7d6c",
+   "kind": "perception",
+   "payload": {
+    "observation": {
+     "door_open": false,
+     "inventory": [],
+     "known_blocked": [],
+     "message": "",
+     "objective": {
+      "acquire_key": {
+       "at": [
+        4,
+        1
+       ],
+       "id": "key"
+      },
+      "acquire_resource": {
+       "at": [
+        3,
+        5
+       ],
+       "id": "resource"
+      },
+      "deliver": {
+       "item": "resource",
+       "to": [
+        2,
+        5
+       ]
+      },
+      "kind": "resource_acquisition",
+      "open_door": {
+       "at": [
+        4,
+        3
+       ],
+       "id": "door",
+       "key": "key"
+      }
+     },
+     "position": [
+      1,
+      1
+     ],
+     "step": 0
+    }
+   },
+   "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+   "seq": 0
+  },
+  {
+   "actor": "coordinator",
+   "hash": "30fa10d2906e0e2e25023e6e46539d44ed86307d36a6072435202fd89d229003",
+   "kind": "retrieval",
+   "payload": {
+    "confidence": 0.0,
+    "cue": "resource_location",
+    "n_associations": 0
+   },
+   "prev_hash": "bbb4081536d73ae096f85d5893328c40bb5fc07cee163de3d822ef022c1d7d6c",
+   "seq": 1
+  },
+  {
+   "actor": "coordinator",
+   "hash": "ba6ac8eeed2f22ed851e96ec98fe85c8ac5219e084c8a757a934f87d33f37f86",
+   "kind": "plan",
+   "payload": {
+    "goal": "key",
+    "n_steps": 4,
+    "plan_id": "p001",
+    "revision": 0
+   },
+   "prev_hash": "30fa10d2906e0e2e25023e6e46539d44ed86307d36a6072435202fd89d229003",
+   "seq": 2
+  },
+  {
+   "actor": "coordinator",
+   "hash": "c25a4d2f643328eed41cde4425f5a2590f33c3b1e4acd54501d66ecbf4009a25",
+   "kind": "action_result",
+   "payload": {
+    "action": {
+     "op": "move_east",
+     "params": {}
+    },
+    "error_code": null,
+    "message": "moved to (2, 1)",
+    "ok": true,
+    "position": [
+     2,
+     1
+    ],
+    "state_hash": "ac79c13f08f880313f455e78c7000c02a22bd3a993110b35339d4cfd0541e8b4"
+   },
+   "prev_hash": "ba6ac8eeed2f22ed851e96ec98fe85c8ac5219e084c8a757a934f87d33f37f86",
+   "seq": 3
+  },
+  {
+   "actor": "coordinator",
+   "hash": "4330b5ff4be21a9e9bd5cf7b9e2910466a321471c4f6af3bba82ec1196a4811d",
+   "kind": "evaluation",
+   "payload": {
+    "match": true,
+    "message": "moved to (2, 1)"
+   },
+   "prev_hash": "c25a4d2f643328eed41cde4425f5a2590f33c3b1e4acd54501d66ecbf4009a25",
+   "seq": 4
+  },
+  {
+   "actor": "coordinator",
+   "hash": "5f11ed2ea56ae1ef1e835e1f02ea515ddbdd1c05357903b414bb432c70381ef2",
+   "kind": "perception",
+   "payload": {
+    "observation": {
+     "door_open": false,
+     "inventory": [],
+     "known_blocked": [],
+     "message": "",
+     "objective": {
+      "acquire_key": {
+       "at": [
+        4,
+        1
+       ],
+       "id": "key"
+      },
+      "acquire_resource": {
+       "at": [
+        3,
+        5
+       ],
+       "id": "resource"
+      },
+      "deliver": {
+       "item": "resource",
+       "to": [
+        2,
+        5
+       ]
+      },
+      "kind": "resource_acquisition",
+      "open_door": {
+       "at": [
+        4,
+        3
+       ],
+       "id": "door",
+       "key": "key"
+      }
+     },
+     "position": [
+      2,
+      1
+     ],
+     "step": 1
+    }
+   },
+   "prev_hash": "4330b5ff4be21a9e9bd5cf7b9e2910466a321471c4f6af3bba82ec1196a4811d",
+   "seq": 5
+  },
+  {
+   "actor": "coordinator",
+   "hash": "0e509822286b7107b1712dc9f9dec9de31747837980eb202047e30e108ab9fe7",
+   "kind": "retrieval",
+   "payload": {
+    "confidence": 0.0,
+    "cue": "resource_location",
+    "n_associations": 0
+   },
+   "prev_hash": "5f11ed2ea56ae1ef1e835e1f02ea515ddbdd1c05357903b414bb432c70381ef2",
+   "seq": 6
+  },
+  {
+   "actor": "coordinator",
+   "hash": "6c8d56f10d5fc1e331cf0e364aa2a8d78e8ca388b65f725374ad47dc04c59cf1",
+   "kind": "action_result",
+   "payload": {
+    "action": {
+     "op": "move_east",
+     "params": {}
+    },
+    "error_code": null,
+    "message": "moved to (3, 1)",
+    "ok": true,
+    "position": [
+     3,
+     1
+    ],
+    "state_hash": "a159c2f69f38f3def5fd30b785b0c88d14a0c8ba54c39c455599ad73b2f509fd"
+   },
+   "prev_hash": "0e509822286b7107b1712dc9f9dec9de31747837980eb202047e30e108ab9fe7",
+   "seq": 7
+  },
+  {
+   "actor": "coordinator",
+   "hash": "33707c6a1e673efaaf12f19c1a4db63f367d0c4535802d6cea822b7ad7579bc3",
+   "kind": "evaluation",
+   "payload": {
+    "match": true,
+    "message": "moved to (3, 1)"
+   },
+   "prev_hash": "6c8d56f10d5fc1e331cf0e364aa2a8d78e8ca388b65f725374ad47dc04c59cf1",
+   "seq": 8
+  },
+  {
+   "actor": "coordinator",
+   "hash": "b50a45ff5f38013cb8aaa90af4a5ed3b5bea18bf0a7c0440fd41c2d0fa5411cd",
+   "kind": "perception",
+   "payload": {
+    "observation": {
+     "door_open": false,
+     "inventory": [],
+     "known_blocked": [],
+     "message": "",
+     "objective": {
+      "acquire_key": {
+       "at": [
+        4,
+        1
+       ],
+       "id": "key"
+      },
+      "acquire_resource": {
+       "at": [
+        3,
+        5
+       ],
+       "id": "resource"
+      },
+      "deliver": {
+       "item": "resource",
+       "to": [
+        2,
+        5
+       ]
+      },
+      "kind": "resource_acquisition",
+      "open_door": {
+       "at": [
+        4,
+        3
+       ],
+       "id": "door",
+       "key": "key"
+      }
+     },
+     "position": [
+      3,
+      1
+     ],
+     "step": 2
+    }
+   },
+   "prev_hash": "33707c6a1e673efaaf12f19c1a4db63f367d0c4535802d6cea822b7ad7579bc3",
+   "seq": 9
+  },
+  {
+   "actor": "coordinator",
+   "hash": "6d8070c047e42a5f37ab7a250bd2dc0ceb33e8220ead7b27b192998fb385a2b7",
+   "kind": "retrieval",
+   "payload": {
+    "confidence": 0.0,
+    "cue": "resource_location",
+    "n_associations": 0
+   },
+   "prev_hash": "b50a45ff5f38013cb8aaa90af4a5ed3b5bea18bf0a7c0440fd41c2d0fa5411cd",
+   "seq": 10
+  },
+  {
+   "actor": "coordinator",
+   "hash": "beb452e3b4504821fb489a0c19fbf1b99fc3794b1e7a666e809908bcb03201f2",
+   "kind": "action_result",
+   "payload": {
+    "action": {
+     "op": "move_east",
+     "params": {}
+    },
+    "error_code": null,
+    "message": "moved to (4, 1)",
+    "ok": true,
+    "position": [
+     4,
+     1
+    ],
+    "state_hash": "9ec3acc95eff230ff3cf9ee010e8931e00cd902815566a21cd5e78af169700bf"
+   },
+   "prev_hash": "6d8070c047e42a5f37ab7a250bd2dc0ceb33e8220ead7b27b192998fb385a2b7",
+   "seq": 11
+  },
+  {
+   "actor": "coordinator",
+   "hash": "5d768fb1afa46fe799eaf82ea41e4a28753e8e2584abc14fdaf5b721f2141ac2",
+   "kind": "evaluation",
+   "payload": {
+    "match": true,
+    "message": "moved to (4, 1)"
+   },
+   "prev_hash": "beb452e3b4504821fb489a0c19fbf1b99fc3794b1e7a666e809908bcb03201f2",
+   "seq": 12
+  },
+  {
+   "actor": "coordinator",
+   "hash": "133178c9ade35e6b9a022cc95667222ff33452895bed7993e6a1bc740ff1c677",
+   "kind": "perception",
+   "payload": {
+    "observation": {
+     "door_open": false,
+     "inventory": [],
+     "known_blocked": [],
+     "message": "",
+     "objective": {
+      "acquire_key": {
+       "at": [
+        4,
+        1
+       ],
+       "id": "key"
+      },
+      "acquire_resource": {
+       "at": [
+        3,
+        5
+       ],
+       "id": "resource"
+      },
+      "deliver": {
+       "item": "resource",
+       "to": [
+        2,
+        5
+       ]
+      },
+      "kind": "resource_acquisition",
+      "open_door": {
+       "at": [
+        4,
+        3
+       ],
+       "id": "door",
+       "key": "key"
+      }
+     },
+     "position": [
+      4,
+      1
+     ],
+     "step": 3
+    }
+   },
+   "prev_hash": "5d768fb1afa46fe799eaf82ea41e4a28753e8e2584abc14fdaf5b721f2141ac2",
+   "seq": 13
+  },
+  {
+   "actor": "coordinator",
+   "hash": "435208dadf19f3d47dd7f175e5ec193010de0ad5b4d950ef7fad3ef4434777b8",
+   "kind": "retrieval",
+   "payload": {
+    "confidence": 0.0,
+    "cue": "resource_location",
+    "n_associations": 0
+   },
+   "prev_hash": "133178c9ade35e6b9a022cc95667222ff33452895bed7993e6a1bc740ff1c677",
+   "seq": 14
+  },
+  {
+   "actor": "coordinator",
+   "hash": "69c5f995d69dadb3ca6880901a4bec4abc5253a6fc2cdc0454e6b1c7512a4d78",
+   "kind": "action_result",
+   "payload": {
+    "action": {
+     "op": "pick",
+     "params": {}
+    },
+    "error_code": null,
+    "message": "picked up the key",
+    "ok": true,
+    "position": [
+     4,
+     1
+    ],
+    "state_hash": "a65e9b2434d1b015b82eee254895154dbec6548d1cfdc2c08b16cdd4845a5a7c"
+   },
+   "prev_hash": "435208dadf19f3d47dd7f175e5ec193010de0ad5b4d950ef7fad3ef4434777b8",
+   "seq": 15
+  },
+  {
+   "actor": "coordinator",
+   "hash": "24c1b4c71a2ca19fd7b2b6954ee1e8b9570ac94a39ca75abe9ce4e133fc7d4bf",
+   "kind": "evaluation",
+   "payload": {
+    "match": true,
+    "message": "picked up the key"
+   },
+   "prev_hash": "69c5f995d69dadb3ca6880901a4bec4abc5253a6fc2cdc0454e6b1c7512a4d78",
+   "seq": 16
+  },
+  {
+   "actor": "coordinator",
+   "hash": "4ac220ed1e8f599ef3862b0f1ef85c59bdf831221f92069fb0319c0d94e01bad",
+   "kind": "perception",
+   "payload": {
+    "observation": {
+     "door_open": false,
+     "inventory": [
+      "key"
+     ],
+     "known_blocked": [],
+     "message": "",
+     "objective": {
+      "acquire_key": {
+       "at": [
+        4,
+        1
+       ],
+       "id": "key"
+      },
+      "acquire_resource": {
+       "at": [
+        3,
+        5
+       ],
+       "id": "resource"
+      },
+      "deliver": {
+       "item": "resource",
+       "to": [
+        2,
+        5
+       ]
+      },
+      "kind": "resource_acquisition",
+      "open_door": {
+       "at": [
+        4,
+        3
+       ],
+       "id": "door",
+       "key": "key"
+      }
+     },
+     "position": [
+      4,
+      1
+     ],
+     "step": 4
+    }
+   },
+   "prev_hash": "24c1b4c71a2ca19fd7b2b6954ee1e8b9570ac94a39ca75abe9ce4e133fc7d4bf",
+   "seq": 17
+  },
+  {
+   "actor": "coordinator",
+   "hash": "b8c58046ea315b4fbc639fa69fe5927d32b601249f04c2972729e99f01ab44de",
+   "kind": "retrieval",
+   "payload": {
+    "confidence": 0.0,
+    "cue": "resource_location",
+    "n_associations": 0
+   },
+   "prev_hash": "4ac220ed1e8f599ef3862b0f1ef85c59bdf831221f92069fb0319c0d94e01bad",
+   "seq": 18
+  },
+  {
+   "actor": "coordinator",
+   "hash": "658d4c32da07ba40178fd6123928d262fa7bc232ff2733f2fd718ad27ca601b7",
+   "kind": "plan",
+   "payload": {
+    "goal": "door",
+    "n_steps": 2,
+    "plan_id": "p002",
+    "revision": 0
+   },
+   "prev_hash": "b8c58046ea315b4fbc639fa69fe5927d32b601249f04c2972729e99f01ab44de",
+   "seq": 19
+  },
+  {
+   "actor": "coordinator",
+   "hash": "be268761d34273f578a6e59052754a5d32b0dc4e52f8eaaec8ed07c27285ec72",
+   "kind": "action_result",
+   "payload": {
+    "action": {
+     "op": "move_south",
+     "params": {}
+    },
+    "error_code": null,
+    "message": "moved to (4, 2)",
+    "ok": true,
+    "position": [
+     4,
+     2
+    ],
+    "state_hash": "bb17418c0e710c43be7fed4edd78f8f6cad5c6932b08eca3b2f92b41f09b8cf8"
+   },
+   "prev_hash": "658d4c32da07ba40178fd6123928d262fa7bc232ff2733f2fd718ad27ca601b7",
+   "seq": 20
+  },
+  {
+   "actor": "coordinator",
+   "hash": "40f154ab9d422f54412b70b09e6cb80019f3d85f70748f28346d7eed6474ed63",
+   "kind": "evaluation",
+   "payload": {
+    "match": true,
+    "message": "moved to (4, 2)"
+   },
+   "prev_hash": "be268761d34273f578a6e59052754a5d32b0dc4e52f8eaaec8ed07c27285ec72",
+   "seq": 21
+  },
+  {
+   "actor": "coordinator",
+   "hash": "7f545b63e199b408cff2b89ccf58513e85f8137e26136e212590ae363fbe83b9",
+   "kind": "perception",
+   "payload": {
+    "observation": {
+     "door_open": false,
+     "inventory": [
+      "key"
+     ],
+     "known_blocked": [],
+     "message": "",
+     "objective": {
+      "acquire_key": {
+       "at": [
+        4,
+        1
+       ],
+       "id": "key"
+      },
+      "acquire_resource": {
+       "at": [
+        3,
+        5
+       ],
+       "id": "resource"
+      },
+      "deliver": {
+       "item": "resource",
+       "to": [
+        2,
+        5
+       ]
+      },
+      "kind": "resource_acquisition",
+      "open_door": {
+       "at": [
+        4,
+        3
+       ],
+       "id": "door",
+       "key": "key"
+      }
+     },
+     "position": [
+      4,
+      2
+     ],
+     "step": 5
+    }
+   },
+   "prev_hash": "40f154ab9d422f54412b70b09e6cb80019f3d85f70748f28346d7eed6474ed63",
+   "seq": 22
+  },
+  {
+   "actor": "coordinator",
+   "hash": "a0e4e9798f31a73a238f27fdfada3f055a80c3028c203b58e71e448c422b1d98",
+   "kind": "retrieval",
+   "payload": {
+    "confidence": 0.0,
+    "cue": "resource_location",
+    "n_associations": 0
+   },
+   "prev_hash": "7f545b63e199b408cff2b89ccf58513e85f8137e26136e212590ae363fbe83b9",
+   "seq": 23
+  },
+  {
+   "actor": "coordinator",
+   "hash": "803a6322bddafc6a7ece293fa65abccbd7f0cbc0a6438cc6f82229a13151ab78",
+   "kind": "action_result",
+   "payload": {
+    "action": {
+     "op": "use_key",
+     "params": {}
+    },
+    "error_code": null,
+    "message": "opened the door",
+    "ok": true,
+    "position": [
+     4,
+     2
+    ],
+    "state_hash": "032d3689219a5afe78869a0ebe72b4f3ea13d32e33588e2eeca1b36b063ad0ce"
+   },
+   "prev_hash": "a0e4e9798f31a73a238f27fdfada3f055a80c3028c203b58e71e448c422b1d98",
+   "seq": 24
+  },
+  {
+   "actor": "coordinator",
+   "hash": "ada00a2efc72e4bca34835a8bf5a9aad05103dd59fb15b5760ebdb2d80ef0660",
+   "kind": "evaluation",
+   "payload": {
+    "match": true,
+    "message": "opened the door"
+   },
+   "prev_hash": "803a6322bddafc6a7ece293fa65abccbd7f0cbc0a6438cc6f82229a13151ab78",
+   "seq": 25
+  }
+ ],
+ "learning_records": [],
+ "schema_version": "m1_checkpoint.v1",
+ "working_memory": {
+  "state": [
+   0.311072,
+   0.15630933333333336,
+   0.36000000000000004,
+   0.0,
+   0.0,
+   0.023107200000000005,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "steps": 6
+ }
+}
