@@ -36,7 +36,11 @@ environment state, never from system-generated text.
 3. **Interruption + resume.** At a defined action boundary the process is killed; a new
    process resumes from the checkpoint. The resumed run must not repeat a completed
    action, must retain the objective, and must produce `state_hash` equivalence with
-   an uninterrupted twin run on the same seed.
+   an uninterrupted twin run on the same seed. Boundary discipline follows the measured
+   subsystem contracts: Icarus is checkpointed and resumed at **trial/episode**
+   boundaries (segmented stepping is not spike-equivalent — per-call RNG restart),
+   ALS at **episode** boundaries (RNG now captured in its checkpoint; mid-episode
+   recovery is by episode restart).
 4. **T2 — retention probe (next session).** A related task presents a **cue** that was
    associated with the resource location during T1 (the association is formed through
    Icarus local plasticity while T1 runs, inside the characterized acquisition regime).

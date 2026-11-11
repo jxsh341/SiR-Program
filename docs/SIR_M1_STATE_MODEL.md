@@ -72,7 +72,12 @@ reads membrane potentials or raw weight matrices.
 ## 4. Continuity semantics
 
 M1 guarantees recovery at **defined task/action boundaries**, not mid-simulation neural
-continuity (open decision OD-1). A checkpoint contains: CognitiveState, execution journal
-head hash, environment state hash, Icarus learned-state snapshot id, ALS state handle (via
-ALS's demonstrated save/restore), RNG state, and schema versions. Resume must reproduce
-an uninterrupted run exactly (deterministic replay requirement) or log the deviation.
+continuity. This boundary is now **measured on both sides**: Icarus segmented stepping is
+not spike-equivalent to a continuous call (per-call RNG restart), so its equivalence
+boundary is the trial/episode boundary; ALS checkpoints now capture RNG states and its
+registered E1 resume is bit-identical across a process boundary, with mid-episode
+recovery achieved by episode restart. A checkpoint contains: CognitiveState, execution
+journal head hash, environment state hash, Icarus learned-state snapshot id, ALS
+checkpoint blob (now including RNG state), RNG state, and schema versions. Resume must
+reproduce an uninterrupted run exactly (deterministic replay requirement) or log the
+deviation.

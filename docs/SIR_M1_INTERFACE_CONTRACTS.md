@@ -27,30 +27,45 @@ timestamp in logical steps).
 ## CTR-COORD-ALS-1 — Coordinator ↔ ALS
 
 Uses the demonstrated adapter: `als_step(graph, state) -> (ALSFrame, state)` (register
-A1, A2, A4, A7 PASS). Additions required for M1 (requests, not assumptions):
+A1, A2, A4, A7 PASS). Additions required for M1:
 
-- `als_inspect(state) -> StateSummary` and `als_restore(state)` — WP1-demonstrated
-  inspection/restoration, exposed read-only for evaluation probes.
-- `als_save(state) -> state_blob` / `als_load(blob) -> state` across executions —
-  **WP1 lists cross-execution persistence as unresolved**; required for M1 continuity
-  → REQ-ALS-2 (see requirements doc).
+- `inspect_state(checkpoint) -> StateSummary` via the delivered query API
+  (`inspection.SystemHandle`: probe / inspect_state / summary over any checkpoint;
+  REQ-ALS-3, delivered) — read-only, for evaluation probes.
+- Checkpoint completeness with RNG states, giving a deterministic `resume()` —
+  **delivered** (REQ-ALS-2; E1 PASS 4/4 bit-identical across a process boundary, E1b
+  mid-episode PASS by episode restart). Cross-execution state remains absent in ALS
+  itself (WP1 Gap 1: no persistent store); the coordinator's persistence layer provides
+  that, and ALS's contribution is the resumable checkpoint blob.
 - The interim E0 route (Icarus response delivered via a reserved node-feature column,
   register A3 BYPASSED) is acceptable for M1 phase 1; the documented external activity
   port remains REQ-ALS-1 for E1/E3 and M1 phase 2.
+- **ALS's state must not be used as the source of truth for progress.** The registered
+  progress probe found phase strongly decodable (PC1 8/8) but not causally used
+  (PC2 2/8): phase is a correlate, not a cause. The coordinator's `progress` field is
+  authoritative; ALS state may corroborate but never override it.
 
 ## CTR-COORD-ICA-1 — Coordinator ↔ Icarus
 
-Uses the demonstrated API v1.0.0 (`SCHEMA_VERSION = 1`, register I9):
+Uses the demonstrated API **v1.1.0** (`API_VERSION = "1.1.0"`, `SCHEMA_VERSION = 1`
+unchanged, `ACCEPTED_API_VERSIONS = {"1.0.0", "1.1.0"}`, Icarus @ `be845c0`):
 
+- `StatefulStepper` — state in → state out, carried across calls (REQ-ICA-1, delivered).
 - `icarus_step(drive, state) -> (IcarusFrame, state)` (I1 PASS in production adapter).
-- `present_cue(cue) -> RetrievalResult{associations, confidence}` — cue-triggered
-  retrieval (WP2 demonstrated).
+- `acquire(cue, drive, n_trials, seed_base) -> {id, footprint_sha256, weight_hash}`
+  (requires learning armed), `present_cue(cue) -> {associations, confidence}`,
+  `erase(id, amount)` (REQ-ICA-9, delivered) — the association registry round-trips
+  through state export/import.
 - `arm_learning()/disarm_learning()` (I7 PASS) and `checkpoint() -> snapshot_id` /
   `from_snapshot(id)` (I9 PASS) for learned-state persistence.
-- `erase(association_id, amount)` — selective/graded erasure (WP2 demonstrated).
-- Outstanding for finer M1 timing: REQ-ICA-1 (stateful stepping — noted as REQUESTED in
-  the register but exercised in the production adapter), REQ-ICA-2 (per-neuron drive),
-  REQ-ICA-3 (per-timestep spikes). M1 phase 1 uses population-rate drive only.
+- **Equivalence boundary (REQ-ICA-4, measured):** segmented stepping is **not**
+  spike-equivalent to one continuous call (per-call RNG restart; continuous 30/34/40 vs
+  carried 51/28/46 across three seed bases). The contract therefore permits
+  stateful stepping **within** a trial, but any claim of continuity, equivalence or
+  resume is valid only at the **trial/episode boundary**. Mid-episode Icarus resume is
+  not claimed.
+- Outstanding for finer M1 timing: REQ-ICA-2 (per-neuron drive), REQ-ICA-3
+  (per-timestep spikes). M1 phase 1 uses population-rate drive only.
 
 ## CTR-PERSIST-1 — Coordinator ↔ Persistence layer
 

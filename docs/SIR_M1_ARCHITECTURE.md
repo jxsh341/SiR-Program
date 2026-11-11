@@ -101,14 +101,14 @@ verified interface today.
 | Selective forgetting | Icarus | ALS interference mitigation (partial) | DEMONSTRATED (graded erasure, WP2) | yes | supporting |
 | Multi-step computation | **Hybrid coordinator** (explicit dependent-step processor) | ALS intermediate-state maintenance | coordinator: new, specified; ALS: DEMONSTRATED as computation-with-state (delay-30 family, WP1 §B17–18), reasoning ABSENT; Icarus: only one-step closed loop (E1 PASS 4/4), multi-step ABSENT | yes (to be built) | yes (criterion B) |
 | Reasoning | **Hybrid coordinator** (bounded, task-specific) | — | ABSENT in both subsystems; not claimed as neural reasoning | yes (to be built) | criterion B covers dependent operations |
-| Goal representation | Hybrid coordinator | — | ABSENT in both | yes (to be built) | yes (criterion C) |
+| Goal representation | Hybrid coordinator | ALS progress-field probe (delivered as a measurement, **causal criterion not met**: PC1 decodable 8/8, PC2 causally used 2/8 — phase is a correlate, not a cause) | coordinator: new, specified; ALS: ABSENT for causal use | yes (to be built) | yes (criterion C) |
 | Planning | Hybrid coordinator | — | ABSENT in both | yes (to be built) | yes (criterion C) |
 | Action selection | Hybrid coordinator | Icarus associative reactions as learned responses | coordinator: new; Icarus reward-driven selection ABSENT (WP2) | yes | yes |
 | Environment interaction | Hybrid coordinator + env | — | new (specified) | yes | yes |
 | Outcome evaluation | Hybrid coordinator | — | new (specified) | yes | yes |
 | Uncertainty/failure detection | Hybrid coordinator | — | new (specified, bounded policy) | yes | yes (criterion E) |
-| Task continuity | Shared: coordinator + persistence | ALS checkpoints omit RNG/env-stream → PARTIALLY DEMONSTRATED (episode-boundary resume 12/12 @1e-6; REQ-ALS-2); Icarus learned-state checkpoint DEMONSTRATED (hash-verified, cross-process) but full sim state ABSENT by design | mixed — boundary recovery specified | yes (action boundaries, OD-1) | yes (criterion E) |
-| Checkpointing and recovery | Shared: coordinator checkpoint store | Icarus weight+config+learning-state checkpoint DEMONSTRATED (hash-verified, tamper-evident, cross-process); full sim-state ABSENT by design; segmented=continuous UNTESTED (REQ-ICA-4) | partial | yes at boundaries | yes (criterion E) |
+| Task continuity | Shared: coordinator + persistence | ALS checkpoint now carries RNG states → deterministic resume **DELIVERED** (E1 PASS 4/4 bit-identical across a process boundary; E1b mid-episode PASS by episode restart); Icarus equivalence boundary **MEASURED**: trial/episode only (segmented stepping is not spike-equivalent) | mixed — boundary recovery specified | yes (action boundaries, OD-1) | yes (criterion E) |
+| Checkpointing and recovery | Shared: coordinator checkpoint store | Icarus weight+config+learning-state checkpoint DEMONSTRATED (hash-verified, tamper-evident, cross-process) + API v1.1.0 `acquire/present_cue/erase`; full sim-state still ABSENT by design, segmented=continuous MEASURED NOT equivalent (REQ-ICA-4) | partial | yes at boundaries | yes (criterion E) |
 
 ## 6. What M1 deliberately does not include
 

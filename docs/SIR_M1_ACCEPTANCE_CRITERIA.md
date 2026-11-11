@@ -73,6 +73,11 @@ checkpoint ids, result JSON, subsystem snapshot ids.
 - **Baseline:** restart-from-scratch condition (loses objective/progress → must fail).
 - **Pass threshold:** 5/5 seeds resume-equivalent; failure detected and re-planned in
   5/5 seeds; restart-from-scratch fails in ≥ 4/5 seeds.
+- **Boundary discipline:** resume is exercised at **task/action boundaries** for the
+  coordinator and at the **trial/episode** boundary for Icarus (segmented stepping is
+  measured not spike-equivalent) and the **episode** boundary for ALS (RNG now captured;
+  mid-episode recovery is by episode restart). A mid-episode Icarus resume is not
+  claimed and must not be scored.
 
 ## Global
 

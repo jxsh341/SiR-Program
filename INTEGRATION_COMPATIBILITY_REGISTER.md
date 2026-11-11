@@ -15,8 +15,8 @@ that has been requested but not delivered is `REQUESTED`, never `PASS`.
 | repo | path | HEAD | branch | state |
 |---|---|---|---|---|
 | Hybrid Integration Prototype | `C:\Users\user\SIR program` | `286ef63` | master | clean |
-| Artificial Learning System | `C:\Users\user\Artificial Learning System\artificial_cns` | `388e452` | main | clean — **unmodified by us** |
-| Project Icarus | `C:\Users\user\fly-cognition` | `7657c5e` | main | clean — **unmodified by us** |
+| Artificial Learning System | `C:\Users\user\Artificial Learning System\artificial_cns` | `64e3978` | main | clean — modified **by the ALS agent** in response to our M1 requests (REQ-ALS-2/3/4); never modified by us |
+| Project Icarus | `C:\Users\user\fly-cognition` | `be845c0` | main | clean — modified **by the Icarus agent** in response to our M1 requests (REQ-ICA-1/4/9); never modified by us |
 
 ---
 
@@ -47,7 +47,7 @@ that has been requested but not delivered is `REQUESTED`, never `PASS`.
 | I6 | plasticity confined to existing structural edges | **PASS** | `HebbianRule.apply` skips positions absent from the COO index; no edge creation |
 | I7 | learning can be disarmed (probes never learn) | **PASS** | `LearningController` disarmed by default; `step()` never learns |
 | I8 | deterministic under a seed | **PASS** | `np.random.default_rng(seed)` per call; `seed` is part of `InputEvent` and `Observation` |
-| I9 | stable entry point with a versioned contract | **PASS** | `fly/api.py` API v1.0.0, `SCHEMA_VERSION = 1`; `from_snapshot()` loads run-007 in 0.02 s |
+| I9 | stable entry point with a versioned contract | **PASS** | `fly/api.py` API **v1.1.0** (`API_VERSION = "1.1.0"`, `SCHEMA_VERSION = 1` unchanged, `ACCEPTED_API_VERSIONS = {"1.0.0", "1.1.0"}`); `from_snapshot()` loads run-007 in 0.02 s |
 | I10 | lifecycle is explicit | **PASS (constraint)** | `Phase` state machine; **`reset()` returns the phase to `INITIALIZED`**, so a driver must `resume()` again afterwards |
 | I11 | a documented, valid benchmark exists for propagation | **PASS with care** | `benchmarks/circuit_propagation` is **INVALIDATED** (1-hop closure → structural zero); cite `benchmarks_v2` only |
 | I12 | autograd edge into the ALS | **NOT AVAILABLE** | ALS is torch, Icarus is numpy/scipy. The reverse channel is a one-way *information* channel, not a differentiable one |
@@ -99,9 +99,34 @@ Verified by `prototypes/verify_e0.py` — 41 checks, 0 failures.
 | id | to | summary | status | blocks |
 |---|---|---|---|---|
 | REQ-ALS-1 | ALS agent | a documented external activity input port | **REQUESTED** | the reverse channel; Experiments E1, E3 |
-| REQ-ICA-1 | Icarus agent | a stateful stepping API (state in → state out) | **REQUESTED** | the memory-horizon mechanism; Experiment E2 |
-| REQ-ICA-2 | Icarus agent | a per-neuron drive channel | **REQUESTED** | differentiated drive |
-| REQ-ICA-3 | Icarus agent | a per-timestep spike output | **REQUESTED** | fine-grained inter-system timing |
+| REQ-ICA-1 | Icarus agent | a stateful stepping API (state in → state out) | **DELIVERED — VERIFIED** (in-repo `StatefulStepper`, API v1.1.0, Icarus @ `be845c0`) | the memory-horizon mechanism; Experiment E2 |
+| REQ-ICA-2 | Icarus agent | a per-neuron drive channel | **REQUESTED** (phase-2) | differentiated drive |
+| REQ-ICA-3 | Icarus agent | a per-timestep spike output | **REQUESTED** (phase-2) | fine-grained inter-system timing |
+
+### M1 delivery verification — 2026-11-11
+
+The ALS and Icarus agents delivered the actionable M1 items we requested. Every row
+below was re-read by the Hybrid agent **from the repos' own artifacts** (result JSONs,
+source, tests), not from the delivery prose.
+
+| id | requirement | delivered at | status | evidence re-read |
+|---|---|---|---|---|
+| REQ-ALS-2 | checkpoint completeness + deterministic resume | ALS @ `64e3978` | **PASS** | `capture_rng_states`/`restore_rng_states` + `rng_states` in the checkpoint payload (`src/artificial_system/utils/checkpoints.py` L88–167); E1 **4/4** control≡resume bit-identical (0.62/0.66, 0.54/0.46, 0.64/0.66, 0.52/0.34); E1b mid-episode PASS by episode restart; the superseded unpinned arm is retained and shows the float drift it caused (0.64/0.60) |
+| REQ-ALS-3 | query/status API | ALS @ `64e3978` | **PASS** | `inspection.SystemHandle` (probe / inspect_state / summary over any checkpoint); 165 green |
+| REQ-ALS-4 | goal/progress probe (a measurement) | ALS @ `64e3978` | **MEASURED — causal criterion NOT met** | PC1 **8/8** decodable (Δ +0.55…+0.63 over threshold 0.15, re-computed from all 8 seed summaries); PC2 **2/8** causally used — in 6/8 seeds a phase-matched different-instance state moved the response more than the phase-mismatched own state. ALS's phase signal is a **correlate, not a cause** → goal/progress stays coordinator-owned |
+| REQ-ALS-1 | external activity input port | — | **REQUESTED** | unchanged; M1 phase 1 uses the E0-proven reserved node-feature column (OD-2) |
+| REQ-ICA-1 | in-repo stateful stepping | Icarus @ `be845c0` | **PASS** | `StatefulStepper` + additive `init_v_mV` array path; scalar path bit-identical (test-pinned); 206/206 tests incl. 8 M1 tests |
+| REQ-ICA-4 | segmented-vs-continuous equivalence | Icarus @ `be845c0` | **MEASURED — NEGATIVE** | segmented stepping is **not** spike-equivalent (per-call RNG restart): continuous 30/34/40 vs carried 51/28/46 over seed bases 42/7/1234; pinned in `tests/test_api_m1.py`, documented in `docs/SUBSYSTEM_API.md` L89–94. **Equivalence boundary = trial/episode**; mid-episode Icarus resume is not claimed |
+| REQ-ICA-5 | `fly/api.py` as the coordinator surface | Icarus @ `be845c0` | **ALREADY SATISFIED** | v1.0.0 contract tests; v1.1.0 accepts 1.0.0 checkpoints (`ACCEPTED_API_VERSIONS`) |
+| REQ-ICA-9 | acquire / present_cue / erase contracts | Icarus @ `be845c0` | **PASS** | `acquire(cue, drive, n_trials, seed_base) -> {id, footprint_sha256, weight_hash}` (requires learning armed), `present_cue`, `erase(id, amount)`; registry round-trips through state export/import; pristine → 0 Hz, pristine hash `384406e9278ae0c0` intact |
+
+Not delivered, and deliberately not required for M1: REQ-ALS-5 (reward pathway), REQ-ALS-6
+(memory-boundary declaration), REQ-ICA-2/3 (phase-2 timing/drive), REQ-ICA-6/8
+(preregistered experiments), REQ-ICA-7 (full sim-state checkpoint — now **not needed**,
+because the measured equivalence boundary is trial/episode).
+
+**Neither external repository was modified by us.** Both were modified by their own
+agents in response to our requests; both are clean at the commits above.
 
 Documents: `requirements/REQUIREMENTS_FOR_ALS_AGENT.md`,
 `requirements/REQUIREMENTS_FOR_ICARUS_AGENT.md`.

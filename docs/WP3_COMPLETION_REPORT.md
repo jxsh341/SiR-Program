@@ -47,11 +47,24 @@ trusting an update signal.
 
 ## 3. What remains unresolved
 
-- OD-1…OD-10 (incl. OD-10: criteria A/D run only inside Icarus's characterized
-  learnability regime — P1 predictor failed, reversal NEGATIVE).
-- REQ-ALS-1…6 and REQ-ICA-1…9 await the respective agents; all are REQUESTED, none PASS.
-- Acceptance thresholds await review confirmation (OD-8); they are preregistered here and
-  must not change post-hoc.
+- **OD-1 is now CLOSED BY MEASUREMENT** (see OD-1a): Icarus's equivalence boundary is
+  trial/episode (segmented stepping is measured NOT spike-equivalent), ALS resumes
+  bit-identically across a process boundary with RNG now captured in its checkpoint.
+  Mid-episode Icarus resume is not claimed anywhere in the spec.
+- OD-2 ALS input route for phase 1 (interim column vs REQ-ALS-1) — phase 1 uses the
+  E0-proven interim column; REQ-ALS-1 remains REQUESTED.
+- OD-3 direct ALS↔Icarus channel (decide after E4).
+- OD-4/5/6 reasoning implementation and episodic/semantic memory ownership.
+- OD-7 B3 independence (recommended; Arm B unqualified).
+- OD-8 acceptance thresholds await review confirmation; preregistered here, immutable post-hoc.
+- OD-10 Icarus learnability regime for criteria A/D (P1 predictor failed; reversal NEGATIVE).
+- **Not delivered, not required for M1:** REQ-ALS-5 (reward pathway), REQ-ALS-6
+  (memory-boundary declaration), REQ-ICA-2/3 (phase-2 drive/timing), REQ-ICA-6/8
+  (preregistered experiments). REQ-ICA-7 (full sim-state checkpoint) is now **not needed**.
+- **One open scientific question the deliveries sharpened:** ALS's trial phase is strongly
+  decodable from its state (PC1 8/8, Δ +0.55…+0.63) yet not causally used (PC2 2/8) —
+  the same "decodable ≠ causally used" distinction that B3 forced on gradients. Progress
+  representation therefore stays coordinator-owned; ALS cannot supply it as a control field.
 
 ## 4. Completion criteria check (WP3 §16)
 
@@ -63,11 +76,15 @@ trusting an update signal.
 6. End-to-end task deterministic and machine-verifiable — **yes** (specified; not built).
 7. Five acceptance criteria have measurable test designs — **yes** (preregistered thresholds).
 8. Controls distinguish integration benefit from component performance — **yes** (7 conditions).
-9. Continuity/recovery boundaries explicit — **yes** (action-boundary recovery; OD-1 open).
-10. Unresolved decisions documented — **yes** (OD-1…OD-9).
-11. No ALS or Icarus source or validated evidence modified — **yes**; only new
-    specification documents were added to the Hybrid repository. ALS and Icarus repos are
-    untouched (register: both clean, unmodified).
+9. Continuity/recovery boundaries explicit — **yes** (task/action boundaries for the
+   coordinator, **measured** trial/episode boundary for Icarus, episode boundary for ALS;
+   OD-1 closed by measurement).
+10. Unresolved decisions documented — **yes** (OD-2…OD-10; OD-1 closed by measurement).
+11. No ALS or Icarus source or validated evidence has been modified **by us** — **yes**.
+    Both subsystem repos were modified **by their own agents** in response to our M1
+    requests (ALS @ `64e3978`, Icarus @ `be845c0`); every delivered item was re-read
+    from the repos' own artifacts and recorded in
+    `INTEGRATION_COMPATIBILITY_REGISTER.md` §"M1 delivery verification".
 
 ## Verdict: **READY WITH OPEN DECISIONS**
 
