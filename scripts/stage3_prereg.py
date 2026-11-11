@@ -513,7 +513,8 @@ def cmd_validate(outdir: str) -> int:
     # 13. no experimental outcomes fabricated in results dir
     files = sorted(p.name for p in out.glob("*.json"))
     check("results_dir_contains_only_prereg_files",
-          set(files) <= {"preregistration.json", "seed_manifest.json", "validation_report.json"}, str(files))
+          set(files) <= {"preregistration.json", "seed_manifest.json", "validation_report.json",
+                         "FROZEN_PROTOCOL_MANIFEST.json"}, str(files))
 
     passed = all(c["ok"] for c in checks)
     report = {"protocol_id": PROTOCOL_ID, "validation_of": str(out),
@@ -559,16 +560,83 @@ def cmd_ast_check() -> int:
     return 0 if ok else 1
 
 
+# --------------------------------------------------------------------------
+# Freeze: hash-pin the protocol package + record the exact Gate 2 command.
+# freeze-check re-verifies the hashes; ANY change to a pinned file fails it,
+# which is what makes "protocol change invalidates authorization" enforceable.
+# --------------------------------------------------------------------------
+FREEZE_FILES = ["results/m1_stage3/preregistration.json",
+                "results/m1_stage3/seed_manifest.json",
+                "results/m1_stage3/validation_report.json",
+                "scripts/stage3_prereg.py"]
+GATE2_COMMAND_TEMPLATE = (
+    "python -m src.m1.stage3_matrix --prereg results/m1_stage3/preregistration.json "
+    "--expect-prereg-sha256 {prereg_sha} --seeds results/m1_stage3/seed_manifest.json "
+    "--out results/m1_stage3/execution"
+)
+
+
+def _freeze_manifest(outdir: Path) -> dict:
+    prereg_sha = _sha256_file(outdir / "preregistration.json")
+    return {
+        "record": "FROZEN_PROTOCOL_MANIFEST",
+        "protocol_id": PROTOCOL_ID,
+        "protocol_version": PROTOCOL_VERSION,
+        "baseline_commit": BASELINE_COMMIT,
+        "review_commit": _git_head(),
+        "pinned_file_sha256": {f: _sha256_file(REPO / f) for f in FREEZE_FILES},
+        "gate2_execution_command": GATE2_COMMAND_TEMPLATE.format(prereg_sha=prereg_sha),
+        "gate2_runner_note": ("src/m1/stage3_matrix.py is delivered and hash-pinned at Gate 2 only; it does not exist "
+                              "in Gate 1 and must verify --expect-prereg-sha256 before any acquisition. The command "
+                              "string above is inert documentation until a separate explicit Gate 2 authorization."),
+        "invalidation_rule": ("any change to any pinned file changes its sha256 and fails freeze-check; such a change "
+                              "invalidates any Gate 2 authorization and requires renewed independent review"),
+        "authorization": {"execution_authorized": EXECUTION_AUTHORIZED,
+                          "gate2_execution_authorized": False},
+    }
+
+
+def cmd_freeze(outdir: str) -> int:
+    out = Path(outdir)
+    manifest = _freeze_manifest(out)
+    _write_json(out / "FROZEN_PROTOCOL_MANIFEST.json", manifest)
+    print(f"frozen manifest written: {out}/FROZEN_PROTOCOL_MANIFEST.json")
+    for f, h in manifest["pinned_file_sha256"].items():
+        print(f"  {h[:16]}…  {f}")
+    print(f"  gate2 command: {manifest['gate2_execution_command']}")
+    return 0
+
+
+def cmd_freeze_check(outdir: str) -> int:
+    out = Path(outdir)
+    manifest = json.loads((out / "FROZEN_PROTOCOL_MANIFEST.json").read_text())
+    ok = True
+    for f, expected in manifest["pinned_file_sha256"].items():
+        actual = _sha256_file(REPO / f)
+        status = "OK  " if actual == expected else "DRIFT"
+        if actual != expected:
+            ok = False
+        print(f"{status} {f}  expected={expected[:16]}… actual={actual[:16]}…")
+    auth_ok = manifest["authorization"]["execution_authorized"] is False
+    print(f"{'OK  ' if auth_ok else 'FAIL'} execution_authorized still false")
+    print(f"FREEZE_INTACT={ok and auth_ok}")
+    return 0 if (ok and auth_ok) else 1
+
+
 def cli() -> int:
     ap = argparse.ArgumentParser(description="M1 Stage 3 Gate 1 preregistration tool (no execution path)")
-    ap.add_argument("command", choices=["generate", "validate", "ast-check"])
+    ap.add_argument("command", choices=["generate", "validate", "ast-check", "freeze", "freeze-check"])
     ap.add_argument("--outdir", default=str(REPO / "results" / "m1_stage3"))
     args = ap.parse_args()
     if args.command == "generate":
         return cmd_generate(args.outdir)
     if args.command == "validate":
         return cmd_validate(args.outdir)
-    return cmd_ast_check()
+    if args.command == "ast-check":
+        return cmd_ast_check()
+    if args.command == "freeze":
+        return cmd_freeze(args.outdir)
+    return cmd_freeze_check(args.outdir)
 
 
 if __name__ == "__main__":
