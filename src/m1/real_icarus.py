@@ -38,6 +38,16 @@ from .ports import RetrievalResult
 ICARUS_REPO = Path(os.environ.get("ICARUS_REPO", r"C:\Users\user\fly-cognition"))
 DEFAULT_RUN = "run-007"
 
+# The characterized cue population: GNG521, the two GRN bodies that Icarus's
+# own embodiment module defines and that WP2's P2 acquisition used.
+#
+# It is duplicated here (rather than imported from
+# `src.integration.icarus_real`) on purpose: that module's package import
+# pulls in torch, and this port runs inside Icarus's own venv, which has no
+# torch. The provenance is `src/integration/icarus_real.py: CUE_GRNS`, and
+# `tests/test_m1_real_icarus.py` pins the two values against that source.
+CUE_GRNS = (15957, 16327)
+
 
 class RealIcarusAssociativeMemory:
     """`AssociativeMemoryPort` backed by the real Icarus substrate."""
@@ -183,8 +193,6 @@ def load_cue_populations(repo: Path = ICARUS_REPO, run: str = DEFAULT_RUN) -> Di
     `sugar`/`bitter` are the reward-driving populations from Icarus's own GRN
     seed file.
     """
-    from ..integration.icarus_real import CUE_GRNS
-
     grn_path = Path(repo) / "data/processed/neuprint_snapshots" / "wp6c_grn_seeds.json"
     populations: Dict[str, List[int]] = {"cue": list(CUE_GRNS)}
     if grn_path.exists():
