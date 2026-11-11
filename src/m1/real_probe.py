@@ -34,6 +34,7 @@ from .real_icarus import (
     RealIcarusAssociativeMemory,
     load_cue_populations,
 )
+from . import location_mapping as lm
 
 RETRIEVAL_HZ = 41.5
 N_BLANK_TRIALS = 5

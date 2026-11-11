@@ -225,6 +225,48 @@ class Coordinator:
                 "inspect": self.working_memory.inspect_state(),
                 "authoritative_for_progress": False,
             }
+            # ALS-M1-LIVE-INSPECT/1.0: capture a frozen live snapshot at this
+            # execution boundary (between coordinator stages), query it, and
+            # record the snapshot identity + staleness in the cognitive state
+            # and the journal. Inspection is read-only and is NOT learning,
+            # state modification or persistent memory.
+            if hasattr(self.working_memory, "capture_live_snapshot"):
+                rec = self.working_memory.capture_live_snapshot(
+                    session_id=self.state.episode_id,
+                    boundary="after_stage2_state_construction",
+                )
+                summary = self.working_memory.live_query("summary")
+                availability = self.working_memory.live_query("availability")
+                digest = self.working_memory.live_query("state_digest")
+                unsupported = self.working_memory.live_query("planner_state")
+                self.state.als_inspection = {
+                    "owner": "ALS",
+                    "snapshot": rec,
+                    "summary_supported": summary.get("supported"),
+                    "summary": summary,
+                    "availability": availability,
+                    "state_digest": digest,
+                    "unsupported_query_example": unsupported,
+                    "task_position": self.env.step,
+                    "env_state_hash": self.env.state_hash(),
+                }
+                self.journal.append(
+                    "als", "als_live_inspection",
+                    mode=rec.get("mode"),
+                    contract_version=rec.get("contract_version"),
+                    session_id=rec.get("session_id"),
+                    captured_at_step=rec.get("captured_at_step"),
+                    captured_digest=rec.get("captured_digest"),
+                    boundary=rec.get("boundary"),
+                    task_position=self.env.step,
+                    env_state_hash=self.env.state_hash(),
+                    queries={
+                        "summary": summary.get("supported"),
+                        "availability": availability.get("supported"),
+                        "state_digest": digest.get("supported"),
+                    },
+                    unsupported_example=unsupported,
+                )
         else:
             self.state.working_memory = {"als_state_ref": None, "authoritative_for_progress": False}
 
@@ -249,6 +291,38 @@ class Coordinator:
         if retrieval.associations:
             self.state.learned_associations_ref.append(
                 retrieval.associations[0].get("id", "unknown")
+            )
+        # ICA-M1-1 location-aware retrieval: resolve the resource's grid cell
+        # to its location id, present the mapped cue through the real Icarus
+        # interface, and judge by the frozen 41.5 Hz criterion. Location
+        # identity comes from the cue/association id, NOT from the readout
+        # (single MN9_L readout limitation).
+        if hasattr(self.associative_memory, "retrieve_location") and self.env.resource_pos is not None:
+            from . import location_mapping as lm
+
+            loc = lm.location_id_for_cell(*self.env.resource_pos)
+            res = self.associative_memory.retrieve_location(loc, seed=self.env.seed + self.env.step)
+            self.state.icarus_retrieval = {
+                **res,
+                "owner": "Icarus",
+                "resource_cell": list(self.env.resource_pos),
+                "task_position": self.env.step,
+                "env_state_hash": self.env.state_hash(),
+            }
+            self.journal.append(
+                "icarus", "icarus_retrieval",
+                location_id=res.get("location_id"),
+                grn=res.get("grn"),
+                cue_body_ids=res.get("cue_body_ids"),
+                readout_hz=res.get("readout_hz"),
+                threshold_hz=res.get("threshold_hz"),
+                retrieved=res.get("retrieved"),
+                classification=res.get("classification"),
+                association_registered=res.get("association_registered"),
+                mapping_id=res.get("mapping_id"),
+                mapping_version=res.get("mapping_version"),
+                task_position=self.env.step,
+                env_state_hash=self.env.state_hash(),
             )
 
     # ------------------------------------------------------------- stage 5

@@ -33,6 +33,8 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
+from . import location_mapping as lm
+
 from .ports import RetrievalResult
 
 ICARUS_REPO = Path(os.environ.get("ICARUS_REPO", r"C:\Users\user\fly-cognition"))
@@ -185,6 +187,85 @@ class RealIcarusAssociativeMemory:
             "weight_hash": out.get("weight_hash"),
             "confidence": out.get("confidence"),
         }
+
+    # ------------------------------------------------- ICA-M1-1 location API
+    #
+    # Location-aware acquisition/retrieval over the delivered v1.1.0 contract.
+    # Location identity is carried by the cue/association id (single MN9_L
+    # readout limitation, preserved from the Icarus audit); the readout only
+    # signals retrieved / not.
+
+    def acquire_location(
+        self, location_id: str, n_trials: int, seed_base: int
+    ) -> Dict[str, Any]:
+        """Acquire the association for an environmental location via its
+        ICA-M1-1 cue. Returns the contract dict plus the mapping provenance."""
+        cue = lm.cue_for_location(location_id)
+        out = self._load().acquire(
+            cue_body_ids=cue,
+            drive_body_ids=self.drive_body_ids,
+            n_trials=int(n_trials),
+            seed_base=int(seed_base),
+        )
+        out["location_id"] = location_id
+        out["grn"] = lm.grn_for_location(location_id)
+        out["mapping_id"] = lm.MAPPING_ID
+        out["mapping_version"] = lm.MAPPING_VERSION
+        self._locations[out["id"]] = location_id
+        return out
+
+    def retrieve_location(self, location_id: str, seed: int = 0) -> Dict[str, Any]:
+        """Present the location's cue and judge retrieval by the FROZEN
+        criterion (41.5 Hz) plus the innate-baseline and association checks.
+
+        Distinguishes: correct-cue retrieval, wrong-cue response (readout below
+        threshold / no association for that cue), innate activity (readout at
+        or below the cue's measured innate MN9_L baseline), and unsupported
+        results (unknown location id).
+        """
+        if location_id not in lm.LOCATION_CUES:
+            return {
+                "supported": False,
+                "location_id": location_id,
+                "reason": f"unknown location id; known: {list(lm.LOCATION_CUES)}",
+            }
+        cue = lm.cue_for_location(location_id)
+        out = self._load().present_cue(cue_body_ids=cue, seed=int(seed))
+        assoc_ids = list(out.get("associations", []))
+        readout = float(out.get("readout_hz") or 0.0)
+        registered = any(self._locations.get(a) == location_id for a in assoc_ids)
+        retrieved = lm.is_retrieval(readout, location_id, registered)
+        return {
+            "supported": True,
+            "location_id": location_id,
+            "grn": lm.grn_for_location(location_id),
+            "cue_body_ids": list(cue),
+            "readout_hz": readout,
+            "threshold_hz": lm.RETRIEVAL_THRESHOLD_HZ,
+            "innate_mn9_hz": lm.INNATE_MN9_HZ[location_id],
+            "association_registered": registered,
+            "associations": assoc_ids,
+            "retrieved": retrieved,
+            "raw_retrieved_flag": bool(out.get("retrieved")),
+            "confidence": out.get("confidence"),
+            "weight_hash": out.get("weight_hash"),
+            "mapping_id": lm.MAPPING_ID,
+            "mapping_version": lm.MAPPING_VERSION,
+            "classification": (
+                "correct_cue_retrieval"
+                if retrieved
+                else (
+                    "innate_activity"
+                    if readout > 0.0 and readout <= lm.INNATE_MN9_HZ[location_id] + 1e-9
+                    else "wrong_cue_or_not_retrieved"
+                )
+            ),
+        }
+
+    def location_of(self, association_id: str) -> Optional[str]:
+        """Reverse mapping: association id -> location id (caller-side
+        metadata, per the Icarus audit; the substrate itself keys by cue)."""
+        return self._locations.get(association_id)
 
 
 def load_cue_populations(repo: Path = ICARUS_REPO, run: str = DEFAULT_RUN) -> Dict[str, List[int]]:

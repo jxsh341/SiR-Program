@@ -83,20 +83,26 @@ It establishes **nothing** about ALS or Icarus competence.
 
 | item | status |
 |---|---|
-| **Real-substrate condition matrix** (the five criteria on the real ALS + real Icarus) | **NOT DONE — blocked on REQ-ICA-M1-1** (the task-level mapping from a grid location to a neural cue population is unproven: WP2 P1 NEGATIVE-ACQUISITION, reversal NEGATIVE). Plan: `docs/M1_REAL_SUBSTRATE_QUALIFICATION_PLAN.md` |
+| **Real-substrate condition matrix** (the five criteria on the real ALS + real Icarus) | **NOT DONE — prepared, gated on explicit user authorization** (plan `docs/M1_REAL_SUBSTRATE_QUALIFICATION_PLAN.md` §6). The Stage 1 scientific blocker (REQ-ICA-M1-1, location→cue mapping) is now resolved at n=1 by ICA-M1-1 (`8a757c7`) and integrated in Hybrid; the n=8 replication is reviewed but NOT executed (WP F) |
 | **Real Icarus contract probe** | **DONE — PASS, n=1** (preregistered commit `7d4541b`): acquire → 25-edge footprint → cue-only readout 0.0 → 83.0 Hz vs the frozen 41.5 Hz threshold; retained across 5 blank trials with the weight hash unchanged; guard never fired. Bounded component capability only. n=8 protocol proposed for review, NOT executed. `docs/M1_ICARUS_CONTRACT_PROBE.md` |
-| **Real ALS port inside the loop** | **DONE** — `src/m1/real_als.py`, full episode with the real ALS, `authoritative_for_progress=False`. **Inspection now uses the delivered `inspection.SystemHandle`** (summary/probe/inspect_state), tested read-only (param hash unchanged; identical subsequent behaviour). Live-session inspection is a documented blocker (REQ-ALS-M1-1). `docs/M1_ALS_INSPECTION_INTEGRATION.md` |
+| **ICA-M1-1 location mapping integration** | **DONE (Stage 2)** — `src/m1/location_mapping.py` pinned to `8a757c7` (four cues, innate 0.0 Hz, separability 0.0 pairwise); `retrieve_location` on the real port; coordinator stage 3 journalled; real-substrate acquire→retrieve→wrong-cue→blank-stability test PASS. n=1 exploratory. `docs/M1_ICARUS_LOCATION_MAPPING_INTEGRATION.md` |
+| **Real ALS port inside the loop** | **DONE** — `src/m1/real_als.py`, full episode with the real ALS, `authoritative_for_progress=False`. Checkpoint inspection via `SystemHandle` (step 3200) plus **live-session snapshot inspection (ALS-M1-LIVE-INSPECT/1.0) integrated (Stage 2)**: capture at each stage-2 boundary, staleness-labelled, read-only verified (digest invariance + uninspected-twin equivalence), 6 real-substrate contract tests PASS. `docs/M1_ALS_LIVE_INSPECTION_INTEGRATION.md`, `docs/M1_ALS_LIVE_INSPECTION_CONTRACT_TESTS.md` |
 | **Cross-process resume** | **DONE** — separate process, trajectory + final hash identical to the twin. Coordinator/environment continuity only; no neural-state recovery claimed. |
 | **Impossible-task / stop-and-report** | **DONE as a scored condition** — all 5 seeds: `GOAL_UNREACHABLE:resource_unreachable`, no false success, bounded stop, valid journal, same-seed reachable control completes. `docs/M1_IMPOSSIBLE_TASK_SPECIFICATION.md` |
-| **Real-substrate T2 with a learned location cue** | blocked on REQ-ICA-M1-1 |
+| **Real-substrate T2 with a learned location cue** | mapping integrated (Stage 2); full-matrix execution still gated on authorization + the Icarus n=8 corrected protocol for any replicated-acquisition claim |
 
 ## 5. The honest bottom line
 
 The **Hybrid-side blocking work is done**: environment, coordinator, journal,
-persistence, contracts, scorer and harness exist, are tested (162 green), and
-the preregistered control matrix discriminates on every criterion. What remains
-is not Hybrid plumbing but a **scientific** question that the WP2 audit
-predicted: can the real substrate carry a task-relevant cue at all? Until that
-is answered, the M1 criteria have been demonstrated for the *loop* and not for
-the integrated system, and the acceptance criteria in
-`docs/SIR_M1_ACCEPTANCE_CRITERIA.md` remain **unmet** on the real substrates.
+persistence, contracts, scorer and harness exist, are tested, and the
+preregistered control matrix discriminates on every criterion. **Stage 2
+(2026-11-11) closed both remaining integration blockers on the Hybrid side:**
+ALS live inspection (`ALS-M1-LIVE-INSPECT/1.0`) and the ICA-M1-1 location
+mapping are integrated, tested against the real substrates, and journalled
+(`docs/M1_STAGE2_PROGRESS_REPORT.md`, verdict **B — integrated with explicit
+limitations**, `docs/M1_REAL_SUBSTRATE_QUALIFICATION_STATUS.md`). What
+remains is not Hybrid plumbing but (a) the **Icarus n=8 replication** (WP F —
+external, not authorized) and (b) **execution of the full real-substrate
+matrix**, which is prepared and gated on explicit authorization. The acceptance
+criteria in `docs/SIR_M1_ACCEPTANCE_CRITERIA.md` remain **unmet** on the real
+substrates; no Level 2 claim is made.

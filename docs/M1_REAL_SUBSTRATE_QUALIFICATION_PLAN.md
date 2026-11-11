@@ -17,8 +17,17 @@ WP2: transfer is unproven (P1 NEGATIVE-ACQUISITION, 4/6), reversal fails
 cue → sugar drive). **This mapping is research, not wiring** — no plausible
 lookup table may be assembled to make a matrix pass.
 
-Everything below is therefore conditional on that mapping being
-established (or its absence being reported as the result).
+**Stage 2 update (2026-11-11): the blocker is now resolved at n=1.**
+ICA-M1-1 (`fly-cognition@8a757c7`) established the location→cue mapping
+experimentally: four cues (GNG521/GNG491/GNG557/GNG610), pairwise cosine and
+Jaccard 0.0, within-cue repeatability ≥ 0.9991, all innately silent at MN9_L,
+and an exploratory association (L_A, 25 edges, 84.0 Hz vs the frozen 41.5 Hz
+threshold, wrong-cue 0.0 Hz, 5/5 blank-trial stability, guard silent).
+Hybrid now carries this mapping explicitly (`src/m1/location_mapping.py`,
+pinned to the deliverable) — see `docs/M1_ICARUS_LOCATION_MAPPING_INTEGRATION.md`.
+**It remains n=1 exploratory:** the n=8 replication is reviewed (8 corrections)
+but NOT executed (WP F), so criterion A/D claims on the real substrate stay
+conditional on that replication.
 
 ## 1. Per-criterion plan
 
@@ -137,3 +146,30 @@ convention WP2's P2 confirm used); do not run it without approval.
 
 `prototypes/results/*.json` (machine-readable), run logs, journals, weight
 hashes, footprint sha256s, and the docs listed in the Stage 1 assignment.
+
+## 6. Stage 2 additions (2026-11-11)
+
+- **ALS live inspection (ALS-M1-LIVE-INSPECT/1.0)** is integrated into
+  `real_als.py` and the coordinator's stage 2: a frozen snapshot is captured at
+  every stage-2 boundary, queried (`summary`/`availability`/`state_digest` +
+  one deliberately unsupported query), staleness-labelled, and journalled with
+  contract version, session id, captured execution version, parameter digest,
+  boundary, task position and env hash. Read-only behaviour is verified
+  against the real model (digest invariance + uninspected-twin equivalence).
+  See `docs/M1_ALS_LIVE_INSPECTION_INTEGRATION.md` and
+  `docs/M1_ALS_LIVE_INSPECTION_CONTRACT_TESTS.md`.
+- **Icarus location retrieval** is integrated into stage 3: the resource cell
+  resolves through the ICA-M1-1 mapping to its cue, the cue is presented via
+  the real `fly/api.py`, and the readout is judged by the frozen 41.5 Hz
+  threshold **together with** association-registration and innate-baseline
+  checks. Location identity comes from the cue/association id, not the
+  readout. Journalled as `icarus_retrieval`.
+- **Authorization gates (unchanged and now explicit):** the full real-substrate
+  matrix is prepared but NOT executed; it requires (1) explicit user
+  authorization, and (2) for any acquisition-replication claim, the Icarus
+  agent's corrected n=8 protocol (WP F) plus a separate authorization.
+- Seeds for the qualification matrix: 4_000_000+ (disjoint from the Stage 1
+  probe 1_000_000+, Icarus n=1 3_300_000+, Stage 2 real test 3_500_000/3_600_000+).
+  Clopper–Pearson CIs for proportions, config+NumPy fingerprint, and a
+  seed-disjointness assertion are required in every report (per the Icarus
+  n=8 review).

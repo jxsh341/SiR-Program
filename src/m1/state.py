@@ -82,6 +82,12 @@ class CognitiveState:
     conflicts: List[Dict[str, Any]] = field(default_factory=list)
     replans: int = 0
     failures: int = 0
+    # Subsystem inspection/retrieval metadata. These are KEPT SEPARATE from
+    # `working_memory` (ALS internal computational state) and
+    # `retrieved_memories` (Icarus synaptic associations): the two memory
+    # mechanisms are never merged into one store.
+    als_inspection: Dict[str, Any] = field(default_factory=dict)
+    icarus_retrieval: Dict[str, Any] = field(default_factory=dict)
 
     # ------------------------------------------------------------- operations
 

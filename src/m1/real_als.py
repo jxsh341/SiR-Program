@@ -22,6 +22,7 @@ coordinator's own `progress` field and the environment's ground truth win.
 from __future__ import annotations
 
 import copy
+import hashlib
 import os
 import sys
 from pathlib import Path
@@ -60,6 +61,34 @@ DEFAULT_INSPECTION_DIMS = dict(
     node_feature_dim=16, edge_feature_dim=4, num_actions=2, num_nodes=100
 )
 
+# The delivered live-inspection contract (ALS-M1-LIVE-INSPECT/1.0,
+# artificial_cns commit 55d7086, docs commit f901870). Read from the source,
+# not assumed:
+#   inspection.CONTRACT_VERSION          = "ALS-M1-LIVE-INSPECT/1.0"
+#   inspection.SUPPORTED_LIVE_QUERIES    = (summary, probe, inspect_state,
+#                                           state_digest, availability)
+#   LiveSessionHandle.capture(model, optimizer=None, trainers=None,
+#                             envs=None, session_id=None)
+#   handle.query(name, **kwargs) -> {"supported": True/False, mode,
+#                                    contract_version, ...}
+LIVE_CONTRACT_VERSION = "ALS-M1-LIVE-INSPECT/1.0"
+SUPPORTED_LIVE_QUERIES = (
+    "summary", "probe", "inspect_state", "state_digest", "availability",
+)
+
+
+class _PortStepView:
+    """Adapter that exposes the Hybrid port's own step counter to
+    `LiveSessionHandle.capture(trainers=...)`, which reads
+    `trainer.execution_state()["global_step"]`. This is the port's counter,
+    labelled as such — it is NOT an ALS Trainer."""
+
+    def __init__(self, get_steps):
+        self._get_steps = get_steps
+
+    def execution_state(self) -> Dict[str, int]:
+        return {"global_step": int(self._get_steps())}
+
 
 class RealALSWorkingMemory:
     """`WorkingMemoryPort` backed by the real ALS."""
@@ -75,6 +104,8 @@ class RealALSWorkingMemory:
         self._steps = 0
         self._handle = None
         self._handle_path: Optional[str] = None
+        self._live_handle = None
+        self._snapshot_record: Optional[Dict[str, Any]] = None
 
     # ------------------------------------------------------------- substrate
 
@@ -139,9 +170,93 @@ class RealALSWorkingMemory:
             }
         else:
             report["checkpoint_handle"] = None
+        if getattr(self, "_snapshot_record", None) is not None:
+            rec = self._snapshot_record
+            report["live_snapshot"] = {
+                **rec,
+                "stale": self._steps > int(rec["captured_at_step"]),
+                "current": self._steps == int(rec["captured_at_step"]),
+                "live_digest_now": self.live_digest(),
+            }
+        else:
+            report["live_snapshot"] = None
         return report
 
     # ------------------------------------------- delivered inspection handle
+
+    # ------------------------------------------- delivered LIVE inspection
+    #
+    # ALS-M1-LIVE-INSPECT/1.0: LiveSessionHandle.capture() snapshots the live
+    # session at an execution boundary. The snapshot is FROZEN and detached;
+    # queries run on the copy. STALE-SNAPSHOT POLICY: a snapshot is only
+    # "current" while the live session has not advanced past the capture
+    # step. An older snapshot is always labelled stale, never presented as
+    # the current ALS state.
+
+    def capture_live_snapshot(
+        self, session_id: Optional[str] = None, boundary: str = "coordinator_stage_boundary"
+    ) -> Dict[str, Any]:
+        """Capture a frozen live snapshot at the current execution boundary.
+
+        Returns the snapshot identity record: mode, contract version,
+        session id, captured execution version (step), parameter digest,
+        capture boundary, and the digest of the LIVE model at capture time
+        (read-only canary for the no-mutation tests).
+        """
+        shim = self._load()
+        if str(ALS_SRC) not in sys.path:
+            sys.path.insert(0, str(ALS_SRC))
+        from artificial_system.inspection import LiveSessionHandle, parameter_digest
+
+        sid = session_id or f"{self.name}-episode"
+        live_digest_before = parameter_digest(shim.model)
+        handle = LiveSessionHandle.capture(
+            model=shim.model,
+            trainers={"hybrid_port_step_counter": _PortStepView(lambda: self._steps)},
+            session_id=sid,
+        )
+        self._live_handle = handle
+        self._snapshot_record = {
+            "mode": "live_snapshot",
+            "contract_version": LIVE_CONTRACT_VERSION,
+            "session_id": sid,
+            "captured_at_step": self._steps,
+            "captured_digest": handle._meta["captured_digest"],
+            "live_digest_at_capture": live_digest_before,
+            "boundary": boundary,
+            "num_parameters": handle._meta["num_parameters"],
+        }
+        return dict(self._snapshot_record)
+
+    def live_query(self, name: str, **kwargs) -> Dict[str, Any]:
+        """Uniform dispatch over the delivered `LiveSessionHandle.query`.
+        Unsupported queries come back as {"supported": False, ...} — never
+        simulated."""
+        if getattr(self, "_live_handle", None) is None:
+            return {"supported": False, "reason": "no live snapshot captured"}
+        out = self._live_handle.query(name, **kwargs)
+        # attach snapshot identity + staleness to EVERY response
+        rec = getattr(self, "_snapshot_record", {})
+        out["snapshot_identity"] = {
+            "mode": rec.get("mode"),
+            "contract_version": rec.get("contract_version"),
+            "session_id": rec.get("session_id"),
+            "captured_at_step": rec.get("captured_at_step"),
+            "captured_digest": rec.get("captured_digest"),
+            "boundary": rec.get("boundary"),
+            "stale": self._steps > int(rec.get("captured_at_step", self._steps)),
+            "current": self._steps == int(rec.get("captured_at_step", self._steps)),
+        }
+        return out
+
+    def live_digest(self) -> str:
+        """Parameter digest of the LIVE model right now (read-only canary)."""
+        shim = self._load()
+        if str(ALS_SRC) not in sys.path:
+            sys.path.insert(0, str(ALS_SRC))
+        from artificial_system.inspection import parameter_digest
+
+        return parameter_digest(shim.model)
 
     def attach_inspection_handle(
         self,
@@ -247,15 +362,25 @@ class RealALSWorkingMemory:
     def capture(self) -> Dict[str, Any]:
         """An opaque, serialisable handle for the current state."""
         if self._state is None:
-            return {"state": None, "steps": self._steps}
-        state = self._state
-        if hasattr(state, "detach"):
-            state = state.detach().cpu()
-        return {"state": state, "steps": self._steps}
+            state = None
+        else:
+            state = self._state
+            if hasattr(state, "detach"):
+                state = state.detach().cpu()
+        return {
+            "state": state,
+            "steps": self._steps,
+            "snapshot_record": dict(self._snapshot_record) if self._snapshot_record else None,
+            "handle_path": self._handle_path,
+        }
 
     def restore(self, handle: Dict[str, Any]) -> None:
         self._state = handle.get("state")
         self._steps = int(handle.get("steps", 0))
+        self._snapshot_record = handle.get("snapshot_record")
+        self._handle_path = handle.get("handle_path")
+        self._live_handle = None  # a live handle is process-local; restored snapshots
+        # are re-labelled by capture_live_snapshot on the next boundary
 
     def probe(self, features: List[float]) -> Dict[str, Any]:
         """What the state would look like after one step — without applying it.

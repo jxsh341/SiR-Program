@@ -36,6 +36,7 @@
     "key": "key"
    }
   },
+  "als_inspection": {},
   "beliefs": [
    {
     "current_goal": "key",
@@ -216,6 +217,7 @@
    }
   ],
   "failures": 0,
+  "icarus_retrieval": {},
   "learned_associations_ref": [],
   "progress": {
    "completed_steps": 6,
@@ -274,7 +276,7 @@
   "planning_enabled": true,
   "resource_cue": "resource_location"
  },
- "content_hash": "9741814c8cee39b3df3a8df8935401462245c4a8d92e7dbb8abfbe8ed97cbcfa",
+ "content_hash": "6adbec54f93b1ae2aa07ceef35482be8f79e7a32f40ed194cefc54c6f100c4d9",
  "counters": {
   "consecutive_failures": 0,
   "plan_counter": 2,
