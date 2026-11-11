@@ -27,14 +27,16 @@ from typing import Any, Dict, List
 from .real_icarus import RealIcarusAssociativeMemory, load_cue_populations
 
 
-def run_probe(cue: str = "sugar", n_trials: int = 20, seed_base: int = 3_300_000) -> Dict[str, Any]:
+def run_probe(cue: str = "cue", drive: str = "sugar", n_trials: int = 20,
+              seed_base: int = 3_300_000) -> Dict[str, Any]:
     populations = load_cue_populations()
     if cue not in populations:
         raise KeyError(f"cue {cue!r} not in the substrate's cue populations: {sorted(populations)}")
+    drive_ids = populations.get(drive, [])
 
     memory = RealIcarusAssociativeMemory(
         cue_populations={cue: populations[cue]},
-        drive_body_ids=(),
+        drive_body_ids=tuple(drive_ids),
         n_trials=n_trials,
         seed_base=seed_base,
     )
@@ -42,7 +44,9 @@ def run_probe(cue: str = "sugar", n_trials: int = 20, seed_base: int = 3_300_000
         "substrate": "real-icarus",
         "api": "fly/api.py v1.1.0",
         "cue": cue,
+        "drive": drive,
         "n_cue_bodies": len(populations[cue]),
+        "n_drive_bodies": len(drive_ids),
         "n_trials": n_trials,
         "seed_base": seed_base,
     }
@@ -80,12 +84,13 @@ def run_probe(cue: str = "sugar", n_trials: int = 20, seed_base: int = 3_300_000
 def main(argv: List[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Real Icarus associative-memory contract probe")
     parser.add_argument("--out", default=os.path.join("prototypes", "results", "m1_real_icarus_probe.json"))
-    parser.add_argument("--cue", default="sugar")
+    parser.add_argument("--cue", default="cue")
+    parser.add_argument("--drive", default="sugar")
     parser.add_argument("--n-trials", type=int, default=20)
     parser.add_argument("--seed-base", type=int, default=3_300_000)
     args = parser.parse_args(argv)
 
-    result = run_probe(cue=args.cue, n_trials=args.n_trials, seed_base=args.seed_base)
+    result = run_probe(cue=args.cue, drive=args.drive, n_trials=args.n_trials, seed_base=args.seed_base)
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as fh:
         json.dump(result, fh, indent=1)

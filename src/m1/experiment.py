@@ -46,6 +46,7 @@ from .evaluation import (
 from .journal import ExecutionJournal
 from .persistence import CheckpointStore
 from .reference import ReferenceAssociativeMemory, ReferenceWorkingMemory
+from .scenario import maybe_inject_obstacle as _maybe_inject_obstacle
 
 SEEDS = (0, 1, 2, 3, 4)
 
@@ -166,23 +167,6 @@ def run_t2(
     score["retrieved"] = coord.state.retrieved_memories
     score["replans"] = coord.state.replans
     return score
-
-
-def _maybe_inject_obstacle(coord: Coordinator) -> Optional[Tuple[int, int]]:
-    """The controlled obstacle: injected once, on the agent's real route, in a
-    cell it can route around. Deterministic given the seed."""
-    if coord.env.door_open and not coord.env.obstacle_cells:
-        from .planner import route_obstacle_cell
-
-        route = coord.planner.path(
-            coord.env.known_grid(), coord.env.agent, coord.env.resource_pos, True, ()
-        )
-        if route:
-            cell = route_obstacle_cell(route)
-            if cell is not None and coord.env.inject_obstacle(cell):
-                coord.journal.append("environment", "obstacle_injected", at=list(cell))
-                return cell
-    return None
 
 
 def _run_loop(coord: Coordinator, obstacle: bool = True) -> List[str]:

@@ -176,14 +176,21 @@ class RealIcarusAssociativeMemory:
 
 
 def load_cue_populations(repo: Path = ICARUS_REPO, run: str = DEFAULT_RUN) -> Dict[str, List[int]]:
-    """The substrate's own cue populations, from Icarus's GRN seed file."""
+    """The substrate's own cue populations.
+
+    `cue` is the characterized cue population (GNG521 — the two GRN bodies the
+    embodiment module defines and that WP2's P2 acquisition used), and
+    `sugar`/`bitter` are the reward-driving populations from Icarus's own GRN
+    seed file.
+    """
+    from ..integration.icarus_real import CUE_GRNS
+
     grn_path = Path(repo) / "data/processed/neuprint_snapshots" / "wp6c_grn_seeds.json"
-    if not grn_path.exists():
-        raise FileNotFoundError(f"GRN seed file not found: {grn_path}")
-    grn = json.loads(grn_path.read_text(encoding="utf-8"))
-    populations: Dict[str, List[int]] = {}
-    for name, key in (("sugar", "sugar_R"), ("bitter", "bitter_R")):
-        ids = [int(r["bodyId"]) for r in grn.get(key, [])]
-        if ids:
-            populations[name] = ids
+    populations: Dict[str, List[int]] = {"cue": list(CUE_GRNS)}
+    if grn_path.exists():
+        grn = json.loads(grn_path.read_text(encoding="utf-8"))
+        for name, key in (("sugar", "sugar_R"), ("bitter", "bitter_R")):
+            ids = [int(r["bodyId"]) for r in grn.get(key, [])]
+            if ids:
+                populations[name] = ids
     return populations

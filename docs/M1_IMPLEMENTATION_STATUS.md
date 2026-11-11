@@ -18,6 +18,9 @@ touched. **M1 is not achieved, and nothing here claims it is.**
 | `ports.py` | the two subsystem contracts as structural Protocols (ALS working memory, Icarus associative memory) | CTR-COORD-* |
 | `reference.py` | REFERENCE implementations of both ports, for CI and loop testing | — |
 | `real_icarus.py` | the same port against the real `fly/api.py` v1.1.0 (`acquire` / `present_cue` / `erase`) | CTR-COORD-ICA-1 |
+| `real_als.py` | the same port against the real ALS `GraphTemporalModel` (step / inspect / capture / restore / probe) | CTR-COORD-ALS-1 |
+| `scenario.py` | the deterministic scenario rules, shared by the in-process and cross-process runners | experiment spec |
+| `resume_worker.py` | the cross-process resume entry point | CTR-PERSIST-1 |
 | `planner.py` | the coordinator's explicit dependent-step planner (BFS + dependency order) | architecture §4 |
 | `coordinator.py` | the nine-stage loop with bounded feedback loops and the learning-verification rule | architecture §3–4 |
 | `persistence.py` | the atomic, content-hashed checkpoint store | CTR-PERSIST-1 |
@@ -25,8 +28,10 @@ touched. **M1 is not achieved, and nothing here claims it is.**
 | `experiment.py` | the 7-condition matrix and the preregistered criterion scoring | experiment spec |
 | `real_probe.py` | the real-substrate contract probe (separately labelled) | — |
 
-Tests: `tests/test_m1_scaffold.py` (21 contract tests). **Full suite: 162 passed**
-(141 pre-existing + 21 new).
+Tests: `tests/test_m1_scaffold.py` (21 contract tests), `tests/test_m1_real_als.py` (3),
+`tests/test_m1_real_icarus.py` (2, opt-in), `tests/test_m1_cross_process_resume.py` (1).
+**Full suite: 166 passed, 2 skipped** (the real-substrate tests skip unless
+`M1_REAL_TESTS=1`; the pre-existing suite was 141).
 
 ## 2. What the reference-substrate run shows — and what it does NOT
 
@@ -78,9 +83,9 @@ It establishes **nothing** about ALS or Icarus competence.
 | item | status |
 |---|---|
 | **Real-substrate condition matrix** (the five criteria on the real ALS + real Icarus) | **NOT DONE.** The task-level mapping from a grid location to a neural cue population is unproven (WP2 P1 NEGATIVE-ACQUISITION; reversal NEGATIVE). This is a research question, not a wiring detail. |
-| **Real Icarus contract probe** | running / see `prototypes/results/m1_real_icarus_probe.json` — acquire → present_cue → behavioural change, judged by the substrate's own frozen MN9_L threshold (41.5 Hz) |
-| **Real ALS port inside the loop** | **NOT DONE.** The ALS port exists in `src/integration/als_real.py` behind the adapter shim, but wiring it into the M1 coordinator as the working-memory port (and using its delivered `inspection.SystemHandle` query API) is not yet done. |
-| **Cross-process resume** | the resume experiment restores into a *fresh coordinator object*; a genuine second *process* resume is not yet exercised by the harness. |
+| **Real Icarus contract probe** | `src/m1/real_probe.py` — acquire → present_cue → behavioural change on the real substrate, judged by the substrate's own frozen MN9_L threshold (41.5 Hz). First attempt failed honestly: driving the whole sugar population as the cue tripped Icarus's own stability guard (163,356 spikes > 150,000). The probe now drives the characterized cue population (GNG521 = 2 bodies) with the sugar drive (17 bodies). |
+| **Real ALS port inside the loop** | **DONE.** `src/m1/real_als.py` wraps the real `GraphTemporalModel` (through the existing `src/integration/als_real.py` shim) behind the M1 `WorkingMemoryPort`: step / inspect / capture / restore / probe. A full episode runs with the real ALS in the loop (`tests/test_m1_real_als.py`), and the ALS state is explicitly **not** authoritative for progress. |
+| **Cross-process resume** | **DONE.** `src/m1/resume_worker.py` restores a checkpoint in a genuinely separate process; `tests/test_m1_cross_process_resume.py` asserts the resumed trajectory and final world hash are identical to the uninterrupted twin's, with the objective retained, the journal chain valid, and no repeated completed action. The scenario rules live in `src/m1/scenario.py` so both processes apply exactly the same protocol — otherwise the comparison would test two different protocols. |
 | **The impossible-task / stop-and-report condition** | the environment supports it and the coordinator reports failure within its budget; it is not yet a scored condition in the matrix. |
 | **Real-substrate T2 with a learned location cue** | blocked on the location→cue mapping above |
 
