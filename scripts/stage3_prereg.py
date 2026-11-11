@@ -51,6 +51,12 @@ MAPPING = {
     "acquisition": {
         "path": "per-cue location acquisition (characterized GNG521-class regime; OD-10(a))",
         "full_drive_acquisition": "FORBIDDEN — triggers the stability guard (Stage 1: 163356 > 150000)",
+        "allowed_entry_points": [
+            "RealIcarusAssociativeMemory.acquire_location",
+            "RealIcarusAssociativeMemory.retrieve_location",
+            "RealIcarusAssociativeMemory.probe",
+        ],
+        "forbidden_entry_points": ["RealIcarusAssociativeMemory.acquire (full-drive path)"],
         "cue": {"location_id": "L_A", "grn": "GNG521", "cue_body_ids": [15957, 16327]},
         "drive": {"name": "sugar", "body_ids_source": "sugar_R (17 bodies)", "rate_hz": 200.0},
         "n_trials": 20,
@@ -268,7 +274,23 @@ def _git_head() -> str:
     return subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO, capture_output=True, text=True, check=True).stdout.strip()
 
 
+def _precision_block() -> dict:
+    return {
+        "note": "adequacy is judged against the frozen go/no-go thresholds, not against reliability estimates; widths computed exactly at freeze time",
+        "cp_widths": {
+            f"n={n}": {f"{k}/{n}": [round(clopper_pearson(k, n)[0], 4), round(clopper_pearson(k, n)[1], 4)]
+                       for k in range(n + 1)}
+            for n in (5, 8)
+        },
+        "claim_boundary": "even a perfect n=8 gives CP lower bound 0.631 (width 0.369); a perfect n=5 gives 0.478 (width 0.522). "
+                          "Sample sizes support the pre-registered threshold verdicts only; they CANNOT establish highly reliable "
+                          "performance. Reports must present threshold verdict + CI, never a reliability estimate.",
+    }
+
+
 def build_prereg() -> dict:
+    statistics = dict(STATISTICS)
+    statistics["precision"] = _precision_block()
     return {
         "protocol_id": PROTOCOL_ID,
         "protocol_version": PROTOCOL_VERSION,
@@ -282,7 +304,7 @@ def build_prereg() -> dict:
         "location_mapping": MAPPING,
         "criteria": CRITERIA,
         "end_to_end": END_TO_END,
-        "statistics": STATISTICS,
+        "statistics": statistics,
         "failure_taxonomy": FAILURE_TAXONOMY,
         "execution_restrictions": EXECUTION_RESTRICTIONS,
         "authorization": {
@@ -319,6 +341,13 @@ def build_seed_manifest() -> dict:
             "training (acquisition) seeds and probe seeds are separate streams and must not overlap",
             "substrate initialization is per-rep (fresh pristine substrate per acquisition)",
             "env seeds, ALS torch seeds and Icarus seeds are independent streams",
+            "FRESH INSTANCE PER EXPERIMENTAL UNIT (review finding A): RealIcarusAssociativeMemory._load() caches "
+            "self._substrate and RealALSWorkingMemory._load() caches self._shim, so one adapter instance holds one "
+            "mutable substrate for its whole lifetime. Therefore every acquisition rep MUST construct a new "
+            "RealIcarusAssociativeMemory, and every task seed MUST construct a new RealALSWorkingMemory(seed=als_seed) "
+            "and a new RealIcarusAssociativeMemory. Sharing an adapter across units reuses learned associations and "
+            "violates independence. Within one unit, T1->T2 sharing of the Icarus adapter is intentional (that is the "
+            "memory under test); across units it is forbidden.",
         ],
     }
 
@@ -409,6 +438,31 @@ def cmd_validate(outdir: str) -> int:
     check("guard_precedence_first_in_taxonomy", pre["failure_taxonomy"][0]["code"] == "GUARD_FIRED"
           and pre["failure_taxonomy"][0]["precedence"] == 1)
     check("full_drive_forbidden_in_prereg", "FORBIDDEN" in pre["location_mapping"]["acquisition"]["full_drive_acquisition"])
+
+    # 8b. allowed entry points: per-cue path only, full-drive acquire excluded
+    acq = pre["location_mapping"]["acquisition"]
+    check("allowed_entry_points_per_cue_only",
+          acq.get("allowed_entry_points") == ["RealIcarusAssociativeMemory.acquire_location",
+                                              "RealIcarusAssociativeMemory.retrieve_location",
+                                              "RealIcarusAssociativeMemory.probe"]
+          and any("acquire" in f and "full-drive" in f for f in acq.get("forbidden_entry_points", [])),
+          str(acq.get("allowed_entry_points")))
+
+    # 8c. fresh-instance-per-unit rule recorded (adapters cache substrate state)
+    rules = " ".join(seeds["independence_rules"])
+    check("fresh_instance_per_unit_rule_present",
+          "FRESH INSTANCE PER EXPERIMENTAL UNIT" in rules and "_substrate" in rules and "_shim" in rules)
+
+    # 8d. precision block present and matches recomputation
+    prec = pre["statistics"].get("precision", {})
+    ok_prec = "cp_widths" in prec and "claim_boundary" in prec
+    if ok_prec:
+        for n in (5, 8):
+            for k in range(n + 1):
+                lo, hi = clopper_pearson(k, n)
+                got = prec["cp_widths"][f"n={n}"][f"{k}/{n}"]
+                ok_prec = ok_prec and abs(got[0] - round(lo, 4)) < 1e-9 and abs(got[1] - round(hi, 4)) < 1e-9
+    check("precision_block_matches_recomputation", ok_prec)
 
     # 9. statistical boundary tests (Clopper-Pearson, two-sided 95%: tail = alpha/2)
     lo5, hi5 = clopper_pearson(5, 5)
