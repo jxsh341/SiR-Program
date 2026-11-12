@@ -1,0 +1,64 @@
+{
+  "report": "M1 Stage 3 Gate 2 runner safety remediation — machine-readable verification",
+  "generated": "2026-11-12",
+  "work_package": "Gate 2 Runner Safety Remediation (D1, D2, D3, R1, R3)",
+  "commits": {
+    "implementation_reviewed": "ee17744",
+    "independent_review": "0058a09",
+    "remediation": "a17866e"
+  },
+  "final_status": "GATE 2 NOT AUTHORIZED",
+  "files_changed": [
+    "src/m1/stage3_lock.py (new)",
+    "src/m1/attempt_ledger.py (new)",
+    "src/m1/stage3_matrix.py",
+    "tests/test_m1_stage3_remediation.py (new)",
+    "tests/test_m1_stage3_runner_safety.py",
+    "tests/test_m1_stage3_runner_recovery.py",
+    ".gitignore"
+  ],
+  "hashes": {
+    "runner_sha256_new": "0684ddc6f6a03128402be58fcbbc1439e9a488f9f7d754ba35039206537a0a36",
+    "preregistration_sha256": "719a8130f6a4f8d40315d5a38701bcbc960b8e428eb9368902016e1c9043318f",
+    "seed_manifest_sha256": "7c735b915e73110d5e5fb7a713c7bb724b8c43181c2bf6a0f5c082bc1eda14f6",
+    "frozen_manifest_updated": false
+  },
+  "tests": {
+    "remediation_file": {"passed": 12, "skipped": 2, "failed": 0},
+    "stage3_remediation_safety_recovery": {"passed": 25, "skipped": 2, "failed": 0},
+    "full_suite": {"passed": 221, "skipped": 5, "failed": 0, "duration_s": 47.88},
+    "substrate_free": true
+  },
+  "concurrency": {
+    "method": "2 and 3 independent OS processes, barrier-synchronized, substrate-free fake runner, distinct --out dirs",
+    "two_contenders_rcs": [0, 6],
+    "three_contenders_rcs": [0, 6, 6],
+    "duplicate_acquisition": false,
+    "loser_created_ledger": false,
+    "loser_imported_torch_fly_als": false,
+    "lock_files_for_namespace": 1,
+    "lock_released_after_normal_completion": true,
+    "lock_released_after_keyboard_interrupt": true,
+    "stale_lock_file_acquirable_without_age_judgement": true,
+    "unusable_lock_path_fails_closed_rc6": true
+  },
+  "findings": {
+    "D1": {"implemented": true, "mechanism": "OS advisory byte-range lock per protocol-identity namespace, fail-closed exit 6"},
+    "D2": {"implemented": true, "mechanism": "absolute-path check before resolve(); exit 3; symlink onto pinned file rejected"},
+    "D3": {"implemented": true, "mechanism": "append-only attempts.jsonl, unique attempt ids, resume references, derived status, fail-closed on corruption"},
+    "R1": {"implemented": true, "mechanism": "single permitted scope derived from frozen preregistration identity; statement must name it"},
+    "R3": {"implemented": true, "mechanism": "hash-chained journal entries persisted per attempt, independently verifiable, tamper-evident"}
+  },
+  "invariants": {
+    "freeze_check": "FREEZE_INTACT=True",
+    "execution_authorized": false,
+    "execution_dir_exists": false,
+    "authorization_record_created": false,
+    "substrate_initialized": false,
+    "experiment_executed": false,
+    "historical_n8_promoted": false,
+    "als_repo": {"path": "C:/Users/user/Artificial Learning System/artificial_cns", "head": "f901870", "clean": true},
+    "icarus_repo": {"path": "C:/Users/user/fly-cognition", "head": "8a757c7", "clean": true},
+    "working_tree_clean_after_commit": true
+  }
+}
