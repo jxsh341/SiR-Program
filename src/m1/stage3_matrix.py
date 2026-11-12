@@ -25,6 +25,23 @@ Runtime safety inside execution:
     SafetyViolation;
   - guard events have absolute precedence in scoring;
   - results are written only under the --out directory.
+
+Release-blocking fixes from docs/M1_STAGE3_GATE2_ADVERSARIAL_SAFETY_REVIEW.md:
+  F1  authorization record must live OUTSIDE the frozen outdir, carry approval
+      metadata (author/created/scope/statement) and match all pinned hashes;
+  F2  runtime failures contained per unit: the Icarus guard RAISES
+      (fly/api.py:399), so exceptions are classified into the frozen failure
+      taxonomy (GUARD_FIRED precedence 1), recorded, matrix continues — never
+      a silent abort;
+  F3  atomic per-unit checkpoint log; state machine
+      PENDING -> RUNNING -> COMPLETED | GUARD_FIRED | FAILED | INTERRUPTED | EXCLUDED.
+      Restart refuses COMPLETED units (no duplicate acquisition); open units only
+      re-attempted under explicit --resume with a NEW attempt id and a FRESH
+      adapter (never an unknown/partially mutated substrate), max one resume
+      attempt, then EXCLUDED;
+  F4  every unit outcome carries full provenance (protocol/runner/seed-manifest
+      sha256, unit+attempt id, seeds, adapter instance id, journal hash);
+      results written atomically after every unit.
 """
 
 from __future__ import annotations
@@ -33,6 +50,7 @@ import argparse
 import hashlib
 import json
 import math
+import os
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -51,17 +69,37 @@ EXPECTED_ALLOWED_ENTRY_POINTS = [
 ALLOWED_ICARUS_METHODS = {"acquire_location", "retrieve_location", "probe", "location_of", "snapshot", "restore"}
 FORBIDDEN_ICARUS_METHODS = {"acquire", "present_cue", "erase"}
 
+UNIT_FINAL = {"COMPLETED", "GUARD_FIRED", "FAILED", "EXCLUDED"}
+UNIT_OPEN = {"RUNNING", "INTERRUPTED"}
+MAX_ATTEMPTS_PER_UNIT = 2  # initial attempt + one explicit resume attempt, then EXCLUDED
+
 
 class SafetyViolation(RuntimeError):
     """Raised when execution attempts anything outside the frozen protocol."""
+
+
+class CorruptUnitLog(RuntimeError):
+    """Raised when the unit checkpoint log cannot be parsed — fail closed."""
 
 
 def sha256_file(p: Path) -> str:
     return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
 
+def sha256_json(obj: Any) -> str:
+    return hashlib.sha256(json.dumps(obj, sort_keys=True, default=str).encode()).hexdigest()
+
+
 def load_json(p: Path) -> Any:
     return json.loads(Path(p).read_text(encoding="utf-8"))
+
+
+def atomic_write_json(path: Path, obj: Any) -> None:
+    """tmp + os.replace: a killed process never leaves a half-written file."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(obj, indent=2, sort_keys=True, default=str) + "\n", encoding="utf-8")
+    os.replace(tmp, path)
 
 
 # --------------------------------------------------------------------------
@@ -110,16 +148,33 @@ def preflight(prereg_path: Path, expect_prereg_sha: Optional[str], seeds_path: P
 
 
 def verify_authorization(auth_path: Path, runner_sha: str, prereg_sha: str, seeds_sha: str,
-                         manifest: Dict[str, Any]) -> Dict[str, Any]:
-    rec = load_json(auth_path)
+                         manifest: Dict[str, Any], frozen_outdir: Path = DEFAULT_OUTDIR) -> Dict[str, Any]:
+    """F1: the record must be external to the frozen output directory, carry
+    approval metadata, and match every pinned hash. Any problem (including a
+    missing/unreadable record) fails CLOSED."""
+    p = Path(auth_path).resolve()
+    pinned = {str((REPO / f).resolve()) for f in manifest.get("pinned_file_sha256", {})}
+    try:
+        rec = load_json(p)
+        record_exists = True
+    except Exception:
+        rec = {}
+        record_exists = False
     checks = [
+        ("record_exists", record_exists),
         ("authorized_true", rec.get("authorized") is True),
         ("protocol_id", rec.get("protocol_id") == manifest.get("protocol_id")),
         ("runner_sha256", rec.get("runner_sha256") == runner_sha),
         ("prereg_sha256", rec.get("prereg_sha256") == prereg_sha),
         ("seed_manifest_sha256", rec.get("seed_manifest_sha256") == seeds_sha),
+        ("record_outside_frozen_outdir", frozen_outdir.resolve() not in p.parents),
+        ("record_not_a_pinned_file", str(p) not in pinned),
+        ("has_author", bool(rec.get("author"))),
+        ("has_created", bool(rec.get("created"))),
+        ("has_scope", bool(rec.get("scope"))),
+        ("has_statement", bool(rec.get("statement"))),
     ]
-    return {"ok": all(ok for _, ok in checks),
+    return {"ok": all(ok for _, ok in checks), "record_path": str(p),
             "checks": [{"check": n, "ok": bool(ok)} for n, ok in checks]}
 
 
@@ -203,70 +258,209 @@ def clopper_pearson(k: int, n: int, alpha: float = 0.05):
     return lower, upper
 
 
-def execute(plan: Dict[str, Any], prereg: Dict[str, Any], outdir: Path) -> int:
-    """Run the frozen matrix. Reachable ONLY after preflight + authorization.
-    Heavy imports happen here, never at module import time."""
-    from .coordinator import Coordinator, LoopConfig  # noqa: E402
+# --------------------------------------------------------------------------
+# F3 — atomic per-unit checkpoint log with explicit state machine
+# --------------------------------------------------------------------------
+class UnitLog:
+    """Unit ledger with atomic (tmp + os.replace) writes on every transition,
+    so a killed process never leaves a half-written log and never leaves a
+    RUNNING unit that could be mistaken for COMPLETED."""
+
+    def __init__(self, path: Path):
+        self.path = Path(path)
+        self.units: Dict[str, Dict[str, Any]] = {}
+
+    def load(self) -> None:
+        if not self.path.exists():
+            return
+        try:
+            data = json.loads(self.path.read_text(encoding="utf-8"))
+            self.units = data.get("units", {})
+        except Exception as e:
+            raise CorruptUnitLog(f"unit log unreadable: {e}") from e
+
+    def save(self) -> None:
+        atomic_write_json(self.path, {"units": self.units})
+
+    def begin(self, rec: Dict[str, Any]) -> None:
+        rec = dict(rec)
+        rec["status"] = "RUNNING"
+        self.units[rec["unit_id"]] = rec
+        self.save()
+
+    def finish(self, unit_id: str, status: str, outcome: Dict[str, Any]) -> Dict[str, Any]:
+        rec = self.units[unit_id]
+        rec["status"] = status
+        rec["outcome"] = outcome
+        rec["finished"] = True
+        self.save()
+        return rec
+
+
+def classify_exception(exc: BaseException) -> str:
+    """F2: map an unexpected runtime exception to the frozen failure taxonomy.
+    The Icarus stability guard RAISES LifecycleError('stability guard fired: ...')
+    (fly/api.py:399) — that is GUARD_FIRED (precedence 1), never overridden."""
+    if "stability guard fired" in str(exc) or type(exc).__name__ == "LifecycleError":
+        return "GUARD_FIRED"
+    return "FAILED"
+
+
+# --------------------------------------------------------------------------
+# Unit runners (called only post-authorization; factories injectable for tests)
+# --------------------------------------------------------------------------
+def run_acquisition_unit(unit: Dict[str, Any], adapter: Any, plan: Dict[str, Any]) -> tuple[str, Dict[str, Any]]:
+    guarded = _GuardedIcarus(adapter)
+    acq = plan["acquisition"]
+    loc = acq["location_id"]
+    rps = plan["retrieval_probe_seeds"]
+    wps = plan["wrongcue_innate_probe_seeds"]
+    pre_seed = rps[unit["rep"] % len(rps)]
+    post_seed = rps[(unit["rep"] + 1) % len(rps)]
+    wrong_seed = wps[unit["rep"] % len(wps)]
+    pre = guarded.retrieve_location(loc, seed=pre_seed)
+    acquired = guarded.acquire_location(loc, n_trials=acq["n_trials"], seed_base=unit["trial_seeds"][0])
+    post = guarded.retrieve_location(loc, seed=post_seed)
+    wrong = guarded.retrieve_location("L_B", seed=wrong_seed)
+    events = [{"event": e, "seed": s} for e, s in
+              [("pre_probe", pre_seed), ("acquire", unit["trial_seeds"][0]),
+               ("post_probe", post_seed), ("wrong_cue", wrong_seed)]]
+    outcome = {
+        "pre_readout_hz": pre.get("readout_hz"), "post_readout_hz": post.get("readout_hz"),
+        "wrong_cue_readout_hz": wrong.get("readout_hz"), "threshold_hz": 41.5,
+        "association_id": acquired.get("id"), "footprint_sha256": acquired.get("footprint_sha256"),
+        "journal_hash": sha256_json(events),
+    }
+    if acquired.get("guard_fired"):
+        return "GUARD_FIRED", outcome
+    ok = bool(post.get("retrieved")) and pre.get("readout_hz", 0) == 0.0 and not wrong.get("retrieved")
+    return ("COMPLETED" if ok else "FAILED"), outcome
+
+
+def run_task_unit(unit: Dict[str, Any], factories: Dict[str, Any], condition: str) -> tuple[str, Dict[str, Any]]:
+    from .coordinator import Coordinator, LoopConfig  # noqa: E402  (lazy, post-authorization)
     from .environment import GridFetchEnv  # noqa: E402
     from .evaluation import score_episode  # noqa: E402
-    from .real_als import RealALSWorkingMemory  # noqa: E402  (imports torch)
-    from .real_icarus import RealIcarusAssociativeMemory  # noqa: E402  (imports fly lazily)
-    from . import location_mapping as lm  # noqa: E402
-
-    outdir.mkdir(parents=True, exist_ok=True)
-    results: Dict[str, Any] = {"protocol_id": prereg["protocol_id"], "conditions": {}}
-
-    # --- substrate acquisition conditions: fresh adapter per rep (frozen rule)
-    acq = plan["acquisition"]
-    acq_out = []
-    for rep in acq["reps"]:
-        adapter = RealIcarusAssociativeMemory()  # FRESH instance per rep
-        guarded = _GuardedIcarus(adapter)
-        base = rep["trial_seeds"][0]
-        pre = guarded.retrieve_location(acq["location_id"], seed=plan["retrieval_probe_seeds"][rep["rep"]])
-        acquired = guarded.acquire_location(acq["location_id"], n_trials=acq["n_trials"], seed_base=base)
-        post = guarded.retrieve_location(acq["location_id"], seed=plan["retrieval_probe_seeds"][rep["rep"] + 1])
-        wrong = guarded.retrieve_location("L_B", seed=plan["wrongcue_innate_probe_seeds"][rep["rep"]])
-        guard_fired = bool(acquired.get("guard_fired")) or not acquired.get("ok", True)
-        rec = {"rep": rep["rep"], "pre_readout_hz": pre.get("readout_hz"),
-               "post_readout_hz": post.get("readout_hz"), "wrong_cue_readout_hz": wrong.get("readout_hz"),
-               "threshold_hz": 41.5, "association_id": acquired.get("id"),
-               "guard_fired": guard_fired, "footprint_sha256": acquired.get("footprint_sha256"),
-               "verdict": "FAIL" if guard_fired else ("PASS" if (post.get("retrieved") and pre.get("readout_hz", 0) == 0.0) else "FAIL")}
-        acq_out.append(rec)
-    results["conditions"]["acquisition_D"] = acq_out
-    n_ok = sum(1 for r in acq_out if r["verdict"] == "PASS")
-    lo, hi = clopper_pearson(n_ok, len(acq_out))
-    results["conditions"]["acquisition_D_summary"] = {"pass": n_ok, "n": len(acq_out), "cp95": [lo, hi]}
-
-    # --- task conditions: fresh env + ALS + Icarus per env seed (frozen rule)
     from .experiment import RandomPolicyCoordinator  # noqa: E402
-    for condition in plan["task"]["conditions"]:
-        per_seed = []
-        for i, env_seed in enumerate(plan["task"]["env_seeds"]):
-            env = GridFetchEnv(seed=env_seed)
-            wm = RealALSWorkingMemory(seed=plan["task"]["als_seeds"][i]) if condition not in ("stateless",) else None
-            am = _GuardedIcarus(RealIcarusAssociativeMemory()) if condition not in ("stateless", "memory_disabled") else None
-            config = LoopConfig(
-                als_enabled=condition not in ("stateless", "icarus_only"),
-                icarus_enabled=condition not in ("stateless", "als_only"),
-                memory_enabled=condition != "memory_disabled",
-                learning_enabled=condition != "learning_disabled",
-                planning_enabled=condition != "planning_disabled",
-            )
-            cls = RandomPolicyCoordinator if condition == "random_policy" else Coordinator
-            coord = cls(env=env, working_memory=wm, associative_memory=am, config=config,
-                        episode_id=f"stage3-{condition}-seed{env_seed}")
-            coord.run()
-            score = score_episode(coord.env, coord.journal)
-            score["replans"] = coord.state.replans
-            score["als_inspection"] = coord.state.als_inspection.get("snapshot", {}) if coord.state.als_inspection else None
-            score["icarus_retrieval"] = coord.state.icarus_retrieval
-            per_seed.append(score)
-        results["conditions"][condition] = per_seed
 
-    (outdir / "stage3_results.json").write_text(json.dumps(results, indent=2, sort_keys=True, default=str) + "\n")
-    print(f"stage3 results written: {outdir}/stage3_results.json")
+    env = GridFetchEnv(seed=unit["env_seed"])
+    # the ALS seed comes from the UNIT RECORD (seeds[1]), never from iterator
+    # order — a resumed unit in a new process must get exactly its recorded seed
+    wm = factories["als"](seed=unit["seeds"][1]) if condition != "stateless" else None
+    am = _GuardedIcarus(factories["icarus"]()) if condition not in ("stateless", "memory_disabled") else None
+    config = LoopConfig(
+        als_enabled=condition not in ("stateless", "icarus_only"),
+        icarus_enabled=condition not in ("stateless", "als_only"),
+        memory_enabled=condition != "memory_disabled",
+        learning_enabled=condition != "learning_disabled",
+        planning_enabled=condition != "planning_disabled",
+    )
+    cls = RandomPolicyCoordinator if condition == "random_policy" else Coordinator
+    coord = cls(env=env, working_memory=wm, associative_memory=am, config=config,
+                episode_id=unit["unit_id"])
+    coord.run()
+    score = score_episode(coord.env, coord.journal)
+    score["replans"] = coord.state.replans
+    score["journal_hash"] = sha256_json(coord.journal.as_dicts())
+    ok = bool(score.get("objective_complete")) and not coord.env.reported_failure
+    return ("COMPLETED" if ok else "FAILED"), score
+
+
+# --------------------------------------------------------------------------
+# F2/F3/F4 — execute with per-unit containment, atomic checkpoints, provenance
+# --------------------------------------------------------------------------
+def execute(plan: Dict[str, Any], prereg: Dict[str, Any], outdir: Path,
+            provenance: Dict[str, str], resume: bool = False,
+            factories: Optional[Dict[str, Any]] = None) -> int:
+    """Reachable ONLY after preflight + authorization. Heavy imports are lazy."""
+    outdir.mkdir(parents=True, exist_ok=True)
+    log = UnitLog(outdir / "units.json")
+    try:
+        log.load()
+    except CorruptUnitLog as e:
+        print(f"CORRUPT_UNIT_LOG — refusing to run: {e}")
+        return 5
+
+    if factories is None:
+        from .real_als import RealALSWorkingMemory  # noqa: E402  (imports torch — lazy)
+        from .real_icarus import RealIcarusAssociativeMemory  # noqa: E402
+        factories = {
+            "icarus": RealIcarusAssociativeMemory,  # fresh instance per unit/attempt
+            "als": lambda seed: RealALSWorkingMemory(seed=int(seed)),  # seed from the unit record
+        }
+
+    units: List[Dict[str, Any]] = []
+    for rep in plan["acquisition"]["reps"]:
+        units.append({"kind": "acquisition", "unit_id": f"acq-rep{rep['rep']}", "rep": rep["rep"],
+                      "trial_seeds": list(rep["trial_seeds"]),
+                      "seeds": list(rep["trial_seeds"])})
+    for condition in plan["task"]["conditions"]:
+        for i, env_seed in enumerate(plan["task"]["env_seeds"]):
+            units.append({"kind": "task", "unit_id": f"task-{condition}-seed{env_seed}",
+                          "condition": condition, "env_seed": env_seed,
+                          "seeds": [env_seed, plan["task"]["als_seeds"][i]]})
+
+    results: Dict[str, Any] = {"header": dict(provenance), "units": {}}
+    adapter_counter = 0
+
+    # F3: completed units are loaded into results and NEVER re-run
+    for u in units:
+        prior = log.units.get(u["unit_id"])
+        if prior and prior.get("status") in UNIT_FINAL:
+            results["units"][u["unit_id"]] = prior
+    open_units = [u for u in units if (p := log.units.get(u["unit_id"])) and p.get("status") in UNIT_OPEN]
+    if open_units and not resume:
+        print("PARTIAL_RUN_DETECTED — open units present; re-run requires explicit --resume:")
+        for u in open_units:
+            print(f"  {u['unit_id']} status={log.units[u['unit_id']]['status']}")
+        return 4
+
+    for u in units:
+        uid = u["unit_id"]
+        prior = log.units.get(uid)
+        if prior and prior.get("status") in UNIT_FINAL:
+            continue  # already finished: skip — no duplicate acquisition
+        attempts = prior["attempts"] if prior else 0
+        if prior and prior.get("status") in UNIT_OPEN:
+            # F3: resumed incomplete unit — fresh adapter, NEW attempt id,
+            # never silently reacquired under the same identity
+            if attempts + 1 >= MAX_ATTEMPTS_PER_UNIT:
+                rec = log.finish(uid, "EXCLUDED", {"reason": "max resume attempts reached; substrate history uncertain"})
+                results["units"][uid] = rec
+                continue
+            attempts += 1
+        attempt_id = f"{uid}.r{attempts}"
+        adapter_counter += 1
+        adapter = factories["icarus"]()  # FRESH instance per attempt (frozen rule)
+        base_rec = {"unit_id": uid, "attempt_id": attempt_id, "kind": u["kind"], "seeds": u["seeds"],
+                    "attempts": attempts, "adapter_instance_id": f"icarus#{adapter_counter}@{id(adapter)}",
+                    **provenance}
+        if u["kind"] == "task":
+            base_rec["condition"] = u["condition"]
+            base_rec["env_seed"] = u["env_seed"]
+        log.begin(base_rec)
+        try:
+            if u["kind"] == "acquisition":
+                status, outcome = run_acquisition_unit(u, adapter, plan)
+            else:
+                status, outcome = run_task_unit(u, factories, u["condition"])
+        except KeyboardInterrupt:
+            log.finish(uid, "INTERRUPTED", {"attempt_id": attempt_id, "reason": "process interrupted"})
+            results["units"][uid] = log.units[uid]
+            atomic_write_json(outdir / "stage3_results.json", results)
+            print(f"INTERRUPTED at {attempt_id}; unit marked INTERRUPTED (never COMPLETED); evidence flushed")
+            return 130
+        except Exception as e:
+            status = classify_exception(e)  # F2: guard raise -> GUARD_FIRED, recorded
+            outcome = {"attempt_id": attempt_id, "error": f"{type(e).__name__}: {e}",
+                       "journal_hash": sha256_json([{"event": "exception", "error": str(e)}])}
+        rec = log.finish(uid, status, outcome)
+        results["units"][uid] = rec
+        atomic_write_json(outdir / "stage3_results.json", results)  # F4: incremental + atomic
+
+    n_ok = sum(1 for r in results["units"].values() if r.get("status") == "COMPLETED")
+    n_guard = sum(1 for r in results["units"].values() if r.get("status") == "GUARD_FIRED")
+    print(f"EXECUTION_COMPLETE units={len(results['units'])} completed={n_ok} guard_fired={n_guard}")
     return 0
 
 
@@ -281,7 +475,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--out", default=str(DEFAULT_OUTDIR / "execution"))
     ap.add_argument("--manifest", default=str(DEFAULT_MANIFEST))
     ap.add_argument("--authorization", default=None,
-                    help="Gate 2 authorization record (separate auditable action); required for execution")
+                    help="Gate 2 authorization record (external to the frozen outdir, hash-pinned, with approval metadata); required for execution")
+    ap.add_argument("--resume", action="store_true",
+                    help="explicitly re-attempt units logged INTERRUPTED (fresh adapter, new attempt id)")
     ap.add_argument("--preflight-only", action="store_true",
                     help="verify hashes and report; never loads substrates, never executes")
     args = ap.parse_args(argv)
@@ -315,8 +511,12 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 3
 
     plan = build_plan(pre["prereg"], pre["seeds"])
+    provenance = {"protocol_id": pre["prereg"]["protocol_id"],
+                  "protocol_sha256": pre["prereg_sha256"],
+                  "seed_manifest_sha256": pre["seeds_sha256"],
+                  "runner_sha256": runner_sha}
     print(f"AUTHORIZED — executing frozen protocol {pre['prereg']['protocol_id']} v{pre['prereg']['protocol_version']}")
-    return execute(plan, pre["prereg"], Path(args.out))
+    return execute(plan, pre["prereg"], Path(args.out), provenance, resume=args.resume)
 
 
 if __name__ == "__main__":
