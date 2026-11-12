@@ -1,0 +1,3097 @@
+{
+  "acquisition": {
+    "all_readouts_below_threshold": true,
+    "guard_events": 0,
+    "per_rep": [
+      {
+        "association_id": "assoc_3c080c9c1aab",
+        "footprint_sha256": "3c080c9c1aab324ce75de5e5211393053c962b77d5dcd84adb6a7d3e13f75e57",
+        "post_readout_hz": 0.0,
+        "seeds": [
+          4000000,
+          4000001,
+          4000002,
+          4000003,
+          4000004,
+          4000005,
+          4000006,
+          4000007,
+          4000008,
+          4000009,
+          4000010,
+          4000011,
+          4000012,
+          4000013,
+          4000014,
+          4000015,
+          4000016,
+          4000017,
+          4000018,
+          4000019
+        ],
+        "status": "FAILED",
+        "unit_id": "acq-rep0",
+        "wrong_cue_readout_hz": 0.0
+      },
+      {
+        "association_id": "assoc_3c080c9c1aab",
+        "footprint_sha256": "3c080c9c1aab324ce75de5e5211393053c962b77d5dcd84adb6a7d3e13f75e57",
+        "post_readout_hz": 0.0,
+        "seeds": [
+          4000100,
+          4000101,
+          4000102,
+          4000103,
+          4000104,
+          4000105,
+          4000106,
+          4000107,
+          4000108,
+          4000109,
+          4000110,
+          4000111,
+          4000112,
+          4000113,
+          4000114,
+          4000115,
+          4000116,
+          4000117,
+          4000118,
+          4000119
+        ],
+        "status": "FAILED",
+        "unit_id": "acq-rep1",
+        "wrong_cue_readout_hz": 0.0
+      },
+      {
+        "association_id": "assoc_3c080c9c1aab",
+        "footprint_sha256": "3c080c9c1aab324ce75de5e5211393053c962b77d5dcd84adb6a7d3e13f75e57",
+        "post_readout_hz": 0.0,
+        "seeds": [
+          4000200,
+          4000201,
+          4000202,
+          4000203,
+          4000204,
+          4000205,
+          4000206,
+          4000207,
+          4000208,
+          4000209,
+          4000210,
+          4000211,
+          4000212,
+          4000213,
+          4000214,
+          4000215,
+          4000216,
+          4000217,
+          4000218,
+          4000219
+        ],
+        "status": "FAILED",
+        "unit_id": "acq-rep2",
+        "wrong_cue_readout_hz": 0.0
+      },
+      {
+        "association_id": "assoc_3c080c9c1aab",
+        "footprint_sha256": "3c080c9c1aab324ce75de5e5211393053c962b77d5dcd84adb6a7d3e13f75e57",
+        "post_readout_hz": 0.0,
+        "seeds": [
+          4000300,
+          4000301,
+          4000302,
+          4000303,
+          4000304,
+          4000305,
+          4000306,
+          4000307,
+          4000308,
+          4000309,
+          4000310,
+          4000311,
+          4000312,
+          4000313,
+          4000314,
+          4000315,
+          4000316,
+          4000317,
+          4000318,
+          4000319
+        ],
+        "status": "FAILED",
+        "unit_id": "acq-rep3",
+        "wrong_cue_readout_hz": 0.0
+      },
+      {
+        "association_id": "assoc_3c080c9c1aab",
+        "footprint_sha256": "3c080c9c1aab324ce75de5e5211393053c962b77d5dcd84adb6a7d3e13f75e57",
+        "post_readout_hz": 0.0,
+        "seeds": [
+          4000400,
+          4000401,
+          4000402,
+          4000403,
+          4000404,
+          4000405,
+          4000406,
+          4000407,
+          4000408,
+          4000409,
+          4000410,
+          4000411,
+          4000412,
+          4000413,
+          4000414,
+          4000415,
+          4000416,
+          4000417,
+          4000418,
+          4000419
+        ],
+        "status": "FAILED",
+        "unit_id": "acq-rep4",
+        "wrong_cue_readout_hz": 0.0
+      },
+      {
+        "association_id": "assoc_3c080c9c1aab",
+        "footprint_sha256": "3c080c9c1aab324ce75de5e5211393053c962b77d5dcd84adb6a7d3e13f75e57",
+        "post_readout_hz": 0.0,
+        "seeds": [
+          4000500,
+          4000501,
+          4000502,
+          4000503,
+          4000504,
+          4000505,
+          4000506,
+          4000507,
+          4000508,
+          4000509,
+          4000510,
+          4000511,
+          4000512,
+          4000513,
+          4000514,
+          4000515,
+          4000516,
+          4000517,
+          4000518,
+          4000519
+        ],
+        "status": "FAILED",
+        "unit_id": "acq-rep5",
+        "wrong_cue_readout_hz": 0.0
+      },
+      {
+        "association_id": "assoc_3c080c9c1aab",
+        "footprint_sha256": "3c080c9c1aab324ce75de5e5211393053c962b77d5dcd84adb6a7d3e13f75e57",
+        "post_readout_hz": 0.0,
+        "seeds": [
+          4000600,
+          4000601,
+          4000602,
+          4000603,
+          4000604,
+          4000605,
+          4000606,
+          4000607,
+          4000608,
+          4000609,
+          4000610,
+          4000611,
+          4000612,
+          4000613,
+          4000614,
+          4000615,
+          4000616,
+          4000617,
+          4000618,
+          4000619
+        ],
+        "status": "FAILED",
+        "unit_id": "acq-rep6",
+        "wrong_cue_readout_hz": 0.0
+      },
+      {
+        "association_id": "assoc_3c080c9c1aab",
+        "footprint_sha256": "3c080c9c1aab324ce75de5e5211393053c962b77d5dcd84adb6a7d3e13f75e57",
+        "post_readout_hz": 0.0,
+        "seeds": [
+          4000700,
+          4000701,
+          4000702,
+          4000703,
+          4000704,
+          4000705,
+          4000706,
+          4000707,
+          4000708,
+          4000709,
+          4000710,
+          4000711,
+          4000712,
+          4000713,
+          4000714,
+          4000715,
+          4000716,
+          4000717,
+          4000718,
+          4000719
+        ],
+        "status": "FAILED",
+        "unit_id": "acq-rep7",
+        "wrong_cue_readout_hz": 0.0
+      }
+    ],
+    "post_readout_hz_values": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "proportion": {
+      "ci95": [
+        0.0,
+        0.369417
+      ],
+      "k": 0,
+      "n": 8,
+      "p": 0.0
+    },
+    "reps_executed": 8,
+    "reps_expected": 8,
+    "successes": 0
+  },
+  "analysis": "M1 Stage 3 Gate 2 \u2014 frozen statistical plan (docs/M1_STAGE3_STATISTICAL_ANALYSIS_PLAN.md)",
+  "attempts_finished": 48,
+  "attempts_started": 48,
+  "conditions": {
+    "als_only": {
+      "completed": 0,
+      "env_seeds": [
+        100,
+        101,
+        102,
+        103,
+        104
+      ],
+      "failure_reasons": [
+        "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']"
+      ],
+      "per_seed": [
+        {
+          "env_seed": 100,
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "n_errors": null,
+          "n_obstacle_injections": null,
+          "n_perturbations": null,
+          "objective_complete": null,
+          "replans": null,
+          "status": "FAILED",
+          "steps": null
+        },
+        {
+          "env_seed": 101,
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "n_errors": null,
+          "n_obstacle_injections": null,
+          "n_perturbations": null,
+          "objective_complete": null,
+          "replans": null,
+          "status": "FAILED",
+          "steps": null
+        },
+        {
+          "env_seed": 102,
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "n_errors": null,
+          "n_obstacle_injections": null,
+          "n_perturbations": null,
+          "objective_complete": null,
+          "replans": null,
+          "status": "FAILED",
+          "steps": null
+        },
+        {
+          "env_seed": 103,
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "n_errors": null,
+          "n_obstacle_injections": null,
+          "n_perturbations": null,
+          "objective_complete": null,
+          "replans": null,
+          "status": "FAILED",
+          "steps": null
+        },
+        {
+          "env_seed": 104,
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "n_errors": null,
+          "n_obstacle_injections": null,
+          "n_perturbations": null,
+          "objective_complete": null,
+          "replans": null,
+          "status": "FAILED",
+          "steps": null
+        }
+      ],
+      "proportion": {
+        "ci95": [
+          0.0,
+          0.521824
+        ],
+        "k": 0,
+        "n": 5,
+        "p": 0.0
+      },
+      "units": 5
+    },
+    "full": {
+      "completed": 0,
+      "env_seeds": [
+        100,
+        101,
+        102,
+        103,
+        104
+      ],
+      "failure_reasons": [
+        "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']"
+      ],
+      "per_seed": [
+        {
+          "env_seed": 100,
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "n_errors": null,
+          "n_obstacle_injections": null,
+          "n_perturbations": null,
+          "objective_complete": null,
+          "replans": null,
+          "status": "FAILED",
+          "steps": null
+        },
+        {
+          "env_seed": 101,
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "n_errors": null,
+          "n_obstacle_injections": null,
+          "n_perturbations": null,
+          "objective_complete": null,
+          "replans": null,
+          "status": "FAILED",
+          "steps": null
+        },
+        {
+          "env_seed": 102,
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "n_errors": null,
+          "n_obstacle_injections": null,
+          "n_perturbations": null,
+          "objective_complete": null,
+          "replans": null,
+          "status": "FAILED",
+          "steps": null
+        },
+        {
+          "env_seed": 103,
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "n_errors": null,
+          "n_obstacle_injections": null,
+          "n_perturbations": null,
+          "objective_complete": null,
+          "replans": null,
+          "status": "FAILED",
+          "steps": null
+        },
+        {
+          "env_seed": 104,
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "n_errors": null,
+          "n_obstacle_injections": null,
+          "n_perturbations": null,
+          "objective_complete": null,
+          "replans": null,
+          "status": "FAILED",
+          "steps": null
+        }
+      ],
+      "proportion": {
+        "ci95": [
+          0.0,
+          0.521824
+        ],
+        "k": 0,
+        "n": 5,
+        "p": 0.0
+      },
+      "units": 5
+    },
+    "icarus_only": {
+      "completed": 0,
+      "env_seeds": [
+        100,
+        101,
+        102,
+        103,
+        104
+      ],
+      "failure_reasons": [
+        "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']"
+      ],
+      "per_seed": [
+        {
+          "env_seed": 100,
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "n_errors": null,
+          "n_obstacle_injections": null,
+          "n_perturbations": null,
+          "objective_complete": null,
+          "replans": null,
+          "status": "FAILED",
+          "steps": null
+        },
+        {
+          "env_seed": 101,
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "n_errors": null,
+          "n_obstacle_injections": null,
+          "n_perturbations": null,
+          "objective_complete": null,
+          "replans": null,
+          "status": "FAILED",
+          "steps": null
+        },
+        {
+          "env_seed": 102,
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "n_errors": null,
+          "n_obstacle_injections": null,
+          "n_perturbations": null,
+          "objective_complete": null,
+          "replans": null,
+          "status": "FAILED",
+          "steps": null
+        },
+        {
+          "env_seed": 103,
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "n_errors": null,
+          "n_obstacle_injections": null,
+          "n_perturbations": null,
+          "objective_complete": null,
+          "replans": null,
+          "status": "FAILED",
+          "steps": null
+        },
+        {
+          "env_seed": 104,
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "n_errors": null,
+          "n_obstacle_injections": null,
+          "n_perturbations": null,
+          "objective_complete": null,
+          "replans": null,
+          "status": "FAILED",
+          "steps": null
+        }
+      ],
+      "proportion": {
+        "ci95": [
+          0.0,
+          0.521824
+        ],
+        "k": 0,
+        "n": 5,
+        "p": 0.0
+      },
+      "units": 5
+    },
+    "learning_disabled": {
+      "completed": 0,
+      "env_seeds": [
+        100,
+        101,
+        102,
+        103,
+        104
+      ],
+      "failure_reasons": [
+        "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']"
+      ],
+      "per_seed": [
+        {
+          "env_seed": 100,
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "n_errors": null,
+          "n_obstacle_injections": null,
+          "n_perturbations": null,
+          "objective_complete": null,
+          "replans": null,
+          "status": "FAILED",
+          "steps": null
+        },
+        {
+          "env_seed": 101,
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "n_errors": null,
+          "n_obstacle_injections": null,
+          "n_perturbations": null,
+          "objective_complete": null,
+          "replans": null,
+          "status": "FAILED",
+          "steps": null
+        },
+        {
+          "env_seed": 102,
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "n_errors": null,
+          "n_obstacle_injections": null,
+          "n_perturbations": null,
+          "objective_complete": null,
+          "replans": null,
+          "status": "FAILED",
+          "steps": null
+        },
+        {
+          "env_seed": 103,
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "n_errors": null,
+          "n_obstacle_injections": null,
+          "n_perturbations": null,
+          "objective_complete": null,
+          "replans": null,
+          "status": "FAILED",
+          "steps": null
+        },
+        {
+          "env_seed": 104,
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "n_errors": null,
+          "n_obstacle_injections": null,
+          "n_perturbations": null,
+          "objective_complete": null,
+          "replans": null,
+          "status": "FAILED",
+          "steps": null
+        }
+      ],
+      "proportion": {
+        "ci95": [
+          0.0,
+          0.521824
+        ],
+        "k": 0,
+        "n": 5,
+        "p": 0.0
+      },
+      "units": 5
+    },
+    "memory_disabled": {
+      "completed": 5,
+      "env_seeds": [
+        100,
+        101,
+        102,
+        103,
+        104
+      ],
+      "failure_reasons": [],
+      "per_seed": [
+        {
+          "env_seed": 100,
+          "error": null,
+          "n_errors": 0,
+          "n_obstacle_injections": 0,
+          "n_perturbations": 0,
+          "objective_complete": true,
+          "replans": 0,
+          "status": "COMPLETED",
+          "steps": 15
+        },
+        {
+          "env_seed": 101,
+          "error": null,
+          "n_errors": 0,
+          "n_obstacle_injections": 0,
+          "n_perturbations": 0,
+          "objective_complete": true,
+          "replans": 0,
+          "status": "COMPLETED",
+          "steps": 18
+        },
+        {
+          "env_seed": 102,
+          "error": null,
+          "n_errors": 0,
+          "n_obstacle_injections": 0,
+          "n_perturbations": 0,
+          "objective_complete": true,
+          "replans": 0,
+          "status": "COMPLETED",
+          "steps": 12
+        },
+        {
+          "env_seed": 103,
+          "error": null,
+          "n_errors": 0,
+          "n_obstacle_injections": 0,
+          "n_perturbations": 0,
+          "objective_complete": true,
+          "replans": 0,
+          "status": "COMPLETED",
+          "steps": 21
+        },
+        {
+          "env_seed": 104,
+          "error": null,
+          "n_errors": 0,
+          "n_obstacle_injections": 0,
+          "n_perturbations": 0,
+          "objective_complete": true,
+          "replans": 0,
+          "status": "COMPLETED",
+          "steps": 18
+        }
+      ],
+      "proportion": {
+        "ci95": [
+          0.478176,
+          1.0
+        ],
+        "k": 5,
+        "n": 5,
+        "p": 1.0
+      },
+      "units": 5
+    },
+    "planning_disabled": {
+      "completed": 0,
+      "env_seeds": [
+        100,
+        101,
+        102,
+        103,
+        104
+      ],
+      "failure_reasons": [
+        "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']"
+      ],
+      "per_seed": [
+        {
+          "env_seed": 100,
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "n_errors": null,
+          "n_obstacle_injections": null,
+          "n_perturbations": null,
+          "objective_complete": null,
+          "replans": null,
+          "status": "FAILED",
+          "steps": null
+        },
+        {
+          "env_seed": 101,
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "n_errors": null,
+          "n_obstacle_injections": null,
+          "n_perturbations": null,
+          "objective_complete": null,
+          "replans": null,
+          "status": "FAILED",
+          "steps": null
+        },
+        {
+          "env_seed": 102,
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "n_errors": null,
+          "n_obstacle_injections": null,
+          "n_perturbations": null,
+          "objective_complete": null,
+          "replans": null,
+          "status": "FAILED",
+          "steps": null
+        },
+        {
+          "env_seed": 103,
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "n_errors": null,
+          "n_obstacle_injections": null,
+          "n_perturbations": null,
+          "objective_complete": null,
+          "replans": null,
+          "status": "FAILED",
+          "steps": null
+        },
+        {
+          "env_seed": 104,
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "n_errors": null,
+          "n_obstacle_injections": null,
+          "n_perturbations": null,
+          "objective_complete": null,
+          "replans": null,
+          "status": "FAILED",
+          "steps": null
+        }
+      ],
+      "proportion": {
+        "ci95": [
+          0.0,
+          0.521824
+        ],
+        "k": 0,
+        "n": 5,
+        "p": 0.0
+      },
+      "units": 5
+    },
+    "random_policy": {
+      "completed": 0,
+      "env_seeds": [
+        100,
+        101,
+        102,
+        103,
+        104
+      ],
+      "failure_reasons": [
+        "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']"
+      ],
+      "per_seed": [
+        {
+          "env_seed": 100,
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "n_errors": null,
+          "n_obstacle_injections": null,
+          "n_perturbations": null,
+          "objective_complete": null,
+          "replans": null,
+          "status": "FAILED",
+          "steps": null
+        },
+        {
+          "env_seed": 101,
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "n_errors": null,
+          "n_obstacle_injections": null,
+          "n_perturbations": null,
+          "objective_complete": null,
+          "replans": null,
+          "status": "FAILED",
+          "steps": null
+        },
+        {
+          "env_seed": 102,
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "n_errors": null,
+          "n_obstacle_injections": null,
+          "n_perturbations": null,
+          "objective_complete": null,
+          "replans": null,
+          "status": "FAILED",
+          "steps": null
+        },
+        {
+          "env_seed": 103,
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "n_errors": null,
+          "n_obstacle_injections": null,
+          "n_perturbations": null,
+          "objective_complete": null,
+          "replans": null,
+          "status": "FAILED",
+          "steps": null
+        },
+        {
+          "env_seed": 104,
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "n_errors": null,
+          "n_obstacle_injections": null,
+          "n_perturbations": null,
+          "objective_complete": null,
+          "replans": null,
+          "status": "FAILED",
+          "steps": null
+        }
+      ],
+      "proportion": {
+        "ci95": [
+          0.0,
+          0.521824
+        ],
+        "k": 0,
+        "n": 5,
+        "p": 0.0
+      },
+      "units": 5
+    },
+    "stateless": {
+      "completed": 5,
+      "env_seeds": [
+        100,
+        101,
+        102,
+        103,
+        104
+      ],
+      "failure_reasons": [],
+      "per_seed": [
+        {
+          "env_seed": 100,
+          "error": null,
+          "n_errors": 0,
+          "n_obstacle_injections": 0,
+          "n_perturbations": 0,
+          "objective_complete": true,
+          "replans": 0,
+          "status": "COMPLETED",
+          "steps": 15
+        },
+        {
+          "env_seed": 101,
+          "error": null,
+          "n_errors": 0,
+          "n_obstacle_injections": 0,
+          "n_perturbations": 0,
+          "objective_complete": true,
+          "replans": 0,
+          "status": "COMPLETED",
+          "steps": 18
+        },
+        {
+          "env_seed": 102,
+          "error": null,
+          "n_errors": 0,
+          "n_obstacle_injections": 0,
+          "n_perturbations": 0,
+          "objective_complete": true,
+          "replans": 0,
+          "status": "COMPLETED",
+          "steps": 12
+        },
+        {
+          "env_seed": 103,
+          "error": null,
+          "n_errors": 0,
+          "n_obstacle_injections": 0,
+          "n_perturbations": 0,
+          "objective_complete": true,
+          "replans": 0,
+          "status": "COMPLETED",
+          "steps": 21
+        },
+        {
+          "env_seed": 104,
+          "error": null,
+          "n_errors": 0,
+          "n_obstacle_injections": 0,
+          "n_perturbations": 0,
+          "objective_complete": true,
+          "replans": 0,
+          "status": "COMPLETED",
+          "steps": 18
+        }
+      ],
+      "proportion": {
+        "ci95": [
+          0.478176,
+          1.0
+        ],
+        "k": 5,
+        "n": 5,
+        "p": 1.0
+      },
+      "units": 5
+    }
+  },
+  "controls": {
+    "als_only": {
+      "completed": 0,
+      "criterion": "E2E",
+      "discrimination_status": "control_fails_as_required",
+      "executed": true,
+      "n": 5,
+      "proportion": {
+        "ci95": [
+          0.0,
+          0.521824
+        ],
+        "k": 0,
+        "n": 5,
+        "p": 0.0
+      }
+    },
+    "icarus_only": {
+      "completed": 0,
+      "criterion": "E2E",
+      "discrimination_status": "control_fails_as_required",
+      "executed": true,
+      "n": 5,
+      "proportion": {
+        "ci95": [
+          0.0,
+          0.521824
+        ],
+        "k": 0,
+        "n": 5,
+        "p": 0.0
+      }
+    },
+    "learning_disabled": {
+      "completed": 0,
+      "criterion": "D",
+      "discrimination_status": "control_fails_as_required",
+      "executed": true,
+      "n": 5,
+      "proportion": {
+        "ci95": [
+          0.0,
+          0.521824
+        ],
+        "k": 0,
+        "n": 5,
+        "p": 0.0
+      }
+    },
+    "memory_disabled": {
+      "completed": 5,
+      "criterion": "A",
+      "discrimination_status": "CONTROL_PASSES -> INCONCLUSIVE",
+      "executed": true,
+      "n": 5,
+      "proportion": {
+        "ci95": [
+          0.478176,
+          1.0
+        ],
+        "k": 5,
+        "n": 5,
+        "p": 1.0
+      }
+    },
+    "planning_disabled": {
+      "completed": 0,
+      "criterion": "B",
+      "discrimination_status": "control_fails_as_required",
+      "executed": true,
+      "n": 5,
+      "proportion": {
+        "ci95": [
+          0.0,
+          0.521824
+        ],
+        "k": 0,
+        "n": 5,
+        "p": 0.0
+      }
+    },
+    "random_policy": {
+      "completed": 0,
+      "criterion": "B",
+      "discrimination_status": "control_fails_as_required",
+      "executed": true,
+      "n": 5,
+      "proportion": {
+        "ci95": [
+          0.0,
+          0.521824
+        ],
+        "k": 0,
+        "n": 5,
+        "p": 0.0
+      }
+    },
+    "stateless": {
+      "completed": 5,
+      "criterion": "E2E",
+      "discrimination_status": "CONTROL_PASSES -> INCONCLUSIVE",
+      "executed": true,
+      "n": 5,
+      "proportion": {
+        "ci95": [
+          0.478176,
+          1.0
+        ],
+        "k": 5,
+        "n": 5,
+        "p": 1.0
+      }
+    }
+  },
+  "coverage": {
+    "acquisition_reps": {
+      "executed": 8,
+      "required": 8
+    },
+    "not_produced_by_the_executed_units": [
+      {
+        "protocol_element": "A: T1 acquisition session -> T2 fresh-session cue-only retrieval units",
+        "why": "the frozen runner builds one fresh episode per condition x env seed; no T1/T2 pairing unit exists"
+      },
+      {
+        "protocol_element": "A: shuffled-cue control (REPLACE not append)",
+        "why": "plan['task']['t2_variants'] is not materialised as units by the frozen runner"
+      },
+      {
+        "protocol_element": "A: representation-reconstructed-from-observation-only control",
+        "why": "no corresponding condition in the frozen runner's condition set"
+      },
+      {
+        "protocol_element": "B: perturbed-intermediate probe (5/5 later-action change)",
+        "why": "plan['task']['perturbation'] is not materialised as units by the frozen runner"
+      },
+      {
+        "protocol_element": "D: retention blanks (5 per rep) + before/after probe per acquisition",
+        "why": "the acquisition unit records pre/post/wrong-cue probes only; no blank trials"
+      },
+      {
+        "protocol_element": "E: kill/checkpoint/resume twin pairs in a NEW process (5 pairs)",
+        "why": "the runner's interruption/resume is runner-level crash recovery, not the in-episode twin protocol"
+      },
+      {
+        "protocol_element": "E: impossible variant -> GOAL_UNREACHABLE",
+        "why": "plan['task']['impossible'] is not materialised as units by the frozen runner"
+      },
+      {
+        "protocol_element": "E2E: all five criteria in ONE integrated run per seed",
+        "why": "each condition runs its own episode; no single integrated composite run is executed"
+      }
+    ],
+    "task_conditions": {
+      "executed": [
+        "als_only",
+        "full",
+        "icarus_only",
+        "learning_disabled",
+        "memory_disabled",
+        "planning_disabled",
+        "random_policy",
+        "stateless"
+      ],
+      "required": [
+        "full",
+        "memory_disabled",
+        "learning_disabled",
+        "planning_disabled",
+        "random_policy",
+        "als_only",
+        "icarus_only",
+        "stateless"
+      ]
+    },
+    "task_seeds_per_condition": {
+      "observed": {
+        "als_only": 5,
+        "full": 5,
+        "icarus_only": 5,
+        "learning_disabled": 5,
+        "memory_disabled": 5,
+        "planning_disabled": 5,
+        "random_policy": 5,
+        "stateless": 5
+      },
+      "required": 5
+    }
+  },
+  "exclusions": [],
+  "guard_events_total": 0,
+  "interrupted_or_incomplete": [],
+  "ledger_events": 96,
+  "raw_units": {
+    "acquisition": [
+      {
+        "acquisition_success": false,
+        "adapter_instance_id": "icarus#1@2412794111632",
+        "association_id": "assoc_3c080c9c1aab",
+        "attempt_id": "acq-rep0.r0",
+        "finished_at": "2026-11-12T19:04:06.131112+00:00",
+        "footprint_sha256": "3c080c9c1aab324ce75de5e5211393053c962b77d5dcd84adb6a7d3e13f75e57",
+        "guard_fired": false,
+        "journal_complete": true,
+        "journal_entry_count": 2,
+        "journal_verified": true,
+        "kind": "acquisition",
+        "outcome": {
+          "association_id": "assoc_3c080c9c1aab",
+          "footprint_sha256": "3c080c9c1aab324ce75de5e5211393053c962b77d5dcd84adb6a7d3e13f75e57",
+          "journal_hash": "f9c8db26881201c24af52594583656aac53a4dd93ed1d842235f911a98651a78",
+          "post_readout_hz": 0.0,
+          "pre_readout_hz": 0.0,
+          "threshold_hz": 41.5,
+          "wrong_cue_readout_hz": 0.0
+        },
+        "post_readout_hz": 0.0,
+        "pre_readout_hz": 0.0,
+        "resumes_attempt_id": null,
+        "seeds": [
+          4000000,
+          4000001,
+          4000002,
+          4000003,
+          4000004,
+          4000005,
+          4000006,
+          4000007,
+          4000008,
+          4000009,
+          4000010,
+          4000011,
+          4000012,
+          4000013,
+          4000014,
+          4000015,
+          4000016,
+          4000017,
+          4000018,
+          4000019
+        ],
+        "status": "FAILED",
+        "subsystem_journal_present": true,
+        "threshold_hz": 41.5,
+        "unit_id": "acq-rep0",
+        "wrong_cue_readout_hz": 0.0
+      },
+      {
+        "acquisition_success": false,
+        "adapter_instance_id": "icarus#2@2412745888848",
+        "association_id": "assoc_3c080c9c1aab",
+        "attempt_id": "acq-rep1.r0",
+        "finished_at": "2026-11-12T19:05:36.805600+00:00",
+        "footprint_sha256": "3c080c9c1aab324ce75de5e5211393053c962b77d5dcd84adb6a7d3e13f75e57",
+        "guard_fired": false,
+        "journal_complete": true,
+        "journal_entry_count": 2,
+        "journal_verified": true,
+        "kind": "acquisition",
+        "outcome": {
+          "association_id": "assoc_3c080c9c1aab",
+          "footprint_sha256": "3c080c9c1aab324ce75de5e5211393053c962b77d5dcd84adb6a7d3e13f75e57",
+          "journal_hash": "f1dc05f57244edb47ed20e14b639e6e81dae0bac3a0b1df99186cfdca0f96add",
+          "post_readout_hz": 0.0,
+          "pre_readout_hz": 0.0,
+          "threshold_hz": 41.5,
+          "wrong_cue_readout_hz": 0.0
+        },
+        "post_readout_hz": 0.0,
+        "pre_readout_hz": 0.0,
+        "resumes_attempt_id": null,
+        "seeds": [
+          4000100,
+          4000101,
+          4000102,
+          4000103,
+          4000104,
+          4000105,
+          4000106,
+          4000107,
+          4000108,
+          4000109,
+          4000110,
+          4000111,
+          4000112,
+          4000113,
+          4000114,
+          4000115,
+          4000116,
+          4000117,
+          4000118,
+          4000119
+        ],
+        "status": "FAILED",
+        "subsystem_journal_present": true,
+        "threshold_hz": 41.5,
+        "unit_id": "acq-rep1",
+        "wrong_cue_readout_hz": 0.0
+      },
+      {
+        "acquisition_success": false,
+        "adapter_instance_id": "icarus#3@2412876824528",
+        "association_id": "assoc_3c080c9c1aab",
+        "attempt_id": "acq-rep2.r0",
+        "finished_at": "2026-11-12T19:07:10.007134+00:00",
+        "footprint_sha256": "3c080c9c1aab324ce75de5e5211393053c962b77d5dcd84adb6a7d3e13f75e57",
+        "guard_fired": false,
+        "journal_complete": true,
+        "journal_entry_count": 2,
+        "journal_verified": true,
+        "kind": "acquisition",
+        "outcome": {
+          "association_id": "assoc_3c080c9c1aab",
+          "footprint_sha256": "3c080c9c1aab324ce75de5e5211393053c962b77d5dcd84adb6a7d3e13f75e57",
+          "journal_hash": "189f107101f3a9259a6f46d921bfa37942de43135e00685a4c21573f6346ce5a",
+          "post_readout_hz": 0.0,
+          "pre_readout_hz": 0.0,
+          "threshold_hz": 41.5,
+          "wrong_cue_readout_hz": 0.0
+        },
+        "post_readout_hz": 0.0,
+        "pre_readout_hz": 0.0,
+        "resumes_attempt_id": null,
+        "seeds": [
+          4000200,
+          4000201,
+          4000202,
+          4000203,
+          4000204,
+          4000205,
+          4000206,
+          4000207,
+          4000208,
+          4000209,
+          4000210,
+          4000211,
+          4000212,
+          4000213,
+          4000214,
+          4000215,
+          4000216,
+          4000217,
+          4000218,
+          4000219
+        ],
+        "status": "FAILED",
+        "subsystem_journal_present": true,
+        "threshold_hz": 41.5,
+        "unit_id": "acq-rep2",
+        "wrong_cue_readout_hz": 0.0
+      },
+      {
+        "acquisition_success": false,
+        "adapter_instance_id": "icarus#4@2412812483984",
+        "association_id": "assoc_3c080c9c1aab",
+        "attempt_id": "acq-rep3.r0",
+        "finished_at": "2026-11-12T19:08:43.718573+00:00",
+        "footprint_sha256": "3c080c9c1aab324ce75de5e5211393053c962b77d5dcd84adb6a7d3e13f75e57",
+        "guard_fired": false,
+        "journal_complete": true,
+        "journal_entry_count": 2,
+        "journal_verified": true,
+        "kind": "acquisition",
+        "outcome": {
+          "association_id": "assoc_3c080c9c1aab",
+          "footprint_sha256": "3c080c9c1aab324ce75de5e5211393053c962b77d5dcd84adb6a7d3e13f75e57",
+          "journal_hash": "9a5e4f2b11651cdb7f9328dc82a9b66a7d04b48d3d4ef24c2fe18f0e83c883f7",
+          "post_readout_hz": 0.0,
+          "pre_readout_hz": 0.0,
+          "threshold_hz": 41.5,
+          "wrong_cue_readout_hz": 0.0
+        },
+        "post_readout_hz": 0.0,
+        "pre_readout_hz": 0.0,
+        "resumes_attempt_id": null,
+        "seeds": [
+          4000300,
+          4000301,
+          4000302,
+          4000303,
+          4000304,
+          4000305,
+          4000306,
+          4000307,
+          4000308,
+          4000309,
+          4000310,
+          4000311,
+          4000312,
+          4000313,
+          4000314,
+          4000315,
+          4000316,
+          4000317,
+          4000318,
+          4000319
+        ],
+        "status": "FAILED",
+        "subsystem_journal_present": true,
+        "threshold_hz": 41.5,
+        "unit_id": "acq-rep3",
+        "wrong_cue_readout_hz": 0.0
+      },
+      {
+        "acquisition_success": false,
+        "adapter_instance_id": "icarus#5@2412769268048",
+        "association_id": "assoc_3c080c9c1aab",
+        "attempt_id": "acq-rep4.r0",
+        "finished_at": "2026-11-12T19:10:17.698218+00:00",
+        "footprint_sha256": "3c080c9c1aab324ce75de5e5211393053c962b77d5dcd84adb6a7d3e13f75e57",
+        "guard_fired": false,
+        "journal_complete": true,
+        "journal_entry_count": 2,
+        "journal_verified": true,
+        "kind": "acquisition",
+        "outcome": {
+          "association_id": "assoc_3c080c9c1aab",
+          "footprint_sha256": "3c080c9c1aab324ce75de5e5211393053c962b77d5dcd84adb6a7d3e13f75e57",
+          "journal_hash": "53a134bb45b8177c4aa01d854d8b45d198892275ca2209387ae17110b5e62c14",
+          "post_readout_hz": 0.0,
+          "pre_readout_hz": 0.0,
+          "threshold_hz": 41.5,
+          "wrong_cue_readout_hz": 0.0
+        },
+        "post_readout_hz": 0.0,
+        "pre_readout_hz": 0.0,
+        "resumes_attempt_id": null,
+        "seeds": [
+          4000400,
+          4000401,
+          4000402,
+          4000403,
+          4000404,
+          4000405,
+          4000406,
+          4000407,
+          4000408,
+          4000409,
+          4000410,
+          4000411,
+          4000412,
+          4000413,
+          4000414,
+          4000415,
+          4000416,
+          4000417,
+          4000418,
+          4000419
+        ],
+        "status": "FAILED",
+        "subsystem_journal_present": true,
+        "threshold_hz": 41.5,
+        "unit_id": "acq-rep4",
+        "wrong_cue_readout_hz": 0.0
+      },
+      {
+        "acquisition_success": false,
+        "adapter_instance_id": "icarus#6@2412875384528",
+        "association_id": "assoc_3c080c9c1aab",
+        "attempt_id": "acq-rep5.r0",
+        "finished_at": "2026-11-12T19:11:46.955958+00:00",
+        "footprint_sha256": "3c080c9c1aab324ce75de5e5211393053c962b77d5dcd84adb6a7d3e13f75e57",
+        "guard_fired": false,
+        "journal_complete": true,
+        "journal_entry_count": 2,
+        "journal_verified": true,
+        "kind": "acquisition",
+        "outcome": {
+          "association_id": "assoc_3c080c9c1aab",
+          "footprint_sha256": "3c080c9c1aab324ce75de5e5211393053c962b77d5dcd84adb6a7d3e13f75e57",
+          "journal_hash": "f5c279ca503ebd63f05eb26973111a85acfe81b4532d195f5a6dfb636f42fe41",
+          "post_readout_hz": 0.0,
+          "pre_readout_hz": 0.0,
+          "threshold_hz": 41.5,
+          "wrong_cue_readout_hz": 0.0
+        },
+        "post_readout_hz": 0.0,
+        "pre_readout_hz": 0.0,
+        "resumes_attempt_id": null,
+        "seeds": [
+          4000500,
+          4000501,
+          4000502,
+          4000503,
+          4000504,
+          4000505,
+          4000506,
+          4000507,
+          4000508,
+          4000509,
+          4000510,
+          4000511,
+          4000512,
+          4000513,
+          4000514,
+          4000515,
+          4000516,
+          4000517,
+          4000518,
+          4000519
+        ],
+        "status": "FAILED",
+        "subsystem_journal_present": true,
+        "threshold_hz": 41.5,
+        "unit_id": "acq-rep5",
+        "wrong_cue_readout_hz": 0.0
+      },
+      {
+        "acquisition_success": false,
+        "adapter_instance_id": "icarus#7@2412884920848",
+        "association_id": "assoc_3c080c9c1aab",
+        "attempt_id": "acq-rep6.r0",
+        "finished_at": "2026-11-12T19:13:14.798079+00:00",
+        "footprint_sha256": "3c080c9c1aab324ce75de5e5211393053c962b77d5dcd84adb6a7d3e13f75e57",
+        "guard_fired": false,
+        "journal_complete": true,
+        "journal_entry_count": 2,
+        "journal_verified": true,
+        "kind": "acquisition",
+        "outcome": {
+          "association_id": "assoc_3c080c9c1aab",
+          "footprint_sha256": "3c080c9c1aab324ce75de5e5211393053c962b77d5dcd84adb6a7d3e13f75e57",
+          "journal_hash": "b7bf11525a412a1323e9957f6cb2ff9c5539a64c4e455268bb026dc7983c4931",
+          "post_readout_hz": 0.0,
+          "pre_readout_hz": 0.0,
+          "threshold_hz": 41.5,
+          "wrong_cue_readout_hz": 0.0
+        },
+        "post_readout_hz": 0.0,
+        "pre_readout_hz": 0.0,
+        "resumes_attempt_id": null,
+        "seeds": [
+          4000600,
+          4000601,
+          4000602,
+          4000603,
+          4000604,
+          4000605,
+          4000606,
+          4000607,
+          4000608,
+          4000609,
+          4000610,
+          4000611,
+          4000612,
+          4000613,
+          4000614,
+          4000615,
+          4000616,
+          4000617,
+          4000618,
+          4000619
+        ],
+        "status": "FAILED",
+        "subsystem_journal_present": true,
+        "threshold_hz": 41.5,
+        "unit_id": "acq-rep6",
+        "wrong_cue_readout_hz": 0.0
+      },
+      {
+        "acquisition_success": false,
+        "adapter_instance_id": "icarus#8@2412874840464",
+        "association_id": "assoc_3c080c9c1aab",
+        "attempt_id": "acq-rep7.r0",
+        "finished_at": "2026-11-12T19:14:42.783773+00:00",
+        "footprint_sha256": "3c080c9c1aab324ce75de5e5211393053c962b77d5dcd84adb6a7d3e13f75e57",
+        "guard_fired": false,
+        "journal_complete": true,
+        "journal_entry_count": 2,
+        "journal_verified": true,
+        "kind": "acquisition",
+        "outcome": {
+          "association_id": "assoc_3c080c9c1aab",
+          "footprint_sha256": "3c080c9c1aab324ce75de5e5211393053c962b77d5dcd84adb6a7d3e13f75e57",
+          "journal_hash": "b599305e1116a7919cfcec6468235db8e132fc4cbfb02665f49cd92090ac148a",
+          "post_readout_hz": 0.0,
+          "pre_readout_hz": 0.0,
+          "threshold_hz": 41.5,
+          "wrong_cue_readout_hz": 0.0
+        },
+        "post_readout_hz": 0.0,
+        "pre_readout_hz": 0.0,
+        "resumes_attempt_id": null,
+        "seeds": [
+          4000700,
+          4000701,
+          4000702,
+          4000703,
+          4000704,
+          4000705,
+          4000706,
+          4000707,
+          4000708,
+          4000709,
+          4000710,
+          4000711,
+          4000712,
+          4000713,
+          4000714,
+          4000715,
+          4000716,
+          4000717,
+          4000718,
+          4000719
+        ],
+        "status": "FAILED",
+        "subsystem_journal_present": true,
+        "threshold_hz": 41.5,
+        "unit_id": "acq-rep7",
+        "wrong_cue_readout_hz": 0.0
+      }
+    ],
+    "task": [
+      {
+        "adapter_instance_id": "icarus#34@2412874946768",
+        "attempt_id": "task-als_only-seed100.r0",
+        "condition": "als_only",
+        "delivered": null,
+        "env_seed": 100,
+        "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+        "finished_at": "2026-11-12T19:14:46.864132+00:00",
+        "journal_chain_valid": null,
+        "journal_complete": true,
+        "journal_entry_count": 3,
+        "journal_verified": true,
+        "kind": "task",
+        "n_errors": null,
+        "n_obstacle_injections": null,
+        "n_perturbations": null,
+        "objective_complete": null,
+        "outcome": {
+          "attempt_id": "task-als_only-seed100.r0",
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "journal_hash": "4c0efbf2afd32b9a732364a7b8af50a22307de0214dc69df55a88f41a26c96a3"
+        },
+        "replans": null,
+        "reported_failure": null,
+        "resumes_attempt_id": null,
+        "seeds": [
+          100,
+          500000
+        ],
+        "state_hash": null,
+        "status": "FAILED",
+        "steps": null,
+        "subsystem_journal_present": false,
+        "unit_id": "task-als_only-seed100"
+      },
+      {
+        "adapter_instance_id": "icarus#35@2412865026192",
+        "attempt_id": "task-als_only-seed101.r0",
+        "condition": "als_only",
+        "delivered": null,
+        "env_seed": 101,
+        "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+        "finished_at": "2026-11-12T19:14:46.995487+00:00",
+        "journal_chain_valid": null,
+        "journal_complete": true,
+        "journal_entry_count": 3,
+        "journal_verified": true,
+        "kind": "task",
+        "n_errors": null,
+        "n_obstacle_injections": null,
+        "n_perturbations": null,
+        "objective_complete": null,
+        "outcome": {
+          "attempt_id": "task-als_only-seed101.r0",
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "journal_hash": "725b927d6a63560c6aafbf1695a209017a61aaf40b5f903a4a28233a488705c6"
+        },
+        "replans": null,
+        "reported_failure": null,
+        "resumes_attempt_id": null,
+        "seeds": [
+          101,
+          500001
+        ],
+        "state_hash": null,
+        "status": "FAILED",
+        "steps": null,
+        "subsystem_journal_present": false,
+        "unit_id": "task-als_only-seed101"
+      },
+      {
+        "adapter_instance_id": "icarus#36@2412885578640",
+        "attempt_id": "task-als_only-seed102.r0",
+        "condition": "als_only",
+        "delivered": null,
+        "env_seed": 102,
+        "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+        "finished_at": "2026-11-12T19:14:47.129361+00:00",
+        "journal_chain_valid": null,
+        "journal_complete": true,
+        "journal_entry_count": 3,
+        "journal_verified": true,
+        "kind": "task",
+        "n_errors": null,
+        "n_obstacle_injections": null,
+        "n_perturbations": null,
+        "objective_complete": null,
+        "outcome": {
+          "attempt_id": "task-als_only-seed102.r0",
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "journal_hash": "3c8bfc4be2d015fcf00f4fddd7f4f5b0fecd9b31237edde8a0aa74a85dfcd52a"
+        },
+        "replans": null,
+        "reported_failure": null,
+        "resumes_attempt_id": null,
+        "seeds": [
+          102,
+          500002
+        ],
+        "state_hash": null,
+        "status": "FAILED",
+        "steps": null,
+        "subsystem_journal_present": false,
+        "unit_id": "task-als_only-seed102"
+      },
+      {
+        "adapter_instance_id": "icarus#37@2412873157136",
+        "attempt_id": "task-als_only-seed103.r0",
+        "condition": "als_only",
+        "delivered": null,
+        "env_seed": 103,
+        "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+        "finished_at": "2026-11-12T19:14:47.265229+00:00",
+        "journal_chain_valid": null,
+        "journal_complete": true,
+        "journal_entry_count": 3,
+        "journal_verified": true,
+        "kind": "task",
+        "n_errors": null,
+        "n_obstacle_injections": null,
+        "n_perturbations": null,
+        "objective_complete": null,
+        "outcome": {
+          "attempt_id": "task-als_only-seed103.r0",
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "journal_hash": "93ea6c48ff014d4f202e37853a214e6cb7020a188cc15b3e17ce552214b32d67"
+        },
+        "replans": null,
+        "reported_failure": null,
+        "resumes_attempt_id": null,
+        "seeds": [
+          103,
+          500003
+        ],
+        "state_hash": null,
+        "status": "FAILED",
+        "steps": null,
+        "subsystem_journal_present": false,
+        "unit_id": "task-als_only-seed103"
+      },
+      {
+        "adapter_instance_id": "icarus#38@2412875383376",
+        "attempt_id": "task-als_only-seed104.r0",
+        "condition": "als_only",
+        "delivered": null,
+        "env_seed": 104,
+        "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+        "finished_at": "2026-11-12T19:14:47.411458+00:00",
+        "journal_chain_valid": null,
+        "journal_complete": true,
+        "journal_entry_count": 3,
+        "journal_verified": true,
+        "kind": "task",
+        "n_errors": null,
+        "n_obstacle_injections": null,
+        "n_perturbations": null,
+        "objective_complete": null,
+        "outcome": {
+          "attempt_id": "task-als_only-seed104.r0",
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "journal_hash": "80b8b18a4d10f2832466422f47e82f3307678616d941b456d8b1e9b9d3ae8be5"
+        },
+        "replans": null,
+        "reported_failure": null,
+        "resumes_attempt_id": null,
+        "seeds": [
+          104,
+          500004
+        ],
+        "state_hash": null,
+        "status": "FAILED",
+        "steps": null,
+        "subsystem_journal_present": false,
+        "unit_id": "task-als_only-seed104"
+      },
+      {
+        "adapter_instance_id": "icarus#9@2412885353104",
+        "attempt_id": "task-full-seed100.r0",
+        "condition": "full",
+        "delivered": null,
+        "env_seed": 100,
+        "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+        "finished_at": "2026-11-12T19:14:43.716054+00:00",
+        "journal_chain_valid": null,
+        "journal_complete": true,
+        "journal_entry_count": 3,
+        "journal_verified": true,
+        "kind": "task",
+        "n_errors": null,
+        "n_obstacle_injections": null,
+        "n_perturbations": null,
+        "objective_complete": null,
+        "outcome": {
+          "attempt_id": "task-full-seed100.r0",
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "journal_hash": "9435fe768549cf3fe8475f852e226c7ada5f13d6d167868dc97b932a9708c1f5"
+        },
+        "replans": null,
+        "reported_failure": null,
+        "resumes_attempt_id": null,
+        "seeds": [
+          100,
+          500000
+        ],
+        "state_hash": null,
+        "status": "FAILED",
+        "steps": null,
+        "subsystem_journal_present": false,
+        "unit_id": "task-full-seed100"
+      },
+      {
+        "adapter_instance_id": "icarus#10@2412876299408",
+        "attempt_id": "task-full-seed101.r0",
+        "condition": "full",
+        "delivered": null,
+        "env_seed": 101,
+        "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+        "finished_at": "2026-11-12T19:14:43.758061+00:00",
+        "journal_chain_valid": null,
+        "journal_complete": true,
+        "journal_entry_count": 3,
+        "journal_verified": true,
+        "kind": "task",
+        "n_errors": null,
+        "n_obstacle_injections": null,
+        "n_perturbations": null,
+        "objective_complete": null,
+        "outcome": {
+          "attempt_id": "task-full-seed101.r0",
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "journal_hash": "f40bfb957e30bd6e223a8b93ea292d1242e5f345caf8e57fbe654ed24c7299aa"
+        },
+        "replans": null,
+        "reported_failure": null,
+        "resumes_attempt_id": null,
+        "seeds": [
+          101,
+          500001
+        ],
+        "state_hash": null,
+        "status": "FAILED",
+        "steps": null,
+        "subsystem_journal_present": false,
+        "unit_id": "task-full-seed101"
+      },
+      {
+        "adapter_instance_id": "icarus#11@2412769762768",
+        "attempt_id": "task-full-seed102.r0",
+        "condition": "full",
+        "delivered": null,
+        "env_seed": 102,
+        "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+        "finished_at": "2026-11-12T19:14:43.784615+00:00",
+        "journal_chain_valid": null,
+        "journal_complete": true,
+        "journal_entry_count": 3,
+        "journal_verified": true,
+        "kind": "task",
+        "n_errors": null,
+        "n_obstacle_injections": null,
+        "n_perturbations": null,
+        "objective_complete": null,
+        "outcome": {
+          "attempt_id": "task-full-seed102.r0",
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "journal_hash": "c18091fd4cbcd9f900c126545624655337401207bd2d186e876356413199c7b9"
+        },
+        "replans": null,
+        "reported_failure": null,
+        "resumes_attempt_id": null,
+        "seeds": [
+          102,
+          500002
+        ],
+        "state_hash": null,
+        "status": "FAILED",
+        "steps": null,
+        "subsystem_journal_present": false,
+        "unit_id": "task-full-seed102"
+      },
+      {
+        "adapter_instance_id": "icarus#12@2412789108624",
+        "attempt_id": "task-full-seed103.r0",
+        "condition": "full",
+        "delivered": null,
+        "env_seed": 103,
+        "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+        "finished_at": "2026-11-12T19:14:43.811958+00:00",
+        "journal_chain_valid": null,
+        "journal_complete": true,
+        "journal_entry_count": 3,
+        "journal_verified": true,
+        "kind": "task",
+        "n_errors": null,
+        "n_obstacle_injections": null,
+        "n_perturbations": null,
+        "objective_complete": null,
+        "outcome": {
+          "attempt_id": "task-full-seed103.r0",
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "journal_hash": "fd6121ef8e4c0b23bb68a2034f3d7628ff859d57d6e849ba901175ebd049aa7d"
+        },
+        "replans": null,
+        "reported_failure": null,
+        "resumes_attempt_id": null,
+        "seeds": [
+          103,
+          500003
+        ],
+        "state_hash": null,
+        "status": "FAILED",
+        "steps": null,
+        "subsystem_journal_present": false,
+        "unit_id": "task-full-seed103"
+      },
+      {
+        "adapter_instance_id": "icarus#13@2412812243216",
+        "attempt_id": "task-full-seed104.r0",
+        "condition": "full",
+        "delivered": null,
+        "env_seed": 104,
+        "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+        "finished_at": "2026-11-12T19:14:43.838026+00:00",
+        "journal_chain_valid": null,
+        "journal_complete": true,
+        "journal_entry_count": 3,
+        "journal_verified": true,
+        "kind": "task",
+        "n_errors": null,
+        "n_obstacle_injections": null,
+        "n_perturbations": null,
+        "objective_complete": null,
+        "outcome": {
+          "attempt_id": "task-full-seed104.r0",
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "journal_hash": "1ed7b4d56f8831e02f6485d2bc9ab326ee1150fa2a7ed4e9772914c3d3a72ee8"
+        },
+        "replans": null,
+        "reported_failure": null,
+        "resumes_attempt_id": null,
+        "seeds": [
+          104,
+          500004
+        ],
+        "state_hash": null,
+        "status": "FAILED",
+        "steps": null,
+        "subsystem_journal_present": false,
+        "unit_id": "task-full-seed104"
+      },
+      {
+        "adapter_instance_id": "icarus#39@2412811989584",
+        "attempt_id": "task-icarus_only-seed100.r0",
+        "condition": "icarus_only",
+        "delivered": null,
+        "env_seed": 100,
+        "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+        "finished_at": "2026-11-12T19:14:47.540053+00:00",
+        "journal_chain_valid": null,
+        "journal_complete": true,
+        "journal_entry_count": 3,
+        "journal_verified": true,
+        "kind": "task",
+        "n_errors": null,
+        "n_obstacle_injections": null,
+        "n_perturbations": null,
+        "objective_complete": null,
+        "outcome": {
+          "attempt_id": "task-icarus_only-seed100.r0",
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "journal_hash": "f43a275536f1b075f3d50411a411742a7f393b02c19fd497d0e73cf8a6b69a53"
+        },
+        "replans": null,
+        "reported_failure": null,
+        "resumes_attempt_id": null,
+        "seeds": [
+          100,
+          500000
+        ],
+        "state_hash": null,
+        "status": "FAILED",
+        "steps": null,
+        "subsystem_journal_present": false,
+        "unit_id": "task-icarus_only-seed100"
+      },
+      {
+        "adapter_instance_id": "icarus#40@2412873008016",
+        "attempt_id": "task-icarus_only-seed101.r0",
+        "condition": "icarus_only",
+        "delivered": null,
+        "env_seed": 101,
+        "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+        "finished_at": "2026-11-12T19:14:47.662501+00:00",
+        "journal_chain_valid": null,
+        "journal_complete": true,
+        "journal_entry_count": 3,
+        "journal_verified": true,
+        "kind": "task",
+        "n_errors": null,
+        "n_obstacle_injections": null,
+        "n_perturbations": null,
+        "objective_complete": null,
+        "outcome": {
+          "attempt_id": "task-icarus_only-seed101.r0",
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "journal_hash": "ea985252725bc739b02a4e996af151e9bf03f7741eb1f2a9e569361958eb3961"
+        },
+        "replans": null,
+        "reported_failure": null,
+        "resumes_attempt_id": null,
+        "seeds": [
+          101,
+          500001
+        ],
+        "state_hash": null,
+        "status": "FAILED",
+        "steps": null,
+        "subsystem_journal_present": false,
+        "unit_id": "task-icarus_only-seed101"
+      },
+      {
+        "adapter_instance_id": "icarus#41@2412876367632",
+        "attempt_id": "task-icarus_only-seed102.r0",
+        "condition": "icarus_only",
+        "delivered": null,
+        "env_seed": 102,
+        "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+        "finished_at": "2026-11-12T19:14:47.785322+00:00",
+        "journal_chain_valid": null,
+        "journal_complete": true,
+        "journal_entry_count": 3,
+        "journal_verified": true,
+        "kind": "task",
+        "n_errors": null,
+        "n_obstacle_injections": null,
+        "n_perturbations": null,
+        "objective_complete": null,
+        "outcome": {
+          "attempt_id": "task-icarus_only-seed102.r0",
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "journal_hash": "04d61357f05a8019e4cac846c83aeae788ed044ce30395c978460da453a8e85f"
+        },
+        "replans": null,
+        "reported_failure": null,
+        "resumes_attempt_id": null,
+        "seeds": [
+          102,
+          500002
+        ],
+        "state_hash": null,
+        "status": "FAILED",
+        "steps": null,
+        "subsystem_journal_present": false,
+        "unit_id": "task-icarus_only-seed102"
+      },
+      {
+        "adapter_instance_id": "icarus#42@2412873054800",
+        "attempt_id": "task-icarus_only-seed103.r0",
+        "condition": "icarus_only",
+        "delivered": null,
+        "env_seed": 103,
+        "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+        "finished_at": "2026-11-12T19:14:47.908452+00:00",
+        "journal_chain_valid": null,
+        "journal_complete": true,
+        "journal_entry_count": 3,
+        "journal_verified": true,
+        "kind": "task",
+        "n_errors": null,
+        "n_obstacle_injections": null,
+        "n_perturbations": null,
+        "objective_complete": null,
+        "outcome": {
+          "attempt_id": "task-icarus_only-seed103.r0",
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "journal_hash": "7ca9b6f02ac0e487090810321e75fa7da8fa4fbf0b49b1fe93d968e2bf971a08"
+        },
+        "replans": null,
+        "reported_failure": null,
+        "resumes_attempt_id": null,
+        "seeds": [
+          103,
+          500003
+        ],
+        "state_hash": null,
+        "status": "FAILED",
+        "steps": null,
+        "subsystem_journal_present": false,
+        "unit_id": "task-icarus_only-seed103"
+      },
+      {
+        "adapter_instance_id": "icarus#43@2412885014224",
+        "attempt_id": "task-icarus_only-seed104.r0",
+        "condition": "icarus_only",
+        "delivered": null,
+        "env_seed": 104,
+        "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+        "finished_at": "2026-11-12T19:14:48.035254+00:00",
+        "journal_chain_valid": null,
+        "journal_complete": true,
+        "journal_entry_count": 3,
+        "journal_verified": true,
+        "kind": "task",
+        "n_errors": null,
+        "n_obstacle_injections": null,
+        "n_perturbations": null,
+        "objective_complete": null,
+        "outcome": {
+          "attempt_id": "task-icarus_only-seed104.r0",
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "journal_hash": "2da345dfec7ce6e3c6ea2d7beecf07fbc422d9734b2341d15bf98b75230a3041"
+        },
+        "replans": null,
+        "reported_failure": null,
+        "resumes_attempt_id": null,
+        "seeds": [
+          104,
+          500004
+        ],
+        "state_hash": null,
+        "status": "FAILED",
+        "steps": null,
+        "subsystem_journal_present": false,
+        "unit_id": "task-icarus_only-seed104"
+      },
+      {
+        "adapter_instance_id": "icarus#19@2412865017040",
+        "attempt_id": "task-learning_disabled-seed100.r0",
+        "condition": "learning_disabled",
+        "delivered": null,
+        "env_seed": 100,
+        "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+        "finished_at": "2026-11-12T19:14:44.901755+00:00",
+        "journal_chain_valid": null,
+        "journal_complete": true,
+        "journal_entry_count": 3,
+        "journal_verified": true,
+        "kind": "task",
+        "n_errors": null,
+        "n_obstacle_injections": null,
+        "n_perturbations": null,
+        "objective_complete": null,
+        "outcome": {
+          "attempt_id": "task-learning_disabled-seed100.r0",
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "journal_hash": "2588eedd455fddca31a20c57ee5dd4184d204c8b2379b2ff589e34eb98fb6ddf"
+        },
+        "replans": null,
+        "reported_failure": null,
+        "resumes_attempt_id": null,
+        "seeds": [
+          100,
+          500000
+        ],
+        "state_hash": null,
+        "status": "FAILED",
+        "steps": null,
+        "subsystem_journal_present": false,
+        "unit_id": "task-learning_disabled-seed100"
+      },
+      {
+        "adapter_instance_id": "icarus#20@2412874950800",
+        "attempt_id": "task-learning_disabled-seed101.r0",
+        "condition": "learning_disabled",
+        "delivered": null,
+        "env_seed": 101,
+        "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+        "finished_at": "2026-11-12T19:14:45.040492+00:00",
+        "journal_chain_valid": null,
+        "journal_complete": true,
+        "journal_entry_count": 3,
+        "journal_verified": true,
+        "kind": "task",
+        "n_errors": null,
+        "n_obstacle_injections": null,
+        "n_perturbations": null,
+        "objective_complete": null,
+        "outcome": {
+          "attempt_id": "task-learning_disabled-seed101.r0",
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "journal_hash": "a8466b9a34feb26d8d6f236de81cf08ddda4153dc5bb72ad316c93e784991d20"
+        },
+        "replans": null,
+        "reported_failure": null,
+        "resumes_attempt_id": null,
+        "seeds": [
+          101,
+          500001
+        ],
+        "state_hash": null,
+        "status": "FAILED",
+        "steps": null,
+        "subsystem_journal_present": false,
+        "unit_id": "task-learning_disabled-seed101"
+      },
+      {
+        "adapter_instance_id": "icarus#21@2412811989264",
+        "attempt_id": "task-learning_disabled-seed102.r0",
+        "condition": "learning_disabled",
+        "delivered": null,
+        "env_seed": 102,
+        "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+        "finished_at": "2026-11-12T19:14:45.167357+00:00",
+        "journal_chain_valid": null,
+        "journal_complete": true,
+        "journal_entry_count": 3,
+        "journal_verified": true,
+        "kind": "task",
+        "n_errors": null,
+        "n_obstacle_injections": null,
+        "n_perturbations": null,
+        "objective_complete": null,
+        "outcome": {
+          "attempt_id": "task-learning_disabled-seed102.r0",
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "journal_hash": "5174029bfb23a9ee52f21698835a03b57ba8911549abea3137c9377141e83e59"
+        },
+        "replans": null,
+        "reported_failure": null,
+        "resumes_attempt_id": null,
+        "seeds": [
+          102,
+          500002
+        ],
+        "state_hash": null,
+        "status": "FAILED",
+        "steps": null,
+        "subsystem_journal_present": false,
+        "unit_id": "task-learning_disabled-seed102"
+      },
+      {
+        "adapter_instance_id": "icarus#22@2412875394576",
+        "attempt_id": "task-learning_disabled-seed103.r0",
+        "condition": "learning_disabled",
+        "delivered": null,
+        "env_seed": 103,
+        "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+        "finished_at": "2026-11-12T19:14:45.294143+00:00",
+        "journal_chain_valid": null,
+        "journal_complete": true,
+        "journal_entry_count": 3,
+        "journal_verified": true,
+        "kind": "task",
+        "n_errors": null,
+        "n_obstacle_injections": null,
+        "n_perturbations": null,
+        "objective_complete": null,
+        "outcome": {
+          "attempt_id": "task-learning_disabled-seed103.r0",
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "journal_hash": "3386bfa7b92de3804ddad610dcc5de8b1e18dfa94b17c0882c2303eea7cdbcb3"
+        },
+        "replans": null,
+        "reported_failure": null,
+        "resumes_attempt_id": null,
+        "seeds": [
+          103,
+          500003
+        ],
+        "state_hash": null,
+        "status": "FAILED",
+        "steps": null,
+        "subsystem_journal_present": false,
+        "unit_id": "task-learning_disabled-seed103"
+      },
+      {
+        "adapter_instance_id": "icarus#23@2412811916944",
+        "attempt_id": "task-learning_disabled-seed104.r0",
+        "condition": "learning_disabled",
+        "delivered": null,
+        "env_seed": 104,
+        "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+        "finished_at": "2026-11-12T19:14:45.421228+00:00",
+        "journal_chain_valid": null,
+        "journal_complete": true,
+        "journal_entry_count": 3,
+        "journal_verified": true,
+        "kind": "task",
+        "n_errors": null,
+        "n_obstacle_injections": null,
+        "n_perturbations": null,
+        "objective_complete": null,
+        "outcome": {
+          "attempt_id": "task-learning_disabled-seed104.r0",
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "journal_hash": "9eeda4b417e334133a1b309a7ab0b347762911a76c9cf4655418e8e4be40cc1b"
+        },
+        "replans": null,
+        "reported_failure": null,
+        "resumes_attempt_id": null,
+        "seeds": [
+          104,
+          500004
+        ],
+        "state_hash": null,
+        "status": "FAILED",
+        "steps": null,
+        "subsystem_journal_present": false,
+        "unit_id": "task-learning_disabled-seed104"
+      },
+      {
+        "adapter_instance_id": "icarus#14@2412767136208",
+        "attempt_id": "task-memory_disabled-seed100.r0",
+        "condition": "memory_disabled",
+        "delivered": true,
+        "env_seed": 100,
+        "error": null,
+        "finished_at": "2026-11-12T19:14:43.957349+00:00",
+        "journal_chain_valid": true,
+        "journal_complete": true,
+        "journal_entry_count": 2,
+        "journal_verified": true,
+        "kind": "task",
+        "n_errors": 0,
+        "n_obstacle_injections": 0,
+        "n_perturbations": 0,
+        "objective_complete": true,
+        "outcome": {
+          "delivered": true,
+          "error_codes": [],
+          "final_inventory": [
+            "resource"
+          ],
+          "journal_chain_valid": true,
+          "journal_hash": "5891574ce419a19c6931e37c07b549e35c8178aa8998f611844c5226927b8d33",
+          "n_errors": 0,
+          "n_moves": 11,
+          "n_obstacle_injections": 0,
+          "n_perturbations": 0,
+          "objective_complete": true,
+          "picked_items": [
+            "key",
+            "resource"
+          ],
+          "replans": 0,
+          "reported_failure": false,
+          "state_hash": "808ca967236d66712914a719f489d45f91b7060da5c383f42dfe5ca2616eb23c",
+          "steps": 15
+        },
+        "replans": 0,
+        "reported_failure": false,
+        "resumes_attempt_id": null,
+        "seeds": [
+          100,
+          500000
+        ],
+        "state_hash": "808ca967236d66712914a719f489d45f91b7060da5c383f42dfe5ca2616eb23c",
+        "status": "COMPLETED",
+        "steps": 15,
+        "subsystem_journal_present": true,
+        "unit_id": "task-memory_disabled-seed100"
+      },
+      {
+        "adapter_instance_id": "icarus#15@2412875729552",
+        "attempt_id": "task-memory_disabled-seed101.r0",
+        "condition": "memory_disabled",
+        "delivered": true,
+        "env_seed": 101,
+        "error": null,
+        "finished_at": "2026-11-12T19:14:44.117025+00:00",
+        "journal_chain_valid": true,
+        "journal_complete": true,
+        "journal_entry_count": 2,
+        "journal_verified": true,
+        "kind": "task",
+        "n_errors": 0,
+        "n_obstacle_injections": 0,
+        "n_perturbations": 0,
+        "objective_complete": true,
+        "outcome": {
+          "delivered": true,
+          "error_codes": [],
+          "final_inventory": [
+            "resource"
+          ],
+          "journal_chain_valid": true,
+          "journal_hash": "2ba15977e0e750e3eae55d731023debc6c323c7851eee2bcb774c1f0174eb28b",
+          "n_errors": 0,
+          "n_moves": 14,
+          "n_obstacle_injections": 0,
+          "n_perturbations": 0,
+          "objective_complete": true,
+          "picked_items": [
+            "key",
+            "resource"
+          ],
+          "replans": 0,
+          "reported_failure": false,
+          "state_hash": "e6446d952273353e3c1014b0582d070bbfa2dbaabc446681098639356f483e75",
+          "steps": 18
+        },
+        "replans": 0,
+        "reported_failure": false,
+        "resumes_attempt_id": null,
+        "seeds": [
+          101,
+          500001
+        ],
+        "state_hash": "e6446d952273353e3c1014b0582d070bbfa2dbaabc446681098639356f483e75",
+        "status": "COMPLETED",
+        "steps": 18,
+        "subsystem_journal_present": true,
+        "unit_id": "task-memory_disabled-seed101"
+      },
+      {
+        "adapter_instance_id": "icarus#16@2412865019152",
+        "attempt_id": "task-memory_disabled-seed102.r0",
+        "condition": "memory_disabled",
+        "delivered": true,
+        "env_seed": 102,
+        "error": null,
+        "finished_at": "2026-11-12T19:14:44.258634+00:00",
+        "journal_chain_valid": true,
+        "journal_complete": true,
+        "journal_entry_count": 2,
+        "journal_verified": true,
+        "kind": "task",
+        "n_errors": 0,
+        "n_obstacle_injections": 0,
+        "n_perturbations": 0,
+        "objective_complete": true,
+        "outcome": {
+          "delivered": true,
+          "error_codes": [],
+          "final_inventory": [
+            "resource"
+          ],
+          "journal_chain_valid": true,
+          "journal_hash": "6433d04d75b35c751e2b47aa7f748dd4c2f9c0849ca9b7d5bf9a87fd51d0d1a0",
+          "n_errors": 0,
+          "n_moves": 8,
+          "n_obstacle_injections": 0,
+          "n_perturbations": 0,
+          "objective_complete": true,
+          "picked_items": [
+            "key",
+            "resource"
+          ],
+          "replans": 0,
+          "reported_failure": false,
+          "state_hash": "74a0308ebf022165389506c0f36dc2f44d13c92c557126f3a3c76d19bfb6f9ae",
+          "steps": 12
+        },
+        "replans": 0,
+        "reported_failure": false,
+        "resumes_attempt_id": null,
+        "seeds": [
+          102,
+          500002
+        ],
+        "state_hash": "74a0308ebf022165389506c0f36dc2f44d13c92c557126f3a3c76d19bfb6f9ae",
+        "status": "COMPLETED",
+        "steps": 12,
+        "subsystem_journal_present": true,
+        "unit_id": "task-memory_disabled-seed102"
+      },
+      {
+        "adapter_instance_id": "icarus#17@2412863950480",
+        "attempt_id": "task-memory_disabled-seed103.r0",
+        "condition": "memory_disabled",
+        "delivered": true,
+        "env_seed": 103,
+        "error": null,
+        "finished_at": "2026-11-12T19:14:44.538972+00:00",
+        "journal_chain_valid": true,
+        "journal_complete": true,
+        "journal_entry_count": 2,
+        "journal_verified": true,
+        "kind": "task",
+        "n_errors": 0,
+        "n_obstacle_injections": 0,
+        "n_perturbations": 0,
+        "objective_complete": true,
+        "outcome": {
+          "delivered": true,
+          "error_codes": [],
+          "final_inventory": [
+            "resource"
+          ],
+          "journal_chain_valid": true,
+          "journal_hash": "84da0aab41d926f5df51bb82fe1637018c4e4874b92fb3571a74e91a3038a993",
+          "n_errors": 0,
+          "n_moves": 17,
+          "n_obstacle_injections": 0,
+          "n_perturbations": 0,
+          "objective_complete": true,
+          "picked_items": [
+            "key",
+            "resource"
+          ],
+          "replans": 0,
+          "reported_failure": false,
+          "state_hash": "07c00941b0f9f0177718ddbb582cd242b4dc662c26a38e4e0ebdc0e74b0183f2",
+          "steps": 21
+        },
+        "replans": 0,
+        "reported_failure": false,
+        "resumes_attempt_id": null,
+        "seeds": [
+          103,
+          500003
+        ],
+        "state_hash": "07c00941b0f9f0177718ddbb582cd242b4dc662c26a38e4e0ebdc0e74b0183f2",
+        "status": "COMPLETED",
+        "steps": 21,
+        "subsystem_journal_present": true,
+        "unit_id": "task-memory_disabled-seed103"
+      },
+      {
+        "adapter_instance_id": "icarus#18@2412875272016",
+        "attempt_id": "task-memory_disabled-seed104.r0",
+        "condition": "memory_disabled",
+        "delivered": true,
+        "env_seed": 104,
+        "error": null,
+        "finished_at": "2026-11-12T19:14:44.758517+00:00",
+        "journal_chain_valid": true,
+        "journal_complete": true,
+        "journal_entry_count": 2,
+        "journal_verified": true,
+        "kind": "task",
+        "n_errors": 0,
+        "n_obstacle_injections": 0,
+        "n_perturbations": 0,
+        "objective_complete": true,
+        "outcome": {
+          "delivered": true,
+          "error_codes": [],
+          "final_inventory": [
+            "resource"
+          ],
+          "journal_chain_valid": true,
+          "journal_hash": "512ea7d29baf8862985ebda31533d6b1b2336baf410b7ca0a08371163d68215f",
+          "n_errors": 0,
+          "n_moves": 14,
+          "n_obstacle_injections": 0,
+          "n_perturbations": 0,
+          "objective_complete": true,
+          "picked_items": [
+            "key",
+            "resource"
+          ],
+          "replans": 0,
+          "reported_failure": false,
+          "state_hash": "19bc69f7decc2805cf29bbd3b8a96dbf4dcdb0d7dae9c07551e98f48a92788a0",
+          "steps": 18
+        },
+        "replans": 0,
+        "reported_failure": false,
+        "resumes_attempt_id": null,
+        "seeds": [
+          104,
+          500004
+        ],
+        "state_hash": "19bc69f7decc2805cf29bbd3b8a96dbf4dcdb0d7dae9c07551e98f48a92788a0",
+        "status": "COMPLETED",
+        "steps": 18,
+        "subsystem_journal_present": true,
+        "unit_id": "task-memory_disabled-seed104"
+      },
+      {
+        "adapter_instance_id": "icarus#24@2412873168016",
+        "attempt_id": "task-planning_disabled-seed100.r0",
+        "condition": "planning_disabled",
+        "delivered": null,
+        "env_seed": 100,
+        "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+        "finished_at": "2026-11-12T19:14:45.546252+00:00",
+        "journal_chain_valid": null,
+        "journal_complete": true,
+        "journal_entry_count": 3,
+        "journal_verified": true,
+        "kind": "task",
+        "n_errors": null,
+        "n_obstacle_injections": null,
+        "n_perturbations": null,
+        "objective_complete": null,
+        "outcome": {
+          "attempt_id": "task-planning_disabled-seed100.r0",
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "journal_hash": "c467860c0ac63c829a30f9176051a43f53d093a2cd6d1c6fab1484aa7aefa159"
+        },
+        "replans": null,
+        "reported_failure": null,
+        "resumes_attempt_id": null,
+        "seeds": [
+          100,
+          500000
+        ],
+        "state_hash": null,
+        "status": "FAILED",
+        "steps": null,
+        "subsystem_journal_present": false,
+        "unit_id": "task-planning_disabled-seed100"
+      },
+      {
+        "adapter_instance_id": "icarus#25@2412873157136",
+        "attempt_id": "task-planning_disabled-seed101.r0",
+        "condition": "planning_disabled",
+        "delivered": null,
+        "env_seed": 101,
+        "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+        "finished_at": "2026-11-12T19:14:45.673940+00:00",
+        "journal_chain_valid": null,
+        "journal_complete": true,
+        "journal_entry_count": 3,
+        "journal_verified": true,
+        "kind": "task",
+        "n_errors": null,
+        "n_obstacle_injections": null,
+        "n_perturbations": null,
+        "objective_complete": null,
+        "outcome": {
+          "attempt_id": "task-planning_disabled-seed101.r0",
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "journal_hash": "40fc90c27b5c26e66944ad8a2eac6de5bc1894708d7824c4fdedd5d149470700"
+        },
+        "replans": null,
+        "reported_failure": null,
+        "resumes_attempt_id": null,
+        "seeds": [
+          101,
+          500001
+        ],
+        "state_hash": null,
+        "status": "FAILED",
+        "steps": null,
+        "subsystem_journal_present": false,
+        "unit_id": "task-planning_disabled-seed101"
+      },
+      {
+        "adapter_instance_id": "icarus#26@2412873165520",
+        "attempt_id": "task-planning_disabled-seed102.r0",
+        "condition": "planning_disabled",
+        "delivered": null,
+        "env_seed": 102,
+        "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+        "finished_at": "2026-11-12T19:14:45.801239+00:00",
+        "journal_chain_valid": null,
+        "journal_complete": true,
+        "journal_entry_count": 3,
+        "journal_verified": true,
+        "kind": "task",
+        "n_errors": null,
+        "n_obstacle_injections": null,
+        "n_perturbations": null,
+        "objective_complete": null,
+        "outcome": {
+          "attempt_id": "task-planning_disabled-seed102.r0",
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "journal_hash": "a8963b8336b89a7b7ec459ba3cad308e851cedd38bdae6cdb760cb8999a4f2d3"
+        },
+        "replans": null,
+        "reported_failure": null,
+        "resumes_attempt_id": null,
+        "seeds": [
+          102,
+          500002
+        ],
+        "state_hash": null,
+        "status": "FAILED",
+        "steps": null,
+        "subsystem_journal_present": false,
+        "unit_id": "task-planning_disabled-seed102"
+      },
+      {
+        "adapter_instance_id": "icarus#27@2412789231184",
+        "attempt_id": "task-planning_disabled-seed103.r0",
+        "condition": "planning_disabled",
+        "delivered": null,
+        "env_seed": 103,
+        "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+        "finished_at": "2026-11-12T19:14:45.930180+00:00",
+        "journal_chain_valid": null,
+        "journal_complete": true,
+        "journal_entry_count": 3,
+        "journal_verified": true,
+        "kind": "task",
+        "n_errors": null,
+        "n_obstacle_injections": null,
+        "n_perturbations": null,
+        "objective_complete": null,
+        "outcome": {
+          "attempt_id": "task-planning_disabled-seed103.r0",
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "journal_hash": "6328e04f0ac5e66471a5c0c8b24fed373132cbdcaf4af9a60e92d8553e80dd92"
+        },
+        "replans": null,
+        "reported_failure": null,
+        "resumes_attempt_id": null,
+        "seeds": [
+          103,
+          500003
+        ],
+        "state_hash": null,
+        "status": "FAILED",
+        "steps": null,
+        "subsystem_journal_present": false,
+        "unit_id": "task-planning_disabled-seed103"
+      },
+      {
+        "adapter_instance_id": "icarus#28@2412811681552",
+        "attempt_id": "task-planning_disabled-seed104.r0",
+        "condition": "planning_disabled",
+        "delivered": null,
+        "env_seed": 104,
+        "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+        "finished_at": "2026-11-12T19:14:46.063637+00:00",
+        "journal_chain_valid": null,
+        "journal_complete": true,
+        "journal_entry_count": 3,
+        "journal_verified": true,
+        "kind": "task",
+        "n_errors": null,
+        "n_obstacle_injections": null,
+        "n_perturbations": null,
+        "objective_complete": null,
+        "outcome": {
+          "attempt_id": "task-planning_disabled-seed104.r0",
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "journal_hash": "1009ea4fc114fb091db2126d20dc357f6249455043ec4fb9d33aa7807d4bc7c1"
+        },
+        "replans": null,
+        "reported_failure": null,
+        "resumes_attempt_id": null,
+        "seeds": [
+          104,
+          500004
+        ],
+        "state_hash": null,
+        "status": "FAILED",
+        "steps": null,
+        "subsystem_journal_present": false,
+        "unit_id": "task-planning_disabled-seed104"
+      },
+      {
+        "adapter_instance_id": "icarus#29@2412811989584",
+        "attempt_id": "task-random_policy-seed100.r0",
+        "condition": "random_policy",
+        "delivered": null,
+        "env_seed": 100,
+        "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+        "finished_at": "2026-11-12T19:14:46.213013+00:00",
+        "journal_chain_valid": null,
+        "journal_complete": true,
+        "journal_entry_count": 3,
+        "journal_verified": true,
+        "kind": "task",
+        "n_errors": null,
+        "n_obstacle_injections": null,
+        "n_perturbations": null,
+        "objective_complete": null,
+        "outcome": {
+          "attempt_id": "task-random_policy-seed100.r0",
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "journal_hash": "60dfe5cc906911923a268ee3c052cebe4e717f202083abe5c103013b4fa6e793"
+        },
+        "replans": null,
+        "reported_failure": null,
+        "resumes_attempt_id": null,
+        "seeds": [
+          100,
+          500000
+        ],
+        "state_hash": null,
+        "status": "FAILED",
+        "steps": null,
+        "subsystem_journal_present": false,
+        "unit_id": "task-random_policy-seed100"
+      },
+      {
+        "adapter_instance_id": "icarus#30@2412885011856",
+        "attempt_id": "task-random_policy-seed101.r0",
+        "condition": "random_policy",
+        "delivered": null,
+        "env_seed": 101,
+        "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+        "finished_at": "2026-11-12T19:14:46.341895+00:00",
+        "journal_chain_valid": null,
+        "journal_complete": true,
+        "journal_entry_count": 3,
+        "journal_verified": true,
+        "kind": "task",
+        "n_errors": null,
+        "n_obstacle_injections": null,
+        "n_perturbations": null,
+        "objective_complete": null,
+        "outcome": {
+          "attempt_id": "task-random_policy-seed101.r0",
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "journal_hash": "012f754a8e66fada38ec2050fb141226d2a0297fa0283d460e3152e3dcf203df"
+        },
+        "replans": null,
+        "reported_failure": null,
+        "resumes_attempt_id": null,
+        "seeds": [
+          101,
+          500001
+        ],
+        "state_hash": null,
+        "status": "FAILED",
+        "steps": null,
+        "subsystem_journal_present": false,
+        "unit_id": "task-random_policy-seed101"
+      },
+      {
+        "adapter_instance_id": "icarus#31@2412863959696",
+        "attempt_id": "task-random_policy-seed102.r0",
+        "condition": "random_policy",
+        "delivered": null,
+        "env_seed": 102,
+        "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+        "finished_at": "2026-11-12T19:14:46.473331+00:00",
+        "journal_chain_valid": null,
+        "journal_complete": true,
+        "journal_entry_count": 3,
+        "journal_verified": true,
+        "kind": "task",
+        "n_errors": null,
+        "n_obstacle_injections": null,
+        "n_perturbations": null,
+        "objective_complete": null,
+        "outcome": {
+          "attempt_id": "task-random_policy-seed102.r0",
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "journal_hash": "9c8debb24e710e8abbef4af76813a7efc266c5738910caed03c2a995840eaeff"
+        },
+        "replans": null,
+        "reported_failure": null,
+        "resumes_attempt_id": null,
+        "seeds": [
+          102,
+          500002
+        ],
+        "state_hash": null,
+        "status": "FAILED",
+        "steps": null,
+        "subsystem_journal_present": false,
+        "unit_id": "task-random_policy-seed102"
+      },
+      {
+        "adapter_instance_id": "icarus#32@2412882724496",
+        "attempt_id": "task-random_policy-seed103.r0",
+        "condition": "random_policy",
+        "delivered": null,
+        "env_seed": 103,
+        "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+        "finished_at": "2026-11-12T19:14:46.604377+00:00",
+        "journal_chain_valid": null,
+        "journal_complete": true,
+        "journal_entry_count": 3,
+        "journal_verified": true,
+        "kind": "task",
+        "n_errors": null,
+        "n_obstacle_injections": null,
+        "n_perturbations": null,
+        "objective_complete": null,
+        "outcome": {
+          "attempt_id": "task-random_policy-seed103.r0",
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "journal_hash": "a690b4c67d4d16dce2e391d557c87f9585bd9477b75d4c42cd0f15916f5792c3"
+        },
+        "replans": null,
+        "reported_failure": null,
+        "resumes_attempt_id": null,
+        "seeds": [
+          103,
+          500003
+        ],
+        "state_hash": null,
+        "status": "FAILED",
+        "steps": null,
+        "subsystem_journal_present": false,
+        "unit_id": "task-random_policy-seed103"
+      },
+      {
+        "adapter_instance_id": "icarus#33@2412875730128",
+        "attempt_id": "task-random_policy-seed104.r0",
+        "condition": "random_policy",
+        "delivered": null,
+        "env_seed": 104,
+        "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+        "finished_at": "2026-11-12T19:14:46.733793+00:00",
+        "journal_chain_valid": null,
+        "journal_complete": true,
+        "journal_entry_count": 3,
+        "journal_verified": true,
+        "kind": "task",
+        "n_errors": null,
+        "n_obstacle_injections": null,
+        "n_perturbations": null,
+        "objective_complete": null,
+        "outcome": {
+          "attempt_id": "task-random_policy-seed104.r0",
+          "error": "SafetyViolation: entry point 'present_cue' is forbidden by the frozen protocol (full-drive path); allowed: ['acquire_location', 'location_of', 'probe', 'restore', 'retrieve_location', 'snapshot']",
+          "journal_hash": "bd3d51aaa2198c8a56ceea4d64fdbc5e0f6ab53270d2b9d231f6d6ed61d64dce"
+        },
+        "replans": null,
+        "reported_failure": null,
+        "resumes_attempt_id": null,
+        "seeds": [
+          104,
+          500004
+        ],
+        "state_hash": null,
+        "status": "FAILED",
+        "steps": null,
+        "subsystem_journal_present": false,
+        "unit_id": "task-random_policy-seed104"
+      },
+      {
+        "adapter_instance_id": "icarus#44@2412812302736",
+        "attempt_id": "task-stateless-seed100.r0",
+        "condition": "stateless",
+        "delivered": true,
+        "env_seed": 100,
+        "error": null,
+        "finished_at": "2026-11-12T19:14:48.169122+00:00",
+        "journal_chain_valid": true,
+        "journal_complete": true,
+        "journal_entry_count": 2,
+        "journal_verified": true,
+        "kind": "task",
+        "n_errors": 0,
+        "n_obstacle_injections": 0,
+        "n_perturbations": 0,
+        "objective_complete": true,
+        "outcome": {
+          "delivered": true,
+          "error_codes": [],
+          "final_inventory": [
+            "resource"
+          ],
+          "journal_chain_valid": true,
+          "journal_hash": "77a951dc19711a0d91874c261420f0cf7f63e1ef251d507cb49edb943baba679",
+          "n_errors": 0,
+          "n_moves": 11,
+          "n_obstacle_injections": 0,
+          "n_perturbations": 0,
+          "objective_complete": true,
+          "picked_items": [
+            "key",
+            "resource"
+          ],
+          "replans": 0,
+          "reported_failure": false,
+          "state_hash": "808ca967236d66712914a719f489d45f91b7060da5c383f42dfe5ca2616eb23c",
+          "steps": 15
+        },
+        "replans": 0,
+        "reported_failure": false,
+        "resumes_attempt_id": null,
+        "seeds": [
+          100,
+          500000
+        ],
+        "state_hash": "808ca967236d66712914a719f489d45f91b7060da5c383f42dfe5ca2616eb23c",
+        "status": "COMPLETED",
+        "steps": 15,
+        "subsystem_journal_present": true,
+        "unit_id": "task-stateless-seed100"
+      },
+      {
+        "adapter_instance_id": "icarus#45@2412811913360",
+        "attempt_id": "task-stateless-seed101.r0",
+        "condition": "stateless",
+        "delivered": true,
+        "env_seed": 101,
+        "error": null,
+        "finished_at": "2026-11-12T19:14:48.318189+00:00",
+        "journal_chain_valid": true,
+        "journal_complete": true,
+        "journal_entry_count": 2,
+        "journal_verified": true,
+        "kind": "task",
+        "n_errors": 0,
+        "n_obstacle_injections": 0,
+        "n_perturbations": 0,
+        "objective_complete": true,
+        "outcome": {
+          "delivered": true,
+          "error_codes": [],
+          "final_inventory": [
+            "resource"
+          ],
+          "journal_chain_valid": true,
+          "journal_hash": "e501761984d550b5e6472f5ded08489a2ebbf4c13b119d01038a9dd3f9135b5d",
+          "n_errors": 0,
+          "n_moves": 14,
+          "n_obstacle_injections": 0,
+          "n_perturbations": 0,
+          "objective_complete": true,
+          "picked_items": [
+            "key",
+            "resource"
+          ],
+          "replans": 0,
+          "reported_failure": false,
+          "state_hash": "e6446d952273353e3c1014b0582d070bbfa2dbaabc446681098639356f483e75",
+          "steps": 18
+        },
+        "replans": 0,
+        "reported_failure": false,
+        "resumes_attempt_id": null,
+        "seeds": [
+          101,
+          500001
+        ],
+        "state_hash": "e6446d952273353e3c1014b0582d070bbfa2dbaabc446681098639356f483e75",
+        "status": "COMPLETED",
+        "steps": 18,
+        "subsystem_journal_present": true,
+        "unit_id": "task-stateless-seed101"
+      },
+      {
+        "adapter_instance_id": "icarus#46@2412875179792",
+        "attempt_id": "task-stateless-seed102.r0",
+        "condition": "stateless",
+        "delivered": true,
+        "env_seed": 102,
+        "error": null,
+        "finished_at": "2026-11-12T19:14:48.482686+00:00",
+        "journal_chain_valid": true,
+        "journal_complete": true,
+        "journal_entry_count": 2,
+        "journal_verified": true,
+        "kind": "task",
+        "n_errors": 0,
+        "n_obstacle_injections": 0,
+        "n_perturbations": 0,
+        "objective_complete": true,
+        "outcome": {
+          "delivered": true,
+          "error_codes": [],
+          "final_inventory": [
+            "resource"
+          ],
+          "journal_chain_valid": true,
+          "journal_hash": "70822df68af5677cc747c282051bcba0c89040ea0e9ca2c5d1022600dd9160f9",
+          "n_errors": 0,
+          "n_moves": 8,
+          "n_obstacle_injections": 0,
+          "n_perturbations": 0,
+          "objective_complete": true,
+          "picked_items": [
+            "key",
+            "resource"
+          ],
+          "replans": 0,
+          "reported_failure": false,
+          "state_hash": "74a0308ebf022165389506c0f36dc2f44d13c92c557126f3a3c76d19bfb6f9ae",
+          "steps": 12
+        },
+        "replans": 0,
+        "reported_failure": false,
+        "resumes_attempt_id": null,
+        "seeds": [
+          102,
+          500002
+        ],
+        "state_hash": "74a0308ebf022165389506c0f36dc2f44d13c92c557126f3a3c76d19bfb6f9ae",
+        "status": "COMPLETED",
+        "steps": 12,
+        "subsystem_journal_present": true,
+        "unit_id": "task-stateless-seed102"
+      },
+      {
+        "adapter_instance_id": "icarus#47@2412812407952",
+        "attempt_id": "task-stateless-seed103.r0",
+        "condition": "stateless",
+        "delivered": true,
+        "env_seed": 103,
+        "error": null,
+        "finished_at": "2026-11-12T19:14:48.671425+00:00",
+        "journal_chain_valid": true,
+        "journal_complete": true,
+        "journal_entry_count": 2,
+        "journal_verified": true,
+        "kind": "task",
+        "n_errors": 0,
+        "n_obstacle_injections": 0,
+        "n_perturbations": 0,
+        "objective_complete": true,
+        "outcome": {
+          "delivered": true,
+          "error_codes": [],
+          "final_inventory": [
+            "resource"
+          ],
+          "journal_chain_valid": true,
+          "journal_hash": "5af33de44a5b949c5477868e006a93f75ae2d543fa8081a6c37c9dfa6aad1678",
+          "n_errors": 0,
+          "n_moves": 17,
+          "n_obstacle_injections": 0,
+          "n_perturbations": 0,
+          "objective_complete": true,
+          "picked_items": [
+            "key",
+            "resource"
+          ],
+          "replans": 0,
+          "reported_failure": false,
+          "state_hash": "07c00941b0f9f0177718ddbb582cd242b4dc662c26a38e4e0ebdc0e74b0183f2",
+          "steps": 21
+        },
+        "replans": 0,
+        "reported_failure": false,
+        "resumes_attempt_id": null,
+        "seeds": [
+          103,
+          500003
+        ],
+        "state_hash": "07c00941b0f9f0177718ddbb582cd242b4dc662c26a38e4e0ebdc0e74b0183f2",
+        "status": "COMPLETED",
+        "steps": 21,
+        "subsystem_journal_present": true,
+        "unit_id": "task-stateless-seed103"
+      },
+      {
+        "adapter_instance_id": "icarus#48@2412875172112",
+        "attempt_id": "task-stateless-seed104.r0",
+        "condition": "stateless",
+        "delivered": true,
+        "env_seed": 104,
+        "error": null,
+        "finished_at": "2026-11-12T19:14:48.852750+00:00",
+        "journal_chain_valid": true,
+        "journal_complete": true,
+        "journal_entry_count": 2,
+        "journal_verified": true,
+        "kind": "task",
+        "n_errors": 0,
+        "n_obstacle_injections": 0,
+        "n_perturbations": 0,
+        "objective_complete": true,
+        "outcome": {
+          "delivered": true,
+          "error_codes": [],
+          "final_inventory": [
+            "resource"
+          ],
+          "journal_chain_valid": true,
+          "journal_hash": "816919cfce11dc9e6f2cea44e69aedf39e8e666f56b501640e266b78b47d5010",
+          "n_errors": 0,
+          "n_moves": 14,
+          "n_obstacle_injections": 0,
+          "n_perturbations": 0,
+          "objective_complete": true,
+          "picked_items": [
+            "key",
+            "resource"
+          ],
+          "replans": 0,
+          "reported_failure": false,
+          "state_hash": "19bc69f7decc2805cf29bbd3b8a96dbf4dcdb0d7dae9c07551e98f48a92788a0",
+          "steps": 18
+        },
+        "replans": 0,
+        "reported_failure": false,
+        "resumes_attempt_id": null,
+        "seeds": [
+          104,
+          500004
+        ],
+        "state_hash": "19bc69f7decc2805cf29bbd3b8a96dbf4dcdb0d7dae9c07551e98f48a92788a0",
+        "status": "COMPLETED",
+        "steps": 18,
+        "subsystem_journal_present": true,
+        "unit_id": "task-stateless-seed104"
+      }
+    ]
+  },
+  "source_ledger": "C:\\Users\\user\\SIR program\\results\\m1_stage3\\execution\\attempts.jsonl"
+}

@@ -1,0 +1,21 @@
+{
+  "author": "SiR project owner (in-conversation user)",
+  "authorization_provenance": {
+    "basis": "Work package: Gate 2 Authorization and Stage 3 Real-Substrate M1 Execution; human approval is the authorization \u2014 no automated test supplied it",
+    "granted_by": "SiR project owner (in-conversation user)",
+    "granted_in": "Hermes desktop chat session, 12 November 2026",
+    "independent_review_commit": "f9685a7",
+    "independent_review_report": "docs/M1_STAGE3_GATE2_FINAL_INDEPENDENT_REVIEW.md",
+    "note": "The frozen preregistration's execution_authorized flag remains false; authorization is recorded only through this separate mechanism.",
+    "review_verdict": "D1/D2/D3/R1/R3 all PASS; GATE 2 NOT AUTHORIZED pending this human decision"
+  },
+  "authorized": true,
+  "created": "2026-11-12T20:53:03+02:00",
+  "prereg_sha256": "719a8130f6a4f8d40315d5a38701bcbc960b8e428eb9368902016e1c9043318f",
+  "protocol_id": "M1-STAGE3-GATE1",
+  "protocol_version": "1.0.0",
+  "runner_sha256": "0684ddc6f6a03128402be58fcbbc1439e9a488f9f7d754ba35039206537a0a36",
+  "scope": "M1-STAGE3-GATE1:1.0.0:stage3-full-matrix",
+  "seed_manifest_sha256": "7c735b915e73110d5e5fb7a713c7bb724b8c43181c2bf6a0f5c082bc1eda14f6",
+  "statement": "Gate 2 execution of the frozen Stage 3 full matrix is explicitly authorized by the SiR project owner in conversation on 12 November 2026, following the final independent safety review of commit f9685a7 (docs/M1_STAGE3_GATE2_FINAL_INDEPENDENT_REVIEW.md). This authorization applies only to the frozen Stage 3 experimental protocol and the exact matrix, seeds, parameters, controls, statistical plan and acceptance criteria it defines, executed by the reviewed runner at the pinned hashes above. Permitted scope: M1-STAGE3-GATE1:1.0.0:stage3-full-matrix. This authorization is for the execution of the experiment; it is not a declaration that SiR has surpassed M1, and it does not authorize any additional experiment, protocol change, or claim beyond what the recorded evidence supports."
+}
