@@ -50,6 +50,32 @@ DEFAULT_RUN = "run-007"
 # `tests/test_m1_real_icarus.py` pins the two values against that source.
 CUE_GRNS = (15957, 16327)
 
+#: The coordinator's cue symbol for the acquired resource location (the
+#: generic associative-memory contract's symbol, see ``src/m1/ports.py``).
+RESOURCE_SYMBOL = "resource_location"
+
+#: Fallback stability budget (the substrate's own value is used when
+#: available; this mirrors ``PlasticityGuard(StabilityThresholds(150_000, ...))``
+#: in fly/api.py and is only used for reporting).
+DEFAULT_MAX_SPIKES_PER_TRIAL = 150_000
+
+
+def characterized_drive_bodies(repo: Path = ICARUS_REPO) -> Tuple[int, ...]:
+    """The characterized acquisition drive: ``sugar_R`` = 17 bodies at 200 Hz.
+
+    This is the drive of the ICA-M01-1 acquisition (fly-cognition@8a757c7
+    ``scripts/ica_m1_experiment.py:177``), which ran **guard-silent**
+    (criterion c4: ``n_spikes < 150_000`` everywhere) and retrieved at 84.0 Hz.
+
+    The configuration that DID trip the stability guard is a different one:
+    the whole ``sugar_R`` population used as the **cue** (Hybrid attempt A,
+    ``fly-cognition/docs/ICA_M1_LOCATION_ENCODING_AUDIT.md`` §5: "Hybrid
+    attempt A (whole sugar_R as cue) fired the guard — do not broaden
+    stimuli"). The cue must therefore stay the 2-body GNG521 population; this
+    helper restores the drive that the characterized regime actually used.
+    """
+    return tuple(load_cue_populations(repo).get("sugar", ()))
+
 
 class RealIcarusAssociativeMemory:
     """`AssociativeMemoryPort` backed by the real Icarus substrate."""
@@ -75,6 +101,11 @@ class RealIcarusAssociativeMemory:
         self.learning_enabled = bool(learning_enabled)
         self._substrate = None
         self._locations: Dict[str, List[int]] = {}
+        #: evidence of the last guard event (or None) — populated by
+        #: acquire_location, consumed by the runner's evidence record
+        self.last_guard: Optional[Dict[str, Any]] = None
+        #: per-location detail of the last RESOURCE_SYMBOL sweep
+        self.last_retrieval_details: Dict[str, Any] = {}
 
     # ------------------------------------------------------------- substrate
 
@@ -132,23 +163,73 @@ class RealIcarusAssociativeMemory:
         return out
 
     def present_cue(self, cue: str) -> RetrievalResult:
+        """Read-only retrieval (no drive, no plasticity — the probe path).
+
+        Two modes:
+
+        * a cue symbol present in ``cue_populations`` -> that population only
+          (the original behaviour);
+        * the coordinator's ``RESOURCE_SYMBOL`` -> every ICA-M01-1 location cue
+          is presented **in turn** (one readout at a time, never together) and
+          the associations that come back are returned with their location id
+          as the value. Location identity therefore comes from the
+          cue/association identity, never from the readout (the frozen
+          single-readout limitation).
+        """
         substrate = self._load()
-        cue_bodies = self._cue_bodies(cue)
-        out = substrate.present_cue(cue_body_ids=cue_bodies, seed=0)
-        associations = []
-        for assoc_id in out.get("associations", []):
-            associations.append(
-                {
-                    "id": assoc_id,
-                    "value": self._locations.get(assoc_id),
-                    "footprint_sha256": None,
-                }
+        if cue in self.cue_populations:
+            out = substrate.present_cue(cue_body_ids=self._cue_bodies(cue), seed=0)
+            associations = []
+            for assoc_id in out.get("associations", []):
+                associations.append(
+                    {
+                        "id": assoc_id,
+                        "value": self._locations.get(assoc_id),
+                        "footprint_sha256": None,
+                        "readout_hz": out.get("readout_hz"),
+                    }
+                )
+            return RetrievalResult(
+                cue=cue,
+                associations=associations,
+                confidence=float(out.get("confidence", 0.0)),
+                source=self.name,
             )
-        return RetrievalResult(
-            cue=cue,
-            associations=associations,
-            confidence=float(out.get("confidence", 0.0)),
-            source=self.name,
+        if cue == RESOURCE_SYMBOL:
+            associations: List[Dict[str, Any]] = []
+            details: Dict[str, Any] = {}
+            for location_id in lm.LOCATION_IDS:
+                body_ids = lm.cue_for_location(location_id)
+                out = substrate.present_cue(cue_body_ids=body_ids, seed=0)
+                assoc_ids = list(out.get("associations", []))
+                details[location_id] = {
+                    "readout_hz": out.get("readout_hz"),
+                    "associations": assoc_ids,
+                    "retrieved": bool(out.get("retrieved")),
+                    "confidence": out.get("confidence"),
+                    "weight_hash": out.get("weight_hash"),
+                }
+                for assoc_id in assoc_ids:
+                    associations.append({
+                        "id": assoc_id,
+                        "value": self._locations.get(assoc_id, location_id),
+                        "location_id": location_id,
+                        "footprint_sha256": None,
+                        "readout_hz": out.get("readout_hz"),
+                    })
+            best = max((float(d.get("readout_hz") or 0.0) for d in details.values()), default=0.0)
+            # RetrievalResult is a frozen dataclass, so the per-location detail
+            # is exposed on the adapter (and per association) instead.
+            self.last_retrieval_details = details
+            return RetrievalResult(
+                cue=cue,
+                associations=associations,
+                confidence=min(1.0, best / lm.RETRIEVAL_THRESHOLD_HZ) if lm.RETRIEVAL_THRESHOLD_HZ else 0.0,
+                source=self.name,
+            )
+        raise KeyError(
+            f"cue {cue!r} has no population mapping; the real substrate cannot "
+            f"be driven with an unmapped cue"
         )
 
     def erase(self, association_id: str, amount: float) -> Dict[str, Any]:
@@ -196,21 +277,89 @@ class RealIcarusAssociativeMemory:
     # signals retrieved / not.
 
     def acquire_location(
-        self, location_id: str, n_trials: int, seed_base: int
+        self, location_id: str, n_trials: int, seed_base: int,
+        duration_ms: float = 1000.0
     ) -> Dict[str, Any]:
         """Acquire the association for an environmental location via its
-        ICA-M1-1 cue. Returns the contract dict plus the mapping provenance."""
+        ICA-M01-1 cue, with the characterized drive, and record per-trial
+        spike counts so the stability budget is auditable.
+
+        The guard stays ABSOLUTE: it is the substrate's own check inside
+        ``run_trial``. A guard event raises ``LifecycleError``; the evidence
+        captured up to that point is kept in ``self.last_guard`` and the
+        exception is re-raised unchanged.
+
+        The drive population is whatever the adapter was constructed with
+        (``characterized_drive_bodies()`` for the Stage 3 protocol). With an
+        empty drive the acquisition stimulates the cue alone, which does not
+        produce the characterized MN9_L response — that is the configuration
+        that produced 0.0 Hz in the 2026-11-12 Stage 3 run.
+        """
         cue = lm.cue_for_location(location_id)
-        out = self._load().acquire(
-            cue_body_ids=cue,
-            drive_body_ids=self.drive_body_ids,
-            n_trials=int(n_trials),
-            seed_base=int(seed_base),
-        )
-        out["location_id"] = location_id
-        out["grn"] = lm.grn_for_location(location_id)
-        out["mapping_id"] = lm.MAPPING_ID
-        out["mapping_version"] = lm.MAPPING_VERSION
+        substrate = self._load()
+        trials: List[Dict[str, Any]] = []
+        original = substrate.run_trial
+
+        def traced(event):
+            obs = original(event)
+            trials.append({
+                "trial_index": obs.trial_index,
+                "n_spikes": obs.n_spikes,
+                "readout_hz": float(obs.rates_hz.get(lm.READOUT_BODY_ID, 0.0)),
+                "weight_hash": obs.weight_hash,
+            })
+            return obs
+
+        self.last_guard = None
+        substrate.run_trial = traced
+        try:
+            out = substrate.acquire(
+                cue_body_ids=cue,
+                drive_body_ids=self.drive_body_ids,
+                n_trials=int(n_trials),
+                seed_base=int(seed_base),
+                duration_ms=float(duration_ms),
+            )
+        except Exception as exc:
+            budget = DEFAULT_MAX_SPIKES_PER_TRIAL
+            try:
+                budget = int(substrate.learning.guard.thresholds.max_spikes_per_trial)
+            except Exception:
+                pass
+            self.last_guard = {
+                "fired": "stability guard fired" in str(exc),
+                "error": str(exc),
+                "exception": type(exc).__name__,
+                "trial_spikes": trials[-1] if trials else None,
+                "trials_completed": len(trials),
+                "max_spikes_per_trial": budget,
+            }
+            raise
+        finally:
+            try:
+                del substrate.run_trial
+            except AttributeError:
+                substrate.run_trial = original
+        budget = DEFAULT_MAX_SPIKES_PER_TRIAL
+        try:
+            budget = int(substrate.learning.guard.thresholds.max_spikes_per_trial)
+        except Exception:
+            pass
+        out.update({
+            "location_id": location_id,
+            "grn": lm.grn_for_location(location_id),
+            "mapping_id": lm.MAPPING_ID,
+            "mapping_version": lm.MAPPING_VERSION,
+            "cue_body_ids": list(cue),
+            "drive_body_ids": list(self.drive_body_ids),
+            "n_trials": int(n_trials),
+            "seed_base": int(seed_base),
+            "duration_ms": float(duration_ms),
+            "trial_spikes": trials,
+            "max_trial_spikes": max((t["n_spikes"] for t in trials), default=0),
+            "spike_budget_per_trial": budget,
+            "guard_fired": False,
+        })
         self._locations[out["id"]] = location_id
         return out
 

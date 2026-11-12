@@ -356,7 +356,27 @@ def test_d2_missing_and_unreadable_records_rejected(tmp_path):
 
 
 def test_d2_invalid_path_fails_closed_before_substrate_or_output(tmp_path):
-    """CLI with a relative authorization path: exit 3, no substrate, no output."""
+    """CLI with a relative authorization path: exit 3, no substrate, and the
+    evidence directory untouched (it exists since the authorised 2026-11-12
+    execution, so the invariant is 'unchanged', not 'absent')."""
+    def execution_state():
+        d = OUTDIR / "execution"
+        if not d.exists():
+            return None
+        return {p.name: (p.stat().st_size, p.stat().st_mtime_ns)
+                for p in sorted(d.iterdir()) if p.is_file()}
+
+    before = execution_state()
+    lock_log = REPO / "results" / ".m1_stage3_locks"
+    ns = m.namespace_id(pre_protocol_id(), pre_prereg_sha(), pre_seed_sha())
+    log_path = lock_log / f"{ns}.lock_events.jsonl"
+
+    def lock_events():
+        if not log_path.exists():
+            return []
+        return [l for l in log_path.read_text(encoding="utf-8").splitlines() if l.strip()]
+
+    locks_before = lock_events()
     code = (
         "import sys; sys.path.insert(0, '.');"
         "from src.m1 import stage3_matrix as m;"
@@ -371,10 +391,11 @@ def test_d2_invalid_path_fails_closed_before_substrate_or_output(tmp_path):
     assert r.returncode == 3, r.stdout + r.stderr
     assert "NO_TORCH" in r.stdout and "NO_FLY" in r.stdout
     assert "path_is_absolute" in r.stdout
-    assert not (OUTDIR / "execution").exists()
-    # the run stopped before acquiring the namespace lock
-    ns = m.namespace_id(pre_protocol_id(), pre_prereg_sha(), pre_seed_sha())
-    assert not (REPO / "results" / ".m1_stage3_locks" / f"{ns}.lock").exists()
+    assert execution_state() == before
+    # the run stopped BEFORE acquiring the namespace lock: no new lock event
+    # (the lock FILE persists as runtime state after a released lock)
+    assert lock_events() == locks_before
+    assert not any(json.loads(l).get("event") == "acquired" for l in lock_events()[len(locks_before):])
 
 
 def pre_protocol_id() -> str:

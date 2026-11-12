@@ -39,15 +39,26 @@ def test_preflight_fails_on_wrong_expected_hash():
     assert any(c["check"] == "expect_prereg_sha_matches" and not c["ok"] for c in pre["checks"])
 
 
+def _execution_dir_state():
+    """Snapshot of the evidence directory (post-authorization it exists and is
+    immutable). A refused CLI must leave it byte-identical."""
+    d = OUTDIR / "execution"
+    if not d.exists():
+        return None
+    return {p.name: (p.stat().st_size, p.stat().st_mtime_ns) for p in sorted(d.iterdir()) if p.is_file()}
+
+
 def test_cli_preflight_only_exits_0_and_executes_nothing():
+    before = _execution_dir_state()
     r = subprocess.run([PY, "-m", "src.m1.stage3_matrix", "--preflight-only"],
                        cwd=REPO, capture_output=True, text=True)
     assert r.returncode == 0, r.stdout + r.stderr
     assert "PREFLIGHT_OK" in r.stdout
-    assert not (OUTDIR / "execution").exists()
+    assert _execution_dir_state() == before
 
 
 def test_cli_without_authorization_exits_3_and_loads_no_substrate():
+    before = _execution_dir_state()
     code = (
         "import sys; sys.path.insert(0, '.');"
         "from src.m1 import stage3_matrix as m;"
@@ -61,7 +72,7 @@ def test_cli_without_authorization_exits_3_and_loads_no_substrate():
     assert r.returncode == 3, r.stdout + r.stderr
     assert "NOT_AUTHORIZED" in r.stdout
     assert "NO_TORCH" in r.stdout and "NO_FLY" in r.stdout
-    assert not (OUTDIR / "execution").exists()
+    assert _execution_dir_state() == before
 
 
 def test_authorization_record_must_pin_exact_hashes(tmp_path):

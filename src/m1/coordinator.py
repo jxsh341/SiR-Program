@@ -107,6 +107,15 @@ class Coordinator:
         value = retrieval.first_value()
         if value is None:
             return None
+        # The REAL Icarus adapter returns the LOCATION ID as the association
+        # value (location identity comes from the cue/association identity,
+        # never from the readout — the frozen single-readout limitation). The
+        # reference adapter returns the cell itself. Both are resolved to an
+        # actionable grid cell here.
+        if isinstance(value, str):
+            from . import location_mapping as lm
+
+            return lm.canonical_cell_for_location(value)
         return tuple(value)
 
     def _key_position(self) -> Tuple[int, int]:

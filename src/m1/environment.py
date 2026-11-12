@@ -142,10 +142,16 @@ class GridFetchEnv:
     perform dependent steps in order.
     """
 
-    def __init__(self, seed: int = 0, impossible: bool = False, reveal_resource_location: bool = True):
+    def __init__(self, seed: int = 0, impossible: bool = False, reveal_resource_location: bool = True,
+                 canonical_resource_location: Optional[str] = None):
         self.seed = int(seed)
         self.impossible = bool(impossible)
         self.reveal_resource_location = bool(reveal_resource_location)
+        #: Stage 3 Gate 2 v2 protocol: place the resource at the CANONICAL cell
+        #: of this location id, so that a cue-retrieved location id resolves
+        #: to an exact actionable cell. None -> the v1 behaviour (seeded random
+        #: lower-half placement) is unchanged.
+        self.canonical_resource_location = canonical_resource_location
         self._rng = random.Random(self.seed)
         self.events: List[Dict[str, Any]] = []
         self.reset(self.seed)
@@ -170,7 +176,14 @@ class GridFetchEnv:
         lower = [(x, y) for y in range(WALL_ROW_Y + 1, GRID_H - 1) for x in range(1, GRID_W - 1)]
         self.start = (1, 1)
         self.key_pos = self._rng.choice(upper)
-        self.resource_pos = self._rng.choice(lower)
+        if self.canonical_resource_location:
+            # Stage 3 Gate 2 v2: the resource sits at the canonical cell of a
+            # fixed location id, so a cue-retrieved location id resolves to an
+            # exact actionable cell (see location_mapping.CANONICAL_CELLS).
+            from . import location_mapping as lm
+            self.resource_pos = lm.canonical_cell_for_location(self.canonical_resource_location)
+        else:
+            self.resource_pos = self._rng.choice(lower)
         self.goal_pos = self._rng.choice([c for c in lower if c != self.resource_pos])
         if self.impossible:
             # Seal the resource in a pocket no path can reach, so no plan can

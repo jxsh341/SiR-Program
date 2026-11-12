@@ -69,6 +69,46 @@ INNATE_MN9_HZ: Dict[str, float] = {k: 0.0 for k in LOCATION_CUES}
 
 LOCATION_IDS: Tuple[str, ...] = tuple(sorted(LOCATION_CUES))
 
+#: Canonical cell per location id — introduced by the Stage 3 Gate 2 v2
+#: protocol (M1-STAGE3-GATE2 v2.0.0).
+#:
+#: The cue -> cell step must be EXACT: a T2 session that retrieves a location
+#: association has to turn the retrieved location id into the cell the
+#: resource occupies. The forward mapping (cell -> id) is a hash onto four
+#: gate-passing populations and is therefore many-to-one, so the reverse step
+#: cannot be a hash inversion. Each canonical cell below is a reachable
+#: lower-half cell whose hash already resolves to its own location id, so the
+#: forward and reverse mappings agree by construction (asserted by
+#: ``canonical_cell_for_location``).
+#:
+#: Scope: the canonical cell is protocol furniture for the GridFetch task
+#: family, not a claim about spatial cognition or about Icarus.
+CANONICAL_CELLS: Dict[str, Tuple[int, int]] = {
+    "L_A": (3, 4),
+    "L_B": (4, 4),
+    "L_C": (3, 5),
+    "L_D": (1, 5),
+}
+
+
+def canonical_cell_for_location(location_id: str) -> Tuple[int, int]:
+    """The canonical grid cell of a location id (the reverse of the hash map).
+
+    Raises for unknown ids and asserts that the forward hash mapping agrees,
+    so a change to either mapping can never silently desynchronise them.
+    """
+    if location_id not in CANONICAL_CELLS:
+        raise KeyError(
+            f"unknown location id {location_id!r}; known: {list(CANONICAL_CELLS)}"
+        )
+    cell = CANONICAL_CELLS[location_id]
+    if location_id_for_cell(*cell) != location_id:
+        raise AssertionError(
+            f"canonical cell {cell} of {location_id} does not hash back to it "
+            f"(hash maps it to {location_id_for_cell(*cell)})"
+        )
+    return cell
+
 
 def cue_for_location(location_id: str) -> Tuple[int, ...]:
     """The neural cue body ids for a location id. Raises on unknown ids so a
