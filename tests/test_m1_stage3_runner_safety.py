@@ -68,11 +68,13 @@ def test_authorization_record_must_pin_exact_hashes(tmp_path):
     pre = m.preflight(OUTDIR / "preregistration.json", None, OUTDIR / "seed_manifest.json",
                       OUTDIR / "FROZEN_PROTOCOL_MANIFEST.json")
     runner_sha = m.sha256_file(REPO / "src" / "m1" / "stage3_matrix.py")
+    scope = m.permitted_scope(pre["manifest"])
     good = {"authorized": True, "protocol_id": pre["prereg"]["protocol_id"],
+            "protocol_version": pre["manifest"]["protocol_version"],
             "runner_sha256": runner_sha, "prereg_sha256": pre["prereg_sha256"],
             "seed_manifest_sha256": pre["seeds_sha256"],
             "author": "reviewer", "created": "2026-11-12T00:00:00+02:00",
-            "scope": "frozen protocol only", "statement": "Gate 2 authorized for the frozen protocol"}
+            "scope": scope, "statement": f"Gate 2 authorized for {scope}"}
     p = tmp_path / "auth.json"
     p.write_text(json.dumps(good))
     assert m.verify_authorization(p, runner_sha, pre["prereg_sha256"], pre["seeds_sha256"],

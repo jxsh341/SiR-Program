@@ -28,6 +28,9 @@ logs/
 *.log
 *.tmp
 
+# --- Gate 2 execution locks (runtime state, not evidence) ---
+results/.m1_stage3_locks/
+
 # --- Empty scaffolding dirs (kept via .gitkeep where useful) ---
 results/*
 !results/.gitkeep

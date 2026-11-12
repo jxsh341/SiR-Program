@@ -42,6 +42,30 @@ Release-blocking fixes from docs/M1_STAGE3_GATE2_ADVERSARIAL_SAFETY_REVIEW.md:
   F4  every unit outcome carries full provenance (protocol/runner/seed-manifest
       sha256, unit+attempt id, seeds, adapter instance id, journal hash);
       results written atomically after every unit.
+
+Remediation of the independent review 0058a09 (NOT YET SAFE TO AUTHORIZE):
+  D1  an EXCLUSIVE cross-process lock (src/m1/stage3_lock.py) over one
+      experimental namespace, taken before any substrate import, adapter
+      construction or acquisition and held through checkpointing, aggregation
+      and finalization. The namespace is derived from the frozen protocol
+      identity, so an alternative --out path or authorization file cannot
+      bypass it. A second process fails closed (exit 6) without importing a
+      substrate. The OS releases the lock when the owner dies, so a leftover
+      lock FILE is never assumed stale by age.
+  D2  the authorization path must be ABSOLUTE and is rejected before resolve()
+      — a relative path is never silently absolutized.
+  D3  attempts are appended to an IMMUTABLE ledger (attempts.jsonl); each
+      attempt is a distinct record with a unique id, a resumed attempt
+      references the attempt it resumes, unit status is derived from the
+      complete history, and duplicate ids / conflicting records / a torn
+      ledger fail closed instead of being silently reconstructed.
+  R1  exactly one permitted scope, derived from the frozen preregistration
+      identity, is accepted; the authorization statement must name it.
+      Authorization provenance remains a human governance decision — the runner
+      can only verify that the record it is given is self-consistent.
+  R3  every attempt persists the ACTUAL hash-chained journal entries (not only
+      a digest) so the evidence is independently verifiable; altered, reordered,
+      missing, truncated or inconsistent entries are detected.
 """
 
 from __future__ import annotations
@@ -52,8 +76,13 @@ import json
 import math
 import os
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+
+from .attempt_ledger import (AttemptLedger, CorruptAttemptHistory, journal_block,
+                             verify_journal_block)
+from .stage3_lock import ExecutionLock, default_lock_dir, namespace_id
 
 REPO = Path(__file__).resolve().parents[2]
 DEFAULT_OUTDIR = REPO / "results" / "m1_stage3"
@@ -147,12 +176,46 @@ def preflight(prereg_path: Path, expect_prereg_sha: Optional[str], seeds_path: P
             "prereg": prereg, "manifest": manifest, "seeds": seeds}
 
 
+#: The single permitted scope suffix for Stage 3 matrix execution. The full
+#: scope string is derived from the frozen preregistration identity, so it is
+#: bound to the frozen protocol and cannot be broadened by a record.
+PERMITTED_SCOPE_SUFFIX = "stage3-full-matrix"
+
+
+def permitted_scope(manifest: Dict[str, Any]) -> str:
+    """The one exact scope permitted for Stage 3 matrix execution."""
+    return f"{manifest.get('protocol_id')}:{manifest.get('protocol_version')}:{PERMITTED_SCOPE_SUFFIX}"
+
+
 def verify_authorization(auth_path: Path, runner_sha: str, prereg_sha: str, seeds_sha: str,
                          manifest: Dict[str, Any], frozen_outdir: Path = DEFAULT_OUTDIR) -> Dict[str, Any]:
-    """F1: the record must be external to the frozen output directory, carry
-    approval metadata, and match every pinned hash. Any problem (including a
-    missing/unreadable record) fails CLOSED."""
-    p = Path(auth_path).resolve()
+    """F1 + D2 + R1: the record must be external to the frozen output directory,
+    addressed by an ABSOLUTE path, carry approval metadata, and match every
+    pinned hash AND the one permitted scope. Any problem (missing, unreadable,
+    malformed, relative, out-of-scope) fails CLOSED.
+
+    Governance note: this function can verify that a record is *self-consistent*
+    with the frozen protocol and that it names one permitted scope. It cannot
+    establish that a human actually approved the operation — authorization
+    provenance is a human governance decision recorded out of band. The runner
+    only refuses to proceed when the record it is given does not match the
+    frozen identity exactly.
+    """
+    raw = Path(auth_path)
+    checks: List[Dict[str, Any]] = []
+
+    def ck(name: str, ok: bool) -> None:
+        checks.append({"check": name, "ok": bool(ok)})
+
+    # D2: a relative path is rejected BEFORE resolve() — it is never silently
+    # converted into an absolute path (which would make the check depend on
+    # the current working directory).
+    if not raw.is_absolute():
+        ck("path_is_absolute", False)
+        return {"ok": False, "checks": checks}
+    ck("path_is_absolute", True)
+
+    p = raw.resolve()
     pinned = {str((REPO / f).resolve()) for f in manifest.get("pinned_file_sha256", {})}
     try:
         rec = load_json(p)
@@ -160,22 +223,28 @@ def verify_authorization(auth_path: Path, runner_sha: str, prereg_sha: str, seed
     except Exception:
         rec = {}
         record_exists = False
-    checks = [
-        ("record_exists", record_exists),
-        ("authorized_true", rec.get("authorized") is True),
-        ("protocol_id", rec.get("protocol_id") == manifest.get("protocol_id")),
-        ("runner_sha256", rec.get("runner_sha256") == runner_sha),
-        ("prereg_sha256", rec.get("prereg_sha256") == prereg_sha),
-        ("seed_manifest_sha256", rec.get("seed_manifest_sha256") == seeds_sha),
-        ("record_outside_frozen_outdir", frozen_outdir.resolve() not in p.parents),
-        ("record_not_a_pinned_file", str(p) not in pinned),
-        ("has_author", bool(rec.get("author"))),
-        ("has_created", bool(rec.get("created"))),
-        ("has_scope", bool(rec.get("scope"))),
-        ("has_statement", bool(rec.get("statement"))),
-    ]
-    return {"ok": all(ok for _, ok in checks), "record_path": str(p),
-            "checks": [{"check": n, "ok": bool(ok)} for n, ok in checks]}
+
+    scope = permitted_scope(manifest)
+    statement = str(rec.get("statement", ""))
+    ck("record_exists", record_exists)
+    ck("authorized_true", rec.get("authorized") is True)
+    ck("protocol_id", rec.get("protocol_id") == manifest.get("protocol_id"))
+    ck("protocol_version", rec.get("protocol_version") == manifest.get("protocol_version"))
+    ck("runner_sha256", rec.get("runner_sha256") == runner_sha)
+    ck("prereg_sha256", rec.get("prereg_sha256") == prereg_sha)
+    ck("seed_manifest_sha256", rec.get("seed_manifest_sha256") == seeds_sha)
+    ck("record_outside_frozen_outdir", frozen_outdir.resolve() not in p.parents)
+    ck("record_not_a_pinned_file", str(p) not in pinned)
+    ck("has_author", bool(rec.get("author")))
+    ck("has_created", bool(rec.get("created")))
+    ck("has_scope", bool(rec.get("scope")))
+    ck("has_statement", bool(statement))
+    # R1: exactly one scope, bound to the frozen preregistration identity.
+    ck("scope_is_permitted_scope", rec.get("scope") == scope)
+    # R1: the statement must explicitly identify the permitted operation.
+    ck("statement_identifies_permitted_operation", scope in statement)
+    return {"ok": all(c["ok"] for c in checks), "checks": checks,
+            "permitted_scope": scope}
 
 
 # --------------------------------------------------------------------------
@@ -259,42 +328,37 @@ def clopper_pearson(k: int, n: int, alpha: float = 0.05):
 
 
 # --------------------------------------------------------------------------
-# F3 — atomic per-unit checkpoint log with explicit state machine
+# D1/D3/R3 — attempt construction, append-only ledger, journal evidence
 # --------------------------------------------------------------------------
-class UnitLog:
-    """Unit ledger with atomic (tmp + os.replace) writes on every transition,
-    so a killed process never leaves a half-written log and never leaves a
-    RUNNING unit that could be mistaken for COMPLETED."""
+def _now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
 
-    def __init__(self, path: Path):
-        self.path = Path(path)
-        self.units: Dict[str, Dict[str, Any]] = {}
 
-    def load(self) -> None:
-        if not self.path.exists():
-            return
-        try:
-            data = json.loads(self.path.read_text(encoding="utf-8"))
-            self.units = data.get("units", {})
-        except Exception as e:
-            raise CorruptUnitLog(f"unit log unreadable: {e}") from e
+def build_units(plan: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """The frozen experimental units of the Stage 3 matrix."""
+    units: List[Dict[str, Any]] = []
+    for rep in plan["acquisition"]["reps"]:
+        units.append({"kind": "acquisition", "unit_id": f"acq-rep{rep['rep']}", "rep": rep["rep"],
+                      "trial_seeds": list(rep["trial_seeds"]),
+                      "seeds": list(rep["trial_seeds"])})
+    for condition in plan["task"]["conditions"]:
+        for i, env_seed in enumerate(plan["task"]["env_seeds"]):
+            units.append({"kind": "task", "unit_id": f"task-{condition}-seed{env_seed}",
+                          "condition": condition, "env_seed": env_seed,
+                          "seeds": [env_seed, plan["task"]["als_seeds"][i]]})
+    return units
 
-    def save(self) -> None:
-        atomic_write_json(self.path, {"units": self.units})
 
-    def begin(self, rec: Dict[str, Any]) -> None:
-        rec = dict(rec)
-        rec["status"] = "RUNNING"
-        self.units[rec["unit_id"]] = rec
-        self.save()
-
-    def finish(self, unit_id: str, status: str, outcome: Dict[str, Any]) -> Dict[str, Any]:
-        rec = self.units[unit_id]
-        rec["status"] = status
-        rec["outcome"] = outcome
-        rec["finished"] = True
-        self.save()
-        return rec
+def write_views(ledger: AttemptLedger, outdir: Path, results: Dict[str, Any],
+                lock: Optional[ExecutionLock] = None) -> None:
+    """Write the DERIVED views (never authoritative) atomically."""
+    derived = ledger.derived_units()
+    atomic_write_json(outdir / "units.json", {"units": derived})
+    results["units"] = derived
+    results["attempts"] = {uid: ledger.attempts(uid) for uid in ledger.unit_ids()}
+    if lock is not None:
+        results["lock"] = lock.evidence()
+    atomic_write_json(outdir / "stage3_results.json", results)
 
 
 def classify_exception(exc: BaseException) -> str:
@@ -310,6 +374,13 @@ def classify_exception(exc: BaseException) -> str:
 # Unit runners (called only post-authorization; factories injectable for tests)
 # --------------------------------------------------------------------------
 def run_acquisition_unit(unit: Dict[str, Any], adapter: Any, plan: Dict[str, Any]) -> tuple[str, Dict[str, Any]]:
+    """One acquisition repetition.
+
+    R3: the steps of this unit are recorded in a real hash-chained journal
+    (``journal_entries``), so the evidence can be independently verified
+    against ``journal_hash`` instead of being regenerated from a bare digest.
+    """
+    from .journal import ExecutionJournal  # noqa: E402  (stdlib-only, lazy)
     guarded = _GuardedIcarus(adapter)
     acq = plan["acquisition"]
     loc = acq["location_id"]
@@ -318,20 +389,26 @@ def run_acquisition_unit(unit: Dict[str, Any], adapter: Any, plan: Dict[str, Any
     pre_seed = rps[unit["rep"] % len(rps)]
     post_seed = rps[(unit["rep"] + 1) % len(rps)]
     wrong_seed = wps[unit["rep"] % len(wps)]
+    j = ExecutionJournal()
+    j.append("icarus", "pre_probe", location=loc, seed=pre_seed)
     pre = guarded.retrieve_location(loc, seed=pre_seed)
+    j.append("icarus", "acquire", location=loc, n_trials=acq["n_trials"],
+             seed_base=unit["trial_seeds"][0])
     acquired = guarded.acquire_location(loc, n_trials=acq["n_trials"], seed_base=unit["trial_seeds"][0])
+    j.append("icarus", "post_probe", location=loc, seed=post_seed)
     post = guarded.retrieve_location(loc, seed=post_seed)
+    j.append("icarus", "wrong_cue_probe", location="L_B", seed=wrong_seed)
     wrong = guarded.retrieve_location("L_B", seed=wrong_seed)
-    events = [{"event": e, "seed": s} for e, s in
-              [("pre_probe", pre_seed), ("acquire", unit["trial_seeds"][0]),
-               ("post_probe", post_seed), ("wrong_cue", wrong_seed)]]
     outcome = {
         "pre_readout_hz": pre.get("readout_hz"), "post_readout_hz": post.get("readout_hz"),
         "wrong_cue_readout_hz": wrong.get("readout_hz"), "threshold_hz": 41.5,
         "association_id": acquired.get("id"), "footprint_sha256": acquired.get("footprint_sha256"),
-        "journal_hash": sha256_json(events),
+        "journal_entries": j.as_dicts(), "journal_hash": j.head_hash(),
     }
     if acquired.get("guard_fired"):
+        j.append("icarus", "guard_fired", location=loc)
+        outcome["journal_entries"] = j.as_dicts()
+        outcome["journal_hash"] = j.head_hash()
         return "GUARD_FIRED", outcome
     ok = bool(post.get("retrieved")) and pre.get("readout_hz", 0) == 0.0 and not wrong.get("retrieved")
     return ("COMPLETED" if ok else "FAILED"), outcome
@@ -361,7 +438,10 @@ def run_task_unit(unit: Dict[str, Any], factories: Dict[str, Any], condition: st
     coord.run()
     score = score_episode(coord.env, coord.journal)
     score["replans"] = coord.state.replans
-    score["journal_hash"] = sha256_json(coord.journal.as_dicts())
+    # R3: persist the coordinator's actual hash-chained journal entries, not
+    # only a digest, so the evidence is independently verifiable.
+    score["journal_entries"] = coord.journal.as_dicts()
+    score["journal_hash"] = coord.journal.head_hash()
     ok = bool(score.get("objective_complete")) and not coord.env.reported_failure
     return ("COMPLETED" if ok else "FAILED"), score
 
@@ -369,16 +449,91 @@ def run_task_unit(unit: Dict[str, Any], factories: Dict[str, Any], condition: st
 # --------------------------------------------------------------------------
 # F2/F3/F4 — execute with per-unit containment, atomic checkpoints, provenance
 # --------------------------------------------------------------------------
+def _attempt_journal(attempt_id: str, unit_id: str, u: Dict[str, Any],
+                     attempt_index: int, adapter_instance_id: str,
+                     resumes_attempt_id: Optional[str], provenance: Dict[str, str]):
+    """A real hash-chained journal for one attempt (R3)."""
+    from .journal import ExecutionJournal
+    j = ExecutionJournal()
+    j.append("runner", "attempt_start", attempt_id=attempt_id, unit_id=unit_id,
+             unit_kind=u["kind"], attempt_index=attempt_index, seeds=u["seeds"],
+             adapter_instance_id=adapter_instance_id,
+             resumes_attempt_id=resumes_attempt_id,
+             protocol_sha256=provenance.get("protocol_sha256"),
+             runner_sha256=provenance.get("runner_sha256"),
+             seed_manifest_sha256=provenance.get("seed_manifest_sha256"))
+    return j
+
+
+def _subsystem_journal(outcome: Dict[str, Any], attempt_id: str) -> Optional[Dict[str, Any]]:
+    """Extract + verify the subsystem's own journal entries, if it reported any."""
+    entries = outcome.get("journal_entries")
+    if not entries:
+        return None
+    block = journal_block(entries)
+    if not verify_journal_block(block):
+        raise ValueError("subsystem journal entries failed chain verification")
+    return block
+
+
 def execute(plan: Dict[str, Any], prereg: Dict[str, Any], outdir: Path,
             provenance: Dict[str, str], resume: bool = False,
-            factories: Optional[Dict[str, Any]] = None) -> int:
-    """Reachable ONLY after preflight + authorization. Heavy imports are lazy."""
-    outdir.mkdir(parents=True, exist_ok=True)
-    log = UnitLog(outdir / "units.json")
+            factories: Optional[Dict[str, Any]] = None,
+            lock: Optional[ExecutionLock] = None,
+            lock_dir: Optional[Path] = None) -> int:
+    """Reachable ONLY after preflight + authorization + the exclusive namespace
+    lock. Heavy imports are lazy and happen after the lock is held.
+
+    D1: the lock is taken before any substrate import, adapter construction or
+        acquisition, and is held through checkpointing, aggregation and
+        finalization. A second process for the same namespace fails closed.
+    D3: attempts are appended to an immutable ledger; unit status is derived
+        from the complete attempt history; resumed attempts are new attempts
+        with fresh adapters and preserved seeds.
+    R3: every attempt carries verifiable, persisted journal evidence.
+    """
+    outdir = Path(outdir)
+    ns = namespace_id(provenance.get("protocol_id", ""),
+                      provenance.get("protocol_sha256", ""),
+                      provenance.get("seed_manifest_sha256", ""))
+    owns_lock = lock is None
+    if lock is None:
+        lock = ExecutionLock(Path(lock_dir) if lock_dir else default_lock_dir(REPO), ns)
+        if not lock.acquire(provenance.get("runner_sha256", "")):
+            print(f"LOCK_REFUSED — execution namespace {ns} is owned by another process "
+                  f"({lock.last_error}); refusing to execute before any substrate import")
+            return 6
     try:
-        log.load()
-    except CorruptUnitLog as e:
-        print(f"CORRUPT_UNIT_LOG — refusing to run: {e}")
+        rc = _execute_locked(plan, prereg, outdir, provenance, resume, factories, lock)
+    finally:
+        if owns_lock:
+            lock.release()
+            _finalize_lock_evidence(outdir, lock)
+    return rc
+
+
+def _finalize_lock_evidence(outdir: Path, lock: ExecutionLock) -> None:
+    """Record the release event in the execution evidence (best effort)."""
+    results_path = Path(outdir) / "stage3_results.json"
+    if not results_path.exists():
+        return
+    try:
+        data = load_json(results_path)
+        data["lock"] = lock.evidence()
+        atomic_write_json(results_path, data)
+    except Exception as exc:
+        print(f"LOCK_EVIDENCE_WRITE_FAILED — {type(exc).__name__}: {exc}")
+
+
+def _execute_locked(plan: Dict[str, Any], prereg: Dict[str, Any], outdir: Path,
+                    provenance: Dict[str, str], resume: bool,
+                    factories: Optional[Dict[str, Any]], lock: ExecutionLock) -> int:
+    outdir.mkdir(parents=True, exist_ok=True)
+    ledger = AttemptLedger(outdir / "attempts.jsonl")
+    try:
+        ledger.load()
+    except CorruptAttemptHistory as e:
+        print(f"CORRUPT_ATTEMPT_HISTORY — refusing to run: {e}")
         return 5
 
     if factories is None:
@@ -389,78 +544,115 @@ def execute(plan: Dict[str, Any], prereg: Dict[str, Any], outdir: Path,
             "als": lambda seed: RealALSWorkingMemory(seed=int(seed)),  # seed from the unit record
         }
 
-    units: List[Dict[str, Any]] = []
-    for rep in plan["acquisition"]["reps"]:
-        units.append({"kind": "acquisition", "unit_id": f"acq-rep{rep['rep']}", "rep": rep["rep"],
-                      "trial_seeds": list(rep["trial_seeds"]),
-                      "seeds": list(rep["trial_seeds"])})
-    for condition in plan["task"]["conditions"]:
-        for i, env_seed in enumerate(plan["task"]["env_seeds"]):
-            units.append({"kind": "task", "unit_id": f"task-{condition}-seed{env_seed}",
-                          "condition": condition, "env_seed": env_seed,
-                          "seeds": [env_seed, plan["task"]["als_seeds"][i]]})
+    units = build_units(plan)
+    results: Dict[str, Any] = {"header": dict(provenance), "units": {}, "attempts": {},
+                                "lock": lock.evidence()}
+    derived = ledger.derived_units()
 
-    results: Dict[str, Any] = {"header": dict(provenance), "units": {}}
-    adapter_counter = 0
-
-    # F3: completed units are loaded into results and NEVER re-run
+    # F3/D3: units already finished are derived from the history and NEVER re-run
     for u in units:
-        prior = log.units.get(u["unit_id"])
-        if prior and prior.get("status") in UNIT_FINAL:
-            results["units"][u["unit_id"]] = prior
-    open_units = [u for u in units if (p := log.units.get(u["unit_id"])) and p.get("status") in UNIT_OPEN]
+        st = ledger.unit_status(u["unit_id"])
+        if st in ("COMPLETED", "GUARD_FIRED", "FAILED", "EXCLUDED"):
+            results["units"][u["unit_id"]] = derived.get(u["unit_id"], {})
+    open_units = [u for u in units
+                  if (st := ledger.unit_status(u["unit_id"])) in ("RUNNING", "INTERRUPTED")]
     if open_units and not resume:
         print("PARTIAL_RUN_DETECTED — open units present; re-run requires explicit --resume:")
         for u in open_units:
-            print(f"  {u['unit_id']} status={log.units[u['unit_id']]['status']}")
+            print(f"  {u['unit_id']} status={ledger.unit_status(u['unit_id'])}")
         return 4
 
+    adapter_counter = 0
     for u in units:
         uid = u["unit_id"]
-        prior = log.units.get(uid)
-        if prior and prior.get("status") in UNIT_FINAL:
+        st = ledger.unit_status(uid)
+        if st in ("COMPLETED", "GUARD_FIRED", "FAILED", "EXCLUDED"):
             continue  # already finished: skip — no duplicate acquisition
-        attempts = prior["attempts"] if prior else 0
-        if prior and prior.get("status") in UNIT_OPEN:
-            # F3: resumed incomplete unit — fresh adapter, NEW attempt id,
-            # never silently reacquired under the same identity
-            if attempts + 1 >= MAX_ATTEMPTS_PER_UNIT:
-                rec = log.finish(uid, "EXCLUDED", {"reason": "max resume attempts reached; substrate history uncertain"})
-                results["units"][uid] = rec
+        existing = ledger.attempts(uid)
+        if existing and st in ("RUNNING", "INTERRUPTED"):
+            # F3/D3: resumed incomplete unit — a NEW attempt with a fresh
+            # adapter, never a silent reacquisition under the same identity.
+            if len(existing) >= MAX_ATTEMPTS_PER_UNIT:
+                excl_journal = _attempt_journal(existing[-1]["attempt_id"], uid, u,
+                                                len(existing), "none", existing[-1]["attempt_id"],
+                                                provenance)
+                excl_journal.append("runner", "attempt_excluded", attempt_id=existing[-1]["attempt_id"],
+                                     unit_id=uid,
+                                     reason="max resume attempts reached; substrate history uncertain")
+                ledger.append({
+                    "event": "attempt_excluded", "attempt_id": existing[-1]["attempt_id"],
+                    "unit_id": uid, "status": "EXCLUDED", "attempt_index": len(existing),
+                    "reason": "max resume attempts reached; substrate history uncertain",
+                    "journal": journal_block(excl_journal.as_dicts()),
+                    "excluded_at": _now_iso()})
+                write_views(ledger, outdir, results, lock)
                 continue
-            attempts += 1
-        attempt_id = f"{uid}.r{attempts}"
+        attempt_index = len(existing)
+        attempt_id = f"{uid}.r{attempt_index}"
+        resumes_attempt_id = existing[-1]["attempt_id"] if existing else None
         adapter_counter += 1
         adapter = factories["icarus"]()  # FRESH instance per attempt (frozen rule)
-        base_rec = {"unit_id": uid, "attempt_id": attempt_id, "kind": u["kind"], "seeds": u["seeds"],
-                    "attempts": attempts, "adapter_instance_id": f"icarus#{adapter_counter}@{id(adapter)}",
-                    **provenance}
-        if u["kind"] == "task":
-            base_rec["condition"] = u["condition"]
-            base_rec["env_seed"] = u["env_seed"]
-        log.begin(base_rec)
+        adapter_instance_id = f"icarus#{adapter_counter}@{id(adapter)}"
+
+        journal = _attempt_journal(attempt_id, uid, u, attempt_index,
+                                   adapter_instance_id, resumes_attempt_id, provenance)
+        begin = {"event": "attempt_begin", "attempt_id": attempt_id, "unit_id": uid,
+                 "kind": u["kind"], "attempt_index": attempt_index, "seeds": u["seeds"],
+                 "adapter_instance_id": adapter_instance_id,
+                 "resumes_attempt_id": resumes_attempt_id,
+                 "started_at": _now_iso(), "status": "RUNNING"}
+        begin.update(provenance)
+        ledger.append(begin)
+
         try:
             if u["kind"] == "acquisition":
                 status, outcome = run_acquisition_unit(u, adapter, plan)
             else:
                 status, outcome = run_task_unit(u, factories, u["condition"])
         except KeyboardInterrupt:
-            log.finish(uid, "INTERRUPTED", {"attempt_id": attempt_id, "reason": "process interrupted"})
-            results["units"][uid] = log.units[uid]
-            atomic_write_json(outdir / "stage3_results.json", results)
-            print(f"INTERRUPTED at {attempt_id}; unit marked INTERRUPTED (never COMPLETED); evidence flushed")
+            journal.append("runner", "attempt_interrupted", attempt_id=attempt_id, unit_id=uid)
+            outcome = {"attempt_id": attempt_id, "reason": "process interrupted"}
+            outcome["journal_hash"] = journal.head_hash()
+            ledger.append({
+                "event": "attempt_end", "attempt_id": attempt_id, "unit_id": uid,
+                "status": "INTERRUPTED", "outcome": outcome,
+                "journal": journal_block(journal.as_dicts(), complete=False),
+                "finished_at": _now_iso()})
+            write_views(ledger, outdir, results, lock)
+            print(f"INTERRUPTED at {attempt_id}; unit marked INTERRUPTED (never COMPLETED); "
+                  f"evidence flushed")
             return 130
         except Exception as e:
             status = classify_exception(e)  # F2: guard raise -> GUARD_FIRED, recorded
-            outcome = {"attempt_id": attempt_id, "error": f"{type(e).__name__}: {e}",
-                       "journal_hash": sha256_json([{"event": "exception", "error": str(e)}])}
-        rec = log.finish(uid, status, outcome)
-        results["units"][uid] = rec
-        atomic_write_json(outdir / "stage3_results.json", results)  # F4: incremental + atomic
+            journal.append("runner", "attempt_exception", attempt_id=attempt_id, unit_id=uid,
+                           error=f"{type(e).__name__}: {e}")
+            outcome = {"attempt_id": attempt_id, "error": f"{type(e).__name__}: {e}"}
 
-    n_ok = sum(1 for r in results["units"].values() if r.get("status") == "COMPLETED")
-    n_guard = sum(1 for r in results["units"].values() if r.get("status") == "GUARD_FIRED")
-    print(f"EXECUTION_COMPLETE units={len(results['units'])} completed={n_ok} guard_fired={n_guard}")
+        subsystem = None
+        try:
+            subsystem = _subsystem_journal(outcome, attempt_id)
+        except ValueError as exc:
+            status = "FAILED"
+            outcome = {"attempt_id": attempt_id,
+                       "error": f"journal integrity failure: {exc}"}
+            journal.append("runner", "journal_integrity_failure", attempt_id=attempt_id,
+                           unit_id=uid, error=str(exc))
+        journal.append("runner", "attempt_end", attempt_id=attempt_id, unit_id=uid, status=status)
+        outcome = dict(outcome)
+        outcome["journal_hash"] = journal.head_hash()
+        end = {"event": "attempt_end", "attempt_id": attempt_id, "unit_id": uid,
+               "status": status, "outcome": outcome,
+               "journal": journal_block(journal.as_dicts()),
+               "finished_at": _now_iso()}
+        if subsystem is not None:
+            end["subsystem_journal"] = subsystem
+        ledger.append(end)
+        write_views(ledger, outdir, results, lock)  # F4: incremental + atomic
+
+    derived = ledger.derived_units()
+    n_ok = sum(1 for r in derived.values() if r.get("status") == "COMPLETED")
+    n_guard = sum(1 for r in derived.values() if r.get("status") == "GUARD_FIRED")
+    print(f"EXECUTION_COMPLETE units={len(derived)} completed={n_ok} guard_fired={n_guard}")
     return 0
 
 
@@ -515,8 +707,26 @@ def main(argv: Optional[List[str]] = None) -> int:
                   "protocol_sha256": pre["prereg_sha256"],
                   "seed_manifest_sha256": pre["seeds_sha256"],
                   "runner_sha256": runner_sha}
-    print(f"AUTHORIZED — executing frozen protocol {pre['prereg']['protocol_id']} v{pre['prereg']['protocol_version']}")
-    return execute(plan, pre["prereg"], Path(args.out), provenance, resume=args.resume)
+    # D1: the exclusive namespace lock is taken BEFORE any substrate import,
+    # adapter construction or acquisition, and is held through checkpointing,
+    # aggregation and finalization. The namespace is derived from the frozen
+    # protocol identity, so an alternative --out path or authorization file
+    # cannot bypass protection for the same experimental namespace.
+    ns = namespace_id(provenance["protocol_id"], provenance["protocol_sha256"],
+                      provenance["seed_manifest_sha256"])
+    lock = ExecutionLock(default_lock_dir(REPO), ns)
+    if not lock.acquire(runner_sha):
+        print(f"LOCK_REFUSED — execution namespace {ns} is owned by another process "
+              f"({lock.last_error}); no substrate was imported and no acquisition was performed")
+        return 6
+    try:
+        print(f"AUTHORIZED — executing frozen protocol {pre['prereg']['protocol_id']} "
+              f"v{pre['prereg']['protocol_version']} (lock namespace {ns})")
+        return execute(plan, pre["prereg"], Path(args.out), provenance, resume=args.resume,
+                       lock=lock)
+    finally:
+        lock.release()
+        _finalize_lock_evidence(Path(args.out), lock)
 
 
 if __name__ == "__main__":

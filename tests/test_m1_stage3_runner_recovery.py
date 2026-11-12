@@ -52,6 +52,11 @@ def _read_log(outdir: Path) -> dict:
     return json.loads((outdir / "units.json").read_text())["units"]
 
 
+def _read_ledger(outdir: Path) -> list:
+    return [json.loads(line) for line in
+            (outdir / "attempts.jsonl").read_text().splitlines() if line.strip()]
+
+
 def test_f2_guard_exception_recorded_and_matrix_continues(tmp_path, monkeypatch):
     calls = []
 
@@ -63,7 +68,7 @@ def test_f2_guard_exception_recorded_and_matrix_continues(tmp_path, monkeypatch)
 
     monkeypatch.setattr(m, "run_acquisition_unit", fake_run)
     rc = m.execute(_small_plan(), {"protocol_id": "M1-STAGE3-GATE1"}, tmp_path, PROV,
-                   factories=_factories(None))
+                   factories=_factories(None), lock_dir=tmp_path / 'locks')
     assert rc == 0
     assert calls == [0, 1]  # matrix was NOT aborted by the guard on rep 0
     units = _read_log(tmp_path)
@@ -93,7 +98,7 @@ def test_f3_interrupted_unit_never_silently_rerun_and_resume_uses_fresh_adapter(
 
     factories["icarus"] = fresh_icarus
     plan = _small_plan()
-    rc = m.execute(plan, {"protocol_id": "x"}, tmp_path, PROV, factories=factories)
+    rc = m.execute(plan, {"protocol_id": "x"}, tmp_path, PROV, factories=factories, lock_dir=tmp_path / 'locks')
     assert rc == 130
     units = _read_log(tmp_path)
     assert units["acq-rep0"]["status"] == "COMPLETED"
@@ -101,12 +106,12 @@ def test_f3_interrupted_unit_never_silently_rerun_and_resume_uses_fresh_adapter(
 
     # restart WITHOUT --resume: refuse, do not re-run anything
     calls_before = state["n"]
-    rc = m.execute(plan, {"protocol_id": "x"}, tmp_path, PROV, resume=False, factories=factories)
+    rc = m.execute(plan, {"protocol_id": "x"}, tmp_path, PROV, resume=False, factories=factories, lock_dir=tmp_path / 'locks')
     assert rc == 4
     assert state["n"] == calls_before  # zero duplicate acquisition
 
     # restart WITH --resume: re-attempt as a NEW attempt id with a FRESH adapter
-    rc = m.execute(plan, {"protocol_id": "x"}, tmp_path, PROV, resume=True, factories=factories)
+    rc = m.execute(plan, {"protocol_id": "x"}, tmp_path, PROV, resume=True, factories=factories, lock_dir=tmp_path / 'locks')
     assert rc == 0
     units = _read_log(tmp_path)
     assert units["acq-rep1"]["status"] == "COMPLETED"
@@ -114,11 +119,18 @@ def test_f3_interrupted_unit_never_silently_rerun_and_resume_uses_fresh_adapter(
     assert len(created) == 3  # fresh adapter per attempt (rep0, interrupted rep1, resumed rep1)
     ids = {units["acq-rep1"]["adapter_instance_id"]}
     assert ids  # provenance recorded
+    # D3: the original attempt record is still present and unmodified
+    ledger = _read_ledger(tmp_path)
+    begins = [e for e in ledger if e["event"] == "attempt_begin" and e["unit_id"] == "acq-rep1"]
+    assert len(begins) == 2
+    assert begins[0]["attempt_id"] == "acq-rep1.r0"
+    assert begins[1]["attempt_id"] == "acq-rep1.r1"
+    assert begins[1]["resumes_attempt_id"] == "acq-rep1.r0"  # resumed attempt references its origin
 
     # second resume: attempts exhausted -> EXCLUDED, still not rerun
     monkeypatch.setattr(m, "run_acquisition_unit", fake_run)
     state["n"] = 99
-    rc = m.execute(plan, {"protocol_id": "x"}, tmp_path, PROV, resume=True, factories=factories)
+    rc = m.execute(plan, {"protocol_id": "x"}, tmp_path, PROV, resume=True, factories=factories, lock_dir=tmp_path / 'locks')
     units = _read_log(tmp_path)
     # rep1 already COMPLETED now -> final, skipped; force-check the exclusion path via a fresh outdir
     # (the .r1 attempt consumed the one allowed resume; nothing is re-run)
@@ -133,10 +145,10 @@ def test_f3_max_attempts_then_excluded(tmp_path, monkeypatch):
     plan = _small_plan()
     plan["acquisition"]["reps"] = plan["acquisition"]["reps"][:1]
     prov = dict(PROV)
-    assert m.execute(plan, {"protocol_id": "x"}, tmp_path, prov, factories=_factories(None)) == 130
-    assert m.execute(plan, {"protocol_id": "x"}, tmp_path, prov, resume=True, factories=_factories(None)) == 130
+    assert m.execute(plan, {"protocol_id": "x"}, tmp_path, prov, factories=_factories(None), lock_dir=tmp_path / 'locks') == 130
+    assert m.execute(plan, {"protocol_id": "x"}, tmp_path, prov, resume=True, factories=_factories(None), lock_dir=tmp_path / 'locks') == 130
     # third resume: attempts exhausted -> EXCLUDED without re-running (fail closed)
-    assert m.execute(plan, {"protocol_id": "x"}, tmp_path, prov, resume=True, factories=_factories(None)) == 0
+    assert m.execute(plan, {"protocol_id": "x"}, tmp_path, prov, resume=True, factories=_factories(None), lock_dir=tmp_path / 'locks') == 0
     units = _read_log(tmp_path)
     assert units["acq-rep0"]["status"] == "EXCLUDED"
     assert "max resume attempts" in units["acq-rep0"]["outcome"]["reason"]
@@ -146,11 +158,13 @@ def test_f1_authorization_provenance(tmp_path):
     pre = m.preflight(OUTDIR / "preregistration.json", None, OUTDIR / "seed_manifest.json",
                       OUTDIR / "FROZEN_PROTOCOL_MANIFEST.json")
     runner_sha = m.sha256_file(REPO / "src" / "m1" / "stage3_matrix.py")
+    scope = m.permitted_scope(pre["manifest"])
     base = {"authorized": True, "protocol_id": pre["prereg"]["protocol_id"],
+            "protocol_version": pre["manifest"]["protocol_version"],
             "runner_sha256": runner_sha, "prereg_sha256": pre["prereg_sha256"],
             "seed_manifest_sha256": pre["seeds_sha256"],
             "author": "reviewer", "created": "2026-11-12T00:00:00+02:00",
-            "scope": "M1-STAGE3-GATE1 v1.0.0 full matrix", "statement": "Gate 2 authorized for the frozen protocol only"}
+            "scope": scope, "statement": f"Gate 2 authorized for {scope} only"}
     # valid record OUTSIDE the frozen outdir -> ok
     good = tmp_path / "GATE2_AUTH.json"
     good.write_text(json.dumps(base))
@@ -176,7 +190,7 @@ def test_f1_authorization_provenance(tmp_path):
 def test_f4_outcome_records_carry_full_provenance(tmp_path, monkeypatch):
     monkeypatch.setattr(m, "run_acquisition_unit",
                         lambda unit, adapter, plan: ("COMPLETED", {"post_readout_hz": 84.0, "journal_hash": "jh"}))
-    rc = m.execute(_small_plan(), {"protocol_id": "M1-STAGE3-GATE1"}, tmp_path, PROV, factories=_factories(None))
+    rc = m.execute(_small_plan(), {"protocol_id": "M1-STAGE3-GATE1"}, tmp_path, PROV, factories=_factories(None), lock_dir=tmp_path / 'locks')
     assert rc == 0
     units = _read_log(tmp_path)
     for uid, rec in units.items():
@@ -200,7 +214,7 @@ def test_f4_als_seed_taken_from_unit_record_not_iterator(tmp_path, monkeypatch):
     plan["task"]["conditions"] = ["full"]
     plan["task"]["env_seeds"] = [100, 101]
     plan["task"]["als_seeds"] = [500_000, 500_001]
-    rc = m.execute(plan, {"protocol_id": "x"}, tmp_path, PROV, factories=_factories(None))
+    rc = m.execute(plan, {"protocol_id": "x"}, tmp_path, PROV, factories=_factories(None), lock_dir=tmp_path / 'locks')
     assert rc == 0
     units = _read_log(tmp_path)
     assert units["task-full-seed100"]["seeds"] == [100, 500_000]
