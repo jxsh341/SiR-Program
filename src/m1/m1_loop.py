@@ -319,9 +319,17 @@ class M1Loop:
                 self._record("decode", "ALS native decode (no state)", rec)
                 return rec
             decoded = self.wm.decode_state(state)
+            # The decoder's MARGIN is the evidence that the decode was
+            # decisive rather than a near-tie between two cells. The
+            # decoder reports it; the loop must not drop it, or the
+            # capability report loses the only quantitative statement of
+            # how cleanly the cue was recovered.
             rec = {"decoded_cell": decoded.get("cell"),
                    "addressing": "native_ridge_decoder",
                    "decoder_sha256": decoded.get("decoder_sha256")}
+            for key in ("margin", "score", "class_index"):
+                if decoded.get(key) is not None:
+                    rec[f"decoder_{key}"] = decoded.get(key)
             self._record("decode", "ALS native decode", rec)
             return rec
         rec = self.decode(self.als_features, label="flat")

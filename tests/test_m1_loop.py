@@ -264,6 +264,27 @@ def test_recovery_fails_when_the_checkpoint_is_empty():
     assert result.status == NOT_DEMONSTRATED, result.evidence
 
 
+def test_the_decoder_margin_is_surfaced_not_dropped():
+    """The decoder reports a MARGIN -- how decisively the cue was recovered.
+    The loop must not drop it: without it the capability report loses the
+    only quantitative statement of decode quality, and a near-tie between
+    two cells would look identical to a clean recovery."""
+    class MarginALS(SyntheticALS):
+        def read_back_state(self):
+            return [1.0, 0.0]
+
+        def decode_state(self, state):
+            return {"cell": [0, 0], "margin": 0.75, "score": 0.9,
+                    "class_index": 0, "decoder_sha256": "abc"}
+
+    loop = M1Loop(MarginALS(), SyntheticIcarus(),
+                  substrate_labels={"als": "synthetic", "icarus": "synthetic"},
+                  als_cell=[0, 0])
+    rec = loop.decode_cue()
+    assert rec.get("decoder_margin") == 0.75, rec
+    assert rec.get("decoder_score") == 0.9, rec
+
+
 def test_control_cue_baseline_is_a_different_cell():
     """The memory comparison uses a CONTROL-CUE baseline: the identical
     protocol with a DIFFERENT cue. It must be a different cell from the

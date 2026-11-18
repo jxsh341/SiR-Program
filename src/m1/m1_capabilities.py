@@ -86,6 +86,8 @@ def verify_memory_across_tasks(loop: M1Loop, features: Sequence[float],
         "decoded_cell": decoded.get("decoded_cell") if isinstance(decoded, dict) else None,
         "matched_decoded_cell": (matched.get("decoded_cell")
                                  if loop.als_cell else None),
+        "decoder_margin": decoded.get("decoder_margin"),
+        "decoder_score": decoded.get("decoder_score"),
         "control_cell": (list(loop.als_control_cell())
                          if loop.als_cell and loop.als_control_cell() else None),
         "given_cell": list(loop.als_cell) if loop.als_cell else None,
