@@ -304,10 +304,10 @@ L_D's non-monotonicity means the dose axis alone will not characterise it.
 The read-only probe predicted that L_C's **group** candidate (`GNG557` = 12595 +
 12901) drives the same strong route 10× harder. Driven at the incumbent dose 20:
 
-| L_C definition | Readout | Edges | Footprint | Driven bodies |
-|---|---|---|---|---|
-| **single** (incumbent) | **6.0 Hz** | 8 | `6d8cc4627ae7` | `[12595]` |
-| **group** (phase-2 candidate) | **16.0 Hz** | 8 | `6d8cc4627ae7` | `[12595, 12901]` |
+| L_C definition | seed0 | seed1 | Edges | Footprint | Driven bodies |
+|---|---|---|---|---|---|
+| **single** (incumbent) | 6.0 Hz | 5.0 Hz | 8 | `6d8cc4627ae7` | `[12595]` |
+| **group** (phase-2 candidate) | **16.0 Hz** | **16.0 Hz** | 8 | `6d8cc4627ae7` | `[12595, 12901]` |
 
 **The group candidate nearly triples the readout (6 → 16 Hz) on the same 8-edge
 footprint**, exactly as the structural probe predicted from `coincident_leg1` 3 → 30.
@@ -318,6 +318,16 @@ This also **rules out a structural ceiling** for L_C a second way. If the 8-edge
 mapping imposed a hard ceiling, no change of cue definition could raise the readout
 past 5 Hz — and the group candidate raises it to 16 Hz on the identical footprint.
 The limit is how strongly those edges are driven, not which edges exist.
+
+**L_D's definition test is a NULL CONTROL, and it is informative.** In the frozen
+G2 spec, L_D's group candidate is **identical to its single candidate** (both
+`[128102]`), so there is no alternative definition to test. Measured: single
+20.0 / 33.0 Hz, "group" 22.0 / 23.0 Hz — the same distribution, on the same
+footprint `c5dde7d31020`. This confirms the harness drives an unchanged definition
+correctly (the override is a no-op when the definitions coincide), and it means
+**L_D has no candidate-definition lever at all**. L_D's problem is not which bodies
+are driven; it is how the acquisition dynamics behave — and its dose response is
+non-monotonic.
 
 ## The next measurement (superseded by the result above)
 
