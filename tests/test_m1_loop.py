@@ -264,6 +264,34 @@ def test_recovery_fails_when_the_checkpoint_is_empty():
     assert result.status == NOT_DEMONSTRATED, result.evidence
 
 
+def test_the_wrong_cue_control_is_recorded_not_hidden():
+    """The Icarus threshold (41.5 Hz) sits BELOW the measured innate response
+    of an unrelated cue (U1: 72-79 Hz), so a readout above threshold is not
+    by itself evidence of a retrieval. The other location cues are the
+    wrong-cue controls and their readouts must be RECORDED -- including the
+    case where a wrong cue clears the threshold."""
+    from src.m1.m1_capabilities import _wrong_cue_controls
+
+    class SweepALS:
+        """Not used; the control reads the Icarus adapter's sweep detail."""
+
+    class SweepAM:
+        last_retrieval_details = {
+            "L_A": {"readout_hz": 83.0, "associations": ["assoc_a"]},
+            "L_B": {"readout_hz": 0.0, "associations": []},
+            "L_C": {"readout_hz": 74.0, "associations": []},
+        }
+
+    class L:
+        am = SweepAM()
+
+    out = _wrong_cue_controls(L(), "L_A")
+    assert out["readouts_hz"] == {"L_B": 0.0, "L_C": 74.0}, out
+    # L_C cleared the threshold -- the control must REPORT that, not filter it
+    assert out["all_below_threshold"] is False, out
+    assert out["above_threshold"] == {"L_C": 74.0}, out
+
+
 def test_the_decoder_margin_is_surfaced_not_dropped():
     """The decoder reports a MARGIN -- how decisively the cue was recovered.
     The loop must not drop it: without it the capability report loses the

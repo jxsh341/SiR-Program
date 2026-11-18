@@ -509,6 +509,47 @@ def verify_recovery(loop: M1Loop, features: Sequence[float],
 # ---------------------------------------------------------------------------
 
 
+def _wrong_cue_controls(loop: M1Loop, acquired_cue: str) -> Dict[str, Any]:
+    """Read out every OTHER location cue and record what it does.
+
+    The Icarus retrieval threshold (41.5 Hz) is below the measured INNATE
+    response of an unrelated cue (U1: 72-79 Hz), so a readout above the
+    threshold is not by itself evidence of a retrieved association. What
+    separates them is the registered association -- and that is only
+    meaningful if the other cues are actually measured.
+
+    This returns what was measured, including the cases where a wrong cue
+    DID clear the threshold. It is a control, not a filter: a failure here
+    is evidence, not something to be hidden.
+    """
+    out: Dict[str, Any] = {"readouts_hz": {}, "all_below_threshold": None,
+                            "note": ("the Icarus threshold (41.5 Hz) is below the "
+                                     "measured INNATE response of an unrelated "
+                                     "cue (U1: 72-79 Hz), so the registered "
+                                     "association -- not the readout alone -- "
+                                     "is what distinguishes a retrieval")}
+    details = getattr(loop.am, "last_retrieval_details", None)
+    if not isinstance(details, dict):
+        out["note"] += "; the adapter exposed no per-location sweep detail"
+        return out
+    threshold = 41.5
+    readouts = {}
+    for location_id, d in details.items():
+        if location_id == acquired_cue or not isinstance(d, dict):
+            continue
+        hz = d.get("readout_hz")
+        try:
+            readouts[location_id] = float(hz)
+        except (TypeError, ValueError):
+            continue
+    out["readouts_hz"] = readouts
+    if readouts:
+        out["all_below_threshold"] = all(v < threshold for v in readouts.values())
+        out["above_threshold"] = {k: v for k, v in readouts.items()
+                                  if v >= threshold}
+    return out
+
+
 def verify_coordination(loop: M1Loop, features: Sequence[float], cue: str,
                         n_trials: int, seed_base: int,
                         arrange: Optional[Callable[[M1Loop], Any]] = None) -> CapabilityResult:
@@ -564,6 +605,18 @@ def verify_coordination(loop: M1Loop, features: Sequence[float], cue: str,
     icarus_value = retrieved.get("value")
     als_preserved = d_after > 0.0
 
+    # THE WRONG-CUE CONTROL. The Icarus threshold (41.5 Hz) sits BELOW the
+    # measured INNATE response of an unrelated cue (U1: 72-79 Hz), so a
+    # readout above threshold is NOT by itself evidence of a retrieved
+    # association. The only thing that distinguishes them is that the
+    # acquired cue has a REGISTERED association and the others do not.
+    #
+    # The real adapter's resource sweep presents every ICA-M01-1 location cue
+    # in turn, so after acquiring ONE location the others are the
+    # wrong-cue controls. Their readouts are recorded here so the claim
+    # "Icarus supplied the RIGHT location" is checkable rather than assumed.
+    wrong_cue = _wrong_cue_controls(loop, cue)
+
     evidence = {
         "cue": cue,
         "icarus_association_id": acq.get("id"),
@@ -574,6 +627,9 @@ def verify_coordination(loop: M1Loop, features: Sequence[float], cue: str,
         "als_distance_after_icarus": d_after,
         "als_memory_preserved": als_preserved,
         "memories_are_separate": als_preserved and icarus_supplied,
+        "wrong_cue_controls": wrong_cue,
+        "wrong_cue_readouts_hz": wrong_cue.get("readouts_hz"),
+        "wrong_cue_all_below_threshold": wrong_cue.get("all_below_threshold"),
     }
     if icarus_supplied and als_preserved:
         return CapabilityResult(
