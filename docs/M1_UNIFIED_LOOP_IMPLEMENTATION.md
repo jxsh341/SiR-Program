@@ -229,7 +229,33 @@ and M1 engineering does not resolve it.
   authorization (a re-freeze with new hashes and a fresh review), not something to
   absorb into an M1 implementation task.
 
-## 8. Boundaries observed
+## 8. The five real-substrate runs are preserved
+
+The demonstration was not a single lucky run. Five runs are retained, and the
+failures are the evidence that the two substantive defects were found by
+observation rather than by assertion:
+
+| Run | Outcome | What it established |
+|---|---|---|
+| 1 | **CRASHED** — `KeyError: "cue 'L_A' has no population mapping"` | the real substrate could not be driven with the demo's cue at all |
+| 2 | **CRASHED** — `AttributeError: 'RealALSWorkingMemory' object has no attribute 'steps'` | the demo was using the flat-feature probe path on the real ALS |
+| 3 | completed, 505.6 s — `memory_across_tasks` **NOT DEMONSTRATED**, `continuity_and_recovery` **NOT DEMONSTRATED**, `coordination` **PARTIAL** | the read-back horizon was never armed |
+| 4 | completed, 488.2 s — same three verdicts | the arming fix was not yet complete; the control baseline was wrong |
+| 5 | completed, 545.2 s — **all six DEMONSTRATED** | after the horizon fix and the control-cue baseline |
+
+**A failed measurement produced a failed verdict, not a false positive.** Run 3
+is the load-bearing observation: the un-armed read-back yielded "no state", and
+the capability was reported NOT DEMONSTRATED rather than passing on a
+step-counter difference. That is the specific failure mode this work is written
+to avoid, and it is worth noting that the suite produced the honest verdict
+*before* the fix existed.
+
+Run 5's own limitations remain in force: this is a DEMONSTRATION on **one run of
+one configuration** — not a preregistered experiment, with no failure rate, no
+confidence interval, and no claim beyond "this capability can hold under this
+configuration".
+
+## 9. Boundaries observed
 
 - **No experimental execution**, no experimental seed space consumed, no freeze, no
   execution authorization.
