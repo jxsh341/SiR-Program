@@ -1,0 +1,400 @@
+"""M1 repeatability harness -- independent runs across characterized configurations.
+
+WHAT THIS IS. Run 5 of the M1 demonstration showed all six capabilities on the
+real ALS and Icarus substrates ONCE. One run cannot distinguish a reliable
+capability from a lucky configuration. This harness establishes the MINIMUM
+evidence needed for repeatability: the same capability, re-measured on
+INDEPENDENT runs, over CHARACTERIZED configurations.
+
+WHAT IT IS NOT. This is still a DEMONSTRATION, not a preregistered experiment.
+It consumes no experimental seed space, writes no experimental evidence, and
+supports no Level 2 claim. It produces a REPEATABILITY ESTIMATE -- a failure
+rate with an interval -- for the capabilities it exercises, under the
+configurations it exercises, and nothing beyond that.
+
+THE TWO AXES.
+  1. SEED. The seed base reaches `simulate_lif(..., seed=event.seed)`, so it
+     genuinely drives spike generation. A different seed base is a genuinely
+     different acquisition, not a replay. The seed bases here are DISJOINT from
+     the Icarus protocol's own range (3_300_000) and from the G2/G3 VAL seed
+     space: they start at 7_200_000, in a band this harness owns.
+  2. CONFIGURATION. The four ICA-M01-1 locations (L_A..L_D), each with its own
+     cue population, its own canonical ALS cell, and its own innate baseline.
+     A capability that only holds for L_A has not been shown to hold.
+
+WHY THE FOOTPRINT IS NOT THE REPEATABILITY MEASURE. The Icarus footprint sha
+is computed over the EDGE LIST (`sha256(json.dumps(edges))`), not over the
+weights. Different seeds change the weights and the spike counts, not the set
+of touched edges, so the footprint is largely seed-INsensitive. The repeatability
+measures are therefore the READOUT HZ and the capability VERDICTS.
+
+COST. A real-substrate run is minute-scale: each configuration acquires an
+association twice (once for the learning capability, once for coordination) and
+the Icarus LIF simulation dominates. On this host one configuration is ~540 s.
+The harness therefore runs the grid SEQUENTIALLY by default and writes each
+configuration's report as it completes, so a partial grid is still usable
+evidence.
+
+Usage:
+    python scripts/m1_repeatability.py --grid seeds
+    python scripts/m1_repeatability.py --grid locations
+    python scripts/m1_repeatability.py --grid both --seeds 3
+    python scripts/m1_repeatability.py --substrate synthetic   # fast logic check
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import time
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Sequence
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from src.m1.m1_capabilities import (verify_coordination, verify_learning,
+                                    verify_memory_across_tasks, verify_planning,
+                                    verify_recovery)
+from src.m1.m1_loop import M1Loop, M1Report
+
+OUT_DIR = ROOT / "results" / "m1_repeatability"
+
+# The ALS feature vector. 16 features is the ALS checkpoint's own
+# node_feature_dim (real_als.DEFAULT_INSPECTION_DIMS).
+FEATURES = [0.1] * 16
+
+# ---------------------------------------------------------------------------
+# SEED SPACE. This harness owns a band that is disjoint from the Icarus
+# protocol's own seed base (3_300_000) and from the G2/G3 VAL seed space
+# (which reaches 5_487_999). The band starts at 7_200_000 and is stepped by
+# 10_000 per configuration, so no configuration can collide with another.
+# ---------------------------------------------------------------------------
+SEED_BAND_START = 7_200_000
+SEED_BAND_STEP = 10_000
+#: The seed bases this harness must never use, recorded so the disjointness
+#: claim is checkable rather than asserted.
+SEED_BAND_EXCLUSIONS = {
+    "icarus_protocol_base": 3_300_000,
+    "g2g3_val_seed_max": 5_487_999,
+    "m1_demo_base": 7_100_000,
+}
+
+GOAL = "deliver_the_resource"
+PLAN_STEPS = [
+    {"step_id": "s1", "action": "recall_resource_location", "goal_ref": GOAL,
+     "depends_on": ""},
+    {"step_id": "s2", "action": "navigate_to_resource", "goal_ref": GOAL,
+     "depends_on": "s1"},
+    {"step_id": "s3", "action": "deliver_resource", "goal_ref": GOAL,
+     "depends_on": "s2"},
+]
+
+#: The four characterized ICA-M01-1 locations. `canonical_cell` is the ALS cell
+#: that the location mapping assigns to that location; using it means the ALS
+#: carries the cue for the SAME location the Icarus association is about, so
+#: the coordination check is a check between two views of one location rather
+#: than two unrelated memories.
+LOCATIONS = ["L_A", "L_B", "L_C", "L_D"]
+
+
+def seed_base_for(index: int) -> int:
+    """The seed base for configuration `index` -- a pure function of the index."""
+    return SEED_BAND_START + index * SEED_BAND_STEP
+
+
+def build_real_loop(cue: str, seed_base: int,
+                    als_cell: Optional[Sequence[int]] = None) -> M1Loop:
+    """The real ALS + the real Icarus substrate for ONE configuration.
+
+    The ALS uses its NATIVE cue addressing -- one cue prototype per location,
+    decoded by the frozen G3 ridge decoder -- because a flat one-node feature
+    vector measures 0/8 at EVERY horizon. The checkpoint is bound BY HASH, so
+    the run cannot silently use an untrained model.
+
+    The Icarus side uses the characterized ICA-M1-1 location API: the cue
+    population with the sugar_R drive.
+    """
+    from src.m1 import location_mapping as lm
+    from src.m1.m1_als_native import build_native_als
+    from src.m1.real_icarus import RealIcarusAssociativeMemory, characterized_drive_bodies
+
+    native = build_native_als()
+    drive = characterized_drive_bodies()
+    am = RealIcarusAssociativeMemory(drive_body_ids=drive, n_trials=20,
+                                      seed_base=seed_base)
+    if als_cell is None:
+        # The location's CANONICAL cell, so the ALS and the Icarus
+        # association are two views of the SAME location.
+        cell = lm.CANONICAL_CELLS.get(cue)
+        als_cell = list(cell) if cell else list(native.readback["cue_cells"][0])
+    return M1Loop(
+        native, am, run_id=f"m1-repeat-{cue}-s{seed_base}",
+        substrate_labels={"als": "real_als", "icarus": "real_icarus"},
+        als_factory=lambda: build_native_als(),
+        als_cell=list(als_cell),
+    )
+
+
+def build_synthetic_loop(cue: str, seed_base: int) -> M1Loop:
+    """Cheap doubles, for exercising the harness logic deterministically."""
+    from src.m1.m1_doubles import SyntheticALS, SyntheticIcarus
+
+    return M1Loop(
+        SyntheticALS(), SyntheticIcarus(),
+        run_id=f"m1-repeat-synthetic-{cue}-s{seed_base}",
+        substrate_labels={"als": "synthetic", "icarus": "synthetic"},
+        als_factory=SyntheticALS,
+    )
+
+
+def run_one(substrate: str, cue: str, seed_base: int) -> M1Report:
+    """ONE independent run of the six capabilities."""
+    t0 = time.time()
+    if substrate == "real":
+        loop = build_real_loop(cue, seed_base)
+    else:
+        loop = build_synthetic_loop(cue, seed_base)
+    report = M1Report(run_id=loop.run_id, started_at=loop.started_at)
+
+    report.add(verify_memory_across_tasks(loop, FEATURES))
+    for result in verify_planning(loop, GOAL, PLAN_STEPS):
+        report.add(result)
+    report.add(verify_learning(loop, cue, n_trials=20, seed_base=seed_base))
+    report.add(verify_recovery(loop, FEATURES))
+    report.add(verify_coordination(loop, FEATURES, cue, n_trials=20,
+                                   seed_base=seed_base))
+
+    report.timeline = [{"index": s.index, "kind": s.kind, "detail": s.detail}
+                       for s in loop.steps]
+    report.substrate_evidence = {
+        "substrate_labels": dict(loop.substrate_labels),
+        "trajectory_digest": loop.digest(),
+        "n_steps": len(loop.steps),
+        "cue": cue,
+        "als_cell": loop.als_cell,
+        "als_addressing": ("native_cue_prototype" if loop.als_cell
+                           else "flat_feature_vector"),
+        "als_readback_delay": loop.als_readback_delay(),
+        "seed_base": seed_base,
+        "seed_band": "7_200_000+, disjoint from the Icarus protocol and G2/G3",
+        "features": len(FEATURES),
+    }
+    report.limitations = [
+        "This is a DEMONSTRATION, not a preregistered experiment: no "
+        "acceptance criteria were frozen in advance and no experimental seed "
+        "space was consumed. It cannot support a Level 2 claim.",
+        "Each capability is verified on ONE run of ONE configuration within "
+        "this harness. A DEMONSTRATION that a capability CAN hold is not "
+        "evidence that it holds reliably; this harness measures the failure "
+        "rate across the configurations it runs and no more.",
+        "The Icarus arm uses the characterized ICA-M1-1 configurations only "
+        "(GNG521/GNG491/GNG557/GNG610 cue, sugar_R drive, single MN9_L "
+        "readout). Location identity is carried by cue/association identity, "
+        "never by the readout, and the acquisition evidence behind it is n=1 "
+        "exploratory pending the reviewed n=8 protocol. The G2/G3 VAL "
+        "population question is open.",
+        "The ALS arm uses the ALS's own delivered trained checkpoint under the "
+        "G3 codebook addressing. It measures what that checkpoint can carry "
+        "under that addressing, not that the ALS can carry an arbitrary code.",
+        "The two memories are kept separate by construction: the ALS cue "
+        "memory and the Icarus association are distinct stores and the "
+        "coordinator never merges them. Coordination is therefore shown as "
+        "non-interference plus joint contribution, not as a shared state.",
+    ]
+    report.elapsed_s = time.time() - t0
+    return report
+
+
+def readout_hz(report: M1Report) -> Optional[float]:
+    """The post-acquisition readout, if the learning capability recorded one.
+
+    This is the quantitative repeatability measure: the footprint sha is
+    computed over the edge list and is therefore largely seed-insensitive, but
+    the readout moves with the weights.
+    """
+    for c in report.capabilities:
+        if c.name == "learning_and_adaptation":
+            for key in ("post_readout_hz", "readout_hz"):
+                v = c.evidence.get(key)
+                if v is not None:
+                    try:
+                        return float(v)
+                    except (TypeError, ValueError):
+                        return None
+    return None
+
+
+def build_grid(grid: str, n_seeds: int) -> List[Dict[str, Any]]:
+    """The configurations to run.
+
+    `seeds`   -- N independent runs of L_A, differing only in seed base.
+    `locations` -- the four characterized locations, one seed base each.
+    `both`    -- the cross product.
+    """
+    configs: List[Dict[str, Any]] = []
+    idx = 0
+    if grid in ("seeds", "both"):
+        for i in range(n_seeds):
+            configs.append({"cue": "L_A", "seed_base": seed_base_for(idx),
+                            "label": f"L_A/seed{i}"})
+            idx += 1
+    if grid in ("locations", "both"):
+        for cue in LOCATIONS:
+            configs.append({"cue": cue, "seed_base": seed_base_for(idx),
+                            "label": f"{cue}/loc"})
+            idx += 1
+    return configs
+
+
+def aggregate(runs: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """Aggregate the per-run results into a repeatability estimate.
+
+    For each capability: how many runs demonstrated it, over how many runs it
+    was exercised, and a Wilson score interval on the success proportion. A
+    Wilson interval is used rather than a normal approximation because the
+    counts are small and the normal approximation misbehaves at the boundary
+    (which is exactly where a repeatability claim lives).
+    """
+    caps: Dict[str, Dict[str, Any]] = {}
+    for r in runs:
+        for name, status in r["capability_status"].items():
+            c = caps.setdefault(name, {"demonstrated": 0, "exercised": 0,
+                                        "statuses": []})
+            c["exercised"] += 1
+            c["statuses"].append(status)
+            if status == "DEMONSTRATED":
+                c["demonstrated"] += 1
+
+    def wilson(k: int, n: int, z: float = 1.959963984540054) -> List[Optional[float]]:
+        if n == 0:
+            return [None, None]
+        p = k / n
+        d = 1 + z * z / n
+        centre = (p + z * z / (2 * n)) / d
+        half = (z * ((p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5)) / d
+        return [max(0.0, centre - half), min(1.0, centre + half)]
+
+    for name, c in caps.items():
+        k, n = c["demonstrated"], c["exercised"]
+        c["success_rate"] = (k / n) if n else None
+        c["wilson_95"] = wilson(k, n)
+        c["all_demonstrated"] = (n > 0 and k == n)
+
+    readouts = [r["readout_hz"] for r in runs if r.get("readout_hz") is not None]
+    return {
+        "per_capability": caps,
+        "n_runs": len(runs),
+        "n_failed_runs": sum(1 for r in runs if r.get("error")),
+        "readout_hz": {
+            "values": readouts,
+            "min": min(readouts) if readouts else None,
+            "max": max(readouts) if readouts else None,
+            "n": len(readouts),
+        },
+        "interpretation": (
+            "A capability that is DEMONSTRATED in every run of every "
+            "configuration exercised here has shown NO FAILURE in this grid. "
+            "With this number of runs that is not the same as reliability: "
+            "the Wilson lower bound on the success rate is the honest "
+            "statement, and it is well below 1.0 for any realistic grid."),
+    }
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--substrate", choices=("real", "synthetic"), default="synthetic",
+                    help="which substrate to run on")
+    ap.add_argument("--grid", choices=("seeds", "locations", "both"), default="seeds",
+                    help="which configurations to run")
+    ap.add_argument("--seeds", type=int, default=3,
+                    help="how many independent seed bases (for the seeds axis)")
+    ap.add_argument("--out", default=None, help="output JSON path")
+    args = ap.parse_args()
+
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    configs = build_grid(args.grid, args.seeds)
+    print(f"M1 REPEATABILITY -- substrate={args.substrate} grid={args.grid} "
+          f"n_configs={len(configs)}")
+    print(f"  seed band: {SEED_BAND_START}+ step {SEED_BAND_STEP} "
+          f"(disjoint from {SEED_BAND_EXCLUSIONS})")
+    print()
+
+    runs: List[Dict[str, Any]] = []
+    for i, cfg in enumerate(configs):
+        label = cfg["label"]
+        print(f"[{i+1}/{len(configs)}] {label} "
+              f"(cue={cfg['cue']} seed_base={cfg['seed_base']}) ...", flush=True)
+        t0 = time.time()
+        try:
+            report = run_one(args.substrate, cfg["cue"], cfg["seed_base"])
+            d = report.as_dict()
+            d["label"] = label
+            d["error"] = None
+            d["readout_hz"] = readout_hz(report)
+            runs.append(d)
+            # write each run as it completes, so a partial grid is evidence
+            (OUT_DIR / f"{label.replace('/', '_')}.json").write_text(
+                json.dumps(d, indent=1, default=str) + "\n", encoding="utf-8")
+            statuses = d["capability_status"]
+            n_ok = sum(1 for v in statuses.values() if v == "DEMONSTRATED")
+            print(f"      {n_ok}/{len(statuses)} demonstrated, "
+                  f"readout={d['readout_hz']} Hz, {time.time()-t0:.0f}s",
+                  flush=True)
+        except Exception as exc:
+            err = {"label": label, "cue": cfg["cue"],
+                   "seed_base": cfg["seed_base"],
+                   "error": f"{type(exc).__name__}: {exc}",
+                   "capability_status": {}, "readout_hz": None}
+            runs.append(err)
+            (OUT_DIR / f"{label.replace('/', '_')}.json").write_text(
+                json.dumps(err, indent=1, default=str) + "\n", encoding="utf-8")
+            print(f"      FAILED: {err['error']}", flush=True)
+
+    agg = aggregate(runs)
+    out = {
+        "harness": "m1_repeatability",
+        "substrate": args.substrate,
+        "grid": args.grid,
+        "seed_band_start": SEED_BAND_START,
+        "seed_band_step": SEED_BAND_STEP,
+        "seed_band_exclusions": SEED_BAND_EXCLUSIONS,
+        "locations": LOCATIONS,
+        "aggregate": agg,
+        "runs": runs,
+        "limitations": [
+            "This is a DEMONSTRATION of repeatability, not a preregistered "
+            "experiment: no acceptance criteria were frozen in advance, no "
+            "experimental seed space was consumed, and it supports no Level 2 "
+            "claim.",
+            "The grid covers only the configurations listed here. A "
+            "capability that holds across this grid may still fail outside "
+            "it.",
+            "The failure rate is measured over a SMALL number of runs, so the "
+            "Wilson interval is wide. 'Demonstrated in every run' means 'no "
+            "failure observed in this grid', not 'reliable'.",
+        ],
+    }
+    out_path = Path(args.out) if args.out else OUT_DIR / f"repeatability-{args.substrate}-{args.grid}.json"
+    out_path.write_text(json.dumps(out, indent=1, default=str) + "\n", encoding="utf-8")
+
+    print()
+    print("=" * 72)
+    print("REPEATABILITY SUMMARY")
+    print("=" * 72)
+    for name, c in agg["per_capability"].items():
+        lo, hi = c["wilson_95"]
+        print(f"  {name:<26} {c['demonstrated']}/{c['exercised']} "
+              f"demonstrated   Wilson 95% [{lo:.3f}, {hi:.3f}]"
+              if lo is not None else
+              f"  {name:<26} {c['demonstrated']}/{c['exercised']} demonstrated")
+    if agg["n_failed_runs"]:
+        print(f"\n  {agg['n_failed_runs']} run(s) raised an error.")
+    print(f"\n  report written: {out_path}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
