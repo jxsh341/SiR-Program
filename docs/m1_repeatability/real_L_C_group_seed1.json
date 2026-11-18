@@ -273,7 +273,16 @@
    12901
   ],
   "seed_band": "9000000+ step 10000, this grid's own band; disjoint from the Icarus protocol and G2/G3",
-  "features": 16
+  "features": 16,
+  "candidate_definition_PROBE_DRIVE_ONLY": true,
+  "candidate_definition_acquisition_bodies": [
+   12595
+  ],
+  "candidate_definition_probe_bodies": [
+   12595,
+   12901
+  ],
+  "INTERPRETATION_CORRECTION": "The ACQUISITION was driven with [12595] in BOTH arms (acquire_location calls location_mapping directly and ignores the cue_populations override). The override reached the PROBE only. So this arm measures PROBE DRIVE, not ACQUISITION DYNAMICS: it shows the group is a better READER, not a better LEARNER. It does NOT bear on the candidate-definition hypothesis for acquisition, and it does NOT independently rule out a structural ceiling for L_C."
  },
  "limitations": [
   "This is a DEMONSTRATION, not a preregistered experiment: no acceptance criteria were frozen in advance and no experimental seed space was consumed. It cannot support a Level 2 claim.",

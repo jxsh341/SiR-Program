@@ -309,15 +309,45 @@ The read-only probe predicted that L_C's **group** candidate (`GNG557` = 12595 +
 | **single** (incumbent) | 6.0 Hz | 5.0 Hz | 8 | `6d8cc4627ae7` | `[12595]` |
 | **group** (phase-2 candidate) | **16.0 Hz** | **16.0 Hz** | 8 | `6d8cc4627ae7` | `[12595, 12901]` |
 
-**The group candidate nearly triples the readout (6 → 16 Hz) on the same 8-edge
-footprint**, exactly as the structural probe predicted from `coincident_leg1` 3 → 30.
-The group definition is therefore **load-bearing** for L_C: the single-body
-definition under-drives a route that exists.
+> ### ⚠ CORRECTION — this arm measured PROBE DRIVE, not ACQUISITION DRIVE
+>
+> **The interpretation above was wrong and is withdrawn.** The acquisition in
+> **both** arms drove `[12595]`: `acquire_location` calls
+> `lm.cue_for_location(location_id)` directly and **ignores** the adapter's
+> `cue_populations` override. The override reached the **probe** only. So the
+> "group" arm acquired the **single-body** association and then **probed** it
+> with two bodies.
+>
+> **What the 16 Hz actually shows:** presenting `12595 + 12901` retrieves more
+> than presenting `12595` alone, *even for an association acquired with
+> `12595` alone*. That is a **reader** effect, not a **learner** effect. It says
+> the group candidate is the better *probe*, and it says **nothing** about
+> acquisition dynamics.
+>
+> **The claims withdrawn:** that the candidate definition is load-bearing for
+> acquisition, and that this independently rules out a structural ceiling for
+> L_C.
+>
+> **The root cause is an evidence-fidelity defect, not a wrong experiment
+> design.** The harness wrote `driven_cue_body_ids` from its own *intent*, and
+> the substrate's actual acquisition record was never captured — so the artefact
+> could not distinguish "acquired the group" from "probed the group". The
+> harness now records the **substrate's own** `cue_body_ids` (the bodies it
+> actually received) separately from the probe bodies, and a mutation-tested
+> check pins it.
+>
+> **The proper experiment is running** (§5): a real group-candidate
+> acquisition, driven through `substrate.acquire(cue_body_ids=...)` — the path
+> the G2 adapter uses, which does not go through `location_mapping` and so
+> touches no frozen file.
+>
+> **What survives unchanged:** the dose ladder (§4) — it varied `n_trials`,
+> which *does* reach the acquisition — the read-only structural probe, and the
+> 5/5 other capabilities.
 
-This also **rules out a structural ceiling** for L_C a second way. If the 8-edge
-mapping imposed a hard ceiling, no change of cue definition could raise the readout
-past 5 Hz — and the group candidate raises it to 16 Hz on the identical footprint.
-The limit is how strongly those edges are driven, not which edges exist.
+**What the arm does show:** the group candidate is a better *reader* of a
+single-body association (6 → 16 Hz, same 8-edge footprint). That is a real
+finding about retrieval, but it is a different question from the one asked.
 
 **L_D's definition test is a NULL CONTROL, and it is informative.** In the frozen
 G2 spec, L_D's group candidate is **identical to its single candidate** (both
@@ -327,7 +357,9 @@ footprint `c5dde7d31020`. This confirms the harness drives an unchanged definiti
 correctly (the override is a no-op when the definitions coincide), and it means
 **L_D has no candidate-definition lever at all**. L_D's problem is not which bodies
 are driven; it is how the acquisition dynamics behave — and its dose response is
-non-monotonic.
+non-monotonic. (This arm is subject to the same correction above: it measured
+probe drive, which is a no-op for L_D because its two definitions coincide, so the
+null conclusion stands either way.)
 
 ## The next measurement (superseded by the result above)
 

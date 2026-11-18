@@ -198,6 +198,26 @@ def build_real_loop(cue: str, seed_base: int,
         # association are two views of the SAME location.
         cell = lm.CANONICAL_CELLS.get(cue)
         als_cell = list(cell) if cell else list(native.readback["cue_cells"][0])
+    # CAPTURE THE SUBSTRATE'S OWN RECORD of what it was driven with.
+    # `acquire_location` returns a dict that CONTAINS `cue_body_ids` (the
+    # bodies the substrate actually received), but the M1 loop drops that
+    # field when it builds its timeline record. Wrapping the adapter method
+    # here recovers the FACT without editing the frozen implementation --
+    # the adapter's return value is the substrate's own statement.
+    _orig_acquire_location = am.acquire_location
+
+    def _capturing_acquire_location(location_id, n_trials=20, seed_base=0,
+                                     **kw):
+        rec = _orig_acquire_location(location_id, n_trials=n_trials,
+                                      seed_base=seed_base, **kw)
+        try:
+            am.last_acquisition = [dict(rec)]
+        except Exception:
+            pass
+        return rec
+
+    am.acquire_location = _capturing_acquire_location
+
     return M1Loop(
         native, am, run_id=f"m1-repeat-{cue}-s{seed_base}",
         substrate_labels={"als": "real_als", "icarus": "real_icarus"},
@@ -216,6 +236,35 @@ def build_synthetic_loop(cue: str, seed_base: int) -> M1Loop:
         substrate_labels={"als": "synthetic", "icarus": "synthetic"},
         als_factory=SyntheticALS,
     )
+
+
+def _acquisition_bodies(loop) -> Optional[List[int]]:
+    """The bodies the SUBSTRATE was actually driven with during acquisition.
+
+    Read from the substrate's own acquisition record. The M1 loop's
+    `acquire()` stores the substrate's returned record in the timeline, so
+    the fact is recoverable -- but it must be recovered from the SUBSTRATE,
+    not from the harness's intent.
+    """
+    am = getattr(loop, "am", None)
+    for rec in (getattr(am, "last_acquisition", None) or []):
+        if isinstance(rec, dict) and rec.get("cue_body_ids"):
+            return list(rec["cue_body_ids"])
+    # the loop's timeline is the fallback
+    for step in getattr(loop, "steps", []):
+        detail = getattr(step, "detail", None)
+        if isinstance(detail, dict) and detail.get("cue_body_ids"):
+            return list(detail["cue_body_ids"])
+    return None
+
+
+def _probe_bodies(loop, cue: str) -> Optional[List[int]]:
+    """The bodies the probe was driven with, from the adapter's own map."""
+    am = getattr(loop, "am", None)
+    pops = getattr(am, "cue_populations", None) or {}
+    if cue in pops:
+        return list(pops[cue])
+    return None
 
 
 def run_one(substrate: str, cue: str, seed_base: int,
@@ -259,8 +308,14 @@ def run_one(substrate: str, cue: str, seed_base: int,
         "seed_base": seed_base,
         "dose_n_trials": dose,
         "candidate_definition": definition,
-        "driven_cue_body_ids": (list(GROUP_CANDIDATES[cue])
-                                if definition == "group" else None),
+        # THE SUBSTRATE'S OWN RECORD of the bodies it was driven with --
+        # NOT the harness's intent. The substrate's acquire() returns the
+        # bodies it actually drove, and THAT is the fact. A harness label
+        # written from intent is not evidence: it made the definition grid
+        # indistinguishable from a genuine group-candidate acquisition,
+        # which it was not.
+        "acquisition_cue_body_ids": _acquisition_bodies(loop),
+        "probe_cue_body_ids": _probe_bodies(loop, cue),
         "seed_band": (f"{seed_base_for(0, grid_name)}+ step "
                       f"{SEED_BAND_STEP_PER_GRID}, this grid's own band; "
                       "disjoint from the Icarus protocol and G2/G3"),

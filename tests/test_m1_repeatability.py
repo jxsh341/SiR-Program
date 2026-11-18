@@ -372,6 +372,53 @@ def test_run_one_records_the_GRID_s_own_seed_band():
     assert "seed_base_for" in src
 
 
+def test_the_evidence_records_the_SUBSTRATE_s_own_acquisition_bodies():
+    """The evidence must record the bodies the SUBSTRATE was actually
+    driven with, not the harness's INTENT.
+
+    This is the defect that invalidated the definition grid: the harness
+    wrote `driven_cue_body_ids` from its own intent, while the substrate's
+    acquisition record (which contains the bodies it actually received)
+    was never captured. The artefact therefore could not distinguish
+    'acquired the group candidate' from 'probed the group candidate' --
+    and it was the latter.
+    """
+    import inspect
+    from scripts.m1_repeatability import run_one
+    src = inspect.getsource(run_one)
+    assert "acquisition_cue_body_ids" in src
+    assert "_acquisition_bodies" in src, (
+        "the acquisition bodies must be read from the substrate's record")
+    # the OLD, misleading label must be gone
+    assert "driven_cue_body_ids" not in src, (
+        "driven_cue_body_ids was a harness INTENT, not a substrate fact")
+
+
+def test_the_acquisition_bodies_helper_reads_the_SUBSTRATE_not_the_intent():
+    """A helper that returns the requested definition would pass every
+    label check while the substrate was driven with something else."""
+    import inspect
+    from scripts.m1_repeatability import _acquisition_bodies, _probe_bodies
+    src = inspect.getsource(_acquisition_bodies)
+    assert "last_acquisition" in src, (
+        "the acquisition bodies must come from the substrate's returned "
+        "record, not from the harness's own configuration")
+    # it must NOT consult the harness's definition label
+    assert "definition" not in src
+    psrc = inspect.getsource(_probe_bodies)
+    assert "cue_populations" in psrc
+
+
+def test_the_probe_and_acquisition_bodies_are_REPORTED_SEPARATELY():
+    """They can differ -- that is exactly what happened -- so the evidence
+    must carry both rather than one field standing for both."""
+    import inspect
+    from scripts.m1_repeatability import run_one
+    src = inspect.getsource(run_one)
+    assert "acquisition_cue_body_ids" in src
+    assert "probe_cue_body_ids" in src
+
+
 # ------------------------------------------------------------- aggregation
 def _run(statuses, error=None, readout=None):
     return {"capability_status": statuses, "error": error, "readout_hz": readout}
