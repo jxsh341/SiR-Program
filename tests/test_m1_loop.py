@@ -264,6 +264,42 @@ def test_recovery_fails_when_the_checkpoint_is_empty():
     assert result.status == NOT_DEMONSTRATED, result.evidence
 
 
+def test_control_cue_baseline_is_a_different_cell():
+    """The memory comparison uses a CONTROL-CUE baseline: the identical
+    protocol with a DIFFERENT cue. It must be a different cell from the
+    given one, or the comparison measures nothing."""
+    from src.m1.m1_loop import M1Loop
+
+    class TwoCellALS(SyntheticALS):
+        def __init__(self, *a, **kw):
+            super().__init__(*a, **kw)
+            self.readback = {"cue_cells": [[0, 0], [1, 1]], "delay": 2}
+
+        def codebook_row(self, cell):
+            return [float(cell[0]), float(cell[1])]
+
+        def decode_state(self, state):
+            # the first cell in the state wins
+            idx = 0 if state[0] >= state[1] else 1
+            return {"cell": self.readback["cue_cells"][idx]}
+
+        def present_cue(self, cell, row=None):
+            self.encoded.append(list(row or cell))
+
+        def hold_after_delay(self, delay):
+            self._hold = delay
+
+        def read_back_state(self):
+            return [1.0, 0.0]
+
+    loop = M1Loop(TwoCellALS(), SyntheticIcarus(),
+                  substrate_labels={"als": "synthetic", "icarus": "synthetic"},
+                  als_cell=[0, 0])
+    control = loop.als_control_cell()
+    assert control == [1, 1], control
+    assert control != loop.als_cell
+
+
 def test_probe_distance_is_zero_for_identical_probes():
     assert _probe_distance({"norm": 1.0, "steps": 2}, {"norm": 1.0, "steps": 2}) == 0.0
     assert _probe_distance({"norm": 1.0}, {"norm": 2.0}) == 1.0

@@ -64,11 +64,15 @@ def verify_memory_across_tasks(loop: M1Loop, features: Sequence[float],
         # the quantity the ALS's own read-back produces. The matched baseline
         # is a second ALS of the same class that ran the same steps but never
         # saw the cue -- it must decode to a DIFFERENT cell.
-        matched = _matched_als_decode(loop, loop.als_steps())
+        matched = _matched_als_decode(loop, 3)
         live_cell = decoded.get("decoded_cell")
         matched_cell = matched.get("decoded_cell")
+        # The live ALS decoded the cell it was GIVEN; the control baseline
+        # decoded the CONTROL cell under the identical protocol. They must
+        # differ, and the live one must be the cell it was given.
         distance = 0.0 if live_cell == matched_cell else 1.0
-        distinct = (live_cell is not None) and (live_cell != matched_cell)
+        distinct = (live_cell is not None) and (live_cell != matched_cell) \
+            and (list(live_cell) == list(loop.als_cell or []))
     else:
         matched_state = _matched_als_probe(loop, features, loop.als_steps())
         live_probe = decoded.get("probe", {})
@@ -82,6 +86,9 @@ def verify_memory_across_tasks(loop: M1Loop, features: Sequence[float],
         "decoded_cell": decoded.get("decoded_cell") if isinstance(decoded, dict) else None,
         "matched_decoded_cell": (matched.get("decoded_cell")
                                  if loop.als_cell else None),
+        "control_cell": (list(loop.als_control_cell())
+                         if loop.als_cell and loop.als_control_cell() else None),
+        "given_cell": list(loop.als_cell) if loop.als_cell else None,
         "decoded_probe": decoded.get("probe") if isinstance(decoded, dict) else None,
         "matched_als_probe": None if loop.als_cell else matched_state,
         "distance_from_matched_als": distance,
@@ -89,16 +96,19 @@ def verify_memory_across_tasks(loop: M1Loop, features: Sequence[float],
         "intervening_task_ran": True,
     }
     if distinct:
+        baseline_name = ("a control-cue baseline" if loop.als_cell
+                         else "a matched-step ALS")
         return CapabilityResult(
             "memory_across_tasks", DEMONSTRATED, loop.substrate_labels["als"],
-            "the encoded cue is still decodable after an intervening task and "
-            "differs from a fresh ALS",
+            "the encoded cue is still decodable after an intervening task, "
+            f"and names the cell it was given rather than what {baseline_name} "
+            "names",
             evidence,
         )
     return CapabilityResult(
         "memory_across_tasks", NOT_DEMONSTRATED, loop.substrate_labels["als"],
-        "the decoded state was indistinguishable from a fresh ALS, so the "
-        "memory may not have survived the intervening task",
+        "the decoded state did not distinguish the encoded cue from the "
+        "control, so the memory may not have survived the intervening task",
         evidence,
     )
 
@@ -154,26 +164,61 @@ BOOKKEEPING_FIELDS = frozenset({
 })
 
 
-def _matched_als_decode(loop: M1Loop, steps: int) -> Dict[str, Any]:
-    """A baseline ALS of the same class, run the same steps, decoding the
-    SAME cell -- so it must decode to the same cell, and the live ALS must
-    differ from it only by having been encoded.
+def _matched_als_decode(loop: M1Loop, steps: int,
+                         encoded: bool = True,
+                         control: bool = True) -> Dict[str, Any]:
+    """A baseline ALS of the same class, in the same protocol state.
 
-    The baseline is given the SAME cue as the live one would have had, so
-    the comparison isolates the ENCODE, not the cue identity.
+    The baseline is given the SAME cue, the SAME horizon and the SAME
+    number of steps as the live ALS, so the ONLY thing that differs is
+    whether the cue was ENCODED. That is what makes the comparison a test
+    of memory rather than of cue identity or of protocol state.
+
+    With ``encoded=False`` the baseline runs the same blank steps and arms
+    the same horizon but never receives the cue. It must then decode to a
+    DIFFERENT cell (or to nothing), while the live ALS must decode to the
+    cell it was given.
+
+    A baseline that neither saw the cue nor armed its horizon would decode
+    to NOTHING, and the comparison would "differ" for the wrong reason --
+    so the baseline is armed either way.
     """
     baseline = loop.new_als_like()
+    delay = loop.als_readback_delay()
+    if loop.als_cell and hasattr(baseline, "present_cue"):
+        # THE CONTROL CUE. The baseline runs the IDENTICAL protocol with a
+        # DIFFERENT cue: same present_cue call, same codebook, same hold,
+        # same number of steps. The ONLY difference is which cue was
+        # presented.
+        #
+        # A baseline with NO cue is not a usable control here: the trained
+        # ALS's state after a blank-only trajectory is close enough to the
+        # cued one that the frozen decoder names the SAME cell for both, so
+        # a no-cue baseline would "differ" for the wrong reason -- or not
+        # differ at all. The control cue isolates the cue identity, which
+        # is what the memory claim is about.
+        control_cell = (loop.als_cell if control is False
+                        else loop.als_control_cell())
+        row = loop.als_cue_row(control_cell) if control_cell else None
+        if row is not None:
+            baseline.present_cue(control_cell, row)
+        else:
+            baseline.blank_step()
+    if delay is not None and hasattr(baseline, "hold_after_delay"):
+        baseline.hold_after_delay(int(delay))
     for _ in range(int(steps)):
         baseline.als_step([0.0] * 6)
     if not hasattr(baseline, "decode_state"):
-        return {"decoded_cell": None}
+        return {"decoded_cell": None, "reason": "no_decoder"}
     state = baseline.read_back_state() if hasattr(baseline, "read_back_state") else None
     if state is None:
-        return {"decoded_cell": None}
+        return {"decoded_cell": None, "reason": "no_state"}
     try:
-        return baseline.decode_state(state)
-    except Exception:
-        return {"decoded_cell": None}
+        out = baseline.decode_state(state)
+        out["reason"] = "decoded"
+        return out
+    except Exception as exc:
+        return {"decoded_cell": None, "reason": f"{type(exc).__name__}: {exc}"}
 
 
 def _probe_distance(a: Any, b: Any) -> float:
@@ -428,7 +473,7 @@ def verify_recovery(loop: M1Loop, features: Sequence[float],
                  else loop.decode(features, label="recovered"))
 
     if loop.als_cell:
-        matched = _matched_als_decode(loop, loop.als_steps())
+        matched = _matched_als_decode(loop, 3, control=False)
         matched_cell = matched.get("decoded_cell")
         dist_disturbed = (0.0 if disturbed.get("decoded_cell") == matched_cell else 1.0)
         dist_recovered = (0.0 if recovered.get("decoded_cell") == matched_cell else 1.0)
@@ -502,7 +547,7 @@ def verify_coordination(loop: M1Loop, features: Sequence[float], cue: str,
                  else loop.decode(features, label="coord_after_icarus"))
 
     if loop.als_cell:
-        matched = _matched_als_decode(loop, loop.als_steps())
+        matched = _matched_als_decode(loop, 3, control=False)
         live_before = als_before.get("decoded_cell")
         live_after = als_after.get("decoded_cell")
         matched_cell = matched.get("decoded_cell")

@@ -245,13 +245,56 @@ class M1Loop:
                     "codebook; the ALS's native addressing cannot be used "
                     "without it")
             self.wm.present_cue(cell, row)
+            # START THE READ-BACK HORIZON. The trained ALS's read-back is
+            # only meaningful at the frozen delay: the state must be
+            # captured after exactly `readback_delay` BLANK steps, because
+            # that is where G3 fitted the decoder. Without this call the
+            # port correctly reports "no state to read back" -- the cue is
+            # present but the measurement protocol was never armed.
+            delay = self.als_readback_delay()
+            if delay is not None and hasattr(self.wm, "hold_after_delay"):
+                self.wm.hold_after_delay(int(delay))
             rec = {"cell": list(cell), "addressing": "native_cue_prototype",
-                   "row_len": len(row)}
+                   "row_len": len(row), "readback_delay": delay,
+                   "armed": delay is not None}
             self._record("encode", f"ALS native encode of cell {list(cell)}", rec)
             return rec
         rec = self.encode(self.als_features, label=f"cell{list(cell)}")
         rec["addressing"] = "flat_feature_vector"
         return rec
+
+    def als_control_cell(self) -> Optional[Sequence[int]]:
+        """A DIFFERENT cell for the control baseline.
+
+        The control baseline runs the identical protocol with this cell's
+        cue instead of the live one, so the comparison isolates the cue
+        identity. It is the next cell in the frozen codebook -- the choice
+        is a pure function of the codebook, never of an outcome.
+        """
+        readback = getattr(self.wm, "readback", None)
+        if not isinstance(readback, dict):
+            return None
+        cells = readback.get("cue_cells") or []
+        if not self.als_cell or len(cells) < 2:
+            return None
+        target = (int(self.als_cell[0]), int(self.als_cell[1]))
+        for c in cells:
+            if (int(c[0]), int(c[1])) != target:
+                return list(c)
+        return None
+
+    def als_readback_delay(self) -> Optional[int]:
+        """The frozen read-back horizon, from the G3 read-back.
+
+        The decoder was fitted at this delay, so the read-back must occur
+        there. `None` means the substrate carries no frozen read-back and
+        the horizon cannot be armed -- which the caller must record rather
+        than paper over.
+        """
+        readback = getattr(self.wm, "readback", None)
+        if isinstance(readback, dict) and readback.get("delay") is not None:
+            return int(readback["delay"])
+        return None
 
     def als_cue_row(self, cell: Sequence[int]) -> Optional[List[float]]:
         """The frozen codebook row for a cell, if the port can supply one."""
@@ -360,12 +403,19 @@ class M1Loop:
 
         This is what makes the memory claim non-trivial. The cue is decoded
         after this task has run, not immediately after the encode.
+
+        With the native addressing the intervening steps are the ALS's own
+        BLANK steps -- the trained ALS's ordinary observation carries no
+        cue, and only an explicit `present_cue` carries content. A flat
+        feature vector is not a substitute for the blank observation: the
+        two are different stimuli to the trained model.
         """
         history = []
         for i in range(steps):
             out = self.wm.als_step([0.0] * 6)
             history.append({"step": i, "steps": out.get("steps")})
-        record = {"name": name, "intervening_steps": steps, "history": history}
+        record = {"name": name, "intervening_steps": steps, "history": history,
+                  "step_kind": ("blank" if self.als_cell else "flat_feature_vector")}
         self._record("task", f"intervening task '{name}'", record)
         return record
 

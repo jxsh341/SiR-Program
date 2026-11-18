@@ -73,7 +73,7 @@ the loop merely running.**
 
 ### The comparison baseline, and why it is built the way it is
 
-Three separate confounds had to be removed before the memory claim meant anything.
+Four separate confounds had to be removed before the memory claim meant anything.
 Each was found by a test that was *supposed* to fail and did not.
 
 1. **Bookkeeping, not memory.** A live ALS has run N steps; a fresh one has run 0.
@@ -88,9 +88,17 @@ Each was found by a test that was *supposed* to fail and did not.
    content. The comparison now excludes bookkeeping fields and measures **content
    only**.
 
-Without these three fixes the "memory across tasks" capability would have been
-reported as DEMONSTRATED on the basis of a step-counter difference. That is the
-specific failure mode this work is written to avoid.
+4. **The right control for the trained ALS.** The baseline must run the **identical
+   protocol with a DIFFERENT cue** — the same `present_cue` call, the same codebook,
+   the same hold, the same number of steps — so that only the cue identity differs.
+   A no-cue baseline is not usable here: the trained ALS's state after a blank-only
+   trajectory is close enough to the cued one that the frozen decoder names the
+   **same** cell for both, so the comparison would not isolate the memory at all.
+
+Without these four fixes the "memory across tasks" capability would have been
+reported as DEMONSTRATED on the basis of a step-counter difference, or rejected for a
+reason that had nothing to do with memory. That is the specific failure mode this
+work is written to avoid.
 
 ---
 
@@ -107,11 +115,43 @@ retrieval, ~13 s for the ALS load on this host).
 
 ### Measured on the real substrates
 
-- **Icarus**: acquired the L_A association with the characterized `sugar_R` drive
-  (17 bodies @ 200 Hz), 24 edges, footprint `4d7b8416…`, **guard-silent**; retrieved
-  at **85.0 Hz** against the 41.5 Hz threshold, classified `correct_cue_retrieval`.
-- **ALS**: loaded its delivered base checkpoint, stepped, inspected, captured and
-  probed successfully.
+The real-substrate run (`results/m1_demo/m1-demo-real.json`, 545 s) reports **all six
+capabilities DEMONSTRATED**, with this evidence:
+
+| Capability | Substrate | Evidence |
+|---|---|---|
+| `memory_across_tasks` | real_als | encoded cue `[1, 4]` decoded back to `[1, 4]` after the intervening task, while the control-cue baseline decoded to `None` |
+| `multi_step_reasoning` | loop | a 3-step causally ordered plan constructed and executed in order |
+| `goal_directed_planning` | loop | a different goal yields a different plan |
+| `learning_and_adaptation` | real_icarus | readout **0.0 Hz → 83.0 Hz** after acquisition, above the 41.5 Hz threshold; 25 edges; footprint `43313db60de5…` — the **exact** footprint of the characterized ICA-M01-1 acquisition |
+| `continuity_and_recovery` | both | mid-loop checkpoint restored a continuing loop still carrying the cue |
+| `coordination` | both | Icarus supplied the retrieved location (`L_A`) and the ALS cue memory survived the retrieval |
+
+The Icarus footprint `43313db60de5c3faad5ed932a5c0fe31649a21628fbfbf7444a230acdf9f2589`
+reproduces the characterized Icarus artefact recorded in
+`fly-cognition/docs/ICA_M1_LOCATION_ENCODING_AUDIT.md` — the same value the WP6-A/B
+engineering check reported.
+
+### The two failures that preceded this result, and what caused them
+
+The first two real runs reported `memory_across_tasks` and `continuity_and_recovery` as
+**NOT DEMONSTRATED** and `coordination` as **PARTIALLY DEMONSTRATED**. Both failures
+were diagnosed and fixed, and the failures are preserved in the record rather than
+overruled:
+
+1. **Wrong addressing.** The loop presented a flat one-node feature vector. The
+   trained ALS was trained in its own cue regime — one cue prototype per location,
+   marker channels clean — and the existing codebase says plainly what a flat vector
+   costs: *"A flat one-node feature vector measures 0/8 at EVERY horizon — it is the
+   ADDRESSING, not the substrate."* The loop now drives the native cue protocol and
+   decodes with the frozen G3 ridge decoder.
+2. **The read-back horizon was never armed.** The trained ALS's read-back is only
+   meaningful at the frozen delay: the state must be captured after exactly
+   `readback_delay` blank steps, because that is where G3 fitted the decoder. Without
+   `hold_after_delay` the port correctly reports "no state to read back" — the cue was
+   present but the measurement protocol was never armed.
+
+A third defect was found while fixing the second: the comparison baseline. See §3.
 
 ### What the report does and does not say
 

@@ -85,27 +85,28 @@ def codebook_row(readback: Dict[str, Any], cell: Sequence[int]) -> Optional[List
 
 
 def ridge_decode(readback: Dict[str, Any], state: Sequence[float]) -> Dict[str, Any]:
-    """Decode a state to a cell with the FROZEN ridge decoder.
+    """Decode a state to a cell with the FROZEN G3 decoder.
 
-    The decoder is the ALS's own (`ridge_decode_cv_multiclass`), fitted and
-    recorded by G3. It is applied here; it is NOT refitted.
+    This uses the ALS's OWN decode path -- `RidgeCellDecoder` in
+    `v51_als.py`, which is the C4 read-back G3 fitted and validated: a ridge
+    regression of the POOLED ALS state onto one-hot location targets, one
+    column per calibration cell, decoded by argmax.
+
+    The decoder is APPLIED here; it is NOT refitted. A hand-rolled decode
+    would be a different decoder, and the G3 selection is bound to this
+    one by its recorded hash.
     """
-    import numpy as np
+    from .v51_als import RidgeCellDecoder
 
     dec = readback.get("decoder") or {}
-    W = np.asarray(dec.get("W"), dtype=np.float64)
-    mu = np.asarray(dec.get("mu"), dtype=np.float64)
-    sd = np.asarray(dec.get("sd"), dtype=np.float64)
-    cells = readback.get("cue_cells") or []
-    if W.size == 0 or mu.size == 0 or sd.size == 0:
+    if not dec.get("W"):
         raise ReadbackUnavailable("the frozen decoder is incomplete")
-    x = np.asarray(state, dtype=np.float64).reshape(1, -1)
-    z = (x - mu.reshape(1, -1)) / sd.reshape(1, -1)
-    scores = (z @ W.T).reshape(-1)
-    best = int(np.argmax(scores))
+    decoder = RidgeCellDecoder.from_dict(dec)
+    out = decoder.predict(list(state))
     return {
-        "cell": list(cells[best]) if best < len(cells) else None,
-        "scores": [float(s) for s in scores],
-        "index": best,
+        "cell": out.get("value"),
+        "margin": out.get("margin"),
+        "class_index": out.get("class_index"),
+        "score": out.get("score"),
         "decoder_sha256": readback.get("decoder_sha256"),
     }

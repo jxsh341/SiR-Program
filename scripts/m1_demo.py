@@ -142,6 +142,7 @@ def run_demo(substrate: str) -> M1Report:
         "als_cell": loop.als_cell,
         "als_addressing": ("native_cue_prototype" if loop.als_cell
                            else "flat_feature_vector"),
+        "als_readback_delay": loop.als_readback_delay(),
         "features": len(FEATURES),
         "demo_seed_base": DEMO_SEED_BASE,
         "note": ("the demonstration seed base is a fixed parameter, NOT an "
