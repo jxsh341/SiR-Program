@@ -21,6 +21,8 @@
 
 **Zero runs raised an error.** The two failures are honest capability failures — the readout *changed* after acquisition but fell short of the frozen 41.5 Hz threshold — not crashes and not measurement failures.
 
+**The whole grid was executed twice, independently, and every configuration reproduced bit-identically** (same readouts, same verdicts). The second execution used the committed code with the decoder-margin and wrong-cue-control improvements, so the improvements changed no verdict — they only added evidence.
+
 **The honest statement of 7/7 is "no failure observed in this grid", not "reliable".** The Wilson lower bound is 0.646. A capability with seven successes has a 95% lower confidence bound on its true success rate of about 65%, so these results bound the failure rate from below but do not establish it to be zero.
 
 ## What the seed axis showed
@@ -71,11 +73,26 @@ The M1 demonstration is now **not** "all six capabilities demonstrated". It is:
 
 That is a materially different claim, and it is the claim the evidence supports. A single successful run would have hidden it.
 
+## The wrong-cue control, measured
+
+With the acquired cue held aside, the other three locations are the wrong-cue controls. Measured on the real substrate in every run of the final grid:
+
+| Acquired cue | Wrong-cue readouts | Any wrong cue above 41.5 Hz? | Any wrong cue with a registered association? |
+|---|---|---|---|
+| L_A | L_B 0.0, L_C 0.0, L_D 0.0 Hz | no | no |
+| L_B | L_A 0.0, L_C 0.0, L_D 0.0 Hz | no | no |
+| L_C | L_A 0.0, L_B 0.0, L_D 0.0 Hz | no | no |
+| L_D | L_A 0.0, L_B 0.0, L_C 0.0 Hz | no | no |
+
+So in these runs the separation was clean: the acquired cue read 5–88 Hz with a registered association, and every unacquired cue read 0.0 Hz with none. **This does not weaken the U1 concern** — the threshold (41.5 Hz) still sits below the measured innate response of an unrelated cue (72–79 Hz), so the registered association remains the thing that distinguishes a retrieval, and the control is what makes that distinction checkable.
+
 ## Two defects found and fixed while building this
 
 **1. The decoder's margin was being dropped.** The frozen G3 ridge decoder reports a **margin** — how decisively the cue was recovered — and a score. The loop discarded both, so the capability report carried the decoded cell and nothing about decode *quality*: a near-tie between two cells and a clean recovery looked identical in the evidence. The margin is now carried through and recorded. Measured across the frozen codebook: **0.98–0.99** (cell [1,4] 0.9916, [3,4] 0.9814, [7,5] 0.9940) — the decodes are decisive, not near-ties. All **14/14** frozen codebook cells decode to themselves.
 
-**2. The wrong-cue control was measured but not recorded.** The Icarus retrieval threshold is 41.5 Hz, and the measured **innate** response of an unrelated cue (U1) is **72–79 Hz — above that threshold**. A readout above threshold is therefore *not* by itself evidence of a retrieved association; what separates them is the registered association. The real adapter's resource sweep presents every ICA-M01-1 location cue in turn, so after acquiring one location the others *are* the wrong-cue controls. Their readouts were measured and then discarded, so the claim "Icarus supplied the right location" was not checkable from the report. They are now recorded — including the case where a wrong cue clears the threshold, because a control is evidence, not a filter.
+**2. The wrong-cue control was not measuring anything.** The Icarus retrieval threshold is 41.5 Hz, and the measured **innate** response of an unrelated cue (U1) is **72–79 Hz — above that threshold**. A readout above threshold is therefore *not* by itself evidence of a retrieved association; what separates them is the registered association. So the other locations have to be measured as wrong-cue controls.
+
+The first implementation read the adapter's `last_retrieval_details`, which is only populated when the RESOURCE symbol is presented — and the ordinary retrieval path does not present it. **The control therefore came back empty in every real run: it was reporting an empty dict as though it were a control.** The control now drives the other location cues itself through the same read-only probe path, and records whether any wrong cue cleared the threshold on readout alone or had a registered association. A control is evidence, not a filter, so a wrong cue that clears the threshold is reported rather than suppressed.
 
 ## Seed-space discipline
 
@@ -98,6 +115,10 @@ No experimental seed was consumed. The harness owns its band, and two configurat
 4. **One seed base per location.** The location axis and the seed axis were not crossed. A location's failure rate is therefore not established — only that it failed at one seed.
 5. **The two failing locations were not re-run at other seeds.** L_C and L_D might succeed at a different seed. That is the obvious next measurement.
 6. **The `learning_and_adaptation` failures are properties of the characterized Icarus configurations, not of the loop** — as the refuted hypotheses above show.
+
+## Determinism
+
+The grid was run twice, in separate processes, and **every configuration reproduced bit-identically**: the same post-acquisition readouts (87, 88, 82, 84, 62, 5, 23 Hz) and the same verdicts, including both failures. The second execution used the committed code with the margin and wrong-cue improvements, so those changes altered no verdict — they only added evidence. The decoder margin was 0.98–0.99 in every run of the final grid.
 
 ## The next measurement
 
