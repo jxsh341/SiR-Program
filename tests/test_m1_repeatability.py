@@ -81,6 +81,18 @@ def test_both_grid_is_the_cross_product():
     assert len({c["seed_base"] for c in configs}) == len(configs)
 
 
+def test_per_run_artefact_names_carry_the_substrate():
+    """A synthetic run and a real run of the SAME configuration must not
+    overwrite each other's artefact. The substrate is part of the filename."""
+    import re
+    src = (ROOT / "scripts" / "m1_repeatability.py").read_text(encoding="utf-8")
+    # every per-run write must interpolate the substrate
+    writes = re.findall(r"OUT_DIR / f\"([^\"]*)\"", src)
+    assert writes, "no per-run artefact writes found"
+    for w in writes:
+        assert "args.substrate" in w, f"artefact name does not carry the substrate: {w}"
+
+
 # ------------------------------------------------------------- aggregation
 def _run(statuses, error=None, readout=None):
     return {"capability_status": statuses, "error": error, "readout_hz": readout}

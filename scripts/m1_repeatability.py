@@ -336,7 +336,7 @@ def main() -> int:
             d["readout_hz"] = readout_hz(report)
             runs.append(d)
             # write each run as it completes, so a partial grid is evidence
-            (OUT_DIR / f"{label.replace('/', '_')}.json").write_text(
+            (OUT_DIR / f"{args.substrate}_{label.replace('/', '_')}.json").write_text(
                 json.dumps(d, indent=1, default=str) + "\n", encoding="utf-8")
             statuses = d["capability_status"]
             n_ok = sum(1 for v in statuses.values() if v == "DEMONSTRATED")
@@ -349,7 +349,7 @@ def main() -> int:
                    "error": f"{type(exc).__name__}: {exc}",
                    "capability_status": {}, "readout_hz": None}
             runs.append(err)
-            (OUT_DIR / f"{label.replace('/', '_')}.json").write_text(
+            (OUT_DIR / f"{args.substrate}_{label.replace('/', '_')}.json").write_text(
                 json.dumps(err, indent=1, default=str) + "\n", encoding="utf-8")
             print(f"      FAILED: {err['error']}", flush=True)
 
