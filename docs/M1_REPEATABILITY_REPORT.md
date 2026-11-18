@@ -151,20 +151,55 @@ No experimental seed was consumed. The harness owns its band, and two configurat
 
 The grid was run twice, in separate processes, and **every configuration reproduced bit-identically**: the same post-acquisition readouts (87, 88, 82, 84, 62, 5, 23 Hz) and the same verdicts, including both failures. The second execution used the committed code with the margin and wrong-cue improvements, so those changes altered no verdict — they only added evidence. The decoder margin was 0.98–0.99 in every run of the final grid.
 
-## The next measurement — IN PROGRESS
+## The next measurement — RESULT
 
-**Repeat L_C and L_D across multiple independent seed bases.** This is the highest-value next step because it distinguishes four different explanations that one seed base per location cannot separate:
+**L_C and L_D were each re-run across 4 independent seed bases** (band 7_500_000+, sharing no initialization with the first grid). The question was whether the failures are specific to one initialization, consistently weak, variable, or an interaction. **They are two different mechanisms, and the measurement separates them.**
 
-| Outcome pattern | Reading |
-|---|---|
-| succeeds at some seeds, fails at others | a **variable** acquisition outcome |
-| fails at every seed | a **consistently weak** mapping |
-| fails at every seed but with rising readouts | a weak mapping plus a seed-dependent component |
-| succeeds at every seed | the original failure was **specific to that initialization** |
+| Location | Seed | Edges formed | Post readout | Crossed 41.5 Hz | Other 5 capabilities |
+|---|---|---|---|---|---|
+| L_C | 7_500_000 | 8 | **5.0 Hz** | no | 5/5 held |
+| L_C | 7_510_000 | 8 | **5.0 Hz** | no | 5/5 held |
+| L_C | 7_520_000 | 8 | **5.0 Hz** | no | 5/5 held |
+| L_C | 7_530_000 | 8 | **5.0 Hz** | no | 5/5 held |
+| L_D | 7_540_000 | 37 | **15.0 Hz** | no | 5/5 held |
+| L_D | 7_550_000 | 37 | **17.0 Hz** | no | 5/5 held |
+| L_D | 7_560_000 | 39 | **23.0 Hz** | no | 5/5 held |
+| L_D | 7_570_000 | 37 | **31.0 Hz** | no | 5/5 held |
 
-**No architecture redesign is needed to answer this.** The harness supports it as a new grid (`--grid weak`), and the five capabilities that already hold across the grid remain as regression criteria: the per-location report states, for each location, whether the other five all held.
+**Per-location rates (Wilson 95%):**
 
-**The `weak` grid uses its own seed band (7_500_000+), sharing no base with the first grid.** This mattered: the seed base was originally a pure function of the configuration index, which put the weak grid's `L_C/seed0` on 7_200_000 — the same initialization the first grid used for `L_A/seed0`. The first version of the grid was killed rather than allowed to run, because a seed base identifies an *initialization*: reusing one across grids means the grids share the underlying draws and are not independent evidence. A test now asserts the bands are disjoint, and a second test asserts that `build_grid("both", 3)` still reproduces the committed evidence's exact seven initializations — so the recorded result stays reproducible.
+| Location | learning_and_adaptation | Other five |
+|---|---|---|
+| L_C | **0/4**, Wilson 95% **[0.000, 0.490]** | 4/4 each, Wilson [0.510, 1.000] |
+| L_D | **0/4**, Wilson 95% **[0.000, 0.490]** | 4/4 each, Wilson [0.510, 1.000] |
+
+### Two distinct mechanisms, not one
+
+**L_C is DETERMINISTIC and weak.** All four independent seed bases produced **exactly 5.0 Hz**, the **same 8 edges**, and the **same footprint** `6d8cc4627ae7…`. The cue body's connectivity into the drive pathway is simply too sparse: the seed cannot change which edges exist, so it cannot change the outcome. This is not a stochastic failure and no seed would fix it.
+
+**L_D is VARIABLE and insufficient.** The edge set varies (37, 37, 39, 37) and the readout varies with it — **15.0 → 17.0 → 23.0 → 31.0 Hz**, a rising trend across the four bases. The highest value reached is **0.75× the threshold**. So L_D's acquisition strength *does* depend on the initialization, and the trend suggests a stronger initialization might reach the threshold — but **not one of the four tested bases did**.
+
+L_D is also the sharper case: it forms **37–39 edges, the same count as L_B**, yet L_B reaches 62 Hz while L_D's best is 31 Hz. The edge **count** is therefore ruled out as the driver for a second time, and the difference must lie in the edge **strength** — the weights those edges carry.
+
+### What this establishes
+
+**The failure is a property of the characterized Icarus mappings, not of the M1 loop and not of any single initialization.** Both weak locations failed at **every** seed base tested, with the other five capabilities holding at **8/8** in every run — so the loop is sound and the limit is specifically the acquisition strength of these two cue-to-drive pathways under the characterized recipe.
+
+**Honest limits.** 0/4 is 0 observed successes, not proof that success is impossible: the Wilson upper bound on the success rate is **0.49**. For L_D in particular, the rising trend means a stronger initialization is plausible and untested. The measurement establishes that the failure is **not seed-luck**, and it characterises the two mechanisms; it does not establish that L_C or L_D can never succeed.
+
+### The next measurement, now specific
+
+For **L_D**, the question is where the rising trend stops: more seed bases at the same recipe, or a recipe change (trial count, drive configuration). For **L_C**, the 8-edge ceiling suggests the **mapping itself** is the limit, and the characterization question belongs to the Icarus mapping work rather than to the M1 loop. Both are Icarus-side questions; the M1 loop needs no change.
+
+### The historical grid, in this light
+
+The first grid's L_C (5.0 Hz) and L_D (23.0 Hz) are consistent with this: L_C's value was not a lucky or unlucky draw, and L_D's 23.0 Hz sits inside the 15–31 Hz range now measured across four bases. The first grid's single-seed reading was not misleading — it was under-sampled, and the multi-seed grid shows what the single value could not.
+
+## The next measurement (superseded by the result above)
+
+**No architecture redesign was needed to answer this**, and none was done. The harness supported it as a new grid (`--grid weak`), and the five capabilities that already held remained as regression criteria: the per-location report states, for each location, whether the other five all held. **They did — 8/8 in every run.**
+
+**The `weak` grid uses its own seed band (7_500_000+), sharing no initialization with the first grid.** This mattered: the seed base was originally a pure function of the configuration index, which put the weak grid's `L_C/seed0` on 7_200_000 — the same initialization the first grid used for `L_A/seed0`. The first version of the grid was **killed** rather than allowed to run, because a seed base identifies an *initialization*: reusing one across grids means the grids share the underlying draws and are not independent evidence. A test now asserts the bands are disjoint, and a second test asserts that `build_grid("both", 3)` still reproduces the committed evidence's exact seven initializations — so the recorded result stays reproducible.
 
 ## Standing safeguards — verified intact
 
