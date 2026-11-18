@@ -203,7 +203,33 @@ and M1 engineering does not resolve it.
 
 ---
 
-## 7. Boundaries observed
+## 7. Test status, including a pre-existing failure
+
+- **M1 loop suite: 20 passed.** The existing M1 suites are unaffected (50 passed,
+  3 skipped across the scaffold, stage-2 integration, location-mapping and
+  real-Icarus tests).
+- **Full SIR program suite: 2 failures, both PRE-EXISTING and unrelated to this
+  work.** `tests/test_m1_stage3_v3_preflight.py::test_preflight_v3_passes_on_frozen_package`
+  and `::test_run_matrix_v3_dispatch_fail_closed` fail because the **v3 freeze
+  manifest pins `src/m1/real_icarus.py`**, and that file carries pre-existing
+  working-tree edits that predate this work (it was already listed as modified
+  before the first commit here). The freeze check correctly reports the mismatch
+  and fails closed — that is the intended behaviour, not a bug.
+
+  **Proof that the failures are pre-existing:** the same two tests, with the same
+  `assert (2 == 0)` signature, fail on a materialised `ec136e1` checkout carrying
+  **only** the pre-existing edits and **none** of the changes in this work. The
+  commits here touch only `src/m1/m1_loop.py`, `m1_capabilities.py`, `m1_doubles.py`,
+  `m1_als_readback.py`, `m1_als_native.py`, `scripts/m1_demo.py`,
+  `tests/test_m1_loop.py` and this document — **none** of which is pinned by the v3
+  freeze.
+
+  These failures are therefore **not repaired here**: the v3 freeze is closed
+  historical evidence, and repairing a freeze mismatch is a separate
+  authorization (a re-freeze with new hashes and a fresh review), not something to
+  absorb into an M1 implementation task.
+
+## 8. Boundaries observed
 
 - **No experimental execution**, no experimental seed space consumed, no freeze, no
   execution authorization.
