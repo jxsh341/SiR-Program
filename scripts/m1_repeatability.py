@@ -89,6 +89,7 @@ SEED_BAND_BY_GRID = {
     "both": 7_200_000,
     "weak": 7_500_000,
     "dose": 7_600_000,
+    "definition": 7_700_000,
 }
 #: The band each grid actually used, recorded in the report so the evidence
 #: states which initializations it covered.
@@ -131,7 +132,7 @@ def seed_base_for(index: int, grid: str = "both") -> int:
 
 def build_real_loop(cue: str, seed_base: int,
                     als_cell: Optional[Sequence[int]] = None,
-                    dose: int = 20) -> M1Loop:
+                    dose: int = 20, definition: str = "single") -> M1Loop:
     """The real ALS + the real Icarus substrate for ONE configuration.
 
     The ALS uses its NATIVE cue addressing -- one cue prototype per location,
@@ -148,8 +149,17 @@ def build_real_loop(cue: str, seed_base: int,
 
     native = build_native_als()
     drive = characterized_drive_bodies()
+    # The CANDIDATE DEFINITION is supplied through the adapter's existing
+    # `cue_populations` hook. The M1 loop only fills a cue population when
+    # the cue is ABSENT from it (m1_loop.py:518), so a pre-seeded
+    # population wins and the GROUP candidate is driven verbatim -- with NO
+    # change to src/m1/, which is among the 94 frozen v5.1 pins.
+    cue_pops: Dict[str, Sequence[int]] = {}
+    if definition == "group":
+        cue_pops[cue] = tuple(GROUP_CANDIDATES[cue])
     am = RealIcarusAssociativeMemory(drive_body_ids=drive, n_trials=dose,
-                                      seed_base=seed_base)
+                                      seed_base=seed_base,
+                                      cue_populations=cue_pops or None)
     if als_cell is None:
         # The location's CANONICAL cell, so the ALS and the Icarus
         # association are two views of the SAME location.
@@ -176,7 +186,7 @@ def build_synthetic_loop(cue: str, seed_base: int) -> M1Loop:
 
 
 def run_one(substrate: str, cue: str, seed_base: int,
-            dose: int = 20) -> M1Report:
+            dose: int = 20, definition: str = "single") -> M1Report:
     """ONE independent run of the six capabilities.
 
     `dose` is the acquisition DOSE -- the number of plasticity trials. The
@@ -187,7 +197,8 @@ def run_one(substrate: str, cue: str, seed_base: int,
     """
     t0 = time.time()
     if substrate == "real":
-        loop = build_real_loop(cue, seed_base, dose=dose)
+        loop = build_real_loop(cue, seed_base, dose=dose,
+                               definition=definition)
     else:
         loop = build_synthetic_loop(cue, seed_base)
     report = M1Report(run_id=loop.run_id, started_at=loop.started_at)
@@ -213,6 +224,9 @@ def run_one(substrate: str, cue: str, seed_base: int,
         "als_readback_delay": loop.als_readback_delay(),
         "seed_base": seed_base,
         "dose_n_trials": dose,
+        "candidate_definition": definition,
+        "driven_cue_body_ids": (list(GROUP_CANDIDATES[cue])
+                                if definition == "group" else None),
         "seed_band": "7_200_000+, disjoint from the Icarus protocol and G2/G3",
         "features": len(FEATURES),
     }
@@ -275,6 +289,21 @@ WEAK_LOCATIONS = ["L_C", "L_D"]
 #: G2 design rather than inventing a third ladder.
 DOSES = (20, 40, 80)
 
+#: The CANDIDATE-DEFINITION factor. The G2 protocol characterises GNG557
+#: (L_C) as a TWO-BODY group [12595, 12901] in the phase-2 screen, while the
+#: location cue and the P1 pair use the SINGLE body [12595]. The read-only
+#: structural probe shows the group drives the SAME strong leg-2 route 10x
+#: harder (coincident_leg1 3 -> 30), so the definition is a candidate
+#: explanation for L_C's failure. These values are taken from the frozen G2
+#: spec (scripts/ica_g2_g3_spec.py CUES) -- they are NOT re-derived here, so
+#: the two protocols stay comparable.
+GROUP_CANDIDATES = {
+    "L_C": (12595, 12901),
+    "L_A": (15957, 16327),
+    "L_B": (14094,),
+    "L_D": (128102,),
+}
+
 
 def build_grid(grid: str, n_seeds: int) -> List[Dict[str, Any]]:
     """The configurations to run.
@@ -308,6 +337,19 @@ def build_grid(grid: str, n_seeds: int) -> List[Dict[str, Any]]:
                 configs.append({"cue": cue, "seed_base": seed_base_for(idx, grid),
                                 "label": f"{cue}/seed{i}"})
                 idx += 1
+    if grid == "definition":
+        # The CANDIDATE-DEFINITION axis crossed with the weak locations:
+        # the single-body definition (the incumbent) vs the GROUP definition
+        # (the phase-2 screen's candidate). This is the discriminating test
+        # for L_C, because the read-only structural probe shows the group
+        # drives the SAME strong route 10x harder.
+        for cue in WEAK_LOCATIONS:
+            for definition in ("single", "group"):
+                for i in range(n_seeds):
+                    configs.append({"cue": cue, "seed_base": seed_base_for(idx, grid),
+                                    "label": f"{cue}/{definition}/seed{i}",
+                                    "definition": definition})
+                    idx += 1
     if grid == "dose":
         # The DOSE axis crossed with the weak locations. The question this
         # grid answers: does MORE ACQUISITION rescue a failing mapping, or
@@ -464,7 +506,7 @@ def main() -> int:
     ap.add_argument("--substrate", choices=("real", "synthetic"), default="synthetic",
                     help="which substrate to run on")
     ap.add_argument("--grid", choices=("seeds", "locations", "both", "weak",
-                                       "dose"),
+                                       "dose", "definition"),
                     default="seeds",
                     help="which configurations to run")
     ap.add_argument("--seeds", type=int, default=3,
@@ -496,7 +538,8 @@ def main() -> int:
         t0 = time.time()
         try:
             report = run_one(args.substrate, cfg["cue"], cfg["seed_base"],
-                             dose=cfg.get("dose", 20))
+                             dose=cfg.get("dose", 20),
+                             definition=cfg.get("definition", "single"))
             d = report.as_dict()
             d["label"] = label
             d["error"] = None
@@ -514,6 +557,7 @@ def main() -> int:
             err = {"label": label, "cue": cfg["cue"],
                    "seed_base": cfg["seed_base"],
                    "dose": cfg.get("dose", 20),
+                   "definition": cfg.get("definition", "single"),
                    "error": f"{type(exc).__name__}: {exc}",
                    "capability_status": {}, "readout_hz": None}
             runs.append(err)

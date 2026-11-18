@@ -27,10 +27,10 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.m1_repeatability import (DOSES, LOCATIONS, SEED_BAND_EXCLUSIONS,
-                                       SEED_BAND_START, SEED_BAND_STEP,
-                                       WEAK_LOCATIONS, aggregate, build_grid,
-                                       seed_base_for)
+from scripts.m1_repeatability import (DOSES, GROUP_CANDIDATES, LOCATIONS,
+                                       SEED_BAND_EXCLUSIONS, SEED_BAND_START,
+                                       SEED_BAND_STEP, WEAK_LOCATIONS,
+                                       aggregate, build_grid, seed_base_for)
 
 
 # --------------------------------------------------------------- seed band
@@ -216,6 +216,60 @@ def test_the_per_dose_breakdown_separates_the_dose_levels():
     per = agg["per_location_dose"]
     assert set(per) == {"L_C/dose20", "L_C/dose40", "L_C/dose80"}
     assert per["L_C/dose80"]["readout_max"] == 5.0
+
+
+def test_the_definition_grid_crosses_the_definition_axis():
+    configs = build_grid("definition", 2)
+    for cue in WEAK_LOCATIONS:
+        defs = {c["definition"] for c in configs if c["cue"] == cue}
+        assert defs == {"single", "group"}, f"{cue} is missing a definition"
+    assert len(configs) == len(WEAK_LOCATIONS) * 2 * 2
+
+
+def test_the_group_candidates_match_the_frozen_G2_spec():
+    """The group definitions are taken from the frozen G2 spec
+    (scripts/ica_g2_g3_spec.py CUES), not re-derived here, so the two
+    protocols stay comparable."""
+    import json
+    from pathlib import Path
+    spec_path = (Path(r"C:\Users\user\fly-cognition")
+                 / "scripts" / "ica_g2_g3_spec.py")
+    src = spec_path.read_text(encoding="utf-8")
+    for cue, bodies in GROUP_CANDIDATES.items():
+        # The spec's CUES block maps each cue to
+        # {"name": ..., "single": (...), "group": (...)}. Match the line that
+        # actually CARRIES the tuple, not any line naming the cue -- the
+        # spec also lists the cue in MANDATORY_CELLS and elsewhere.
+        want = str(tuple(bodies))
+        line = next((ln for ln in src.splitlines()
+                     if f'"{cue}"' in ln and '"group": ' in ln
+                     and want in ln), None)
+        assert line is not None, (
+            f"{cue} group {want} is not the frozen G2 spec's group definition")
+
+
+def test_the_group_candidate_for_L_C_is_the_two_body_GNG557_group():
+    """The whole candidate-definition hypothesis rests on L_C's group
+    being the phase-2 screen's 2-body candidate [12595, 12901]."""
+    assert GROUP_CANDIDATES["L_C"] == (12595, 12901)
+
+
+def test_the_definition_grid_shares_no_seed_base_with_the_weak_grid():
+    d = {c["seed_base"] for c in build_grid("definition", 3)}
+    w = {c["seed_base"] for c in build_grid("weak", 3)}
+    assert not (d & w)
+
+
+def test_the_definition_is_driven_through_the_EXISTING_cue_populations_hook():
+    """src/m1/real_icarus.py and src/m1/location_mapping.py are among the
+    94 FROZEN v5.1 pins, so the group candidate must be driven through the
+    adapter's existing hook rather than by editing the implementation."""
+    import inspect
+    from scripts.m1_repeatability import build_real_loop
+    src = inspect.getsource(build_real_loop)
+    assert "cue_populations" in src, (
+        "the group candidate must use the adapter's cue_populations hook")
+    assert "GROUP_CANDIDATES" in src
 
 
 # ------------------------------------------------------------- aggregation
