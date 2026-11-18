@@ -243,11 +243,14 @@ parameter, so the loop, the threshold and every decision are untouched.
 
 **L_C — the readout rises strictly monotonically with the dose, on an UNCHANGED footprint:**
 
-| Dose | Readout | Edges | Footprint |
-|---|---|---|---|
-| 20 | **5.0, 5.0 Hz** | 8 | `6d8cc4627ae7` |
-| 40 | **22.0 Hz** | 8 | `6d8cc4627ae7` |
-| 80 | **36.0 Hz** | 8 | `6d8cc4627ae7` |
+| Dose | Readout | Edges | Footprint | vs threshold |
+|---|---|---|---|---|
+| 20 | **5.0, 5.0 Hz** | 8 | `6d8cc4627ae7` | 0.12× |
+| 40 | **21.0, 22.0 Hz** | 8 | `6d8cc4627ae7` | 0.53× |
+| 80 | **36.0, 37.0 Hz** | 8 | `6d8cc4627ae7` | 0.89× |
+
+Means: **d20 = 5.0, d40 = 21.5, d80 = 36.5 Hz** — strictly monotonic, and the two
+seeds agree at every dose to within 1 Hz.
 
 **The same 8 edges and the same association id at every dose, with the readout rising
 5 → 22 → 36 Hz.** This is the plasticity constraint made visible: the edge *set* is
@@ -258,17 +261,18 @@ the existing edges are potentiated. At dose 80 it reaches **0.87× the threshold
 
 **L_D — the response rises then falls, and the footprint itself changes:**
 
-| Dose | Readout | Edges | Footprints |
-|---|---|---|---|
-| 20 | 25.0, 33.0 Hz | 37 | `c5dde7d31020` |
-| 40 | 34.0, 39.0 Hz | 36, 37 | `379dbe38aa3d`, `c5dde7d31020` |
-| 80 | 32.0 Hz | 38 | `3e956349bd4b` |
+| Dose | Readout | Edges | Footprints | vs threshold |
+|---|---|---|---|---|
+| 20 | 25.0, 33.0 Hz | 37 | `c5dde7d31020` | 0.80× |
+| 40 | 34.0, 39.0 Hz | 36, 37 | `379dbe38aa3d`, `c5dde7d31020` | 0.94× |
+| 80 | 20.0, 32.0 Hz | 38 | `3e956349bd4b` | 0.77× |
 
-L_D's readout rises (29.0 → 36.5 Hz mean) then **falls** at dose 80 (32.0 Hz), and its
-edge set **varies across doses and seeds** — three distinct footprints. So L_D is
-neither a clean dose function nor a fixed mapping: its acquired edge set is
-**seed- and dose-dependent**, and its best observed value reached **0.94× the
-threshold** (39.0 Hz).
+L_D's readout rises (means **29.0 → 36.5 Hz**) then **falls** at dose 80 (mean
+**26.0 Hz**), and its edge set **varies across doses and seeds** — three distinct
+footprints, with the dose-80 pair sharing `3e956349bd4b` while agreeing by only 12 Hz
+(20.0 vs 32.0). So L_D is neither a clean dose function nor a fixed mapping: its
+acquired edge set is **seed- and dose-dependent**, and its best observed value reached
+**0.94× the threshold** (39.0 Hz).
 
 ### 3. What this establishes
 
@@ -290,10 +294,30 @@ reasons*:
 capability is the limiting one, and the integration architecture was not touched.
 
 **Honest limits.** The ladder does not show either location crossing 41.5 Hz: the
-best values are 0.87× (L_C) and 0.94× (L_D) of the threshold. So the result is
+best values are 0.89× (L_C) and 0.94× (L_D) of the threshold. So the result is
 **"more acquisition substantially improves the readout for both"**, not **"more
 acquisition rescues them"**. Both were still failing at the highest dose tested, and
 L_D's non-monotonicity means the dose axis alone will not characterise it.
+
+### 4. The candidate-definition test — the discriminating measurement for L_C
+
+The read-only probe predicted that L_C's **group** candidate (`GNG557` = 12595 +
+12901) drives the same strong route 10× harder. Driven at the incumbent dose 20:
+
+| L_C definition | Readout | Edges | Footprint | Driven bodies |
+|---|---|---|---|---|
+| **single** (incumbent) | **6.0 Hz** | 8 | `6d8cc4627ae7` | `[12595]` |
+| **group** (phase-2 candidate) | **16.0 Hz** | 8 | `6d8cc4627ae7` | `[12595, 12901]` |
+
+**The group candidate nearly triples the readout (6 → 16 Hz) on the same 8-edge
+footprint**, exactly as the structural probe predicted from `coincident_leg1` 3 → 30.
+The group definition is therefore **load-bearing** for L_C: the single-body
+definition under-drives a route that exists.
+
+This also **rules out a structural ceiling** for L_C a second way. If the 8-edge
+mapping imposed a hard ceiling, no change of cue definition could raise the readout
+past 5 Hz — and the group candidate raises it to 16 Hz on the identical footprint.
+The limit is how strongly those edges are driven, not which edges exist.
 
 ## The next measurement (superseded by the result above)
 
