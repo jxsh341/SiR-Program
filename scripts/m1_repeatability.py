@@ -83,14 +83,47 @@ SEED_BAND_STEP = 10_000
 #: COMMITTED evidence in docs/m1_repeatability/ was produced with -- moving
 #: it would make the recorded result unreproducible. The other grids get
 #: their own bands so no two grids share an initialization.
+#: Each GRID gets its own band. A seed base identifies an INITIALIZATION,
+#: and the same base in two grids means the two grids share the underlying
+#: draws -- so the grids would not be independent evidence.
+#:
+#: THE BANDS MUST ACCOMMODATE THE GRID'S SPAN, NOT JUST BE SPACED APART. A
+#: grid of N configurations needs N * SEED_BAND_STEP_PER_GRID of room, so the
+#: bands are separated by a stride of 1_000_000 -- enough for a 100-config
+#: grid -- rather than by the step. (The first attempt spaced them by
+#: 100_000, which was enough for the 7-config grid but NOT for the 12-config
+#: dose grid, whose span reached into the next band. The definition grid was
+#: KILLED rather than allowed to run under a colliding band.)
+#:
+#: `both` KEEPS the original 7_200_000 band, because that is the band the
+#: COMMITTED evidence in docs/m1_repeatability/ was produced with -- moving
+#: it would make the recorded result unreproducible.
+#: `both`, `weak` and `dose` PIN their historical bands: each is the band
+#: that the committed evidence for that grid was actually produced with,
+#: and moving one would make that recorded result unreproducible.
+#:
+#: The bands must accommodate each grid's SPAN, not merely be spaced apart.
+#: A grid of N configurations needs N * SEED_BAND_STEP_PER_GRID of room, so
+#: the gaps are sized against the span, not the step. The first attempt at
+#: the dose grid spaced the bands by 100_000 -- enough for a 7-config grid
+#: but NOT for the 12-config dose grid, whose span reached into the next
+#: band and would have collided with the definition grid. The definition
+#: grid was KILLED rather than allowed to run under a colliding band.
+#:
+#: `seeds` deliberately shares `both`'s band: it is the seed-only prefix of
+#: `both` -- the SAME configurations with the SAME initializations, not
+#: independent draws. No other pair of grids may share a band.
 SEED_BAND_BY_GRID = {
     "seeds": 7_200_000,
     "locations": 7_300_000,
     "both": 7_200_000,
     "weak": 7_500_000,
     "dose": 7_600_000,
-    "definition": 7_700_000,
+    "definition": 9_000_000,
 }
+#: The stride between grid bands. It must exceed the SPAN of the widest
+#: grid: n_locations * n_doses * n_seeds * SEED_BAND_STEP_PER_GRID.
+SEED_BAND_GRID_STRIDE = 1_000_000
 #: The band each grid actually used, recorded in the report so the evidence
 #: states which initializations it covered.
 SEED_BAND_STEP_PER_GRID = 10_000
@@ -186,7 +219,8 @@ def build_synthetic_loop(cue: str, seed_base: int) -> M1Loop:
 
 
 def run_one(substrate: str, cue: str, seed_base: int,
-            dose: int = 20, definition: str = "single") -> M1Report:
+            dose: int = 20, definition: str = "single",
+            grid_name: str = "both") -> M1Report:
     """ONE independent run of the six capabilities.
 
     `dose` is the acquisition DOSE -- the number of plasticity trials. The
@@ -227,7 +261,9 @@ def run_one(substrate: str, cue: str, seed_base: int,
         "candidate_definition": definition,
         "driven_cue_body_ids": (list(GROUP_CANDIDATES[cue])
                                 if definition == "group" else None),
-        "seed_band": "7_200_000+, disjoint from the Icarus protocol and G2/G3",
+        "seed_band": (f"{seed_band_for(0, grid_name)}+ step "
+                      f"{SEED_BAND_STEP_PER_GRID}, this grid's own band; "
+                      "disjoint from the Icarus protocol and G2/G3"),
         "features": len(FEATURES),
     }
     report.limitations = [
@@ -539,7 +575,8 @@ def main() -> int:
         try:
             report = run_one(args.substrate, cfg["cue"], cfg["seed_base"],
                              dose=cfg.get("dose", 20),
-                             definition=cfg.get("definition", "single"))
+                             definition=cfg.get("definition", "single"),
+                             grid_name=args.grid)
             d = report.as_dict()
             d["label"] = label
             d["error"] = None

@@ -254,6 +254,43 @@ def test_the_group_candidate_for_L_C_is_the_two_body_GNG557_group():
     assert GROUP_CANDIDATES["L_C"] == (12595, 12901)
 
 
+def test_the_grid_bands_are_disjoint_over_EACH_GRID_S_SPAN():
+    """The bands must accommodate each grid's SPAN, not merely be spaced
+    apart. Spacing them by the step was enough for a 7-config grid and NOT
+    enough for a 12-config one -- the first attempt at the dose grid
+    collided with the next band. This test would have caught it."""
+    from scripts.m1_repeatability import (SEED_BAND_BY_GRID,
+                                           SEED_BAND_GRID_STRIDE,
+                                           SEED_BAND_STEP_PER_GRID)
+    spans = {}
+    for grid in SEED_BAND_BY_GRID:
+        for n_seeds in (1, 2, 3, 4):
+            bases = [c["seed_base"] for c in build_grid(grid, n_seeds)]
+            if bases:
+                spans[(grid, n_seeds)] = (min(bases), max(bases))
+    for (g1, n1), (lo1, hi1) in spans.items():
+        for (g2, n2), (lo2, hi2) in spans.items():
+            if g1 == g2 or g1 == "both" and g2 == "seeds" or g1 == "seeds" and g2 == "both":
+                continue
+            assert not (lo1 <= hi2 and lo2 <= hi1), (
+                f"grid {g1}(n={n1}) span [{lo1},{hi1}] overlaps "
+                f"{g2}(n={n2}) span [{lo2},{hi2}]")
+
+
+def test_the_grid_band_stride_exceeds_the_widest_grid_span():
+    from scripts.m1_repeatability import (SEED_BAND_BY_GRID,
+                                           SEED_BAND_GRID_STRIDE,
+                                           SEED_BAND_STEP_PER_GRID)
+    widest = 0
+    for grid in SEED_BAND_BY_GRID:
+        for n_seeds in (1, 2, 3, 4):
+            n = len(build_grid(grid, n_seeds))
+            widest = max(widest, n)
+    assert widest * SEED_BAND_STEP_PER_GRID < SEED_BAND_GRID_STRIDE, (
+        f"the widest grid spans {widest * SEED_BAND_STEP_PER_GRID}, which "
+        f"does not fit inside the {SEED_BAND_GRID_STRIDE} band stride")
+
+
 def test_the_definition_grid_shares_no_seed_base_with_the_weak_grid():
     d = {c["seed_base"] for c in build_grid("definition", 3)}
     w = {c["seed_base"] for c in build_grid("weak", 3)}
