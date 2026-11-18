@@ -309,6 +309,69 @@ def test_the_definition_is_driven_through_the_EXISTING_cue_populations_hook():
     assert "GROUP_CANDIDATES" in src
 
 
+def test_every_name_used_by_run_one_actually_EXISTS():
+    """A typo in an evidence-block name (e.g. `seed_band_for` for
+    `seed_base_for`) fires ONLY at run time, inside the try/except that
+    records a config's failure -- so the config is silently recorded as an
+    execution error rather than a capability result.
+
+    The check is narrow on purpose: it resolves the names that `run_one`
+    reads at MODULE level, and asserts each exists in the module. Names
+    bound by a parameter, a local assignment, a comprehension target or a
+    function-local import are excluded -- those are legitimate.
+    """
+    import ast
+    import builtins
+    import inspect
+    import scripts.m1_repeatability as m
+
+    tree = ast.parse(inspect.getsource(m))
+    fn = next(n for n in tree.body
+              if isinstance(n, ast.FunctionDef) and n.name == "run_one")
+
+    local = {a.arg for a in fn.args.args}
+    for sub in ast.walk(fn):
+        if isinstance(sub, ast.Name) and isinstance(sub.ctx, ast.Store):
+            local.add(sub.id)
+        elif isinstance(sub, (ast.Import, ast.ImportFrom)):
+            for alias in sub.names:
+                local.add((alias.asname or alias.name).split(".")[0])
+        elif isinstance(sub, ast.comprehension):
+            for n in ast.walk(sub.target):
+                if isinstance(n, ast.Name):
+                    local.add(n.id)
+
+    module_names = set(dir(m)) | set(dir(builtins))
+    for sub in tree.body:
+        if isinstance(sub, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            module_names.add(sub.name)
+        elif isinstance(sub, ast.Name) and isinstance(sub.ctx, ast.Store):
+            module_names.add(sub.id)
+        elif isinstance(sub, (ast.Import, ast.ImportFrom)):
+            for alias in sub.names:
+                module_names.add((alias.asname or alias.name).split(".")[0])
+
+    missing = sorted({sub.id for sub in ast.walk(fn)
+                       if (isinstance(sub, ast.Name)
+                           and isinstance(sub.ctx, ast.Load)
+                           and sub.id not in local
+                           and sub.id not in module_names)})
+    assert not missing, (
+        "run_one references undefined module-level names: "
+        + ", ".join(missing)
+        + " -- a typo there fires only at RUN time, inside the except "
+          "that records a config as an execution error")
+
+
+def test_run_one_records_the_GRID_s_own_seed_band():
+    """A run must record the band its own grid used, not a hardcoded one."""
+    import inspect
+    from scripts.m1_repeatability import run_one
+    src = inspect.getsource(run_one)
+    assert "grid_name" in src
+    assert "seed_base_for" in src
+
+
 # ------------------------------------------------------------- aggregation
 def _run(statuses, error=None, readout=None):
     return {"capability_status": statuses, "error": error, "readout_hz": readout}

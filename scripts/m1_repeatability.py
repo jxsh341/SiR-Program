@@ -261,7 +261,7 @@ def run_one(substrate: str, cue: str, seed_base: int,
         "candidate_definition": definition,
         "driven_cue_body_ids": (list(GROUP_CANDIDATES[cue])
                                 if definition == "group" else None),
-        "seed_band": (f"{seed_band_for(0, grid_name)}+ step "
+        "seed_band": (f"{seed_base_for(0, grid_name)}+ step "
                       f"{SEED_BAND_STEP_PER_GRID}, this grid's own band; "
                       "disjoint from the Icarus protocol and G2/G3"),
         "features": len(FEATURES),
