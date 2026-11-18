@@ -25,6 +25,14 @@
 
 **The honest statement of 7/7 is "no failure observed in this grid", not "reliable".** The Wilson lower bound is 0.646. A capability with seven successes has a 95% lower confidence bound on its true success rate of about 65%, so these results bound the failure rate from below but do not establish it to be zero.
 
+### Three distinctions that must not be collapsed
+
+1. **Deterministic reproducibility.** All seven configurations reproduced bit-identically across two independent grid executions. That is strong evidence that the harness and the implementation behave consistently and that a configuration is a stable, re-runnable thing.
+2. **Cross-location generalization.** Learning does not generalize across the characterized mappings. L_C and L_D are genuine **capability failures**, not execution errors — the acquisition formed a footprint and the readout moved, but neither cleared the threshold.
+3. **Statistical generalization.** The 7/7 and 5/7 Wilson intervals describe the **observed configuration outcomes**. Seven *heterogeneous* configurations are not seven interchangeable samples from a common population: the four locations are different characterized mappings with different cue populations and different connectivity. In particular, **one seed base per L_C and L_D cannot establish their per-location failure rates** — it says only that they failed at that seed. The aggregate therefore reports a per-location breakdown alongside the pooled figure, and the pooled figure carries an explicit caveat.
+
+The distinction between edge **count** and edge **strength** narrows the explanation without claiming a universal mechanism: L_B and L_D form the same number of edges (37) and differ by 39 Hz, so the count is not the driver.
+
 ## What the seed axis showed
 
 Three independent seed bases of the same configuration (L_A), all with 25 edges:
@@ -90,6 +98,29 @@ So in these runs the separation was clean: the acquired cue read 5–88 Hz with 
 
 **1. The decoder's margin was being dropped.** The frozen G3 ridge decoder reports a **margin** — how decisively the cue was recovered — and a score. The loop discarded both, so the capability report carried the decoded cell and nothing about decode *quality*: a near-tie between two cells and a clean recovery looked identical in the evidence. The margin is now carried through and recorded. Measured across the frozen codebook: **0.98–0.99** (cell [1,4] 0.9916, [3,4] 0.9814, [7,5] 0.9940) — the decodes are decisive, not near-ties. All **14/14** frozen codebook cells decode to themselves.
 
+> **This is the SAME margin the standing safeguard governs**, and the change is
+> consistent with it. Requirement **R2** (*"margin scope — not a universal confidence
+> measure"*) and the V5.1 findings record both state that the decoder's margin is an
+> *available signal, not a validated universal confidence measure*, and that:
+>
+> > *"Until such a policy exists, the margin is recorded-and-ignored by design, and
+> > that is the correct state. The margin must not be wired into the decision path as
+> > an interim measure — that would convert an unvalidated proxy into an operative
+> > one without the evidence to support it."*
+>
+> **Recording is what the safeguard requires; consulting would be what it forbids.**
+> The margin is now recorded in every read-back entry, and it reaches **no comparison
+> and no boolean decision** anywhere in the M1 capability path — enforced by an
+> AST-level test, so a future change cannot quietly turn it into a gate. The memory
+> verdict is decided by the **decoded cell** and the **control-cue baseline** only.
+> The standing safeguard verifier still reports **PASS on all 94 pins**, with
+> `execution_authorized == false` and 13 authorization records none added; the M1
+> loop does not touch `src/integration/` at all.
+>
+> The margin's high values (0.98–0.99) are therefore reported as **what was observed**
+> and are explicitly **not** a trust signal, a confidence measure, or evidence that the
+> margin generalizes beyond the conditions measured.
+
 **2. The wrong-cue control was not measuring anything.** The Icarus retrieval threshold is 41.5 Hz, and the measured **innate** response of an unrelated cue (U1) is **72–79 Hz — above that threshold**. A readout above threshold is therefore *not* by itself evidence of a retrieved association; what separates them is the registered association. So the other locations have to be measured as wrong-cue controls.
 
 The first implementation read the adapter's `last_retrieval_details`, which is only populated when the RESOURCE symbol is presented — and the ordinary retrieval path does not present it. **The control therefore came back empty in every real run: it was reporting an empty dict as though it were a control.** The control now drives the other location cues itself through the same read-only probe path, and records whether any wrong cue cleared the threshold on readout alone or had a registered association. A control is evidence, not a filter, so a wrong cue that clears the threshold is reported rather than suppressed.
@@ -120,15 +151,44 @@ No experimental seed was consumed. The harness owns its band, and two configurat
 
 The grid was run twice, in separate processes, and **every configuration reproduced bit-identically**: the same post-acquisition readouts (87, 88, 82, 84, 62, 5, 23 Hz) and the same verdicts, including both failures. The second execution used the committed code with the margin and wrong-cue improvements, so those changes altered no verdict — they only added evidence. The decoder margin was 0.98–0.99 in every run of the final grid.
 
-## The next measurement
+## The next measurement — IN PROGRESS
 
-The obvious next step is the one this grid points at: **re-run L_C and L_D at multiple seed bases**, and cross the seed axis with the location axis. That converts "failed at one seed" into a failure *rate* per location, and it directly tests whether the L_C/L_D weakness is a seed-luck artefact or a robust property of those characterized mappings. The harness supports it as-is (`--grid locations` with a wider seed band, or a new cross-product grid); no code change is needed.
+**Repeat L_C and L_D across multiple independent seed bases.** This is the highest-value next step because it distinguishes four different explanations that one seed base per location cannot separate:
+
+| Outcome pattern | Reading |
+|---|---|
+| succeeds at some seeds, fails at others | a **variable** acquisition outcome |
+| fails at every seed | a **consistently weak** mapping |
+| fails at every seed but with rising readouts | a weak mapping plus a seed-dependent component |
+| succeeds at every seed | the original failure was **specific to that initialization** |
+
+**No architecture redesign is needed to answer this.** The harness supports it as a new grid (`--grid weak`), and the five capabilities that already hold across the grid remain as regression criteria: the per-location report states, for each location, whether the other five all held.
+
+**The `weak` grid uses its own seed band (7_500_000+), sharing no base with the first grid.** This mattered: the seed base was originally a pure function of the configuration index, which put the weak grid's `L_C/seed0` on 7_200_000 — the same initialization the first grid used for `L_A/seed0`. The first version of the grid was killed rather than allowed to run, because a seed base identifies an *initialization*: reusing one across grids means the grids share the underlying draws and are not independent evidence. A test now asserts the bands are disjoint, and a second test asserts that `build_grid("both", 3)` still reproduces the committed evidence's exact seven initializations — so the recorded result stays reproducible.
+
+## Standing safeguards — verified intact
+
+The M1 work touches **none** of the safeguarded layer. `src/integration/` is unchanged since the pre-M1 commit, and `scripts/verify_safeguard_consistency.py` reports:
+
+- **94/94 pins intact**
+- **`execution_authorized == false`**
+- **13 authorization records, none added**
+- **R2 margin scope** consistent across all three artefacts (closure document, findings record, skill)
+- **RESULT: PASS** — all safeguards intact and consistent
 
 ## Reproduction
 
 ```
 cd "SIR program"
 python scripts/m1_repeatability.py --substrate real --grid both --seeds 3
+python scripts/m1_repeatability.py --substrate real --grid weak --seeds 4
 ```
 
 Each configuration's JSON is written as it completes, so a partial grid is still usable evidence.
+
+| Grid | Configurations | Seed band |
+|---|---|---|
+| `seeds` | N independent seed bases of L_A | 7_200_000+ |
+| `locations` | the four characterized locations, one seed base each | 7_300_000+ |
+| `both` | seeds + locations (the grid that produced the committed evidence) | 7_200_000+ |
+| `weak` | N independent seed bases of EACH of L_C and L_D | 7_500_000+ |
