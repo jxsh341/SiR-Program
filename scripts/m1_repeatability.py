@@ -88,6 +88,7 @@ SEED_BAND_BY_GRID = {
     "locations": 7_300_000,
     "both": 7_200_000,
     "weak": 7_500_000,
+    "dose": 7_600_000,
 }
 #: The band each grid actually used, recorded in the report so the evidence
 #: states which initializations it covered.
@@ -129,7 +130,8 @@ def seed_base_for(index: int, grid: str = "both") -> int:
 
 
 def build_real_loop(cue: str, seed_base: int,
-                    als_cell: Optional[Sequence[int]] = None) -> M1Loop:
+                    als_cell: Optional[Sequence[int]] = None,
+                    dose: int = 20) -> M1Loop:
     """The real ALS + the real Icarus substrate for ONE configuration.
 
     The ALS uses its NATIVE cue addressing -- one cue prototype per location,
@@ -146,7 +148,7 @@ def build_real_loop(cue: str, seed_base: int,
 
     native = build_native_als()
     drive = characterized_drive_bodies()
-    am = RealIcarusAssociativeMemory(drive_body_ids=drive, n_trials=20,
+    am = RealIcarusAssociativeMemory(drive_body_ids=drive, n_trials=dose,
                                       seed_base=seed_base)
     if als_cell is None:
         # The location's CANONICAL cell, so the ALS and the Icarus
@@ -173,11 +175,19 @@ def build_synthetic_loop(cue: str, seed_base: int) -> M1Loop:
     )
 
 
-def run_one(substrate: str, cue: str, seed_base: int) -> M1Report:
-    """ONE independent run of the six capabilities."""
+def run_one(substrate: str, cue: str, seed_base: int,
+            dose: int = 20) -> M1Report:
+    """ONE independent run of the six capabilities.
+
+    `dose` is the acquisition DOSE -- the number of plasticity trials. The
+    incumbent dose is 20; the G2 protocol's dose factor is (20, 40, 80). The
+    dose is threaded into the EXISTING `acquire_location(n_trials=...)`
+    parameter, so this changes the MEASUREMENT, not the implementation: the
+    loop, the threshold and every decision are untouched.
+    """
     t0 = time.time()
     if substrate == "real":
-        loop = build_real_loop(cue, seed_base)
+        loop = build_real_loop(cue, seed_base, dose=dose)
     else:
         loop = build_synthetic_loop(cue, seed_base)
     report = M1Report(run_id=loop.run_id, started_at=loop.started_at)
@@ -185,9 +195,9 @@ def run_one(substrate: str, cue: str, seed_base: int) -> M1Report:
     report.add(verify_memory_across_tasks(loop, FEATURES))
     for result in verify_planning(loop, GOAL, PLAN_STEPS):
         report.add(result)
-    report.add(verify_learning(loop, cue, n_trials=20, seed_base=seed_base))
+    report.add(verify_learning(loop, cue, n_trials=dose, seed_base=seed_base))
     report.add(verify_recovery(loop, FEATURES))
-    report.add(verify_coordination(loop, FEATURES, cue, n_trials=20,
+    report.add(verify_coordination(loop, FEATURES, cue, n_trials=dose,
                                    seed_base=seed_base))
 
     report.timeline = [{"index": s.index, "kind": s.kind, "detail": s.detail}
@@ -202,6 +212,7 @@ def run_one(substrate: str, cue: str, seed_base: int) -> M1Report:
                            else "flat_feature_vector"),
         "als_readback_delay": loop.als_readback_delay(),
         "seed_base": seed_base,
+        "dose_n_trials": dose,
         "seed_band": "7_200_000+, disjoint from the Icarus protocol and G2/G3",
         "features": len(FEATURES),
     }
@@ -258,6 +269,12 @@ def readout_hz(report: M1Report) -> Optional[float]:
 #: answers, and one seed base per location cannot distinguish them.
 WEAK_LOCATIONS = ["L_C", "L_D"]
 
+#: The acquisition DOSE (number of plasticity trials). 20 is the incumbent
+#: dose -- every M1 measurement so far used it -- and 40 and 80 are the
+#: G2 protocol's dose levels, so this grid is directly comparable with the
+#: G2 design rather than inventing a third ladder.
+DOSES = (20, 40, 80)
+
 
 def build_grid(grid: str, n_seeds: int) -> List[Dict[str, Any]]:
     """The configurations to run.
@@ -291,6 +308,21 @@ def build_grid(grid: str, n_seeds: int) -> List[Dict[str, Any]]:
                 configs.append({"cue": cue, "seed_base": seed_base_for(idx, grid),
                                 "label": f"{cue}/seed{i}"})
                 idx += 1
+    if grid == "dose":
+        # The DOSE axis crossed with the weak locations. The question this
+        # grid answers: does MORE ACQUISITION rescue a failing mapping, or
+        # does the failure saturate? Plasticity cannot create edges, so a
+        # larger dose can only STRENGTHEN existing ones -- if the failure is
+        # a structural ceiling, more dose will not help and the readout will
+        # plateau; if the failure is insufficient acquisition, the readout
+        # will rise with the dose.
+        for cue in WEAK_LOCATIONS:
+            for dose in DOSES:
+                for i in range(n_seeds):
+                    configs.append({"cue": cue, "seed_base": seed_base_for(idx, grid),
+                                    "label": f"{cue}/dose{dose}/seed{i}",
+                                    "dose": dose})
+                    idx += 1
     return configs
 
 
@@ -349,6 +381,42 @@ def aggregate(runs: List[Dict[str, Any]]) -> Dict[str, Any]:
         hz = r.get("readout_hz")
         if hz is not None:
             loc["readouts_hz"].append(hz)
+    # PER-DOSE breakdown. The dose question is "does MORE acquisition
+    # rescue this mapping, or does it saturate?", so the readout at each
+    # dose must be visible separately -- a single pooled range would hide
+    # exactly the trend the grid was built to find.
+    per_location_dose: Dict[str, Dict[str, Any]] = {}
+    for r in runs:
+        cue = r.get("cue") or (r.get("substrate_evidence") or {}).get("cue")
+        dose = (r.get("dose")
+                or (r.get("substrate_evidence") or {}).get("dose_n_trials")
+                or 20)
+        if cue is None:
+            continue
+        key = f"{cue}/dose{dose}"
+        d = per_location_dose.setdefault(key, {"cue": cue, "dose": dose,
+                                                "runs": 0, "demonstrated": {},
+                                                "readouts_hz": []})
+        d["runs"] += 1
+        for name, status in r.get("capability_status", {}).items():
+            c = d["demonstrated"].setdefault(name, 0)
+            d["demonstrated"][name] = c + (1 if status == "DEMONSTRATED" else 0)
+        hz = r.get("readout_hz")
+        if hz is not None:
+            d["readouts_hz"].append(hz)
+    for d in per_location_dose.values():
+        for name, k in d["demonstrated"].items():
+            n = d["runs"]
+            d.setdefault("rates", {})[name] = {
+                "demonstrated": k, "exercised": n,
+                "success_rate": (k / n) if n else None,
+                "wilson_95": wilson(k, n),
+            }
+        d["readout_min"] = min(d["readouts_hz"]) if d["readouts_hz"] else None
+        d["readout_max"] = max(d["readouts_hz"]) if d["readouts_hz"] else None
+        d["readout_mean"] = (sum(d["readouts_hz"]) / len(d["readouts_hz"])
+                             if d["readouts_hz"] else None)
+
     for cue, loc in per_location.items():
         for name, k in loc["demonstrated"].items():
             n = loc["runs"]
@@ -366,6 +434,7 @@ def aggregate(runs: List[Dict[str, Any]]) -> Dict[str, Any]:
     return {
         "per_capability": caps,
         "per_location": per_location,
+        "per_location_dose": per_location_dose,
         "pooled_rate_caveat": (
             "The pooled per-capability rate is over HETEROGENEOUS configurations: "
             "the four locations are different characterized mappings with "
@@ -394,12 +463,17 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--substrate", choices=("real", "synthetic"), default="synthetic",
                     help="which substrate to run on")
-    ap.add_argument("--grid", choices=("seeds", "locations", "both", "weak"),
+    ap.add_argument("--grid", choices=("seeds", "locations", "both", "weak",
+                                       "dose"),
                     default="seeds",
                     help="which configurations to run")
     ap.add_argument("--seeds", type=int, default=3,
                     help="how many independent seed bases (for the seeds axis)")
     ap.add_argument("--out", default=None, help="output JSON path")
+    ap.add_argument("--only", default=None,
+                    help="run only the configs whose label contains this "
+                         "substring (used to parallelize independent "
+                         "configurations across processes)")
     args = ap.parse_args()
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -415,11 +489,14 @@ def main() -> int:
     runs: List[Dict[str, Any]] = []
     for i, cfg in enumerate(configs):
         label = cfg["label"]
+        if args.only and args.only not in label:
+            continue
         print(f"[{i+1}/{len(configs)}] {label} "
               f"(cue={cfg['cue']} seed_base={cfg['seed_base']}) ...", flush=True)
         t0 = time.time()
         try:
-            report = run_one(args.substrate, cfg["cue"], cfg["seed_base"])
+            report = run_one(args.substrate, cfg["cue"], cfg["seed_base"],
+                             dose=cfg.get("dose", 20))
             d = report.as_dict()
             d["label"] = label
             d["error"] = None
@@ -436,6 +513,7 @@ def main() -> int:
         except Exception as exc:
             err = {"label": label, "cue": cfg["cue"],
                    "seed_base": cfg["seed_base"],
+                   "dose": cfg.get("dose", 20),
                    "error": f"{type(exc).__name__}: {exc}",
                    "capability_status": {}, "readout_hz": None}
             runs.append(err)
@@ -494,6 +572,20 @@ def main() -> int:
             hz = loc.get("readouts_hz") or []
             hzs = (f"{min(hz):.1f}-{max(hz):.1f}" if hz else "n/a")
             print(f"    {cue:<6} n={loc['runs']}  readout {hzs:<12} Hz  "
+                  f"learning: {learning['demonstrated']}/{learning['exercised']} "
+                  f"demonstrated  | other 5 all held: {other_ok}")
+    if agg.get("per_location_dose"):
+        print()
+        print("  PER-LOCATION x DOSE (does MORE acquisition rescue, or saturate?)")
+        for key, d in sorted(agg["per_location_dose"].items()):
+            learning = d.get("rates", {}).get("learning_and_adaptation")
+            other_ok = all(
+                v["demonstrated"] == v["exercised"]
+                for k, v in d.get("rates", {}).items()
+                if k != "learning_and_adaptation")
+            hz = d.get("readouts_hz") or []
+            hzs = (f"{min(hz):.1f}-{max(hz):.1f}" if hz else "n/a")
+            print(f"    {key:<18} n={d['runs']}  readout {hzs:<12} Hz  "
                   f"learning: {learning['demonstrated']}/{learning['exercised']} "
                   f"demonstrated  | other 5 all held: {other_ok}")
     if agg["n_failed_runs"]:

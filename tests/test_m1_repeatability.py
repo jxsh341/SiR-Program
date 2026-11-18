@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.m1_repeatability import (LOCATIONS, SEED_BAND_EXCLUSIONS,
+from scripts.m1_repeatability import (DOSES, LOCATIONS, SEED_BAND_EXCLUSIONS,
                                        SEED_BAND_START, SEED_BAND_STEP,
                                        WEAK_LOCATIONS, aggregate, build_grid,
                                        seed_base_for)
@@ -163,6 +163,59 @@ def test_weak_grid_seed_bases_do_not_collide_with_the_first_grid():
     first = {(c["cue"], c["seed_base"]) for c in build_grid("both", 3)}
     for c in build_grid("weak", 4):
         assert (c["cue"], c["seed_base"]) not in first, c
+
+
+def test_the_dose_grid_crosses_the_dose_axis_with_the_weak_locations():
+    """The dose grid must vary the DOSE, not just the seed. More
+    acquisition is the one lever that can distinguish 'insufficient
+    acquisition' from 'saturating acquisition'."""
+    configs = build_grid("dose", 2)
+    assert len(configs) == len(WEAK_LOCATIONS) * len(DOSES) * 2
+    for cue in WEAK_LOCATIONS:
+        doses = {c["dose"] for c in configs if c["cue"] == cue}
+        assert doses == set(DOSES), f"{cue} is missing a dose level"
+    # the incumbent dose must be present, so the ladder is anchored
+    assert 20 in DOSES
+
+
+def test_the_dose_grid_gives_every_configuration_its_own_seed_base():
+    bases = [c["seed_base"] for c in build_grid("dose", 3)]
+    assert len(set(bases)) == len(bases), "the dose grid reuses a seed base"
+
+
+def test_the_dose_grid_shares_no_seed_base_with_the_weak_grid():
+    dose_bases = {c["seed_base"] for c in build_grid("dose", 3)}
+    weak_bases = {c["seed_base"] for c in build_grid("weak", 3)}
+    assert not (dose_bases & weak_bases)
+
+
+def test_the_dose_ladder_uses_the_G2_protocols_dose_levels():
+    """The ladder must be comparable with the frozen G2 design, not a
+    third invented set of levels."""
+    assert DOSES == (20, 40, 80)
+
+
+def test_the_dose_is_recorded_in_the_substrate_evidence():
+    """A dose measurement whose dose is not recorded cannot be read as a
+    dose measurement."""
+    import inspect
+    from scripts.m1_repeatability import run_one
+    src = inspect.getsource(run_one)
+    assert "dose" in src
+    assert "n_trials=dose" in src, "the dose must reach the acquisition"
+
+
+def test_the_per_dose_breakdown_separates_the_dose_levels():
+    runs = []
+    for dose, hz in ((20, 5.0), (40, 5.0), (80, 5.0)):
+        r = _run({"a": "NOT DEMONSTRATED"}, readout=hz)
+        r["cue"] = "L_C"
+        r["dose"] = dose
+        runs.append(r)
+    agg = aggregate(runs)
+    per = agg["per_location_dose"]
+    assert set(per) == {"L_C/dose20", "L_C/dose40", "L_C/dose80"}
+    assert per["L_C/dose80"]["readout_max"] == 5.0
 
 
 # ------------------------------------------------------------- aggregation
