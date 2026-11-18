@@ -29,7 +29,8 @@ if str(ROOT) not in sys.path:
 
 from scripts.m1_repeatability import (LOCATIONS, SEED_BAND_EXCLUSIONS,
                                        SEED_BAND_START, SEED_BAND_STEP,
-                                       aggregate, build_grid, seed_base_for)
+                                       WEAK_LOCATIONS, aggregate, build_grid,
+                                       seed_base_for)
 
 
 # --------------------------------------------------------------- seed band
@@ -93,6 +94,77 @@ def test_per_run_artefact_names_carry_the_substrate():
         assert "args.substrate" in w, f"artefact name does not carry the substrate: {w}"
 
 
+def test_weak_grid_crosses_the_seed_axis_with_the_location_axis():
+    """The weak grid must run N INDEPENDENT seed bases of EACH weak
+    location. One seed base per location cannot establish a per-location
+    failure rate -- it only says "failed at this seed"."""
+    configs = build_grid("weak", 4)
+    assert len(configs) == 4 * len(WEAK_LOCATIONS)
+    for cue in WEAK_LOCATIONS:
+        seeds = [c["seed_base"] for c in configs if c["cue"] == cue]
+        assert len(seeds) == 4
+        assert len(set(seeds)) == 4, f"{cue} reuses a seed base"
+
+
+def test_weak_grid_covers_exactly_the_two_locations_that_failed():
+    assert WEAK_LOCATIONS == ["L_C", "L_D"]
+    configs = build_grid("weak", 2)
+    assert {c["cue"] for c in configs} == {"L_C", "L_D"}
+
+
+def test_no_two_grids_share_a_seed_base():
+    """A seed base identifies an INITIALIZATION. If two grids reuse one for
+    a DIFFERENT configuration, they share the underlying draws and are not
+    independent evidence.
+
+    The `seeds` and `both` grids deliberately share a band: `both` KEEPS the
+    original band so the committed evidence stays reproducible, and `seeds`
+    is the seed-only prefix of `both` -- the same configurations with the
+    same initializations, not independent draws. What must not happen is a
+    grid reusing a base for a DIFFERENT (location, index) configuration.
+    """
+    # (a) WITHIN a grid, no two configurations share a base
+    for g in ("seeds", "locations", "both", "weak"):
+        bases = [c["seed_base"] for c in build_grid(g, 4)]
+        assert len(set(bases)) == len(bases), f"{g} reuses a base internally"
+
+    # (b) the WEAK grid shares NO base with the first grid: it is new
+    #     evidence about the weak locations, not a replay
+    weak_bases = {c["seed_base"] for c in build_grid("weak", 4)}
+    first_bases = {c["seed_base"] for c in build_grid("both", 3)}
+    assert not (weak_bases & first_bases), (
+        "the weak grid reuses a seed base from the first grid, so the two "
+        "grids are not independent evidence")
+
+    # (c) the 'both' grid reproduces the COMMITTED evidence's bases
+    committed = [("L_A", "seed0", 7_200_000), ("L_A", "seed1", 7_210_000),
+                 ("L_A", "seed2", 7_220_000), ("L_A", "loc", 7_230_000),
+                 ("L_B", "loc", 7_240_000), ("L_C", "loc", 7_250_000),
+                 ("L_D", "loc", 7_260_000)]
+    got = [(c["cue"], c["label"].split("/")[-1], c["seed_base"])
+           for c in build_grid("both", 3)]
+    assert got == committed, (
+        "the 'both' grid no longer reproduces the committed evidence's "
+        f"initializations: {got}")
+
+
+def test_the_seed_base_is_a_pure_function_of_grid_and_index():
+    for g in ("seeds", "locations", "both", "weak"):
+        a = build_grid(g, 4)
+        b = build_grid(g, 4)
+        assert [x["seed_base"] for x in a] == [x["seed_base"] for x in b]
+    assert seed_base_for(0, "both") != seed_base_for(0, "weak")
+
+
+def test_weak_grid_seed_bases_do_not_collide_with_the_first_grid():
+    """The first grid used L_A/seed0..2 and L_A/loc, L_B/loc, L_C/loc,
+    L_D/loc. The weak grid must not reuse those seed bases for the same
+    location, or the 'independent' runs would not be independent."""
+    first = {(c["cue"], c["seed_base"]) for c in build_grid("both", 3)}
+    for c in build_grid("weak", 4):
+        assert (c["cue"], c["seed_base"]) not in first, c
+
+
 # ------------------------------------------------------------- aggregation
 def _run(statuses, error=None, readout=None):
     return {"capability_status": statuses, "error": error, "readout_hz": readout}
@@ -153,6 +225,31 @@ def test_readout_summary_reports_the_min_and_max():
     assert agg["readout_hz"]["n"] == 2
     assert agg["readout_hz"]["min"] == 80.0
     assert agg["readout_hz"]["max"] == 83.0
+
+
+def test_the_per_location_breakdown_separates_the_locations():
+    """Seven HETEROGENEOUS configurations are not seven interchangeable
+    samples. The pooled rate must not hide the per-location structure."""
+    runs = [
+        _run({"a": "DEMONSTRATED"}, readout=84.0),
+        _run({"a": "DEMONSTRATED"}, readout=62.0),
+        _run({"a": "NOT DEMONSTRATED"}, readout=5.0),
+    ]
+    for r, cue in zip(runs, ["L_A", "L_B", "L_C"]):
+        r["cue"] = cue
+    agg = aggregate(runs)
+    per = agg["per_location"]
+    assert set(per) == {"L_A", "L_B", "L_C"}
+    assert per["L_A"]["rates"]["a"]["demonstrated"] == 1
+    assert per["L_C"]["rates"]["a"]["demonstrated"] == 0
+    assert per["L_C"]["readout_min"] == 5.0
+    assert "not interchangeable samples" in agg["pooled_rate_caveat"]
+
+
+def test_the_pooled_rate_carries_the_heterogeneity_caveat():
+    agg = aggregate([_run({"a": "DEMONSTRATED"}, readout=80.0)])
+    assert "pooled_rate_caveat" in agg
+    assert "PER-LOCATION" in agg["pooled_rate_caveat"]
 
 
 def test_aggregate_handles_an_empty_grid_without_dividing_by_zero():

@@ -318,6 +318,36 @@ def test_the_wrong_cue_control_is_recorded_not_hidden():
     assert out["above_threshold"] == {"L_C": 74.0}, out
 
 
+def test_the_decoder_margin_is_DIAGNOSTIC_NOT_A_DECISION_SIGNAL():
+    """The margin must remain DIAGNOSTIC. It may be recorded as evidence;
+    it must never gate a verdict.
+
+    The existing trust-policy safeguard still applies: a high-margin decode
+    is not automatically a trusted one. If the margin ever reached a
+    comparison, a near-tie decode could be promoted to a pass -- or a
+    low-margin correct decode demoted -- and the capability report would
+    silently be gated on a quantity that was never frozen as a criterion.
+    """
+    import ast
+    from pathlib import Path as _P
+
+    for rel in ("src/m1/m1_capabilities.py", "src/m1/m1_loop.py"):
+        tree = ast.parse((_P(__file__).resolve().parents[1] / rel).read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            # any COMPARISON involving a margin-ish name is a decision
+            if isinstance(node, ast.Compare):
+                src = ast.dump(node)
+                assert "margin" not in src.lower(), (
+                    f"{rel}:{node.lineno} -- the decoder margin reaches a "
+                    "comparison, so it has become a decision signal")
+            # and any boolean operator combining a margin with something else
+            if isinstance(node, ast.BoolOp):
+                src = ast.dump(node)
+                assert "margin" not in src.lower(), (
+                    f"{rel}:{node.lineno} -- the decoder margin reaches a "
+                    "boolean decision")
+
+
 def test_the_decoder_margin_is_surfaced_not_dropped():
     """The decoder reports a MARGIN -- how decisively the cue was recovered.
     The loop must not drop it: without it the capability report loses the

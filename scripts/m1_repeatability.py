@@ -74,6 +74,24 @@ FEATURES = [0.1] * 16
 # ---------------------------------------------------------------------------
 SEED_BAND_START = 7_200_000
 SEED_BAND_STEP = 10_000
+#: Each GRID gets its own band. A seed base identifies an INITIALIZATION,
+#: and the same base in two grids means the two grids share the underlying
+#: draws -- so the grids would not be independent evidence. The bands are
+#: spaced by SEED_BAND_STEP * 100 so they cannot overlap even as the grids
+#: grow.
+#: `both` KEEPS the original 7_200_000 band, because that is the band the
+#: COMMITTED evidence in docs/m1_repeatability/ was produced with -- moving
+#: it would make the recorded result unreproducible. The other grids get
+#: their own bands so no two grids share an initialization.
+SEED_BAND_BY_GRID = {
+    "seeds": 7_200_000,
+    "locations": 7_300_000,
+    "both": 7_200_000,
+    "weak": 7_500_000,
+}
+#: The band each grid actually used, recorded in the report so the evidence
+#: states which initializations it covered.
+SEED_BAND_STEP_PER_GRID = 10_000
 #: The seed bases this harness must never use, recorded so the disjointness
 #: claim is checkable rather than asserted.
 SEED_BAND_EXCLUSIONS = {
@@ -100,9 +118,14 @@ PLAN_STEPS = [
 LOCATIONS = ["L_A", "L_B", "L_C", "L_D"]
 
 
-def seed_base_for(index: int) -> int:
-    """The seed base for configuration `index` -- a pure function of the index."""
-    return SEED_BAND_START + index * SEED_BAND_STEP
+def seed_base_for(index: int, grid: str = "both") -> int:
+    """The seed base for configuration `index` in `grid`.
+
+    A pure function of (grid, index): the same configuration in the same grid
+    always gets the same base, and no two grids share a base.
+    """
+    start = SEED_BAND_BY_GRID.get(grid, SEED_BAND_START)
+    return start + index * SEED_BAND_STEP_PER_GRID
 
 
 def build_real_loop(cue: str, seed_base: int,
@@ -227,25 +250,47 @@ def readout_hz(report: M1Report) -> Optional[float]:
     return None
 
 
+#: The locations whose learning capability FAILED to reach the retrieval
+#: threshold in the first grid. The next measurement is to find out WHY:
+#: is the failure specific to one initialization, is the mapping consistently
+#: weak, is the outcome variable, or is there an interaction between the
+#: initialization and the substrate's strength? Those are four different
+#: answers, and one seed base per location cannot distinguish them.
+WEAK_LOCATIONS = ["L_C", "L_D"]
+
+
 def build_grid(grid: str, n_seeds: int) -> List[Dict[str, Any]]:
     """The configurations to run.
 
     `seeds`   -- N independent runs of L_A, differing only in seed base.
     `locations` -- the four characterized locations, one seed base each.
     `both`    -- the cross product.
+    `weak`    -- N independent seed bases of EACH WEAK location (L_C, L_D).
+                 This is the cross product of the seed axis with the location
+                 axis for the two locations that failed, which is what turns
+                 "failed at one seed" into a per-location failure RATE.
     """
     configs: List[Dict[str, Any]] = []
     idx = 0
     if grid in ("seeds", "both"):
         for i in range(n_seeds):
-            configs.append({"cue": "L_A", "seed_base": seed_base_for(idx),
+            configs.append({"cue": "L_A", "seed_base": seed_base_for(idx, grid),
                             "label": f"L_A/seed{i}"})
             idx += 1
     if grid in ("locations", "both"):
         for cue in LOCATIONS:
-            configs.append({"cue": cue, "seed_base": seed_base_for(idx),
+            configs.append({"cue": cue, "seed_base": seed_base_for(idx, grid),
                             "label": f"{cue}/loc"})
             idx += 1
+    if grid == "weak":
+        # The seed axis CROSSED with the location axis, for the two weak
+        # locations. Each (location, seed) pair gets its own seed base, so
+        # no two configurations share one.
+        for cue in WEAK_LOCATIONS:
+            for i in range(n_seeds):
+                configs.append({"cue": cue, "seed_base": seed_base_for(idx, grid),
+                                "label": f"{cue}/seed{i}"})
+                idx += 1
     return configs
 
 
@@ -283,9 +328,51 @@ def aggregate(runs: List[Dict[str, Any]]) -> Dict[str, Any]:
         c["wilson_95"] = wilson(k, n)
         c["all_demonstrated"] = (n > 0 and k == n)
 
+    # PER-LOCATION breakdown. Seven heterogeneous configurations are NOT
+    # seven interchangeable samples from a common population: L_A and L_C
+    # are different characterized mappings with different cue populations
+    # and different connectivity. A pooled success rate across them would
+    # hide exactly the structure the grid was built to find, so the
+    # per-location rate is reported separately and the pooled rate is
+    # labelled as pooled.
+    per_location: Dict[str, Dict[str, Any]] = {}
+    for r in runs:
+        cue = r.get("cue") or (r.get("substrate_evidence") or {}).get("cue")
+        if cue is None:
+            continue
+        loc = per_location.setdefault(cue, {"runs": 0, "demonstrated": {},
+                                            "readouts_hz": []})
+        loc["runs"] += 1
+        for name, status in r.get("capability_status", {}).items():
+            d = loc["demonstrated"].setdefault(name, 0)
+            loc["demonstrated"][name] = d + (1 if status == "DEMONSTRATED" else 0)
+        hz = r.get("readout_hz")
+        if hz is not None:
+            loc["readouts_hz"].append(hz)
+    for cue, loc in per_location.items():
+        for name, k in loc["demonstrated"].items():
+            n = loc["runs"]
+            loc.setdefault("rates", {})[name] = {
+                "demonstrated": k, "exercised": n,
+                "success_rate": (k / n) if n else None,
+                "wilson_95": wilson(k, n),
+            }
+        loc["readout_min"] = min(loc["readouts_hz"]) if loc["readouts_hz"] else None
+        loc["readout_max"] = max(loc["readouts_hz"]) if loc["readouts_hz"] else None
+        loc["readout_mean"] = (sum(loc["readouts_hz"]) / len(loc["readouts_hz"])
+                               if loc["readouts_hz"] else None)
+
     readouts = [r["readout_hz"] for r in runs if r.get("readout_hz") is not None]
     return {
         "per_capability": caps,
+        "per_location": per_location,
+        "pooled_rate_caveat": (
+            "The pooled per-capability rate is over HETEROGENEOUS configurations: "
+            "the four locations are different characterized mappings with "
+            "different cue populations and different connectivity, so they are "
+            "not interchangeable samples from a common population. The pooled "
+            "figure bounds the overall failure rate; the PER-LOCATION rates "
+            "are what describe any one mapping."),
         "n_runs": len(runs),
         "n_failed_runs": sum(1 for r in runs if r.get("error")),
         "readout_hz": {
@@ -307,7 +394,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--substrate", choices=("real", "synthetic"), default="synthetic",
                     help="which substrate to run on")
-    ap.add_argument("--grid", choices=("seeds", "locations", "both"), default="seeds",
+    ap.add_argument("--grid", choices=("seeds", "locations", "both", "weak"),
+                    default="seeds",
                     help="which configurations to run")
     ap.add_argument("--seeds", type=int, default=3,
                     help="how many independent seed bases (for the seeds axis)")
@@ -318,8 +406,10 @@ def main() -> int:
     configs = build_grid(args.grid, args.seeds)
     print(f"M1 REPEATABILITY -- substrate={args.substrate} grid={args.grid} "
           f"n_configs={len(configs)}")
-    print(f"  seed band: {SEED_BAND_START}+ step {SEED_BAND_STEP} "
-          f"(disjoint from {SEED_BAND_EXCLUSIONS})")
+    band = SEED_BAND_BY_GRID.get(args.grid, SEED_BAND_START)
+    print(f"  seed band: {band}+ step {SEED_BAND_STEP_PER_GRID} "
+          f"(this grid's own band; disjoint from {SEED_BAND_EXCLUSIONS} "
+          f"and from every other grid's band)")
     print()
 
     runs: List[Dict[str, Any]] = []
@@ -358,8 +448,9 @@ def main() -> int:
         "harness": "m1_repeatability",
         "substrate": args.substrate,
         "grid": args.grid,
-        "seed_band_start": SEED_BAND_START,
-        "seed_band_step": SEED_BAND_STEP,
+        "seed_band_start": band,
+        "seed_band_step": SEED_BAND_STEP_PER_GRID,
+        "seed_band_by_grid": SEED_BAND_BY_GRID,
         "seed_band_exclusions": SEED_BAND_EXCLUSIONS,
         "locations": LOCATIONS,
         "aggregate": agg,
@@ -390,6 +481,21 @@ def main() -> int:
               f"demonstrated   Wilson 95% [{lo:.3f}, {hi:.3f}]"
               if lo is not None else
               f"  {name:<26} {c['demonstrated']}/{c['exercised']} demonstrated")
+    if agg.get("per_location"):
+        print()
+        print("  PER-LOCATION BREAKDOWN (the pooled rate above is over")
+        print("  heterogeneous configurations -- see the caveat):")
+        for cue, loc in sorted(agg["per_location"].items()):
+            rates = loc.get("rates", {})
+            learning = rates.get("learning_and_adaptation")
+            other_ok = all(
+                v["demonstrated"] == v["exercised"]
+                for k, v in rates.items() if k != "learning_and_adaptation")
+            hz = loc.get("readouts_hz") or []
+            hzs = (f"{min(hz):.1f}-{max(hz):.1f}" if hz else "n/a")
+            print(f"    {cue:<6} n={loc['runs']}  readout {hzs:<12} Hz  "
+                  f"learning: {learning['demonstrated']}/{learning['exercised']} "
+                  f"demonstrated  | other 5 all held: {other_ok}")
     if agg["n_failed_runs"]:
         print(f"\n  {agg['n_failed_runs']} run(s) raised an error.")
     print(f"\n  report written: {out_path}")
