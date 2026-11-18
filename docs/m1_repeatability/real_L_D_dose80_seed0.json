@@ -1,0 +1,283 @@
+{
+ "run_id": "m1-repeat-L_D-s7700000",
+ "started_at": "2026-11-18T17:30:25",
+ "elapsed_s": 8809.448,
+ "capabilities": [
+  {
+   "capability": "memory_across_tasks",
+   "status": "DEMONSTRATED",
+   "substrate": "real_als",
+   "detail": "the encoded cue is still decodable after an intervening task, and names the cell it was given rather than what a control-cue baseline names",
+   "evidence": {
+    "encode_changed_state": null,
+    "addressing": "native_ridge_decoder",
+    "decoded_cell": [
+     1,
+     5
+    ],
+    "matched_decoded_cell": null,
+    "decoder_margin": 0.9921370986358885,
+    "decoder_score": 0.9243417849059288,
+    "control_cell": [
+     1,
+     4
+    ],
+    "given_cell": [
+     1,
+     5
+    ],
+    "decoded_probe": null,
+    "matched_als_probe": null,
+    "distance_from_matched_als": 1.0,
+    "matched_steps": 8,
+    "intervening_task_ran": true
+   }
+  },
+  {
+   "capability": "multi_step_reasoning",
+   "status": "DEMONSTRATED",
+   "substrate": "loop",
+   "detail": "a 3-step causally ordered plan was constructed and executed in order",
+   "evidence": {
+    "n_steps": 3,
+    "causally_linked": true,
+    "executed_steps": 3,
+    "executed_in_order": true,
+    "goal": "deliver_the_resource"
+   }
+  },
+  {
+   "capability": "goal_directed_planning",
+   "status": "DEMONSTRATED",
+   "substrate": "loop",
+   "detail": "a different goal yields a different plan, so the plan is derived from the objective rather than replayed from a fixed script",
+   "evidence": {
+    "goal": "deliver_the_resource",
+    "plan_step_ids": [
+     "s1",
+     "s2",
+     "s3"
+    ],
+    "alternate_goal": "deliver_the_resource_alt",
+    "alternate_plan_differs": true
+   }
+  },
+  {
+   "capability": "learning_and_adaptation",
+   "status": "PARTIALLY DEMONSTRATED",
+   "substrate": "real_icarus",
+   "detail": "the readout changed (0.0 -> 32.0 Hz) but did not cross the 41.5 Hz threshold",
+   "evidence": {
+    "cue": "L_D",
+    "pre_readout_hz": 0.0,
+    "post_readout_hz": 32.0,
+    "threshold_hz": 41.5,
+    "changed": true,
+    "crossed_threshold": false,
+    "association_id": "assoc_3e956349bd4b",
+    "footprint_sha256": "3e956349bd4b7d352c066ac26a81b268f8f9fb22d2b0871a6aacd8760c92814e",
+    "n_edges": 38
+   }
+  },
+  {
+   "capability": "continuity_and_recovery",
+   "status": "DEMONSTRATED",
+   "substrate": "both",
+   "detail": "a mid-loop checkpoint restored a continuing loop that still carried the encoded cue",
+   "evidence": {
+    "checkpoint_digest": "f3797f651bd4ea4adb09f7b87e5c9821df50651f5007a8cbc4f923a34752db1f",
+    "steps_at_checkpoint": 10,
+    "steps_after_recovery": 15,
+    "continued_not_restarted": true,
+    "distance_from_fresh_after_disturbance": 1.0,
+    "distance_from_fresh_after_recovery": 1.0
+   }
+  },
+  {
+   "capability": "coordination",
+   "status": "DEMONSTRATED",
+   "substrate": "both",
+   "detail": "Icarus supplied the retrieved location and the ALS cue memory survived the retrieval, so the two memories did not overwrite each other",
+   "evidence": {
+    "cue": "L_D",
+    "icarus_association_id": "assoc_3e956349bd4b",
+    "icarus_association_ids": [
+     "assoc_3e956349bd4b",
+     "assoc_4f53cda18c2b"
+    ],
+    "icarus_value": "L_D",
+    "icarus_supplied_value": true,
+    "als_distance_before_icarus": 1.0,
+    "als_distance_after_icarus": 1.0,
+    "als_memory_preserved": true,
+    "memories_are_separate": true,
+    "wrong_cue_controls": {
+     "readouts_hz": {
+      "L_A": 0.0,
+      "L_B": 0.0,
+      "L_C": 0.0
+     },
+     "all_below_threshold": true,
+     "note": "the Icarus threshold (41.5 Hz) is below the measured INNATE response of an unrelated cue (U1: 72-79 Hz), so the registered association -- not the readout alone -- is what distinguishes a retrieval",
+     "above_threshold": {},
+     "wrong_cue_associations": {
+      "L_A": [],
+      "L_B": [],
+      "L_C": []
+     },
+     "no_wrong_cue_association_registered": true
+    },
+    "wrong_cue_readouts_hz": {
+     "L_A": 0.0,
+     "L_B": 0.0,
+     "L_C": 0.0
+    },
+    "wrong_cue_all_below_threshold": true
+   }
+  }
+ ],
+ "capability_status": {
+  "memory_across_tasks": "DEMONSTRATED",
+  "multi_step_reasoning": "DEMONSTRATED",
+  "goal_directed_planning": "DEMONSTRATED",
+  "learning_and_adaptation": "PARTIALLY DEMONSTRATED",
+  "continuity_and_recovery": "DEMONSTRATED",
+  "coordination": "DEMONSTRATED"
+ },
+ "timeline": [
+  {
+   "index": 0,
+   "kind": "encode",
+   "detail": "ALS native encode of cell [1, 5]"
+  },
+  {
+   "index": 1,
+   "kind": "task",
+   "detail": "intervening task 'intervening'"
+  },
+  {
+   "index": 2,
+   "kind": "decode",
+   "detail": "ALS native decode"
+  },
+  {
+   "index": 3,
+   "kind": "plan",
+   "detail": "plan for 'deliver_the_resource' (3 steps)"
+  },
+  {
+   "index": 4,
+   "kind": "act",
+   "detail": "act 'recall_resource_location'"
+  },
+  {
+   "index": 5,
+   "kind": "act",
+   "detail": "act 'navigate_to_resource'"
+  },
+  {
+   "index": 6,
+   "kind": "act",
+   "detail": "act 'deliver_resource'"
+  },
+  {
+   "index": 7,
+   "kind": "plan",
+   "detail": "plan for 'deliver_the_resource_alt' (2 steps)"
+  },
+  {
+   "index": 8,
+   "kind": "plan",
+   "detail": "plan for 'deliver_the_resource' (3 steps)"
+  },
+  {
+   "index": 9,
+   "kind": "acquire",
+   "detail": "Icarus acquire_location 'L_D'"
+  },
+  {
+   "index": 10,
+   "kind": "checkpoint",
+   "detail": "captured loop checkpoint"
+  },
+  {
+   "index": 11,
+   "kind": "task",
+   "detail": "intervening task 'post_checkpoint_distraction'"
+  },
+  {
+   "index": 12,
+   "kind": "decode",
+   "detail": "ALS native decode"
+  },
+  {
+   "index": 13,
+   "kind": "recover",
+   "detail": "restored from checkpoint"
+  },
+  {
+   "index": 14,
+   "kind": "decode",
+   "detail": "ALS native decode"
+  },
+  {
+   "index": 15,
+   "kind": "encode",
+   "detail": "ALS native encode of cell [1, 5]"
+  },
+  {
+   "index": 16,
+   "kind": "task",
+   "detail": "intervening task 'coord_intervening'"
+  },
+  {
+   "index": 17,
+   "kind": "acquire",
+   "detail": "Icarus acquire_location 'L_D'"
+  },
+  {
+   "index": 18,
+   "kind": "decode",
+   "detail": "ALS native decode"
+  },
+  {
+   "index": 19,
+   "kind": "retrieve",
+   "detail": "Icarus retrieve_location 'L_D'"
+  },
+  {
+   "index": 20,
+   "kind": "decode",
+   "detail": "ALS native decode"
+  }
+ ],
+ "substrate_evidence": {
+  "substrate_labels": {
+   "als": "real_als",
+   "icarus": "real_icarus"
+  },
+  "trajectory_digest": "723342235675d609825fd0c8dc1fc204d938c6cb57ad1942960400850bbe7b80",
+  "n_steps": 21,
+  "cue": "L_D",
+  "als_cell": [
+   1,
+   5
+  ],
+  "als_addressing": "native_cue_prototype",
+  "als_readback_delay": 6,
+  "seed_base": 7700000,
+  "dose_n_trials": 80,
+  "seed_band": "7_200_000+, disjoint from the Icarus protocol and G2/G3",
+  "features": 16
+ },
+ "limitations": [
+  "This is a DEMONSTRATION, not a preregistered experiment: no acceptance criteria were frozen in advance and no experimental seed space was consumed. It cannot support a Level 2 claim.",
+  "Each capability is verified on ONE run of ONE configuration within this harness. A DEMONSTRATION that a capability CAN hold is not evidence that it holds reliably; this harness measures the failure rate across the configurations it runs and no more.",
+  "The Icarus arm uses the characterized ICA-M1-1 configurations only (GNG521/GNG491/GNG557/GNG610 cue, sugar_R drive, single MN9_L readout). Location identity is carried by cue/association identity, never by the readout, and the acquisition evidence behind it is n=1 exploratory pending the reviewed n=8 protocol. The G2/G3 VAL population question is open.",
+  "The ALS arm uses the ALS's own delivered trained checkpoint under the G3 codebook addressing. It measures what that checkpoint can carry under that addressing, not that the ALS can carry an arbitrary code.",
+  "The two memories are kept separate by construction: the ALS cue memory and the Icarus association are distinct stores and the coordinator never merges them. Coordination is therefore shown as non-interference plus joint contribution, not as a shared state."
+ ],
+ "label": "L_D/dose80/seed0",
+ "error": null,
+ "readout_hz": 32.0
+}

@@ -195,6 +195,106 @@ For **L_D**, the question is where the rising trend stops: more seed bases at th
 
 The first grid's L_C (5.0 Hz) and L_D (23.0 Hz) are consistent with this: L_C's value was not a lucky or unlucky draw, and L_D's 23.0 Hz sits inside the 15–31 Hz range now measured across four bases. The first grid's single-seed reading was not misleading — it was under-sampled, and the multi-seed grid shows what the single value could not.
 
+## THE ICARUS-SIDE INVESTIGATION: dose and candidate definition
+
+The two weak locations raise one precise question: **are they limited by their
+connectome-derived mappings, or can their acquisition dynamics be improved?**
+
+The substrate's plasticity rule makes the question well posed:
+
+> `fly/plasticity.py`: *"plasticity cannot create edges (no structural growth in Phase 2),
+> it can only modify existing synapse weights, matching the connectome's fixed anatomy."*
+
+So a larger dose can only **strengthen existing edges**. If the failure is a
+**structural ceiling**, more dose will not help and the readout will plateau; if it is
+**insufficient acquisition**, the readout will rise with the dose. The **41.5 Hz
+threshold was not changed** — lowering it would change the success criterion rather
+than demonstrate improved learning.
+
+### 1. The read-only structural probe (no acquisition, no substrate, no seeds)
+
+Computed from the frozen `run-007` snapshot with the repo's **own** validated
+`route_structure` (`scripts/ica_g3_predictor.py`) — a reimplementation with the wrong
+MN9 id produced a false "no route anywhere" result, so the repo's function was used
+instead.
+
+| Cue | leg2_max | strong leg-2 routes | coincident_leg1 | leg1_surplus | Outcome |
+|---|---|---|---|---|---|
+| L_A | 96 | 1 | 3.00 | −8.00 | **83 Hz — acquired** |
+| L_B | **0** | **0** | 0.00 | 0.00 | **62 Hz — acquired** |
+| L_C | 92 | 1 | 3.00 | −8.00 | 5 Hz — failed |
+| L_D | **0** | **0** | 0.00 | 0.00 | 15–31 Hz — failed |
+
+**This REFUTES the simple structural hypothesis.** L_B acquires at 62 Hz with **no**
+strong leg-2 route, while L_C fails at 5 Hz **with** one. Route *presence* does not
+discriminate acquisition, and "no route to the readout" is ruled out for L_C.
+
+The one structural difference the probe does find is in the **candidate definition**:
+L_C's **group** candidate (`GNG557` = 12595 + 12901) drives the **same** strong route
+**10× harder** — `coincident_leg1` 3 → 30, `leg1_surplus` −8 → **+19** — crossing the
+11-count single-kick firing reference from below to above. The single-body definition
+under-drives a route that exists.
+
+### 2. The dose ladder — the decisive measurement
+
+The `dose` grid crosses the dose axis (20, 40, 80 — the **G2 protocol's own levels**)
+with the two weak locations. The dose reaches the **existing** `acquire_location(n_trials=...)`
+parameter, so the loop, the threshold and every decision are untouched.
+
+**L_C — the readout rises strictly monotonically with the dose, on an UNCHANGED footprint:**
+
+| Dose | Readout | Edges | Footprint |
+|---|---|---|---|
+| 20 | **5.0, 5.0 Hz** | 8 | `6d8cc4627ae7` |
+| 40 | **22.0 Hz** | 8 | `6d8cc4627ae7` |
+| 80 | **36.0 Hz** | 8 | `6d8cc4627ae7` |
+
+**The same 8 edges and the same association id at every dose, with the readout rising
+5 → 22 → 36 Hz.** This is the plasticity constraint made visible: the edge *set* is
+fixed by the anatomy, and only the *weights* on those 8 edges changed.
+
+**Therefore L_C is NOT a structural ceiling.** Its limit is a matter of how strongly
+the existing edges are potentiated. At dose 80 it reaches **0.87× the threshold**.
+
+**L_D — the response rises then falls, and the footprint itself changes:**
+
+| Dose | Readout | Edges | Footprints |
+|---|---|---|---|
+| 20 | 25.0, 33.0 Hz | 37 | `c5dde7d31020` |
+| 40 | 34.0, 39.0 Hz | 36, 37 | `379dbe38aa3d`, `c5dde7d31020` |
+| 80 | 32.0 Hz | 38 | `3e956349bd4b` |
+
+L_D's readout rises (29.0 → 36.5 Hz mean) then **falls** at dose 80 (32.0 Hz), and its
+edge set **varies across doses and seeds** — three distinct footprints. So L_D is
+neither a clean dose function nor a fixed mapping: its acquired edge set is
+**seed- and dose-dependent**, and its best observed value reached **0.94× the
+threshold** (39.0 Hz).
+
+### 3. What this establishes
+
+**Both weak locations are limited by ACQUISITION DYNAMICS, not by a structural
+ceiling on their mappings.** The question as posed — "are L_C and L_D limited by
+their connectome-derived mappings, or can their acquisition dynamics be improved?" —
+is answered in favour of the second for both, and the two fail for *different
+reasons*:
+
+- **L_C** — a **fixed 8-edge mapping** whose edges can be potentiated further. The
+  readout is a clean function of dose and has **not** saturated at the doses tested;
+  it is still rising at dose 80 (36 Hz, 0.87× threshold). The remaining question is
+  whether a further dose crosses 41.5 Hz, or whether the 8 edges saturate below it.
+- **L_D** — a **variable edge set** (36–38 edges, three footprints) whose readout
+  rises then falls with dose. Not a clean dose function, and its own edge set moves
+  with the seed. The remaining question is different in kind.
+
+**The five other capabilities held in every run of both grids** — the learning
+capability is the limiting one, and the integration architecture was not touched.
+
+**Honest limits.** The ladder does not show either location crossing 41.5 Hz: the
+best values are 0.87× (L_C) and 0.94× (L_D) of the threshold. So the result is
+**"more acquisition substantially improves the readout for both"**, not **"more
+acquisition rescues them"**. Both were still failing at the highest dose tested, and
+L_D's non-monotonicity means the dose axis alone will not characterise it.
+
 ## The next measurement (superseded by the result above)
 
 **No architecture redesign was needed to answer this**, and none was done. The harness supported it as a new grid (`--grid weak`), and the five capabilities that already held remained as regression criteria: the per-location report states, for each location, whether the other five all held. **They did — 8/8 in every run.**
