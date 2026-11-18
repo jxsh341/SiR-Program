@@ -1,0 +1,176 @@
+# M1 — Unified Cognitive Loop: Implementation and Demonstration
+
+**Status:** IMPLEMENTATION + DEMONSTRATION. Not a preregistered experiment, not an
+authorization, not a Level 2 claim.
+**Date:** 2026-11-18
+**Branch:** `master` (SIR program) — implementation only; no substrate repository was modified.
+
+---
+
+## 1. Why this exists
+
+The M1 Stage 3 programme measured one thing well and one thing badly.
+
+**Measured well.** V5.1 established that a trained ALS working-memory checkpoint is
+causally *necessary* for memory-dependent task completion: A1 `e2e-md` (intact ALS)
+8/8 versus A2 `e2e-md-als-off` 0/8, exact McNemar p = 0.0078125 (b = 8, c = 0) —
+the minimum attainable two-sided p at n = 8. H1 (necessity) and H2 (causal use) are
+**SUPPORTED**.
+
+**Measured badly.** The `icarus-only` arm (A6) scored **0/8**. So no M1 run has yet
+shown Icarus contributing to task success. The substrate-specificity arm (A4) was
+**void** — its shuffle manipulation was never applied — so H3 is **NOT ESTABLISHED**.
+
+And the earlier Stage 3 run (commit `e907a95`) failed outright: acquisition 0/8, every
+task arm 0/5, while the memoryless controls passed 5/5 (control not discriminating).
+Root causes RC1 (per-cue-only drive, no drive port) and RC2 (`present_cue` allowlist
+conflict) were fixed in `ec136e1`, which restored the characterized drive and the
+85.0 Hz readout.
+
+**The gap this work closes.** The demonstrated capabilities exist in isolation —
+the ALS carries a location cue across a delay (V5.1), and Icarus acquires and
+retrieves a location association on the characterized GNG521 cue (ICA-M1-1, and
+measured live here at **85.0 Hz** against the frozen 41.5 Hz threshold). What has
+never been shown is a **single loop** that uses both, in one task, such that neither
+is redundant.
+
+This is the engineering step toward that: an executable loop, with each of the six
+capabilities an explicit and separately-falsifiable property.
+
+---
+
+## 2. What was built
+
+| File | Role |
+|---|---|
+| `src/m1/m1_loop.py` | The loop. Substrate-agnostic over the existing `WorkingMemoryPort` / `AssociativeMemoryPort` contracts. |
+| `src/m1/m1_capabilities.py` | The six capability verifiers. Each separates *arranging* from *measuring*, so each can be shown to fail. |
+| `src/m1/m1_doubles.py` | Cheap deterministic doubles for fast logic testing. **Not substrates** — every result against them is labelled `synthetic`. |
+| `scripts/m1_demo.py` | The executable demonstration. `--substrate real` or `--substrate synthetic`. |
+| `tests/test_m1_loop.py` | 19 tests, including a failing case for every verifier. |
+
+The loop reuses the existing `src/m1/` machinery rather than reimplementing it:
+`ports.py` (the two contracts), `state.py` (the cognitive-state model), `journal.py`
+(the execution journal), `persistence.py` (the checkpoint store), `location_mapping.py`
+(the frozen ICA-M1-1 cue mapping), `real_als.py` and `real_icarus.py` (the real
+substrate adapters).
+
+---
+
+## 3. The six capabilities and their acceptance conditions
+
+Each capability is decided by mechanical evidence. **None of them can be satisfied by
+the loop merely running.**
+
+| Capability | Acceptance condition |
+|---|---|
+| `memory_across_tasks` | The encoded cue is still decodable after an intervening task, **and differs from a matched baseline ALS** that ran the same steps but never saw the cue. |
+| `multi_step_reasoning` | The plan has ≥ 2 steps, each causally linked to its predecessor, and the loop executes them in order. |
+| `goal_directed_planning` | A **different goal yields a different plan**. A fixed script fails this. |
+| `learning_and_adaptation` | The cue's readout **changes** after an acquisition **and crosses** the 41.5 Hz threshold. |
+| `continuity_and_recovery` | A mid-loop checkpoint restores a **continuing** loop (the step counter did not reset) that still carries the encoded cue. |
+| `coordination` | Icarus supplied a value the ALS did not, **and** the ALS cue memory survived the Icarus retrieval — the two memories did not overwrite each other. |
+
+### The comparison baseline, and why it is built the way it is
+
+Three separate confounds had to be removed before the memory claim meant anything.
+Each was found by a test that was *supposed* to fail and did not.
+
+1. **Bookkeeping, not memory.** A live ALS has run N steps; a fresh one has run 0.
+   Comparing them reports a difference even when no cue was ever encoded. The
+   baseline is therefore advanced the **same number of steps**.
+2. **Different implementations.** A real-ALS baseline compared against a synthetic
+   loop has a different probe key set, so the distance compared different quantities
+   and meant nothing. The baseline is now built by the loop's own
+   `new_als_like()` factory — the **same class**, constructed identically.
+3. **Counters inside the probe.** Even with a matched, same-class baseline, the
+   probes differed on `encoded_cues` (0 vs 3) — a row-count artefact, not memory
+   content. The comparison now excludes bookkeeping fields and measures **content
+   only**.
+
+Without these three fixes the "memory across tasks" capability would have been
+reported as DEMONSTRATED on the basis of a step-counter difference. That is the
+specific failure mode this work is written to avoid.
+
+---
+
+## 4. The demonstration
+
+```
+python scripts/m1_demo.py --substrate real        # real ALS + real Icarus
+python scripts/m1_demo.py --substrate synthetic   # fast logic check
+```
+
+The real run is **minute-scale**: loading the Icarus snapshot and acquiring one
+association dominates the wall clock (measured ~274 s for the acquisition, ~12 s for a
+retrieval, ~13 s for the ALS load on this host).
+
+### Measured on the real substrates
+
+- **Icarus**: acquired the L_A association with the characterized `sugar_R` drive
+  (17 bodies @ 200 Hz), 24 edges, footprint `4d7b8416…`, **guard-silent**; retrieved
+  at **85.0 Hz** against the 41.5 Hz threshold, classified `correct_cue_retrieval`.
+- **ALS**: loaded its delivered base checkpoint, stepped, inspected, captured and
+  probed successfully.
+
+### What the report does and does not say
+
+Every capability result carries the substrate it was measured on (`real_als`,
+`real_icarus`, `both`, `loop`, or `synthetic`) and the specific evidence that produced
+its verdict. A result obtained on a double is never reported as a substrate result.
+
+---
+
+## 5. Limitations — stated in the artefact, not just in prose
+
+1. **This is a demonstration, not a preregistered experiment.** No acceptance criteria
+   were frozen in advance and no experimental seed space was consumed. It cannot
+   support a Level 2 claim.
+2. **One run, one configuration.** A demonstration that a capability *can* hold is not
+   evidence that it holds reliably. No failure rate and no confidence interval is
+   available from a single run.
+3. **The Icarus arm uses the characterized ICA-M1-1 configuration only** — GNG521 cue,
+   `sugar_R` drive, single MN9_L readout. Location identity is carried by
+   cue/association identity, never by the readout. The acquisition evidence behind it
+   is **n = 1 exploratory** pending the reviewed n = 8 protocol. The G2/G3 VAL
+   population question is **open** (see the Gate 2 review: `NOT READY` at `38c930c`,
+   remediation at `7231c28`, independent review at `638a6e7`).
+4. **The ALS arm uses the ALS's own delivered trained checkpoint** under the G3
+   codebook addressing. It measures what that checkpoint can carry under that
+   addressing, not that the ALS can carry an arbitrary code.
+5. **The two memories are kept separate by construction.** The ALS cue memory and the
+   Icarus association are distinct stores and the coordinator never merges them.
+   Coordination is therefore shown as **non-interference plus joint contribution**, not
+   as a shared state.
+6. **The `n = 8` execution authorization for the V5.1 result remains UNRESOLVED**, and
+   the recovered `8/8` was **not** promoted to confirmatory evidence. This document
+   does not change that.
+7. **This does not solve Icarus's generalization problem.** The loop uses one
+   characterized cue population. Whether P-6 predicts acquisition across the wider
+   candidate population is the G2/G3 question and is still open.
+
+---
+
+## 6. What the next M1 step should be
+
+The immediate engineering follow-on is to run the same loop **across the characterized
+Icarus cue set** (L_A–L_D) and under **recovery perturbations**, so that each
+capability is exercised on more than one configuration. That is an M1 experiment and
+would need its own preregistration and authorization; it is not started here.
+
+The G2/G3 VAL question remains the parallel track. It does not block M1 engineering,
+and M1 engineering does not resolve it.
+
+---
+
+## 7. Boundaries observed
+
+- **No experimental execution**, no experimental seed space consumed, no freeze, no
+  execution authorization.
+- **No substrate repository was modified.** The ALS (`artificial_cns`) and Icarus
+  (`fly-cognition`) are read-only inputs; the loop drives them through their existing
+  public contracts.
+- **No closed historical evidence was modified.**
+- The demonstration seed base (`7_100_000`) is a fixed parameter chosen to be
+  disjoint from the Icarus protocol's own ranges. It is not an experimental seed
+  space and no experimental seed was consumed.

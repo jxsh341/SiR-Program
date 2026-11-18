@@ -1,0 +1,302 @@
+"""Tests for the M1 loop and its capability verifiers.
+
+The capability verifiers are the load-bearing part: each one must be able
+to FAIL. A verifier that always returns DEMONSTRATED would make the whole
+capability report meaningless, so every test below either shows a verifier
+rejecting a broken input, or shows the loop's own invariants holding.
+
+These tests run against SYNTHETIC doubles only -- they are fast and they
+consume no substrate time. The real-substrate demonstration is a separate,
+minute-scale operation (`scripts/m1_demo.py --substrate real`).
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from src.m1.m1_capabilities import (verify_coordination, verify_learning,
+                                    verify_memory_across_tasks, verify_planning,
+                                    verify_recovery, _probe_distance)
+from src.m1.m1_doubles import SyntheticALS, SyntheticIcarus
+from src.m1.m1_loop import (DEMONSTRATED, NOT_DEMONSTRATED, PARTIAL,
+                             M1Loop)
+
+FEATURES = [0.1] * 16
+CUE = "L_A"
+
+
+def _loop():
+    wm, am = SyntheticALS(), SyntheticIcarus()
+    return M1Loop(wm, am, substrate_labels={"als": "synthetic", "icarus": "synthetic"})
+
+
+# ---------------------------------------------------------------------------
+# The loop itself
+# ---------------------------------------------------------------------------
+
+
+def test_loop_records_an_ordered_trajectory():
+    loop = _loop()
+    loop.encode(FEATURES, "x")
+    loop.run_task("t", steps=2)
+    loop.decode(FEATURES, "x")
+    assert [s.index for s in loop.steps] == list(range(len(loop.steps)))
+    assert [s.kind for s in loop.steps] == ["encode", "task", "decode"]
+
+
+def test_loop_digest_is_content_addressed():
+    a, b = _loop(), _loop()
+    a.encode(FEATURES, "x")
+    a.run_task("t", steps=2)
+    b.encode(FEATURES, "x")
+    b.run_task("t", steps=2)
+    assert a.digest() == b.digest()
+    b.decode(FEATURES, "x")
+    assert a.digest() != b.digest()
+
+
+def test_loop_checkpoint_restores_the_subsystems():
+    loop = _loop()
+    loop.encode(FEATURES, "x")
+    ck = loop.checkpoint_state()
+    loop.wm.als_step([0.9] * 16)
+    loop.restore_state(ck)
+    # the restored ALS carries the ORIGINAL encode, not the later one
+    assert len(loop.wm.encoded) == 1
+    assert loop.wm.encoded[0] == FEATURES
+
+
+def test_loop_restore_preserves_the_icarus_association():
+    loop = _loop()
+    loop.acquire(CUE, n_trials=5, seed_base=1)
+    ck = loop.checkpoint_state()
+    loop.am.erase(loop.am.associations[CUE]["id"], 1.0)
+    assert CUE not in loop.am.associations
+    loop.restore_state(ck)
+    assert CUE in loop.am.associations
+
+
+# ---------------------------------------------------------------------------
+# Capability verifiers -- each must be able to FAIL
+# ---------------------------------------------------------------------------
+
+
+def test_memory_across_tasks_fails_when_nothing_was_encoded():
+    """No encode -> the decoded state matches a fresh ALS -> NOT DEMONSTRATED."""
+    loop = _loop()
+
+    def arrange_no_encode(loop):
+        # deliberately do NOT encode
+        loop.run_task("intervening", steps=3)
+
+    result = verify_memory_across_tasks(loop, FEATURES, arrange=arrange_no_encode)
+    assert result.status == NOT_DEMONSTRATED, result.evidence
+
+
+def test_memory_across_tasks_passes_after_a_real_encode():
+    loop = _loop()
+    result = verify_memory_across_tasks(loop, FEATURES)
+    assert result.status == DEMONSTRATED, result.evidence
+    assert result.evidence["distance_from_matched_als"] > 0.0
+
+
+def test_learning_fails_when_no_acquisition_happened():
+    loop = _loop()
+
+    def arrange_no_acquire(loop):
+        return None   # deliberately do NOT acquire
+
+    result = verify_learning(loop, CUE, n_trials=5, seed_base=1,
+                             arrange=arrange_no_acquire)
+    assert result.status == NOT_DEMONSTRATED, result.evidence
+    assert result.evidence["changed"] is False
+
+
+def test_learning_passes_after_acquisition():
+    loop = _loop()
+    result = verify_learning(loop, CUE, n_trials=5, seed_base=1)
+    assert result.status == DEMONSTRATED, result.evidence
+    assert result.evidence["post_readout_hz"] >= result.evidence["threshold_hz"]
+
+
+def test_learning_is_partial_when_the_readout_moves_but_stays_below_threshold():
+    """A substrate that changes without crossing the threshold is PARTIAL,
+    not DEMONSTRATED and not NOT DEMONSTRATED."""
+    class Weak(SyntheticIcarus):
+        def acquire(self, cue, drive, n_trials, seed_base):
+            rec = super().acquire(cue, drive, n_trials, seed_base)
+            return rec
+
+        def probe(self, cue):
+            out = super().probe(cue)
+            # changed, but never crosses 41.5 Hz
+            return {"readout_hz": 12.0 if cue in self.associations else 0.0,
+                    "threshold_hz": self.threshold_hz, "registered": cue in self.associations}
+
+    loop = M1Loop(SyntheticALS(), Weak(),
+                  substrate_labels={"als": "synthetic", "icarus": "synthetic"})
+    result = verify_learning(loop, CUE, n_trials=5, seed_base=1)
+    assert result.status == PARTIAL, result.evidence
+    assert result.evidence["changed"] is True
+    assert result.evidence["crossed_threshold"] is False
+
+
+def test_planning_rejects_a_single_step_plan():
+    loop = _loop()
+    results = verify_planning(loop, "g", [{"step_id": "s1", "action": "only",
+                                            "goal_ref": "g", "depends_on": ""}])
+    reasoning = next(r for r in results if r.name == "multi_step_reasoning")
+    assert reasoning.status == NOT_DEMONSTRATED, reasoning.evidence
+
+
+def test_planning_rejects_an_unchained_plan():
+    """Two steps that do NOT depend on each other are not reasoning."""
+    loop = _loop()
+    results = verify_planning(loop, "g", [
+        {"step_id": "s1", "action": "a", "goal_ref": "g", "depends_on": ""},
+        {"step_id": "s2", "action": "b", "goal_ref": "g", "depends_on": "NOPE"},
+    ])
+    reasoning = next(r for r in results if r.name == "multi_step_reasoning")
+    assert reasoning.status == NOT_DEMONSTRATED, reasoning.evidence
+
+
+def test_goal_directed_planning_rejects_a_fixed_script():
+    """If the same plan comes back for a different goal, the planning is
+    NOT goal-directed."""
+    class FixedLoop(M1Loop):
+        def plan_steps(self, goal, steps):
+            # ignores the goal entirely
+            return super().plan_steps(goal, [
+                {"step_id": "f1", "action": "fixed_a", "goal_ref": goal, "depends_on": ""},
+                {"step_id": "f2", "action": "fixed_b", "goal_ref": goal, "depends_on": "f1"},
+            ])
+
+    loop = FixedLoop(SyntheticALS(), SyntheticIcarus(),
+                     substrate_labels={"als": "synthetic", "icarus": "synthetic"})
+    results = verify_planning(loop, "g", [
+        {"step_id": "s1", "action": "a", "goal_ref": "g", "depends_on": ""},
+        {"step_id": "s2", "action": "b", "goal_ref": "g", "depends_on": "s1"},
+    ])
+    planning = next(r for r in results if r.name == "goal_directed_planning")
+    assert planning.status == NOT_DEMONSTRATED, planning.evidence
+    assert planning.evidence["alternate_plan_differs"] is False
+
+
+def test_coordination_fails_when_icarus_supplies_nothing():
+    """No acquisition -> Icarus supplies no value -> NOT DEMONSTRATED."""
+    loop = _loop()
+
+    def arrange_no_encode(loop):
+        # encode, then wipe the ALS memory so it contributes nothing, and
+        # acquire nothing so Icarus supplies no value either
+        loop.encode(FEATURES, "c")
+        loop.wm.encoded = []
+        return None
+
+    result = verify_coordination(loop, FEATURES, CUE, n_trials=5, seed_base=1,
+                                 arrange=arrange_no_encode)
+    # Icarus supplied nothing AND the ALS memory was wiped, so NEITHER
+    # subsystem contributed: the verdict is NOT DEMONSTRATED.
+    assert result.status == NOT_DEMONSTRATED, result.evidence
+    assert result.evidence["icarus_supplied_value"] is False
+    assert result.evidence["als_memory_preserved"] is False
+    assert result.evidence["memories_are_separate"] is False
+
+
+def test_coordination_fails_when_the_als_memory_is_clobbered():
+    """If the ALS memory is destroyed, coordination fails even though
+    Icarus supplied a value."""
+    class Clobbering(SyntheticALS):
+        """An ALS whose memory is wiped when the Icarus side retrieves."""
+
+        def wipe(self):
+            self.encoded = []
+
+    loop = M1Loop(Clobbering(), SyntheticIcarus(),
+                  substrate_labels={"als": "synthetic", "icarus": "synthetic"})
+
+    def arrange_then_clobber(loop):
+        loop.encode(FEATURES, "c")
+        loop.run_task("coord_intervening", steps=2)
+        # Icarus DOES acquire, so it will supply a value...
+        loop.acquire(CUE, n_trials=5, seed_base=1)
+        # ...but the retrieval wipes the ALS memory: the second store
+        # overwrites the first
+        original_retrieve = loop.am.present_cue
+
+        def clobbering_retrieve(cue):
+            out = original_retrieve(cue)
+            loop.wm.wipe()
+            return out
+
+        loop.am.present_cue = clobbering_retrieve
+        return None
+
+    result = verify_coordination(loop, FEATURES, CUE, n_trials=5, seed_base=1,
+                                 arrange=arrange_then_clobber)
+    assert result.status == PARTIAL, result.evidence
+    assert result.evidence["als_memory_preserved"] is False
+
+
+def test_coordination_passes_when_both_contribute():
+    loop = _loop()
+    result = verify_coordination(loop, FEATURES, CUE, n_trials=5, seed_base=1)
+    assert result.status == DEMONSTRATED, result.evidence
+    assert result.evidence["icarus_supplied_value"] is True
+    assert result.evidence["als_memory_preserved"] is True
+
+
+def test_recovery_fails_when_the_checkpoint_is_empty():
+    """A checkpoint that captured nothing cannot restore a carried cue."""
+    loop = _loop()
+
+    def arrange_empty(loop):
+        # deliberately do NOT encode before the checkpoint
+        return None
+
+    result = verify_recovery(loop, FEATURES, arrange=arrange_empty)
+    assert result.status == NOT_DEMONSTRATED, result.evidence
+
+
+def test_probe_distance_is_zero_for_identical_probes():
+    assert _probe_distance({"norm": 1.0, "steps": 2}, {"norm": 1.0, "steps": 2}) == 0.0
+    assert _probe_distance({"norm": 1.0}, {"norm": 2.0}) == 1.0
+
+
+def test_probe_distance_handles_nested_dictionaries():
+    a = {"outer": {"x": 1.0, "y": 2.0}}
+    b = {"outer": {"x": 1.0, "y": 3.0}}
+    assert _probe_distance(a, b) == 1.0
+
+
+# ---------------------------------------------------------------------------
+# The executable demonstration
+# ---------------------------------------------------------------------------
+
+
+def test_synthetic_demo_runs_and_reports_all_six_capabilities():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "m1_demo", ROOT / "scripts" / "m1_demo.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    report = mod.run_demo("synthetic")
+    assert len(report.capabilities) == 6
+    assert {c.name for c in report.capabilities} == set(
+        ("memory_across_tasks", "multi_step_reasoning", "goal_directed_planning",
+         "learning_and_adaptation", "continuity_and_recovery", "coordination"))
+    # every capability carries a substrate label and a non-empty detail
+    for c in report.capabilities:
+        assert c.substrate in ("synthetic", "real_als", "real_icarus", "both", "loop")
+        assert c.detail
+    # the report must state its own limitations
+    assert report.limitations
+    assert any("not a preregistered experiment" in lim for lim in report.limitations)

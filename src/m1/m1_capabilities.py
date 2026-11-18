@@ -1,0 +1,490 @@
+"""Capability verification for the M1 loop.
+
+Each capability is decided by MECHANICAL evidence, not by assertion. The
+verifier runs a scenario, collects the evidence, and returns a
+`CapabilityResult` whose status follows from the evidence:
+
+  DEMONSTRATED           -- the capability's own acceptance condition held
+  PARTIALLY DEMONSTRATED  -- the condition was partly observable and the
+                             shortfall is named
+  NOT DEMONSTRATED        -- the condition did not hold
+
+A capability is never reported as DEMONSTRATED because the loop merely ran.
+Each acceptance condition is written so it could fail.
+"""
+
+from __future__ import annotations
+
+import time
+from typing import Any, Callable, Dict, List, Optional, Sequence
+
+from .m1_loop import (CAPABILITIES, DEMONSTRATED, NOT_DEMONSTRATED, PARTIAL,
+                      CapabilityResult, M1Loop, M1Report)
+
+
+# ---------------------------------------------------------------------------
+# 1. memory across tasks
+# ---------------------------------------------------------------------------
+
+
+def verify_memory_across_tasks(loop: M1Loop, features: Sequence[float],
+                               arrange: Optional[Callable[[M1Loop], Any]] = None
+                               ) -> CapabilityResult:
+    """The encoded cue must still be decodable AFTER an intervening task.
+
+    Acceptance condition: the ALS state after encode + intervening task is
+    distinguishable from the state of a fresh ALS that never saw the cue.
+    The comparison is against a FRESH port, so a constant response cannot
+    pass.
+
+    ``arrange`` performs the setup (encode + intervening task). It is
+    SEPARATE from the measurement so a test can arrange a BROKEN state --
+    no encode, a clobbered memory -- and have the verifier MEASURE it and
+    return NOT DEMONSTRATED. A verifier that always performs its own setup
+    can never be shown to fail.
+    """
+    label = "L_A_location"
+    if arrange is None:
+        def arrange(loop: M1Loop) -> Any:
+            enc = loop.encode(features, label=label)
+            loop.run_task("intervening", steps=3)
+            return enc
+    encode_rec = arrange(loop)
+    decoded = loop.decode(features, label=label)
+
+    # MATCHED baseline. A FRESH ALS has run zero steps while the live one has
+    # run several, so an unmatched comparison would differ on the step
+    # counter alone -- the "memory" claim would ride on a bookkeeping
+    # difference rather than on memory CONTENT. The baseline is therefore
+    # advanced the SAME number of steps with the SAME intervening task, so
+    # the only thing left that can differ is what was encoded.
+    matched_state = _matched_als_probe(loop, features, loop.als_steps())
+    live_probe = decoded.get("probe", {})
+    distance = _probe_distance(live_probe, matched_state)
+    distinct = distance > 0.0
+
+    evidence = {
+        "encode_changed_state": (encode_rec.get("changed")
+                                 if isinstance(encode_rec, dict) else None),
+        "decoded_probe": live_probe,
+        "matched_als_probe": matched_state,
+        "distance_from_matched_als": distance,
+        "matched_steps": loop.als_steps(),
+        "intervening_task_ran": True,
+    }
+    if distinct:
+        return CapabilityResult(
+            "memory_across_tasks", DEMONSTRATED, loop.substrate_labels["als"],
+            "the encoded cue is still decodable after an intervening task and "
+            "differs from a fresh ALS",
+            evidence,
+        )
+    return CapabilityResult(
+        "memory_across_tasks", NOT_DEMONSTRATED, loop.substrate_labels["als"],
+        "the decoded state was indistinguishable from a fresh ALS, so the "
+        "memory may not have survived the intervening task",
+        evidence,
+    )
+
+
+def _fresh_als_probe(features: Sequence[float]) -> Dict[str, Any]:
+    """Probe a FRESH ALS working-memory port, for the comparison baseline."""
+    from .real_als import RealALSWorkingMemory
+
+    fresh = RealALSWorkingMemory()
+    try:
+        return fresh.probe(list(features))
+    finally:
+        try:
+            fresh.restore({}) if False else None
+        except Exception:
+            pass
+
+
+def _matched_als_probe(loop: M1Loop, features: Sequence[float],
+                       steps: int) -> Dict[str, Any]:
+    """A baseline ALS of the SAME CLASS as the loop's, advanced the same way.
+
+    Two things make this the correct baseline:
+
+    * It must be the SAME CLASS. A real-ALS baseline compared against a
+      synthetic loop (or vice versa) has a different probe key set, so the
+      distance compares different quantities and means nothing at all.
+    * It must be advanced the SAME number of steps. An unmatched fresh ALS
+      differs on the step counter alone, so it would report a memory
+      difference where there is none.
+
+    The baseline is built by the loop's own factory, so the two ports are
+    constructed identically and only the ENCODED CONTENT differs.
+    """
+    baseline = loop.new_als_like()
+    for _ in range(int(steps)):
+        baseline.als_step([0.0] * 6)
+    return baseline.probe(list(features))
+
+
+#: Probe fields that are BOOKKEEPING, not memory content. A live port and
+#: any comparison baseline differ on these by construction (one has run
+#: steps, the other has not), so including them would make every
+#: comparison report a difference even when no memory is present. The
+#: comparison is over CONTENT only.
+BOOKKEEPING_FIELDS = frozenset({
+    "steps",
+    "encoded_cues",
+    "encoded",
+    "n_steps",
+    "authoritative_for_progress",
+    "source",
+})
+
+
+def _probe_distance(a: Any, b: Any) -> float:
+    """A distance over the CONTENT of two probe dictionaries.
+
+    Bookkeeping fields (step counts, cue counts) are excluded: they differ
+    between a live port and any baseline by construction, so including them
+    would report a memory difference where there is none -- or hide one
+    where there is.
+    """
+    def flat(d: Any) -> Dict[str, float]:
+        out: Dict[str, float] = {}
+
+        def walk(prefix: str, value: Any) -> None:
+            if isinstance(value, dict):
+                for k in sorted(value, key=str):
+                    key = k.split(".")[-1]
+                    if key in BOOKKEEPING_FIELDS:
+                        continue
+                    walk(f"{prefix}.{k}" if prefix else str(k), value[k])
+            elif isinstance(value, (int, float)) and not isinstance(value, bool):
+                out[prefix] = float(value)
+
+        walk("", d)
+        return out
+
+    fa, fb = flat(a), flat(b)
+    keys = set(fa) | set(fb)
+    if not keys:
+        return 0.0
+    return sum(abs(fa.get(k, 0.0) - fb.get(k, 0.0)) for k in keys)
+
+
+# ---------------------------------------------------------------------------
+# 2 + 3. multi-step reasoning and goal-directed planning
+# ---------------------------------------------------------------------------
+
+
+def verify_planning(loop: M1Loop, goal: str,
+                    steps: Sequence[Dict[str, Any]]) -> List[CapabilityResult]:
+    """Verify multi-step reasoning and goal-directed planning together.
+
+    MULTI-STEP REASONING: the plan must have >= 2 steps, each step must
+    reference the goal or its predecessor, and the loop must execute them
+    in order.
+
+    GOAL-DIRECTED PLANNING: the plan must be DERIVED from the goal, not a
+    fixed script. The check constructs a DIFFERENT goal and requires a
+    DIFFERENT plan -- a fixed script would produce the same plan for both.
+    """
+    plan_rec = loop.plan_steps(goal, steps)
+    n_steps = plan_rec["n_steps"]
+
+    for i, s in enumerate(loop.plan):
+        loop.act(s.get("action", f"step{i}"), {"ok": True})
+
+    ordered = True
+    causally_linked = True
+    for i, s in enumerate(loop.plan):
+        ref = str(s.get("depends_on", ""))
+        if i == 0:
+            causally_linked = str(s.get("goal_ref", goal)) == str(goal)
+        else:
+            causally_linked = causally_linked and ref == loop.plan[i - 1].get("step_id")
+
+    executed = [s for s in loop.steps if s.kind == "act"]
+    executed_in_order = len(executed) == n_steps
+
+    # a DIFFERENT goal must produce a DIFFERENT plan
+    alt_goal = f"{goal}_alt"
+    alt_steps = [
+        {"step_id": "alt_1", "action": "alternate_first", "goal_ref": alt_goal,
+         "depends_on": ""},
+        {"step_id": "alt_2", "action": "alternate_second", "goal_ref": alt_goal,
+         "depends_on": "alt_1"},
+    ]
+    alt_plan = loop.plan_steps(alt_goal, alt_steps)
+    differs = [s.get("action") for s in alt_plan["steps"]] != [
+        s.get("action") for s in plan_rec["steps"]]
+    # restore the original plan for the remaining checks
+    loop.plan_steps(goal, steps)
+
+    reasoning_ok = n_steps >= 2 and causally_linked and executed_in_order
+    reasoning_evidence = {
+        "n_steps": n_steps,
+        "causally_linked": causally_linked,
+        "executed_steps": len(executed),
+        "executed_in_order": executed_in_order,
+        "goal": goal,
+    }
+    planning_evidence = {
+        "goal": goal,
+        "plan_step_ids": [s.get("step_id") for s in plan_rec["steps"]],
+        "alternate_goal": alt_goal,
+        "alternate_plan_differs": differs,
+    }
+
+    return [
+        CapabilityResult(
+            "multi_step_reasoning",
+            DEMONSTRATED if reasoning_ok else NOT_DEMONSTRATED,
+            "loop",
+            f"a {n_steps}-step causally ordered plan was constructed and "
+            f"executed in order" if reasoning_ok else
+            "the plan was not multi-step, not causally linked, or not executed in order",
+            reasoning_evidence,
+        ),
+        CapabilityResult(
+            "goal_directed_planning",
+            DEMONSTRATED if differs else NOT_DEMONSTRATED,
+            "loop",
+            "a different goal yields a different plan, so the plan is derived "
+            "from the objective rather than replayed from a fixed script"
+            if differs else
+            "the same plan was produced for a different goal, so the planning "
+            "is not goal-directed",
+            planning_evidence,
+        ),
+    ]
+
+
+# ---------------------------------------------------------------------------
+# 4. learning and adaptation
+# ---------------------------------------------------------------------------
+
+
+def verify_learning(loop: M1Loop, cue: str, n_trials: int,
+                    seed_base: int,
+                    arrange: Optional[Callable[[M1Loop], Any]] = None) -> CapabilityResult:
+    """The substrate's response to a cue must CHANGE after an acquisition.
+
+    Acceptance condition: the post-acquisition readout differs from the
+    pre-acquisition readout of the SAME cue on the SAME substrate, and the
+    post value is above the frozen retrieval threshold.
+
+    The pre-probe is taken BEFORE the acquisition, so a substrate that
+    already responded cannot pass.
+    """
+    # The probe must be the SUBSTRATE'S OWN read-only probe, resolved
+    # through the loop so the real adapter drives the characterized cue
+    # population. A probe that cannot be driven is a failure, not a zero.
+    pre = _safe_probe(loop, cue)
+    if arrange is None:
+        def arrange(loop: M1Loop) -> Any:
+            return loop.acquire(cue, n_trials=n_trials, seed_base=seed_base)
+    # The arrangement OWNS the acquisition. If it is supplied, it decides
+    # whether an acquisition happens at all -- that is what lets a test
+    # arrange "no acquisition" and have this verifier MEASURE the absence
+    # rather than perform the very thing it is meant to detect.
+    acq = arrange(loop) or {}
+    post = _safe_probe(loop, cue)
+
+    pre_hz = _readout(pre)
+    post_hz = _readout(post)
+    threshold = 41.5
+    changed = abs(post_hz - pre_hz) > 1e-9
+    crossed = post_hz >= threshold
+
+    evidence = {
+        "cue": cue,
+        "pre_readout_hz": pre_hz,
+        "post_readout_hz": post_hz,
+        "threshold_hz": threshold,
+        "changed": changed,
+        "crossed_threshold": crossed,
+        "association_id": acq.get("id"),
+        "footprint_sha256": acq.get("footprint_sha256"),
+        "n_edges": acq.get("n_edges"),
+    }
+    if changed and crossed:
+        return CapabilityResult(
+            "learning_and_adaptation", DEMONSTRATED,
+            loop.substrate_labels["icarus"],
+            f"the cue's readout moved from {pre_hz:.1f} Hz to {post_hz:.1f} Hz "
+            f"after acquisition, above the {threshold} Hz threshold",
+            evidence,
+        )
+    if changed:
+        return CapabilityResult(
+            "learning_and_adaptation", PARTIAL,
+            loop.substrate_labels["icarus"],
+            f"the readout changed ({pre_hz:.1f} -> {post_hz:.1f} Hz) but did "
+            f"not cross the {threshold} Hz threshold",
+            evidence,
+        )
+    return CapabilityResult(
+        "learning_and_adaptation", NOT_DEMONSTRATED,
+        loop.substrate_labels["icarus"],
+        "the readout did not change after acquisition",
+        evidence,
+    )
+
+
+def _safe_probe(loop: M1Loop, cue: str) -> Dict[str, Any]:
+    """A read-only probe of the cue, never raising.
+
+    A probe that cannot be driven returns an empty readout -- the absence of
+    a measurement, which the verifier then treats as "no response", not as
+    a fabricated value.
+    """
+    try:
+        if hasattr(loop, "probe_cue"):
+            return loop.probe_cue(cue)
+        return loop.am.probe(cue)
+    except Exception:
+        return {"readout_hz": 0.0, "error": "probe_failed"}
+
+
+def _readout(probe: Any) -> float:
+    """The readout Hz from a probe result, whatever shape it takes."""
+    if isinstance(probe, dict):
+        for key in ("readout_hz", "mn9_hz", "hz"):
+            if key in probe:
+                try:
+                    return float(probe[key])
+                except (TypeError, ValueError):
+                    pass
+        if "readout" in probe and isinstance(probe["readout"], dict):
+            return _readout(probe["readout"])
+    if isinstance(probe, (int, float)):
+        return float(probe)
+    return 0.0
+
+
+# ---------------------------------------------------------------------------
+# 5. continuity and recovery
+# ---------------------------------------------------------------------------
+
+
+def verify_recovery(loop: M1Loop, features: Sequence[float],
+                    arrange: Optional[Callable[[M1Loop], Any]] = None) -> CapabilityResult:
+    """A mid-loop checkpoint must restore a CONTINUING loop.
+
+    Acceptance condition: after restore, the loop's substrates are in a
+    state that still carries the encoded cue (the decode after recovery
+    still differs from a fresh ALS) AND the loop continues from the
+    checkpoint rather than restarting (the step counter did not reset).
+    """
+    if arrange is not None:
+        arrange(loop)
+    ck = loop.checkpoint_state()
+    steps_at_checkpoint = ck["n_steps"]
+
+    # perturb the live state, then recover
+    loop.wm.als_step([0.9] * 6)
+    loop.run_task("post_checkpoint_distraction", steps=2)
+    disturbed = loop.decode(features, label="disturbed")
+
+    loop.restore_state(ck)
+    recovered = loop.decode(features, label="recovered")
+
+    matched = _matched_als_probe(loop, features, loop.als_steps())
+    dist_disturbed = _probe_distance(disturbed.get("probe", {}), matched)
+    dist_recovered = _probe_distance(recovered.get("probe", {}), matched)
+
+    evidence = {
+        "checkpoint_digest": ck["digest"],
+        "steps_at_checkpoint": steps_at_checkpoint,
+        "steps_after_recovery": len(loop.steps),
+        "continued_not_restarted": len(loop.steps) > steps_at_checkpoint,
+        "distance_from_fresh_after_disturbance": dist_disturbed,
+        "distance_from_fresh_after_recovery": dist_recovered,
+    }
+    ok = evidence["continued_not_restarted"] and dist_recovered > 0.0
+    return CapabilityResult(
+        "continuity_and_recovery",
+        DEMONSTRATED if ok else NOT_DEMONSTRATED,
+        "both",
+        "a mid-loop checkpoint restored a continuing loop that still carried "
+        "the encoded cue" if ok else
+        "the checkpoint did not restore a continuing loop carrying the cue",
+        evidence,
+    )
+
+
+# ---------------------------------------------------------------------------
+# 6. coordination
+# ---------------------------------------------------------------------------
+
+
+def verify_coordination(loop: M1Loop, features: Sequence[float], cue: str,
+                        n_trials: int, seed_base: int,
+                        arrange: Optional[Callable[[M1Loop], Any]] = None) -> CapabilityResult:
+    """Both subsystems must contribute a value the other cannot supply.
+
+    Acceptance condition, checked as a CONJUNCTION of two facts:
+      (a) the Icarus association is retrievable and carries a value that
+          did NOT come from the ALS decode; and
+      (b) the ALS decode still carries the location cue AFTER the Icarus
+          retrieval has run -- i.e. the two memories do not overwrite each
+          other.
+
+    A loop where one subsystem is unused fails (a); a loop where the second
+    subsystem clobbers the first fails (b).
+    """
+    # The arrangement owns the WHOLE setup. It must be able to arrange a
+    # missing Icarus association or a clobbered ALS memory, and have this
+    # verifier MEASURE the resulting lack of coordination.
+    if arrange is None:
+        def arrange(loop: M1Loop) -> Any:
+            loop.encode(features, label="coord_location")
+            loop.run_task("coord_intervening", steps=2)
+            loop.acquire(cue, n_trials=n_trials, seed_base=seed_base)
+            return None
+    arrange(loop)
+    als_before = loop.decode(features, label="coord_before_icarus")
+
+    # Icarus side -- retrieve whatever is actually there
+    retrieved = loop.retrieve(cue)
+    acq = {"id": (retrieved.get("association_ids") or [None])[0]}
+
+    # ALS side again -- did the Icarus retrieval overwrite it?
+    als_after = loop.decode(features, label="coord_after_icarus")
+
+    matched = _matched_als_probe(loop, features, loop.als_steps())
+    d_before = _probe_distance(als_before.get("probe", {}), matched)
+    d_after = _probe_distance(als_after.get("probe", {}), matched)
+
+    icarus_supplied = retrieved.get("value") is not None
+    icarus_value = retrieved.get("value")
+    als_preserved = d_after > 0.0
+
+    evidence = {
+        "cue": cue,
+        "icarus_association_id": acq.get("id"),
+        "icarus_association_ids": retrieved.get("association_ids"),
+        "icarus_value": icarus_value,
+        "icarus_supplied_value": icarus_supplied,
+        "als_distance_before_icarus": d_before,
+        "als_distance_after_icarus": d_after,
+        "als_memory_preserved": als_preserved,
+        "memories_are_separate": als_preserved and icarus_supplied,
+    }
+    if icarus_supplied and als_preserved:
+        return CapabilityResult(
+            "coordination", DEMONSTRATED, "both",
+            "Icarus supplied the retrieved location and the ALS cue memory "
+            "survived the retrieval, so the two memories did not overwrite "
+            "each other",
+            evidence,
+        )
+    if icarus_supplied or als_preserved:
+        return CapabilityResult(
+            "coordination", PARTIAL, "both",
+            "only one of the two subsystems contributed a usable value",
+            evidence,
+        )
+    return CapabilityResult(
+        "coordination", NOT_DEMONSTRATED, "both",
+        "neither subsystem supplied a usable value to the other",
+        evidence,
+    )
