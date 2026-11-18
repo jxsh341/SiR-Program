@@ -56,18 +56,31 @@ DEMO_SEED_BASE = 7_100_000
 
 
 def build_real_loop() -> M1Loop:
-    """The real ALS + the real Icarus substrate."""
-    from src.m1.real_als import RealALSWorkingMemory
+    """The real ALS + the real Icarus substrate.
+
+    The ALS uses its NATIVE cue addressing -- one cue prototype per
+    location, decoded by the frozen G3 ridge decoder -- because a flat
+    one-node feature vector measures 0/8 at EVERY horizon. The checkpoint
+    is bound BY HASH, so the run cannot silently use an untrained model.
+
+    The Icarus side uses the characterized ICA-M1-1 location API: the
+    GNG521 cue with the sugar_R drive.
+    """
+    from src.m1.m1_als_native import build_native_als
     from src.m1.real_icarus import RealIcarusAssociativeMemory, characterized_drive_bodies
 
-    wm = RealALSWorkingMemory()
+    native = build_native_als()
     drive = characterized_drive_bodies()
     am = RealIcarusAssociativeMemory(drive_body_ids=drive, n_trials=20,
                                       seed_base=DEMO_SEED_BASE)
+    # the cell whose cue the ALS carries: the first cell of the frozen
+    # codebook, so the encode and the decode share one codebook
+    als_cell = list(native.readback["cue_cells"][0])
     return M1Loop(
-        wm, am, run_id="m1-demo-real",
+        native, am, run_id="m1-demo-real",
         substrate_labels={"als": "real_als", "icarus": "real_icarus"},
-        als_factory=RealALSWorkingMemory,
+        als_factory=lambda: build_native_als(),
+        als_cell=als_cell,
     )
 
 
@@ -80,6 +93,7 @@ def build_synthetic_loop() -> M1Loop:
     return M1Loop(
         wm, am, run_id="m1-demo-synthetic",
         substrate_labels={"als": "synthetic", "icarus": "synthetic"},
+        als_factory=SyntheticALS,
     )
 
 
@@ -125,6 +139,9 @@ def run_demo(substrate: str) -> M1Report:
         "trajectory_digest": loop.digest(),
         "n_steps": len(loop.steps),
         "cue": CUE,
+        "als_cell": loop.als_cell,
+        "als_addressing": ("native_cue_prototype" if loop.als_cell
+                           else "flat_feature_vector"),
         "features": len(FEATURES),
         "demo_seed_base": DEMO_SEED_BASE,
         "note": ("the demonstration seed base is a fixed parameter, NOT an "

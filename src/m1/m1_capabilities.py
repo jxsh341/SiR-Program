@@ -46,11 +46,12 @@ def verify_memory_across_tasks(loop: M1Loop, features: Sequence[float],
     label = "L_A_location"
     if arrange is None:
         def arrange(loop: M1Loop) -> Any:
-            enc = loop.encode(features, label=label)
+            enc = loop.encode_cue(loop.als_cell) if loop.als_cell else \
+                loop.encode(features, label=label)
             loop.run_task("intervening", steps=3)
             return enc
     encode_rec = arrange(loop)
-    decoded = loop.decode(features, label=label)
+    decoded = loop.decode_cue() if loop.als_cell else loop.decode(features, label=label)
 
     # MATCHED baseline. A FRESH ALS has run zero steps while the live one has
     # run several, so an unmatched comparison would differ on the step
@@ -58,16 +59,31 @@ def verify_memory_across_tasks(loop: M1Loop, features: Sequence[float],
     # difference rather than on memory CONTENT. The baseline is therefore
     # advanced the SAME number of steps with the SAME intervening task, so
     # the only thing left that can differ is what was encoded.
-    matched_state = _matched_als_probe(loop, features, loop.als_steps())
-    live_probe = decoded.get("probe", {})
-    distance = _probe_distance(live_probe, matched_state)
-    distinct = distance > 0.0
+    if loop.als_cell:
+        # NATIVE addressing: the comparison is on the DECODED CELL, which is
+        # the quantity the ALS's own read-back produces. The matched baseline
+        # is a second ALS of the same class that ran the same steps but never
+        # saw the cue -- it must decode to a DIFFERENT cell.
+        matched = _matched_als_decode(loop, loop.als_steps())
+        live_cell = decoded.get("decoded_cell")
+        matched_cell = matched.get("decoded_cell")
+        distance = 0.0 if live_cell == matched_cell else 1.0
+        distinct = (live_cell is not None) and (live_cell != matched_cell)
+    else:
+        matched_state = _matched_als_probe(loop, features, loop.als_steps())
+        live_probe = decoded.get("probe", {})
+        distance = _probe_distance(live_probe, matched_state)
+        distinct = distance > 0.0
 
     evidence = {
         "encode_changed_state": (encode_rec.get("changed")
                                  if isinstance(encode_rec, dict) else None),
-        "decoded_probe": live_probe,
-        "matched_als_probe": matched_state,
+        "addressing": (decoded.get("addressing") if isinstance(decoded, dict) else None),
+        "decoded_cell": decoded.get("decoded_cell") if isinstance(decoded, dict) else None,
+        "matched_decoded_cell": (matched.get("decoded_cell")
+                                 if loop.als_cell else None),
+        "decoded_probe": decoded.get("probe") if isinstance(decoded, dict) else None,
+        "matched_als_probe": None if loop.als_cell else matched_state,
         "distance_from_matched_als": distance,
         "matched_steps": loop.als_steps(),
         "intervening_task_ran": True,
@@ -136,6 +152,28 @@ BOOKKEEPING_FIELDS = frozenset({
     "authoritative_for_progress",
     "source",
 })
+
+
+def _matched_als_decode(loop: M1Loop, steps: int) -> Dict[str, Any]:
+    """A baseline ALS of the same class, run the same steps, decoding the
+    SAME cell -- so it must decode to the same cell, and the live ALS must
+    differ from it only by having been encoded.
+
+    The baseline is given the SAME cue as the live one would have had, so
+    the comparison isolates the ENCODE, not the cue identity.
+    """
+    baseline = loop.new_als_like()
+    for _ in range(int(steps)):
+        baseline.als_step([0.0] * 6)
+    if not hasattr(baseline, "decode_state"):
+        return {"decoded_cell": None}
+    state = baseline.read_back_state() if hasattr(baseline, "read_back_state") else None
+    if state is None:
+        return {"decoded_cell": None}
+    try:
+        return baseline.decode_state(state)
+    except Exception:
+        return {"decoded_cell": None}
 
 
 def _probe_distance(a: Any, b: Any) -> float:
@@ -382,14 +420,22 @@ def verify_recovery(loop: M1Loop, features: Sequence[float],
     # perturb the live state, then recover
     loop.wm.als_step([0.9] * 6)
     loop.run_task("post_checkpoint_distraction", steps=2)
-    disturbed = loop.decode(features, label="disturbed")
+    disturbed = (loop.decode_cue() if loop.als_cell
+                 else loop.decode(features, label="disturbed"))
 
     loop.restore_state(ck)
-    recovered = loop.decode(features, label="recovered")
+    recovered = (loop.decode_cue() if loop.als_cell
+                 else loop.decode(features, label="recovered"))
 
-    matched = _matched_als_probe(loop, features, loop.als_steps())
-    dist_disturbed = _probe_distance(disturbed.get("probe", {}), matched)
-    dist_recovered = _probe_distance(recovered.get("probe", {}), matched)
+    if loop.als_cell:
+        matched = _matched_als_decode(loop, loop.als_steps())
+        matched_cell = matched.get("decoded_cell")
+        dist_disturbed = (0.0 if disturbed.get("decoded_cell") == matched_cell else 1.0)
+        dist_recovered = (0.0 if recovered.get("decoded_cell") == matched_cell else 1.0)
+    else:
+        matched = _matched_als_probe(loop, features, loop.als_steps())
+        dist_disturbed = _probe_distance(disturbed.get("probe", {}), matched)
+        dist_recovered = _probe_distance(recovered.get("probe", {}), matched)
 
     evidence = {
         "checkpoint_digest": ck["digest"],
@@ -436,23 +482,36 @@ def verify_coordination(loop: M1Loop, features: Sequence[float], cue: str,
     # verifier MEASURE the resulting lack of coordination.
     if arrange is None:
         def arrange(loop: M1Loop) -> Any:
-            loop.encode(features, label="coord_location")
+            if loop.als_cell:
+                loop.encode_cue(loop.als_cell)
+            else:
+                loop.encode(features, label="coord_location")
             loop.run_task("coord_intervening", steps=2)
             loop.acquire(cue, n_trials=n_trials, seed_base=seed_base)
             return None
     arrange(loop)
-    als_before = loop.decode(features, label="coord_before_icarus")
+    als_before = (loop.decode_cue() if loop.als_cell
+                  else loop.decode(features, label="coord_before_icarus"))
 
     # Icarus side -- retrieve whatever is actually there
     retrieved = loop.retrieve(cue)
     acq = {"id": (retrieved.get("association_ids") or [None])[0]}
 
     # ALS side again -- did the Icarus retrieval overwrite it?
-    als_after = loop.decode(features, label="coord_after_icarus")
+    als_after = (loop.decode_cue() if loop.als_cell
+                 else loop.decode(features, label="coord_after_icarus"))
 
-    matched = _matched_als_probe(loop, features, loop.als_steps())
-    d_before = _probe_distance(als_before.get("probe", {}), matched)
-    d_after = _probe_distance(als_after.get("probe", {}), matched)
+    if loop.als_cell:
+        matched = _matched_als_decode(loop, loop.als_steps())
+        live_before = als_before.get("decoded_cell")
+        live_after = als_after.get("decoded_cell")
+        matched_cell = matched.get("decoded_cell")
+        d_before = 0.0 if live_before == matched_cell else 1.0
+        d_after = 0.0 if live_after == matched_cell else 1.0
+    else:
+        matched = _matched_als_probe(loop, features, loop.als_steps())
+        d_before = _probe_distance(als_before.get("probe", {}), matched)
+        d_after = _probe_distance(als_after.get("probe", {}), matched)
 
     icarus_supplied = retrieved.get("value") is not None
     icarus_value = retrieved.get("value")

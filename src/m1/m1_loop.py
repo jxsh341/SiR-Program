@@ -198,10 +198,17 @@ class M1Loop:
         substrate_labels: Optional[Dict[str, str]] = None,
         clock: Optional[Callable[[], str]] = None,
         als_factory: Optional[Callable[[], Any]] = None,
+        als_features: Optional[Sequence[float]] = None,
+        als_cell: Optional[Sequence[int]] = None,
     ):
         self.wm = working_memory
         self.am = associative_memory
         self.als_factory = als_factory
+        self.als_features = list(als_features) if als_features else [0.1] * 16
+        # The cell whose cue is carried. When set AND the ALS port supports
+        # the native addressing, the loop uses the ALS's own cue protocol
+        # instead of a flat feature vector.
+        self.als_cell = list(als_cell) if als_cell else None
         self.run_id = run_id
         self.substrate_labels = substrate_labels or {
             "als": getattr(working_memory, "name", "unknown"),
@@ -213,6 +220,70 @@ class M1Loop:
         self.checkpoint: Optional[Dict[str, Any]] = None
         self._step_index = 0
         self.started_at = self.clock()
+
+    # ------------------------------------------------------------- ALS side
+
+    def encode_cue(self, cell: Sequence[int]) -> Dict[str, Any]:
+        """Present a CUE for a CELL -- the ALS's NATIVE addressing.
+
+        The ALS's trained checkpoint was trained in its own cue regime: one
+        cue prototype per location, with the marker channels clean. A flat
+        one-node feature vector measures 0/8 at EVERY horizon -- the
+        existing codebase says so explicitly. So when the port provides the
+        native `present_cue(cell, row)` protocol, it is used; a flat
+        feature vector is NOT a substitute.
+
+        With no native protocol the loop falls back to `als_step` with the
+        flat features, and the result is labelled as such -- a flat
+        addressing is a real limitation, not a demonstration.
+        """
+        if hasattr(self.wm, "present_cue"):
+            row = self.als_cue_row(cell)
+            if row is None:
+                raise KeyError(
+                    f"no cue prototype for cell {list(cell)} in the frozen "
+                    "codebook; the ALS's native addressing cannot be used "
+                    "without it")
+            self.wm.present_cue(cell, row)
+            rec = {"cell": list(cell), "addressing": "native_cue_prototype",
+                   "row_len": len(row)}
+            self._record("encode", f"ALS native encode of cell {list(cell)}", rec)
+            return rec
+        rec = self.encode(self.als_features, label=f"cell{list(cell)}")
+        rec["addressing"] = "flat_feature_vector"
+        return rec
+
+    def als_cue_row(self, cell: Sequence[int]) -> Optional[List[float]]:
+        """The frozen codebook row for a cell, if the port can supply one."""
+        if hasattr(self.wm, "codebook_row"):
+            try:
+                return self.wm.codebook_row(cell)
+            except Exception:
+                return None
+        return None
+
+    def decode_cue(self) -> Dict[str, Any]:
+        """Read the ALS state back and DECODE it to a cell.
+
+        With the native addressing the decode uses the ALS's own frozen
+        ridge decoder over the captured state -- the decode path that G3
+        selected and that V5.1 measured.
+        """
+        if hasattr(self.wm, "read_back_state") and hasattr(self.wm, "decode_state"):
+            state = self.wm.read_back_state()
+            if state is None:
+                rec = {"decoded_cell": None, "reason": "no state to decode"}
+                self._record("decode", "ALS native decode (no state)", rec)
+                return rec
+            decoded = self.wm.decode_state(state)
+            rec = {"decoded_cell": decoded.get("cell"),
+                   "addressing": "native_ridge_decoder",
+                   "decoder_sha256": decoded.get("decoder_sha256")}
+            self._record("decode", "ALS native decode", rec)
+            return rec
+        rec = self.decode(self.als_features, label="flat")
+        rec["addressing"] = "flat_feature_vector"
+        return rec
 
     # ------------------------------------------------------------------ util
 
