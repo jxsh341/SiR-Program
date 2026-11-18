@@ -118,7 +118,15 @@ retrieval, ~13 s for the ALS load on this host).
 The real-substrate run (`results/m1_demo/m1-demo-real.json`, 545 s) reports **all six
 capabilities DEMONSTRATED**, with this evidence:
 
-| Capability | Substrate | Evidence |
+> **READ THIS WITH THE REPEATABILITY RESULT.** This single run is not the whole
+> claim. A follow-up grid of 7 independent runs across the characterized
+> configurations (`docs/M1_REPEATABILITY_REPORT.md`) found that **five capabilities
+> held in every configuration, and `learning_and_adaptation` did not** — it holds
+> for L_A and L_B and fails to reach the frozen 41.5 Hz retrieval threshold for
+> L_C and L_D under the characterized recipe. The single-run success below is
+> accurate for that run and does not establish generalization.
+
+| Capability | Substrate | Evidence (Run 5, one configuration) |
 |---|---|---|
 | `memory_across_tasks` | real_als | encoded cue `[1, 4]` decoded back to `[1, 4]` after the intervening task, while the control-cue baseline decoded to `None` |
 | `multi_step_reasoning` | loop | a 3-step causally ordered plan constructed and executed in order |
@@ -131,6 +139,11 @@ The Icarus footprint `43313db60de5c3faad5ed932a5c0fe31649a21628fbfbf7444a230acdf
 reproduces the characterized Icarus artefact recorded in
 `fly-cognition/docs/ICA_M1_LOCATION_ENCODING_AUDIT.md` — the same value the WP6-A/B
 engineering check reported.
+
+**The footprint is not a repeatability measure.** It is computed over the EDGE LIST,
+not over the weights, so it is largely seed-insensitive: three independent seed
+bases of L_A all share it while their readouts differ (87, 88, 82 Hz). The
+repeatability measures are the readout Hz and the capability verdicts.
 
 ### The two failures that preceded this result, and what caused them
 
