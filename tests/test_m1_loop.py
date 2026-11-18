@@ -264,6 +264,32 @@ def test_recovery_fails_when_the_checkpoint_is_empty():
     assert result.status == NOT_DEMONSTRATED, result.evidence
 
 
+def test_the_wrong_cue_control_actually_MEASURES_when_no_sweep_ran():
+    """The adapter's sweep detail is only populated when the RESOURCE symbol
+    was presented, and the ordinary retrieval path does not present it. So
+    the control has to measure the other cues ITSELF -- an empty control is
+    not a control."""
+    from src.m1.m1_capabilities import _wrong_cue_controls
+
+    class MeasurableAM:
+        """No last_retrieval_details -- the control must drive the probes."""
+
+        def retrieve_location(self, location_id, seed=0):
+            return {"supported": True, "location_id": location_id,
+                    "readout_hz": 83.0 if location_id == "L_A" else 0.0,
+                    "associations": ["assoc_a"] if location_id == "L_A" else [],
+                    "retrieved": location_id == "L_A",
+                    "threshold_hz": 41.5}
+
+    class L:
+        am = MeasurableAM()
+
+    out = _wrong_cue_controls(L(), "L_A")
+    assert out["readouts_hz"] == {"L_B": 0.0, "L_C": 0.0, "L_D": 0.0}, out
+    assert out["all_below_threshold"] is True, out
+    assert out["no_wrong_cue_association_registered"] is True, out
+
+
 def test_the_wrong_cue_control_is_recorded_not_hidden():
     """The Icarus threshold (41.5 Hz) sits BELOW the measured innate response
     of an unrelated cue (U1: 72-79 Hz), so a readout above threshold is not

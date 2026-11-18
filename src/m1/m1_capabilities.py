@@ -509,6 +509,40 @@ def verify_recovery(loop: M1Loop, features: Sequence[float],
 # ---------------------------------------------------------------------------
 
 
+def _measure_wrong_cues(loop: M1Loop, acquired_cue: str) -> Dict[str, Any]:
+    """Measure every OTHER location cue directly.
+
+    The adapter's per-location sweep detail is only populated when the
+    RESOURCE symbol was presented, and the ordinary retrieval path does not
+    present it. So the wrong-cue control has to drive the other cues
+    itself, through the same read-only probe path the acquired cue uses.
+
+    Each other location cue was NOT acquired in this run, so its readout is
+    exactly the wrong-cue control the claim needs.
+    """
+    try:
+        from . import location_mapping as lm
+    except Exception:
+        return {}
+    details: Dict[str, Any] = {}
+    for location_id in lm.LOCATION_IDS:
+        if location_id == acquired_cue:
+            continue
+        try:
+            out = loop.am.retrieve_location(location_id)
+        except Exception:
+            continue
+        if not isinstance(out, dict) or not out.get("supported"):
+            continue
+        details[location_id] = {
+            "readout_hz": out.get("readout_hz"),
+            "associations": out.get("associations"),
+            "retrieved": bool(out.get("retrieved")),
+            "threshold_hz": out.get("threshold_hz"),
+        }
+    return details
+
+
 def _wrong_cue_controls(loop: M1Loop, acquired_cue: str) -> Dict[str, Any]:
     """Read out every OTHER location cue and record what it does.
 
@@ -529,8 +563,14 @@ def _wrong_cue_controls(loop: M1Loop, acquired_cue: str) -> Dict[str, Any]:
                                      "association -- not the readout alone -- "
                                      "is what distinguishes a retrieval")}
     details = getattr(loop.am, "last_retrieval_details", None)
-    if not isinstance(details, dict):
-        out["note"] += "; the adapter exposed no per-location sweep detail"
+    if not isinstance(details, dict) or not details:
+        # The adapter's sweep detail is only populated when the RESOURCE
+        # symbol was presented. If it was not, the control has to MEASURE
+        # the other cues itself -- an empty control is not a control.
+        details = _measure_wrong_cues(loop, acquired_cue)
+    if not isinstance(details, dict) or not details:
+        out["note"] += ("; the other location cues could not be measured, so "
+                        "no wrong-cue control was established")
         return out
     threshold = 41.5
     readouts = {}
@@ -547,6 +587,18 @@ def _wrong_cue_controls(loop: M1Loop, acquired_cue: str) -> Dict[str, Any]:
         out["all_below_threshold"] = all(v < threshold for v in readouts.values())
         out["above_threshold"] = {k: v for k, v in readouts.items()
                                   if v >= threshold}
+        # A wrong cue that clears the threshold is not a retrieval: the
+        # frozen criterion requires a REGISTERED association, which only
+        # the acquired cue has. Record that the wrong cue cleared the
+        # threshold AND that no association was registered for it, so the
+        # separation is explicit rather than implied.
+        out["wrong_cue_associations"] = {
+            loc: d.get("associations")
+            for loc, d in details.items()
+            if loc != acquired_cue and isinstance(d, dict)
+        }
+        out["no_wrong_cue_association_registered"] = all(
+            not v for v in out["wrong_cue_associations"].values())
     return out
 
 
