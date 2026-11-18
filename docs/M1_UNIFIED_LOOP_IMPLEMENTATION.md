@@ -119,12 +119,25 @@ The real-substrate run (`results/m1_demo/m1-demo-real.json`, 545 s) reports **al
 capabilities DEMONSTRATED**, with this evidence:
 
 > **READ THIS WITH THE REPEATABILITY RESULT.** This single run is not the whole
-> claim. A follow-up grid of 7 independent runs across the characterized
-> configurations (`docs/M1_REPEATABILITY_REPORT.md`) found that **five capabilities
-> held in every configuration, and `learning_and_adaptation` did not** — it holds
-> for L_A and L_B and fails to reach the frozen 41.5 Hz retrieval threshold for
-> L_C and L_D under the characterized recipe. The single-run success below is
-> accurate for that run and does not establish generalization.
+> claim. Two follow-up grids (`docs/M1_REPEATABILITY_REPORT.md`) — 7 independent
+> runs across the characterized configurations, then 4 more independent seed bases
+> of each weak location — found that **five capabilities held in every
+> configuration, and `learning_and_adaptation` did not**.
+>
+> The second grid **separated two distinct mechanisms**:
+> - **L_C** — *deterministically weak*: 4 independent bases all gave exactly
+>   5.0 Hz, the same 8 edges and the same footprint. No seed would fix it; the
+>   cue-to-drive pathway is too sparse.
+> - **L_D** — *variable but insufficient*: 15.0 / 17.0 / 23.0 / 31.0 Hz across
+>   4 bases (a rising trend, max 0.75× the threshold). It forms the same edge
+>   count as L_B, which reaches 62 Hz, so the edge **strength** is the
+>   difference, not the count.
+>
+> The failure is a property of the **characterized Icarus mappings**, not of the
+> M1 loop and not of any single initialization: both locations failed at every
+> seed base tested, with the other five capabilities holding **8/8** in every run.
+> The single-run success below is accurate for that run and does not establish
+> generalization.
 
 | Capability | Substrate | Evidence (Run 5, one configuration) |
 |---|---|---|
