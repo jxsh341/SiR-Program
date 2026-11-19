@@ -311,6 +311,9 @@ def build_real_loop(cue: str, seed_base: int,
     # through the substrate rather than through a new adapter argument.
     _set_acquisition_window(am, window_hops)
 
+    # Record WHICH synapses changed, on the path the experiment runs.
+    _instrument_mechanism(am)
+
     return M1Loop(
         native, am, run_id=f"m1-repeat-{cue}-s{seed_base}",
         substrate_labels={"als": "real_als", "icarus": "real_icarus"},
@@ -398,6 +401,193 @@ def _group_candidate_arrangement(loop, cue: str, dose: int, seed_base: int):
     return arrange
 
 
+def _mechanism_evidence(matrix_before, matrix_after, node_ids,
+                        readout_body_id, cue_bodies) -> Dict[str, Any]:
+    """WHICH SYNAPSES CHANGED, and were the leg-2 edges INTO THE READOUT
+    among them?
+
+    A readout that rises is CORRELATIONAL: it says the cue's response grew,
+    not WHY. The mechanism claim is that the registered arm works by making
+    PRE-EXISTING but previously unreachable leg-2 synapses into the readout
+    eligible for potentiation. So the evidence must NAME those edges, COUNT
+    them, and state their PRISTINE weights: an edge with a zero pristine
+    weight would be a structural impossibility under this plasticity rule
+    (it refuses to act on a non-structural edge), and an edge with a
+    NON-zero pristine weight -- including an INHIBITORY one -- is the proof
+    that the arm strengthened a connection that already existed.
+
+    DIRECTION. The substrate's matrix is indexed (source, target): the edge
+    (m -> n) has m in the row and n in the column. The arm's rule makes an
+    edge eligible when m is one of the CUE's 1-hop targets, so an edge INTO
+    the readout from such an m is the arm's edge. The cue's 1-hop target
+    set and the readout body both come from the SUBSTRATE, not from a
+    restatement here -- a restated topology is a second implementation that
+    drifts from the one the experiment ran on.
+    """
+    idx_of = {n: i for i, n in enumerate(node_ids)}
+    cue_idx = [idx_of[b] for b in cue_bodies if b in idx_of]
+    out: Dict[str, Any] = {
+        "n_changed_edges": 0,
+        "sum_abs_delta": 0.0,
+        "n_leg1_into_readout": 0,
+        "n_leg2_into_readout": 0,
+        "sum_abs_leg2_into_readout": 0.0,
+        "leg2_into_readout_edges": [],
+        "readout_body_id": readout_body_id,
+        "cue_body_ids": list(cue_bodies),
+    }
+    if not cue_idx:
+        out["measurement_failed"] = (
+            "the cue bodies are not in the substrate's node set, so the "
+            "leg-1 target set cannot be computed")
+        return out
+    ro = idx_of.get(readout_body_id)
+    if ro is None:
+        out["measurement_failed"] = (
+            "the readout body is not in the substrate's node set")
+        return out
+    before = matrix_before.tocsr()
+    after = matrix_after.tocsr()
+    leg1 = set()
+    for i in cue_idx:
+        for j in before.indices[before.indptr[i]:before.indptr[i + 1]]:
+            leg1.add(int(j))
+    d = (after - before).tocoo()
+    changed = [(int(r), int(c), float(v))
+               for r, c, v in zip(d.row, d.col, d.data) if v != 0.0]
+    out["n_changed_edges"] = len(changed)
+    out["sum_abs_delta"] = sum(abs(v) for _, _, v in changed)
+    out["n_leg1_targets"] = len(leg1)
+    leg1_into, leg2_into = [], []
+    for (i, j, v) in changed:
+        if j != ro:
+            continue
+        pristine_w = float(before[i, ro])
+        entry = {
+            "source_index": i,
+            "source_body_id": int(node_ids[i]),
+            "delta": v,
+            "pristine_weight": pristine_w,
+            # "pre-existing" is the claim that survives the plasticity
+            # rule's structural-edge gate: an edge with a zero pristine
+            # weight is not a synapse this rule could have strengthened.
+            "pre_existing": pristine_w != 0.0,
+            "inhibitory": pristine_w < 0.0,
+        }
+        if i in leg1:
+            leg2_into.append(entry)
+        elif i in set(cue_idx):
+            leg1_into.append(entry)
+    out["n_leg1_into_readout"] = len(leg1_into)
+    out["n_leg2_into_readout"] = len(leg2_into)
+    out["sum_abs_leg2_into_readout"] = sum(abs(e["delta"]) for e in leg2_into)
+    out["leg2_into_readout_edges"] = leg2_into
+    out["leg1_into_readout_edges"] = leg1_into
+    out["all_leg2_edges_pre_existing"] = all(
+        e["pre_existing"] for e in leg2_into) if leg2_into else None
+    return out
+
+
+def _instrument_mechanism(am) -> None:
+    """Record WHICH synapses changed, on the PRODUCTION acquisition path.
+
+    `substrate.acquire()` is the single funnel every acquisition goes
+    through -- the adapter's raw cue API and its location API both call it
+    -- so instrumenting it observes the path the experiment actually runs,
+    not a re-implementation of it. (A gate or probe that constructs its own
+    acquisition tests a path the experiment never takes.)
+
+    The wrapper does not alter the acquisition: it snapshots the matrix
+    before, lets the substrate do exactly what it would have done, and
+    measures the difference afterwards. On a guard failure it records the
+    PARTIAL plasticity and attaches it to the exception, so a rejected run
+    is a diagnosed result rather than an unexplained error.
+    """
+    substrate = am._load()
+    if getattr(substrate, "_m1_mechanism_instrumented", False):
+        return
+    original = substrate.acquire
+
+    def acquire_with_mechanism(*args, **kwargs):
+        before = substrate.matrix.copy()
+        try:
+            rec = original(*args, **kwargs)
+        except Exception as exc:
+            try:
+                ev = _mechanism_evidence(
+                    before, substrate.matrix, substrate.node_ids,
+                    substrate.readout_body_id, list(kwargs.get("cue_body_ids") or []))
+                ev["acquisition_failed"] = f"{type(exc).__name__}: {exc}"
+                exc.m1_mechanism = ev
+            except Exception:
+                pass
+            raise
+        try:
+            ev = _mechanism_evidence(
+                before, substrate.matrix, substrate.node_ids,
+                substrate.readout_body_id, list(rec.get("cue") or []))
+        except Exception as meas_exc:
+            ev = {"measurement_failed": f"{type(meas_exc).__name__}: {meas_exc}"}
+        ev["association_id"] = rec.get("id")
+        ev["footprint_sha256"] = rec.get("footprint_sha256")
+        ev["n_edges_substrate_record"] = rec.get("n_edges")
+        hist = list(getattr(am, "mechanism_history", None) or [])
+        hist.append(ev)
+        am.mechanism_history = hist
+        return rec
+
+    substrate.acquire = acquire_with_mechanism
+    substrate._m1_mechanism_instrumented = True
+
+    # A SNAPSHOT RESTORE REPLACES THE SUBSTRATE OBJECT. The continuity
+    # verifier restores the substrate from a checkpoint, and the adapter's
+    # restore() builds a NEW substrate and assigns it to the adapter -- so
+    # an instrumentation installed on the old object silently stops
+    # observing, and the acquisition that follows the restore would go
+    # unrecorded. The restore is therefore wrapped to re-install the
+    # instrumentation on the substrate that comes back, and to RECORD the
+    # window the restored substrate reports: the window is carried through
+    # export/import, and the restored substrate's own value is the evidence
+    # that it survived.
+    _orig_restore = getattr(am, "restore", None)
+    if callable(_orig_restore):
+        def restore_with_mechanism(*a, **kw):
+            out = _orig_restore(*a, **kw)
+            try:
+                restored = getattr(am, "_substrate", None)
+                if restored is not None:
+                    _instrument_mechanism(am)
+                    hist = list(getattr(am, "restore_windows", None) or [])
+                    hist.append({
+                        "window_hops_after_restore": (
+                            int(restored.learning.window_hops)
+                            if getattr(restored, "learning", None) is not None
+                            and getattr(restored.learning, "window_hops", None)
+                            is not None else None),
+                    })
+                    am.restore_windows = hist
+            except Exception:
+                pass
+            return out
+        am.restore = restore_with_mechanism
+
+    # The adapter records the per-trial spike trajectory and the guard's
+    # own numbers when the stability budget is exceeded. Those are the
+    # SUBSTRATE's statements; capture them on the way out so a rejected
+    # run explains itself.
+    _orig_acquire_location = getattr(am, "acquire_location", None)
+    if callable(_orig_acquire_location):
+        def acquire_location_with_guard(*a, **kw):
+            try:
+                return _orig_acquire_location(*a, **kw)
+            except Exception as exc:
+                guard = getattr(am, "last_guard", None)
+                if guard is not None:
+                    exc.m1_guard = guard
+                raise
+        am.acquire_location = acquire_location_with_guard
+
+
 def run_one(substrate: str, cue: str, seed_base: int,
             dose: int = 20, definition: str = "single",
             grid_name: str = "both",
@@ -419,47 +609,59 @@ def run_one(substrate: str, cue: str, seed_base: int,
         loop = build_synthetic_loop(cue, seed_base)
     report = M1Report(run_id=loop.run_id, started_at=loop.started_at)
 
-    report.add(verify_memory_across_tasks(loop, FEATURES))
-    for result in verify_planning(loop, GOAL, PLAN_STEPS):
-        report.add(result)
-    # THE LEARNING VERIFIER OWNS THE ACQUISITION through its `arrange`
-    # callable (m1_capabilities.py:350). For a candidate-definition arm, the
-    # arrangement must be a REAL acquisition with that candidate's bodies --
-    # not merely a probe with them. The adapter's RAW CUE API
-    # (`am.acquire(cue, drive, ...)`) resolves the cue through
-    # `cue_populations`, so it drives the GROUP bodies for real, while
-    # `acquire_location` (the location API the loop prefers) resolves the cue
-    # through the FROZEN location map and would ignore the override.
-    #
-    # NO frozen file is touched: real_icarus.py, location_mapping.py and
-    # m1_loop.py are unmodified; this is the harness's own file, and
-    # `verify_learning`'s `arrange` parameter is the existing seam.
-    arrange = None
-    if definition == "group":
-        arrange = _group_candidate_arrangement(loop, cue, dose, seed_base)
-    report.add(verify_learning(loop, cue, n_trials=dose, seed_base=seed_base,
-                               arrange=arrange))
-    report.add(verify_recovery(loop, FEATURES))
-    # The coordination verifier ALSO acquires the location (m1_capabilities.py
-    # :630). If it acquired with the SINGLE body while the learning verifier
-    # acquired with the GROUP, the run would mix two candidate definitions
-    # and the location's association identity would be ambiguous. The
-    # coordination arrangement therefore performs the SAME group-candidate
-    # acquisition, plus the ALS-side steps its default arrangement performs.
-    coord_arrange = None
-    if definition == "group":
-        base = _group_candidate_arrangement(loop, cue, dose, seed_base)
+    try:
+        report.add(verify_memory_across_tasks(loop, FEATURES))
+        for result in verify_planning(loop, GOAL, PLAN_STEPS):
+            report.add(result)
+        # THE LEARNING VERIFIER OWNS THE ACQUISITION through its `arrange`
+        # callable (m1_capabilities.py:350). For a candidate-definition arm, the
+        # arrangement must be a REAL acquisition with that candidate's bodies --
+        # not merely a probe with them. The adapter's RAW CUE API
+        # (`am.acquire(cue, drive, ...)`) resolves the cue through
+        # `cue_populations`, so it drives the GROUP bodies for real, while
+        # `acquire_location` (the location API the loop prefers) resolves the cue
+        # through the FROZEN location map and would ignore the override.
+        #
+        # NO frozen file is touched: real_icarus.py, location_mapping.py and
+        # m1_loop.py are unmodified; this is the harness's own file, and
+        # `verify_learning`'s `arrange` parameter is the existing seam.
+        arrange = None
+        if definition == "group":
+            arrange = _group_candidate_arrangement(loop, cue, dose, seed_base)
+        report.add(verify_learning(loop, cue, n_trials=dose, seed_base=seed_base,
+                                   arrange=arrange))
+        report.add(verify_recovery(loop, FEATURES))
+        # The coordination verifier ALSO acquires the location (m1_capabilities.py
+        # :630). If it acquired with the SINGLE body while the learning verifier
+        # acquired with the GROUP, the run would mix two candidate definitions
+        # and the location's association identity would be ambiguous. The
+        # coordination arrangement therefore performs the SAME group-candidate
+        # acquisition, plus the ALS-side steps its default arrangement performs.
+        coord_arrange = None
+        if definition == "group":
+            base = _group_candidate_arrangement(loop, cue, dose, seed_base)
 
-        def coord_arrange(loop, _group=base):
-            if loop.als_cell:
-                loop.encode_cue(loop.als_cell)
-            else:
-                loop.encode(FEATURES, label="coord_location")
-            loop.run_task("coord_intervening", steps=2)
-            return _group(loop)
-    report.add(verify_coordination(loop, FEATURES, cue, n_trials=dose,
-                                   seed_base=seed_base,
-                                   arrange=coord_arrange))
+            def coord_arrange(loop, _group=base):
+                if loop.als_cell:
+                    loop.encode_cue(loop.als_cell)
+                else:
+                    loop.encode(FEATURES, label="coord_location")
+                loop.run_task("coord_intervening", steps=2)
+                return _group(loop)
+        report.add(verify_coordination(loop, FEATURES, cue, n_trials=dose,
+                                       seed_base=seed_base,
+                                       arrange=coord_arrange))
+    except Exception as exc:
+        # KEEP THE VERDICTS THIS RUN REACHED. A run that fails during its
+        # acquisition still established the capabilities that were verified
+        # BEFORE the failure, and dropping them would misreport the run as
+        # having exercised nothing at all.
+        try:
+            exc.m1_capability_status = {
+                c.name: c.status for c in report.capabilities}
+        except Exception:
+            pass
+        raise
 
     report.timeline = [{"index": s.index, "kind": s.kind, "detail": s.detail}
                        for s in loop.steps]
@@ -491,6 +693,16 @@ def run_one(substrate: str, cue: str, seed_base: int,
                       f"{SEED_BAND_STEP_PER_GRID}, this grid's own band; "
                       "disjoint from the Icarus protocol and G2/G3"),
         "features": len(FEATURES),
+        # WHICH SYNAPSES CHANGED -- the mechanism evidence, so the claim is
+        # mechanistic rather than correlational: a readout that rises says
+        # the response grew, not that the arm's leg-2 edges into the
+        # readout were the ones that grew.
+        "mechanism": list(getattr(loop.am, "mechanism_history", None) or []),
+        # The acquisition window AFTER a snapshot restore, read from the
+        # RESTORED substrate: the window is carried through export/import,
+        # so this is the evidence that the mechanism survives a restore
+        # rather than silently reverting to the default.
+        "window_after_restore": list(getattr(loop.am, "restore_windows", None) or []),
     }
     report.limitations = [
         "This is a DEMONSTRATION, not a preregistered experiment: no "
@@ -661,6 +873,30 @@ def build_grid(grid: str, n_seeds: int) -> List[Dict[str, Any]]:
     return configs
 
 
+def _failure_cause(error_text: str) -> str:
+    """Classify a failed run by the CAUSE the message carries.
+
+    A LIMIT violation -- the substrate's own stability budget -- is a
+    scientific FAILURE of that configuration and has absolute precedence:
+    the run stays in the denominator, because the configuration could not
+    deliver the capability and that is the fact.
+
+    An instrument or lifecycle fault means the criterion was NEVER
+    EXERCISED, so the run does not enter the denominator; it is reported
+    separately as not evaluated.
+
+    The classification is on the MESSAGE, never on the exception type: the
+    frozen runner's own classifier does the same, because one exception
+    type in this substrate covers several distinct causes.
+    """
+    text = str(error_text or "")
+    if "stability guard fired" in text and "max_spikes_per_trial" in text:
+        return "LIMIT_VIOLATION"
+    if "stability guard fired" in text:
+        return "GUARD_OTHER"
+    return "INSTRUMENT_FAULT"
+
+
 def aggregate(runs: List[Dict[str, Any]]) -> Dict[str, Any]:
     """Aggregate the per-run results into a repeatability estimate.
 
@@ -670,9 +906,33 @@ def aggregate(runs: List[Dict[str, Any]]) -> Dict[str, Any]:
     counts are small and the normal approximation misbehaves at the boundary
     (which is exactly where a repeatability claim lives).
     """
+    # A RUN THAT RAISES IS A FAILURE OF THAT CONFIGURATION and must stay in
+    # the denominator -- UNLESS the failure was an instrument fault, in
+    # which case the criterion was never exercised at all. Dropping a
+    # limit violation out of the denominator would report the arm as
+    # cleaner than it is, which is the direction that matters: a missing
+    # observation must never read as a success.
+    all_names = sorted({name for r in runs
+                         for name in (r.get("capability_status") or {})})
+    n_limit = n_not_evaluated = 0
     caps: Dict[str, Dict[str, Any]] = {}
     for r in runs:
-        for name, status in r["capability_status"].items():
+        statuses = dict(r.get("capability_status") or {})
+        err = r.get("error")
+        if err:
+            cause = _failure_cause(err)
+            if cause == "LIMIT_VIOLATION":
+                n_limit += 1
+                # The verdicts this run DID reach stand; the capabilities it
+                # never reached are failures of the configuration, not
+                # missing observations.
+                for name in all_names:
+                    statuses.setdefault(name, "NOT_DEMONSTRATED")
+            else:
+                n_not_evaluated += 1
+                # Keep only the verdicts it reached: the rest were never
+                # exercised, so they do not enter the denominator.
+        for name, status in statuses.items():
             c = caps.setdefault(name, {"demonstrated": 0, "exercised": 0,
                                         "statuses": []})
             c["exercised"] += 1
@@ -767,6 +1027,8 @@ def aggregate(runs: List[Dict[str, Any]]) -> Dict[str, Any]:
 
     readouts = [r["readout_hz"] for r in runs if r.get("readout_hz") is not None]
     return {
+        "n_limit_violations": n_limit,
+        "n_not_evaluated": n_not_evaluated,
         "per_capability": caps,
         "per_location": per_location,
         "per_location_dose": per_location_dose,
@@ -855,7 +1117,16 @@ def main() -> int:
                    "definition": cfg.get("definition", "single"),
                    "window_hops": cfg.get("window_hops", WINDOW_LEG1),
                    "error": f"{type(exc).__name__}: {exc}",
-                   "capability_status": {}, "readout_hz": None}
+                   # The SUBSTRATE's own record of the rejection: the guard's
+                   # numbers and the partial plasticity at the moment the
+                   # budget was exceeded. A rejected run that explains
+                   # itself is a diagnosed result, not an unexplained error.
+                   "guard": getattr(exc, "m1_guard", None),
+                   "mechanism": getattr(exc, "m1_mechanism", None),
+                   # the verdicts this run REACHED before it failed
+                   "capability_status": dict(
+                       getattr(exc, "m1_capability_status", None) or {}),
+                   "readout_hz": None}
             runs.append(err)
             (OUT_DIR / f"{args.substrate}_{label.replace('/', '_')}.json").write_text(
                 json.dumps(err, indent=1, default=str) + "\n", encoding="utf-8")
