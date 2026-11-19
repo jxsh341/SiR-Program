@@ -211,7 +211,10 @@ def build_real_loop(cue: str, seed_base: int,
         rec = _orig_acquire_location(location_id, n_trials=n_trials,
                                       seed_base=seed_base, **kw)
         try:
-            am.last_acquisition = [dict(rec)]
+            hist = list(getattr(am, "acquisition_history", None) or [])
+            hist.append(dict(rec))
+            am.acquisition_history = hist
+            am.last_acquisition = hist
         except Exception:
             pass
         return rec
@@ -247,7 +250,11 @@ def _acquisition_bodies(loop) -> Optional[List[int]]:
     not from the harness's intent.
     """
     am = getattr(loop, "am", None)
-    for rec in (getattr(am, "last_acquisition", None) or []):
+    # EVERY acquisition that was performed, in order. Several verifiers
+    # acquire the same location; reporting only the last would misrepresent
+    # what the run did.
+    for rec in (getattr(am, "acquisition_history", None)
+                or getattr(am, "last_acquisition", None) or []):
         if isinstance(rec, dict):
             # `acquire_location` reports the bodies as `cue_body_ids`;
             # the raw cue API's `acquire` reports them as `cue`. BOTH are
@@ -286,7 +293,15 @@ def _group_candidate_arrangement(loop, cue: str, dose: int, seed_base: int):
         out = am.acquire(cue, {"value": [cue]}, n_trials=dose,
                          seed_base=seed_base)
         try:
-            am.last_acquisition = [dict(out)]
+            # ACCUMULATE, do not overwrite: several verifiers acquire the
+            # same location, and the evidence must show EVERY acquisition
+            # that was performed, not merely the last one. An earlier
+            # version overwrote the record, so a later location-API
+            # acquisition masked the group acquisition entirely.
+            hist = list(getattr(am, "acquisition_history", None) or [])
+            hist.append(dict(out))
+            am.acquisition_history = hist
+            am.last_acquisition = hist
         except Exception:
             pass
         return out
@@ -333,8 +348,26 @@ def run_one(substrate: str, cue: str, seed_base: int,
     report.add(verify_learning(loop, cue, n_trials=dose, seed_base=seed_base,
                                arrange=arrange))
     report.add(verify_recovery(loop, FEATURES))
+    # The coordination verifier ALSO acquires the location (m1_capabilities.py
+    # :630). If it acquired with the SINGLE body while the learning verifier
+    # acquired with the GROUP, the run would mix two candidate definitions
+    # and the location's association identity would be ambiguous. The
+    # coordination arrangement therefore performs the SAME group-candidate
+    # acquisition, plus the ALS-side steps its default arrangement performs.
+    coord_arrange = None
+    if definition == "group":
+        base = _group_candidate_arrangement(loop, cue, dose, seed_base)
+
+        def coord_arrange(loop, _group=base):
+            if loop.als_cell:
+                loop.encode_cue(loop.als_cell)
+            else:
+                loop.encode(FEATURES, label="coord_location")
+            loop.run_task("coord_intervening", steps=2)
+            return _group(loop)
     report.add(verify_coordination(loop, FEATURES, cue, n_trials=dose,
-                                   seed_base=seed_base))
+                                   seed_base=seed_base,
+                                   arrange=coord_arrange))
 
     report.timeline = [{"index": s.index, "kind": s.kind, "detail": s.detail}
                        for s in loop.steps]

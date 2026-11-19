@@ -475,6 +475,113 @@ read-only structural probe already shows L_D has **no strong leg-2 route at all*
 (`leg2_max = 0`), so a candidate-definition lever of the kind that worked for
 L_C is **not available** from the phase-2 screen's group.
 
+## 6. BRINGING THE IMPROVED CONFIGURATION BACK INTO THE M1 HARNESS
+
+The substrate result in §5 is not yet a SiR result. This section runs the
+improved configuration **through the M1 harness itself**, so the question
+becomes: does the integrated system retain its capabilities with the improved
+substrate?
+
+### 6.1 The seam
+
+`verify_learning` takes an `arrange` callable that **owns the acquisition**
+(`src/m1/m1_capabilities.py:350`) — an existing seam, in an unpinned module.
+For the group arm, the arrangement calls the adapter's **raw cue API**
+(`am.acquire(cue, drive, n_trials, seed_base)`), which resolves the cue through
+`cue_populations`, so the substrate is **actually driven with the group bodies**.
+
+The location API (`acquire_location`), which the M1 loop prefers, resolves the
+cue through the **frozen** location map and **ignores** the override — which is
+exactly the defect that invalidated the definition grid in §4.1.
+
+**No frozen file was touched.** `src/m1/real_icarus.py`,
+`src/m1/location_mapping.py` and `src/m1/m1_loop.py` are unmodified; the change
+is in `scripts/m1_repeatability.py` (the harness's own file, not among the 94
+v5.1 pins) and its test file.
+
+### 6.2 The integration ladder (10/10 runs, threshold 41.5 Hz)
+
+| Arm | Dose | Pre | Post | Verdict | Substrate's own acquisition bodies |
+|---|---|---|---|---|---|
+| single | 20 | 0.0, 0.0 | 5.0, 5.0 Hz | PARTIAL | `[12595]` |
+| single | 40 | 0.0, 0.0 | 22.0, 22.0 Hz | PARTIAL | `[12595]` |
+| group | 20 | 1.0, 1.0 | 29.0, 28.0 Hz | PARTIAL | `[12595, 12901]` |
+| **group** | 40 | 1.0, 1.0 | **45.0, 45.0 Hz** | **DEMONSTRATED** | `[12595, 12901]` |
+| **group** | 80 | 1.0, 1.0 | **61.0, 60.0 Hz** | **DEMONSTRATED** | `[12595, 12901]` |
+
+**Three independent code paths now agree on the same measurement:**
+
+| Arm | Substrate-level ladder | M1 harness |
+|---|---|---|
+| single 20 | 7.0, 4.0 Hz | 5.0, 5.0 Hz |
+| single 40 | 23.0, 23.0 Hz | 22.0, 22.0 Hz |
+| group 20 | 30.0, 31.0 Hz | 29.0, 28.0 Hz |
+| group 40 | 42.0, 47.0 Hz | 45.0, 45.0 Hz |
+| group 80 | 67.0, 64.0 Hz | 61.0, 60.0 Hz |
+
+The M1 harness's single-body arms reproduce the **committed** M1 grid exactly
+(5.0 Hz at dose 20, 22.0 Hz at dose 40), and the group arms reproduce the
+independent substrate-level ladder. **L_C learns at 45 Hz through the M1 harness
+with the group candidate at dose 40.**
+
+### 6.3 The regression: are the other five capabilities retained?
+
+This is the check that matters. The full six-capability suite, 2 seeds per arm:
+
+| Capability | single / dose 20 | **group / dose 40** |
+|---|---|---|
+| memory_across_tasks | 2/2 | **2/2** |
+| multi_step_reasoning | 2/2 | **2/2** |
+| goal_directed_planning | 2/2 | **2/2** |
+| continuity_and_recovery | 2/2 | **2/2** |
+| coordination | 2/2 | **2/2** |
+| **learning_and_adaptation** | **0/2** (PARTIAL) | **2/2 (DEMONSTRATED)** |
+
+**The improved configuration achieves 6/6 capabilities where the incumbent
+achieves 5/6.** All five non-learning capabilities are retained — the substrate
+improvement did not destabilise the integrated system. That separation was the
+point of keeping the investigation on the Icarus side.
+
+The evidence records `acquisition bodies: [12595, 12901]` and
+`probe bodies: [12595, 12901]` — consistent, and both the substrate's own
+statement of the acquisition and the adapter's own map of the probe.
+
+### 6.4 Two evidence-fidelity defects found and fixed while integrating
+
+Both are the same class of defect as §4.1, and both would have made the
+evidence misstate what happened:
+
+1. **The last acquisition masked the group acquisition.** Several verifiers
+   acquire the same location. `verify_coordination` runs after
+   `verify_learning` and does its own location-API acquisition, which
+   **overwrote** the record — so the artefact reported `[12595]` for a run that
+   had genuinely acquired with `[12595, 12901]`. The harness now **accumulates
+   every acquisition** and reports them all.
+
+2. **A run could mix two candidate definitions.** The coordination verifier
+   acquired with the single body while the learning verifier acquired with the
+   group, making the location's association identity ambiguous. The
+   coordination arrangement now performs the **same** group-candidate
+   acquisition.
+
+Both fixes are in the harness's own file. The **scope test** that guards
+`run_one` was also corrected to be **nested-function aware** — a nested
+helper's own parameters were being read as undefined module-level names.
+
+### 6.5 What this does and does not establish
+
+**Established:** L_C's learning capability is demonstrated at 2/2 through the
+M1 harness with the group candidate at dose 40, with all five other
+capabilities retained at 2/2. The improvement was made at the substrate level
+and survives integration.
+
+**Not established:** the same has **not** yet been shown for L_D, whose
+mechanism is a recruitment problem (§5.2) and for which the candidate
+definition lever is unavailable. Nor has this been run across the full
+configuration grid, nor under the G2/G3 VAL population question, nor at
+Level 2. The threshold was never changed, and no experimental seed space was
+consumed — this remains a demonstration, not a preregistered experiment.
+
 ## The next measurement (superseded by the result above)
 
 **No architecture redesign was needed to answer this**, and none was done. The harness supported it as a new grid (`--grid weak`), and the five capabilities that already held remained as regression criteria: the per-location report states, for each location, whether the other five all held. **They did — 8/8 in every run.**

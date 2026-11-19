@@ -341,6 +341,23 @@ def test_every_name_used_by_run_one_actually_EXISTS():
                 if isinstance(n, ast.Name):
                     local.add(n.id)
 
+    # NESTED FUNCTION SCOPES. A name bound as a parameter of a nested
+    # function (or assigned anywhere inside one) is legitimate and local to
+    # that function -- the outer walk sees it as a free name, but it is not.
+    # Without this, a nested helper's own parameters read as undefined
+    # module-level names.
+    for sub in ast.walk(fn):
+        if isinstance(sub, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            local.update(a.arg for a in sub.args.args)
+            local.update(a.arg for a in sub.args.kwonlyargs)
+            if sub.args.vararg:
+                local.add(sub.args.vararg.arg)
+            if sub.args.kwarg:
+                local.add(sub.args.kwarg.arg)
+            for inner in ast.walk(sub):
+                if isinstance(inner, ast.Name) and isinstance(inner.ctx, ast.Store):
+                    local.add(inner.id)
+
     module_names = set(dir(m)) | set(dir(builtins))
     for sub in tree.body:
         if isinstance(sub, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):

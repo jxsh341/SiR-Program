@@ -1,0 +1,138 @@
+[
+ {
+  "cue": "L_C",
+  "definition": "single",
+  "dose": 20,
+  "seed_base": 9910000,
+  "pre_readout_hz": 0.0,
+  "post_readout_hz": 5.0,
+  "status": "PARTIALLY DEMONSTRATED",
+  "substrate_acquisition_bodies": [
+   12595
+  ],
+  "threshold_hz": 41.5
+ },
+ {
+  "cue": "L_C",
+  "definition": "single",
+  "dose": 20,
+  "seed_base": 9920000,
+  "pre_readout_hz": 0.0,
+  "post_readout_hz": 5.0,
+  "status": "PARTIALLY DEMONSTRATED",
+  "substrate_acquisition_bodies": [
+   12595
+  ],
+  "threshold_hz": 41.5
+ },
+ {
+  "cue": "L_C",
+  "definition": "single",
+  "dose": 40,
+  "seed_base": 9910000,
+  "pre_readout_hz": 0.0,
+  "post_readout_hz": 22.0,
+  "status": "PARTIALLY DEMONSTRATED",
+  "substrate_acquisition_bodies": [
+   12595
+  ],
+  "threshold_hz": 41.5
+ },
+ {
+  "cue": "L_C",
+  "definition": "single",
+  "dose": 40,
+  "seed_base": 9920000,
+  "pre_readout_hz": 0.0,
+  "post_readout_hz": 22.0,
+  "status": "PARTIALLY DEMONSTRATED",
+  "substrate_acquisition_bodies": [
+   12595
+  ],
+  "threshold_hz": 41.5
+ },
+ {
+  "cue": "L_C",
+  "definition": "group",
+  "dose": 20,
+  "seed_base": 9910000,
+  "pre_readout_hz": 1.0,
+  "post_readout_hz": 29.0,
+  "status": "PARTIALLY DEMONSTRATED",
+  "substrate_acquisition_bodies": [
+   12595,
+   12901
+  ],
+  "threshold_hz": 41.5
+ },
+ {
+  "cue": "L_C",
+  "definition": "group",
+  "dose": 20,
+  "seed_base": 9920000,
+  "pre_readout_hz": 1.0,
+  "post_readout_hz": 28.0,
+  "status": "PARTIALLY DEMONSTRATED",
+  "substrate_acquisition_bodies": [
+   12595,
+   12901
+  ],
+  "threshold_hz": 41.5
+ },
+ {
+  "cue": "L_C",
+  "definition": "group",
+  "dose": 40,
+  "seed_base": 9910000,
+  "pre_readout_hz": 1.0,
+  "post_readout_hz": 45.0,
+  "status": "DEMONSTRATED",
+  "substrate_acquisition_bodies": [
+   12595,
+   12901
+  ],
+  "threshold_hz": 41.5
+ },
+ {
+  "cue": "L_C",
+  "definition": "group",
+  "dose": 40,
+  "seed_base": 9920000,
+  "pre_readout_hz": 1.0,
+  "post_readout_hz": 45.0,
+  "status": "DEMONSTRATED",
+  "substrate_acquisition_bodies": [
+   12595,
+   12901
+  ],
+  "threshold_hz": 41.5
+ },
+ {
+  "cue": "L_C",
+  "definition": "group",
+  "dose": 80,
+  "seed_base": 9910000,
+  "pre_readout_hz": 1.0,
+  "post_readout_hz": 61.0,
+  "status": "DEMONSTRATED",
+  "substrate_acquisition_bodies": [
+   12595,
+   12901
+  ],
+  "threshold_hz": 41.5
+ },
+ {
+  "cue": "L_C",
+  "definition": "group",
+  "dose": 80,
+  "seed_base": 9920000,
+  "pre_readout_hz": 1.0,
+  "post_readout_hz": 60.0,
+  "status": "DEMONSTRATED",
+  "substrate_acquisition_bodies": [
+   12595,
+   12901
+  ],
+  "threshold_hz": 41.5
+ }
+]

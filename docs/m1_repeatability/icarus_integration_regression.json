@@ -1,0 +1,178 @@
+[
+ {
+  "definition": "single",
+  "dose": 20,
+  "seed_base": 9910000,
+  "capabilities": [
+   {
+    "capability": "memory_across_tasks",
+    "status": "DEMONSTRATED",
+    "detail": "the encoded cue is still decodable after an intervening task, and names the cell it was given rather than what a control-cue baseline names"
+   },
+   {
+    "capability": "multi_step_reasoning",
+    "status": "DEMONSTRATED",
+    "detail": "a 3-step causally ordered plan was constructed and executed in order"
+   },
+   {
+    "capability": "goal_directed_planning",
+    "status": "DEMONSTRATED",
+    "detail": "a different goal yields a different plan, so the plan is derived from the objective rather than replayed from a fixed script"
+   },
+   {
+    "capability": "learning_and_adaptation",
+    "status": "PARTIALLY DEMONSTRATED",
+    "detail": "the readout changed (0.0 -> 5.0 Hz) but did not cross the 41.5 Hz threshold"
+   },
+   {
+    "capability": "continuity_and_recovery",
+    "status": "DEMONSTRATED",
+    "detail": "a mid-loop checkpoint restored a continuing loop that still carried the encoded cue"
+   },
+   {
+    "capability": "coordination",
+    "status": "DEMONSTRATED",
+    "detail": "Icarus supplied the retrieved location and the ALS cue memory survived the retrieval, so the two memories did not overwrite each other"
+   }
+  ],
+  "acquisition_cue_body_ids": [
+   12595
+  ],
+  "probe_cue_body_ids": [
+   12595
+  ]
+ },
+ {
+  "definition": "single",
+  "dose": 20,
+  "seed_base": 9920000,
+  "capabilities": [
+   {
+    "capability": "memory_across_tasks",
+    "status": "DEMONSTRATED",
+    "detail": "the encoded cue is still decodable after an intervening task, and names the cell it was given rather than what a control-cue baseline names"
+   },
+   {
+    "capability": "multi_step_reasoning",
+    "status": "DEMONSTRATED",
+    "detail": "a 3-step causally ordered plan was constructed and executed in order"
+   },
+   {
+    "capability": "goal_directed_planning",
+    "status": "DEMONSTRATED",
+    "detail": "a different goal yields a different plan, so the plan is derived from the objective rather than replayed from a fixed script"
+   },
+   {
+    "capability": "learning_and_adaptation",
+    "status": "PARTIALLY DEMONSTRATED",
+    "detail": "the readout changed (0.0 -> 5.0 Hz) but did not cross the 41.5 Hz threshold"
+   },
+   {
+    "capability": "continuity_and_recovery",
+    "status": "DEMONSTRATED",
+    "detail": "a mid-loop checkpoint restored a continuing loop that still carried the encoded cue"
+   },
+   {
+    "capability": "coordination",
+    "status": "DEMONSTRATED",
+    "detail": "Icarus supplied the retrieved location and the ALS cue memory survived the retrieval, so the two memories did not overwrite each other"
+   }
+  ],
+  "acquisition_cue_body_ids": [
+   12595
+  ],
+  "probe_cue_body_ids": [
+   12595
+  ]
+ },
+ {
+  "definition": "group",
+  "dose": 40,
+  "seed_base": 9910000,
+  "capabilities": [
+   {
+    "capability": "memory_across_tasks",
+    "status": "DEMONSTRATED",
+    "detail": "the encoded cue is still decodable after an intervening task, and names the cell it was given rather than what a control-cue baseline names"
+   },
+   {
+    "capability": "multi_step_reasoning",
+    "status": "DEMONSTRATED",
+    "detail": "a 3-step causally ordered plan was constructed and executed in order"
+   },
+   {
+    "capability": "goal_directed_planning",
+    "status": "DEMONSTRATED",
+    "detail": "a different goal yields a different plan, so the plan is derived from the objective rather than replayed from a fixed script"
+   },
+   {
+    "capability": "learning_and_adaptation",
+    "status": "DEMONSTRATED",
+    "detail": "the cue's readout moved from 1.0 Hz to 45.0 Hz after acquisition, above the 41.5 Hz threshold"
+   },
+   {
+    "capability": "continuity_and_recovery",
+    "status": "DEMONSTRATED",
+    "detail": "a mid-loop checkpoint restored a continuing loop that still carried the encoded cue"
+   },
+   {
+    "capability": "coordination",
+    "status": "DEMONSTRATED",
+    "detail": "Icarus supplied the retrieved location and the ALS cue memory survived the retrieval, so the two memories did not overwrite each other"
+   }
+  ],
+  "acquisition_cue_body_ids": [
+   12595,
+   12901
+  ],
+  "probe_cue_body_ids": [
+   12595,
+   12901
+  ]
+ },
+ {
+  "definition": "group",
+  "dose": 40,
+  "seed_base": 9920000,
+  "capabilities": [
+   {
+    "capability": "memory_across_tasks",
+    "status": "DEMONSTRATED",
+    "detail": "the encoded cue is still decodable after an intervening task, and names the cell it was given rather than what a control-cue baseline names"
+   },
+   {
+    "capability": "multi_step_reasoning",
+    "status": "DEMONSTRATED",
+    "detail": "a 3-step causally ordered plan was constructed and executed in order"
+   },
+   {
+    "capability": "goal_directed_planning",
+    "status": "DEMONSTRATED",
+    "detail": "a different goal yields a different plan, so the plan is derived from the objective rather than replayed from a fixed script"
+   },
+   {
+    "capability": "learning_and_adaptation",
+    "status": "DEMONSTRATED",
+    "detail": "the cue's readout moved from 1.0 Hz to 45.0 Hz after acquisition, above the 41.5 Hz threshold"
+   },
+   {
+    "capability": "continuity_and_recovery",
+    "status": "DEMONSTRATED",
+    "detail": "a mid-loop checkpoint restored a continuing loop that still carried the encoded cue"
+   },
+   {
+    "capability": "coordination",
+    "status": "DEMONSTRATED",
+    "detail": "Icarus supplied the retrieved location and the ALS cue memory survived the retrieval, so the two memories did not overwrite each other"
+   }
+  ],
+  "acquisition_cue_body_ids": [
+   12595,
+   12901
+  ],
+  "probe_cue_body_ids": [
+   12595,
+   12901
+  ]
+ }
+]
