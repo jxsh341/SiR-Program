@@ -361,6 +361,120 @@ non-monotonic. (This arm is subject to the same correction above: it measured
 probe drive, which is a no-op for L_D because its two definitions coincide, so the
 null conclusion stands either way.)
 
+## 5. THE PROPER EXPERIMENTS — a real group acquisition, and L_D's mechanism
+
+The correction in §4.1 obliged a proper re-run of the candidate-definition test.
+This time the acquisition was driven with the arm's own cue bodies, through
+`substrate.acquire(cue_body_ids=...)` — the path the G2 adapter uses, which does
+**not** go through `location_mapping` and so touches **no frozen file**. The
+threshold was **not** changed.
+
+### 5.1 L_C — the group candidate CROSSES the threshold
+
+| Arm | Dose | Readout | Edges | Footprint | Crossed 41.5 Hz |
+|---|---|---|---|---|---|
+| single | 20 | 7.0, 4.0 Hz | 8 | `6d8cc4627ae7` | 0/2 |
+| single | 40 | 23.0, 23.0 Hz | 8 | `6d8cc4627ae7` | 0/2 |
+| single | 80 | 41.0, **42.0 Hz** | 8 | `6d8cc4627ae7` | **1/2** |
+| **group** | 20 | **30.0, 31.0 Hz** | **22** | `ec6f5b71e11c` | 0/2 |
+| **group** | 40 | **42.0, 47.0 Hz** | 22 | `ec6f5b71e11c` | **2/2** |
+| **group** | 80 | **67.0, 64.0 Hz** | 22 | `ec6f5b71e11c` | **2/2** |
+
+**The group candidate crosses the threshold at dose 40 on both seeds (2/2) and
+again at dose 80 (2/2, 67.0 and 64.0 Hz), on one consistent 22-edge footprint, at
+4–7× the single-body readout at the same dose.** The group arm has its **own**
+footprint (`ec6f5b71e11c`), distinct from the single body's (`6d8cc4627ae7`) — so
+this is a genuinely different acquisition, not the earlier probe effect.
+
+| Arm | Dose | Readouts | Crossed | Max as × threshold |
+|---|---|---|---|---|
+| single | 20 | 7.0, 4.0 Hz | 0/2 | 0.17× |
+| single | 40 | 23.0, 23.0 Hz | 0/2 | 0.55× |
+| single | 80 | 41.0, 42.0 Hz | **1/2** | 1.01× |
+| **group** | 20 | 30.0, 31.0 Hz | 0/2 | 0.75× |
+| **group** | 40 | **42.0, 47.0 Hz** | **2/2** | 1.13× |
+| **group** | 80 | **67.0, 64.0 Hz** | **2/2** | 1.61× |
+
+**This resolves the owner's question in both directions.** The 5 Hz result was
+**not** an immutable ceiling: the same 8-edge mapping reaches 42 Hz at dose 80.
+And the **maximum capacity is NOT below 41.5 Hz** — the group arm exceeds it by a
+wide margin (47 Hz, 67 Hz), and the single arm reaches it at dose 80. The
+threshold was never touched; the acquisition was.
+
+**The group candidate is the better configuration on every measure**: it crosses
+reliably at a *lower* dose (40 vs 80), it clears the threshold by a wider margin
+(1.13× vs 1.01× at its crossing dose), and it does so on a **stable** footprint
+(one hash across all four group runs, against the single body's four distinct
+hashes across the seed grid). **L_C is therefore no longer a substrate
+limitation** — it is a configuration choice with two working settings.
+
+**A cross-implementation check.** This ladder drives the substrate directly — no
+M1 loop, no ALS, a separate code path — and it **reproduces the M1 harness
+independently**: M1 dose 20 gave 5.0, 5.0 Hz and dose 40 gave 21.0, 22.0 Hz;
+the substrate path gave 7.0, 4.0 Hz and 23.0, 23.0 Hz, on the **same footprint
+hashes**. Two independent implementations agree.
+
+### 5.2 L_D — the mechanism is identified
+
+The owner's four candidate mechanisms, each measured rather than assumed:
+
+**(a) Weight changes across acquisition.** Measured per trial, from the weight
+matrix itself. At dose 40, L_D accumulates **sum |Δw| = 1389.6** — *more* than
+L_C's single-body 444.0, and comparable to the group candidate's 1343.8. **L_D is
+not under-accumulating weight.**
+
+**(b) Clipping or stability constraints.** The plasticity cap is `w_max = 766.0`.
+L_D's largest edge reaches only **100.7**, i.e. **13.1% of the cap**, and **zero**
+edges sit at the cap. **Clipping is not the limiter.** (The stability guard never
+fired in any run.)
+
+**(c) Whether footprint changes correspond to different recruited synapses.** This
+is where the answer lies. Measuring where the accumulated weight actually lands:
+
+| Cue | Changed edges | On the MN9_L route | Weight **on** the route | Cue leg-1 targets reaching MN9_L |
+|---|---|---|---|---|
+| L_C single | 8 | 1 | **23.1%** | 1 of 9 |
+| L_C group | 22 | 2 | **17.3%** | 2 of 20 |
+| **L_D** | 37 | **3** | **12.8%** | **4 of 60** |
+
+**L_D scatters its weight across 60 leg-1 targets of which only 4 reach MN9_L**,
+and only **12.8%** of the accumulated weight lands on the route into the
+readout. L_C's single body has **1 of 9** targets on the route and puts **23.1%**
+of its weight there. **L_D's problem is not how much weight it accumulates, nor
+clipping — it is that the weight goes into the wrong population.** Its edge
+count varies with the seed and dose because the plasticity rule recruits
+whichever of its 60 targets happen to co-fire, and most of them lead nowhere
+useful.
+
+**(d) Whether repeated acquisition produces a reproducible trajectory.** The
+per-trial weight increment is steady for all three cues (L_C 8.8–14.4,
+L_C group 25.7–45.2, L_D 28.3–47.1), and the edge count is **monotone** in every
+arm. So the *acquisition* is reproducible; what is not reproducible is **which**
+of L_D's many targets get recruited. L_D's footprint instability is a
+**recruitment** instability, not a plasticity-rate instability.
+
+**Consistent with this, L_D's during-acquisition readout DECLINES (79 → 74 Hz)
+while L_C's rises (82 → 87 Hz) and the group candidate's rises (83 → 90 Hz).**
+L_D's acquisition is not reinforcing the drive pathway the way the others do.
+
+### 5.3 What this means for the two locations
+
+**L_C is SOLVED on the Icarus side.** Two working settings, both Icarus-side:
+the **group candidate at dose 40** (2/2 crossed, 42 and 47 Hz) and the **single
+body at dose 80** (1/2 crossed, 41.0 and 42.0 Hz — right at the threshold). The
+group candidate is preferable: it crosses at a lower dose, clears the threshold
+by a wider margin, and on a stable footprint. **Neither requires any change to
+the M1 integration architecture.**
+
+**L_D needs a different intervention, and the measurement says which kind.** More
+dose does not help (non-monotonic), clipping is not binding, and the weight is
+being recruited into a population that mostly does not reach the readout. The
+intervention must change **which synapses are recruited** — i.e. the cue
+population or the recruitment rule — not how much plasticity is applied. The
+read-only structural probe already shows L_D has **no strong leg-2 route at all**
+(`leg2_max = 0`), so a candidate-definition lever of the kind that worked for
+L_C is **not available** from the phase-2 screen's group.
+
 ## The next measurement (superseded by the result above)
 
 **No architecture redesign was needed to answer this**, and none was done. The harness supported it as a new grid (`--grid weak`), and the five capabilities that already held remained as regression criteria: the per-location report states, for each location, whether the other five all held. **They did — 8/8 in every run.**

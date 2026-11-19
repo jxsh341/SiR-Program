@@ -1,0 +1,188 @@
+[
+ {
+  "cue_bodies": [
+   12595
+  ],
+  "n_trials": 20,
+  "seed_base": 9810000,
+  "readout_hz": 7.0,
+  "threshold_hz": 41.5,
+  "crossed_threshold": false,
+  "retrieved": false,
+  "n_edges": 8,
+  "footprint_sha256": "6d8cc4627ae7caea8b8ca70e855b70e8a85f570535b6ced1b900244d296ab0cb",
+  "association_ids": [],
+  "arm": "L_C_single"
+ },
+ {
+  "cue_bodies": [
+   12595
+  ],
+  "n_trials": 20,
+  "seed_base": 9820000,
+  "readout_hz": 4.0,
+  "threshold_hz": 41.5,
+  "crossed_threshold": false,
+  "retrieved": false,
+  "n_edges": 8,
+  "footprint_sha256": "6d8cc4627ae7caea8b8ca70e855b70e8a85f570535b6ced1b900244d296ab0cb",
+  "association_ids": [],
+  "arm": "L_C_single"
+ },
+ {
+  "cue_bodies": [
+   12595
+  ],
+  "n_trials": 40,
+  "seed_base": 9810000,
+  "readout_hz": 23.0,
+  "threshold_hz": 41.5,
+  "crossed_threshold": false,
+  "retrieved": false,
+  "n_edges": 8,
+  "footprint_sha256": "6d8cc4627ae7caea8b8ca70e855b70e8a85f570535b6ced1b900244d296ab0cb",
+  "association_ids": [],
+  "arm": "L_C_single"
+ },
+ {
+  "cue_bodies": [
+   12595
+  ],
+  "n_trials": 40,
+  "seed_base": 9820000,
+  "readout_hz": 23.0,
+  "threshold_hz": 41.5,
+  "crossed_threshold": false,
+  "retrieved": false,
+  "n_edges": 8,
+  "footprint_sha256": "6d8cc4627ae7caea8b8ca70e855b70e8a85f570535b6ced1b900244d296ab0cb",
+  "association_ids": [],
+  "arm": "L_C_single"
+ },
+ {
+  "cue_bodies": [
+   12595
+  ],
+  "n_trials": 80,
+  "seed_base": 9810000,
+  "readout_hz": 41.0,
+  "threshold_hz": 41.5,
+  "crossed_threshold": false,
+  "retrieved": false,
+  "n_edges": 8,
+  "footprint_sha256": "6d8cc4627ae7caea8b8ca70e855b70e8a85f570535b6ced1b900244d296ab0cb",
+  "association_ids": [],
+  "arm": "L_C_single"
+ },
+ {
+  "cue_bodies": [
+   12595
+  ],
+  "n_trials": 80,
+  "seed_base": 9820000,
+  "readout_hz": 42.0,
+  "threshold_hz": 41.5,
+  "crossed_threshold": true,
+  "retrieved": true,
+  "n_edges": 8,
+  "footprint_sha256": "6d8cc4627ae7caea8b8ca70e855b70e8a85f570535b6ced1b900244d296ab0cb",
+  "association_ids": [],
+  "arm": "L_C_single"
+ },
+ {
+  "cue_bodies": [
+   12595,
+   12901
+  ],
+  "n_trials": 20,
+  "seed_base": 9810000,
+  "readout_hz": 30.0,
+  "threshold_hz": 41.5,
+  "crossed_threshold": false,
+  "retrieved": false,
+  "n_edges": 22,
+  "footprint_sha256": "ec6f5b71e11cb6396187bafc391418df366fa787176d4a98b7360a6907ab85bd",
+  "association_ids": [],
+  "arm": "L_C_group"
+ },
+ {
+  "cue_bodies": [
+   12595,
+   12901
+  ],
+  "n_trials": 20,
+  "seed_base": 9820000,
+  "readout_hz": 31.0,
+  "threshold_hz": 41.5,
+  "crossed_threshold": false,
+  "retrieved": false,
+  "n_edges": 22,
+  "footprint_sha256": "ec6f5b71e11cb6396187bafc391418df366fa787176d4a98b7360a6907ab85bd",
+  "association_ids": [],
+  "arm": "L_C_group"
+ },
+ {
+  "cue_bodies": [
+   12595,
+   12901
+  ],
+  "n_trials": 40,
+  "seed_base": 9810000,
+  "readout_hz": 42.0,
+  "threshold_hz": 41.5,
+  "crossed_threshold": true,
+  "retrieved": true,
+  "n_edges": 22,
+  "footprint_sha256": "ec6f5b71e11cb6396187bafc391418df366fa787176d4a98b7360a6907ab85bd",
+  "association_ids": [],
+  "arm": "L_C_group"
+ },
+ {
+  "cue_bodies": [
+   12595,
+   12901
+  ],
+  "n_trials": 40,
+  "seed_base": 9820000,
+  "readout_hz": 47.0,
+  "threshold_hz": 41.5,
+  "crossed_threshold": true,
+  "retrieved": true,
+  "n_edges": 22,
+  "footprint_sha256": "ec6f5b71e11cb6396187bafc391418df366fa787176d4a98b7360a6907ab85bd",
+  "association_ids": [],
+  "arm": "L_C_group"
+ },
+ {
+  "cue_bodies": [
+   12595,
+   12901
+  ],
+  "n_trials": 80,
+  "seed_base": 9810000,
+  "readout_hz": 67.0,
+  "threshold_hz": 41.5,
+  "crossed_threshold": true,
+  "retrieved": true,
+  "n_edges": 22,
+  "footprint_sha256": "ec6f5b71e11cb6396187bafc391418df366fa787176d4a98b7360a6907ab85bd",
+  "association_ids": [],
+  "arm": "L_C_group"
+ },
+ {
+  "cue_bodies": [
+   12595,
+   12901
+  ],
+  "n_trials": 80,
+  "seed_base": 9820000,
+  "readout_hz": 64.0,
+  "threshold_hz": 41.5,
+  "crossed_threshold": true,
+  "retrieved": true,
+  "n_edges": 22,
+  "footprint_sha256": "ec6f5b71e11cb6396187bafc391418df366fa787176d4a98b7360a6907ab85bd",
+  "association_ids": [],
+  "arm": "L_C_group"
+ }
+]

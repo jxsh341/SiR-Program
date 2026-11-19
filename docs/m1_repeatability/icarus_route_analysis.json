@@ -1,0 +1,54 @@
+{
+ "L_C_single": {
+  "cue_bodies": [
+   12595
+  ],
+  "n_trials": 40,
+  "seed_base": 9830000,
+  "readout_hz": 22.0,
+  "n_changed": 8,
+  "n_on_route": 1,
+  "sum_abs_on_route": 103.86550000000003,
+  "n_off_route": 7,
+  "sum_abs_off_route": 344.84970000000004,
+  "frac_weight_on_route": 0.23147310365238352,
+  "max_leg2_into_mn9_on_route": 92.0,
+  "n_leg1_targets": 9,
+  "n_leg1_targets_reaching_mn9": 1
+ },
+ "L_C_group": {
+  "cue_bodies": [
+   12595,
+   12901
+  ],
+  "n_trials": 40,
+  "seed_base": 9830000,
+  "readout_hz": 45.0,
+  "n_changed": 22,
+  "n_on_route": 2,
+  "sum_abs_on_route": 232.86129999999997,
+  "n_off_route": 20,
+  "sum_abs_off_route": 1116.6576,
+  "frac_weight_on_route": 0.17255134403823463,
+  "max_leg2_into_mn9_on_route": 92.0,
+  "n_leg1_targets": 20,
+  "n_leg1_targets_reaching_mn9": 2
+ },
+ "L_D": {
+  "cue_bodies": [
+   128102
+  ],
+  "n_trials": 40,
+  "seed_base": 9830000,
+  "readout_hz": 34.0,
+  "n_changed": 37,
+  "n_on_route": 3,
+  "sum_abs_on_route": 178.4352,
+  "n_off_route": 34,
+  "sum_abs_off_route": 1218.8214,
+  "frac_weight_on_route": 0.12770395931570477,
+  "max_leg2_into_mn9_on_route": 5.0,
+  "n_leg1_targets": 60,
+  "n_leg1_targets_reaching_mn9": 4
+ }
+}
