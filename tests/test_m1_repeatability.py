@@ -341,6 +341,16 @@ def test_every_name_used_by_run_one_actually_EXISTS():
                 if isinstance(n, ast.Name):
                     local.add(n.id)
 
+    # EXCEPT-HANDLER BOUND NAMES. `except Exception as exc:` binds a name
+    # in the function's scope, but the AST records it as a STRING on the
+    # handler, not as a Name node with a Store context -- so without this
+    # the handler's own name reads as an undefined module-level name, and
+    # the check reports a FALSE POSITIVE that has to be worked around by
+    # mangling the code it is supposed to protect.
+    for sub in ast.walk(fn):
+        if isinstance(sub, ast.ExceptHandler) and sub.name:
+            local.add(sub.name)
+
     # NESTED FUNCTION SCOPES. A name bound as a parameter of a nested
     # function (or assigned anywhere inside one) is legitimate and local to
     # that function -- the outer walk sees it as a free name, but it is not.
