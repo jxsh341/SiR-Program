@@ -582,6 +582,84 @@ configuration grid, nor under the G2/G3 VAL population question, nor at
 Level 2. The threshold was never changed, and no experimental seed space was
 consumed — this remains a demonstration, not a preregistered experiment.
 
+## 7. L_D: THE RECRUITMENT INTERVENTION — `window_hops=2`
+
+§5.2 identified L_D's mechanism as **recruitment**: it accumulates *more* weight
+than L_C, is *not* clip-limited, and puts only **12.8%** of that weight on the
+route into MN9_L, because plasticity (leg-1 only) strengthens the cue's **60**
+leg-1 targets and only **4** of them reach MN9_L. The intervention must
+therefore change **which synapses are recruited**.
+
+### 7.1 The registered arm
+
+`fly/training.py` already carries a **registered mechanism-experiment arm**:
+`window_hops=2` adds **cue-gated leg-2 eligibility** — the postsynaptic neuron
+must itself be a cue 1-hop target, so it is *not* open-ended 2-hop eligibility.
+That is precisely L_D's missing capability: strengthening the leg-2 edge from a
+recruited leg-1 target **into MN9_L**.
+
+**It is not reachable through the M1 substrate path.** `fly/api.py`'s
+`FlySubstrate.run_trial` implements the leg-1 rule inline and has no
+`window_hops` parameter; the arm lives only in `TrainingRun`
+(`fly/training.py:171,189`). So this experiment drives `TrainingRun` directly on
+the **same snapshot matrix**, with the **same plasticity rule**, **same guard**,
+and **same cue/drive populations**. `fly/training.py` is **read, not edited**;
+no file in `fly-cognition` or the SIR program was modified.
+
+### 7.2 The result (16/16 arms, threshold 41.5 Hz)
+
+| Cue | Window | Dose | Readouts | Crossed | Leg-2 edges into MN9_L |
+|---|---|---|---|---|---|
+| L_C group | 1 | 20 | 29.0, 30.0 Hz | 0/2 | 0 |
+| L_C group | 1 | 40 | 50.0, 42.0 Hz | 2/2 | 0 |
+| **L_C group** | **2** | **20** | **122.0, 118.0 Hz** | **2/2** | **3** |
+| **L_C group** | **2** | **40** | **212.0, 219.0 Hz** | **2/2** | **3** |
+| L_D | 1 | 20 | 39.0, 28.0 Hz | 0/2 | 0 |
+| L_D | 1 | 40 | 45.0, 30.0 Hz | 1/2 | 0 |
+| **L_D** | **2** | **20** | **136.0, 134.0 Hz** | **2/2** | **5** |
+| **L_D** | **2** | **40** | **217.0, 218.0 Hz** | **2/2** | **5** |
+
+**The `window_hops=1` arms are the control, and they reproduce the committed
+measurements**: L_C group 29.0/30.0 Hz at dose 20 and 50.0/42.0 Hz at dose 40
+(against the substrate-level ladder's 30.0/31.0 and 42.0/47.0), and L_D
+39.0/28.0 Hz at dose 20 with the **non-monotonic** rise-and-fall the route
+analysis predicted. A difference at `window_hops=2` is therefore attributable
+to the window, not to the harness.
+
+**The mechanism is directly visible.** The `leg2->MN9` column counts the
+**leg-2 edges into MN9_L that plasticity created**: **0** at `window_hops=1`
+(leg-1 cannot make them) and **3** for L_C / **5** for L_D at
+`window_hops=2`. L_D creates *more* of them than L_C, which is why its
+`window_hops=1` route fraction was the worse of the two — and why the
+intervention helps it more.
+
+**L_D's non-monotonicity is removed.** At `window_hops=1` L_D goes
+28–39 Hz (dose 20) → 30–45 Hz (dose 40), crossing on only 1 of 2 seeds. At
+`window_hops=2` it goes **134–136 Hz** (dose 20) → **217–218 Hz** (dose 40),
+crossing **2/2 at both doses**, and with a seed spread of **2 Hz** at dose 20.
+The variable-acquisition problem is gone.
+
+### 7.3 What this does and does not establish
+
+**Established:** the recruitment mechanism is confirmed, and the
+`window_hops=2` arm — an **already-registered mechanism-experiment arm in
+Icarus**, not a new rule — resolves it. L_D crosses the threshold at 2/2 on
+both dose levels, with tighter seed-to-seed agreement than any other
+configuration measured.
+
+**Not established, and this is the important caveat:** `window_hops=2` is a
+**mechanism-experiment arm**, explicitly not the frozen L1 definition
+(`window_hops=1`). The result therefore **falsifies the L1-window hypothesis
+for L_D** — L_D's failure was not intrinsic — but it **does not yet license a
+change to the frozen protocol**. That requires a protocol review, and until
+that happens the frozen v5.1 package remains `window_hops=1`.
+
+It is also worth stating plainly what this arm does **not** do: it does not
+make L_C's single-body candidate work, and it does not by itself constitute a
+SiR capability demonstration. It is a **substrate-level** result on two
+locations, and the M1-harness integration of `window_hops=2` has **not** been
+run — the M1 substrate path (`FlySubstrate`) cannot express it.
+
 ## The next measurement (superseded by the result above)
 
 **No architecture redesign was needed to answer this**, and none was done. The harness supported it as a new grid (`--grid weak`), and the five capabilities that already held remained as regression criteria: the per-location report states, for each location, whether the other five all held. **They did — 8/8 in every run.**
