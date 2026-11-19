@@ -60,6 +60,23 @@ from src.m1.m1_capabilities import (verify_coordination, verify_learning,
                                     verify_recovery)
 from src.m1.m1_loop import M1Loop, M1Report
 
+#: The acquisition windows the harness can request. These are read from
+#: Icarus's OWN module -- the substrate owns the definition of its
+#: mechanisms, and the harness must not restate them (a second definition
+#: is a second implementation, and the two would drift).
+def _window_constants():
+    import sys
+    from pathlib import Path as _P
+    repo = _P(r"C:/Users/user/fly-cognition")
+    if str(repo) not in sys.path:
+        sys.path.insert(0, str(repo))
+    from fly.plasticity import (WINDOW_HOPS_LEG1, WINDOW_HOPS_LEG2,
+                                VALID_WINDOW_HOPS)
+    return WINDOW_HOPS_LEG1, WINDOW_HOPS_LEG2, VALID_WINDOW_HOPS
+
+
+WINDOW_LEG1, WINDOW_LEG2, VALID_WINDOW_HOPS = _window_constants()
+
 OUT_DIR = ROOT / "results" / "m1_repeatability"
 
 # The ALS feature vector. 16 features is the ALS checkpoint's own
@@ -120,6 +137,7 @@ SEED_BAND_BY_GRID = {
     "weak": 7_500_000,
     "dose": 7_600_000,
     "definition": 9_000_000,
+    "window": 9_500_000,
 }
 #: The stride between grid bands. It must exceed the SPAN of the widest
 #: grid: n_locations * n_doses * n_seeds * SEED_BAND_STEP_PER_GRID.
@@ -163,9 +181,75 @@ def seed_base_for(index: int, grid: str = "both") -> int:
     return start + index * SEED_BAND_STEP_PER_GRID
 
 
+def _set_acquisition_window(am, window_hops: int) -> int:
+    """Select the substrate's ACQUISITION WINDOW on the substrate the adapter
+    holds, and read the window BACK from the substrate.
+
+    WHY THIS SEAM. The registered mechanism arm is a property of the
+    substrate's plasticity eligibility rule, and the substrate owns it (see
+    ``fly.plasticity.WINDOW_HOPS_LEG2``). The adapter
+    (``src/m1/real_icarus.py``) is among the 94 frozen v5.1 pins, so it
+    cannot gain a constructor parameter for it -- and it must not, because
+    changing a pinned file invalidates the freeze.
+
+    The adapter loads the substrate lazily in ``_load()`` and caches it on
+    ``self._substrate``. The harness therefore sets the window on THAT
+    substrate, which is the same object the acquisition will run on. The
+    precedent for reaching the substrate this way is ``src/m1/real_probe.py``
+    (``memory._load()``), which is itself one of the frozen pins.
+
+    The window is READ BACK from the substrate afterwards. A harness that
+    wrote down what it intended to set, and reported that, would be a
+    harness label rather than evidence -- the standing experimental-integrity
+    requirement (six evidence items, item 5) says the value that reached
+    the substrate must be visible in the record.
+    """
+    if window_hops not in VALID_WINDOW_HOPS:
+        raise ValueError(
+            f"window_hops {window_hops!r} is not a recognised acquisition "
+            f"window ({VALID_WINDOW_HOPS})"
+        )
+    substrate = am._load()
+    substrate.learning.arm(window_hops=window_hops)
+    got = int(substrate.learning.window_hops)
+    if got != window_hops:
+        raise RuntimeError(
+            f"the substrate did not accept the requested acquisition window: "
+            f"asked for {window_hops}, substrate reports {got}"
+        )
+    # READ BACK FROM THE SAME SUBSTRATE that was just configured. Asking
+    # the adapter for its substrate again would load a DIFFERENT object on
+    # an adapter that does not cache it, and the check would then be
+    # reading the wrong substrate -- which is the failure mode this check
+    # exists to catch.
+    readback = getattr(getattr(am, "_substrate", None), "learning", None)
+    if readback is not None and int(readback.window_hops) != window_hops:
+        raise RuntimeError(
+            f"the substrate the adapter holds reports a different acquisition "
+            f"window than the one that was set: asked for {window_hops}, "
+            f"substrate reports {int(readback.window_hops)}"
+        )
+    return got
+
+
+def _substrate_window(loop) -> Optional[int]:
+    """The acquisition window the SUBSTRATE reports, or None.
+
+    Read from the substrate itself rather than from what the harness asked
+    for: the substrate owns the mechanism, so its own value is the evidence
+    that the mechanism which ran is the one that was requested.
+    """
+    substrate = getattr(getattr(loop, "am", None), "_substrate", None)
+    if substrate is None:
+        return None
+    window = getattr(getattr(substrate, "learning", None), "window_hops", None)
+    return int(window) if window is not None else None
+
+
 def build_real_loop(cue: str, seed_base: int,
                     als_cell: Optional[Sequence[int]] = None,
-                    dose: int = 20, definition: str = "single") -> M1Loop:
+                    dose: int = 20, definition: str = "single",
+                    window_hops: int = WINDOW_LEG1) -> M1Loop:
     """The real ALS + the real Icarus substrate for ONE configuration.
 
     The ALS uses its NATIVE cue addressing -- one cue prototype per location,
@@ -220,6 +304,12 @@ def build_real_loop(cue: str, seed_base: int,
         return rec
 
     am.acquire_location = _capturing_acquire_location
+
+    # SELECT THE ACQUISITION WINDOW on the substrate the adapter holds. The
+    # window is part of the substrate's plasticity eligibility rule, and the
+    # substrate owns it. The adapter is a frozen pin, so the window is set
+    # through the substrate rather than through a new adapter argument.
+    _set_acquisition_window(am, window_hops)
 
     return M1Loop(
         native, am, run_id=f"m1-repeat-{cue}-s{seed_base}",
@@ -310,7 +400,8 @@ def _group_candidate_arrangement(loop, cue: str, dose: int, seed_base: int):
 
 def run_one(substrate: str, cue: str, seed_base: int,
             dose: int = 20, definition: str = "single",
-            grid_name: str = "both") -> M1Report:
+            grid_name: str = "both",
+            window_hops: int = WINDOW_LEG1) -> M1Report:
     """ONE independent run of the six capabilities.
 
     `dose` is the acquisition DOSE -- the number of plasticity trials. The
@@ -322,7 +413,8 @@ def run_one(substrate: str, cue: str, seed_base: int,
     t0 = time.time()
     if substrate == "real":
         loop = build_real_loop(cue, seed_base, dose=dose,
-                               definition=definition)
+                               definition=definition,
+                               window_hops=window_hops)
     else:
         loop = build_synthetic_loop(cue, seed_base)
     report = M1Report(run_id=loop.run_id, started_at=loop.started_at)
@@ -383,6 +475,10 @@ def run_one(substrate: str, cue: str, seed_base: int,
         "seed_base": seed_base,
         "dose_n_trials": dose,
         "candidate_definition": definition,
+        # THE ACQUISITION WINDOW -- read back from the SUBSTRATE, not from
+        # the harness's intent. The substrate owns the mechanism, so the
+        # substrate's own value is the evidence.
+        "acquisition_window_hops": _substrate_window(loop),
         # THE SUBSTRATE'S OWN RECORD of the bodies it was driven with --
         # NOT the harness's intent. The substrate's acquire() returns the
         # bodies it actually drove, and THAT is the fact. A harness label
@@ -455,6 +551,15 @@ WEAK_LOCATIONS = ["L_C", "L_D"]
 #: G2 design rather than inventing a third ladder.
 DOSES = (20, 40, 80)
 
+#: The dose levels the WINDOW grid uses. The registered arm already crosses
+#: the retrieval threshold at the incumbent dose 20 for both weak locations,
+#: so the grid measures the window at the INCUMBENT dose (20) and at one
+#: higher level (40) to show the dose axis does not carry the effect on its
+#: own. It deliberately does not run dose 80: the arm's effect is already
+#: established at 20 and 40, and a third level costs a real-substrate run
+#: per cell without adding a discriminating comparison.
+WINDOW_DOSES = (20, 40)
+
 #: The CANDIDATE-DEFINITION factor. The G2 protocol characterises GNG557
 #: (L_C) as a TWO-BODY group [12595, 12901] in the phase-2 screen, while the
 #: location cue and the P1 pair use the SINGLE body [12595]. The read-only
@@ -516,6 +621,28 @@ def build_grid(grid: str, n_seeds: int) -> List[Dict[str, Any]]:
                                     "label": f"{cue}/{definition}/seed{i}",
                                     "definition": definition})
                     idx += 1
+    if grid == "window":
+        # The ACQUISITION-WINDOW axis crossed with the weak locations and
+        # the dose. The window is a property of the substrate's plasticity
+        # eligibility rule: WINDOW_LEG1 is the FROZEN L1 definition (the
+        # cue's own 1-hop targets only) and WINDOW_LEG2 is the REGISTERED
+        # mechanism-experiment arm (cue-gated leg-2 eligibility), which adds
+        # no new stimulation and no new stimulation schedule -- it changes
+        # WHICH SYNAPSES ARE ELIGIBLE to be strengthened.
+        #
+        # The LEG-1 arms of this grid are the CONTROL: they must reproduce
+        # the already-committed L1 numbers. Without that, a difference
+        # between the windows could not be attributed to the window rather
+        # than to the harness.
+        for cue in WEAK_LOCATIONS:
+            for window in (WINDOW_LEG1, WINDOW_LEG2):
+                for dose in WINDOW_DOSES:
+                    for i in range(n_seeds):
+                        configs.append({
+                            "cue": cue, "seed_base": seed_base_for(idx, grid),
+                            "label": f"{cue}/w{window}/dose{dose}/seed{i}",
+                            "dose": dose, "window_hops": window})
+                        idx += 1
     if grid == "dose":
         # The DOSE axis crossed with the weak locations. The question this
         # grid answers: does MORE ACQUISITION rescue a failing mapping, or
@@ -672,7 +799,7 @@ def main() -> int:
     ap.add_argument("--substrate", choices=("real", "synthetic"), default="synthetic",
                     help="which substrate to run on")
     ap.add_argument("--grid", choices=("seeds", "locations", "both", "weak",
-                                       "dose", "definition"),
+                                       "dose", "definition", "window"),
                     default="seeds",
                     help="which configurations to run")
     ap.add_argument("--seeds", type=int, default=3,
@@ -706,7 +833,8 @@ def main() -> int:
             report = run_one(args.substrate, cfg["cue"], cfg["seed_base"],
                              dose=cfg.get("dose", 20),
                              definition=cfg.get("definition", "single"),
-                             grid_name=args.grid)
+                             grid_name=args.grid,
+                             window_hops=cfg.get("window_hops", WINDOW_LEG1))
             d = report.as_dict()
             d["label"] = label
             d["error"] = None
@@ -725,6 +853,7 @@ def main() -> int:
                    "seed_base": cfg["seed_base"],
                    "dose": cfg.get("dose", 20),
                    "definition": cfg.get("definition", "single"),
+                   "window_hops": cfg.get("window_hops", WINDOW_LEG1),
                    "error": f"{type(exc).__name__}: {exc}",
                    "capability_status": {}, "readout_hz": None}
             runs.append(err)
