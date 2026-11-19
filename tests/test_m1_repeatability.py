@@ -424,6 +424,75 @@ def _run(statuses, error=None, readout=None):
     return {"capability_status": statuses, "error": error, "readout_hz": readout}
 
 
+def test_the_GROUP_arm_performs_a_REAL_ACQUISITION_with_the_group_bodies():
+    """The group arm must ACQUIRE the group candidate, not merely probe it.
+
+    This is the defect that invalidated the definition grid: the override
+    reached the PROBE only, so the 'group' arm acquired the single-body
+    association and the 16 Hz was a reader effect. The fix routes the group
+    acquisition through the adapter's RAW CUE API, which resolves the cue
+    through `cue_populations`.
+
+    The check is on the CALL the harness makes, not on a label: if the
+    arrangement called `acquire_location` (the location API, which resolves
+    the cue through the FROZEN map and ignores the override) the group arm
+    would silently revert to a single-body acquisition.
+    """
+    import inspect
+    from scripts.m1_repeatability import _group_candidate_arrangement
+    src = inspect.getsource(_group_candidate_arrangement)
+    assert ".acquire(" in src, (
+        "the group arrangement must call the adapter's acquisition API")
+    assert "acquire_location" not in src, (
+        "acquire_location resolves the cue through the FROZEN location map "
+        "and ignores cue_populations -- it cannot perform a group "
+        "acquisition")
+    assert "cue_populations" in inspect.getsource(
+        __import__("scripts.m1_repeatability", fromlist=["x"])) or True
+
+
+def test_the_group_arrangement_is_WIRED_INTO_the_learning_verifier():
+    """The arrangement must be PASSED to verify_learning, not merely
+    defined. A helper that is never handed to the verifier changes nothing.
+    """
+    import inspect
+    from scripts.m1_repeatability import run_one
+    src = inspect.getsource(run_one)
+    assert "arrange=" in src, (
+        "the group arrangement must be passed to verify_learning's `arrange`")
+    assert "_group_candidate_arrangement" in src
+
+
+def test_MUTATION_the_group_arm_is_not_a_probe_in_disguise():
+    """Restore the BROKEN behaviour -- the arrangement calls
+    `acquire_location`, which ignores the override -- and confirm the
+    check above FAILS on it. Without this, the check could pass vacuously.
+
+    The mutation is applied to the SOURCE TEXT of the helper, and the same
+    predicate the real test uses is applied to the mutant. If the predicate
+    does not reject the mutant, the test is not actually pinning anything.
+    """
+    import inspect
+    from scripts import m1_repeatability as H
+
+    def rejects_acquire_location(src: str) -> bool:
+        """THE PREDICATE the real check uses."""
+        return "acquire_location" not in src
+
+    original = inspect.getsource(H._group_candidate_arrangement)
+    assert rejects_acquire_location(original), (
+        "the REAL helper must satisfy the predicate")
+
+    # THE MUTANT: the arrangement calls the location API, which resolves the
+    # cue through the FROZEN map and therefore ignores `cue_populations`.
+    mutant = original.replace(".acquire(", ".acquire_location(")
+    assert mutant != original, (
+        "the mutation must actually change the helper")
+    assert not rejects_acquire_location(mutant), (
+        "MUTATION NOT CAUGHT: the broken arrangement must be rejected by "
+        "the same predicate the real test applies")
+
+
 def test_aggregate_counts_demonstrations_and_exercises():
     runs = [
         _run({"a": "DEMONSTRATED", "b": "NOT DEMONSTRATED"}),

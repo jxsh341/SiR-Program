@@ -248,8 +248,13 @@ def _acquisition_bodies(loop) -> Optional[List[int]]:
     """
     am = getattr(loop, "am", None)
     for rec in (getattr(am, "last_acquisition", None) or []):
-        if isinstance(rec, dict) and rec.get("cue_body_ids"):
-            return list(rec["cue_body_ids"])
+        if isinstance(rec, dict):
+            # `acquire_location` reports the bodies as `cue_body_ids`;
+            # the raw cue API's `acquire` reports them as `cue`. BOTH are
+            # the SUBSTRATE's own statement of what it was driven with.
+            bodies = rec.get("cue_body_ids") or rec.get("cue")
+            if bodies:
+                return list(bodies)
     # the loop's timeline is the fallback
     for step in getattr(loop, "steps", []):
         detail = getattr(step, "detail", None)
@@ -265,6 +270,27 @@ def _probe_bodies(loop, cue: str) -> Optional[List[int]]:
     if cue in pops:
         return list(pops[cue])
     return None
+
+
+def _group_candidate_arrangement(loop, cue: str, dose: int, seed_base: int):
+    """A REAL acquisition with the CANDIDATE's bodies, not a probe with them.
+
+    The adapter's raw cue API resolves the cue through `cue_populations`,
+    which the harness pre-seeded with the group candidate, so the SUBSTRATE
+    is driven with those bodies. The substrate's own returned record is
+    captured, so the evidence can state what it was ACTUALLY driven with --
+    the fact that the earlier definition grid could not establish.
+    """
+    def arrange(loop_):
+        am = loop_.am
+        out = am.acquire(cue, {"value": [cue]}, n_trials=dose,
+                         seed_base=seed_base)
+        try:
+            am.last_acquisition = [dict(out)]
+        except Exception:
+            pass
+        return out
+    return arrange
 
 
 def run_one(substrate: str, cue: str, seed_base: int,
@@ -289,7 +315,23 @@ def run_one(substrate: str, cue: str, seed_base: int,
     report.add(verify_memory_across_tasks(loop, FEATURES))
     for result in verify_planning(loop, GOAL, PLAN_STEPS):
         report.add(result)
-    report.add(verify_learning(loop, cue, n_trials=dose, seed_base=seed_base))
+    # THE LEARNING VERIFIER OWNS THE ACQUISITION through its `arrange`
+    # callable (m1_capabilities.py:350). For a candidate-definition arm, the
+    # arrangement must be a REAL acquisition with that candidate's bodies --
+    # not merely a probe with them. The adapter's RAW CUE API
+    # (`am.acquire(cue, drive, ...)`) resolves the cue through
+    # `cue_populations`, so it drives the GROUP bodies for real, while
+    # `acquire_location` (the location API the loop prefers) resolves the cue
+    # through the FROZEN location map and would ignore the override.
+    #
+    # NO frozen file is touched: real_icarus.py, location_mapping.py and
+    # m1_loop.py are unmodified; this is the harness's own file, and
+    # `verify_learning`'s `arrange` parameter is the existing seam.
+    arrange = None
+    if definition == "group":
+        arrange = _group_candidate_arrangement(loop, cue, dose, seed_base)
+    report.add(verify_learning(loop, cue, n_trials=dose, seed_base=seed_base,
+                               arrange=arrange))
     report.add(verify_recovery(loop, FEATURES))
     report.add(verify_coordination(loop, FEATURES, cue, n_trials=dose,
                                    seed_base=seed_base))
