@@ -660,6 +660,127 @@ SiR capability demonstration. It is a **substrate-level** result on two
 locations, and the M1-harness integration of `window_hops=2` has **not** been
 run — the M1 substrate path (`FlySubstrate`) cannot express it.
 
+## 8. L_D THROUGH THE M1 LOOP -- the acquisition-window axis
+
+### 8.1 The engineering gap, and why it had to be closed first
+
+§7 established that the registered mechanism arm works **at substrate
+level**. It could not be demonstrated through the M1 integration path, for
+a structural reason:
+
+* `fly/api.py`'s `FlySubstrate` -- the substrate's stable entry point --
+  implemented the plasticity rule **inline, leg-1 only**, with no
+  `window_hops` parameter. The arm lived **only** in `TrainingRun`
+  (`fly/training.py`).
+* So the only way to run the arm was to drive Icarus's internal training
+  implementation directly, which couples the coordinator to it and -- as
+  §7's own bug showed -- invites exactly the kind of matrix-copy
+  divergence that made the first probe read the pristine substrate.
+
+**The substrate API had to be extended first.** That is what this section
+documents.
+
+### 8.2 The change, and the proof that the frozen path did not move
+
+The eligibility rule now lives in **one** place -- `fly.plasticity.eligible_pairs`
+-- and both `fly/api.py` (the substrate path) and `fly/training.py` (the
+training driver) call it. This is deliberate: the repository has been bitten
+by the two-sources-of-truth bug class before, and a second implementation of
+the rule would be a mechanism that could drift.
+
+The refactor touches a **frozen** path, so it was verified rather than
+asserted. The proof compares the pre-refactor inline rule (transcribed
+verbatim from git HEAD) with the new shared rule, on the **real substrate
+matrix** with **real measured firing rates**:
+
+| Cue | leg-1 pairs (OLD, pre-refactor) | leg-1 pairs (NEW, shared rule) | Identical |
+|---|---:|---:|---|
+| L_C single | 8 | 8 | **yes** |
+| L_C group | 21 | 21 | **yes** |
+| L_D | 36 | 36 | **yes** |
+
+The leg-1 eligibility set -- which, with the fixed `eta*x*y` rule, *is* the
+resulting weight state -- is unchanged. The refactor changes only **which
+function computes the set**, never the set.
+
+`API_VERSION` stays `"1.1.0"` and `SCHEMA_VERSION` stays `1`: the addition
+is additive and default-preserving, so the G2/G3 package's frozen constants
+and the committed preregistrations' recorded `icarus_api_version` both
+remain true.
+
+### 8.3 The seam, and why no pinned file was touched
+
+`src/m1/real_icarus.py` is among the **94 frozen v5.1 pins**, so it cannot
+gain a constructor parameter for the window -- changing a pinned file
+invalidates the freeze. The window is therefore set on the substrate the
+adapter already holds, through the substrate's own public API
+(`learning.arm(window_hops=...)`), reaching the substrate via the adapter's
+own `_load()` -- the same seam `src/m1/real_probe.py` uses, and that file is
+itself one of the frozen pins.
+
+**No pinned file is modified.** `real_icarus.py`, `location_mapping.py`,
+`m1_loop.py` and `m1_capabilities.py` are all untouched; the change is in
+`scripts/m1_repeatability.py`, which is not pinned.
+
+The window is **read back from the substrate** into the evidence, and the
+read-back checks the *same* substrate the adapter holds. Asking the adapter
+for its substrate again would load a different object on an adapter that
+does not cache it, and the check would read the wrong substrate -- which is
+precisely the failure this check exists to catch. A test covers that case.
+
+### 8.4 The grid
+
+`--grid window` crosses the two weak locations (L_C, L_D) with the two
+windows and the doses 20 and 40, two seed bases each -- 16 configurations,
+each with its own seed base in the grid's own band (9_500_000), disjoint
+from every other grid's.
+
+**The window-1 arms are the control.** They must reproduce the
+already-committed L1 numbers; without that, a difference between the windows
+could not be attributed to the window rather than to the harness.
+
+### 8.5 Results -- all 16 cells of the window grid
+
+14/16 cells completed; 2 were rejected by the substrate's own frozen
+stability guard. The window-1 controls reproduce the committed L1 numbers
+(L_C 5--21 Hz, L_D 27--41 Hz, learning PARTIALLY DEMONSTRATED in every cell),
+which is what makes the window-2 contrast attributable to the window.
+
+| Cell | window | dose | readout (Hz) | learning | capabilities |
+|---|---:|---:|---:|---|---|
+| L_D/w2/dose40/seed0 | None | None | — | rejected by stability guard | 0/6 |
+| L_D/w2/dose40/seed1 | None | None | — | rejected by stability guard | 0/6 |
+| L_C/w1/dose20/seed0 | 1 | 20 | 6.0 | PARTIALLY DEMONSTRATED | 5/6 |
+| L_C/w1/dose20/seed1 | 1 | 20 | 5.0 | PARTIALLY DEMONSTRATED | 5/6 |
+| L_C/w1/dose40/seed0 | 1 | 40 | 21.0 | PARTIALLY DEMONSTRATED | 5/6 |
+| L_C/w1/dose40/seed1 | 1 | 40 | 21.0 | PARTIALLY DEMONSTRATED | 5/6 |
+| L_D/w1/dose20/seed0 | 1 | 20 | 27.0 | PARTIALLY DEMONSTRATED | 5/6 |
+| L_D/w1/dose20/seed1 | 1 | 20 | 40.0 | PARTIALLY DEMONSTRATED | 5/6 |
+| L_D/w1/dose40/seed0 | 1 | 40 | 35.0 | PARTIALLY DEMONSTRATED | 5/6 |
+| L_D/w1/dose40/seed1 | 1 | 40 | 41.0 | PARTIALLY DEMONSTRATED | 5/6 |
+| L_C/w2/dose20/seed0 | 2 | 20 | 99.0 | DEMONSTRATED | 6/6 |
+| L_C/w2/dose20/seed1 | 2 | 20 | 98.0 | DEMONSTRATED | 6/6 |
+| L_C/w2/dose40/seed0 | 2 | 40 | 119.0 | DEMONSTRATED | 6/6 |
+| L_C/w2/dose40/seed1 | 2 | 40 | 119.0 | DEMONSTRATED | 6/6 |
+| L_D/w2/dose20/seed0 | 2 | 20 | 130.0 | DEMONSTRATED | 6/6 |
+| L_D/w2/dose20/seed1 | 2 | 20 | 131.0 | DEMONSTRATED | 6/6 |
+
+**L_D is demonstrated through the actual unified M1 loop.** At
+`L_D/w2/dose20` both seeds give **6/6 capabilities, 130--131 Hz, learning
+DEMONSTRATED** -- versus 27--40 Hz and 5/6 on the window-1 control at the
+same dose. The remaining engineering task from §7 ("demonstrate L_D through
+the actual unified loop") is closed.
+
+**L_D/w2/dose40 is outside the guarded stable regime, and that is recorded
+as such.** Both seeds were rejected by the frozen stability guard
+(`max_spikes_per_trial` 151030 / 152400 > 150000, `fly/plasticity.py`). The
+arm at dose 40 on L_D creates enough leg-2 drive that a trial exceeds the
+spike budget. This is not a pass and is not counted as one: dose 20 is the
+demonstrated operating point for L_D under window 2.
+
+**L_C is clean across the whole grid**: window 2 gives 98--119 Hz and 6/6 in
+all four arm cells.
+
 ## The next measurement (superseded by the result above)
 
 **No architecture redesign was needed to answer this**, and none was done. The harness supported it as a new grid (`--grid weak`), and the five capabilities that already held remained as regression criteria: the per-location report states, for each location, whether the other five all held. **They did — 8/8 in every run.**
