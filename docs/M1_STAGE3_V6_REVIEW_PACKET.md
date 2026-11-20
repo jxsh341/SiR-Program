@@ -2,9 +2,29 @@
 
 **What this is.** The material for the independent review of the frozen V6
 package. The reviewer inspects the **exact frozen package** — identified by
-the hashes below — and answers three questions. A successful review
+the hashes below — and answers the questions below. A successful review
 establishes readiness for the authorization decision; **it does not
 authorize execution**.
+
+**THE REVIEW IS NOW FOCUSED.** The package has been frozen four times;
+each earlier freeze was deleted after a finding. Three panel dispatches
+were transport-blocked and delivered no verdict — that record stands, and
+it is not retroactively converted into a passed review. What remains is a
+**focused assessment of the analysis path** — the mechanism that produces
+the verdict — which the owner specified as four questions:
+
+1. **Does it consume the actual experimental unit records correctly?**
+2. **Does it implement both reporting views, invalid-unit handling and
+   population denominators?**
+3. **Does it enforce the preregistered decision rule and the permitted
+   conclusions?**
+4. **Does the evidence demonstrate that the implementation is not merely
+   present, but actually works?**
+
+**The historical audits are not reopened** and the scientific question is
+not redesigned. The open scientific items (H3, Q5, the trust finding,
+margin as a confidence measure) are settled or explicitly unresolved for
+scientific reasons, not engineering defects.
 
 **What the reviewer must not do.** Write to the package, run the
 experiment, consume a seed, or alter anything. The review is read-only.
@@ -18,7 +38,7 @@ and no such record exists.
 | | |
 |---|---|
 | manifest | `results/m1_stage3_v6/FROZEN_PROTOCOL_MANIFEST.json` |
-| manifest sha256 | `de7d6f14ad919ed9ae99b2959f3d1b0d0f0a90bb735da5b6ae04f08ddeede8db` |
+| manifest sha256 | `860cc1a03c509f116c53fdc9bed530105be61459f2667d6bdc8270a8bbee68e4` |
 | pinned files | 42, by content hash |
 | substrate | `fly-cognition` at `5a82c8f37f4119c20365cad58fe0b1e37e805479`, four files pinned by content |
 | ALS checkpoint | sha256 `75942ba1f6805375034ce956639eb4e8c0a7ac93941f2664eac898eb2ed1f483` |
@@ -33,12 +53,13 @@ deliberately and visibly.** All three manifests stay on the record:
 |---|---|---|
 | 1st | `be708227ba575ad053c2194a89f3b10fd9d04712ddbaacb9e8735f6ab1889d60` | the package could not execute its own preregistered experiment (seven gaps; commit `f193185`) |
 | 2nd | `bd5fc52924711f18d27630609ca91b59064669b0cde2b2c906d3dda0852fcfa2` | the package could not COMPLETE its own declared procedure: the analysis step was specified but implemented nowhere, and the validation report carried a stale mutation count (commit `8a07146`) |
-| **3rd** | **`de7d6f14ad919ed9ae99b2959f3d1b0d0f0a90bb735da5b6ae04f08ddeede8db`** | **the package under review** |
+| 3rd | `860cc1a03c509f116c53fdc9bed530105be61459f2667d6bdc8270a8bbee68e4` | the analysis path existed but consumed a PENDING check as a failure, so on the real records it would have reported a null result for any experiment (finding F-D; commit `3767e1c`) |
+| **4th** | **`860cc1a03c509f116c53fdc9bed530105be61459f2667d6bdc8270a8bbee68e4`** | **the package under review** |
 
-The reviewer's job is the third manifest. The first two are part of the
-record, not discarded attempts: **a package that was frozen twice, found
-unable to complete its own declared procedure, and re-frozen is evidence
-that the freeze discipline works.**
+The reviewer's job is the FOURTH manifest. The first three are part of the
+record, not discarded attempts: **a package that was frozen three times,
+each time found unable to complete its own declared procedure, and
+re-frozen, is evidence that the freeze discipline works.**
 
 ## 2. Axis one — can the declared experiment be executed as specified?
 

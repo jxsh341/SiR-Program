@@ -13,7 +13,7 @@ analysis path, fix F-A in the same pass, then re-freeze once. Do not
 authorize execution with the verdict calculated manually outside the
 package. Both findings are now REMEDIATED and the package has been
 re-frozen a third time** — manifest
-`de7d6f14ad919ed9ae99b2959f3d1b0d0f0a90bb735da5b6ae04f08ddeede8db`,
+`860cc1a03c509f116c53fdc9bed530105be61459f2667d6bdc8270a8bbee68e4`,
 42 pinned files, `execution_authorized: false`, no seed consumed, no
 execution directory. **D7 remains INCOMPLETE**: the independent panel has
 still delivered no verdict, and the third freeze requires a focused
@@ -163,6 +163,32 @@ dependency where it is used.
 first, and a control failure is reported as a control failure — never as a
 kill. A check that cannot prove its control passed cannot claim a catch.
 
+### F-D — the analysis counted a PENDING check as a failure — **REMEDIATED**
+
+Found by the focused assessment's first question, answered by a test
+rather than by argument. The analysis classified a unit's checks with
+`status == "FAIL" or passed is False`. A check that could not be
+**evaluated** carries `passed: false` with status `NOT_EVALUATED` — and
+**every unit has one**: the set-level distinctness check cannot be
+decided on a single unit, so it is pending on every unit by design. The
+analysis therefore counted **every unit as invalidated**, and the
+end-to-end view reported **zero successes for every arm**: on the real
+records it would have answered *not demonstrated* for any experiment
+whatsoever, whatever the data said.
+
+This is F13's defect class one level up — a producer and a consumer that
+disagree about what a field **means** — and the synthetic fixtures could
+not have caught it, because they mirrored the executor's shape by hand
+and a hand-made mirror is exactly where such a disagreement hides.
+
+**The fix:** only a check whose status is `FAIL` invalidates a unit; a
+pending check is **reported**, per arm and per unit, with a note that the
+set-level checks are decided on the set of units by the executor. **The
+regression test** runs the **real executor** on a verification seed
+outside the protocol band and feeds its real artefacts to the analysis.
+**The mutant** `a_pending_check_is_counted_as_a_failure` is killed against
+a passing control: 23/23 now.
+
 ## 5. What D7 still requires
 
 1. **A completed independent panel** on all three axes, plus the
@@ -176,10 +202,18 @@ kill. A check that cannot prove its control passed cannot claim a catch.
    is inside it. The correction pass also found and closed **F-C**.
 3. **What D7 now needs** is a **focused independent assessment of the new
    analysis implementation** — the mechanism that produces the verdict —
-   alongside confirmation that F-A, F-B and F-C were addressed. It does
-   **not** need the historical audits reopened and it does **not** need
-   the scientific question redesigned. The scientific items in §4 remain
-   open for scientific reasons, and V6's scope is unchanged.
+   against the FOURTH manifest, answering the owner's four questions:
+   does it consume the actual unit records; does it implement both views,
+   invalid-unit handling and population denominators; does it enforce the
+   frozen decision rule and the permitted conclusions; does the evidence
+   show it actually works. It does **not** need the historical audits
+   reopened and it does **not** need the scientific question redesigned.
+   The scientific items in §4 remain open for scientific reasons, and
+   V6's scope is unchanged.
+   **The focused assessment already answered its first question by
+   running the package: it found F-D** (a pending check counted as a
+   failure), which is remediated and re-frozen. The fourth manifest is
+   `860cc1a0…`.
 4. **The panel's transport problem is still unsolved.** Seven child
    attempts were HTTP 429'd by the provider. The dispatch is ready to
    repeat; the reviewer should be told plainly that the panel has not yet

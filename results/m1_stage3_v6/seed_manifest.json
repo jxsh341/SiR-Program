@@ -1,0 +1,634 @@
+{
+ "protocol_id": "M1-STAGE3-V6",
+ "created": "2026-11-20T20:05:15.616626",
+ "status": "ALLOCATED_BAND_NOT_CONSUMED",
+ "n_replicates": 8,
+ "n_arms": 4,
+ "n_units_total": 32,
+ "allocation_rule": "replicate i uses seed base 10500000 + i * 10000; all four arms at a replicate SHARE the seed base, so the arms are paired within a replicate. The ALS's OWN seed is fixed at 42 by the trained configuration -- its base graph is built with numpy.random.default_rng(0) -- so the seed varies the Icarus/environment side only, and the REPLICATE is the codebook cell.",
+ "seed_band": {
+  "start": 10500000,
+  "step": 10000,
+  "n_replicates": 8,
+  "exclusions": {
+   "icarus_protocol_base": {
+    "kind": "at_or_below",
+    "value": 3300000
+   },
+   "g2g3_val_seed_max": {
+    "kind": "at_or_below",
+    "value": 5487999
+   },
+   "m1_harness_band_space": {
+    "kind": "range",
+    "start": 7000000,
+    "end": 10000000
+   }
+  },
+  "note": "Disjoint from the Icarus protocol base, the G2/G3 VAL space, and the M1 harness's whole band space. The M1 harness's grid bands are seeds/both 7,200,000; locations 7,300,000; weak 7,500,000; dose 7,600,000; definition 9,000,000; window 9,500,000 -- each with a span of n_configs * 10,000. The band space 7,000,000-10,000,000 is excluded as a whole rather than as a list of starts, because a band START is not a band END: an earlier draft of this preregistration used 9,000,000 and would have collided with the definition grid.",
+  "correction": "2026-11-20, during the freeze step: the draft band was 9,000,000, which is the M1 definition grid's band start, and the draft exclusions treated band starts as ends. Corrected before any freeze, allocation or execution."
+ },
+ "units": [
+  {
+   "replicate": 0,
+   "arm": "intact",
+   "seed_base": 10500000,
+   "encoded_cell": [
+    3,
+    4
+   ],
+   "donor_cell": [
+    3,
+    5
+   ],
+   "location": "L_A",
+   "expected_class": [
+    3,
+    4
+   ]
+  },
+  {
+   "replicate": 0,
+   "arm": "shuffled",
+   "seed_base": 10500000,
+   "encoded_cell": [
+    3,
+    4
+   ],
+   "donor_cell": [
+    3,
+    5
+   ],
+   "location": "L_A",
+   "expected_class": [
+    3,
+    5
+   ]
+  },
+  {
+   "replicate": 0,
+   "arm": "blanked",
+   "seed_base": 10500000,
+   "encoded_cell": [
+    3,
+    4
+   ],
+   "donor_cell": [
+    3,
+    5
+   ],
+   "location": "L_A",
+   "expected_class": [
+    3,
+    4
+   ]
+  },
+  {
+   "replicate": 0,
+   "arm": "no-als",
+   "seed_base": 10500000,
+   "encoded_cell": [
+    3,
+    4
+   ],
+   "donor_cell": [
+    3,
+    5
+   ],
+   "location": "L_A",
+   "expected_class": [
+    3,
+    4
+   ]
+  },
+  {
+   "replicate": 1,
+   "arm": "intact",
+   "seed_base": 10510000,
+   "encoded_cell": [
+    4,
+    4
+   ],
+   "donor_cell": [
+    4,
+    5
+   ],
+   "location": "L_B",
+   "expected_class": [
+    4,
+    4
+   ]
+  },
+  {
+   "replicate": 1,
+   "arm": "shuffled",
+   "seed_base": 10510000,
+   "encoded_cell": [
+    4,
+    4
+   ],
+   "donor_cell": [
+    4,
+    5
+   ],
+   "location": "L_B",
+   "expected_class": [
+    4,
+    5
+   ]
+  },
+  {
+   "replicate": 1,
+   "arm": "blanked",
+   "seed_base": 10510000,
+   "encoded_cell": [
+    4,
+    4
+   ],
+   "donor_cell": [
+    4,
+    5
+   ],
+   "location": "L_B",
+   "expected_class": [
+    4,
+    4
+   ]
+  },
+  {
+   "replicate": 1,
+   "arm": "no-als",
+   "seed_base": 10510000,
+   "encoded_cell": [
+    4,
+    4
+   ],
+   "donor_cell": [
+    4,
+    5
+   ],
+   "location": "L_B",
+   "expected_class": [
+    4,
+    4
+   ]
+  },
+  {
+   "replicate": 2,
+   "arm": "intact",
+   "seed_base": 10520000,
+   "encoded_cell": [
+    3,
+    5
+   ],
+   "donor_cell": [
+    3,
+    4
+   ],
+   "location": "L_C",
+   "expected_class": [
+    3,
+    5
+   ]
+  },
+  {
+   "replicate": 2,
+   "arm": "shuffled",
+   "seed_base": 10520000,
+   "encoded_cell": [
+    3,
+    5
+   ],
+   "donor_cell": [
+    3,
+    4
+   ],
+   "location": "L_C",
+   "expected_class": [
+    3,
+    4
+   ]
+  },
+  {
+   "replicate": 2,
+   "arm": "blanked",
+   "seed_base": 10520000,
+   "encoded_cell": [
+    3,
+    5
+   ],
+   "donor_cell": [
+    3,
+    4
+   ],
+   "location": "L_C",
+   "expected_class": [
+    3,
+    5
+   ]
+  },
+  {
+   "replicate": 2,
+   "arm": "no-als",
+   "seed_base": 10520000,
+   "encoded_cell": [
+    3,
+    5
+   ],
+   "donor_cell": [
+    3,
+    4
+   ],
+   "location": "L_C",
+   "expected_class": [
+    3,
+    5
+   ]
+  },
+  {
+   "replicate": 3,
+   "arm": "intact",
+   "seed_base": 10530000,
+   "encoded_cell": [
+    1,
+    5
+   ],
+   "donor_cell": [
+    1,
+    4
+   ],
+   "location": "L_D",
+   "expected_class": [
+    1,
+    5
+   ]
+  },
+  {
+   "replicate": 3,
+   "arm": "shuffled",
+   "seed_base": 10530000,
+   "encoded_cell": [
+    1,
+    5
+   ],
+   "donor_cell": [
+    1,
+    4
+   ],
+   "location": "L_D",
+   "expected_class": [
+    1,
+    4
+   ]
+  },
+  {
+   "replicate": 3,
+   "arm": "blanked",
+   "seed_base": 10530000,
+   "encoded_cell": [
+    1,
+    5
+   ],
+   "donor_cell": [
+    1,
+    4
+   ],
+   "location": "L_D",
+   "expected_class": [
+    1,
+    5
+   ]
+  },
+  {
+   "replicate": 3,
+   "arm": "no-als",
+   "seed_base": 10530000,
+   "encoded_cell": [
+    1,
+    5
+   ],
+   "donor_cell": [
+    1,
+    4
+   ],
+   "location": "L_D",
+   "expected_class": [
+    1,
+    5
+   ]
+  },
+  {
+   "replicate": 4,
+   "arm": "intact",
+   "seed_base": 10540000,
+   "encoded_cell": [
+    5,
+    4
+   ],
+   "donor_cell": [
+    5,
+    5
+   ],
+   "location": null,
+   "expected_class": [
+    5,
+    4
+   ]
+  },
+  {
+   "replicate": 4,
+   "arm": "shuffled",
+   "seed_base": 10540000,
+   "encoded_cell": [
+    5,
+    4
+   ],
+   "donor_cell": [
+    5,
+    5
+   ],
+   "location": null,
+   "expected_class": [
+    5,
+    5
+   ]
+  },
+  {
+   "replicate": 4,
+   "arm": "blanked",
+   "seed_base": 10540000,
+   "encoded_cell": [
+    5,
+    4
+   ],
+   "donor_cell": [
+    5,
+    5
+   ],
+   "location": null,
+   "expected_class": [
+    5,
+    4
+   ]
+  },
+  {
+   "replicate": 4,
+   "arm": "no-als",
+   "seed_base": 10540000,
+   "encoded_cell": [
+    5,
+    4
+   ],
+   "donor_cell": [
+    5,
+    5
+   ],
+   "location": null,
+   "expected_class": [
+    5,
+    4
+   ]
+  },
+  {
+   "replicate": 5,
+   "arm": "intact",
+   "seed_base": 10550000,
+   "encoded_cell": [
+    6,
+    4
+   ],
+   "donor_cell": [
+    6,
+    5
+   ],
+   "location": null,
+   "expected_class": [
+    6,
+    4
+   ]
+  },
+  {
+   "replicate": 5,
+   "arm": "shuffled",
+   "seed_base": 10550000,
+   "encoded_cell": [
+    6,
+    4
+   ],
+   "donor_cell": [
+    6,
+    5
+   ],
+   "location": null,
+   "expected_class": [
+    6,
+    5
+   ]
+  },
+  {
+   "replicate": 5,
+   "arm": "blanked",
+   "seed_base": 10550000,
+   "encoded_cell": [
+    6,
+    4
+   ],
+   "donor_cell": [
+    6,
+    5
+   ],
+   "location": null,
+   "expected_class": [
+    6,
+    4
+   ]
+  },
+  {
+   "replicate": 5,
+   "arm": "no-als",
+   "seed_base": 10550000,
+   "encoded_cell": [
+    6,
+    4
+   ],
+   "donor_cell": [
+    6,
+    5
+   ],
+   "location": null,
+   "expected_class": [
+    6,
+    4
+   ]
+  },
+  {
+   "replicate": 6,
+   "arm": "intact",
+   "seed_base": 10560000,
+   "encoded_cell": [
+    1,
+    4
+   ],
+   "donor_cell": [
+    1,
+    5
+   ],
+   "location": null,
+   "expected_class": [
+    1,
+    4
+   ]
+  },
+  {
+   "replicate": 6,
+   "arm": "shuffled",
+   "seed_base": 10560000,
+   "encoded_cell": [
+    1,
+    4
+   ],
+   "donor_cell": [
+    1,
+    5
+   ],
+   "location": null,
+   "expected_class": [
+    1,
+    5
+   ]
+  },
+  {
+   "replicate": 6,
+   "arm": "blanked",
+   "seed_base": 10560000,
+   "encoded_cell": [
+    1,
+    4
+   ],
+   "donor_cell": [
+    1,
+    5
+   ],
+   "location": null,
+   "expected_class": [
+    1,
+    4
+   ]
+  },
+  {
+   "replicate": 6,
+   "arm": "no-als",
+   "seed_base": 10560000,
+   "encoded_cell": [
+    1,
+    4
+   ],
+   "donor_cell": [
+    1,
+    5
+   ],
+   "location": null,
+   "expected_class": [
+    1,
+    4
+   ]
+  },
+  {
+   "replicate": 7,
+   "arm": "intact",
+   "seed_base": 10570000,
+   "encoded_cell": [
+    2,
+    5
+   ],
+   "donor_cell": [
+    2,
+    4
+   ],
+   "location": null,
+   "expected_class": [
+    2,
+    5
+   ]
+  },
+  {
+   "replicate": 7,
+   "arm": "shuffled",
+   "seed_base": 10570000,
+   "encoded_cell": [
+    2,
+    5
+   ],
+   "donor_cell": [
+    2,
+    4
+   ],
+   "location": null,
+   "expected_class": [
+    2,
+    4
+   ]
+  },
+  {
+   "replicate": 7,
+   "arm": "blanked",
+   "seed_base": 10570000,
+   "encoded_cell": [
+    2,
+    5
+   ],
+   "donor_cell": [
+    2,
+    4
+   ],
+   "location": null,
+   "expected_class": [
+    2,
+    5
+   ]
+  },
+  {
+   "replicate": 7,
+   "arm": "no-als",
+   "seed_base": 10570000,
+   "encoded_cell": [
+    2,
+    5
+   ],
+   "donor_cell": [
+    2,
+    4
+   ],
+   "location": null,
+   "expected_class": [
+    2,
+    5
+   ]
+  }
+ ],
+ "disjointness": {
+  "icarus_protocol_base": {
+   "kind": "at_or_below",
+   "value": 3300000
+  },
+  "g2g3_val_seed_max": {
+   "kind": "at_or_below",
+   "value": 5487999
+  },
+  "m1_harness_band_space": {
+   "kind": "range",
+   "start": 7000000,
+   "end": 10000000
+  }
+ },
+ "experimental_seeds_accessed": 0,
+ "experimental_seeds_note": "No seed has been consumed: this manifest allocates a band and lists the units it would use.",
+ "preserved_limitations": [
+  "the ALS's read-back is deterministic given (cell, delay, budget): the eight replicates are eight distinct codebook cells, not eight independent initialisations, and the claim is a generalisation claim across the codebook",
+  "the eight cells were DELIBERATELY selected -- the four characterized locations first, then four more codebook cells -- so the claim is bounded to those cells and to the tested codebook regime; it is not unrestricted generalisation to arbitrary cues or substrates",
+  "n=8 supports evidence about the mechanism, not guaranteed power for every plausible effect size; an effect in fewer than 6 of 8 replicates will not reach significance, so a null result remains consistent with a small effect",
+  "the decoder is fitted to one checkpoint and one cue protocol: the result does not generalise beyond them",
+  "the secondary endpoints are descriptive only and are not corrected for multiplicity",
+  "V6 does not establish Level 2"
+ ]
+}
