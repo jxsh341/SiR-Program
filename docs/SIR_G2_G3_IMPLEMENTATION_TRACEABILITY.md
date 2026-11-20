@@ -169,26 +169,44 @@ no candidate satisfies V1..V5  ->  NOT-PREDICTIVE (BOUNDED)
 
 ---
 
-## 5a. Amendment A2 — measurement isolation in the G2 cell runner
+## 5a. Amendment A2 — measurement isolation in the G2 cell runner (hardening; the original defect claim was withdrawn)
 
 **Recorded before any run. This is an amendment, not an erratum** (there are still no results).
 
-**Discovery.** A read-only audit of the verification path (2026-11-20, `docs/M1_G2_G3_V51_VERIFICATION_AUDIT.md`) found that the G2 cell runner armed plasticity and then ran **every measurement probe with plasticity still armed**. The substrate's probe is `present_cue` → `step()` (`fly/api.py:471`), so a probe *advances the network*: the verdict could rest on a state that the measurement itself altered. The control substrate was disarmed for exactly this reason (`ica_g2_harness.py:302`); the measured substrate was not.
+> **CORRECTION (2026-11-20, later the same day).** This amendment was first
+> written as a *defect fix*: it claimed that the G2 cell runner's measurement
+> could change the state it measures. **That claim was wrong and is
+> withdrawn.** An independent read-only audit reached the opposite verdict,
+> and I verified it against the source and a direct experiment before
+> accepting it. The text below is the corrected account. The code change
+> stands — as **hardening**, which is what it actually is — and the reason
+> it was made has changed.
 
-**The second half of the defect.** The weight-hash trail after every probe was **recorded** (`ica_g2_harness.py:324`) but never **enforced** for within-rep constancy. It was read in exactly one place (`ica_g2_g3_spec.py:455-458`), where an identical trail *across* reps is a stand-in indicator — the opposite direction. A probe-induced change would have been visible in the stored data and would have failed no criterion.
+**What was claimed, and why it was wrong.** The claim was that the cell runner arms plasticity (`ica_g2_harness.py:310`) and then runs every measurement probe — `probe_cue` (~320), `probe_cue_against` (~328), `probe_cosugar` (~337) — with plasticity still armed, and that since the probe is `present_cue` → `self.step(ev)`, the probe advances the network and could alter the weights it is measuring.
 
-**The fix** (committed in `fly-cognition` as `bbabb50`):
+It does not. `step()` applies no plasticity — its own docstring says *"Pure simulation step (no plasticity, regardless of learning state)"* (`fly/api.py:399`) — and the `HebbianRule` only accumulates pending updates from observed (pre, post) coincidences (`fly/plasticity.py:234-260`), which a cue-only probe does not produce. The decisive experiment, on the real substrate:
 
-1. **Remove the cause** — `sub.disarm()` immediately after the acquisition and before any probe.
-2. **Detect a recurrence** — `validate_rep` now requires the within-rep weight-hash trail to be constant; a changed trail makes the rep **INVALID** (reported, not dropped, like every other failed evidence item).
+```
+DISARMED probe: 384406e9278ae0c0 -> 384406e9278ae0c0   changed=False
+ARMED probe:    384406e9278ae0c0 -> 384406e9278ae0c0   changed=False
+ARMED probe 2:  384406e9278ae0c0 -> 384406e9278ae0c0   changed=False
+rule pending after the armed probes: 0
+```
+
+The matrix is bit-identical across armed probes. **The path was clean.** *(A substrate-API probe only: no protocol seed band was touched, no G2 cell was run, nothing was written.)*
+
+**What survives, and what is changed** (committed in `fly-cognition` as `bbabb50`):
+
+1. **Make the isolation explicit** — `sub.disarm()` immediately after the acquisition and before any probe. The measurement no longer *depends* on `step()` staying plasticity-free; it is protected by construction.
+2. **Make a regression detectable** — `validate_rep` now requires the within-rep weight-hash trail to be constant, and a changed trail makes the rep **INVALID** (reported, not dropped, like every other failed evidence item). If a future substrate version ever applied plasticity inside a step, the trail would vary within a rep and the rep would fail instead of passing silently.
 
 **What did NOT change.** No hypothesis, endpoint, threshold, candidate definition, statistical criterion, verdict class, or acquisition protocol. The six acquisition criteria A1–A6 are unchanged; the new check can only invalidate a rep, never promote one. The stand-in detector keeps its signal: with plasticity disarmed the trail is constant *within* a rep and still differs *between* reps, because each rep's acquisition lands on a different footprint.
 
 **A consequence, recorded rather than omitted.** The "acquisition curve" is eight independent probes at distinct seeds of the **same** post-acquisition state. It is a repeated measurement, not a time series of one acquisition. The code comment calling it "probe points within an acquisition" overstated it; the label is corrected.
 
-**Tests and mutation.** Three tests added (the measured substrate is disarmed before any probe — via a substrate double that records the call order; a rep whose state changed during measurement is INVALID; a constant trail is not penalised). The suite is **115 passed**. The mutation ledger gains mutants 7 and 8, both caught by the test that pins the defect, plus a **control run** that establishes `test_package_split_is_byte_identical_on_regeneration` as a copy artefact — which re-opens the attribution of the ledger's mutant 3, recorded in the ledger rather than left standing.
+**Tests and mutation.** Three tests added (the measured substrate is disarmed before any probe — via a substrate double that records the call order; a rep whose state changed during measurement is INVALID; a constant trail is not penalised). The suite is **115 passed**. The mutation ledger gains mutants 7 and 8, both caught by the test that pins the property, plus a **control run** that establishes `test_package_split_is_byte_identical_on_regeneration` as a copy artefact — which re-opens the attribution of the ledger's mutant 3, recorded in the ledger rather than left standing.
 
-**Still not done:** no execution, no substrate constructed, no seed allocated, no result produced. The protocol remains unexecuted.
+**Still not done:** no execution, no substrate constructed for any protocol purpose, no seed allocated, no result produced. The protocol remains unexecuted.
 
 ---
 
