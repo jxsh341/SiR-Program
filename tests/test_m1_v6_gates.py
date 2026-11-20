@@ -182,6 +182,34 @@ def test_G5_fails_when_the_band_collides_with_another_protocol(prereg: dict):
     assert "icarus_protocol_base" in r.detail
 
 
+def test_G5_fails_when_the_band_collides_with_the_m1_band_space(prereg: dict):
+    """The M1 harness's grid bands occupy 7,200,000 upward: 9,000,000 is
+    the `definition` grid's band START, and a band start is not a band
+    end."""
+    broken = copy.deepcopy(prereg)
+    broken["seed_band"]["start"] = 9_000_000
+    r = gate_v6_g5_seed_band_disjoint(broken)
+    assert r.passed is False
+    assert "m1_harness_band_space" in r.detail
+
+
+def test_the_draft_band_would_have_collided(prereg: dict):
+    """A permanent guard on the mistake the freeze step caught."""
+    draft = 9_000_000
+    space = prereg["seed_band"]["exclusions"]["m1_harness_band_space"]
+    assert space["start"] <= draft <= space["end"], \
+        "the draft band must remain inside the excluded M1 band space, so "\
+        "this test keeps failing if the exclusion is ever weakened"
+
+
+def test_G5_fails_when_an_exclusion_states_no_kind(prereg: dict):
+    broken = copy.deepcopy(prereg)
+    broken["seed_band"]["exclusions"]["mystery"] = 12345
+    r = gate_v6_g5_seed_band_disjoint(broken)
+    assert r.passed is False
+    assert "mystery" in r.detail
+
+
 def test_G5_fails_when_the_band_is_not_specified(prereg: dict):
     broken = copy.deepcopy(prereg)
     broken["seed_band"]["step"] = None

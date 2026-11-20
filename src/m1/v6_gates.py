@@ -234,11 +234,32 @@ def gate_v6_g5_seed_band_disjoint(prereg: Mapping[str, Any]) -> GateResult:
                                  "detail": band}]))
     used = list(range(int(start), int(start) + int(step) * int(n), int(step)))
     collisions = []
-    for name, limit in excl.items():
-        limit = int(limit)
-        # each excluded space is a band ending at `limit`
-        if any(u <= limit for u in used):
-            collisions.append(name)
+    unknown = []
+    for name, rule in excl.items():
+        # An exclusion states WHAT KIND of space it is. A band START is not
+        # a band END: the M1 harness's grid bands occupy 7,200,000 upward,
+        # so excluding "up to 7,200,000" would exclude nothing of theirs.
+        # The draft of this preregistration made exactly that mistake --
+        # it used 9,000,000, which is the `definition` grid's band start.
+        if not isinstance(rule, Mapping):
+            unknown.append(name)
+            continue
+        kind = rule.get("kind")
+        if kind == "at_or_below":
+            if any(u <= int(rule["value"]) for u in used):
+                collisions.append(name)
+        elif kind == "range":
+            lo, hi = int(rule["start"]), int(rule["end"])
+            if any(lo <= u <= hi for u in used):
+                collisions.append(name)
+        else:
+            unknown.append(name)
+    if unknown:
+        return _result("V6-G5", False,
+                       "the exclusions state no recognised kind: "
+                       + ", ".join(unknown),
+                       _checks([{"check": "band_disjoint", "ok": False,
+                                 "detail": unknown}]))
     if collisions:
         return _result("V6-G5", False,
                        "the seed band collides with: " + ", ".join(collisions),

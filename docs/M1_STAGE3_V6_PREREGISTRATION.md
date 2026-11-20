@@ -11,7 +11,7 @@ It is tracked in git (force-added past the `results/*` ignore rule, as the
 so that this tracked document binds it:
 
 ```
-sha256(results/m1_stage3_v6/preregistration.json) = 204f2c0f0787c92fd97dfcc315db97a11005dce12eb8fc92fe28a2546bd9bc0b
+sha256(results/m1_stage3_v6/preregistration.json) = 9640fd7fa7ed24e34d5517a916295b1212c8d1ae46d29993067d6c254cc55f75
 ```
 
 The freeze manifest for this package does not exist yet; when it is
@@ -100,10 +100,18 @@ at the frozen horizon.
 
 **The seed's role.** The seed varies the Icarus/environment side — the
 secondary task-level endpoint — and is recorded for provenance. It does
-**not** vary the ALS's trajectory. The band starts at **9,000,000** with a
-step of 10,000 per replicate, disjoint from the Icarus protocol base
-(3,300,000), the G2/G3 VAL space (≤ 5,487,999) and the M1 demonstration
-band (≥ 7,200,000).
+**not** vary the ALS's trajectory. The band starts at **10,500,000** with
+a step of 10,000 per replicate, disjoint from the Icarus protocol base
+(≤ 3,300,000), the G2/G3 VAL space (≤ 5,487,999) and the M1 harness's
+whole band space (**7,000,000–10,000,000**: its grid bands start at
+7,200,000, 7,300,000, 7,500,000, 7,600,000, 9,000,000 and 9,500,000, each
+with a span of *n_configs* × 10,000).
+
+**This was corrected during the freeze step, before anything was frozen,
+allocated or run.** The draft band was **9,000,000** — which is the M1
+`definition` grid's band start — and the draft exclusions treated band
+*starts* as band *ends*. A band start is not a band end; the exclusion is
+now the M1 harness's band space as a range.
 
 ## 5. The plan
 
@@ -246,6 +254,10 @@ hashes; and that **neither branch establishes Level 2**.
   eight replicates are eight distinct codebook cells, not eight
   independent initialisations, and the claim is a generalisation claim
   across the codebook;
+* the eight cells were **deliberately selected** — the four characterized
+  locations first, then four more codebook cells — so the claim is
+  **bounded to those cells and to the tested codebook regime**, not
+  unrestricted generalisation to arbitrary cues or substrates;
 * n = 8 supports evidence about the mechanism, not guaranteed power for
   every plausible effect size; an effect in fewer than 6 of 8 replicates
   will not reach significance, so a null result remains consistent with a

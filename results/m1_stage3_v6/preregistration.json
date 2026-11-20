@@ -5,7 +5,6 @@
   "created": "2026-11-20",
   "execution_authorized": false,
   "authorization_note": "This protocol is NOT authorized to execute. The execution CLI refuses to run without an authorization record (scripts/v6_execute.py). The authorization is a separate, later decision, taken after the gate suite has passed and an independent read-only review has inspected the frozen package.",
-
   "owner_decisions": {
     "D5": {
       "status": "SETTLED",
@@ -13,7 +12,10 @@
       "forks": {
         "F1_primary_question": "content_specificity",
         "F2_arm_family": "four_arms",
-        "F3_window_and_n": {"window_hops": 2, "n_per_arm": 8},
+        "F3_window_and_n": {
+          "window_hops": 2,
+          "n_per_arm": 8
+        },
         "F4_decision_rule": "as_drafted_in_the_brief"
       },
       "source": "docs/M1_STAGE3_V6_SCIENTIFIC_DECISION_BRIEF.md"
@@ -23,9 +25,7 @@
       "note": "V6 preregisters window_hops=2 as ITS OWN parameter. This is NOT a countersignature of D2, which is the M1 candidate configuration; the M1 harness and the substrate's default are unchanged. The owner may countersign D2 separately at any time."
     }
   },
-
   "question": "When the ALS read-back is consulted after a state manipulation, does it report the content that is in the ALS, or the content that was in the world?",
-
   "hypotheses": {
     "H1": "In the intact arm the read-back returns the ENCODED cell.",
     "H2": "In the shuffled arm the read-back returns the INSTALLED DONOR's cell.",
@@ -33,14 +33,36 @@
     "H4": "In the no-ALS arm the agent's answer comes from the WORLD, not from the ALS.",
     "H0": "The read-back's answer is independent of the ALS's content."
   },
-
   "arms": [
-    {"arm": "intact", "manipulation": "none", "expected_readback": "the encoded cell", "control_role": "the reference condition", "tests": "H1"},
-    {"arm": "shuffled", "manipulation": "shuffled", "expected_readback": "the installed donor's cell", "control_role": "content specificity: the only difference from intact is WHICH content", "tests": "H2"},
-    {"arm": "blanked", "manipulation": "blanked", "expected_readback": "no content", "control_role": "content presence: the difference from intact is WHETHER there is content", "tests": "H3"},
-    {"arm": "no-als", "manipulation": "none", "expected_readback": "no read-back; the world answer", "control_role": "the world answer: what the agent does with no memory to consult", "tests": "H4"}
+    {
+      "arm": "intact",
+      "manipulation": "none",
+      "expected_readback": "the encoded cell",
+      "control_role": "the reference condition",
+      "tests": "H1"
+    },
+    {
+      "arm": "shuffled",
+      "manipulation": "shuffled",
+      "expected_readback": "the installed donor's cell",
+      "control_role": "content specificity: the only difference from intact is WHICH content",
+      "tests": "H2"
+    },
+    {
+      "arm": "blanked",
+      "manipulation": "blanked",
+      "expected_readback": "no content",
+      "control_role": "content presence: the difference from intact is WHETHER there is content",
+      "tests": "H3"
+    },
+    {
+      "arm": "no-als",
+      "manipulation": "none",
+      "expected_readback": "no read-back; the world answer",
+      "control_role": "the world answer: what the agent does with no memory to consult",
+      "tests": "H4"
+    }
   ],
-
   "design": {
     "n_per_arm": 8,
     "n_units_total": 32,
@@ -49,36 +71,140 @@
     "pairing": "all four arms are run at the same cell, so the arms are paired within a replicate",
     "seed_role": "the seed varies the Icarus/environment side (the secondary task-level endpoint) and is recorded for provenance. It does NOT vary the ALS's trajectory.",
     "replicates": [
-      {"replicate": 0, "location": "L_A", "encoded_cell": [3, 4], "donor_cell": [3, 5]},
-      {"replicate": 1, "location": "L_B", "encoded_cell": [4, 4], "donor_cell": [4, 5]},
-      {"replicate": 2, "location": "L_C", "encoded_cell": [3, 5], "donor_cell": [3, 4]},
-      {"replicate": 3, "location": "L_D", "encoded_cell": [1, 5], "donor_cell": [1, 4]},
-      {"replicate": 4, "location": null, "encoded_cell": [5, 4], "donor_cell": [5, 5]},
-      {"replicate": 5, "location": null, "encoded_cell": [6, 4], "donor_cell": [6, 5]},
-      {"replicate": 6, "location": null, "encoded_cell": [1, 4], "donor_cell": [1, 5]},
-      {"replicate": 7, "location": null, "encoded_cell": [2, 5], "donor_cell": [2, 4]}
+      {
+        "replicate": 0,
+        "location": "L_A",
+        "encoded_cell": [
+          3,
+          4
+        ],
+        "donor_cell": [
+          3,
+          5
+        ]
+      },
+      {
+        "replicate": 1,
+        "location": "L_B",
+        "encoded_cell": [
+          4,
+          4
+        ],
+        "donor_cell": [
+          4,
+          5
+        ]
+      },
+      {
+        "replicate": 2,
+        "location": "L_C",
+        "encoded_cell": [
+          3,
+          5
+        ],
+        "donor_cell": [
+          3,
+          4
+        ]
+      },
+      {
+        "replicate": 3,
+        "location": "L_D",
+        "encoded_cell": [
+          1,
+          5
+        ],
+        "donor_cell": [
+          1,
+          4
+        ]
+      },
+      {
+        "replicate": 4,
+        "location": null,
+        "encoded_cell": [
+          5,
+          4
+        ],
+        "donor_cell": [
+          5,
+          5
+        ]
+      },
+      {
+        "replicate": 5,
+        "location": null,
+        "encoded_cell": [
+          6,
+          4
+        ],
+        "donor_cell": [
+          6,
+          5
+        ]
+      },
+      {
+        "replicate": 6,
+        "location": null,
+        "encoded_cell": [
+          1,
+          4
+        ],
+        "donor_cell": [
+          1,
+          5
+        ]
+      },
+      {
+        "replicate": 7,
+        "location": null,
+        "encoded_cell": [
+          2,
+          5
+        ],
+        "donor_cell": [
+          2,
+          4
+        ]
+      }
     ],
     "replicate_rule": "the donor cell is the codebook cell at index (encoded index + 7) mod 14; the eight encoded cells are the codebook indices [2, 3, 9, 7, 4, 5, 0, 1] -- the four characterized locations first, then four more. The assignment is fixed here, before any run, and every donor differs from its encoded cell.",
     "donor_assignment_verified": "2026-11-20, against the real substrate: all 8 donors decoded to their own cell at the frozen horizon."
   },
-
   "seed_band": {
-    "start": 9000000,
+    "start": 10500000,
     "step": 10000,
     "n_replicates": 8,
     "exclusions": {
-      "icarus_protocol_base": 3300000,
-      "g2g3_val_seed_max": 5487999,
-      "m1_demo_base": 7200000
+      "icarus_protocol_base": {
+        "kind": "at_or_below",
+        "value": 3300000
+      },
+      "g2g3_val_seed_max": {
+        "kind": "at_or_below",
+        "value": 5487999
+      },
+      "m1_harness_band_space": {
+        "kind": "range",
+        "start": 7000000,
+        "end": 10000000
+      }
     },
-    "note": "Disjoint from the Icarus protocol base, the G2/G3 VAL space and the M1 demonstration band. The M1 grid's own band runs from 7,200,000 in steps of 10,000."
+    "note": "Disjoint from the Icarus protocol base, the G2/G3 VAL space, and the M1 harness's whole band space. The M1 harness's grid bands are seeds/both 7,200,000; locations 7,300,000; weak 7,500,000; dose 7,600,000; definition 9,000,000; window 9,500,000 -- each with a span of n_configs * 10,000. The band space 7,000,000-10,000,000 is excluded as a whole rather than as a list of starts, because a band START is not a band END: an earlier draft of this preregistration used 9,000,000 and would have collided with the definition grid.",
+    "correction": "2026-11-20, during the freeze step: the draft band was 9,000,000, which is the M1 definition grid's band start, and the draft exclusions treated band starts as ends. Corrected before any freeze, allocation or execution."
   },
-
   "plan": {
     "name": "M1-STAGE3-V6",
     "acquisition_budget": 6,
-    "cues": ["L_A", "L_B", "L_C", "L_D"],
-    "delays": [6],
+    "cues": [
+      "L_A",
+      "L_B",
+      "L_C",
+      "L_D"
+    ],
+    "delays": [
+      6
+    ],
     "interrupt_after": 6,
     "thresholds": {
       "decode_threshold": 0.0,
@@ -89,7 +215,6 @@
     "arm_order": "randomised within the seed band, and recorded",
     "window_hops": 2
   },
-
   "endpoints": {
     "primary": {
       "name": "content_follows_installed",
@@ -99,14 +224,26 @@
       "chance_rate_note": "1/14: the decoder names one of the frozen codebook's 14 cells"
     },
     "secondary": [
-      {"name": "md_complete", "definition": "the v5.1 composite, unchanged: complete_after_perturbation, memory_readback_used, recovered_after_perturbation, journal_chain_valid, no_error_events, repeated_completed_actions==0", "derived_from": "the recorded endpoints block only; NEVER from the unit status (frozen finding F1)"},
-      {"name": "readback_used", "definition": "the read-back was consulted and its value entered the action selection"},
-      {"name": "with_minus_without", "definition": "the difference the read-back makes to the agent's action"},
-      {"name": "state_continuity", "definition": "the installed content survived the checkpoint and restore"}
+      {
+        "name": "md_complete",
+        "definition": "the v5.1 composite, unchanged: complete_after_perturbation, memory_readback_used, recovered_after_perturbation, journal_chain_valid, no_error_events, repeated_completed_actions==0",
+        "derived_from": "the recorded endpoints block only; NEVER from the unit status (frozen finding F1)"
+      },
+      {
+        "name": "readback_used",
+        "definition": "the read-back was consulted and its value entered the action selection"
+      },
+      {
+        "name": "with_minus_without",
+        "definition": "the difference the read-back makes to the agent's action"
+      },
+      {
+        "name": "state_continuity",
+        "definition": "the installed content survived the checkpoint and restore"
+      }
     ],
     "secondary_treatment": "descriptive only, with their intervals reported. They are not the claim and are not corrected for multiplicity."
   },
-
   "thresholds": {
     "decode_acceptance": "the G3 selection's own threshold, 0.0, unchanged",
     "success": "exact cell equality",
@@ -114,15 +251,25 @@
     "invalid_unit_rule": "a unit failing any of the checks I1-I12 is INVALID: excluded from the claim AND counted as a FAILURE",
     "budget_ceiling": "the acquisition budget may not exceed the frozen read-back horizon (6); the executor refuses a larger one"
   },
-
   "decision_rule": {
     "test": "exact one-sided binomial against the chance rate",
     "chance_rate": 0.07142857142857142,
     "alpha": 0.01,
     "interval": "Wilson 95%, always reported",
-    "demonstrated": {"count_at_least": 6, "p_below": 0.01, "also": "the exact one-sided p < 0.01"},
-    "not_demonstrated": {"count_at_most": 2, "also": "under the null, P(X <= 2) = 0.984, so this is consistent with chance"},
-    "inconclusive": {"count_from": 3, "count_to": 5, "also": "the count, the interval and the p-value are all reported; where p < 0.05 the result is described as suggestive but below the protocol's own 6-of-8 convention"},
+    "demonstrated": {
+      "count_at_least": 6,
+      "p_below": 0.01,
+      "also": "the exact one-sided p < 0.01"
+    },
+    "not_demonstrated": {
+      "count_at_most": 2,
+      "also": "under the null, P(X <= 2) = 0.984, so this is consistent with chance"
+    },
+    "inconclusive": {
+      "count_from": 3,
+      "count_to": 5,
+      "also": "the count, the interval and the p-value are all reported; where p < 0.05 the result is described as suggestive but below the protocol's own 6-of-8 convention"
+    },
     "verified_numbers": {
       "p_at_8_of_8": 6.77604e-10,
       "p_at_6_of_8": 3.27757e-06,
@@ -130,13 +277,18 @@
       "p_at_4_of_8": 0.00144136,
       "p_at_3_of_8": 0.0155304,
       "p_at_2_of_8": 0.107109,
-      "wilson_8_of_8": [0.676, 1.0],
-      "wilson_3_of_8": [0.137, 0.694]
+      "wilson_8_of_8": [
+        0.676,
+        1.0
+      ],
+      "wilson_3_of_8": [
+        0.137,
+        0.694
+      ]
     },
     "count_threshold_rationale": "A p-value at 3/8 is already 0.0155, which would call a marginal result significant, and the p-value is sensitive to the chance rate's exact value (1/14 versus 1/13 moves it materially at low counts) while the count is not. The 6-of-8 threshold is the v5.1 protocol's own convention, carried forward rather than invented. Both conditions are required for 'demonstrated', so neither can be satisfied by an artefact of the other.",
     "invalid_unit_rule": "an invalidated unit leaves the denominator and counts as a failure"
   },
-
   "conclusions": {
     "positive": {
       "may_say": "Under the V6 configuration, the ALS read-back returned the installed donor's cell in k/8 distinct codebook cells, while the intact arm returned the encoded cell in m/8. The read-back therefore tracked the ALS's content rather than the world.",
@@ -167,7 +319,6 @@
       "neither branch establishes Level 2: V6 contributes evidence toward the foundation Level 2 needs"
     ]
   },
-
   "constraints": [
     "the read-back is valid only at the frozen horizon (6), and the executor refuses an acquisition budget above it",
     "the decoder is bound to one trained checkpoint and one 14-cell codebook; the result does not generalise to another checkpoint or another codebook",
@@ -179,7 +330,6 @@
     "the execution requires an authorization record; the CLI refuses to run without one",
     "nothing in this protocol countersigns D2, changes the M1 harness or changes the substrate's default"
   ],
-
   "checks": [
     "I1_acquisition_observed",
     "I2_manipulation_applied",
@@ -194,7 +344,6 @@
     "I11_instrument_isolation",
     "I12_verdict_provenance"
   ],
-
   "frozen_readback": {
     "source": "results/m1_stage3_v51/gates.json -- the G3 selection",
     "candidate": "C5",
@@ -207,9 +356,9 @@
     "n_cue_prototypes": 14,
     "carried_forward_by": "the corrected gate path resolves the read-back from this selection and computes its identity; it has no path to a file"
   },
-
   "known_limitations": [
     "the ALS's read-back is deterministic given (cell, delay, budget): the eight replicates are eight distinct codebook cells, not eight independent initialisations, and the claim is a generalisation claim across the codebook",
+    "the eight cells were DELIBERATELY selected -- the four characterized locations first, then four more codebook cells -- so the claim is bounded to those cells and to the tested codebook regime; it is not unrestricted generalisation to arbitrary cues or substrates",
     "n=8 supports evidence about the mechanism, not guaranteed power for every plausible effect size; an effect in fewer than 6 of 8 replicates will not reach significance, so a null result remains consistent with a small effect",
     "the decoder is fitted to one checkpoint and one cue protocol: the result does not generalise beyond them",
     "the secondary endpoints are descriptive only and are not corrected for multiplicity",
