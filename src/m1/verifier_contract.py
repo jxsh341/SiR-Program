@@ -62,8 +62,15 @@ import json
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
+#: The status that means "never exercised". Spelled here rather than
+#: imported, so the contract module does not depend on the loop module:
+#: the loop is the thing the contract governs.
+NOT_EVALUATED = "NOT EVALUATED"
+
 __all__ = [
     "CapabilityContract",
+    "wilson_interval",
+    "end_to_end_view",
     "StateHandler",
     "ContractLedger",
     "ContractEnforcer",
@@ -535,6 +542,80 @@ class ContractEnforcer:
         out["isolation_clean"] = not any(
             v["kind"] == "measurement_isolation" for v in self.ledger.violations)
         return out
+
+
+# ---------------------------------------------------------------------------
+# the two views of a run: capability-level evaluability and end-to-end
+# task success
+# ---------------------------------------------------------------------------
+
+
+def wilson_interval(k: int, n: int,
+                    z: float = 1.959963984540054) -> List[Optional[float]]:
+    """A Wilson score interval on a success proportion.
+
+    One implementation, shared: a second copy would drift from the first and
+    the two intervals would disagree about the same data.
+    """
+    if n == 0:
+        return [None, None]
+    p = k / n
+    d = 1 + z * z / n
+    centre = (p + z * z / (2 * n)) / d
+    half = (z * ((p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5)) / d
+    return [max(0.0, centre - half), min(1.0, centre + half)]
+
+
+def end_to_end_view(runs: Sequence[Dict[str, Any]],
+                    capabilities: Sequence[str]) -> Dict[str, Any]:
+    """The END-TO-END view of a set of runs.
+
+    The capability-level view lets a capability whose prerequisite was
+    ABSENT leave the denominator -- that is right for DIAGNOSTIC reporting
+    ("this capability was never exercised here"), and it is WRONG for an
+    acceptance metric: a system must not be able to look more capable
+    because difficult cases were excluded. So BOTH views are preserved.
+
+    A run is an end-to-end success only if EVERY capability was
+    DEMONSTRATED in it. A run whose prerequisite was missing (NOT
+    EVALUATED), or that never reached a capability, or that raised, stays
+    in the denominator and does NOT count as a success.
+    """
+    out: Dict[str, Any] = {
+        "runs": 0,
+        "all_capabilities_demonstrated": 0,
+        "runs_with_a_missing_prerequisite": 0,
+        "runs_that_raised": 0,
+        "statuses": [],
+        "definition": (
+            "A run is an end-to-end success only if every capability in "
+            f"{list(capabilities)} was DEMONSTRATED in it. A run whose "
+            "prerequisite was absent (NOT EVALUATED) or that never reached "
+            "a capability stays in the denominator and is NOT a success. "
+            "This view exists so that the capability-level view's "
+            "evaluability rule cannot make a system look more capable by "
+            "excluding difficult cases."),
+    }
+    for r in runs:
+        statuses = dict(r.get("capability_status") or {})
+        err = r.get("error")
+        if not statuses and not err:
+            # A run that produced no status at all is not a measurement.
+            continue
+        out["runs"] += 1
+        if err:
+            out["runs_that_raised"] += 1
+        if NOT_EVALUATED in statuses.values():
+            out["runs_with_a_missing_prerequisite"] += 1
+        ok = all(statuses.get(c) == "DEMONSTRATED" for c in capabilities)
+        out["statuses"].append("DEMONSTRATED" if ok else "NOT_DEMONSTRATED")
+        if ok:
+            out["all_capabilities_demonstrated"] += 1
+    k, n = out["all_capabilities_demonstrated"], out["runs"]
+    out["success_rate"] = (k / n) if n else None
+    out["wilson_95"] = wilson_interval(k, n)
+    out["all_demonstrated"] = (n > 0 and k == n)
+    return out
 
 
 # ---------------------------------------------------------------------------

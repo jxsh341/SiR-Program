@@ -58,9 +58,10 @@ sys.path.insert(0, str(ROOT))
 from src.m1.m1_capabilities import (verify_coordination, verify_learning,
                                     verify_memory_across_tasks, verify_planning,
                                     verify_recovery)
-from src.m1.m1_loop import M1Loop, M1Report, NOT_EVALUATED
+from src.m1.m1_loop import CAPABILITIES, M1Loop, M1Report, NOT_EVALUATED
 from src.m1.verifier_contract import (ContractEnforcer, association_handler,
-                                        m1_contracts)
+                                        end_to_end_view, m1_contracts,
+                                        wilson_interval)
 
 #: The acquisition windows the harness can request. These are read from
 #: Icarus's OWN module -- the substrate owns the definition of its
@@ -1101,14 +1102,11 @@ def aggregate(runs: List[Dict[str, Any]]) -> Dict[str, Any]:
             if status == "DEMONSTRATED":
                 c["demonstrated"] += 1
 
-    def wilson(k: int, n: int, z: float = 1.959963984540054) -> List[Optional[float]]:
-        if n == 0:
-            return [None, None]
-        p = k / n
-        d = 1 + z * z / n
-        centre = (p + z * z / (2 * n)) / d
-        half = (z * ((p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5)) / d
-        return [max(0.0, centre - half), min(1.0, centre + half)]
+    # ONE Wilson implementation, shared with the contract module: a second
+    # copy would drift and the two intervals would disagree about the same
+    # data.
+    def wilson(k: int, n: int) -> List[Optional[float]]:
+        return wilson_interval(k, n)
 
     for name, c in caps.items():
         k, n = c["demonstrated"], c["exercised"]
@@ -1188,11 +1186,17 @@ def aggregate(runs: List[Dict[str, Any]]) -> Dict[str, Any]:
         loc["readout_mean"] = (sum(loc["readouts_hz"]) / len(loc["readouts_hz"])
                                if loc["readouts_hz"] else None)
 
+    # THE END-TO-END VIEW is computed by the CONTRACT module, which owns
+    # the rule: a missing prerequisite must not vanish from the acceptance
+    # metric, even though it leaves the capability-level denominator.
+    end_to_end = end_to_end_view(runs, CAPABILITIES)
+
     readouts = [r["readout_hz"] for r in runs if r.get("readout_hz") is not None]
     return {
         "n_limit_violations": n_limit,
         "n_not_evaluated": n_not_evaluated,
         "per_capability": caps,
+        "end_to_end": end_to_end,
         "per_location": per_location,
         "per_location_dose": per_location_dose,
         "pooled_rate_caveat": (
@@ -1345,6 +1349,19 @@ def main() -> int:
               f"demonstrated   Wilson 95% [{lo:.3f}, {hi:.3f}]"
               if lo is not None else
               f"  {name:<26} {c['demonstrated']}/{c['exercised']} demonstrated")
+    e2e = agg.get("end_to_end") or {}
+    if e2e.get("runs"):
+        lo, hi = e2e.get("wilson_95") or (None, None)
+        print()
+        print("  END-TO-END TASK SUCCESS (every capability demonstrated in the")
+        print("  same run -- a run with a missing prerequisite is NOT a success):")
+        print(f"    {e2e['all_capabilities_demonstrated']}/{e2e['runs']} runs completed the suite"
+              + (f"   Wilson 95% [{lo:.3f}, {hi:.3f}]" if lo is not None else ""))
+        if e2e.get("runs_with_a_missing_prerequisite"):
+            print(f"    runs with a missing prerequisite: "
+                  f"{e2e['runs_with_a_missing_prerequisite']} (counted as NOT a success)")
+        if e2e.get("runs_that_raised"):
+            print(f"    runs that raised: {e2e['runs_that_raised']}")
     if agg.get("per_location"):
         print()
         print("  PER-LOCATION BREAKDOWN (the pooled rate above is over")

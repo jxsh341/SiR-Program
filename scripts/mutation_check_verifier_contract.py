@@ -75,6 +75,13 @@ MUTANTS: List[Tuple[str, str, str, str]] = [
         "test_a_known_location_is_not_a_learned_association",
     ),
     (
+        "end_to_end_accepts_a_missing_prerequisite",
+        '        ok = all(statuses.get(c) == "DEMONSTRATED" for c in capabilities)',
+        '        ok = all(statuses.get(c) in ("DEMONSTRATED", NOT_EVALUATED)\n'
+        '                  for c in capabilities)',
+        "test_the_END_TO_END_view_counts_a_missing_prerequisite_as_a_FAILURE",
+    ),
+    (
         "acquisition_attribution_dropped",
         '                        "api": "acquire",\n'
         '                        "capability": enforcer._active,',

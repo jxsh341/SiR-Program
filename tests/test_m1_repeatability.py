@@ -583,6 +583,87 @@ def test_MUTATION_the_group_arm_is_not_a_probe_in_disguise():
         "the same predicate the real test applies")
 
 
+ALL_OK = {
+    "memory_across_tasks": "DEMONSTRATED",
+    "multi_step_reasoning": "DEMONSTRATED",
+    "goal_directed_planning": "DEMONSTRATED",
+    "learning_and_adaptation": "DEMONSTRATED",
+    "continuity_and_recovery": "DEMONSTRATED",
+    "coordination": "DEMONSTRATED",
+}
+
+
+def test_a_capability_that_was_NEVER_EXERCISED_leaves_the_CAPABILITY_denominator():
+    """The capability-level view: a capability whose prerequisite was absent
+    was never exercised, so it leaves that capability's denominator and is
+    reported separately."""
+    from scripts.m1_repeatability import aggregate
+    statuses = dict(ALL_OK)
+    statuses["coordination"] = "NOT EVALUATED"
+    agg = aggregate([_run(statuses)])
+
+    c = agg["per_capability"]["coordination"]
+    assert c["exercised"] == 0, (
+        "a capability that was never exercised must leave the denominator")
+    assert c["not_evaluated"] == 1
+    assert c["demonstrated"] == 0
+
+
+def test_the_END_TO_END_view_counts_a_missing_prerequisite_as_a_FAILURE():
+    """The end-to-end view: a missing prerequisite must NOT disappear.
+
+    Otherwise a system could look more capable simply because difficult
+    cases were excluded -- the exclusion would improve the rate.
+    """
+    from scripts.m1_repeatability import aggregate
+    statuses = dict(ALL_OK)
+    statuses["coordination"] = "NOT EVALUATED"
+    agg = aggregate([_run(statuses)])
+
+    e2e = agg["end_to_end"]
+    assert e2e["runs"] == 1, "the run must stay in the end-to-end denominator"
+    assert e2e["all_capabilities_demonstrated"] == 0
+    assert e2e["success_rate"] == 0.0
+    assert e2e["runs_with_a_missing_prerequisite"] == 1
+    assert e2e["all_demonstrated"] is False
+
+
+def test_the_END_TO_END_view_requires_EVERY_capability():
+    """Five of six is not an end-to-end success."""
+    from scripts.m1_repeatability import aggregate
+    statuses = dict(ALL_OK)
+    statuses["learning_and_adaptation"] = "NOT DEMONSTRATED"
+    agg = aggregate([_run(statuses)])
+
+    e2e = agg["end_to_end"]
+    assert e2e["runs"] == 1
+    assert e2e["all_capabilities_demonstrated"] == 0
+    assert e2e["success_rate"] == 0.0
+
+
+def test_the_END_TO_END_view_counts_a_raising_run_as_a_failure():
+    """A run that raised reached fewer than six capabilities: it is not an
+    end-to-end success, and it stays in the denominator."""
+    from scripts.m1_repeatability import aggregate
+    partial = {k: v for k, v in list(ALL_OK.items())[:4]}
+    agg = aggregate([_run(partial, error="LifecycleError: the guard fired")])
+
+    e2e = agg["end_to_end"]
+    assert e2e["runs"] == 1
+    assert e2e["runs_that_raised"] == 1
+    assert e2e["all_capabilities_demonstrated"] == 0
+
+
+def test_a_fully_demonstrated_run_is_an_END_TO_END_success():
+    from scripts.m1_repeatability import aggregate
+    agg = aggregate([_run(ALL_OK)])
+    e2e = agg["end_to_end"]
+    assert e2e["runs"] == 1
+    assert e2e["all_capabilities_demonstrated"] == 1
+    assert e2e["success_rate"] == 1.0
+    assert e2e["all_demonstrated"] is True
+
+
 def test_aggregate_counts_demonstrations_and_exercises():
     runs = [
         _run({"a": "DEMONSTRATED", "b": "NOT DEMONSTRATED"}),
