@@ -205,6 +205,16 @@ experiment, alter the frozen package, or re-label any recorded result. The
 v5.1 narrowing (`docs/M1_STAGE3_V51_CLAIM_NARROWING.md`) is a statement
 about the historical experiment; the next protocol is a new experiment.
 
+## 3a. Where the protocol design lives
+
+This document is the **requirements**. The protocol constructed against them
+is a separate document — `docs/M1_STAGE3_V6_PROTOCOL_DESIGN.md` — which
+spells out the fields, the checks and the fail-closed behaviour concretely.
+The boundary is deliberate: the requirements are not converted into a
+protocol here, and the design is not a frozen or preregistered protocol.
+
+---
+
 ## 4. The scope question this does not answer
 
 The next protocol's *scientific* content — what it hypothesises, which

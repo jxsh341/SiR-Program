@@ -29,7 +29,7 @@ recorded results are untouched.
 
 **Owner.** The programme owner.
 
-**Status.** Open — awaiting the owner's confirmation of the narrowing.
+**Status.** **CONFIRMED (2026-11-20).** The independent review states: *"I agree with the scope in M1_STAGE3_V51_CLAIM_NARROWING.md ... My position: confirm D1 as written."* The narrowing is adopted as written; the historical observations are retained and the unsupported causal interpretations are withdrawn.
 
 ---
 
@@ -62,7 +62,9 @@ rests on it.
 **Owner.** The programme owner — the decision document's countersignature
 line is deliberately unsigned.
 
-**Status.** Open — **unsigned**. Until it is signed, the candidate
+**The independent review supports adoption** (2026-11-20): *"I support adopting window_hops=2 as the M1 learning candidate, retaining window 1 as the control. However, this remains your countersignature and protocol decision. My recommendation is not authorization to alter the harness or frozen evidence."* That boundary is respected: **no harness code and no frozen evidence was changed**, and the substrate's default window remains leg-1.
+
+**Status.** Open — **unsigned**. The review's support is recorded; the countersignature is the owner's. Until it is signed, the candidate
 configuration used by the M1 harness remains leg-1 and the arm is a
 demonstration arm, which is how every number above was obtained. The grid
 crosses both windows, so it is the evidence package whichever way the
@@ -101,8 +103,7 @@ executed the scientific design, which nothing was checking.
 
 **Owner.** The programme owner (scope), then the protocol authors.
 
-**Status.** Open — the scope is recommended and recorded; no protocol
-version has been written, preregistered or frozen.
+**Status.** **APPROVED (2026-11-20).** The independent review confirms the four production-observability requirements and the twelve integrity checks, and specifically supports the distinctness check in P2: *"F10 demonstrated why checking that a manipulation was requested is insufficient; the experiment must establish that the resulting state is genuinely different."* It also confirms the requirements-only boundary: *"Don't turn the requirements document into a prematurely frozen protocol."* That boundary is preserved — `docs/M1_STAGE3_V6_PROTOCOL_REQUIREMENTS.md` remains requirements, and the protocol design is a separate document (`docs/M1_STAGE3_V6_PROTOCOL_DESIGN.md`), not a frozen or preregistered protocol.
 
 ---
 
@@ -155,6 +156,8 @@ the manifests are the file-level hash record that stands in for them.
 
 **Owner.** The programme owner for D4a and D4b; both are now closed.
 
+**The 18 deliberately untracked files.** The review accepts the closure *"provided they remain outside the authoritative protocol and evidence package"*. That is the condition, and it is now explicit: the 18 files (the exploratory prototype outputs `prototypes/results/pyg_*.json`, the scratch probe `_probe_horizon.py`, and the `audit/` working directory) are **not pinned by any stage-3 freeze manifest**, are **not read by any gate, freeze, pre-flight or analysis path**, and are **not referenced by the V5.1 claim narrowing**. They are exploratory outputs and working files, outside the authoritative package by construction. The next protocol's package must contain the authoritative record — that is requirement I12's territory and is stated in the V6 design.
+
 **Status.** D4a open (mutant 3 to be re-run). D4b **closed**.
 
 ---
@@ -163,8 +166,8 @@ the manifests are the file-level hash record that stands in for them.
 
 | ID | Decision | Status |
 |---|---|---|
-| D1 | V5.1 reporting scope (narrow the conclusions) | Open — narrowing recorded, awaiting confirmation |
-| D2 | `window_hops=2` as the M1 learning candidate | Open — **unsigned**; the evidence package is complete |
-| D3 | The next protocol version's scope | Open — scope recommended and recorded |
+| D1 | V5.1 reporting scope (narrow the conclusions) | **CONFIRMED** — adopted as written |
+| D2 | `window_hops=2` as the M1 learning candidate | Open — **unsigned** (the review supports adoption; the countersignature is the owner's; no harness or evidence changed) |
+| D3 | The next protocol version's scope | **APPROVED** — requirements-only boundary preserved; protocol design is a separate document |
 | D4a | Ledger mutant 3 to be re-run against a faithful tree | **Closed** — CAUGHT on a faithful tree (control 115/115) |
 | D4b | Provenance reconciliation | **Closed** — `7759fcd`, `26ef06b`; freeze intact, safeguards PASS |

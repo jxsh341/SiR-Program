@@ -4,6 +4,16 @@
 owner's countersignature** (see §8). Related: `docs/M1_VERIFIER_CONTRACT.md`,
 `docs/M1_REPEATABILITY_REPORT.md`.
 
+> **Independent review (2026-11-20), recorded.** The review supports
+> adoption: *"I support adopting window_hops=2 as the M1 learning candidate,
+> retaining window 1 as the control. However, this remains your
+> countersignature and protocol decision. My recommendation is not
+> authorization to alter the harness or frozen evidence."* That boundary is
+> respected: **no harness code and no frozen evidence was changed.** The
+> substrate's default window remains `WINDOW_HOPS_LEG1`, the harness selects
+> the window per grid cell, and the countersignature line in §8 below is
+> deliberately unsigned.
+
 ---
 
 ## 1. The decision
