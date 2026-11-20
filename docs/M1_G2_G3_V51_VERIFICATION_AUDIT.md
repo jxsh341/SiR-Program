@@ -355,12 +355,27 @@ configuration the experiment never runs.
 | **1** | **0a — a real donor manipulation**: construct and verify the donor state, **fail closed** if it cannot be applied, and add an endpoint requiring `applied == requested` | The A4 control was a duplicate of the intact arm (identical state hash), so the v5.1 run cannot distinguish a content-specific read-back from one that always answers the true cell | before the next preregistration |
 | **2** | **0b — a genuine acquisition phase**: give it enough budget to reach the resource, and record the acquisition facts as **observed** values rather than the declared `False` | The D3 anti-circularity premise was not demonstrated in the executed run; G7 also validated a plan the executor never runs | before the next preregistration |
 | **3** | **0c — one canonical expected-class field**: a single key and representation throughout G2/G3, asserted non-empty before scoring | The expected-class gate is dead code, and every G3 outcome collapses to PREDICTIVE-INCONCLUSIVE regardless of the data | before the next preregistration |
-| **4** | **F9 — the G3→G7 hand-off**: verify that the decoder G3 selected is the decoder G7 actually used | The gate that certifies "the SAME production pathway" has, in recorded runs, not checked the decoder it claims to check | with 1–3, before the freeze |
+| **4** | **F9 — the G3→G7 hand-off**: verify that the decoder G3 selected is the decoder G7 actually used | The gate that certifies "the SAME production pathway" has, in recorded runs, not checked the decoder it claims to check | **CLOSED (2026-11-20)** — the corrected gate path (`src/m1/g2g3_gate.py`) resolves the read-back from the in-run selection ONLY (there is no path argument to reach a file with), computes the selection identity the frozen record lacked, and refuses a hand-off whose two sides differ — before the probe runs. 11/11 mutants killed against passing controls |
 | **5** | **State identity in gate results**: make each gate's evidence identify the exact substrate state it evaluated | A gate verdict that cannot name its state cannot be audited | with 1–3, before the freeze |
 | **6** | **The mutant ledger and the provenance reconciliation** | **BOTH NOW CLOSED (2026-11-20).** The ledger's method now includes a control run, and mutant 3 was re-run against a faithful tree: the control passes 115/115 and the mutation fails exactly its defect-pinning test, so the original attribution was correct and what could not separate it from a copy artefact was the method. The provenance gap is closed by commits `7759fcd` and `26ef06b`: every file pinned by every stage-3 freeze manifest (138 across v2–v5.1) is now tracked by git at the content its manifest hashes, the freeze still matches 94/94, the safeguards pass, and the preregistration machinery can no longer bind to a commit that lacks the code it freezes | closed |
-| 7 | **F12 — G7's `GateResult` detail/evidence swap**, and the G7 plan divergence (`interrupt_after: None` vs the executor's `6`) | G7 is the only gate whose `evidence` is a string, and it validates a configuration the executor never runs | with 4, before the freeze |
+| 7 | **F12 — G7's `GateResult` detail/evidence swap**, and the G7 plan divergence (`interrupt_after: None` vs the executor's `6`) | G7 is the only gate whose `evidence` is a string, and it validates a configuration the executor never runs | **CLOSED (2026-11-20)** — the corrected path returns the V6 contract's uniform result (`detail` a string, `evidence` a dict with `checks`, and the state it certified), and reads its plan from the preregistration, refusing a preregistration that carries none or an interrupt point that is undefined |
 | 8 | **F13 / F14 / A10 / A11** — the canonical expected-class field, the exclusion-rate denominator, `check_scope` and `check_stand_in_substitution` having no production caller | Dead guards and an ambiguous denominator are how the expected-class gate became dead code in the first place | before the next preregistration |
 | — | F1 (the measurement-isolation change) | **RESOLVED as NOT-A-DEFECT**; the disarm and the trail-constancy check are kept as **hardening** | hardening is in `fly-cognition` `bbabb50` |
+
+### The remediation is a successor, not an edit
+
+The three defects live in `scripts/v51_gates.py` and
+`src/m1/stage3_matrix_v51.py` — **both among the 94 files the v5.1 freeze
+pins**. A frozen package is not edited: the historical experiment stays
+exactly as it ran, and its defects stay documented in
+`docs/M1_STAGE3_V51_CLAIM_NARROWING.md`. The remediation is the corrected
+successor, `src/m1/g2g3_gate.py`, built on the V6 contract so that there
+is ONE verification architecture rather than two.
+
+The frozen defects are characterised by tests against the frozen package's
+own recorded artefacts, and the frozen files are asserted to still hash to
+what the manifest pins — so the historical record stays honest and the
+remediation cannot be confused with a rewrite of history.
 
 The requirements these fixes must satisfy — and the twelve integrity checks
 (I1–I12) that the next protocol must carry — are written out in

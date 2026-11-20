@@ -81,13 +81,16 @@ Recording these because they are findings, not progress:
 
 ## 3. What is NOT implemented
 
-* **The G2/G3 path's own remediation** (audit priority 7): F9's
-  hand-off substitution in the G2/G3 runner, F12's G7 `detail`/`evidence`
-  swap, and G7's plan divergence (`interrupt_after: None` against the
-  executor's `6`). The V6 contract provides the machinery that catches
-  all three — I6, the uniform result, I7 — but the G2/G3 code that
-  contains the defects is in the `fly-cognition` repository and has not
-  been changed. V6's gate suite will have to consume the same contract.
+* ~~The G2/G3 path's own remediation~~ — **DONE (2026-11-20).** The
+  corrected gate path is `src/m1/g2g3_gate.py`: the read-back is resolved
+  from the in-run selection only, the selection carries the identity the
+  frozen record lacked, the hand-off's two sides must match, the plan
+  comes from the preregistration, and the result is the V6 contract's
+  uniform shape. 25 tests over the corrected path and the frozen
+  package's own recorded artefacts; 11/11 mutants killed against passing
+  controls. The frozen package is unchanged and still carries its
+  defects — it is a historical artefact, and its remediation is a
+  successor.
 * **The V6 gate suite itself.** I6 and I7 are implemented and tested as
   contract rules; the gate that consumes them does not exist yet.
 * **The preregistration, the freeze and the seed manifest.** These follow

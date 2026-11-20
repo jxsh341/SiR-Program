@@ -117,6 +117,17 @@ PHASE_FIELDS: Dict[str, Tuple[str, ...]] = {
 # ---------------------------------------------------------------------------
 
 
+def plan_hash(plan: Mapping[str, Any]) -> str:
+    """The canonical hash of a plan, whatever its shape.
+
+    ONE implementation, because a second hash function is a second answer
+    that drifts from the first -- and because the gate and the executor
+    must be able to compare a hash of the SAME plan.
+    """
+    payload = json.dumps(dict(plan), sort_keys=True, default=str)
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
 @dataclass(frozen=True)
 class V6Plan:
     """The plan, as preregistered.
@@ -158,8 +169,7 @@ class V6Plan:
 
     @property
     def plan_sha256(self) -> str:
-        payload = json.dumps(self.to_dict(), sort_keys=True, default=str)
-        return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+        return plan_hash(self.to_dict())
 
     def validate(self) -> None:
         """Fail closed if the plan cannot authorise an execution.

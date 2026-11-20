@@ -156,6 +156,8 @@ the manifests are the file-level hash record that stands in for them.
 
 **Owner.** The programme owner for D4a and D4b; both are now closed.
 
+**The G2/G3 production-path remediation (2026-11-20).** The three defects — F9's hand-off substitution, F12's swapped result fields and the gate's plan divergence — live in files the v5.1 freeze pins, so the remediation is the corrected SUCCESSOR (`src/m1/g2g3_gate.py`), built on the V6 contract: one verification architecture, the frozen package unchanged. The engineering work consumed no seed, ran no experiment, and froze and authorized nothing.
+
 **The 18 deliberately untracked files.** The review accepts the closure *"provided they remain outside the authoritative protocol and evidence package"*. That is the condition, and it is now explicit: the 18 files (the exploratory prototype outputs `prototypes/results/pyg_*.json`, the scratch probe `_probe_horizon.py`, and the `audit/` working directory) are **not pinned by any stage-3 freeze manifest**, are **not read by any gate, freeze, pre-flight or analysis path**, and are **not referenced by the V5.1 claim narrowing**. They are exploratory outputs and working files, outside the authoritative package by construction. The next protocol's package must contain the authoritative record — that is requirement I12's territory and is stated in the V6 design.
 
 **Status.** D4a open (mutant 3 to be re-run). D4b **closed**.
