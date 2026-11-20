@@ -363,9 +363,25 @@ def write_views(ledger: AttemptLedger, outdir: Path, results: Dict[str, Any],
 
 def classify_exception(exc: BaseException) -> str:
     """F2: map an unexpected runtime exception to the frozen failure taxonomy.
+
     The Icarus stability guard RAISES LifecycleError('stability guard fired: ...')
-    (fly/api.py:399) — that is GUARD_FIRED (precedence 1), never overridden."""
-    if "stability guard fired" in str(exc) or type(exc).__name__ == "LifecycleError":
+    (fly/api.py:399) — that is GUARD_FIRED (precedence 1), never overridden.
+
+    R1: the classification is MESSAGE-based, not TYPE-based. A LifecycleError is
+    the substrate's generic lifecycle-exception type and is raised for several
+    distinct reasons (fly/api.py:268,276,278,300,399,413,607). Only the
+    stability guard is a guard event; the others are lifecycle-contract
+    violations — an INTEGRATION fault, not a safety-guard event. Labelling every
+    LifecycleError GUARD_FIRED misreports the failure cause and corrupts the
+    guard-event count, which is why the V3 execution recorded the
+    'initialize() from running' restore defect as a guard event.
+
+    The guard message is the ONLY discriminator because the raise site
+    'stability guard fired' is the single source of that string in the Icarus
+    repository: guard detection is therefore preserved exactly, while a
+    non-guard LifecycleError is now correctly FAILED.
+    """
+    if "stability guard fired" in str(exc):
         return "GUARD_FIRED"
     return "FAILED"
 

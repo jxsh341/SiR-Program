@@ -25,6 +25,7 @@ def maybe_inject_obstacle(coord: Coordinator) -> Optional[Tuple[int, int]]:
         if route:
             cell = route_obstacle_cell(route)
             if cell is not None and coord.env.inject_obstacle(cell):
-                coord.journal.append("environment", "obstacle_injected", at=list(cell))
+                coord.journal.append("environment", "obstacle_injected", at=list(cell),
+                                     route=[list(c) for c in route])   # v3/C2: injection-time route recorded
                 return cell
     return None

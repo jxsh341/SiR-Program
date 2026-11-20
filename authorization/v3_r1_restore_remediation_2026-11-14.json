@@ -1,0 +1,30 @@
+{
+  "authorization_id": "v3_r1_restore_remediation_2026-11-14",
+  "authorized_at": "2026-11-14T22:15:00+02:00",
+  "authority": "explicit user directive of 2026-11-14 authorizing the narrowly scoped source remediation recommended by the consolidated V3 post-execution review: phase-aware Icarus restoration and accurate failure classification, with no experiments and no changes to ALS, Icarus, or historical evidence",
+  "scope": "R1 only: (1) make src/m1/real_icarus.py::restore() phase-aware so a restored substrate is brought to RUNNING without an illegal initialize(); (2) correct exception classification so a LifecycleError that is not a stability-guard event is not labelled GUARD_FIRED; (3) add regression tests for the fresh / initialized / running / restored lifecycle states and for the classification correction.",
+  "permitted_files": [
+    "src/m1/real_icarus.py",
+    "src/m1/stage3_matrix.py",
+    "tests/test_m1_icarus_restore_lifecycle.py",
+    "tests/test_m1_stage3_v3_preflight.py",
+    "docs/M1_STAGE3_V3_R1_RESTORE_REMEDIATION.md",
+    "authorization/v3_r1_restore_remediation_2026-11-14.json"
+  ],
+  "defect_evidence": {
+    "primary_defect": "src/m1/real_icarus.py::restore() called substrate.initialize() unconditionally on a substrate whose phase had already been restored to RUNNING by FlySubstrate.import_state (fly/api.py:563 restores the exported phase). The substrate's own lifecycle contract (fly/api.py:266-268) forbids initialize() from any phase other than CREATED, so the restore raised LifecycleError('initialize() from running').",
+    "observed_impact": "10 of 30 V3 units (families e2e and e2e-icarus-only, 5 seeds each) were recorded GUARD_FIRED with error 'LifecycleError: initialize() from running'. The two Icarus-free families (e2e-als-only, e2e-stateless) completed, which isolates the defect to the Icarus restore path.",
+    "secondary_defect": "src/m1/stage3_matrix.py::classify_exception labelled ANY exception whose type name is LifecycleError as GUARD_FIRED. The frozen failure taxonomy reserves GUARD_FIRED for the spike-stability guard, whose message is 'stability guard fired: ...' (fly/api.py:399). Other LifecycleErrors are lifecycle-contract violations (an integration fault), not guard events; labelling them GUARD_FIRED misreports the failure cause and corrupts the guard-event count.",
+    "guard_protection": "the correction is message-based, not type-based: only an exception whose text contains 'stability guard fired' is classified GUARD_FIRED. The real guard raise site is the only source of that message in the Icarus repository, so guard detection is preserved exactly."
+  },
+  "prohibited": [
+    "ALS or Icarus repositories (read-only imports only)",
+    "v1 package", "frozen v2 package", "crashed v2 execution evidence",
+    "the completed V3 execution evidence (results/m1_stage3_v3/execution) — immutable",
+    "any experiment or acquisition execution (tests use reference substrates only)",
+    "the frozen v3 preregistration, seed manifest, acceptance criteria, statistics and thresholds",
+    "any new v3 execution"
+  ],
+  "freeze_consequence": "src/m1/real_icarus.py and src/m1/stage3_matrix.py are pinned in results/m1_stage3_v3/FROZEN_PROTOCOL_MANIFEST.json. This remediation changes their hashes, so the existing v3 freeze-check will report those two files as changed. That is the EXPECTED and REQUIRED consequence: it invalidates any future v3 execution authorization bound to the old hashes, and a re-freeze with new hashes (R3) plus a fresh execution authorization is mandatory before any further execution. The completed V3 execution evidence is NOT modified and remains exactly as recorded.",
+  "remaining_gates": "R2 independent verification; R3 re-freeze with new hashes and independent review; a fresh execution authorization binding the new hashes; R4 targeted re-execution of only the 10 affected E2E units with the 20 settled units preserved. No experiment is authorized by this record."
+}

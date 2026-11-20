@@ -1,0 +1,31 @@
+{
+  "authorization_id": "v3_builder_remediation_2026-11-14",
+  "authorized_at": "2026-11-14T18:00:00+02:00",
+  "authority": "explicit user directive 2026-11-14: authorize the V3 builder/preflight remediation and re-freeze ONLY; execution authorization remains separate and is NOT granted",
+  "scope": [
+    "implement build_plan_v3 and build_units_v3 (exact 30 authorized units)",
+    "preflight verifies exact equality between constructed unit ids and frozen carried_units",
+    "A/D (and B/C, and v2 control) families cannot enter the v3 execution plan",
+    "tests for all three blockers incl. missing and extra units",
+    "verify E-gate behaviour and journal/provenance requirements",
+    "re-freeze the package with new hashes",
+    "one consolidated independent review"
+  ],
+  "permitted_files": [
+    "src/m1/stage3_matrix_v2.py",
+    "tests/test_m1_stage3_v3_builder.py",
+    "tests/test_m1_stage3_v3_preflight.py",
+    "scripts/stage3_freeze_v3.py",
+    "docs/M1_STAGE3_V3_*.md",
+    "authorization/v3_builder_remediation_2026-11-14.json",
+    "results/m1_stage3_v3/ (re-freeze only)"
+  ],
+  "explicitly_not_authorized": [
+    "any experimental execution", "any real-substrate acquisition",
+    "modification of ALS or Icarus implementations",
+    "modification of v1/v2 packages or evidence",
+    "weakening of acceptance criteria or statistical procedures",
+    "issuing an execution authorization"
+  ],
+  "execution_authorized": false
+}

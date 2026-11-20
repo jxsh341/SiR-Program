@@ -1,0 +1,36 @@
+{
+  "authorization_id": "r1-source-modification-2026-11-14",
+  "authorized_at": "2026-11-14T08:34:38+02:00",
+  "scope": "Implement R1 ledger remediation ONLY, per docs/M1_STAGE3_V3_R1_IMPLEMENTATION_PLAN.md as approved by docs/M1_STAGE3_V3_R1_PLAN_INDEPENDENT_REVIEW.md (APPROVED AS A PLAN).",
+  "runner_before_sha256": "78b3faa1249e0b9db866d02b21f061e81aae1bca86a3b7eb1f4f965d3bd45a0f",
+  "permitted_files": [
+    "src/m1/stage3_matrix_v2.py",
+    "src/m1/attempt_ledger.py",
+    "tests/test_m1_stage3_v3_ledger_integrity.py",
+    "authorization/r1_source_modification_2026-11-14.json"
+  ],
+  "conditions_to_discharge": [
+    "C-T1: write-all loop for short/interrupted writes",
+    "C-T2: missing trailing newline = torn tail -> quarantine + fail closed",
+    "C-T3: crash-injection test between attempt_end and attempt_excluded (crash leaves FAILED, never silent EXCLUDED)",
+    "fsync directory after creating a quarantine copy",
+    "infrastructure faults (rc 7) reported to stderr/run log as well as the fault file"
+  ],
+  "prohibited": [
+    "ALS or Icarus repositories",
+    "v1 package (src/m1/stage3_matrix.py, results/m1_stage3)",
+    "frozen v2 package (results/m1_stage3_v2 preregistration/seed_manifest/manifest/validation, scripts/stage3_prereg_v2.py)",
+    "crashed v2 execution evidence (results/m1_stage3_v2/execution/)",
+    "any experiment or acquisition execution",
+    "v3 preregistration freeze or any v3 preparation",
+    "any source file not in permitted_files"
+  ],
+  "post_implementation_required": [
+    "run existing stage-3 tests and the new integrity tests, all green",
+    "run the full test suite",
+    "record the new runner SHA256"
+  ],
+  "afterward": "Independent review of the ACTUAL implementation and test evidence, then a separate human authorization before any v3 preparation or execution.",
+  "halt_rule": "If R1 cannot be remediated and validated, there is no v3 execution.",
+  "does_not_authorize": "Any v3 experiment, freeze, or execution. M1 remains NOT QUALIFIED; SiR remains Level 1."
+}

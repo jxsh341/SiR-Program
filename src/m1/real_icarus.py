@@ -246,11 +246,48 @@ class RealIcarusAssociativeMemory:
         }
 
     def restore(self, handle: Dict[str, Any]) -> None:
+        """Restore a substrate snapshot, respecting the Icarus lifecycle contract.
+
+        ``FlySubstrate.import_state`` restores the phase recorded at export time
+        (fly/api.py:563), so a snapshot taken while the substrate was RUNNING
+        imports as RUNNING. The previous implementation called
+        ``substrate.initialize()`` unconditionally, which the substrate forbids
+        from any phase other than CREATED (fly/api.py:266-268) — it raised
+        ``LifecycleError: initialize() from running`` and failed every
+        Icarus-enabled e2e unit in the V3 execution.
+
+        The restore is therefore PHASE-AWARE: it inspects the imported phase and
+        performs only the transitions that phase legally allows.
+
+        * CREATED    -> initialize(), then resume()
+        * INITIALIZED-> resume()
+        * PAUSED     -> resume()
+        * RUNNING    -> already running; nothing to do
+        * SHUTDOWN   -> refused (import_state maps it to INITIALIZED, so this is
+          defensive only)
+
+        Learning is re-armed only when this adapter is configured with learning
+        enabled, exactly as ``_load`` does, so a restore never leaves plasticity
+        armed on a probe-only adapter.
+        """
         from fly.api import FlySubstrate  # noqa: E402
 
         substrate = FlySubstrate.import_state(handle["exported_state"])
-        substrate.initialize()
-        substrate.resume()
+        phase = getattr(substrate, "phase", None)
+        phase_value = getattr(phase, "value", str(phase))
+        if phase_value == "created":
+            substrate.initialize()
+            phase_value = "initialized"
+        if phase_value == "initialized":
+            substrate.resume()
+        elif phase_value == "paused":
+            substrate.resume()
+        elif phase_value == "running":
+            pass                      # already running; resume() is illegal here
+        else:
+            raise RuntimeError(
+                f"cannot restore a substrate in phase {phase_value!r}: the "
+                "Icarus lifecycle contract offers no legal transition to RUNNING")
         if self.learning_enabled:
             substrate.learning.arm()
         self._substrate = substrate
@@ -409,6 +446,37 @@ class RealIcarusAssociativeMemory:
                     else "wrong_cue_or_not_retrieved"
                 )
             ),
+        }
+
+    def blank_trials(self, n: int, seeds: Sequence[int], duration_ms: float = 1000.0) -> Dict[str, Any]:
+        """Retention blanks: substrate steps with NO stimulus ports at all —
+        the exact blank of the characterized ICA-M01-1 protocol
+        (`sub2.step(InputEvent(duration_ms=1000.0, seed=...))` with no ports).
+
+        Plasticity is not armed by a blank, so the weight hash must be
+        unchanged afterwards; per-trial observations are returned so the
+        retention evidence is auditable (weight hash + readout per blank).
+        """
+        substrate = self._load()
+        from fly.api import InputEvent  # noqa: E402
+
+        trials: List[Dict[str, Any]] = []
+        for seed in list(seeds)[: int(n)]:
+            obs = substrate.step(InputEvent(duration_ms=float(duration_ms), seed=int(seed)))
+            trials.append({
+                "seed": int(seed),
+                "n_spikes": obs.n_spikes,
+                "readout_hz": float(obs.rates_hz.get(lm.READOUT_BODY_ID, 0.0)),
+                "weight_hash": obs.weight_hash,
+            })
+        return {
+            "n_blanks": len(trials),
+            "trials": trials,
+            "weight_hash_first": trials[0]["weight_hash"] if trials else None,
+            "weight_hash_last": trials[-1]["weight_hash"] if trials else None,
+            "weight_hash_unchanged": bool(trials)
+            and all(t["weight_hash"] == trials[0]["weight_hash"] for t in trials),
+            "max_spikes": max((t["n_spikes"] for t in trials), default=0),
         }
 
     def location_of(self, association_id: str) -> Optional[str]:

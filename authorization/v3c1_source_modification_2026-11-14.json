@@ -1,0 +1,21 @@
+{
+  "authorization_id": "v3c1_source_modification_2026-11-14",
+  "authorized_at": "2026-11-14T12:00:00+02:00",
+  "authority": "explicit user directive: 'Implement V3-C1 only, then run the relevant tests and full regression suite' — discharges the single condition of the consolidated review (PASS WITH CONDITIONS)",
+  "scope": "V3-C1 only: add genuine coordinator journal events action_selected / replan / state_belief and plan_hash on plan entries, plus their tests. Extends the v3-preparation file list with src/m1/coordinator.py.",
+  "permitted_files": [
+    "src/m1/coordinator.py",
+    "tests/test_m1_stage3_v3_instrumentation.py",
+    "docs/M1_STAGE3_V3C1_DISCHARGE_VERIFICATION.md",
+    "authorization/v3c1_source_modification_2026-11-14.json"
+  ],
+  "runner_sha256_before": "a232bff0cca2926e29199f354c7128478d2f667cd99078e6ca885a2e43a74606",
+  "runner_sha256_after": "a232bff0cca2926e29199f354c7128478d2f667cd99078e6ca885a2e43a74606 (unchanged)",
+  "coordinator_sha256_after": "0b848c28a088b45bf69b13d588116a2d32908bc912a2f28f7addf78bfe842311",
+  "prohibited": [
+    "ALS or Icarus repositories", "v1 package", "frozen v2 package", "crashed v2 execution evidence",
+    "any experiment or acquisition execution (tests use reference substrates only)",
+    "v3 preregistration FREEZE", "any v3 execution"
+  ],
+  "remaining_gates": "Freeze of the complete v3 package and explicit execution authorization binding final hashes are still required and still pending. No broad re-review needed unless a material design change is introduced."
+}

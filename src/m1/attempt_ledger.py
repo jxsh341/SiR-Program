@@ -38,6 +38,8 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -53,6 +55,17 @@ ATTEMPT_END_STATUSES = ("COMPLETED", "GUARD_FIRED", "FAILED", "INTERRUPTED")
 
 class CorruptAttemptHistory(RuntimeError):
     """Raised when the attempt ledger cannot be trusted — fail closed."""
+
+
+def _write_all(fd: int, payload: bytes) -> None:
+    """R1 / C-T1: write-all loop — a short or interrupted write must never
+    leave a partial ledger record behind."""
+    view = memoryview(payload)
+    while view:
+        n = os.write(fd, view)
+        if n <= 0:
+            raise OSError("short write on ledger append")
+        view = view[n:]
 
 
 # --------------------------------------------------------------------- journal
@@ -121,47 +134,86 @@ class AttemptLedger:
         self._loaded = True
         if not self.path.exists():
             return
-        raw = self.path.read_bytes()
-        if raw and not raw.endswith(b"\n"):
-            raise CorruptAttemptHistory("attempt ledger ends with a torn record")
-        text = raw.decode("utf-8", errors="replace")
-        for i, line in enumerate(text.splitlines()):
-            if not line.strip():
-                continue
+        try:
+            raw = self.path.read_bytes()
+            if raw and not raw.endswith(b"\n"):
+                raise CorruptAttemptHistory("attempt ledger ends with a torn record")
+            text = raw.decode("utf-8", errors="replace")
+            for i, line in enumerate(text.splitlines()):
+                if not line.strip():
+                    continue
+                try:
+                    ev = json.loads(line)
+                except Exception as exc:
+                    raise CorruptAttemptHistory(f"attempt ledger line {i + 1} is not valid JSON") from exc
+                if not isinstance(ev, dict):
+                    raise CorruptAttemptHistory(f"attempt ledger line {i + 1} is not an object")
+                self._events.append(ev)
+            self._validate_events(self._events)
+        except CorruptAttemptHistory:
+            self._quarantine()
+            raise
+
+    def _quarantine(self) -> None:
+        """R1: a corrupt ledger is copied verbatim aside and refused — never
+        repaired, never rewritten in place. The quarantine copy's directory
+        entry is fsynced so it survives power loss."""
+        try:
+            ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+            q = self.path.with_name(self.path.name + f".corrupt-{ts}")
+            shutil.copyfile(self.path, q)
+            dfd = os.open(str(self.path.parent), os.O_RDONLY)
             try:
-                ev = json.loads(line)
-            except Exception as exc:
-                raise CorruptAttemptHistory(f"attempt ledger line {i + 1} is not valid JSON") from exc
-            if not isinstance(ev, dict):
-                raise CorruptAttemptHistory(f"attempt ledger line {i + 1} is not an object")
-            self._events.append(ev)
-        self._validate()
+                os.fsync(dfd)
+            finally:
+                os.close(dfd)
+        except OSError:
+            pass
 
     def append(self, event: Dict[str, Any]) -> Dict[str, Any]:
-        """Append one immutable event. The file is never rewritten."""
+        """Append one immutable event. The file is never rewritten.
+
+        R1 transactional write: the candidate history is fully validated BEFORE
+        anything is durable; the durable write is write-all + fsync; a failed
+        write rolls the tail back with ftruncate + fsync. An invalid record can
+        therefore never reach disk.
+        """
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        line = json.dumps(event, sort_keys=True, default=str) + "\n"
-        fd = os.open(str(self.path), os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o644)
-        try:
-            os.write(fd, line.encode("utf-8"))
-            os.fsync(fd)
-        finally:
-            os.close(fd)
         if not self._loaded:
             self.load()
-        self._events.append(event)
-        self._validate()
+        payload = (json.dumps(event, sort_keys=True, default=str) + "\n").encode("utf-8")
+        candidate = self._events + [event]
+        self._validate_events(candidate)          # raises before any durable write
+        fd = os.open(str(self.path), os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o644)
+        try:
+            offset = os.lseek(fd, 0, os.SEEK_END)
+            try:
+                _write_all(fd, payload)
+                os.fsync(fd)
+            except BaseException:
+                try:
+                    os.ftruncate(fd, offset)      # roll back the failed/partial tail
+                    os.fsync(fd)                  # the rollback itself must be durable
+                except OSError:
+                    pass
+                raise
+        finally:
+            os.close(fd)
+        self._events = candidate
         return event
 
     # -- validation --------------------------------------------------------
     def _validate(self) -> None:
+        self._validate_events(self._events)
+
+    def _validate_events(self, events: List[Dict[str, Any]]) -> None:
         begins: Dict[str, Dict[str, Any]] = {}
         ends: Dict[str, Dict[str, Any]] = {}
         excluded: Dict[str, Dict[str, Any]] = {}
         unit_index: Dict[str, str] = {}
         seeds_by_unit: Dict[str, Any] = {}
         final_status: Dict[str, str] = {}
-        for ev in self._events:
+        for ev in events:
             kind = ev.get("event")
             if kind not in ("attempt_begin", "attempt_end", "attempt_excluded"):
                 raise CorruptAttemptHistory(f"unknown ledger event {kind!r}")

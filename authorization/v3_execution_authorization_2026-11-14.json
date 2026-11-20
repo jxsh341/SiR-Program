@@ -1,0 +1,32 @@
+{
+  "protocol_id": "M1-STAGE3-V3",
+  "protocol_version": "3.0.0",
+  "authorized": true,
+  "execution_authorized": true,
+  "author": "owner (project governance) — execution authorization 2026-11-14",
+  "created": "2026-11-14T20:00:00+02:00",
+  "statement": "Authorize execution of M1-STAGE3-V3: exactly the 30 frozen units, output confined to results/m1_stage3_v3/execution, no substitutions, no additional experiments.",
+  "manifest_sha256": "fee1013f2a53773c5474505bee32c3c1bae54f838dd0ab5b617e3d084cbca9c3",
+  "prereg_sha256": "9397d80cbeb0bfadd1a69b661fc7bea1639bbd081a60867bfeb23d44d0d320e6",
+  "seed_manifest_sha256": "125c5234421d480d426c52996b227057daa2d18f155ff53df2e0b619ec5870f6",
+  "runner_sha256": "6e96f0ee1144c37e5c092a5653125c7d386c6e719bc3fda2f4f48d14dce3d5f2",
+  "coordinator_sha256": "0b848c28a088b45bf69b13d588116a2d32908bc912a2f28f7addf78bfe842311",
+  "pinned_files_count": 81,
+  "scope": {
+    "outdir": "C:/Users/user/SIR program/results/m1_stage3_v3/execution",
+    "fresh_resume_twin_seed200": true,
+    "no_v2_evidence_reuse": true,
+    "n_units": 30,
+    "families": ["resume-twin", "restart-from-scratch", "e2e", "e2e-als-only", "e2e-icarus-only", "e2e-stateless"]
+  },
+  "authorization_source": "owner execution authorization 2026-11-14 (attached text); consolidated review #2 PASS (docs/M1_STAGE3_V3_CONSOLIDATED_REVIEW_2.md)",
+  "restrictions": [
+    "frozen acceptance criteria and statistical procedures preserved unchanged",
+    "absolute Icarus guard (150,000 spikes) and all safety restrictions preserved",
+    "no modification of ALS or Icarus implementations",
+    "complete coordinator journals, attempt histories and provenance persisted",
+    "frozen E recovery gate enforced; unrecoverable resume twin remains EXCLUDED",
+    "obstacle-replanning failure reported as observed, never reinterpreted",
+    "stop on integrity or infrastructure faults per the frozen protocol"
+  ]
+}

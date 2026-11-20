@@ -1,0 +1,24 @@
+{
+  "authorization_id": "v3_package_freeze_2026-11-14",
+  "authorized_at": "2026-11-14T14:00:00+02:00",
+  "authority": "explicit user directive 2026-11-14: proceed with the V3 PACKAGE FREEZE ONLY, not execution",
+  "scope": "Generate and hash-pin the frozen v3 package under results/m1_stage3_v3/ via scripts/stage3_freeze_v3.py (pinned). Freeze-time verification runs the reference-substrate test suite only.",
+  "frozen_package": {
+    "dir": "results/m1_stage3_v3/",
+    "note": "authoritative hashes live in FROZEN_PROTOCOL_MANIFEST.json (pinned_file_sha256, 72 files) and are reported in the freeze chat summary; this record is itself pinned by the manifest",
+    "n_pinned_files": 72,
+    "runner_pinned": "a232bff0cca2926e29199f354c7128478d2f667cd99078e6ca885a2e43a74606",
+    "coordinator_pinned": "0b848c28a088b45bf69b13d588116a2d32908bc912a2f28f7addf78bfe842311"
+  },
+  "execution_authorized": false,
+  "confirmed_at_freeze": [
+    "freeze-check: 0 mismatches across 72 pinned files (recomputed independently after writing)",
+    "validation reproduced: full suite 256 passed, 5 skipped, exit 0 (reference substrates only)",
+    "v1/v2 manifests pinned files intact; crashed v2 execution byte-identical",
+    "no results/m1_stage3_v3/execution/ directory exists",
+    "runner fails closed on the v3 package (preflight exit 2, v2-bound checks) — no v3 execution possible at freeze",
+    "review references recorded: consolidated review + V3-C1 discharge + package plan + R2 findings"
+  ],
+  "known_execution_time_delta": "the runner preflight is v2-bound; a v3 preflight must be added under the separate execution authorization before any v3 run (recorded in the manifest's execution_path_note)",
+  "next_gate": "user inspects the final manifest and hashes, then issues a SEPARATE execution authorization binding frozen protocol hash + seed manifest hash + runner/source hashes + execution scope. No substitutions after authorization."
+}

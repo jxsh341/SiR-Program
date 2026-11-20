@@ -1,0 +1,21 @@
+{
+  "author": "SiR project owner (in-conversation user)",
+  "authorization_provenance": {
+    "basis": "Work package: Gate 2 v2 Authorization and Stage 3 v2 Real-Substrate Execution; human approval is the authorization — no automated test supplied it",
+    "granted_by": "SiR project owner (in-conversation user)",
+    "granted_in": "Hermes desktop chat session, 13 November 2026",
+    "independent_review_report": "docs/M1_STAGE3_GATE2_V2_FINAL_INDEPENDENT_REVIEW.md",
+    "review_verdict": "V2-F1..V2-F8 all PASS; overall READY TO AUTHORIZE; no blocking issues",
+    "note": "The frozen preregistration's execution_authorized flag remains false; authorization is recorded only through this separate mechanism.",
+    "binding": "Execution is bound to the exact reviewed runner sha256 below and the frozen v2 preregistration/seed-manifest hashes below; any change to runner or frozen package invalidates this record."
+  },
+  "authorized": true,
+  "created": "2026-11-13T16:38:12+02:00",
+  "prereg_sha256": "92da560d066611f45c0bd164ba49c6d0baa120e71ce62c94c4ee7d18c098444e",
+  "protocol_id": "M1-STAGE3-GATE2",
+  "protocol_version": "2.0.0",
+  "runner_sha256": "78b3faa1249e0b9db866d02b21f061e81aae1bca86a3b7eb1f4f965d3bd45a0f",
+  "scope": "M1-STAGE3-GATE2:2.0.0:stage3-full-matrix",
+  "seed_manifest_sha256": "302cdc3c2ec02c89ae6270d3e7a464c6d7195bbe15e2589f4ad24311b38ac96a",
+  "statement": "Gate 2 v2 execution of the frozen Stage 3 v2 full matrix (93 units) is explicitly authorized by the SiR project owner in conversation on 13 November 2026, following the final independent review of the remediated v2 runner (docs/M1_STAGE3_GATE2_V2_FINAL_INDEPENDENT_REVIEW.md, verdict READY TO AUTHORIZE, runner sha256 78b3faa1249e0b9db866d02b21f061e81aae1bca86a3b7eb1f4f965d3bd45a0f). This authorization applies only to the frozen v2 experimental protocol and the exact matrix, seeds, parameters, controls, statistical plan and acceptance criteria it defines, executed by the reviewed runner at the pinned hashes above. Permitted scope: M1-STAGE3-GATE2:2.0.0:stage3-full-matrix. This authorization is for the execution of the experiment; it is not a declaration that SiR has surpassed M1 or achieved Level 2 — M1 will be judged only against the preregistered acceptance criteria and controls from the recorded evidence — and it does not authorize any additional experiment, protocol change, or claim beyond what the recorded evidence supports."
+}

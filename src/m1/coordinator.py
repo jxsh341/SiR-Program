@@ -26,6 +26,7 @@ Design rules that are enforced in code, not just in prose:
 
 from __future__ import annotations
 
+import hashlib
 import json
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Sequence, Tuple
@@ -86,6 +87,8 @@ class Coordinator:
         self._learning_records: List[Dict[str, Any]] = []
         self._consecutive_failures = 0
         self._stopped_reason: Optional[str] = None
+        self._prev_plan_hash: Optional[str] = None  # v3/C1: for replan events
+        self._replan_pending = False  # v3/C1: BLOCKED invalidated the plan
 
     # ================================================================ helpers
 
@@ -126,6 +129,18 @@ class Coordinator:
 
     def _goal_position(self) -> Tuple[int, int]:
         return tuple((self.state.active_objective.get("deliver") or {}).get("to"))
+
+    @staticmethod
+    def _plan_hash(plan) -> str:
+        """v3/C1: content hash of a plan (id, revision, ordered steps)."""
+        payload = {
+            "plan_id": plan.plan_id,
+            "revision": plan.revision,
+            "steps": [s.action for s in plan.steps],
+        }
+        return hashlib.sha256(
+            json.dumps(payload, sort_keys=True, default=str).encode()
+        ).hexdigest()
 
     # ============================================================ the loop
 
@@ -175,6 +190,20 @@ class Coordinator:
             self._goal_position(),
         )
         self.state.beliefs.append({"step": self.state.step, "current_goal": goal})
+        # v3/C1: state_belief at the decision boundary (stage 4 -> 5)
+        self.journal.append(
+            "coordinator", "state_belief",
+            step=self.state.step,
+            current_goal=goal,
+            position=list(observation.position),
+            inventory=list(observation.inventory),
+            door_open=observation.door_open,
+            replans=self.state.replans,
+            current_plan_id=self.state.current_plan.plan_id if self.state.current_plan else None,
+            current_plan_hash=self._plan_hash(self.state.current_plan) if self.state.current_plan else None,
+            resource_position=list(self.resource_position) if self.resource_position else None,
+            beliefs_tail=self.state.beliefs[-3:],
+        )
 
         # --- 5. planning ----------------------------------------------------
         action = self._next_action(goal, observation)
@@ -345,9 +374,17 @@ class Coordinator:
         )
         if need_plan:
             if not self.config.planning_enabled:
-                return self._greedy_action(goal, observation)
+                action = self._greedy_action(goal, observation)
+                if action is not None:
+                    self.journal.append(
+                        "coordinator", "action_selected", action=action.as_dict(),
+                        goal=goal, plan_id=None, plan_hash=None,
+                        reason="greedy_control_no_planning",
+                    )
+                return action
             if self.state.replans >= self.config.max_replans:
                 self._stopped_reason = "replan_budget_exhausted"
+                self._replan_pending = False
                 return Action("report_failure")
             self._plan_counter += 1
             plan = self.planner.plan(
@@ -371,15 +408,34 @@ class Coordinator:
                 )
                 return Action("report_failure")
             self.state.current_plan = plan
+            plan_hash = self._plan_hash(plan)
             self.journal.append(
                 "coordinator", "plan", plan_id=plan.plan_id, revision=plan.revision,
-                goal=goal, n_steps=len(plan.steps),
+                goal=goal, n_steps=len(plan.steps), plan_hash=plan_hash,
             )
+            # v3/C1: replan event only when a BLOCKED invalidated the previous plan
+            if self._replan_pending and self._prev_plan_hash is not None:
+                self.journal.append(
+                    "coordinator", "replan",
+                    prev_plan_hash=self._prev_plan_hash, new_plan_hash=plan_hash,
+                    revision=plan.revision, goal=goal,
+                    trigger="blocked_cell",
+                )
+                self._replan_pending = False
+            self._prev_plan_hash = plan_hash
 
         step = self.state.current_plan.next_step()
         if step is None:
             return None
-        return Action(op=step.action["op"], params=step.action.get("params", {}))
+        action = Action(op=step.action["op"], params=step.action.get("params", {}))
+        # v3/C1: action_selected with the decision rationale, at selection time
+        self.journal.append(
+            "coordinator", "action_selected", action=action.as_dict(), goal=goal,
+            plan_id=self.state.current_plan.plan_id,
+            plan_hash=self._plan_hash(self.state.current_plan),
+            reason=f"execute next step of {self.state.current_plan.plan_id} for goal={goal}",
+        )
+        return action
 
     def _classify_no_plan(self, goal: str, observation: Observation) -> str:
         """A machine-verifiable reason for an empty plan.
@@ -492,6 +548,7 @@ class Coordinator:
             # evaluation -> planning: the original route is invalid.
             self.state.replans += 1
             self.state.current_plan = None
+            self._replan_pending = True  # v3/C1: next plan emits a replan event
             self.state.unresolved_problems = [
                 p for p in self.state.unresolved_problems if p.get("kind") != "blocked_cell"
             ] + [{"kind": "replanned", "step": self.env.step}]

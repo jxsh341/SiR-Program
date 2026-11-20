@@ -1,0 +1,27 @@
+{
+  "authorization_id": "v3_preflight_source_modification_2026-11-14",
+  "authorized_at": "2026-11-14T16:00:00+02:00",
+  "authority": "explicit user directive 2026-11-14: authorize V3-specific preflight implementation ONLY (narrow execution-safety scope); no experiments, no real-substrate acquisition, no execution authorization",
+  "scope": "Add preflight_v3 + verify_authorization_v3 and the manifest-record dispatch in src/m1/stage3_matrix_v2.py; add tests/test_m1_stage3_v3_preflight.py; docs; re-freeze the v3 package (source change requires new freeze per the invalidation rule).",
+  "permitted_files": [
+    "src/m1/stage3_matrix_v2.py",
+    "tests/test_m1_stage3_v3_preflight.py",
+    "scripts/stage3_freeze_v3.py",
+    "docs/M1_STAGE3_V3_PREFLIGHT.md",
+    "docs/M1_STAGE3_V3_PREFLIGHT_VERIFICATION.md",
+    "authorization/v3_preflight_source_modification_2026-11-14.json",
+    "results/m1_stage3_v3/ (re-freeze only)"
+  ],
+  "preflight_requirements": [
+    "validate the exact V3 manifest and all pinned files",
+    "verify preregistration and seed-manifest hashes",
+    "validate the execution authorization against the frozen hashes (manifest/prereg/seeds/runner/coordinator)",
+    "reject v2 authorization records",
+    "fail closed on missing, malformed or mismatched records",
+    "verify execution scope (outdir pinned to results/m1_stage3_v3, fresh resume-twin-seed200, no v2 evidence reuse) before any substrate acquisition",
+    "never modify the frozen package; any source change requires a new freeze"
+  ],
+  "execution_authorized": false,
+  "prohibited": ["ALS/Icarus repos", "v1/v2 packages and evidence", "any experiment execution", "any real-substrate acquisition", "execution authorization issuance"],
+  "next_gate": "independent verification of this implementation, then new freeze; execution authorization remains a separate later human decision."
+}

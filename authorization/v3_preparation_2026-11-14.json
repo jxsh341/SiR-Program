@@ -1,0 +1,22 @@
+{
+  "authorization_id": "v3-preparation-2026-11-14",
+  "authorized_at": "2026-11-14T09:30:00+02:00",
+  "phase": "V3 PREPARATION ONLY — consolidation phase per project direction",
+  "scope": "R2 engineering requirements (C1 journal schema, C2 route/replanning observability, C3 preserved limitation), v3 instrumentation (full coordinator-journal persistence per attempt, machine-verifiable consistency checks, E-gate feasibility recording), and the v3 experimental PACKAGE PLAN as drafts.",
+  "permitted_files": [
+    "src/m1/stage3_matrix_v2.py",
+    "src/m1/scenario.py",
+    "tests/test_m1_stage3_v3_instrumentation.py",
+    "docs/M1_STAGE3_V3_*.md",
+    "authorization/v3_preparation_2026-11-14.json"
+  ],
+  "runner_sha256_before_v3_prep": "332298dd8a220d160e0ae288d9da8c6c6eac71d533102c3fa505a2fb8bd9093a",
+  "prohibited": [
+    "ALS or Icarus repositories",
+    "v1 package", "frozen v2 package", "crashed v2 execution evidence",
+    "any experiment or acquisition execution (tests use reference substrates only; the 150,000-spike guard is never engaged)",
+    "v3 preregistration FREEZE (drafts only)",
+    "any v3 execution"
+  ],
+  "final_gate": "The complete v3 implementation + experimental package requires ONE consolidated independent review, then explicit human authorization binding the new runner/protocol/seed-manifest hashes, BEFORE any execution. Halt rule: no validated R1, no v3 (R1 validated)."
+}
