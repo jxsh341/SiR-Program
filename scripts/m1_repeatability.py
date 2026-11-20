@@ -374,79 +374,6 @@ def _probe_bodies(loop, cue: str) -> Optional[List[int]]:
     return None
 
 
-def _association_present(am, cue: str) -> bool:
-    """Does the substrate ALREADY carry an association for this cue?
-
-    Measured through the adapter's own read-only probe, which reports the
-    associations the substrate holds for the cue it was driven with. This
-    is a FACT, not an assumption: the continuity verifier restores the
-    substrate from a checkpoint, and whether the association survives that
-    restore is exactly the thing that decides whether the coordination
-    verifier has to acquire at all.
-    """
-    try:
-        out = am.probe(cue)
-    except Exception:
-        return False
-    if not isinstance(out, dict):
-        return False
-    try:
-        return int(out.get("n_associations") or 0) > 0
-    except (TypeError, ValueError):
-        return False
-
-
-def _coordination_arrangement(loop, cue: str, dose: int, seed_base: int):
-    """The coordination verifier's arrangement: the ALS-side steps, and the
-    Icarus association the LEARNING verifier already registered.
-
-    WHY IT DOES NOT ACQUIRE AGAIN. The coordination verifier asks whether
-    the two subsystems each contribute a value the other cannot supply,
-    and whether the ALS memory survives the Icarus retrieval. It does NOT
-    ask whether the association can be learned -- the learning verifier
-    learned it, and that association is CARRIED THROUGH the continuity
-    verifier's restore (the substrate's export/import carry the association
-    registry; measured on the production loop: after the restore the
-    substrate still holds the association, the adapter still holds its
-    value, the window is still 2, and the retrieval returns the location).
-
-    Re-acquiring was therefore REDUNDANT work, and it had two costs:
-
-    1. it changed the substrate's state between the learning measurement and
-       the coordination measurement, so the two verdicts were taken on
-       DIFFERENT substrate states -- the coordination verdict was not a
-       measurement of the same learned substrate the learning verdict was;
-    2. at dose 40 under the leg-2 arm it was the redundant acquisition
-       ALONE that exceeded the substrate's per-trial spike budget (on its
-       FIRST trial, on a substrate the learning acquisition had already
-       potentiated) and cost the cell its coordination capability.
-
-    If the association is NOT present -- a fact measured, not assumed --
-    the arrangement acquires it, and records that it had to.
-    """
-    def arrange(loop_):
-        am = loop_.am
-        if loop_.als_cell:
-            loop_.encode_cue(loop_.als_cell)
-        else:
-            loop.encode(FEATURES, label="coord_location")
-        loop_.run_task("coord_intervening", steps=2)
-        present = _association_present(am, cue)
-        record = {"association_present_before_acquisition": present,
-                  "acquired_by_the_arrangement": False}
-        if not present:
-            rec = am.acquire(cue, {"value": [cue]}, n_trials=dose,
-                             seed_base=seed_base)
-            record["acquired_by_the_arrangement"] = True
-            record["association_id"] = rec.get("id")
-        try:
-            am.coordination_arrangement = record
-        except Exception:
-            pass
-        return None
-    return arrange
-
-
 def _contract_arrangement(loop, enforcer, cue: str, capability: str,
                           n_trials: int, seed_base: int,
                           acquire_fn=None, enable_acquire: bool = True,
@@ -519,12 +446,31 @@ def _acquisition_function(definition: str, cue: str, dose: int, seed_base: int):
     control.
     """
     if definition == "group":
-        def acquire(l):
-            return l.am.acquire(cue, {"value": [cue]}, n_trials=dose,
-                                 seed_base=seed_base)
-    else:
-        def acquire(l):
-            return l.acquire(cue, n_trials=dose, seed_base=seed_base)
+        return _group_acquisition(cue, dose, seed_base)
+    return _single_acquisition(cue, dose, seed_base)
+
+
+def _group_acquisition(cue: str, dose: int, seed_base: int):
+    """The GROUP candidate's acquisition: the adapter's RAW cue API.
+
+    The raw API resolves the cue through the pre-seeded `cue_populations`,
+    so the substrate is driven with the group bodies. The location API
+    resolves the cue through the FROZEN map and would ignore the override.
+    """
+    def acquire(l):
+        return l.am.acquire(cue, {"value": [cue]}, n_trials=dose,
+                             seed_base=seed_base)
+    return acquire
+
+
+def _single_acquisition(cue: str, dose: int, seed_base: int):
+    """The SINGLE (control) candidate's acquisition: the INCUMBENT path.
+
+    The control must keep measuring the same thing it measured before, or
+    it is not a control.
+    """
+    def acquire(l):
+        return l.acquire(cue, n_trials=dose, seed_base=seed_base)
     return acquire
 
 
@@ -556,35 +502,6 @@ def _mark_not_evaluated(report, capability: str, detail: str) -> None:
             c.evidence = dict(c.evidence or {})
             c.evidence["not_evaluated_reason"] = detail
             return
-
-
-def _group_candidate_arrangement(loop, cue: str, dose: int, seed_base: int):
-    """A REAL acquisition with the CANDIDATE's bodies, not a probe with them.
-
-    The adapter's raw cue API resolves the cue through `cue_populations`,
-    which the harness pre-seeded with the group candidate, so the SUBSTRATE
-    is driven with those bodies. The substrate's own returned record is
-    captured, so the evidence can state what it was ACTUALLY driven with --
-    the fact that the earlier definition grid could not establish.
-    """
-    def arrange(loop_):
-        am = loop_.am
-        out = am.acquire(cue, {"value": [cue]}, n_trials=dose,
-                         seed_base=seed_base)
-        try:
-            # ACCUMULATE, do not overwrite: several verifiers acquire the
-            # same location, and the evidence must show EVERY acquisition
-            # that was performed, not merely the last one. An earlier
-            # version overwrote the record, so a later location-API
-            # acquisition masked the group acquisition entirely.
-            hist = list(getattr(am, "acquisition_history", None) or [])
-            hist.append(dict(out))
-            am.acquisition_history = hist
-            am.last_acquisition = hist
-        except Exception:
-            pass
-        return out
-    return arrange
 
 
 def _mechanism_evidence(matrix_before, matrix_after, node_ids,

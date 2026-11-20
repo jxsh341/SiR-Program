@@ -594,7 +594,12 @@ def association_present(am: Any, cue: str) -> bool:
                 return True
         if hasattr(am, "retrieve_location"):
             r = am.retrieve_location(cue) or {}
-            if (r.get("associations") or []) or r.get("supported"):
+            # NOTE: `supported` means the LOCATION IS KNOWN to the mapping,
+            # NOT that an association exists -- it is True for every known
+            # location whether or not anything has been learned for it.
+            # Reading it as evidence of an association is a false positive
+            # that would make an unlearned cue look already learned.
+            if r.get("associations") or []:
                 return True
     except Exception:
         pass

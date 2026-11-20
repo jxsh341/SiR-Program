@@ -478,8 +478,8 @@ def test_the_GROUP_arm_performs_a_REAL_ACQUISITION_with_the_group_bodies():
     would silently revert to a single-body acquisition.
     """
     import inspect
-    from scripts.m1_repeatability import _group_candidate_arrangement
-    src = inspect.getsource(_group_candidate_arrangement)
+    from scripts.m1_repeatability import _group_acquisition
+    src = inspect.getsource(_group_acquisition)
     assert ".acquire(" in src, (
         "the group arrangement must call the adapter's acquisition API")
     assert "acquire_location" not in src, (
@@ -569,7 +569,7 @@ def test_MUTATION_the_group_arm_is_not_a_probe_in_disguise():
         """THE PREDICATE the real check uses."""
         return "acquire_location" not in src
 
-    original = inspect.getsource(H._group_candidate_arrangement)
+    original = inspect.getsource(H._group_acquisition)
     assert rejects_acquire_location(original), (
         "the REAL helper must satisfy the predicate")
 

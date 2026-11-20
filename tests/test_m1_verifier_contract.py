@@ -417,6 +417,25 @@ def test_association_present_is_a_fact_not_an_assumption():
     assert association_present(adapter, "L_D") is True
 
 
+def test_a_known_location_is_not_a_learned_association():
+    """`supported` means the LOCATION IS KNOWN to the mapping.
+
+    The adapter's `retrieve_location` returns `supported: True` for every
+    known location id, whether or not anything has been learned for it.
+    Reading that flag as evidence of an association is a FALSE POSITIVE: it
+    would make an unlearned cue look already learned, and the owner would
+    reuse a state that does not exist. Measured on the real substrate: for
+    L_C before any acquisition, `n_associations` is 0, `associations` is
+    [], and `supported` is True.
+    """
+    class KnownButUnlearned(FakeAdapter):
+        def retrieve_location(self, location_id, seed=0):
+            return {"supported": True, "location_id": location_id,
+                    "associations": [], "readout_hz": 0.0}
+
+    assert association_present(KnownButUnlearned(), "L_C") is False
+
+
 def test_a_probe_that_cannot_be_driven_is_not_a_presence():
     class Broken(FakeAdapter):
         def probe(self, cue):

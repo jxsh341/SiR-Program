@@ -69,6 +69,12 @@ MUTANTS: List[Tuple[str, str, str, str]] = [
         "test_an_INNATE_association_is_not_the_state_this_run_owns",
     ),
     (
+        "known_location_read_as_a_learned_association",
+        "            if r.get(\"associations\") or []:",
+        "            if (r.get(\"associations\") or []) or r.get(\"supported\"):",
+        "test_a_known_location_is_not_a_learned_association",
+    ),
+    (
         "acquisition_attribution_dropped",
         '                        "api": "acquire",\n'
         '                        "capability": enforcer._active,',
