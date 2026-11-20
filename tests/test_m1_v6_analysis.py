@@ -414,6 +414,19 @@ def test_the_analysis_refuses_without_a_frozen_branch_mapping(prereg):
     assert "mapping must be frozen" in str(exc.value)
 
 
+def test_the_shared_end_to_end_view_treats_a_missing_prerequisite_as_a_failure():
+    """The analysis inherits the M1 contract's per-run semantics; that
+    semantics are pinned HERE as well as there."""
+    from src.m1.verifier_contract import (NOT_EVALUATED,
+                                          end_to_end_view)
+    runs = [{"capability_status": {"a": "DEMONSTRATED",
+                                    "b": NOT_EVALUATED}}]
+    out = end_to_end_view(runs, ["a", "b"])
+    assert out["all_capabilities_demonstrated"] == 0
+    assert out["runs"] == 1
+    assert out["runs_with_a_missing_prerequisite"] == 1
+
+
 def test_the_analysis_refuses_without_a_frozen_chance_rate(prereg):
     units = build_units(prereg, shuffled_successes=8)
     stripped = json.loads(json.dumps(prereg))

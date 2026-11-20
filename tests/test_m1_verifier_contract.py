@@ -114,6 +114,34 @@ def _enforcer(loop, contracts, **kw) -> ContractEnforcer:
 # ---------------------------------------------------------------------------
 
 
+def test_the_END_to_END_view_counts_a_missing_prerequisite_as_a_FAILURE():
+    """A criterion whose prerequisite was ABSENT is not a success.
+
+    This rule was previously unpinned: the mutation check pointed at this
+    test's name, but no such test existed, and pytest exits non-zero when
+    no test matches -- so the check counted a vacuous "kill". The control
+    discipline exposed it. V6's analysis imports this very function, so
+    the rule is now pinned where it is used.
+    """
+    from src.m1.verifier_contract import (NOT_EVALUATED,
+                                          end_to_end_view)
+    runs = [
+        {"capability_status": {"acquire": "DEMONSTRATED",
+                               "use": "DEMONSTRATED"}},
+        {"capability_status": {"acquire": "DEMONSTRATED",
+                               "use": NOT_EVALUATED}},
+        {"capability_status": {"acquire": "DEMONSTRATED",
+                               "use": "NOT_DEMONSTRATED"}},
+    ]
+    out = end_to_end_view(runs, ["acquire", "use"])
+    assert out["runs"] == 3
+    assert out["all_capabilities_demonstrated"] == 1
+    assert out["runs_with_a_missing_prerequisite"] == 1
+    assert out["success_rate"] == pytest.approx(1 / 3)
+    assert out["statuses"] == ["DEMONSTRATED", "NOT_DEMONSTRATED",
+                               "NOT_DEMONSTRATED"]
+
+
 def test_state_present_is_reused_without_acquisition():
     """A consumer that finds the state present must NOT touch the substrate.
 
