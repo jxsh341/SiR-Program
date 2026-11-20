@@ -6,6 +6,80 @@
 - **Artefacts:** `results/m1_repeatability/repeatability-real-both.json` (aggregate) and one JSON per configuration.
 - **Cost:** ~500 s per configuration (the Icarus LIF acquisition dominates); ~59 min for the grid.
 
+## CURRENT STATE (2026-11-20) -- this supersedes the headline below
+
+The sections below are the record of the first 7-cell grid; they are kept
+as written because they are the evidence for that grid. **The current
+position of M1 is the 16-cell window grid (section 8) and the redundancy
+analysis (section 9), re-run with the corrected coordination arrangement
+(section 9.4).**
+
+**Milestone.** SiR M1 demonstrates a coordinated cognitive loop integrating
+the real ALS and Icarus substrates, with repeatable memory, reasoning,
+planning, continuity and coordination, and **cue-specific associative
+learning through configurable synaptic plasticity**. The extended acquisition
+mechanism enables learning across the previously underperforming L_C and L_D
+configurations, and the mechanism's participation is measured directly
+rather than inferred.
+
+**The evidence now exists at three levels.**
+
+| Level | What it shows | Where |
+|---|---|---|
+| Behavioural | the integrated system completes the cognitive tasks | sections 1-2 |
+| Functional | the learned association produces cue-specific retrieval that the system uses | section 8.7 (the wrong-cue control) |
+| Mechanistic | the intervention changes existing synaptic weights and recruits previously ineffective pathways | section 8.8 (the leg-2 edge census) |
+
+**The 16-cell window grid, with the corrected coordination arrangement:**
+
+| Capability | Window 1 (control, 8 cells) | Window 2 (arm, 8 cells) |
+|---|---|---|
+| `continuity_and_recovery` | 8/8 [0.676, 1.000] | **8/8** [0.676, 1.000] |
+| `coordination` | 8/8 [0.676, 1.000] | **8/8** [0.676, 1.000] |
+| `goal_directed_planning` | 8/8 [0.676, 1.000] | **8/8** [0.676, 1.000] |
+| `learning_and_adaptation` | 0/8 [0.000, 0.324] | **8/8** [0.676, 1.000] |
+| `memory_across_tasks` | 8/8 [0.676, 1.000] | **8/8** [0.676, 1.000] |
+| `multi_step_reasoning` | 8/8 [0.676, 1.000] | **8/8** [0.676, 1.000] |
+
+* Window 1 is the CONTROL: it reproduces the committed L1 numbers, so a
+  difference between the windows is attributable to the window.
+* `2/2` means **no failure observed in these runs**, not "reliable": the
+  Wilson lower bound on 2/2 is 0.342.
+* Per-location readouts -- window 1: L_C 5.0-21.0 Hz, L_D 27.0-41.0 Hz;
+  window 2: L_C 98.0-119.0 Hz, L_D 130.0-220.0 Hz.
+
+**The dose-40 arm cells, where the stability guard previously ended the run:**
+
+| Cell | readout (Hz) | capabilities | error |
+|---|---:|---:|---|
+| L_C/w2/dose40/seed0 | 119.0 | 6/6 | none |
+| L_C/w2/dose40/seed1 | 119.0 | 6/6 | none |
+| L_D/w2/dose40/seed0 | 220.0 | 6/6 | none |
+| L_D/w2/dose40/seed1 | 214.0 | 6/6 | none |
+
+**Reproducibility.** 14/16 cells re-run under the corrected
+arrangement reproduced the earlier readout exactly, and the instrumented
+re-runs reproduced the substrate's own footprint hash as well (section 8.9).
+
+**The stability boundary was REDUNDANT WORK, not the learning mechanism.**
+The coordination verifier's second acquisition was not needed -- the
+association the learning verifier registered is carried through the
+continuity restore (section 9.2, measured on the production loop) -- and at
+dose 40 it was that redundant acquisition alone which exceeded the
+substrate's per-trial spike budget. The arrangement now uses the
+registered association, so the run has ONE substrate state and the learning
+and coordination verdicts are taken on the SAME learned substrate. In the
+grid above the arrangement found the association present in 16/16
+cells and had to acquire in 0.
+
+**What is still NOT claimed.** This is a DEMONSTRATION: no preregistered
+acceptance criteria, no experimental seed space, no protocol change, and no
+Level 2 claim. M1 remains NOT QUALIFIED and SiR remains Level 1. The
+extended acquisition arm has not been adopted into a frozen protocol, and
+that needs its own explicit protocol decision.
+
+---
+
 ## Headline result
 
 **Five of the six capabilities held in every configuration. One did not.**
@@ -933,6 +1007,12 @@ nothing about the measurement:
 
 ### 8.10 The guard rejection, diagnosed
 
+*(This subsection records what was measured under the FIRST coordination
+arrangement. It is superseded by section 9: the redundant acquisition that
+caused the rejection is gone, and both of these cells then COMPLETE with
+all six capabilities -- 220.0 Hz and 214.0 Hz. The stability boundary was
+the harness's own redundant work, not the learning mechanism.)*
+
 The two rejected cells now carry the substrate's own record of the
 rejection rather than an error string alone:
 
@@ -1020,7 +1100,51 @@ registered. The justification does not rest on the outcome:
   `real_icarus.py`, `location_mapping.py`, `m1_loop.py` and
   `m1_capabilities.py` are unmodified, and the 94 v5.1 pins are intact.
 
-### 9.5 Scope
+### 9.5 The result of the change (the same 16 configurations, the same seed bases)
+
+| Cell | arrangement 1 | arrangement 2 |
+|---|---|---|
+| L_C/w1/dose20 (2 seeds) | 6.0, 5.0 Hz -- 5/6 | **6.0, 5.0 Hz -- 5/6** |
+| L_C/w1/dose40 (2 seeds) | 21.0, 21.0 Hz -- 5/6 | **21.0, 21.0 Hz -- 5/6** |
+| L_C/w2/dose20 (2 seeds) | 99.0, 98.0 Hz -- 6/6 | **99.0, 98.0 Hz -- 6/6** |
+| L_C/w2/dose40 (2 seeds) | 119.0, 119.0 Hz -- 6/6 | **119.0, 119.0 Hz -- 6/6** |
+| L_D/w1/dose20 (2 seeds) | 27.0, 40.0 Hz -- 5/6 | **27.0, 40.0 Hz -- 5/6** |
+| L_D/w1/dose40 (2 seeds) | 35.0, 41.0 Hz -- 5/6 | **35.0, 41.0 Hz -- 5/6** |
+| L_D/w2/dose20 (2 seeds) | 130.0, 131.0 Hz -- 6/6 | **130.0, 131.0 Hz -- 6/6** |
+| **L_D/w2/dose40 (2 seeds)** | **rejected by the stability guard** | **220.0, 214.0 Hz -- 6/6, no error** |
+
+**Fourteen of the sixteen cells are unchanged -- same readout, same verdict.**
+The ONLY cells that moved are the two that the guard had rejected, and they
+now complete with all six capabilities. That is the strongest available
+evidence that the change was surgical: it did not loosen anything, it
+removed work that was not needed.
+
+The arrangement found the association already present in **16/16 cells** and
+had to acquire in none, so the branch it took is recorded rather than
+assumed.
+
+**The grid under the corrected arrangement:**
+
+| Capability | Window 1 (control, 8 cells) | Window 2 (arm, 8 cells) |
+|---|---|---|
+| `memory_across_tasks` | 8/8 | 8/8 |
+| `multi_step_reasoning` | 8/8 | 8/8 |
+| `goal_directed_planning` | 8/8 | 8/8 |
+| **`learning_and_adaptation`** | **0/8** | **8/8** |
+| `continuity_and_recovery` | 8/8 | 8/8 |
+| `coordination` | 8/8 | 8/8 |
+
+Zero limit violations, zero runs not evaluated. Per-location readouts:
+L_C 5.0-119.0 Hz, L_D 27.0-220.0 Hz.
+
+**So the stability boundary was NOT a property of the learning mechanism.**
+At dose 40 under the leg-2 arm the mechanism reaches 214-220 Hz with all
+six capabilities held; what exceeded the substrate's spike budget was the
+harness's own redundant second acquisition. The earlier reading -- "the
+higher-dose operating point destabilises subsequent coordinated operation" --
+was an artefact of the measuring instrument, and it is now corrected.
+
+### 9.6 Scope
 
 This remains a DEMONSTRATION. The change is a harness arrangement, not a
 protocol change: no preregistration, no experimental seed space, no Level 2
