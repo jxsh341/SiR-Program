@@ -8,9 +8,17 @@ was killed by the model provider's rate limiter. What follows is what was
 actually recovered, with every claim's provenance stated, plus the audit of
 the project's historical review findings that was run alongside it.
 
-**The package under review is unchanged.** Manifest
-`bd5fc52924711f18d27630609ca91b59064669b0cde2b2c906d3dda0852fcfa2`;
-`execution_authorized: false`; no seed consumed; no execution directory.
+**The owner's decision (2026-11-20): implement, pin and mutation-prove the
+analysis path, fix F-A in the same pass, then re-freeze once. Do not
+authorize execution with the verdict calculated manually outside the
+package. Both findings are now REMEDIATED and the package has been
+re-frozen a third time** — manifest
+`de7d6f14ad919ed9ae99b2959f3d1b0d0f0a90bb735da5b6ae04f08ddeede8db`,
+42 pinned files, `execution_authorized: false`, no seed consumed, no
+execution directory. **D7 remains INCOMPLETE**: the independent panel has
+still delivered no verdict, and the third freeze requires a focused
+independent assessment of the analysis path before it can be called
+ready.
 
 ---
 
@@ -73,17 +81,17 @@ reviewer's verdict.** F-A was found by the axis-2 reviewer; F-B was
 surfaced by that reviewer's last action and confirmed by the parent's audit.
 Both are verified against the frozen package below.
 
-### F-A — the frozen validation report states a stale mutation count
+### F-A — the frozen validation report states a stale mutation count — **REMEDIATED**
 
 | | |
 |---|---|
-| severity | **MINOR** — does not block authorization |
-| where | `scripts/stage3_freeze_v6.py:560` |
-| what | the freeze writes a hardcoded `"v6_gate_suite": "14/14 mutants killed"` into the validation report, but the check now reports **15/15** — one extra mutant was added for the seed-band range branch |
-| consequence | the pinned evidence block *understates* the gate suite's mutation coverage by one mutant. The freeze's own precondition checks the **gate suite (8/8 gates)**, not the mutant count, so the freeze's validity is unaffected and the error is conservative, not overstating |
-| fix | update the string and re-freeze — see §5 |
+| severity | **MINOR** — did not block authorization |
+| where | `scripts/stage3_freeze_v6.py:560` (the hardcoded count) |
+| what | the freeze wrote a hardcoded `"v6_gate_suite": "14/14 mutants killed"` into the validation report, but the check reported **15/15** — one extra mutant covers the seed-band range branch |
+| consequence | the pinned evidence block *understated* the gate suite's mutation coverage by one mutant. The freeze's own precondition checks the **gate suite (8/8 gates)**, not the mutant count, so the freeze's validity was unaffected and the error was conservative, not overstating |
+| **the fix** | **not a retype.** Each mutation check now writes a **deterministic** report (no timestamp) carrying the number of mutants, the number killed, the number of passing controls, and the hashes of its script, module and test file. The freeze **reads** those reports and refuses to freeze unless each was produced by exactly the pinned script, module and test file, covers every mutant the script defines, and killed every one of them against a passing control. There is no hand-typed count left to go stale |
 
-### F-B — the protocol's analysis step is specified but not implemented
+### F-B — the protocol's analysis step is specified but not implemented — **REMEDIATED**
 
 | | |
 |---|---|
@@ -92,7 +100,8 @@ Both are verified against the frozen package below.
 | what | the protocol's requirements (item 8, *Analysis and reporting*) and design (§7, *Endpoints and the analysis*) specify the analysis in detail: the **two views** (capability-level and end-to-end), the **invalid-unit rule** (a unit that failed a check leaves the claim and counts as a failure), the confusion matrix scored over the **executed** set with the **population** denominators, and the expected-class field having one name and one representation. The preregistration's `decision_rule` is fully specified with verified numbers (`p(8/8)=6.78e-10`, `p(6/8)=3.28e-6`, `p(5/8)=8.66e-5`, `p(4/8)=0.00144`, `p(3/8)=0.0155`, `p(2/8)=0.107`; Wilson 8/8 `[0.676, 1.0]`, 3/8 `[0.137, 0.694]`). **Nothing in the package applies that rule to the 32 unit records.** `src/m1/v6_gates.py:299–303` checks only that the rule's *keys* are present. The nearest machinery — `wilson_interval` at `src/m1/verifier_contract.py:553`, used by `scripts/m1_repeatability.py` — belongs to the M1 harness and is not wired to V6's rule |
 | consequence | the experiment can be executed and the per-unit data written, but the **verdict** — the only thing that matters scientifically — would be computed by hand, or by code written after the data exists. A hand-applied rule at the decision step is the one place where post-hoc drift can enter a frozen protocol |
 | precedent | this project has already been bitten by exactly this class of defect. **F13** (G2/G3): the package wrote `expected_class` while the analysis read `expected`, so the expected-class gate was *dead*. In V6 the field names agree where code exists (`scripts/v6_executor.py:504` writes it, `src/m1/v6_contract.py:709` reads it), so F13's specific defect is absent — but the scorer that would have consumed them does not exist, which is the same class of gap one level up |
-| what it needs | an implemented, pinned and mutation-proven analysis path: per-unit records → counts, invalid-unit handling, both views, the confusion matrix with both denominators, the exact one-sided binomial p-values, the Wilson intervals, the three-branch verdict, and the conclusions block's `may_say` / `must_say_with_it` / `may_not_say` mapping — written and pinned **before** execution is authorized |
+| **the fix** | `src/m1/v6_analysis.py` is that mechanism: it reads the thresholds, the chance rate, the primary arm, the control arm, the decision's view and the branch mapping **from the frozen preregistration**; it produces both views with their distinct denominators; it enforces the invalid-unit rule; it scores the confusion matrix over the executed set with the population denominator beside it; it uses one canonical `expected_class` name and refuses a record without it or without a recorded derivation; it applies the permitted conclusion branches mechanically, in the preregistration's own wording; and it refuses inputs that do not match the protocol. It is pinned by the third manifest, and its **22/22 mutants are killed, each against a passing control**. The per-run success semantics are not re-invented: they come from the M1 verifier contract's `end_to_end_view` |
+| **the cost of the fix** | four fields the analysis reads had to be frozen explicitly — `primary_arm`, `control_arm`, `decision_view`, `branches` — and the preregistration's p at 8/8 was recorded at full precision (`(1/14)^8 = 6.77603615459e-10`; the first draft's `6.77604e-10` was correct to six significant figures). No threshold changed and no decision changes |
 
 ## 4. The historical review findings, audited
 
@@ -132,6 +141,28 @@ questions the next protocol exists to answer.
 | M1 qualification | **NOT QUALIFIED.** A6's outcome is void as an Icarus substrate comparison; the A1-vs-A6 McNemar contrast is withdrawn. A1, A2, A3, A5, A7, H1 and H2 stand |
 | Level 2 | **NOT ACHIEVED.** H1 SUPPORTED, H2 SUPPORTED, H3 NOT ESTABLISHED |
 
+### F-C — the M1 contract check's "kill" of one rule was vacuous — **REMEDIATED**
+
+Found by the correction pass, not by the panel. The M1 verifier contract's
+mutation check was the only one of the four that ran no **control** before
+each mutant. Adding that discipline exposed the problem: the mutant
+`end_to_end_accepts_a_missing_prerequisite` pointed at a test named
+`test_the_END_to_END_view_counts_a_missing_prerequisite_as_a_FAILURE`, and
+**no such test existed**. pytest exits non-zero when no test matches the
+`-k` selector, so the check had been counting that "kill" as a pass: the
+rule that **a criterion whose prerequisite was ABSENT is not a success**
+was pinned by nothing at all.
+
+That rule is not academic: V6's analysis imports this very function
+(`end_to_end_view`) for its per-run success semantics. The test now
+exists, it asserts the rule, and the mutation is now killed by a test
+that really exercises it. The analysis's own suite pins the same
+dependency where it is used.
+
+**The general lesson, now enforced:** every mutation check runs a control
+first, and a control failure is reported as a control failure — never as a
+kill. A check that cannot prove its control passed cannot claim a catch.
+
 ## 5. What D7 still requires
 
 1. **A completed independent panel** on all three axes, plus the
@@ -139,19 +170,20 @@ questions the next protocol exists to answer.
    scope, the rules and the read-only constraints are already specified in
    `docs/M1_STAGE3_V6_REVIEW_PACKET.md`; the dispatch is a one-command
    repeat once the provider can serve children.
-2. **A decision on F-B.** It is the one finding that blocks authorization:
-   the protocol's analysis step is specified in prose and numbers but
-   implemented nowhere. The owner's options are (a) implement, pin and
-   mutation-prove the analysis path, then re-freeze, then review; or (b)
-   record a deliberate decision to authorize execution with the verdict
-   computed outside the frozen package, with that limitation stated in
-   every conclusion. Option (a) is what this project's own history argues
-   for: F13 was exactly this failure, and it was invisible to every hash
-   check.
-3. **A decision on F-A.** Fixing the hardcoded count means a third
-   freeze — the same visible delete-and-re-freeze sequence as the second
-   one (commit `f193185`). It should be done in the same pass as F-B if
-   F-B is remediated, so the package is frozen once more rather than twice.
+2. **F-A and F-B are closed** (2026-11-20, owner's decision: implement,
+   pin and mutation-prove; fix F-A in the same pass; re-freeze once). The
+   third manifest is `de7d6f14…`, 42 pinned files, and the analysis path
+   is inside it. The correction pass also found and closed **F-C**.
+3. **What D7 now needs** is a **focused independent assessment of the new
+   analysis implementation** — the mechanism that produces the verdict —
+   alongside confirmation that F-A, F-B and F-C were addressed. It does
+   **not** need the historical audits reopened and it does **not** need
+   the scientific question redesigned. The scientific items in §4 remain
+   open for scientific reasons, and V6's scope is unchanged.
+4. **The panel's transport problem is still unsolved.** Seven child
+   attempts were HTTP 429'd by the provider. The dispatch is ready to
+   repeat; the reviewer should be told plainly that the panel has not yet
+   produced a verdict.
 
 **A third re-freeze changes the manifest hash, and the review packet must
 then be updated to cite the new one.** Both manifests stay on the record.

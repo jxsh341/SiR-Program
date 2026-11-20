@@ -18,24 +18,27 @@ and no such record exists.
 | | |
 |---|---|
 | manifest | `results/m1_stage3_v6/FROZEN_PROTOCOL_MANIFEST.json` |
-| manifest sha256 | `bd5fc52924711f18d27630609ca91b59064669b0cde2b2c906d3dda0852fcfa2` |
-| pinned files | 30, by content hash |
+| manifest sha256 | `de7d6f14ad919ed9ae99b2959f3d1b0d0f0a90bb735da5b6ae04f08ddeede8db` |
+| pinned files | 42, by content hash |
 | substrate | `fly-cognition` at `5a82c8f37f4119c20365cad58fe0b1e37e805479`, four files pinned by content |
 | ALS checkpoint | sha256 `75942ba1f6805375034ce956639eb4e8c0a7ac93941f2664eac898eb2ed1f483` |
 | preregistration sha256 | `efe89d2f98af407865bfe42ed46a88f8d0fc30bc5512154614e1cb129d524209` |
 | git commit | `503c8ff` (the code) — the frozen artefacts are committed on top |
 | `execution_authorized` | **false** |
 
-**The package was frozen once before and re-frozen.** The first freeze
-(`be708227ba575ad053c2194a89f3b10fd9d04712ddbaacb9e8735f6ab1889d60`) was
-deleted **deliberately and visibly** — commit `f193185`, with the reason in
-the message — because the frozen package could not execute its own
-preregistered experiment. The seven gaps that caused the deletion are
-listed in §4, and the corrected package's readiness is answered
-mechanically by `tests/test_m1_v6_execution_readiness.py`. The reviewer
-should treat the first manifest as part of the record, not as a discarded
-attempt: **a package that was frozen, found unable to run its own
-protocol, and re-frozen is evidence that the freeze discipline works.**
+**The package has been frozen THREE times, and the first two were deleted
+deliberately and visibly.** All three manifests stay on the record:
+
+| freeze | manifest | why it was deleted |
+|---|---|---|
+| 1st | `be708227ba575ad053c2194a89f3b10fd9d04712ddbaacb9e8735f6ab1889d60` | the package could not execute its own preregistered experiment (seven gaps; commit `f193185`) |
+| 2nd | `bd5fc52924711f18d27630609ca91b59064669b0cde2b2c906d3dda0852fcfa2` | the package could not COMPLETE its own declared procedure: the analysis step was specified but implemented nowhere, and the validation report carried a stale mutation count (commit `8a07146`) |
+| **3rd** | **`de7d6f14ad919ed9ae99b2959f3d1b0d0f0a90bb735da5b6ae04f08ddeede8db`** | **the package under review** |
+
+The reviewer's job is the third manifest. The first two are part of the
+record, not discarded attempts: **a package that was frozen twice, found
+unable to complete its own declared procedure, and re-frozen is evidence
+that the freeze discipline works.**
 
 ## 2. Axis one — can the declared experiment be executed as specified?
 
@@ -61,6 +64,12 @@ is 10,500,000 + 10,000 × 8.
    nothing into the protocol's execution directory.
 5. **The acquisition budget is compatible with the frozen horizon**: the
    budget is 6 and the horizon is 6; the executor refuses a larger budget.
+6. **The analysis path can produce the verdict**: `src/m1/v6_analysis.py`
+   applies the frozen rule to the unit records; it is pinned by this
+   manifest, and its rules are mutation-proven (22/22, each against a
+   passing control). It reads the thresholds, the chance rate, the primary
+   arm, the control arm, the decision's view and the branch mapping from
+   the preregistration — nothing about the rule is hardcoded in it.
 
 **The evidence to run.**
 
@@ -92,9 +101,22 @@ python scripts/stage3_freeze_v6.py freeze-check
    and the two views (capability-level evaluability and end-to-end) are
    both reported.
 5. **The checks are enforced, not documented**: I1–I12 are mutation-proven
-   (20/20 for the contract, 15/15 for the gate suite, each against a
-   passing control), and the gate suite's own results pass the same
-   uniform-result rule that refuses the frozen v5.1 G7's swapped fields.
+   (20/20 for the contract, 15/15 for the gate suite, 22/22 for the
+   analysis, 10/10 for the M1 contract and 11/11 for the G2/G3 gate path,
+   each against a passing control), and the gate suite's own results pass
+   the same uniform-result rule that refuses the frozen v5.1 G7's swapped
+   fields.
+6. **The counts are read, not typed**: the validation report's mutation
+   counts come from each check's own deterministic report, and the freeze
+   verifies that each report was produced by exactly the pinned script,
+   module and test file. A stale count cannot recur, because there is no
+   hand-typed count left to go stale.
+7. **The analysis enforces the protocol's own rules**: the two views with
+   their distinct denominators, the invalid-unit rule, the population
+   denominator, the confusion matrix over the executed set, the one
+   canonical `expected_class` name, the conclusion wording that comes
+   from the preregistration, and the refusal to report on inputs that do
+   not match the protocol.
 
 **The evidence to run.**
 
