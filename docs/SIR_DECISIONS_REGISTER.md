@@ -1,0 +1,170 @@
+# SiR decisions register
+
+**Purpose.** Four decisions are open. They are kept separate deliberately:
+each has its own evidence, its own owner, and its own consequences, and
+approving one is not approval of the others.
+
+**Date opened:** 2026-11-20. **Status of each decision is stated below.
+None of them is closed.**
+
+---
+
+## D1 — V5.1 reporting scope
+
+**Question.** How should the historical v5.1 experiment be reported, given
+that its A4 specificity control never ran and its acquisition phase never
+encoded?
+
+**Recommendation.** Retain the historical results in full, and narrow the
+scientific conclusions explicitly: report what was measured, and withdraw
+or mark unestablished the interpretations that the unexecuted control and
+the failed acquisition phase do not support. The narrowing is written out
+in `docs/M1_STAGE3_V51_CLAIM_NARROWING.md` — R1–R8 (reportable), W1–W6
+(withdrawn or qualified), N1–N4 (the narrower claims that remain).
+
+**What is being decided.** The *interpretation* of the historical
+experiment. Nothing in the frozen package changes: the freeze is intact,
+all 94 pins match, the historical execution is not reopened, and the
+recorded results are untouched.
+
+**Owner.** The programme owner.
+
+**Status.** Open — awaiting the owner's confirmation of the narrowing.
+
+---
+
+## D2 — `window_hops=2` as the M1 learning candidate configuration
+
+**Question.** Does the cue-gated leg-2 arm become the M1 candidate
+configuration for the learning capability, with leg-1 retained as the
+control?
+
+**Recommendation.** Yes. The decision record is
+`docs/M1_WINDOW_HOPS_2_PROTOCOL_DECISION.md`, with the evidence, the
+rejected alternatives and the boundaries stated in full.
+
+**Evidence, complete.** The full 16-cell window grid has been run under the
+settled verifier contract: the five non-learning capabilities **16/16**;
+learning **0/8** in the control and **8/8** in the arm; end-to-end task
+success **0/8** control and **8/8** arm (Wilson 95% [0.280, 0.720]); **0
+limit violations, 0 not-evaluated capabilities, 0 runs with a missing
+prerequisite**; every cell's learning capability acquired the association
+and every continuity and coordination capability reused it. The readouts
+reproduce the committed values exactly. Artefact:
+`results/m1_repeatability_contract_grid/repeatability-real-window-aggregate.json`.
+
+**What is being decided.** The candidate configuration. It changes no
+frozen artefact, no API version (`1.1.0`) and no historical result. The
+next protocol version still requires its own preregistration, freeze,
+independent review and execution authorization before any acceptance claim
+rests on it.
+
+**Owner.** The programme owner — the decision document's countersignature
+line is deliberately unsigned.
+
+**Status.** Open — **unsigned**. Until it is signed, the candidate
+configuration used by the M1 harness remains leg-1 and the arm is a
+demonstration arm, which is how every number above was obtained. The grid
+crosses both windows, so it is the evidence package whichever way the
+decision goes.
+
+**Note on the sample size.** Eight successes in the arm is a small sample,
+and the Wilson interval [0.280, 0.720] is correspondingly broad. The
+contrast between the arms is the finding; the interval bounds the arm's
+rate, not the contrast. Formal M1 acceptance and Level 2 remain separate
+decisions.
+
+---
+
+## D3 — the next protocol version's scope
+
+**Question.** What must the next protocol version fix before it is
+preregistered and frozen?
+
+**Recommendation.** Incorporate, in this order (the audit's §6 list):
+
+| # | Item | Why |
+|---|---|---|
+| 1 | **0a — a real donor manipulation**: construct and verify the donor state, **fail closed** if it cannot be applied, and add an endpoint requiring `applied == requested` | The v5.1 A4 control was a duplicate arm; the experiment could not distinguish content-specificity from "always answers the true cell" |
+| 2 | **0b — a genuine acquisition phase**: give it enough budget to reach the resource, and record the acquisition facts as *observed* events, not declared configuration | The v5.1 acquisition phase never encoded, so the anti-circularity premise was never demonstrated |
+| 3 | **0c — one canonical expected-class field**: a single key and representation throughout G2/G3, asserted non-empty before scoring | The expected-class gate was dead code and every G3 outcome collapsed to PREDICTIVE-INCONCLUSIVE |
+| 4 | **F9 — the G3→G7 hand-off**: verify that the decoder G3 selected is the decoder G7 actually used | The gate that certifies "the same production pathway" has, in recorded runs, not checked the decoder it claims to check |
+| 5 | **State identity in gate results**: every gate's evidence identifies the exact substrate state it evaluated | A gate verdict that cannot name its state cannot be audited |
+| 6 | **The G7 plan must be the executor's plan**, and the G7 `GateResult` fields must match G1–G6 | G7 currently validates a configuration the executor never runs, and is the only gate whose `evidence` is a string |
+
+**Also required:** the next protocol's integrity evidence must check that
+the acquisition *happened*, that the manipulation *was applied*, that the
+gate *used the state it claims to use*, and that the verdict's state is
+identifiable — not only that the files were unchanged. The v5.1 package
+passed every integrity check it carried; the defects were in whether it
+executed the scientific design, which nothing was checking.
+
+**Owner.** The programme owner (scope), then the protocol authors.
+
+**Status.** Open — the scope is recommended and recorded; no protocol
+version has been written, preregistered or frozen.
+
+---
+
+## D4 — the mutant ledger and the provenance reconciliation
+
+**Question.** Can the new protocol's integrity evidence be treated as
+complete yet?
+
+**Recommendation.** No, until both are closed.
+
+**D4a — ledger mutant 3. CLOSED (2026-11-20).** The G2/G3 mutation ledger
+attributed mutant 3 (`aggregate_readmitted`) to
+`test_package_split_is_byte_identical_on_regeneration`. A control run showed
+that this test fails in **every non-faithful scratch copy**, with or without
+a mutation, because the package build scans `results/` for measurement
+artefacts the copy does not carry — so the attribution could not be
+distinguished from a copy artefact. Mutant 3 was therefore re-run against a
+**faithful** tree (the scratch tree's `results/` and `data/` junctioned to
+the originals, so the package build regenerates exactly the split on disk):
+the **control passes 115/115** and mutant 3 **fails exactly
+`test_package_split_is_byte_identical_on_regeneration`** (1 failed, 114
+passed). The original attribution was **correct**; what could not separate
+it from the artefact was the *method*. The method is now: a faithful tree
+plus a control run, with every mutant's evidence being the difference from
+the control. The ledger records this.
+
+**D4b — provenance.** **CLOSED (2026-11-20).** The review asked that the
+five uncommitted pinned files be reconciled before another freeze, and that
+neither version be silently treated as authoritative. The investigation
+found the situation was not a choice between two versions: git HEAD
+predated the **entire** v5/v5.1 package. Of the 94 files the v5.1 manifest
+pins, 52 were modified-or-untracked and only 42 were tracked and unchanged;
+across all five stage-3 manifests (138 distinct pinned files), 80 were
+outside git. The working tree was therefore the **only** copy of the code
+the manifests pin, and necessarily authoritative for it — the ambiguity was
+"one version and a git history that did not contain it".
+
+The reconciliation is now made: commits `7759fcd` and `26ef06b` put every
+pinned file into git at the exact content its manifest hashes, across the
+v5.1, v3, v4 and v5 packages. This changed **nothing** in the working tree.
+Verified after the commits: the v5.1 freeze still matches all 94 pins, the
+safeguards pass, 10/10 contract mutants are killed, and the full suite is
+unchanged (only the two known pre-existing v3 preflight failures). The
+consequence the review anticipated — a preregistration binding to
+`git rev-parse HEAD` and recording a commit that does not contain the code
+it freezes — can no longer occur.
+
+`results/` remains gitignored by design: the artefacts live outside git and
+the manifests are the file-level hash record that stands in for them.
+
+**Owner.** The programme owner for D4a and D4b; both are now closed.
+
+**Status.** D4a open (mutant 3 to be re-run). D4b **closed**.
+
+---
+
+## Summary
+
+| ID | Decision | Status |
+|---|---|---|
+| D1 | V5.1 reporting scope (narrow the conclusions) | Open — narrowing recorded, awaiting confirmation |
+| D2 | `window_hops=2` as the M1 learning candidate | Open — **unsigned**; the evidence package is complete |
+| D3 | The next protocol version's scope | Open — scope recommended and recorded |
+| D4a | Ledger mutant 3 to be re-run against a faithful tree | **Closed** — CAUGHT on a faithful tree (control 115/115) |
+| D4b | Provenance reconciliation | **Closed** — `7759fcd`, `26ef06b`; freeze intact, safeguards PASS |

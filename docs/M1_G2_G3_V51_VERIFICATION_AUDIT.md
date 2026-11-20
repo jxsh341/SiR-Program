@@ -345,17 +345,26 @@ that can reach the resource and record the acquisition facts as *observed*).
 
 ## 6. Prioritised fixes
 
+**The next protocol version's scope, in the order the owner set.** Items 1–3
+and 5 are prerequisites for the next preregistration and freeze; item 4
+and item 6 must be closed with them, or the gate will keep validating a
+configuration the experiment never runs.
+
 | Priority | Fix | Why it matters | When |
 |---|---|---|---|
-| **0a** | **F10**: build the A4 donor and **fail closed** when an arm's `requested` manipulation was not `applied`; add an endpoint requiring `applied == requested` | The A4 control was a duplicate of the intact arm (identical state hash), so the v5.1 run cannot distinguish a content-specific read-back from one that always answers the true cell | next protocol version — the closed package cannot be repaired in place |
-| **0b** | **F11**: give the acquisition phase a budget that can reach the resource (or drive it to the encode trigger), and record the acquisition facts as **observed** values rather than the declared `False` | The D3 anti-circularity premise — the read-back is not circular because the acquisition phase encoded first — was not demonstrated in the executed run; G7 also validated a plan the executor never runs | next protocol version |
-| **0c** | **F13**: one canonical expected-class key and case, asserted non-empty before scoring | The expected-class gate is dead code, and every G3 outcome collapses to PREDICTIVE-INCONCLUSIVE regardless of the data | before any G2 execution |
-| **0d** | **F12**: swap G7's `GateResult` arguments to match G1–G6 | A uniform consumer reads `result["evidence"]["checks"]`; for G7 it gets a string | next protocol version |
-| **1** | ~~**F1**~~ — **RESOLVED as NOT-A-DEFECT**; the disarm and the trail-constancy check are kept as **hardening** | The probe cannot change the matrix (`step()` applies no plasticity; verified empirically), so the path was clean. The two changes remain worthwhile: they make the isolation explicit and detected rather than incidental | hardening is in `fly-cognition` `bbabb50` |
-| **2** | **F2**: relabel the acquisition curve in the evidence record and the protocol document | A label that reads as a time series invites an inference the data does not support | with F1 |
-| **3** | **F3**: carry a substrate/state identity in the gate result in the **next** protocol version | Makes the binding structural rather than incidental | next protocol version — **not** the closed v5.1 package |
-| **3** | **F9**: the V5.1 production runner must use the read-back the caller supplies (or G7 and the executor must read the same run-local file), and the decoder identity must be asserted equal | The gate that certifies "the SAME production pathway" has, in recorded runs, not checked the decoder it claims to check: G7's `rb` is built from the in-run G3 selection, while the runner overwrites it with the on-disk one | next protocol version — **not** the closed v5.1 package |
-| — | F4–F8 | already protected | no action |
+| **1** | **0a — a real donor manipulation**: construct and verify the donor state, **fail closed** if it cannot be applied, and add an endpoint requiring `applied == requested` | The A4 control was a duplicate of the intact arm (identical state hash), so the v5.1 run cannot distinguish a content-specific read-back from one that always answers the true cell | before the next preregistration |
+| **2** | **0b — a genuine acquisition phase**: give it enough budget to reach the resource, and record the acquisition facts as **observed** values rather than the declared `False` | The D3 anti-circularity premise was not demonstrated in the executed run; G7 also validated a plan the executor never runs | before the next preregistration |
+| **3** | **0c — one canonical expected-class field**: a single key and representation throughout G2/G3, asserted non-empty before scoring | The expected-class gate is dead code, and every G3 outcome collapses to PREDICTIVE-INCONCLUSIVE regardless of the data | before the next preregistration |
+| **4** | **F9 — the G3→G7 hand-off**: verify that the decoder G3 selected is the decoder G7 actually used | The gate that certifies "the SAME production pathway" has, in recorded runs, not checked the decoder it claims to check | with 1–3, before the freeze |
+| **5** | **State identity in gate results**: make each gate's evidence identify the exact substrate state it evaluated | A gate verdict that cannot name its state cannot be audited | with 1–3, before the freeze |
+| **6** | **The mutant ledger and the provenance reconciliation** | **BOTH NOW CLOSED (2026-11-20).** The ledger's method now includes a control run, and mutant 3 was re-run against a faithful tree: the control passes 115/115 and the mutation fails exactly its defect-pinning test, so the original attribution was correct and what could not separate it from a copy artefact was the method. The provenance gap is closed by commits `7759fcd` and `26ef06b`: every file pinned by every stage-3 freeze manifest (138 across v2–v5.1) is now tracked by git at the content its manifest hashes, the freeze still matches 94/94, the safeguards pass, and the preregistration machinery can no longer bind to a commit that lacks the code it freezes | closed |
+| 7 | **F12 — G7's `GateResult` detail/evidence swap**, and the G7 plan divergence (`interrupt_after: None` vs the executor's `6`) | G7 is the only gate whose `evidence` is a string, and it validates a configuration the executor never runs | with 4, before the freeze |
+| 8 | **F13 / F14 / A10 / A11** — the canonical expected-class field, the exclusion-rate denominator, `check_scope` and `check_stand_in_substitution` having no production caller | Dead guards and an ambiguous denominator are how the expected-class gate became dead code in the first place | before the next preregistration |
+| — | F1 (the measurement-isolation change) | **RESOLVED as NOT-A-DEFECT**; the disarm and the trail-constancy check are kept as **hardening** | hardening is in `fly-cognition` `bbabb50` |
+
+The requirements these fixes must satisfy — and the twelve integrity checks
+(I1–I12) that the next protocol must carry — are written out in
+`docs/M1_STAGE3_V6_PROTOCOL_REQUIREMENTS.md`.
 
 **Not done, deliberately:** no change to `fly-cognition`, no change to the
 closed v5.1 package, no execution of either protocol. The G2/G3 fixes above
