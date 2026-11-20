@@ -130,7 +130,7 @@ MUTANTS: List[Tuple[str, str, str, str]] = [
     ),
     (
         "a_paraphrased_conclusion_is_accepted",
-        '    may_say = (text.get("may_say") or "").replace("k/8", f"{k}/{n}")',
+        '    may_say = text.get("may_say") or ""',
         '    may_say = "The read-back tracked the installed content."',
         "test_the_conclusion_is_the_preregistrations_own_wording",
     ),
@@ -182,6 +182,70 @@ MUTANTS: List[Tuple[str, str, str, str]] = [
         '    if False:',
         "test_an_impossible_count_is_refused",
     ),
+    (
+        "an_unresolved_p_value_placeholder_is_accepted",
+        '    may_say = may_say.replace("(k/8, Wilson [lo, hi], exact one-sided p)",',
+        '    may_say = may_say.replace("(k/8, Wilson [lo, hi], exact one-sided p-value)",',
+        "test_the_inconclusive_branch_resolves_the_p_value",
+    ),
+    (
+        "an_unresolved_placeholder_reaches_a_conclusion",
+        '    if leftovers:',
+        '    if False:',
+        "test_no_unresolved_placeholder_reaches_a_conclusion",
+    ),
+    (
+        "a_missing_decision_view_is_defaulted",
+        '    decision_view = rule.get("decision_view")',
+        '    decision_view = rule.get("decision_view") or "end_to_end"',
+        "test_the_analysis_refuses_a_missing_decision_view",
+    ),
+    (
+        "a_missing_control_arm_is_accepted",
+        '    if not control_arm:\n'
+        '        raise AnalysisError(',
+        '    if False:\n'
+        '        raise AnalysisError(',
+        "test_the_analysis_refuses_a_missing_or_unrecorded_control_arm",
+    ),
+    (
+        "a_duplicate_replicate_is_accepted",
+        '        if duplicates:',
+        '        if False:',
+        "test_a_duplicate_replicate_is_refused",
+    ),
+    (
+        "an_unverified_unit_is_accepted",
+        '    if not integrity:\n'
+        '        return ["the unit carries no check outcomes at all"]',
+        '    if not integrity:\n'
+        '        return []',
+        "test_a_unit_with_no_check_outcomes_is_not_verified",
+    ),
+    (
+        "a_check_that_did_not_run_is_accepted",
+        '        if c.get("passed") is False:',
+        '        if False:',
+        "test_a_check_that_did_not_run_leaves_the_unit_unverified",
+    ),
+    (
+        "a_contradicting_derivation_is_accepted",
+        '    conflict = _derivation_conflicts(unit)',
+        '    conflict = None',
+        "test_a_derivation_that_contradicts_its_verdict_leaves_the_unit_unverified",
+    ),
+    (
+        "a_disagreeing_chance_rate_is_accepted",
+        '    if rule_chance is not None and abs(float(rule_chance) - chance_rate) > 1e-12:',
+        '    if False:',
+        "test_the_analysis_refuses_a_disagreeing_chance_rate",
+    ),
+    (
+        "an_empty_denominator_is_a_verdict",
+        '    if n <= 0:',
+        '    if False:',
+        "test_an_empty_denominator_is_not_evaluable_not_a_verdict",
+    ),
 ]
 
 
@@ -202,7 +266,15 @@ def run_test(source: str, name: str, old: str, new: str,
         )
     out = (proc.stdout or "") + (proc.stderr or "")
     tail = out.strip().splitlines()[-3:] if out.strip() else []
-    return proc.returncode != 0, " | ".join(tail)
+    if proc.returncode == 5:
+        # pytest's "NO TESTS COLLECTED" exit code is NOT a kill: a mutant
+        # whose named test does not exist would be a VACUOUS kill, which
+        # is exactly the defect class the M1 contract check was found to
+        # have. Only a genuine test failure (rc 1) kills a mutant.
+        return False, ("the named test collected NOTHING (pytest rc=5): "
+                       "this is a vacuous kill, not a catch | "
+                       + " | ".join(tail))
+    return proc.returncode == 1, " | ".join(tail)
 
 
 def run_control(test: str) -> Tuple[bool, str]:

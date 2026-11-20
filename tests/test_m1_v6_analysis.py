@@ -49,13 +49,19 @@ def seed_manifest() -> dict:
 def make_unit(arm: str, replicate: int, follows: bool, *,
               exercised: bool = True, valid: bool = True,
               expected=None, observed=None,
+              required_checks: tuple = (),
               seed_base: int = 10_500_000) -> dict:
     """One synthetic unit record, in the executor's artefact shape."""
     if expected is None:
         expected = {"intact": [3, 4], "shuffled": [3, 5]}.get(arm, "NO_CONTENT")
     if observed is None:
-        observed = expected if follows else (
-            None if expected == "NO_CONTENT" else [1, 1])
+        if expected == "NO_CONTENT":
+            # the no-content arms record NO observation: the read-back
+            # returned nothing, and "nothing" is not the string
+            # "NO_CONTENT"
+            observed = None
+        else:
+            observed = expected if follows else [1, 1]
     status = ("DEMONSTRATED" if follows else "NOT_DEMONSTRATED")
     # The no-ALS arm has no ALS: its expected class is NO_CONTENT and the
     # verdict is recorded, but NO read-back was consulted -- so the
@@ -89,11 +95,13 @@ def make_unit(arm: str, replicate: int, follows: bool, *,
              "observed": observed, "expected": expected,
              "rule": "equals" if expected != "NO_CONTENT" else "is_none",
              "source": "artefacts/phase_test"})
-    checks = [{"check": f"I{i}_something", "status": "PASS", "passed": True}
-              for i in range(1, 13)]
+    # The unit's check outcomes must COVER the protocol's checks, by name:
+    # the analysis refuses a unit that was never checked against them.
+    names = list(required_checks) or [f"I{i}_something" for i in range(1, 13)]
+    checks = [{"check": name, "status": "PASS", "passed": True}
+              for name in names]
     if not valid:
-        checks[3] = {"check": "I4_verdict_state_identified", "status": "FAIL",
-                     "passed": False}
+        checks[3] = {"check": names[3], "status": "FAIL", "passed": False}
     return {
         "arm": arm,
         "cue": "L_A",
@@ -114,6 +122,7 @@ def build_units(prereg: dict, *, shuffled_successes: int,
                 invalid: tuple = (), missing_shuffled: int = 0,
                 no_als_exercised: bool = False) -> list:
     """A full 32-unit fixture: 8 cells x 4 arms."""
+    required = tuple(prereg.get("checks") or ())
     units = []
     for replicate in range(8):
         for arm in ARMS:
@@ -130,6 +139,7 @@ def build_units(prereg: dict, *, shuffled_successes: int,
             units.append(make_unit(
                 arm, replicate, ok,
                 valid=(arm, replicate) not in invalid,
+                required_checks=required,
                 exercised=(arm != "no-als" or no_als_exercised)))
     return units
 
@@ -492,6 +502,153 @@ def prereg_plan(prereg: dict):
     return V6Plan.from_dict(prereg["plan"])
 
 
+# ------------------------------------------- the focused review's findings
+def test_the_inconclusive_branch_resolves_the_p_value(prereg):
+    """The inconclusive wording must carry the p-value, fully resolved."""
+    units = build_units(prereg, shuffled_successes=4)
+    report = analyse(units, prereg)
+    may_say = report["conclusion"]["may_say"]
+    assert "exact one-sided p = " in may_say
+    assert "exact one-sided p)" not in may_say
+    assert "[lo, hi]" not in may_say
+    assert "k/8" not in may_say
+    assert "m/8" not in may_say
+
+
+def test_no_unresolved_placeholder_reaches_a_conclusion(prereg):
+    """A conclusion with a placeholder in it says nothing."""
+    units = build_units(prereg, shuffled_successes=8)
+    stripped = json.loads(json.dumps(prereg))
+    stripped["conclusions"]["positive"]["may_say"] = (
+        "the count was 8/8 (exact one-sided p).")
+    with pytest.raises(AnalysisError) as exc:
+        analyse(units, stripped)
+    assert "unresolved placeholder" in str(exc.value)
+
+
+def test_the_analysis_refuses_a_missing_decision_view(prereg):
+    units = build_units(prereg, shuffled_successes=8)
+    stripped = json.loads(json.dumps(prereg))
+    stripped["decision_rule"].pop("decision_view")
+    with pytest.raises(AnalysisError) as exc:
+        analyse(units, stripped)
+    assert "decision view" in str(exc.value)
+
+
+def test_the_analysis_refuses_a_missing_or_unrecorded_control_arm(prereg):
+    units = build_units(prereg, shuffled_successes=8)
+    stripped = json.loads(json.dumps(prereg))
+    stripped["decision_rule"].pop("control_arm")
+    with pytest.raises(AnalysisError) as exc:
+        analyse(units, stripped)
+    assert "control arm" in str(exc.value)
+    assert "must be frozen" in str(exc.value)
+    other = json.loads(json.dumps(prereg))
+    other["decision_rule"]["control_arm"] = "not_an_arm"
+    with pytest.raises(AnalysisError):
+        analyse(units, other)
+
+
+def test_a_duplicate_replicate_is_refused(prereg):
+    """A repeated cell would count one observation twice."""
+    units = build_units(prereg, shuffled_successes=8)
+    duplicate = dict(units[0])
+    units.append(duplicate)
+    with pytest.raises(AnalysisError) as exc:
+        analyse(units, prereg)
+    assert "more than once" in str(exc.value)
+
+
+def test_a_unit_with_no_check_outcomes_is_not_verified(prereg):
+    units = build_units(prereg, shuffled_successes=8)
+    units[0] = dict(units[0])
+    units[0].pop("integrity")
+    report = analyse(units, prereg)
+    assert report["population"]["n_invalidated"] == 1
+    invalid = [u for u in report["invalid_units"] if u["arm"] == units[0]["arm"]]
+    assert invalid
+    assert any("no check outcomes" in reason
+               for u in invalid for reason in u.get("unverified_checks", []))
+
+
+def test_a_check_that_did_not_run_leaves_the_unit_unverified(prereg):
+    """A check that did not run is not a FAILURE, but the unit is not
+    verified either."""
+    units = build_units(prereg, shuffled_successes=8)
+    for u in units:
+        if u["arm"] == "shuffled" and u["manifest_unit"]["replicate"] == 0:
+            u["integrity"]["checks"][3] = {"check": u["integrity"]["checks"][3]["check"],
+                                           "passed": False}
+    report = analyse(units, prereg)
+    assert report["population"]["n_invalidated"] == 1
+    invalid = [u for u in report["invalid_units"] if u["arm"] == "shuffled"]
+    assert invalid
+    assert invalid[0]["failed_checks"] == []
+
+
+def test_a_unit_missing_one_of_the_protocols_checks_is_unverified(prereg):
+    units = build_units(prereg, shuffled_successes=8)
+    for u in units:
+        if u["arm"] == "shuffled" and u["manifest_unit"]["replicate"] == 0:
+            u["integrity"]["checks"] = u["integrity"]["checks"][:-1]
+    report = analyse(units, prereg)
+    assert report["population"]["n_invalidated"] == 1
+
+
+def test_a_derivation_that_contradicts_its_verdict_leaves_the_unit_unverified(
+        prereg):
+    units = build_units(prereg, shuffled_successes=8)
+    for u in units:
+        if u["arm"] == "shuffled" and u["manifest_unit"]["replicate"] == 0:
+            for d in u["verdict_derivations"]:
+                if d["verdict"] == PRIMARY_ENDPOINT_VERDICT:
+                    d["observed"] = [9, 9]
+    report = analyse(units, prereg)
+    assert report["population"]["n_invalidated"] == 1
+    invalid = [u for u in report["invalid_units"] if u["arm"] == "shuffled"]
+    assert invalid and invalid[0]["derivation_conflict"]
+
+
+def test_the_analysis_refuses_a_disagreeing_chance_rate(prereg):
+    units = build_units(prereg, shuffled_successes=8)
+    other = json.loads(json.dumps(prereg))
+    other["decision_rule"]["chance_rate"] = 1.0 / 13.0
+    with pytest.raises(AnalysisError) as exc:
+        analyse(units, other)
+    assert "chance rate" in str(exc.value)
+
+
+def test_an_empty_denominator_is_not_evaluable_not_a_verdict(prereg):
+    units = build_units(prereg, shuffled_successes=8)
+    for u in units:
+        if u["arm"] == "shuffled":
+            u["integrity"]["checks"][3] = {
+                "check": u["integrity"]["checks"][3]["check"],
+                "status": "FAIL", "passed": False}
+    report = analyse(units, prereg)
+    cap = report["decision_view_capability_level"]
+    assert cap["not_evaluable"] is True
+    assert cap["branch"] is None
+    assert cap["p_one_sided"] is None
+
+
+def test_the_mutation_check_refuses_to_count_a_vacuous_kill():
+    """pytest exits 5 when no test matches - a mutant naming a test that
+    does not exist must NOT be counted as a kill."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "_mutcheck_probe", ROOT / "scripts" / "mutation_check_v6_analysis.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    killed, detail = mod.run_test(
+        mod.MODULE.read_text(encoding="utf-8"), "probe",
+        'CANONICAL_EXPECTED_CLASS_FIELD = "expected_class"',
+        'CANONICAL_EXPECTED_CLASS_FIELD = "expected_class"  # a no-op',
+        "test_that_does_not_exist_anywhere")
+    assert killed is False
+    assert "vacuous" in detail.lower()
+
+
 def test_the_analysis_refuses_without_a_frozen_chance_rate(prereg):
     units = build_units(prereg, shuffled_successes=8)
     stripped = json.loads(json.dumps(prereg))
@@ -543,6 +700,7 @@ def test_the_analysis_runs_against_the_frozen_protocol_inputs(prereg,
                 u["donor_cell"] if arm == "shuffled" else "NO_CONTENT"),
             observed=u["encoded_cell"] if arm == "intact" else (
                 u["donor_cell"] if arm == "shuffled" else None),
+            required_checks=tuple(prereg.get("checks") or ()),
             seed_base=int(u["seed_base"])))
     report = analyse(units, prereg, seed_manifest=seed_manifest)
     assert report["population"]["n_units_total"] == 32

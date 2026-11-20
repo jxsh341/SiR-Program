@@ -1,11 +1,11 @@
 {
   "check": "scripts/mutation_check_v6_analysis.py",
-  "script_sha256": "5aeef36e9a4173523b59beaa50f6d7acd05fc9e2f95134d0033a5a0d68f48713",
-  "module_sha256": "3e42f1f07c0d02509603f0732dde3f90ea0bb9311967a4bd6e34cd59cf04f3df",
-  "tests_sha256": "4bff448b15953e3393b014a8ec08e79a474da3e2094ebd6fc3176c089fc69178",
-  "n_mutants": 23,
-  "n_killed": 23,
-  "n_controls_passed": 23,
+  "script_sha256": "674a3621994c45c9154f41d2f391104b795ee3b37f264070e473db098625813c",
+  "module_sha256": "5d6604e8ef8e7a7feb2dc48ddd392347c35db9333c978faa45e18adf9e10fafb",
+  "tests_sha256": "0ac584f8ff7591c805baa7416f7cd9e075cbb402b40d9a568272c9a27c1909df",
+  "n_mutants": 33,
+  "n_killed": 33,
+  "n_controls_passed": 33,
   "all_killed": true,
   "mutants": [
     {
@@ -143,6 +143,66 @@
     {
       "mutant": "an_impossible_count_is_accepted",
       "test": "test_an_impossible_count_is_refused",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "an_unresolved_p_value_placeholder_is_accepted",
+      "test": "test_the_inconclusive_branch_resolves_the_p_value",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "an_unresolved_placeholder_reaches_a_conclusion",
+      "test": "test_no_unresolved_placeholder_reaches_a_conclusion",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "a_missing_decision_view_is_defaulted",
+      "test": "test_the_analysis_refuses_a_missing_decision_view",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "a_missing_control_arm_is_accepted",
+      "test": "test_the_analysis_refuses_a_missing_or_unrecorded_control_arm",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "a_duplicate_replicate_is_accepted",
+      "test": "test_a_duplicate_replicate_is_refused",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "an_unverified_unit_is_accepted",
+      "test": "test_a_unit_with_no_check_outcomes_is_not_verified",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "a_check_that_did_not_run_is_accepted",
+      "test": "test_a_check_that_did_not_run_leaves_the_unit_unverified",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "a_contradicting_derivation_is_accepted",
+      "test": "test_a_derivation_that_contradicts_its_verdict_leaves_the_unit_unverified",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "a_disagreeing_chance_rate_is_accepted",
+      "test": "test_the_analysis_refuses_a_disagreeing_chance_rate",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "an_empty_denominator_is_a_verdict",
+      "test": "test_an_empty_denominator_is_not_evaluable_not_a_verdict",
       "killed": true,
       "control_passed": true
     }

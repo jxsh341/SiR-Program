@@ -139,6 +139,60 @@ def _failed_checks(unit: Mapping[str, Any]) -> List[str]:
     return [f for f in failed if f]
 
 
+def _unverified_checks(unit: Mapping[str, Any],
+                       required: Sequence[str]) -> List[str]:
+    """The checks this unit could not establish.
+
+    A check that DID NOT RUN is not a failure -- that is F-D's distinction
+    -- but the unit that carries it is not a VERIFIED unit either: it
+    leaves the claim, and it counts as a failure in the end-to-end view.
+    The unit's check outcomes must also COVER the protocol's checks: a
+    unit that was never checked against I1-I12 has not been verified.
+    """
+    integrity = unit.get("integrity")
+    if not integrity:
+        return ["the unit carries no check outcomes at all"]
+    present = {c.get("check") for c in integrity.get("checks") or []}
+    missing = [name for name in required if name not in present]
+    if missing:
+        return [f"the protocol's checks were not all run: {name}"
+                for name in missing]
+    unverified = []
+    for c in integrity.get("checks") or []:
+        status = c.get("status")
+        if status in ("FAIL", "NOT_EVALUATED"):
+            continue
+        if c.get("passed") is False:
+            unverified.append(c.get("check"))
+    return [u for u in unverified if u]
+
+
+def _derivation_conflicts(unit: Mapping[str, Any]) -> Optional[str]:
+    """Does the primary verdict's own derivation contradict it?
+
+    A verdict of DEMONSTRATED whose recorded derivation shows a different
+    observation is not a measurement; it is a status flag with a
+    derivation attached.
+    """
+    status = _recorded_verdict(unit, PRIMARY_ENDPOINT_VERDICT)
+    if status != "DEMONSTRATED":
+        return None
+    for d in unit.get("verdict_derivations") or []:
+        if d.get("verdict") != PRIMARY_ENDPOINT_VERDICT:
+            continue
+        rule = d.get("rule")
+        observed = d.get("observed")
+        expected = d.get("expected")
+        if rule == "equals" and observed != expected:
+            return ("the recorded derivation contradicts its DEMONSTRATED "
+                    f"verdict: observed {observed!r} != expected "
+                    f"{expected!r}")
+        if rule == "is_none" and observed is not None:
+            return ("the recorded derivation contradicts its DEMONSTRATED "
+                    f"verdict: observed {observed!r} is not None")
+    return None
+
+
 def _pending_checks(unit: Mapping[str, Any]) -> List[str]:
     """The names of the checks this unit could not evaluate.
 
@@ -153,7 +207,8 @@ def _pending_checks(unit: Mapping[str, Any]) -> List[str]:
     return [p for p in pending if p]
 
 
-def _unit_row(unit: Mapping[str, Any]) -> Dict[str, Any]:
+def _unit_row(unit: Mapping[str, Any],
+              required_checks: Sequence[str] = ()) -> Dict[str, Any]:
     """One unit, in the shape the analysis reasons about.
 
     Refuses a unit that does not carry the canonical expected class, or
@@ -178,6 +233,8 @@ def _unit_row(unit: Mapping[str, Any]) -> Dict[str, Any]:
             "derived from a status flag")
     status = _recorded_verdict(unit, PRIMARY_ENDPOINT_VERDICT)
     failed = _failed_checks(unit)
+    unverified = _unverified_checks(unit, required_checks)
+    conflict = _derivation_conflicts(unit)
     pending = _pending_checks(unit)
     # "Exercised" means the READ-BACK WAS CONSULTED -- not merely that a
     # verdict exists. The no-ALS arm records a verdict (its expected class
@@ -194,8 +251,10 @@ def _unit_row(unit: Mapping[str, Any]) -> Dict[str, Any]:
         "observed": _observed(unit),
         "status": status,
         "exercised": exercised,
-        "invalid": bool(failed),
+        "invalid": bool(failed) or bool(unverified) or bool(conflict),
         "failed_checks": failed,
+        "unverified_checks": unverified,
+        "derivation_conflict": conflict,
         "pending_checks": pending,
         "error": ("; ".join(failed) if failed else None),
     }
@@ -300,6 +359,16 @@ def _apply_frozen_rule(successes: int, n: int, chance_rate: float,
     except (KeyError, TypeError, ValueError) as exc:
         raise AnalysisError(
             f"the frozen decision rule is incomplete: {exc}") from exc
+    if n <= 0:
+        # An empty denominator is not a result. It is reported as NOT
+        # EVALUATED, never as "not demonstrated".
+        return {"branch": None, "not_evaluable": True, "successes": 0,
+                "n": 0, "p_one_sided": None, "wilson_95": [None, None],
+                "rule_applied": {"demonstrated_count_at_least": at_least,
+                                 "demonstrated_p_below": p_below,
+                                 "not_demonstrated_count_at_most": at_most,
+                                 "inconclusive_count_from": from_k,
+                                 "inconclusive_count_to": to_k}}
     p = exact_one_sided_binomial_p(successes, n, chance_rate)
     if successes >= at_least and p < p_below:
         branch = "demonstrated"
@@ -344,15 +413,30 @@ def _conclusion(branch: str, prereg: Mapping[str, Any], verdict: Mapping[str, An
     n = verdict["n"]
     lo, hi = verdict["wilson_95"]
     p = verdict["p_one_sided"]
-    may_say = (text.get("may_say") or "").replace("k/8", f"{k}/{n}")
-    if control is not None:
-        may_say = may_say.replace("m/8",
-                                  f"{control['successes']}/{control['n']}")
-    may_say = may_say.replace("[lo, hi]",
-                              f"[{lo:.3f}, {hi:.3f}]")
+    may_say = text.get("may_say") or ""
+    # The FULL pattern FIRST: a blanket "k/8" replacement would destroy
+    # the very text the full pattern looks for, and the inconclusive
+    # branch's sentence would then ship an unresolved placeholder.
     may_say = may_say.replace("(k/8, Wilson [lo, hi], exact one-sided p)",
                               f"({k}/{n}, Wilson [{lo:.3f}, {hi:.3f}], "
                               f"exact one-sided p = {p:.3g})")
+    may_say = may_say.replace("[lo, hi]", f"[{lo:.3f}, {hi:.3f}]")
+    may_say = may_say.replace("k/8", f"{k}/{n}")
+    if control is not None:
+        may_say = may_say.replace("m/8",
+                                  f"{control['successes']}/{control['n']}")
+    # NOTHING unresolved may reach a conclusion. The permitted conclusion
+    # is the preregistration's own wording with its numbers filled in --
+    # a placeholder left in place is a conclusion that says nothing.
+    import re as _re
+    leftovers = [ph for ph in ("k/8", "m/8", "[lo, hi]") if ph in may_say]
+    if _re.search(r"exact one-sided p(?!\s*=)", may_say):
+        leftovers.append("exact one-sided p")
+    if leftovers:
+        raise AnalysisError(
+            f"the {conclusion_key!r} conclusion still carries the "
+            f"unresolved placeholder(s) {leftovers}: the permitted wording "
+            "must be resolved in full or not emitted at all")
     out = {
         "branch": branch,
         "conclusion_key": conclusion_key,
@@ -391,6 +475,13 @@ def analyse(units: Sequence[Mapping[str, Any]],
             f"the preregistration carries no primary chance rate: {exc}"
         ) from exc
 
+    rule_chance = rule.get("chance_rate")
+    if rule_chance is not None and abs(float(rule_chance) - chance_rate) > 1e-12:
+        raise AnalysisError(
+            f"the decision rule's chance rate {rule_chance!r} and the "
+            f"primary endpoint's {chance_rate!r} disagree: the protocol "
+            "must name one chance rate")
+
     # A5 the arm the decision is taken on is the protocol's.
     primary_arm = rule.get("primary_arm")
     if not primary_arm:
@@ -422,7 +513,25 @@ def analyse(units: Sequence[Mapping[str, Any]],
                 f"preregistration declares {n_total}: the package and the "
                 "protocol disagree")
 
-    rows = [_unit_row(u) for u in units]
+    required_checks = list(prereg.get("checks") or [])
+    rows = [_unit_row(u, required_checks) for u in units]
+    # A unit set may be INCOMPLETE -- a missing replicate lowers the rate
+    # rather than vanishing from it -- but it may not DUPLICATE one: a
+    # repeated replicate would count one cell twice and could turn a
+    # missing cell into an apparent success.
+    for arm in sorted(recorded_arms):
+        replicates = [r["replicate"] for r in rows if r["arm"] == arm]
+        duplicates = sorted({x for x in replicates
+                             if replicates.count(x) > 1})
+        if duplicates:
+            raise AnalysisError(
+                f"the {arm!r} arm records the replicate(s) {duplicates} more "
+                "than once: a repeated cell would count one observation "
+                "twice")
+        if len(replicates) > n_per_arm:
+            raise AnalysisError(
+                f"the {arm!r} arm records {len(replicates)} units but the "
+                f"protocol's population is {n_per_arm}")
     # the per-capability statuses the shared view needs
     for row, unit in zip(rows, units):
         row["_statuses"] = {v.get("name"): v.get("status")
@@ -444,7 +553,9 @@ def analyse(units: Sequence[Mapping[str, Any]],
                         "n_records": len(arm_rows),
                         "invalid_units": [
                             {"replicate": r["replicate"],
-                             "failed_checks": r["failed_checks"]}
+                             "failed_checks": r["failed_checks"],
+                             "unverified_checks": r["unverified_checks"],
+                             "derivation_conflict": r["derivation_conflict"]}
                             for r in arm_rows if r["invalid"]],
                         "pending_checks": sorted({p for r in arm_rows
                                                   for p in r["pending_checks"]})}
@@ -460,7 +571,11 @@ def analyse(units: Sequence[Mapping[str, Any]],
                                      e2e_view["denominator"],
                                      chance_rate, rule)
     # the decision is taken on the view the protocol names.
-    decision_view = rule.get("decision_view") or "end_to_end"
+    decision_view = rule.get("decision_view")
+    if not decision_view:
+        raise AnalysisError(
+            "the frozen rule names no decision view: the view the verdict "
+            "is taken on must be frozen, not assumed")
     if decision_view == "end_to_end":
         verdict = e2e_verdict
     elif decision_view == "capability_level":
@@ -473,8 +588,18 @@ def analyse(units: Sequence[Mapping[str, Any]],
 
     # the control arm's count, for the conclusion's wording.
     control_arm = rule.get("control_arm")
+    if not control_arm:
+        raise AnalysisError(
+            "the frozen rule names no control arm: the control's count is "
+            "part of the permitted conclusion's wording, so it must be "
+            "frozen, not assumed")
+    if control_arm not in per_arm:
+        raise AnalysisError(
+            f"the frozen rule's control arm {control_arm!r} is not among "
+            f"the recorded arms {sorted(per_arm)}: the conclusion would "
+            "otherwise carry an unresolved count")
     control = None
-    if control_arm and control_arm in per_arm:
+    if control_arm in per_arm:
         c = per_arm[control_arm]["end_to_end"]
         control = {"successes": c["successes"], "n": c["denominator"]}
 
@@ -546,7 +671,9 @@ def analyse(units: Sequence[Mapping[str, Any]],
         "constraints": list(prereg.get("constraints") or []),
         "invalid_units": [
             {"arm": r["arm"], "replicate": r["replicate"],
-             "failed_checks": r["failed_checks"]}
+             "failed_checks": r["failed_checks"],
+             "unverified_checks": r["unverified_checks"],
+             "derivation_conflict": r["derivation_conflict"]}
             for r in rows if r["invalid"]],
         "pending_checks": [
             {"arm": r["arm"], "replicate": r["replicate"],
