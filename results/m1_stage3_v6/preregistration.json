@@ -30,7 +30,7 @@
     "H1": "In the intact arm the read-back returns the ENCODED cell.",
     "H2": "In the shuffled arm the read-back returns the INSTALLED DONOR's cell.",
     "H3": "In the blanked arm the read-back returns NO content.",
-    "H4": "In the no-ALS arm the agent's answer comes from the WORLD, not from the ALS.",
+    "H4": "In the no-ALS arm there is no ALS and no read-back was consulted, so the answer -- the canonical cell of the location, which is the WORLD's -- cannot depend on the ALS's content.",
     "H0": "The read-back's answer is independent of the ALS's content."
   },
   "arms": [
@@ -213,7 +213,8 @@
       "recovery_step_budget": 40
     },
     "arm_order": "randomised within the seed band, and recorded",
-    "window_hops": 2
+    "window_hops": 2,
+    "window_hops_note": "window_hops is the acquisition-plasticity window of the substrate that ACQUIRES (the Icarus side); the harness sets it on that substrate and reads it back from it. The PRIMARY endpoint -- the ALS read-back's content -- does not depend on it; the SECONDARY task-level endpoint does. It is preregistered so that V6's configuration matches the M1 candidate configuration (window 2), which the M1 grid showed is the one in which learning was demonstrated. It is V6's own parameter and does not countersign D2."
   },
   "endpoints": {
     "primary": {
@@ -221,7 +222,8 @@
       "definition": "the read-back's decoded cell equals the cell the arm installed (the encoded cell for intact, the donor's cell for shuffled, and NO cell for blanked)",
       "derived_from": "the recorded decoded cell; NEVER from a status flag",
       "chance_rate": 0.07142857142857142,
-      "chance_rate_note": "1/14: the decoder names one of the frozen codebook's 14 cells"
+      "chance_rate_note": "1/14: the decoder names one of the frozen codebook's 14 cells",
+      "window_dependence": "none: the primary endpoint is the ALS read-back's content, which the acquisition-plasticity window does not enter"
     },
     "secondary": [
       {
@@ -328,7 +330,8 @@
     "the checks I1-I12 run on every unit, and an invalidated unit is excluded from the claim AND counted as a failure",
     "the plan is read from this preregistration, and the gate and the executor must read the same one",
     "the execution requires an authorization record; the CLI refuses to run without one",
-    "nothing in this protocol countersigns D2, changes the M1 harness or changes the substrate's default"
+    "nothing in this protocol countersigns D2, changes the M1 harness or changes the substrate's default",
+    "the no-ALS arm measures the absence of an ALS and of any read-back consultation, plus the world answer (the location's canonical cell); it does not run a task policy, and the preregistration says so"
   ],
   "checks": [
     "I1_acquisition_observed",

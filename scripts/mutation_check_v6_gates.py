@@ -73,9 +73,15 @@ MUTANTS: List[Tuple[str, str, str, str]] = [
     ),
     (
         "a_colliding_seed_band_is_accepted",
-        "        if any(u <= limit for u in used):",
-        "        if False:",
+        '            if any(u <= int(rule["value"]) for u in used):',
+        "            if False:",
         "test_G5_fails_when_the_band_collides_with_another_protocol",
+    ),
+    (
+        "a_band_inside_an_excluded_RANGE_is_accepted",
+        "            if any(lo <= u <= hi for u in used):",
+        "            if False:",
+        "test_G5_fails_when_the_band_collides_with_the_m1_band_space",
     ),
     (
         "a_declared_instrument_is_accepted",

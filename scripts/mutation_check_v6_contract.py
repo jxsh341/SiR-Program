@@ -44,8 +44,12 @@ MUTANTS: List[Tuple[str, str, str, str]] = [
     ),
     (
         "i1_a_declared_readback_state_is_accepted",
-        '    if not rec.get("readback_observed_disabled"):',
-        "    if False:",
+        '    if not rec.get("readback_observed_disabled"):\n'
+        '        return _bad(check_id,\n'
+        '                    "the read-back was consulted during the acquisition "',
+        '    if False:\n'
+        '        return _bad(check_id,\n'
+        '                    "the read-back was consulted during the acquisition "',
         "test_I1_fails_when_the_read_back_is_declared_enabled",
     ),
     (

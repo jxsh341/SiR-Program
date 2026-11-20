@@ -88,6 +88,8 @@ PHASE_FIELDS: Dict[str, Tuple[str, ...]] = {
         "encode_step",
         "steps",
         "readback_observed_disabled",
+        "acquisition_expectation",
+        "als_present",
     ),
     "checkpoint": (
         "requested",
@@ -469,6 +471,30 @@ def check_acquisition_observed(artefacts: Mapping[str, Any]) -> CheckResult:
     if missing:
         return _bad(check_id, "the acquisition record is missing: "
                               + ", ".join(missing))
+    if _events(artefacts, phase="acquisition", api="read_back_state"):
+        return _bad(check_id,
+                    "the event log records a read-back consultation during "
+                    "the acquisition phase")
+    expectation = str(rec.get("acquisition_expectation") or "encode")
+    if expectation == "no_als":
+        # The arm is DESIGNED to have no ALS. Its precondition is that
+        # there was none and that nothing consulted a read-back -- the
+        # opposite of the encoding arms', and equally observable.
+        if rec.get("als_present"):
+            return _bad(check_id,
+                        "the no-ALS arm records an ALS: the arm did not test "
+                        "what it claims to test")
+        if int(rec.get("n_encode_events") or 0) != 0:
+            return _bad(check_id,
+                        "the no-ALS arm records an encode event")
+        if not rec.get("readback_observed_disabled"):
+            return _bad(check_id,
+                        "the no-ALS arm records a read-back consultation")
+        return _ok(check_id, "the no-ALS arm had no ALS and consulted no "
+                             "read-back")
+    if expectation != "encode":
+        return _bad(check_id,
+                    f"unknown acquisition expectation {expectation!r}")
     presents = _events(artefacts, phase="acquisition", api="present_cue")
     if not presents:
         return _bad(check_id,
@@ -483,10 +509,6 @@ def check_acquisition_observed(artefacts: Mapping[str, Any]) -> CheckResult:
         return _bad(check_id,
                     "the read-back was consulted during the acquisition "
                     "phase: the acquisition was not independent of it")
-    if _events(artefacts, phase="acquisition", api="read_back_state"):
-        return _bad(check_id,
-                    "the event log records a read-back consultation during "
-                    "the acquisition phase")
     if rec.get("encode_cell") is None:
         return _bad(check_id, "the acquisition record names no encoded cell")
     if not rec.get("cue_presented"):
@@ -613,6 +635,13 @@ def check_measurement_isolation(artefacts: Mapping[str, Any]) -> CheckResult:
     check_id = "I5_measurement_isolation"
     windows = artefacts.get("measurement_windows") or []
     if not windows:
+        acq = artefacts.get("phase_acquisition") or {}
+        if str(acq.get("acquisition_expectation") or "") == "no_als":
+            # The no-ALS arm has nothing to measure: there is no read-back
+            # and no state to isolate. That is a PENDING check, not a pass.
+            return _pending(check_id,
+                            "the no-ALS arm has no measurement window: there "
+                            "is no read-back to isolate")
         return _bad(check_id, "no measurement windows were recorded")
     for w in windows:
         before = w.get("before")
@@ -768,6 +797,8 @@ def _apply_rule(rule: Any, observed: Any, expected: Any) -> Optional[bool]:
         return observed is True
     if rule == "is_false":
         return observed is False
+    if rule == "is_none":
+        return observed is None
     return None
 
 

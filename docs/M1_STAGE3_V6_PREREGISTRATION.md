@@ -11,7 +11,7 @@ It is tracked in git (force-added past the `results/*` ignore rule, as the
 so that this tracked document binds it:
 
 ```
-sha256(results/m1_stage3_v6/preregistration.json) = 7156bb3b5c1c733af53ca6a69ae199a86eb0ddefbed4e2d5e44cf33222e75965
+sha256(results/m1_stage3_v6/preregistration.json) = efe89d2f98af407865bfe42ed46a88f8d0fc30bc5512154614e1cb129d524209
 ```
 
 The freeze manifest for this package does not exist yet; when it is
@@ -41,7 +41,7 @@ already demonstrated by the M1 grid.
 | **H1** | in the `intact` arm the read-back returns the **encoded** cell | the intact arm returns a different cell |
 | **H2** | in the `shuffled` arm the read-back returns the **installed donor's** cell | the shuffled arm returns the original cell, or a third cell |
 | **H3** | in the `blanked` arm the read-back returns **no content** | the blanked arm returns a cell |
-| **H4** | in the `no-als` arm the agent's answer comes from the **world** | the no-ALS arm's answer tracks the manipulated content |
+| **H4** | in the `no-als` arm there is **no ALS and no read-back consulted**, so the answer — the location's canonical cell, which is the **world's** — cannot depend on the ALS's content | the no-ALS arm's answer tracks the manipulated content |
 | **H0** | the read-back's answer is independent of the ALS's content | — |
 
 ## 3. The arms and their control roles
@@ -123,7 +123,7 @@ One plan, read by both the gate and the executor:
 | read-back delay | **6** | the frozen horizon the decoder was fitted at; the decode is out of distribution away from it |
 | interrupt point | **6** | defined, so the gate and the executor read the same plan |
 | decode threshold | **0.0** | the G3 selection's own threshold, unchanged |
-| `window_hops` | **2** | the configuration in which the M1 grid demonstrated learning (8/8). **This is V6's own preregistered parameter; it is not a countersignature of D2** |
+| `window_hops` | **2** | the configuration in which the M1 grid demonstrated learning (8/8). **This is V6's own preregistered parameter; it is not a countersignature of D2.** It is the acquisition-plasticity window of the substrate that *acquires* (the Icarus side), set on that substrate and read back from it; the **primary** endpoint — the ALS read-back's content — does not depend on it, and the secondary task-level endpoint does |
 | arm order | randomised within the band, and recorded | so substrate drift cannot align with an arm |
 
 ## 6. The endpoints

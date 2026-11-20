@@ -252,7 +252,8 @@ def _substrate_window(loop) -> Optional[int]:
 def build_real_loop(cue: str, seed_base: int,
                     als_cell: Optional[Sequence[int]] = None,
                     dose: int = 20, definition: str = "single",
-                    window_hops: int = WINDOW_LEG1) -> M1Loop:
+                    window_hops: int = WINDOW_LEG1,
+                    with_als: bool = True) -> M1Loop:
     """The real ALS + the real Icarus substrate for ONE configuration.
 
     The ALS uses its NATIVE cue addressing -- one cue prototype per location,
@@ -267,7 +268,11 @@ def build_real_loop(cue: str, seed_base: int,
     from src.m1.m1_als_native import build_native_als
     from src.m1.real_icarus import RealIcarusAssociativeMemory, characterized_drive_bodies
 
-    native = build_native_als()
+    # `with_als=False` builds the loop with NO ALS working memory at all:
+    # the control arm that must have no read-back to consult. The default
+    # (True) is the incumbent behaviour, so every committed M1 run is
+    # unaffected.
+    native = build_native_als() if with_als else None
     drive = characterized_drive_bodies()
     # The CANDIDATE DEFINITION is supplied through the adapter's existing
     # `cue_populations` hook. The M1 loop only fills a cue population when
@@ -280,7 +285,7 @@ def build_real_loop(cue: str, seed_base: int,
     am = RealIcarusAssociativeMemory(drive_body_ids=drive, n_trials=dose,
                                       seed_base=seed_base,
                                       cue_populations=cue_pops or None)
-    if als_cell is None:
+    if als_cell is None and native is not None:
         # The location's CANONICAL cell, so the ALS and the Icarus
         # association are two views of the SAME location.
         cell = lm.CANONICAL_CELLS.get(cue)
@@ -319,9 +324,11 @@ def build_real_loop(cue: str, seed_base: int,
 
     return M1Loop(
         native, am, run_id=f"m1-repeat-{cue}-s{seed_base}",
-        substrate_labels={"als": "real_als", "icarus": "real_icarus"},
+        substrate_labels=({"als": "real_als", "icarus": "real_icarus"}
+                          if native is not None else
+                          {"als": "none", "icarus": "real_icarus"}),
         als_factory=lambda: build_native_als(),
-        als_cell=list(als_cell),
+        als_cell=list(als_cell) if als_cell else None,
     )
 
 

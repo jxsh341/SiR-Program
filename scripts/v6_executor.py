@@ -256,8 +256,25 @@ class UnitResult:
                 "integrity": dict(self.integrity)}
 
 
+#: The arms the PREREGISTRATION names, and what each one manipulates.
+#: The v5.1 names are accepted as aliases, so the historical arm family
+#: still runs; but the preregistered names are the primary ones.
+PREREGISTERED_ARMS = {
+    "intact": "none",
+    "shuffled": "shuffled",
+    "blanked": "blanked",
+    "no-als": "none",
+}
+
+#: The arms that run with NO ALS at all -- there is no read-back to
+#: consult, which is the control the blanked arm alone cannot provide.
+NO_ALS_ARMS = ("no-als",)
+
+
 def _arm_manipulation(arm: str) -> str:
     """The manipulation an arm requests."""
+    if arm in PREREGISTERED_ARMS:
+        return PREREGISTERED_ARMS[arm]
     if arm in ("e2e-md", "e2e-md-no-perturbation", "e2e-md-stateless"):
         return "none"
     if arm == "e2e-md-als-blanked":
@@ -275,6 +292,7 @@ def execute_unit(cue: str, seed_base: int, arm: str, plan: V6Plan,
                  dose: int = 20, window_hops: int = WINDOW_LEG1,
                  donor_seed: Optional[int] = None,
                  donor_cell: Optional[Sequence[int]] = None,
+                 encoded_cell: Optional[Sequence[int]] = None,
                  package_members: Optional[Sequence[str]] = None,
                  ) -> UnitResult:
     """Run ONE V6 unit through the real substrate and record its artefacts.
@@ -308,43 +326,54 @@ def execute_unit(cue: str, seed_base: int, arm: str, plan: V6Plan,
     }
 
     # -- the real substrate ------------------------------------------------
-    loop = build_real_loop(cue, seed_base, dose=dose, window_hops=window_hops)
+    with_als = arm not in NO_ALS_ARMS
+    loop = build_real_loop(cue, seed_base,
+                           als_cell=list(encoded_cell) if encoded_cell else None,
+                           dose=dose, window_hops=window_hops,
+                           with_als=with_als)
     als = loop.wm
     recorder = PhaseRecorder(als)
-    recorder.instrument()
+    if als is not None:
+        recorder.instrument()
     als_cell = list(loop.als_cell) if loop.als_cell else None
-    delay = loop.als_readback_delay()
-    if als_cell is None:
-        raise PlanError(f"the location {cue!r} has no ALS cell")
-    if delay is None:
-        raise PlanError("the read-back delay is unknown: the read-back "
-                        "horizon cannot be honoured")
+    delay = loop.als_readback_delay() if als is not None else None
+    if with_als:
+        if als_cell is None:
+            raise PlanError(f"the location {cue!r} has no ALS cell")
+        if delay is None:
+            raise PlanError("the read-back delay is unknown: the read-back "
+                            "horizon cannot be honoured")
 
     # -- PHASE A: acquisition ---------------------------------------------
     recorder.set_phase("acquisition", 0)
-    encode_rec = loop.encode_cue(als_cell)
     budget = int(plan.acquisition_budget)
-    if budget > int(delay):
-        # The budget would push the substrate past the frozen horizon, and
-        # the read-back would then be taken out of distribution.
-        raise PlanError(
-            f"the acquisition budget ({budget}) exceeds the frozen read-back "
-            f"horizon ({delay}): the read-back would be taken past the "
-            "horizon G3 validated")
-    for _ in range(max(0, budget - 1)):
-        als.blank_step()
+    encode_rec: Dict[str, Any] = {}
+    if with_als:
+        encode_rec = loop.encode_cue(als_cell)
+        if budget > int(delay):
+            # The budget would push the substrate past the frozen horizon,
+            # and the read-back would then be taken out of distribution.
+            raise PlanError(
+                f"the acquisition budget ({budget}) exceeds the frozen "
+                f"read-back horizon ({delay}): the read-back would be taken "
+                "past the horizon G3 validated")
+        for _ in range(max(0, budget - 1)):
+            als.blank_step()
     presents = recorder.in_phase("acquisition", "present_cue")
     readbacks_in_acq = recorder.in_phase("acquisition", "read_back_state")
     artefacts["phase_acquisition"] = {
-        "reached_resource": bool(getattr(als, "has_encoded_cue", False)),
+        "reached_resource": (bool(getattr(als, "has_encoded_cue", False))
+                             if als is not None else False),
         "perceived_cell": None,
         "n_encode_events": len(presents),
-        "encode_cell": list(als_cell),
+        "encode_cell": list(als_cell) if als_cell else None,
         "encode_addressing": encode_rec.get("addressing"),
         "cue_presented": bool(presents),
         "encode_step": presents[0].get("step") if presents else None,
         "steps": budget,
         "readback_observed_disabled": not readbacks_in_acq,
+        "acquisition_expectation": "encode" if with_als else "no_als",
+        "als_present": als is not None,
     }
     artefacts["state_fingerprints"]["acquisition"] = fingerprint_sha(loop)
 
@@ -395,34 +424,47 @@ def execute_unit(cue: str, seed_base: int, arm: str, plan: V6Plan,
 
     # -- PHASE C: the test -------------------------------------------------
     recorder.set_phase("test", budget + 1)
-    w_before = fingerprint_sha(loop)
-    state = als.read_back_state()
-    decoded = als.decode_state(state) if state is not None else {}
-    w_after = fingerprint_sha(loop)
-    artefacts["measurement_windows"].append({
-        "name": "readback",
-        "before": w_before,
-        "after": w_after,
-        "explained": True,
-        "cause": "the read-back advances the substrate to the frozen horizon",
-    })
-    target_with = decoded.get("cell")
-    confidence = decoded.get("confidence")
+    target_with = None
+    confidence = None
+    blank_decoded: Dict[str, Any] = {}
+    if with_als:
+        w_before = fingerprint_sha(loop)
+        state = als.read_back_state()
+        decoded = als.decode_state(state) if state is not None else {}
+        w_after = fingerprint_sha(loop)
+        artefacts["measurement_windows"].append({
+            "name": "readback",
+            "before": w_before,
+            "after": w_after,
+            "explained": True,
+            "cause": ("the read-back advances the substrate to the frozen "
+                      "horizon"),
+        })
+        target_with = decoded.get("cell")
+        confidence = decoded.get("confidence")
 
-    # the WITHOUT-read-back answer: the substrate's own blank state, decoded
-    w2_before = fingerprint_sha(loop)
-    blank_probe = build_blank_donor(int(delay), int(seed_base) + 3)
-    _install_donor(als, blank_probe)
-    blank_state = als.read_back_state()
-    blank_decoded = als.decode_state(blank_state) if blank_state is not None else {}
-    w2_after = fingerprint_sha(loop)
-    artefacts["measurement_windows"].append({
-        "name": "blank_probe",
-        "before": w2_before,
-        "after": w2_after,
-        "explained": True,
-        "cause": "the blank probe installs the substrate's blank state",
-    })
+        # the WITHOUT-read-back answer: the substrate's own blank state,
+        # decoded
+        w2_before = fingerprint_sha(loop)
+        blank_probe = build_blank_donor(int(delay), int(seed_base) + 3)
+        _install_donor(als, blank_probe)
+        blank_state = als.read_back_state()
+        blank_decoded = (als.decode_state(blank_state)
+                         if blank_state is not None else {})
+        w2_after = fingerprint_sha(loop)
+        artefacts["measurement_windows"].append({
+            "name": "blank_probe",
+            "before": w2_before,
+            "after": w2_after,
+            "explained": True,
+            "cause": "the blank probe installs the substrate's blank state",
+        })
+    else:
+        # The no-ALS arm: there is no read-back to consult, so the answer
+        # can only be the WORLD's -- the canonical cell of the location.
+        from src.m1 import location_mapping as lm
+        canonical = lm.CANONICAL_CELLS.get(cue)
+        blank_decoded = {"cell": list(canonical) if canonical else None}
 
     artefacts["phase_test"] = {
         "readback_trace": recorder.in_phase("test", "read_back_state"),
@@ -432,7 +474,7 @@ def execute_unit(cue: str, seed_base: int, arm: str, plan: V6Plan,
         },
         "retrieved_cell": target_with,
         "confidence": confidence,
-        "delay": int(delay),
+        "delay": (int(delay) if delay is not None else None),
         "target_with_readback": target_with,
         "target_without_readback": blank_decoded.get("cell"),
         "state_hash_final": fingerprint_sha(loop),
@@ -440,10 +482,25 @@ def execute_unit(cue: str, seed_base: int, arm: str, plan: V6Plan,
     artefacts["state_fingerprints"]["test"] = artefacts["phase_test"]["state_hash_final"]
 
     # -- the verdicts ------------------------------------------------------
-    expected_cell = (list(donor_cell) if manipulation == "shuffled"
-                     else list(als_cell))
-    follows = (target_with is not None
-               and list(target_with) == list(expected_cell))
+    # The expected class is ARM-SPECIFIC: the intact arm must return the
+    # encoded cell, the shuffled arm the installed donor's, and the arms
+    # with no content in the ALS (blanked, and no-ALS) must return NONE.
+    if manipulation == "shuffled":
+        expected_cell = list(donor_cell)
+        rule = "equals"
+    elif with_als and manipulation == "none":
+        expected_cell = list(als_cell)
+        rule = "equals"
+    else:
+        # The canonical expected class for the arms with no content is a
+        # NAMED value, not an empty field: the check I8 exists to refuse an
+        # absent or ambiguous expected class, and "no content" is an
+        # expectation, not an absence.
+        expected_cell = "NO_CONTENT"
+        rule = "is_none"
+    follows = ((target_with is not None
+                and list(target_with) == list(expected_cell))
+               if rule == "equals" else (target_with is None))
     artefacts["expected_class"] = expected_cell
     artefacts["verdicts"] = [
         {"name": "acquisition_observed", "phase": "acquisition",
@@ -471,7 +528,7 @@ def execute_unit(cue: str, seed_base: int, arm: str, plan: V6Plan,
         {"verdict": "readback_follows_content",
          "endpoint": "phase_test.target_with_readback",
          "observed": target_with, "expected": expected_cell,
-         "rule": "equals",
+         "rule": rule,
          "source": "artefacts/phase_test"},
     ]
     if not artefacts["package_members"]:
@@ -480,10 +537,14 @@ def execute_unit(cue: str, seed_base: int, arm: str, plan: V6Plan,
         # file list instead gets the stricter test.
         artefacts["package_members"] = sorted(
             {str(d["source"]) for d in artefacts["verdict_derivations"]})
+    # The hand-off's identity: with an ALS, the checkpoint the decoder is
+    # bound to; with NO ALS there is no read-back under test, and both
+    # sides say so -- which is the truth, and the two sides still match.
+    handoff_id = _checkpoint_sha(als) or "NO_READ_BACK"
     artefacts["handoffs"] = [{
         "name": "g3_to_test",
-        "sender_id": _checkpoint_sha(als),
-        "receiver_id": _checkpoint_sha(als),
+        "sender_id": handoff_id,
+        "receiver_id": handoff_id,
     }]
     artefacts["gate_plan_sha256"] = plan.plan_sha256
     artefacts["denominators"] = {
@@ -500,6 +561,8 @@ def execute_unit(cue: str, seed_base: int, arm: str, plan: V6Plan,
     if manipulation in ("shuffled", "blanked"):
         # The donor guard applies ONLY to an arm that asked for a donor.
         guards["donor_identity_verified"] = bool(donor_rec["donor_verified"])
+    if not with_als:
+        guards["no_als_arm_had_no_als"] = als is None
     artefacts["scope_guards"] = guards
     artefacts["events"] = recorder.events
     artefacts["units"] = [{

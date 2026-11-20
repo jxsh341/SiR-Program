@@ -5,20 +5,25 @@ will not run a unit unless it is given an authorization record that says so,
 so "we have not run it yet" is a property of the code rather than a
 promise.
 
-WHAT IT DOES. It runs each arm of the family through the production
-executor, assembles the unit SET, and recomputes the integrity report over
-the set -- because the distinctness check (I3) is a set-level check: a
-single unit cannot satisfy it, and a single unit cannot fail it either.
+WHAT IT DOES. It runs the units the SEED MANIFEST lists -- not a
+constructed subset -- each with its own seed base, cue, encoded cell,
+donor cell and arm, and it randomises the arm order within each replicate
+(reproducibly, from the band) and records the order it used. It then
+assembles the unit SET and recomputes the integrity report over the set,
+because the distinctness check (I3) is a set-level check: a single unit
+cannot satisfy it, and a single unit cannot fail it either.
 
 Usage:
     python scripts/v6_execute.py --authorization <record.json> \
-        --plan <preregistration.json> --out-dir results/v6 [--arm ...]
+        --plan <preregistration.json> --seed-manifest <manifest.json> \
+        --out-dir results/m1_stage3_v6/execution
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import random
 import sys
 from pathlib import Path
 from typing import Any, Dict, List
@@ -30,9 +35,6 @@ if str(ROOT) not in sys.path:
 from src.m1.v6_contract import V6Plan, run_integrity_checks
 from scripts.v6_executor import execute_unit
 
-#: The arm family the distinctness check compares.
-ARM_FAMILY = ("e2e-md", "e2e-md-als-shuffled", "e2e-md-als-blanked")
-
 
 def _authorized(path: Path) -> Dict[str, Any]:
     """Read the authorization record, or refuse."""
@@ -43,7 +45,8 @@ def _authorized(path: Path) -> Dict[str, Any]:
     try:
         record = json.loads(path.read_text(encoding="utf-8"))
     except Exception as exc:
-        raise SystemExit(f"REFUSED: the authorization record is unreadable: {exc}")
+        raise SystemExit(
+            f"REFUSED: the authorization record is unreadable: {exc}")
     if not record.get("authorized"):
         raise SystemExit(
             "REFUSED: the authorization record does not authorize an "
@@ -51,56 +54,101 @@ def _authorized(path: Path) -> Dict[str, Any]:
     return record
 
 
+def _arm_order(units: List[Dict[str, Any]], band_start: int) -> List[Dict[str, Any]]:
+    """The units, with the arm order randomised WITHIN each replicate.
+
+    The order is seeded from the band, so it is reproducible and recorded:
+    a reader can re-derive the order from the seed manifest alone, and no
+    arm can be systematically first.
+    """
+    by_replicate: Dict[Any, List[Dict[str, Any]]] = {}
+    for u in units:
+        by_replicate.setdefault(u.get("replicate"), []).append(u)
+    out: List[Dict[str, Any]] = []
+    for replicate in sorted(by_replicate, key=lambda r: (r is None, r)):
+        group = list(by_replicate[replicate])
+        random.Random(f"{band_start}:{replicate}").shuffle(group)
+        out.extend(group)
+    return out
+
+
 def main(argv: List[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--authorization", required=True, type=Path)
     ap.add_argument("--plan", required=True, type=Path)
+    ap.add_argument("--seed-manifest", required=True, type=Path)
     ap.add_argument("--out-dir", required=True, type=Path)
-    ap.add_argument("--arm", action="append", default=None)
-    ap.add_argument("--seed-base", type=int, default=7_200_000)
-    ap.add_argument("--cue", default=None)
     args = ap.parse_args(argv)
 
     record = _authorized(args.authorization)
     plan = V6Plan.from_dict(json.loads(args.plan.read_text(encoding="utf-8")))
     plan.validate()
+    manifest = json.loads(args.seed_manifest.read_text(encoding="utf-8"))
+    units_spec = list(manifest.get("units") or [])
+    if not units_spec:
+        raise SystemExit("REFUSED: the seed manifest lists no units.")
+    band_start = int((manifest.get("seed_band") or {}).get("start") or 0)
+    plan_dict = plan.to_dict()
+    window_hops = int(plan_dict.get("window_hops")
+                      or (plan_dict.get("thresholds") or {}).get("window_hops")
+                      or 1)
+    cues = list(plan.cues) or ["L_A"]
 
-    from scripts.m1_repeatability import LOCATIONS
-    cue = args.cue or plan.cues[0]
-    arms = tuple(args.arm) if args.arm else ARM_FAMILY
-    donor_cell = None
-    try:
-        from src.m1 import location_mapping as lm
-        other = [c for c in lm.CANONICAL_CELLS.values()
-                 if list(c) != list(lm.CANONICAL_CELLS.get(cue) or [])]
-        donor_cell = list(other[0]) if other else None
-    except Exception:
-        donor_cell = None
-
-    units: List[Dict[str, Any]] = []
-    for arm in arms:
-        result = execute_unit(cue, args.seed_base, arm, plan,
-                               donor_cell=donor_cell if "shuffled" in arm else None)
-        units.append(result.artefacts)
-        print(f"   ran {arm}: "
-              f"{result.integrity['n_passed']}/{result.integrity['n_checks']} "
-              "checks passed")
+    ordered = _arm_order(units_spec, band_start)
+    records: List[Dict[str, Any]] = []
+    artefacts: List[Dict[str, Any]] = []
+    for i, unit in enumerate(ordered):
+        replicate = unit.get("replicate")
+        cue = unit.get("location") or cues[(int(replicate or 0)) % len(cues)]
+        arm = unit["arm"]
+        donor_cell = unit.get("donor_cell")
+        result = execute_unit(
+            cue, int(unit["seed_base"]), arm, plan,
+            window_hops=window_hops,
+            donor_cell=donor_cell if arm == "shuffled" else None,
+            encoded_cell=unit.get("encoded_cell"),
+        )
+        a = result.artefacts
+        a["manifest_unit"] = unit
+        a["run_order"] = i
+        artefacts.append(a)
+        records.append({"replicate": replicate, "arm": arm, "cue": cue,
+                        "seed_base": unit["seed_base"],
+                        "encoded_cell": unit.get("encoded_cell"),
+                        "donor_cell": donor_cell,
+                        "integrity": result.integrity,
+                        "state_sha256": a["state_fingerprints"].get("test")})
+        print(f"   ran {arm:<9} replicate {replicate} cell "
+              f"{unit.get('encoded_cell')} -> "
+              f"{a['phase_test'].get('target_with_readback')} "
+              f"({result.integrity['n_passed']}/{result.integrity['n_checks']} "
+              "checks passed)")
 
     # the SET: the distinctness check compares the arms with each other
-    unit_set = [{"arm": u["arm"], "state_sha256": u["state_fingerprints"]["test"]}
-                for u in units]
-    for u in units:
-        u["units"] = unit_set
-    report = run_integrity_checks(units[0]) if units else {"checks": []}
+    unit_set = [{"arm": a["arm"],
+                 "state_sha256": a["state_fingerprints"].get("test")}
+                for a in artefacts]
+    for a in artefacts:
+        a["units"] = unit_set
+    report = run_integrity_checks(artefacts[0]) if artefacts else {"checks": []}
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
     (args.out_dir / "units.json").write_text(
-        json.dumps({"authorization": record, "plan": plan.to_dict(),
-                    "units": units}, indent=2, default=str), encoding="utf-8")
+        json.dumps({"authorization": record, "plan": plan_dict,
+                    "window_hops": window_hops,
+                    "seed_manifest_sha256": _sha(args.seed_manifest),
+                    "arm_order": [u.get("arm") for u in ordered],
+                    "records": records, "units": artefacts},
+                   indent=2, default=str), encoding="utf-8")
     (args.out_dir / "integrity_report.json").write_text(
         json.dumps(report, indent=2, default=str), encoding="utf-8")
     print(f"   wrote {args.out_dir/'units.json'} and the integrity report")
     return 0 if report.get("all_passed") else 1
+
+
+def _sha(path: Path) -> str:
+    import hashlib
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
 if __name__ == "__main__":
