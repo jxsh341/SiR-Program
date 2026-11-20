@@ -38,26 +38,27 @@ and no such record exists.
 | | |
 |---|---|
 | manifest | `results/m1_stage3_v6/FROZEN_PROTOCOL_MANIFEST.json` |
-| manifest sha256 | `860cc1a03c509f116c53fdc9bed530105be61459f2667d6bdc8270a8bbee68e4` |
+| manifest sha256 | `4580d4a45480ad1f0413c04e1e265fb22f8080d9f61a14906551da4dc7ea3d64` |
 | pinned files | 42, by content hash |
 | substrate | `fly-cognition` at `5a82c8f37f4119c20365cad58fe0b1e37e805479`, four files pinned by content |
 | ALS checkpoint | sha256 `75942ba1f6805375034ce956639eb4e8c0a7ac93941f2664eac898eb2ed1f483` |
-| preregistration sha256 | `efe89d2f98af407865bfe42ed46a88f8d0fc30bc5512154614e1cb129d524209` |
-| git commit | `503c8ff` (the code) — the frozen artefacts are committed on top |
+| preregistration sha256 | `83f8d0c1be2154604051075841d51cc97c986422ddb3d4e5a49c64cb5d06b98e` |
+| git commit | `c8af5de` (the code) — the frozen artefacts are committed on top |
 | `execution_authorized` | **false** |
 
-**The package has been frozen THREE times, and the first two were deleted
-deliberately and visibly.** All three manifests stay on the record:
+**The package has been frozen FIVE times, and each of the first four was
+deleted deliberately and visibly.** All five manifests stay on the record:
 
 | freeze | manifest | why it was deleted |
 |---|---|---|
 | 1st | `be708227ba575ad053c2194a89f3b10fd9d04712ddbaacb9e8735f6ab1889d60` | the package could not execute its own preregistered experiment (seven gaps; commit `f193185`) |
 | 2nd | `bd5fc52924711f18d27630609ca91b59064669b0cde2b2c906d3dda0852fcfa2` | the package could not COMPLETE its own declared procedure: the analysis step was specified but implemented nowhere, and the validation report carried a stale mutation count (commit `8a07146`) |
-| 3rd | `860cc1a03c509f116c53fdc9bed530105be61459f2667d6bdc8270a8bbee68e4` | the analysis path existed but consumed a PENDING check as a failure, so on the real records it would have reported a null result for any experiment (finding F-D; commit `3767e1c`) |
-| **4th** | **`860cc1a03c509f116c53fdc9bed530105be61459f2667d6bdc8270a8bbee68e4`** | **the package under review** |
+| 3rd | `de7d6f14ad919ed9ae99b2959f3d1b0d0f0a90bb735da5b6ae04f08ddeede8db` | the analysis path existed but counted a PENDING check as a failure, so every unit would have been invalid (commit `6b806aa`) |
+| 4th | `860cc1a03c509f116c53fdc9bed530105be61459f2667d6bdc8270a8bbee68e4` | the FOCUSED INDEPENDENT ASSESSMENT found real defects in the analysis: an unresolved p-value placeholder, a silently defaulted decision view, a literal `m/8`, a duplicate replicate accepted in place of a missing one, an invalid-unit rule that ignored a check that did not run, and a mutation check that could count a vacuous kill (commit `c8af5de`) |
+| **5th** | **`4580d4a45480ad1f0413c04e1e265fb22f8080d9f61a14906551da4dc7ea3d64`** | **the package under review** |
 
-The reviewer's job is the FOURTH manifest. The first three are part of the
-record, not discarded attempts: **a package that was frozen three times,
+The reviewer's job is the FIFTH manifest. The first four are part of the
+record, not discarded attempts: **a package that was frozen four times,
 each time found unable to complete its own declared procedure, and
 re-frozen, is evidence that the freeze discipline works.**
 
@@ -122,8 +123,8 @@ python scripts/stage3_freeze_v6.py freeze-check
    and the two views (capability-level evaluability and end-to-end) are
    both reported.
 5. **The checks are enforced, not documented**: I1–I12 are mutation-proven
-   (20/20 for the contract, 15/15 for the gate suite, 22/22 for the
-   analysis, 10/10 for the M1 contract and 11/11 for the G2/G3 gate path,
+   (20/20 for the contract, 15/15 for the gate suite, 33/33 for the
+      analysis, 10/10 for the M1 contract and 11/11 for the G2/G3 gate path,
    each against a passing control), and the gate suite's own results pass
    the same uniform-result rule that refuses the frozen v5.1 G7's swapped
    fields.
@@ -236,7 +237,7 @@ do **not** turn it into a passed review. What D7 now needs is narrower:
 > **Does the analysis implementation do what the protocol says, and does
 > the evidence show that it actually works?**
 
-The subject is `src/m1/v6_analysis.py` (pinned by manifest `de7d6f14…`),
+The subject is `src/m1/v6_analysis.py` (pinned by manifest `4580d4a4…`),
 its test suite `tests/test_m1_v6_analysis.py`, its mutation check
 `scripts/mutation_check_v6_analysis.py`, the rule it reads from
 `results/m1_stage3_v6/preregistration.json`, and the records it consumes
@@ -266,7 +267,7 @@ from `scripts/v6_executor.py`.
 4. **Does the evidence show the implementation WORKS, rather than merely
    being present?** Run the mutation check
    (`python scripts/mutation_check_v6_analysis.py`) and read what it
-   proves: 22/22 mutants killed, each against a passing control. The
+   proves: 33/33 mutants killed, each against a passing control. The
    check writes a deterministic report, so re-running it rewrites the
    identical bytes — confirm afterwards that
    `python scripts/stage3_freeze_v6.py freeze-check` still reports

@@ -189,6 +189,40 @@ outside the protocol band and feeds its real artefacts to the analysis.
 **The mutant** `a_pending_check_is_counted_as_a_failure` is killed against
 a passing control: 23/23 now.
 
+
+### F-E … F-M — the focused assessment's findings — **ALL REMEDIATED**
+
+The focused independent assessment of the analysis implementation (the
+first panel to deliver verdicts) returned **READY WITH CONDITIONS** on
+both axes. Every finding it made is reproduced, fixed, pinned and
+mutation-proven. The panel's verdict is a conditional pass; the
+conditions are now discharged, and a re-assessment of the fixes is
+outstanding.
+
+| # | severity | the defect | the correction |
+|---|---|---|---|
+| F-E | MAJOR | the inconclusive branch shipped an **unresolved p-value placeholder** — the blanket `k/8` replacement destroyed the text the full-pattern replacement looked for, so the wording ended "exact one-sided p" while the branch's `must_say_with_it` requires the p-value | the full pattern is replaced FIRST, and **nothing unresolved may reach a conclusion**: a leftover `k/8`, `m/8`, `[lo, hi]` or an unnumbered p-value makes the analysis REFUSE |
+| F-F | MAJOR | a missing `decision_view` was silently **defaulted** to a code constant | it is refused, like the chance rate, the primary arm and the branch mapping |
+| F-G | MAJOR | a missing or unrecorded `control_arm` left the literal **`m/8`** in the permitted conclusion | it is refused, and the control must be among the recorded arms |
+| F-H | MAJOR | a **duplicate replicate** was accepted: a repeated cell could stand in for a missing one and turn 7 of 8 into an apparent 8 of 8 | a repeated replicate is refused, and so is an arm recording more units than the population. A MISSING replicate is still allowed — it lowers the rate, which is the protocol's rule |
+| F-I | MAJOR | the invalid-unit rule keyed only on `status == "FAIL"`, so a check that **did not run** (the producer's own "the check did not run" entry: `passed=False`, no status) was ignored, and a unit with **no check outcomes at all** was accepted as valid | such a unit is **unverified** — not a failure (F-D's distinction stands), but it leaves the claim, counts as a failure in the end-to-end view, and the report says why. A unit whose checks do not cover the protocol's I1–I12 is unverified for the same reason |
+| F-J | MINOR | a verdict of DEMONSTRATED whose own recorded derivation showed a **different observation** was counted as a success | such a unit is unverified |
+| F-K | MINOR | the endpoints' chance rate silently won over the decision rule's | a rule and an endpoint that disagree make the analysis REFUSE |
+| F-L | MINOR | an **empty denominator** was reported as "not demonstrated" | it is NOT_EVALUATED — an empty denominator is not a result |
+| F-M | MINOR | the mutation check treated pytest's exit code **5** (no tests collected) as a kill, so a mutant naming a test that does not exist would be a **vacuous kill** — the defect class F-C was found to have | only a genuine test failure (rc 1) kills a mutant, and a test asserts the guard itself |
+
+**The evidence.** The analysis's mutation check now runs **33/33 mutants,
+each against a passing control** — ten of them new, covering exactly the
+rules above. The suite carries the tests that kill them. Three survivors
+in the first run were **stale or mis-targeted mutation sites**, not
+unpinned rules, and all three are corrected.
+
+**The freeze moved, visibly.** The fourth manifest was deleted (commit
+`c8af5de` is the correction; the deletion is its own commit) and the
+package re-frozen: the fifth manifest is
+`4580d4a45480ad1f0413c04e1e265fb22f8080d9f61a14906551da4dc7ea3d64`,
+42 pinned files, `execution_authorized: false`.
+
 ## 5. What D7 still requires
 
 1. **A completed independent panel** on all three axes, plus the
@@ -202,14 +236,13 @@ a passing control: 23/23 now.
    is inside it. The correction pass also found and closed **F-C**.
 3. **What D7 now needs** is a **focused independent assessment of the new
    analysis implementation** — the mechanism that produces the verdict —
-   against the FOURTH manifest, answering the owner's four questions:
-   does it consume the actual unit records; does it implement both views,
-   invalid-unit handling and population denominators; does it enforce the
-   frozen decision rule and the permitted conclusions; does the evidence
-   show it actually works. It does **not** need the historical audits
-   reopened and it does **not** need the scientific question redesigned.
-   The scientific items in §4 remain open for scientific reasons, and
-   V6's scope is unchanged.
+   answering the owner's four questions. **That assessment has RETURNED:
+   two verdicts, both READY WITH CONDITIONS, with nine findings
+   (F-E … F-M), all of which are now closed and mutation-proven.** What
+   remains is a **re-assessment of those fixes** against the FIFTH
+   manifest — not a fresh assessment of the whole package, and not the
+   historical audits reopened. The scientific items in §4 remain open for
+   scientific reasons, and V6's scope is unchanged.
    **The focused assessment already answered its first question by
    running the package: it found F-D** (a pending check counted as a
    failure), which is remediated and re-frozen. The fourth manifest is
