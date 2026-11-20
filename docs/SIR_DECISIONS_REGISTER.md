@@ -244,6 +244,16 @@ draft exclusions treated band starts as band ends; the band is now
 10,500,000 and the exclusions state band ranges. And the seed script's
 import path broke when it ran from `scripts/`.
 
+**The re-freeze.** The first freeze was deleted deliberately and visibly,
+because the frozen package could not execute its own preregistered
+experiment: the preregistered arms did not exist in the executor, the CLI
+ignored the seed manifest's per-replicate cells and seed bases, the
+preregistered window was never passed, and the arm order was not
+randomised. The gaps were found by running the package against the
+preregistration — the review's first axis — not by reading it. The
+correction, the readiness tests that answer the axis mechanically, and the
+deletion are all in git, and the review packet records both manifests.
+
 **What the freeze does not do.** It does not authorize anything. The
 manifest carries `execution_authorized: false` and the note that this flag
 is never to be flipped: the authority lives in a separate external record
@@ -261,6 +271,6 @@ and refuses to rewrite it.
 | D4a | Ledger mutant 3 to be re-run against a faithful tree | **Closed** — CAUGHT on a faithful tree (control 115/115) |
 | D4b | Provenance reconciliation | **Closed** — `7759fcd`, `26ef06b`; freeze intact, safeguards PASS |
 | D5 | The V6 **scientific** specification: the hypotheses, the arms and controls, the acquisition and manipulation conditions, the outcome measures and thresholds, the statistical decision criteria, and the conclusion mapping | **SETTLED (2026-11-20)** — the four forks answered; the preregistration is written and the gate suite passes 8/8 |
-| D6 | The V6 **freeze** — making the exact scientific package immutable | **DONE (2026-11-20)** — 30 files pinned by content hash, the substrate's 4 files and the ALS checkpoint pinned, 10/10 preconditions passed, `execution_authorized: false` |
+| D6 | The V6 **freeze** — making the exact scientific package immutable | **DONE, then RE-FROZEN (2026-11-20)** — the first freeze was deleted deliberately and visibly (commit `f193185`) because the package could not execute its own preregistered experiment; the corrected package is frozen (manifest sha256 `bd5fc529…`), 10/10 preconditions passed, `execution_authorized: false` |
 | D7 | The V6 **independent read-only review** of the frozen package | **OPEN** — the owner's next decision; the package is frozen and waiting |
 | D8 | The V6 **execution authorization** | **OPEN — NOT GRANTED** — a separate decision, taken only after D7; the execution CLI refuses to run without the external record |
