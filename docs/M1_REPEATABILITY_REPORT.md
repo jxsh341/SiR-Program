@@ -746,24 +746,16 @@ stability guard. The window-1 controls reproduce the committed L1 numbers
 (L_C 5--21 Hz, L_D 27--41 Hz, learning PARTIALLY DEMONSTRATED in every cell),
 which is what makes the window-2 contrast attributable to the window.
 
-| Cell | window | dose | readout (Hz) | learning | capabilities |
-|---|---:|---:|---:|---|---|
-| L_D/w2/dose40/seed0 | None | None | — | rejected by stability guard | 0/6 |
-| L_D/w2/dose40/seed1 | None | None | — | rejected by stability guard | 0/6 |
-| L_C/w1/dose20/seed0 | 1 | 20 | 6.0 | PARTIALLY DEMONSTRATED | 5/6 |
-| L_C/w1/dose20/seed1 | 1 | 20 | 5.0 | PARTIALLY DEMONSTRATED | 5/6 |
-| L_C/w1/dose40/seed0 | 1 | 40 | 21.0 | PARTIALLY DEMONSTRATED | 5/6 |
-| L_C/w1/dose40/seed1 | 1 | 40 | 21.0 | PARTIALLY DEMONSTRATED | 5/6 |
-| L_D/w1/dose20/seed0 | 1 | 20 | 27.0 | PARTIALLY DEMONSTRATED | 5/6 |
-| L_D/w1/dose20/seed1 | 1 | 20 | 40.0 | PARTIALLY DEMONSTRATED | 5/6 |
-| L_D/w1/dose40/seed0 | 1 | 40 | 35.0 | PARTIALLY DEMONSTRATED | 5/6 |
-| L_D/w1/dose40/seed1 | 1 | 40 | 41.0 | PARTIALLY DEMONSTRATED | 5/6 |
-| L_C/w2/dose20/seed0 | 2 | 20 | 99.0 | DEMONSTRATED | 6/6 |
-| L_C/w2/dose20/seed1 | 2 | 20 | 98.0 | DEMONSTRATED | 6/6 |
-| L_C/w2/dose40/seed0 | 2 | 40 | 119.0 | DEMONSTRATED | 6/6 |
-| L_C/w2/dose40/seed1 | 2 | 40 | 119.0 | DEMONSTRATED | 6/6 |
-| L_D/w2/dose20/seed0 | 2 | 20 | 130.0 | DEMONSTRATED | 6/6 |
-| L_D/w2/dose20/seed1 | 2 | 20 | 131.0 | DEMONSTRATED | 6/6 |
+| Location | window | dose | readout (Hz), 2 seeds | learning | Wilson 95% | wrong-cue readouts (Hz) |
+|---|---:|---:|---|---|---|---|
+| L_C | 1 | 20 | 6, 5 | 0/2 | [0.000, 0.658] | L_A 0, L_B 0, L_D 0 |
+| L_C | 1 | 40 | 21, 21 | 0/2 | [0.000, 0.658] | L_A 0, L_B 0, L_D 0 |
+| L_C | 2 | 20 | 99, 98 | 2/2 | [0.342, 1.000] | L_A 0, L_B 0, L_D 0 |
+| L_C | 2 | 40 | 119, 119 | 2/2 | [0.342, 1.000] | L_A 0, L_B 0, L_D 0 |
+| L_D | 1 | 20 | 27, 40 | 0/2 | [0.000, 0.658] | L_A 0, L_B 0, L_C 0 |
+| L_D | 1 | 40 | 35, 41 | 0/2 | [0.000, 0.658] | L_A 0, L_B 0, L_C 0 |
+| L_D | 2 | 20 | 130, 131 | 2/2 | [0.342, 1.000] | L_A 0, L_B 0, L_C 0 |
+| L_D | 2 | 40 | rejected | 2/2 | [0.342, 1.000] | not reached |
 
 **L_D is demonstrated through the actual unified M1 loop.** At
 `L_D/w2/dose20` both seeds give **6/6 capabilities, 130--131 Hz, learning
@@ -771,15 +763,181 @@ DEMONSTRATED** -- versus 27--40 Hz and 5/6 on the window-1 control at the
 same dose. The remaining engineering task from §7 ("demonstrate L_D through
 the actual unified loop") is closed.
 
-**L_D/w2/dose40 is outside the guarded stable regime, and that is recorded
-as such.** Both seeds were rejected by the frozen stability guard
-(`max_spikes_per_trial` 151030 / 152400 > 150000, `fly/plasticity.py`). The
-arm at dose 40 on L_D creates enough leg-2 drive that a trial exceeds the
-spike budget. This is not a pass and is not counted as one: dose 20 is the
-demonstrated operating point for L_D under window 2.
+**L_D/w2/dose40 is outside the guarded stable regime -- and the failure is
+precise about WHICH capability it cost.** Both seeds were rejected by the
+frozen stability guard (`max_spikes_per_trial` 151030 / 152400 > 150000,
+`fly/plasticity.py`), but the verdicts each run reached before the rejection
+are kept rather than discarded with the run, and they change the reading:
+
+* the **learning acquisition SUCCEEDED** in both seeds (learning
+  DEMONSTRATED, and the other four capabilities held);
+* the guard fired on the **first trial of the SECOND acquisition** -- the
+  coordination verifier's -- on a substrate whose weights the first
+  acquisition had already potentiated. A per-trial spike budget is exceeded
+  by the arm's own strengthened drive, not by the number of trials.
+
+So dose 40 under window 2 on L_D is a configuration whose **coordination**
+capability is lost to the stability budget. The run is not a pass and not
+counted as one: **it stays in the denominator**, as a failure of that
+configuration, because a run that raises on a LIMIT is a failure of the
+configuration and not a missing observation. The demonstrated operating
+point for L_D under window 2 remains dose 20, where all six capabilities
+hold.
 
 **L_C is clean across the whole grid**: window 2 gives 98--119 Hz and 6/6 in
 all four arm cells.
+
+### 8.6 What the rates mean, stated properly
+
+The intervals in the table are the harness's own Wilson score intervals
+(`scripts/m1_repeatability.py::aggregate`), not a normal approximation --
+with counts this small the normal approximation misbehaves at the boundary,
+which is exactly where a repeatability claim lives. The implementation was
+checked against the textbook formula at ten points including both
+boundaries (0/n and n/n) and agrees exactly.
+
+| Capability | Window 1 (control, 8 cells) | Window 2 (arm, 8 cells) |
+|---|---|---|
+| continuity_and_recovery | 8/8 [0.676, 1.000] | 8/8 [0.676, 1.000] |
+| coordination | 8/8 [0.676, 1.000] | 6/8 [0.409, 0.929] |
+| goal_directed_planning | 8/8 [0.676, 1.000] | 8/8 [0.676, 1.000] |
+| learning_and_adaptation | 0/8 [0.000, 0.324] | 8/8 [0.676, 1.000] |
+| memory_across_tasks | 8/8 [0.676, 1.000] | 8/8 [0.676, 1.000] |
+| multi_step_reasoning | 8/8 [0.676, 1.000] | 8/8 [0.676, 1.000] |
+
+`2/2` means **no failure observed in these two runs** -- it does not mean
+"reliable". The lower bound of a Wilson interval on 2/2 is
+**0.342**: the data are consistent with a true success rate as low as a
+third. No claim beyond "no failure observed in this grid" is supported by
+this evidence, and none is made.
+
+**The pooled figure is over heterogeneous configurations and is labelled as
+such.** The two locations are different characterized mappings with
+different cue populations and different connectivity; they are not
+interchangeable samples from a common population. The per-location rows
+are what describe any one mapping:
+
+```
+WINDOW 1 (control)
+   L_C: readout 5.0-21.0 Hz
+   L_D: readout 27.0-41.0 Hz
+WINDOW 2 (arm)
+   L_C: readout 98.0-119.0 Hz
+   L_D: readout 130.0-131.0 Hz
+```
+
+### 8.7 Cue specificity -- the arm's effect is not a general activation
+
+The Icarus retrieval threshold (41.5 Hz) sits BELOW the measured innate
+response of an unrelated cue, so a readout above the threshold is not by
+itself evidence of a retrieved association. What separates them is the
+REGISTERED association, and that is only meaningful if the other cues are
+actually measured.
+
+The frozen `_wrong_cue_controls` measurement (inside `verify_coordination`,
+which is why it appears in the coordination evidence) drives every OTHER
+location cue through the same read-only probe path after the acquisition.
+**In every arm cell the other cues read 0.0 Hz** -- see the table's last
+column -- while the acquired cue reads 98--131 Hz. The window-2 retrieval
+is therefore specific to the acquired cue: the arm's new leg-2 drive did
+not raise the whole drive pathway.
+
+This control was already in the frozen machinery and in the committed
+artefacts; it needed no new run to answer the question.
+
+### 8.8 The MECHANISM, measured on the M1 path
+
+The readout is correlational: it says the cue's response grew, not WHY. The
+mechanism claim is that the registered arm works by making **pre-existing
+but previously unreachable** leg-2 synapses into the readout eligible for
+potentiation. Until now that claim had been measured at SUBSTRATE level
+(§7), not through the M1 path, so it was carried by inference.
+
+It is now measured on the production path. The harness instruments
+`substrate.acquire()` -- the single funnel every acquisition goes through,
+whether the adapter's raw cue API or its location API calls it -- snapshots
+the matrix before the acquisition and measures the difference afterwards.
+The cue's 1-hop target set and the readout body (MN9_L, 10331) come from
+the SUBSTRATE, not from a restatement in the harness, and the window is
+read back from the substrate.
+
+| Cell | window | acquisition | edges changed | leg-1 edges into readout | **leg-2 edges into readout** | sum abs delta on them | pre-existing? | inhibitory among them |
+|---|---:|---|---:|---:|---:|---:|---|---:|
+| L_C/w1/dose20/seed0 | 1 | learning | 8 | 0 | 0 | 0.0 | n/a | 0 |
+| L_C/w2/dose20/seed0 | 2 | learning | 935 | 0 | 2 | 38.7 | all pre-existing | 1 |
+| L_C/w2/dose20/seed1 | 2 | learning | 935 | 0 | 2 | 38.8 | all pre-existing | 1 |
+| L_C/w2/dose20/seed1 | 2 | coordination (on the RESTORED substrate) | 701 | 0 | 1 | 47.9 | all pre-existing | 0 |
+| L_D/w1/dose20/seed0 | 1 | learning | 37 | 0 | 0 | 0.0 | n/a | 0 |
+| L_D/w1/dose20/seed0 | 1 | coordination (on the RESTORED substrate) | 36 | 0 | 0 | 0.0 | n/a | 0 |
+| L_D/w2/dose20/seed0 | 2 | learning | 6252 | 0 | 5 | 181.5 | all pre-existing | 1 |
+| L_D/w2/dose20/seed1 | 2 | learning | 6347 | 0 | 5 | 178.9 | all pre-existing | 1 |
+| L_D/w2/dose20/seed1 | 2 | coordination (on the RESTORED substrate) | 5752 | 0 | 4 | 535.8 | all pre-existing | 0 |
+
+**The window-1 control has ZERO leg-2 edges into the readout; the arm's
+LEARNING acquisition has 2 (L_C) and 5 (L_D).** That is the mechanism,
+measured on the path the experiment runs.
+
+The second acquisition in a run is the coordination verifier's, and it runs
+on the substrate RESTORED from the continuity checkpoint -- so its baseline
+is the post-learning state rather than the snapshot's. It therefore shows
+fewer leg-2 edges into the readout (1 for L_C, 4 for L_D), because the
+arm's leg-2 edges were already strengthened by the learning acquisition.
+
+**Every one of those leg-2 edges PRE-EXISTED** (non-zero baseline weight).
+So the claim that survives the plasticity rule's structural-edge gate is
+precise: the arm does not create connections -- it makes
+pre-existing, previously unreachable synapses eligible for potentiation.
+
+**One of the arm's learning-acquisition edges in each cell was INHIBITORY
+and was driven to exactly zero** -- the arm's effect on the readout includes
+relieving inhibition on that pathway, not only strengthening excitation.
+(The coordination acquisition then finds that inhibitory edge already at
+zero, which is why it reports none.) The edge detail:
+
+   L_C/w2/dose20/seed0 [learning]: body 10313 -> readout (10331): baseline -3.000 -> post +0.000 (delta +3.000)  [INHIBITORY -> neutralised]
+   L_C/w2/dose20/seed0 [learning]: body 10673 -> readout (10331): baseline +92.000 -> post +127.703 (delta +35.703)
+   L_C/w2/dose20/seed1 [learning]: body 10313 -> readout (10331): baseline -3.000 -> post +0.000 (delta +3.000)  [INHIBITORY -> neutralised]
+   L_C/w2/dose20/seed1 [learning]: body 10673 -> readout (10331): baseline +92.000 -> post +127.815 (delta +35.815)
+   L_C/w2/dose20/seed1 [coordination (on the RESTORED substrate)]: body 10673 -> readout (10331): baseline +127.815 -> post +175.699 (delta +47.884)
+   L_D/w2/dose20/seed0 [learning]: body 10557 -> readout (10331): baseline +2.000 -> post +46.883 (delta +44.883)
+   L_D/w2/dose20/seed0 [learning]: body 10703 -> readout (10331): baseline +7.000 -> post +51.883 (delta +44.883)
+   L_D/w2/dose20/seed0 [learning]: body 12230 -> readout (10331): baseline +5.000 -> post +49.883 (delta +44.883)
+   L_D/w2/dose20/seed0 [learning]: body 12808 -> readout (10331): baseline +5.000 -> post +49.883 (delta +44.883)
+   L_D/w2/dose20/seed0 [learning]: body 524610 -> readout (10331): baseline -2.000 -> post +0.000 (delta +2.000)  [INHIBITORY -> neutralised]
+   L_D/w2/dose20/seed1 [learning]: body 10557 -> readout (10331): baseline +2.000 -> post +46.226 (delta +44.226)
+   L_D/w2/dose20/seed1 [learning]: body 10703 -> readout (10331): baseline +7.000 -> post +51.227 (delta +44.227)
+   L_D/w2/dose20/seed1 [learning]: body 12230 -> readout (10331): baseline +5.000 -> post +49.226 (delta +44.226)
+   L_D/w2/dose20/seed1 [learning]: body 12808 -> readout (10331): baseline +5.000 -> post +49.226 (delta +44.226)
+   L_D/w2/dose20/seed1 [learning]: body 524610 -> readout (10331): baseline -2.000 -> post +0.000 (delta +2.000)  [INHIBITORY -> neutralised]
+   L_D/w2/dose20/seed1 [coordination (on the RESTORED substrate)]: body 10557 -> readout (10331): baseline +46.226 -> post +180.173 (delta +133.947)
+   L_D/w2/dose20/seed1 [coordination (on the RESTORED substrate)]: body 10703 -> readout (10331): baseline +51.227 -> post +185.173 (delta +133.947)
+   L_D/w2/dose20/seed1 [coordination (on the RESTORED substrate)]: body 12230 -> readout (10331): baseline +49.226 -> post +183.173 (delta +133.947)
+   L_D/w2/dose20/seed1 [coordination (on the RESTORED substrate)]: body 12808 -> readout (10331): baseline +49.226 -> post +183.173 (delta +133.947)
+
+### 8.9 The re-run cells reproduce the committed evidence exactly
+
+The instrumented harness was run over a subset of the grid's cells as a
+reproduction check. The instrumented cells are **identical** to the
+committed evidence in both the readout and the substrate's own footprint
+hash (the hash of the changed-edge set), so the instrumentation changed
+nothing about the measurement:
+
+| Cell | committed readout | re-run readout | footprint | verdict |
+|---|---:|---:|---|---|
+| L_C/w1/dose20/seed0 | 6.0 | 6.0 | same | IDENTICAL |
+| L_C/w2/dose20/seed0 | 99.0 | 99.0 | same | IDENTICAL |
+| L_C/w2/dose20/seed1 | 98.0 | 98.0 | same | IDENTICAL |
+| L_D/w1/dose20/seed0 | 27.0 | 27.0 | same | IDENTICAL |
+| L_D/w2/dose20/seed0 | 130.0 | 130.0 | same | IDENTICAL |
+| L_D/w2/dose20/seed1 | 131.0 | 131.0 | same | IDENTICAL |
+
+### 8.10 The guard rejection, diagnosed
+
+The two rejected cells now carry the substrate's own record of the
+rejection rather than an error string alone:
+
+   **L_D/w2/dose40/seed0**: the guard fired on trial 1 of the SECOND acquisition (stability guard fired: max_spikes_per_trial exceeded: 151030 > 150000, budget 150000). Verdicts reached before the rejection and KEPT: continuity_and_recovery, goal_directed_planning, learning_and_adaptation, memory_across_tasks, multi_step_reasoning. At the moment of the rejection the substrate had changed 5044 edges, of which 4 were leg-2 edges into the readout (sum abs delta 101.9).
+   **L_D/w2/dose40/seed1**: the guard fired on trial 1 of the SECOND acquisition (stability guard fired: max_spikes_per_trial exceeded: 152400 > 150000, budget 150000). Verdicts reached before the rejection and KEPT: continuity_and_recovery, goal_directed_planning, learning_and_adaptation, memory_across_tasks, multi_step_reasoning. At the moment of the rejection the substrate had changed 5063 edges, of which 4 were leg-2 edges into the readout (sum abs delta 101.4).
 
 ## The next measurement (superseded by the result above)
 
