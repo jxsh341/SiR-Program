@@ -244,7 +244,12 @@
         "definition": "the installed content survived the checkpoint and restore"
       }
     ],
-    "secondary_treatment": "descriptive only, with their intervals reported. They are not the claim and are not corrected for multiplicity."
+    "secondary_treatment": "descriptive only, with their intervals reported. They are not the claim and are not corrected for multiplicity.",
+    "analysis": {
+      "implementation": "src/m1/v6_analysis.py \u2014 the executable mechanism that applies this rule to the unit records; it is part of the frozen package",
+      "inputs": "the executor's per-unit artefact records (one per unit, each carrying the canonical `expected_class`, the recorded verdicts and their derivations, and the unit's check outcomes)",
+      "must_not": "derive an endpoint from a status flag; recompute the expected class under a second name; pool units run under different plans; or report a verdict the frozen rule does not select"
+    }
   },
   "thresholds": {
     "decode_acceptance": "the G3 selection's own threshold, 0.0, unchanged",
@@ -273,7 +278,7 @@
       "also": "the count, the interval and the p-value are all reported; where p < 0.05 the result is described as suggestive but below the protocol's own 6-of-8 convention"
     },
     "verified_numbers": {
-      "p_at_8_of_8": 6.77604e-10,
+      "p_at_8_of_8": 6.77603615459e-10,
       "p_at_6_of_8": 3.27757e-06,
       "p_at_5_of_8": 8.66445e-05,
       "p_at_4_of_8": 0.00144136,
@@ -286,10 +291,22 @@
       "wilson_3_of_8": [
         0.137,
         0.694
-      ]
+      ],
+      "p_at_8_of_8_note": "The exact value, (1/14)^8 = 6.77603615459e-10. The first draft recorded it to six significant figures (6.77604e-10), which was correct; the correction pass that added the analysis path recorded it at full precision, because the analysis computes it exactly. No threshold changed and no decision changes."
     },
     "count_threshold_rationale": "A p-value at 3/8 is already 0.0155, which would call a marginal result significant, and the p-value is sensitive to the chance rate's exact value (1/14 versus 1/13 moves it materially at low counts) while the count is not. The 6-of-8 threshold is the v5.1 protocol's own convention, carried forward rather than invented. Both conditions are required for 'demonstrated', so neither can be satisfied by an artefact of the other.",
-    "invalid_unit_rule": "an invalidated unit leaves the denominator and counts as a failure"
+    "invalid_unit_rule": "an invalidated unit leaves the denominator and counts as a failure",
+    "primary_arm": "shuffled",
+    "control_arm": "intact",
+    "decision_view": "end_to_end",
+    "branches": {
+      "demonstrated": "positive",
+      "not_demonstrated": "negative",
+      "inconclusive": "inconclusive"
+    },
+    "primary_arm_note": "The content-following question: does the read-back return the INSTALLED DONOR's cell? The conclusions' positive branch already names this arm and the intact arm as its control; this field makes the choice mechanical rather than inferred.",
+    "control_arm_note": "The control: the read-back must return the ENCODED cell there. Its count is the m/8 the conclusions' wording reports.",
+    "decision_view_note": "The view whose denominator is the protocol's POPULATION, so a missing or invalidated unit lowers the rate instead of vanishing from it. The capability-level view is reported alongside, and any disagreement between the two is reported."
   },
   "conclusions": {
     "positive": {

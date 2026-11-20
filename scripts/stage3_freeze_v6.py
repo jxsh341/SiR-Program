@@ -81,6 +81,22 @@ PACKAGE_FILES = [
     "tests/test_m1_v6_contract.py",
     "tests/test_m1_v6_gates.py",
     "tests/test_m1_g2g3_gate.py",
+    # -- the analysis path: the executable mechanism that applies the
+    #    frozen decision rule (F-B), and the checks that pin it.
+    "src/m1/v6_analysis.py",
+    "tests/test_m1_v6_analysis.py",
+    "scripts/mutation_check_v6_analysis.py",
+    "scripts/mutation_check_v6_contract.py",
+    "scripts/mutation_check_v6_gates.py",
+    "scripts/mutation_check_verifier_contract.py",
+    "scripts/mutation_check_g2g3_gate.py",
+    # -- the machine-generated mutation reports: the counts the validation
+    #    report records are READ from these, never typed by hand (F-A).
+    "results/m1_stage3_v6/mutation_v6_analysis.json",
+    "results/m1_stage3_v6/mutation_v6_contract.json",
+    "results/m1_stage3_v6/mutation_v6_gates.json",
+    "results/m1_stage3_v6/mutation_m1_contract.json",
+    "results/m1_stage3_v6/mutation_g2g3_gate_path.json",
 ]
 
 #: The substrate repository's files -- the other half of the execution.
@@ -90,6 +106,79 @@ SUBSTRATE_FILES = [
     "fly/plasticity.py",
     "fly/training.py",
 ]
+
+
+#: The mutation checks whose REPORTS the validation report is built from.
+#: The counts are never typed by hand: each check writes a DETERMINISTIC
+#: report, and the freeze verifies that the report was produced by
+#: exactly the pinned script, module and test file. This is F-A's fix --
+#: the stale hand-typed count cannot recur, because there is no hand-typed
+#: count left to go stale.
+MUTATION_CHECKS = [
+    ("m1_contract", "scripts/mutation_check_verifier_contract.py",
+     "src/m1/verifier_contract.py", "tests/test_m1_verifier_contract.py",
+     "results/m1_stage3_v6/mutation_m1_contract.json"),
+    ("v6_contract", "scripts/mutation_check_v6_contract.py",
+     "src/m1/v6_contract.py", "tests/test_m1_v6_contract.py",
+     "results/m1_stage3_v6/mutation_v6_contract.json"),
+    ("g2g3_gate_path", "scripts/mutation_check_g2g3_gate.py",
+     "src/m1/g2g3_gate.py", "tests/test_m1_g2g3_gate.py",
+     "results/m1_stage3_v6/mutation_g2g3_gate_path.json"),
+    ("v6_gate_suite", "scripts/mutation_check_v6_gates.py",
+     "src/m1/v6_gates.py", "tests/test_m1_v6_gates.py",
+     "results/m1_stage3_v6/mutation_v6_gates.json"),
+    ("v6_analysis", "scripts/mutation_check_v6_analysis.py",
+     "src/m1/v6_analysis.py", "tests/test_m1_v6_analysis.py",
+     "results/m1_stage3_v6/mutation_v6_analysis.json"),
+]
+
+
+def mutation_verification() -> Dict[str, str]:
+    """Read each mutation check's report, and verify it against the code.
+
+    The report must have been produced by exactly the pinned script, module
+    and test file; it must cover every mutant the script defines; and it
+    must say that every mutant was killed against a passing control.
+    Anything else is a REFUSAL -- the freeze does not record a count it
+    cannot verify.
+    """
+    import importlib.util
+    out: Dict[str, str] = {}
+    for key, script, module, tests, report in MUTATION_CHECKS:
+        rp = ROOT / report
+        if not rp.exists():
+            raise RuntimeError(
+                f"the mutation report for {key} is missing: {report}")
+        data = json.loads(rp.read_text(encoding="utf-8"))
+        for field, rel in (("script_sha256", script),
+                           ("module_sha256", module),
+                           ("tests_sha256", tests)):
+            want = sha256_file(ROOT / rel)
+            got = data.get(field)
+            if got != want:
+                raise RuntimeError(
+                    f"the mutation report for {key} is STALE: its {field} is "
+                    f"{got} but {rel} now hashes to {want}. Re-run the check.")
+        spec = importlib.util.spec_from_file_location(
+            f"_mutcheck_{key}", ROOT / script)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        n_defined = len(getattr(mod, "MUTANTS", []))
+        if int(data.get("n_mutants", -1)) != n_defined:
+            raise RuntimeError(
+                f"the mutation report for {key} covers "
+                f"{data.get('n_mutants')} mutants but the script defines "
+                f"{n_defined}: re-run the check")
+        if not data.get("all_killed") or \
+                int(data.get("n_killed", -1)) != n_defined:
+            raise RuntimeError(
+                f"the mutation check for {key} did not kill every mutant")
+        if int(data.get("n_controls_passed", -1)) != n_defined:
+            raise RuntimeError(
+                f"the mutation check for {key} did not pass every control")
+        out[key] = (f"{data['n_killed']}/{data['n_mutants']} mutants killed, "
+                    f"each against a passing control")
+    return out
 
 
 def sha256_file(p: Path) -> str:
@@ -553,12 +642,15 @@ def freeze() -> int:
         ],
         "gate_results": gate_report,
         "frozen_readback": prereg.get("frozen_readback"),
-        "integrity_verification": {
-            "m1_contract": "10/10 mutants killed",
-            "v6_contract": "20/20 mutants killed, each against a passing control",
-            "g2g3_gate_path": "11/11 mutants killed, each against a passing control",
-            "v6_gate_suite": "14/14 mutants killed, each against a passing control",
-        },
+        "integrity_verification": mutation_verification(),
+        "integrity_verification_note": (
+            "These counts are READ from each mutation check's own "
+            "deterministic report, and the freeze verifies that the report "
+            "was produced by exactly the pinned script, module and test "
+            "file, covers every mutant the script defines, and killed every "
+            "one of them against a passing control. No count here is typed "
+            "by hand: the first draft of this package typed them, and one "
+            "of them went stale (finding F-A)."),
         "authorization_boundary": (
             "This package carries execution_authorized=false. Execution "
             "requires a SEPARATE external authorization record bound to "

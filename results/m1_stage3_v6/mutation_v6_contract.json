@@ -1,0 +1,132 @@
+{
+  "check": "scripts/mutation_check_v6_contract.py",
+  "script_sha256": "2a8d0760e52dc34569790fe4e786fa4d773fb5ff9ee561b6be52827bae7c38a5",
+  "module_sha256": "5513c752dad3f085556fa888c035535e46014802216da26cc80e49d61d5f935d",
+  "tests_sha256": "dd6f1c48617459ed5072d80a247e7f0184b920549db988e194ab113d37747c03",
+  "n_mutants": 20,
+  "n_killed": 20,
+  "n_controls_passed": 20,
+  "all_killed": true,
+  "mutants": [
+    {
+      "mutant": "i1_the_event_log_is_not_cross_checked",
+      "test": "test_I1_fails_when_the_record_contradicts_the_event_log",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "i1_a_declared_readback_state_is_accepted",
+      "test": "test_I1_fails_when_the_read_back_is_declared_enabled",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "i2_requested_is_not_compared_with_applied",
+      "test": "test_I2_fails_when_a_requested_manipulation_was_not_applied",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "i2_an_unchanged_shuffled_state_is_accepted",
+      "test": "test_I2_fails_when_the_shuffled_state_is_unchanged",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "i3_a_copy_of_the_intact_arm_is_accepted",
+      "test": "test_I3_fails_when_a_manipulated_arm_copies_the_intact_arm",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "i4_a_verdict_without_a_state_is_accepted",
+      "test": "test_I4_fails_when_a_verdict_names_no_state",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "i5_an_unexplained_state_change_is_accepted",
+      "test": "test_I5_fails_when_a_measurement_changed_the_state_unexplained",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "i6_a_mismatched_handoff_is_accepted",
+      "test": "test_I6_fails_when_the_two_sides_of_a_handoff_differ",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "i7_a_different_gate_plan_is_accepted",
+      "test": "test_I7_fails_when_the_gate_read_a_different_plan",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "i8_a_missing_expected_class_is_accepted",
+      "test": "test_I8_fails_when_the_expected_class_is_missing",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "i9_a_rate_without_a_population_is_accepted",
+      "test": "test_I9_fails_when_a_rate_does_not_name_its_population",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "i10_a_guard_without_a_caller_is_accepted",
+      "test": "test_I10_fails_when_a_guard_has_no_production_caller",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "i11_a_used_instrument_is_accepted",
+      "test": "test_I11_fails_when_an_instrument_was_used",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "i12_a_verdict_that_does_not_follow_is_accepted",
+      "test": "test_I12_fails_when_the_verdict_does_not_follow_from_its_endpoint",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "the_fingerprint_drops_the_ALS_runtime_state",
+      "test": "test_the_manipulation_changes_the_state_identity",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "the_plan_does_not_require_an_acquisition_budget",
+      "test": "test_the_plan_must_carry_an_acquisition_budget",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "the_plan_does_not_require_an_interrupt_point",
+      "test": "test_the_plan_must_carry_an_interrupt_point",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "the_gate_result_detail_type_is_not_checked",
+      "test": "test_a_gate_result_whose_detail_is_not_a_string_is_refused",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "the_gate_result_shape_is_not_checked",
+      "test": "test_a_gate_result_whose_evidence_is_not_a_dict_is_refused",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "the_gate_result_checks_key_is_not_required",
+      "test": "test_a_gate_result_without_checks_is_refused",
+      "killed": true,
+      "control_passed": true
+    }
+  ]
+}

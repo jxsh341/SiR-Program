@@ -1,0 +1,78 @@
+{
+  "check": "scripts/mutation_check_g2g3_gate.py",
+  "script_sha256": "53e6b6111c734a4ce8ddd2120f7d58c823ffd41774ba818ee383b4bc27258986",
+  "module_sha256": "615b6692e1823814948717ca6ac0b71c1ff0a4c7909686f9a5495cd75c639ddf",
+  "tests_sha256": "fa9f8c9682cb8dae946b067c6446aad0e669b60635363b7653ccbd6436b17eb2",
+  "n_mutants": 11,
+  "n_killed": 11,
+  "n_controls_passed": 11,
+  "all_killed": true,
+  "mutants": [
+    {
+      "mutant": "a_handoff_mismatch_is_accepted",
+      "test": "test_the_gate_refuses_an_executor_readback_that_is_not_the_selection",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "the_handoff_is_not_recorded",
+      "test": "test_the_result_records_the_handoff",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "an_executor_plan_that_differs_is_accepted",
+      "test": "test_the_corrected_gate_refuses_an_executor_plan_that_differs",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "a_preregistration_with_no_plan_is_accepted",
+      "test": "test_the_corrected_gate_refuses_a_preregistration_with_no_plan",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "a_plan_with_no_interrupt_point_is_accepted",
+      "test": "test_the_corrected_gate_refuses_a_plan_with_no_interrupt_point",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "a_selection_with_no_decoder_is_accepted",
+      "test": "test_a_selection_with_no_decoder_is_refused",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "a_selection_with_no_cue_prototypes_is_accepted",
+      "test": "test_a_selection_with_no_cue_prototypes_is_refused",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "a_selection_with_no_cue_cells_is_accepted",
+      "test": "test_a_selection_with_no_cue_cells_is_refused",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "the_identity_ignores_the_decoder",
+      "test": "test_the_identity_is_content_addressed",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "the_gate_does_not_name_its_state",
+      "test": "test_the_corrected_result_is_uniform",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "the_probe_verdict_is_ignored",
+      "test": "test_the_gate_fails_when_a_probe_check_fails",
+      "killed": true,
+      "control_passed": true
+    }
+  ]
+}

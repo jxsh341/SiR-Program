@@ -1,0 +1,272 @@
+"""MUTATION CHECK for V6's analysis.
+
+Each rule of the analysis is reverted, one at a time, in a SCRATCH COPY of
+the module, and the corresponding test is run against the mutant through
+the PRODUCTION import path. A rule whose mutant SURVIVES is a finding
+about the test suite: the suite does not yet pin that rule.
+
+Every mutant is run against a CONTROL first: the same test, with NO
+mutation, on the unmodified module. The control must pass. A mutant is
+only reported as KILLED when the control passed and the mutant failed -- so
+a failure caused by the SCRATCH ENVIRONMENT can never be mistaken for a
+catch.
+
+THE REPORT. The check writes a machine-generated report to
+`results/m1_stage3_v6/mutation_v6_analysis.json`, carrying the number of
+mutants, the number killed, and the hash of THIS script. The freeze reads
+that report instead of a hand-typed count, so the count cannot go stale
+the way F-A's did: if the script changes without the check being re-run,
+the hash no longer matches and the freeze refuses.
+
+NO EXPERIMENTAL SEED IS CONSUMED AND NO EXPERIMENT IS RUN HERE. The tests
+use synthetic fixtures and the frozen protocol's structure only.
+
+Exit code 0 means every mutant was killed and every control passed.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from typing import Dict, List, Tuple
+
+ROOT = Path(__file__).resolve().parents[1]
+MODULE = ROOT / "src" / "m1" / "v6_analysis.py"
+TESTS = ROOT / "tests" / "test_m1_v6_analysis.py"
+RUNNER = ROOT / "scripts" / "_mutant_runner.py"
+MODULE_NAME = "src.m1.v6_analysis"
+REPORT = ROOT / "results" / "m1_stage3_v6" / "mutation_v6_analysis.json"
+
+MUTANTS: List[Tuple[str, str, str, str]] = [
+    (
+        "a_unit_without_the_canonical_field_is_accepted",
+        '    if CANONICAL_EXPECTED_CLASS_FIELD not in unit:',
+        '    if False:',
+        "test_a_unit_without_the_canonical_field_is_refused",
+    ),
+    (
+        "an_empty_expected_class_is_accepted",
+        '    if expected is None or (isinstance(expected, (list, tuple)) and not expected) \\',
+        '    if False:',
+        "test_a_unit_with_an_empty_expected_class_is_refused",
+    ),
+    (
+        "a_verdict_without_a_derivation_is_accepted",
+        '    if not _has_derivation(unit, PRIMARY_ENDPOINT_VERDICT):',
+        '    if False:',
+        "test_a_verdict_without_a_derivation_is_refused",
+    ),
+    (
+        "a_hardcoded_chance_rate_is_accepted",
+        '        chance_rate = float(primary["chance_rate"])',
+        '        chance_rate = 1.0 / 14.0',
+        "test_the_analysis_refuses_without_a_frozen_chance_rate",
+    ),
+    (
+        "a_hardcoded_primary_arm_is_accepted",
+        '    primary_arm = rule.get("primary_arm")',
+        '    primary_arm = "shuffled"',
+        "test_the_analysis_refuses_without_a_frozen_primary_arm",
+    ),
+    (
+        "a_hardcoded_branch_mapping_is_accepted",
+        '    conclusion_key = branches.get(branch)',
+        '    conclusion_key = {"demonstrated": "positive", '
+        '"not_demonstrated": "negative", "inconclusive": "inconclusive"}'
+        '[branch]',
+        "test_the_analysis_refuses_without_a_frozen_branch_mapping",
+    ),
+    (
+        "a_hardcoded_decision_threshold_is_accepted",
+        '        at_least = int(dem["count_at_least"])',
+        '        at_least = 6',
+        "test_the_frozen_thresholds_decide_the_branch",
+    ),
+    (
+        "the_record_count_used_as_the_denominator_is_accepted",
+        '        population = n_per_arm',
+        '        population = len(arm_rows)',
+        "test_the_end_to_end_view_keeps_the_population_denominator",
+    ),
+    (
+        "an_invalidated_unit_is_not_a_failure_is_accepted",
+        '        if r["invalid"]:',
+        '        if False:',
+        "test_an_invalidated_unit_counts_as_a_failure_and_is_listed",
+    ),
+    (
+        "an_invalidated_unit_stays_in_the_capability_denominator_is_accepted",
+        '    eligible = [r for r in rows\n                if r["exercised"] and not r["invalid"]]',
+        '    eligible = [r for r in rows if r["exercised"]]',
+        "test_an_invalidated_unit_leaves_the_capability_level_denominator",
+    ),
+    (
+        "an_unexercised_criterion_is_counted_is_accepted",
+        '    exercised = bool(trace)',
+        '    exercised = status is not None',
+        "test_the_capability_level_view_excludes_an_unexercised_criterion",
+    ),
+    (
+        "only_one_view_is_reported_is_accepted",
+        '        "decision_view_capability_level": cap_verdict,',
+        '        "decision_view_capability_level": e2e_verdict,',
+        "test_both_views_are_reported_with_distinct_denominators",
+    ),
+    (
+        "a_count_outside_every_branch_is_accepted_is_accepted",
+        '        raise AnalysisError(\n            f"the count {successes}/{n} falls outside EVERY branch of the "',
+        '        branch = "inconclusive"\n        if False:\n            raise AnalysisError(\n            f"the count {successes}/{n} falls outside EVERY branch of the "',
+        "test_the_analysis_refuses_a_rule_that_leaves_a_gap",
+    ),
+    (
+        "a_paraphrased_conclusion_is_accepted",
+        '    may_say = (text.get("may_say") or "").replace("k/8", f"{k}/{n}")',
+        '    may_say = "The read-back tracked the installed content."',
+        "test_the_conclusion_is_the_preregistrations_own_wording",
+    ),
+    (
+        "the_power_limit_is_dropped_is_accepted",
+        '        "must_say_with_it": text.get("must_say_with_it"),',
+        '        "must_say_with_it": None,',
+        "test_the_negative_branch_carries_the_power_limit",
+    ),
+    (
+        "a_mismatched_arm_family_is_accepted",
+        '    if recorded_arms != declared_arms:',
+        '    if False:',
+        "test_the_analysis_refuses_a_mismatched_arm_family",
+    ),
+    (
+        "units_from_different_plans_are_pooled_is_accepted",
+        '    if len(plan_hashes) > 1:',
+        '    if False:',
+        "test_the_analysis_refuses_to_pool_units_from_different_plans",
+    ),
+    (
+        "a_seed_manifest_disagreement_is_accepted",
+        '        if planned != n_total:',
+        '        if False:',
+        "test_the_analysis_refuses_a_seed_manifest_that_disagrees",
+    ),
+    (
+        "the_confusion_matrix_is_scored_over_the_population_is_accepted",
+        '              "executed_denominator": len(executed),',
+        '              "executed_denominator": n_per_arm,',
+        "test_the_confusion_matrix_separates_the_executed_set_from_the_population",
+    ),
+    (
+        "the_secondary_endpoints_are_claimed_is_accepted",
+        '                  "treatment": "descriptive only; not the claim and not "\n                               "corrected for multiplicity"}',
+        '                  "treatment": "primary"}',
+        "test_the_secondary_endpoints_are_descriptive_only",
+    ),
+    (
+        "the_limitations_are_dropped_is_accepted",
+        '        "limitations": list(prereg.get("known_limitations") or []),',
+        '        "limitations": [],',
+        "test_the_limitations_and_constraints_travel_with_the_result",
+    ),
+    (
+        "an_impossible_count_is_accepted",
+        '    if n < 0 or successes < 0 or successes > n:',
+        '    if False:',
+        "test_an_impossible_count_is_refused",
+    ),
+]
+
+
+def run_test(source: str, name: str, old: str, new: str,
+             test: str) -> Tuple[bool, str]:
+    """Apply the mutation to a scratch copy and run the named test."""
+    if source.count(old) != 1:
+        return False, (f"the mutation site was found {source.count(old)} times "
+                       "in the module -- the site must be unique")
+    mutant = source.replace(old, new, 1)
+    with tempfile.TemporaryDirectory() as tmp:
+        copy_path = Path(tmp) / "v6_analysis_mutant.py"
+        copy_path.write_text(mutant, encoding="utf-8")
+        proc = subprocess.run(
+            [sys.executable, str(RUNNER), str(copy_path), str(TESTS),
+             "-k", test, "--module", MODULE_NAME],
+            cwd=str(ROOT), capture_output=True, text=True,
+        )
+    out = (proc.stdout or "") + (proc.stderr or "")
+    tail = out.strip().splitlines()[-3:] if out.strip() else []
+    return proc.returncode != 0, " | ".join(tail)
+
+
+def run_control(test: str) -> Tuple[bool, str]:
+    with tempfile.TemporaryDirectory() as tmp:
+        copy_path = Path(tmp) / "v6_analysis_control.py"
+        copy_path.write_text(MODULE.read_text(encoding="utf-8"), encoding="utf-8")
+        proc = subprocess.run(
+            [sys.executable, str(RUNNER), str(copy_path), str(TESTS),
+             "-k", test, "--module", MODULE_NAME],
+            cwd=str(ROOT), capture_output=True, text=True,
+        )
+    out = (proc.stdout or "") + (proc.stderr or "")
+    tail = out.strip().splitlines()[-3:] if out.strip() else []
+    return proc.returncode == 0, " | ".join(tail)
+
+
+def main() -> int:
+    if not MODULE.exists() or not TESTS.exists():
+        print("FATAL: the module or the test file is missing")
+        return 2
+    source = MODULE.read_text(encoding="utf-8")
+    results: List[Dict[str, object]] = []
+    for name, old, new, test in MUTANTS:
+        control_ok, control_detail = run_control(test)
+        if not control_ok:
+            print(f"   CONTROL FAILED  {name:<45} -> {test}")
+            print(f"            {control_detail}")
+            results.append({"mutant": name, "test": test, "killed": False,
+                            "control_passed": False})
+            continue
+        killed, detail = run_test(source, name, old, new, test)
+        results.append({"mutant": name, "test": test, "killed": killed,
+                        "control_passed": True})
+        print(f"   {'KILLED ' if killed else 'SURVIVED'}  {name:<45} "
+              f"-> {test}")
+        if not killed:
+            print(f"            {detail}")
+
+    survived = [r for r in results if not r["killed"]]
+    print()
+    print(f"{len(results) - len(survived)}/{len(results)} mutants killed "
+          f"(each against a passing control)")
+    # The machine-generated report: the freeze reads this instead of a
+    # hand-typed count, so the count cannot go stale.
+    REPORT.parent.mkdir(parents=True, exist_ok=True)
+    REPORT.write_text(json.dumps({
+        "check": "scripts/mutation_check_v6_analysis.py",
+        "script_sha256": hashlib.sha256(
+            Path(__file__).read_bytes()).hexdigest(),
+        "module_sha256": hashlib.sha256(MODULE.read_bytes()).hexdigest(),
+        "tests_sha256": hashlib.sha256(TESTS.read_bytes()).hexdigest(),
+        "n_mutants": len(results),
+        "n_killed": len(results) - len(survived),
+        "n_controls_passed": sum(1 for r in results if r.get("control_passed")),
+        "all_killed": not survived,
+        "mutants": results,
+    }, indent=2) + "\n", encoding="utf-8")
+    print(f"   wrote {REPORT.relative_to(ROOT)}")
+    if survived:
+        print("SURVIVORS (the suite does not pin these rules):")
+        for r in survived:
+            why = ("the CONTROL failed" if not r.get("control_passed")
+                   else "the mutant survived")
+            print(f"   - {r['mutant']} (test: {r['test']}) -- {why}")
+        return 1
+    print("RESULT: PASS -- every rule of the V6 analysis is pinned by a "
+          "test that fails when the rule is reverted, and every mutant was "
+          "run against a passing control.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

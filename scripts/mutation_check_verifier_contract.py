@@ -12,6 +12,8 @@ mutant survived -- the suite is NOT proven non-vacuous.
 
 from __future__ import annotations
 
+import hashlib
+import json
 import subprocess
 import sys
 import tempfile
@@ -22,6 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MODULE = ROOT / "src" / "m1" / "verifier_contract.py"
 TESTS = ROOT / "tests" / "test_m1_verifier_contract.py"
 RUNNER = ROOT / "scripts" / "_mutant_runner.py"
+REPORT = ROOT / "results" / "m1_stage3_v6" / "mutation_m1_contract.json"
 
 #: (name, the exact source text to replace, its replacement, the test that
 #: must FAIL when the mutant is used)
@@ -112,6 +115,27 @@ def run_mutant(source: str, name: str, old: str, new: str,
     return proc.returncode != 0, " | ".join(tail)
 
 
+def run_control(test: str) -> Tuple[bool, str]:
+    """Run the named test against the UNMODIFIED module.
+
+    A mutant is only reported as KILLED when the control passed and the
+    mutant failed, so a failure caused by the scratch environment can
+    never be mistaken for a catch. This check predates that discipline;
+    it now has it.
+    """
+    with tempfile.TemporaryDirectory() as tmp:
+        copy_path = Path(tmp) / "verifier_contract_control.py"
+        copy_path.write_text(MODULE.read_text(encoding="utf-8"), encoding="utf-8")
+        proc = subprocess.run(
+            [sys.executable, str(RUNNER), str(copy_path), str(TESTS),
+             "-k", test],
+            cwd=str(ROOT), capture_output=True, text=True,
+        )
+    out = (proc.stdout or "") + (proc.stderr or "")
+    tail = out.strip().splitlines()[-3:] if out.strip() else []
+    return proc.returncode == 0, " | ".join(tail)
+
+
 def main() -> int:
     if not MODULE.exists() or not TESTS.exists():
         print("FATAL: the module or the test file is missing")
@@ -119,15 +143,41 @@ def main() -> int:
     source = MODULE.read_text(encoding="utf-8")
     results: List[Dict[str, object]] = []
     for name, old, new, test in MUTANTS:
+        control_ok, control_detail = run_control(test)
+        if not control_ok:
+            print(f"   CONTROL FAILED  {name:<45} -> {test}")
+            print(f"            {control_detail}")
+            results.append({"mutant": name, "test": test, "killed": False,
+                            "control_passed": False, "detail": control_detail})
+            continue
         killed, detail = run_mutant(source, name, old, new, test)
         results.append({"mutant": name, "test": test, "killed": killed,
-                        "detail": detail})
+                        "control_passed": True, "detail": detail})
         print(f"   {'KILLED ' if killed else 'SURVIVED'}  {name:<45} "
               f"-> {test}")
         if not killed:
             print(f"            {detail}")
 
     survived = [r for r in results if not r["killed"]]
+
+    # The machine-generated report: the freeze reads this instead of a
+    # hand-typed count, so the count cannot go stale the way F-A's did.
+    # It is DETERMINISTIC (no timestamp), so pinning it is safe and a
+    # re-run does not break the freeze.
+    REPORT.parent.mkdir(parents=True, exist_ok=True)
+    REPORT.write_text(json.dumps({
+        "check": "scripts/mutation_check_verifier_contract.py",
+        "script_sha256": hashlib.sha256(
+            Path(__file__).read_bytes()).hexdigest(),
+        "module_sha256": hashlib.sha256(MODULE.read_bytes()).hexdigest(),
+        "tests_sha256": hashlib.sha256(TESTS.read_bytes()).hexdigest(),
+        "n_mutants": len(results),
+        "n_killed": len(results) - len(survived),
+        "n_controls_passed": sum(1 for r in results if r.get("control_passed")),
+        "all_killed": not survived,
+        "mutants": results,
+    }, indent=2) + "\n", encoding="utf-8")
+    print(f"   wrote {REPORT.relative_to(ROOT)}")
     print()
     print(f"{len(results) - len(survived)}/{len(results)} mutants killed")
     if survived:

@@ -16,6 +16,8 @@ Exit code 0 means every mutant was killed and every control passed.
 
 from __future__ import annotations
 
+import hashlib
+import json
 import subprocess
 import sys
 import tempfile
@@ -26,6 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MODULE = ROOT / "src" / "m1" / "v6_gates.py"
 TESTS = ROOT / "tests" / "test_m1_v6_gates.py"
 RUNNER = ROOT / "scripts" / "_mutant_runner.py"
+REPORT = ROOT / "results" / "m1_stage3_v6" / "mutation_v6_gates.json"
 MODULE_NAME = "src.m1.v6_gates"
 
 MUTANTS: List[Tuple[str, str, str, str]] = [
@@ -178,6 +181,25 @@ def main() -> int:
             print(f"            {detail}")
 
     survived = [r for r in results if not r["killed"]]
+
+    # The machine-generated report: the freeze reads this instead of a
+    # hand-typed count, so the count cannot go stale the way F-A's did.
+    # It is DETERMINISTIC (no timestamp), so pinning it is safe and a
+    # re-run does not break the freeze.
+    REPORT.parent.mkdir(parents=True, exist_ok=True)
+    REPORT.write_text(json.dumps({
+        "check": "scripts/mutation_check_v6_gates.py",
+        "script_sha256": hashlib.sha256(
+            Path(__file__).read_bytes()).hexdigest(),
+        "module_sha256": hashlib.sha256(MODULE.read_bytes()).hexdigest(),
+        "tests_sha256": hashlib.sha256(TESTS.read_bytes()).hexdigest(),
+        "n_mutants": len(results),
+        "n_killed": len(results) - len(survived),
+        "n_controls_passed": sum(1 for r in results if r.get("control_passed")),
+        "all_killed": not survived,
+        "mutants": results,
+    }, indent=2) + "\n", encoding="utf-8")
+    print(f"   wrote {REPORT.relative_to(ROOT)}")
     print()
     print(f"{len(results) - len(survived)}/{len(results)} mutants killed "
           f"(each against a passing control)")

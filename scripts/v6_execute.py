@@ -111,6 +111,9 @@ def main(argv: List[str] | None = None) -> int:
         a = result.artefacts
         a["manifest_unit"] = unit
         a["run_order"] = i
+        # The unit record is SELF-CONTAINED: the analysis consumes these
+        # records and must not have to join them against a summary.
+        a["integrity"] = result.integrity
         artefacts.append(a)
         records.append({"replicate": replicate, "arm": arm, "cue": cue,
                         "seed_base": unit["seed_base"],

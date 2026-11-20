@@ -11,7 +11,7 @@ It is tracked in git (force-added past the `results/*` ignore rule, as the
 so that this tracked document binds it:
 
 ```
-sha256(results/m1_stage3_v6/preregistration.json) = efe89d2f98af407865bfe42ed46a88f8d0fc30bc5512154614e1cb129d524209
+sha256(results/m1_stage3_v6/preregistration.json) = 83f8d0c1be2154604051075841d51cc97c986422ddb3d4e5a49c64cb5d06b98e
 ```
 
 The freeze manifest for this package does not exist yet; when it is
@@ -181,6 +181,49 @@ of the other.
 
 **The Wilson interval is reported in every branch, and its lower bound is
 compared with the chance rate (1/14 ≈ 0.071), not with zero.**
+
+## 7a. The analysis is part of the package
+
+**The mechanism that produces the verdict is in the package, not beside
+it.** `src/m1/v6_analysis.py` applies this preregistration's decision rule
+to the recorded units; it is pinned by the freeze and its rules are
+mutation-proven (22/22 mutants killed, each against a passing control).
+
+The analysis reads its rule from THIS preregistration — nothing about the
+thresholds, the chance rate, the arm the decision is taken on, the control
+arm, the decision's view, or the branch-to-conclusion mapping is hardcoded
+in the code. Four fields make that possible, and they are frozen here:
+
+| field | value | what it fixes |
+|---|---|---|
+| `decision_rule.primary_arm` | **shuffled** | the content-following question: does the read-back return the **installed donor's** cell? The positive conclusion already names this arm and the intact arm as its control; the field makes the choice mechanical rather than inferred |
+| `decision_rule.control_arm` | **intact** | the control: the read-back must return the **encoded** cell there. Its count is the *m/8* the conclusion's wording reports |
+| `decision_rule.decision_view` | **end_to_end** | the view whose denominator is the protocol's **population**, so a missing or invalidated unit lowers the rate instead of vanishing from it. The capability-level view is reported alongside, and any disagreement between the two is reported |
+| `decision_rule.branches` | demonstrated→positive, not_demonstrated→negative, inconclusive→inconclusive | which conclusion each branch of the rule selects, so the wording is looked up in §8 rather than written by hand |
+
+**The two views are never interchanged.** The capability-level view's
+denominator excludes invalid units and units in which the criterion was
+never exercised; the end-to-end view's is the population. Both are
+reported with their own counts, intervals and p-values.
+
+**The invalid-unit rule is enforced in code.** A unit that failed any check
+counts as a **failure**, is listed with the checks that failed it, and
+leaves the capability-level denominator.
+
+**One canonical name.** The expected class is `expected_class` — the same
+name in the producer, in the consumer and in the tests. A record without
+it, or with an empty one, is refused rather than guessed at; and a verdict
+without a recorded derivation is refused, because an endpoint may not be
+derived from a status flag.
+
+**The confusion matrix is scored over the executed set**, with the
+population denominator reported beside it.
+
+**The analysis refuses inputs that do not match the protocol:** a
+different arm family, a seed manifest that disagrees with the design,
+units pooled from different plans, a missing chance rate, a missing
+primary arm, a missing branch mapping, or a count that falls outside
+every branch of the frozen rule.
 
 ## 8. The permitted conclusions
 

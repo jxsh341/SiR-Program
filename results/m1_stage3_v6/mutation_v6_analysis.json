@@ -1,0 +1,144 @@
+{
+  "check": "scripts/mutation_check_v6_analysis.py",
+  "script_sha256": "1cefa1e7441df87ef03e3574a7ebaf30fbc0ef5e117c02ab03e258fb79a08430",
+  "module_sha256": "3752738dee4028067175a31821927741a4238806ab28926b1a9da0907b8bf785",
+  "tests_sha256": "de427e537577d62cbcf26f9c28abb9cccef660d3ec1e331c5371379abb56a579",
+  "n_mutants": 22,
+  "n_killed": 22,
+  "n_controls_passed": 22,
+  "all_killed": true,
+  "mutants": [
+    {
+      "mutant": "a_unit_without_the_canonical_field_is_accepted",
+      "test": "test_a_unit_without_the_canonical_field_is_refused",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "an_empty_expected_class_is_accepted",
+      "test": "test_a_unit_with_an_empty_expected_class_is_refused",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "a_verdict_without_a_derivation_is_accepted",
+      "test": "test_a_verdict_without_a_derivation_is_refused",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "a_hardcoded_chance_rate_is_accepted",
+      "test": "test_the_analysis_refuses_without_a_frozen_chance_rate",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "a_hardcoded_primary_arm_is_accepted",
+      "test": "test_the_analysis_refuses_without_a_frozen_primary_arm",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "a_hardcoded_branch_mapping_is_accepted",
+      "test": "test_the_analysis_refuses_without_a_frozen_branch_mapping",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "a_hardcoded_decision_threshold_is_accepted",
+      "test": "test_the_frozen_thresholds_decide_the_branch",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "the_record_count_used_as_the_denominator_is_accepted",
+      "test": "test_the_end_to_end_view_keeps_the_population_denominator",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "an_invalidated_unit_is_not_a_failure_is_accepted",
+      "test": "test_an_invalidated_unit_counts_as_a_failure_and_is_listed",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "an_invalidated_unit_stays_in_the_capability_denominator_is_accepted",
+      "test": "test_an_invalidated_unit_leaves_the_capability_level_denominator",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "an_unexercised_criterion_is_counted_is_accepted",
+      "test": "test_the_capability_level_view_excludes_an_unexercised_criterion",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "only_one_view_is_reported_is_accepted",
+      "test": "test_both_views_are_reported_with_distinct_denominators",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "a_count_outside_every_branch_is_accepted_is_accepted",
+      "test": "test_the_analysis_refuses_a_rule_that_leaves_a_gap",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "a_paraphrased_conclusion_is_accepted",
+      "test": "test_the_conclusion_is_the_preregistrations_own_wording",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "the_power_limit_is_dropped_is_accepted",
+      "test": "test_the_negative_branch_carries_the_power_limit",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "a_mismatched_arm_family_is_accepted",
+      "test": "test_the_analysis_refuses_a_mismatched_arm_family",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "units_from_different_plans_are_pooled_is_accepted",
+      "test": "test_the_analysis_refuses_to_pool_units_from_different_plans",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "a_seed_manifest_disagreement_is_accepted",
+      "test": "test_the_analysis_refuses_a_seed_manifest_that_disagrees",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "the_confusion_matrix_is_scored_over_the_population_is_accepted",
+      "test": "test_the_confusion_matrix_separates_the_executed_set_from_the_population",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "the_secondary_endpoints_are_claimed_is_accepted",
+      "test": "test_the_secondary_endpoints_are_descriptive_only",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "the_limitations_are_dropped_is_accepted",
+      "test": "test_the_limitations_and_constraints_travel_with_the_result",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "an_impossible_count_is_accepted",
+      "test": "test_an_impossible_count_is_refused",
+      "killed": true,
+      "control_passed": true
+    }
+  ]
+}

@@ -1,0 +1,527 @@
+"""V6's ANALYSIS — the executable mechanism that turns the unit records into
+the protocol's verdict.
+
+WHY THIS EXISTS. The V6 preregistration specifies how its results are
+interpreted: the primary endpoint, the two reporting views, the
+invalid-unit rule, the exact one-sided binomial test against a 1/14 chance
+rate, the Wilson intervals, and the three permitted conclusion branches.
+Before this module, that specification existed only as prose and numbers —
+nothing in the frozen package APPLIED it. A protocol whose verdict is
+computed by hand is a protocol whose verdict can drift, and a drift at the
+decision step is invisible to every content hash.
+
+THE RULES THIS MODULE ENFORCES, all read FROM the frozen preregistration
+rather than hardcoded here:
+
+  A1  the expected class has ONE canonical name (`expected_class`), and a
+      unit that does not carry it is refused, not guessed at;
+  A2  a unit's endpoint outcome is the RECORDED verdict, with its recorded
+      derivation — never re-derived from a status flag;
+  A3  the decision thresholds come from `decision_rule`;
+  A4  the chance rate comes from `endpoints.primary.chance_rate`;
+  A5  the arm the decision is taken on comes from `decision_rule`;
+  A6  the DENOMINATOR is the protocol's POPULATION, not the number of
+      records that happened to arrive: a missing unit lowers the rate;
+  A7  a unit invalidated by a failed check counts as a FAILURE, and is
+      listed;
+  A8  the capability-level view's denominator excludes invalid units and
+      units that never exercised the criterion;
+  A9  BOTH views are reported, with their distinct denominators, and their
+      agreement is stated;
+  A10 the conclusion is the preregistration's own wording for the branch
+      the rule selected, with its placeholders resolved — never a
+      paraphrase;
+  A11 the confusion matrix is scored over the EXECUTED set, with the
+      population denominator reported alongside;
+  A12 the secondary endpoints are descriptive only;
+  A13 the limitations that bound the claim travel with the result;
+  A14 the inputs must match the frozen protocol: the same arms, the same
+      number of distinct cells per arm, the same plan — otherwise the
+      analysis refuses rather than reports.
+
+The per-run success semantics are NOT re-invented here: they come from the
+M1 verifier contract's `end_to_end_view`, which is already mutation-proven,
+and `wilson_interval` is imported from the same module — one
+implementation of each, so two copies cannot drift apart.
+"""
+
+from __future__ import annotations
+
+from math import comb
+from typing import Any, Dict, List, Mapping, Optional, Sequence
+
+from .verifier_contract import (NOT_EVALUATED, end_to_end_view,
+                                wilson_interval)
+
+#: The status literals the EXECUTOR records. They are defined here, once,
+#: and a test asserts that the producer uses the same spellings -- the
+#: F13 defect class (a producer and a consumer that disagree about a
+#: field's name or its values) is caught by that test, not by hope.
+DEMONSTRATED = "DEMONSTRATED"
+NOT_DEMONSTRATED = "NOT_DEMONSTRATED"
+
+#: The ONE canonical name of the expected-class field. The producer
+#: (scripts/v6_executor.py), the consumer (this module) and the tests all
+#: use it. A second name is the F13 defect waiting to happen.
+CANONICAL_EXPECTED_CLASS_FIELD = "expected_class"
+
+#: The recorded verdict that carries the primary endpoint.
+PRIMARY_ENDPOINT_VERDICT = "readback_follows_content"
+
+#: The criteria an end-to-end success must have demonstrated in the unit.
+V6_CAPABILITIES = ("acquisition_observed", "manipulation_applied",
+                    "readback_follows_content")
+
+
+class AnalysisError(RuntimeError):
+    """The analysis REFUSES. The inputs do not support a verdict.
+
+    A refusal is the correct behaviour, not a failure mode: an analysis
+    that reports a verdict it cannot justify is worse than one that says
+    no.
+    """
+
+
+# ------------------------------------------------------------------ the maths
+def exact_one_sided_binomial_p(successes: int, n: int,
+                               chance_rate: float) -> float:
+    """P(X >= successes) under Binomial(n, chance_rate), computed exactly.
+
+    Exact arithmetic in the combinatorics, floats in the powers: the
+    preregistration's verified numbers (p at 8/8 = 6.77604e-10, at 6/8 =
+    3.27757e-06, at 3/8 = 0.0155304) are reproduced by this function.
+    """
+    if n < 0 or successes < 0 or successes > n:
+        raise AnalysisError(f"the count {successes}/{n} is not a count")
+    if not 0.0 < chance_rate < 1.0:
+        raise AnalysisError(f"the chance rate {chance_rate!r} is not a rate")
+    total = 0.0
+    for i in range(successes, n + 1):
+        total += comb(n, i) * (chance_rate ** i) * ((1.0 - chance_rate) ** (n - i))
+    return total
+
+
+# ------------------------------------------------------- the unit adaptation
+def _recorded_verdict(unit: Mapping[str, Any], name: str) -> Optional[str]:
+    """The unit's RECORDED status for a criterion, or None if absent."""
+    for v in unit.get("verdicts") or []:
+        if v.get("name") == name:
+            return v.get("status")
+    return None
+
+
+def _has_derivation(unit: Mapping[str, Any], name: str) -> bool:
+    """Does the unit carry the derivation of the named verdict?
+
+    A verdict without a derivation is a status flag, and the protocol
+    forbids deriving an endpoint from one.
+    """
+    for d in unit.get("verdict_derivations") or []:
+        if d.get("verdict") == name:
+            return bool(d.get("endpoint")) and bool(d.get("rule"))
+    return False
+
+
+def _failed_checks(unit: Mapping[str, Any]) -> List[str]:
+    """The names of the checks this unit FAILED."""
+    integrity = unit.get("integrity") or {}
+    failed = []
+    for c in integrity.get("checks") or []:
+        if c.get("status") == "FAIL" or c.get("passed") is False:
+            failed.append(c.get("check"))
+    return [f for f in failed if f]
+
+
+def _unit_row(unit: Mapping[str, Any]) -> Dict[str, Any]:
+    """One unit, in the shape the analysis reasons about.
+
+    Refuses a unit that does not carry the canonical expected class, or
+    whose primary verdict has no recorded derivation.
+    """
+    if CANONICAL_EXPECTED_CLASS_FIELD not in unit:
+        raise AnalysisError(
+            f"a unit of arm {unit.get('arm')!r} carries no "
+            f"{CANONICAL_EXPECTED_CLASS_FIELD!r} field: the expected class "
+            "has ONE canonical name and a record without it is refused")
+    expected = unit[CANONICAL_EXPECTED_CLASS_FIELD]
+    if expected is None or (isinstance(expected, (list, tuple)) and not expected) \
+            or (isinstance(expected, str) and not expected.strip()):
+        raise AnalysisError(
+            f"a unit of arm {unit.get('arm')!r} carries an EMPTY "
+            f"{CANONICAL_EXPECTED_CLASS_FIELD!r}: an absent expectation is "
+            "not an expectation")
+    if not _has_derivation(unit, PRIMARY_ENDPOINT_VERDICT):
+        raise AnalysisError(
+            f"a unit of arm {unit.get('arm')!r} has no recorded derivation "
+            f"for {PRIMARY_ENDPOINT_VERDICT!r}: an endpoint may not be "
+            "derived from a status flag")
+    status = _recorded_verdict(unit, PRIMARY_ENDPOINT_VERDICT)
+    failed = _failed_checks(unit)
+    # "Exercised" means the READ-BACK WAS CONSULTED -- not merely that a
+    # verdict exists. The no-ALS arm records a verdict (its expected class
+    # is NO_CONTENT) but consults no read-back, so the criterion was never
+    # exercised there and the unit leaves the capability-level denominator.
+    # The signal is the executor's own record of the consultation.
+    trace = (unit.get("phase_test") or {}).get("readback_trace")
+    exercised = bool(trace)
+    return {
+        "arm": unit.get("arm"),
+        "replicate": (unit.get("manifest_unit") or {}).get("replicate"),
+        "seed_base": unit.get("seed_base"),
+        "expected_class": expected,
+        "observed": _observed(unit),
+        "status": status,
+        "exercised": exercised,
+        "invalid": bool(failed),
+        "failed_checks": failed,
+        "error": ("; ".join(failed) if failed else None),
+    }
+
+
+def _observed(unit: Mapping[str, Any]) -> Any:
+    """The observed cell the endpoint was measured on."""
+    return (unit.get("phase_test") or {}).get("target_with_readback")
+
+
+# ------------------------------------------------------------------- the views
+def _view(successes: int, denominator: int, chance_rate: float,
+          label: str) -> Dict[str, Any]:
+    """One view: a count, its denominator, its rate, its interval, its p."""
+    p = exact_one_sided_binomial_p(successes, denominator, chance_rate)
+    return {
+        "label": label,
+        "successes": successes,
+        "denominator": denominator,
+        "rate": (successes / denominator) if denominator else None,
+        "wilson_95": wilson_interval(successes, denominator),
+        "p_one_sided": p,
+    }
+
+
+def _capability_level(rows: Sequence[Mapping[str, Any]], chance_rate: float,
+                      ) -> Dict[str, Any]:
+    """The CAPABILITY-LEVEL view.
+
+    Its denominator is the units that EXERCISED the criterion and are not
+    invalidated: a criterion that was never exercised leaves the
+    denominator, and an invalidated unit leaves the claim.
+    """
+    eligible = [r for r in rows
+                if r["exercised"] and not r["invalid"]]
+    successes = sum(1 for r in eligible
+                     if r["status"] == DEMONSTRATED)
+    out = _view(successes, len(eligible), chance_rate, "capability_level")
+    out["units_leaving_the_denominator"] = [
+        {"arm": r["arm"], "replicate": r["replicate"],
+         "reason": ("invalidated by a failed check"
+                    if r["invalid"] else "the criterion was not exercised")}
+        for r in rows if r not in eligible]
+    out["definition"] = (
+        "The units that exercised the criterion and passed every check. A "
+        "unit invalidated by a failed check leaves this denominator; so does "
+        "a unit in which the criterion was never exercised.")
+    return out
+
+
+def _end_to_end(rows: Sequence[Mapping[str, Any]], population: int,
+                chance_rate: float) -> Dict[str, Any]:
+    """The END-TO-END view.
+
+    Its denominator is the protocol's POPULATION: a unit that is missing,
+    invalid or unsuccessful stays in the denominator and is not a success.
+    The per-run success semantics come from the M1 verifier contract, so
+    there is one implementation of them.
+    """
+    runs = []
+    for r in rows:
+        statuses = {}
+        for cap in V6_CAPABILITIES:
+            st = _recorded_verdict_from_row(r, cap)
+            statuses[cap] = st if st is not None else NOT_EVALUATED
+        if r["invalid"]:
+            # an invalidated unit demonstrated nothing: every criterion in
+            # it is not demonstrated
+            statuses = {c: NOT_DEMONSTRATED for c in V6_CAPABILITIES}
+        runs.append({"capability_status": statuses, "error": r["error"]})
+    shared = end_to_end_view(runs, list(V6_CAPABILITIES))
+    successes = shared["all_capabilities_demonstrated"]
+    out = _view(successes, population, chance_rate, "end_to_end")
+    out["runs_recorded"] = shared["runs"]
+    out["units_missing_from_the_records"] = population - shared["runs"]
+    out["per_run_statuses"] = shared["statuses"]
+    out["definition"] = (
+        "A unit counts as a success only if every criterion was DEMONSTRATED "
+        "in it. The denominator is the protocol's POPULATION of units for "
+        "this arm, so a unit that is missing, invalid or unsuccessful "
+        "lowers the rate instead of vanishing from it.")
+    return out
+
+
+def _recorded_verdict_from_row(row: Mapping[str, Any], cap: str) -> Optional[str]:
+    return row.get("_statuses", {}).get(cap)
+
+
+# ---------------------------------------------------------------- the verdict
+def _apply_frozen_rule(successes: int, n: int, chance_rate: float,
+                       rule: Mapping[str, Any]) -> Dict[str, Any]:
+    """Apply the FROZEN decision rule. The thresholds come from the rule."""
+    dem = rule.get("demonstrated") or {}
+    nd = rule.get("not_demonstrated") or {}
+    inc = rule.get("inconclusive") or {}
+    try:
+        at_least = int(dem["count_at_least"])
+        p_below = float(dem["p_below"])
+        at_most = int(nd["count_at_most"])
+        from_k = int(inc["count_from"])
+        to_k = int(inc["count_to"])
+    except (KeyError, TypeError, ValueError) as exc:
+        raise AnalysisError(
+            f"the frozen decision rule is incomplete: {exc}") from exc
+    p = exact_one_sided_binomial_p(successes, n, chance_rate)
+    if successes >= at_least and p < p_below:
+        branch = "demonstrated"
+    elif successes <= at_most:
+        branch = "not_demonstrated"
+    elif from_k <= successes <= to_k:
+        branch = "inconclusive"
+    else:
+        raise AnalysisError(
+            f"the count {successes}/{n} falls outside EVERY branch of the "
+            "frozen decision rule: the rule and the data disagree")
+    return {"branch": branch, "successes": successes, "n": n,
+            "p_one_sided": p, "wilson_95": wilson_interval(successes, n),
+            "rule_applied": {"demonstrated_count_at_least": at_least,
+                             "demonstrated_p_below": p_below,
+                             "not_demonstrated_count_at_most": at_most,
+                             "inconclusive_count_from": from_k,
+                             "inconclusive_count_to": to_k}}
+
+
+def _conclusion(branch: str, prereg: Mapping[str, Any], verdict: Mapping[str, Any],
+                control: Optional[Mapping[str, Any]]) -> Dict[str, Any]:
+    """The conclusion the preregistration permits for this branch.
+
+    The WORDING is the preregistration's own, with its placeholders
+    resolved. Nothing here paraphrases a branch.
+    """
+    rule = prereg.get("decision_rule") or {}
+    branches = rule.get("branches") or {}
+    conclusion_key = branches.get(branch)
+    if not conclusion_key:
+        raise AnalysisError(
+            f"the frozen rule's branch {branch!r} names no conclusion "
+            "branch: the mapping must be frozen, not assumed")
+    conclusions = prereg.get("conclusions") or {}
+    text = conclusions.get(conclusion_key)
+    if not text:
+        raise AnalysisError(
+            f"the preregistration carries no conclusion branch "
+            f"{conclusion_key!r}")
+    k = verdict["successes"]
+    n = verdict["n"]
+    lo, hi = verdict["wilson_95"]
+    p = verdict["p_one_sided"]
+    may_say = (text.get("may_say") or "").replace("k/8", f"{k}/{n}")
+    if control is not None:
+        may_say = may_say.replace("m/8",
+                                  f"{control['successes']}/{control['n']}")
+    may_say = may_say.replace("[lo, hi]",
+                              f"[{lo:.3f}, {hi:.3f}]")
+    may_say = may_say.replace("(k/8, Wilson [lo, hi], exact one-sided p)",
+                              f"({k}/{n}, Wilson [{lo:.3f}, {hi:.3f}], "
+                              f"exact one-sided p = {p:.3g})")
+    out = {
+        "branch": branch,
+        "conclusion_key": conclusion_key,
+        "may_say": may_say,
+        "must_say_with_it": text.get("must_say_with_it"),
+        "may_not_say": list(text.get("may_not_say") or []),
+        "always": list((prereg.get("conclusions") or {}).get("always") or []),
+        "numbers": {"successes": k, "n": n,
+                    "wilson_95": verdict["wilson_95"],
+                    "p_one_sided": p},
+    }
+    return out
+
+
+# ------------------------------------------------------------------ the report
+def analyse(units: Sequence[Mapping[str, Any]],
+            prereg: Mapping[str, Any],
+            seed_manifest: Optional[Mapping[str, Any]] = None
+            ) -> Dict[str, Any]:
+    """Apply the frozen protocol to the recorded units.
+
+    `units` are the artefact records the executor wrote (one per unit);
+    `prereg` is the frozen preregistration. Refuses rather than reports
+    when the inputs do not match the protocol.
+    """
+    design = prereg.get("design") or {}
+    endpoints = prereg.get("endpoints") or {}
+    rule = prereg.get("decision_rule") or {}
+    primary = endpoints.get("primary") or {}
+
+    # A4 the chance rate is the protocol's, not a constant here.
+    try:
+        chance_rate = float(primary["chance_rate"])
+    except (KeyError, TypeError, ValueError) as exc:
+        raise AnalysisError(
+            f"the preregistration carries no primary chance rate: {exc}"
+        ) from exc
+
+    # A5 the arm the decision is taken on is the protocol's.
+    primary_arm = rule.get("primary_arm")
+    if not primary_arm:
+        raise AnalysisError(
+            "the frozen decision rule names no primary arm: the arm the "
+            "verdict is taken on must be frozen, not assumed")
+
+    # A6 the population is the protocol's, not the number of records.
+    try:
+        n_total = int(design["n_units_total"])
+        n_per_arm = int(design["n_per_arm"])
+    except (KeyError, TypeError, ValueError) as exc:
+        raise AnalysisError(
+            f"the preregistration carries no design denominators: {exc}"
+        ) from exc
+
+    declared_arms = {a.get("arm") for a in (prereg.get("arms") or [])}
+    recorded_arms = {u.get("arm") for u in units}
+    # A14 the inputs must match the frozen protocol.
+    if recorded_arms != declared_arms:
+        raise AnalysisError(
+            f"the recorded arms {sorted(recorded_arms)} are not the "
+            f"preregistered arms {sorted(declared_arms)}")
+    if seed_manifest is not None:
+        planned = len(seed_manifest.get("units") or [])
+        if planned != n_total:
+            raise AnalysisError(
+                f"the seed manifest lists {planned} units and the "
+                f"preregistration declares {n_total}: the package and the "
+                "protocol disagree")
+
+    rows = [_unit_row(u) for u in units]
+    # the per-capability statuses the shared view needs
+    for row, unit in zip(rows, units):
+        row["_statuses"] = {v.get("name"): v.get("status")
+                             for v in (unit.get("verdicts") or [])}
+
+    plan_hashes = {u.get("plan_sha256") for u in units if u.get("plan_sha256")}
+    if len(plan_hashes) > 1:
+        raise AnalysisError(
+            "the units were run under more than one plan: the analysis "
+            "refuses to pool them")
+
+    per_arm: Dict[str, Any] = {}
+    for arm in sorted(recorded_arms):
+        arm_rows = [r for r in rows if r["arm"] == arm]
+        population = n_per_arm
+        cap = _capability_level(arm_rows, chance_rate)
+        e2e = _end_to_end(arm_rows, population, chance_rate)
+        per_arm[arm] = {"capability_level": cap, "end_to_end": e2e,
+                        "n_records": len(arm_rows),
+                        "invalid_units": [
+                            {"replicate": r["replicate"],
+                             "failed_checks": r["failed_checks"]}
+                            for r in arm_rows if r["invalid"]]}
+
+    # A9 both views are reported, and their agreement is stated.
+    decision_rows = [r for r in rows if r["arm"] == primary_arm]
+    cap_view = per_arm[primary_arm]["capability_level"]
+    e2e_view = per_arm[primary_arm]["end_to_end"]
+    cap_verdict = _apply_frozen_rule(cap_view["successes"],
+                                      cap_view["denominator"],
+                                      chance_rate, rule)
+    e2e_verdict = _apply_frozen_rule(e2e_view["successes"],
+                                     e2e_view["denominator"],
+                                     chance_rate, rule)
+    # the decision is taken on the view the protocol names.
+    decision_view = rule.get("decision_view") or "end_to_end"
+    if decision_view == "end_to_end":
+        verdict = e2e_verdict
+    elif decision_view == "capability_level":
+        verdict = cap_verdict
+    else:
+        raise AnalysisError(
+            f"the frozen rule names an unknown decision view "
+            f"{decision_view!r}")
+    views_agree = cap_verdict["branch"] == e2e_verdict["branch"]
+
+    # the control arm's count, for the conclusion's wording.
+    control_arm = rule.get("control_arm")
+    control = None
+    if control_arm and control_arm in per_arm:
+        c = per_arm[control_arm]["end_to_end"]
+        control = {"successes": c["successes"], "n": c["denominator"]}
+
+    conclusion = _conclusion(verdict["branch"], prereg, verdict, control)
+
+    # A11 the confusion matrix is scored over the EXECUTED set.
+    executed = [r for r in rows if r["arm"] == primary_arm]
+    matrix = {"scored_over": "the executed set",
+              "executed_denominator": len(executed),
+              "population_denominator": n_per_arm,
+              "cells": {}}
+    for r in executed:
+        key = f"expected={r['expected_class']}|observed={r['observed']}"
+        cell = matrix["cells"].setdefault(
+            key, {"count": 0, "replicates": []})
+        cell["count"] += 1
+        cell["replicates"].append(r["replicate"])
+    for cell in matrix["cells"].values():
+        cell["matches"] = all(
+            r["expected_class"] == r["observed"]
+            for r in executed if r["replicate"] in cell["replicates"]
+            and r["arm"] == primary_arm)
+
+    # A12 the secondary endpoints are descriptive only.
+    secondary = [{"name": s.get("name"), "definition": s.get("definition"),
+                  "treatment": "descriptive only; not the claim and not "
+                               "corrected for multiplicity"}
+                 for s in (endpoints.get("secondary") or [])]
+
+    if views_agree:
+        views_note = (
+            "The two views agree on the branch, but their denominators "
+            "differ. Neither can be mistaken for the other: the "
+            "capability-level view's denominator excludes invalid and "
+            "unexercised units, and the end-to-end view's is the "
+            "protocol's population.")
+    else:
+        views_note = (
+            "The two views report DIFFERENT branches. Both are reported; "
+            "neither can be mistaken for the other. The capability-level "
+            "view's denominator excludes invalid and unexercised units, and "
+            "the end-to-end view's is the protocol's population.")
+
+    return {
+        "protocol_id": prereg.get("protocol_id"),
+        "protocol_version": prereg.get("protocol_version"),
+        "primary_endpoint": primary.get("name"),
+        "primary_arm": primary_arm,
+        "decision_view": decision_view,
+        "chance_rate": chance_rate,
+        "population": {
+            "n_units_total": n_total,
+            "n_per_arm": n_per_arm,
+            "n_records": len(rows),
+            "n_executed": len(rows),
+            "n_invalidated": sum(1 for r in rows if r["invalid"]),
+        },
+        "per_arm": per_arm,
+        "decision": verdict,
+        "decision_view_capability_level": cap_verdict,
+        "decision_view_end_to_end": e2e_verdict,
+        "views_agree": views_agree,
+        "views_disagree_note": views_note,
+        "confusion_matrix": matrix,
+        "conclusion": conclusion,
+        "secondary_endpoints": secondary,
+        "secondary_treatment": endpoints.get("secondary_treatment"),
+        "limitations": list(prereg.get("known_limitations") or []),
+        "constraints": list(prereg.get("constraints") or []),
+        "invalid_units": [
+            {"arm": r["arm"], "replicate": r["replicate"],
+             "failed_checks": r["failed_checks"]}
+            for r in rows if r["invalid"]],
+        "plan_sha256": sorted(plan_hashes)[0] if plan_hashes else None,
+    }
