@@ -939,6 +939,96 @@ rejection rather than an error string alone:
    **L_D/w2/dose40/seed0**: the guard fired on trial 1 of the SECOND acquisition (stability guard fired: max_spikes_per_trial exceeded: 151030 > 150000, budget 150000). Verdicts reached before the rejection and KEPT: continuity_and_recovery, goal_directed_planning, learning_and_adaptation, memory_across_tasks, multi_step_reasoning. At the moment of the rejection the substrate had changed 5044 edges, of which 4 were leg-2 edges into the readout (sum abs delta 101.9).
    **L_D/w2/dose40/seed1**: the guard fired on trial 1 of the SECOND acquisition (stability guard fired: max_spikes_per_trial exceeded: 152400 > 150000, budget 150000). Verdicts reached before the rejection and KEPT: continuity_and_recovery, goal_directed_planning, learning_and_adaptation, memory_across_tasks, multi_step_reasoning. At the moment of the rejection the substrate had changed 5063 edges, of which 4 were leg-2 edges into the readout (sum abs delta 101.4).
 
+## 9. THE REDUNDANT ACQUISITION -- what the stability boundary actually was
+
+### 9.1 The question
+
+The two L_D/w2/dose40 cells were rejected by the substrate's stability guard.
+§8.10 localised the failure: the LEARNING acquisition succeeded, and the
+guard fired on the first trial of the SECOND acquisition -- the coordination
+verifier's -- on a substrate the learning acquisition had already
+potentiated.
+
+That is a statement about WHERE the budget was exceeded, not about WHY the
+second acquisition was being run. Before treating it as a genuine stability
+boundary of the learning mechanism, the prior question has to be asked: **does
+the coordination verifier need to acquire at all?**
+
+### 9.2 The measurement (on the production loop)
+
+The substrate's `export_state`/`import_state` carry the association
+registry (`fly/api.py:581-586` out, `605-610` in), so the association the
+learning verifier registered should survive the continuity verifier's
+restore. That was MEASURED on the production loop -- `build_real_loop`,
+`M1Loop.checkpoint_state` / `restore_state`, `M1Loop.retrieve` -- with the
+leg-2 arm active:
+
+```
+window the substrate reports: 2
+the learning acquisition registered: assoc_88dd8e8e765d n_edges: 5247
+associations in the substrate BEFORE the restore: ['assoc_88dd8e8e765d']
+the adapter's value map BEFORE the restore: {'assoc_88dd8e8e765d': 'L_D'}
+
+AFTER the restore -- is it the SAME substrate object?  False
+associations in the RESTORED substrate: ['assoc_88dd8e8e765d']
+the adapter's value map AFTER the restore: {'assoc_88dd8e8e765d': 'L_D'}
+the window the RESTORED substrate reports: 2
+
+RETRIEVAL AFTER THE RESTORE, WITH NO SECOND ACQUISITION:
+   value: L_D  association_ids: ['assoc_88dd8e8e765d']
+```
+
+**The association survives the restore, the adapter still holds its value,
+the window survives, and the retrieval returns the location with no second
+acquisition.** The coordination verifier's acquisition was therefore
+REDUNDANT.
+
+### 9.3 What the redundancy cost
+
+Two costs, and the second is the one that produced the two guard failures:
+
+1. **It broke the comparison.** The redundant acquisition changed the
+   substrate's state between the learning measurement and the coordination
+   measurement, so the two verdicts were taken on DIFFERENT substrate
+   states. The coordination verdict was not a measurement of the same
+   learned substrate the learning verdict was.
+2. **It alone exceeded the stability budget.** At dose 40 under the leg-2
+   arm, the redundant acquisition's FIRST trial on the already-potentiated
+   substrate produced 151030 / 152400 spikes against a 150000 budget. The
+   learning mechanism had not destabilised the system; the *redundant work*
+   had.
+
+### 9.4 The change, and why it is not tuning to the result
+
+The coordination verifier now uses the association the learning verifier
+registered. The justification does not rest on the outcome:
+
+* **The verifier's contract does not require an acquisition.** Its question
+  is whether the two subsystems each contribute a value the other cannot
+  supply, and whether the ALS memory survives the Icarus retrieval. The
+  learning verifier's acquisition answers the learning question; the
+  association it registers is the one the coordination verifier retrieves.
+* **The association's presence is a MEASURED fact, not an assumption.** The
+  arrangement probes the substrate through the adapter's own read-only probe
+  and acquires only if no association is present -- recording which branch it
+  took. So the arrangement is a precondition check, not a fixed script.
+* **The arrangement is the SAME for every cell and every candidate
+  definition**, so it cannot be a per-cell concession; and the full 16-cell
+  grid is re-run with it, so any cell that does NOT improve is visible.
+* **No pinned file is touched.** The arrangement is the `arrange` seam the
+  frozen verifier already exposes (`m1_capabilities.py:350`);
+  `real_icarus.py`, `location_mapping.py`, `m1_loop.py` and
+  `m1_capabilities.py` are unmodified, and the 94 v5.1 pins are intact.
+
+### 9.5 Scope
+
+This remains a DEMONSTRATION. The change is a harness arrangement, not a
+protocol change: no preregistration, no experimental seed space, no Level 2
+claim. The re-run uses the SAME 16 configurations and the SAME seed bases
+(9_500_000-9_650_000) as the grid in §8, written to a SEPARATE results
+directory so the first arrangement's evidence is preserved rather than
+overwritten.
+
 ## The next measurement (superseded by the result above)
 
 **No architecture redesign was needed to answer this**, and none was done. The harness supported it as a new grid (`--grid weak`), and the five capabilities that already held remained as regression criteria: the per-location report states, for each location, whether the other five all held. **They did — 8/8 in every run.**
