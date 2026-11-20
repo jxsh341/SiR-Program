@@ -72,8 +72,14 @@ not a claim.
 
 1. **The evidence package**: the full 16-cell window grid re-run under the
    settled verifier contract (the control and the arm, same seed bases).
-   This is the record that the candidate configuration generalises across
-   the existing configuration set.
+   **DONE (2026-11-20).** The 16 cells under the contract: the five
+   non-learning capabilities **16/16**; learning **0/8** in the control and
+   **8/8** in the arm; end-to-end task success **0/8** control and **8/8**
+   arm; **0 limit violations, 0 not-evaluated capabilities, 0 runs with a
+   missing prerequisite**; every cell's learning capability acquired the
+   association and every continuity and coordination capability reused it.
+   The readouts reproduce the committed values exactly. Artefact:
+   `results/m1_repeatability_contract_grid/repeatability-real-window-aggregate.json`.
 2. **A new protocol version** carrying the candidate configuration, with its
    own preregistration, seed manifest, freeze manifest and — after an
    independent read-only review — its own execution authorization. The

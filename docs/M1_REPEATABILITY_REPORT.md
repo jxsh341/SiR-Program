@@ -1181,7 +1181,44 @@ honest diagnostic statement); the **end-to-end** view counts that run as a
 failure, because an acceptance metric must not improve when difficult
 cases are excluded. Both are in the artefact, and both are printed.
 
-### 9.8 Scope
+### 9.8 The full 16-cell grid under the settled contract
+
+The decisive cells were re-run under the contract, then the **whole
+16-cell window grid** was run under it — 8 cells per arm, both locations,
+both doses, two seed bases each:
+
+| Capability | Window 1 (control) | Window 2 (arm) | Grid |
+|---|---:|---:|---:|
+| memory across tasks | 8/8 | 8/8 | **16/16** |
+| multi-step reasoning | 8/8 | 8/8 | **16/16** |
+| goal-directed planning | 8/8 | 8/8 | **16/16** |
+| learning and adaptation | **0/8** | **8/8** | 8/16 |
+| continuity and recovery | 8/8 | 8/8 | **16/16** |
+| coordination | 8/8 | 8/8 | **16/16** |
+| **end-to-end task success** | **0/8** | **8/8** | **8/16** (Wilson 95% [0.280, 0.720]) |
+
+**0 limit violations, 0 not-evaluated capabilities, 0 runs with a missing
+prerequisite.** Every cell's learning capability **acquired** the association
+and every continuity and coordination capability **reused** it — in all 16
+cells, with no violations.
+
+The readouts reproduce the committed values exactly: the control arm
+5, 6, 21, 21, 27, 35, 40, 41 Hz; the arm 98, 99, 119, 119, 130, 131, 214,
+220 Hz. Two cells were run in both lanes for load balance and agreed
+bit-for-bit across lanes (119.0 Hz).
+
+**How to read the 8/16 end-to-end figure.** It is not a half-completed grid:
+every cell was evaluated, and no run had a missing prerequisite. The eight
+window-1 cells are the **control** arm, in which the learning capability is
+*not* expected to be demonstrated — that is the comparison that makes the
+arm's 8/8 attributable to the window rather than to the harness. The
+capability-level view (8/8 for the five non-learning capabilities in both
+arms) and the end-to-end view (8/8 arm, 0/8 control) are both reported, so
+neither can be mistaken for the other.
+
+Artefact: `results/m1_repeatability_contract_grid/repeatability-real-window-aggregate.json`.
+
+### 9.9 Scope
 
 This remains a DEMONSTRATION. The change is a harness arrangement, not a
 protocol change: no preregistration, no experimental seed space, no Level 2
