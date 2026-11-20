@@ -164,6 +164,50 @@ the manifests are the file-level hash record that stands in for them.
 
 ---
 
+## D5 — the V6 scientific specification
+
+**Status.** Open. The engineering foundation is complete; the next
+milestone is a specification problem, and the specification must be
+decided on the science rather than inferred from what the implementation
+makes convenient.
+
+**What the brief does.** `docs/M1_STAGE3_V6_SCIENTIFIC_DECISION_BRIEF.md`
+sets out each of the six decisions as a question, states the options,
+gives the measured evidence that bears on each, and says what each choice
+would license and what it would not. It is the material for the owner's
+decision, not a decision: it allocates no seed, runs no experiment, and
+freezes nothing.
+
+**The four forks only the owner can settle.**
+
+* **F1 — the primary question.** The content question — *does the
+  read-back report the content that is in the ALS, or the content that
+  was in the world?* (recommended, and directly measurable at a 1/14
+  chance rate) — or the task-level question, or both with the content
+  question primary.
+* **F2 — the arm family.** The recommended four (`intact`, `shuffled`,
+  `blanked`, `no-als`), each arm a distinct control role, or the v5.1
+  family of seven with the task-level endpoints retained at a smaller n.
+* **F3 — V6's `window_hops` and n per arm.** `window_hops=2` — which
+  depends on D2 being resolved, since window 2 is the configuration in
+  which the M1 grid demonstrated learning — or `window_hops=1`, the
+  substrate's default, which is what V6 must preregister if D2 stays
+  unsigned. n = 8 per arm is recommended.
+* **F4 — the decision rule and the conclusion vocabulary.** The three-way
+  rule (≥ 6/8 and p < 0.01 → demonstrated; ≤ 2/8 → not demonstrated;
+  3–5/8 → inconclusive), with the exact binomial and the Wilson interval
+  always reported, and the permitted conclusions of each branch — accepted
+  as drafted in §5–§6 of the brief, or amended.
+
+**What happens once these are settled.** The brief's §1–§6 become the
+preregistration's scientific sections, §7 becomes its constraints
+section, the V6 gate suite is written against that preregistration, and
+the run's permitted conclusions are fixed before it happens.
+
+**What this decision does not do.** It does not countersign D2, does not
+change the M1 harness or the substrate's default, and does not authorize
+anything.
+
 ## Summary
 
 | ID | Decision | Status |
@@ -173,3 +217,4 @@ the manifests are the file-level hash record that stands in for them.
 | D3 | The next protocol version's scope | **APPROVED** — requirements-only boundary preserved; protocol design is a separate document; **the implementation is done** (the contract, the production execution path, I1–I12 and their mutation check — 20/20 killed against passing controls) |
 | D4a | Ledger mutant 3 to be re-run against a faithful tree | **Closed** — CAUGHT on a faithful tree (control 115/115) |
 | D4b | Provenance reconciliation | **Closed** — `7759fcd`, `26ef06b`; freeze intact, safeguards PASS |
+| D5 | The V6 **scientific** specification: the hypotheses, the arms and controls, the acquisition and manipulation conditions, the outcome measures and thresholds, the statistical decision criteria, and the conclusion mapping | **OPEN** — the brief is written (`docs/M1_STAGE3_V6_SCIENTIFIC_DECISION_BRIEF.md`); the owner's four forks are outstanding |
