@@ -123,13 +123,34 @@ def _has_derivation(unit: Mapping[str, Any], name: str) -> bool:
 
 
 def _failed_checks(unit: Mapping[str, Any]) -> List[str]:
-    """The names of the checks this unit FAILED."""
+    """The names of the checks this unit FAILED.
+
+    ONLY a check whose status is "FAIL" is a failure. A check that could
+    not be evaluated ("NOT_EVALUATED" -- the set-level distinctness check
+    cannot be satisfied by one unit) is PENDING, not failed: treating it
+    as a failure would count every unit as a failure and make the
+    analysis report a null result for any experiment.
+    """
     integrity = unit.get("integrity") or {}
     failed = []
     for c in integrity.get("checks") or []:
-        if c.get("status") == "FAIL" or c.get("passed") is False:
+        if c.get("status") == "FAIL":
             failed.append(c.get("check"))
     return [f for f in failed if f]
+
+
+def _pending_checks(unit: Mapping[str, Any]) -> List[str]:
+    """The names of the checks this unit could not evaluate.
+
+    These are REPORTED, not counted: the set-level checks are decided on
+    the SET of units, by the executor, and the analysis says so.
+    """
+    integrity = unit.get("integrity") or {}
+    pending = []
+    for c in integrity.get("checks") or []:
+        if c.get("status") == "NOT_EVALUATED":
+            pending.append(c.get("check"))
+    return [p for p in pending if p]
 
 
 def _unit_row(unit: Mapping[str, Any]) -> Dict[str, Any]:
@@ -157,6 +178,7 @@ def _unit_row(unit: Mapping[str, Any]) -> Dict[str, Any]:
             "derived from a status flag")
     status = _recorded_verdict(unit, PRIMARY_ENDPOINT_VERDICT)
     failed = _failed_checks(unit)
+    pending = _pending_checks(unit)
     # "Exercised" means the READ-BACK WAS CONSULTED -- not merely that a
     # verdict exists. The no-ALS arm records a verdict (its expected class
     # is NO_CONTENT) but consults no read-back, so the criterion was never
@@ -174,6 +196,7 @@ def _unit_row(unit: Mapping[str, Any]) -> Dict[str, Any]:
         "exercised": exercised,
         "invalid": bool(failed),
         "failed_checks": failed,
+        "pending_checks": pending,
         "error": ("; ".join(failed) if failed else None),
     }
 
@@ -422,7 +445,9 @@ def analyse(units: Sequence[Mapping[str, Any]],
                         "invalid_units": [
                             {"replicate": r["replicate"],
                              "failed_checks": r["failed_checks"]}
-                            for r in arm_rows if r["invalid"]]}
+                            for r in arm_rows if r["invalid"]],
+                        "pending_checks": sorted({p for r in arm_rows
+                                                  for p in r["pending_checks"]})}
 
     # A9 both views are reported, and their agreement is stated.
     decision_rows = [r for r in rows if r["arm"] == primary_arm]
@@ -523,5 +548,14 @@ def analyse(units: Sequence[Mapping[str, Any]],
             {"arm": r["arm"], "replicate": r["replicate"],
              "failed_checks": r["failed_checks"]}
             for r in rows if r["invalid"]],
+        "pending_checks": [
+            {"arm": r["arm"], "replicate": r["replicate"],
+             "pending_checks": r["pending_checks"]}
+            for r in rows if r["pending_checks"]],
+        "pending_checks_note": (
+            "A check whose status is NOT_EVALUATED could not be decided on "
+            "ONE unit -- the set-level distinctness check is decided on the "
+            "SET of units, by the executor. A pending check is REPORTED, "
+            "not counted: only a FAILING check invalidates a unit."),
         "plan_sha256": sorted(plan_hashes)[0] if plan_hashes else None,
     }

@@ -93,6 +93,12 @@ MUTANTS: List[Tuple[str, str, str, str]] = [
         "test_the_end_to_end_view_keeps_the_population_denominator",
     ),
     (
+        "a_pending_check_is_counted_as_a_failure_is_accepted",
+        '        if c.get("status") == "FAIL":',
+        '        if c.get("status") == "FAIL" or c.get("passed") is False:',
+        "test_a_pending_check_is_not_a_failure",
+    ),
+    (
         "an_invalidated_unit_is_not_a_failure_is_accepted",
         '        if r["invalid"]:',
         '        if False:',

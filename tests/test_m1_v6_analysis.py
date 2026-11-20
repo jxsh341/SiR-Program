@@ -258,6 +258,30 @@ def test_the_end_to_end_view_keeps_the_population_denominator(prereg):
 
 
 # ------------------------------------------------------- the invalid-unit rule
+def test_a_pending_check_is_not_a_failure(prereg):
+    """A check that could not be EVALUATED is pending, not failed.
+
+    The set-level distinctness check cannot be satisfied by one unit, so
+    it is NOT_EVALUATED on every unit. Treating a pending check as a
+    failure would count every unit as a failure -- and the analysis would
+    then report a null result for any experiment.
+    """
+    units = build_units(prereg, shuffled_successes=8)
+    for u in units:
+        for c in u["integrity"]["checks"]:
+            if c["check"].startswith("I4"):
+                c["status"] = "NOT_EVALUATED"
+                c["passed"] = False
+    report = analyse(units, prereg)
+    assert report["population"]["n_invalidated"] == 0
+    assert report["invalid_units"] == []
+    assert report["decision"]["successes"] == 8
+    assert report["decision"]["branch"] == "demonstrated"
+    pending = {p["pending_checks"][0] for p in report["pending_checks"]
+               if p["pending_checks"]}
+    assert any(p.startswith("I4") for p in pending)
+
+
 def test_an_invalidated_unit_counts_as_a_failure_and_is_listed(prereg):
     units = build_units(prereg, shuffled_successes=8,
                         invalid=(("shuffled", 0),))
@@ -425,6 +449,47 @@ def test_the_shared_end_to_end_view_treats_a_missing_prerequisite_as_a_failure()
     assert out["all_capabilities_demonstrated"] == 0
     assert out["runs"] == 1
     assert out["runs_with_a_missing_prerequisite"] == 1
+
+
+def test_the_analysis_consumes_the_REAL_executor_records(prereg):
+    """The analysis must consume what the EXECUTOR actually writes.
+
+    The other tests use synthetic fixtures, which mirror the executor's
+    shape by hand -- and a hand-made mirror can be wrong. This test runs
+    the real executor (on a VERIFICATION seed outside the protocol band,
+    writing nothing into the protocol's execution directory) and feeds its
+    real artefacts to the analysis.
+
+    It is a MECHANISM test, not an experiment: no experimental seed is
+    consumed, no arm family is run, and no result is claimed.
+    """
+    from scripts.v6_executor import execute_unit
+    VERIFY_SEED = 6_000_000          # outside the protocol band
+    units = []
+    for arm, donor in (("intact", None), ("shuffled", [3, 5]),
+                       ("blanked", None), ("no-als", None)):
+        result = execute_unit("L_A", VERIFY_SEED, arm, plan=prereg_plan(prereg),
+                              donor_cell=donor, encoded_cell=[3, 4])
+        a = result.artefacts
+        a["manifest_unit"] = {"replicate": 0}
+        a["integrity"] = result.integrity
+        units.append(a)
+    report = analyse(units, prereg)
+    assert report["population"]["n_records"] == 4
+    assert report["per_arm"]["shuffled"]["end_to_end"]["denominator"] == 8
+    assert report["per_arm"]["no-als"]["capability_level"]["denominator"] == 0
+    # the intact arm's read-back matched the encoded cell, and the
+    # shuffled arm's matched the installed donor
+    assert report["per_arm"]["intact"]["end_to_end"]["successes"] == 1
+    assert report["per_arm"]["shuffled"]["end_to_end"]["successes"] == 1
+    assert report["conclusion"]["may_say"]
+    assert not (ROOT / "results" / "m1_stage3_v6" / "execution").exists()
+
+
+def prereg_plan(prereg: dict):
+    """The frozen plan object the executor expects."""
+    from src.m1.v6_contract import V6Plan
+    return V6Plan.from_dict(prereg["plan"])
 
 
 def test_the_analysis_refuses_without_a_frozen_chance_rate(prereg):
