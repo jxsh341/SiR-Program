@@ -171,6 +171,14 @@ def test_an_INNATE_association_is_not_the_state_this_run_owns():
     # innate one, which the substrate already carried
     assert len(enforcer.established_ids()) == 1
     assert "assoc_innate" not in enforcer.established_ids()
+    # THE EVIDENCE for the ownership rule: the resolution records the ids
+    # the substrate held at the moment of the decision (the innate one) and
+    # the ids the run had established (none) -- alongside the acquisition
+    # record, not instead of it.
+    detail = out["resolutions"][0]["detail"]
+    assert detail["association_ids_now"] == ["assoc_innate"]
+    assert detail["established_ids"] == []
+    assert detail["id"] is not None
 
 
 def test_a_state_that_survives_the_restore_is_reused():

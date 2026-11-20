@@ -380,9 +380,14 @@ class ContractEnforcer:
                 action = "acquired"
                 self._acquiring = True
                 try:
-                    detail = dict(handler.acquire(self.loop) or {})
+                    acquired = dict(handler.acquire(self.loop) or {})
                 finally:
                     self._acquiring = False
+                # MERGE, do not replace: the detail already carries the
+                # association ids the substrate held and the ids the run
+                # had established, and those are the evidence for the
+                # ownership rule. The acquisition record is added to them.
+                detail.update(acquired)
                 # The enforcer records the acquisition IT performed. The
                 # state a capability owns is the state the CONTRACT
                 # established, so this must not depend on the adapter
