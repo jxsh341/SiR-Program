@@ -227,6 +227,62 @@ untracked historical artefacts (`audit/`, `prototypes/results/pyg_*`,
 `_probe_horizon.py`) were likewise left untouched rather than swept into
 a commit.
 
+## 5a. The focused assessment — the analysis implementation
+
+The earlier panel was transport-blocked and delivered **no verdict**; that
+remains recorded as incomplete, and the engineering corrections made since
+do **not** turn it into a passed review. What D7 now needs is narrower:
+
+> **Does the analysis implementation do what the protocol says, and does
+> the evidence show that it actually works?**
+
+The subject is `src/m1/v6_analysis.py` (pinned by manifest `de7d6f14…`),
+its test suite `tests/test_m1_v6_analysis.py`, its mutation check
+`scripts/mutation_check_v6_analysis.py`, the rule it reads from
+`results/m1_stage3_v6/preregistration.json`, and the records it consumes
+from `scripts/v6_executor.py`.
+
+**The four questions.**
+
+1. **Does it consume the actual experimental unit records correctly?**
+   Run `tests/test_m1_v6_analysis_integration.py` — it produces REAL
+   executor records on a VERIFICATION seed (6,000,000: outside the
+   protocol band and outside every M1 band) and feeds them to the
+   analysis. The synthetic fixtures cannot show this; only real records
+   can. This file is deliberately outside the manifest's 42 pins, so the
+   reference manifest does not move.
+2. **Does it implement both reporting views, invalid-unit handling and
+   population denominators?** The capability-level view's denominator
+   excludes invalid units and units in which the criterion was never
+   exercised; the end-to-end view's is the protocol's **population**, so a
+   missing unit lowers the rate rather than vanishing from it; an
+   invalidated unit counts as a **failure** and is listed.
+3. **Does it enforce the preregistered decision rule and the permitted
+   conclusions?** The thresholds, the chance rate, the primary arm, the
+   control arm, the decision's view and the branch mapping must come from
+   the preregistration, not from the code; the conclusion wording must be
+   the preregistration's own, with its placeholders resolved; a branch the
+   rule does not select must be refused.
+4. **Does the evidence show the implementation WORKS, rather than merely
+   being present?** Run the mutation check
+   (`python scripts/mutation_check_v6_analysis.py`) and read what it
+   proves: 22/22 mutants killed, each against a passing control. The
+   check writes a deterministic report, so re-running it rewrites the
+   identical bytes — confirm afterwards that
+   `python scripts/stage3_freeze_v6.py freeze-check` still reports
+   `FREEZE_INTACT=True`.
+
+**What is deliberately out of scope.** The historical audits are not
+reopened; the scientific question is not redesigned; the v3 preflight's
+stale pins remain documented exceptions; and the analysis's scope
+limitations are the protocol's, not the reviewer's to widen.
+
+**The reviewer's output.** As in §5: a finding per question — **READY**,
+**READY WITH CONDITIONS** or **NOT READY** — with every defect's file,
+line, severity and whether it blocks the authorization decision, the
+evidence actually run with its real output, and an explicit statement
+that **the review does not authorize execution**.
+
 ## 8. The reviewer's output
 
 A written assessment against the three axes, with:
