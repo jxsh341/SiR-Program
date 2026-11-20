@@ -372,6 +372,79 @@ def _probe_bodies(loop, cue: str) -> Optional[List[int]]:
     return None
 
 
+def _association_present(am, cue: str) -> bool:
+    """Does the substrate ALREADY carry an association for this cue?
+
+    Measured through the adapter's own read-only probe, which reports the
+    associations the substrate holds for the cue it was driven with. This
+    is a FACT, not an assumption: the continuity verifier restores the
+    substrate from a checkpoint, and whether the association survives that
+    restore is exactly the thing that decides whether the coordination
+    verifier has to acquire at all.
+    """
+    try:
+        out = am.probe(cue)
+    except Exception:
+        return False
+    if not isinstance(out, dict):
+        return False
+    try:
+        return int(out.get("n_associations") or 0) > 0
+    except (TypeError, ValueError):
+        return False
+
+
+def _coordination_arrangement(loop, cue: str, dose: int, seed_base: int):
+    """The coordination verifier's arrangement: the ALS-side steps, and the
+    Icarus association the LEARNING verifier already registered.
+
+    WHY IT DOES NOT ACQUIRE AGAIN. The coordination verifier asks whether
+    the two subsystems each contribute a value the other cannot supply,
+    and whether the ALS memory survives the Icarus retrieval. It does NOT
+    ask whether the association can be learned -- the learning verifier
+    learned it, and that association is CARRIED THROUGH the continuity
+    verifier's restore (the substrate's export/import carry the association
+    registry; measured on the production loop: after the restore the
+    substrate still holds the association, the adapter still holds its
+    value, the window is still 2, and the retrieval returns the location).
+
+    Re-acquiring was therefore REDUNDANT work, and it had two costs:
+
+    1. it changed the substrate's state between the learning measurement and
+       the coordination measurement, so the two verdicts were taken on
+       DIFFERENT substrate states -- the coordination verdict was not a
+       measurement of the same learned substrate the learning verdict was;
+    2. at dose 40 under the leg-2 arm it was the redundant acquisition
+       ALONE that exceeded the substrate's per-trial spike budget (on its
+       FIRST trial, on a substrate the learning acquisition had already
+       potentiated) and cost the cell its coordination capability.
+
+    If the association is NOT present -- a fact measured, not assumed --
+    the arrangement acquires it, and records that it had to.
+    """
+    def arrange(loop_):
+        am = loop_.am
+        if loop_.als_cell:
+            loop_.encode_cue(loop_.als_cell)
+        else:
+            loop.encode(FEATURES, label="coord_location")
+        loop_.run_task("coord_intervening", steps=2)
+        present = _association_present(am, cue)
+        record = {"association_present_before_acquisition": present,
+                  "acquired_by_the_arrangement": False}
+        if not present:
+            rec = am.acquire(cue, {"value": [cue]}, n_trials=dose,
+                             seed_base=seed_base)
+            record["acquired_by_the_arrangement"] = True
+            record["association_id"] = rec.get("id")
+        try:
+            am.coordination_arrangement = record
+        except Exception:
+            pass
+        return None
+    return arrange
+
+
 def _group_candidate_arrangement(loop, cue: str, dose: int, seed_base: int):
     """A REAL acquisition with the CANDIDATE's bodies, not a probe with them.
 
@@ -637,17 +710,13 @@ def run_one(substrate: str, cue: str, seed_base: int,
         # and the location's association identity would be ambiguous. The
         # coordination arrangement therefore performs the SAME group-candidate
         # acquisition, plus the ALS-side steps its default arrangement performs.
-        coord_arrange = None
-        if definition == "group":
-            base = _group_candidate_arrangement(loop, cue, dose, seed_base)
-
-            def coord_arrange(loop, _group=base):
-                if loop.als_cell:
-                    loop.encode_cue(loop.als_cell)
-                else:
-                    loop.encode(FEATURES, label="coord_location")
-                loop.run_task("coord_intervening", steps=2)
-                return _group(loop)
+        # The coordination verifier's arrangement is the SAME for every
+        # candidate definition: it uses the association the learning
+        # verifier registered (carried through the restore) and does not
+        # re-acquire. The learning verifier's arrangement remains the only
+        # acquisition, so the run has ONE substrate state and the two
+        # verdicts are taken on the same learned substrate.
+        coord_arrange = _coordination_arrangement(loop, cue, dose, seed_base)
         report.add(verify_coordination(loop, FEATURES, cue, n_trials=dose,
                                        seed_base=seed_base,
                                        arrange=coord_arrange))
@@ -698,6 +767,12 @@ def run_one(substrate: str, cue: str, seed_base: int,
         # the response grew, not that the arm's leg-2 edges into the
         # readout were the ones that grew.
         "mechanism": list(getattr(loop.am, "mechanism_history", None) or []),
+        # The coordination arrangement's own record: whether the
+        # association the learning verifier registered was still present
+        # after the continuity restore, and whether the arrangement had to
+        # acquire at all.
+        "coordination_arrangement": dict(
+            getattr(loop.am, "coordination_arrangement", None) or {}),
         # The acquisition window AFTER a snapshot restore, read from the
         # RESTORED substrate: the window is carried through export/import,
         # so this is the evidence that the mechanism survives a restore
@@ -1067,13 +1142,20 @@ def main() -> int:
     ap.add_argument("--seeds", type=int, default=3,
                     help="how many independent seed bases (for the seeds axis)")
     ap.add_argument("--out", default=None, help="output JSON path")
+    ap.add_argument("--out-dir", default=None,
+                    help="directory for the per-configuration artefacts "
+                         "(default: results/m1_repeatability). Use a SEPARATE "
+                         "directory when a different protocol arrangement is "
+                         "being run, so the previous arrangement's evidence "
+                         "is preserved rather than overwritten.")
     ap.add_argument("--only", default=None,
                     help="run only the configs whose label contains this "
                          "substring (used to parallelize independent "
                          "configurations across processes)")
     args = ap.parse_args()
 
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    out_dir = Path(args.out_dir) if args.out_dir else OUT_DIR
+    out_dir.mkdir(parents=True, exist_ok=True)
     configs = build_grid(args.grid, args.seeds)
     print(f"M1 REPEATABILITY -- substrate={args.substrate} grid={args.grid} "
           f"n_configs={len(configs)}")
@@ -1103,7 +1185,7 @@ def main() -> int:
             d["readout_hz"] = readout_hz(report)
             runs.append(d)
             # write each run as it completes, so a partial grid is evidence
-            (OUT_DIR / f"{args.substrate}_{label.replace('/', '_')}.json").write_text(
+            (out_dir / f"{args.substrate}_{label.replace('/', '_')}.json").write_text(
                 json.dumps(d, indent=1, default=str) + "\n", encoding="utf-8")
             statuses = d["capability_status"]
             n_ok = sum(1 for v in statuses.values() if v == "DEMONSTRATED")
@@ -1128,7 +1210,7 @@ def main() -> int:
                        getattr(exc, "m1_capability_status", None) or {}),
                    "readout_hz": None}
             runs.append(err)
-            (OUT_DIR / f"{args.substrate}_{label.replace('/', '_')}.json").write_text(
+            (out_dir / f"{args.substrate}_{label.replace('/', '_')}.json").write_text(
                 json.dumps(err, indent=1, default=str) + "\n", encoding="utf-8")
             print(f"      FAILED: {err['error']}", flush=True)
 
@@ -1157,7 +1239,8 @@ def main() -> int:
             "failure observed in this grid', not 'reliable'.",
         ],
     }
-    out_path = Path(args.out) if args.out else OUT_DIR / f"repeatability-{args.substrate}-{args.grid}.json"
+    out_path = (Path(args.out) if args.out
+                else out_dir / f"repeatability-{args.substrate}-{args.grid}.json")
     out_path.write_text(json.dumps(out, indent=1, default=str) + "\n", encoding="utf-8")
 
     print()

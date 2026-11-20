@@ -87,11 +87,16 @@ def test_per_run_artefact_names_carry_the_substrate():
     overwrite each other's artefact. The substrate is part of the filename."""
     import re
     src = (ROOT / "scripts" / "m1_repeatability.py").read_text(encoding="utf-8")
-    # every per-run write must interpolate the substrate
-    writes = re.findall(r"OUT_DIR / f\"([^\"]*)\"", src)
-    assert writes, "no per-run artefact writes found"
-    for w in writes:
-        assert "args.substrate" in w, f"artefact name does not carry the substrate: {w}"
+    # Every per-run artefact FILENAME must interpolate the substrate, so a
+    # synthetic run and a real run of the SAME configuration cannot
+    # overwrite each other's artefact. The check is on the FILENAME (which
+    # is what carries the substrate), not on the directory variable it is
+    # written into -- that directory is now selectable.
+    names = re.findall(r"f\"\{args\.substrate\}([^\"]*\.json)\"", src)
+    assert names, "no per-run artefact filenames found"
+    assert len(names) >= 2, "expected a per-run write on both the success and the failure path"
+    for n in names:
+        assert "{label" in n, f"artefact name does not carry the configuration label: {n}"
 
 
 def test_weak_grid_crosses_the_seed_axis_with_the_location_axis():
