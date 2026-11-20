@@ -218,6 +218,39 @@ the run's permitted conclusions are fixed before it happens.
 change the M1 harness or the substrate's default, and does not authorize
 anything.
 
+## D6 — the V6 freeze
+
+**Status.** Done (2026-11-20). `results/m1_stage3_v6/FROZEN_PROTOCOL_MANIFEST.json`,
+with the seed manifest and the validation report beside it.
+
+**What the freeze pins.** 30 files of this repository by content hash;
+the substrate repository's four files by content hash, with its commit
+recorded as metadata; and the delivered ALS checkpoint by its frozen hash.
+The manifest records the git commit the package corresponds to.
+
+**The ten preconditions it passed.** The V6 gate suite passes 8/8 and its
+own results are uniform; the preregistration carries
+`execution_authorized: false`; the tracked document binds the
+preregistration's hash; the v5.1 package is intact (94 pins); no V6
+execution has been run; no V6 authorization record exists; the substrate's
+files match the hashes the preregistration declared; the checkpoint matches
+its frozen hash; every pinned file is pinned by git or by a predecessor's
+freeze manifest; and every pinned file's content equals what git has
+recorded.
+
+**Two errors the freeze caught, before anything was frozen.** The draft
+seed band was 9,000,000 — the M1 `definition` grid's band start — and the
+draft exclusions treated band starts as band ends; the band is now
+10,500,000 and the exclusions state band ranges. And the seed script's
+import path broke when it ran from `scripts/`.
+
+**What the freeze does not do.** It does not authorize anything. The
+manifest carries `execution_authorized: false` and the note that this flag
+is never to be flipped: the authority lives in a separate external record
+bound to these hashes, and the execution CLI refuses to run without it. A
+frozen package is not re-frozen — the script verifies an existing manifest
+and refuses to rewrite it.
+
 ## Summary
 
 | ID | Decision | Status |
@@ -227,4 +260,7 @@ anything.
 | D3 | The next protocol version's scope | **APPROVED** — requirements-only boundary preserved; protocol design is a separate document; **the implementation is done** (the contract, the production execution path, I1–I12 and their mutation check — 20/20 killed against passing controls) |
 | D4a | Ledger mutant 3 to be re-run against a faithful tree | **Closed** — CAUGHT on a faithful tree (control 115/115) |
 | D4b | Provenance reconciliation | **Closed** — `7759fcd`, `26ef06b`; freeze intact, safeguards PASS |
-| D5 | The V6 **scientific** specification: the hypotheses, the arms and controls, the acquisition and manipulation conditions, the outcome measures and thresholds, the statistical decision criteria, and the conclusion mapping | **SETTLED (2026-11-20)** — the four forks answered; the preregistration is written (`docs/M1_STAGE3_V6_PREREGISTRATION.md`, `results/m1_stage3_v6/preregistration.json`) and the gate suite passes 8/8 |
+| D5 | The V6 **scientific** specification: the hypotheses, the arms and controls, the acquisition and manipulation conditions, the outcome measures and thresholds, the statistical decision criteria, and the conclusion mapping | **SETTLED (2026-11-20)** — the four forks answered; the preregistration is written and the gate suite passes 8/8 |
+| D6 | The V6 **freeze** — making the exact scientific package immutable | **DONE (2026-11-20)** — 30 files pinned by content hash, the substrate's 4 files and the ALS checkpoint pinned, 10/10 preconditions passed, `execution_authorized: false` |
+| D7 | The V6 **independent read-only review** of the frozen package | **OPEN** — the owner's next decision; the package is frozen and waiting |
+| D8 | The V6 **execution authorization** | **OPEN — NOT GRANTED** — a separate decision, taken only after D7; the execution CLI refuses to run without the external record |
