@@ -1144,7 +1144,28 @@ harness's own redundant second acquisition. The earlier reading -- "the
 higher-dose operating point destabilises subsequent coordinated operation" --
 was an artefact of the measuring instrument, and it is now corrected.
 
-### 9.6 Scope
+### 9.6 The fix was made permanent: the verifier contract
+
+The change in section 9.4 is a HARNESS arrangement. It is now enforced by a
+stated contract -- state ownership, reuse-versus-acquire decided by the
+enforcer rather than by an arrangement, a recorded branch, measurement
+isolation through a state fingerprint, and each verdict tied to the state it
+was measured against. The rules, the enforcement and the evidence are in
+`docs/M1_VERIFIER_CONTRACT.md`; the implementation is
+`src/m1/verifier_contract.py`.
+
+One refinement is worth recording here because it was found by running the
+contract, not by reading it. The characterized substrate ships with **INNATE**
+associations for the location cues -- that is where the innate readout comes
+from -- so a state probe that asked only "does the substrate hold an
+association for this cue?" answered "yes" from the start. The owner then
+REUSED an innate association instead of establishing its own: no acquisition
+ran, the readout was 0.0 Hz, and the learning verdict was not demonstrated.
+The contract reported **zero violations**: it was obeyed exactly, and the
+specification was wrong. The owned state is therefore the association **this
+run established**, identified by its id.
+
+### 9.7 Scope
 
 This remains a DEMONSTRATION. The change is a harness arrangement, not a
 protocol change: no preregistration, no experimental seed space, no Level 2
