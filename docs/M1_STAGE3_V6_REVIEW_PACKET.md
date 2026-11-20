@@ -135,7 +135,56 @@ hypotheses are true, nor that the experiment will produce interpretable
 results. The review's conclusion should say the same about the package
 itself.
 
-## 6. The reviewer's output
+
+## 7. Known historical exceptions — the stale v3 preflight pins
+
+**Two tests in the repository's full suite fail. They are not V6 defects,
+and the reviewer should record them as known historical exceptions rather
+than as findings against this package.**
+
+| | |
+|---|---|
+| failing tests | `tests/test_m1_stage3_v3_preflight.py::test_preflight_v3_passes_on_frozen_package` and `::test_run_matrix_v3_dispatch_fail_closed` |
+| cause | the v3-era frozen package's **content pins are stale** — `src/m1/real_icarus.py` is pinned at `1bcec356c247…` but is now `a312a4437054…`, and the preflight test file itself is pinned at `f076ccf02f7c…` but is now `cd411d32302e…` |
+| status | **pre-existing**, and verified as such |
+
+**The provenance evidence.**
+
+1. **Both mismatches existed at the pre-round commit `1cabafa`** — before
+   any of this round's work: at that commit the two files already hashed
+   to `a312a4437054…` and `cd411d32302e…`, exactly the "actual" values the
+   preflight reports today, and already differed from the v3 manifest's
+   expected values.
+2. **Neither file was modified in the round that produced this package.**
+   The commit `503c8ff` changed nine files — the preregistration document
+   and JSON, the harness, two mutation scripts, `v6_execute.py`,
+   `v6_executor.py`, `v6_contract.py`, and the new readiness test — and
+   neither stale-pinned file is among them.
+3. **The actual hashes are identical to those reported now**, so nothing
+   about the two failures has changed since the pre-round commit.
+4. **Neither the V6 nor the V5.1 integrity boundary depends on the
+   superseded v3 preflight.** The V6 freeze verifies 30 pins
+   (`V6 FREEZE_INTACT=True`), the V5.1 freeze verifies 94
+   (`V5 FREEZE_INTACT=True`), and the safeguard consistency check passes
+   across all three artefacts — with the two v3 failures present.
+5. **The v3 package is a superseded protocol stage.** Its preflight
+   verifies a freeze that the later v5.1 work replaced; the stale pins are
+   the expected consequence of that replacement, not evidence of damage.
+
+**What the reviewer should do with this.** Record the two failures as
+known historical exceptions in the review's findings. They do not block the
+authorization decision, and they should not be re-investigated as V6
+defects on each pass.
+
+**What was deliberately not done.** The stale v3 pins were **not**
+refreshed, and the v3 preflight was **not** modified. Doing either would
+have edited a superseded protocol's integrity record to make a test pass —
+which would destroy the very provenance the exception depends on. The
+untracked historical artefacts (`audit/`, `prototypes/results/pyg_*`,
+`_probe_horizon.py`) were likewise left untouched rather than swept into
+a commit.
+
+## 8. The reviewer's output
 
 A written assessment against the three axes, with:
 

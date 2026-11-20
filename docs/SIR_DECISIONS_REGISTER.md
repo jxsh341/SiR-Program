@@ -261,6 +261,29 @@ bound to these hashes, and the execution CLI refuses to run without it. A
 frozen package is not re-frozen — the script verifies an existing manifest
 and refuses to rewrite it.
 
+## Known historical exceptions — not open V6 defects
+
+Two tests in the full suite fail: `test_preflight_v3_passes_on_frozen_package`
+and `test_run_matrix_v3_dispatch_fail_closed`, both in
+`tests/test_m1_stage3_v3_preflight.py`. They fail because the **v3-era
+frozen package's content pins are stale** (`src/m1/real_icarus.py` is
+pinned at `1bcec356c247…` but is now `a312a4437054…`; the preflight test
+file is pinned at `f076ccf02f7c…` but is now `cd411d32302e…`).
+
+**These are pre-existing and are recorded as known historical exceptions,
+not as unresolved V6 defects.** The evidence: both mismatches existed at
+the pre-round commit `1cabafa` (the two files already hashed to the values
+reported today); neither file was modified by the commit that produced the
+frozen V6 package (`503c8ff`, nine files); the V6 freeze (30 pins), the
+V5.1 freeze (94 pins) and the safeguard consistency check all pass with
+these failures present; and the v3 package is a superseded protocol stage.
+
+**They were deliberately left alone.** Refreshing the stale pins or
+editing the v3 preflight would have edited a superseded protocol's
+integrity record to make a test pass, destroying the provenance the
+exception rests on. The untracked historical artefacts (`audit/`,
+`prototypes/results/pyg_*`, `_probe_horizon.py`) were left untouched too.
+
 ## Summary
 
 | ID | Decision | Status |
@@ -272,5 +295,5 @@ and refuses to rewrite it.
 | D4b | Provenance reconciliation | **Closed** — `7759fcd`, `26ef06b`; freeze intact, safeguards PASS |
 | D5 | The V6 **scientific** specification: the hypotheses, the arms and controls, the acquisition and manipulation conditions, the outcome measures and thresholds, the statistical decision criteria, and the conclusion mapping | **SETTLED (2026-11-20)** — the four forks answered; the preregistration is written and the gate suite passes 8/8 |
 | D6 | The V6 **freeze** — making the exact scientific package immutable | **DONE, then RE-FROZEN (2026-11-20)** — the first freeze was deleted deliberately and visibly (commit `f193185`) because the package could not execute its own preregistered experiment; the corrected package is frozen (manifest sha256 `bd5fc529…`), 10/10 preconditions passed, `execution_authorized: false` |
-| D7 | The V6 **independent read-only review** of the frozen package | **OPEN** — the owner's next decision; the package is frozen and waiting |
+| D7 | The V6 **independent read-only review** of the frozen package | **OPEN — READY** — the review packet is `docs/M1_STAGE3_V6_REVIEW_PACKET.md` (three axes, the evidence to run, and the known historical exceptions); the package is frozen and waiting |
 | D8 | The V6 **execution authorization** | **OPEN — NOT GRANTED** — a separate decision, taken only after D7; the execution CLI refuses to run without the external record |
