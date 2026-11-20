@@ -28,11 +28,15 @@ def main(argv: list[str]) -> int:
     selector = None
     if "-k" in argv:
         selector = argv[argv.index("-k") + 1]
+    # The module the mutant REPLACES. The default is the M1 verifier
+    # contract; V6's contract passes its own name.
+    module_name = "src.m1.verifier_contract"
+    if "--module" in argv:
+        module_name = argv[argv.index("--module") + 1]
 
-    spec = importlib.util.spec_from_file_location(
-        "src.m1.verifier_contract", mutant_path)
+    spec = importlib.util.spec_from_file_location(module_name, mutant_path)
     mod = importlib.util.module_from_spec(spec)
-    sys.modules["src.m1.verifier_contract"] = mod
+    sys.modules[module_name] = mod
     spec.loader.exec_module(mod)
 
     import pytest

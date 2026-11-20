@@ -72,12 +72,18 @@ class NativeALSWorkingMemory:
 
 
 def build_native_als(configuration: str = "CFG-TRAINED",
-                     gates_path: Optional[Path] = None) -> NativeALSWorkingMemory:
+                     gates_path: Optional[Path] = None,
+                     seed: int = 42) -> NativeALSWorkingMemory:
     """The ALS port with the frozen G3 read-back attached.
 
     The checkpoint is bound BY HASH: a different checkpoint is refused, so
     the run cannot silently use an untrained model -- the failure mode that
     made the V5 run meaningless.
+
+    `seed` selects the substrate's base graph. The default (42) is the
+    value every committed run used, so the default is BEHAVIOUR-PRESERVING;
+    V6's donor construction passes an explicit source seed so that a donor
+    is a genuinely different state rather than a copy of the unit's own.
     """
     from .m1_als_readback import load_g3_readback
     from .v51_als import V51ALSWorkingMemory
@@ -89,5 +95,6 @@ def build_native_als(configuration: str = "CFG-TRAINED",
         require_checkpoint_sha256=FROZEN_CHECKPOINT["sha256"],
         cue_codebook=readback["cue_prototypes"],
         cue_cells=readback["cue_cells"],
+        seed=int(seed),
     )
     return NativeALSWorkingMemory(port, readback)
