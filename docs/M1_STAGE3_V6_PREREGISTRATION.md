@@ -11,7 +11,7 @@ It is tracked in git (force-added past the `results/*` ignore rule, as the
 so that this tracked document binds it:
 
 ```
-sha256(results/m1_stage3_v6/preregistration.json) = 9640fd7fa7ed24e34d5517a916295b1212c8d1ae46d29993067d6c254cc55f75
+sha256(results/m1_stage3_v6/preregistration.json) = 7156bb3b5c1c733af53ca6a69ae199a86eb0ddefbed4e2d5e44cf33222e75965
 ```
 
 The freeze manifest for this package does not exist yet; when it is

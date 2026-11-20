@@ -363,5 +363,16 @@
     "the decoder is fitted to one checkpoint and one cue protocol: the result does not generalise beyond them",
     "the secondary endpoints are descriptive only and are not corrected for multiplicity",
     "V6 does not establish Level 2"
-  ]
+  ],
+  "substrate": {
+    "repository": "C:\\Users\\user\\fly-cognition",
+    "commit_at_preregistration": "5a82c8f37f4119c20365cad58fe0b1e37e805479",
+    "files_sha256": {
+      "fly/__init__.py": "65d8b9bae13b580341c4c278addc52e097bec2ab043eac223348e9f564f7f5a2",
+      "fly/api.py": "41d5154a03daa3fa026467af059699fc83df28fbce05714bbac6a7d1cba0281f",
+      "fly/plasticity.py": "191e7c10bfb250b9b3aafb3760f4a4c361c71e34ad2cb6320167747ab6662098",
+      "fly/training.py": "87ff7f82f7675dedd88f45a37a65db9c9627875dbbc1acd0a40881e12848eb95"
+    },
+    "note": "The substrate's files are declared BY CONTENT, not by commit alone: a commit says which tree was checked out, and the content hash says what will actually run. The freeze verifies both, and the freeze-check verifies the content hashes thereafter."
+  }
 }

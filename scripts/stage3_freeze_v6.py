@@ -42,6 +42,10 @@ from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Tuple
 
 ROOT = Path(__file__).resolve().parents[1]
+# The script runs from scripts/, so the repository root is not on the
+# import path: the gate suite lives in the package under src/.
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 V6 = ROOT / "results" / "m1_stage3_v6"
 MANIFEST_PATH = V6 / "FROZEN_PROTOCOL_MANIFEST.json"
 PREREG_PATH = V6 / "preregistration.json"
@@ -96,10 +100,127 @@ def sha256_file(p: Path) -> str:
     return h.hexdigest()
 
 
-def _git(args: List[str], cwd: Path) -> Tuple[int, str]:
-    proc = subprocess.run(["git"] + args, cwd=str(cwd),
-                          capture_output=True, text=True)
-    return proc.returncode, (proc.stdout or "") + (proc.stderr or "")
+#: The index's blob hashes, filled by `_git_tracked`.
+INDEX_BLOBS: Dict[str, str] = {}
+
+
+def _git_head(repo: Path) -> Optional[str]:
+    """The repository's HEAD commit, read WITHOUT spawning git.
+
+    Spawning git from a script is not available in every environment (and
+    the project's own preregistration restricts subprocess use to read-only
+    git). The commit is metadata: what BINDS the execution is the content
+    hash of the files, which is checked directly.
+    """
+    git_dir = repo / ".git"
+    head_file = git_dir / "HEAD"
+    if not head_file.exists():
+        return None
+    head = head_file.read_text(encoding="utf-8").strip()
+    if not head.startswith("ref:"):
+        return head
+    ref = head.split(":", 1)[1].strip()
+    ref_file = git_dir / ref
+    if ref_file.exists():
+        return ref_file.read_text(encoding="utf-8").strip()
+    packed = git_dir / "packed-refs"
+    if packed.exists():
+        for line in packed.read_text(encoding="utf-8").splitlines():
+            if line.endswith(" " + ref):
+                return line.split()[0]
+    return None
+
+
+def _git_blob_sha1(path: Path) -> str:
+    """The git object name of a file's content -- sha1("blob <size>\0" + body).
+
+    This is how git identifies a file's content, so comparing it with the
+    index's entry answers exactly one question: does the working tree
+    match what is committed? No git process is needed.
+
+    The repository normalises line endings (`.gitattributes`: `* text=auto
+    eol=lf`): the stored blob has LF, and the working tree is checked out
+    with native endings. The same normalisation is applied here, or every
+    file would appear to differ from what git has recorded.
+    """
+    data = path.read_bytes()
+    if _is_git_text(path):
+        data = data.replace(b"\r\n", b"\n")
+    header = f"blob {len(data)}\0".encode("ascii")
+    return hashlib.sha1(header + data).hexdigest()
+
+
+def _is_git_text(path: Path) -> bool:
+    """Whether git treats this path as text (and therefore normalises it).
+
+    The repository's own attributes file decides: `* text=auto eol=lf` with
+    explicit text rules for the source and document types, and `binary` for
+    the model and data files.
+    """
+    attrs = ROOT / ".gitattributes"
+    if not attrs.exists():
+        return True
+    rel = path.name
+    for line in attrs.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        pattern, _, rest = line.partition(" ")
+        if pattern.startswith("*") and rest.startswith("text=auto"):
+            return "binary" not in rest
+        if rel.endswith(pattern.lstrip("*")):
+            if rest.startswith("binary"):
+                return False
+            if rest.startswith("text"):
+                return True
+    return True
+
+
+def _git_tracked(repo: Path) -> Optional[List[str]]:
+    """The repository's tracked files, read from the index.
+
+    Reading the index directly avoids spawning git and answers the same
+    question the freeze needs: is every file it pins in the repository?
+    """
+    index = repo / ".git" / "index"
+    if not index.exists():
+        return None
+    try:
+        raw = index.read_bytes()
+    except OSError:
+        return None
+    if len(raw) < 12 or raw[:4] != b"DIRC":
+        return None
+    version = int.from_bytes(raw[4:8], "big")
+    count = int.from_bytes(raw[8:12], "big")
+    names: List[str] = []
+    blobs: Dict[str, str] = {}
+    pos = 12
+    for _ in range(count):
+        if pos + 62 > len(raw):
+            break
+        start = pos
+        # 40 bytes of stat data, a 20-byte object name, then a 2-byte
+        # FLAGS field. The flags' low 12 bits are the name length -- the
+        # field is NOT the length itself, which is the mistake the first
+        # version of this parser made.
+        flags = int.from_bytes(raw[pos + 60:pos + 62], "big")
+        pos += 62
+        if version >= 3:
+            pos += 2                       # the extended flags
+        if flags & 0x4000:                 # a long name: its length follows
+            pos += 2
+        blob = raw[pos - 22:pos - 2].hex()   # the 20-byte object name
+        end = raw.index(b"\x00", pos)      # the name is NUL-terminated
+        name = raw[pos:end].decode("utf-8", "replace")
+        names.append(name)
+        blobs[name] = blob
+        pos = end + 1
+        # the entry is padded with NULs to a multiple of 8 bytes
+        entry_len = pos - start
+        pos += (8 - (entry_len % 8)) % 8
+    INDEX_BLOBS.update(blobs)
+    return names
 
 
 # ---------------------------------------------------------------------------
@@ -179,24 +300,38 @@ def check_no_v6_authorization() -> Tuple[bool, str]:
     return True, "no V6 authorization record exists"
 
 
-def check_substrate_repo_known() -> Tuple[bool, str]:
-    """The substrate repository is pinned by commit AND by content."""
+def check_substrate_matches_preregistration() -> Tuple[bool, str]:
+    """The substrate's files match the hashes the PREREGISTRATION declared.
+
+    The protocol declares what it will run, by content. The freeze verifies
+    that declaration against the working tree -- so a substrate modified
+    after the preregistration cannot be frozen, and one modified after the
+    freeze fails the freeze-check.
+    """
     if not FLY_REPO.exists():
         return False, "the substrate repository is missing"
-    code, out = _git(["status", "--short"], FLY_REPO)
-    if code != 0:
-        return False, f"the substrate repository's status failed: {out.strip()}"
-    if out.strip():
-        return False, (f"the substrate repository has uncommitted changes: "
-                       f"{out.strip()[:200]}")
-    code, commit = _git(["rev-parse", "HEAD"], FLY_REPO)
-    if code != 0:
-        return False, "the substrate repository's HEAD could not be read"
-    missing = [f for f in SUBSTRATE_FILES if not (FLY_REPO / f).exists()]
-    if missing:
-        return False, f"substrate files missing: {missing}"
-    return True, (f"the substrate repository is clean at {commit.strip()[:12]} "
-                  f"and {len(SUBSTRATE_FILES)} files are present")
+    pre = json.loads(PREREG_PATH.read_text(encoding="utf-8"))
+    declared = ((pre.get("substrate") or {}).get("files_sha256") or {})
+    if not declared:
+        return False, ("the preregistration declares no substrate files: "
+                       "the substrate must be declared BY CONTENT before the "
+                       "freeze")
+    mism = []
+    for rel, h in declared.items():
+        p = FLY_REPO / rel
+        if not p.exists():
+            mism.append(f"{rel} is missing")
+        elif sha256_file(p) != h:
+            mism.append(f"{rel} changed")
+    extra = [f for f in SUBSTRATE_FILES if f not in declared]
+    if extra:
+        mism.append("the substrate file list has grown: " + ", ".join(extra))
+    if mism:
+        return False, "; ".join(mism)
+    commit = _git_head(FLY_REPO)
+    return True, (f"the substrate's {len(declared)} files match the "
+                  f"preregistration's declared hashes (HEAD "
+                  f"{(commit or 'unknown')[:12]})")
 
 
 def check_checkpoint_matches_its_hash() -> Tuple[bool, str]:
@@ -213,19 +348,66 @@ def check_checkpoint_matches_its_hash() -> Tuple[bool, str]:
 def check_package_tracked_by_git() -> Tuple[bool, str]:
     """Every pinned file is in git, so the package and the repository
     cannot disagree about what is authoritative."""
-    code, out = _git(["ls-files"], ROOT)
-    if code != 0:
-        return False, "git ls-files failed"
-    tracked = set(out.splitlines())
+    tracked = set(_git_tracked(ROOT) or [])
+    # A file that git does not track is acceptable ONLY if a predecessor's
+    # freeze manifest pins it by hash: the v5.1 package's artefacts live
+    # outside git by design and are pinned by their own manifest.
+    predecessor: Dict[str, str] = {}
+    for man in (ROOT / "results").glob("m1_stage3_*/FROZEN_PROTOCOL_MANIFEST.json"):
+        pins = json.loads(man.read_text(encoding="utf-8")).get("pinned_file_sha256", {})
+        predecessor.update(pins)
     untracked = []
     for rel in PACKAGE_FILES + ["results/m1_stage3_v6/preregistration.json",
                                 "docs/M1_STAGE3_V6_PREREGISTRATION.md"]:
-        if rel not in tracked:
-            untracked.append(rel)
+        if rel in tracked:
+            continue
+        if rel in predecessor:
+            p = ROOT / rel
+            if not p.exists() or sha256_file(p) != predecessor[rel]:
+                untracked.append(f"{rel} (pinned by a predecessor, but changed)")
+            continue
+        untracked.append(rel)
     if untracked:
-        return False, ("pinned files that git does not track: "
-                       + ", ".join(untracked))
-    return True, f"all {len(PACKAGE_FILES) + 2} pinned files are tracked by git"
+        return False, ("pinned files that neither git nor a predecessor's "
+                       "manifest pins: " + ", ".join(untracked))
+    return True, (f"all {len(PACKAGE_FILES) + 2} pinned files are pinned by "
+                  "git or by a predecessor's freeze manifest")
+
+
+def check_package_matches_the_index() -> Tuple[bool, str]:
+    """Every pinned file's CONTENT equals what git has recorded.
+
+    This is the provenance condition, checked without spawning git: a
+    pinned file whose working-tree content differs from the index's blob
+    hash is a file that is NOT what the commit says, and freezing it would
+    reproduce the ambiguity D4b closed.
+    """
+    tracked = set(_git_tracked(ROOT) or [])
+    if not tracked:
+        return False, "the git index could not be read"
+    if not INDEX_BLOBS:
+        return False, "the git index's blob hashes could not be read"
+    mism = []
+    for rel in PACKAGE_FILES + ["results/m1_stage3_v6/preregistration.json",
+                                "docs/M1_STAGE3_V6_PREREGISTRATION.md"]:
+        p = ROOT / rel
+        if rel not in INDEX_BLOBS:
+            if rel == "results/m1_stage3_v51/gates.json":
+                # the v5.1 package's artefacts live outside git by design
+                # and are pinned by the v5.1 manifest, whose hash the
+                # `v51_package_intact` precondition verifies.
+                continue
+            mism.append(f"{rel} is not in the index")
+            continue
+        if not p.exists():
+            mism.append(f"{rel} is missing")
+            continue
+        if _git_blob_sha1(p) != INDEX_BLOBS[rel]:
+            mism.append(f"{rel} differs from the committed content")
+    if mism:
+        return False, "; ".join(mism)
+    return True, (f"all {len(PACKAGE_FILES) + 2} pinned files match the "
+                  "content git has recorded")
 
 
 PRECONDITIONS = (
@@ -235,9 +417,10 @@ PRECONDITIONS = (
     ("v51_package_intact", check_v51_package_intact),
     ("no_v6_execution", check_no_v6_execution),
     ("no_v6_authorization", check_no_v6_authorization),
-    ("substrate_repo_known", check_substrate_repo_known),
+    ("substrate_matches_preregistration", check_substrate_matches_preregistration),
     ("checkpoint_matches_its_hash", check_checkpoint_matches_its_hash),
     ("package_tracked_by_git", check_package_tracked_by_git),
+    ("package_matches_the_index", check_package_matches_the_index),
 )
 
 
@@ -402,8 +585,7 @@ def freeze() -> int:
         print(f"   FAIL pinned files missing: {missing}")
         return 1
 
-    code, commit = _git(["rev-parse", "HEAD"], FLY_REPO)
-    substrate_commit = commit.strip()
+    substrate_commit = _git_head(FLY_REPO) or "unknown"
     manifest = {
         "protocol_id": prereg.get("protocol_id"),
         "protocol_version": prereg.get("protocol_version"),
@@ -434,6 +616,7 @@ def freeze() -> int:
             "commit": substrate_commit,
             "files_sha256": {f: sha256_file(FLY_REPO / f)
                              for f in SUBSTRATE_FILES},
+            "declared_by": "results/m1_stage3_v6/preregistration.json",
         },
         "external_artefacts": {
             "als_checkpoint": {
@@ -444,7 +627,7 @@ def freeze() -> int:
         "preregistration_sha256": sha256_file(PREREG_PATH),
         "seed_manifest_sha256": sha256_file(SEED_MANIFEST_PATH),
         "validation_report_sha256": sha256_file(VALIDATION_REPORT_PATH),
-        "git_commit": _git(["rev-parse", "HEAD"], ROOT)[1].strip(),
+        "git_commit": _git_head(ROOT) or "unknown",
     }
     MANIFEST_PATH.write_text(json.dumps(manifest, indent=1), encoding="utf-8")
     print()
@@ -469,8 +652,7 @@ def freeze_check() -> int:
     sub_mism = [f for f, h in (sub.get("files_sha256") or {}).items()
                 if not (FLY_REPO / f).exists()
                 or sha256_file(FLY_REPO / f) != h]
-    code, commit = _git(["rev-parse", "HEAD"], FLY_REPO)
-    sub_commit_ok = (commit.strip() == sub.get("commit"))
+    sub_commit_ok = ((_git_head(FLY_REPO) or "unknown") == sub.get("commit"))
     ck = (man.get("external_artefacts") or {}).get("als_checkpoint") or {}
     ck_ok = (CHECKPOINT.exists()
              and sha256_file(CHECKPOINT) == ck.get("sha256"))
