@@ -168,6 +168,6 @@ the manifests are the file-level hash record that stands in for them.
 |---|---|---|
 | D1 | V5.1 reporting scope (narrow the conclusions) | **CONFIRMED** — adopted as written |
 | D2 | `window_hops=2` as the M1 learning candidate | Open — **unsigned** (the review supports adoption; the countersignature is the owner's; no harness or evidence changed) |
-| D3 | The next protocol version's scope | **APPROVED** — requirements-only boundary preserved; protocol design is a separate document |
+| D3 | The next protocol version's scope | **APPROVED** — requirements-only boundary preserved; protocol design is a separate document; **the implementation is done** (the contract, the production execution path, I1–I12 and their mutation check — 20/20 killed against passing controls) |
 | D4a | Ledger mutant 3 to be re-run against a faithful tree | **Closed** — CAUGHT on a faithful tree (control 115/115) |
 | D4b | Provenance reconciliation | **Closed** — `7759fcd`, `26ef06b`; freeze intact, safeguards PASS |

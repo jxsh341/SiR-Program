@@ -229,6 +229,18 @@ reviews': not "is the code correct" but "can each check fail, and does the
 execution's own record carry the evidence each claim needs". A check that
 cannot fail must be treated as absent.
 
+## 9a. Where the implementation lives
+
+The contract is `src/m1/v6_contract.py`, the production execution path is
+`scripts/v6_executor.py`, the CLI that refuses to run without an
+authorization is `scripts/v6_execute.py`, and the tests and the mutation
+check are `tests/test_m1_v6_contract.py` and
+`scripts/mutation_check_v6_contract.py`. What is implemented, what the
+implementation found when it ran, and what is not implemented are recorded
+in `docs/M1_STAGE3_V6_IMPLEMENTATION_STATUS.md`.
+
+---
+
 ## 10. What this design does not do
 
 * It does not authorise anything: no freeze, no preregistration, no
