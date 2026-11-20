@@ -1,0 +1,43 @@
+{
+ "protocol_id": "M1-STAGE3-V51",
+ "protocol_version": "5.1.0",
+ "created": "2026-11-16",
+ "author": "owner",
+ "authorized": true,
+ "execution_authorized": true,
+ "manifest_sha256": "dcb08710ca67b68d20d8c0f679fb7c161f1412de19300295d161f7c0cae945c4",
+ "prereg_sha256": "4ab34d9be0ba9b6e18b6313905374cf05e7786d78ed46b4010f857ca0af78da6",
+ "seed_manifest_sha256": "d18d66ad8a6c3696019e294cc532d4c3d1870d2b833b2dc60e8584a263fb2818",
+ "runner_sha256": "b2c3575ab111693c578bc2f7ea10f64876e29883b4638f794c04af321749dfd0",
+ "coordinator_sha256": "55c7aec952baa4c2257358f8d8634a8ac6849bf4c572f8518758f577b84d4bde",
+ "scope": "56 experimental units / 7 arms / n=8 per arm / frozen parameters {readback_delay: 6, r_sense: 1, recovery_step_budget: 40} / known_limitations_acknowledged: true",
+ "statement": "I authorize execution of M1-STAGE3-V51: 56 experimental units / 7 arms / n=8 per arm / frozen parameters {readback_delay: 6, r_sense: 1, recovery_step_budget: 40} / known_limitations_acknowledged: true.",
+ "known_limitations_acknowledged": true,
+ "frozen_parameters": {
+  "readback_delay": 6,
+  "r_sense": 1,
+  "recovery_step_budget": 40
+ },
+ "n_units": 56,
+ "arms": [
+  "e2e-md",
+  "e2e-md-als-off",
+  "e2e-md-als-blanked",
+  "e2e-md-als-shuffled",
+  "e2e-md-no-perturbation",
+  "e2e-md-icarus-only",
+  "e2e-md-stateless"
+ ],
+ "seeds_per_arm": 8,
+ "note": "Execution authority lives ONLY in this external record. The frozen package and the preregistration retain execution_authorized=false and must not be modified. This record is EXCLUDED from the frozen pin set and must never be pinned.",
+ "claims_not_established_by_authorization": [
+  "M1 qualification",
+  "SiR Level 2",
+  "a causal ALS contribution to integrated SiR"
+ ],
+ "preserved_limitations_acknowledged": [
+  "A fixed-horizon memory: the ALS is held at the frozen horizon, so the experiment tests retrieval under a controlled delay, not indefinite memory persistence or unrestricted temporal continuity.",
+  "B calibration versus experimental generalization: G3 and G7 share the calibration seeds, so the EXPERIMENTAL RESULTS are the independent evidence for the hypothesis.",
+  "C G7's limited coverage: G7 validates one seed through one arm, so the per-unit diagnostic records determine whether the same causal pathway operates across the 56 units."
+ ]
+}

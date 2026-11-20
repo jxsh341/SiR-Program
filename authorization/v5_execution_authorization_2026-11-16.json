@@ -1,0 +1,38 @@
+{
+ "protocol_id": "M1-STAGE3-V5",
+ "protocol_version": "5.0.0",
+ "created": "2026-11-16",
+ "author": "owner",
+ "authorized": true,
+ "execution_authorized": true,
+ "manifest_sha256": "89eee3b49ffc3fc177482bfa6cc34d4b6b21e504b9ecbe2c8755409fd48a686c",
+ "prereg_sha256": "aca12555f3a2d70012e5856100edb7927a964a4ac5394cd3bf76db33fef2bbd9",
+ "seed_manifest_sha256": "83c38687d9dd81d45dee841842e91c0c34fb1cb41d2ee72a18f41f12e10fce07",
+ "runner_sha256": "c97d8954df6e0366e65d8c0645d44ccf93a46a01b6a9b3e13a232f96bb6a1980",
+ "coordinator_sha256": "ca4aeea8df39b99d1c309f1e2ecdf99314b7649e5485041a4d1077eb3f51132b",
+ "scope": "56 experimental units / 7 arms / n=8 per arm / frozen parameters {readback_delay: 6, r_sense: 1, recovery_step_budget: 40} / known_limitations_acknowledged: true",
+ "statement": "I authorize execution of M1-STAGE3-V5: 56 experimental units / 7 arms / n=8 per arm / frozen parameters {readback_delay: 6, r_sense: 1, recovery_step_budget: 40} / known_limitations_acknowledged: true.",
+ "known_limitations_acknowledged": true,
+ "frozen_parameters": {
+  "readback_delay": 6,
+  "r_sense": 1,
+  "recovery_step_budget": 40
+ },
+ "n_units": 56,
+ "arms": [
+  "e2e-md",
+  "e2e-md-als-off",
+  "e2e-md-als-blanked",
+  "e2e-md-als-shuffled",
+  "e2e-md-no-perturbation",
+  "e2e-md-icarus-only",
+  "e2e-md-stateless"
+ ],
+ "seeds_per_arm": 8,
+ "note": "Execution authority lives ONLY in this external record. The frozen package and the preregistration retain execution_authorized=false and must not be modified. This record is EXCLUDED from the frozen pin set and must never be pinned.",
+ "claims_not_established_by_authorization": [
+  "M1 qualification",
+  "SiR Level 2",
+  "a causal ALS contribution to integrated SiR"
+ ]
+}

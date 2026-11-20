@@ -1,0 +1,305 @@
+#!/usr/bin/env python3
+"""
+SiR scientific-safeguard consistency verifier.
+
+Checks that the three artefacts that carry the standing safeguards remain mutually
+consistent, and that the frozen package and baseline status are unchanged.
+
+    closure document : docs/SIR_V51_CYCLE_CLOSURE_AND_ARCHITECTURE_REASSESSMENT.md
+    findings record  : docs/M1_STAGE3_V51_FINDINGS_RECORD.md
+    skill            : <profile>/skills/research/sir-m1-stage3/SKILL.md
+
+READ-ONLY. This verifier never writes, never re-freezes, never executes.
+
+Exit code 0 = all checks pass. 1 = one or more failures.
+
+Usage:
+    python scripts/verify_safeguard_consistency.py
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+CLOSURE = ROOT / "docs" / "SIR_V51_CYCLE_CLOSURE_AND_ARCHITECTURE_REASSESSMENT.md"
+FINDINGS = ROOT / "docs" / "M1_STAGE3_V51_FINDINGS_RECORD.md"
+MANIFEST = ROOT / "results" / "m1_stage3_v51" / "FROZEN_PROTOCOL_MANIFEST.json"
+
+# Skill lives under the active Hermes profile. Search the known locations.
+SKILL_CANDIDATES = [
+    Path.home() / "AppData" / "Local" / "hermes" / "skills" / "research" / "sir-m1-stage3" / "SKILL.md",
+    Path.home() / "AppData" / "Local" / "hermes" / "profiles" / "default" / "skills" / "sir-m1-stage3" / "SKILL.md",
+]
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def find_skill() -> Path | None:
+    for c in SKILL_CANDIDATES:
+        if c.is_file():
+            return c
+    for c in (Path.home() / "AppData" / "Local" / "hermes").rglob("sir-m1-stage3/SKILL.md"):
+        return c
+    return None
+
+
+# --------------------------------------------------------------------------
+# Each requirement must appear in ALL THREE artefacts where applicable.
+#   closure : closure document
+#   findings: findings record
+#   skill   : sir-m1-stage3 skill
+# --------------------------------------------------------------------------
+REQUIREMENTS = [
+    (
+        "R1  uncertainty before trust",
+        [
+            ("closure", "trust is not yet governed"),
+            ("closure", "explicit trust policy before"),
+            ("findings", "trust signal exists, is measured, is recorded, and is currently discarded"),
+            ("skill", "UNCERTAINTY IS MEASURABLE, BUT TRUST IS NOT YET GOVERNED"),
+            ("skill", "do NOT wire the margin into the decision path as an interim measure"),
+        ],
+    ),
+    (
+        "R2  margin scope (not a universal confidence measure)",
+        [
+            ("closure", "SCOPE OF THE MARGIN EVIDENCE"),
+            ("closure", "NOT established that margin is a universally reliable confidence measure"),
+            ("findings", "SCOPE OF THE MARGIN EVIDENCE"),
+            ("findings", "NOT established that margin is a universally reliable confidence measure"),
+            ("skill", "THE MARGIN EVIDENCE IS SCOPED"),
+            ("skill", "NOT established that margin is a universally reliable confidence measure"),
+        ],
+    ),
+    (
+        "R3  evidence before claims (six items + item 5)",
+        [
+            ("closure", "actual substrate identity"),
+            ("closure", "evidence that the intended state reached the coordinator"),
+            ("closure", "A successful execution status cannot establish"),
+            ("findings", "actual substrate identity"),
+            ("findings", "evidence that the intended state reached the coordinator"),
+            ("skill", "THE GENERAL EXPERIMENTAL-INTEGRITY PRINCIPLE IS A STANDING REQUIREMENT"),
+            ("skill", "(1) actual substrate identity"),
+            ("skill", "evidence that the intended state reached the coordinator"),
+            ("skill", "A successful execution status cannot establish"),
+        ],
+    ),
+    (
+        "R4  capability before integration (dependency order)",
+        [
+            ("closure", "Integration must follow capability and design"),
+            ("findings", "Three separate research questions"),
+            ("skill", "GATING RULE — INTEGRATION MUST FOLLOW CAPABILITY AND DESIGN"),
+            ("skill", "THREE RESEARCH QUESTIONS, KEPT SEPARATE"),
+        ],
+    ),
+    (
+        "R5  Q4 scope (three observed cases, not universal)",
+        [
+            ("closure", "Supported for the three observed cases"),
+            ("findings", "SUPPORTED FOR THE THREE OBSERVED CASES"),
+            ("skill", "Q4 IS SUPPORTED FOR THE THREE OBSERVED CASES"),
+        ],
+    ),
+    (
+        "R6  A6 void / A1-vs-A6 withdrawn",
+        [
+            ("closure", "A6 is VOID as an Icarus substrate comparison"),
+            ("findings", "A6 is VOID as an Icarus substrate comparison"),
+            ("findings", "WITHDRAWN as a scientific contrast"),
+            ("skill", "THE A1-vs-A6 McNemar CONTRAST IS WITHDRAWN"),
+        ],
+    ),
+    (
+        "R7  baseline: H1/H2/H3/M1/Level 1",
+        [
+            ("closure", "H1 SUPPORTED"),
+            ("closure", "H2 SUPPORTED"),
+            ("closure", "H3 NOT ESTABLISHED"),
+            ("closure", "M1 remains NOT QUALIFIED"),
+            ("closure", "SiR remains Level 1 — Experimental Integration"),
+            ("skill", "SiR Level 1 = \"Experimental Integration\""),
+        ],
+    ),
+    (
+        "R8  destination: Level 2 — Unified Cognitive Prototype",
+        [
+            ("closure", "LEVEL 2 (UNIFIED COGNITIVE PROTOTYPE)"),
+            ("closure", "M1 acceptance ≠ Level 2"),
+            ("skill", "THE DESTINATION IS LEVEL 2 — UNIFIED COGNITIVE PROTOTYPE"),
+            ("skill", "M1 acceptance ≠ Level 2"),
+        ],
+    ),
+    (
+        "R9  preservation requirement (artefacts stay consistent)",
+        [
+            ("closure", "must remain consistent"),
+            ("skill", "PRESERVATION REQUIREMENT — THE THREE ARTEFACTS MUST STAY CONSISTENT"),
+        ],
+    ),
+    (
+        "R10 no execution/implementation implied",
+        [
+            ("closure", "No further experiment or implementation is warranted"),
+            ("closure", "The next step is DESIGN, not another execution cycle"),
+            ("skill", "No further experiment or implementation is warranted"),
+            ("skill", "DESIGN, not another execution cycle"),
+        ],
+    ),
+]
+
+# Hashes of the artifacts that must never change. Baseline as of 2026-11-16.
+IMMUTABLE_EVIDENCE = {
+    "results/m1_stage3_v51/execution/attempts.jsonl":
+        "4267ef970643ae7ae0a75c61b667d4c15746dca47cbd9a857932e6215f856e6b",
+    "results/m1_stage3_v51/execution/units.json":
+        "62523c88e686339afcf9e577b5ede85fb7b94d777c0a90435d3f3bb50ef2b02d",
+    "results/m1_stage3_v5/execution/attempts.jsonl":
+        "c74284fd4735aa4f79e8a477612d0cbae94b7d053df32212f041841b8900007c",
+    "results/m1_stage3_v5/execution/units.json":
+        "52a03ac4b9242bb3079ed8bfb05bea7913dc3527e927f6022523ffef4dba693a",
+    "results/m1_stage3_v4/execution/attempts.jsonl":
+        "31a8c6eea82094c3d53927d32c8e228f4ece49884a1a77a1a32e7d9f116cae6d",
+    "authorization/v51_execution_authorization_2026-11-16.json":
+        "9a5ae417ec4f9b7bf8ea2209816b6024cf9cb7f6a532a15a04bf6a9311600b5c",
+}
+
+# The collective analysis is explicitly preserved read-only as first reported.
+READ_ONLY_AS_REPORTED = {
+    "docs/SIR_THREE_CODEBASE_COLLECTIVE_ANALYSIS.md":
+        "67bcd8249b7b325a8c7e791081b8053a39f30a82e8b497f162e601a742e038fe",
+}
+
+
+def main() -> int:
+    failures: list[str] = []
+    notes: list[str] = []
+
+    # ---- load artefacts -------------------------------------------------
+    for p in (CLOSURE, FINDINGS, MANIFEST):
+        if not p.is_file():
+            print(f"FATAL: missing required file: {p}")
+            return 1
+    skill_path = find_skill()
+    if skill_path is None:
+        print("FATAL: could not locate sir-m1-stage3/SKILL.md")
+        return 1
+
+    docs = {
+        "closure": CLOSURE.read_text(encoding="utf-8"),
+        "findings": FINDINGS.read_text(encoding="utf-8"),
+        "skill": skill_path.read_text(encoding="utf-8"),
+    }
+
+    print("=" * 78)
+    print("SiR SCIENTIFIC-SAFEGUARD CONSISTENCY VERIFIER")
+    print("=" * 78)
+    print(f"closure  : {CLOSURE}")
+    print(f"findings : {FINDINGS}")
+    print(f"skill    : {skill_path}")
+    print()
+
+    # ---- requirement consistency ---------------------------------------
+    print("-- requirement consistency across artefacts --")
+    for name, checks in REQUIREMENTS:
+        bad = []
+        for artefact, needle in checks:
+            if needle.lower() not in docs[artefact].lower():
+                bad.append(f"{artefact}: {needle!r}")
+        if bad:
+            failures.append(f"{name} -> " + "; ".join(bad))
+            print(f"  FAIL  {name}")
+            for b in bad:
+                print(f"          missing in {b}")
+        else:
+            print(f"  PASS  {name}  ({len(checks)} anchors)")
+
+    # ---- frozen package integrity --------------------------------------
+    print()
+    print("-- V5.1 frozen package --")
+    man = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    pins = man["pinned_file_sha256"]
+    bad_pins = [f for f, exp in pins.items() if sha256(ROOT / f) != exp]
+    if bad_pins:
+        failures.append(f"frozen package: {len(bad_pins)} pin(s) differ: {bad_pins}")
+        print(f"  FAIL  {len(bad_pins)}/{len(pins)} pins differ")
+    else:
+        print(f"  PASS  {len(pins)}/{len(pins)} pins intact")
+    if man.get("execution_authorized") is not False:
+        failures.append("frozen package: execution_authorized is not False")
+        print("  FAIL  execution_authorized is not False")
+    else:
+        print("  PASS  execution_authorized == false")
+
+    # ---- immutable evidence ---------------------------------------------
+    print()
+    print("-- immutable execution evidence --")
+    for rel, exp in IMMUTABLE_EVIDENCE.items():
+        p = ROOT / rel
+        if not p.is_file():
+            failures.append(f"immutable evidence missing: {rel}")
+            print(f"  FAIL  {rel}  (missing)")
+            continue
+        got = sha256(p)
+        if got != exp:
+            failures.append(f"immutable evidence changed: {rel} ({got} != {exp})")
+            print(f"  FAIL  {rel}")
+            print(f"          expected {exp}")
+            print(f"          actual   {got}")
+        else:
+            print(f"  PASS  {rel}")
+
+    # ---- read-only-as-reported ------------------------------------------
+    print()
+    print("-- read-only as reported --")
+    for rel, exp in READ_ONLY_AS_REPORTED.items():
+        p = ROOT / rel
+        if not p.is_file():
+            failures.append(f"read-only document missing: {rel}")
+            print(f"  FAIL  {rel}  (missing)")
+            continue
+        got = sha256(p)
+        if got != exp:
+            failures.append(f"read-only document changed: {rel}")
+            print(f"  FAIL  {rel}  (changed)")
+            print(f"          expected {exp}")
+            print(f"          actual   {got}")
+        else:
+            print(f"  PASS  {rel}")
+
+    # ---- no new authorization -------------------------------------------
+    print()
+    print("-- authorization boundary --")
+    auth_dir = ROOT / "authorization"
+    n_auth = len(list(auth_dir.glob("*.json"))) if auth_dir.is_dir() else 0
+    if n_auth != 13:
+        failures.append(f"authorization record count changed: {n_auth} (expected 13)")
+        print(f"  FAIL  authorization records: {n_auth} (expected 13)")
+    else:
+        print("  PASS  13 authorization records, none added")
+
+    # ---- summary --------------------------------------------------------
+    print()
+    print("=" * 78)
+    if failures:
+        print(f"RESULT: FAIL — {len(failures)} problem(s)")
+        for f in failures:
+            print(f"  - {f}")
+        print("=" * 78)
+        return 1
+    print("RESULT: PASS — all safeguards intact and consistent across all three artefacts.")
+    print("=" * 78)
+    for n in notes:
+        print(n)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
