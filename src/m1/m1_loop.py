@@ -90,6 +90,11 @@ CAPABILITIES = (
 DEMONSTRATED = "DEMONSTRATED"
 PARTIAL = "PARTIALLY DEMONSTRATED"
 NOT_DEMONSTRATED = "NOT DEMONSTRATED"
+#: The capability was NEVER EXERCISED -- e.g. the state it requires was
+#: absent and the verifier contract forbids it from creating that state.
+#: This is NOT a failure: it leaves the denominator rather than counting
+#: as a negative observation.
+NOT_EVALUATED = "NOT EVALUATED"
 
 
 @dataclass

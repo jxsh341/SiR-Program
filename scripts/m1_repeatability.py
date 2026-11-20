@@ -58,7 +58,9 @@ sys.path.insert(0, str(ROOT))
 from src.m1.m1_capabilities import (verify_coordination, verify_learning,
                                     verify_memory_across_tasks, verify_planning,
                                     verify_recovery)
-from src.m1.m1_loop import M1Loop, M1Report
+from src.m1.m1_loop import M1Loop, M1Report, NOT_EVALUATED
+from src.m1.verifier_contract import (ContractEnforcer, association_handler,
+                                        m1_contracts)
 
 #: The acquisition windows the harness can request. These are read from
 #: Icarus's OWN module -- the substrate owns the definition of its
@@ -445,6 +447,117 @@ def _coordination_arrangement(loop, cue: str, dose: int, seed_base: int):
     return arrange
 
 
+def _contract_arrangement(loop, enforcer, cue: str, capability: str,
+                          n_trials: int, seed_base: int,
+                          acquire_fn=None, enable_acquire: bool = True,
+                          before=None):
+    """An arrangement that resolves the capability's required state THROUGH
+    THE CONTRACT.
+
+    The arrangement does not decide whether to acquire: the ENFORCER does,
+    from the capability's declared contract. The arrangement only supplies
+    the handler -- a read-only PROBE of the state, and (when the capability
+    is allowed to create it) the ACQUISITION that establishes it.
+
+    A capability that consumes state it does not own is given
+    ``enable_acquire=False``: the handler cannot create the state at all,
+    so the redundancy that broke the M1 comparison cannot be reintroduced by
+    a future arrangement.
+    """
+    def arrange(loop_):
+        if before is not None:
+            before(loop_)
+        handler = association_handler(loop_, cue, n_trials=n_trials,
+                                      seed_base=seed_base,
+                                      acquire_fn=acquire_fn,
+                                      enable_acquire=enable_acquire)
+        out = enforcer.resolve(capability, [handler])
+        # The SUBSTRATE'S OWN acquisition record goes into the adapter's
+        # append-only history, so the evidence can state what the substrate
+        # was actually driven with.
+        for res in out.get("resolutions") or []:
+            rec = (res.get("detail") or {}).get("substrate_record")
+            if isinstance(rec, dict) and rec:
+                hist = list(getattr(loop_.am, "acquisition_history", None) or [])
+                hist.append(dict(rec))
+                loop_.am.acquisition_history = hist
+                loop_.am.last_acquisition = hist
+        try:
+            loop_.am.verifier_contract_record = out
+            if capability == "coordination":
+                # The historical field, with the contract's answer in it:
+                # whether the association the learning verifier registered
+                # was still present, and whether the arrangement had to
+                # acquire at all.
+                loop_.am.coordination_arrangement = {
+                    "association_present_before_acquisition": bool(
+                        out.get("resolutions")
+                        and out["resolutions"][0].get("present")),
+                    "acquired_by_the_arrangement": any(
+                        r.get("action") == "acquired"
+                        for r in (out.get("resolutions") or [])),
+                    "contract_resolution": out,
+                }
+        except Exception:
+            pass
+        return out
+    return arrange
+
+
+def _acquisition_function(definition: str, cue: str, dose: int, seed_base: int):
+    """The acquisition path for the learning capability -- the OWNER of the
+    association.
+
+    ``group`` -- the candidate definition's bodies must reach the
+    ACQUISITION, not only the probe. The adapter's RAW cue API
+    (``am.acquire``) resolves the cue through the pre-seeded
+    ``cue_populations``; the LOCATION API (``acquire_location``) resolves the
+    cue through the frozen map and would ignore that override.
+
+    ``single`` -- the INCUMBENT path, the location API. The control must
+    keep measuring the same thing it measured before, or it is not a
+    control.
+    """
+    if definition == "group":
+        def acquire(l):
+            return l.am.acquire(cue, {"value": [cue]}, n_trials=dose,
+                                 seed_base=seed_base)
+    else:
+        def acquire(l):
+            return l.acquire(cue, n_trials=dose, seed_base=seed_base)
+    return acquire
+
+
+def _measured(enforcer, capability: str, fn, *args, **kwargs):
+    """Run one verifier inside a MEASUREMENT WINDOW.
+
+    The window brackets the verifier's own call, so the state fingerprint
+    before and after it says which substrate state the verdict was measured
+    against -- and an unexplained change inside the window is a recorded
+    isolation violation.
+    """
+    enforcer.begin_measurement(capability)
+    try:
+        return fn(*args, **kwargs)
+    finally:
+        enforcer.end_measurement(capability)
+
+
+def _mark_not_evaluated(report, capability: str, detail: str) -> None:
+    """A capability whose required state was absent was NEVER EXERCISED.
+
+    That is not a failure: it leaves the denominator rather than counting as
+    a negative observation.
+    """
+    for c in report.capabilities:
+        if c.name == capability:
+            c.status = NOT_EVALUATED
+            c.detail = detail
+            c.evidence = dict(c.evidence or {})
+            c.evidence["not_evaluated_reason"] = detail
+            return
+
+
 def _group_candidate_arrangement(loop, cue: str, dose: int, seed_base: int):
     """A REAL acquisition with the CANDIDATE's bodies, not a probe with them.
 
@@ -682,8 +795,17 @@ def run_one(substrate: str, cue: str, seed_base: int,
         loop = build_synthetic_loop(cue, seed_base)
     report = M1Report(run_id=loop.run_id, started_at=loop.started_at)
 
+    # THE VERIFIER CONTRACT. Every capability's interaction with the
+    # substrate it MEASURES is declared: which state it owns, which state it
+    # requires, whether it may create that state, and which substrate state
+    # each verdict was measured against. The enforcer -- not an arrangement
+    # -- decides whether a state is reused or acquired.
+    enforcer = ContractEnforcer(loop, m1_contracts(cue))
+    enforcer.instrument(loop.am)
+
     try:
-        report.add(verify_memory_across_tasks(loop, FEATURES))
+        report.add(_measured(enforcer, "memory_across_tasks",
+                              verify_memory_across_tasks, loop, FEATURES))
         for result in verify_planning(loop, GOAL, PLAN_STEPS):
             report.add(result)
         # THE LEARNING VERIFIER OWNS THE ACQUISITION through its `arrange`
@@ -698,12 +820,29 @@ def run_one(substrate: str, cue: str, seed_base: int,
         # NO frozen file is touched: real_icarus.py, location_mapping.py and
         # m1_loop.py are unmodified; this is the harness's own file, and
         # `verify_learning`'s `arrange` parameter is the existing seam.
-        arrange = None
-        if definition == "group":
-            arrange = _group_candidate_arrangement(loop, cue, dose, seed_base)
-        report.add(verify_learning(loop, cue, n_trials=dose, seed_base=seed_base,
-                                   arrange=arrange))
-        report.add(verify_recovery(loop, FEATURES))
+        acquire_fn = _acquisition_function(definition, cue, dose, seed_base)
+        arrange = _contract_arrangement(loop, enforcer, cue,
+                                        "learning_and_adaptation",
+                                        dose, seed_base,
+                                        acquire_fn=acquire_fn)
+        report.add(_measured(enforcer, "learning_and_adaptation",
+                              verify_learning, loop, cue, n_trials=dose,
+                              seed_base=seed_base, arrange=arrange))
+        report.add(_measured(enforcer, "continuity_and_recovery",
+                              verify_recovery, loop, FEATURES))
+        # AFTER the restore: does the association the learning verifier owns
+        # still exist? The resolution is read-only, and the continuity
+        # verifier may NOT create it.
+        cont_handler = association_handler(loop, cue, n_trials=dose,
+                                           seed_base=seed_base,
+                                           enable_acquire=False)
+        cont = enforcer.resolve("continuity_and_recovery", [cont_handler])
+        if not cont.get("evaluated", True):
+            _mark_not_evaluated(
+                report, "continuity_and_recovery",
+                "the association the learning verifier owns was absent after "
+                "the restore, and the contract forbids the continuity verifier "
+                "from creating it: the capability was not evaluated")
         # The coordination verifier ALSO acquires the location (m1_capabilities.py
         # :630). If it acquired with the SINGLE body while the learning verifier
         # acquired with the GROUP, the run would mix two candidate definitions
@@ -716,10 +855,28 @@ def run_one(substrate: str, cue: str, seed_base: int,
         # re-acquire. The learning verifier's arrangement remains the only
         # acquisition, so the run has ONE substrate state and the two
         # verdicts are taken on the same learned substrate.
-        coord_arrange = _coordination_arrangement(loop, cue, dose, seed_base)
-        report.add(verify_coordination(loop, FEATURES, cue, n_trials=dose,
-                                       seed_base=seed_base,
-                                       arrange=coord_arrange))
+        def _coord_als_steps(l):
+            if l.als_cell:
+                l.encode_cue(l.als_cell)
+            else:
+                l.encode(FEATURES, label="coord_location")
+            l.run_task("coord_intervening", steps=2)
+
+        coord_arrange = _contract_arrangement(loop, enforcer, cue,
+                                              "coordination", dose, seed_base,
+                                              enable_acquire=False,
+                                              before=_coord_als_steps)
+        report.add(_measured(enforcer, "coordination",
+                              verify_coordination, loop, FEATURES, cue,
+                              n_trials=dose, seed_base=seed_base,
+                              arrange=coord_arrange))
+        coord = getattr(loop.am, "verifier_contract_record", None) or {}
+        if coord and not coord.get("evaluated", True):
+            _mark_not_evaluated(
+                report, "coordination",
+                "the association the learning verifier owns was absent, and "
+                "the contract forbids the coordination verifier from creating "
+                "it: the capability was not evaluated")
     except Exception as exc:
         # KEEP THE VERDICTS THIS RUN REACHED. A run that fails during its
         # acquisition still established the capabilities that were verified
@@ -728,6 +885,7 @@ def run_one(substrate: str, cue: str, seed_base: int,
         try:
             exc.m1_capability_status = {
                 c.name: c.status for c in report.capabilities}
+            exc.m1_contract_evidence = enforcer.evidence()
         except Exception:
             pass
         raise
@@ -778,6 +936,10 @@ def run_one(substrate: str, cue: str, seed_base: int,
         # so this is the evidence that the mechanism survives a restore
         # rather than silently reverting to the default.
         "window_after_restore": list(getattr(loop.am, "restore_windows", None) or []),
+        # THE VERIFIER CONTRACT: what each capability required, whether it
+        # reused or acquired the state, which substrate state each verdict
+        # was measured against, and every violation the contract recorded.
+        "verifier_contract": enforcer.evidence(),
     }
     report.limitations = [
         "This is a DEMONSTRATION, not a preregistered experiment: no "
@@ -1009,7 +1171,14 @@ def aggregate(runs: List[Dict[str, Any]]) -> Dict[str, Any]:
                 # exercised, so they do not enter the denominator.
         for name, status in statuses.items():
             c = caps.setdefault(name, {"demonstrated": 0, "exercised": 0,
-                                        "statuses": []})
+                                        "statuses": [], "not_evaluated": 0})
+            if status == NOT_EVALUATED:
+                # The capability was NEVER EXERCISED -- e.g. the state it
+                # requires was absent and the contract forbids it from
+                # creating that state. It leaves the denominator rather than
+                # counting as a negative observation.
+                c["not_evaluated"] += 1
+                continue
             c["exercised"] += 1
             c["statuses"].append(status)
             if status == "DEMONSTRATED":
@@ -1046,6 +1215,8 @@ def aggregate(runs: List[Dict[str, Any]]) -> Dict[str, Any]:
                                             "readouts_hz": []})
         loc["runs"] += 1
         for name, status in r.get("capability_status", {}).items():
+            if status == NOT_EVALUATED:
+                continue
             d = loc["demonstrated"].setdefault(name, 0)
             loc["demonstrated"][name] = d + (1 if status == "DEMONSTRATED" else 0)
         hz = r.get("readout_hz")
@@ -1208,6 +1379,10 @@ def main() -> int:
                    # the verdicts this run REACHED before it failed
                    "capability_status": dict(
                        getattr(exc, "m1_capability_status", None) or {}),
+                   # THE VERIFIER CONTRACT -- what the run had established
+                   # about state ownership and isolation before it failed.
+                   "verifier_contract": dict(
+                       getattr(exc, "m1_contract_evidence", None) or {}),
                    "readout_hz": None}
             runs.append(err)
             (out_dir / f"{args.substrate}_{label.replace('/', '_')}.json").write_text(

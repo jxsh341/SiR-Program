@@ -363,6 +363,13 @@ def test_every_name_used_by_run_one_actually_EXISTS():
     # module-level names.
     for sub in ast.walk(fn):
         if isinstance(sub, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            # The nested function's OWN NAME is bound in the enclosing
+            # scope by the `def` statement, but the AST records it as a
+            # FunctionDef, not as a Name with a Store context -- so without
+            # this, a call to a nested helper reads as an undefined
+            # module-level name. (Same class of gap as the except-handler
+            # name and the nested parameters, above.)
+            local.add(sub.name)
             local.update(a.arg for a in sub.args.args)
             local.update(a.arg for a in sub.args.kwonlyargs)
             if sub.args.vararg:
@@ -491,8 +498,59 @@ def test_the_group_arrangement_is_WIRED_INTO_the_learning_verifier():
     from scripts.m1_repeatability import run_one
     src = inspect.getsource(run_one)
     assert "arrange=" in src, (
-        "the group arrangement must be passed to verify_learning's `arrange`")
-    assert "_group_candidate_arrangement" in src
+        "the arrangement must be passed to verify_learning's `arrange`")
+    assert "_contract_arrangement" in src
+
+
+def test_the_group_candidate_reaches_the_ACQUISITION_not_only_the_probe():
+    """The property that matters: the group definition's bodies must be
+    what the SUBSTRATE is driven with.
+
+    A source-text check can only say that a name appears; this says WHICH
+    API the acquisition goes through. The adapter's RAW cue API resolves
+    the cue through the pre-seeded `cue_populations`, so it drives the
+    group bodies; the LOCATION API resolves the cue through the frozen map
+    and would ignore the override -- which would make the arm a
+    probe-drive effect wearing a candidate-definition label.
+    """
+    from scripts.m1_repeatability import _acquisition_function
+
+    class FakeAdapter:
+        def __init__(self):
+            self.calls = []
+
+        def acquire(self, cue, drive, n_trials, seed_base):
+            self.calls.append(("raw", cue, n_trials, seed_base))
+            return {"id": "assoc-raw", "cue_body_ids": [11, 22, 33]}
+
+        def acquire_location(self, cue, n_trials=20, seed_base=0, **kw):
+            self.calls.append(("location", cue, n_trials, seed_base))
+            return {"id": "assoc-loc", "cue_body_ids": [1, 2]}
+
+    class FakeLoop:
+        def __init__(self):
+            self.am = FakeAdapter()
+
+        def acquire(self, cue, n_trials=20, seed_base=0):
+            self.am.calls.append(("loop", cue, n_trials, seed_base))
+            return {"id": "assoc-loop", "cue_body_ids": [1, 2]}
+
+    # the GROUP definition must use the RAW cue API
+    loop = FakeLoop()
+    rec = _acquisition_function("group", "L_C", 20, 123)(loop)
+    assert loop.am.calls and loop.am.calls[0][0] == "raw", (
+        "the group candidate must reach the acquisition through the raw cue "
+        f"API; got {loop.am.calls}")
+    assert rec.get("cue_body_ids") == [11, 22, 33], (
+        "the evidence must state the bodies the substrate was ACTUALLY "
+        "driven with")
+
+    # the SINGLE (control) definition must keep the INCUMBENT path
+    loop2 = FakeLoop()
+    _acquisition_function("single", "L_C", 20, 123)(loop2)
+    assert loop2.am.calls and loop2.am.calls[0][0] == "loop", (
+        "the control must keep measuring the same path it measured before, "
+        f"or it is not a control; got {loop2.am.calls}")
 
 
 def test_MUTATION_the_group_arm_is_not_a_probe_in_disguise():
