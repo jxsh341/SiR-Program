@@ -36,6 +36,7 @@ Everything below is measured or frozen; none of it is assumed.
 | what v5.1 established | the observed task-completion outcomes and the ALS-condition differences; **not** content-specificity, **not** acquisition-before-test, **not** anti-circularity | `docs/M1_STAGE3_V51_CLAIM_NARROWING.md` |
 | the v5.1 protocol's own stated power limit | with n=8, an effect in fewer than 6 of 8 seeds will not reach significance, so a null result remains consistent with a small effect | the preregistration's `known_limitations` |
 | the v6 substrate's real behaviour | the intact arm's read-back returns the encoded cell `[3,4]`; the shuffled arm's returns the installed donor's cell `[2,4]` | the real-substrate demonstration, `docs/M1_STAGE3_V6_IMPLEMENTATION_STATUS.md` |
+| **the ALS's trajectory is DETERMINISTIC** | the trained configuration builds its base graph with `numpy.random.default_rng(0)` and its cue environment with `seed=0`: the read-back is a function of (cell, delay, budget). Three different harness seed bases produced **identical** state fingerprints and identical decoded cells | measured 2026-11-20, `src/m1/v51_als.py:_cue_env` |
 
 **The single most important fact in this table is the decoder's 448/448
 held-out accuracy.** It means the read-back is a *reliable decoder of the
@@ -117,6 +118,20 @@ them from a *primary* family:
 
 They can be retained as **secondary** arms if the owner wants the
 task-level claim (decision 4, below), at the cost of a smaller n per arm.
+
+### The replicate structure
+
+**n = 8 per arm, 32 units: four arms at each of eight distinct cells.**
+
+The replicate is a **cell**, not a seed, because the ALS's read-back is
+deterministic given (cell, delay, budget) — the measurement above. The
+eight encoded cells are pre-registered: the four characterized locations'
+canonical cells first (L_A `[3,4]`, L_B `[4,4]`, L_C `[3,5]`, L_D
+`[1,5]`), then four more codebook cells; and each donor is the codebook
+cell at index (encoded index + 7) mod 14, so every donor differs from its
+encoded cell and the eight donors are eight distinct cells. The
+assignment was verified against the real substrate before it was fixed:
+all eight donors decoded to their own cell.
 
 ### The control properties that are enforced, not assumed
 
@@ -240,7 +255,7 @@ interval is [0.676, 1.000] — its lower bound is far above chance, which is
 what "demonstrated" means here. At 3/8 the interval is [0.137, 0.694],
 which spans the chance rate: that is what "inconclusive" means here.
 | 5e | the secondary endpoints' treatment | corrected, uncorrected, or descriptive only | **descriptive only**, with their intervals reported. They are not the claim |
-| 5f | the unit of analysis | the unit, or the seed | **the seed** — the unit is the seed's replicate; the arms share it, so the arms are paired and the primary contrast is a **paired** one (within-seed: does the shuffled arm's answer differ from the intact arm's?) |
+| 5f | the unit of analysis | the unit, or the seed, or the codebook cell | **the codebook cell** — the ALS's trajectory is deterministic given (cell, delay, budget), so eight seed-replicates of one cell would be one observation counted eight times. The eight replicates are eight **distinct cells**, all four arms are run at each, and the claim is a generalisation claim across the codebook. (This supersedes the draft's seed-pairing, which the measurement invalidated.) |
 
 ### What the rule must not do
 
@@ -334,11 +349,23 @@ To be recorded in the preregistration as given, not debated:
 
 ## 8. The recommendation, and the forks that are the owner's
 
-**The recommended protocol in one line.** A four-arm, paired-by-seed,
+**The recommended protocol in one line.** A four-arm, paired-by-cell,
 n=8 content-specificity experiment on the ALS's native addressing at the
 frozen horizon, with one pre-registered primary contrast
 (`shuffled` vs `intact`), a three-way decision rule fixed in advance, and
 the V6 checks I1–I12 run on every unit.
+
+**This is what was settled (D5), and it is now the preregistration:**
+`docs/M1_STAGE3_V6_PREREGISTRATION.md` and
+`results/m1_stage3_v6/preregistration.json`, with the gate suite that
+checks the protocol's readiness in `src/m1/v6_gates.py`.
+
+**The four forks, settled by the owner on 2026-11-20 (D5):** the content
+question; the four-arm family; `window_hops=2` with n=8 per arm; and the
+decision rule and conclusion vocabulary as drafted. The measurement that
+changed the replicate structure (§5f) was made after the forks were
+taken, and it changed the design's implementation of "n=8", not the
+owner's decision.
 
 **The four forks only the owner can settle:**
 

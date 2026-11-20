@@ -166,10 +166,20 @@ the manifests are the file-level hash record that stands in for them.
 
 ## D5 — the V6 scientific specification
 
-**Status.** Open. The engineering foundation is complete; the next
-milestone is a specification problem, and the specification must be
-decided on the science rather than inferred from what the implementation
-makes convenient.
+**Status.** **SETTLED (2026-11-20).** The owner answered all four forks:
+**F1** the content question (does the read-back report the content that is
+in the ALS, or the content that was in the world?); **F2** the four-arm
+family (`intact`, `shuffled`, `blanked`, `no-als`); **F3**
+`window_hops=2`, n = 8 per arm; **F4** the decision rule and the
+conclusion vocabulary as drafted.
+
+The preregistration is written and the gate suite passes 8/8. Two things
+changed the design's implementation of the owner's answer, and both were
+measured rather than assumed: the ALS's read-back is **deterministic**
+given (cell, delay, budget), so the replicate unit is the **codebook
+cell** rather than the seed; and the donor assignment was verified against
+the real substrate (8/8 donors decode to their own cell) before it was
+fixed.
 
 **What the brief does.** `docs/M1_STAGE3_V6_SCIENTIFIC_DECISION_BRIEF.md`
 sets out each of the six decisions as a question, states the options,
@@ -217,4 +227,4 @@ anything.
 | D3 | The next protocol version's scope | **APPROVED** — requirements-only boundary preserved; protocol design is a separate document; **the implementation is done** (the contract, the production execution path, I1–I12 and their mutation check — 20/20 killed against passing controls) |
 | D4a | Ledger mutant 3 to be re-run against a faithful tree | **Closed** — CAUGHT on a faithful tree (control 115/115) |
 | D4b | Provenance reconciliation | **Closed** — `7759fcd`, `26ef06b`; freeze intact, safeguards PASS |
-| D5 | The V6 **scientific** specification: the hypotheses, the arms and controls, the acquisition and manipulation conditions, the outcome measures and thresholds, the statistical decision criteria, and the conclusion mapping | **OPEN** — the brief is written (`docs/M1_STAGE3_V6_SCIENTIFIC_DECISION_BRIEF.md`); the owner's four forks are outstanding |
+| D5 | The V6 **scientific** specification: the hypotheses, the arms and controls, the acquisition and manipulation conditions, the outcome measures and thresholds, the statistical decision criteria, and the conclusion mapping | **SETTLED (2026-11-20)** — the four forks answered; the preregistration is written (`docs/M1_STAGE3_V6_PREREGISTRATION.md`, `results/m1_stage3_v6/preregistration.json`) and the gate suite passes 8/8 |
