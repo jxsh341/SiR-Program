@@ -1165,7 +1165,23 @@ The contract reported **zero violations**: it was obeyed exactly, and the
 specification was wrong. The owned state is therefore the association **this
 run established**, identified by its id.
 
-### 9.7 Scope
+### 9.7 The protocol decision, and the two views of a run
+
+The candidate-configuration decision for the extended acquisition arm is
+recorded in `docs/M1_WINDOW_HOPS_2_PROTOCOL_DECISION.md`: the cue-gated
+leg-2 arm is prepared as the M1 candidate configuration for the learning
+capability, with leg-1 retained as the control in the same grid on the
+same seed bases. It changes no frozen artefact, no API version and no
+historical result, and it requires a new protocol version before any
+acceptance claim rests on it.
+
+The aggregate now reports **two** views of a run. The capability-level view
+lets a capability whose prerequisite was absent leave the denominator (the
+honest diagnostic statement); the **end-to-end** view counts that run as a
+failure, because an acceptance metric must not improve when difficult
+cases are excluded. Both are in the artefact, and both are printed.
+
+### 9.8 Scope
 
 This remains a DEMONSTRATION. The change is a harness arrangement, not a
 protocol change: no preregistration, no experimental seed space, no Level 2

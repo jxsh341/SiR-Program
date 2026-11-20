@@ -56,6 +56,18 @@ A capability whose required state is absent and which is **not** permitted
 to create it is **NOT EVALUATED** — not failed. It leaves the denominator
 rather than counting as a negative observation.
 
+**And both views are reported, because the end-to-end metric must not let a
+missing prerequisite disappear.** The capability-level rule above is right
+for diagnostic reporting ("this capability was never exercised here") and
+wrong for an acceptance metric: a system must not be able to look more
+capable because difficult cases were excluded. So the end-to-end view
+counts a run as a success only if **every** capability was demonstrated in
+it — a run with a missing prerequisite, a run that never reached a
+capability, and a run that raised all stay in the denominator and are not
+successes. The rule lives with the contract (`end_to_end_view` in
+`src/m1/verifier_contract.py`), not in the reporting code, and it is
+mutation-proven (`end_to_end_accepts_a_missing_prerequisite`).
+
 ---
 
 ## 3. The canonical M1 contracts
