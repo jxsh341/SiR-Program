@@ -1,0 +1,82 @@
+{
+  "check": "scripts/mutation_check_verifier_contract.py",
+  "script_sha256": "711fd82c03301a600025ebaff3fb2d2eb0317fc91b7a90831d75d5233a1270fd",
+  "module_sha256": "083f1d1365b57f2e2520e73dc5033405275c2ae944dac97f745fca9519102724",
+  "tests_sha256": "4857d636b15dd8692f7753ad0d2b00c83beed6d08389106185a259f8ba5952c7",
+  "n_mutants": 10,
+  "n_killed": 10,
+  "n_controls_passed": 10,
+  "all_killed": true,
+  "mutants": [
+    {
+      "mutant": "reuse_ignored",
+      "test": "test_state_present_is_reused_without_acquisition",
+      "killed": true,
+      "control_passed": true,
+      "detail": "    present = False |     ^^^^^^^ | SyntaxError: expected 'except' or 'finally' block"
+    },
+    {
+      "mutant": "may_acquire_ignored",
+      "test": "test_consumer_that_may_not_acquire_does_not_acquire",
+      "killed": true,
+      "control_passed": true,
+      "detail": "=========================== short test summary info =========================== | FAILED tests/test_m1_verifier_contract.py::test_consumer_that_may_not_acquire_does_not_acquire | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!"
+    },
+    {
+      "mutant": "isolation_never_fires",
+      "test": "test_unexplained_state_change_is_an_isolation_violation",
+      "killed": true,
+      "control_passed": true,
+      "detail": "=========================== short test summary info =========================== | FAILED tests/test_m1_verifier_contract.py::test_unexplained_state_change_is_an_isolation_violation | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!"
+    },
+    {
+      "mutant": "ledger_overwrites_resolutions",
+      "test": "test_acquisitions_are_append_only",
+      "killed": true,
+      "control_passed": true,
+      "detail": "    }) |      ^ | SyntaxError: closing parenthesis ')' does not match opening parenthesis '[' on line 418"
+    },
+    {
+      "mutant": "fingerprint_drops_the_learning_configuration",
+      "test": "test_fingerprint_changes_when_the_learning_configuration_changes",
+      "killed": true,
+      "control_passed": true,
+      "detail": "=========================== short test summary info =========================== | FAILED tests/test_m1_verifier_contract.py::test_fingerprint_changes_when_the_learning_configuration_changes | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!"
+    },
+    {
+      "mutant": "unresolved_state_reported_as_evaluated",
+      "test": "test_required_state_without_a_handler_is_not_evaluated",
+      "killed": true,
+      "control_passed": true,
+      "detail": "=========================== short test summary info =========================== | FAILED tests/test_m1_verifier_contract.py::test_required_state_without_a_handler_is_not_evaluated | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!"
+    },
+    {
+      "mutant": "ownership_by_association_id_dropped",
+      "test": "test_an_INNATE_association_is_not_the_state_this_run_owns",
+      "killed": true,
+      "control_passed": true,
+      "detail": "=========================== short test summary info =========================== | FAILED tests/test_m1_verifier_contract.py::test_an_INNATE_association_is_not_the_state_this_run_owns | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!"
+    },
+    {
+      "mutant": "known_location_read_as_a_learned_association",
+      "test": "test_a_known_location_is_not_a_learned_association",
+      "killed": true,
+      "control_passed": true,
+      "detail": "=========================== short test summary info =========================== | FAILED tests/test_m1_verifier_contract.py::test_a_known_location_is_not_a_learned_association | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!"
+    },
+    {
+      "mutant": "end_to_end_accepts_a_missing_prerequisite",
+      "test": "test_the_END_TO_END_view_counts_a_missing_prerequisite_as_a_FAILURE",
+      "killed": true,
+      "control_passed": true,
+      "detail": "=========================== short test summary info =========================== | FAILED tests/test_m1_verifier_contract.py::test_the_END_to_END_view_counts_a_missing_prerequisite_as_a_FAILURE | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!"
+    },
+    {
+      "mutant": "acquisition_attribution_dropped",
+      "test": "test_acquisition_during_a_measurement_is_attributed_to_the_capability",
+      "killed": true,
+      "control_passed": true,
+      "detail": "=========================== short test summary info =========================== | FAILED tests/test_m1_verifier_contract.py::test_acquisition_during_a_measurement_is_attributed_to_the_capability | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!"
+    }
+  ]
+}

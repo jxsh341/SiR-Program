@@ -2,7 +2,7 @@
   "check": "scripts/mutation_check_v6_analysis.py",
   "script_sha256": "1cefa1e7441df87ef03e3574a7ebaf30fbc0ef5e117c02ab03e258fb79a08430",
   "module_sha256": "3752738dee4028067175a31821927741a4238806ab28926b1a9da0907b8bf785",
-  "tests_sha256": "de427e537577d62cbcf26f9c28abb9cccef660d3ec1e331c5371379abb56a579",
+  "tests_sha256": "2f3b42a0a9e157bc9b56654f84d907943a29e8b293098d1f432354f093b146ec",
   "n_mutants": 22,
   "n_killed": 22,
   "n_controls_passed": 22,
