@@ -189,9 +189,10 @@ bases, as the grid in `docs/M1_REPEATABILITY_REPORT.md`):
 
 | Cell | readout (Hz) | capabilities | learning | continuity | coordination | violations |
 |---|---:|---:|---|---|---|---:|
-| L/C/w2/dose20/seed0 | 99.0 | 6/6 | acquired | reused | reused | 0 |
-| L/D/w1/dose20/seed0 | 27.0 | 5/6 | acquired | reused | reused | 0 |
-| L/D/w2/dose40/seed0 | 220.0 | 6/6 | acquired | reused | reused | 0 |
+| L_C/w2/dose20/seed0 | 99.0 | 6/6 | acquired | reused | reused | 0 |
+| L_D/w1/dose20/seed0 | 27.0 | 5/6 | acquired | reused | reused | 0 |
+| L_D/w2/dose40/seed0 | 220.0 | 6/6 | acquired | reused | reused | 0 |
+| L_D/w2/dose40/seed1 | 214.0 | 6/6 | acquired | reused | reused | 0 |
 
 Every cell: the learning capability **established** the association, the
 continuity capability **reused** it after the restore, the coordination
