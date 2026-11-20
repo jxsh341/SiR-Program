@@ -181,6 +181,45 @@ The tests use a deterministic double for the rules, plus two tests on the
 
 ---
 
+## 6.1 The demonstration on the REAL substrate
+
+The contract was exercised on the real ALS and Icarus substrates, on the
+decisive cells of the window grid (the same configurations, the same seed
+bases, as the grid in `docs/M1_REPEATABILITY_REPORT.md`):
+
+| Cell | readout (Hz) | capabilities | learning | continuity | coordination | violations |
+|---|---:|---:|---|---|---|---:|
+| L/C/w2/dose20/seed0 | 99.0 | 6/6 | acquired | reused | reused | 0 |
+| L/D/w1/dose20/seed0 | 27.0 | 5/6 | acquired | reused | reused | 0 |
+| L/D/w2/dose40/seed0 | 220.0 | 6/6 | acquired | reused | reused | 0 |
+
+Every cell: the learning capability **established** the association, the
+continuity capability **reused** it after the restore, the coordination
+capability **reused** it, and the contract recorded **zero violations**.
+The readouts reproduce the committed numbers exactly (99.0 and 27.0 Hz),
+and `L_D/w2/dose40` -- the cell whose redundant acquisition previously
+exceeded the substrate's spike budget -- now completes with all six
+capabilities at 220.0 Hz.
+
+The state-identity chain for each run shows what the contract is for. In
+the L_C/w2 cell:
+
+```
+memory_across_tasks      before=18b9d9a90e8f  after=18b9d9a90e8f
+learning_and_adaptation  before=18b9d9a90e8f  after=61840ec617b7   (1 acquisition)
+continuity_and_recovery  before=61840ec617b7  after=61840ec617b7   (1 restore)
+coordination             before=61840ec617b7  after=61840ec617b7
+```
+
+The learning verdict and the coordination verdict were measured on the
+**same** substrate state (61840ec617b7), the restore returned exactly that
+state, and the run performed **one** acquisition in total. That is the
+property the redundant acquisition destroyed.
+
+The full 16-cell grid under the contract is the natural next run; the four
+cells here are the decisive ones (the control, the arm, and the two that
+the stability guard had rejected).
+
 ## 7. What this is NOT
 
 * This is **not a protocol change.** No preregistration, acceptance
