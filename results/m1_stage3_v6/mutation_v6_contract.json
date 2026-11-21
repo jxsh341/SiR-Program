@@ -1,11 +1,11 @@
 {
   "check": "scripts/mutation_check_v6_contract.py",
-  "script_sha256": "2a8d0760e52dc34569790fe4e786fa4d773fb5ff9ee561b6be52827bae7c38a5",
-  "module_sha256": "5513c752dad3f085556fa888c035535e46014802216da26cc80e49d61d5f935d",
-  "tests_sha256": "dd6f1c48617459ed5072d80a247e7f0184b920549db988e194ab113d37747c03",
-  "n_mutants": 20,
-  "n_killed": 20,
-  "n_controls_passed": 20,
+  "script_sha256": "555dd96802d8a91c8088faa9b15ae8a39765dcec71f9ca31dff56c4e7c67b4bc",
+  "module_sha256": "3dca8f493673aaaa13d025512897b14142104da2bbaab97f091dc967102f983e",
+  "tests_sha256": "ac1455c41acc2e09aebea100770cd35181b7405078f5de23cd073e3eed26dfaf",
+  "n_mutants": 22,
+  "n_killed": 22,
+  "n_controls_passed": 22,
   "all_killed": true,
   "mutants": [
     {
@@ -35,6 +35,18 @@
     {
       "mutant": "i3_a_copy_of_the_intact_arm_is_accepted",
       "test": "test_I3_fails_when_a_manipulated_arm_copies_the_intact_arm",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "i3_the_reference_arm_is_not_found_by_family",
+      "test": "test_I3_decides_on_the_V6_arm_family",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "i3_the_arms_are_compared_across_replicates",
+      "test": "test_I3_compares_the_arms_within_a_replicate",
       "killed": true,
       "control_passed": true
     },

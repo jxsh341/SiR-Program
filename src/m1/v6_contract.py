@@ -145,6 +145,12 @@ class V6Plan:
     delays: Tuple[int, ...] = ()
     interrupt_after: Optional[int] = None
     thresholds: Mapping[str, Any] = field(default_factory=dict)
+    #: The acquisition-plasticity window of the substrate that acquires.
+    #: It is PREREGISTERED (V6 freezes window 2), so a plan object that
+    #: drops it cannot authorise the execution: the executor would fall
+    #: back to the substrate's default and run a configuration the
+    #: protocol did not name.
+    window_hops: Optional[int] = None
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -154,6 +160,7 @@ class V6Plan:
             "delays": list(self.delays),
             "interrupt_after": self.interrupt_after,
             "thresholds": dict(self.thresholds),
+            "window_hops": self.window_hops,
         }
 
     @classmethod
@@ -167,6 +174,8 @@ class V6Plan:
             interrupt_after=(None if d.get("interrupt_after") is None
                              else int(d["interrupt_after"])),
             thresholds=dict(d.get("thresholds") or {}),
+            window_hops=(None if d.get("window_hops") is None
+                         else int(d["window_hops"])),
         )
 
     @property
@@ -573,7 +582,15 @@ def check_arm_state_distinct(artefacts: Mapping[str, Any]) -> CheckResult:
         if not isinstance(u, Mapping):
             continue
         by_arm.setdefault(str(u.get("arm")), []).append(u)
-    intact = [u for u in by_arm.get("e2e-md", [])]
+    # The reference arm is found BY THE ARM FAMILY, never by a hardcoded
+    # legacy name. The V6 arm family names its reference condition
+    # "intact"; the v5.1 alias family names it "e2e-md". A check that
+    # looked up one name would be permanently PENDING on the other
+    # family -- which is exactly what happened: on every V6 set this
+    # check could never decide anything.
+    reference_arm = next((a for a in sorted(by_arm)
+                          if a in REFERENCE_ARMS), None)
+    intact = [u for u in by_arm.get(reference_arm, [])] if reference_arm else []
     if not intact:
         # The distinctness check is a SET-level check: it needs the intact
         # arm and the manipulated arm together. A single unit cannot
@@ -584,7 +601,7 @@ def check_arm_state_distinct(artefacts: Mapping[str, Any]) -> CheckResult:
                         "against: the distinctness check is a set-level "
                         "check")
     manipulated = {arm: group for arm, group in by_arm.items()
-                   if arm != "e2e-md"}
+                   if arm != reference_arm}
     if not manipulated:
         # An intact arm ALONE trivially shares nothing with anything: that
         # is a vacuous pass, not a result. The check needs the arms
@@ -593,15 +610,40 @@ def check_arm_state_distinct(artefacts: Mapping[str, Any]) -> CheckResult:
                         "the unit set carries no manipulated arm: the "
                         "distinctness check needs the intact arm and the "
                         "manipulated arms together")
-    intact_hashes = {u.get("state_sha256") for u in intact}
+    # The comparison is WITHIN A REPLICATE. The arms are paired at the
+    # same cell, so a manipulated arm is compared with the reference arm
+    # AT ITS OWN REPLICATE -- and the state compared is the CHECKPOINT
+    # state, the state the manipulation acts on. The "test"-phase state
+    # cannot be used: the executor installs a blank probe during the
+    # test phase, so every arm's test-phase state is the same by
+    # construction, and comparing it would either fail every legitimate
+    # run or pass every forged one.
+    def _replicate(u: Mapping[str, Any]) -> Any:
+        return u.get("replicate")
+
+    intact_by_replicate: Dict[Any, set] = {}
+    for u in intact:
+        intact_by_replicate.setdefault(_replicate(u), set()).add(
+            u.get("state_sha256"))
+    compared = 0
     for arm, group in sorted(manipulated.items()):
         for u in group:
-            if u.get("state_sha256") in intact_hashes:
+            peers = intact_by_replicate.get(_replicate(u))
+            if not peers:
+                continue
+            compared += 1
+            if u.get("state_sha256") in peers:
                 return _bad(check_id,
-                            f"arm {arm!r} shares the intact arm's state hash "
-                            f"{u.get('state_sha256')}: it is a copy of the "
+                            f"arm {arm!r} shares the reference arm's state "
+                            f"hash {u.get('state_sha256')} at replicate "
+                            f"{_replicate(u)!r}: it is a copy of the "
                             "condition it controls")
-    return _ok(check_id, f"{len(by_arm)} arms carry distinct states")
+    if not compared:
+        return _pending(check_id,
+                        "the arms were not paired within a replicate, so "
+                        "the distinctness could not be decided")
+    return _ok(check_id,
+               f"{len(by_arm)} arms carry distinct states at the checkpoint")
 
 
 def check_verdict_state_identified(artefacts: Mapping[str, Any]) -> CheckResult:
@@ -855,6 +897,56 @@ def check_verdict_provenance(artefacts: Mapping[str, Any]) -> CheckResult:
 
 
 #: The check functions, in the order the requirements list them.
+#: The canonical named value for an arm that must read back NO content.
+NO_CONTENT_EXPECTED_CLASS = "NO_CONTENT"
+
+#: What each preregistered arm must read back, and where that class
+#: comes from. ONE table: the executor RECORDS this class and the seed
+#: manifest ALLOCATES it, and two copies of the rule are two answers
+#: that drift apart -- which is exactly what had happened: the manifest
+#: allocated the ENCODED cell for the two no-content arms while the
+#: executor recorded NO_CONTENT for them, under one field name.
+EXPECTED_READBACK_BY_ARM = {
+    "intact": "encoded_cell",
+    "shuffled": "donor_cell",
+    "blanked": "no_content",
+    "no-als": "no_content",
+}
+
+
+def expected_readback_class(arm: str,
+                            encoded_cell: Optional[Sequence[int]],
+                            donor_cell: Optional[Sequence[int]]
+                            ) -> Optional[Any]:
+    """The read-back class an arm must produce, or None if unknown.
+
+    None means "this is not a preregistered arm": the historical v5.1
+    alias family keeps the executor's own rule, and the seed manifest
+    never allocates an alias arm, so the two cannot disagree.
+    """
+    kind = EXPECTED_READBACK_BY_ARM.get(arm)
+    if kind == "donor_cell":
+        return list(donor_cell or [])
+    if kind == "encoded_cell":
+        return list(encoded_cell or [])
+    if kind == "no_content":
+        return NO_CONTENT_EXPECTED_CLASS
+    return None
+
+
+#: The arms that are the REFERENCE condition -- the arm the others are
+#: compared against. The V6 family names it "intact"; the historical
+#: v5.1 alias family names it "e2e-md". Both are reference conditions,
+#: so a check that names only one of them is blind on the other.
+REFERENCE_ARMS = ("intact", "e2e-md")
+
+#: The state a set-level comparison must use: the checkpoint state --
+#: the state the manipulation acts on and the state the verdicts are
+#: measured against. The test-phase state is NOT usable: the executor
+#: installs a blank probe during the test phase, so every arm's
+#: test-phase state is identical by construction.
+STATE_PHASE_FOR_SET_COMPARISON = "checkpoint"
+
 CHECK_FUNCTIONS = (
     ("I1_acquisition_observed", check_acquisition_observed),
     ("I2_manipulation_applied", check_manipulation_applied),

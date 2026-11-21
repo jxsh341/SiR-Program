@@ -1,11 +1,11 @@
 {
   "check": "scripts/mutation_check_v6_analysis.py",
-  "script_sha256": "674a3621994c45c9154f41d2f391104b795ee3b37f264070e473db098625813c",
-  "module_sha256": "5d6604e8ef8e7a7feb2dc48ddd392347c35db9333c978faa45e18adf9e10fafb",
-  "tests_sha256": "0ac584f8ff7591c805baa7416f7cd9e075cbb402b40d9a568272c9a27c1909df",
-  "n_mutants": 33,
-  "n_killed": 33,
-  "n_controls_passed": 33,
+  "script_sha256": "03f91aab473927bd5e5cf43c1b47d871073ff69316351d85855ece1c78398e54",
+  "module_sha256": "c1c023f70c36efe6e4d8bfc7cc2694c334703f14260e2a7e58d0fd36666bb257",
+  "tests_sha256": "8fc759b80e0ead60aa7e735095b5e1e45367f3c72f74ac42cf28642d4107bd82",
+  "n_mutants": 43,
+  "n_killed": 43,
+  "n_controls_passed": 43,
   "all_killed": true,
   "mutants": [
     {
@@ -203,6 +203,66 @@
     {
       "mutant": "an_empty_denominator_is_a_verdict",
       "test": "test_an_empty_denominator_is_not_evaluable_not_a_verdict",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "a_record_set_that_is_not_the_allocation_is_accepted",
+      "test": "test_a_record_set_that_is_not_the_allocation_is_refused",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "a_tampered_seed_base_is_accepted",
+      "test": "test_a_tampered_seed_base_is_refused",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "a_tampered_expected_class_is_accepted",
+      "test": "test_a_tampered_expected_class_is_refused",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "a_check_entry_with_no_outcome_is_accepted",
+      "test": "test_a_check_entry_with_no_outcome_is_unverified",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "a_check_whose_status_contradicts_its_flag_is_accepted",
+      "test": "test_a_check_whose_status_contradicts_its_flag_is_unverified",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "a_criterion_recorded_twice_is_accepted",
+      "test": "test_a_criterion_recorded_twice_is_refused",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "units_without_a_plan_hash_are_accepted",
+      "test": "test_units_without_a_plan_hash_are_refused",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "an_unchecked_derivation_rule_is_accepted",
+      "test": "test_an_unchecked_derivation_rule_is_unverified",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "a_derivation_that_reports_another_observation_is_accepted",
+      "test": "test_a_derivation_that_reports_another_observation_leaves_the_unit_unverified",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "an_empty_conclusion_is_accepted",
+      "test": "test_an_empty_conclusion_is_refused",
       "killed": true,
       "control_passed": true
     }

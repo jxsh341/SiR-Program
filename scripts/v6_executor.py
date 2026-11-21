@@ -31,6 +31,8 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from src.m1.v6_contract import (Donor, DonorError, PlanError, V6Plan,
+                                NO_CONTENT_EXPECTED_CLASS,
+                                expected_readback_class,
                                 check_gate_result_uniform, fingerprint_sha,
                                 run_integrity_checks, state_fingerprint,
                                 verify_donor)
@@ -485,7 +487,15 @@ def execute_unit(cue: str, seed_base: int, arm: str, plan: V6Plan,
     # The expected class is ARM-SPECIFIC: the intact arm must return the
     # encoded cell, the shuffled arm the installed donor's, and the arms
     # with no content in the ALS (blanked, and no-ALS) must return NONE.
-    if manipulation == "shuffled":
+    # The canonical rule, from the contract module: the seed manifest
+    # allocates the same class, so the two cannot disagree about what
+    # an arm must read back.
+    canonical = expected_readback_class(arm, als_cell, donor_cell)
+    if canonical is not None:
+        expected_cell = canonical
+        rule = ("is_none" if canonical == NO_CONTENT_EXPECTED_CLASS
+                else "equals")
+    elif manipulation == "shuffled":
         expected_cell = list(donor_cell)
         rule = "equals"
     elif with_als and manipulation == "none":
@@ -493,9 +503,9 @@ def execute_unit(cue: str, seed_base: int, arm: str, plan: V6Plan,
         rule = "equals"
     else:
         # The canonical expected class for the arms with no content is a
-        # NAMED value, not an empty field: the check I8 exists to refuse an
-        # absent or ambiguous expected class, and "no content" is an
-        # expectation, not an absence.
+        # NAMED value, not an empty field: the check I8 exists to refuse
+        # an absent or ambiguous expected class, and "no content" is
+        # an expectation, not an absence.
         expected_cell = "NO_CONTENT"
         rule = "is_none"
     follows = ((target_with is not None

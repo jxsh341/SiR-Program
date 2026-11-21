@@ -50,8 +50,9 @@ from __future__ import annotations
 from math import comb
 from typing import Any, Dict, List, Mapping, Optional, Sequence
 
+from .v6_contract import expected_readback_class
 from .verifier_contract import (NOT_EVALUATED, end_to_end_view,
-                                wilson_interval)
+                                 wilson_interval)
 
 #: The status literals the EXECUTOR records. They are defined here, once,
 #: and a test asserts that the producer uses the same spellings -- the
@@ -103,11 +104,21 @@ def exact_one_sided_binomial_p(successes: int, n: int,
 
 # ------------------------------------------------------- the unit adaptation
 def _recorded_verdict(unit: Mapping[str, Any], name: str) -> Optional[str]:
-    """The unit's RECORDED status for a criterion, or None if absent."""
-    for v in unit.get("verdicts") or []:
-        if v.get("name") == name:
-            return v.get("status")
-    return None
+    """The unit's RECORDED status for a criterion, or None if absent.
+
+    A criterion recorded TWICE is ambiguous: one view would read the
+    first entry and the other the last, and the same unit would score
+    differently in the two views. The ambiguity is refused here, so the
+    unit is invalid rather than scored twice.
+    """
+    found = [v.get("status") for v in unit.get("verdicts") or []
+             if v.get("name") == name]
+    if len(found) > 1:
+        raise AnalysisError(
+            f"a unit of arm {unit.get('arm')!r} records the criterion "
+            f"{name!r} more than once: the record is ambiguous, and an "
+            "ambiguous record cannot be scored")
+    return found[0] if found else None
 
 
 def _has_derivation(unit: Mapping[str, Any], name: str) -> bool:
@@ -160,9 +171,26 @@ def _unverified_checks(unit: Mapping[str, Any],
     unverified = []
     for c in integrity.get("checks") or []:
         status = c.get("status")
-        if status in ("FAIL", "NOT_EVALUATED"):
+        passed = c.get("passed")
+        if status == "FAIL":
             continue
-        if c.get("passed") is False:
+        if status == "NOT_EVALUATED":
+            continue
+        if passed is False:
+            unverified.append(c.get("check"))
+            continue
+        if status is None and passed is None:
+            # A check entry that states NO outcome at all is not a
+            # passed check: it is a check whose result was never
+            # recorded. Treating it as a pass is how an UNCHECKED unit
+            # survives into the count as a success.
+            unverified.append(c.get("check"))
+            continue
+        if status is None and passed is True:
+            unverified.append(c.get("check"))
+            continue
+        if status == "PASS" and passed is not True:
+            # A status that contradicts its own flag is not a pass.
             unverified.append(c.get("check"))
     return [u for u in unverified if u]
 
@@ -177,19 +205,43 @@ def _derivation_conflicts(unit: Mapping[str, Any]) -> Optional[str]:
     status = _recorded_verdict(unit, PRIMARY_ENDPOINT_VERDICT)
     if status != "DEMONSTRATED":
         return None
+    recorded_observation = _observed(unit)
     for d in unit.get("verdict_derivations") or []:
         if d.get("verdict") != PRIMARY_ENDPOINT_VERDICT:
             continue
         rule = d.get("rule")
         observed = d.get("observed")
         expected = d.get("expected")
+        # The derivation's OBSERVED value must be the record's own
+        # observation. A derivation that reports an observation the
+        # record does not contain is not a derivation of that record --
+        # and it is how a unit could carry a verdict its own artefacts
+        # do not support.
+        if observed != recorded_observation:
+            return ("the recorded derivation reports the observation "
+                    f"{observed!r} but the record's own read-back is "
+                    f"{recorded_observation!r}: the derivation does not "
+                    "derive this record")
         if rule == "equals" and observed != expected:
             return ("the recorded derivation contradicts its DEMONSTRATED "
                     f"verdict: observed {observed!r} != expected "
                     f"{expected!r}")
-        if rule == "is_none" and observed is not None:
-            return ("the recorded derivation contradicts its DEMONSTRATED "
-                    f"verdict: observed {observed!r} is not None")
+        if rule == "is_none":
+            # The rule says the OBSERVED value must be None. The
+            # derivation's "expected" field carries the arm's expected
+            # CLASS (NO_CONTENT), which is a named expectation and not
+            # an observation: it is not what "is_none" compares against.
+            if observed is not None:
+                return ("the recorded derivation contradicts its "
+                        f"DEMONSTRATED verdict: observed {observed!r} is "
+                        "not None")
+        if rule not in ("equals", "is_none"):
+            # A rule the analysis does not implement cannot be checked,
+            # so it cannot establish consistency. An unchecked derivation
+            # is not a consistent one.
+            return (f"the recorded derivation uses the rule {rule!r}, which "
+                    "the analysis does not implement: its consistency with "
+                    "the recorded verdict cannot be established")
     return None
 
 
@@ -414,6 +466,10 @@ def _conclusion(branch: str, prereg: Mapping[str, Any], verdict: Mapping[str, An
     lo, hi = verdict["wilson_95"]
     p = verdict["p_one_sided"]
     may_say = text.get("may_say") or ""
+    if not may_say.strip():
+        raise AnalysisError(
+            f"the {conclusion_key!r} conclusion carries no wording: an "
+            "empty sentence is not a permitted conclusion")
     # The FULL pattern FIRST: a blanket "k/8" replacement would destroy
     # the very text the full pattern looks for, and the inconclusive
     # branch's sentence would then ship an unresolved placeholder.
@@ -444,10 +500,39 @@ def _conclusion(branch: str, prereg: Mapping[str, Any], verdict: Mapping[str, An
         "must_say_with_it": text.get("must_say_with_it"),
         "may_not_say": list(text.get("may_not_say") or []),
         "always": list((prereg.get("conclusions") or {}).get("always") or []),
+        "_always_travels": list((prereg.get("conclusions") or {}).get("always") or []),
         "numbers": {"successes": k, "n": n,
                     "wilson_95": verdict["wilson_95"],
                     "p_one_sided": p},
     }
+    # EVERY field that travels with the result is scanned, not only
+    # may_say: a placeholder left in must_say_with_it, or in one of the
+    # statements that always accompany the result, is the same defect in
+    # a different place.
+    import re as _re2
+    def _unresolved(value: Any) -> List[str]:
+        if not isinstance(value, str):
+            return []
+        bad = [ph for ph in ("k/8", "m/8", "[lo, hi]") if ph in value]
+        if _re2.search(r"exact one-sided p(?!\s*=)", value):
+            bad.append("exact one-sided p")
+        return bad
+
+    for _field in ("must_say_with_it",):
+        _bad = _unresolved(out.get(_field))
+        if _bad:
+            raise AnalysisError(
+                f"the {conclusion_key!r} conclusion's {_field!r} carries the "
+                f"unresolved placeholder(s) {_bad}: the permitted wording "
+                "must be resolved in full or not emitted at all")
+    for _value in out.get("always") or []:
+        _bad = _unresolved(_value)
+        if _bad:
+            raise AnalysisError(
+                f"the {conclusion_key!r} conclusion's always-travels "
+                f"statement carries the unresolved placeholder(s) {_bad}: "
+                "the permitted wording must be resolved in full or not "
+                "emitted at all")
     return out
 
 
@@ -512,6 +597,52 @@ def analyse(units: Sequence[Mapping[str, Any]],
                 f"the seed manifest lists {planned} units and the "
                 f"preregistration declares {n_total}: the package and the "
                 "protocol disagree")
+        # A14 the records must be the units the plan ALLOCATED -- the same
+        # arm, the same replicate, the same seed, the same cells and the
+        # same expected class. A record set that merely LOOKS like the
+        # experiment (the right arms, the right counts) is not the
+        # experiment: the conclusion speaks of DISTINCT codebook cells,
+        # and nothing but the allocation says which cells they were.
+        allocated = {(u.get("arm"), u.get("replicate")): u
+                     for u in (seed_manifest.get("units") or [])}
+        for unit in units:
+            key = (unit.get("arm"),
+                   (unit.get("manifest_unit") or {}).get("replicate"))
+            planned_unit = allocated.get(key)
+            if planned_unit is None:
+                raise AnalysisError(
+                    f"the {unit.get('arm')!r} arm's replicate "
+                    f"{key[1]!r} is not one the seed manifest allocated: "
+                    "the records are not the units the plan specified")
+            # The seed base must be the one the plan allocated.
+            recorded_seed = (unit.get("manifest_unit") or {}).get("seed_base")
+            if recorded_seed is None:
+                recorded_seed = unit.get("seed_base")
+            if recorded_seed is not None and \
+                    recorded_seed != planned_unit.get("seed_base"):
+                raise AnalysisError(
+                    f"the {unit.get('arm')!r} arm's replicate "
+                    f"{key[1]!r} records seed_base={recorded_seed!r} but "
+                    f"the plan allocated "
+                    f"{planned_unit.get('seed_base')!r}")
+            # The expected class must be the CANONICAL class for that
+            # arm -- the one the protocol names -- and not merely what
+            # the record happens to carry. A record that says its
+            # expected class is whatever it observed would otherwise
+            # score itself as a success.
+            canonical = expected_readback_class(
+                unit.get("arm"),
+                planned_unit.get("encoded_cell"),
+                planned_unit.get("donor_cell"))
+            if canonical is not None:
+                recorded_class = unit.get(CANONICAL_EXPECTED_CLASS_FIELD)
+                if recorded_class is not None and \
+                        recorded_class != canonical:
+                    raise AnalysisError(
+                        f"the {unit.get('arm')!r} arm's replicate "
+                        f"{key[1]!r} records expected_class="
+                        f"{recorded_class!r} but the protocol's class for "
+                        f"that arm is {canonical!r}")
 
     required_checks = list(prereg.get("checks") or [])
     rows = [_unit_row(u, required_checks) for u in units]
@@ -537,7 +668,17 @@ def analyse(units: Sequence[Mapping[str, Any]],
         row["_statuses"] = {v.get("name"): v.get("status")
                              for v in (unit.get("verdicts") or [])}
 
-    plan_hashes = {u.get("plan_sha256") for u in units if u.get("plan_sha256")}
+    # The refusal must not be VACUOUS. A set in which NO unit carries a
+    # plan hash cannot be shown to be one plan, and "no evidence of
+    # mixing" is not "evidence of one plan": the check has to decide
+    # something. The plan hash is REQUIRED of every unit.
+    plan_hashes = {u.get("plan_sha256") for u in units}
+    missing_plan = [u for u in units if not u.get("plan_sha256")]
+    if missing_plan:
+        raise AnalysisError(
+            f"{len(missing_plan)} unit(s) record no plan hash: the units "
+            "cannot be shown to have been run under one plan, and the "
+            "analysis refuses to pool what it cannot place")
     if len(plan_hashes) > 1:
         raise AnalysisError(
             "the units were run under more than one plan: the analysis "

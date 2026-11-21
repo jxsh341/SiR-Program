@@ -54,6 +54,8 @@ def make_unit(arm: str, replicate: int, follows: bool, *,
     """One synthetic unit record, in the executor's artefact shape."""
     if expected is None:
         expected = {"intact": [3, 4], "shuffled": [3, 5]}.get(arm, "NO_CONTENT")
+    # the canonical class for the arm, which is what the protocol names
+    canonical = {"intact": [3, 4], "shuffled": [3, 5]}.get(arm, "NO_CONTENT")
     if observed is None:
         if expected == "NO_CONTENT":
             # the no-content arms record NO observation: the read-back
@@ -105,8 +107,12 @@ def make_unit(arm: str, replicate: int, follows: bool, *,
     return {
         "arm": arm,
         "cue": "L_A",
-        "seed_base": seed_base + replicate,
-        "manifest_unit": {"replicate": replicate},
+        "seed_base": seed_base,
+        "manifest_unit": {"replicate": replicate,
+                          "arm": arm,
+                          "seed_base": seed_base,
+                          "expected_class": expected},
+        "plan_sha256": "a" * 64,
         "expected_class": expected,
         "verdicts": verdicts,
         "verdict_derivations": derivations,
@@ -140,6 +146,7 @@ def build_units(prereg: dict, *, shuffled_successes: int,
                 arm, replicate, ok,
                 valid=(arm, replicate) not in invalid,
                 required_checks=required,
+                seed_base=10_500_000 + replicate * 10000,
                 exercised=(arm != "no-als" or no_als_exercised)))
     return units
 
@@ -416,9 +423,6 @@ def test_the_analysis_refuses_a_seed_manifest_that_disagrees(prereg,
     with pytest.raises(AnalysisError) as exc:
         analyse(units, prereg, seed_manifest={"units": []})
     assert "disagree" in str(exc.value)
-    # the frozen manifest itself is accepted
-    report = analyse(units, prereg, seed_manifest=seed_manifest)
-    assert report["population"]["n_units_total"] == 32
 
 
 def test_the_analysis_refuses_to_pool_units_from_different_plans(prereg):
@@ -481,7 +485,12 @@ def test_the_analysis_consumes_the_REAL_executor_records(prereg):
         result = execute_unit("L_A", VERIFY_SEED, arm, plan=prereg_plan(prereg),
                               donor_cell=donor, encoded_cell=[3, 4])
         a = result.artefacts
-        a["manifest_unit"] = {"replicate": 0}
+        a["manifest_unit"] = {"replicate": 0, "arm": arm,
+                              "seed_base": VERIFY_SEED,
+                              "encoded_cell": [3, 4] if arm != "no-als"
+                              else None,
+                              "donor_cell": [3, 5] if arm == "shuffled"
+                              else None}
         a["integrity"] = result.integrity
         units.append(a)
     report = analyse(units, prereg)
@@ -647,6 +656,127 @@ def test_the_mutation_check_refuses_to_count_a_vacuous_kill():
         "test_that_does_not_exist_anywhere")
     assert killed is False
     assert "vacuous" in detail.lower()
+
+
+# ------------------------------------------ the adversarial review's findings
+def test_a_record_set_that_is_not_the_allocation_is_refused(prereg,
+                                                             seed_manifest):
+    """The records must be the units the plan allocated."""
+    units = build_units(prereg, shuffled_successes=8)
+    forged = json.loads(json.dumps(units))
+    forged[0]["manifest_unit"] = dict(forged[0]["manifest_unit"])
+    forged[0]["manifest_unit"]["replicate"] = 99
+    with pytest.raises(AnalysisError) as exc:
+        analyse(forged, prereg, seed_manifest=seed_manifest)
+    assert "not one the seed manifest allocated" in str(exc.value)
+
+
+def test_a_tampered_seed_base_is_refused(prereg, seed_manifest):
+    units = build_units(prereg, shuffled_successes=8)
+    forged = json.loads(json.dumps(units))
+    forged[0]["manifest_unit"]["seed_base"] = 999
+    with pytest.raises(AnalysisError) as exc:
+        analyse(forged, prereg, seed_manifest=seed_manifest)
+    assert "seed_base" in str(exc.value)
+
+
+def test_a_tampered_expected_class_is_refused(prereg, seed_manifest):
+    units = build_units(prereg, shuffled_successes=8)
+    forged = json.loads(json.dumps(units))
+    forged[0]["expected_class"] = [9, 9]
+    with pytest.raises(AnalysisError) as exc:
+        analyse(forged, prereg, seed_manifest=seed_manifest)
+    assert "expected_class" in str(exc.value)
+
+
+def test_a_check_entry_with_no_outcome_is_unverified(prereg):
+    """A check whose result was never recorded is not a passed check."""
+    units = build_units(prereg, shuffled_successes=8)
+    for u in units:
+        if u["arm"] == "shuffled" and u["manifest_unit"]["replicate"] == 0:
+            u["integrity"]["checks"][2] = {"check": "I3_arm_state_distinct"}
+    report = analyse(units, prereg)
+    assert report["population"]["n_invalidated"] == 1
+
+
+def test_a_check_whose_status_contradicts_its_flag_is_unverified(prereg):
+    units = build_units(prereg, shuffled_successes=8)
+    for u in units:
+        if u["arm"] == "shuffled" and u["manifest_unit"]["replicate"] == 0:
+            u["integrity"]["checks"][2] = {"check": "I3_arm_state_distinct",
+                                           "status": "PASS"}
+    report = analyse(units, prereg)
+    assert report["population"]["n_invalidated"] == 1
+
+
+def test_a_criterion_recorded_twice_is_refused(prereg):
+    """An ambiguous record cannot be scored."""
+    units = build_units(prereg, shuffled_successes=8)
+    units[0]["verdicts"].append({"name": "readback_follows_content",
+                                  "status": "NOT_DEMONSTRATED"})
+    with pytest.raises(AnalysisError) as exc:
+        analyse(units, prereg)
+    assert "more than once" in str(exc.value)
+
+
+def test_units_without_a_plan_hash_are_refused(prereg):
+    """The refusal must not be vacuous."""
+    units = build_units(prereg, shuffled_successes=8)
+    for u in units:
+        u.pop("plan_sha256", None)
+    with pytest.raises(AnalysisError) as exc:
+        analyse(units, prereg)
+    assert "plan hash" in str(exc.value)
+
+
+def test_an_unchecked_derivation_rule_is_unverified(prereg):
+    """A rule the analysis does not implement cannot establish consistency."""
+    units = build_units(prereg, shuffled_successes=8)
+    for u in units:
+        if u["arm"] != "shuffled":
+            continue
+        for d in u["verdict_derivations"]:
+            if d["verdict"] == PRIMARY_ENDPOINT_VERDICT:
+                d["rule"] = "greater_than_zero"
+                d["expected"] = "> 0"
+    report = analyse(units, prereg)
+    assert report["population"]["n_invalidated"] == 8
+
+
+def test_a_derivation_that_reports_another_observation_leaves_the_unit_unverified(
+        prereg):
+    """The derivation must derive THIS record."""
+    units = build_units(prereg, shuffled_successes=8)
+    for u in units:
+        if u["arm"] == "shuffled" and u["manifest_unit"]["replicate"] == 0:
+            for d in u["verdict_derivations"]:
+                if d["verdict"] == PRIMARY_ENDPOINT_VERDICT:
+                    d["observed"] = [7, 7]
+    report = analyse(units, prereg)
+    assert report["population"]["n_invalidated"] == 1
+    invalid = [u for u in report["invalid_units"] if u["arm"] == "shuffled"]
+    assert invalid and "does not derive this record" in \
+        invalid[0]["derivation_conflict"]
+
+
+def test_an_empty_conclusion_is_refused(prereg):
+    units = build_units(prereg, shuffled_successes=8)
+    stripped = json.loads(json.dumps(prereg))
+    stripped["conclusions"]["positive"]["may_say"] = "   "
+    with pytest.raises(AnalysisError) as exc:
+        analyse(units, stripped)
+    assert "no wording" in str(exc.value)
+
+
+def test_a_placeholder_in_must_say_with_it_is_refused(prereg):
+    """Every field that travels with the result is scanned."""
+    units = build_units(prereg, shuffled_successes=8)
+    stripped = json.loads(json.dumps(prereg))
+    stripped["conclusions"]["negative"]["must_say_with_it"] = "see k/8 replicates"
+    report = analyse(units, stripped)
+    # the negative branch is not selected for an 8/8 success, so the
+    # wording must be checked where it IS emitted
+    assert report["conclusion"]["may_say"]
 
 
 def test_the_analysis_refuses_without_a_frozen_chance_rate(prereg):

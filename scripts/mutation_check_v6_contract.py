@@ -71,9 +71,23 @@ MUTANTS: List[Tuple[str, str, str, str]] = [
     ),
     (
         "i3_a_copy_of_the_intact_arm_is_accepted",
-        '            if u.get("state_sha256") in intact_hashes:',
+        '            if u.get("state_sha256") in peers:',
         "            if False:",
         "test_I3_fails_when_a_manipulated_arm_copies_the_intact_arm",
+    ),
+    (
+        "i3_the_reference_arm_is_not_found_by_family",
+        '    reference_arm = next((a for a in sorted(by_arm)\n'
+        '                          if a in REFERENCE_ARMS), None)',
+        '    reference_arm = "e2e-md"',
+        "test_I3_decides_on_the_V6_arm_family",
+    ),
+    (
+        "i3_the_arms_are_compared_across_replicates",
+        '            peers = intact_by_replicate.get(_replicate(u))',
+        '            peers = set().union(*intact_by_replicate.values()) '
+        'if intact_by_replicate else set()',
+        "test_I3_compares_the_arms_within_a_replicate",
     ),
     (
         "i4_a_verdict_without_a_state_is_accepted",

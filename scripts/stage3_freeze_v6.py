@@ -46,6 +46,10 @@ ROOT = Path(__file__).resolve().parents[1]
 # import path: the gate suite lives in the package under src/.
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+# The canonical rule for what an arm must read back. The seed manifest
+# ALLOCATES that class and the executor RECORDS it, so both read the
+# one rule in the contract module.
+from src.m1.v6_contract import expected_readback_class
 V6 = ROOT / "results" / "m1_stage3_v6"
 MANIFEST_PATH = V6 / "FROZEN_PROTOCOL_MANIFEST.json"
 PREREG_PATH = V6 / "preregistration.json"
@@ -540,8 +544,8 @@ def build_seed_manifest(prereg: Mapping[str, Any]) -> Dict[str, Any]:
                 "encoded_cell": rep["encoded_cell"],
                 "donor_cell": rep["donor_cell"],
                 "location": rep.get("location"),
-                "expected_class": (rep["donor_cell"] if arm == "shuffled"
-                                   else rep["encoded_cell"]),
+                "expected_class": expected_readback_class(
+                    arm, rep["encoded_cell"], rep["donor_cell"]),
             })
     return {
         "protocol_id": prereg.get("protocol_id"),

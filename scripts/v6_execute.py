@@ -81,7 +81,11 @@ def main(argv: List[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     record = _authorized(args.authorization)
-    plan = V6Plan.from_dict(json.loads(args.plan.read_text(encoding="utf-8")))
+    prereg = json.loads(args.plan.read_text(encoding="utf-8"))
+    # The plan is the preregistration's PLAN BLOCK. Passing the whole
+    # preregistration here yields an empty plan that fails its own
+    # validation -- the CLI could never run the experiment it ships.
+    plan = V6Plan.from_dict(prereg.get("plan") or {})
     plan.validate()
     manifest = json.loads(args.seed_manifest.read_text(encoding="utf-8"))
     units_spec = list(manifest.get("units") or [])
@@ -89,9 +93,16 @@ def main(argv: List[str] | None = None) -> int:
         raise SystemExit("REFUSED: the seed manifest lists no units.")
     band_start = int((manifest.get("seed_band") or {}).get("start") or 0)
     plan_dict = plan.to_dict()
-    window_hops = int(plan_dict.get("window_hops")
-                      or (plan_dict.get("thresholds") or {}).get("window_hops")
-                      or 1)
+    # The window is PREREGISTERED. If the plan does not name one, the
+    # execution is refused rather than run at the substrate's default:
+    # a configuration the protocol did not freeze is not this
+    # experiment.
+    if plan.window_hops is None:
+        raise SystemExit(
+            "REFUSED: the preregistration's plan names no window_hops: "
+            "the acquisition-plasticity window is preregistered and the "
+            "executor will not substitute the substrate's default.")
+    window_hops = int(plan.window_hops)
     cues = list(plan.cues) or ["L_A"]
 
     ordered = _arm_order(units_spec, band_start)
@@ -127,9 +138,15 @@ def main(argv: List[str] | None = None) -> int:
               f"({result.integrity['n_passed']}/{result.integrity['n_checks']} "
               "checks passed)")
 
-    # the SET: the distinctness check compares the arms with each other
+    # the SET: the distinctness check compares the arms with each other.
+    # It compares the CHECKPOINT state -- the state the manipulation acts
+    # on -- and it compares WITHIN A REPLICATE, because the arms are
+    # paired at the same cell. The test-phase state cannot be compared:
+    # the executor installs a blank probe during the test phase, so
+    # every arm's test-phase state is identical by construction.
     unit_set = [{"arm": a["arm"],
-                 "state_sha256": a["state_fingerprints"].get("test")}
+                 "replicate": (a.get("manifest_unit") or {}).get("replicate"),
+                 "state_sha256": a["state_fingerprints"].get("checkpoint")}
                 for a in artefacts]
     for a in artefacts:
         a["units"] = unit_set

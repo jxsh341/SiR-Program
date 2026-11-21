@@ -284,21 +284,56 @@ def test_I3_fails_when_a_manipulated_arm_copies_the_intact_arm(real_unit: dict):
     """F10: the shuffled arm and the intact arm shared a state hash."""
     def mutate(a):
         a["units"] = [
-            {"arm": "e2e-md", "state_sha256": "a" * 64},
-            {"arm": "e2e-md-als-shuffled", "state_sha256": "a" * 64},
+            {"arm": "e2e-md", "replicate": 0, "state_sha256": "a" * 64},
+            {"arm": "e2e-md-als-shuffled", "replicate": 0,
+             "state_sha256": "a" * 64},
         ]
     a = _broken(real_unit, mutate)
-    assert _check(a, "I3_arm_state_distinct")["passed"] is False
+    result = _check(a, "I3_arm_state_distinct")
+    assert result["status"] == "FAIL", result
 
 
 def test_I3_passes_when_the_arms_carry_different_states(real_unit: dict):
     def mutate(a):
         a["units"] = [
-            {"arm": "e2e-md", "state_sha256": "a" * 64},
-            {"arm": "e2e-md-als-shuffled", "state_sha256": "b" * 64},
+            {"arm": "e2e-md", "replicate": 0, "state_sha256": "a" * 64},
+            {"arm": "e2e-md-als-shuffled", "replicate": 0,
+             "state_sha256": "b" * 64},
         ]
     a = _broken(real_unit, mutate)
     assert _check(a, "I3_arm_state_distinct")["passed"] is True
+
+
+def test_I3_decides_on_the_V6_arm_family(real_unit: dict):
+    """The check must find the reference arm BY THE ARM FAMILY.
+
+    It used to look up one hardcoded legacy name, so on every V6 set it
+    was permanently PENDING and could never catch a copy.
+    """
+    def mutate(a):
+        a["units"] = [
+            {"arm": "intact", "replicate": 0, "state_sha256": "a" * 64},
+            {"arm": "shuffled", "replicate": 0, "state_sha256": "a" * 64},
+        ]
+    a = _broken(real_unit, mutate)
+    result = _check(a, "I3_arm_state_distinct")
+    # the STATUS, not merely "passed": a PENDING check also carries
+    # passed=False, and a check that cannot decide is not a check that
+    # caught the copy.
+    assert result["status"] == "FAIL", result
+    assert "shares the reference arm" in result["detail"]
+
+
+def test_I3_compares_the_arms_within_a_replicate(real_unit: dict):
+    """The arms are paired at the same cell, so the comparison is within
+    a replicate: a different replicate is a different cell."""
+    def mutate(a):
+        a["units"] = [
+            {"arm": "intact", "replicate": 0, "state_sha256": "a" * 64},
+            {"arm": "shuffled", "replicate": 1, "state_sha256": "a" * 64},
+        ]
+    a = _broken(real_unit, mutate)
+    assert _check(a, "I3_arm_state_distinct")["status"] == "NOT_EVALUATED"
 
 
 # ------------------------------------------------- I4 -- the verdict's state

@@ -224,7 +224,7 @@ MUTANTS: List[Tuple[str, str, str, str]] = [
     ),
     (
         "a_check_that_did_not_run_is_accepted",
-        '        if c.get("passed") is False:',
+        '        if passed is False:',
         '        if False:',
         "test_a_check_that_did_not_run_leaves_the_unit_unverified",
     ),
@@ -245,6 +245,66 @@ MUTANTS: List[Tuple[str, str, str, str]] = [
         '    if n <= 0:',
         '    if False:',
         "test_an_empty_denominator_is_not_evaluable_not_a_verdict",
+    ),
+    (
+        "a_record_set_that_is_not_the_allocation_is_accepted",
+        '            if planned_unit is None:',
+        '            if False:',
+        "test_a_record_set_that_is_not_the_allocation_is_refused",
+    ),
+    (
+        "a_tampered_seed_base_is_accepted",
+        '            if recorded_seed is not None and \\\n                    recorded_seed != planned_unit.get("seed_base"):',
+        '            if False:',
+        "test_a_tampered_seed_base_is_refused",
+    ),
+    (
+        "a_tampered_expected_class_is_accepted",
+        '                if recorded_class is not None and \\\n                        recorded_class != canonical:',
+        '                if False:',
+        "test_a_tampered_expected_class_is_refused",
+    ),
+    (
+        "a_check_entry_with_no_outcome_is_accepted",
+        '        if status is None and passed is None:',
+        '        if False:',
+        "test_a_check_entry_with_no_outcome_is_unverified",
+    ),
+    (
+        "a_check_whose_status_contradicts_its_flag_is_accepted",
+        '        if status == "PASS" and passed is not True:',
+        '        if status == "PASS" and False:',
+        "test_a_check_whose_status_contradicts_its_flag_is_unverified",
+    ),
+    (
+        "a_criterion_recorded_twice_is_accepted",
+        '    if len(found) > 1:',
+        '    if False:',
+        "test_a_criterion_recorded_twice_is_refused",
+    ),
+    (
+        "units_without_a_plan_hash_are_accepted",
+        '    if missing_plan:',
+        '    if False:',
+        "test_units_without_a_plan_hash_are_refused",
+    ),
+    (
+        "an_unchecked_derivation_rule_is_accepted",
+        '        if rule not in ("equals", "is_none"):',
+        '        if False:',
+        "test_an_unchecked_derivation_rule_is_unverified",
+    ),
+    (
+        "a_derivation_that_reports_another_observation_is_accepted",
+        '        if observed != recorded_observation:',
+        '        if False:',
+        "test_a_derivation_that_reports_another_observation_leaves_the_unit_unverified",
+    ),
+    (
+        "an_empty_conclusion_is_accepted",
+        '    if not may_say.strip():',
+        '    if False:',
+        "test_an_empty_conclusion_is_refused",
     ),
 ]
 
