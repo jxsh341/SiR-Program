@@ -1,11 +1,11 @@
 {
   "check": "scripts/mutation_check_v6_analysis.py",
-  "script_sha256": "23663fbbd45286a6418cb1a47bef7a1896bf0d619e6443320ff01f0be936e1da",
-  "module_sha256": "b5d9df4dee4cf9577ae2bfac27f0e6d4125cc95c30d3693f423624193c048841",
-  "tests_sha256": "cbe4939a67d287687b72f7bf838813221a5dc22c8c567a0a1f08006ab7b0710f",
-  "n_mutants": 57,
-  "n_killed": 57,
-  "n_controls_passed": 57,
+  "script_sha256": "7293e5cc477524241dc78efc280f8b578fe553047443631c905a76f2229c1146",
+  "module_sha256": "e14a4901bfd1e229b091401254160f6f07299036ff0f44877661de86bab73196",
+  "tests_sha256": "47433a02c4a7a33702768cd502a700d94ea45f8e37aaabe61a17836fa85f3770",
+  "n_mutants": 61,
+  "n_killed": 61,
+  "n_controls_passed": 61,
   "all_killed": true,
   "mutants": [
     {
@@ -341,6 +341,30 @@
     {
       "mutant": "the_blanked_arm_is_treated_as_having_no_readback",
       "test": "test_the_blanked_arm_still_exercises_its_readback",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "a_record_without_a_seed_base_is_accepted",
+      "test": "test_a_record_without_a_seed_base_is_refused",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "an_unimplemented_rule_is_accepted",
+      "test": "test_an_unimplemented_rule_leaves_the_unit_unverified",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "a_criterion_contradicting_its_equals_derivation_is_accepted",
+      "test": "test_a_non_primary_criterion_that_contradicts_its_verdict_is_unverified",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "a_non_primary_criterion_contradicting_its_verdict_is_accepted",
+      "test": "test_a_criterion_whose_greater_than_zero_derivation_is_false_is_unverified",
       "killed": true,
       "control_passed": true
     },

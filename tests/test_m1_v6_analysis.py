@@ -829,17 +829,26 @@ def test_units_without_a_plan_hash_are_refused(prereg):
 
 
 def test_an_unchecked_derivation_rule_is_unverified(prereg):
-    """A rule the analysis does not implement cannot establish consistency."""
+    """A rule the analysis does not implement cannot establish consistency.
+
+    The rule named here is one the analysis does NOT implement, and the
+    refusal must be that one: "the analysis does not implement". A
+    different refusal would mean a different rule caught it, and the
+    rule under test would be untested.
+    """
     units = build_units(prereg, shuffled_successes=8)
     for u in units:
         if u["arm"] != "shuffled":
             continue
         for d in u["verdict_derivations"]:
             if d["verdict"] == PRIMARY_ENDPOINT_VERDICT:
-                d["rule"] = "greater_than_zero"
-                d["expected"] = "> 0"
+                d["rule"] = "is_at_least_as_large_as"
+                d["expected"] = 99
     report = analyse_units(units, prereg)
     assert report["population"]["n_invalidated"] == 8
+    invalid = [x for x in report["invalid_units"] if x["arm"] == "shuffled"]
+    assert len(invalid) == 8
+    assert "does not implement" in (invalid[0]["derivation_conflict"] or "")
 
 
 def test_a_derivation_that_reports_another_observation_leaves_the_unit_unverified(
@@ -854,8 +863,11 @@ def test_a_derivation_that_reports_another_observation_leaves_the_unit_unverifie
     report = analyse_units(units, prereg)
     assert report["population"]["n_invalidated"] == 1
     invalid = [u for u in report["invalid_units"] if u["arm"] == "shuffled"]
-    assert invalid and "does not derive this record" in \
-        invalid[0]["derivation_conflict"]
+    # the unit is unverified: either the derivation does not derive this
+    # record, or it contradicts its own verdict. Both refuse the
+    # derivation, and both leave the unit unverified.
+    conflict = invalid[0]["derivation_conflict"] if invalid else ""
+    assert "does not derive this record" in conflict, conflict
 
 
 def test_an_empty_conclusion_is_refused(prereg):
@@ -929,6 +941,80 @@ def test_units_run_under_more_than_one_plan_are_refused(prereg):
         analyse_units(units, prereg)
     # the SPECIFIC refusal: the plan-binding check must not satisfy it
     assert "more than one plan" in str(exc.value)
+
+
+def test_a_record_without_a_seed_base_is_refused(prereg):
+    """Absent is not "any".
+
+    A record that states no seed base cannot be shown to be the unit the
+    plan allocated -- and a record set with NO seed bases at all is
+    indistinguishable from a forgery.
+    """
+    units = build_units(prereg, shuffled_successes=8)
+    for u in units:
+        u.pop("seed_base", None)
+        u["manifest_unit"].pop("seed_base", None)
+    with pytest.raises(AnalysisError) as exc:
+        analyse_units(units, prereg)
+    assert "no seed_base" in str(exc.value)
+
+
+def test_a_non_primary_criterion_that_contradicts_its_verdict_is_unverified(
+        prereg):
+    """Every criterion's derivation must support its own verdict.
+
+    The end-to-end view reads EVERY criterion: a unit counts as a
+    success only if all of them were demonstrated. So a criterion
+    recorded as demonstrated whose derivation shows the opposite is a
+    status flag with a derivation attached -- and it must leave the
+    unit unverified.
+    """
+    units = build_units(prereg, shuffled_successes=8)
+    for u in units:
+        if u["arm"] == "shuffled" and u["manifest_unit"]["replicate"] == 0:
+            for d in u["verdict_derivations"]:
+                if d["verdict"] == "manipulation_applied":
+                    # the criterion says EQUALS, and the derivation
+                    # reports something else
+                    d["observed"] = "something_else"
+    report = analyse_units(units, prereg)
+    invalid = [x for x in report["invalid_units"] if x["arm"] == "shuffled"]
+    assert len(invalid) == 1
+    conflict = invalid[0]["derivation_conflict"] or ""
+    assert "contradicts its DEMONSTRATED verdict" in conflict, conflict
+
+
+def test_a_criterion_whose_greater_than_zero_derivation_is_false_is_unverified(
+        prereg):
+    """The greater-than-zero rule is checked too."""
+    units = build_units(prereg, shuffled_successes=8)
+    for u in units:
+        if u["arm"] == "shuffled" and u["manifest_unit"]["replicate"] == 0:
+            for d in u["verdict_derivations"]:
+                if d["verdict"] == "acquisition_observed":
+                    d["observed"] = 0
+    report = analyse_units(units, prereg)
+    invalid = [x for x in report["invalid_units"] if x["arm"] == "shuffled"]
+    assert len(invalid) == 1
+    assert "greater than zero" in (invalid[0]["derivation_conflict"] or "")
+
+
+def test_an_unimplemented_rule_leaves_the_unit_unverified(prereg):
+    """A rule the analysis does not implement cannot establish anything.
+
+    This holds for a NOT_DEMONSTRATED verdict as well as a
+    DEMONSTRATED one: an unchecked derivation is not a consistent one,
+    and a verdict whose derivation cannot be checked is not verified.
+    """
+    units = build_units(prereg, shuffled_successes=8)
+    for u in units:
+        if u["arm"] == "shuffled":
+            u["verdicts"][2]["status"] = "NOT_DEMONSTRATED"
+            u["verdict_derivations"][0]["rule"] = "exceeds_some_threshold"
+    report = analyse_units(units, prereg)
+    invalid = [x for x in report["invalid_units"] if x["arm"] == "shuffled"]
+    assert len(invalid) == 8
+    assert "does not implement" in (invalid[0]["derivation_conflict"] or "")
 
 
 def test_a_tampered_record_seed_base_is_refused(prereg):

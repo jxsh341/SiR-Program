@@ -73,6 +73,14 @@ PRIMARY_ENDPOINT_VERDICT = "readback_follows_content"
 V6_CAPABILITIES = ("acquisition_observed", "manipulation_applied",
                     "readback_follows_content")
 
+#: The derivation rules the analysis EVALUATES. A rule outside this set
+#: cannot be checked against the record, so a derivation that names one
+#: cannot establish consistency -- and a criterion whose consistency
+#: cannot be established is not verified. The set is the analysis's, and
+#: it is small on purpose: every rule in it is a rule the analysis can
+#: actually decide.
+IMPLEMENTED_RULES = ("equals", "is_none", "greater_than_zero")
+
 
 class AnalysisError(RuntimeError):
     """The analysis REFUSES. The inputs do not support a verdict.
@@ -229,32 +237,65 @@ def _derivation_conflicts(unit: Mapping[str, Any]) -> Optional[str]:
     A verdict of DEMONSTRATED whose recorded derivation shows a different
     observation is not a measurement; it is a status flag with a
     derivation attached.
+
+    The rule the derivation names must be one the analysis IMPLEMENTS,
+    whatever the verdict says: an unchecked derivation is not a
+    consistent one, and a NOT_DEMONSTRATED verdict whose rule cannot be
+    checked is just as unverifiable as a DEMONSTRATED one.
     """
     status = _recorded_verdict(unit, PRIMARY_ENDPOINT_VERDICT)
-    if status != "DEMONSTRATED":
-        return None
     recorded_observation = _observed(unit)
     for d in unit.get("verdict_derivations") or []:
-        if d.get("verdict") != PRIMARY_ENDPOINT_VERDICT:
-            continue
         rule = d.get("rule")
+        criterion = d.get("verdict")
+        is_primary = criterion == PRIMARY_ENDPOINT_VERDICT
+        # ONE rule per check, and ONE path per rule: a rule enforced in
+        # two places is two rules, and disabling either leaves the other
+        # standing -- which is how a mutant survives.
+        #
+        # (1) The rule must be one the analysis IMPLEMENTS. A rule it
+        # cannot evaluate cannot establish consistency, for ANY
+        # criterion: the end-to-end view reads every criterion, so an
+        # unchecked criterion is unverified for the end-to-end claim
+        # too, not only for the primary one.
+        if rule not in IMPLEMENTED_RULES:
+            return (f"the recorded derivation for the criterion "
+                    f"{criterion!r} uses the rule {rule!r}, which "
+                    "the analysis does not implement: its consistency with "
+                    "the recorded verdict cannot be established")
         observed = d.get("observed")
         expected = d.get("expected")
-        # The derivation's OBSERVED value must be the record's own
-        # observation. A derivation that reports an observation the
-        # record does not contain is not a derivation of that record --
-        # and it is how a unit could carry a verdict its own artefacts
-        # do not support.
-        if observed != recorded_observation:
+        # (2) For the PRIMARY criterion, the derivation's OBSERVED value
+        # must be the record's own observation. A derivation that
+        # reports an observation the record does not contain is not a
+        # derivation of that record -- and it is how a unit could carry
+        # a verdict its own artefacts do not support.
+        if is_primary and observed != recorded_observation:
             return ("the recorded derivation reports the observation "
                     f"{observed!r} but the record's own read-back is "
                     f"{recorded_observation!r}: the derivation does not "
                     "derive this record")
-        if rule == "equals" and observed != expected:
-            return ("the recorded derivation contradicts its DEMONSTRATED "
-                    f"verdict: observed {observed!r} != expected "
-                    f"{expected!r}")
-        if rule == "is_none":
+        # (3) A criterion recorded as DEMONSTRATED must be SUPPORTED by
+        # its own derivation. A NOT_DEMONSTRATED verdict is SUPPOSED to
+        # contradict the expectation, so only the rule's implementability
+        # is checked for it.
+        if _recorded_verdict(unit, criterion) != "DEMONSTRATED":
+            continue
+        if rule == "greater_than_zero":
+            if not isinstance(observed, (int, float)) \
+                    or isinstance(observed, bool) or observed <= 0:
+                return (f"the recorded derivation for the criterion "
+                        f"{criterion!r} reports the observation "
+                        f"{observed!r} and claims it is greater than "
+                        "zero, which it is not: the derivation contradicts "
+                        "its verdict")
+        elif rule == "equals":
+            if observed != expected:
+                return (f"the recorded derivation for the criterion "
+                        f"{criterion!r} contradicts its DEMONSTRATED "
+                        f"verdict: observed {observed!r} != expected "
+                        f"{expected!r}")
+        elif rule == "is_none":
             # The rule says the OBSERVED value must be None. The
             # derivation's "expected" field carries the arm's expected
             # CLASS (NO_CONTENT), which is a named expectation and not
@@ -263,13 +304,6 @@ def _derivation_conflicts(unit: Mapping[str, Any]) -> Optional[str]:
                 return ("the recorded derivation contradicts its "
                         f"DEMONSTRATED verdict: observed {observed!r} is "
                         "not None")
-        if rule not in ("equals", "is_none"):
-            # A rule the analysis does not implement cannot be checked,
-            # so it cannot establish consistency. An unchecked derivation
-            # is not a consistent one.
-            return (f"the recorded derivation uses the rule {rule!r}, which "
-                    "the analysis does not implement: its consistency with "
-                    "the recorded verdict cannot be established")
     return None
 
 
@@ -731,8 +765,17 @@ def analyse(units: Sequence[Mapping[str, Any]],
                     ("the manifest unit",
                      (unit.get("manifest_unit") or {}).get("seed_base")),
                     ("the record", unit.get("seed_base"))):
-                if recorded_seed is not None and \
-                        recorded_seed != allocated_seed:
+                if recorded_seed is None:
+                    # Absent is not "any". A record that states no seed
+                    # base cannot be shown to be the unit the plan
+                    # allocated -- and a record set with NO seed bases
+                    # at all is indistinguishable from a forgery.
+                    raise AnalysisError(
+                        f"the {unit.get('arm')!r} arm's replicate "
+                        f"{key[1]!r} records no seed_base in {where}: "
+                        "the unit cannot be shown to be the one the plan "
+                        "allocated")
+                if recorded_seed != allocated_seed:
                     raise AnalysisError(
                         f"the {unit.get('arm')!r} arm's replicate "
                         f"{key[1]!r} records {where}'s seed_base="

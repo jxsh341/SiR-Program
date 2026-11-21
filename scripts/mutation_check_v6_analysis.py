@@ -260,8 +260,8 @@ MUTANTS: List[Tuple[str, str, str, str]] = [
     ),
     (
         "a_tampered_seed_base_is_accepted",
-        '                if recorded_seed is not None and \\\n                        recorded_seed != allocated_seed:',
-        '            if False:',
+        '                if recorded_seed != allocated_seed:',
+        '                if False:',
         "test_a_tampered_seed_base_is_refused",
     ),
     (
@@ -314,13 +314,13 @@ MUTANTS: List[Tuple[str, str, str, str]] = [
     ),
     (
         "an_unchecked_derivation_rule_is_accepted",
-        '        if rule not in ("equals", "is_none"):',
+        '        if rule not in IMPLEMENTED_RULES:',
         '        if False:',
         "test_an_unchecked_derivation_rule_is_unverified",
     ),
     (
         "a_derivation_that_reports_another_observation_is_accepted",
-        '        if observed != recorded_observation:',
+        '        if is_primary and observed != recorded_observation:',
         '        if False:',
         "test_a_derivation_that_reports_another_observation_leaves_the_unit_unverified",
     ),
@@ -351,7 +351,7 @@ MUTANTS: List[Tuple[str, str, str, str]] = [
     (
         "a_tampered_record_seed_base_is_accepted",
         '                    ("the record", unit.get("seed_base"))):',
-        '                    ("the record", None)):',
+        '                    ("the record", allocated_seed)):',
         "test_a_tampered_record_seed_base_is_refused",
     ),
     (
@@ -389,6 +389,30 @@ MUTANTS: List[Tuple[str, str, str, str]] = [
         '        if "no read-back" in expected or "no readback" in expected:',
         '        if "no " in expected:',
         "test_the_blanked_arm_still_exercises_its_readback",
+    ),
+    (
+        "a_record_without_a_seed_base_is_accepted",
+        '                if recorded_seed is None:',
+        '                if False:',
+        "test_a_record_without_a_seed_base_is_refused",
+    ),
+    (
+        "an_unimplemented_rule_is_accepted",
+        '        if rule not in IMPLEMENTED_RULES:',
+        '        if False:',
+        "test_an_unimplemented_rule_leaves_the_unit_unverified",
+    ),
+    (
+        "a_criterion_contradicting_its_equals_derivation_is_accepted",
+        '        elif rule == "equals":',
+        '        elif False:',
+        "test_a_non_primary_criterion_that_contradicts_its_verdict_is_unverified",
+    ),
+    (
+        "a_non_primary_criterion_contradicting_its_verdict_is_accepted",
+        '        if rule == "greater_than_zero":',
+        '        if False:',
+        "test_a_criterion_whose_greater_than_zero_derivation_is_false_is_unverified",
     ),
     (
         "an_empty_conclusion_is_accepted",

@@ -201,7 +201,15 @@ def run_test(source: str, name: str, old: str, new: str,
         )
     out = (proc.stdout or "") + (proc.stderr or "")
     tail = out.strip().splitlines()[-3:] if out.strip() else []
-    return proc.returncode != 0, " | ".join(tail)
+    if proc.returncode == 5:
+        # pytest's "NO TESTS COLLECTED" exit code is NOT a kill: a mutant
+        # whose named test does not exist would be a VACUOUS kill, which
+        # is exactly the defect class the M1 contract check was found to
+        # have. Only a genuine test failure (rc 1) kills a mutant.
+        return False, ("the named test collected NOTHING (pytest rc=5): "
+                       "this is a vacuous kill, not a catch | "
+                       + " | ".join(tail))
+    return proc.returncode == 1, " | ".join(tail)
 
 
 def run_control(test: str) -> Tuple[bool, str]:
