@@ -1,6 +1,6 @@
 {
   "check": "scripts/mutation_check_verifier_contract.py",
-  "script_sha256": "711fd82c03301a600025ebaff3fb2d2eb0317fc91b7a90831d75d5233a1270fd",
+  "script_sha256": "08394ef76a22cc9c693d2151052ff92d986d2f0588dd7c5077ed125d471f720a",
   "module_sha256": "083f1d1365b57f2e2520e73dc5033405275c2ae944dac97f745fca9519102724",
   "tests_sha256": "4857d636b15dd8692f7753ad0d2b00c83beed6d08389106185a259f8ba5952c7",
   "n_mutants": 10,
