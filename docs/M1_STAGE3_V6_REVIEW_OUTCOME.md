@@ -220,7 +220,7 @@ unpinned rules, and all three are corrected.
 **The freeze moved, visibly.** The fourth manifest was deleted (commit
 `c8af5de` is the correction; the deletion is its own commit) and the
 package re-frozen: the fifth manifest is
-`9fd0df923549b68b3276d5a543601534165802bd7dab81bf43f24c366ee40341`,
+`c9f02539c9cf6ebae65ef1aead21b9b803788db93efd8ef474fbdeef6d2e7ab8`,
 42 pinned files, `execution_authorized: false`.
 
 
@@ -258,7 +258,7 @@ a criterion recorded twice — are now refused or unverified, re-run
 against the sixth manifest.
 
 **The sixth freeze.** The manifest is
-`9fd0df923549b68b3276d5a543601534165802bd7dab81bf43f24c366ee40341`:
+`c9f02539c9cf6ebae65ef1aead21b9b803788db93efd8ef474fbdeef6d2e7ab8`:
 42 pinned files, `execution_authorized: false`, substrate and checkpoint
 unchanged, and the seed manifest **regenerated** so that the no-content
 arms carry `NO_CONTENT`.
@@ -293,9 +293,40 @@ failure — lower the decision arm to 7/8, because the unit it is on leaves
 the claim.
 
 **The seventh freeze.** The manifest is
-`9fd0df923549b68b3276d5a543601534165802bd7dab81bf43f24c366ee40341`:
+`c9f02539c9cf6ebae65ef1aead21b9b803788db93efd8ef474fbdeef6d2e7ab8`:
 42 pinned files, `execution_authorized: false`, substrate and checkpoint
 unchanged.
+
+
+### F-AI — the no-ALS capability denominator — **REMEDIATED**
+
+The failed reviewer's probe left one finding I had reported as fixed and
+was not. The probe forged a read-back trace on a no-ALS unit; the unit
+stayed in the **capability-level denominator** (8, where it must be 0),
+so the forged unit would have counted as a **success**.
+
+| severity | the defect | the correction |
+|---|---|---|
+| **MAJOR** | the analysis decided which arms have a read-back from the **RECORD's own** `scope_guards.no_als_arm_had_no_als`, so a forger simply omitted that field and kept the forged trace — the record was being asked to vouch for itself | whether an arm has a read-back is a fact of the **PROTOCOL**: the preregistration states the no-ALS arm's expected read-back is "no read-back; the world answer". The analysis now reads the no-ALS arms from the frozen preregistration, and a trace in such an arm is a forged one — a record-integrity conflict that invalidates the unit, so it leaves the capability denominator **and** counts as a failure in the end-to-end view |
+
+Two details that were nearly wrong, and what caught them:
+
+- The arm detection first matched any expected read-back starting with
+  `"no "`, which caught the **blanked** arm ("no content"). The blanked
+  arm **has** a read-back — it reads back nothing — and treating it as
+  having none silently dropped an arm from the capability-level view.
+  The detection is now exact: only "no read-back" means no read-back.
+- The forged trace is a **conflict**, not a second definition of
+  "exercised". Writing it as an override re-created the two-path
+  problem: the general rule became untestable, because the no-ALS rule
+  already excluded the arm. One rule, one path.
+
+**The mutation check was the instrument that caught it.** The general
+"exercised" mutant **SURVIVED**, because the no-ALS rule was masking it.
+The general rule is now pinned on the **blanked** arm — an arm that has a
+read-back but records no consultation — which the no-ALS rule cannot
+mask. Two new mutants: the no-ALS rule, and the arm detection itself.
+The analysis mutation check is now **57/57**.
 
 ## 5. What D7 still requires
 
