@@ -220,8 +220,48 @@ unpinned rules, and all three are corrected.
 **The freeze moved, visibly.** The fourth manifest was deleted (commit
 `c8af5de` is the correction; the deletion is its own commit) and the
 package re-frozen: the fifth manifest is
-`4580d4a45480ad1f0413c04e1e265fb22f8080d9f61a14906551da4dc7ea3d64`,
+`4a36182641667bfd5a54b11d9eaf92b0f39c78b56362e8fd7968aedeff0f3d0a`,
 42 pinned files, `execution_authorized: false`.
+
+
+### F-N … F-W — the ADVERSARIAL assessment's findings — **ALL REMEDIATED**
+
+The focused assessment returned **READY WITH CONDITIONS** from one
+reviewer and **NOT READY** from the adversarial one, with two blocking
+MAJORs. Both MAJORs were reproduced against the frozen package before
+any change was made, and reproducing them exposed two further defects
+that neither reviewer could reach. All are now corrected, pinned and
+mutation-proven.
+
+| # | severity | the defect | the correction |
+|---|---|---|---|
+| F-N | **MAJOR (blocking)** | the analysis never validated the record set against the frozen plan: it checked the arm names and the counts, so a record set that merely LOOKED like the experiment was accepted and the conclusion's own words ("in 8/8 distinct codebook cells") were emitted over it | the seed manifest is the plan's allocation and is now **required**; every record must be the unit the manifest allocated — the same arm, replicate, seed, and the expected class the **protocol** names for that arm, not the one the record carries |
+| F-O | **MAJOR (blocking)** | the set-level distinctness check (I3) looked up the reference arm under the legacy name `e2e-md`, so on every V6 set it was permanently PENDING and could never catch a copy of the control — the F10 failure, live again | it finds the reference arm **by the arm family**, and compares the arms **within a replicate** (they are paired at the same cell) using the **checkpoint** state: the test-phase state cannot be compared, because the executor installs a blank probe during the test phase and every arm's test-phase state is identical by construction |
+| F-P | MINOR | the I3 mutants asserted `passed is False`, which a PENDING check also satisfies — so they could not tell "it caught the copy" from "it could not decide" | the mutants assert the **STATUS**; two new mutants cover the arm-family lookup and the within-replicate comparison |
+| F-Q | MAJOR | a check entry carrying NEITHER `status` nor `passed` (or a status contradicting its own flag) was treated as a passed check | such an entry is **unverified**: the unit leaves the claim |
+| F-R | MINOR | a criterion recorded TWICE was read as the first entry by one view and the last by the other, so the same unit scored differently in each | a duplicated criterion is **refused** outright |
+| F-S | MINOR | the different-plans refusal was **vacuous** when no unit carried a plan hash | a set in which no unit carries a plan hash is **refused**: "no evidence of mixing" is not "evidence of one plan" |
+| F-T | MINOR | a derivation whose rule the analysis does not implement was accepted without conflict checking | it is **unverified**: an unchecked derivation is not a consistent one |
+| F-U | MINOR (found while reproducing) | the execution CLI **could not run the experiment at all**: it passed the whole preregistration to `V6Plan.from_dict`, so the plan was empty and its own validation rejected it — "the plan has no name" | it loads the **plan block**; the CLI now refuses without it |
+| F-V | MINOR (found while reproducing) | `V6Plan` did not carry the preregistered `window_hops` at all, so the CLI read the window from a field the plan had dropped and would have run the substrate's default (window 1) where the protocol freezes **window 2** | the plan **carries** `window_hops`, and the CLI refuses rather than substituting a default |
+| F-W | MAJOR (found while reproducing) | the seed manifest and the executor **disagreed about the expected class of the two NO-CONTENT arms under one field name**: the manifest allocated the encoded cell, the executor recorded `NO_CONTENT`. Nothing consumed the disagreement until the new allocation check did | there is now **ONE canonical rule**, in the contract module, that the executor records, the manifest allocates and the analysis checks against — the F13 class (one field name, two meanings) recurring where nothing had looked |
+| F-X | MINOR (found while fixing F-W) | a derivation's `observed` value was never compared with the record's own read-back | the derivation must **derive this record**: an observed value the record does not contain leaves the unit unverified |
+| F-Y | MINOR | an empty conclusion was emitted as an empty sentence, and the placeholder guard scanned only `may_say` | an empty conclusion is **refused**, and the guard scans **every field that travels with the result** |
+
+**The evidence.** The V6 analysis mutation check now runs **43/43**
+mutants, each against a passing control (ten new ones for the rules
+above); the V6 contract check runs **22/22** (two new ones for I3); the
+gate, M1-contract and G2/G3 checks are unchanged at 15/15, 10/10 and
+11/11. The reviewers' own probes — a forged record set, arbitrary
+replicate ids, a tampered expected class, a check entry with no outcome,
+a criterion recorded twice — are now refused or unverified, re-run
+against the sixth manifest.
+
+**The sixth freeze.** The manifest is
+`4a36182641667bfd5a54b11d9eaf92b0f39c78b56362e8fd7968aedeff0f3d0a`:
+42 pinned files, `execution_authorized: false`, substrate and checkpoint
+unchanged, and the seed manifest **regenerated** so that the no-content
+arms carry `NO_CONTENT`.
 
 ## 5. What D7 still requires
 
@@ -245,12 +285,14 @@ package re-frozen: the fifth manifest is
    scientific reasons, and V6's scope is unchanged.
    **The focused assessment already answered its first question by
    running the package: it found F-D** (a pending check counted as a
-   failure), which is remediated and re-frozen. The fourth manifest is
-   `860cc1a0…`.
-4. **The panel's transport problem is still unsolved.** Seven child
-   attempts were HTTP 429'd by the provider. The dispatch is ready to
-   repeat; the reviewer should be told plainly that the panel has not yet
-   produced a verdict.
+   failure), which is remediated and re-frozen. The manifest now under
+   review is the **sixth**, `4a361826…`.
+4. **The panel's transport problem is still unsolved for the ORIGINAL
+   panel.** Seven child attempts were HTTP 429'd by the provider. The
+   later assessments were dispatched successfully and did produce
+   verdicts, so the transport failure remains a recorded fact about the
+   original panel — not a claim that no review happened. The reviewer
+   should be told plainly which panel produced which verdict.
 
 **A third re-freeze changes the manifest hash, and the review packet must
 then be updated to cite the new one.** Both manifests stay on the record.
