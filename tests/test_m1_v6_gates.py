@@ -123,6 +123,41 @@ def test_G2_fails_when_the_recorded_plan_hash_disagrees(prereg: dict):
     assert "plan hash" in r.detail
 
 
+def test_G2_hashes_the_same_plan_the_executor_will_run(prereg: dict):
+    """The gate's plan identity must be the EXECUTOR's plan identity.
+
+    The gate hashed the RAW preregistration dict while the executor
+    stamped the NORMALISED V6Plan projection -- two answers for one
+    plan, because the raw dict carries keys V6Plan does not model. The
+    gate's "single-sourced" claim was then about a hash nothing else
+    used. ONE plan, ONE hash: the gate must name the plan the executor
+    will actually run.
+    """
+    from src.m1.v6_contract import V6Plan, plan_hash
+    r = gate_v6_g2_plan_single_sourced(prereg)
+    executor_sha = plan_hash(V6Plan.from_dict(prereg["plan"]).to_dict())
+    assert r.state_sha256 == executor_sha, (
+        "the gate names a different plan hash than the executor stamps: "
+        f"{r.state_sha256} != {executor_sha}")
+
+
+def test_G2_rejects_a_recorded_plan_hash_the_executor_would_not_stamp(
+        prereg: dict):
+    """A preregistration that records the RAW hash must be refused.
+
+    The recorded hash must be the one the executor stamps, otherwise the
+    preregistration and the execution disagree about which plan was
+    authorised -- and the gate's check would pass over the disagreement.
+    """
+    import copy
+    from src.m1.v6_contract import plan_hash
+    broken = copy.deepcopy(prereg)
+    broken["plan"]["plan_sha256"] = plan_hash(broken["plan"])  # the RAW hash
+    r = gate_v6_g2_plan_single_sourced(broken)
+    assert r.passed is False
+    assert "plan hash" in r.detail
+
+
 def test_G2_passes_on_the_real_preregistration(prereg: dict):
     r = gate_v6_g2_plan_single_sourced(prereg)
     assert r.passed is True

@@ -80,6 +80,25 @@ def test_the_analysis_consumes_the_REAL_executor_records(prereg):
                                                  else [3, 5] if arm == "shuffled"
                                                  else "NO_CONTENT")}
         units.append(a)
+    # The SET-LEVEL report is attached by the production CLI once the
+    # whole arm family has run -- the distinctness check is the one
+    # verdict a single unit cannot decide. The analysis REQUIRES it, so
+    # this test consumes exactly what the CLI writes.
+    from src.m1.v6_contract import run_integrity_checks
+    unit_set = [{"arm": a["arm"], "replicate": 0,
+                 "state_sha256": a["state_fingerprints"].get("checkpoint")}
+                for a in units]
+    for a in units:
+        a["units"] = unit_set
+    set_report = run_integrity_checks(units[0]) if units else {"checks": []}
+    set_checks = {c.get("check"): c for c in (set_report.get("checks") or [])}
+    for a in units:
+        a["set_integrity"] = {
+            "checks": [dict(c) for c in (set_report.get("checks") or [])],
+            "all_passed": set_report.get("all_passed"),
+            "arm_state_distinct": dict(set_checks.get(
+                "I3_arm_state_distinct") or {}),
+        }
     # The VERIFICATION run is not the protocol's allocation -- its seed is
     # outside the band -- so the analysis is given the allocation THIS
     # run corresponds to. The protocol's own allocation is refused over

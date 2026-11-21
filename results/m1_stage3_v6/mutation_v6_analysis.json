@@ -1,11 +1,11 @@
 {
   "check": "scripts/mutation_check_v6_analysis.py",
-  "script_sha256": "7293e5cc477524241dc78efc280f8b578fe553047443631c905a76f2229c1146",
-  "module_sha256": "e14a4901bfd1e229b091401254160f6f07299036ff0f44877661de86bab73196",
-  "tests_sha256": "47433a02c4a7a33702768cd502a700d94ea45f8e37aaabe61a17836fa85f3770",
-  "n_mutants": 61,
-  "n_killed": 61,
-  "n_controls_passed": 61,
+  "script_sha256": "89d8734b3e4758824337cb0b28dad314a9a6adbfa829fb121cf7b26ca19bdf91",
+  "module_sha256": "9f7bbfebd8a2558f4aef8e04d6bb796c085d0f948a4713cecd29a7eb3f083bec",
+  "tests_sha256": "61d91b4653e9b6461eb6e3c505fc5d534b2689c97884a70e0dc03c39183021f4",
+  "n_mutants": 65,
+  "n_killed": 65,
+  "n_controls_passed": 65,
   "all_killed": true,
   "mutants": [
     {
@@ -357,6 +357,12 @@
       "control_passed": true
     },
     {
+      "mutant": "a_self_consistent_derivation_contradicting_the_protocol_is_accepted",
+      "test": "test_a_self_consistent_derivation_that_contradicts_the_protocol_is_refused",
+      "killed": true,
+      "control_passed": true
+    },
+    {
       "mutant": "a_criterion_contradicting_its_equals_derivation_is_accepted",
       "test": "test_a_non_primary_criterion_that_contradicts_its_verdict_is_unverified",
       "killed": true,
@@ -371,6 +377,24 @@
     {
       "mutant": "an_empty_conclusion_is_accepted",
       "test": "test_an_empty_conclusion_is_refused",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "a_record_set_with_no_set_level_report_is_accepted",
+      "test": "test_a_record_set_with_no_set_level_report_is_refused",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "a_set_level_report_with_no_distinctness_verdict_is_accepted",
+      "test": "test_a_set_level_report_that_names_no_distinctness_verdict_is_refused",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "a_failing_set_level_distinctness_is_accepted",
+      "test": "test_a_failing_set_level_distinctness_is_refused",
       "killed": true,
       "control_passed": true
     }

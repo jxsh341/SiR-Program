@@ -231,7 +231,43 @@ def _unverified_checks(unit: Mapping[str, Any],
     return [u for u in unverified if u]
 
 
-def _derivation_conflicts(unit: Mapping[str, Any]) -> Optional[str]:
+def _protocol_expectation(prereg: Mapping[str, Any]) -> Dict[str, Any]:
+    """What the PROTOCOL says each arm does, from the preregistration.
+
+    The preregistration names each arm's manipulation. A derivation
+    that reports a DIFFERENT manipulation for that arm is not a
+    derivation of that arm's execution -- even when it is internally
+    consistent (its own observed and expected agreeing). Without this
+    the analysis would accept a record claiming the 'shuffled' arm was
+    left intact, and the criterion "manipulation_applied" would be
+    unverified.
+    """
+    out: Dict[str, Any] = {}
+    for a in prereg.get("arms") or []:
+        arm = a.get("arm")
+        manipulation = a.get("manipulation")
+        if arm and manipulation is not None:
+            out[arm] = manipulation
+    return out
+
+
+def _criterion_expectation(criterion: str, unit: Mapping[str, Any],
+                           protocol_arms: Mapping[str, Any],
+                           ) -> Any:
+    """The value the PROTOCOL says this criterion's derivation must show.
+
+    None means the protocol does not state it -- and then the analysis
+    checks only what the derivation says about itself.
+    """
+    if criterion == "manipulation_applied":
+        arm = unit.get("arm")
+        return protocol_arms.get(arm)
+    return None
+
+
+def _derivation_conflicts(unit: Mapping[str, Any],
+                          protocol_arms: Optional[Mapping[str, Any]] = None,
+                          ) -> Optional[str]:
     """Does the primary verdict's own derivation contradict it?
 
     A verdict of DEMONSTRATED whose recorded derivation shows a different
@@ -295,6 +331,20 @@ def _derivation_conflicts(unit: Mapping[str, Any]) -> Optional[str]:
                         f"{criterion!r} contradicts its DEMONSTRATED "
                         f"verdict: observed {observed!r} != expected "
                         f"{expected!r}")
+            # And the derivation must show what the PROTOCOL says this
+            # arm does. A derivation that is consistent with ITSELF is
+            # not enough: a record claiming the 'shuffled' arm was left
+            # intact, with its observed and expected both rewritten to
+            # agree, would otherwise be accepted -- and the criterion
+            # "manipulation_applied" would be unverified.
+            protocol_expected = _criterion_expectation(
+                criterion, unit, protocol_arms or {})
+            if protocol_expected is not None and observed != protocol_expected:
+                return (f"the recorded derivation for the criterion "
+                        f"{criterion!r} reports {observed!r}, but the "
+                        f"protocol says the {unit.get('arm')!r} arm does "
+                        f"{protocol_expected!r}: the derivation does not "
+                        "describe this arm's execution")
         elif rule == "is_none":
             # The rule says the OBSERVED value must be None. The
             # derivation's "expected" field carries the arm's expected
@@ -343,7 +393,9 @@ def _arms_without_a_readback(prereg: Mapping[str, Any]) -> list:
 
 def _unit_row(unit: Mapping[str, Any],
               required_checks: Sequence[str] = (),
-              no_readback_arms: Sequence[str] = ()) -> Dict[str, Any]:
+              no_readback_arms: Sequence[str] = (),
+              protocol_arms: Optional[Mapping[str, Any]] = None,
+              ) -> Dict[str, Any]:
     """One unit, in the shape the analysis reasons about.
 
     Refuses a unit that does not carry the canonical expected class, or
@@ -370,7 +422,7 @@ def _unit_row(unit: Mapping[str, Any],
     status = _recorded_verdict(unit, PRIMARY_ENDPOINT_VERDICT)
     failed = _failed_checks(unit)
     unverified = _unverified_checks(unit, required_checks)
-    conflict = _derivation_conflicts(unit)
+    conflict = _derivation_conflicts(unit, protocol_arms)
     pending = _pending_checks(unit)
     # "Exercised" means the READ-BACK WAS CONSULTED -- not merely that a
     # verdict exists. The no-ALS arm records a verdict (its expected class
@@ -822,12 +874,36 @@ def analyse(units: Sequence[Mapping[str, Any]],
                 f"the set-level distinctness check has an unreadable "
                 f"status {distinct.get('status')!r}: the analysis refuses "
                 "to report over a verdict it cannot read")
+        # The set-level report must be PRESENT. A record set that omits
+        # it is a record set in which nobody established that the arms
+        # differ -- and the distinctness check is the one verdict a
+        # single unit cannot decide: it needs the whole arm family. A
+        # forger who simply leaves the field out would otherwise get a
+        # content-specificity verdict over an arm family whose distinctness
+        # was never checked. ABSENT IS NOT "ANY": the analysis refuses
+        # rather than assuming the check passed.
+        if not set_integrity:
+            raise AnalysisError(
+                "a unit records no set-level integrity report. The "
+                "set-level distinctness check is the one verdict a single "
+                "unit cannot decide -- it needs the whole arm family -- so "
+                "its absence means the arms' distinctness was never "
+                "established. The analysis refuses to report a "
+                "content-specificity result without it.")
+        if not distinct:
+            raise AnalysisError(
+                "the set-level integrity report names no distinctness "
+                "verdict. The analysis refuses to report a "
+                "content-specificity result over an arm family whose "
+                "distinctness was never checked.")
 
     required_checks = list(prereg.get("checks") or [])
     # The arms the PROTOCOL says have no read-back, read from the frozen
     # preregistration -- the rule is the protocol's, not the record's.
     no_readback_arms = _arms_without_a_readback(prereg)
-    rows = [_unit_row(u, required_checks, no_readback_arms) for u in units]
+    protocol_arms = _protocol_expectation(prereg)
+    rows = [_unit_row(u, required_checks, no_readback_arms, protocol_arms)
+            for u in units]
     # A unit set may be INCOMPLETE -- a missing replicate lowers the rate
     # rather than vanishing from it -- but it may not DUPLICATE one: a
     # repeated replicate would count one cell twice and could turn a

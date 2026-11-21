@@ -236,7 +236,7 @@ MUTANTS: List[Tuple[str, str, str, str]] = [
     ),
     (
         "a_contradicting_derivation_is_accepted",
-        '    conflict = _derivation_conflicts(unit)',
+        '    conflict = _derivation_conflicts(unit, protocol_arms)',
         '    conflict = None',
         "test_a_derivation_that_contradicts_its_verdict_leaves_the_unit_unverified",
     ),
@@ -403,6 +403,12 @@ MUTANTS: List[Tuple[str, str, str, str]] = [
         "test_an_unimplemented_rule_leaves_the_unit_unverified",
     ),
     (
+        "a_self_consistent_derivation_contradicting_the_protocol_is_accepted",
+        '            if protocol_expected is not None and observed != protocol_expected:',
+        '            if False:',
+        "test_a_self_consistent_derivation_that_contradicts_the_protocol_is_refused",
+    ),
+    (
         "a_criterion_contradicting_its_equals_derivation_is_accepted",
         '        elif rule == "equals":',
         '        elif False:',
@@ -419,6 +425,24 @@ MUTANTS: List[Tuple[str, str, str, str]] = [
         '    if not may_say.strip():',
         '    if False:',
         "test_an_empty_conclusion_is_refused",
+    ),
+    (
+        "a_record_set_with_no_set_level_report_is_accepted",
+        '        if not set_integrity:',
+        '        if False:',
+        "test_a_record_set_with_no_set_level_report_is_refused",
+    ),
+    (
+        "a_set_level_report_with_no_distinctness_verdict_is_accepted",
+        '        if not distinct:',
+        '        if False:',
+        "test_a_set_level_report_that_names_no_distinctness_verdict_is_refused",
+    ),
+    (
+        "a_failing_set_level_distinctness_is_accepted",
+        '        if distinct.get("status") == "FAIL":',
+        '        if False:',
+        "test_a_failing_set_level_distinctness_is_refused",
     ),
 ]
 

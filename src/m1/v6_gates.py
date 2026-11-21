@@ -135,7 +135,15 @@ def gate_v6_g2_plan_single_sourced(prereg: Mapping[str, Any]) -> GateResult:
                        f"the preregistered plan is not valid: {exc}",
                        _checks([{"check": "plan_valid", "ok": False,
                                  "detail": str(exc)}]))
-    sha = plan_hash(plan)
+    # The plan's identity is the hash of the NORMALISED V6Plan projection
+    # -- the same value the executor stamps on every unit and the same
+    # value the analysis expects. Hashing the raw preregistration dict
+    # here gave a SECOND answer for the same plan: the raw dict carries
+    # keys V6Plan does not model (arm_order, window_hops_note), so the
+    # gate and the executor computed different hashes for one plan, and
+    # the gate's "single-sourced" claim was about a hash nothing else
+    # used. ONE plan, ONE hash.
+    sha = v6plan.plan_sha256
     if plan.get("plan_sha256") and plan["plan_sha256"] != sha:
         return _result("V6-G2", False,
                        "the preregistration records a plan hash that does not "

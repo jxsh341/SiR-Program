@@ -57,6 +57,19 @@ MUTANTS: List[Tuple[str, str, str, str]] = [
         "test_G2_fails_when_the_recorded_plan_hash_disagrees",
     ),
     (
+        "a_gate_naming_a_different_plan_than_the_executor_is_accepted",
+        "    sha = v6plan.plan_sha256",
+        "    sha = plan_hash(plan)",
+        "test_G2_hashes_the_same_plan_the_executor_will_run",
+    ),
+    (
+        "a_preregistration_recording_the_raw_plan_hash_is_accepted",
+        '    if plan.get("plan_sha256") and plan["plan_sha256"] != sha:',
+        '    if plan.get("plan_sha256") and plan["plan_sha256"] != plan_hash(\n'
+        '        {k: v for k, v in plan.items() if k != "plan_sha256"}):',
+        "test_G2_rejects_a_recorded_plan_hash_the_executor_would_not_stamp",
+    ),
+    (
         "a_readback_that_does_not_resolve_is_accepted",
         "        readback = resolve_readback(selection)",
         '        readback = {"decoder_sha256": "x" * 64}',

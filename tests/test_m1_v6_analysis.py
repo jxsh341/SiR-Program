@@ -69,6 +69,13 @@ def _canonical_class(arm: str, replicate: int):
     return expected_readback_class(arm, rep["encoded_cell"], rep["donor_cell"])
 
 
+#: The arm -> manipulation map, as the protocol names it. The fixture
+#: uses the PREREGISTRATION's own values so the test records what the
+#: executor records.
+_MANIPULATION = {"intact": "none", "shuffled": "shuffled",
+                 "blanked": "blanked", "no-als": "none"}
+
+
 def make_unit(arm: str, replicate: int, follows: bool, *,
               exercised: bool = True, valid: bool = True,
               expected=None, observed=None,
@@ -109,8 +116,13 @@ def make_unit(arm: str, replicate: int, follows: bool, *,
          "expected": "> 0", "rule": "greater_than_zero",
          "source": "artefacts/phase_acquisition"},
         {"verdict": "manipulation_applied",
-         "endpoint": "phase_checkpoint.applied", "observed": arm,
-         "expected": arm, "rule": "equals",
+         # the executor records the ARM'S MANIPULATION, not the arm's
+         # name: the protocol names both, and they are not the same
+         # string ("shuffled" the arm does "shuffled"; "intact" the arm
+         # does "none")
+         "endpoint": "phase_checkpoint.applied",
+         "observed": _MANIPULATION[arm], "expected": _MANIPULATION[arm],
+         "rule": "equals",
          "source": "artefacts/phase_checkpoint"},
     ]
     if status is not None:
@@ -143,6 +155,18 @@ def make_unit(arm: str, replicate: int, follows: bool, *,
                        "readback_trace": trace},
         "integrity": {"checks": checks, "n_passed": 12 if valid else 11,
                       "n_checks": 12},
+        # The executor attaches the SET-LEVEL integrity report to every
+        # unit: the distinctness check is the one verdict a single unit
+        # cannot decide, so it needs the whole arm family. The analysis
+        # REQUIRES it -- its absence means the arms' distinctness was
+        # never established.
+        "set_integrity": {
+            "checks": [{"check": "I3_arm_state_distinct",
+                        "status": "PASS", "passed": True}],
+            "all_passed": True,
+            "arm_state_distinct": {"check": "I3_arm_state_distinct",
+                                   "status": "PASS", "passed": True},
+        },
     }
 
 
@@ -572,6 +596,28 @@ def test_the_analysis_consumes_the_REAL_executor_records(prereg):
                               else None}
         a["integrity"] = result.integrity
         units.append(a)
+    # The SET-LEVEL report is attached by the production CLI, after the
+    # whole arm family has run -- because the distinctness check is the
+    # one verdict a single unit cannot decide. The analysis REQUIRES it,
+    # so this test consumes exactly what the CLI writes: the family-wide
+    # unit set, the set-level integrity report computed over it, and that
+    # report attached to every unit.
+    from src.m1.v6_contract import run_integrity_checks
+    unit_set = [{"arm": a["arm"],
+                 "replicate": (a.get("manifest_unit") or {}).get("replicate"),
+                 "state_sha256": a["state_fingerprints"].get("checkpoint")}
+                for a in units]
+    for a in units:
+        a["units"] = unit_set
+    set_report = run_integrity_checks(units[0]) if units else {"checks": []}
+    set_checks = {c.get("check"): c for c in (set_report.get("checks") or [])}
+    for a in units:
+        a["set_integrity"] = {
+            "checks": [dict(c) for c in (set_report.get("checks") or [])],
+            "all_passed": set_report.get("all_passed"),
+            "arm_state_distinct": dict(set_checks.get(
+                "I3_arm_state_distinct") or {}),
+        }
     # The VERIFICATION run is not the protocol's allocation: its seed is
     # outside the band. The analysis must therefore be given the
     # allocation THIS run corresponds to -- which is exactly the point
@@ -957,6 +1003,84 @@ def test_a_record_without_a_seed_base_is_refused(prereg):
     with pytest.raises(AnalysisError) as exc:
         analyse_units(units, prereg)
     assert "no seed_base" in str(exc.value)
+
+
+def test_a_self_consistent_derivation_that_contradicts_the_protocol_is_refused(
+        prereg):
+    """A derivation must describe THIS arm's execution, not just itself.
+
+    The "equals" rule compares a derivation's observed against its own
+    expected -- so a record can make its derivation consistent by
+    rewriting BOTH. That is not enough: the protocol names what each
+    arm does, and a derivation that reports a different manipulation for
+    that arm does not describe the arm's execution.
+    """
+    units = build_units(prereg, shuffled_successes=8)
+    for u in units:
+        if u["arm"] == "shuffled" and u["manifest_unit"]["replicate"] == 0:
+            for d in u["verdict_derivations"]:
+                if d["verdict"] == "manipulation_applied":
+                    # both rewritten, so the derivation agrees with ITSELF
+                    d["observed"] = "intact"
+                    d["expected"] = "intact"
+    report = analyse_units(units, prereg)
+    invalid = [x for x in report["invalid_units"] if x["arm"] == "shuffled"]
+    assert len(invalid) == 1
+    conflict = invalid[0]["derivation_conflict"] or ""
+    assert "the protocol says the 'shuffled' arm does 'shuffled'" in conflict, \
+        conflict
+
+
+def test_a_record_set_with_no_set_level_report_is_refused(prereg):
+    """The set-level distinctness report must be PRESENT.
+
+    The distinctness check is the one verdict a single unit cannot
+    decide -- it needs the whole arm family. A record set that omits the
+    report is a record set in which nobody established that the arms
+    differ, and a forger who simply leaves the field out would otherwise
+    get a content-specificity verdict over an arm family whose
+    distinctness was never checked. ABSENT IS NOT "ANY".
+    """
+    units = build_units(prereg, shuffled_successes=8)
+    for u in units:
+        u.pop("set_integrity", None)
+    with pytest.raises(Exception) as exc:
+        analyse_units(units, prereg)
+    assert "no set-level integrity report" in str(exc.value)
+
+
+def test_a_set_level_report_that_names_no_distinctness_verdict_is_refused(prereg):
+    """An EMPTY report is not a passing report.
+
+    A report that carries no distinctness verdict says nothing about
+    whether the arms differ, so it must not be read as "they do".
+    """
+    units = build_units(prereg, shuffled_successes=8)
+    for u in units:
+        u["set_integrity"] = {"checks": [], "all_passed": True,
+                              "arm_state_distinct": {}}
+    with pytest.raises(Exception) as exc:
+        analyse_units(units, prereg)
+    assert "names no distinctness verdict" in str(exc.value)
+
+
+def test_a_failing_set_level_distinctness_is_refused(prereg):
+    """The report the executor writes when the arms are NOT distinct."""
+    units = build_units(prereg, shuffled_successes=8)
+    for u in units:
+        u["set_integrity"] = {
+            "checks": [{"check": "I3_arm_state_distinct", "status": "FAIL",
+                        "passed": False, "detail": "the shuffled arm shares "
+                        "the intact arm's state hash"}],
+            "all_passed": False,
+            "arm_state_distinct": {"check": "I3_arm_state_distinct",
+                                   "status": "FAIL", "passed": False,
+                                   "detail": "the shuffled arm shares the "
+                                   "intact arm's state hash"},
+        }
+    with pytest.raises(Exception) as exc:
+        analyse_units(units, prereg)
+    assert "the arms are not distinct" in str(exc.value)
 
 
 def test_a_non_primary_criterion_that_contradicts_its_verdict_is_unverified(
