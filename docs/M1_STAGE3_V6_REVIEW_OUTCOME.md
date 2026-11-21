@@ -220,7 +220,7 @@ unpinned rules, and all three are corrected.
 **The freeze moved, visibly.** The fourth manifest was deleted (commit
 `c8af5de` is the correction; the deletion is its own commit) and the
 package re-frozen: the fifth manifest is
-`c9f02539c9cf6ebae65ef1aead21b9b803788db93efd8ef474fbdeef6d2e7ab8`,
+`cd0226ad5cdc8ab1cdd0b6a217276e43214d9542f65ee30fa459ada6ac00e448`,
 42 pinned files, `execution_authorized: false`.
 
 
@@ -258,7 +258,7 @@ a criterion recorded twice — are now refused or unverified, re-run
 against the sixth manifest.
 
 **The sixth freeze.** The manifest is
-`c9f02539c9cf6ebae65ef1aead21b9b803788db93efd8ef474fbdeef6d2e7ab8`:
+`cd0226ad5cdc8ab1cdd0b6a217276e43214d9542f65ee30fa459ada6ac00e448`:
 42 pinned files, `execution_authorized: false`, substrate and checkpoint
 unchanged, and the seed manifest **regenerated** so that the no-content
 arms carry `NO_CONTENT`.
@@ -293,7 +293,7 @@ failure — lower the decision arm to 7/8, because the unit it is on leaves
 the claim.
 
 **The seventh freeze.** The manifest is
-`c9f02539c9cf6ebae65ef1aead21b9b803788db93efd8ef474fbdeef6d2e7ab8`:
+`cd0226ad5cdc8ab1cdd0b6a217276e43214d9542f65ee30fa459ada6ac00e448`:
 42 pinned files, `execution_authorized: false`, substrate and checkpoint
 unchanged.
 
@@ -327,6 +327,47 @@ The general rule is now pinned on the **blanked** arm — an arm that has a
 read-back but records no consultation — which the no-ALS rule cannot
 mask. Two new mutants: the no-ALS rule, and the arm detection itself.
 The analysis mutation check is now **57/57**.
+
+
+### F-AJ … F-AL — the re-assessment's findings — **ALL REMEDIATED**
+
+The re-assessment of the **sixth** manifest returned **NOT READY**. Most of
+its findings had been closed by the later corrections, but **two
+survived** against the current code, and both were reproduced here before
+any change was made.
+
+| # | severity | the defect | the correction |
+|---|---|---|---|
+| F-AJ | MAJOR | a record set with **NO seed bases** was accepted: the allocation check asked whether the seed base *matched* the plan's, and skipped the question when the record stated none. **Absent is not "any"** — a record that states no seed base cannot be shown to be the unit the plan allocated, and a record set with no seed bases at all is indistinguishable from a forgery | the check refuses a **missing** seed base, in both the record and its `manifest_unit` |
+| F-AK | MAJOR | an **unimplemented derivation rule** was accepted for a verdict that was not DEMONSTRATED: the rule check ran only on the primary criterion, and only when the verdict was DEMONSTRATED. An unchecked derivation is not a consistent one | the rule check covers **every criterion, whatever the verdict** |
+| F-AL | MAJOR (exposed by fixing F-AK) | the end-to-end view reads **every criterion**, and the non-primary criteria's derivations were **never checked against their own verdicts at all** — so a criterion recorded as demonstrated whose derivation shows the opposite was accepted | every criterion's derivation is checked against its own verdict, with the rules the analysis actually implements (`IMPLEMENTED_RULES`) |
+
+**The same problem again, in the tests.** Consolidating the derivation
+checks into one path per rule immediately produced three mutants that
+**SURVIVED** — the general rule was masked by the primary's specific one.
+Then three more survived, because their tests asserted only that the
+unit was invalid, **not that the specific rule fired**: a different
+refusal satisfied the assertion, so the rule under test was untested.
+Each of those tests now asserts its own refusal's text. That is the
+difference between a test that *pins* a rule and a test that happens to
+pass.
+
+**The vacuous-kill guard, in every mutation script.** Only the analysis
+mutation script distinguished pytest's **rc=5** ("no tests collected")
+from a genuine failure; a mutant naming a test that does not exist is a
+**vacuous kill**, which is the defect class the M1 contract check was
+found to have. All four scripts now refuse to count rc=5 as a kill.
+
+**The freeze refused its first attempt, correctly.** The mutation reports
+record the SHA256 of the script that produced them, and the guard had
+changed all four scripts — so the reports were stale, the freeze caught
+it, and nothing was frozen over a report that did not describe the code
+it claimed to describe.
+
+The analysis mutation check is now **61/61**; the contract, gate,
+M1-contract and G2/G3 checks are unchanged at 22/22, 15/15, 10/10 and
+11/11. The ninth manifest is
+`cd0226ad5cdc8ab1cdd0b6a217276e43214d9542f65ee30fa459ada6ac00e448`.
 
 ## 5. What D7 still requires
 

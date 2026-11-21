@@ -58,10 +58,11 @@ deleted deliberately and visibly.** All five manifests stay on the record:
 | 5th | `4580d4a45480ad1f0413c04e1e265fb22f8080d9f61a14906551da4dc7ea3d64` | the adversarial assessment found the record set was never validated against the plan, and the set-level distinctness check was dead for V6's arm family (commit `4ccf621`) |
 | 6th | `4a36182641667bfd5a54b11d9eaf92b0f39c78b56362e8fd7968aedeff0f3d0a` | the adversarial re-review found six further defects: a nameless failing check vanished, a duplicated non-primary criterion was accepted silently, the allocation check was optional, the units' plan hash was not bound to the preregistration's, the record's own seed base was not checked, and the set-level distinctness verdict never reached the analysis (commit `4f25137`) |
 | 7th | `9fd0df923549b68b3276d5a543601534165802bd7dab81bf43f24c366ee40341` | the failed reviewer's probe left one finding I had reported as fixed and was not: the analysis decided which arms have a read-back from the **record's own scope guard**, so a forger could omit that field and keep a forged read-back trace on a no-ALS unit — and the forged unit stayed in the capability-level denominator, where it would have counted as a **success** (commit `f6949e1`) |
-| **8th** | **`c9f02539c9cf6ebae65ef1aead21b9b803788db93efd8ef474fbdeef6d2e7ab8`** | **the package under review** |
+| 8th | `c9f02539c9cf6ebae65ef1aead21b9b803788db93efd8ef474fbdeef6d2e7ab8` | the no-ALS capability denominator: which arms have a read-back was read from the **record's own scope guard**, so a forger could omit that field and keep a forged trace (commit `f6949e1`) |
+| 9th | `cd0226ad5cdc8ab1cdd0b6a217276e43214d9542f65ee30fa459ada6ac00e448` | the re-assessment of the sixth manifest returned **NOT READY**, and two of its findings survived here: a record set with **no seed bases** was accepted (absent is not "any"), and an **unimplemented derivation rule** was accepted for a verdict that was not DEMONSTRATED — which exposed that the non-primary criteria's derivations were never checked against their own verdicts at all. All four mutation scripts also gained the vacuous-kill guard (pytest's rc=5) (commit `015f979`) |
 
-The reviewer's job is the EIGHTH manifest. The first seven are part of
-the record, not discarded attempts: **a package that was frozen seven times,
+The reviewer's job is the NINTH manifest. The first eight are part of
+the record, not discarded attempts: **a package that was frozen eight times,
 each time found unable to complete its own declared procedure, and
 re-frozen, is evidence that the freeze discipline works.**
 
@@ -134,7 +135,7 @@ python scripts/stage3_freeze_v6.py freeze-check
    and the two views (capability-level evaluability and end-to-end) are
    both reported.
 5. **The checks are enforced, not documented**: I1–I12 are mutation-proven
-   (22/22 for the contract, 15/15 for the gate suite, 57/57 for the
+   (22/22 for the contract, 15/15 for the gate suite, 61/61 for the
       analysis, 10/10 for the M1 contract and 11/11 for the G2/G3 gate path,
    each against a passing control), and the gate suite's own results pass
    the same uniform-result rule that refuses the frozen v5.1 G7's swapped
@@ -248,7 +249,7 @@ do **not** turn it into a passed review. What D7 now needs is narrower:
 > **Does the analysis implementation do what the protocol says, and does
 > the evidence show that it actually works?**
 
-The subject is `src/m1/v6_analysis.py` (pinned by manifest `c9f02539…`),
+The subject is `src/m1/v6_analysis.py` (pinned by manifest `cd0226ad…`),
 its test suite `tests/test_m1_v6_analysis.py`, its mutation check
 `scripts/mutation_check_v6_analysis.py`, the rule it reads from
 `results/m1_stage3_v6/preregistration.json`, and the records it consumes
@@ -278,7 +279,7 @@ from `scripts/v6_executor.py`.
 4. **Does the evidence show the implementation WORKS, rather than merely
    being present?** Run the mutation check
    (`python scripts/mutation_check_v6_analysis.py`) and read what it
-   proves: 57/57 mutants killed, each against a passing control. The
+   proves: 61/61 mutants killed, each against a passing control. The
    check writes a deterministic report, so re-running it rewrites the
    identical bytes — confirm afterwards that
    `python scripts/stage3_freeze_v6.py freeze-check` still reports
