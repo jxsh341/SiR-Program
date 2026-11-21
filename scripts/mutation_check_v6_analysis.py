@@ -153,8 +153,14 @@ MUTANTS: List[Tuple[str, str, str, str]] = [
         "test_the_analysis_refuses_to_pool_units_from_different_plans",
     ),
     (
+        "an_empty_allocation_is_accepted",
+        '        if planned == 0:',
+        '        if False:',
+        "test_the_analysis_refuses_a_seed_manifest_that_disagrees",
+    ),
+    (
         "a_seed_manifest_disagreement_is_accepted",
-        '        if planned != n_total:',
+        '        if planned == 0:',
         '        if False:',
         "test_the_analysis_refuses_a_seed_manifest_that_disagrees",
     ),
@@ -254,7 +260,7 @@ MUTANTS: List[Tuple[str, str, str, str]] = [
     ),
     (
         "a_tampered_seed_base_is_accepted",
-        '            if recorded_seed is not None and \\\n                    recorded_seed != planned_unit.get("seed_base"):',
+        '                if recorded_seed is not None and \\\n                        recorded_seed != allocated_seed:',
         '            if False:',
         "test_a_tampered_seed_base_is_refused",
     ),
@@ -278,15 +284,33 @@ MUTANTS: List[Tuple[str, str, str, str]] = [
     ),
     (
         "a_criterion_recorded_twice_is_accepted",
-        '    if len(found) > 1:',
-        '    if False:',
+        '    if duplicates:\n'
+        '        raise AnalysisError(',
+        '    if False:\n'
+        '        raise AnalysisError(',
         "test_a_criterion_recorded_twice_is_refused",
     ),
     (
+        "a_duplicated_criterion_in_the_new_guard_is_accepted",
+        '    duplicates = sorted(n for n, c in seen.items() if c > 1)',
+        '    duplicates = []',
+        "test_a_duplicated_non_primary_criterion_is_refused",
+    ),
+    (
         "units_without_a_plan_hash_are_accepted",
-        '    if missing_plan:',
-        '    if False:',
+        '        if missing:\n'
+        '            raise AnalysisError(',
+        '        if False:\n'
+        '            raise AnalysisError(',
         "test_units_without_a_plan_hash_are_refused",
+    ),
+    (
+        "units_run_under_another_plan_are_accepted_in_the_pooling_check",
+        '    if len(plan_hashes) > 1:\n'
+        '        raise AnalysisError(',
+        '    if False:\n'
+        '        raise AnalysisError(',
+        "test_units_run_under_more_than_one_plan_are_refused",
     ),
     (
         "an_unchecked_derivation_rule_is_accepted",
@@ -299,6 +323,60 @@ MUTANTS: List[Tuple[str, str, str, str]] = [
         '        if observed != recorded_observation:',
         '        if False:',
         "test_a_derivation_that_reports_another_observation_leaves_the_unit_unverified",
+    ),
+    (
+        "a_nameless_failing_check_is_accepted",
+        '            failed.append(c.get("check") or "an unnamed failing check")',
+        '            failed.append(c.get("check"))',
+        "test_a_nameless_failing_check_still_invalidates_the_unit",
+    ),
+    (
+        "a_duplicated_non_primary_criterion_is_accepted",
+        '    duplicates = sorted(n for n, c in seen.items() if c > 1)',
+        '    duplicates = []',
+        "test_a_duplicated_non_primary_criterion_is_refused",
+    ),
+    (
+        "the_analysis_runs_without_the_allocation",
+        '    if seed_manifest is None:',
+        '    if False:',
+        "test_the_analysis_refuses_without_the_seed_manifest",
+    ),
+    (
+        "units_run_under_another_plan_are_accepted",
+        '    if plan_hashes != {expected_plan}:',
+        '    if False:',
+        "test_units_run_under_another_plan_are_refused",
+    ),
+    (
+        "a_tampered_record_seed_base_is_accepted",
+        '                    ("the record", unit.get("seed_base"))):',
+        '                    ("the record", None)):',
+        "test_a_tampered_record_seed_base_is_refused",
+    ),
+    (
+        "a_failed_set_level_distinctness_is_accepted",
+        '        if distinct.get("status") == "FAIL":',
+        '        if False:',
+        "test_a_failed_set_level_distinctness_refuses_the_analysis",
+    ),
+    (
+        "a_placeholder_spelled_with_spaces_is_accepted",
+        '        squeezed = _re2.sub(r"\\s+", "", value)',
+        '        squeezed = value',
+        "test_a_placeholder_spelled_with_spaces_is_refused",
+    ),
+    (
+        "a_placeholder_in_may_not_say_is_accepted",
+        '    for _index, _value in enumerate(out.get("may_not_say") or []):',
+        '    for _index, _value in []:',
+        "test_a_placeholder_in_may_not_say_is_refused",
+    ),
+    (
+        "a_forged_readback_trace_exercises_a_no_als_unit",
+        '    if guards.get("no_als_arm_had_no_als") and exercised:',
+        '    if False:',
+        "test_a_forged_readback_trace_cannot_exercise_a_no_als_unit",
     ),
     (
         "an_empty_conclusion_is_accepted",

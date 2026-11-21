@@ -1,11 +1,11 @@
 {
   "check": "scripts/mutation_check_v6_analysis.py",
-  "script_sha256": "03f91aab473927bd5e5cf43c1b47d871073ff69316351d85855ece1c78398e54",
-  "module_sha256": "c1c023f70c36efe6e4d8bfc7cc2694c334703f14260e2a7e58d0fd36666bb257",
-  "tests_sha256": "8fc759b80e0ead60aa7e735095b5e1e45367f3c72f74ac42cf28642d4107bd82",
-  "n_mutants": 43,
-  "n_killed": 43,
-  "n_controls_passed": 43,
+  "script_sha256": "d682e88b01947ae9f9f67db6b8c6656aad5222e2382be6b6d5436fed6cd9abe5",
+  "module_sha256": "67e4171ca9c59eaff9b27cde68cb555c0ff650245d44aa55185ee2981a34e2af",
+  "tests_sha256": "5b6cdec0d7e9df28b32a2109a14da9c9df25262637270cc2fa5269ef18f95fdf",
+  "n_mutants": 55,
+  "n_killed": 55,
+  "n_controls_passed": 55,
   "all_killed": true,
   "mutants": [
     {
@@ -113,6 +113,12 @@
     {
       "mutant": "units_from_different_plans_are_pooled_is_accepted",
       "test": "test_the_analysis_refuses_to_pool_units_from_different_plans",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "an_empty_allocation_is_accepted",
+      "test": "test_the_analysis_refuses_a_seed_manifest_that_disagrees",
       "killed": true,
       "control_passed": true
     },
@@ -243,8 +249,20 @@
       "control_passed": true
     },
     {
+      "mutant": "a_duplicated_criterion_in_the_new_guard_is_accepted",
+      "test": "test_a_duplicated_non_primary_criterion_is_refused",
+      "killed": true,
+      "control_passed": true
+    },
+    {
       "mutant": "units_without_a_plan_hash_are_accepted",
       "test": "test_units_without_a_plan_hash_are_refused",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "units_run_under_another_plan_are_accepted_in_the_pooling_check",
+      "test": "test_units_run_under_more_than_one_plan_are_refused",
       "killed": true,
       "control_passed": true
     },
@@ -257,6 +275,60 @@
     {
       "mutant": "a_derivation_that_reports_another_observation_is_accepted",
       "test": "test_a_derivation_that_reports_another_observation_leaves_the_unit_unverified",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "a_nameless_failing_check_is_accepted",
+      "test": "test_a_nameless_failing_check_still_invalidates_the_unit",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "a_duplicated_non_primary_criterion_is_accepted",
+      "test": "test_a_duplicated_non_primary_criterion_is_refused",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "the_analysis_runs_without_the_allocation",
+      "test": "test_the_analysis_refuses_without_the_seed_manifest",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "units_run_under_another_plan_are_accepted",
+      "test": "test_units_run_under_another_plan_are_refused",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "a_tampered_record_seed_base_is_accepted",
+      "test": "test_a_tampered_record_seed_base_is_refused",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "a_failed_set_level_distinctness_is_accepted",
+      "test": "test_a_failed_set_level_distinctness_refuses_the_analysis",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "a_placeholder_spelled_with_spaces_is_accepted",
+      "test": "test_a_placeholder_spelled_with_spaces_is_refused",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "a_placeholder_in_may_not_say_is_accepted",
+      "test": "test_a_placeholder_in_may_not_say_is_refused",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "a_forged_readback_trace_exercises_a_no_als_unit",
+      "test": "test_a_forged_readback_trace_cannot_exercise_a_no_als_unit",
       "killed": true,
       "control_passed": true
     },

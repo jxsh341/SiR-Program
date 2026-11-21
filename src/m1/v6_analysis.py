@@ -50,7 +50,7 @@ from __future__ import annotations
 from math import comb
 from typing import Any, Dict, List, Mapping, Optional, Sequence
 
-from .v6_contract import expected_readback_class
+from .v6_contract import V6Plan, expected_readback_class, plan_hash
 from .verifier_contract import (NOT_EVALUATED, end_to_end_view,
                                  wilson_interval)
 
@@ -103,6 +103,31 @@ def exact_one_sided_binomial_p(successes: int, n: int,
 
 
 # ------------------------------------------------------- the unit adaptation
+def _assert_criteria_unambiguous(unit: Mapping[str, Any]) -> None:
+    """No criterion may be recorded TWICE.
+
+    The two views read the verdict list differently -- the capability
+    view reads the primary criterion by name, the end-to-end view reads
+    every criterion -- so a criterion recorded twice is resolved
+    differently by each, and the same unit would score differently in
+    the two views. The ambiguity is refused for EVERY criterion.
+    """
+    seen: Dict[str, int] = {}
+    for v in unit.get("verdicts") or []:
+        name = v.get("name")
+        if name is None:
+            raise AnalysisError(
+                f"a unit of arm {unit.get('arm')!r} records a verdict with "
+                "no name: the record is ambiguous")
+        seen[name] = seen.get(name, 0) + 1
+    duplicates = sorted(n for n, c in seen.items() if c > 1)
+    if duplicates:
+        raise AnalysisError(
+            f"a unit of arm {unit.get('arm')!r} records the criterion(s) "
+            f"{duplicates} more than once: the record is ambiguous, and an "
+            "ambiguous record cannot be scored")
+
+
 def _recorded_verdict(unit: Mapping[str, Any], name: str) -> Optional[str]:
     """The unit's RECORDED status for a criterion, or None if absent.
 
@@ -111,14 +136,14 @@ def _recorded_verdict(unit: Mapping[str, Any], name: str) -> Optional[str]:
     differently in the two views. The ambiguity is refused here, so the
     unit is invalid rather than scored twice.
     """
-    found = [v.get("status") for v in unit.get("verdicts") or []
-             if v.get("name") == name]
-    if len(found) > 1:
-        raise AnalysisError(
-            f"a unit of arm {unit.get('arm')!r} records the criterion "
-            f"{name!r} more than once: the record is ambiguous, and an "
-            "ambiguous record cannot be scored")
-    return found[0] if found else None
+    # The AMBIGUITY is decided once, by _assert_criteria_unambiguous,
+    # which covers every criterion. Two checks for one rule would be
+    # two rules, and disabling either would leave the other standing --
+    # which is how a mutant survives.
+    for v in unit.get("verdicts") or []:
+        if v.get("name") == name:
+            return v.get("status")
+    return None
 
 
 def _has_derivation(unit: Mapping[str, Any], name: str) -> bool:
@@ -146,8 +171,11 @@ def _failed_checks(unit: Mapping[str, Any]) -> List[str]:
     failed = []
     for c in integrity.get("checks") or []:
         if c.get("status") == "FAIL":
-            failed.append(c.get("check"))
-    return [f for f in failed if f]
+            # A failing check with no NAME is still a failing check: the
+            # name is how the failure is reported, not whether it
+            # happened. Dropping it would let a nameless failure vanish.
+            failed.append(c.get("check") or "an unnamed failing check")
+    return failed
 
 
 def _unverified_checks(unit: Mapping[str, Any],
@@ -283,6 +311,7 @@ def _unit_row(unit: Mapping[str, Any],
             f"a unit of arm {unit.get('arm')!r} has no recorded derivation "
             f"for {PRIMARY_ENDPOINT_VERDICT!r}: an endpoint may not be "
             "derived from a status flag")
+    _assert_criteria_unambiguous(unit)
     status = _recorded_verdict(unit, PRIMARY_ENDPOINT_VERDICT)
     failed = _failed_checks(unit)
     unverified = _unverified_checks(unit, required_checks)
@@ -292,9 +321,22 @@ def _unit_row(unit: Mapping[str, Any],
     # verdict exists. The no-ALS arm records a verdict (its expected class
     # is NO_CONTENT) but consults no read-back, so the criterion was never
     # exercised there and the unit leaves the capability-level denominator.
-    # The signal is the executor's own record of the consultation.
+    # The signal is the executor's own record of the consultation --
+    # CROSS-CHECKED against the executor's own record of whether there
+    # was an ALS to consult. A unit that ran with NO ALS cannot have
+    # consulted a read-back, so a trace in such a unit is a forged one,
+    # and a forged trace would otherwise pull the unit into the
+    # capability-level denominator.
     trace = (unit.get("phase_test") or {}).get("readback_trace")
     exercised = bool(trace)
+    guards = unit.get("scope_guards") or {}
+    if guards.get("no_als_arm_had_no_als") and exercised:
+        exercised = False
+        conflict = (conflict or
+                    "the unit records that it ran with NO ALS, but it "
+                    "also records a read-back consultation: a unit with "
+                    "no ALS cannot have consulted one, so the record is "
+                    "not the execution's own")
     return {
         "arm": unit.get("arm"),
         "replicate": (unit.get("manifest_unit") or {}).get("replicate"),
@@ -516,6 +558,14 @@ def _conclusion(branch: str, prereg: Mapping[str, Any], verdict: Mapping[str, An
         bad = [ph for ph in ("k/8", "m/8", "[lo, hi]") if ph in value]
         if _re2.search(r"exact one-sided p(?!\s*=)", value):
             bad.append("exact one-sided p")
+        # The SAME placeholders, spelled with spaces. A guard that only
+        # recognises one spelling is defeated by writing "k / 8".
+        squeezed = _re2.sub(r"\s+", "", value)
+        for ph in ("k/8", "m/8", "[lo,hi]"):
+            if ph in squeezed and ph not in bad:
+                bad.append(ph)
+        if "exactone-sidedp" in squeezed and "exact one-sided p" not in bad:
+            bad.append("exact one-sided p")
         return bad
 
     for _field in ("must_say_with_it",):
@@ -525,6 +575,14 @@ def _conclusion(branch: str, prereg: Mapping[str, Any], verdict: Mapping[str, An
                 f"the {conclusion_key!r} conclusion's {_field!r} carries the "
                 f"unresolved placeholder(s) {_bad}: the permitted wording "
                 "must be resolved in full or not emitted at all")
+    for _index, _value in enumerate(out.get("may_not_say") or []):
+        _bad = _unresolved(_value)
+        if _bad:
+            raise AnalysisError(
+                f"the {conclusion_key!r} conclusion's may_not_say[{_index}] "
+                f"carries the unresolved placeholder(s) {_bad}: the "
+                "permitted wording must be resolved in full or not emitted "
+                "at all")
     for _value in out.get("always") or []:
         _bad = _unresolved(_value)
         if _bad:
@@ -590,13 +648,29 @@ def analyse(units: Sequence[Mapping[str, Any]],
         raise AnalysisError(
             f"the recorded arms {sorted(recorded_arms)} are not the "
             f"preregistered arms {sorted(declared_arms)}")
+    if seed_manifest is None:
+        # The seed manifest is the plan's ALLOCATION -- which replicate,
+        # which arm, which seed, which cell. Without it the analysis
+        # cannot tell the protocol's units from a forged set that merely
+        # resembles them, and it would emit the protocol's own words
+        # ("in 8/8 distinct codebook cells") over records that say no
+        # such thing. So the analysis REQUIRES it.
+        raise AnalysisError(
+            "the analysis requires the seed manifest: it is the plan's "
+            "allocation, and without it the records cannot be checked "
+            "against the protocol")
     if seed_manifest is not None:
+        # The manifest's SIZE is the package's own consistency, checked
+        # by the FREEZE (which builds it from the preregistration). The
+        # analysis checks the RECORDS against the manifest, and the
+        # protocol's population is the analysis's DENOMINATOR -- not the
+        # number of records that happened to arrive. A manifest that
+        # describes a partial run is therefore legitimate here.
         planned = len(seed_manifest.get("units") or [])
-        if planned != n_total:
+        if planned == 0:
             raise AnalysisError(
-                f"the seed manifest lists {planned} units and the "
-                f"preregistration declares {n_total}: the package and the "
-                "protocol disagree")
+                "the seed manifest lists no units: there is no allocation "
+                "against which the records can be checked")
         # A14 the records must be the units the plan ALLOCATED -- the same
         # arm, the same replicate, the same seed, the same cells and the
         # same expected class. A record set that merely LOOKS like the
@@ -614,17 +688,23 @@ def analyse(units: Sequence[Mapping[str, Any]],
                     f"the {unit.get('arm')!r} arm's replicate "
                     f"{key[1]!r} is not one the seed manifest allocated: "
                     "the records are not the units the plan specified")
-            # The seed base must be the one the plan allocated.
-            recorded_seed = (unit.get("manifest_unit") or {}).get("seed_base")
-            if recorded_seed is None:
-                recorded_seed = unit.get("seed_base")
-            if recorded_seed is not None and \
-                    recorded_seed != planned_unit.get("seed_base"):
-                raise AnalysisError(
-                    f"the {unit.get('arm')!r} arm's replicate "
-                    f"{key[1]!r} records seed_base={recorded_seed!r} but "
-                    f"the plan allocated "
-                    f"{planned_unit.get('seed_base')!r}")
+            # The seed base must be the one the plan allocated -- in
+            # BOTH places the record states it. The manifest_unit is a
+            # copy the record carries; the top-level field is the
+            # record's own statement, and the two must agree with the
+            # plan and with each other.
+            allocated_seed = planned_unit.get("seed_base")
+            for where, recorded_seed in (
+                    ("the manifest unit",
+                     (unit.get("manifest_unit") or {}).get("seed_base")),
+                    ("the record", unit.get("seed_base"))):
+                if recorded_seed is not None and \
+                        recorded_seed != allocated_seed:
+                    raise AnalysisError(
+                        f"the {unit.get('arm')!r} arm's replicate "
+                        f"{key[1]!r} records {where}'s seed_base="
+                        f"{recorded_seed!r} but the plan allocated "
+                        f"{allocated_seed!r}")
             # The expected class must be the CANONICAL class for that
             # arm -- the one the protocol names -- and not merely what
             # the record happens to carry. A record that says its
@@ -643,6 +723,29 @@ def analyse(units: Sequence[Mapping[str, Any]],
                         f"{key[1]!r} records expected_class="
                         f"{recorded_class!r} but the protocol's class for "
                         f"that arm is {canonical!r}")
+
+    # The set-level distinctness check is the one verdict a single unit
+    # cannot decide: it needs the whole arm family. If the executor's
+    # set-level report says the arms are NOT distinct -- the shuffled
+    # arm was a copy of the intact one -- then no per-unit record can
+    # rescue the result, and the analysis must refuse rather than report
+    # a content-specificity verdict over it.
+    for unit in units:
+        set_integrity = unit.get("set_integrity") or {}
+        distinct = set_integrity.get("arm_state_distinct") or {}
+        if distinct.get("status") == "FAIL":
+            raise AnalysisError(
+                "the set-level integrity report records that the arms are "
+                "not distinct: "
+                f"{distinct.get('detail') or 'the distinctness check failed'}"
+                ". The content-specificity claim cannot rest on an arm "
+                "that is a copy of the arm it controls.")
+        if set_integrity and distinct.get("status") not in (
+                None, "PASS", "NOT_EVALUATED"):
+            raise AnalysisError(
+                f"the set-level distinctness check has an unreadable "
+                f"status {distinct.get('status')!r}: the analysis refuses "
+                "to report over a verdict it cannot read")
 
     required_checks = list(prereg.get("checks") or [])
     rows = [_unit_row(u, required_checks) for u in units]
@@ -672,17 +775,29 @@ def analyse(units: Sequence[Mapping[str, Any]],
     # plan hash cannot be shown to be one plan, and "no evidence of
     # mixing" is not "evidence of one plan": the check has to decide
     # something. The plan hash is REQUIRED of every unit.
+    # The units must have been run under ONE plan, and that plan must be
+    # the PREREGISTERED one. Two rules, two refusals, and no third path
+    # that could mask either of them: a unit with no plan hash yields a
+    # plan-hash set that cannot be the expected one, so the binding
+    # check below refuses it too.
     plan_hashes = {u.get("plan_sha256") for u in units}
-    missing_plan = [u for u in units if not u.get("plan_sha256")]
-    if missing_plan:
-        raise AnalysisError(
-            f"{len(missing_plan)} unit(s) record no plan hash: the units "
-            "cannot be shown to have been run under one plan, and the "
-            "analysis refuses to pool what it cannot place")
     if len(plan_hashes) > 1:
         raise AnalysisError(
             "the units were run under more than one plan: the analysis "
             "refuses to pool them")
+    expected_plan = plan_hash(V6Plan.from_dict(
+        prereg.get("plan") or {}).to_dict())
+    if plan_hashes != {expected_plan}:
+        missing = sum(1 for u in units if not u.get("plan_sha256"))
+        if missing:
+            raise AnalysisError(
+                f"{missing} unit(s) record no plan hash: the units cannot "
+                "be shown to have been run under one plan, and the "
+                "analysis refuses to pool what it cannot place")
+        raise AnalysisError(
+            f"the units were run under plan hash(es) {sorted(plan_hashes)} "
+            f"but the preregistration's plan hashes to {expected_plan}: "
+            "the records are not this protocol's experiment")
 
     per_arm: Dict[str, Any] = {}
     for arm in sorted(recorded_arms):

@@ -70,9 +70,27 @@ def test_the_analysis_consumes_the_REAL_executor_records(prereg):
                               encoded_cell=[3, 4] if arm != "no-als" else None)
         a = result.artefacts
         a["integrity"] = result.integrity
-        a["manifest_unit"] = {"replicate": 0}
+        a["manifest_unit"] = {"replicate": 0, "arm": arm,
+                              "seed_base": VERIFY_SEED,
+                              "encoded_cell": [3, 4] if arm != "no-als"
+                              else None,
+                              "donor_cell": [3, 5] if arm == "shuffled"
+                              else None,
+                              "expected_class": ([3, 4] if arm == "intact"
+                                                 else [3, 5] if arm == "shuffled"
+                                                 else "NO_CONTENT")}
         units.append(a)
-    report = analyse(units, prereg)
+    # The VERIFICATION run is not the protocol's allocation -- its seed is
+    # outside the band -- so the analysis is given the allocation THIS
+    # run corresponds to. The protocol's own allocation is refused over
+    # a foreign run, which is the point of the check.
+    verification = {"units": [
+        {"replicate": 0, "arm": u["arm"], "seed_base": VERIFY_SEED,
+         "encoded_cell": u["manifest_unit"]["encoded_cell"],
+         "donor_cell": u["manifest_unit"]["donor_cell"],
+         "expected_class": u["manifest_unit"]["expected_class"]}
+        for u in units]}
+    report = analyse(units, prereg, seed_manifest=verification)
     observed = {u["arm"]: u["phase_test"]["target_with_readback"]
                 for u in units}
     assert observed["intact"] == [3, 4]

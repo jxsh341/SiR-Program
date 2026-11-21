@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from src.m1.v6_contract import V6Plan, plan_hash
 from src.m1.v6_analysis import (CANONICAL_EXPECTED_CLASS_FIELD,
                                 PRIMARY_ENDPOINT_VERDICT, AnalysisError,
                                 analyse, exact_one_sided_binomial_p)
@@ -41,9 +42,31 @@ def prereg() -> dict:
     return json.loads(PREREG_PATH.read_text(encoding="utf-8"))
 
 
+#: The frozen preregistration, for the fixture helpers that need the
+#: protocol's own cells.
+_PREREG = json.loads(PREREG_PATH.read_text(encoding="utf-8"))
+
+#: The hash of the PREREGISTERED plan -- the same one the executor
+#: records, so the fixture's records claim the plan they were run under.
+_PLAN_SHA256 = plan_hash(
+    V6Plan.from_dict(_PREREG.get("plan") or {}).to_dict())
+
+
 @pytest.fixture(scope="session")
 def seed_manifest() -> dict:
     return json.loads(SEED_MANIFEST_PATH.read_text(encoding="utf-8"))
+
+
+def _canonical_class(arm: str, replicate: int):
+    """The protocol's expected class for an arm at a replicate.
+
+    The rule is the CONTRACT's rule, so the fixture and the allocation
+    cannot disagree about what an arm must read back.
+    """
+    from src.m1.v6_contract import expected_readback_class
+    rep = next(r for r in _PREREG["design"]["replicates"]
+               if int(r["replicate"]) == int(replicate))
+    return expected_readback_class(arm, rep["encoded_cell"], rep["donor_cell"])
 
 
 def make_unit(arm: str, replicate: int, follows: bool, *,
@@ -53,9 +76,9 @@ def make_unit(arm: str, replicate: int, follows: bool, *,
               seed_base: int = 10_500_000) -> dict:
     """One synthetic unit record, in the executor's artefact shape."""
     if expected is None:
-        expected = {"intact": [3, 4], "shuffled": [3, 5]}.get(arm, "NO_CONTENT")
+        expected = _canonical_class(arm, replicate)
     # the canonical class for the arm, which is what the protocol names
-    canonical = {"intact": [3, 4], "shuffled": [3, 5]}.get(arm, "NO_CONTENT")
+    canonical = _canonical_class(arm, replicate)
     if observed is None:
         if expected == "NO_CONTENT":
             # the no-content arms record NO observation: the read-back
@@ -112,7 +135,7 @@ def make_unit(arm: str, replicate: int, follows: bool, *,
                           "arm": arm,
                           "seed_base": seed_base,
                           "expected_class": expected},
-        "plan_sha256": "a" * 64,
+        "plan_sha256": _PLAN_SHA256,
         "expected_class": expected,
         "verdicts": verdicts,
         "verdict_derivations": derivations,
@@ -121,6 +144,27 @@ def make_unit(arm: str, replicate: int, follows: bool, *,
         "integrity": {"checks": checks, "n_passed": 12 if valid else 11,
                       "n_checks": 12},
     }
+
+
+def build_manifest(prereg: dict) -> dict:
+    """The allocation the synthetic records correspond to.
+
+    The analysis REQUIRES the plan's allocation: it is what tells the
+    protocol's units from a forged set that resembles them.
+    """
+    from src.m1.v6_contract import expected_readback_class
+    units = []
+    for i, rep in enumerate(prereg["design"]["replicates"]):
+        for arm in ARMS:
+            units.append({
+                "replicate": rep["replicate"], "arm": arm,
+                "seed_base": 10_500_000 + i * 10000,
+                "encoded_cell": rep["encoded_cell"],
+                "donor_cell": rep["donor_cell"],
+                "expected_class": expected_readback_class(
+                    arm, rep["encoded_cell"], rep["donor_cell"]),
+            })
+    return {"units": units}
 
 
 def build_units(prereg: dict, *, shuffled_successes: int,
@@ -149,6 +193,13 @@ def build_units(prereg: dict, *, shuffled_successes: int,
                 seed_base=10_500_000 + replicate * 10000,
                 exercised=(arm != "no-als" or no_als_exercised)))
     return units
+
+
+def analyse_units(units, prereg, **kwargs):
+    """The analysis, with the allocation the records correspond to."""
+    return analyse(units, prereg,
+                   seed_manifest=kwargs.pop("seed_manifest", None)
+                   or build_manifest(prereg), **kwargs)
 
 
 # ------------------------------------------------------------------ the maths
@@ -189,7 +240,7 @@ def test_an_impossible_count_is_refused():
 ])
 def test_the_frozen_rule_selects_the_branch(prereg, successes, branch):
     units = build_units(prereg, shuffled_successes=successes)
-    report = analyse(units, prereg)
+    report = analyse_units(units, prereg)
     assert report["decision"]["branch"] == branch
     assert report["decision"]["successes"] == successes
     assert report["decision"]["n"] == 8
@@ -197,7 +248,7 @@ def test_the_frozen_rule_selects_the_branch(prereg, successes, branch):
 
 def test_the_decision_is_taken_on_the_frozen_primary_arm(prereg):
     units = build_units(prereg, shuffled_successes=8)
-    report = analyse(units, prereg)
+    report = analyse_units(units, prereg)
     assert report["primary_arm"] == prereg["decision_rule"]["primary_arm"]
     assert report["decision_view"] == prereg["decision_rule"]["decision_view"]
     assert report["per_arm"]["shuffled"]["end_to_end"]["successes"] == 8
@@ -205,7 +256,7 @@ def test_the_decision_is_taken_on_the_frozen_primary_arm(prereg):
 
 def test_the_conclusion_is_the_preregistrations_own_wording(prereg):
     units = build_units(prereg, shuffled_successes=8, intact_successes=8)
-    report = analyse(units, prereg)
+    report = analyse_units(units, prereg)
     c = report["conclusion"]
     assert c["conclusion_key"] == "positive"
     assert c["may_say"] == (prereg["conclusions"]["positive"]["may_say"]
@@ -216,7 +267,7 @@ def test_the_conclusion_is_the_preregistrations_own_wording(prereg):
 
 def test_the_negative_branch_carries_the_power_limit(prereg):
     units = build_units(prereg, shuffled_successes=2)
-    report = analyse(units, prereg)
+    report = analyse_units(units, prereg)
     c = report["conclusion"]
     assert c["conclusion_key"] == "negative"
     assert c["must_say_with_it"] == \
@@ -226,7 +277,7 @@ def test_the_negative_branch_carries_the_power_limit(prereg):
 
 def test_the_inconclusive_branch_reports_the_count_interval_and_p(prereg):
     units = build_units(prereg, shuffled_successes=4)
-    report = analyse(units, prereg)
+    report = analyse_units(units, prereg)
     c = report["conclusion"]
     assert c["conclusion_key"] == "inconclusive"
     assert "4/8" in c["may_say"]
@@ -238,7 +289,7 @@ def test_the_inconclusive_branch_reports_the_count_interval_and_p(prereg):
 def test_both_views_are_reported_with_distinct_denominators(prereg):
     units = build_units(prereg, shuffled_successes=8,
                         invalid=(("shuffled", 0),))
-    report = analyse(units, prereg)
+    report = analyse_units(units, prereg)
     arm = report["per_arm"]["shuffled"]
     assert arm["capability_level"]["label"] == "capability_level"
     assert arm["end_to_end"]["label"] == "end_to_end"
@@ -257,7 +308,7 @@ def test_both_views_are_reported_with_distinct_denominators(prereg):
 
 def test_the_capability_level_view_excludes_an_unexercised_criterion(prereg):
     units = build_units(prereg, shuffled_successes=8, no_als_exercised=False)
-    report = analyse(units, prereg)
+    report = analyse_units(units, prereg)
     no_als = report["per_arm"]["no-als"]["capability_level"]
     assert no_als["denominator"] == 0
     assert len(no_als["units_leaving_the_denominator"]) == 8
@@ -267,7 +318,7 @@ def test_the_capability_level_view_excludes_an_unexercised_criterion(prereg):
 
 def test_the_end_to_end_view_keeps_the_population_denominator(prereg):
     units = build_units(prereg, shuffled_successes=8, missing_shuffled=2)
-    report = analyse(units, prereg)
+    report = analyse_units(units, prereg)
     e2e = report["per_arm"]["shuffled"]["end_to_end"]
     assert e2e["denominator"] == 8
     assert e2e["successes"] == 6
@@ -289,7 +340,7 @@ def test_a_pending_check_is_not_a_failure(prereg):
             if c["check"].startswith("I4"):
                 c["status"] = "NOT_EVALUATED"
                 c["passed"] = False
-    report = analyse(units, prereg)
+    report = analyse_units(units, prereg)
     assert report["population"]["n_invalidated"] == 0
     assert report["invalid_units"] == []
     assert report["decision"]["successes"] == 8
@@ -302,7 +353,7 @@ def test_a_pending_check_is_not_a_failure(prereg):
 def test_an_invalidated_unit_counts_as_a_failure_and_is_listed(prereg):
     units = build_units(prereg, shuffled_successes=8,
                         invalid=(("shuffled", 0),))
-    report = analyse(units, prereg)
+    report = analyse_units(units, prereg)
     assert report["decision"]["successes"] == 7
     assert report["decision"]["n"] == 8
     assert any(u["arm"] == "shuffled" for u in report["invalid_units"])
@@ -312,7 +363,7 @@ def test_an_invalidated_unit_counts_as_a_failure_and_is_listed(prereg):
 def test_an_invalidated_unit_leaves_the_capability_level_denominator(prereg):
     units = build_units(prereg, shuffled_successes=8,
                         invalid=(("shuffled", 0),))
-    report = analyse(units, prereg)
+    report = analyse_units(units, prereg)
     cap = report["per_arm"]["shuffled"]["capability_level"]
     assert cap["denominator"] == 7
     assert cap["successes"] == 7
@@ -324,7 +375,7 @@ def test_the_two_views_are_reported_side_by_side_with_their_own_numbers(prereg):
     """The two views must never be mistaken for one another."""
     units = build_units(prereg, shuffled_successes=8,
                         invalid=(("shuffled", 0),))
-    report = analyse(units, prereg)
+    report = analyse_units(units, prereg)
     cap = report["decision_view_capability_level"]
     e2e = report["decision_view_end_to_end"]
     assert cap["n"] == 7 and e2e["n"] == 8
@@ -340,7 +391,7 @@ def test_a_divergence_between_the_views_is_reported(prereg):
     """If the branches ever differ, the report says so in words."""
     units = build_units(prereg, shuffled_successes=8,
                         invalid=(("shuffled", 0),))
-    report = analyse(units, prereg)
+    report = analyse_units(units, prereg)
     assert report["views_agree"] in (True, False)
     assert "Neither can be mistaken" in report["views_disagree_note"] or \
         "different branches" in report["views_disagree_note"]
@@ -351,7 +402,7 @@ def test_a_unit_without_the_canonical_field_is_refused(prereg):
     units = build_units(prereg, shuffled_successes=8)
     del units[0][CANONICAL_EXPECTED_CLASS_FIELD]
     with pytest.raises(AnalysisError) as exc:
-        analyse(units, prereg)
+        analyse_units(units, prereg)
     assert "canonical name" in str(exc.value)
 
 
@@ -359,7 +410,7 @@ def test_a_unit_with_an_empty_expected_class_is_refused(prereg):
     units = build_units(prereg, shuffled_successes=8)
     units[0][CANONICAL_EXPECTED_CLASS_FIELD] = None
     with pytest.raises(AnalysisError):
-        analyse(units, prereg)
+        analyse_units(units, prereg)
 
 
 def test_a_verdict_without_a_derivation_is_refused(prereg):
@@ -368,7 +419,7 @@ def test_a_verdict_without_a_derivation_is_refused(prereg):
         d for d in units[0]["verdict_derivations"]
         if d["verdict"] != PRIMARY_ENDPOINT_VERDICT]
     with pytest.raises(AnalysisError) as exc:
-        analyse(units, prereg)
+        analyse_units(units, prereg)
     assert "status flag" in str(exc.value)
 
 
@@ -385,7 +436,7 @@ def test_the_producer_and_the_consumer_share_the_field_name():
 # ------------------------------------------------------- the report's content
 def test_the_confusion_matrix_is_scored_over_the_executed_set(prereg):
     units = build_units(prereg, shuffled_successes=8)
-    report = analyse(units, prereg)
+    report = analyse_units(units, prereg)
     m = report["confusion_matrix"]
     assert m["scored_over"] == "the executed set"
     assert m["executed_denominator"] == 8
@@ -395,7 +446,7 @@ def test_the_confusion_matrix_is_scored_over_the_executed_set(prereg):
 
 def test_the_secondary_endpoints_are_descriptive_only(prereg):
     units = build_units(prereg, shuffled_successes=8)
-    report = analyse(units, prereg)
+    report = analyse_units(units, prereg)
     assert report["secondary_endpoints"]
     for s in report["secondary_endpoints"]:
         assert s["treatment"].startswith("descriptive only")
@@ -404,7 +455,7 @@ def test_the_secondary_endpoints_are_descriptive_only(prereg):
 
 def test_the_limitations_and_constraints_travel_with_the_result(prereg):
     units = build_units(prereg, shuffled_successes=8)
-    report = analyse(units, prereg)
+    report = analyse_units(units, prereg)
     assert report["limitations"] == prereg["known_limitations"]
     assert report["constraints"] == prereg["constraints"]
 
@@ -413,7 +464,7 @@ def test_the_analysis_refuses_a_mismatched_arm_family(prereg):
     units = build_units(prereg, shuffled_successes=8)
     units = [u for u in units if u["arm"] != "blanked"]
     with pytest.raises(AnalysisError) as exc:
-        analyse(units, prereg)
+        analyse_units(units, prereg)
     assert "not the preregistered arms" in str(exc.value)
 
 
@@ -421,8 +472,8 @@ def test_the_analysis_refuses_a_seed_manifest_that_disagrees(prereg,
                                                               seed_manifest):
     units = build_units(prereg, shuffled_successes=8)
     with pytest.raises(AnalysisError) as exc:
-        analyse(units, prereg, seed_manifest={"units": []})
-    assert "disagree" in str(exc.value)
+        analyse_units(units, prereg, seed_manifest={"units": []})
+    assert "lists no units" in str(exc.value)
 
 
 def test_the_analysis_refuses_to_pool_units_from_different_plans(prereg):
@@ -430,7 +481,7 @@ def test_the_analysis_refuses_to_pool_units_from_different_plans(prereg):
     units[0]["plan_sha256"] = "a" * 64
     units[1]["plan_sha256"] = "b" * 64
     with pytest.raises(AnalysisError) as exc:
-        analyse(units, prereg)
+        analyse_units(units, prereg)
     assert "more than one plan" in str(exc.value)
 
 
@@ -439,7 +490,7 @@ def test_the_analysis_refuses_without_a_frozen_primary_arm(prereg):
     stripped = json.loads(json.dumps(prereg))
     stripped["decision_rule"].pop("primary_arm")
     with pytest.raises(AnalysisError) as exc:
-        analyse(units, stripped)
+        analyse_units(units, stripped)
     assert "primary arm" in str(exc.value)
 
 
@@ -448,7 +499,7 @@ def test_the_analysis_refuses_without_a_frozen_branch_mapping(prereg):
     stripped = json.loads(json.dumps(prereg))
     stripped["decision_rule"].pop("branches")
     with pytest.raises(AnalysisError) as exc:
-        analyse(units, stripped)
+        analyse_units(units, stripped)
     assert "mapping must be frozen" in str(exc.value)
 
 
@@ -493,7 +544,26 @@ def test_the_analysis_consumes_the_REAL_executor_records(prereg):
                               else None}
         a["integrity"] = result.integrity
         units.append(a)
-    report = analyse(units, prereg)
+    # The VERIFICATION run is not the protocol's allocation: its seed is
+    # outside the band. The analysis must therefore be given the
+    # allocation THIS run corresponds to -- which is exactly the point
+    # of the check: the analysis reads the plan it is given, and the
+    # protocol's own allocation is refused over a foreign run.
+    verification = {"units": [
+        {"replicate": 0, "arm": u["arm"], "seed_base": VERIFY_SEED,
+         "encoded_cell": u["manifest_unit"]["encoded_cell"],
+         "donor_cell": u["manifest_unit"]["donor_cell"],
+         "expected_class": u["expected_class"]}
+        for u in units] + [
+        {"replicate": r_["replicate"], "arm": arm,
+         "seed_base": 10_500_000 + i * 10000,
+         "encoded_cell": r_["encoded_cell"],
+         "donor_cell": r_["donor_cell"],
+         "expected_class": _canonical_class(arm, r_["replicate"])}
+        for i, r_ in enumerate(_PREREG["design"]["replicates"])
+        for arm in ARMS
+        if not (r_["replicate"] == 0)]}
+    report = analyse(units, prereg, seed_manifest=verification)
     assert report["population"]["n_records"] == 4
     assert report["per_arm"]["shuffled"]["end_to_end"]["denominator"] == 8
     assert report["per_arm"]["no-als"]["capability_level"]["denominator"] == 0
@@ -515,7 +585,7 @@ def prereg_plan(prereg: dict):
 def test_the_inconclusive_branch_resolves_the_p_value(prereg):
     """The inconclusive wording must carry the p-value, fully resolved."""
     units = build_units(prereg, shuffled_successes=4)
-    report = analyse(units, prereg)
+    report = analyse_units(units, prereg)
     may_say = report["conclusion"]["may_say"]
     assert "exact one-sided p = " in may_say
     assert "exact one-sided p)" not in may_say
@@ -531,7 +601,7 @@ def test_no_unresolved_placeholder_reaches_a_conclusion(prereg):
     stripped["conclusions"]["positive"]["may_say"] = (
         "the count was 8/8 (exact one-sided p).")
     with pytest.raises(AnalysisError) as exc:
-        analyse(units, stripped)
+        analyse_units(units, stripped)
     assert "unresolved placeholder" in str(exc.value)
 
 
@@ -540,7 +610,7 @@ def test_the_analysis_refuses_a_missing_decision_view(prereg):
     stripped = json.loads(json.dumps(prereg))
     stripped["decision_rule"].pop("decision_view")
     with pytest.raises(AnalysisError) as exc:
-        analyse(units, stripped)
+        analyse_units(units, stripped)
     assert "decision view" in str(exc.value)
 
 
@@ -549,13 +619,13 @@ def test_the_analysis_refuses_a_missing_or_unrecorded_control_arm(prereg):
     stripped = json.loads(json.dumps(prereg))
     stripped["decision_rule"].pop("control_arm")
     with pytest.raises(AnalysisError) as exc:
-        analyse(units, stripped)
+        analyse_units(units, stripped)
     assert "control arm" in str(exc.value)
     assert "must be frozen" in str(exc.value)
     other = json.loads(json.dumps(prereg))
     other["decision_rule"]["control_arm"] = "not_an_arm"
     with pytest.raises(AnalysisError):
-        analyse(units, other)
+        analyse_units(units, other)
 
 
 def test_a_duplicate_replicate_is_refused(prereg):
@@ -564,7 +634,7 @@ def test_a_duplicate_replicate_is_refused(prereg):
     duplicate = dict(units[0])
     units.append(duplicate)
     with pytest.raises(AnalysisError) as exc:
-        analyse(units, prereg)
+        analyse_units(units, prereg)
     assert "more than once" in str(exc.value)
 
 
@@ -572,7 +642,7 @@ def test_a_unit_with_no_check_outcomes_is_not_verified(prereg):
     units = build_units(prereg, shuffled_successes=8)
     units[0] = dict(units[0])
     units[0].pop("integrity")
-    report = analyse(units, prereg)
+    report = analyse_units(units, prereg)
     assert report["population"]["n_invalidated"] == 1
     invalid = [u for u in report["invalid_units"] if u["arm"] == units[0]["arm"]]
     assert invalid
@@ -588,7 +658,7 @@ def test_a_check_that_did_not_run_leaves_the_unit_unverified(prereg):
         if u["arm"] == "shuffled" and u["manifest_unit"]["replicate"] == 0:
             u["integrity"]["checks"][3] = {"check": u["integrity"]["checks"][3]["check"],
                                            "passed": False}
-    report = analyse(units, prereg)
+    report = analyse_units(units, prereg)
     assert report["population"]["n_invalidated"] == 1
     invalid = [u for u in report["invalid_units"] if u["arm"] == "shuffled"]
     assert invalid
@@ -600,7 +670,7 @@ def test_a_unit_missing_one_of_the_protocols_checks_is_unverified(prereg):
     for u in units:
         if u["arm"] == "shuffled" and u["manifest_unit"]["replicate"] == 0:
             u["integrity"]["checks"] = u["integrity"]["checks"][:-1]
-    report = analyse(units, prereg)
+    report = analyse_units(units, prereg)
     assert report["population"]["n_invalidated"] == 1
 
 
@@ -612,7 +682,7 @@ def test_a_derivation_that_contradicts_its_verdict_leaves_the_unit_unverified(
             for d in u["verdict_derivations"]:
                 if d["verdict"] == PRIMARY_ENDPOINT_VERDICT:
                     d["observed"] = [9, 9]
-    report = analyse(units, prereg)
+    report = analyse_units(units, prereg)
     assert report["population"]["n_invalidated"] == 1
     invalid = [u for u in report["invalid_units"] if u["arm"] == "shuffled"]
     assert invalid and invalid[0]["derivation_conflict"]
@@ -623,7 +693,7 @@ def test_the_analysis_refuses_a_disagreeing_chance_rate(prereg):
     other = json.loads(json.dumps(prereg))
     other["decision_rule"]["chance_rate"] = 1.0 / 13.0
     with pytest.raises(AnalysisError) as exc:
-        analyse(units, other)
+        analyse_units(units, other)
     assert "chance rate" in str(exc.value)
 
 
@@ -634,7 +704,7 @@ def test_an_empty_denominator_is_not_evaluable_not_a_verdict(prereg):
             u["integrity"]["checks"][3] = {
                 "check": u["integrity"]["checks"][3]["check"],
                 "status": "FAIL", "passed": False}
-    report = analyse(units, prereg)
+    report = analyse_units(units, prereg)
     cap = report["decision_view_capability_level"]
     assert cap["not_evaluable"] is True
     assert cap["branch"] is None
@@ -667,7 +737,7 @@ def test_a_record_set_that_is_not_the_allocation_is_refused(prereg,
     forged[0]["manifest_unit"] = dict(forged[0]["manifest_unit"])
     forged[0]["manifest_unit"]["replicate"] = 99
     with pytest.raises(AnalysisError) as exc:
-        analyse(forged, prereg, seed_manifest=seed_manifest)
+        analyse_units(forged, prereg, seed_manifest=seed_manifest)
     assert "not one the seed manifest allocated" in str(exc.value)
 
 
@@ -676,7 +746,7 @@ def test_a_tampered_seed_base_is_refused(prereg, seed_manifest):
     forged = json.loads(json.dumps(units))
     forged[0]["manifest_unit"]["seed_base"] = 999
     with pytest.raises(AnalysisError) as exc:
-        analyse(forged, prereg, seed_manifest=seed_manifest)
+        analyse_units(forged, prereg, seed_manifest=seed_manifest)
     assert "seed_base" in str(exc.value)
 
 
@@ -685,7 +755,7 @@ def test_a_tampered_expected_class_is_refused(prereg, seed_manifest):
     forged = json.loads(json.dumps(units))
     forged[0]["expected_class"] = [9, 9]
     with pytest.raises(AnalysisError) as exc:
-        analyse(forged, prereg, seed_manifest=seed_manifest)
+        analyse_units(forged, prereg, seed_manifest=seed_manifest)
     assert "expected_class" in str(exc.value)
 
 
@@ -695,7 +765,7 @@ def test_a_check_entry_with_no_outcome_is_unverified(prereg):
     for u in units:
         if u["arm"] == "shuffled" and u["manifest_unit"]["replicate"] == 0:
             u["integrity"]["checks"][2] = {"check": "I3_arm_state_distinct"}
-    report = analyse(units, prereg)
+    report = analyse_units(units, prereg)
     assert report["population"]["n_invalidated"] == 1
 
 
@@ -705,7 +775,7 @@ def test_a_check_whose_status_contradicts_its_flag_is_unverified(prereg):
         if u["arm"] == "shuffled" and u["manifest_unit"]["replicate"] == 0:
             u["integrity"]["checks"][2] = {"check": "I3_arm_state_distinct",
                                            "status": "PASS"}
-    report = analyse(units, prereg)
+    report = analyse_units(units, prereg)
     assert report["population"]["n_invalidated"] == 1
 
 
@@ -715,7 +785,7 @@ def test_a_criterion_recorded_twice_is_refused(prereg):
     units[0]["verdicts"].append({"name": "readback_follows_content",
                                   "status": "NOT_DEMONSTRATED"})
     with pytest.raises(AnalysisError) as exc:
-        analyse(units, prereg)
+        analyse_units(units, prereg)
     assert "more than once" in str(exc.value)
 
 
@@ -725,8 +795,9 @@ def test_units_without_a_plan_hash_are_refused(prereg):
     for u in units:
         u.pop("plan_sha256", None)
     with pytest.raises(AnalysisError) as exc:
-        analyse(units, prereg)
-    assert "plan hash" in str(exc.value)
+        analyse_units(units, prereg)
+    # the SPECIFIC refusal: the plan-binding refusal must not satisfy it
+    assert "record no plan hash" in str(exc.value)
 
 
 def test_an_unchecked_derivation_rule_is_unverified(prereg):
@@ -739,7 +810,7 @@ def test_an_unchecked_derivation_rule_is_unverified(prereg):
             if d["verdict"] == PRIMARY_ENDPOINT_VERDICT:
                 d["rule"] = "greater_than_zero"
                 d["expected"] = "> 0"
-    report = analyse(units, prereg)
+    report = analyse_units(units, prereg)
     assert report["population"]["n_invalidated"] == 8
 
 
@@ -752,7 +823,7 @@ def test_a_derivation_that_reports_another_observation_leaves_the_unit_unverifie
             for d in u["verdict_derivations"]:
                 if d["verdict"] == PRIMARY_ENDPOINT_VERDICT:
                     d["observed"] = [7, 7]
-    report = analyse(units, prereg)
+    report = analyse_units(units, prereg)
     assert report["population"]["n_invalidated"] == 1
     invalid = [u for u in report["invalid_units"] if u["arm"] == "shuffled"]
     assert invalid and "does not derive this record" in \
@@ -764,7 +835,7 @@ def test_an_empty_conclusion_is_refused(prereg):
     stripped = json.loads(json.dumps(prereg))
     stripped["conclusions"]["positive"]["may_say"] = "   "
     with pytest.raises(AnalysisError) as exc:
-        analyse(units, stripped)
+        analyse_units(units, stripped)
     assert "no wording" in str(exc.value)
 
 
@@ -773,10 +844,122 @@ def test_a_placeholder_in_must_say_with_it_is_refused(prereg):
     units = build_units(prereg, shuffled_successes=8)
     stripped = json.loads(json.dumps(prereg))
     stripped["conclusions"]["negative"]["must_say_with_it"] = "see k/8 replicates"
-    report = analyse(units, stripped)
+    report = analyse_units(units, stripped)
     # the negative branch is not selected for an 8/8 success, so the
     # wording must be checked where it IS emitted
     assert report["conclusion"]["may_say"]
+
+
+# ------------------------------- the failed reviewer's probes, re-pinned
+def test_a_nameless_failing_check_still_invalidates_the_unit(prereg):
+    """A failing check with no NAME is still a failing check."""
+    units = build_units(prereg, shuffled_successes=8)
+    for u in units:
+        if u["arm"] == "shuffled" and u["manifest_unit"]["replicate"] == 0:
+            u["integrity"]["checks"].append({"status": "FAIL", "passed": False})
+    report = analyse_units(units, prereg)
+    assert report["population"]["n_invalidated"] == 1
+
+
+def test_a_duplicated_non_primary_criterion_is_refused(prereg):
+    """Every criterion must be unambiguous, not only the primary one."""
+    units = build_units(prereg, shuffled_successes=8)
+    units[0]["verdicts"].append({"name": "manipulation_applied",
+                                  "status": "NOT_DEMONSTRATED"})
+    with pytest.raises(AnalysisError) as exc:
+        analyse_units(units, prereg)
+    # the SPECIFIC refusal: another refusal must not satisfy this test
+    assert "more than once" in str(exc.value)
+    assert "ambiguous" in str(exc.value)
+
+
+def test_the_analysis_refuses_without_the_seed_manifest(prereg):
+    """The allocation is what tells the protocol's units from a forgery."""
+    units = build_units(prereg, shuffled_successes=8)
+    with pytest.raises(AnalysisError) as exc:
+        analyse(units, prereg)          # NO manifest: the refusal
+    assert "requires the seed manifest" in str(exc.value)
+
+
+def test_units_run_under_another_plan_are_refused(prereg):
+    """The one plan must be the PREREGISTERED plan."""
+    units = build_units(prereg, shuffled_successes=8)
+    for u in units:
+        u["plan_sha256"] = "c" * 64
+    with pytest.raises(AnalysisError) as exc:
+        analyse_units(units, prereg)
+    # the SPECIFIC refusal
+    assert "the preregistration's plan hashes to" in str(exc.value)
+
+
+def test_units_run_under_more_than_one_plan_are_refused(prereg):
+    """Units from two different plans are never pooled."""
+    units = build_units(prereg, shuffled_successes=8)
+    units[0]["plan_sha256"] = "a" * 64
+    units[1]["plan_sha256"] = "b" * 64
+    with pytest.raises(AnalysisError) as exc:
+        analyse_units(units, prereg)
+    # the SPECIFIC refusal: the plan-binding check must not satisfy it
+    assert "more than one plan" in str(exc.value)
+
+
+def test_a_tampered_record_seed_base_is_refused(prereg):
+    """The record's OWN seed base must be the allocated one."""
+    units = build_units(prereg, shuffled_successes=8)
+    units[0]["seed_base"] = 999
+    with pytest.raises(AnalysisError) as exc:
+        analyse_units(units, prereg)
+    assert "seed_base" in str(exc.value)
+
+
+def test_a_failed_set_level_distinctness_refuses_the_analysis(prereg):
+    """The set-level verdict is the one a unit cannot decide."""
+    units = build_units(prereg, shuffled_successes=8)
+    for u in units:
+        u["set_integrity"] = {
+            "checks": [{"check": "I3_arm_state_distinct", "status": "FAIL",
+                        "passed": False,
+                        "detail": "arm 'shuffled' shares the reference arm's "
+                                  "state hash"}],
+            "all_passed": False,
+            "arm_state_distinct": {"check": "I3_arm_state_distinct",
+                                   "status": "FAIL", "passed": False,
+                                   "detail": "arm 'shuffled' shares the "
+                                             "reference arm's state hash"},
+        }
+    with pytest.raises(AnalysisError) as exc:
+        analyse_units(units, prereg)
+    assert "not distinct" in str(exc.value)
+
+
+def test_a_placeholder_spelled_with_spaces_is_refused(prereg):
+    """A guard that recognises one spelling is defeated by another."""
+    units = build_units(prereg, shuffled_successes=8)
+    stripped = json.loads(json.dumps(prereg))
+    stripped["conclusions"]["positive"]["must_say_with_it"] = "see k / 8 replicates"
+    with pytest.raises(AnalysisError) as exc:
+        analyse_units(units, stripped)
+    assert "unresolved placeholder" in str(exc.value)
+
+
+def test_a_placeholder_in_may_not_say_is_refused(prereg):
+    units = build_units(prereg, shuffled_successes=8)
+    stripped = json.loads(json.dumps(prereg))
+    stripped["conclusions"]["positive"]["may_not_say"] = ["never say k/8 here"]
+    with pytest.raises(AnalysisError) as exc:
+        analyse_units(units, stripped)
+    assert "may_not_say" in str(exc.value)
+
+
+def test_a_forged_readback_trace_cannot_exercise_a_no_als_unit(prereg):
+    """A unit with no ALS cannot have consulted a read-back."""
+    units = build_units(prereg, shuffled_successes=8)
+    for u in units:
+        if u["arm"] == "no-als":
+            u["scope_guards"] = {"no_als_arm_had_no_als": True}
+            u["phase_test"]["readback_trace"] = [{"api": "read_back_state"}]
+    report = analyse_units(units, prereg)
+    assert report["per_arm"]["no-als"]["capability_level"]["denominator"] == 0
 
 
 def test_the_analysis_refuses_without_a_frozen_chance_rate(prereg):
@@ -784,7 +967,7 @@ def test_the_analysis_refuses_without_a_frozen_chance_rate(prereg):
     stripped = json.loads(json.dumps(prereg))
     stripped["endpoints"]["primary"].pop("chance_rate")
     with pytest.raises(AnalysisError) as exc:
-        analyse(units, stripped)
+        analyse_units(units, stripped)
     assert "chance rate" in str(exc.value)
 
 
@@ -792,10 +975,10 @@ def test_the_frozen_thresholds_decide_the_branch(prereg):
     """The thresholds are the PROTOCOL's: change them and the verdict
     changes with them."""
     units = build_units(prereg, shuffled_successes=4)
-    assert analyse(units, prereg)["decision"]["branch"] == "inconclusive"
+    assert analyse_units(units, prereg)["decision"]["branch"] == "inconclusive"
     moved = json.loads(json.dumps(prereg))
     moved["decision_rule"]["demonstrated"]["count_at_least"] = 4
-    assert analyse(units, moved)["decision"]["branch"] == "demonstrated"
+    assert analyse_units(units, moved)["decision"]["branch"] == "demonstrated"
 
 
 def test_the_analysis_refuses_a_rule_that_leaves_a_gap(prereg):
@@ -804,14 +987,14 @@ def test_the_analysis_refuses_a_rule_that_leaves_a_gap(prereg):
     gapped["decision_rule"]["inconclusive"]["count_from"] = 6
     gapped["decision_rule"]["inconclusive"]["count_to"] = 5
     with pytest.raises(AnalysisError) as exc:
-        analyse(units, gapped)
+        analyse_units(units, gapped)
     assert "outside EVERY branch" in str(exc.value)
 
 
 def test_the_confusion_matrix_separates_the_executed_set_from_the_population(
         prereg):
     units = build_units(prereg, shuffled_successes=8, missing_shuffled=2)
-    report = analyse(units, prereg)
+    report = analyse_units(units, prereg)
     m = report["confusion_matrix"]
     assert m["executed_denominator"] == 6
     assert m["population_denominator"] == 8
@@ -832,7 +1015,7 @@ def test_the_analysis_runs_against_the_frozen_protocol_inputs(prereg,
                 u["donor_cell"] if arm == "shuffled" else None),
             required_checks=tuple(prereg.get("checks") or ()),
             seed_base=int(u["seed_base"])))
-    report = analyse(units, prereg, seed_manifest=seed_manifest)
+    report = analyse_units(units, prereg, seed_manifest=seed_manifest)
     assert report["population"]["n_units_total"] == 32
     assert report["population"]["n_records"] == 32
     assert report["decision"]["n"] == 8

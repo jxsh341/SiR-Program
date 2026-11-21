@@ -151,6 +151,19 @@ def main(argv: List[str] | None = None) -> int:
     for a in artefacts:
         a["units"] = unit_set
     report = run_integrity_checks(artefacts[0]) if artefacts else {"checks": []}
+    # The SET-level report travels with the units. The distinctness check
+    # (I3) is the one verdict a single unit CANNOT decide -- it needs the
+    # whole arm family -- so without the set-level report the analysis
+    # would never learn that the shuffled arm was a copy of the intact
+    # one, and would report a content-specificity result over it.
+    set_checks = {c.get("check"): c for c in (report.get("checks") or [])}
+    for a in artefacts:
+        a["set_integrity"] = {
+            "checks": [dict(c) for c in (report.get("checks") or [])],
+            "all_passed": report.get("all_passed"),
+            "arm_state_distinct": dict(set_checks.get(
+                "I3_arm_state_distinct") or {}),
+        }
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
     (args.out_dir / "units.json").write_text(
