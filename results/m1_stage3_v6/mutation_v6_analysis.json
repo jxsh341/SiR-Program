@@ -1,11 +1,11 @@
 {
   "check": "scripts/mutation_check_v6_analysis.py",
-  "script_sha256": "d682e88b01947ae9f9f67db6b8c6656aad5222e2382be6b6d5436fed6cd9abe5",
-  "module_sha256": "67e4171ca9c59eaff9b27cde68cb555c0ff650245d44aa55185ee2981a34e2af",
-  "tests_sha256": "5b6cdec0d7e9df28b32a2109a14da9c9df25262637270cc2fa5269ef18f95fdf",
-  "n_mutants": 55,
-  "n_killed": 55,
-  "n_controls_passed": 55,
+  "script_sha256": "23663fbbd45286a6418cb1a47bef7a1896bf0d619e6443320ff01f0be936e1da",
+  "module_sha256": "b5d9df4dee4cf9577ae2bfac27f0e6d4125cc95c30d3693f423624193c048841",
+  "tests_sha256": "cbe4939a67d287687b72f7bf838813221a5dc22c8c567a0a1f08006ab7b0710f",
+  "n_mutants": 57,
+  "n_killed": 57,
+  "n_controls_passed": 57,
   "all_killed": true,
   "mutants": [
     {
@@ -76,7 +76,7 @@
     },
     {
       "mutant": "an_unexercised_criterion_is_counted_is_accepted",
-      "test": "test_the_capability_level_view_excludes_an_unexercised_criterion",
+      "test": "test_a_verdict_without_a_readback_leaves_the_capability_denominator",
       "killed": true,
       "control_passed": true
     },
@@ -329,6 +329,18 @@
     {
       "mutant": "a_forged_readback_trace_exercises_a_no_als_unit",
       "test": "test_a_forged_readback_trace_cannot_exercise_a_no_als_unit",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "the_no_readback_arm_is_read_from_the_record_not_the_protocol",
+      "test": "test_a_forged_readback_trace_cannot_exercise_a_no_als_unit",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "the_blanked_arm_is_treated_as_having_no_readback",
+      "test": "test_the_blanked_arm_still_exercises_its_readback",
       "killed": true,
       "control_passed": true
     },

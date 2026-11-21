@@ -308,12 +308,40 @@ def test_both_views_are_reported_with_distinct_denominators(prereg):
 
 def test_the_capability_level_view_excludes_an_unexercised_criterion(prereg):
     units = build_units(prereg, shuffled_successes=8, no_als_exercised=False)
-    report = analyse_units(units, prereg)
+    report = analyse_units(prereg=prereg, units=units)
     no_als = report["per_arm"]["no-als"]["capability_level"]
     assert no_als["denominator"] == 0
     assert len(no_als["units_leaving_the_denominator"]) == 8
     no_als_e2e = report["per_arm"]["no-als"]["end_to_end"]
     assert no_als_e2e["denominator"] == 8
+
+
+def test_a_verdict_without_a_readback_leaves_the_capability_denominator(
+        prereg):
+    """"Exercised" means a read-back was CONSULTED, not that a verdict
+    exists -- and the rule must hold for an arm that HAS a read-back.
+
+    The no-ALS arm leaves the capability denominator for the protocol's
+    own reason (it has no read-back), so it cannot test the general
+    rule. The BLANKED arm has a read-back: it reads back nothing. Here
+    it records a verdict but NO consultation, so the criterion was never
+    exercised there and the unit must leave the denominator -- and the
+    end-to-end denominator must still be the population's.
+    """
+    units = build_units(prereg, shuffled_successes=8)
+    for u in units:
+        if u["arm"] == "blanked":
+            u["phase_test"]["readback_trace"] = []
+    report = analyse_units(units, prereg)
+    blanked = report["per_arm"]["blanked"]["capability_level"]
+    assert blanked["denominator"] == 0
+    assert len(blanked["units_leaving_the_denominator"]) == 8
+    assert all("not exercised" in x["reason"]
+               for x in blanked["units_leaving_the_denominator"])
+    # the end-to-end denominator is the POPULATION's: the unit is still
+    # there, and it is not a success
+    blanked_e2e = report["per_arm"]["blanked"]["end_to_end"]
+    assert blanked_e2e["denominator"] == 8
 
 
 def test_the_end_to_end_view_keeps_the_population_denominator(prereg):
@@ -952,14 +980,41 @@ def test_a_placeholder_in_may_not_say_is_refused(prereg):
 
 
 def test_a_forged_readback_trace_cannot_exercise_a_no_als_unit(prereg):
-    """A unit with no ALS cannot have consulted a read-back."""
+    """A unit with no ALS cannot have consulted a read-back.
+
+    The arm that has no read-back is the PREREGISTRATION's to say, not
+    the record's: so the record must not even be able to declare its
+    own scope guards to make a forged trace acceptable. The record here
+    carries NO scope guard at all -- only the forged trace.
+    """
     units = build_units(prereg, shuffled_successes=8)
     for u in units:
         if u["arm"] == "no-als":
-            u["scope_guards"] = {"no_als_arm_had_no_als": True}
+            u.pop("scope_guards", None)
             u["phase_test"]["readback_trace"] = [{"api": "read_back_state"}]
     report = analyse_units(units, prereg)
     assert report["per_arm"]["no-als"]["capability_level"]["denominator"] == 0
+    # and the unit is INVALID, not merely unexercised: a forged trace
+    # is a forgery, and the report must say so
+    invalid = [x for x in report["invalid_units"] if x["arm"] == "no-als"]
+    assert len(invalid) == 8
+    assert "no read-back" in (invalid[0]["derivation_conflict"] or "")
+
+
+def test_the_blanked_arm_still_exercises_its_readback(prereg):
+    """'no content' is not 'no read-back'.
+
+    The blanked arm HAS a read-back and it reads back nothing. If the
+    arm detection confuses the two, the blanked arm leaves the
+    capability-level denominator -- and the capability-level view would
+    silently lose an arm.
+    """
+    units = build_units(prereg, shuffled_successes=8)
+    report = analyse_units(units, prereg)
+    cap = report["per_arm"]["blanked"]["capability_level"]
+    assert cap["denominator"] == 8
+    assert not [x for x in cap["units_leaving_the_denominator"]
+                if "not exercised" in x["reason"]]
 
 
 def test_the_analysis_refuses_without_a_frozen_chance_rate(prereg):

@@ -287,8 +287,29 @@ def _pending_checks(unit: Mapping[str, Any]) -> List[str]:
     return [p for p in pending if p]
 
 
+def _arms_without_a_readback(prereg: Mapping[str, Any]) -> list:
+    """The arms the PREREGISTRATION says have no read-back to consult.
+
+    The preregistration states each arm's expected read-back. An arm
+    whose expected read-back says there is none -- "no read-back; the
+    world answer" -- has nothing to consult, so a record claiming it
+    consulted one is not the execution's own record.
+    """
+    arms = []
+    for a in prereg.get("arms") or []:
+        expected = str(a.get("expected_readback") or "").lower()
+        # "no content" is NOT "no read-back": the blanked arm HAS a
+        # read-back and it reads back nothing. Only an arm whose
+        # expected read-back says there is no read-BACK has nothing to
+        # consult. The distinction is the protocol's, and it is exact.
+        if "no read-back" in expected or "no readback" in expected:
+            arms.append(a.get("arm"))
+    return [a for a in arms if a]
+
+
 def _unit_row(unit: Mapping[str, Any],
-              required_checks: Sequence[str] = ()) -> Dict[str, Any]:
+              required_checks: Sequence[str] = (),
+              no_readback_arms: Sequence[str] = ()) -> Dict[str, Any]:
     """One unit, in the shape the analysis reasons about.
 
     Refuses a unit that does not carry the canonical expected class, or
@@ -327,16 +348,28 @@ def _unit_row(unit: Mapping[str, Any],
     # consulted a read-back, so a trace in such a unit is a forged one,
     # and a forged trace would otherwise pull the unit into the
     # capability-level denominator.
+    # "Exercised" means the READ-BACK WAS CONSULTED -- ONE rule, and the
+    # signal is the executor's own record of the consultation.
     trace = (unit.get("phase_test") or {}).get("readback_trace")
     exercised = bool(trace)
-    guards = unit.get("scope_guards") or {}
-    if guards.get("no_als_arm_had_no_als") and exercised:
-        exercised = False
+    # Whether this arm HAS a read-back is a fact of the PROTOCOL: the
+    # preregistration says the no-ALS arm's expected read-back is "no
+    # read-back; the world answer". So the arm's own expectation, not
+    # the record's self-declared scope guard, decides it. A record that
+    # CLAIMS to have consulted a read-back in an arm the protocol says
+    # has none carries a FORGED trace. That is a record-integrity
+    # failure, not a second definition of "exercised": the conflict
+    # invalidates the unit, so it leaves the capability-level
+    # denominator AND counts as a failure in the end-to-end view. If
+    # instead the trace were accepted here, the unit would enter the
+    # capability denominator and count as a SUCCESS.
+    arm = unit.get("arm")
+    protocol_has_no_readback = arm in set(no_readback_arms)
+    if protocol_has_no_readback and exercised:
         conflict = (conflict or
-                    "the unit records that it ran with NO ALS, but it "
-                    "also records a read-back consultation: a unit with "
-                    "no ALS cannot have consulted one, so the record is "
-                    "not the execution's own")
+                    f"the protocol's arm {arm!r} has no read-back to "
+                    "consult, but the unit records a read-back "
+                    "consultation: the trace is not the execution's own")
     return {
         "arm": unit.get("arm"),
         "replicate": (unit.get("manifest_unit") or {}).get("replicate"),
@@ -748,7 +781,10 @@ def analyse(units: Sequence[Mapping[str, Any]],
                 "to report over a verdict it cannot read")
 
     required_checks = list(prereg.get("checks") or [])
-    rows = [_unit_row(u, required_checks) for u in units]
+    # The arms the PROTOCOL says have no read-back, read from the frozen
+    # preregistration -- the rule is the protocol's, not the record's.
+    no_readback_arms = _arms_without_a_readback(prereg)
+    rows = [_unit_row(u, required_checks, no_readback_arms) for u in units]
     # A unit set may be INCOMPLETE -- a missing replicate lowers the rate
     # rather than vanishing from it -- but it may not DUPLICATE one: a
     # repeated replicate would count one cell twice and could turn a

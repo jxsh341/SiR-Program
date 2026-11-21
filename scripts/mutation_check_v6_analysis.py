@@ -114,7 +114,7 @@ MUTANTS: List[Tuple[str, str, str, str]] = [
         "an_unexercised_criterion_is_counted_is_accepted",
         '    exercised = bool(trace)',
         '    exercised = status is not None',
-        "test_the_capability_level_view_excludes_an_unexercised_criterion",
+        "test_a_verdict_without_a_readback_leaves_the_capability_denominator",
     ),
     (
         "only_one_view_is_reported_is_accepted",
@@ -374,9 +374,21 @@ MUTANTS: List[Tuple[str, str, str, str]] = [
     ),
     (
         "a_forged_readback_trace_exercises_a_no_als_unit",
-        '    if guards.get("no_als_arm_had_no_als") and exercised:',
+        '    if protocol_has_no_readback and exercised:',
         '    if False:',
         "test_a_forged_readback_trace_cannot_exercise_a_no_als_unit",
+    ),
+    (
+        "the_no_readback_arm_is_read_from_the_record_not_the_protocol",
+        '        if "no read-back" in expected or "no readback" in expected:',
+        '        if False:',
+        "test_a_forged_readback_trace_cannot_exercise_a_no_als_unit",
+    ),
+    (
+        "the_blanked_arm_is_treated_as_having_no_readback",
+        '        if "no read-back" in expected or "no readback" in expected:',
+        '        if "no " in expected:',
+        "test_the_blanked_arm_still_exercises_its_readback",
     ),
     (
         "an_empty_conclusion_is_accepted",
