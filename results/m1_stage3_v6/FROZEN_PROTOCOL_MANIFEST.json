@@ -1,0 +1,142 @@
+{
+ "protocol_id": "M1-STAGE3-V6",
+ "protocol_version": "6.0.0",
+ "created": "2026-11-21T14:51:25.636753",
+ "execution_authorized": false,
+ "authorization_note": "This package carries execution_authorized=false. Execution requires a SEPARATE external authorization record bound to the frozen hashes. NEVER flip this flag to true -- the external record alone carries execution authority.",
+ "gates_status": "ALL_V6_GATES_PASS",
+ "gates": {
+  "mandatory": true,
+  "count": 8,
+  "ids": [
+   "V6-G1",
+   "V6-G2",
+   "V6-G3",
+   "V6-G4",
+   "V6-G5",
+   "V6-G6",
+   "V6-G7",
+   "V6-G8"
+  ],
+  "result": "the gate suite's own results, in the validation report",
+  "note": "The gate suite establishes that the package satisfies its declared structural and procedural requirements. It does NOT establish that the hypotheses are true, nor that the experiment will produce interpretable results."
+ },
+ "preconditions": [
+  {
+   "name": "v6_gates_all_pass",
+   "ok": true,
+   "detail": "the gate suite passes 8/8, and its own results are uniform"
+  },
+  {
+   "name": "preregistration_unauthorized",
+   "ok": true,
+   "detail": "the preregistration carries execution_authorized=false"
+  },
+  {
+   "name": "preregistration_hash_bound",
+   "ok": true,
+   "detail": "the tracked document binds the preregistration (83f8d0c1be215460)"
+  },
+  {
+   "name": "v51_package_intact",
+   "ok": true,
+   "detail": "the v5.1 package is intact (94 pins verify)"
+  },
+  {
+   "name": "no_v6_execution",
+   "ok": true,
+   "detail": "no V6 execution has been run"
+  },
+  {
+   "name": "no_v6_authorization",
+   "ok": true,
+   "detail": "no V6 authorization record exists"
+  },
+  {
+   "name": "substrate_matches_preregistration",
+   "ok": true,
+   "detail": "the substrate's 4 files match the preregistration's declared hashes (HEAD 5a82c8f37f41)"
+  },
+  {
+   "name": "checkpoint_matches_its_hash",
+   "ok": true,
+   "detail": "the checkpoint matches its frozen hash (75942ba1f6805375)"
+  },
+  {
+   "name": "package_tracked_by_git",
+   "ok": true,
+   "detail": "all 36 pinned files are pinned by git or by a predecessor's freeze manifest"
+  },
+  {
+   "name": "package_matches_the_index",
+   "ok": true,
+   "detail": "all 36 pinned files match the content git has recorded"
+  }
+ ],
+ "n_pinned_files": 42,
+ "pinned_file_sha256": {
+  "docs/M1_STAGE3_V6_IMPLEMENTATION_STATUS.md": "d7639068ca6b4f1c9b42c6a975f9f2a36f492b49594f0745ea5973aea321b412",
+  "docs/M1_STAGE3_V6_PREREGISTRATION.md": "69f694e7d9c9300408ea5436a94849b75ba09237cbdcf04a03a4e9f1bab7b29b",
+  "docs/M1_STAGE3_V6_PROTOCOL_DESIGN.md": "ee5be973d9b5f2a8efd20920bc05a72ebbc9509d8b2c20c78a2ac1f1fe182c37",
+  "docs/M1_STAGE3_V6_PROTOCOL_REQUIREMENTS.md": "742cca57ef02e03df0c0fff4f4398fdcd26a5ee0158446aebfd0cf0e9f6113fe",
+  "docs/M1_STAGE3_V6_SCIENTIFIC_DECISION_BRIEF.md": "c8aa86031c1f8f35e8f14950061e079034eabe502502a72f00eb36a5cede930d",
+  "results/m1_stage3_v51/gates.json": "714e4a41648c56fa13f311732f378ad626e2970fb63252c2918f9f68916305b6",
+  "results/m1_stage3_v6/mutation_g2g3_gate_path.json": "61c339ae02ba1ab25674c2ce117183f849e139c3ed47424fbd0449bf9020b124",
+  "results/m1_stage3_v6/mutation_m1_contract.json": "a33f1044872cbb92f84abe8cd789b5ec943f39b30d2aefb3744b6318f823311d",
+  "results/m1_stage3_v6/mutation_v6_analysis.json": "352a79cf497e95673cf712b515046ecf5ba76f235c32fde72c6cb41999bd95f3",
+  "results/m1_stage3_v6/mutation_v6_contract.json": "dfcff687b69c9c08cb9a20b91cccf26ba98e8b0dc96298d20567d1ea4d99f75c",
+  "results/m1_stage3_v6/mutation_v6_gates.json": "ad6085a3356569d6d46ac368ed4509845e5d796bb77961b0daad3bbd0fd39a91",
+  "results/m1_stage3_v6/preregistration.json": "83f8d0c1be2154604051075841d51cc97c986422ddb3d4e5a49c64cb5d06b98e",
+  "results/m1_stage3_v6/seed_manifest.json": "8f6e65044e85a2b2fb7f0ba61cee79c5b4023ed6ef5e28072b1bf2c0942d7e4b",
+  "results/m1_stage3_v6/validation_report.json": "d264160176bbaaf86eef3837cf04a5c806d4fd1505ee97cb47f0207c8bdbc522",
+  "scripts/m1_repeatability.py": "d46fbabd1710b8c3e335d8709d5171e9c3f2dc5fb58b23c84701be07b7f6485a",
+  "scripts/mutation_check_g2g3_gate.py": "d44f78bc9396e079eed452583f1700112f48dbae612f6a6ceac6e4c348036abb",
+  "scripts/mutation_check_v6_analysis.py": "7293e5cc477524241dc78efc280f8b578fe553047443631c905a76f2229c1146",
+  "scripts/mutation_check_v6_contract.py": "65e45788e01b4f0ae9a2070c2779bfd418007d58f47b53d325d825e5244ae9d4",
+  "scripts/mutation_check_v6_gates.py": "aa1c28e355cffd3c7f3384b8d76a461b9a31d9be2b28e587179ea0f9c1cd7f2b",
+  "scripts/mutation_check_verifier_contract.py": "08394ef76a22cc9c693d2151052ff92d986d2f0588dd7c5077ed125d471f720a",
+  "scripts/stage3_freeze_v6.py": "bf940b9008252d834ed84e4d123800b17ed413b1dd531ac25dcacc727974b86f",
+  "scripts/v6_execute.py": "403b906e661a55282397a03c4dcd5239d293230c422e62fe8a10558ce635e91b",
+  "scripts/v6_executor.py": "1386933a66893408fefb835ef04410936903aa725640cc4c566719fdf1c61f87",
+  "src/m1/g2g3_gate.py": "615b6692e1823814948717ca6ac0b71c1ff0a4c7909686f9a5495cd75c639ddf",
+  "src/m1/location_mapping.py": "75e57ac59ad56bcd3f8eefccccd64f3339a38315f279234a94cddc4af9101d71",
+  "src/m1/m1_als_native.py": "31dbe7fbe1d630a06519df70d106206421f4d07def2cab054b209d9de7575b19",
+  "src/m1/m1_als_readback.py": "552e2ad364c93e0220f52ec14cd05f9550be73a1a796d6efdea1f45f0547f202",
+  "src/m1/m1_loop.py": "fc84c8297e6d6f2cf0467861ca8b884af097013edc2504b58f249f19a8e2019e",
+  "src/m1/real_als.py": "34a729b2ca378fb75a99aef55cda4926217c7f67c90b21d3b7a5cc7f3a0549a6",
+  "src/m1/real_icarus.py": "a312a4437054e2cfcd473880bab3d2d2cf87f657841e702b9ef2b93828142a93",
+  "src/m1/v51_als.py": "b7a4cd6780c6e3cedd09ef976a6809121344111a7b8386b8ea8a9a35e92a9904",
+  "src/m1/v51_coordinator.py": "55c7aec952baa4c2257358f8d8634a8ac6849bf4c572f8518758f577b84d4bde",
+  "src/m1/v51_parameters.py": "3622968077717d43ee94c6a5b0ab83206da5dba90244d40179bbea7da488c619",
+  "src/m1/v51_task.py": "39e283382119b12bdaacc38d82a5ff324de5a05de1b2fa1a116b0438e800476a",
+  "src/m1/v6_analysis.py": "e14a4901bfd1e229b091401254160f6f07299036ff0f44877661de86bab73196",
+  "src/m1/v6_contract.py": "3dca8f493673aaaa13d025512897b14142104da2bbaab97f091dc967102f983e",
+  "src/m1/v6_gates.py": "c6be5d0b8b09bae2c5db0eb0c653cc4a222aa0705acc892b4c881b6b3a5489dd",
+  "src/m1/verifier_contract.py": "083f1d1365b57f2e2520e73dc5033405275c2ae944dac97f745fca9519102724",
+  "tests/test_m1_g2g3_gate.py": "fa9f8c9682cb8dae946b067c6446aad0e669b60635363b7653ccbd6436b17eb2",
+  "tests/test_m1_v6_analysis.py": "47433a02c4a7a33702768cd502a700d94ea45f8e37aaabe61a17836fa85f3770",
+  "tests/test_m1_v6_contract.py": "ac1455c41acc2e09aebea100770cd35181b7405078f5de23cd073e3eed26dfaf",
+  "tests/test_m1_v6_gates.py": "3f1474e5dfed6dbceb765939b2818303637fcbe30358e5b4878b1f1e338dd1e5"
+ },
+ "substrate_repository": {
+  "path": "C:\\Users\\user\\fly-cognition",
+  "commit": "5a82c8f37f4119c20365cad58fe0b1e37e805479",
+  "files_sha256": {
+   "fly/__init__.py": "65d8b9bae13b580341c4c278addc52e097bec2ab043eac223348e9f564f7f5a2",
+   "fly/api.py": "41d5154a03daa3fa026467af059699fc83df28fbce05714bbac6a7d1cba0281f",
+   "fly/plasticity.py": "191e7c10bfb250b9b3aafb3760f4a4c361c71e34ad2cb6320167747ab6662098",
+   "fly/training.py": "87ff7f82f7675dedd88f45a37a65db9c9627875dbbc1acd0a40881e12848eb95"
+  },
+  "declared_by": "results/m1_stage3_v6/preregistration.json"
+ },
+ "external_artefacts": {
+  "als_checkpoint": {
+   "path": "C:\\Users\\user\\Artificial Learning System\\artificial_cns\\results\\base\\seed_000\\checkpoint.pt",
+   "sha256": "75942ba1f6805375034ce956639eb4e8c0a7ac93941f2664eac898eb2ed1f483"
+  }
+ },
+ "preregistration_sha256": "83f8d0c1be2154604051075841d51cc97c986422ddb3d4e5a49c64cb5d06b98e",
+ "seed_manifest_sha256": "8f6e65044e85a2b2fb7f0ba61cee79c5b4023ed6ef5e28072b1bf2c0942d7e4b",
+ "validation_report_sha256": "d264160176bbaaf86eef3837cf04a5c806d4fd1505ee97cb47f0207c8bdbc522",
+ "git_commit": "fd3b7a5098786b76e7d2e2f24d28ee6a2089c992"
+}
