@@ -310,17 +310,23 @@ unchanged.
    is inside it. The correction pass also found and closed **F-C**.
 3. **What D7 now needs** is a **focused independent assessment of the new
    analysis implementation** — the mechanism that produces the verdict —
-   answering the owner's four questions. **That assessment has RETURNED:
-   two verdicts, both READY WITH CONDITIONS, with nine findings
-   (F-E … F-M), all of which are now closed and mutation-proven.** What
-   remains is a **re-assessment of those fixes** against the FIFTH
-   manifest — not a fresh assessment of the whole package, and not the
+   answering the owner's four questions. **That assessment has RETURNED
+   THREE TIMES.** The first returned two verdicts, both READY WITH
+   CONDITIONS, with nine findings (F-E … F-M). The second, adversarial,
+   returned **NOT READY** with two blocking MAJORs (F-N, F-O) and six
+   further findings. The third — the adversarial re-review of that
+   correction — **FAILED on output truncation** rather than on a finding,
+   but its probe script survived and had already found six more defects
+   (F-Z … F-AH), each reproduced against the current code before any
+   change was made. All are now corrected, pinned and mutation-proven.
+   What remains is a **fresh adversarial assessment against the SEVENTH
+   manifest** — not a fresh assessment of the whole package, and not the
    historical audits reopened. The scientific items in §4 remain open for
    scientific reasons, and V6's scope is unchanged.
    **The focused assessment already answered its first question by
    running the package: it found F-D** (a pending check counted as a
    failure), which is remediated and re-frozen. The manifest now under
-   review is the **sixth**, `4a361826…`.
+   review is the **seventh**, `9fd0df92…`.
 4. **The panel's transport problem is still unsolved for the ORIGINAL
    panel.** Seven child attempts were HTTP 429'd by the provider. The
    later assessments were dispatched successfully and did produce
