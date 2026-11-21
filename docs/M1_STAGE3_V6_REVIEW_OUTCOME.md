@@ -220,7 +220,7 @@ unpinned rules, and all three are corrected.
 **The freeze moved, visibly.** The fourth manifest was deleted (commit
 `c8af5de` is the correction; the deletion is its own commit) and the
 package re-frozen: the fifth manifest is
-`4a36182641667bfd5a54b11d9eaf92b0f39c78b56362e8fd7968aedeff0f3d0a`,
+`9fd0df923549b68b3276d5a543601534165802bd7dab81bf43f24c366ee40341`,
 42 pinned files, `execution_authorized: false`.
 
 
@@ -258,10 +258,44 @@ a criterion recorded twice — are now refused or unverified, re-run
 against the sixth manifest.
 
 **The sixth freeze.** The manifest is
-`4a36182641667bfd5a54b11d9eaf92b0f39c78b56362e8fd7968aedeff0f3d0a`:
+`9fd0df923549b68b3276d5a543601534165802bd7dab81bf43f24c366ee40341`:
 42 pinned files, `execution_authorized: false`, substrate and checkpoint
 unchanged, and the seed manifest **regenerated** so that the no-content
 arms carry `NO_CONTENT`.
+
+
+### F-Z … F-J — the adversarial re-review's findings — **ALL REMEDIATED**
+
+The adversarial re-review of the sixth manifest **FAILED on output
+truncation** rather than on a finding — but its probe script survived in
+the scratch directory, and it had already found six defects. All six were
+reproduced against the current code before any change was made. All six
+are now corrected, pinned and mutation-proven.
+
+| # | severity | the defect | the correction |
+|---|---|---|---|
+| F-Z | MAJOR | a **failing check with no NAME** vanished: the failed-check list dropped entries whose name was empty, so a nameless failure was discarded and the unit counted as verified | the name is how a failure is **reported**, not whether it happened; a nameless failure now invalidates its unit |
+| F-AA | MAJOR | a criterion recorded **TWICE** was refused only for the PRIMARY criterion, while the end-to-end view reads every criterion — so a duplicated non-primary criterion was resolved silently, and differently by each view | the ambiguity is refused for **every criterion, in one place**: two checks for one rule are two rules, and disabling either left the other standing — which is how a mutant survives |
+| F-AB | **MAJOR (blocking)** | the allocation check was **OPTIONAL**: `analyse()` without the seed manifest accepted a forged, self-scored record set and emitted the protocol's own words ("in 8/8 distinct codebook cells") over it | the manifest is the plan's allocation and is now **REQUIRED**; without it the analysis refuses rather than reports |
+| F-AC | MAJOR | the units' plan hash was not bound to the **preregistration's**: a record set run under some other plan — consistently, so the pooling check was satisfied — was analysed under the protocol's thresholds | the one plan must be the preregistered plan, or the analysis refuses |
+| F-AD | MAJOR | the record's **own** `seed_base` was not checked, only the copy in its `manifest_unit` | both places the record states it are checked, against the plan |
+| F-AE | **MAJOR (blocking)** | the **set-level distinctness verdict never reached the analysis**: the distinctness check is the one verdict a single unit cannot decide, and the analysis consumed only per-unit records — so the F10 failure (the shuffled arm being a copy of the intact one) would have been reported as a content-specificity result | the executor's set-level report **travels with the units**, and the analysis **refuses** when it says the arms are not distinct |
+| F-AF | MINOR | the placeholder guard recognised only **one spelling** of a placeholder (writing "k / 8" defeated it) | the guard compares with the whitespace removed, so the same placeholder is caught however it is spelled |
+| F-AG | MINOR | the guard scanned only `may_say`; a placeholder in `must_say_with_it` or `may_not_say` shipped unresolved | **every field that travels with the result** is scanned |
+| F-AH | MINOR | a forged read-back trace on a **no-ALS unit** pulled it into the capability-level denominator | the analysis cross-checks the trace against the executor's own record that the unit ran with NO ALS |
+
+**The evidence.** The V6 analysis mutation check now runs **55/55**
+mutants, each against a passing control (twelve new ones); the contract,
+gate, M1-contract and G2/G3 checks are unchanged at 22/22, 15/15, 10/10
+and 11/11. Every probe the failed reviewer left behind was re-run
+against the corrected code: all are now refused, or — for the nameless
+failure — lower the decision arm to 7/8, because the unit it is on leaves
+the claim.
+
+**The seventh freeze.** The manifest is
+`9fd0df923549b68b3276d5a543601534165802bd7dab81bf43f24c366ee40341`:
+42 pinned files, `execution_authorized: false`, substrate and checkpoint
+unchanged.
 
 ## 5. What D7 still requires
 
