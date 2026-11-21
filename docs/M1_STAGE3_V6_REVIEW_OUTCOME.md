@@ -369,6 +369,81 @@ M1-contract and G2/G3 checks are unchanged at 22/22, 15/15, 10/10 and
 11/11. The ninth manifest is
 `cd0226ad5cdc8ab1cdd0b6a217276e43214d9542f65ee30fa459ada6ac00e448`.
 
+### F-AM — the adversarial probes found two more defects, and both are remediated
+
+The probe script from the failed adversarial re-review survived (it failed on
+output truncation, not on a finding). Re-pointed at the current package and
+run against the corrected code, it found **two further defects**, neither of
+which any earlier reviewer had reached. Both were reproduced against the
+current code before any change was made.
+
+**F-AM-1 (MAJOR) — the analysis CONSULTED the set-level distinctness report
+instead of REQUIRING it.**
+
+The executor writes the set-level integrity report onto every unit, because
+the distinctness check is the one verdict a single unit cannot decide: it
+needs the whole arm family. The analysis refused when that report said
+`FAIL` — but it accepted a record set in which the report was **absent
+entirely**, or present and **empty**. A forger who simply left the field out
+therefore obtained a clean content-specificity verdict over an arm family
+whose distinctness was never established:
+
+```
+set_integrity ABSENT (forger omits it):      decision=('demonstrated', 8, 8)
+set_integrity present but EMPTY:             decision=('demonstrated', 8, 8)
+set_integrity present and FAILING:           REFUSED
+```
+
+**ABSENT IS NOT "ANY"** — the same rule that closed F-AJ for the seed base.
+The analysis now refuses a record set with no set-level report, and a report
+that names no distinctness verdict.
+
+**F-AM-2 (MAJOR) — the gate and the executor computed DIFFERENT hashes for
+the same plan.**
+
+`gate_v6_g2_plan_single_sourced` hashed the **raw** preregistration plan
+dict, while the executor stamped `V6Plan.plan_sha256` — the hash of the
+**normalised** `V6Plan` projection, which does not model `arm_order` or
+`window_hops_note`. Two answers for one plan:
+
+```
+gate V6-G2   : 26835f12af6647f1...   (raw preregistration dict)
+executor     : c265546f68e1df3b...   (normalised V6Plan projection)
+```
+
+The gate's "the plan is valid and single-sourced" claim was therefore about a
+hash **nothing else used**, and the `plan_hash_matches` check was skipped
+entirely on the real preregistration (which carries no `plan_sha256` field)
+while reporting `ok: true`. Had the field been present, the check would have
+compared the stored value against a hash computed **including that field** —
+a comparison that could never succeed. The gate now hashes the same
+projection the executor stamps: **ONE plan, ONE hash.**
+
+**The correction.** Both were fixed in `src/m1/v6_analysis.py` and
+`src/m1/v6_gates.py`, each pinned by a test that asserts **its own refusal's
+text**, and each proven by a mutant:
+
+| check | before | after |
+|---|---|---|
+| V6 analysis | 61/61 | **65/65** |
+| V6 gate suite | 15/15 | **17/17** |
+
+The five mutation reports now read **10/10, 11/11, 22/22, 17/17, 65/65**,
+each against a passing control.
+
+**The tenth freeze.** The ninth manifest (`cd0226ad…`) was deleted
+deliberately and visibly, and the package re-frozen: the tenth manifest is
+`09ab26f4b1077945814e35c37c27c15ef370bd3bcefeecdde9533c1b8eb27911`, 42
+pinned files, `execution_authorized: false`, all ten preconditions passed,
+and `V6 FREEZE_INTACT=True (42 pins, 0 mismatched)`. The ninth manifest stays
+on the record, and so does the seventh and eighth before it.
+
+**What this does not change.** D7 remains open and incomplete. No axis has an
+independent verdict. The probes are the reviewer's own instruments, and a
+probe that finds a defect is not a verdict — it is a defect that must be
+corrected, pinned, mutation-proven and re-frozen before the review can be
+asked again.
+
 ## 5. What D7 still requires
 
 1. **A completed independent panel** on all three axes, plus the

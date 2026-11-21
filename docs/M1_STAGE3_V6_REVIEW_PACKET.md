@@ -6,7 +6,7 @@ the hashes below — and answers the questions below. A successful review
 establishes readiness for the authorization decision; **it does not
 authorize execution**.
 
-**THE REVIEW IS NOW FOCUSED.** The package has been frozen four times;
+**THE REVIEW IS NOW FOCUSED.** The package has been frozen ten times;
 each earlier freeze was deleted after a finding. Three panel dispatches
 were transport-blocked and delivered no verdict — that record stands, and
 it is not retroactively converted into a passed review. What remains is a
@@ -38,16 +38,16 @@ and no such record exists.
 | | |
 |---|---|
 | manifest | `results/m1_stage3_v6/FROZEN_PROTOCOL_MANIFEST.json` |
-| manifest sha256 | `9fd0df923549b68b3276d5a543601534165802bd7dab81bf43f24c366ee40341` |
+| manifest sha256 | `09ab26f4b1077945814e35c37c27c15ef370bd3bcefeecdde9533c1b8eb27911` |
 | pinned files | 42, by content hash |
 | substrate | `fly-cognition` at `5a82c8f37f4119c20365cad58fe0b1e37e805479`, four files pinned by content |
 | ALS checkpoint | sha256 `75942ba1f6805375034ce956639eb4e8c0a7ac93941f2664eac898eb2ed1f483` |
 | preregistration sha256 | `83f8d0c1be2154604051075841d51cc97c986422ddb3d4e5a49c64cb5d06b98e` |
-| git commit | `c8af5de` (the code) — the frozen artefacts are committed on top |
+| git commit | `1d7671b` (the code) — the frozen artefacts are committed on top |
 | `execution_authorized` | **false** |
 
-**The package has been frozen FIVE times, and each of the first four was
-deleted deliberately and visibly.** All five manifests stay on the record:
+**The package has been frozen TEN times, and each of the first nine was
+deleted deliberately and visibly.** All ten manifests stay on the record:
 
 | freeze | manifest | why it was deleted |
 |---|---|---|
@@ -60,9 +60,10 @@ deleted deliberately and visibly.** All five manifests stay on the record:
 | 7th | `9fd0df923549b68b3276d5a543601534165802bd7dab81bf43f24c366ee40341` | the failed reviewer's probe left one finding I had reported as fixed and was not: the analysis decided which arms have a read-back from the **record's own scope guard**, so a forger could omit that field and keep a forged read-back trace on a no-ALS unit — and the forged unit stayed in the capability-level denominator, where it would have counted as a **success** (commit `f6949e1`) |
 | 8th | `c9f02539c9cf6ebae65ef1aead21b9b803788db93efd8ef474fbdeef6d2e7ab8` | the no-ALS capability denominator: which arms have a read-back was read from the **record's own scope guard**, so a forger could omit that field and keep a forged trace (commit `f6949e1`) |
 | 9th | `cd0226ad5cdc8ab1cdd0b6a217276e43214d9542f65ee30fa459ada6ac00e448` | the re-assessment of the sixth manifest returned **NOT READY**, and two of its findings survived here: a record set with **no seed bases** was accepted (absent is not "any"), and an **unimplemented derivation rule** was accepted for a verdict that was not DEMONSTRATED — which exposed that the non-primary criteria's derivations were never checked against their own verdicts at all. All four mutation scripts also gained the vacuous-kill guard (pytest's rc=5) (commit `015f979`) |
+| 10th | `09ab26f4b1077945814e35c37c27c15ef370bd3bcefeecdde9533c1b8eb27911` | the adversarial probes found two further defects: the analysis CONSULTED the set-level distinctness report instead of requiring it (a forger could omit the field entirely and obtain a content-specificity verdict over an arm family whose distinctness was never established), and the gate hashed the RAW preregistration plan while the executor stamped the NORMALISED V6Plan projection — two answers for one plan, so the gate's "single-sourced" claim was about a hash nothing else used (commit `1d7671b`) |
 
-The reviewer's job is the NINTH manifest. The first eight are part of
-the record, not discarded attempts: **a package that was frozen eight times,
+The reviewer's job is the TENTH manifest. The first nine are part of
+the record, not discarded attempts: **a package that was frozen nine times,
 each time found unable to complete its own declared procedure, and
 re-frozen, is evidence that the freeze discipline works.**
 

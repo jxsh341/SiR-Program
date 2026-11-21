@@ -1,6 +1,6 @@
 {
  "protocol_id": "M1-STAGE3-V6",
- "created": "2026-11-21T14:51:25.586682",
+ "created": "2026-11-21T23:10:25.601313",
  "status": "FROZEN -- AWAITING INDEPENDENT REVIEW AND EXECUTION AUTHORIZATION",
  "execution_authorized": false,
  "purpose": "The V6 validation report: what the preparation found, what the gate suite established, and where the authorization boundary lies.",
@@ -82,7 +82,7 @@
    {
     "name": "V6-G2",
     "passed": true,
-    "detail": "the plan is valid and single-sourced (sha 26835f12af6647f1)",
+    "detail": "the plan is valid and single-sourced (sha c265546f68e1df3b)",
     "evidence": {
      "checks": [
       {
@@ -113,11 +113,11 @@
       {
        "check": "plan_hash_matches",
        "ok": true,
-       "detail": "26835f12af6647f14af76698442814d8b8373c19908d8a0b658efedc49ee16ea"
+       "detail": "c265546f68e1df3b8d4b1f6d03dd42a3813d278df453e52b4da5666586d40990"
       }
      ]
     },
-    "state_sha256": "26835f12af6647f14af76698442814d8b8373c19908d8a0b658efedc49ee16ea"
+    "state_sha256": "c265546f68e1df3b8d4b1f6d03dd42a3813d278df453e52b4da5666586d40990"
    },
    {
     "name": "V6-G3",
@@ -303,8 +303,8 @@
   "m1_contract": "10/10 mutants killed, each against a passing control",
   "v6_contract": "22/22 mutants killed, each against a passing control",
   "g2g3_gate_path": "11/11 mutants killed, each against a passing control",
-  "v6_gate_suite": "15/15 mutants killed, each against a passing control",
-  "v6_analysis": "61/61 mutants killed, each against a passing control"
+  "v6_gate_suite": "17/17 mutants killed, each against a passing control",
+  "v6_analysis": "65/65 mutants killed, each against a passing control"
  },
  "integrity_verification_note": "These counts are READ from each mutation check's own deterministic report, and the freeze verifies that the report was produced by exactly the pinned script, module and test file, covers every mutant the script defines, and killed every one of them against a passing control. No count here is typed by hand: the first draft of this package typed them, and one of them went stale (finding F-A).",
  "authorization_boundary": "This package carries execution_authorized=false. Execution requires a SEPARATE external authorization record bound to these hashes. NEVER flip this flag to true -- the external record alone carries execution authority. The execution CLI refuses to run without that record.",
