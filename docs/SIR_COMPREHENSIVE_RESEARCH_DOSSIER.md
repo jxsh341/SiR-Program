@@ -3,7 +3,7 @@
 **Owner:** SiR / Hybrid Integration Programme
 **Scope:** the entire body of work in the Hybrid Integration codebase (`SIR program`), from the initial integration architecture through the V6 successor experimental programme.
 **Date of consolidation:** 2026-11-21
-**Repository state at consolidation:** git `43740c064880c5b68740936726ac9b49fdb802a9` ("The review packet and the outcome record, over the ninth manifest")
+**Repository state at consolidation:** git `cc323f4fb3cd524eff81bcc513f320faf9be03f0` ("The tenth V6 freeze, over the corrected package"). Consolidation began at `43740c064880c5b68740936726ac9b49fdb802a9` (ninth manifest); the two corrections and the re-freeze described in §16.3 and §16.5 happened during it.
 
 ---
 
@@ -595,7 +595,7 @@ V6 is the thirteenth document in its own lineage. The thirteen stages below are 
 | 8 | **V6 gate suite** | 8/8 gates pass, and the gate results are structurally uniform (`gate_result_uniform` PASS) |
 | 9 | **Replicate-unit correction** | the realisation that harness seeds did not create independent replicates, and the redefinition of the replicate unit as the codebook cell |
 | 10 | **Frozen protocol package** | `FROZEN_PROTOCOL_MANIFEST.json`, 42 pins, `execution_authorized: false` |
-| 11 | **Executable analysis implementation** | `src/m1/v6_analysis.py` — the mechanism that applies the frozen decision rule to the unit records; 61/61 mutants killed as frozen, 62/62 in the current working tree |
+| 11 | **Executable analysis implementation** | `src/m1/v6_analysis.py` — the mechanism that applies the frozen decision rule to the unit records; **65/65** mutants killed, each against a passing control |
 | 12 | **Mutation testing and its corrections** | F-A through F-AL, each reproduced against the code before any change was made |
 | 13 | **The independent-review attempt and its outcome** | **D7 remains OPEN and INCOMPLETE** — see §9.11 |
 
@@ -693,8 +693,8 @@ The analysis path is inside the frozen package, not a document beside it. `src/m
 | M1 verifier contract | `scripts/mutation_check_verifier_contract.py` | **10/10** | 10 |
 | G2/G3 successor gate path | `scripts/mutation_check_g2g3_gate.py` | **11/11** | 11 |
 | V6 contract (I1–I12) | `scripts/mutation_check_v6_contract.py` | **22/22** | 22 |
-| V6 gate suite | `scripts/mutation_check_v6_gates.py` | **15/15** | 15 |
-| V6 analysis | `scripts/mutation_check_v6_analysis.py` | **61/61** (frozen) · **62/62** (working tree) | 61 · 62 |
+| V6 gate suite | `scripts/mutation_check_v6_gates.py` | **17/17** | 17 |
+| V6 analysis | `scripts/mutation_check_v6_analysis.py` | **65/65** | 65 |
 
 Every mutant must be killed **against a passing control**, and the freeze verifies that each report was produced by exactly the pinned script, module and test file and covers every mutant the script defines.
 
@@ -926,7 +926,7 @@ This is also why V5.1's A6 result (Icarus alone 0/8) and the V4 byte-identical-t
 | **Content-hash manifests** | every pinned file's content hash is recorded; a byte-identical package is required | `FROZEN_PROTOCOL_MANIFEST.json` (42 pins) |
 | **Frozen packages** | the package is immutable and a freeze is never rewritten — the script verifies an existing manifest and refuses to rewrite it | `scripts/stage3_freeze_v6.py` |
 | **Independent verification** | read-only panels on executability, internal consistency, claim boundaries and adversarial boundary | `docs/M1_STAGE3_V6_REVIEW_PACKET.md`; outcome in `..._REVIEW_OUTCOME.md` (D7 incomplete) |
-| **Mutation testing** | every rule is proven by breaking it and observing the failure | 10/10, 11/11, 22/22, 15/15, 61/61 (frozen) / 62/62 (working tree) |
+| **Mutation testing** | every rule is proven by breaking it and observing the failure | 10/10, 11/11, 22/22, 17/17, 65/65 — each against a passing control |
 | **Passing controls** | a mutant counts as killed only against a control that passed | recorded in every mutation report (`n_controls_passed`) |
 | **Provenance** | every attempt records protocol, seed-manifest and runner hashes, seeds and adapter instance | 64/64 attempt-begins in the v2 audit |
 | **Seed isolation** | the V6 seed band (10,500,000) is disjoint from the Icarus protocol base, the G2/G3 VAL space and the entire M1 harness band space (7,000,000–10,000,000) | preregistration `seed_band` |
@@ -947,6 +947,33 @@ The programme's response has two parts, and both are now general rules:
 2. **The test must assert its own refusal's text.** When derivation checks were consolidated into one path per rule, three mutants **survived** because the general rule was masked by the primary's specific one, and three more survived because their tests asserted only that the unit was invalid, *not that the specific rule fired* — a different refusal satisfied the assertion, so the rule under test was untested. Each such test now asserts its own refusal's text. That is the difference between a test that *pins* a rule and a test that happens to pass.
 
 The same principle appears in the experimental record as F-A's remediation: the fix was **not a retype**. Each mutation check now writes a deterministic report (no timestamp) carrying its own counts and the hashes of the script, module and test file that produced it, and the freeze *reads* those reports and refuses to freeze unless each was produced by exactly the pinned files and killed every mutant against a passing control. There is no hand-typed count left to go stale — and indeed, the first draft of that validation report had a count that went stale, which is exactly how F-A arose.
+
+---
+
+### 12.6 The significance of F-AM-1 and F-AM-2
+
+Two further defects were found by adversarial probing of the V6 package after its ninth freeze. Both were **fail-open**: the system could report a successful validation without establishing a condition the experiment explicitly required. Neither was a crash, a wrong number or a cosmetic gap — each was a path by which the *validation machinery itself* would have overstated what had been established.
+
+**F-AM-1 — missing evidence was being treated as acceptable evidence.** The analysis rejected an explicit `FAIL` from the set-level distinctness report, but did not reject a report that was **absent or empty**. An eight-cell result could therefore receive a `demonstrated` verdict without any evidence that the experimental arms were actually distinct — the one property that makes the comparison meaningful. The principle the correction establishes is stated plainly because it generalises:
+
+> **A missing prerequisite is not a successful prerequisite.**
+
+This is the same lesson as **F-AJ** (an absent seed base is not "any seed base") and **F-C** (a test that passes is not thereby a test that detects). Three separate findings, one underlying error: treating the *absence of a negative signal* as the *presence of a positive one*.
+
+**F-AM-2 — the gate and the executor were not validating the same plan.** The gate hashed the raw preregistration plan dict; the executor stamped the hash of its normalised `V6Plan` projection. Two components each claimed to be bound to "the plan", and each was — to a *different* artefact. The gate's single-source verification was therefore not binding the plan used during execution, its `plan_hash_matches` check was skipped on the real preregistration while reporting `ok: true`, and had the field been present it would have compared the stored value against a hash computed *including* that field — a comparison that could never succeed. The correction makes the relationship between preregistration, gate and executor **testable rather than asserted**: both now hash the same canonical projection, and V6-G2 names the executor's own hash (`c265546f68e1df3b…`).
+
+**The recurring pattern.** Four findings across the programme separate things that are easy to conflate:
+
+| Finding | What it separated |
+|---|---|
+| **V5.1** | observed outcomes from justified causal claims |
+| **F-C** | a mutation *appearing* killed from a test *genuinely detecting* it |
+| **F-AM-1** | an explicit failure from missing evidence |
+| **F-AM-2** | two components *claiming* to share a plan from their actually using the same canonical plan |
+
+Taken together these are not four unrelated bugs. They are the progressive hardening of a single property: that the system's cognitive experiments are designed so that **their own evidence and validation mechanisms cannot casually overstate what happened**. That property is infrastructure for the eventual Level 2 prototype, and it is arguably more durable than any individual experimental result in this dossier — a result can be superseded, but a validation path that refuses to overstate itself keeps protecting every later result.
+
+**What mutation testing does and does not establish.** The mutation results are strong evidence that *specified implementation defects are detected*: each rule is reverted one at a time, the corresponding test must fail, and the same test must pass on the unmodified module first, so a scratch-environment failure cannot be mistaken for a catch. They are **not** evidence that V6's scientific hypotheses are correct. Only execution, against the preregistered decision rule, can speak to those — and V6 has not been executed.
 
 ---
 
@@ -1141,8 +1168,52 @@ Both were corrected, each pinned by a test asserting **its own refusal's text**,
 | The WP3 evidence register's row 14 ("v2 execution outcome — active, not inspected") | now resolved by `docs/M1_STAGE3_V2_EXECUTION_AUDIT.md`; the v2 outcome was a runner crash, not a scientific result |
 | The WP3 register's rows 4–5 record the Icarus probe at n = 1 and the n = 8 as unpromoted | both still stand; the n = 8 remains unexecuted and unrecoverable, and this dossier does not promote it |
 | The WP3 roadmap's "Stage 3 real-substrate qualification is pending" | superseded: V5.1 produced a scientific result with a narrowed scope; V6 is the successor, preregistered and frozen but unexecuted |
-| The assignment brief's "third freeze manifest `de7d6f14…`" and 20/20 / 22/22 mutation counts | superseded by the repository's current ninth manifest and the current 22/22 and 61/61 reports; see §16.3 |
-| The validation report's `integrity_verification` block reads 61/61 for the V6 analysis while the working tree's report reads 62/62 | a consequence of the §16.3 working-tree correction not yet being re-frozen; resolved by re-freezing before D8 |
+| The assignment brief's "third freeze manifest `de7d6f14…`" and 20/20 / 22/22 mutation counts | superseded by the repository's current **tenth** manifest `09ab26f4…` and the current 22/22 and 65/65 reports; see §16.3 |
+| The validation report's `integrity_verification` block read 61/61 for the V6 analysis while the working tree's report read 62/62 | resolved: the correction was verified, extended (F-AM-1, F-AM-2) and re-frozen; the frozen report now reads **65/65**. A later stale 62/62 background run was reconciled against git history rather than accepted — see §16.5 |
+
+---
+
+### 16.5 The tenth freeze: current position, preservation, and the outstanding assessment
+
+Everything in this section was re-verified by executing the checks, not by reading earlier prose. The distinguishing feature of this stage is that **no experimental execution is implied by any of it**.
+
+**The five mutation suites, named.** Each figure below is read from that check's own deterministic report, which the freeze verifies was produced by exactly the pinned script, module and test file:
+
+| Suite | Report | Killed | Controls |
+|---|---|---|---|
+| M1 verifier contract | `results/m1_stage3_v6/mutation_m1_contract.json` | **10/10** | 10 passed |
+| G2/G3 gate path | `results/m1_stage3_v6/mutation_g2g3_gate_path.json` | **11/11** | 11 passed |
+| V6 contract | `results/m1_stage3_v6/mutation_v6_contract.json` | **22/22** | 22 passed |
+| V6 gate suite | `results/m1_stage3_v6/mutation_v6_gates.json` | **17/17** | 17 passed |
+| V6 analysis | `results/m1_stage3_v6/mutation_v6_analysis.json` | **65/65** | 65 passed |
+
+All five report `all_killed: true`; no mutant in the V6 analysis report has `killed: false` and none has `control_passed: false`.
+
+**The stale 62/62 report, reconciled.** Two background invocations of the analysis mutation check, launched before the F-AM-1/F-AM-2 corrections, completed after the tenth freeze and reported **62/62**. Because that script writes to the *frozen* report path, this was treated as a potential corruption of a pinned artefact and investigated rather than waved through. The finding: the 62/62 run wrote its report **before** 22:45; the post-correction run overwrote it at **22:45:37** with 65/65; HEAD committed that file at **23:22:26**. Verified independently — the file on disk reads 65/65 with `all_killed: true`, `git status` on that path is clean, the disk file matches the committed blob after CRLF→LF normalisation (line endings are the only byte difference, and the freeze's normaliser handles them), and `freeze-check` still reports 0 mismatched. Diffing the mutation script between the ninth-manifest commit (`43740c0`) and HEAD adds exactly **four** mutants and removes none, which is what separates 62 from 65. **The authoritative figure is 65/65.**
+
+**Current V6 position.**
+
+| Component | Status | How it was verified |
+|---|---|---|
+| V6 scientific specification | Settled | preregistration and protocol design pinned in the manifest |
+| V6 implementation | Complete, with the F-AM-1/F-AM-2 corrections | commits `1d7671b` (code), `cc323f4` (freeze) |
+| V6 analysis | Implemented and mutation-tested | 65/65, each against a passing control |
+| V6 gate suite | **8/8** | `gate_results.n_gates=8`, `n_passed=8`, `all_ok=true`, uniform-result check `passed: true` |
+| Tenth freeze | Complete | manifest `09ab26f4b1077945814e35c37c27c15ef370bd3bcefeecdde9533c1b8eb27911` |
+| V6 manifest integrity | **42/42** | `V6 FREEZE_INTACT=True (42 pins, 0 mismatched; substrate 0 mismatched, commit ok; checkpoint ok)` |
+| V5.1 integrity | **94/94** | `V5 FREEZE_INTACT=True (94 pins, 0 mismatched)`; `gates_status: ALL_GATES_PASS` |
+| Safeguards | **PASS** | all safeguards intact across the three artefacts; **13 authorization records, none added** |
+| Experimental execution | **Not performed** | no `results/m1_stage3_v6/execution/` directory exists |
+| Execution authorization | **Not granted** | no V6 authorization record; `execution_authorized: false` in both manifests |
+
+**D7 remains open, and the engineering corrections do not close it.** The decision register records D7 — the V6 independent read-only review — as **"OPEN — CONDITIONAL PASS, re-assessment outstanding"**, and D8 — execution authorization — as **"OPEN — NOT GRANTED"**. A probe that finds a defect is not a verdict, and a corrected defect is not an assessment. What D7 requires is a fresh adversarial assessment *against the tenth manifest*, and that assessment has been commissioned on exactly that basis: re-derive both findings independently rather than trusting the fix tests, probe the same two families for the next defect (required-versus-consulted preconditions; any other pair of components that both name "the plan" but derive it differently), confirm each new test asserts its own refusal's text, and check the new mutants for the failure mode where a mutant cannot fail by construction. Its conditions are explicit: no V6 execution, no execution directory, no authorization record, no edits to the frozen package. Until it returns, D7's status is unchanged.
+
+**Preservation of the tenth package.** Because the drive holding the repository is effectively full, the package was preserved outside it rather than left only in the working tree:
+
+- `C:/Users/user/backups/sir-v6-tenth-09ab26f4/sir-v6-tenth-package.zip` — the 42 pinned files plus the manifest and the four narrative documents. **All 42 entries were re-read from inside the archive and verified against the manifest's own pins (42/42)**, accepting either the raw bytes or their CRLF-normalised form.
+- `C:/Users/user/backups/sir-v6-tenth-09ab26f4/sir-v6-tenth-cc323f4.bundle` — a git bundle carrying `refs/heads/master` at `cc323f4fb3cd524eff81bcc513f320faf9be03f0`. `git bundle verify` reports it okay; it **requires** the base commit `43740c064880c5b68740936726ac9b49fdb802a9`, so it is an increment on that base, not a standalone repository.
+
+**Nothing here authorizes execution.** The path to execution is unchanged and remains: complete D7 against the tenth manifest, then take D8 as a separate decision with an external authorization record bound to these hashes. The execution CLI refuses to run without that record, and `execution_authorized` stays `false`.
 
 ---
 
@@ -1190,8 +1261,8 @@ Every significant claim, classified and sourced. Class 1 experimentally demonstr
 | 36 | The G2/G3 corrected successor path is mutation-proven | 1 | C | 11/11 killed; 25 tests; the frozen v5.1 package unchanged | `results/m1_stage3_v6/mutation_g2g3_gate_path.json` |
 | 37 | The V6 contract enforces I1–I12 | 1 | C | 22/22 mutants killed against passing controls | `results/m1_stage3_v6/mutation_v6_contract.json` |
 | 38 | The V6 gate suite passes and its results are uniform | 1 | C | 8/8; `gate_result_uniform` PASS | `results/m1_stage3_v6/validation_report.json` |
-| 39 | The V6 analysis path implements the frozen decision rule | 1 | C | 61/61 mutants killed as frozen; 62/62 in the working tree after the §16.3 correction | `results/m1_stage3_v6/mutation_v6_analysis.json` |
-| 40 | The V6 package is frozen, coherent and unauthorised | 1 | C | ninth manifest `cd0226ad…`; 42 pins; 10 preconditions; `execution_authorized: false` | `results/m1_stage3_v6/FROZEN_PROTOCOL_MANIFEST.json` |
+| 39 | The V6 analysis path implements the frozen decision rule | 1 | C | **65/65** mutants killed, each against a passing control, at the tenth freeze | `results/m1_stage3_v6/mutation_v6_analysis.json` |
+| 40 | The V6 package is frozen, coherent and unauthorised | 1 | C | **tenth** manifest `09ab26f4…`; 42 pins, 0 mismatched; 10 preconditions; `execution_authorized: false`; gate suite 8/8 | `results/m1_stage3_v6/FROZEN_PROTOCOL_MANIFEST.json` |
 | 41 | **V6 has not been executed** | 5 | S | no execution directory; no V6 authorisation record; the CLI refuses to run without the record | `results/m1_stage3_v6/`; `docs/SIR_DECISIONS_REGISTER.md` D8 |
 | 42 | The independent review of the V6 package is incomplete | 5 | C | 7 dispatches HTTP 429'd; no axis verdict; partial work recorded as partial | `docs/M1_STAGE3_V6_REVIEW_OUTCOME.md` |
 | 43 | A mutation is not killed by an unsuccessful test runner alone | 1 | C | F-C; rc = 5 refused as a kill in all four scripts; each test asserts its own refusal's text | `docs/M1_STAGE3_V6_REVIEW_OUTCOME.md`; `scripts/mutation_check_*.py` |
