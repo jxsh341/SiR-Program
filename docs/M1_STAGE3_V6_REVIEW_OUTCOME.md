@@ -496,3 +496,201 @@ then be updated to cite the new one.** Both manifests stay on the record.
 - **The known historical exceptions remain exceptions.** The two stale v3
   pins were verified independently by the axis-2 reviewer and by the
   parent, and were not repaired.
+
+---
+
+## 7. The assessment of the TENTH manifest (2026-11-22): no verdict returned, five findings
+
+This section is the current state of D7. Where earlier sections name an older
+manifest, they are history.
+
+### 7.1 What the reviewer did, and what it did not return
+
+An independent adversarial reviewer was dispatched against the tenth manifest
+(`09ab26f4…`) at 06:39:17 on 2026-11-22, with four axes: re-derive F-AM-1 and
+F-AM-2 independently rather than trusting the fix tests; probe the same two
+families for the next defect; check that each new test asserts its own
+refusal's text; and inspect the new mutants for ones that cannot fail by
+construction. It was forbidden to execute V6, to create an execution
+directory or an authorization record, or to edit the frozen package.
+
+**It returned no verdict.** After 8,163 seconds and 43 API calls it failed
+with *"Response remained truncated after 4 continuation attempts"*, while
+writing its findings file. The findings file was never written.
+
+What survived is more useful than a verdict would have been: a 32 KB
+transcript and **four probe scripts** (`probe_fam12.py`, `probe_fields.py`,
+`probe_mutants.py`, `probe_readback_binding.py`). **Every result quoted below
+was re-executed by the parent against the real package.** Nothing here rests
+on the reviewer's self-report, and nothing here is a verdict — D7 remains
+open precisely because this assessment, like the original panel, did not
+return one.
+
+### 7.2 What the probes CONFIRMED about the tenth package
+
+- **F-AM-1's V6 correction works for the cases it named.** An absent
+  set-level report and an empty `arm_state_distinct` are both refused; an
+  explicit `FAIL` is refused; the legitimate `PASS` control is accepted.
+- **F-AM-2's V6 correction works.** On the real preregistration the raw plan
+  dict hashes to `26835f12…`, `V6Plan.to_dict()` and `V6Plan.plan_sha256`
+  both hash to `c265546f68e1df3b…`, and V6-G2 now passes **naming the
+  normalised hash** in both its `state_sha256` and its `plan_hash_matches`
+  detail. `raw == normalised` is `False`, which is the defect the correction
+  was aimed at, and the gate and the executor now agree.
+- **The targeted mutants are genuinely killed.** The reviewer re-ran eleven
+  of them through the repo's own mutant runner: all eleven `killed=True,
+  control_passed=True, compiles=True`. The plan-hash and distinctness mutants
+  are not vacuous.
+- **The test files pass** (`test_m1_v6_gates.py`, `test_m1_g2g3_gate.py`,
+  `test_m1_v6_contract.py`), and `freeze-check` reported
+  `V6 FREEZE_INTACT=True (42 pins, 0 mismatched)` at the tenth manifest.
+
+### 7.3 F-AN-1 — the distinctness report was required to EXIST, not to PASS — **REMEDIATED** (MAJOR)
+
+Re-deriving F-AM-1 with eleven variants instead of four exposed that the
+correction had closed the absent and empty cases and left the *undecided*
+ones open. Each of these was **ACCEPTED**, and each produced a clean
+`('demonstrated', 8, 8)`:
+
+| variant | before | after the correction |
+|---|---|---|
+| `set_integrity` absent | refused | refused |
+| `arm_state_distinct` empty `{}` | refused | refused |
+| status `FAIL` | refused | refused |
+| status `PASS`, `passed=true` (control) | accepted | accepted |
+| **status explicitly `null`** | **accepted → demonstrated 8/8** | **refused** |
+| **non-empty verdict, no status field** | **accepted → demonstrated 8/8** | **refused** |
+| **status `NOT_EVALUATED`** | **accepted → demonstrated 8/8** | **refused** |
+| **status `PASS` with `passed=false`** | **accepted → demonstrated 8/8** | **refused** |
+| `arm_state_distinct` `PASS` with an extra key | accepted | accepted (correct: an extra key is not a defect) |
+
+The analysis required the report to be *present*; it never required the
+report to *say the arms differ*. That is F-AM-1's own principle one level
+deeper, and it is now stated positively: **the verdict the experiment depends
+on must be the verdict the record carries.** A `NOT_EVALUATED` verdict is a
+statement that the check could not decide, and an undecided check is not a
+passing one.
+
+The correction requires an affirmative `PASS` and refuses a report that
+contradicts itself. Four tests pin the refusals, each asserting its own
+refusal's text; the undecided case is pinned for **both** `passed` flags, so
+that deleting the status guard leads to acceptance rather than to a
+neighbouring refusal. Five mutants were added and four existing sites
+re-anchored — `if status == "FAIL":` occurs twice in the module, so the site
+now carries its message text for uniqueness. The analysis mutation check
+reports **70/70 killed, each against a passing control**, and the reviewer's
+own probe now refuses all four previously accepted variants while both
+legitimate controls still pass.
+
+### 7.4 F-AN-4 — a malformed report crashed the analysis instead of being refused — **REMEDIATED** (MINOR)
+
+A string in place of `set_integrity`, or in place of `arm_state_distinct`,
+raised `AttributeError: 'str' object has no attribute 'get'`. A crash is not
+a verdict: a caller catching `AnalysisError` would never see a refusal, and
+the run would end with the analysis having said nothing about the record set.
+Both are now type-checked before they are read and produce clean refusals
+carrying the existing messages, pinned by
+`test_a_malformed_set_level_report_is_refused_rather_than_crashing` and by
+two mutants.
+
+### 7.5 F-AN-2 — the execution's read-back is never bound to the read-back the gate certified — **OPEN** (MAJOR)
+
+This is the most consequential finding of the assessment, and it is **not
+remediated**.
+
+**Evidence, re-executed.** All twelve integrity checks **PASS** on an
+artefact set whose read-back identity is arbitrary and matches nothing
+frozen. I6 passes with forged-but-internally-consistent identities. No check
+reads the execution's decoder identity against the frozen one, and the
+analysis references neither `readback_identity` nor `frozen_readback`.
+
+**Mechanism — I6 cannot disagree on the real path.** The executor writes
+
+```
+handoff_id = _checkpoint_sha(als) or "NO_READ_BACK"
+artefacts["handoffs"] = [{"name": "g3_to_test",
+                          "sender_id": handoff_id,
+                          "receiver_id": handoff_id}]
+```
+
+and I6 then compares `sender_id` with `receiver_id`. Both come from one
+variable, so the comparison is a tautology on real records, and on forged
+ones it fails only if the forger is careless. Meanwhile
+`phase_test.readback_identity` carries a free-text label (`"frozen G3 ridge
+decoder"`) and a checkpoint hash — **no decoder identity at all** — so there
+is nothing in the record to bind even if a check wanted to.
+
+**Why this was not fixed in the same pass.** The two sides do not compute the
+same projection of "the read-back identity" anywhere else either:
+`m1_als_readback.load_g3_readback` sets `decoder_sha256` to the sha256 of the
+**decoder weights**, while `g2g3_gate.resolve_readback` sets it to
+`selection_identity(selection)`, the hash of the **whole selection**. This is
+the F-AM-2 pattern in a third place. A naive binding would therefore refuse a
+*correct* execution, and "fixing" it by having one side copy the other's
+value would recreate the tautology. The honest state is that the defect is
+understood and the correction is designed, not that it is closed.
+
+**Required correction (a D8 precondition).** One canonical read-back
+identity, defined once and used by the gate, the executor and the analysis.
+The executor must stamp the identity it **actually used**, measured from the
+decode rather than declared as a label; an independent party must supply the
+protocol's identity resolved from the pinned G3 selection; and I6 must
+compare the two and refuse on absence **or** mismatch, because absent is not
+"any". Since V6 may not be executed, this must be pinned by synthetic-record
+tests plus an executability probe over the frozen package — never by a run.
+
+### 7.6 F-AN-3 — I7 compares two values the executor writes from one plan object — **OPEN** (MODERATE)
+
+`scripts/v6_executor.py` sets `artefacts["gate_plan_sha256"] =
+plan.plan_sha256` and the unit's `plan_sha256 = plan.plan_sha256`, so I7's
+"the gate and the executor read the same plan" cannot disagree on the real
+path either. The **substance** is nonetheless enforced: the analysis binds
+every unit's plan hash to the *preregistration's* normalised hash and refuses
+units without one or under another plan, which is F-AM-2's correction. So a
+divergence would be caught — but not by I7. The required correction is to
+take `gate_plan_sha256` from the gate's own result, or to report I7 as
+redundant with the analysis's binding rather than let its PASS wording claim
+a comparison it did not make.
+
+### 7.7 F-AN-5 — `run_gate(executor_plan=None)` passes with the plan comparison skipped — **OPEN** (MINOR, scoped)
+
+On a v5.1-style plan, `run_gate` with no `executor_plan` returns
+`passed=True` with the plan check skipped, and with the **raw** preregistration
+dict it returns `passed=True` as well. Two qualifications matter:
+
+- **There is no production caller.** `run_gate` is called only from tests,
+  and `plan_from_preregistration` *refuses* the real V6 preregistration
+  ("the preregistered plan has no interrupt point"), so V6 never uses this
+  path. It is a library-semantics issue, not a live V6 defect.
+- **The raw-hash acceptance is correct, not a defect.** In the v5.1-style
+  path `plan_from_preregistration` *returns* the raw plan hash, so the raw
+  dict is the canonical projection there. Accepting it is consistent, and it
+  must not be "fixed" into a refusal.
+
+The residual issue is narrow: a gate that skips its plan comparison for want
+of an argument should not report an unqualified PASS that reads as though the
+comparison was made.
+
+### 7.8 The eleventh freeze, and what D7 now requires
+
+The F-AN-1/F-AN-4 corrections are pinned, mutation-proven and frozen as the
+**eleventh** manifest, `75a9dfba8e2aed5dd26716edb3781c802b3632904da8f173b6b23189e1398e39`
+(42 pins, `execution_authorized: false`, all ten preconditions passed,
+freeze-check 0 mismatched, gate suite 8/8, analysis mutation check 70/70).
+The tenth was deleted deliberately and visibly; all eleven manifests stay on
+the record, and the tenth is preserved outside the repository.
+
+**The frozen validation report now carries the two open findings inside the
+package**, with their evidence, mechanism, required correction and status as
+D8 preconditions. A package with known fail-open findings must say so in the
+package, not only in the register beside it.
+
+D7 therefore remains **OPEN — re-assessment outstanding**, and the next
+assessment must be against the **eleventh** manifest. It inherits two
+specific questions in addition to the owner's four: whether F-AN-1's
+affirmative-verdict rule is itself complete (are there other fields the
+analysis treats as evidence without requiring them to be affirmative?), and
+the F-AN-2 binding design, which is now the principal engineering blocker to
+execution. The original panel's transport failure is unchanged, and this
+assessment also failed to return a verdict, so **no axis of D7 has a verdict
+from it**.
