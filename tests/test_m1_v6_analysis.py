@@ -1285,3 +1285,84 @@ def test_the_analysis_runs_against_the_frozen_protocol_inputs(prereg,
     assert report["population"]["n_records"] == 32
     assert report["decision"]["n"] == 8
     assert report["decision"]["branch"] == "demonstrated"
+
+
+def test_an_undecided_set_level_distinctness_is_refused(prereg):
+    """A present report that did not decide is not a passing report.
+
+    F-AM-1 required the report to be PRESENT. The adversarial
+    re-derivation of that fix found a report whose status is
+    NOT_EVALUATED still ACCEPTED, yielding a clean ('demonstrated', 8, 8)
+    verdict over an arm family whose distinctness was never established.
+    Presence is not an affirmative verdict.
+    """
+    for passed in (False, True):
+        units = build_units(prereg, shuffled_successes=8)
+        for u in units:
+            u["set_integrity"]["arm_state_distinct"] = {
+                "check": "I3_arm_state_distinct", "status": "NOT_EVALUATED",
+                "passed": passed,
+                "detail": "the unit set carries no manipulated arm"}
+        with pytest.raises(Exception) as exc:
+            analyse_units(units, prereg)
+        assert "did not establish that the arms differ" in str(exc.value), (
+            f"passed={passed}: an undecided verdict must be refused for its "
+            "OWN reason, not because a neighbouring refusal happened to fire")
+
+
+def test_a_set_level_report_with_a_missing_or_null_status_is_refused(prereg):
+    """No status, and an explicit null status, are both 'not PASS'.
+
+    Both were ACCEPTED before this refusal existed: the report was
+    present and non-empty, so the F-AM-1 absence checks did not fire, and
+    no rule required the verdict the experiment depends on.
+    """
+    for variant in ("missing", "null"):
+        units = build_units(prereg, shuffled_successes=8)
+        for u in units:
+            verdict = {"check": "I3_arm_state_distinct", "passed": True,
+                       "detail": "the arms differ"}
+            if variant == "null":
+                verdict["status"] = None
+            u["set_integrity"]["arm_state_distinct"] = verdict
+        with pytest.raises(Exception) as exc:
+            analyse_units(units, prereg)
+        assert "did not establish that the arms differ" in str(exc.value), variant
+
+
+def test_a_self_contradictory_set_level_report_is_refused(prereg):
+    """status 'PASS' with passed=false is two answers to one question.
+
+    The analysis must not choose the convenient one.
+    """
+    units = build_units(prereg, shuffled_successes=8)
+    for u in units:
+        u["set_integrity"]["arm_state_distinct"] = {
+            "check": "I3_arm_state_distinct", "status": "PASS",
+            "passed": False, "detail": "the arms differ"}
+    with pytest.raises(Exception) as exc:
+        analyse_units(units, prereg)
+    assert "contradicts itself" in str(exc.value)
+
+
+def test_a_malformed_set_level_report_is_refused_rather_than_crashing(prereg):
+    """A report of the wrong type is a refusal, not an AttributeError.
+
+    A crash is not a verdict: a caller that catches AnalysisError would
+    never see it, and the run would end without the analysis having said
+    anything about the record set.
+    """
+    from src.m1.v6_analysis import AnalysisError
+    units = build_units(prereg, shuffled_successes=8)
+    for u in units:
+        u["set_integrity"] = "PASS"
+    with pytest.raises(AnalysisError) as exc:
+        analyse_units(units, prereg)
+    assert "no set-level integrity report" in str(exc.value)
+
+    units = build_units(prereg, shuffled_successes=8)
+    for u in units:
+        u["set_integrity"]["arm_state_distinct"] = "PASS"
+    with pytest.raises(AnalysisError) as exc:
+        analyse_units(units, prereg)
+    assert "names no distinctness verdict" in str(exc.value)

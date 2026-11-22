@@ -1,11 +1,11 @@
 {
   "check": "scripts/mutation_check_v6_analysis.py",
-  "script_sha256": "89d8734b3e4758824337cb0b28dad314a9a6adbfa829fb121cf7b26ca19bdf91",
-  "module_sha256": "9f7bbfebd8a2558f4aef8e04d6bb796c085d0f948a4713cecd29a7eb3f083bec",
-  "tests_sha256": "61d91b4653e9b6461eb6e3c505fc5d534b2689c97884a70e0dc03c39183021f4",
-  "n_mutants": 65,
-  "n_killed": 65,
-  "n_controls_passed": 65,
+  "script_sha256": "61ed845879950eb6873a960e9aff3a128d8b7b1d2baac4b961df501fd03970f6",
+  "module_sha256": "2d30604ad8604b87a485630c6f38c85bfef1d39c0458f1a8887641fc4802edcc",
+  "tests_sha256": "0182b5138e39fcb8cd4f18f86f66cc1269e55a486914e25d984eab663d991807",
+  "n_mutants": 70,
+  "n_killed": 70,
+  "n_controls_passed": 70,
   "all_killed": true,
   "mutants": [
     {
@@ -395,6 +395,36 @@
     {
       "mutant": "a_failing_set_level_distinctness_is_accepted",
       "test": "test_a_failing_set_level_distinctness_is_refused",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "an_undecided_set_level_distinctness_is_accepted",
+      "test": "test_an_undecided_set_level_distinctness_is_refused",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "a_set_level_report_with_a_missing_or_null_status_is_accepted",
+      "test": "test_a_set_level_report_with_a_missing_or_null_status_is_refused",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "a_self_contradictory_set_level_report_is_accepted",
+      "test": "test_a_self_contradictory_set_level_report_is_refused",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "a_set_level_report_of_the_wrong_type_crashes_the_analysis",
+      "test": "test_a_malformed_set_level_report_is_refused_rather_than_crashing",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "a_distinctness_verdict_of_the_wrong_type_crashes_the_analysis",
+      "test": "test_a_malformed_set_level_report_is_refused_rather_than_crashing",
       "killed": true,
       "control_passed": true
     }

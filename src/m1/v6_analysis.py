@@ -859,30 +859,14 @@ def analyse(units: Sequence[Mapping[str, Any]],
     # rescue the result, and the analysis must refuse rather than report
     # a content-specificity verdict over it.
     for unit in units:
-        set_integrity = unit.get("set_integrity") or {}
-        distinct = set_integrity.get("arm_state_distinct") or {}
-        if distinct.get("status") == "FAIL":
-            raise AnalysisError(
-                "the set-level integrity report records that the arms are "
-                "not distinct: "
-                f"{distinct.get('detail') or 'the distinctness check failed'}"
-                ". The content-specificity claim cannot rest on an arm "
-                "that is a copy of the arm it controls.")
-        if set_integrity and distinct.get("status") not in (
-                None, "PASS", "NOT_EVALUATED"):
-            raise AnalysisError(
-                f"the set-level distinctness check has an unreadable "
-                f"status {distinct.get('status')!r}: the analysis refuses "
-                "to report over a verdict it cannot read")
-        # The set-level report must be PRESENT. A record set that omits
-        # it is a record set in which nobody established that the arms
-        # differ -- and the distinctness check is the one verdict a
-        # single unit cannot decide: it needs the whole arm family. A
-        # forger who simply leaves the field out would otherwise get a
-        # content-specificity verdict over an arm family whose distinctness
-        # was never checked. ABSENT IS NOT "ANY": the analysis refuses
-        # rather than assuming the check passed.
-        if not set_integrity:
+        # PRESENT, and of a readable shape. A record set that omits the
+        # report is one in which nobody established that the arms differ;
+        # a report of the wrong type is not a verdict either, and must be
+        # REFUSED cleanly rather than crash the analysis with an
+        # AttributeError -- a crash is not a verdict, and a caller that
+        # catches only AnalysisError would never see the refusal.
+        raw_set = unit.get("set_integrity")
+        if not isinstance(raw_set, Mapping) or not raw_set:
             raise AnalysisError(
                 "a unit records no set-level integrity report. The "
                 "set-level distinctness check is the one verdict a single "
@@ -890,12 +874,55 @@ def analyse(units: Sequence[Mapping[str, Any]],
                 "its absence means the arms' distinctness was never "
                 "established. The analysis refuses to report a "
                 "content-specificity result without it.")
-        if not distinct:
+        raw_distinct = raw_set.get("arm_state_distinct")
+        if not isinstance(raw_distinct, Mapping) or not raw_distinct:
             raise AnalysisError(
                 "the set-level integrity report names no distinctness "
                 "verdict. The analysis refuses to report a "
                 "content-specificity result over an arm family whose "
                 "distinctness was never checked.")
+        distinct = raw_distinct
+        status = distinct.get("status")
+        if status == "FAIL":
+            raise AnalysisError(
+                "the set-level integrity report records that the arms are "
+                "not distinct: "
+                f"{distinct.get('detail') or 'the distinctness check failed'}"
+                ". The content-specificity claim cannot rest on an arm "
+                "that is a copy of the arm it controls.")
+        if status not in (None, "PASS", "NOT_EVALUATED"):
+            raise AnalysisError(
+                f"the set-level distinctness check has an unreadable "
+                f"status {status!r}: the analysis refuses "
+                "to report over a verdict it cannot read")
+        # ... and the report must AFFIRMATIVELY establish distinctness.
+        # Requiring the report to exist is not the same as requiring it to
+        # say the arms differ. A null status, a missing status, or a
+        # NOT_EVALUATED verdict each mean the check did not decide -- and an
+        # undecided check is not a passing one. F-AM-1 closed the absent and
+        # empty cases; the adversarial re-derivation of that fix found these
+        # still ACCEPTED, each yielding a clean ('demonstrated', 8, 8) over
+        # an arm family whose distinctness was never established. The rule
+        # is the same one, stated positively this time: the verdict the
+        # experiment depends on must be the verdict the record carries.
+        if status != "PASS":
+            raise AnalysisError(
+                f"the set-level distinctness check did not establish that "
+                f"the arms differ: its status is {status!r}, not 'PASS'. A "
+                "report that is present but does not affirmatively "
+                "establish distinctness is not evidence of it -- an "
+                "undecided or missing verdict is not a passing verdict, and "
+                "the analysis refuses to report a content-specificity "
+                "result over it.")
+        # A report may not contradict itself either: status 'PASS' with
+        # passed=false is two answers to one question, and the analysis
+        # must not choose the convenient one.
+        if distinct.get("passed") is False:
+            raise AnalysisError(
+                "the set-level distinctness report records status 'PASS' "
+                "with passed=false: a report that contradicts itself "
+                "establishes nothing, and the analysis refuses to report a "
+                "content-specificity result over it.")
 
     required_checks = list(prereg.get("checks") or [])
     # The arms the PROTOCOL says have no read-back, read from the frozen

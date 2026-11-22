@@ -356,8 +356,12 @@ MUTANTS: List[Tuple[str, str, str, str]] = [
     ),
     (
         "a_failed_set_level_distinctness_is_accepted",
-        '        if distinct.get("status") == "FAIL":',
-        '        if False:',
+        '        if status == "FAIL":\n'
+        '            raise AnalysisError(\n'
+        '                "the set-level integrity report records that the arms are "',
+        '        if False:\n'
+        '            raise AnalysisError(\n'
+        '                "the set-level integrity report records that the arms are "',
         "test_a_failed_set_level_distinctness_refuses_the_analysis",
     ),
     (
@@ -428,21 +432,55 @@ MUTANTS: List[Tuple[str, str, str, str]] = [
     ),
     (
         "a_record_set_with_no_set_level_report_is_accepted",
-        '        if not set_integrity:',
+        '        if not isinstance(raw_set, Mapping) or not raw_set:',
         '        if False:',
         "test_a_record_set_with_no_set_level_report_is_refused",
     ),
     (
         "a_set_level_report_with_no_distinctness_verdict_is_accepted",
-        '        if not distinct:',
+        '        if not isinstance(raw_distinct, Mapping) or not raw_distinct:',
         '        if False:',
         "test_a_set_level_report_that_names_no_distinctness_verdict_is_refused",
     ),
     (
         "a_failing_set_level_distinctness_is_accepted",
-        '        if distinct.get("status") == "FAIL":',
-        '        if False:',
+        '        if status == "FAIL":\n'
+        '            raise AnalysisError(\n'
+        '                "the set-level integrity report records that the arms are "',
+        '        if False:\n'
+        '            raise AnalysisError(\n'
+        '                "the set-level integrity report records that the arms are "',
         "test_a_failing_set_level_distinctness_is_refused",
+    ),
+    (
+        "an_undecided_set_level_distinctness_is_accepted",
+        '        if status != "PASS":',
+        '        if False:',
+        "test_an_undecided_set_level_distinctness_is_refused",
+    ),
+    (
+        "a_set_level_report_with_a_missing_or_null_status_is_accepted",
+        '        if status != "PASS":',
+        '        if status not in ("PASS", None):',
+        "test_a_set_level_report_with_a_missing_or_null_status_is_refused",
+    ),
+    (
+        "a_self_contradictory_set_level_report_is_accepted",
+        '        if distinct.get("passed") is False:',
+        '        if False:',
+        "test_a_self_contradictory_set_level_report_is_refused",
+    ),
+    (
+        "a_set_level_report_of_the_wrong_type_crashes_the_analysis",
+        '        if not isinstance(raw_set, Mapping) or not raw_set:',
+        '        if not raw_set:',
+        "test_a_malformed_set_level_report_is_refused_rather_than_crashing",
+    ),
+    (
+        "a_distinctness_verdict_of_the_wrong_type_crashes_the_analysis",
+        '        if not isinstance(raw_distinct, Mapping) or not raw_distinct:',
+        '        if not raw_distinct:',
+        "test_a_malformed_set_level_report_is_refused_rather_than_crashing",
     ),
 ]
 
