@@ -481,7 +481,31 @@ MUTANTS: List[Tuple[str, str, str, str]] = [
         '        if not isinstance(raw_distinct, Mapping) or not raw_distinct:',
         '        if not raw_distinct:',
         "test_a_malformed_set_level_report_is_refused_rather_than_crashing",
+    ),    (
+        "a_unit_without_a_readback_identity_is_accepted",
+        '        if not measured:',
+        '        if False:',
+        "test_a_unit_that_names_no_readback_identity_is_refused",
     ),
+    (
+        "units_decoded_with_another_readback_are_accepted",
+        '    if identities != {protocol_identity}:',
+        '    if False:',
+        "test_a_unit_decoded_with_another_readback_is_refused",
+    ),
+    (
+        "a_readback_parameter_contradicting_the_preregistration_is_accepted",
+        '                    identity.get(key) != declared:',
+        '                    identity.get(key) != declared and False:',
+        "test_a_readback_parameter_that_contradicts_the_preregistration_is_refused",
+    ),
+    (
+        "a_no_readback_arm_with_an_identity_is_accepted",
+        '            if measured:',
+        '            if False:',
+        "test_a_no_readback_arm_that_claims_an_identity_is_refused",
+    ),
+
 ]
 
 

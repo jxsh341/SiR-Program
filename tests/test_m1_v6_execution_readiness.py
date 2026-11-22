@@ -114,12 +114,26 @@ def test_the_verification_seed_is_outside_the_protocol_band(seed_manifest: dict)
 
 
 # --------------------------------------------------------------- the arms run
+def _frozen_gate_plan_sha256() -> str:
+    """The gate's OWN certified plan hash, read from the frozen gate record.
+
+    This is what the production CLI stamps into each unit (F-AN-3). The
+    executor never supplies it: a value the executor wrote would make I7
+    compare its own plan hash with itself.
+    """
+    record = json.loads((ROOT / "results" / "m1_stage3_v6" /
+                         "validation_report.json").read_text(encoding="utf-8"))
+    return next(g["state_sha256"] for g in record["gate_results"]["gates"]
+                if g["name"] == "V6-G2")
+
+
 @pytest.mark.parametrize("arm", sorted(PREREGISTERED_ARMS))
 def test_every_arm_executes_against_the_real_substrate(arm: str, plan: V6Plan):
     """The declared experiment must be runnable, arm by arm."""
     donor = [3, 5] if arm == "shuffled" else None
     result = execute_unit("L_A", VERIFY_SEED, arm, plan,
-                          donor_cell=donor, encoded_cell=[3, 4])
+                          donor_cell=donor, encoded_cell=[3, 4],
+                          gate_plan_sha256=_frozen_gate_plan_sha256())
     failed = [c for c in result.integrity["checks"]
               if c["status"] == "FAIL"]
     assert failed == [], failed

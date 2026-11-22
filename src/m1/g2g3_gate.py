@@ -132,6 +132,13 @@ def resolve_readback(selection: Mapping[str, Any]) -> Dict[str, Any]:
         "threshold": selection.get("threshold"),
         "decoder_sha256": selection_identity(selection),
     }
+    # ADDITIVE: the canonical identity of the read-back as it is actually
+    # applied, computed by the ONE function both sides now share. The legacy
+    # `decoder_sha256` above is unchanged -- it is the hash of the raw
+    # selection, in which cue_cells is absent, and V6-G3's frozen detail
+    # names it. This second field is what the execution record is bound to.
+    from .m1_als_readback import canonical_readback_identity
+    out["readback_identity_sha256"] = canonical_readback_identity(out)
     return out
 
 

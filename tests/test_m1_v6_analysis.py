@@ -27,6 +27,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from src.m1.v6_contract import V6Plan, plan_hash
+from src.m1.m1_als_readback import load_g3_readback
 from src.m1.v6_analysis import (CANONICAL_EXPECTED_CLASS_FIELD,
                                 PRIMARY_ENDPOINT_VERDICT, AnalysisError,
                                 analyse, exact_one_sided_binomial_p)
@@ -50,6 +51,28 @@ _PREREG = json.loads(PREREG_PATH.read_text(encoding="utf-8"))
 #: records, so the fixture's records claim the plan they were run under.
 _PLAN_SHA256 = plan_hash(
     V6Plan.from_dict(_PREREG.get("plan") or {}).to_dict())
+
+#: The canonical identity of the protocol's read-back, resolved from the
+#: pinned G3 record -- the SAME source the analysis resolves it from, so the
+#: fixture's records claim the read-back they were decoded with.
+_READBACK_IDENTITY = load_g3_readback()["readback_identity_sha256"]
+_FROZEN_RB = _PREREG.get("frozen_readback") or {}
+
+
+def _readback_identity_for(arm: str) -> dict:
+    """The read-back identity a unit records.
+
+    The protocol's own identity for every arm that decodes, and no identity
+    for the arm that has no read-back to consult.
+    """
+    if arm == "no-als":
+        return {"readback_identity_sha256": None}
+    return {"readback_identity_sha256": _READBACK_IDENTITY,
+            "candidate": _FROZEN_RB.get("candidate"),
+            "config": _FROZEN_RB.get("config"),
+            "delay": _FROZEN_RB.get("delay"),
+            "threshold": _FROZEN_RB.get("threshold")}
+
 
 
 @pytest.fixture(scope="session")
@@ -152,7 +175,8 @@ def make_unit(arm: str, replicate: int, follows: bool, *,
         "verdicts": verdicts,
         "verdict_derivations": derivations,
         "phase_test": {"target_with_readback": observed,
-                       "readback_trace": trace},
+                       "readback_trace": trace,
+                       "readback_identity": _readback_identity_for(arm)},
         "integrity": {"checks": checks, "n_passed": 12 if valid else 11,
                       "n_checks": 12},
         # The executor attaches the SET-LEVEL integrity report to every
@@ -168,6 +192,19 @@ def make_unit(arm: str, replicate: int, follows: bool, *,
                                    "status": "PASS", "passed": True},
         },
     }
+
+
+def _frozen_gate_plan_sha256() -> str:
+    """The gate's OWN certified plan hash, read from the frozen gate record.
+
+    This is what the production CLI stamps into each unit (F-AN-3). The
+    executor never supplies it: a value the executor wrote here would make
+    I7 compare its own plan hash with itself.
+    """
+    record = json.loads((ROOT / "results" / "m1_stage3_v6" /
+                         "validation_report.json").read_text(encoding="utf-8"))
+    return next(g["state_sha256"] for g in record["gate_results"]["gates"]
+                if g["name"] == "V6-G2")
 
 
 def build_manifest(prereg: dict) -> dict:
@@ -586,7 +623,8 @@ def test_the_analysis_consumes_the_REAL_executor_records(prereg):
     for arm, donor in (("intact", None), ("shuffled", [3, 5]),
                        ("blanked", None), ("no-als", None)):
         result = execute_unit("L_A", VERIFY_SEED, arm, plan=prereg_plan(prereg),
-                              donor_cell=donor, encoded_cell=[3, 4])
+                              donor_cell=donor, encoded_cell=[3, 4],
+                              gate_plan_sha256=_frozen_gate_plan_sha256())
         a = result.artefacts
         a["manifest_unit"] = {"replicate": 0, "arm": arm,
                               "seed_base": VERIFY_SEED,
@@ -1366,3 +1404,63 @@ def test_a_malformed_set_level_report_is_refused_rather_than_crashing(prereg):
     with pytest.raises(AnalysisError) as exc:
         analyse_units(units, prereg)
     assert "names no distinctness verdict" in str(exc.value)
+
+def test_a_unit_that_names_no_readback_identity_is_refused(prereg):
+    """An absent identity is not 'any identity' (F-AN-2).
+
+    Before this binding existed, the analysis never looked at the read-back
+    identity at all, so a unit that named no decoder was indistinguishable
+    from one decoded with the protocol's own.
+    """
+    units = build_units(prereg, shuffled_successes=8)
+    for u in units:
+        if u["arm"] == "intact" and u["manifest_unit"]["replicate"] == 0:
+            u["phase_test"]["readback_identity"]["readback_identity_sha256"] = None
+    with pytest.raises(Exception) as exc:
+        analyse_units(units, prereg)
+    assert "records no read-back identity" in str(exc.value)
+
+
+def test_a_unit_decoded_with_another_readback_is_refused(prereg):
+    """The identity the gate certified is not the identity the unit used."""
+    units = build_units(prereg, shuffled_successes=8)
+    for u in units:
+        if u["arm"] == "shuffled" and u["manifest_unit"]["replicate"] == 0:
+            u["phase_test"]["readback_identity"]["readback_identity_sha256"] = "0" * 64
+    with pytest.raises(Exception) as exc:
+        analyse_units(units, prereg)
+    assert "not one experiment" in str(exc.value)
+
+
+def test_units_decoded_with_more_than_one_readback_are_refused(prereg):
+    """A set decoded with two different decoders is not one experiment."""
+    units = build_units(prereg, shuffled_successes=8)
+    for u in units:
+        if u["arm"] == "shuffled":
+            u["phase_test"]["readback_identity"]["readback_identity_sha256"] = "1" * 64
+    with pytest.raises(Exception) as exc:
+        analyse_units(units, prereg)
+    assert "not one experiment" in str(exc.value)
+
+
+def test_a_readback_parameter_that_contradicts_the_preregistration_is_refused(prereg):
+    """The parameters are bound to the PREREGISTRATION, needing no other file."""
+    units = build_units(prereg, shuffled_successes=8)
+    declared = (prereg.get("frozen_readback") or {}).get("delay")
+    for u in units:
+        if u["arm"] == "intact" and u["manifest_unit"]["replicate"] == 0:
+            u["phase_test"]["readback_identity"]["delay"] = declared + 1
+    with pytest.raises(Exception) as exc:
+        analyse_units(units, prereg)
+    assert "frozen read-back declares" in str(exc.value)
+
+
+def test_a_no_readback_arm_that_claims_an_identity_is_refused(prereg):
+    """An identity on a no-read-back arm is a contradiction, not a bonus."""
+    units = build_units(prereg, shuffled_successes=8)
+    for u in units:
+        if u["arm"] == "no-als":
+            u["phase_test"]["readback_identity"]["readback_identity_sha256"] = "0" * 64
+    with pytest.raises(Exception) as exc:
+        analyse_units(units, prereg)
+    assert "has no read-back to consult" in str(exc.value)

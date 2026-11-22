@@ -1,11 +1,11 @@
 {
   "check": "scripts/mutation_check_v6_contract.py",
-  "script_sha256": "65e45788e01b4f0ae9a2070c2779bfd418007d58f47b53d325d825e5244ae9d4",
-  "module_sha256": "3dca8f493673aaaa13d025512897b14142104da2bbaab97f091dc967102f983e",
-  "tests_sha256": "ac1455c41acc2e09aebea100770cd35181b7405078f5de23cd073e3eed26dfaf",
-  "n_mutants": 22,
-  "n_killed": 22,
-  "n_controls_passed": 22,
+  "script_sha256": "23bb049904e1038a982df52e75d6ab76b752d8492e69a519d6711fb5472962bc",
+  "module_sha256": "b1d58002576f0efb7719878cdca272b82214811ff8a87149feb7771c361cbe31",
+  "tests_sha256": "72cbdf503a3d7dd3904b11aba4a5c872eab4deee3681c932aff6083e191ce398",
+  "n_mutants": 25,
+  "n_killed": 25,
+  "n_controls_passed": 25,
   "all_killed": true,
   "mutants": [
     {
@@ -137,6 +137,24 @@
     {
       "mutant": "the_gate_result_checks_key_is_not_required",
       "test": "test_a_gate_result_without_checks_is_refused",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "i6_a_unit_decoded_with_another_readback_is_accepted",
+      "test": "test_I6_fails_when_the_unit_used_a_different_readback",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "i6_a_missing_protocol_readback_identity_is_accepted",
+      "test": "test_I6_fails_when_the_protocol_identity_is_absent",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "i7_a_missing_gate_plan_hash_is_accepted",
+      "test": "test_I7_fails_when_no_gate_plan_hash_was_recorded",
       "killed": true,
       "control_passed": true
     }

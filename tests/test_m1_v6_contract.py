@@ -44,17 +44,31 @@ def _plan(budget: int = 3) -> V6Plan:
                   delays=(6,), interrupt_after=6, thresholds={})
 
 
+def _gate_plan_sha256() -> str:
+    """The gate's certified plan hash for this fixture's SYNTHETIC plan.
+
+    No frozen gate record exists for a synthetic plan, so the gate is
+    modelled by deriving the plan hash independently from the plan's own
+    dict -- which is what a gate would compute. The executor does NOT get
+    to supply this value itself (F-AN-3).
+    """
+    return V6Plan.from_dict(_plan().to_dict()).plan_sha256
+
+
 @pytest.fixture(scope="session")
 def real_unit() -> dict:
     """ONE real unit, executed by the production executor."""
-    result = execute_unit(CUE, SEED, "e2e-md", _plan())
+    result = execute_unit(CUE, SEED, "e2e-md", _plan(),
+                          gate_plan_sha256=_gate_plan_sha256())
     return result.artefacts
 
 
 @pytest.fixture(scope="session")
 def real_result(real_unit: dict) -> dict:
-    result = execute_unit(CUE, SEED, "e2e-md", _plan())
-    return {"artefacts": result.artefacts, "integrity": result.integrity}
+    result = execute_unit(CUE, SEED, "e2e-md", _plan(),
+                          gate_plan_sha256=_gate_plan_sha256())
+    return {"artefacts": result.artefacts,
+            "integrity": result.integrity}
 
 
 def _check(artefacts: dict, check_id: str) -> dict:
@@ -542,3 +556,56 @@ def test_a_gate_result_that_names_no_state_is_refused():
     bad = GateResult(name="G1", passed=True, detail="ok",
                      evidence={"checks": {"a": True}})
     assert check_gate_result_uniform([bad]).passed is False
+
+def test_I6_fails_when_the_protocol_identity_is_absent(real_unit: dict):
+    """The binding needs a value from OUTSIDE the executor.
+
+    Without it there is no independent side to compare against, and the
+    check must refuse rather than fall back to comparing the executor's
+    own two hand-off fields, which it writes from one variable.
+    """
+    a = _broken(real_unit, lambda x: x.pop("protocol_readback_sha256", None))
+    c = _check(a, "I6_handoff_identity_matches")
+    assert c["passed"] is False
+    assert "no protocol read-back identity" in c["detail"]
+
+
+def test_I6_fails_when_the_unit_used_a_different_readback(real_unit: dict):
+    """The F-AN-2 case: the decoder is not the one the gate certified."""
+    def mutate(a):
+        a["phase_test"]["readback_identity"]["readback_identity_sha256"] = "0" * 64
+    a = _broken(real_unit, mutate)
+    c = _check(a, "I6_handoff_identity_matches")
+    assert c["passed"] is False
+    assert "the identity the gate certified is not the identity the experiment used" in c["detail"]
+
+
+def test_I6_fails_when_the_measured_identity_is_absent(real_unit: dict):
+    """An unmeasured identity is not 'any identity'."""
+    def mutate(a):
+        a["phase_test"]["readback_identity"]["readback_identity_sha256"] = None
+    a = _broken(real_unit, mutate)
+    c = _check(a, "I6_handoff_identity_matches")
+    assert c["passed"] is False
+    assert "does not record WHICH read-back decoded it" in c["detail"]
+
+
+def test_I6_passes_on_a_no_readback_arm_and_refuses_a_claimed_identity():
+    """The no-ALS arm has no read-back to bind -- and must not acquire one."""
+    result = execute_unit(CUE, SEED, "no-als", _plan(),
+                          gate_plan_sha256=_gate_plan_sha256())
+    c = _check(result.artefacts, "I6_handoff_identity_matches")
+    assert c["passed"] is True, c["detail"]
+    a = copy.deepcopy(result.artefacts)
+    a["phase_test"]["readback_identity"]["readback_identity_sha256"] = "0" * 64
+    c2 = _check(a, "I6_handoff_identity_matches")
+    assert c2["passed"] is False
+    assert "has no read-back to consult" in c2["detail"]
+
+
+def test_I7_fails_when_no_gate_plan_hash_was_recorded(real_unit: dict):
+    """F-AN-3: the executor may not certify this comparison itself."""
+    a = _broken(real_unit, lambda x: x.pop("gate_plan_sha256", None))
+    c = _check(a, "I7_gate_plan_equals_executor_plan")
+    assert c["passed"] is False
+    assert "no GATE plan hash was recorded" in c["detail"]

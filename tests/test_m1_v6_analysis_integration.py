@@ -67,7 +67,8 @@ def test_the_analysis_consumes_the_REAL_executor_records(prereg):
                        ("blanked", None), ("no-als", None)):
         result = execute_unit("L_A", VERIFY_SEED, arm, plan,
                               donor_cell=donor,
-                              encoded_cell=[3, 4] if arm != "no-als" else None)
+                              encoded_cell=[3, 4] if arm != "no-als" else None,
+                              gate_plan_sha256=_frozen_gate_plan_sha256())
         a = result.artefacts
         a["integrity"] = result.integrity
         a["manifest_unit"] = {"replicate": 0, "arm": arm,
@@ -125,3 +126,16 @@ def test_the_analysis_consumes_the_REAL_executor_records(prereg):
     for arm in ("intact", "shuffled", "blanked"):
         assert report["per_arm"][arm]["capability_level"]["denominator"] == 1
         assert report["per_arm"][arm]["capability_level"]["successes"] == 1
+
+
+def _frozen_gate_plan_sha256() -> str:
+    """The gate's OWN certified plan hash, read from the frozen gate record.
+
+    This is what the production CLI stamps into each unit (F-AN-3). The
+    executor never supplies it: a value the executor wrote here would make
+    I7 compare its own plan hash with itself.
+    """
+    record = json.loads((ROOT / "results" / "m1_stage3_v6" /
+                         "validation_report.json").read_text(encoding="utf-8"))
+    return next(g["state_sha256"] for g in record["gate_results"]["gates"]
+                if g["name"] == "V6-G2")

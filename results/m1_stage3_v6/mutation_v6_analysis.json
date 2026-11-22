@@ -1,11 +1,11 @@
 {
   "check": "scripts/mutation_check_v6_analysis.py",
-  "script_sha256": "61ed845879950eb6873a960e9aff3a128d8b7b1d2baac4b961df501fd03970f6",
-  "module_sha256": "2d30604ad8604b87a485630c6f38c85bfef1d39c0458f1a8887641fc4802edcc",
-  "tests_sha256": "0182b5138e39fcb8cd4f18f86f66cc1269e55a486914e25d984eab663d991807",
-  "n_mutants": 70,
-  "n_killed": 70,
-  "n_controls_passed": 70,
+  "script_sha256": "e4e0f0659318d8dd669de6afd88f0218a98232e236cb04836c10009c4d60a896",
+  "module_sha256": "783b4248eb0fd3d6c09bf16c001c15a614958dbc351bd4d49c707278825f8fdc",
+  "tests_sha256": "bb3f0b9a2d8f95cd3b5cd5ea882c7c9662595a8a9c52f36fc7dbacab870b08c6",
+  "n_mutants": 74,
+  "n_killed": 74,
+  "n_controls_passed": 74,
   "all_killed": true,
   "mutants": [
     {
@@ -425,6 +425,30 @@
     {
       "mutant": "a_distinctness_verdict_of_the_wrong_type_crashes_the_analysis",
       "test": "test_a_malformed_set_level_report_is_refused_rather_than_crashing",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "a_unit_without_a_readback_identity_is_accepted",
+      "test": "test_a_unit_that_names_no_readback_identity_is_refused",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "units_decoded_with_another_readback_are_accepted",
+      "test": "test_a_unit_decoded_with_another_readback_is_refused",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "a_readback_parameter_contradicting_the_preregistration_is_accepted",
+      "test": "test_a_readback_parameter_that_contradicts_the_preregistration_is_refused",
+      "killed": true,
+      "control_passed": true
+    },
+    {
+      "mutant": "a_no_readback_arm_with_an_identity_is_accepted",
+      "test": "test_a_no_readback_arm_that_claims_an_identity_is_refused",
       "killed": true,
       "control_passed": true
     }

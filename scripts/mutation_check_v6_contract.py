@@ -180,7 +180,25 @@ MUTANTS: List[Tuple[str, str, str, str]] = [
         '        if "checks" not in evidence:',
         "        if False:",
         "test_a_gate_result_without_checks_is_refused",
+    ),    (
+        "i6_a_unit_decoded_with_another_readback_is_accepted",
+        '    if measured != protocol_identity:',
+        '    if False:',
+        "test_I6_fails_when_the_unit_used_a_different_readback",
     ),
+    (
+        "i6_a_missing_protocol_readback_identity_is_accepted",
+        '    if not protocol_identity:',
+        '    if False:',
+        "test_I6_fails_when_the_protocol_identity_is_absent",
+    ),
+    (
+        "i7_a_missing_gate_plan_hash_is_accepted",
+        '    if not gate_sha:',
+        '    if False:',
+        "test_I7_fails_when_no_gate_plan_hash_was_recorded",
+    ),
+
 ]
 
 

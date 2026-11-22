@@ -30,8 +30,10 @@ import time
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
+from src.m1.m1_als_readback import (canonical_readback_identity,
+                                   load_g3_readback)
 from src.m1.v6_contract import (Donor, DonorError, PlanError, V6Plan,
-                                NO_CONTENT_EXPECTED_CLASS,
+                                NO_CONTENT_EXPECTED_CLASS, NO_READBACK_ARMS,
                                 expected_readback_class,
                                 check_gate_result_uniform, fingerprint_sha,
                                 run_integrity_checks, state_fingerprint,
@@ -290,12 +292,32 @@ def _arm_manipulation(arm: str) -> str:
     raise PlanError(f"unknown arm {arm!r}")
 
 
+def _default_protocol_identity() -> Optional[str]:
+    """The protocol's read-back identity, resolved from the PINNED G3 record.
+
+    This is an independent SOURCE, which is what makes I6's comparison real:
+    the executor MEASURES the identity of the read-back its adapter actually
+    used, and this value is read out of the frozen record rather than
+    derived from that adapter. A substituted or stale read-back therefore
+    produces two different values and the check fires.
+
+    Returns None when the record cannot be read -- I6 then refuses, because
+    an unresolvable protocol identity is not "any identity".
+    """
+    try:
+        return load_g3_readback().get("readback_identity_sha256")
+    except Exception:
+        return None
+
+
 def execute_unit(cue: str, seed_base: int, arm: str, plan: V6Plan,
                  dose: int = 20, window_hops: int = WINDOW_LEG1,
                  donor_seed: Optional[int] = None,
                  donor_cell: Optional[Sequence[int]] = None,
                  encoded_cell: Optional[Sequence[int]] = None,
                  package_members: Optional[Sequence[str]] = None,
+                 protocol_readback_sha256: Optional[str] = None,
+                 gate_plan_sha256: Optional[str] = None,
                  ) -> UnitResult:
     """Run ONE V6 unit through the real substrate and record its artefacts.
 
@@ -320,6 +342,15 @@ def execute_unit(cue: str, seed_base: int, arm: str, plan: V6Plan,
         "handoffs": [],
         "units": [],
         "expected_class": None,
+        # F-AN-2 / F-AN-3: the INDEPENDENT side of the two bindings. The
+        # protocol's read-back identity defaults to being resolved from the
+        # pinned G3 record -- an independent source, not a value derived
+        # from the adapter the executor happens to hold. The gate's plan
+        # hash has NO default: a synthetic plan has no gate, so the caller
+        # must supply what the gate certified, and I7 refuses without it.
+        "protocol_readback_sha256": (protocol_readback_sha256
+                                     or _default_protocol_identity()),
+        "gate_plan_sha256": gate_plan_sha256,
         "denominators": {},
         "scope_guards": {},
         "instruments": {"oracle": False, "peek": False,
@@ -468,11 +499,26 @@ def execute_unit(cue: str, seed_base: int, arm: str, plan: V6Plan,
         canonical = lm.CANONICAL_CELLS.get(cue)
         blank_decoded = {"cell": list(canonical) if canonical else None}
 
+    # F-AN-2: the identity of the read-back THIS unit actually used,
+    # MEASURED from the adapter's own read-back object -- the thing the
+    # decode was performed with -- rather than declared as a label or
+    # copied from a caller. If the adapter does not expose its read-back,
+    # the identity is None and I6 must REFUSE: an unmeasurable identity is
+    # not "any identity". The parameters travel with it so the analysis can
+    # check them against the preregistration's frozen read-back directly.
+    used_readback = getattr(als, "readback", None)
+    rb = used_readback if isinstance(used_readback, dict) else {}
+    measured_identity = canonical_readback_identity(used_readback)
     artefacts["phase_test"] = {
         "readback_trace": recorder.in_phase("test", "read_back_state"),
         "readback_identity": {
             "decoder": "frozen G3 ridge decoder",
             "checkpoint_sha256": _checkpoint_sha(als),
+            "readback_identity_sha256": measured_identity,
+            "candidate": rb.get("candidate"),
+            "config": rb.get("config"),
+            "delay": rb.get("delay"),
+            "threshold": rb.get("threshold"),
         },
         "retrieved_cell": target_with,
         "confidence": confidence,
@@ -556,7 +602,6 @@ def execute_unit(cue: str, seed_base: int, arm: str, plan: V6Plan,
         "sender_id": handoff_id,
         "receiver_id": handoff_id,
     }]
-    artefacts["gate_plan_sha256"] = plan.plan_sha256
     artefacts["denominators"] = {
         "readback_follows_content": {
             "numerator": 1 if follows else 0,

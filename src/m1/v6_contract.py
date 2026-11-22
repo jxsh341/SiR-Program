@@ -698,11 +698,21 @@ def check_measurement_isolation(artefacts: Mapping[str, Any]) -> CheckResult:
 
 
 def check_handoff_identity_matches(artefacts: Mapping[str, Any]) -> CheckResult:
-    """I6 -- the two sides of a hand-off are the same thing.
+    """I6 -- the read-back the unit USED is the read-back the PROTOCOL names.
 
-    (F9: the runner overwrote the caller's read-back with the one loaded
-    from the on-disk `gates.json`, which during a gate run is the PREVIOUS
-    run's file.)
+    TWO things are checked, and they are not the same thing.
+
+    1. The hand-off record is structurally complete: both sides named and
+       equal. On its own this establishes very little, because the executor
+       assigns both sides from ONE variable -- so a match is guaranteed by
+       construction and proves nothing about the world.
+    2. F-AN-2, the substance: the CANONICAL identity of the read-back the
+       unit was actually decoded with, MEASURED from the adapter's own
+       read-back object, must equal the protocol's read-back identity,
+       which an INDEPENDENT party resolved from the pinned G3 record and
+       stamped as `protocol_readback_sha256`. The two sides of this
+       comparison have different sources, so it can fail -- which is
+       exactly what makes it worth having.
     """
     check_id = "I6_handoff_identity_matches"
     handoffs = artefacts.get("handoffs") or []
@@ -719,8 +729,56 @@ def check_handoff_identity_matches(artefacts: Mapping[str, Any]) -> CheckResult:
                         f"the hand-off {h.get('name')!r} passed {sender!r} to "
                         f"{receiver!r}: the receiving side is not the thing "
                         "that was handed over")
-    return _ok(check_id, f"{len(handoffs)} hand-off(s) carry matching "
-                         "identities")
+
+    protocol_identity = artefacts.get("protocol_readback_sha256")
+    if not protocol_identity:
+        return _bad(check_id,
+                    "the execution records no protocol read-back identity. "
+                    "The binding this check exists to make needs a value "
+                    "from OUTSIDE the executor -- resolved from the pinned "
+                    "G3 record by the caller -- and a record that omits it "
+                    "has not established which read-back it was decoded "
+                    "with. Absent is not 'any'.")
+    identity = (artefacts.get("phase_test") or {}).get("readback_identity")
+    measured = ((identity or {}).get("readback_identity_sha256")
+                if isinstance(identity, Mapping) else None)
+
+    if artefacts.get("arm") in NO_READBACK_ARMS:
+        # No read-back exists to bind. The record must SAY so, and must not
+        # quietly acquire an identity: an identity on a no-read-back arm is
+        # a contradiction, not a bonus.
+        if measured:
+            return _bad(check_id,
+                        f"the {artefacts.get('arm')!r} arm has no read-back "
+                        f"to consult, yet records the read-back identity "
+                        f"{measured}")
+        for h in handoffs:
+            if h.get("sender_id") != "NO_READ_BACK" or \
+                    h.get("receiver_id") != "NO_READ_BACK":
+                return _bad(check_id,
+                            f"the {artefacts.get('arm')!r} arm has no "
+                            "read-back, but its hand-off does not say "
+                            "NO_READ_BACK on both sides")
+        return _ok(check_id,
+                   "no read-back to consult, and the record says so on both "
+                   "sides of the hand-off")
+    if not measured:
+        return _bad(check_id,
+                    "the unit does not record WHICH read-back decoded it. "
+                    "The identity must be measured from the object the "
+                    "decode used; an unmeasured identity is not 'any "
+                    "identity', and the hand-off's own two fields cannot "
+                    "substitute for it")
+    if measured != protocol_identity:
+        return _bad(check_id,
+                    f"the unit was decoded with read-back {measured} but "
+                    f"the protocol's read-back is {protocol_identity}: the "
+                    "identity the gate certified is not the identity the "
+                    "experiment used")
+    return _ok(check_id,
+               "the read-back the unit used IS the protocol's read-back: "
+               "its identity was measured from the decode and matches the "
+               "independently resolved protocol identity")
 
 
 def check_gate_plan_equals_executor_plan(artefacts: Mapping[str, Any]) -> CheckResult:
@@ -731,7 +789,14 @@ def check_gate_plan_equals_executor_plan(artefacts: Mapping[str, Any]) -> CheckR
     if not executor_sha:
         return _bad(check_id, "the execution records no plan hash")
     if not gate_sha:
-        return _bad(check_id, "the gate records no plan hash")
+        return _bad(check_id,
+                    "no GATE plan hash was recorded. F-AN-3: the executor "
+                    "must not supply this value from its own plan object -- "
+                    "it is read from the gate's OWN certified result by the "
+                    "caller. A record without it has not established that "
+                    "the gate and the executor read the same plan, and "
+                    "comparing the executor's plan hash with itself would "
+                    "be self-certification")
     if executor_sha != gate_sha:
         return _bad(check_id,
                     f"the executor read plan {executor_sha} and the gate read "
@@ -933,6 +998,13 @@ def expected_readback_class(arm: str,
         return NO_CONTENT_EXPECTED_CLASS
     return None
 
+
+#: The arms with NO read-back to consult. ONE definition, two readers: the
+#: executor builds `with_als` from it, and I6 reads it to decide whether an
+#: absent measured identity is legitimate. Note that "blanked" is NOT in
+#: this set -- the blanked arm still decodes, against a blank state, so it
+#: still has a read-back whose identity must be bound.
+NO_READBACK_ARMS = ("no-als",)
 
 #: The arms that are the REFERENCE condition -- the arm the others are
 #: compared against. The V6 family names it "intact"; the historical

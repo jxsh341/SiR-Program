@@ -105,6 +105,44 @@ def main(argv: List[str] | None = None) -> int:
     window_hops = int(plan.window_hops)
     cues = list(plan.cues) or ["L_A"]
 
+    # F-AN-2: the protocol's read-back identity, resolved INDEPENDENTLY of
+    # the executor from the pinned G3 record. The executor measures the
+    # identity of the read-back it actually used; this is the value I6
+    # compares that measurement against. If it cannot be resolved, the
+    # execution is refused: an experiment that cannot name its read-back
+    # cannot bind its results to one.
+    from src.m1.m1_als_readback import load_g3_readback
+    try:
+        protocol_readback = load_g3_readback()
+    except Exception as exc:
+        raise SystemExit(
+            f"REFUSED: the protocol's read-back cannot be resolved from the "
+            f"frozen G3 record: {exc}. A missing prerequisite is not a "
+            "successful prerequisite.")
+    protocol_identity = protocol_readback.get("readback_identity_sha256")
+    if not protocol_identity:
+        raise SystemExit(
+            "REFUSED: the protocol's read-back carries no canonical "
+            "identity, so the execution's decoder could not be bound to it.")
+
+    # F-AN-3: the gate's OWN certified plan hash, read from the frozen gate
+    # record rather than from the executor's plan object. I7's two sides now
+    # have independent sources.
+    gate_record_path = ROOT / "results" / "m1_stage3_v6" / "validation_report.json"
+    try:
+        gate_record = json.loads(gate_record_path.read_text(encoding="utf-8"))
+        gate_plan_sha = next(
+            g.get("state_sha256") for g in gate_record["gate_results"]["gates"]
+            if g.get("name") == "V6-G2")
+    except Exception as exc:
+        raise SystemExit(
+            f"REFUSED: the gate's own certified plan hash cannot be read "
+            f"from {gate_record_path}: {exc}. I7 compares the executor's "
+            "plan against the gate's, and the executor cannot certify that "
+            "comparison itself.")
+    if not gate_plan_sha:
+        raise SystemExit("REFUSED: the frozen gate record names no plan hash.")
+
     ordered = _arm_order(units_spec, band_start)
     records: List[Dict[str, Any]] = []
     artefacts: List[Dict[str, Any]] = []
@@ -118,6 +156,8 @@ def main(argv: List[str] | None = None) -> int:
             window_hops=window_hops,
             donor_cell=donor_cell if arm == "shuffled" else None,
             encoded_cell=unit.get("encoded_cell"),
+            protocol_readback_sha256=protocol_identity,
+            gate_plan_sha256=gate_plan_sha,
         )
         a = result.artefacts
         a["manifest_unit"] = unit

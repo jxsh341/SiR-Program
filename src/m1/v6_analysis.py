@@ -50,7 +50,8 @@ from __future__ import annotations
 from math import comb
 from typing import Any, Dict, List, Mapping, Optional, Sequence
 
-from .v6_contract import V6Plan, expected_readback_class, plan_hash
+from .v6_contract import (V6Plan, NO_READBACK_ARMS,
+                          expected_readback_class, plan_hash)
 from .verifier_contract import (NOT_EVALUATED, end_to_end_view,
                                  wilson_interval)
 
@@ -714,6 +715,29 @@ def _conclusion(branch: str, prereg: Mapping[str, Any], verdict: Mapping[str, An
 
 
 # ------------------------------------------------------------------ the report
+def _protocol_readback_identity() -> str:
+    """The protocol's read-back identity, resolved from the PINNED G3 record.
+
+    Deliberately NOT read from the unit records: it is the other side of
+    the comparison, and if both sides came from the executor the comparison
+    would be self-certification. If it cannot be resolved, the analysis
+    refuses -- a missing prerequisite is not a successful prerequisite.
+    """
+    from .m1_als_readback import load_g3_readback
+    try:
+        identity = load_g3_readback().get("readback_identity_sha256")
+    except Exception as exc:
+        raise AnalysisError(
+            "the protocol's read-back cannot be resolved from the frozen G3 "
+            f"record: {exc}. Without it the analysis cannot bind the units' "
+            "decoder to the protocol's read-back")
+    if not identity:
+        raise AnalysisError(
+            "the protocol's read-back carries no canonical identity, so the "
+            "units' decoder cannot be bound to it")
+    return identity
+
+
 def analyse(units: Sequence[Mapping[str, Any]],
             prereg: Mapping[str, Any],
             seed_manifest: Optional[Mapping[str, Any]] = None
@@ -923,6 +947,51 @@ def analyse(units: Sequence[Mapping[str, Any]],
                 "with passed=false: a report that contradicts itself "
                 "establishes nothing, and the analysis refuses to report a "
                 "content-specificity result over it.")
+
+    # ------------------------------------------------------------------
+    # F-AN-2: the read-back the units were decoded with must BE the
+    # protocol's read-back. The protocol's identity is resolved HERE, from
+    # the pinned G3 record, NOT from any field the executor wrote -- so the
+    # comparison has two independent sides, which is the whole point.
+    # ------------------------------------------------------------------
+    protocol_identity = _protocol_readback_identity()
+    identities = set()
+    for unit in units:
+        identity = (unit.get("phase_test") or {}).get("readback_identity")
+        measured = ((identity or {}).get("readback_identity_sha256")
+                    if isinstance(identity, Mapping) else None)
+        if unit.get("arm") in NO_READBACK_ARMS:
+            if measured:
+                raise AnalysisError(
+                    f"the {unit.get('arm')!r} arm has no read-back to "
+                    f"consult, yet records the read-back identity "
+                    f"{measured}: an identity on a no-read-back arm is a "
+                    "contradiction, not a bonus")
+            continue
+        if not measured:
+            raise AnalysisError(
+                f"the {unit.get('arm')!r} arm's replicate "
+                f"{(unit.get('manifest_unit') or {}).get('replicate')!r} "
+                "records no read-back identity. The analysis cannot "
+                "establish that the decoder the unit used is the "
+                "protocol's, and an absent identity is not 'any identity'")
+        identities.add(measured)
+        for key in ("candidate", "config", "delay", "threshold"):
+            declared = (prereg.get("frozen_readback") or {}).get(key)
+            if declared is not None and isinstance(identity, Mapping) and \
+                    identity.get(key) != declared:
+                raise AnalysisError(
+                    f"the {unit.get('arm')!r} arm's read-back records "
+                    f"{key}={identity.get(key)!r} but the preregistration's "
+                    f"frozen read-back declares {declared!r}")
+    if identities != {protocol_identity}:
+        raise AnalysisError(
+            "the units were decoded with read-back identity/identities "
+            f"{sorted(identities)} but the protocol's read-back is "
+            f"{protocol_identity}. Either the decoder is not the one the "
+            "gate certified, or the units of this set were not all decoded "
+            "with the SAME read-back -- and a set decoded with more than "
+            "one read-back is not one experiment")
 
     required_checks = list(prereg.get("checks") or [])
     # The arms the PROTOCOL says have no read-back, read from the frozen
