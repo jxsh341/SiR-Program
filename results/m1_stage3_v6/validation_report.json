@@ -1,6 +1,6 @@
 {
  "protocol_id": "M1-STAGE3-V6",
- "created": "2026-11-22T10:33:04.202408",
+ "created": "2026-11-22T20:27:53.084193",
  "status": "FROZEN -- AWAITING INDEPENDENT REVIEW AND EXECUTION AUTHORIZATION",
  "execution_authorized": false,
  "purpose": "The V6 validation report: what the preparation found, what the gate suite established, and where the authorization boundary lies.",
@@ -48,28 +48,34 @@
    "pinned_by": "test_an_undecided_set_level_distinctness_is_refused, test_a_set_level_report_with_a_missing_or_null_status_is_refused, test_a_self_contradictory_set_level_report_is_refused"
   },
   {
+   "finding": "F-AN-2 -- the execution's read-back was never bound to the read-back the gate certified",
+   "consequence": "all twelve integrity checks passed on an artefact set whose read-back identity was arbitrary, and I6 compared two fields the executor wrote from ONE variable, so it could not disagree. Worse, the two sides hashed different projections (decoder weights vs the whole selection), so a naive binding would have refused a CORRECT execution",
+   "correction": "ONE canonical identity, computed once in src/m1/m1_als_readback.canonical_readback_identity over the content that is actually USED (candidate, config, delay, threshold, decoder, cue_prototypes, cue_cells, with cue_cells falling back to the decoder's cells and every *_sha256 field excluded so a hash cannot contain itself). The executor MEASURES the identity of the read-back its adapter used; the protocol's identity is resolved independently from the pinned G3 record; I6 compares them and refuses on absence or mismatch, and the analysis resolves the protocol identity a second time and requires every read-back unit to match it, one identity per set, with the recorded parameters checked against the preregistration's frozen read-back",
+   "pinned_by": "test_I6_fails_when_the_protocol_identity_is_absent, test_I6_fails_when_the_unit_used_a_different_readback, test_I6_fails_when_the_measured_identity_is_absent, test_I6_passes_on_a_no_readback_arm_and_refuses_a_claimed_identity, and the five analysis refusals; i6 mutants in the contract check (25/25) and the read-back mutants in the analysis check (74/74)"
+  },
+  {
+   "finding": "F-AN-3 -- I7 compared two values the executor wrote from one plan object",
+   "consequence": "the gate/executor plan comparison could not disagree on the real path: self-certification",
+   "correction": "the executor no longer supplies the gate's plan hash. The caller reads it from the gate's OWN frozen result (V6-G2's state_sha256) and passes it in, so I7's two sides have independent sources; an absent gate hash is now a refusal, not a pass",
+   "pinned_by": "test_I7_fails_when_no_gate_plan_hash_was_recorded and the i7 mutant in the contract check"
+  },
+  {
    "finding": "F-AN-4 -- a set-level report of the wrong type CRASHED the analysis",
    "consequence": "a string in place of the report raised AttributeError rather than AnalysisError: a crash is not a verdict, and a caller catching AnalysisError would never see a refusal",
    "correction": "the report and its verdict are type-checked before they are read, and both malformed cases are clean refusals",
    "pinned_by": "test_a_malformed_set_level_report_is_refused_rather_than_crashing"
   }
  ],
- "open_findings_blocking_execution": [
-  {
-   "finding": "F-AN-2 (MAJOR, OPEN) -- the execution's read-back is never bound to the read-back the gate certified",
-   "evidence": "the independent reviewer's read-back probe, re-run by the parent: all twelve integrity checks PASS on an artefact set whose read-back identity is arbitrary and matches nothing frozen; I6 passes with forged-but-internally-consistent identities; no check reads the execution's decoder identity against the frozen one, and the analysis references neither readback_identity nor frozen_readback",
-   "mechanism": "I6 compares sender_id with receiver_id, which the executor assigns from the SAME variable (handoff_id = _checkpoint_sha(als) or 'NO_READ_BACK', then sender_id = receiver_id = handoff_id), so it cannot disagree. And the two sides do not compute the same projection elsewhere either: m1_als_readback.load_g3_readback hashes the DECODER WEIGHTS while g2g3_gate.resolve_readback hashes the whole SELECTION -- the F-AM-2 pattern in a third place, so a naive binding would refuse a correct execution",
-   "required_correction": "ONE canonical read-back identity, defined once and used by the gate, the executor and the analysis. The executor must stamp the identity it ACTUALLY used (measured from the decode, not a free-text label); an independent party must supply the protocol's identity resolved from the pinned G3 selection; I6 must compare them and refuse on absence or mismatch, since absent is not 'any'. Because V6 may not be executed, this must be pinned by synthetic-record tests plus an executability probe over the frozen package, never by a run.",
-   "status": "OPEN -- a precondition of D8. Execution must not be authorized while it stands"
-  },
-  {
-   "finding": "F-AN-3 (MODERATE, OPEN) -- I7 compares two values the executor writes from one plan object",
-   "evidence": "scripts/v6_executor.py sets artefacts['gate_plan_sha256'] = plan.plan_sha256 and the unit's plan_sha256 = plan.plan_sha256, so the gate/executor comparison cannot disagree on the real path",
-   "mitigation": "the substance is enforced elsewhere: the analysis binds every unit's plan hash to the PREREGISTRATION's normalised hash and refuses units without one or under another plan (F-AM-2's correction), so a divergence would be caught there",
-   "required_correction": "take gate_plan_sha256 from the gate's own result rather than from the executor, or report I7 as redundant with the analysis's binding rather than letting its PASS wording claim a comparison it did not make",
-   "status": "OPEN -- recorded so that no reader mistakes I7's PASS for an independent check"
-  }
- ],
+ "open_findings_blocking_execution": [],
+ "open_findings_blocking_execution_note": "F-AN-2 and F-AN-3, recorded here as OPEN at the eleventh freeze, are CLOSED at this one; see findings_during_preparation and readback_binding below. F-AN-5 remains open but is NOT a V6 blocker: run_gate has no production caller, and the v5.1-style raw-hash acceptance is correct by construction because plan_from_preregistration returns the raw hash there.",
+ "readback_binding": {
+  "canonical_identity": "08a9d2a70b2855ddbd19047343c82a01c29aaf6315a71f2f216111a70dee2c13",
+  "projection": "candidate, config, delay, threshold, decoder, cue_prototypes, cue_cells -- with cue_cells falling back to the decoder's own cells, and every *_sha256 field excluded so a hash cannot contain itself",
+  "function": "src/m1/m1_als_readback.canonical_readback_identity",
+  "independence": "the executor MEASURES the identity of the read-back its adapter actually used; the protocol's identity is resolved from the pinned G3 record by the caller; the analysis resolves it a second time, independently, and requires every read-back unit to match it",
+  "legacy_identities_unchanged": "the gate's decoder_sha256 is still the hash of the raw selection (0a8de691...) and the loader's decoder_sha256 is still the hash of the decoder weights; the canonical identity is an ADDITION, not a replacement, so V6-G3's frozen detail still reads the same",
+  "executability_probe": "12/12 read-only checks: the protocol identity and the gate's resolved identity agree; the REAL adapter's measured identity equals the protocol identity, so a correct execution is not refused; the recorded parameters match the preregistration; two forged read-backs produce different identities, so the binding can fail; and the gate's certified plan hash equals the executor's plan hash for the preregistered plan"
+ },
  "gate_results": {
   "gates": [
    {
@@ -329,10 +335,10 @@
  },
  "integrity_verification": {
   "m1_contract": "10/10 mutants killed, each against a passing control",
-  "v6_contract": "22/22 mutants killed, each against a passing control",
+  "v6_contract": "25/25 mutants killed, each against a passing control",
   "g2g3_gate_path": "11/11 mutants killed, each against a passing control",
   "v6_gate_suite": "17/17 mutants killed, each against a passing control",
-  "v6_analysis": "70/70 mutants killed, each against a passing control"
+  "v6_analysis": "74/74 mutants killed, each against a passing control"
  },
  "integrity_verification_note": "These counts are READ from each mutation check's own deterministic report, and the freeze verifies that the report was produced by exactly the pinned script, module and test file, covers every mutant the script defines, and killed every one of them against a passing control. No count here is typed by hand: the first draft of this package typed them, and one of them went stale (finding F-A).",
  "authorization_boundary": "This package carries execution_authorized=false. Execution requires a SEPARATE external authorization record bound to these hashes. NEVER flip this flag to true -- the external record alone carries execution authority. The execution CLI refuses to run without that record.",
