@@ -694,3 +694,115 @@ the F-AN-2 binding design, which is now the principal engineering blocker to
 execution. The original panel's transport failure is unchanged, and this
 assessment also failed to return a verdict, so **no axis of D7 has a verdict
 from it**.
+
+---
+
+## 8. F-AN-2 and F-AN-3 CLOSED: the independently grounded read-back binding (2026-11-22, twelfth freeze)
+
+The owner made F-AN-2 the central technical priority, with F-AN-3 handled in
+the same correction where appropriate, and named the acceptable evidence in
+advance: synthetic-record tests and an executability probe, **not execution**.
+Both findings are now closed. F-AN-5 remains open and is unchanged in scope.
+
+### 8.1 Why the obvious fixes were wrong
+
+Three bad designs were available and were rejected:
+
+- **Compare the two existing hashes.** `load_g3_readback` hashed the decoder
+  WEIGHTS (`85283858…`) and `resolve_readback` hashed the raw SELECTION
+  (`0a8de691…`). They never match, so every correct execution would be
+  refused.
+- **Make one side copy the other's value.** That is self-certification in a
+  new costume: the comparison would then be incapable of failing.
+- **Let the executor supply the protocol's identity from its own plan or its
+  own adapter.** Same defect: one component certifying itself.
+
+### 8.2 The canonical identity: ONE projection, computed once
+
+`canonical_readback_identity()` in `src/m1/m1_als_readback.py` hashes the
+content the read-back is actually applied with — `candidate`, `config`,
+`delay`, `threshold`, `decoder`, `cue_prototypes`, `cue_cells` — with two
+rules that matter:
+
+- `cue_cells` falls back to the decoder's own cells. The recorded selection
+  does not name them at the top level while the loader takes them from the
+  decoder; that is a difference in the **record's shape**, not in the
+  read-back. The gate had been hashing the raw selection, in which
+  `cue_cells` is absent, which is why the two sides could never agree.
+- **Every `*_sha256` field is excluded**, so a hash cannot contain itself and
+  recording the identity inside the read-back cannot change it.
+
+The loader now also carries the `threshold` it used to drop. Both legacy
+hashes are **unchanged and additive-only**: V6-G3's frozen detail still names
+`0a8de691…`. For the real pinned read-back both sides now resolve
+
+```
+08a9d2a70b2855ddbd19047343c82a01c29aaf6315a71f2f216111a70dee2c13
+```
+
+### 8.3 Two independent sides, at two independent layers
+
+| side | where it comes from |
+|---|---|
+| the execution's read-back | **measured** by the executor from the adapter's own `readback` object — the thing the decode was actually performed with, plus its candidate/config/delay/threshold |
+| the protocol's read-back | resolved from the **pinned G3 record**, never from the adapter |
+
+- **I6** compares them and refuses on absence **or** mismatch, and refuses a
+  claimed identity on a no-read-back arm. `NO_READBACK_ARMS` is now defined
+  once in the contract and used by both the executor and I6, so the set cannot
+  drift between producer and consumer. Note `blanked` is **not** in that set:
+  it still decodes against a blank state, so it still has a read-back to bind.
+- **The analysis** resolves the protocol identity a second time,
+  independently, and requires every read-back unit to match it. It also
+  requires **one identity per set** — a set decoded with two decoders is not
+  one experiment — and checks each recorded parameter against the
+  preregistration's `frozen_readback`, which needs no external file at all.
+- **I7 (F-AN-3)** no longer compares two values the executor wrote. The
+  executor stopped writing `gate_plan_sha256`; the caller reads the gate's
+  **own** certified hash from the frozen gate record (V6-G2's
+  `state_sha256`) and passes it in. An absent gate hash is now a refusal.
+
+The two values are passed into `execute_unit` as parameters, because the
+executor computes its integrity report internally — a binding that depends on
+fields stamped afterwards would otherwise fail inside every real unit.
+
+### 8.4 Evidence
+
+**Mutation evidence, every suite green with a passing control:**
+
+| suite | killed |
+|---|---|
+| M1 verifier contract | 10/10 |
+| G2/G3 gate path | 11/11 |
+| V6 contract | **25/25** (22 + 3 new) |
+| V6 gate suite | 17/17 |
+| V6 analysis | **74/74** (70 + 4 new) |
+
+**New tests, each asserting its own refusal's text.** Five in the contract
+(absent protocol identity, a different read-back, an absent measured
+identity, the no-read-back arm in both directions, an absent gate hash) and
+five in the analysis (no identity, another read-back, more than one identity
+in a set, a parameter contradicting the preregistration, an identity claimed
+on a no-read-back arm).
+
+**The read-only executability probe: 12/12.** Its decisive result is that the
+**real** adapter's measured identity *equals* the protocol identity, so a
+correct execution is **not** refused — the risk the owner flagged. It also
+shows the gate and the loader resolving one identity, the recorded parameters
+matching the preregistration, two forged read-backs producing different
+identities (so the binding can fail), and the gate's certified plan hash
+equalling the executor's plan hash for the preregistered plan. The probe
+loads the checkpoint only to identify the adapter's read-back: **no protocol
+unit is executed, no acquisition is run, no band seed is consumed, and no
+execution directory is created.**
+
+**Full suite** green except the two documented v3 stale-pin exceptions.
+
+### 8.5 What this does not do
+
+It does not execute V6, authorize it, or make D7 complete. D7 remains open
+and the next independent assessment is against the **twelfth** manifest,
+`0f0943d1564e50c9e62cb147a2fe2415e6d4568a14dc9eed9ef6e99976531b53`. The
+frozen validation report now carries the canonical identity, the projection,
+why the two sides are independent, and the probe result, computed from the
+pinned record rather than typed by hand.

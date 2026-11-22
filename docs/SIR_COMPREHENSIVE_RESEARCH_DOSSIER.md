@@ -3,7 +3,7 @@
 **Owner:** SiR / Hybrid Integration Programme
 **Scope:** the entire body of work in the Hybrid Integration codebase (`SIR program`), from the initial integration architecture through the V6 successor experimental programme.
 **Date of consolidation:** 2026-11-21
-**Repository state at consolidation:** git `1c00d46` ("The eleventh V6 freeze, carrying the open findings in the frozen report itself"). Consolidation began at `43740c064880c5b68740936726ac9b49fdb802a9` (ninth manifest). Three correction cycles happened during it: the F-AM corrections and the tenth freeze (§16.3, §16.5), then the independent assessment of that tenth package and the F-AN corrections with the eleventh freeze (§16.6), which is the current state.
+**Repository state at consolidation:** git `8b928a3` ("The twelfth V6 freeze: the read-back binding is closed and independently grounded"). Consolidation began at `43740c064880c5b68740936726ac9b49fdb802a9` (ninth manifest). Four correction cycles happened during it: the F-AM corrections and the tenth freeze (§16.3, §16.5), the independent assessment of that package and the F-AN corrections with the eleventh freeze (§16.6), and the independently grounded read-back binding that closed F-AN-2 and F-AN-3 with the twelfth freeze (§16.7), which is the current state.
 
 ---
 
@@ -595,7 +595,7 @@ V6 is the thirteenth document in its own lineage. The thirteen stages below are 
 | 8 | **V6 gate suite** | 8/8 gates pass, and the gate results are structurally uniform (`gate_result_uniform` PASS) |
 | 9 | **Replicate-unit correction** | the realisation that harness seeds did not create independent replicates, and the redefinition of the replicate unit as the codebook cell |
 | 10 | **Frozen protocol package** | `FROZEN_PROTOCOL_MANIFEST.json`, 42 pins, `execution_authorized: false` |
-| 11 | **Executable analysis implementation** | `src/m1/v6_analysis.py` — the mechanism that applies the frozen decision rule to the unit records; **70/70** mutants killed, each against a passing control |
+| 11 | **Executable analysis implementation** | `src/m1/v6_analysis.py` — the mechanism that applies the frozen decision rule to the unit records; **74/74** mutants killed, each against a passing control |
 | 12 | **Mutation testing and its corrections** | F-A through F-AL, each reproduced against the code before any change was made |
 | 13 | **The independent-review attempt and its outcome** | **D7 remains OPEN and INCOMPLETE** — see §9.11 |
 
@@ -692,9 +692,9 @@ The analysis path is inside the frozen package, not a document beside it. `src/m
 |---|---|---|---|
 | M1 verifier contract | `scripts/mutation_check_verifier_contract.py` | **10/10** | 10 |
 | G2/G3 successor gate path | `scripts/mutation_check_g2g3_gate.py` | **11/11** | 11 |
-| V6 contract (I1–I12) | `scripts/mutation_check_v6_contract.py` | **22/22** | 22 |
+| V6 contract (I1–I12) | `scripts/mutation_check_v6_contract.py` | **25/25** | 25 |
 | V6 gate suite | `scripts/mutation_check_v6_gates.py` | **17/17** | 17 |
-| V6 analysis | `scripts/mutation_check_v6_analysis.py` | **70/70** | 70 |
+| V6 analysis | `scripts/mutation_check_v6_analysis.py` | **74/74** | 74 |
 
 Every mutant must be killed **against a passing control**, and the freeze verifies that each report was produced by exactly the pinned script, module and test file and covers every mutant the script defines.
 
@@ -766,8 +766,8 @@ All are corrected, pinned and mutation-proven. The vacuous-kill guard is now in 
 | 29 | G2/G3 corrected gate path | is the successor verification path sound? | 11 mutants + 25 tests | 11 | **11/11 killed**, each against a passing control | that the F9/F12 remediation is mutation-proven | that G2/G3 has been executed | 1 / C | `results/m1_stage3_v6/mutation_g2g3_gate_path.json` |
 | 30 | V6 contract | are I1–I12 enforced? | 22 mutants | 22 | **22/22 killed**, each against a passing control | that the integrity checks are real | that the experiment has run | 1 / C | `results/m1_stage3_v6/mutation_v6_contract.json` |
 | 31 | V6 gate suite | is the preregistration complete and uniform? | 8 gates | 8 | **8/8 pass**; `gate_result_uniform` PASS | preregistration completeness | any experimental outcome | 1 / C | `results/m1_stage3_v6/validation_report.json` |
-| 32 | V6 analysis path | does the analysis implement the frozen rule? | 70 mutants | 70 | **70/70**, each against a passing control | that the verdict-producing mechanism is proven against the frozen rule | that the analysis has been applied to data | 1 / C | `results/m1_stage3_v6/mutation_v6_analysis.json` |
-| 33 | V6 freeze | is the package immutable and coherent? | 42 pins + substrate 4 + checkpoint | 46 | freeze intact at the **eleventh** manifest (`75a9dfba…`), 42 pins; 10 preconditions passed; `execution_authorized: false`; `freeze-check` reports 0 mismatched; the frozen report carries two OPEN findings (F-AN-2, F-AN-3) | that the scientific package is fixed before execution | that execution is authorised | 1 / C | `results/m1_stage3_v6/FROZEN_PROTOCOL_MANIFEST.json` |
+| 32 | V6 analysis path | does the analysis implement the frozen rule? | 74 mutants | 74 | **74/74**, each against a passing control | that the verdict-producing mechanism is proven against the frozen rule | that the analysis has been applied to data | 1 / C | `results/m1_stage3_v6/mutation_v6_analysis.json` |
+| 33 | V6 freeze | is the package immutable and coherent? | 42 pins + substrate 4 + checkpoint | 46 | freeze intact at the **twelfth** manifest (`0f0943d1…`), 42 pins; 10 preconditions passed; `execution_authorized: false`; `freeze-check` reports 0 mismatched; `open_findings_blocking_execution` is empty — F-AN-2 and F-AN-3 are closed | that the scientific package is fixed before execution | that execution is authorised | 1 / C | `results/m1_stage3_v6/FROZEN_PROTOCOL_MANIFEST.json` |
 | 34 | V6 execution | does the read-back track the ALS's content? | 4 arms × 8 | **0 executed** | **NOT EXECUTED** — no execution directory, no authorisation record, CLI refuses to run without the external record | — | every V6 content-specificity claim | 5 / S | `results/m1_stage3_v6/` (no `execution/`); `docs/SIR_DECISIONS_REGISTER.md` D8 |
 | 35 | V6 independent review (D7) | is the frozen package independently assessed? | 4 axes | 7 attempts | **INCOMPLETE** — all seven dispatches HTTP 429'd by NVIDIA NIM; no axis verdict; partial reviewer work recovered and recorded as partial | that the failure was transport, not reasoning | that any axis is READY or NOT READY | 5 / C | `docs/M1_STAGE3_V6_REVIEW_OUTCOME.md` |
 
@@ -926,7 +926,7 @@ This is also why V5.1's A6 result (Icarus alone 0/8) and the V4 byte-identical-t
 | **Content-hash manifests** | every pinned file's content hash is recorded; a byte-identical package is required | `FROZEN_PROTOCOL_MANIFEST.json` (42 pins) |
 | **Frozen packages** | the package is immutable and a freeze is never rewritten — the script verifies an existing manifest and refuses to rewrite it | `scripts/stage3_freeze_v6.py` |
 | **Independent verification** | read-only panels on executability, internal consistency, claim boundaries and adversarial boundary | `docs/M1_STAGE3_V6_REVIEW_PACKET.md`; outcome in `..._REVIEW_OUTCOME.md` (D7 incomplete) |
-| **Mutation testing** | every rule is proven by breaking it and observing the failure | 10/10, 11/11, 22/22, 17/17, 70/70 — each against a passing control |
+| **Mutation testing** | every rule is proven by breaking it and observing the failure | 10/10, 11/11, 25/25, 17/17, 74/74 — each against a passing control |
 | **Passing controls** | a mutant counts as killed only against a control that passed | recorded in every mutation report (`n_controls_passed`) |
 | **Provenance** | every attempt records protocol, seed-manifest and runner hashes, seeds and adapter instance | 64/64 attempt-begins in the v2 audit |
 | **Seed isolation** | the V6 seed band (10,500,000) is disjoint from the Icarus protocol base, the G2/G3 VAL space and the entire M1 harness band space (7,000,000–10,000,000) | preregistration `seed_band` |
@@ -1124,9 +1124,9 @@ The direction follows from the evidence, not from a preferred architecture.
 |---|---|
 | V6 experimental execution | **Not performed.** `results/m1_stage3_v6/execution/` does not exist |
 | V6 execution authorisation record | **Does not exist.** `authorization/` contains records for gate2 (2026-11-12), gate2 v2 (2026-11-13), v3 (2026-11-14), v4 (2026-11-15), v5 and v5.1 (2026-11-16) — and **no V6 record** |
-| V6 frozen package | Present: `results/m1_stage3_v6/FROZEN_PROTOCOL_MANIFEST.json`, **eleventh** manifest `75a9dfba…`, 42 pins, `execution_authorized: false`, freeze-check `V6 FREEZE_INTACT=True`; the frozen report names two OPEN blockers (F-AN-2, F-AN-3) |
+| V6 frozen package | Present: `results/m1_stage3_v6/FROZEN_PROTOCOL_MANIFEST.json`, **twelfth** manifest `0f0943d1…`, 42 pins, `execution_authorized: false`, freeze-check `V6 FREEZE_INTACT=True`; the read-back binding is closed and `open_findings_blocking_execution` is empty |
 | V6 gate suite | 8/8 pass; `gate_result_uniform` PASS |
-| V6 mutation reports | **10/10** (M1 contract), **11/11** (G2/G3 gate path), **22/22** (V6 contract), **17/17** (V6 gate suite), **70/70** (V6 analysis) — all against passing controls, each count read from the check's own deterministic report |
+| V6 mutation reports | **10/10** (M1 contract), **11/11** (G2/G3 gate path), **25/25** (V6 contract), **17/17** (V6 gate suite), **74/74** (V6 analysis) — all against passing controls, each count read from the check's own deterministic report |
 | Level 2 | **Not achieved** |
 | Current maturity | **Level 1 — Experimental Integration** |
 | Known historical exceptions | Two v3-era preflight tests fail on stale v3 pins — documented exceptions, **not current V6 defects**, deliberately left unrepaired |
@@ -1223,6 +1223,8 @@ All five report `all_killed: true`; no mutant in the V6 analysis report has `kil
 
 ### 16.6 The eleventh freeze: the assessment that returned no verdict, and the two open blockers
 
+*This section records the eleventh package. F-AN-2 and F-AN-3 are now closed — see §16.7.*
+
 **What the independent assessment returned.** Dispatched against the tenth manifest on 2026-11-22 with four axes (re-derive both F-AM findings independently; probe the same families for the next defect; check each new test asserts its own refusal's text; inspect the new mutants for vacuity), it ran 8,163 seconds and 43 API calls and **failed on output truncation after four continuation attempts, while writing its findings file**. It returned no verdict, and D7 has none from it. What survived were four probe scripts and a transcript. **Every result below was re-executed against the real package rather than taken from the reviewer's self-report** — which is why a failed review still produced verified findings.
 
 **What it confirmed.** F-AM-1's and F-AM-2's V6 corrections work: absent and empty distinctness reports are refused, V6-G2 names the normalised plan hash `c265546f68e1df3b…` in both its state hash and its plan-match detail, and eleven targeted mutants re-run through the repo's own runner were all genuinely killed with passing controls.
@@ -1246,7 +1248,7 @@ All five report `all_killed: true`; no mutant in the V6 analysis report has `kil
 
 **Why F-AN-2 is open rather than fixed.** The binding is genuinely missing: all twelve integrity checks pass on an artefact set whose read-back identity is arbitrary, and the analysis references neither `readback_identity` nor `frozen_readback`. But the two sides do not compute the same projection of that identity anywhere else either — `load_g3_readback` hashes the **decoder weights**, `resolve_readback` hashes the **whole selection**. That is the F-AM-2 pattern in a third place, and it means a naive binding would refuse a *correct* execution, while copying one side's value into the other would recreate the tautology. The required correction is designed — one canonical read-back identity used by the gate, the executor and the analysis; the executor stamping the identity it actually used, measured from the decode; an independent party supplying the protocol's identity resolved from the pinned G3 selection; I6 comparing them and refusing on absence or mismatch — and it must be pinned by synthetic-record tests and an executability probe, **never by a run**. It is recorded inside the frozen validation report as `open_findings_blocking_execution` so that the package carries its own blockers.
 
-**Current position, all of it re-verified by executing the checks.**
+**Position at the eleventh freeze, all of it re-verified by executing the checks at the time** (superseded by §16.7).
 
 | Component | Status |
 |---|---|
@@ -1263,6 +1265,51 @@ All five report `all_killed: true`; no mutant in the V6 analysis report has `kil
 | D8 | **OPEN — NOT GRANTED**, with F-AN-2 and F-AN-3 added to its preconditions |
 
 **Preservation.** The eleventh package is preserved at `C:/Users/user/backups/sir-v6-eleventh-75a9dfba/` alongside the tenth, with the archive re-read and verified against the manifest's own pins and a git bundle whose base and tip are recorded beside it. The next assessment inherits two questions beyond the owner's four: whether the affirmative-verdict rule is itself complete across every field the analysis treats as evidence, and the F-AN-2 binding design, which is now the principal engineering blocker to execution.
+
+---
+
+### 16.7 The twelfth freeze: the read-back binding is closed and independently grounded
+
+The owner made F-AN-2 the central technical priority, with F-AN-3 handled in the same correction where appropriate, and named the acceptable evidence in advance: synthetic-record tests and an executability probe, **not execution**. Both are now closed.
+
+**Why the obvious fixes were wrong.** Comparing the two existing hashes would have refused every *correct* execution, because the loader hashes the decoder weights (`85283858…`) and the gate hashes the raw selection (`0a8de691…`). Making one side copy the other's value would have been self-certification in a new costume. Letting the executor supply the protocol's identity from its own plan or adapter would have been the same defect in a third form.
+
+**The canonical identity.** `canonical_readback_identity()` in `src/m1/m1_als_readback.py` hashes the content the read-back is actually applied with — candidate, config, delay, threshold, decoder, cue_prototypes, cue_cells — with `cue_cells` falling back to the decoder's own cells (a difference in the *record's shape*, not in the read-back) and every `*_sha256` field excluded so a hash cannot contain itself. The loader now carries the threshold it used to drop. Both legacy hashes are untouched, so V6-G3's frozen detail still reads `0a8de691…`. For the real pinned read-back both sides now resolve **`08a9d2a70b2855dd…`**.
+
+**Two independent sides, at two independent layers.** The executor **measures** the identity of the read-back its adapter actually used, from the adapter's own object; the protocol's identity is resolved from the **pinned G3 record**, never from that adapter. I6 compares them and refuses on absence or mismatch, and refuses a claimed identity on a no-read-back arm — with `NO_READBACK_ARMS` defined once and shared by the executor and I6, and `blanked` deliberately *not* in that set because it still decodes. The analysis resolves the protocol identity a second time, independently, requires every read-back unit to match it, requires **one identity per set** (a set decoded with two decoders is not one experiment), and checks the recorded parameters against the preregistration's frozen read-back. For I7, the executor no longer writes the gate's plan hash from its own plan object: the caller reads the gate's **own** certified hash from the frozen gate record and passes it in, and an absent gate hash is now a refusal. The two values are passed into `execute_unit` as parameters because the executor computes its integrity report internally — a binding stamped afterwards would fail inside every real unit.
+
+**Evidence.**
+
+| kind | result |
+|---|---|
+| Mutation suites | **10/10, 11/11, 25/25, 17/17, 74/74**, each against a passing control (V6 contract +3, V6 analysis +4) |
+| New refusal tests | 5 contract + 5 analysis, each asserting its own refusal's text, including the no-read-back arm in both directions |
+| Read-only executability probe | **12/12** — decisively, the **real** adapter's measured identity *equals* the protocol identity, so a correct execution is **not** refused; two forged read-backs produce different identities, so the binding can fail; the gate's certified plan hash equals the executor's plan hash |
+| Full test suite | green except the two documented v3 stale-pin exceptions |
+
+The probe loads the checkpoint only to identify the adapter's read-back: **no protocol unit is executed, no acquisition is run, no band seed is consumed, no execution directory is created.**
+
+**Current position, re-verified by executing the checks.**
+
+| Component | Status |
+|---|---|
+| Manifest | **twelfth**, `0f0943d1564e50c9e62cb147a2fe2415e6d4568a14dc9eed9ef6e99976531b53`; code commit `c4a3de6`, freeze commit `8b928a3` |
+| Manifest integrity | **42/42**, `V6 FREEZE_INTACT=True`, 0 mismatched; substrate and checkpoint unchanged |
+| Gate suite | **8/8**, uniform-result check passing |
+| Mutation suites | **10/10, 11/11, 25/25, 17/17, 74/74**, each against a passing control |
+| V5.1 integrity | **94/94**, 0 mismatched |
+| Safeguards | **PASS**; 13 authorization records, none added |
+| Open blockers in the frozen report | **none** — `open_findings_blocking_execution` is empty; F-AN-5 remains open and is explicitly not a V6 blocker |
+| Experimental execution | **Not performed** — no execution directory exists |
+| Execution authorization | **Not granted** — `execution_authorized: false`, zero V6 authorization records |
+| D7 | **OPEN — re-assessment outstanding, now against the twelfth manifest** |
+| D8 | **OPEN — NOT GRANTED**; F-AN-2 and F-AN-3 closed, so D7 is the remaining precondition |
+
+The frozen validation report now carries the canonical identity, the projection it is computed over, why the two sides are independent, and the probe result — **computed** from the pinned record rather than typed by hand, because a hand-typed identity would go stale the way F-A's hand-typed mutation count did.
+
+**What this means, and what it does not mean.** The programme's recurring evidence defects are now closed in every place the assessment found them: missing evidence (F-AM-1), evidence that is present but not affirmative (F-AN-1), two components hashing different projections (F-AM-2), one component certifying itself (F-AN-2, F-AN-3). That is a materially stronger validation architecture than the one V6 started with, and it is the architecture any later protocol inherits. It is **not** a scientific result: V6 has still not been executed, no axis of D7 has returned a verdict, and D8 is not granted. The eleventh package was explicitly "not execution-ready"; the twelfth package has no *known* fail-open binding left, and that is a claim about its validation logic, not about its hypotheses.
+
+**Preservation.** The twelfth package is preserved at `C:/Users/user/backups/sir-v6-twelfth-0f0943d1/`, with the archive re-read and verified against the manifest's own pins and a git bundle whose base and tip are recorded beside it.
 
 ---
 
@@ -1310,8 +1357,8 @@ Every significant claim, classified and sourced. Class 1 experimentally demonstr
 | 36 | The G2/G3 corrected successor path is mutation-proven | 1 | C | 11/11 killed; 25 tests; the frozen v5.1 package unchanged | `results/m1_stage3_v6/mutation_g2g3_gate_path.json` |
 | 37 | The V6 contract enforces I1–I12 | 1 | C | 22/22 mutants killed against passing controls | `results/m1_stage3_v6/mutation_v6_contract.json` |
 | 38 | The V6 gate suite passes and its results are uniform | 1 | C | 8/8; `gate_result_uniform` PASS | `results/m1_stage3_v6/validation_report.json` |
-| 39 | The V6 analysis path implements the frozen decision rule | 1 | C | **70/70** mutants killed, each against a passing control, at the eleventh freeze | `results/m1_stage3_v6/mutation_v6_analysis.json` |
-| 40 | The V6 package is frozen, coherent and unauthorised | 1 | C | **eleventh** manifest `75a9dfba…`; 42 pins, 0 mismatched; 10 preconditions; `execution_authorized: false`; gate suite 8/8; two OPEN findings carried in the frozen report | `results/m1_stage3_v6/FROZEN_PROTOCOL_MANIFEST.json` |
+| 39 | The V6 analysis path implements the frozen decision rule | 1 | C | **74/74** mutants killed, each against a passing control, at the twelfth freeze | `results/m1_stage3_v6/mutation_v6_analysis.json` |
+| 40 | The V6 package is frozen, coherent and unauthorised | 1 | C | **twelfth** manifest `0f0943d1…`; 42 pins, 0 mismatched; 10 preconditions; `execution_authorized: false`; gate suite 8/8; the read-back binding closed; no open blockers in the frozen report | `results/m1_stage3_v6/FROZEN_PROTOCOL_MANIFEST.json` |
 | 41 | **V6 has not been executed** | 5 | S | no execution directory; no V6 authorisation record; the CLI refuses to run without the record | `results/m1_stage3_v6/`; `docs/SIR_DECISIONS_REGISTER.md` D8 |
 | 42 | The independent review of the V6 package is incomplete | 5 | C | 7 dispatches HTTP 429'd; no axis verdict; partial work recorded as partial | `docs/M1_STAGE3_V6_REVIEW_OUTCOME.md` |
 | 43 | A mutation is not killed by an unsuccessful test runner alone | 1 | C | F-C; rc = 5 refused as a kill in all four scripts; each test asserts its own refusal's text | `docs/M1_STAGE3_V6_REVIEW_OUTCOME.md`; `scripts/mutation_check_*.py` |
