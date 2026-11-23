@@ -1325,6 +1325,20 @@ V6 has still **not been executed**. No seeds consumed, no execution directory, `
 
 ---
 
+### 16.9 V6 EXECUTED: the preregistered experiment returned `demonstrated` (8/8)
+
+On the owner's written authorization ("authorize and execute", 2026-11-22), the exact twelfth package was executed unchanged: **32 units, four arms × eight codebook-cell replicates, `window_hops=2`, the exact preregistered seeds** (band 10,500,000–10,570,000), on the pinned substrate and checkpoint. D8 is recorded as **CLOSED — GRANTED and EXECUTED**; the external authorization record is `authorization/v6_execution_authorization_2026-11-22.json`, bound to the frozen hashes and accepted by the entry point's own gate.
+
+**Result.** The preregistered analysis returned **`demonstrated`** on the primary endpoint `content_follows_installed`, primary arm **shuffled**: **8/8**, exact one-sided binomial **p = 6.77603615458712e-10** against the frozen 1/14 chance rate, Wilson 95% **[0.6756, 1.0]**, with both decision views agreeing. The intact control returned the encoded cell in **8/8**; both NO_CONTENT arms met their expectation. Set-level integrity `all_passed: true`, **0 invalidated units**, and I6/I7 held on the real records.
+
+**The permitted conclusion, and no more:** under the V6 configuration the ALS read-back returned the installed donor's cell in 8/8 distinct codebook cells while the intact arm returned the encoded cell in 8/8 — **the read-back tracked the ALS's content rather than the world.** It does not establish generalization beyond the trained checkpoint and the frozen 14-cell codebook, necessity for the task (secondary endpoints are descriptive only), task performance beyond the measured endpoints, M1 qualification or Level 2.
+
+The no-ALS arm's end-to-end 0/8 is the composite reporting that an arm with no read-back cannot exercise read-back criteria: its eight units leave the capability denominator with the recorded reason "the criterion was not exercised", and none is invalidated.
+
+Full record: `docs/M1_STAGE3_V6_EXECUTION_REPORT.md`. Evidence and hashes: `results/m1_stage3_v6/execution/`. The frozen package is untouched, no post-hoc change was made to protocol, seeds, design or acceptance criteria, and no new validation cycle was started because of the outcome. The authorization sentinel fired on the fourteenth record and was reconciled openly; it still fires on an ungranted one.
+
+---
+
 ## 17. Consolidated Evidence Register
 
 Every significant claim, classified and sourced. Class 1 experimentally demonstrated · 2 implemented, not experimentally demonstrated · 3 partially demonstrated · 4 proposed · 5 not demonstrated · 6 negative / rejected result. Layer R reference · A real ALS · I real Icarus · C coordinator · S integrated system.

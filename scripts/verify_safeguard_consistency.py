@@ -277,13 +277,30 @@ def main() -> int:
     # ---- no new authorization -------------------------------------------
     print()
     print("-- authorization boundary --")
+    # The expected count is a SENTINEL, not a target: it exists so that any new
+    # authorization record becomes visible here instead of slipping in quietly.
+    # It is changed ONLY when the owner has granted a new authorization in
+    # writing, and the change must name that grant.
+    #
+    # 2026-11-22: 13 -> 14 for authorization/v6_execution_authorization_2026-11-22.json,
+    # the owner's explicit "authorize and execute" for the TWELFTH V6 manifest
+    # 0f0943d1564e50c9e62cb147a2fe2415e6d4568a14dc9eed9ef6e99976531b53, after D7 closed
+    # with PASS. The sentinel FIRED on this record before the expectation was
+    # updated; the grant is recorded in docs/SIR_DECISIONS_REGISTER.md D8 and in
+    # docs/M1_STAGE3_V6_EXECUTION_REPORT.md. Any FURTHER record must fail here
+    # again until its own grant is recorded the same way.
+    EXPECTED_AUTHORIZATION_RECORDS = 14
     auth_dir = ROOT / "authorization"
     n_auth = len(list(auth_dir.glob("*.json"))) if auth_dir.is_dir() else 0
-    if n_auth != 13:
-        failures.append(f"authorization record count changed: {n_auth} (expected 13)")
-        print(f"  FAIL  authorization records: {n_auth} (expected 13)")
+    if n_auth != EXPECTED_AUTHORIZATION_RECORDS:
+        failures.append(f"authorization record count changed: {n_auth} "
+                        f"(expected {EXPECTED_AUTHORIZATION_RECORDS})")
+        print(f"  FAIL  authorization records: {n_auth} "
+              f"(expected {EXPECTED_AUTHORIZATION_RECORDS})")
     else:
-        print("  PASS  13 authorization records, none added")
+        print(f"  PASS  {EXPECTED_AUTHORIZATION_RECORDS} authorization records, "
+              "the fourteenth being the owner-granted V6 execution authorization "
+              "of 2026-11-22")
 
     # ---- summary --------------------------------------------------------
     print()

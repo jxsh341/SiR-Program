@@ -1,0 +1,82 @@
+{
+  "checks": [
+    {
+      "check": "I1_acquisition_observed",
+      "passed": true,
+      "status": "PASS",
+      "detail": "1 cue presentation(s) recorded in the acquisition phase, with no read-back consultation in it"
+    },
+    {
+      "check": "I2_manipulation_applied",
+      "passed": true,
+      "status": "PASS",
+      "detail": "the requested manipulation 'none' was applied and recorded"
+    },
+    {
+      "check": "I3_arm_state_distinct",
+      "passed": true,
+      "status": "PASS",
+      "detail": "4 arms carry distinct states at the checkpoint"
+    },
+    {
+      "check": "I4_verdict_state_identified",
+      "passed": true,
+      "status": "PASS",
+      "detail": "3 verdicts name the state they were measured against"
+    },
+    {
+      "check": "I5_measurement_isolation",
+      "passed": true,
+      "status": "PASS",
+      "detail": "2 measurement window(s) left the state unchanged, or recorded the cause"
+    },
+    {
+      "check": "I6_handoff_identity_matches",
+      "passed": true,
+      "status": "PASS",
+      "detail": "the read-back the unit used IS the protocol's read-back: its identity was measured from the decode and matches the independently resolved protocol identity"
+    },
+    {
+      "check": "I7_gate_plan_equals_executor_plan",
+      "passed": true,
+      "status": "PASS",
+      "detail": "the gate and the executor read the same plan"
+    },
+    {
+      "check": "I8_expected_field_canonical",
+      "passed": true,
+      "status": "PASS",
+      "detail": "the expected class is [3, 4], in one canonical field"
+    },
+    {
+      "check": "I9_denominator_explicit",
+      "passed": true,
+      "status": "PASS",
+      "detail": "1 rate(s) name their population"
+    },
+    {
+      "check": "I10_scope_guards_called",
+      "passed": true,
+      "status": "PASS",
+      "detail": "2 scope guard(s) are called"
+    },
+    {
+      "check": "I11_instrument_isolation",
+      "passed": true,
+      "status": "PASS",
+      "detail": "3 instrument(s) unused"
+    },
+    {
+      "check": "I12_verdict_provenance",
+      "passed": true,
+      "status": "PASS",
+      "detail": "3 verdict(s) are derived from their recorded endpoints"
+    }
+  ],
+  "n_checks": 12,
+  "n_passed": 12,
+  "n_failed": 0,
+  "n_not_evaluated": 0,
+  "all_passed": true,
+  "missing_checks": []
+}

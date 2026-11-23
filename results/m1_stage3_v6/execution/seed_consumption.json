@@ -1,0 +1,804 @@
+{
+ "protocol_id": "M1-STAGE3-V6",
+ "seed_band": {
+  "start": 10500000,
+  "step": 10000,
+  "n_replicates": 8,
+  "exclusions": {
+   "icarus_protocol_base": {
+    "kind": "at_or_below",
+    "value": 3300000
+   },
+   "g2g3_val_seed_max": {
+    "kind": "at_or_below",
+    "value": 5487999
+   },
+   "m1_harness_band_space": {
+    "kind": "range",
+    "start": 7000000,
+    "end": 10000000
+   }
+  },
+  "note": "Disjoint from the Icarus protocol base, the G2/G3 VAL space, and the M1 harness's whole band space. The M1 harness's grid bands are seeds/both 7,200,000; locations 7,300,000; weak 7,500,000; dose 7,600,000; definition 9,000,000; window 9,500,000 -- each with a span of n_configs * 10,000. The band space 7,000,000-10,000,000 is excluded as a whole rather than as a list of starts, because a band START is not a band END: an earlier draft of this preregistration used 9,000,000 and would have collided with the definition grid.",
+  "correction": "2026-11-20, during the freeze step: the draft band was 9,000,000, which is the M1 definition grid's band start, and the draft exclusions treated band starts as ends. Corrected before any freeze, allocation or execution."
+ },
+ "seed_manifest_sha256": "23006b27842e6d55a9a596693dd61c559ffb77084945d3cff35d58690436cdaa",
+ "n_units": 32,
+ "distinct_seed_bases_consumed": [
+  10500000,
+  10510000,
+  10520000,
+  10530000,
+  10540000,
+  10550000,
+  10560000,
+  10570000
+ ],
+ "all_units_match_the_frozen_assignment": true,
+ "arm_order_randomisation": "seeded from the band, recorded in units.json:arm_order",
+ "arm_order": [
+  "intact",
+  "shuffled",
+  "blanked",
+  "no-als",
+  "no-als",
+  "intact",
+  "shuffled",
+  "blanked",
+  "intact",
+  "shuffled",
+  "no-als",
+  "blanked",
+  "intact",
+  "no-als",
+  "blanked",
+  "shuffled",
+  "no-als",
+  "intact",
+  "shuffled",
+  "blanked",
+  "blanked",
+  "shuffled",
+  "intact",
+  "no-als",
+  "no-als",
+  "blanked",
+  "intact",
+  "shuffled",
+  "blanked",
+  "shuffled",
+  "no-als",
+  "intact"
+ ],
+ "window_hops": 2,
+ "units": [
+  {
+   "arm": "blanked",
+   "replicate": 0,
+   "seed_base": 10500000,
+   "encoded_cell": [
+    3,
+    4
+   ],
+   "donor_cell": [
+    3,
+    5
+   ],
+   "cue": "L_A",
+   "run_order": 2,
+   "matches_frozen_assignment": true,
+   "retrieved_with_readback": null,
+   "retrieved_without_readback": null,
+   "expected_class": "NO_CONTENT"
+  },
+  {
+   "arm": "intact",
+   "replicate": 0,
+   "seed_base": 10500000,
+   "encoded_cell": [
+    3,
+    4
+   ],
+   "donor_cell": [
+    3,
+    5
+   ],
+   "cue": "L_A",
+   "run_order": 0,
+   "matches_frozen_assignment": true,
+   "retrieved_with_readback": [
+    3,
+    4
+   ],
+   "retrieved_without_readback": null,
+   "expected_class": [
+    3,
+    4
+   ]
+  },
+  {
+   "arm": "no-als",
+   "replicate": 0,
+   "seed_base": 10500000,
+   "encoded_cell": [
+    3,
+    4
+   ],
+   "donor_cell": [
+    3,
+    5
+   ],
+   "cue": "L_A",
+   "run_order": 3,
+   "matches_frozen_assignment": true,
+   "retrieved_with_readback": null,
+   "retrieved_without_readback": [
+    3,
+    4
+   ],
+   "expected_class": "NO_CONTENT"
+  },
+  {
+   "arm": "shuffled",
+   "replicate": 0,
+   "seed_base": 10500000,
+   "encoded_cell": [
+    3,
+    4
+   ],
+   "donor_cell": [
+    3,
+    5
+   ],
+   "cue": "L_A",
+   "run_order": 1,
+   "matches_frozen_assignment": true,
+   "retrieved_with_readback": [
+    3,
+    5
+   ],
+   "retrieved_without_readback": null,
+   "expected_class": [
+    3,
+    5
+   ]
+  },
+  {
+   "arm": "blanked",
+   "replicate": 1,
+   "seed_base": 10510000,
+   "encoded_cell": [
+    4,
+    4
+   ],
+   "donor_cell": [
+    4,
+    5
+   ],
+   "cue": "L_B",
+   "run_order": 7,
+   "matches_frozen_assignment": true,
+   "retrieved_with_readback": null,
+   "retrieved_without_readback": null,
+   "expected_class": "NO_CONTENT"
+  },
+  {
+   "arm": "intact",
+   "replicate": 1,
+   "seed_base": 10510000,
+   "encoded_cell": [
+    4,
+    4
+   ],
+   "donor_cell": [
+    4,
+    5
+   ],
+   "cue": "L_B",
+   "run_order": 5,
+   "matches_frozen_assignment": true,
+   "retrieved_with_readback": [
+    4,
+    4
+   ],
+   "retrieved_without_readback": null,
+   "expected_class": [
+    4,
+    4
+   ]
+  },
+  {
+   "arm": "no-als",
+   "replicate": 1,
+   "seed_base": 10510000,
+   "encoded_cell": [
+    4,
+    4
+   ],
+   "donor_cell": [
+    4,
+    5
+   ],
+   "cue": "L_B",
+   "run_order": 4,
+   "matches_frozen_assignment": true,
+   "retrieved_with_readback": null,
+   "retrieved_without_readback": [
+    4,
+    4
+   ],
+   "expected_class": "NO_CONTENT"
+  },
+  {
+   "arm": "shuffled",
+   "replicate": 1,
+   "seed_base": 10510000,
+   "encoded_cell": [
+    4,
+    4
+   ],
+   "donor_cell": [
+    4,
+    5
+   ],
+   "cue": "L_B",
+   "run_order": 6,
+   "matches_frozen_assignment": true,
+   "retrieved_with_readback": [
+    4,
+    5
+   ],
+   "retrieved_without_readback": null,
+   "expected_class": [
+    4,
+    5
+   ]
+  },
+  {
+   "arm": "blanked",
+   "replicate": 2,
+   "seed_base": 10520000,
+   "encoded_cell": [
+    3,
+    5
+   ],
+   "donor_cell": [
+    3,
+    4
+   ],
+   "cue": "L_C",
+   "run_order": 11,
+   "matches_frozen_assignment": true,
+   "retrieved_with_readback": null,
+   "retrieved_without_readback": null,
+   "expected_class": "NO_CONTENT"
+  },
+  {
+   "arm": "intact",
+   "replicate": 2,
+   "seed_base": 10520000,
+   "encoded_cell": [
+    3,
+    5
+   ],
+   "donor_cell": [
+    3,
+    4
+   ],
+   "cue": "L_C",
+   "run_order": 8,
+   "matches_frozen_assignment": true,
+   "retrieved_with_readback": [
+    3,
+    5
+   ],
+   "retrieved_without_readback": null,
+   "expected_class": [
+    3,
+    5
+   ]
+  },
+  {
+   "arm": "no-als",
+   "replicate": 2,
+   "seed_base": 10520000,
+   "encoded_cell": [
+    3,
+    5
+   ],
+   "donor_cell": [
+    3,
+    4
+   ],
+   "cue": "L_C",
+   "run_order": 10,
+   "matches_frozen_assignment": true,
+   "retrieved_with_readback": null,
+   "retrieved_without_readback": [
+    3,
+    5
+   ],
+   "expected_class": "NO_CONTENT"
+  },
+  {
+   "arm": "shuffled",
+   "replicate": 2,
+   "seed_base": 10520000,
+   "encoded_cell": [
+    3,
+    5
+   ],
+   "donor_cell": [
+    3,
+    4
+   ],
+   "cue": "L_C",
+   "run_order": 9,
+   "matches_frozen_assignment": true,
+   "retrieved_with_readback": [
+    3,
+    4
+   ],
+   "retrieved_without_readback": null,
+   "expected_class": [
+    3,
+    4
+   ]
+  },
+  {
+   "arm": "blanked",
+   "replicate": 3,
+   "seed_base": 10530000,
+   "encoded_cell": [
+    1,
+    5
+   ],
+   "donor_cell": [
+    1,
+    4
+   ],
+   "cue": "L_D",
+   "run_order": 14,
+   "matches_frozen_assignment": true,
+   "retrieved_with_readback": null,
+   "retrieved_without_readback": null,
+   "expected_class": "NO_CONTENT"
+  },
+  {
+   "arm": "intact",
+   "replicate": 3,
+   "seed_base": 10530000,
+   "encoded_cell": [
+    1,
+    5
+   ],
+   "donor_cell": [
+    1,
+    4
+   ],
+   "cue": "L_D",
+   "run_order": 12,
+   "matches_frozen_assignment": true,
+   "retrieved_with_readback": [
+    1,
+    5
+   ],
+   "retrieved_without_readback": null,
+   "expected_class": [
+    1,
+    5
+   ]
+  },
+  {
+   "arm": "no-als",
+   "replicate": 3,
+   "seed_base": 10530000,
+   "encoded_cell": [
+    1,
+    5
+   ],
+   "donor_cell": [
+    1,
+    4
+   ],
+   "cue": "L_D",
+   "run_order": 13,
+   "matches_frozen_assignment": true,
+   "retrieved_with_readback": null,
+   "retrieved_without_readback": [
+    1,
+    5
+   ],
+   "expected_class": "NO_CONTENT"
+  },
+  {
+   "arm": "shuffled",
+   "replicate": 3,
+   "seed_base": 10530000,
+   "encoded_cell": [
+    1,
+    5
+   ],
+   "donor_cell": [
+    1,
+    4
+   ],
+   "cue": "L_D",
+   "run_order": 15,
+   "matches_frozen_assignment": true,
+   "retrieved_with_readback": [
+    1,
+    4
+   ],
+   "retrieved_without_readback": null,
+   "expected_class": [
+    1,
+    4
+   ]
+  },
+  {
+   "arm": "blanked",
+   "replicate": 4,
+   "seed_base": 10540000,
+   "encoded_cell": [
+    5,
+    4
+   ],
+   "donor_cell": [
+    5,
+    5
+   ],
+   "cue": "L_A",
+   "run_order": 19,
+   "matches_frozen_assignment": true,
+   "retrieved_with_readback": null,
+   "retrieved_without_readback": null,
+   "expected_class": "NO_CONTENT"
+  },
+  {
+   "arm": "intact",
+   "replicate": 4,
+   "seed_base": 10540000,
+   "encoded_cell": [
+    5,
+    4
+   ],
+   "donor_cell": [
+    5,
+    5
+   ],
+   "cue": "L_A",
+   "run_order": 17,
+   "matches_frozen_assignment": true,
+   "retrieved_with_readback": [
+    5,
+    4
+   ],
+   "retrieved_without_readback": null,
+   "expected_class": [
+    5,
+    4
+   ]
+  },
+  {
+   "arm": "no-als",
+   "replicate": 4,
+   "seed_base": 10540000,
+   "encoded_cell": [
+    5,
+    4
+   ],
+   "donor_cell": [
+    5,
+    5
+   ],
+   "cue": "L_A",
+   "run_order": 16,
+   "matches_frozen_assignment": true,
+   "retrieved_with_readback": null,
+   "retrieved_without_readback": [
+    3,
+    4
+   ],
+   "expected_class": "NO_CONTENT"
+  },
+  {
+   "arm": "shuffled",
+   "replicate": 4,
+   "seed_base": 10540000,
+   "encoded_cell": [
+    5,
+    4
+   ],
+   "donor_cell": [
+    5,
+    5
+   ],
+   "cue": "L_A",
+   "run_order": 18,
+   "matches_frozen_assignment": true,
+   "retrieved_with_readback": [
+    5,
+    5
+   ],
+   "retrieved_without_readback": null,
+   "expected_class": [
+    5,
+    5
+   ]
+  },
+  {
+   "arm": "blanked",
+   "replicate": 5,
+   "seed_base": 10550000,
+   "encoded_cell": [
+    6,
+    4
+   ],
+   "donor_cell": [
+    6,
+    5
+   ],
+   "cue": "L_B",
+   "run_order": 20,
+   "matches_frozen_assignment": true,
+   "retrieved_with_readback": null,
+   "retrieved_without_readback": null,
+   "expected_class": "NO_CONTENT"
+  },
+  {
+   "arm": "intact",
+   "replicate": 5,
+   "seed_base": 10550000,
+   "encoded_cell": [
+    6,
+    4
+   ],
+   "donor_cell": [
+    6,
+    5
+   ],
+   "cue": "L_B",
+   "run_order": 22,
+   "matches_frozen_assignment": true,
+   "retrieved_with_readback": [
+    6,
+    4
+   ],
+   "retrieved_without_readback": null,
+   "expected_class": [
+    6,
+    4
+   ]
+  },
+  {
+   "arm": "no-als",
+   "replicate": 5,
+   "seed_base": 10550000,
+   "encoded_cell": [
+    6,
+    4
+   ],
+   "donor_cell": [
+    6,
+    5
+   ],
+   "cue": "L_B",
+   "run_order": 23,
+   "matches_frozen_assignment": true,
+   "retrieved_with_readback": null,
+   "retrieved_without_readback": [
+    4,
+    4
+   ],
+   "expected_class": "NO_CONTENT"
+  },
+  {
+   "arm": "shuffled",
+   "replicate": 5,
+   "seed_base": 10550000,
+   "encoded_cell": [
+    6,
+    4
+   ],
+   "donor_cell": [
+    6,
+    5
+   ],
+   "cue": "L_B",
+   "run_order": 21,
+   "matches_frozen_assignment": true,
+   "retrieved_with_readback": [
+    6,
+    5
+   ],
+   "retrieved_without_readback": null,
+   "expected_class": [
+    6,
+    5
+   ]
+  },
+  {
+   "arm": "blanked",
+   "replicate": 6,
+   "seed_base": 10560000,
+   "encoded_cell": [
+    1,
+    4
+   ],
+   "donor_cell": [
+    1,
+    5
+   ],
+   "cue": "L_C",
+   "run_order": 25,
+   "matches_frozen_assignment": true,
+   "retrieved_with_readback": null,
+   "retrieved_without_readback": null,
+   "expected_class": "NO_CONTENT"
+  },
+  {
+   "arm": "intact",
+   "replicate": 6,
+   "seed_base": 10560000,
+   "encoded_cell": [
+    1,
+    4
+   ],
+   "donor_cell": [
+    1,
+    5
+   ],
+   "cue": "L_C",
+   "run_order": 26,
+   "matches_frozen_assignment": true,
+   "retrieved_with_readback": [
+    1,
+    4
+   ],
+   "retrieved_without_readback": null,
+   "expected_class": [
+    1,
+    4
+   ]
+  },
+  {
+   "arm": "no-als",
+   "replicate": 6,
+   "seed_base": 10560000,
+   "encoded_cell": [
+    1,
+    4
+   ],
+   "donor_cell": [
+    1,
+    5
+   ],
+   "cue": "L_C",
+   "run_order": 24,
+   "matches_frozen_assignment": true,
+   "retrieved_with_readback": null,
+   "retrieved_without_readback": [
+    3,
+    5
+   ],
+   "expected_class": "NO_CONTENT"
+  },
+  {
+   "arm": "shuffled",
+   "replicate": 6,
+   "seed_base": 10560000,
+   "encoded_cell": [
+    1,
+    4
+   ],
+   "donor_cell": [
+    1,
+    5
+   ],
+   "cue": "L_C",
+   "run_order": 27,
+   "matches_frozen_assignment": true,
+   "retrieved_with_readback": [
+    1,
+    5
+   ],
+   "retrieved_without_readback": null,
+   "expected_class": [
+    1,
+    5
+   ]
+  },
+  {
+   "arm": "blanked",
+   "replicate": 7,
+   "seed_base": 10570000,
+   "encoded_cell": [
+    2,
+    5
+   ],
+   "donor_cell": [
+    2,
+    4
+   ],
+   "cue": "L_D",
+   "run_order": 28,
+   "matches_frozen_assignment": true,
+   "retrieved_with_readback": null,
+   "retrieved_without_readback": null,
+   "expected_class": "NO_CONTENT"
+  },
+  {
+   "arm": "intact",
+   "replicate": 7,
+   "seed_base": 10570000,
+   "encoded_cell": [
+    2,
+    5
+   ],
+   "donor_cell": [
+    2,
+    4
+   ],
+   "cue": "L_D",
+   "run_order": 31,
+   "matches_frozen_assignment": true,
+   "retrieved_with_readback": [
+    2,
+    5
+   ],
+   "retrieved_without_readback": null,
+   "expected_class": [
+    2,
+    5
+   ]
+  },
+  {
+   "arm": "no-als",
+   "replicate": 7,
+   "seed_base": 10570000,
+   "encoded_cell": [
+    2,
+    5
+   ],
+   "donor_cell": [
+    2,
+    4
+   ],
+   "cue": "L_D",
+   "run_order": 30,
+   "matches_frozen_assignment": true,
+   "retrieved_with_readback": null,
+   "retrieved_without_readback": [
+    1,
+    5
+   ],
+   "expected_class": "NO_CONTENT"
+  },
+  {
+   "arm": "shuffled",
+   "replicate": 7,
+   "seed_base": 10570000,
+   "encoded_cell": [
+    2,
+    5
+   ],
+   "donor_cell": [
+    2,
+    4
+   ],
+   "cue": "L_D",
+   "run_order": 29,
+   "matches_frozen_assignment": true,
+   "retrieved_with_readback": [
+    2,
+    4
+   ],
+   "retrieved_without_readback": null,
+   "expected_class": [
+    2,
+    4
+   ]
+  }
+ ]
+}

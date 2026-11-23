@@ -1,0 +1,94 @@
+{
+ "protocol_id": "M1-STAGE3-V6",
+ "protocol_version": "6.0.0",
+ "executed": true,
+ "execution_date_utc": "2026-11-23T07:21:16.031694+00:00",
+ "authorization_record": "authorization/v6_execution_authorization_2026-11-22.json",
+ "authorization_record_sha256": "287ef9802c416cb2d645343bccb99afb662e6f271b3e5831b527fff00964b7db",
+ "manifest_sha256": "0f0943d1564e50c9e62cb147a2fe2415e6d4568a14dc9eed9ef6e99976531b53",
+ "preregistration_sha256": "83f8d0c1be2154604051075841d51cc97c986422ddb3d4e5a49c64cb5d06b98e",
+ "seed_manifest_sha256": "23006b27842e6d55a9a596693dd61c559ffb77084945d3cff35d58690436cdaa",
+ "readback_identity_sha256": "08a9d2a70b2855ddbd19047343c82a01c29aaf6315a71f2f216111a70dee2c13",
+ "gate_plan_sha256": "c265546f68e1df3b8d4b1f6d03dd42a3813d278df453e52b4da5666586d40990",
+ "git_head_at_execution": "604c349d3e1d091863b1e834ba6d0266a47bf6dd",
+ "python": "Python 3.14.9",
+ "n_units": 32,
+ "window_hops": 2,
+ "n_invalidated": 0,
+ "set_integrity_all_passed": true,
+ "decision": {
+  "branch": "demonstrated",
+  "successes": 8,
+  "n": 8,
+  "p_one_sided": 6.77603615458712e-10,
+  "wilson_95": [
+   0.6755924351161198,
+   1.0
+  ],
+  "rule_applied": {
+   "demonstrated_count_at_least": 6,
+   "demonstrated_p_below": 0.01,
+   "not_demonstrated_count_at_most": 2,
+   "inconclusive_count_from": 3,
+   "inconclusive_count_to": 5
+  }
+ },
+ "decision_view_end_to_end": {
+  "branch": "demonstrated",
+  "successes": 8,
+  "n": 8,
+  "p_one_sided": 6.77603615458712e-10,
+  "wilson_95": [
+   0.6755924351161198,
+   1.0
+  ],
+  "rule_applied": {
+   "demonstrated_count_at_least": 6,
+   "demonstrated_p_below": 0.01,
+   "not_demonstrated_count_at_most": 2,
+   "inconclusive_count_from": 3,
+   "inconclusive_count_to": 5
+  }
+ },
+ "decision_view_capability_level": {
+  "branch": "demonstrated",
+  "successes": 8,
+  "n": 8,
+  "p_one_sided": 6.77603615458712e-10,
+  "wilson_95": [
+   0.6755924351161198,
+   1.0
+  ],
+  "rule_applied": {
+   "demonstrated_count_at_least": 6,
+   "demonstrated_p_below": 0.01,
+   "not_demonstrated_count_at_most": 2,
+   "inconclusive_count_from": 3,
+   "inconclusive_count_to": 5
+  }
+ },
+ "views_agree": true,
+ "conclusion_key": "positive",
+ "artefacts": {
+  "analysis.json": {
+   "sha256": "6fa4d57d4eb8b12ef669cdc91764be51b7ca33147fb62c68b2950e0e1ebb7c24",
+   "bytes": 20631
+  },
+  "execution_log.txt": {
+   "sha256": "a780d9e7635886cb08b4be31da26facdc374e0ad5530878c5612c61f68a5f2d7",
+   "bytes": 2425
+  },
+  "integrity_report.json": {
+   "sha256": "26bd1a6d8546d4e4ae08d2d61bc404418a88f898acb82c3aa622bece1ba640c8",
+   "bytes": 2390
+  },
+  "seed_consumption.json": {
+   "sha256": "160b6507ae3083b69132e8f1c3eda1f9edf7b730f497888b8c1066306473897f",
+   "bytes": 14054
+  },
+  "units.json": {
+   "sha256": "cc08068e8fee9bd7ba0f906b724377d4af9a8c1482ce12810046c7da04ef3ffa",
+   "bytes": 829324
+  }
+ }
+}

@@ -1,0 +1,662 @@
+{
+  "protocol_id": "M1-STAGE3-V6",
+  "protocol_version": "6.0.0",
+  "primary_endpoint": "content_follows_installed",
+  "primary_arm": "shuffled",
+  "decision_view": "end_to_end",
+  "chance_rate": 0.07142857142857142,
+  "population": {
+    "n_units_total": 32,
+    "n_per_arm": 8,
+    "n_records": 32,
+    "n_executed": 32,
+    "n_invalidated": 0
+  },
+  "per_arm": {
+    "blanked": {
+      "capability_level": {
+        "label": "capability_level",
+        "successes": 8,
+        "denominator": 8,
+        "rate": 1.0,
+        "wilson_95": [
+          0.6755924351161198,
+          1.0
+        ],
+        "p_one_sided": 6.77603615458712e-10,
+        "units_leaving_the_denominator": [],
+        "definition": "The units that exercised the criterion and passed every check. A unit invalidated by a failed check leaves this denominator; so does a unit in which the criterion was never exercised."
+      },
+      "end_to_end": {
+        "label": "end_to_end",
+        "successes": 8,
+        "denominator": 8,
+        "rate": 1.0,
+        "wilson_95": [
+          0.6755924351161198,
+          1.0
+        ],
+        "p_one_sided": 6.77603615458712e-10,
+        "runs_recorded": 8,
+        "units_missing_from_the_records": 0,
+        "per_run_statuses": [
+          "DEMONSTRATED",
+          "DEMONSTRATED",
+          "DEMONSTRATED",
+          "DEMONSTRATED",
+          "DEMONSTRATED",
+          "DEMONSTRATED",
+          "DEMONSTRATED",
+          "DEMONSTRATED"
+        ],
+        "definition": "A unit counts as a success only if every criterion was DEMONSTRATED in it. The denominator is the protocol's POPULATION of units for this arm, so a unit that is missing, invalid or unsuccessful lowers the rate instead of vanishing from it."
+      },
+      "n_records": 8,
+      "invalid_units": [],
+      "pending_checks": [
+        "I3_arm_state_distinct"
+      ]
+    },
+    "intact": {
+      "capability_level": {
+        "label": "capability_level",
+        "successes": 8,
+        "denominator": 8,
+        "rate": 1.0,
+        "wilson_95": [
+          0.6755924351161198,
+          1.0
+        ],
+        "p_one_sided": 6.77603615458712e-10,
+        "units_leaving_the_denominator": [],
+        "definition": "The units that exercised the criterion and passed every check. A unit invalidated by a failed check leaves this denominator; so does a unit in which the criterion was never exercised."
+      },
+      "end_to_end": {
+        "label": "end_to_end",
+        "successes": 8,
+        "denominator": 8,
+        "rate": 1.0,
+        "wilson_95": [
+          0.6755924351161198,
+          1.0
+        ],
+        "p_one_sided": 6.77603615458712e-10,
+        "runs_recorded": 8,
+        "units_missing_from_the_records": 0,
+        "per_run_statuses": [
+          "DEMONSTRATED",
+          "DEMONSTRATED",
+          "DEMONSTRATED",
+          "DEMONSTRATED",
+          "DEMONSTRATED",
+          "DEMONSTRATED",
+          "DEMONSTRATED",
+          "DEMONSTRATED"
+        ],
+        "definition": "A unit counts as a success only if every criterion was DEMONSTRATED in it. The denominator is the protocol's POPULATION of units for this arm, so a unit that is missing, invalid or unsuccessful lowers the rate instead of vanishing from it."
+      },
+      "n_records": 8,
+      "invalid_units": [],
+      "pending_checks": [
+        "I3_arm_state_distinct"
+      ]
+    },
+    "no-als": {
+      "capability_level": {
+        "label": "capability_level",
+        "successes": 0,
+        "denominator": 0,
+        "rate": null,
+        "wilson_95": [
+          null,
+          null
+        ],
+        "p_one_sided": 1.0,
+        "units_leaving_the_denominator": [
+          {
+            "arm": "no-als",
+            "replicate": 0,
+            "reason": "the criterion was not exercised"
+          },
+          {
+            "arm": "no-als",
+            "replicate": 1,
+            "reason": "the criterion was not exercised"
+          },
+          {
+            "arm": "no-als",
+            "replicate": 2,
+            "reason": "the criterion was not exercised"
+          },
+          {
+            "arm": "no-als",
+            "replicate": 3,
+            "reason": "the criterion was not exercised"
+          },
+          {
+            "arm": "no-als",
+            "replicate": 4,
+            "reason": "the criterion was not exercised"
+          },
+          {
+            "arm": "no-als",
+            "replicate": 5,
+            "reason": "the criterion was not exercised"
+          },
+          {
+            "arm": "no-als",
+            "replicate": 6,
+            "reason": "the criterion was not exercised"
+          },
+          {
+            "arm": "no-als",
+            "replicate": 7,
+            "reason": "the criterion was not exercised"
+          }
+        ],
+        "definition": "The units that exercised the criterion and passed every check. A unit invalidated by a failed check leaves this denominator; so does a unit in which the criterion was never exercised."
+      },
+      "end_to_end": {
+        "label": "end_to_end",
+        "successes": 0,
+        "denominator": 8,
+        "rate": 0.0,
+        "wilson_95": [
+          0.0,
+          0.32440756488388023
+        ],
+        "p_one_sided": 1.0000000000000002,
+        "runs_recorded": 8,
+        "units_missing_from_the_records": 0,
+        "per_run_statuses": [
+          "NOT_DEMONSTRATED",
+          "NOT_DEMONSTRATED",
+          "NOT_DEMONSTRATED",
+          "NOT_DEMONSTRATED",
+          "NOT_DEMONSTRATED",
+          "NOT_DEMONSTRATED",
+          "NOT_DEMONSTRATED",
+          "NOT_DEMONSTRATED"
+        ],
+        "definition": "A unit counts as a success only if every criterion was DEMONSTRATED in it. The denominator is the protocol's POPULATION of units for this arm, so a unit that is missing, invalid or unsuccessful lowers the rate instead of vanishing from it."
+      },
+      "n_records": 8,
+      "invalid_units": [],
+      "pending_checks": [
+        "I3_arm_state_distinct",
+        "I5_measurement_isolation"
+      ]
+    },
+    "shuffled": {
+      "capability_level": {
+        "label": "capability_level",
+        "successes": 8,
+        "denominator": 8,
+        "rate": 1.0,
+        "wilson_95": [
+          0.6755924351161198,
+          1.0
+        ],
+        "p_one_sided": 6.77603615458712e-10,
+        "units_leaving_the_denominator": [],
+        "definition": "The units that exercised the criterion and passed every check. A unit invalidated by a failed check leaves this denominator; so does a unit in which the criterion was never exercised."
+      },
+      "end_to_end": {
+        "label": "end_to_end",
+        "successes": 8,
+        "denominator": 8,
+        "rate": 1.0,
+        "wilson_95": [
+          0.6755924351161198,
+          1.0
+        ],
+        "p_one_sided": 6.77603615458712e-10,
+        "runs_recorded": 8,
+        "units_missing_from_the_records": 0,
+        "per_run_statuses": [
+          "DEMONSTRATED",
+          "DEMONSTRATED",
+          "DEMONSTRATED",
+          "DEMONSTRATED",
+          "DEMONSTRATED",
+          "DEMONSTRATED",
+          "DEMONSTRATED",
+          "DEMONSTRATED"
+        ],
+        "definition": "A unit counts as a success only if every criterion was DEMONSTRATED in it. The denominator is the protocol's POPULATION of units for this arm, so a unit that is missing, invalid or unsuccessful lowers the rate instead of vanishing from it."
+      },
+      "n_records": 8,
+      "invalid_units": [],
+      "pending_checks": [
+        "I3_arm_state_distinct"
+      ]
+    }
+  },
+  "decision": {
+    "branch": "demonstrated",
+    "successes": 8,
+    "n": 8,
+    "p_one_sided": 6.77603615458712e-10,
+    "wilson_95": [
+      0.6755924351161198,
+      1.0
+    ],
+    "rule_applied": {
+      "demonstrated_count_at_least": 6,
+      "demonstrated_p_below": 0.01,
+      "not_demonstrated_count_at_most": 2,
+      "inconclusive_count_from": 3,
+      "inconclusive_count_to": 5
+    }
+  },
+  "decision_view_capability_level": {
+    "branch": "demonstrated",
+    "successes": 8,
+    "n": 8,
+    "p_one_sided": 6.77603615458712e-10,
+    "wilson_95": [
+      0.6755924351161198,
+      1.0
+    ],
+    "rule_applied": {
+      "demonstrated_count_at_least": 6,
+      "demonstrated_p_below": 0.01,
+      "not_demonstrated_count_at_most": 2,
+      "inconclusive_count_from": 3,
+      "inconclusive_count_to": 5
+    }
+  },
+  "decision_view_end_to_end": {
+    "branch": "demonstrated",
+    "successes": 8,
+    "n": 8,
+    "p_one_sided": 6.77603615458712e-10,
+    "wilson_95": [
+      0.6755924351161198,
+      1.0
+    ],
+    "rule_applied": {
+      "demonstrated_count_at_least": 6,
+      "demonstrated_p_below": 0.01,
+      "not_demonstrated_count_at_most": 2,
+      "inconclusive_count_from": 3,
+      "inconclusive_count_to": 5
+    }
+  },
+  "views_agree": true,
+  "views_disagree_note": "The two views agree on the branch, but their denominators differ. Neither can be mistaken for the other: the capability-level view's denominator excludes invalid and unexercised units, and the end-to-end view's is the protocol's population.",
+  "confusion_matrix": {
+    "scored_over": "the executed set",
+    "executed_denominator": 8,
+    "population_denominator": 8,
+    "cells": {
+      "expected=[3, 5]|observed=[3, 5]": {
+        "count": 1,
+        "replicates": [
+          0
+        ],
+        "matches": true
+      },
+      "expected=[4, 5]|observed=[4, 5]": {
+        "count": 1,
+        "replicates": [
+          1
+        ],
+        "matches": true
+      },
+      "expected=[3, 4]|observed=[3, 4]": {
+        "count": 1,
+        "replicates": [
+          2
+        ],
+        "matches": true
+      },
+      "expected=[1, 4]|observed=[1, 4]": {
+        "count": 1,
+        "replicates": [
+          3
+        ],
+        "matches": true
+      },
+      "expected=[5, 5]|observed=[5, 5]": {
+        "count": 1,
+        "replicates": [
+          4
+        ],
+        "matches": true
+      },
+      "expected=[6, 5]|observed=[6, 5]": {
+        "count": 1,
+        "replicates": [
+          5
+        ],
+        "matches": true
+      },
+      "expected=[1, 5]|observed=[1, 5]": {
+        "count": 1,
+        "replicates": [
+          6
+        ],
+        "matches": true
+      },
+      "expected=[2, 4]|observed=[2, 4]": {
+        "count": 1,
+        "replicates": [
+          7
+        ],
+        "matches": true
+      }
+    }
+  },
+  "conclusion": {
+    "branch": "demonstrated",
+    "conclusion_key": "positive",
+    "may_say": "Under the V6 configuration, the ALS read-back returned the installed donor's cell in 8/8 distinct codebook cells, while the intact arm returned the encoded cell in 8/8. The read-back therefore tracked the ALS's content rather than the world.",
+    "must_say_with_it": null,
+    "may_not_say": [
+      "that the memory generalises beyond the trained checkpoint and the frozen 14-cell codebook",
+      "that the content drives task performance beyond the endpoints measured",
+      "that the memory is necessary for the task (that is the secondary endpoint's claim)",
+      "anything about Level 2"
+    ],
+    "always": [
+      "the checks I1-I12 ran on every unit, and their outcomes are reported with the results, including any unit they invalidated",
+      "the frozen package and this run's artefacts with their hashes",
+      "neither branch establishes Level 2: V6 contributes evidence toward the foundation Level 2 needs"
+    ],
+    "_always_travels": [
+      "the checks I1-I12 ran on every unit, and their outcomes are reported with the results, including any unit they invalidated",
+      "the frozen package and this run's artefacts with their hashes",
+      "neither branch establishes Level 2: V6 contributes evidence toward the foundation Level 2 needs"
+    ],
+    "numbers": {
+      "successes": 8,
+      "n": 8,
+      "wilson_95": [
+        0.6755924351161198,
+        1.0
+      ],
+      "p_one_sided": 6.77603615458712e-10
+    }
+  },
+  "secondary_endpoints": [
+    {
+      "name": "md_complete",
+      "definition": "the v5.1 composite, unchanged: complete_after_perturbation, memory_readback_used, recovered_after_perturbation, journal_chain_valid, no_error_events, repeated_completed_actions==0",
+      "treatment": "descriptive only; not the claim and not corrected for multiplicity"
+    },
+    {
+      "name": "readback_used",
+      "definition": "the read-back was consulted and its value entered the action selection",
+      "treatment": "descriptive only; not the claim and not corrected for multiplicity"
+    },
+    {
+      "name": "with_minus_without",
+      "definition": "the difference the read-back makes to the agent's action",
+      "treatment": "descriptive only; not the claim and not corrected for multiplicity"
+    },
+    {
+      "name": "state_continuity",
+      "definition": "the installed content survived the checkpoint and restore",
+      "treatment": "descriptive only; not the claim and not corrected for multiplicity"
+    }
+  ],
+  "secondary_treatment": "descriptive only, with their intervals reported. They are not the claim and are not corrected for multiplicity.",
+  "limitations": [
+    "the ALS's read-back is deterministic given (cell, delay, budget): the eight replicates are eight distinct codebook cells, not eight independent initialisations, and the claim is a generalisation claim across the codebook",
+    "the eight cells were DELIBERATELY selected -- the four characterized locations first, then four more codebook cells -- so the claim is bounded to those cells and to the tested codebook regime; it is not unrestricted generalisation to arbitrary cues or substrates",
+    "n=8 supports evidence about the mechanism, not guaranteed power for every plausible effect size; an effect in fewer than 6 of 8 replicates will not reach significance, so a null result remains consistent with a small effect",
+    "the decoder is fitted to one checkpoint and one cue protocol: the result does not generalise beyond them",
+    "the secondary endpoints are descriptive only and are not corrected for multiplicity",
+    "V6 does not establish Level 2"
+  ],
+  "constraints": [
+    "the read-back is valid only at the frozen horizon (6), and the executor refuses an acquisition budget above it",
+    "the decoder is bound to one trained checkpoint and one 14-cell codebook; the result does not generalise to another checkpoint or another codebook",
+    "the ALS's native cue addressing is the only route that reaches the resource",
+    "the ALS's trajectory is deterministic given (cell, delay, budget): the replicate unit is the codebook cell",
+    "the seed band is disjoint from the Icarus protocol base, the G2/G3 VAL space and the M1 demonstration band",
+    "the checks I1-I12 run on every unit, and an invalidated unit is excluded from the claim AND counted as a failure",
+    "the plan is read from this preregistration, and the gate and the executor must read the same one",
+    "the execution requires an authorization record; the CLI refuses to run without one",
+    "nothing in this protocol countersigns D2, changes the M1 harness or changes the substrate's default",
+    "the no-ALS arm measures the absence of an ALS and of any read-back consultation, plus the world answer (the location's canonical cell); it does not run a task policy, and the preregistration says so"
+  ],
+  "invalid_units": [],
+  "pending_checks": [
+    {
+      "arm": "intact",
+      "replicate": 0,
+      "pending_checks": [
+        "I3_arm_state_distinct"
+      ]
+    },
+    {
+      "arm": "shuffled",
+      "replicate": 0,
+      "pending_checks": [
+        "I3_arm_state_distinct"
+      ]
+    },
+    {
+      "arm": "blanked",
+      "replicate": 0,
+      "pending_checks": [
+        "I3_arm_state_distinct"
+      ]
+    },
+    {
+      "arm": "no-als",
+      "replicate": 0,
+      "pending_checks": [
+        "I3_arm_state_distinct",
+        "I5_measurement_isolation"
+      ]
+    },
+    {
+      "arm": "no-als",
+      "replicate": 1,
+      "pending_checks": [
+        "I3_arm_state_distinct",
+        "I5_measurement_isolation"
+      ]
+    },
+    {
+      "arm": "intact",
+      "replicate": 1,
+      "pending_checks": [
+        "I3_arm_state_distinct"
+      ]
+    },
+    {
+      "arm": "shuffled",
+      "replicate": 1,
+      "pending_checks": [
+        "I3_arm_state_distinct"
+      ]
+    },
+    {
+      "arm": "blanked",
+      "replicate": 1,
+      "pending_checks": [
+        "I3_arm_state_distinct"
+      ]
+    },
+    {
+      "arm": "intact",
+      "replicate": 2,
+      "pending_checks": [
+        "I3_arm_state_distinct"
+      ]
+    },
+    {
+      "arm": "shuffled",
+      "replicate": 2,
+      "pending_checks": [
+        "I3_arm_state_distinct"
+      ]
+    },
+    {
+      "arm": "no-als",
+      "replicate": 2,
+      "pending_checks": [
+        "I3_arm_state_distinct",
+        "I5_measurement_isolation"
+      ]
+    },
+    {
+      "arm": "blanked",
+      "replicate": 2,
+      "pending_checks": [
+        "I3_arm_state_distinct"
+      ]
+    },
+    {
+      "arm": "intact",
+      "replicate": 3,
+      "pending_checks": [
+        "I3_arm_state_distinct"
+      ]
+    },
+    {
+      "arm": "no-als",
+      "replicate": 3,
+      "pending_checks": [
+        "I3_arm_state_distinct",
+        "I5_measurement_isolation"
+      ]
+    },
+    {
+      "arm": "blanked",
+      "replicate": 3,
+      "pending_checks": [
+        "I3_arm_state_distinct"
+      ]
+    },
+    {
+      "arm": "shuffled",
+      "replicate": 3,
+      "pending_checks": [
+        "I3_arm_state_distinct"
+      ]
+    },
+    {
+      "arm": "no-als",
+      "replicate": 4,
+      "pending_checks": [
+        "I3_arm_state_distinct",
+        "I5_measurement_isolation"
+      ]
+    },
+    {
+      "arm": "intact",
+      "replicate": 4,
+      "pending_checks": [
+        "I3_arm_state_distinct"
+      ]
+    },
+    {
+      "arm": "shuffled",
+      "replicate": 4,
+      "pending_checks": [
+        "I3_arm_state_distinct"
+      ]
+    },
+    {
+      "arm": "blanked",
+      "replicate": 4,
+      "pending_checks": [
+        "I3_arm_state_distinct"
+      ]
+    },
+    {
+      "arm": "blanked",
+      "replicate": 5,
+      "pending_checks": [
+        "I3_arm_state_distinct"
+      ]
+    },
+    {
+      "arm": "shuffled",
+      "replicate": 5,
+      "pending_checks": [
+        "I3_arm_state_distinct"
+      ]
+    },
+    {
+      "arm": "intact",
+      "replicate": 5,
+      "pending_checks": [
+        "I3_arm_state_distinct"
+      ]
+    },
+    {
+      "arm": "no-als",
+      "replicate": 5,
+      "pending_checks": [
+        "I3_arm_state_distinct",
+        "I5_measurement_isolation"
+      ]
+    },
+    {
+      "arm": "no-als",
+      "replicate": 6,
+      "pending_checks": [
+        "I3_arm_state_distinct",
+        "I5_measurement_isolation"
+      ]
+    },
+    {
+      "arm": "blanked",
+      "replicate": 6,
+      "pending_checks": [
+        "I3_arm_state_distinct"
+      ]
+    },
+    {
+      "arm": "intact",
+      "replicate": 6,
+      "pending_checks": [
+        "I3_arm_state_distinct"
+      ]
+    },
+    {
+      "arm": "shuffled",
+      "replicate": 6,
+      "pending_checks": [
+        "I3_arm_state_distinct"
+      ]
+    },
+    {
+      "arm": "blanked",
+      "replicate": 7,
+      "pending_checks": [
+        "I3_arm_state_distinct"
+      ]
+    },
+    {
+      "arm": "shuffled",
+      "replicate": 7,
+      "pending_checks": [
+        "I3_arm_state_distinct"
+      ]
+    },
+    {
+      "arm": "no-als",
+      "replicate": 7,
+      "pending_checks": [
+        "I3_arm_state_distinct",
+        "I5_measurement_isolation"
+      ]
+    },
+    {
+      "arm": "intact",
+      "replicate": 7,
+      "pending_checks": [
+        "I3_arm_state_distinct"
+      ]
+    }
+  ],
+  "pending_checks_note": "A check whose status is NOT_EVALUATED could not be decided on ONE unit -- the set-level distinctness check is decided on the SET of units, by the executor. A pending check is REPORTED, not counted: only a FAILING check invalidates a unit.",
+  "plan_sha256": "c265546f68e1df3b8d4b1f6d03dd42a3813d278df453e52b4da5666586d40990"
+}

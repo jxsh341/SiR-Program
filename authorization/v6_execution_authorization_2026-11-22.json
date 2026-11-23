@@ -1,0 +1,91 @@
+{
+ "record": "V6_EXECUTION_AUTHORIZATION",
+ "protocol_id": "M1-STAGE3-V6",
+ "protocol_version": "6.0.0",
+ "created": "2026-11-22",
+ "author": "owner \u2014 explicit written authorization: 'authorize and execute' (2026-11-22)",
+ "authorized": true,
+ "execution_authorized": true,
+ "d7": "CLOSED \u2014 PASS (2026-11-22), with the authorship-independence qualification preserved: the assessment satisfies technical independence, not independent authorship",
+ "manifest_sha256": "0f0943d1564e50c9e62cb147a2fe2415e6d4568a14dc9eed9ef6e99976531b53",
+ "prereg_sha256": "83f8d0c1be2154604051075841d51cc97c986422ddb3d4e5a49c64cb5d06b98e",
+ "seed_manifest_sha256": "23006b27842e6d55a9a596693dd61c559ffb77084945d3cff35d58690436cdaa",
+ "validation_report_sha256": "449640d1bc1704e7c71ff86cae664b6d0151bf4bba5f2622865aca209e0b1c8b",
+ "runner_sha256": "946843b422169bf3818e4d85ee385876605a74fbaaf189399159fe0e5c720f4c",
+ "executor_sha256": "28dc1e25a7d29052843157dbf69eecf09f692dc729ccbd9c7130402d0e3af4e0",
+ "analysis_sha256": "783b4248eb0fd3d6c09bf16c001c15a614958dbc351bd4d49c707278825f8fdc",
+ "contract_sha256": "b1d58002576f0efb7719878cdca272b82214811ff8a87149feb7771c361cbe31",
+ "readback_identity_sha256": "08a9d2a70b2855ddbd19047343c82a01c29aaf6315a71f2f216111a70dee2c13",
+ "gate_plan_sha256": "c265546f68e1df3b8d4b1f6d03dd42a3813d278df453e52b4da5666586d40990",
+ "substrate_repository": {
+  "path": "C:\\Users\\user\\fly-cognition",
+  "commit": "5a82c8f37f4119c20365cad58fe0b1e37e805479",
+  "files_sha256": {
+   "fly/__init__.py": "65d8b9bae13b580341c4c278addc52e097bec2ab043eac223348e9f564f7f5a2",
+   "fly/api.py": "41d5154a03daa3fa026467af059699fc83df28fbce05714bbac6a7d1cba0281f",
+   "fly/plasticity.py": "191e7c10bfb250b9b3aafb3760f4a4c361c71e34ad2cb6320167747ab6662098",
+   "fly/training.py": "87ff7f82f7675dedd88f45a37a65db9c9627875dbbc1acd0a40881e12848eb95"
+  },
+  "declared_by": "results/m1_stage3_v6/preregistration.json"
+ },
+ "external_artefacts": {
+  "als_checkpoint": {
+   "path": "C:\\Users\\user\\Artificial Learning System\\artificial_cns\\results\\base\\seed_000\\checkpoint.pt",
+   "sha256": "75942ba1f6805375034ce956639eb4e8c0a7ac93941f2664eac898eb2ed1f483"
+  }
+ },
+ "n_units": 32,
+ "arms": [
+  "intact",
+  "shuffled",
+  "blanked",
+  "no-als"
+ ],
+ "seeds_per_arm": 8,
+ "seed_band": {
+  "start": 10500000,
+  "step": 10000,
+  "n_replicates": 8,
+  "exclusions": {
+   "icarus_protocol_base": {
+    "kind": "at_or_below",
+    "value": 3300000
+   },
+   "g2g3_val_seed_max": {
+    "kind": "at_or_below",
+    "value": 5487999
+   },
+   "m1_harness_band_space": {
+    "kind": "range",
+    "start": 7000000,
+    "end": 10000000
+   }
+  },
+  "note": "Disjoint from the Icarus protocol base, the G2/G3 VAL space, and the M1 harness's whole band space. The M1 harness's grid bands are seeds/both 7,200,000; locations 7,300,000; weak 7,500,000; dose 7,600,000; definition 9,000,000; window 9,500,000 -- each with a span of n_configs * 10,000. The band space 7,000,000-10,000,000 is excluded as a whole rather than as a list of starts, because a band START is not a band END: an earlier draft of this preregistration used 9,000,000 and would have collided with the definition grid.",
+  "correction": "2026-11-20, during the freeze step: the draft band was 9,000,000, which is the M1 definition grid's band start, and the draft exclusions treated band starts as ends. Corrected before any freeze, allocation or execution."
+ },
+ "frozen_parameters": {
+  "window_hops": 2,
+  "readback_delay": 6,
+  "readback_candidate": "C5",
+  "readback_config": "CFG-TRAINED",
+  "readback_threshold": 0.0
+ },
+ "scope": "EXACTLY the frozen V6 experiment: 32 units / 4 arms (intact, shuffled, blanked, no-als) / 8 distinct codebook-cell replicates per arm / window_hops=2 / the exact preregistered seed assignments / the exact pinned substrate and checkpoint / the preregistered analysis and decision rules applied unchanged",
+ "statement": "I authorize execution of M1-STAGE3-V6 exactly as frozen in manifest 0f0943d1564e50c9e62cb147a2fe2415e6d4568a14dc9eed9ef6e99976531b53: 32 units, four arms, eight replicates per arm, window_hops=2, the exact preregistered seeds, substrate and checkpoint, followed by the preregistered analysis and its decision rules. This authorization is for EXECUTION ONLY. It does not authorize changing the scientific protocol, the seed assignments, the experimental design or the acceptance criteria, and no post-hoc change to them is permitted. The outcome may be positive, negative or inconclusive, and whatever the preregistered analysis returns is the result of record.",
+ "note": "Execution authority lives ONLY in this external record. The frozen package and the preregistration retain execution_authorized=false and must not be modified. This record is EXCLUDED from the frozen pin set and must never be pinned.",
+ "no_substitution_after_authorization": "any change to a pinned file, to the seed assignments, to the substrate or to the checkpoint invalidates this authorization and requires a fresh one",
+ "claims_not_established_by_authorization": [
+  "V6's scientific hypotheses",
+  "M1 qualification",
+  "SiR Level 2",
+  "general reasoning or general intelligence",
+  "a causal ALS contribution to integrated SiR"
+ ],
+ "preserved_limitations_acknowledged": [
+  "D7's authorship-independence qualification: the focused assessment was performed by the same agent that implemented the binding; it satisfies technical independence, not independent authorship, and that limitation remains attached to the verdict.",
+  "I6 binds the executed read-back to the frozen record; an edit to the pinned G3 record itself is caught by the manifest pin, not by I6.",
+  "The experiment tests retrieval under the preregistered controlled delay and design, not indefinite memory persistence or general cognition.",
+  "The result may be negative or inconclusive; no further validation cycle is warranted merely because the outcome is unexpected."
+ ]
+}
