@@ -1313,6 +1313,18 @@ The frozen validation report now carries the canonical identity, the projection 
 
 ---
 
+### 16.8 D7 closed: a technical PASS, with the authorship qualification attached
+
+The final focused assessment of the **twelfth** manifest returned **PASS** (2026-11-22), recorded in D7 and reported in full in `docs/M1_STAGE3_V6_D7_FOCUSED_ASSESSMENT.md`. Manifest and 42 pins recomputed on raw bytes; substrate commit and checkpoint verified; I6 and I7 traced and exercised on synthetic artefacts; mutation evidence verified by provenance (**137/137**, each against a passing control); eight synthetic refusal tests re-run; the executability probe re-run **12/12**, with the real adapter producing exactly `08a9d2a70b2855dd…` and forged read-backs differing. **No execution-blocking findings remain within the assessed scope**; F-AN-5 stays scoped and non-blocking.
+
+**The qualification is attached to the verdict.** D7's original wording is "the V6 independent read-only review of the frozen package", which does not explicitly demand independent authorship. The assessment satisfies **technical independence** but **not independent authorship** — it was performed by the same agent that implemented the binding. The PASS is defensible on the owner's reading, and the limitation is preserved rather than discharged. Two non-blocking observations accompany it: V6-G3's detail names the legacy identity rather than the canonical one, and one cosmetic test-label case mismatch in the M1 mutation report.
+
+A boundary worth keeping: because the adapter loads its read-back from the pinned G3 record, **I6 cannot detect an edit to that record** — the manifest pin covers that case, so the freeze is load-bearing for the binding.
+
+V6 has still **not been executed**. No seeds consumed, no execution directory, `execution_authorized: false`, and D8 remains a separate owner decision. The programme's next evidence should come from the experiment itself, not from another validation cycle.
+
+---
+
 ## 17. Consolidated Evidence Register
 
 Every significant claim, classified and sourced. Class 1 experimentally demonstrated · 2 implemented, not experimentally demonstrated · 3 partially demonstrated · 4 proposed · 5 not demonstrated · 6 negative / rejected result. Layer R reference · A real ALS · I real Icarus · C coordinator · S integrated system.

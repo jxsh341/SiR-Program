@@ -806,3 +806,42 @@ and the next independent assessment is against the **twelfth** manifest,
 frozen validation report now carries the canonical identity, the projection,
 why the two sides are independent, and the probe result, computed from the
 pinned record rather than typed by hand.
+
+---
+
+## 9. D7 CLOSED — PASS, with the authorship-independence qualification attached (2026-11-22)
+
+The final focused independent assessment of the **twelfth** manifest returned **PASS**.
+The report is `docs/M1_STAGE3_V6_D7_FOCUSED_ASSESSMENT.md`; the verdict is recorded in
+`docs/SIR_DECISIONS_REGISTER.md` D7.
+
+What it established, by recomputation rather than by quotation: the manifest hash and all
+42 pins on raw bytes; the substrate commit (the substrate repository's own HEAD) and the
+checkpoint; I6 and I7 traced end to end and exercised on the real check functions with
+synthetic artefacts, including the case where the hand-off agrees with itself while the
+measured read-back is forged; all five mutation suites verified by provenance (137
+mutants defined = 137 killed = 137 passing controls); the eight synthetic refusal tests
+re-run; and the executability probe re-run **12/12**, with the real adapter yielding
+exactly `08a9d2a70b2855dd…` and forged read-backs differing. **No execution-blocking
+findings remain within the assessed scope.** F-AN-5 stays scoped and non-blocking.
+
+**The qualification is part of the verdict, not a footnote to it.** The original D7
+requirement is "the V6 independent read-only review of the frozen package", which does
+not explicitly demand independent authorship. The assessment satisfies **technical
+independence** — recomputation, adversarial synthetic probes, substitution tests and AST
+provenance rather than trust in self-reported results — but **not independent
+authorship**: it was performed by the same agent that implemented the binding. On the
+owner's reading the PASS is defensible, and the limitation **remains attached to the
+verdict** rather than being discharged by it.
+
+Two non-blocking observations are recorded with it: V6-G3's detail names the legacy
+identity rather than the canonical one (nothing in the binding consumes that field), and
+one cosmetic test-label case mismatch in the M1 mutation report.
+
+The assessment also fixed the boundary of what I6 can see. Because the adapter loads its
+read-back from the pinned G3 record by default, an edit to that record moves both
+operands together and I6 stays silent; that case is covered by the **manifest pin**, not
+by I6. The freeze is therefore load-bearing for the binding, not incidental to it.
+
+No protocol unit was executed, no seed consumed, no freeze created, and the frozen
+package is unchanged. D8 is a separate owner decision.
