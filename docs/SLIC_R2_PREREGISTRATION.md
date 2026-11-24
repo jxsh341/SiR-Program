@@ -208,6 +208,15 @@ f1c9f5057eb116aadf30844698d49a314b1003b8d28bffa68926c8e66bf2e902  scripts/slic_r
 
 Any change to these files invalidates a future authorization bound to their digests.
 
+**Execution-phase note (2026-11-25).** The hash above for `scripts/slic_r2_analyze.py`
+(`7298e310…`) is the **preparation-time** hash, and it is preserved here deliberately as part
+of the preparation record. During the authorized execution the analyser was corrected under
+**INC-3** (it demanded a sidecar the executor does not write for the repeat passes); the
+current file is `a33ebbda89c7d4be05f42c5b15e464d0477b4c213ddb82af85db0e60e28a5548`. The
+analyser is **not** digest-bound by the authorization, all nine authorization-bound artefacts
+were re-verified unchanged after the correction, and every pre-existing evidence file is
+byte-identical before and after it. Full detail: `results/slic_r2_run/INCIDENTS_and_DEVIATIONS.md`.
+
 ## 11. The open decision
 
 Execution requires an explicit owner authorization naming the digests above. The question for
