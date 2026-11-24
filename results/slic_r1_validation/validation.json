@@ -1,0 +1,205 @@
+{
+ "all_passed": true,
+ "benchmark_labels_read": [
+  "null-control chance-rate check only"
+ ],
+ "benchmark_units_inferred": 0,
+ "checks": [
+  {
+   "check": "protocol_reproducible",
+   "exit_code": 0,
+   "passed": true,
+   "stderr": "",
+   "stdout": "PROTOCOL_REPRODUCIBLE=True"
+  },
+  {
+   "check": "label_separation",
+   "executor_forbidden_hits": [],
+   "harness_forbidden_hits": [],
+   "passed": true,
+   "scorer_is_the_only_label_reader": true
+  },
+  {
+   "cases": [
+    {
+     "case": "missing_record",
+     "exit_code": 2,
+     "message": "REFUSED authorization_present: no authorization record at C:\\Users\\user\\AppData\\Local\\Temp\\tmp_6ft3g39\\missing_record.json",
+     "output_dir_created": false,
+     "passed": true,
+     "refused": true
+    },
+    {
+     "case": "execution_not_authorized",
+     "exit_code": 2,
+     "message": "REFUSED execution_authorized: experiment_execution_authorized=False",
+     "output_dir_created": false,
+     "passed": true,
+     "refused": true
+    },
+    {
+     "case": "wrong_prereg_digest",
+     "exit_code": 2,
+     "message": "REFUSED prereg_sha256: record='0000000000000000000000000000000000000000000000000000000000000000' expected='190c76e6a8e3e4971652e98a98a49aa5cc3693a221cca2550d25e",
+     "output_dir_created": false,
+     "passed": true,
+     "refused": true
+    },
+    {
+     "case": "wrong_manifest_digest",
+     "exit_code": 2,
+     "message": "REFUSED manifest_sha256: record='0000000000000000000000000000000000000000000000000000000000000000' expected='dc1a67c2982a4662fc756f69bad4870449fdb585b282aa66d35",
+     "output_dir_created": false,
+     "passed": true,
+     "refused": true
+    },
+    {
+     "case": "wrong_probe_digest",
+     "exit_code": 2,
+     "message": "REFUSED probe_sha256: record='0000000000000000000000000000000000000000000000000000000000000000' expected='eec19da75d590c7d13364d07aa7840586521dd2fa9d90635026f3f",
+     "output_dir_created": false,
+     "passed": true,
+     "refused": true
+    },
+    {
+     "case": "wrong_executor_digest",
+     "exit_code": 2,
+     "message": "REFUSED executor_sha256: record='0000000000000000000000000000000000000000000000000000000000000000' expected='02c859cfd868864578c8acc45ef0b1ebe99813ae5382cb248c1",
+     "output_dir_created": false,
+     "passed": true,
+     "refused": true
+    },
+    {
+     "case": "wrong_harness_digest",
+     "exit_code": 2,
+     "message": "REFUSED harness_sha256: record='0000000000000000000000000000000000000000000000000000000000000000' expected='d0cf9013d9ec7a556a565a05a2b43524236ebae64eb5c154e356",
+     "output_dir_created": false,
+     "passed": true,
+     "refused": true
+    },
+    {
+     "case": "wrong_unit_id_set",
+     "exit_code": 2,
+     "message": "REFUSED unit_id_set_sha256: record='0000000000000000000000000000000000000000000000000000000000000000' expected='3bf491c88f7d0984802822bfd49d47558265d8bd5d86184c",
+     "output_dir_created": false,
+     "passed": true,
+     "refused": true
+    },
+    {
+     "case": "wrong_population_digest",
+     "exit_code": 2,
+     "message": "REFUSED population_sha256: record='0000000000000000000000000000000000000000000000000000000000000000' expected='b9512e0dd267e9551359de9a9b6132435334cc7048c76909c",
+     "output_dir_created": false,
+     "passed": true,
+     "refused": true
+    },
+    {
+     "case": "wrong_n_units",
+     "exit_code": 2,
+     "message": "REFUSED n_units: record=999 expected=373",
+     "output_dir_created": false,
+     "passed": true,
+     "refused": true
+    },
+    {
+     "case": "wrong_scope",
+     "exit_code": 2,
+     "message": "REFUSED scope: record='something-else' expected='slic-r1-capability-evaluation'",
+     "output_dir_created": false,
+     "passed": true,
+     "refused": true
+    },
+    {
+     "case": "wrong_protocol_version",
+     "exit_code": 2,
+     "message": "REFUSED protocol_version: record=slic-r1-v0 expected=slic-r1-v1",
+     "output_dir_created": false,
+     "passed": true,
+     "refused": true
+    },
+    {
+     "case": "output_dir_exists",
+     "exit_code": 2,
+     "message": "REFUSED output_dir_absent: C:\\Users\\user\\AppData\\Local\\Temp\\tmpyflam2j5\\out already exists",
+     "output_dir_created": true,
+     "passed": true,
+     "refused": true
+    }
+   ],
+   "check": "authorization_gate",
+   "n_cases": 13,
+   "n_passed": 13,
+   "passed": true
+  },
+  {
+   "cases": [
+    {
+     "case": "dropped_unit",
+     "check": "unit_set_mismatch",
+     "refused": true
+    },
+    {
+     "case": "added_unit",
+     "check": "unit_set_mismatch",
+     "refused": true
+    },
+    {
+     "case": "excluded_family_injected",
+     "check": "unit_set_mismatch",
+     "injected_unit": "folio-line-1",
+     "refused": true
+    },
+    {
+     "case": "source_digest_drift",
+     "check": "unit_set_mismatch",
+     "refused": true
+    }
+   ],
+   "check": "population_scope",
+   "n_units": 373,
+   "passed": true
+  },
+  {
+   "check": "null_control",
+   "expected_uncertain_fraction": 0.3324396782841823,
+   "freeze_verified": true,
+   "matches_chance": true,
+   "null_accuracy_end_to_end": 0.3324396782841823,
+   "passed": true
+  },
+  {
+   "check": "synthetic_end_to_end",
+   "outside_fragment": {
+    "classification": "STRUCTURAL_REFUSAL",
+    "judgment": null,
+    "reason_code": "kernel_incomplete"
+   },
+   "passed": true,
+   "promoted": {
+    "classification": "PROMOTED",
+    "judgment": "True",
+    "trusted_state_entries": 1,
+    "verification_status": "verified"
+   }
+  },
+  {
+   "check": "screen_cross_check",
+   "disagreements": [],
+   "n_agreement": 542,
+   "n_units": 542,
+   "passed": true
+  },
+  {
+   "check": "generator_no_inference",
+   "forbidden_calls": [],
+   "passed": true,
+   "uses_inspect_only": true
+  }
+ ],
+ "experiment_executed": false,
+ "n_checks": 8,
+ "n_passed": 8,
+ "protocol_version": "slic-r1-v1",
+ "schema": "slic-r1-validation-v1",
+ "substrate": "none"
+}

@@ -1,0 +1,7098 @@
+{
+ "n_units": 373,
+ "note": "Label-free. The executor rebuilds units from the encoded sources and must match this manifest exactly.",
+ "protocol_version": "slic-r1-v1",
+ "schema": "slic-r1-unit-manifest-v1",
+ "unit_id_set_sha256": "3bf491c88f7d0984802822bfd49d47558265d8bd5d86184cb4eff6a5eac88c4d",
+ "unit_ids": [
+  "AttNeg-OWA-D5-101",
+  "AttNeg-OWA-D5-1021",
+  "AttNeg-OWA-D5-1040",
+  "AttNeg-OWA-D5-1043",
+  "AttNeg-OWA-D5-1046",
+  "AttNeg-OWA-D5-1053",
+  "AttNeg-OWA-D5-1061",
+  "AttNeg-OWA-D5-1085",
+  "AttNeg-OWA-D5-1109",
+  "AttNeg-OWA-D5-1129",
+  "AttNeg-OWA-D5-1135",
+  "AttNeg-OWA-D5-1146",
+  "AttNeg-OWA-D5-1154",
+  "AttNeg-OWA-D5-1155",
+  "AttNeg-OWA-D5-1166",
+  "AttNeg-OWA-D5-1184",
+  "AttNeg-OWA-D5-1192",
+  "AttNeg-OWA-D5-1202",
+  "AttNeg-OWA-D5-1204",
+  "AttNeg-OWA-D5-1213",
+  "AttNeg-OWA-D5-1217",
+  "AttNeg-OWA-D5-134",
+  "AttNeg-OWA-D5-140",
+  "AttNeg-OWA-D5-169",
+  "AttNeg-OWA-D5-170",
+  "AttNeg-OWA-D5-183",
+  "AttNeg-OWA-D5-184",
+  "AttNeg-OWA-D5-19",
+  "AttNeg-OWA-D5-198",
+  "AttNeg-OWA-D5-199",
+  "AttNeg-OWA-D5-207",
+  "AttNeg-OWA-D5-214",
+  "AttNeg-OWA-D5-253",
+  "AttNeg-OWA-D5-259",
+  "AttNeg-OWA-D5-26",
+  "AttNeg-OWA-D5-263",
+  "AttNeg-OWA-D5-271",
+  "AttNeg-OWA-D5-275",
+  "AttNeg-OWA-D5-277",
+  "AttNeg-OWA-D5-283",
+  "AttNeg-OWA-D5-287",
+  "AttNeg-OWA-D5-289",
+  "AttNeg-OWA-D5-299",
+  "AttNeg-OWA-D5-307",
+  "AttNeg-OWA-D5-322",
+  "AttNeg-OWA-D5-345",
+  "AttNeg-OWA-D5-355",
+  "AttNeg-OWA-D5-357",
+  "AttNeg-OWA-D5-362",
+  "AttNeg-OWA-D5-373",
+  "AttNeg-OWA-D5-393",
+  "AttNeg-OWA-D5-410",
+  "AttNeg-OWA-D5-419",
+  "AttNeg-OWA-D5-439",
+  "AttNeg-OWA-D5-442",
+  "AttNeg-OWA-D5-461",
+  "AttNeg-OWA-D5-473",
+  "AttNeg-OWA-D5-516",
+  "AttNeg-OWA-D5-524",
+  "AttNeg-OWA-D5-525",
+  "AttNeg-OWA-D5-526",
+  "AttNeg-OWA-D5-527",
+  "AttNeg-OWA-D5-538",
+  "AttNeg-OWA-D5-547",
+  "AttNeg-OWA-D5-561",
+  "AttNeg-OWA-D5-579",
+  "AttNeg-OWA-D5-587",
+  "AttNeg-OWA-D5-590",
+  "AttNeg-OWA-D5-596",
+  "AttNeg-OWA-D5-6",
+  "AttNeg-OWA-D5-629",
+  "AttNeg-OWA-D5-649",
+  "AttNeg-OWA-D5-683",
+  "AttNeg-OWA-D5-693",
+  "AttNeg-OWA-D5-705",
+  "AttNeg-OWA-D5-708",
+  "AttNeg-OWA-D5-721",
+  "AttNeg-OWA-D5-724",
+  "AttNeg-OWA-D5-727",
+  "AttNeg-OWA-D5-73",
+  "AttNeg-OWA-D5-795",
+  "AttNeg-OWA-D5-800",
+  "AttNeg-OWA-D5-811",
+  "AttNeg-OWA-D5-812",
+  "AttNeg-OWA-D5-822",
+  "AttNeg-OWA-D5-839",
+  "AttNeg-OWA-D5-865",
+  "AttNeg-OWA-D5-875",
+  "AttNeg-OWA-D5-878",
+  "AttNeg-OWA-D5-887",
+  "AttNeg-OWA-D5-898",
+  "AttNeg-OWA-D5-899",
+  "AttNeg-OWA-D5-901",
+  "AttNeg-OWA-D5-937",
+  "AttNeg-OWA-D5-976",
+  "AttNoneg-OWA-D5-1001",
+  "AttNoneg-OWA-D5-1015",
+  "AttNoneg-OWA-D5-1016",
+  "AttNoneg-OWA-D5-1027",
+  "AttNoneg-OWA-D5-1029",
+  "AttNoneg-OWA-D5-1043",
+  "AttNoneg-OWA-D5-1055",
+  "AttNoneg-OWA-D5-1084",
+  "AttNoneg-OWA-D5-1090",
+  "AttNoneg-OWA-D5-1102",
+  "AttNoneg-OWA-D5-1105",
+  "AttNoneg-OWA-D5-1111",
+  "AttNoneg-OWA-D5-1112",
+  "AttNoneg-OWA-D5-1121",
+  "AttNoneg-OWA-D5-115",
+  "AttNoneg-OWA-D5-1175",
+  "AttNoneg-OWA-D5-1177",
+  "AttNoneg-OWA-D5-1188",
+  "AttNoneg-OWA-D5-1217",
+  "AttNoneg-OWA-D5-1224",
+  "AttNoneg-OWA-D5-1245",
+  "AttNoneg-OWA-D5-126",
+  "AttNoneg-OWA-D5-1270",
+  "AttNoneg-OWA-D5-1295",
+  "AttNoneg-OWA-D5-1297",
+  "AttNoneg-OWA-D5-1305",
+  "AttNoneg-OWA-D5-1307",
+  "AttNoneg-OWA-D5-1312",
+  "AttNoneg-OWA-D5-1314",
+  "AttNoneg-OWA-D5-1321",
+  "AttNoneg-OWA-D5-1346",
+  "AttNoneg-OWA-D5-1347",
+  "AttNoneg-OWA-D5-1350",
+  "AttNoneg-OWA-D5-1352",
+  "AttNoneg-OWA-D5-1357",
+  "AttNoneg-OWA-D5-1359",
+  "AttNoneg-OWA-D5-1367",
+  "AttNoneg-OWA-D5-1370",
+  "AttNoneg-OWA-D5-1409",
+  "AttNoneg-OWA-D5-1429",
+  "AttNoneg-OWA-D5-145",
+  "AttNoneg-OWA-D5-146",
+  "AttNoneg-OWA-D5-22",
+  "AttNoneg-OWA-D5-234",
+  "AttNoneg-OWA-D5-245",
+  "AttNoneg-OWA-D5-258",
+  "AttNoneg-OWA-D5-272",
+  "AttNoneg-OWA-D5-275",
+  "AttNoneg-OWA-D5-3",
+  "AttNoneg-OWA-D5-30",
+  "AttNoneg-OWA-D5-306",
+  "AttNoneg-OWA-D5-333",
+  "AttNoneg-OWA-D5-336",
+  "AttNoneg-OWA-D5-343",
+  "AttNoneg-OWA-D5-357",
+  "AttNoneg-OWA-D5-380",
+  "AttNoneg-OWA-D5-385",
+  "AttNoneg-OWA-D5-415",
+  "AttNoneg-OWA-D5-423",
+  "AttNoneg-OWA-D5-430",
+  "AttNoneg-OWA-D5-45",
+  "AttNoneg-OWA-D5-468",
+  "AttNoneg-OWA-D5-472",
+  "AttNoneg-OWA-D5-484",
+  "AttNoneg-OWA-D5-490",
+  "AttNoneg-OWA-D5-501",
+  "AttNoneg-OWA-D5-503",
+  "AttNoneg-OWA-D5-510",
+  "AttNoneg-OWA-D5-513",
+  "AttNoneg-OWA-D5-532",
+  "AttNoneg-OWA-D5-536",
+  "AttNoneg-OWA-D5-54",
+  "AttNoneg-OWA-D5-575",
+  "AttNoneg-OWA-D5-578",
+  "AttNoneg-OWA-D5-606",
+  "AttNoneg-OWA-D5-607",
+  "AttNoneg-OWA-D5-641",
+  "AttNoneg-OWA-D5-651",
+  "AttNoneg-OWA-D5-655",
+  "AttNoneg-OWA-D5-709",
+  "AttNoneg-OWA-D5-740",
+  "AttNoneg-OWA-D5-763",
+  "AttNoneg-OWA-D5-784",
+  "AttNoneg-OWA-D5-826",
+  "AttNoneg-OWA-D5-840",
+  "AttNoneg-OWA-D5-847",
+  "AttNoneg-OWA-D5-872",
+  "AttNoneg-OWA-D5-881",
+  "AttNoneg-OWA-D5-883",
+  "AttNoneg-OWA-D5-9",
+  "AttNoneg-OWA-D5-904",
+  "AttNoneg-OWA-D5-913",
+  "AttNoneg-OWA-D5-916",
+  "AttNoneg-OWA-D5-928",
+  "AttNoneg-OWA-D5-960",
+  "AttNoneg-OWA-D5-99",
+  "AttNoneg-OWA-D5-995",
+  "AttNoneg-OWA-D5-998",
+  "RelNeg-OWA-D5-1010",
+  "RelNeg-OWA-D5-1014",
+  "RelNeg-OWA-D5-104",
+  "RelNeg-OWA-D5-1042",
+  "RelNeg-OWA-D5-118",
+  "RelNeg-OWA-D5-123",
+  "RelNeg-OWA-D5-125",
+  "RelNeg-OWA-D5-130",
+  "RelNeg-OWA-D5-133",
+  "RelNeg-OWA-D5-160",
+  "RelNeg-OWA-D5-163",
+  "RelNeg-OWA-D5-180",
+  "RelNeg-OWA-D5-182",
+  "RelNeg-OWA-D5-200",
+  "RelNeg-OWA-D5-206",
+  "RelNeg-OWA-D5-248",
+  "RelNeg-OWA-D5-254",
+  "RelNeg-OWA-D5-259",
+  "RelNeg-OWA-D5-268",
+  "RelNeg-OWA-D5-28",
+  "RelNeg-OWA-D5-296",
+  "RelNeg-OWA-D5-299",
+  "RelNeg-OWA-D5-307",
+  "RelNeg-OWA-D5-308",
+  "RelNeg-OWA-D5-318",
+  "RelNeg-OWA-D5-321",
+  "RelNeg-OWA-D5-326",
+  "RelNeg-OWA-D5-329",
+  "RelNeg-OWA-D5-332",
+  "RelNeg-OWA-D5-358",
+  "RelNeg-OWA-D5-369",
+  "RelNeg-OWA-D5-370",
+  "RelNeg-OWA-D5-373",
+  "RelNeg-OWA-D5-394",
+  "RelNeg-OWA-D5-397",
+  "RelNeg-OWA-D5-404",
+  "RelNeg-OWA-D5-41",
+  "RelNeg-OWA-D5-416",
+  "RelNeg-OWA-D5-421",
+  "RelNeg-OWA-D5-425",
+  "RelNeg-OWA-D5-432",
+  "RelNeg-OWA-D5-444",
+  "RelNeg-OWA-D5-450",
+  "RelNeg-OWA-D5-453",
+  "RelNeg-OWA-D5-466",
+  "RelNeg-OWA-D5-479",
+  "RelNeg-OWA-D5-48",
+  "RelNeg-OWA-D5-486",
+  "RelNeg-OWA-D5-488",
+  "RelNeg-OWA-D5-496",
+  "RelNeg-OWA-D5-537",
+  "RelNeg-OWA-D5-552",
+  "RelNeg-OWA-D5-554",
+  "RelNeg-OWA-D5-558",
+  "RelNeg-OWA-D5-57",
+  "RelNeg-OWA-D5-571",
+  "RelNeg-OWA-D5-598",
+  "RelNeg-OWA-D5-616",
+  "RelNeg-OWA-D5-645",
+  "RelNeg-OWA-D5-669",
+  "RelNeg-OWA-D5-677",
+  "RelNeg-OWA-D5-685",
+  "RelNeg-OWA-D5-705",
+  "RelNeg-OWA-D5-715",
+  "RelNeg-OWA-D5-763",
+  "RelNeg-OWA-D5-776",
+  "RelNeg-OWA-D5-779",
+  "RelNeg-OWA-D5-801",
+  "RelNeg-OWA-D5-806",
+  "RelNeg-OWA-D5-808",
+  "RelNeg-OWA-D5-819",
+  "RelNeg-OWA-D5-831",
+  "RelNeg-OWA-D5-87",
+  "RelNeg-OWA-D5-871",
+  "RelNeg-OWA-D5-877",
+  "RelNeg-OWA-D5-88",
+  "RelNeg-OWA-D5-908",
+  "RelNeg-OWA-D5-912",
+  "RelNeg-OWA-D5-933",
+  "RelNeg-OWA-D5-943",
+  "RelNeg-OWA-D5-954",
+  "RelNeg-OWA-D5-962",
+  "RelNeg-OWA-D5-980",
+  "RelNeg-OWA-D5-987",
+  "RelNoneg-OWA-D5-1011",
+  "RelNoneg-OWA-D5-1015",
+  "RelNoneg-OWA-D5-1019",
+  "RelNoneg-OWA-D5-1023",
+  "RelNoneg-OWA-D5-1033",
+  "RelNoneg-OWA-D5-1035",
+  "RelNoneg-OWA-D5-106",
+  "RelNoneg-OWA-D5-113",
+  "RelNoneg-OWA-D5-138",
+  "RelNoneg-OWA-D5-143",
+  "RelNoneg-OWA-D5-158",
+  "RelNoneg-OWA-D5-192",
+  "RelNoneg-OWA-D5-198",
+  "RelNoneg-OWA-D5-199",
+  "RelNoneg-OWA-D5-241",
+  "RelNoneg-OWA-D5-245",
+  "RelNoneg-OWA-D5-255",
+  "RelNoneg-OWA-D5-256",
+  "RelNoneg-OWA-D5-26",
+  "RelNoneg-OWA-D5-263",
+  "RelNoneg-OWA-D5-304",
+  "RelNoneg-OWA-D5-315",
+  "RelNoneg-OWA-D5-323",
+  "RelNoneg-OWA-D5-344",
+  "RelNoneg-OWA-D5-354",
+  "RelNoneg-OWA-D5-37",
+  "RelNoneg-OWA-D5-383",
+  "RelNoneg-OWA-D5-390",
+  "RelNoneg-OWA-D5-392",
+  "RelNoneg-OWA-D5-40",
+  "RelNoneg-OWA-D5-400",
+  "RelNoneg-OWA-D5-406",
+  "RelNoneg-OWA-D5-420",
+  "RelNoneg-OWA-D5-440",
+  "RelNoneg-OWA-D5-453",
+  "RelNoneg-OWA-D5-48",
+  "RelNoneg-OWA-D5-491",
+  "RelNoneg-OWA-D5-497",
+  "RelNoneg-OWA-D5-51",
+  "RelNoneg-OWA-D5-519",
+  "RelNoneg-OWA-D5-526",
+  "RelNoneg-OWA-D5-539",
+  "RelNoneg-OWA-D5-548",
+  "RelNoneg-OWA-D5-562",
+  "RelNoneg-OWA-D5-564",
+  "RelNoneg-OWA-D5-597",
+  "RelNoneg-OWA-D5-603",
+  "RelNoneg-OWA-D5-609",
+  "RelNoneg-OWA-D5-640",
+  "RelNoneg-OWA-D5-642",
+  "RelNoneg-OWA-D5-645",
+  "RelNoneg-OWA-D5-65",
+  "RelNoneg-OWA-D5-651",
+  "RelNoneg-OWA-D5-663",
+  "RelNoneg-OWA-D5-669",
+  "RelNoneg-OWA-D5-712",
+  "RelNoneg-OWA-D5-722",
+  "RelNoneg-OWA-D5-744",
+  "RelNoneg-OWA-D5-753",
+  "RelNoneg-OWA-D5-766",
+  "RelNoneg-OWA-D5-77",
+  "RelNoneg-OWA-D5-788",
+  "RelNoneg-OWA-D5-79",
+  "RelNoneg-OWA-D5-800",
+  "RelNoneg-OWA-D5-805",
+  "RelNoneg-OWA-D5-809",
+  "RelNoneg-OWA-D5-826",
+  "RelNoneg-OWA-D5-837",
+  "RelNoneg-OWA-D5-860",
+  "RelNoneg-OWA-D5-881",
+  "RelNoneg-OWA-D5-882",
+  "RelNoneg-OWA-D5-886",
+  "RelNoneg-OWA-D5-892",
+  "RelNoneg-OWA-D5-902",
+  "RelNoneg-OWA-D5-908",
+  "RelNoneg-OWA-D5-910",
+  "RelNoneg-OWA-D5-924",
+  "RelNoneg-OWA-D5-929",
+  "RelNoneg-OWA-D5-954",
+  "RelNoneg-OWA-D5-955",
+  "RelNoneg-OWA-D5-980",
+  "RelNoneg-OWA-D5-987",
+  "RelNoneg-OWA-D5-989",
+  "folio-line-177",
+  "folio-line-178",
+  "folio-line-37",
+  "folio-line-39",
+  "folio-line-50",
+  "folio-line-51",
+  "folio-line-52",
+  "folio-line-56",
+  "folio-line-57",
+  "folio-line-58",
+  "folio-line-75",
+  "folio-line-76",
+  "folio-line-97"
+ ],
+ "units": [
+  {
+   "depth": 2,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-101",
+   "in_fragment": true,
+   "n_premises": 20,
+   "problem_sha256": "655b511681915b72edf21bdd2c178ef8e32b26f2b58af44241d62ef77acde4e4",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 8,
+    "facts": 15,
+    "ground_rule_instances": 40,
+    "problem_digest": "30fb4a05e21faab880a6198f13f313a8a8cb41c10b65913b75b80414142b9d89",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-1021",
+   "in_fragment": true,
+   "n_premises": 25,
+   "problem_sha256": "d583aad6d19acccd4f8a2ae1a59db657c24cedc1fe985ec124099c39c73323ad",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 5,
+    "facts": 17,
+    "ground_rule_instances": 32,
+    "problem_digest": "c014597ab1206bce06fe0533a4eb0a480ce470c2e91264b3b1387e70596fa9a0",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-1040",
+   "in_fragment": true,
+   "n_premises": 15,
+   "problem_sha256": "59852e49f0dcb045c4c481947cda322aa76600b38a034f9ce367bd9a2a1ca7e8",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 7,
+    "facts": 10,
+    "ground_rule_instances": 29,
+    "problem_digest": "453f0658458a031d324d1c6487de7188750987f75fe7741d0401730106e725f8",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-1043",
+   "in_fragment": true,
+   "n_premises": 14,
+   "problem_sha256": "f96cab67c7de603dcd280d907c134016f3586a5b371d475f5f03c8a99071e8d8",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 5,
+    "facts": 8,
+    "ground_rule_instances": 30,
+    "problem_digest": "117e0d290f18cba32d2ee93af276971f44407d1f005908351531f846e54667b9",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-1046",
+   "in_fragment": true,
+   "n_premises": 25,
+   "problem_sha256": "6ea2dc7c80ffbc994740323456c82b41808c6a2b42a86b8625b2ef9e409df7d8",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 6,
+    "facts": 18,
+    "ground_rule_instances": 32,
+    "problem_digest": "d396045b41c014b30895795f73908414b6d6b28bb8d32026b2abe413a9c05a02",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-1053",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "ad44eb34a4af2070c5d4108cdca723e388b6579a039ed89cddfe6f83c926adb5",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 8,
+    "facts": 14,
+    "ground_rule_instances": 26,
+    "problem_digest": "cb7253ba1062c639710163d825955747c9292821211517aadb15f76d91cca00f",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-1061",
+   "in_fragment": true,
+   "n_premises": 18,
+   "problem_sha256": "431e9e8ba48e6baa968e94e123e4bc6697abed43505b42271865e51f79199086",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 4,
+    "facts": 10,
+    "ground_rule_instances": 29,
+    "problem_digest": "8fcc6dc7f6afc71f13e93a1fce42e45b3cd0f27842f17f882471dea69a41405e",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-1085",
+   "in_fragment": true,
+   "n_premises": 17,
+   "problem_sha256": "3150103b0483d88902763caf5bad76971a8c1afacfa85ab2803a02b3d265ef52",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 8,
+    "facts": 15,
+    "ground_rule_instances": 16,
+    "problem_digest": "6954a00286c32ae23023b671f18aaff02f5a7723dd2ecfce52519c2db76b82a7",
+    "rules": 2
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-1109",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "01b0ce69b2f38f67f89a99ce4a2b1f2a2af7abf730f79b77095d8a9eb1d86927",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 4,
+    "facts": 11,
+    "ground_rule_instances": 32,
+    "problem_digest": "153b497994bcbade567ddb490ebbce49b732aedbf48e260b6a3ba74e0cd10c71",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-1129",
+   "in_fragment": true,
+   "n_premises": 17,
+   "problem_sha256": "dbe1f43ced9946ae97db5d9be103c80d108a00f053b09dd01df928dec8d3774e",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 7,
+    "facts": 13,
+    "ground_rule_instances": 22,
+    "problem_digest": "4910a28be0ae1a4ba78c4d2707a7b933342ed0c0762fdcdc5ff0cef18e7e0491",
+    "rules": 4
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-1135",
+   "in_fragment": true,
+   "n_premises": 15,
+   "problem_sha256": "f2b9ddc211c4f00465dad5eadaa5a2e6a02ec1bee2b90fe61609ec03a7691910",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 6,
+    "facts": 10,
+    "ground_rule_instances": 15,
+    "problem_digest": "7873e5044e643ae1f9be2c036977c5423b9c9273c9e876873780edccf33e0135",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-1146",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "b636f00466a1ada8e0db18dd1e867e626dae5a48ebd463cd90dfdbe8ab9521be",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 5,
+    "facts": 8,
+    "ground_rule_instances": 36,
+    "problem_digest": "22ad53b45c6d23b64607f02068cf6acdf951a21fc60446f74056dd36cde7cc63",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-1154",
+   "in_fragment": true,
+   "n_premises": 20,
+   "problem_sha256": "58a16c969a10032ca84ef3e135174e8ed5287c725b96a64783c4fb9f048d5ff5",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 5,
+    "facts": 12,
+    "ground_rule_instances": 32,
+    "problem_digest": "eac0a41ca4b9aa64512caf6080ffed2f0364c4cd51e943863248dc49d148f94c",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-1155",
+   "in_fragment": true,
+   "n_premises": 15,
+   "problem_sha256": "a63bb13b1b1c76320db45e6b3e8257493fc53bdefae06e807be764f9e387a35b",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 5,
+    "facts": 8,
+    "ground_rule_instances": 35,
+    "problem_digest": "082872e052867d56d3c943d52653c45a7943163cc6cc63307eb0425442c6a1f3",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-1166",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "68ccdafd5c4cfabe705fb4cb88caaad18204d8529f4dcb32721a1674962559c3",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 5,
+    "facts": 8,
+    "ground_rule_instances": 36,
+    "problem_digest": "f4e84890c001e2853118ee8f2d9327291ce639340328109a556d98391dd9537f",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-1184",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "df0c1ca3c19b6de0af26cbb79c506f32702409ded3fde35dca01df41488dac28",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 6,
+    "facts": 12,
+    "ground_rule_instances": 24,
+    "problem_digest": "13bb99f2a4e717aceb0b2c82ef7a9958af22a586ae312cf736a6e7d175f533a2",
+    "rules": 4
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-1192",
+   "in_fragment": true,
+   "n_premises": 15,
+   "problem_sha256": "b5d6009d9adfb4b650cf2a191974a62de34254f96cab93ab2da3a606f5787daa",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 6,
+    "facts": 9,
+    "ground_rule_instances": 36,
+    "problem_digest": "670049841e44aa35f59e76fd184049535e28bb0c36452c718af3879fdad6f9d3",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-1202",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "6553e41b3710bc05d6250d10a00329064b6e38c64ed23ba76fe17ffbca6646c1",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 6,
+    "facts": 9,
+    "ground_rule_instances": 32,
+    "problem_digest": "0024b56ce896175d318098797f3a842c9d46aa89f534d5c58116fea91b9a34da",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-1204",
+   "in_fragment": true,
+   "n_premises": 18,
+   "problem_sha256": "302b700b0ce5170d350a3c72bef624da1613325f4590cbe7ddce3c6521566ba2",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 4,
+    "facts": 10,
+    "ground_rule_instances": 32,
+    "problem_digest": "9e1909035d5b1af0a59d4a48722d8a2ba5613b8af0a320bafc808f6b1b4b5137",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-1213",
+   "in_fragment": true,
+   "n_premises": 14,
+   "problem_sha256": "61c77b2aba4e1d7eac1dcf9b51961d70886d42291fb28888cf404640e975023b",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 6,
+    "facts": 9,
+    "ground_rule_instances": 30,
+    "problem_digest": "df5857deb6ac989d822fd3c57206733c80ff04487fd5d3665e741c22fe416685",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-1217",
+   "in_fragment": true,
+   "n_premises": 15,
+   "problem_sha256": "f911650653bc8256a580e09bc520b373d8174124e0d1fa8aa8f853395c3b4309",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 6,
+    "facts": 9,
+    "ground_rule_instances": 36,
+    "problem_digest": "501ee107bb474433fad42b1cc9d2d560771e55f39d23b0ab5ff2523ccc590e54",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-134",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "0df49791ea331ceb31a226665c88942a5d97140c6ef5f6ef8b56090f4c37d2ad",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 6,
+    "facts": 9,
+    "ground_rule_instances": 32,
+    "problem_digest": "1e7c1e5126f83683bca11bf9420532c7ada4fad234b253bfd4075d58a45aa361",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-140",
+   "in_fragment": true,
+   "n_premises": 22,
+   "problem_sha256": "e2d0c042c8ca415622cafe97fb42cecf9116ce69d1604cbddc387c925ff56def",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 5,
+    "facts": 15,
+    "ground_rule_instances": 31,
+    "problem_digest": "f9d4674979e81430e2e14d585006eb509c14bf1c710c0f9ab5b347f511d59011",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-169",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "efa135abe20a34eda0d95096d88256a21a8ef744b0c269663262bdd6d8256969",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 6,
+    "facts": 9,
+    "ground_rule_instances": 42,
+    "problem_digest": "8f81e24fd65300e1632cc1a7e3162f5b88c3bddae64565d05ef387433898997a",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-170",
+   "in_fragment": true,
+   "n_premises": 14,
+   "problem_sha256": "91e39c5d339193c85f40e3d1f8128efc06ac3d8eb6562257f666cff1e631cbfc",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 6,
+    "facts": 9,
+    "ground_rule_instances": 25,
+    "problem_digest": "067d46fce10c01d33826afe5b0517dc80c8b48cf5295731f532ea7424007e072",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-183",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "419693704c83360cf01c32790988f49e82bb1d424b9ab682d7982515bf37cc49",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 8,
+    "facts": 11,
+    "ground_rule_instances": 26,
+    "problem_digest": "26dfe451b489284e7b5db52933d07876faa553c64b413793242813680ab11a68",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-184",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "f09781b7b35b9f68072406d49b74a955fe3be75d3a42079735fbe8ef1e617bc9",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 6,
+    "facts": 9,
+    "ground_rule_instances": 42,
+    "problem_digest": "9db51efa142a7b74ec482f4f2c2b433a0c76741d1c11184d425390961a4baffe",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-19",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "3a0af4d187d29f011f8b9be4cfab3f1c42259effc9806647960f2db02fc2a75b",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 6,
+    "facts": 9,
+    "ground_rule_instances": 37,
+    "problem_digest": "c84785683bd2180fdbdea3f36938159c42aacd63843f8625d5538dfdc95f5dbf",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-198",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "2783c85007e2c205770fd953741b7bc70ddb49265dc04c003652f17b346a0653",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 7,
+    "facts": 13,
+    "ground_rule_instances": 30,
+    "problem_digest": "30992e6e008d4e8ad0dc13a3bff0c7053302661015fc8c937fbd61257a08a6f2",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-199",
+   "in_fragment": true,
+   "n_premises": 13,
+   "problem_sha256": "a0a5dd9005f720d258c545ae6deebfe9446f3e14074f58fbdfa6abd13348d399",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 6,
+    "facts": 9,
+    "ground_rule_instances": 24,
+    "problem_digest": "acf5e3a4ff7e641b42dbd2d81afb6a16b59472c63d06a6a25fd460fa8bbeffe2",
+    "rules": 4
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-207",
+   "in_fragment": true,
+   "n_premises": 14,
+   "problem_sha256": "0ceef86825cf0f9149bc35cbeb718ad3a4a116a7892eb1dafdb115b7ec7b599c",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 5,
+    "facts": 8,
+    "ground_rule_instances": 26,
+    "problem_digest": "ebf60e01d427b14e3048c1edb270fdcfc21a0fd7db5afa9740a0aae14e99d815",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-214",
+   "in_fragment": true,
+   "n_premises": 15,
+   "problem_sha256": "0eba95ec739c058e5646992e30f3daa7e73fc7a8be58b2db3854c427f267ec7b",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 6,
+    "facts": 9,
+    "ground_rule_instances": 25,
+    "problem_digest": "eb26dda6535f61512215b3b421ca336fbdeb80c160902e01a950574ef2288918",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-253",
+   "in_fragment": true,
+   "n_premises": 12,
+   "problem_sha256": "8f2fd2757857524250eb75691a4c660d3e9320207319850271a789023ffb267a",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 4,
+    "facts": 7,
+    "ground_rule_instances": 17,
+    "problem_digest": "0ff226ccc0a00e70bbad666aeaa44857f5175e1848a98062984ddb9711cfdc1a",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-259",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "152ad3e1d51caf332a408dbf89369e89170de93a6f7cbb0fa830f60818b3daa8",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 9,
+    "facts": 12,
+    "ground_rule_instances": 36,
+    "problem_digest": "94430c22997a5344899deee31b03a00893eb449b0083d10f928d84a60e88d16a",
+    "rules": 4
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-26",
+   "in_fragment": true,
+   "n_premises": 15,
+   "problem_sha256": "e5a790d02a8a0be1d61e678c6b002359424babfac3990795036a3383b9f6e225",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 5,
+    "facts": 8,
+    "ground_rule_instances": 27,
+    "problem_digest": "2249c1a0bcf55f09b341e11258ef3f62d6fc22f85c656ca7843b4b978e656e5f",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-263",
+   "in_fragment": true,
+   "n_premises": 21,
+   "problem_sha256": "736156f7accb5aa2ab75aca20e1a6f010033ee0e6f3e3db79ea9634718b365ef",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 6,
+    "facts": 18,
+    "ground_rule_instances": 13,
+    "problem_digest": "123cef73d7a470341ec01d60e4665d3334c25fdc3ddd87ca7452dafa481b63c0",
+    "rules": 3
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-271",
+   "in_fragment": true,
+   "n_premises": 22,
+   "problem_sha256": "18cd647f31fc9a955d9a344c3ef9a74aaf6302c05770cf66a6aaf5c5c25b4ae9",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 4,
+    "facts": 14,
+    "ground_rule_instances": 20,
+    "problem_digest": "03632355d4ebc31e3f649919811959e4c57ff0a599feca3437871911322fc929",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-275",
+   "in_fragment": true,
+   "n_premises": 18,
+   "problem_sha256": "6c37fcbaf96489bdbf7d917e1954cb980e5c4498db8ee41a8b891c67702ebd66",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 6,
+    "facts": 13,
+    "ground_rule_instances": 20,
+    "problem_digest": "c2b61aa07246a8dcc715d37d5cc8956245d10f9f8a9f012081dfa3f2a8bfbdc0",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-277",
+   "in_fragment": true,
+   "n_premises": 15,
+   "problem_sha256": "02b6435e038c0cc885a12eba0090bcce3f0cbd90f74a13d39d8079d691f3527c",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 6,
+    "facts": 9,
+    "ground_rule_instances": 21,
+    "problem_digest": "160a8a377d6f55333565b9ae6b92318a918ec112ef5291c105b82abc82876d09",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-283",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "ef2e148cf8de6b90d25c0a0fdfcf8925aeea083ca1841cfb4d58f6108afb00c6",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 5,
+    "facts": 8,
+    "ground_rule_instances": 32,
+    "problem_digest": "c7066a1801704537fc8c606f8e504d63671b848a41ea2c4cae9a212a9c6c1544",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-287",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "586d6f05650c3dbe213d728826c42c29e8a41ea840faed1063e77167103672dc",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 7,
+    "facts": 13,
+    "ground_rule_instances": 30,
+    "problem_digest": "6d122f824ce0ea17bbeba6a31ef4c0aa7d08cfffd0e6279cf2b355a00a785c6e",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-289",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "d46ae58db19a3b3a1c8186b73bb21a499de41fee01eb12834f9c2ff4b520ef4d",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 8,
+    "facts": 11,
+    "ground_rule_instances": 33,
+    "problem_digest": "36e8a734a44167be4004f55cb9a370cb34ddd20bb2b85983a5999f2380ab8914",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-299",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "68fb054b6c5be8256300b4acbdec7044238ae85a5c56d9c697df4b32e058e7cb",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 6,
+    "facts": 13,
+    "ground_rule_instances": 36,
+    "problem_digest": "46bc3f4b08fcadf840176e4e42750af56035c8d255efa7fa0ab214f81c0de42e",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-307",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "cba1a29980e4ac4222684573a78f072d1865627d361f24e233b53400574ad8fa",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 4,
+    "facts": 7,
+    "ground_rule_instances": 33,
+    "problem_digest": "6b4d6c3942c953a796e7e3b4573f7d0dceadb5f3db3cefdaf845aff27eb7e69d",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-322",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "1d494e850ef2337983b4fac26b72fbab5d1f779b5f007415be7f18d484fda63e",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 5,
+    "facts": 8,
+    "ground_rule_instances": 28,
+    "problem_digest": "a0e0a3705d54eb7e381ca35937ac31638999aca58b692aed924db6d226b87a13",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-345",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "31dd66a903ae066300700c9c116d77d6c07d8fdb0e5f6b3ff04a90bd2fd52ffd",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 4,
+    "facts": 7,
+    "ground_rule_instances": 27,
+    "problem_digest": "e46c57a6f580290d89426e39d20a2068f18078e8409228cee3b60749320dcd62",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-355",
+   "in_fragment": true,
+   "n_premises": 13,
+   "problem_sha256": "d48b1a930d7c41d45a3c10ce875dcd9be0c07c013d419a1727d4923380dead1a",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 4,
+    "facts": 7,
+    "ground_rule_instances": 24,
+    "problem_digest": "9c19209f9f295b3523ffdbd30ad4fc698cd8568d99303952e80563c6e4b33dc5",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-357",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "6ba49af5f6c8ccd637072eec27acbfba1e62e237de23eabb43699adf995c1696",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 5,
+    "facts": 8,
+    "ground_rule_instances": 28,
+    "problem_digest": "b6e0a583350fa86c2e7d09b5aa80d8a43edaa2963c6b9a957ebb328ae48b7de1",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-362",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "b39ce7e5f70e4e97dd5d9fa54dedea0a7d4be81c5a39c49c2b19c51f4cf419fb",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 7,
+    "facts": 10,
+    "ground_rule_instances": 36,
+    "problem_digest": "ec551572b8e725f7a89ccbaa39c872ac79419fba4722802d164ca743efe30742",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-373",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "7aff908bbdf0fc1b4e3fb6725c14adad7cb356c959dfbe52e2db2001edbeb683",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 4,
+    "facts": 7,
+    "ground_rule_instances": 21,
+    "problem_digest": "37a947597c92154ad1787f3b19e271eb2eb4ceacf487f6ef718bcf47cdb735fb",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-393",
+   "in_fragment": true,
+   "n_premises": 21,
+   "problem_sha256": "719bfe92bce5e2a7e989931952986de7111652d121bb0dd9491ccceac077fac3",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 6,
+    "facts": 14,
+    "ground_rule_instances": 32,
+    "problem_digest": "305ed236d80183c868c22815ea5451bcc481ebc0308712b000700aa4427bf9a5",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-410",
+   "in_fragment": true,
+   "n_premises": 20,
+   "problem_sha256": "d700f568ece76dcfa0718e1e0f41d590fbd5a13d4ef765ebc52d576b4f805781",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 5,
+    "facts": 15,
+    "ground_rule_instances": 25,
+    "problem_digest": "b798e3ce5e059b4ba1aa5db39728a22f0682f36e946106325313e33a93bc7a48",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-419",
+   "in_fragment": true,
+   "n_premises": 15,
+   "problem_sha256": "9fe340883b5c51fe290eecd23bcb2d72ac061a0d2c6a1cb02ffade24997e1816",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 6,
+    "facts": 9,
+    "ground_rule_instances": 36,
+    "problem_digest": "4b65522fc411be4039ba4a0220a3d33278b987e7d0f1474b1229d71e0fd8214d",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-439",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "658dd87e342d657c75dcd0eba15f86441f06ff5710dd6b356dacb19f312dc62f",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 8,
+    "facts": 11,
+    "ground_rule_instances": 33,
+    "problem_digest": "b0233e641df11445bc99a9bfa93d3c7e268157a5f511404e73c10e4c1a4acf81",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-442",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "d40c01011ec6784504dcbd394218da8756cee9014b3cb62ee09910d6960d093d",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 8,
+    "facts": 11,
+    "ground_rule_instances": 33,
+    "problem_digest": "2a5a40b2752b6439bce61e505b0c120533081b81efd060443629414428a48dc9",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-461",
+   "in_fragment": true,
+   "n_premises": 15,
+   "problem_sha256": "4207689badf0be5f5b4359c6ae692150795b565893a2d0d12f69731f7fd3ad7b",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 7,
+    "facts": 10,
+    "ground_rule_instances": 17,
+    "problem_digest": "ed66c70edcb5762edc4e4a5fc395d79f01e2842ca04d8cb6e2f42551fd7e51bc",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-473",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "36512ddedf187725bfb3ddcef1e69a7cb5484158acc71e5223ffccdc818b2cd5",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 10,
+    "facts": 16,
+    "ground_rule_instances": 12,
+    "problem_digest": "ba8ac1a0be300f8cdef2e74096721df2ea9efba551ea31f58996f03f64e17183",
+    "rules": 3
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-516",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "e8a82b3da53797d83284d3c318b30f404c07956d875c3485f07c3406099f3c5c",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 6,
+    "facts": 9,
+    "ground_rule_instances": 42,
+    "problem_digest": "787390a07f47868cec1abbc5ba3fdb61d0e93f2df3d974ebc2f13b81bcc405f3",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-524",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "fda826523b5fd54b0026ddaa558afdb2025556446f76b3b7461db066fe93e8d8",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 6,
+    "facts": 9,
+    "ground_rule_instances": 37,
+    "problem_digest": "44d745b9ad062cc2d02ea8240ab8578b49e3ff8b464a723b55e1cee9bf41c9fa",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-525",
+   "in_fragment": true,
+   "n_premises": 21,
+   "problem_sha256": "9ba6e86b4f86c1c2215385c7ecc0ac5e9333bc4539dadfa6a58d56f7b1d8eb87",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 9,
+    "facts": 17,
+    "ground_rule_instances": 36,
+    "problem_digest": "c69a5ed7efffcad81275d145bb8d5c8f21a146fffb2c853a6781f7ba4f72a72e",
+    "rules": 4
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-526",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "666f8677edcec4bdf25d44c6bd3447c61b9c01fab6da721d7d33bdfd677f5967",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 8,
+    "facts": 11,
+    "ground_rule_instances": 33,
+    "problem_digest": "3dbea53af392990c4b41f03bf4875caa34933313a89045cd9b98a27a78d84bad",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-527",
+   "in_fragment": true,
+   "n_premises": 15,
+   "problem_sha256": "16c81b644c4a474233a0e917bf803ac30d907a6ba422ac5b0955ead714af50d5",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 5,
+    "facts": 8,
+    "ground_rule_instances": 27,
+    "problem_digest": "5d08558ce349a6abb59cd17e5be59af84367526a3e172ff322edda8f8852048a",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-538",
+   "in_fragment": true,
+   "n_premises": 14,
+   "problem_sha256": "a612cadee8181fa1ad64b7afde8ba71278e735b6d32fe3c358522b25ea009bbe",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 6,
+    "facts": 9,
+    "ground_rule_instances": 25,
+    "problem_digest": "fa7a6f1f6db4e4c997d3b50ec1063551f4183bacdfb6699ec35e9261100cabec",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-547",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "2fdcc1657778eff0acb430cf6b6a2a4d1e165b3ba7c5bdaa356921de69db445b",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 5,
+    "facts": 12,
+    "ground_rule_instances": 19,
+    "problem_digest": "8085ce173fea77b4b5debf6c1bcd4b5f2050075a41c33b52b7da1cad170adb5d",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-561",
+   "in_fragment": true,
+   "n_premises": 15,
+   "problem_sha256": "a2e50884f480b00d458a96be80555177b29a0aecb54969cb3beab985696bef92",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 8,
+    "facts": 11,
+    "ground_rule_instances": 32,
+    "problem_digest": "80c5afdc313c5ccc08e80a99fe8814c835250f7c7942ead452a49586c57a0dee",
+    "rules": 4
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-579",
+   "in_fragment": true,
+   "n_premises": 13,
+   "problem_sha256": "eb0d5e6b48276df3d9de70fc61cf5af49ce0e26da8163e091b0e67f909ac6d5a",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 7,
+    "facts": 10,
+    "ground_rule_instances": 21,
+    "problem_digest": "7be5b1f184b4da5afb379fddca617618674da8f28d3c9cf39b6f1f964b51619d",
+    "rules": 3
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-587",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "42bec0937c18ef3b354be1ec86a2fffda84c7b50784c67392b55ab4f5a90f764",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 10,
+    "facts": 13,
+    "ground_rule_instances": 30,
+    "problem_digest": "36be7733b03391567b22a405b9e73373597f8fdd89ac8f8a9881737ba885c218",
+    "rules": 3
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-590",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "9a3b823f85b1a6415b911c6dbd6ab6536aaa23d86e6c2385ac560d1f04108e8f",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 7,
+    "facts": 10,
+    "ground_rule_instances": 30,
+    "problem_digest": "00283c05f407cbdfa552164c6c3b18ba84f979a7ad01bacabc84c5226efd9a0c",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-596",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "36cbaf84811b87189289dc626c6ea9206ed28bc0537648829252015ddb2d23df",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 8,
+    "facts": 11,
+    "ground_rule_instances": 33,
+    "problem_digest": "765921717117d8f7431e8b17f942f1476829646ff3e9b2e973f5d7baf49d10a5",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-6",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "dfc5486372ac8f56205aba020885c119682ba44910c88d9046f468a3dc1ce83b",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 5,
+    "facts": 13,
+    "ground_rule_instances": 26,
+    "problem_digest": "c8eca5656b4a4b079a94e5b2987ab7f6ecd4a716842b7946023a7371641c32e3",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-629",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "79044721e71d8834f22e58a7eeb87f7d999c3ee193a2bf31fd04425293765496",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 4,
+    "facts": 12,
+    "ground_rule_instances": 22,
+    "problem_digest": "e9f139b088faba219cec4789fc6066502801a2d3df332b42b329728c09ef78ec",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-649",
+   "in_fragment": true,
+   "n_premises": 14,
+   "problem_sha256": "47f384dfd535f8ce1bdb1a04998e6455cc29fe88b2eacc34abb24d65a72f8bfc",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 7,
+    "facts": 10,
+    "ground_rule_instances": 28,
+    "problem_digest": "b0a77338c85281a72f967c24a59e2a5a85c455a1050f3fa4d865ecaa30a9cfcc",
+    "rules": 4
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-683",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "ffc5c0530c19af4e4bb6ada6d93211362745925d6428b55d9f0a6133d2e3b588",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 7,
+    "facts": 10,
+    "ground_rule_instances": 42,
+    "problem_digest": "9d4708a0c493570b675bf85b9407ac18f29bfd2ce48a31e50ac45a5a09eb69a2",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-693",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "e4786841d423bb81acc3eefe6c6d26a96180abd8d47eaee426094c2e4a8d853a",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 7,
+    "facts": 10,
+    "ground_rule_instances": 36,
+    "problem_digest": "f691e520b919c768cce33a02899b86dd8218bed2eb4d4fb38a4fd74a55b43930",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-705",
+   "in_fragment": true,
+   "n_premises": 17,
+   "problem_sha256": "63fa5c347b6a2b7564cc49e0e86e283e1437d04739c631fe03c2febf24b5b7f1",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 7,
+    "facts": 13,
+    "ground_rule_instances": 28,
+    "problem_digest": "b56478bf0725ca2d41a72f096f820692d3054442e0c603271fdc5dc842bb772b",
+    "rules": 4
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-708",
+   "in_fragment": true,
+   "n_premises": 14,
+   "problem_sha256": "00eb4b6000d3bc318c6b7d6a4a5acdb1d6d0032538840fb119d2865063b146b9",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 5,
+    "facts": 8,
+    "ground_rule_instances": 22,
+    "problem_digest": "4ff241313a89b3bd6829eb63f3b323c8e814c291be04d061790ff26ef981b1f1",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-721",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "56e09210dea3e2ec81b45381f0d7f935f39d2d57b824c90b8901c7bfc4ed2045",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 5,
+    "facts": 11,
+    "ground_rule_instances": 28,
+    "problem_digest": "e493c47c96608705818aeff3b77c9e0d6eb0e51cc8e59afa36c7351113d66d89",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-724",
+   "in_fragment": true,
+   "n_premises": 13,
+   "problem_sha256": "07643971e500886f2f46de3cf962433f6256650f5f5ccc5bc370ffbbdaf9b4da",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 7,
+    "facts": 10,
+    "ground_rule_instances": 15,
+    "problem_digest": "038239fb034e354f141edc0db14c536987ad2c80d340d95a7fe096919e063e53",
+    "rules": 3
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-727",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "417052903e3f9a3f83ec639142eb454a0d69bc901631ab23b4fd7c6b911d0a49",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 6,
+    "facts": 14,
+    "ground_rule_instances": 30,
+    "problem_digest": "4119434218d97cfe92b8cf6817bde3859d5dbd0a6498f9aaa5bfb01456c12eef",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-73",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "e51a6327d253d6259f364d5544d8cd09aa752252bfe7de2c276f9a40ef3d5a37",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 6,
+    "facts": 12,
+    "ground_rule_instances": 24,
+    "problem_digest": "17e6bbae1e0d2d5d78949ccb361adbf1710b68af9cfda2eb87a6ce2647b041f7",
+    "rules": 4
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-795",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "01de6a20857fc4bdd2e6752a8cae0c48de1ff6de1a465d27cbb2a2e77ac1a86c",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 6,
+    "facts": 9,
+    "ground_rule_instances": 27,
+    "problem_digest": "1858ce96ade292e88743969533f3e658ec50511ea11a2d23d4fea35a650b1fbd",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-800",
+   "in_fragment": true,
+   "n_premises": 14,
+   "problem_sha256": "b0ee0076c55128f046d9fcb70304692d71ac506d7ed8c7d9942b6baa06bf04c9",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 5,
+    "facts": 8,
+    "ground_rule_instances": 22,
+    "problem_digest": "5cc28bef55891d8bbc10733d5c7f0a2a2ff33799d3ad392b3ff0a4185cd3d7ca",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-811",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "fd999603aa30ed1121a2274dc81660c109ef9e7b9fc3c95ce4b22f50750ea9c8",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 6,
+    "facts": 9,
+    "ground_rule_instances": 32,
+    "problem_digest": "fc73a5e60249a0a22fbc3f3a69336bddac8d0fee6eab9e1c8a88b54321efc222",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-812",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "83425e3560f17e2370fd087523376a9c12bba0d998d1e2f5abc7cb015e2eb5ba",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 7,
+    "facts": 10,
+    "ground_rule_instances": 30,
+    "problem_digest": "48dc66c0811ffdee9b025cf61f7fede4fe14b94d800ff369adbbc16c52ccd729",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-822",
+   "in_fragment": true,
+   "n_premises": 15,
+   "problem_sha256": "da5f275a07564e1a03e8f58b1d532e1d54abcc734a0002de2150c262a23baab5",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 6,
+    "facts": 9,
+    "ground_rule_instances": 26,
+    "problem_digest": "f7cf5c3b0879c70d504a3906eea8172ca7b9711096ea7efb3b3ed05097eab91b",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-839",
+   "in_fragment": true,
+   "n_premises": 15,
+   "problem_sha256": "8e20b0d3f8a8de4683d570d36d8c7101d71d3076d11e512b9cdadaf27e78a917",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 6,
+    "facts": 9,
+    "ground_rule_instances": 36,
+    "problem_digest": "130a962cadedff1475d5e1a1efe26a66582d2af54bdc05268212bcde6286fb3e",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-865",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "ae2e941f8306d604c98e6fc9c36c71dc382e28e0fd32a5c3ea53c498ae7f4407",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 5,
+    "facts": 8,
+    "ground_rule_instances": 28,
+    "problem_digest": "a6b2fd7635c55046a6d7035a138ab9d797000e774c1628340cda07fb2fc23101",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-875",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "b0c637ef92fbd5b2ea09d06329588036177f8bc328754ca884c6e0d37beb9c7a",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 6,
+    "facts": 14,
+    "ground_rule_instances": 25,
+    "problem_digest": "bb5c00b7b0e08d5a06aa447009b5be036c4b24e4274b584aa3433eaa5d70a8fe",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-878",
+   "in_fragment": true,
+   "n_premises": 15,
+   "problem_sha256": "2cfcec0685a10540af6846729d48966ab093d03a8920c7c46f59fbdaf82771a6",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 6,
+    "facts": 9,
+    "ground_rule_instances": 26,
+    "problem_digest": "7914664cda2f2b70aaa67471b96c366c98b20c2aaf321811c7d66bb5b9a0d815",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-887",
+   "in_fragment": true,
+   "n_premises": 18,
+   "problem_sha256": "cee58e1254066ac32875d5928a523f65e05dd91f92b0b5ebb625197d32f6b159",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 5,
+    "facts": 13,
+    "ground_rule_instances": 17,
+    "problem_digest": "66715f06523bc119aef0e8d26782c730d8b52937087d8c559c3e7064546b66af",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-898",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "fd5da42ae9d4bcb4701370fb7e2260641e658f217c3eb38cd38c881616f3db1e",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 8,
+    "facts": 11,
+    "ground_rule_instances": 40,
+    "problem_digest": "0f8d28494cdf09c84951a18edd1900a552214539630564931a5c7c15ca54fd5e",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-899",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "21598e3fee05d7411bd1144b553e33fc9e10c975e05457202cf6605bb5e3c74e",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 5,
+    "facts": 11,
+    "ground_rule_instances": 27,
+    "problem_digest": "47fe40e04cd59bab4a723f8a35fb783eece950c870432b41a4a652b68b5deb70",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-901",
+   "in_fragment": true,
+   "n_premises": 14,
+   "problem_sha256": "e0bca160e7b3a58f717436603876f51fc4159030aaae951d98b6426b1f8efcc9",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 6,
+    "facts": 9,
+    "ground_rule_instances": 30,
+    "problem_digest": "711bc549f6280c1ba661a82cea342fca78d13cd02c1d480e94e4a7bbb36cbe0e",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-937",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "d7ae84b1cd880f82d959b3b1695be6b979d2a69617b3a1341afde216ea7458f2",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 7,
+    "facts": 10,
+    "ground_rule_instances": 42,
+    "problem_digest": "42c73b96a576427b8d4b99de7830f302ea5efd4b90a289e5525edc48f0188e5b",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-976",
+   "in_fragment": true,
+   "n_premises": 14,
+   "problem_sha256": "5b288ca1c61137e58674ccad5eda0ec513d2430e1ff3df5b1c2fb15a3a0ce7af",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 5,
+    "facts": 8,
+    "ground_rule_instances": 26,
+    "problem_digest": "08f9924baff3f76755b42b85fa536776490a9c85d0beedb17b0c8ff16ed73ab9",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1001",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "eb5e38e58c4922090444812fff6f67f04d29c3db634267f385460e7bb13669bf",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 5,
+    "facts": 11,
+    "ground_rule_instances": 36,
+    "problem_digest": "79d95e5d56353e4dcd5374d295ec555082aeecf113eb35a328a5b5f2839e7b78",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1015",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "c65576513889735233577ca59363830d45cc2e8c9a3c93c7ea05d6cb73061097",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 7,
+    "facts": 10,
+    "ground_rule_instances": 36,
+    "problem_digest": "2a7e64917e806f93cf8a305a250c0b952b9d15ecad1d0dac5fdfe41657bc9671",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1016",
+   "in_fragment": true,
+   "n_premises": 15,
+   "problem_sha256": "34a9664d3a53956bc7843a08053da6cdfa70a4f49c01a983e9c9c362ef581df9",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 7,
+    "facts": 10,
+    "ground_rule_instances": 23,
+    "problem_digest": "7082c34254cdc4c727d4356a671a59ecc0c6cec703483e0db9c22c7ebe18a626",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1027",
+   "in_fragment": true,
+   "n_premises": 20,
+   "problem_sha256": "d0df702ef2a605b77d3a8cba29a18472c40c89bf35dbbbf864ad3e39f5c752f8",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 6,
+    "facts": 14,
+    "ground_rule_instances": 31,
+    "problem_digest": "871ace3f88859dbd0ed8bfc3196caeb52b6afe5f69395733355e09ca7c976442",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1029",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "ceb940274b6f1e8ab7cf6a1990a61d19091b901065bb5ab20af7d4a6d2988b19",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 5,
+    "facts": 11,
+    "ground_rule_instances": 36,
+    "problem_digest": "29f1e1e9869988c99dad1bd659d43aa5b43df0ac5605d1f3084e34aef7e96e58",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1043",
+   "in_fragment": true,
+   "n_premises": 22,
+   "problem_sha256": "78dd6d54005973b549dc5c16533f3260a452783369fff53f49a4c04d1b67c315",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 6,
+    "facts": 17,
+    "ground_rule_instances": 25,
+    "problem_digest": "c58ba81844c4e58bcefa2cc6a9a5e70db8bf41eb568737a1232c93ee534b2ec3",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1055",
+   "in_fragment": true,
+   "n_premises": 15,
+   "problem_sha256": "e4677713cbe1855b4efd7ad25c886d789e4e8b31a05bc9fe42202fc7be1fba43",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 5,
+    "facts": 8,
+    "ground_rule_instances": 19,
+    "problem_digest": "7f421e724b39a2e4d1c0571ded62e2177ae028819f081a27b865e2e1f6e63eb8",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1084",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "095f9eddf3175dd75ae799d562fa8dac49d8cfdbacb8ee8b120e5a680bc44e3d",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 5,
+    "facts": 11,
+    "ground_rule_instances": 32,
+    "problem_digest": "373a6e9bb164902bb1aed5060f24c292cdd6174038b5f1c2772bec889467adcc",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1090",
+   "in_fragment": true,
+   "n_premises": 24,
+   "problem_sha256": "04c03617260114f8684b4abcdb5ea07a8a39f8f7df4984c00e84360366d14ae4",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 8,
+    "facts": 20,
+    "ground_rule_instances": 25,
+    "problem_digest": "6e32a18d714978cc9cef57079caa254579a6690487e5013b9735ddadde5109a7",
+    "rules": 4
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1102",
+   "in_fragment": true,
+   "n_premises": 20,
+   "problem_sha256": "08e7f7feaedaa21e20bba4c1559b6406381111ca329120a9b9ee9431e9fc33b4",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 7,
+    "facts": 15,
+    "ground_rule_instances": 29,
+    "problem_digest": "77c6ef137e264425eb36fcf2d2fb12a995f66f0fc4be5fbbaa6f6bd017209b79",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1105",
+   "in_fragment": true,
+   "n_premises": 13,
+   "problem_sha256": "f041592fbf37087fb8901fffba8c90d467ceeee002db1f96a770ee17b32634d7",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 5,
+    "facts": 8,
+    "ground_rule_instances": 25,
+    "problem_digest": "779b83807df6523e72497207d88cd0fac538ddd7a324a51ee9e9423918385c71",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1111",
+   "in_fragment": true,
+   "n_premises": 22,
+   "problem_sha256": "125ac1cd2bd43a6c6a62dd6708f542a221b2a367458b5a70c4a6d35a09cd0ae7",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 6,
+    "facts": 16,
+    "ground_rule_instances": 31,
+    "problem_digest": "d4a9076bea8e6f9677c229f8981e2ba69d255bc3adf4babc53586b382341e721",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1112",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "41dcb854231b23efad8ec7d20590dbe24a3337ec1f9efd02282d5a3ab0b7353f",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 7,
+    "facts": 13,
+    "ground_rule_instances": 42,
+    "problem_digest": "cc0a21e41381a503cfed6d6a821390e5ceb5d39e1289cc56ba88b43683938bec",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1121",
+   "in_fragment": true,
+   "n_premises": 17,
+   "problem_sha256": "897efebb1d52fa7996b578786e644a078d4c1069bc65dddcebb2a884662603a9",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 6,
+    "facts": 12,
+    "ground_rule_instances": 30,
+    "problem_digest": "3b11a4a56b83d735f8ced0f73e42653b2b0370768401e577a37bd7d412540867",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-115",
+   "in_fragment": true,
+   "n_premises": 15,
+   "problem_sha256": "f816548228c568c6cba893c0c035fa9c9de41357e3dd14812b01d60fc118a209",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 6,
+    "facts": 9,
+    "ground_rule_instances": 36,
+    "problem_digest": "7192eea437a3817e923106a6bc219b6cb522354a839d219cb7d9d5c56296a61e",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1175",
+   "in_fragment": true,
+   "n_premises": 14,
+   "problem_sha256": "f2f5e08ca7fe4691246fb47ae79990cfdd576347a7bb496f1f9c3c9deaf8aa93",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 5,
+    "facts": 8,
+    "ground_rule_instances": 26,
+    "problem_digest": "be9034ab96a390925736e196d71399ea4eb6ad5b9c9c777a302a0bfd5fffb7ad",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1177",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "195b8e3c2b61a65a414f546d90ce7670da39eb510247978a67087659f2732e01",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 6,
+    "facts": 13,
+    "ground_rule_instances": 26,
+    "problem_digest": "9b40513fd248c51e44b76fa27f5d13ca9cdb1431a5ab8ca1e2be0ff8c2b831c6",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1188",
+   "in_fragment": true,
+   "n_premises": 15,
+   "problem_sha256": "6aac7594050f33f2099d26ce5277ef0a94e55bc315c8d849e4ece66e6df76eab",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 5,
+    "facts": 8,
+    "ground_rule_instances": 27,
+    "problem_digest": "57ccd038ad1cf04ca489dd11abc9007007d1bc413e6bed4f287b2f4f07da10da",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1217",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "0a7652100531f195aa3e8ac7bbb1f2bd9be26a3b31c3189f49893e69ae60d88d",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 7,
+    "facts": 13,
+    "ground_rule_instances": 36,
+    "problem_digest": "a34e2ddafea6eb39ddb9aeace1cac12c9881867b96b8f210ea7d10f1560e310d",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1224",
+   "in_fragment": true,
+   "n_premises": 15,
+   "problem_sha256": "22bae8c1d189280d15474632807ae3b2207c5022c4e4260ab45ae1f84494034b",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 4,
+    "facts": 7,
+    "ground_rule_instances": 29,
+    "problem_digest": "80e7ff15c5d7a4ce97fd5035f064c2436975bc882ff8b65bf150e97e575401d4",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1245",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "a6ac4c39f3d3a7dee1c489bea67230501ec8b4c04040e60e0c056b0050cc0450",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 6,
+    "facts": 9,
+    "ground_rule_instances": 37,
+    "problem_digest": "6ee0fbc7e1037834e2a68b815a4d58b0f8aba5ce5f2c0bc325c77325b65f7288",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-126",
+   "in_fragment": true,
+   "n_premises": 18,
+   "problem_sha256": "9e37fc4cd4ada3bdc6e4a4200711fba44f4f028b7d6053ca66c8be8b2d6b9890",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 6,
+    "facts": 14,
+    "ground_rule_instances": 24,
+    "problem_digest": "ac0b9a3e833794e6ae1ff2bfe7624e530bc8816c0c4df34767e5cb365cace341",
+    "rules": 4
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1270",
+   "in_fragment": true,
+   "n_premises": 20,
+   "problem_sha256": "765ba089df83c16a79615003059af00bf117177e88a30dfa6676d586c1300f05",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 6,
+    "facts": 13,
+    "ground_rule_instances": 42,
+    "problem_digest": "96a945aa8b0411807952acd42d079d00fec72e1068004373f1eef871e2008f98",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1295",
+   "in_fragment": true,
+   "n_premises": 15,
+   "problem_sha256": "ab4c9c538b92cc953115a237ed909336b051d752134b87ea85ad2d2e9f59d5eb",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 7,
+    "facts": 11,
+    "ground_rule_instances": 28,
+    "problem_digest": "0a207653906decac994203d37a2ebf358165a7d3f6af29ddb575f75aa7cbe3bf",
+    "rules": 4
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1297",
+   "in_fragment": true,
+   "n_premises": 17,
+   "problem_sha256": "742c0b7685e82b1d4b27fbad0aeaf4b75dcc8dde63557801e93f6fff2e506d61",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 7,
+    "facts": 13,
+    "ground_rule_instances": 22,
+    "problem_digest": "87b43f8d9320884549815561f4e5f5ad37cce1341d93a73d2c37aebfef3ec5ba",
+    "rules": 4
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1305",
+   "in_fragment": true,
+   "n_premises": 15,
+   "problem_sha256": "8f261d39ea326c9e385fd2f278aad3f681ffa038c6823c38206845ada0b05052",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 7,
+    "facts": 10,
+    "ground_rule_instances": 23,
+    "problem_digest": "b0b98e669beaf6fc6c0e7a61a3a644b1435744480cf3667e506d700f939e04b2",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1307",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "79093a92f9d3403c0cfacd1c26e09b2b964060f4aa25ac692d3eb6a6d62df4af",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 7,
+    "facts": 13,
+    "ground_rule_instances": 36,
+    "problem_digest": "8d208f6c37763ee5a73630032295e26551b59dfa4e9a950d2cf87b62de4a6873",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1312",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "c56ef2411e707257a263bbb975da83aebea0063e85e2ff666043c406ce5a4631",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 5,
+    "facts": 8,
+    "ground_rule_instances": 36,
+    "problem_digest": "cf1cabb1d053a4fb6da35640c45649a1d900ecea3d707aba4af5094145da2d03",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1314",
+   "in_fragment": true,
+   "n_premises": 21,
+   "problem_sha256": "d851275618aa5431155a528e7ccffd4717a67a3ccd470565c5d0b0ee4f54503d",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 8,
+    "facts": 16,
+    "ground_rule_instances": 26,
+    "problem_digest": "5a3b3aa3092c4956f7f8fba2bf91be1757cf05321bdab5e9e2e4eb7349941848",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1321",
+   "in_fragment": true,
+   "n_premises": 17,
+   "problem_sha256": "3a24df1c7bf48f2fa9659e0cdd96ece659279e6b62e8ab0003ba6732e0eb852a",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 5,
+    "facts": 11,
+    "ground_rule_instances": 30,
+    "problem_digest": "10717aac718e99747fe9d09c527a6092a33a53d54e734c11ab5751001b7b5bd0",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1346",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "8da77e6346e57d7da5db89835138ddff991a148ca8678c1088c93bb57b0382c6",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 7,
+    "facts": 10,
+    "ground_rule_instances": 30,
+    "problem_digest": "fd41b28078e1cfd331dde7f65fdf2f24876d1295afc5fd4e9b560e284b035a56",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1347",
+   "in_fragment": true,
+   "n_premises": 17,
+   "problem_sha256": "1bc6acfa473daff34c5024a524df433c9a286ba6eab387862bcaf3cbf43e4955",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 5,
+    "facts": 11,
+    "ground_rule_instances": 25,
+    "problem_digest": "18693e16e57c756f6b47b0f37902d6319f3177d9ec4a412aba1db5d6280d84e5",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1350",
+   "in_fragment": true,
+   "n_premises": 18,
+   "problem_sha256": "0a1a5e0e6bc41778cbcba7f98101248ac0a49017c638eba0c48141ac8a38f7d4",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 5,
+    "facts": 11,
+    "ground_rule_instances": 31,
+    "problem_digest": "91cfe0e3485f3ad0f06cdd5c3d08504acd9474606d2015100297f3c690261d2c",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1352",
+   "in_fragment": true,
+   "n_premises": 17,
+   "problem_sha256": "f39d1121bcde5d0a7d29c981f763169fb444b0d673afa57a0c8167598cd4e2d3",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 6,
+    "facts": 13,
+    "ground_rule_instances": 19,
+    "problem_digest": "f1cda2c71e78f9e35e99c791a42a8561799a85d8e020acf8581c90321ead1e51",
+    "rules": 4
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1357",
+   "in_fragment": true,
+   "n_premises": 17,
+   "problem_sha256": "e44ce2cdbbe590b8eff5c2bf3d4786033b5d8d2431f5f9d55a1ce85a7880b3d7",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 5,
+    "facts": 11,
+    "ground_rule_instances": 26,
+    "problem_digest": "0915c5d091fc973fb51c47d18508fb23f87fe20cc718b5979686cf0f9d8cc64d",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1359",
+   "in_fragment": true,
+   "n_premises": 14,
+   "problem_sha256": "b7284d61e92a1ef15f73addaa1c916a7673d328909f881cfd2eb5eb653bb3d44",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 7,
+    "facts": 10,
+    "ground_rule_instances": 22,
+    "problem_digest": "004cab10c359905b2b324f5f348a37e4d559f0489d787fb330e51a2811347dc4",
+    "rules": 4
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1367",
+   "in_fragment": true,
+   "n_premises": 18,
+   "problem_sha256": "ac2e533d2d6ec67734be5ff8d275a728fdb5c562763d3b630356f901ea946ad4",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 5,
+    "facts": 12,
+    "ground_rule_instances": 22,
+    "problem_digest": "6b52888f515961dfb8bfbef076509800f8f8097a26a74b5746f2391f5113d186",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1370",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "73125161f6368979d82dd5f136648b5319467e2bc8f4b105f48553809728133c",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 6,
+    "facts": 9,
+    "ground_rule_instances": 42,
+    "problem_digest": "89f82bb24587aedeb33a5a3ba2e34ba19a69307efff9615e8f983cff9064a491",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1409",
+   "in_fragment": true,
+   "n_premises": 22,
+   "problem_sha256": "af513e438f129c5ab13587205a34ef1f17b9ac88963d9d301fbcc85d764d0d9b",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 6,
+    "facts": 18,
+    "ground_rule_instances": 14,
+    "problem_digest": "7f71fdc277416fe8e71f8f4c5df1594e706412115e76589f5cc372c54eaa26cc",
+    "rules": 4
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1429",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "fb398404406e06f6463c9b7833c337105aae022dd758215414cd3c7a330d7c52",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 7,
+    "facts": 13,
+    "ground_rule_instances": 36,
+    "problem_digest": "f5aa8bac04578535961041023c9932ca2e946e28c107bca63e7ed9f3b0f245fe",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-145",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "91acd986310fe4d9f8fcd7c03f5355bfb2f0a064b32abfe8c26b39c8bf11dd1d",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 7,
+    "facts": 13,
+    "ground_rule_instances": 30,
+    "problem_digest": "b4d441dfe18316f5212a6e7814a408b1b86a47cdd13c6465983481a007da5971",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-146",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "b896725eb74e3a44c0b189f035a9c3dcfad2704c753a3d654d56f403c60dd7d3",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 7,
+    "facts": 11,
+    "ground_rule_instances": 35,
+    "problem_digest": "8641822dc8c451edfe112ba53af14c4350d217e503b5a96ff69d11e8f0c7f19f",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-22",
+   "in_fragment": true,
+   "n_premises": 18,
+   "problem_sha256": "9d5816b24280f07d20f6054e3b1f43ade4cd90628e3822f03a869871553c0a9d",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 6,
+    "facts": 12,
+    "ground_rule_instances": 36,
+    "problem_digest": "c8c2480ea0ca247e07e9ee9bc4ed869e164e7036c8721b75d8da3f8ca805113a",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-234",
+   "in_fragment": true,
+   "n_premises": 20,
+   "problem_sha256": "5b7d3a82b0bdc92e5ff485c56a6f4faf1eb0acd130157db4d5ac4ee1e8d80a71",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 6,
+    "facts": 14,
+    "ground_rule_instances": 31,
+    "problem_digest": "affc62d5f062b63f20fb3cd6cf9186b3a02c0d877cb56888512b51783980c527",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-245",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "dda6e278f54c88165250883559c44765ac1d8ee01b9572c0f8616e5e6d16f8aa",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 7,
+    "facts": 10,
+    "ground_rule_instances": 36,
+    "problem_digest": "019d04cef21b6cc89c63bf2e8dcc510e7b8d3740c1a33eb682f202a717556ce3",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-258",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "44aeaa811442023f37a6f09f6b767774912e19d513caefad032059521631c577",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 6,
+    "facts": 12,
+    "ground_rule_instances": 37,
+    "problem_digest": "593d995cd96b2ad6a799dcc50eab397e2499125ccf8ddc69bc0d177225ef6633",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-272",
+   "in_fragment": true,
+   "n_premises": 18,
+   "problem_sha256": "1969c97008e18c2796ae019e5d18545507a513a201638f0f56fb59e7c53ea43d",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 6,
+    "facts": 12,
+    "ground_rule_instances": 26,
+    "problem_digest": "d9d8354b336ad4e9d8f102742640ec648d2adec7bd3fd6fd6b71e51139dd6d1d",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-275",
+   "in_fragment": true,
+   "n_premises": 22,
+   "problem_sha256": "397c1e85ab3c61a62ff71833081ea06c9bcd460fc99811b54fcdf5b2066cb0c2",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 7,
+    "facts": 17,
+    "ground_rule_instances": 29,
+    "problem_digest": "0e597983e064aebf61e431e11da73d25e495b7731f82121fae907aff95ab694b",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-3",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "cfbf84af81a338a0b5db61efd1333f2fe67f3e554619746ae0786b7cb5cb75f2",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 9,
+    "facts": 12,
+    "ground_rule_instances": 20,
+    "problem_digest": "32aa21201571d574fa47ef705d4f36e639a3b45338b1adad953897102d562243",
+    "rules": 4
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-30",
+   "in_fragment": true,
+   "n_premises": 14,
+   "problem_sha256": "0f94fd1d8754db33daf25ff26a9f938aed143a5a07d84c4a9916d1389b8b462a",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 5,
+    "facts": 8,
+    "ground_rule_instances": 26,
+    "problem_digest": "be80fc00df1cfeece8a2126139f2374295eec04d599fe678ef530dc1f3b530ae",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-306",
+   "in_fragment": true,
+   "n_premises": 17,
+   "problem_sha256": "93399b63122ad3b2ca07a3555d9c2c565b81471ffbf2b33dfb0567a17c21bf73",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 7,
+    "facts": 13,
+    "ground_rule_instances": 28,
+    "problem_digest": "da097fb136faba3e5f836ee9df106621bd6ad4b51de28726aed9ec3d4ea528f2",
+    "rules": 4
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-333",
+   "in_fragment": true,
+   "n_premises": 17,
+   "problem_sha256": "a2d438cbdd57e3863dc68aa2d024937dc5c18fc5db2009f6d53f01a7387361f3",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 6,
+    "facts": 12,
+    "ground_rule_instances": 10,
+    "problem_digest": "867e46253162f610f25bc86b38bad9ef5850b624ffc93a485e4c24e17104fd87",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-336",
+   "in_fragment": true,
+   "n_premises": 14,
+   "problem_sha256": "4b561a8021daecdd93375bd80bb837a97f2c4c1d2bc4d824d1ba640d617e7447",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 5,
+    "facts": 8,
+    "ground_rule_instances": 22,
+    "problem_digest": "51de8a122942603c44a251c1fe92b4566b9280c1c509a16d585193aacc4cae33",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-343",
+   "in_fragment": true,
+   "n_premises": 23,
+   "problem_sha256": "6a8db9df1fdec1146cbeec1fff2f81e7663a16726d1b34ece9dd413433016407",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 5,
+    "facts": 17,
+    "ground_rule_instances": 18,
+    "problem_digest": "fd5ff368b7070eb632c17943912a51770842366c50ee68feb174b3728df79a86",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-357",
+   "in_fragment": true,
+   "n_premises": 21,
+   "problem_sha256": "b78cdd15b713cfe773f6eb29a773d1f57d67989a13c632d083181f2952504688",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 5,
+    "facts": 15,
+    "ground_rule_instances": 30,
+    "problem_digest": "9213054c253a7a8faa3879dc99876d61d8e202cdb4a7dbbf58bd9a9e930d9fa4",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-380",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "20f079b36b54b80f3b6102c9e50017256a1f029dec317f6c1b6fd25f9fb1d5e1",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 5,
+    "facts": 8,
+    "ground_rule_instances": 28,
+    "problem_digest": "a488efaead92a2ba9d007af036aaec55d45fbaf3973e431737c415e0eaab375e",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-385",
+   "in_fragment": true,
+   "n_premises": 18,
+   "problem_sha256": "9168571eeffc99e0a0a4363b487ab5b24d6b4d6be72f3d5360066646cae9ff46",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 7,
+    "facts": 14,
+    "ground_rule_instances": 22,
+    "problem_digest": "34df6dac49f6d7284d243d74e99eb9ad0351b82a5ae5a9a397c8522f1492e7c8",
+    "rules": 4
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-415",
+   "in_fragment": true,
+   "n_premises": 20,
+   "problem_sha256": "c08e98535130f1fe2a1f6d4179626ba3b945dfa6a1730356754c5d303ef0c237",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 6,
+    "facts": 13,
+    "ground_rule_instances": 32,
+    "problem_digest": "3b9445b4d0b075c5ea46b89416e86d6d42502451cba36baff25509583712bd16",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-423",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "349e79ede3ae056cfe59428eaa0378bcc51fc70aa044cc816d26bea7440c2465",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 7,
+    "facts": 14,
+    "ground_rule_instances": 35,
+    "problem_digest": "cffdee4355a21a0be7d3b6901cf9904e216726b5767bdf844470177136dbae24",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-430",
+   "in_fragment": true,
+   "n_premises": 18,
+   "problem_sha256": "b2f46bc56de60ca698e111af0ab895ebffad93b23acb0d1aa05ae108c3980701",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 9,
+    "facts": 15,
+    "ground_rule_instances": 27,
+    "problem_digest": "80ce3565690e838d3d18eededa95232e1181ad6987b08e9c2c76f526a7182c33",
+    "rules": 3
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-45",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "7b78c84c735bdebb5eeee21824253a1b8626a6f87396937dbdddef371f40b2c5",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 7,
+    "facts": 13,
+    "ground_rule_instances": 30,
+    "problem_digest": "2f21b5aab7e42d9bccf265cc0d53ad08c1c90eba38716b1c5ef64a59d99b25d1",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-468",
+   "in_fragment": true,
+   "n_premises": 17,
+   "problem_sha256": "8af08e9a53a69b0427e08095268d60e281bcc0cd4ac571131c0366a723c09c48",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 5,
+    "facts": 12,
+    "ground_rule_instances": 21,
+    "problem_digest": "13d8a2f951a43f5949826f0ff3cca1c49d4668530e2908900cee98dd7df7f032",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-472",
+   "in_fragment": true,
+   "n_premises": 18,
+   "problem_sha256": "f412079fbe88ede2d95a69374dc51afb3e24e2090e8ef64977d3f343fb6d1c7c",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 6,
+    "facts": 14,
+    "ground_rule_instances": 19,
+    "problem_digest": "e1da3056d9e8b657cbde3548d5f7beefde483c541cb3864572e856866bbe09f7",
+    "rules": 4
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-484",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "7d17c1bbb3d5dd08e075452aca50b57a8b546cf6a83801fc4acfd8f91b646755",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 6,
+    "facts": 12,
+    "ground_rule_instances": 27,
+    "problem_digest": "21ec00b034e1a016294fa5d51fa75fb735d14a8d74c92a1700f3ed3456770c9b",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-490",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "8f3aae437f52abea80b37c5b47b0074b95448506145b4afa8ee4d0fb9a39a2ee",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 8,
+    "facts": 14,
+    "ground_rule_instances": 33,
+    "problem_digest": "0043327fc0f8fa80d2edcbf5c11d7e1d4a47826a16c2efca78273ac7004c14cb",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-501",
+   "in_fragment": true,
+   "n_premises": 17,
+   "problem_sha256": "b1d5ec6656761e205471e4c2fc4c52b99147803a7549297095399dc8f38a449d",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 6,
+    "facts": 13,
+    "ground_rule_instances": 24,
+    "problem_digest": "eb1390d1d3e7ff3fdfde8fd69dd4fa77e99b0babf61ed10c41bdc4db6db531ee",
+    "rules": 4
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-503",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "cb4839c09db167da7e9c6a544fce73c2787b935355fed3c7b0984df5a42e10c0",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 8,
+    "facts": 11,
+    "ground_rule_instances": 40,
+    "problem_digest": "fbf54179fbc44899dea9ae8b554b4dc8fad93623912e338f6170e3db7fbd7dad",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-510",
+   "in_fragment": true,
+   "n_premises": 18,
+   "problem_sha256": "42dd7291c269c1395e7d9f50271fd60d327be48f3d1cac6abb6687b07b7e584b",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 5,
+    "facts": 13,
+    "ground_rule_instances": 21,
+    "problem_digest": "d41cda1b41ee68713387777b625fd9b2a0a79ef8060f5c7a6cd7a0232063e056",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-513",
+   "in_fragment": true,
+   "n_premises": 17,
+   "problem_sha256": "f42df549f56a87554c91ab2e5a016988f201c056272ded5399445fec5ba53f63",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 7,
+    "facts": 15,
+    "ground_rule_instances": 14,
+    "problem_digest": "02cc141657deb3e77adb0a7eee1bb6551e0043dee202f5e0a42d1cecf45348c2",
+    "rules": 2
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-532",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "6b644fc3fbf77ea7b7c9a8bd681f29bf0f67cc1e064e18e278d01c6c2e245304",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 7,
+    "facts": 14,
+    "ground_rule_instances": 29,
+    "problem_digest": "85a464ab4ab30b9acf1a5bd6b97957d43f87a3d5833d52b6a33ba4d14e06911a",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-536",
+   "in_fragment": true,
+   "n_premises": 23,
+   "problem_sha256": "4c88747e681d74a73ab220712ce265441b0d09a1ea75ba1cdd2a87de4e064f4e",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 6,
+    "facts": 16,
+    "ground_rule_instances": 37,
+    "problem_digest": "e9343696bde826d0ab4e23a32c86655f32a2e78630709ef6b983019298316a0f",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-54",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "1f30ad6924e820cf6d331dd6579e199b7ea66c6edaf9d2313628a19c79b702d2",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 5,
+    "facts": 11,
+    "ground_rule_instances": 32,
+    "problem_digest": "326e8b0cf5714a4469200c6b3e696b19de8712744e168621bea9bb9da2222ac1",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-575",
+   "in_fragment": true,
+   "n_premises": 15,
+   "problem_sha256": "1d248dc7ae20b0e60c6eb66ef3382093d07d098a818a555c6f831e8bfdb9a137",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 5,
+    "facts": 8,
+    "ground_rule_instances": 23,
+    "problem_digest": "a90419ce6a99a9e4d9e450b56b37ec378975897935c2543bbc6cd9205b9ffe4e",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-578",
+   "in_fragment": true,
+   "n_premises": 20,
+   "problem_sha256": "f5ee64fca900fd906c4ddc9c323e19f6a6cc130074d49c132794cd7de696a06a",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 8,
+    "facts": 15,
+    "ground_rule_instances": 40,
+    "problem_digest": "4f0d2cd29aa8dca59720147e70261af868c5a5fe15452a57fc953ead31bdb915",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-606",
+   "in_fragment": true,
+   "n_premises": 15,
+   "problem_sha256": "98b74b1339a533abcd5ce7d74b62c5ecbe7ee9c782982ca90bff0d836391c3d0",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 7,
+    "facts": 10,
+    "ground_rule_instances": 35,
+    "problem_digest": "5e1a819ef4ae5f3555f468b3dd5282e77d0e5fadc9fb7a254954388b03568de0",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-607",
+   "in_fragment": true,
+   "n_premises": 14,
+   "problem_sha256": "965d2c4998573d35026877dd5decefef41f999d6fc89b64c4d9aa533335621bd",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 4,
+    "facts": 7,
+    "ground_rule_instances": 28,
+    "problem_digest": "83d04d6afaaa7f0acc2852e2d896f73b56eddd538b122fc47a6426cb549b7531",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-641",
+   "in_fragment": true,
+   "n_premises": 18,
+   "problem_sha256": "7d4b5485a07ff45e29258ba7618e892e0ea81eb83bbbe3bd1fe4ea899fcf6022",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 6,
+    "facts": 12,
+    "ground_rule_instances": 21,
+    "problem_digest": "1d496e101a75ef9d276833f4b69d50e130d474d901f818daa8b1d86452848ccc",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-651",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "53d3faf280c1cf070bd4542438c31564f1e1dd098c57edc172f4354a008c1b1e",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 5,
+    "facts": 8,
+    "ground_rule_instances": 40,
+    "problem_digest": "0c52f8727aabbc6503dbee798461ae498d928b99f155c4851e2c2544a97682d1",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-655",
+   "in_fragment": true,
+   "n_premises": 14,
+   "problem_sha256": "8db74348c6e7c5195457f5d4681dfe40c49b734916158150ba8a1fa97cb463ce",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 5,
+    "facts": 8,
+    "ground_rule_instances": 30,
+    "problem_digest": "1d859aae1abbd62632ae4a0f67b1066eac902b09b3f47a7f38c2c8e5a793beb9",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-709",
+   "in_fragment": true,
+   "n_premises": 21,
+   "problem_sha256": "eadd87c4869287b9724033e41f004f8c32e71b07b8d488689e699055ee87a0e2",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 10,
+    "facts": 18,
+    "ground_rule_instances": 30,
+    "problem_digest": "26907d4eb78b2b8ba04a4c167f9cd03966dee4504cd9cd825a6f267db3cc77bf",
+    "rules": 3
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-740",
+   "in_fragment": true,
+   "n_premises": 21,
+   "problem_sha256": "7e2cea5a973670294cea94de529e6454b363d7c9752271e4fda06c73faf9d8f1",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 4,
+    "facts": 12,
+    "ground_rule_instances": 30,
+    "problem_digest": "84a161b7217e3a07c164e83e2c217b374b1f5ce26f277767dfb79b3ea6156334",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-763",
+   "in_fragment": true,
+   "n_premises": 22,
+   "problem_sha256": "8c7e15e6888e5ed575005dc8fc94b19f3f17ba25a20b6b278bf77faafe65e033",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 7,
+    "facts": 17,
+    "ground_rule_instances": 23,
+    "problem_digest": "d4f7591d369080fd97c4f4eaae381aeb604e88211ced8c7e38e863b30f4a3235",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-784",
+   "in_fragment": true,
+   "n_premises": 15,
+   "problem_sha256": "2aa676c90ea434cefa9806614816f26c30c32e723b7854c7a33b522ea2000114",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 6,
+    "facts": 9,
+    "ground_rule_instances": 26,
+    "problem_digest": "70b07fbba7356fdf7ae9a22bd48b7f71fc5c16a838fd9f0b3973af3f269dc390",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-826",
+   "in_fragment": true,
+   "n_premises": 25,
+   "problem_sha256": "8eee7aa4f1c5866b8aba4d63de054782ee5f0c952f34c15232db82cfcfa1f092",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 6,
+    "facts": 18,
+    "ground_rule_instances": 21,
+    "problem_digest": "125cdfc91153b92f2d97bcb353a721e3983f5a129ea956876031d4e3182f86c6",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-840",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "531dfd73ebf75bf529896545cdfb6ff51d60c6768294a3c0a033608832339015",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 8,
+    "facts": 16,
+    "ground_rule_instances": 24,
+    "problem_digest": "f696fd77a715aca5c77157ea72c71ab0bb7b50f557ff2749086d4048c3a5fb73",
+    "rules": 3
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-847",
+   "in_fragment": true,
+   "n_premises": 13,
+   "problem_sha256": "9807b765c1c6486fff44242826baac8b1f2fe592ffb171628727e23d66ca7526",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 5,
+    "facts": 8,
+    "ground_rule_instances": 25,
+    "problem_digest": "01b4529d7b621ef1425c6df733f606dbb118b14244aa89c61af7cb7ce283b5e1",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-872",
+   "in_fragment": true,
+   "n_premises": 18,
+   "problem_sha256": "e0e31e1f9fc5043e05d2d46fd22c4a8c5a68bd3a86266e55a90c9bc6da4268a8",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 6,
+    "facts": 12,
+    "ground_rule_instances": 36,
+    "problem_digest": "97a9603b3b87723014b198cb423f65f4555af4669abbfb519b10304eb3904d46",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-881",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "cdaff530e3976fa11a15887118bddcb7f353fc556841e49a4a0c6d33d5b13997",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 6,
+    "facts": 9,
+    "ground_rule_instances": 42,
+    "problem_digest": "f8f0cd9466b95c04145b3fc813c9cd5309f72fd24d2566c33f2542ea0a49ed3a",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-883",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "af773b49171a27c0a50493eb911473d57ee8c9ee081fa5f0b33d1c26eb91bdc0",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 6,
+    "facts": 12,
+    "ground_rule_instances": 37,
+    "problem_digest": "bdd3ac0341aff16dc7abadf19d19485a92ae9cc8359757608819b291077e61fa",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-9",
+   "in_fragment": true,
+   "n_premises": 25,
+   "problem_sha256": "574055b45e81d26f09ceebdf7fba1c96f3025b62de678bb8b0c5bd39724bc220",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 9,
+    "facts": 21,
+    "ground_rule_instances": 36,
+    "problem_digest": "065261694b527134647b843595fdd76bb1719204bf4779baca34742264eb0079",
+    "rules": 4
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-904",
+   "in_fragment": true,
+   "n_premises": 25,
+   "problem_sha256": "26a7f9982160f39eb640902a5e74962731d9e4fcb6c5c6e6c2b476d9a1b9db03",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 4,
+    "facts": 16,
+    "ground_rule_instances": 27,
+    "problem_digest": "fc597d5174c8188f742f62b1fdeaeff461a805deaaf44d1862b3f2ec33d6fdd1",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-913",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "fef202d8007e9b5c20f705fb54dade95e37260184c045aec1b9c42486c20c82a",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 8,
+    "facts": 15,
+    "ground_rule_instances": 18,
+    "problem_digest": "22fedcd54573e5de7dcea33b4de70ceeb4cef0fcc8d50c1e6a2cbd2a94330a90",
+    "rules": 4
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-916",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "64e8f19caefa2514aabe223c6cf2d92d016e56e949ea836385f64d3f9b60f1c0",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 6,
+    "facts": 12,
+    "ground_rule_instances": 32,
+    "problem_digest": "e68e10c9342a0ebbb52a73c9769d08fe4d88fe383b672c9db0efa88172fdb308",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-928",
+   "in_fragment": true,
+   "n_premises": 18,
+   "problem_sha256": "7191290a8e19202d18ddb987293ed6e37362d3bf0228309b9f9e85c8ea655693",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 8,
+    "facts": 15,
+    "ground_rule_instances": 17,
+    "problem_digest": "8b15287362409dc4141bc34651d0371584324af0ea08547dee061f7ae31b4b04",
+    "rules": 3
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-960",
+   "in_fragment": true,
+   "n_premises": 18,
+   "problem_sha256": "9e996f81a1511e05c57e0ed4055353242a4e018ad8ebe53dd1d02f7ce2e1ca05",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 6,
+    "facts": 15,
+    "ground_rule_instances": 18,
+    "problem_digest": "18d7424bb72db5f84b5a495e701ff0ee9c6a04a024654b273f931727fc6a5206",
+    "rules": 3
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-99",
+   "in_fragment": true,
+   "n_premises": 20,
+   "problem_sha256": "84061b55364f19fc4eac7650e2fb087d591d18010a3fe88cc1b1e41ed0ed7f0f",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 5,
+    "facts": 13,
+    "ground_rule_instances": 31,
+    "problem_digest": "186157d348a05e09414dd16c5a0b7b2a2b39585f7cb57f2cdb2996b11ea6c5ef",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-995",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "e2f793441be6c699705ab8e2d4732a914c7dacef52aae9ddb8741ea4154eec6f",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 9,
+    "facts": 12,
+    "ground_rule_instances": 20,
+    "problem_digest": "fd85acc2c221392fd7d96686a8a3b0044f8f39aa0141ac8820e647b84e319687",
+    "rules": 4
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-998",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "599ba4e27e8774326ff94170243faa63f516eecde7171487bc3d27e806779b55",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 5,
+    "facts": 8,
+    "ground_rule_instances": 40,
+    "problem_digest": "853bcaa3f514ad89ef34c67303e48a306a70e7a77ee3478b1346ec87be1a6960",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-1010",
+   "in_fragment": true,
+   "n_premises": 25,
+   "problem_sha256": "c9410dcc08392d03bfcf76478612a7380b3ecc1b45989d66bcccd5de126a5f29",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 4,
+    "facts": 16,
+    "ground_rule_instances": 27,
+    "problem_digest": "086f2fb6debe084168468ff6dda96a43f05a3dfbb7036bffdb9cfdfffa6adedb",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-1014",
+   "in_fragment": true,
+   "n_premises": 24,
+   "problem_sha256": "317dbf3d086b361da9967ef4a727d515cc138953be421aba6dda5cd054b0dedc",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 4,
+    "facts": 16,
+    "ground_rule_instances": 32,
+    "problem_digest": "58e4581e2464cab10a026576eac2b895c4847f1f252a53636b5551e0cc6b7420",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-104",
+   "in_fragment": true,
+   "n_premises": 21,
+   "problem_sha256": "1ba7ec6e567a0bfb6ae3034898e31ea06e43f45616458375a81d61de8f15811e",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 5,
+    "facts": 13,
+    "ground_rule_instances": 36,
+    "problem_digest": "a29e3cca8a0f1b02e1937c3aa359a264df761c595a72bdc0e087c71ae4de23e0",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-1042",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "8bb0125b7d8fa0b7223c934c93317ccb739062ac7a393f5dda9dff3dcc9d645c",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 4,
+    "facts": 11,
+    "ground_rule_instances": 29,
+    "problem_digest": "911c33ad3ff86a50d393114d4d6944497ae820fbf8db34e887a7d869a47036ff",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-118",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "46ccd88ba1f6544b4481d594a66d30aaa6be6be9c547b5761d2e65905487897f",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 4,
+    "facts": 12,
+    "ground_rule_instances": 25,
+    "problem_digest": "e665cdc1a6bf18e24b32526a41d247927c2fb2ac2ee25f10bbc8f89faf6a2d0b",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-123",
+   "in_fragment": true,
+   "n_premises": 20,
+   "problem_sha256": "b912a71506326d81aed89e421c590a2f9ca894e106a98fa7fd1cbccf2a1fdff1",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 4,
+    "facts": 11,
+    "ground_rule_instances": 36,
+    "problem_digest": "f1f12ef917cf35b00807b04f26a645121a14ff0e73e863c0cb0aaa991770d508",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-125",
+   "in_fragment": true,
+   "n_premises": 18,
+   "problem_sha256": "3ae224edbf06923b9c6a9c36bf2ed9ef524fdd7f785b262b559f9c26dfd4a1e1",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 4,
+    "facts": 10,
+    "ground_rule_instances": 26,
+    "problem_digest": "c1de367ae18bdcc057680c33c6225e3fa99634db88c1d09f342df36d596d5186",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-130",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "4da1281ca1c9a01b7152519c7c2735ba58e5423d3a680643d2070b7d2eededb9",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 4,
+    "facts": 10,
+    "ground_rule_instances": 33,
+    "problem_digest": "0e01bfe47d91471762f53189313bd9838b21253c5a6bfb90853a3245ee651729",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-133",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "8fe53adfc94efdb70eabb4cede9c080d541779d68ca1de1f81eb6778242a83a7",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 4,
+    "facts": 10,
+    "ground_rule_instances": 32,
+    "problem_digest": "fdaa83f2041e439e89ce7b158feace3ffa470256cef278150ea7f2e6abc1a00a",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-160",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "e6ca81fd45d4dd2df2a905f5e9459bc90c423b03cbd4a0eef1fae717f6721ad9",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 4,
+    "facts": 10,
+    "ground_rule_instances": 36,
+    "problem_digest": "1637d10d1fe849ebbd060a4c2a73380cd03df787865d73f31eea5aab7c89ec03",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-163",
+   "in_fragment": true,
+   "n_premises": 22,
+   "problem_sha256": "69af28dc2c4df61b0281cc252e4e4a242f4451d775ed95b809df864e40e3bc2b",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 4,
+    "facts": 14,
+    "ground_rule_instances": 32,
+    "problem_digest": "e57f70591021d68f1f9bd92a6cc4af99102a57c6b70ab8f4c93cfd11cc23c624",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-180",
+   "in_fragment": true,
+   "n_premises": 22,
+   "problem_sha256": "c9b10164036b22034af7ab5eb2ae0fd580eb19f8082cbbf0a1012224b8b771e0",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 4,
+    "facts": 14,
+    "ground_rule_instances": 29,
+    "problem_digest": "11c7ae45e6c8b2d3471a89cc438c9a8c9380cd5d69e831fb1b9f2b97d4245778",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-182",
+   "in_fragment": true,
+   "n_premises": 23,
+   "problem_sha256": "9309a443a0591afd3662c1183858cdfe9815a7aa25a0f805712d4ec1c01888c0",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 4,
+    "facts": 14,
+    "ground_rule_instances": 36,
+    "problem_digest": "173c4486050668fc71e84bec129d7b5b00e4db6c81ddc29013ff36abcb46cb91",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-200",
+   "in_fragment": true,
+   "n_premises": 20,
+   "problem_sha256": "e0079d49ebd3f8401ba748468f4619e9aed8deb9f9001348bb679d12c12f535b",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 4,
+    "facts": 14,
+    "ground_rule_instances": 24,
+    "problem_digest": "c41e9ddd21ff1572caeb3436e95aedbf6e4c6be1ecce1f851170104b45cdffa6",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-206",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "0aae73201551a27ffce65030058344ef1adb8d56108f8615aa2d8e1ee146c795",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 4,
+    "facts": 7,
+    "ground_rule_instances": 36,
+    "problem_digest": "5e470c38dc033e559f90ef695dcbd171e342ba9718a7d6af442dbcf0a3fdf213",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-248",
+   "in_fragment": true,
+   "n_premises": 22,
+   "problem_sha256": "f6596a04ccb07b81f8d01572da5dd1bc56ecf3f5e352216334c5ebd02c612723",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 4,
+    "facts": 14,
+    "ground_rule_instances": 32,
+    "problem_digest": "6611ef052fbd1e0b79c7a02d529be28c6bdf9076beab68b248d7490ca49dbb7d",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-254",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "f54a1d5a34fcd00b81db3a29a59a0d29df26d9ad4f064fe8ce05f18270334ab8",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 4,
+    "facts": 7,
+    "ground_rule_instances": 27,
+    "problem_digest": "eeab7e788d1ee3c4f8beeaaacd704218a8d1716da14c0f339eaab8d8e8a679b4",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-259",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "e27cce674cd8c357d058f278faa7e80af7be4737170d1a179f89607dd93e21c0",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 4,
+    "facts": 10,
+    "ground_rule_instances": 36,
+    "problem_digest": "5ef839f122c47f5b5e741e00cf9fa79c56cba7bea78fa980b9c09db091c41ab4",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-268",
+   "in_fragment": true,
+   "n_premises": 20,
+   "problem_sha256": "c08872bac8ba25654ff42c9a736fb74aac99842038e2b070c8d23e5971f41f7f",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 4,
+    "facts": 11,
+    "ground_rule_instances": 33,
+    "problem_digest": "af5a7fff4e4a39c45ec819e6c6eb042bafaad65df526962e19142d56d17f675d",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-28",
+   "in_fragment": true,
+   "n_premises": 21,
+   "problem_sha256": "afa4a5296368a3acc9ae5114db58c3aba8eaf8645382dd35e1e1833648be772e",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 4,
+    "facts": 12,
+    "ground_rule_instances": 30,
+    "problem_digest": "f2053fb71d2fb920914adb1ef1dcec2afac9581c0540cb6e07e5e56605c67eb1",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-296",
+   "in_fragment": true,
+   "n_premises": 23,
+   "problem_sha256": "b9631602482c5ef824ebe5879d852f3f64be416b2ab82a6c89f3b39315e56356",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 4,
+    "facts": 14,
+    "ground_rule_instances": 36,
+    "problem_digest": "8f557e8474b76f4afe4f7e87e57b9de09d2015b5c156914c38709fc6769f1963",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-299",
+   "in_fragment": true,
+   "n_premises": 17,
+   "problem_sha256": "506c4980c6900697ddb9813b9e0152c96ed4621245a603b740fa719551893c91",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 4,
+    "facts": 12,
+    "ground_rule_instances": 17,
+    "problem_digest": "881a7f3e4d94002508e9f3ddf945676b4f2cc23d532daabad1ca6b3cb699bace",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-307",
+   "in_fragment": true,
+   "n_premises": 20,
+   "problem_sha256": "7ab63a816f5c65c0a2c9e070aa3bf2726dc17bed0c346f375ea30dc4911fb460",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 4,
+    "facts": 11,
+    "ground_rule_instances": 30,
+    "problem_digest": "5c2151778deb3e3b345736cd0367783beaa93043cad61c0cc520687b36cc42d3",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-308",
+   "in_fragment": true,
+   "n_premises": 20,
+   "problem_sha256": "184f9b17190848f5a75458336ae43c6ed70b739f7ca6883bf383cc537161c939",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 4,
+    "facts": 11,
+    "ground_rule_instances": 27,
+    "problem_digest": "0a86479097292f62f3ccefe0145c51b8b45ab04211c273a9d6e9ced2f6aef885",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-318",
+   "in_fragment": true,
+   "n_premises": 25,
+   "problem_sha256": "b6edfd783efa88c089c11ef231eac1a13a6b99414470885d36c4dcf254952906",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 4,
+    "facts": 16,
+    "ground_rule_instances": 30,
+    "problem_digest": "176e3d7094fb9dfc48c99a0c6d1a4d781fcf1697192f353ce9a4053947aa21e1",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-321",
+   "in_fragment": true,
+   "n_premises": 25,
+   "problem_sha256": "fd8dc9d442701acd1c0f84355fdc86962ce7d9f06e311fc63e2863d6e89218f2",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 4,
+    "facts": 16,
+    "ground_rule_instances": 33,
+    "problem_digest": "61a5af666513c6b8a8ac794024fc07ecb49996888548a8cbf547e8ddf8729be7",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-326",
+   "in_fragment": true,
+   "n_premises": 22,
+   "problem_sha256": "6f5475b46f63a15db96c9e546cbc98bc980b4a9695cdcdb5a95dc7a4a336314b",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 6,
+    "facts": 16,
+    "ground_rule_instances": 31,
+    "problem_digest": "a05c2bfcc16a1a8f2176c3eebecbf8b3d033e408a1178cf134ef03beda7ec618",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-329",
+   "in_fragment": true,
+   "n_premises": 21,
+   "problem_sha256": "7ae6d7ee0bac45e4b16b0bbe51ace1b974f509b378192dec569234622e451a12",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 4,
+    "facts": 14,
+    "ground_rule_instances": 22,
+    "problem_digest": "ad25dd312d60fb4344757f3de6cbbf1de89e7de53a66a1af66305fcb25091e45",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-332",
+   "in_fragment": true,
+   "n_premises": 20,
+   "problem_sha256": "1212bfe23596fdcad4b1c926bc282e6d0c740f502cdd593fe8e243f60899da8f",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 4,
+    "facts": 11,
+    "ground_rule_instances": 30,
+    "problem_digest": "3e621601249f7c991c5df052901fb1a782b20275b95f89d868c3949225503389",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-358",
+   "in_fragment": true,
+   "n_premises": 25,
+   "problem_sha256": "b5aa42bbc0be53284f58f0e9dc0ce8f29167b687841355f6a5285949b4fb9006",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 4,
+    "facts": 16,
+    "ground_rule_instances": 33,
+    "problem_digest": "c30a57e5dd2d78223b433c21d29ea7cc753b97bf31f0e8a38447bf21297b8ad1",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-369",
+   "in_fragment": true,
+   "n_premises": 23,
+   "problem_sha256": "a2a7ae0ac3f3519e61487b135509a757e3666aec68f13d61978a1ebd64fa47b3",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 4,
+    "facts": 14,
+    "ground_rule_instances": 27,
+    "problem_digest": "6e601d22bb6876f29ae9e287404276b35d25706f134c34500d2801b9d24fd31a",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-370",
+   "in_fragment": true,
+   "n_premises": 20,
+   "problem_sha256": "ae79248eb61a81f7ddff1a73166dd52ea8456db7135c88c56d83a7018eff667f",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 4,
+    "facts": 11,
+    "ground_rule_instances": 30,
+    "problem_digest": "8e49ae37e9d1172af2b0f49eb46c49c497367ad1adce1ac66b8243302894efc1",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-373",
+   "in_fragment": true,
+   "n_premises": 20,
+   "problem_sha256": "73157c91e8e2d20d2b2c4cb410146cba82cd241936776501adf45724249b5b1c",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 4,
+    "facts": 14,
+    "ground_rule_instances": 21,
+    "problem_digest": "e298cb10c2d829ddd441c1d4c4c26596be303c3472474870e96fe7d29184449d",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-394",
+   "in_fragment": true,
+   "n_premises": 15,
+   "problem_sha256": "cdb7b81af316590e09b52df5eb4716be3cec3ddbdeaef1ccdb1e647da6ceeff8",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 4,
+    "facts": 7,
+    "ground_rule_instances": 26,
+    "problem_digest": "c6372e140fd7a9d1bddf07f37a5358078dc6892b276958ab1aac00d9f4a55ceb",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-397",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "c1a43f102d8590e50b34c82647945ba70a5d3b3470d035b709ccc6df95aaaf04",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 4,
+    "facts": 10,
+    "ground_rule_instances": 24,
+    "problem_digest": "b27ad3ce1cb3ac9a84002e5cfeb26701067df773c4c0caeeef5177952b83d805",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-404",
+   "in_fragment": true,
+   "n_premises": 21,
+   "problem_sha256": "392ec2839552599176113d880a0972fa4bd76e0f16e324dd021c6db38aa3f927",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 4,
+    "facts": 12,
+    "ground_rule_instances": 30,
+    "problem_digest": "a2190cd7914377092b226fd3dbb083d31c62ed128b030f03cf2bb2f505951102",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-41",
+   "in_fragment": true,
+   "n_premises": 20,
+   "problem_sha256": "550406356746db44d9c179bb7e2df0b20ef9668249199a2dee284d2c2d6ed0d0",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 4,
+    "facts": 11,
+    "ground_rule_instances": 27,
+    "problem_digest": "3e9b6f5f9de2946c158c6d03325ba3ded9ac8a9a8d6bfd4f0c948eb114a89a0e",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-416",
+   "in_fragment": true,
+   "n_premises": 18,
+   "problem_sha256": "077d2719be1529db9565d65ba5ebc8402c0e5a349358ee075b0a01c98f297c8a",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 4,
+    "facts": 10,
+    "ground_rule_instances": 29,
+    "problem_digest": "da3bf738b7a1a69782408593acdfd40e53af9b035d59d3cc5fff5c8b542b5312",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-421",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "88df7fc510b9375bd7e2a0d7748ef18bd0343b8b304220aeb5212dcdeb8a56a6",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 5,
+    "facts": 11,
+    "ground_rule_instances": 28,
+    "problem_digest": "8d69afddcf7a0b3eb74ad295ceeddfe90f5e239910bc601e5b51278a60a8b0ae",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-425",
+   "in_fragment": true,
+   "n_premises": 17,
+   "problem_sha256": "977cdf0e9a8b11d7e106a804e63aff3bda9095fad32c208f9b82e608dc516deb",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 4,
+    "facts": 10,
+    "ground_rule_instances": 25,
+    "problem_digest": "7cbb1d9f412fdf1316a25b79773e5ae51de95bfc219d85ded8a6d6f06743344a",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-432",
+   "in_fragment": true,
+   "n_premises": 17,
+   "problem_sha256": "1151c05927de599f39308156b4c17bdd327b0e2b2c92a123439a46f4c78f6567",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 4,
+    "facts": 11,
+    "ground_rule_instances": 21,
+    "problem_digest": "f019dbd55e4f427ae585c5c9a8366b4f928deff6619200ecc0873dcd5ac2018d",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-444",
+   "in_fragment": true,
+   "n_premises": 21,
+   "problem_sha256": "35ebd76332fde72a5a33e7abbb07454b8d2be50b984953eb14ece8175d2f2042",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 4,
+    "facts": 12,
+    "ground_rule_instances": 27,
+    "problem_digest": "39d2e0cbdc764b5bd71c396cbdfe72c39dffa9cd060151c386c662608194a7cb",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-450",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "43e8726e0d9d117f887de1dfdac13ddb9504e8af4d76c9258645b413c0c225f1",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 4,
+    "facts": 10,
+    "ground_rule_instances": 36,
+    "problem_digest": "ebe9da922798b4b72f9d20f5f7fbc093cf569919bc1e4c9c689a8c4c7a833a9e",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-453",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "83ba25ea5536e4fe6387d2579e21170c44e69bd552907e444942e15e26256f43",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 4,
+    "facts": 7,
+    "ground_rule_instances": 24,
+    "problem_digest": "40837814c45559329f05641545fae6bb765a2691c744a5671cc77a599988410f",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-466",
+   "in_fragment": true,
+   "n_premises": 21,
+   "problem_sha256": "5e248a074c907454d6e7a99c7b83d564d7da700d9d6d24f45fed3f55ce439f4e",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 4,
+    "facts": 12,
+    "ground_rule_instances": 36,
+    "problem_digest": "95868aa3fe462c76466dbc5ddc8691b5c217924eb35e354d679d88aee7f2d8e5",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-479",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "69d056e46adad78dac01bc0d80b13e75a42a13b2679ab9a1877cb6748c8866f7",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 4,
+    "facts": 10,
+    "ground_rule_instances": 30,
+    "problem_digest": "c5eb46f71e8d3c6d9ba649abf41101c8a8ac2640b9451c3dcb0f2f3e2409f015",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-48",
+   "in_fragment": true,
+   "n_premises": 23,
+   "problem_sha256": "fe7221dc8faa2431a2be861a66d8b4b3a7caffd60a9e0f133e2736cc305e61e2",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 4,
+    "facts": 16,
+    "ground_rule_instances": 25,
+    "problem_digest": "dcee9909a276ac418d172df8c78d6fd63d4d55ef321a34f81508ea7b046a6d7d",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-486",
+   "in_fragment": true,
+   "n_premises": 18,
+   "problem_sha256": "121bc58b908929d3ab9bc0c8a99e9c49ea371260541c20e6ef2c8e0a248ab83c",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 4,
+    "facts": 11,
+    "ground_rule_instances": 22,
+    "problem_digest": "989f310e8972c05555d7481e8c1708f0603255b2e44752c91ce89aaf83944239",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-488",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "1400d102a833259540df83c26a035086d650664cc8be726a92af3b7ab2673d15",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 4,
+    "facts": 11,
+    "ground_rule_instances": 29,
+    "problem_digest": "db6f29f4503ac13916416488e052fda2b3f18ac7107d9bbe0a5dfad590fc8624",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-496",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "0ea04223113080cea164a6a1c9b7be3e80203656d67c61ee9eae256578c71b37",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 4,
+    "facts": 7,
+    "ground_rule_instances": 30,
+    "problem_digest": "313f1381192b6f237017221d8892538f071fde4490e2ad3804241d61399ebe9c",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-537",
+   "in_fragment": true,
+   "n_premises": 17,
+   "problem_sha256": "1291247c68b8a3e1aef61af0e09610371173e446e8c0efd642452ff66664d5b8",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 4,
+    "facts": 12,
+    "ground_rule_instances": 14,
+    "problem_digest": "ec31f6bebf8f56df947959929d2b46074177143d120fbde0907ca9f5ecb84ccc",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-552",
+   "in_fragment": true,
+   "n_premises": 20,
+   "problem_sha256": "d774b0ba2649cf397de09546184f79867fe3039f899308af5ff020a5ab1e7459",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 4,
+    "facts": 11,
+    "ground_rule_instances": 33,
+    "problem_digest": "d3ff386a92611bd3c66af8195d8ca34ccf92c5f426e6bc42f621116b1df20412",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-554",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "a64230f742d94e8ba221cf30a78fe9c4d77ba7a4a2abab180fcf68ad5ec15fda",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 4,
+    "facts": 10,
+    "ground_rule_instances": 30,
+    "problem_digest": "276871660332ba55104874853c7714ad13e884aa07bad9626199707d88869f65",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-558",
+   "in_fragment": true,
+   "n_premises": 22,
+   "problem_sha256": "80a74c73311f35d39b0b13a75fac87356681798e368baedfd8145b271b7c9f1a",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 4,
+    "facts": 14,
+    "ground_rule_instances": 29,
+    "problem_digest": "e9fd6e0fe65d995c955770e915297a8138f2229c0e25c83b09f5883142df1cf7",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-57",
+   "in_fragment": true,
+   "n_premises": 20,
+   "problem_sha256": "e4c9809e71b29b835af3cd1ed33d4497409797ca497f87c74ab141f313ae402c",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 4,
+    "facts": 11,
+    "ground_rule_instances": 33,
+    "problem_digest": "a34842a49e1745523d54f5a78ad069a5ae308b2f034506c2de7a95b4009392d2",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-571",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "f8a97a5eb9b67ffc79270722a91c31a9390ba65bc467df994e82803f2accd071",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 4,
+    "facts": 12,
+    "ground_rule_instances": 28,
+    "problem_digest": "c7b5179b095ccaf7dbbf48e53522b6cc24c89d99b6b153c535dfd3c75f3d9b78",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-598",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "fb3a53bd7ab72ee733c69460ee19f2986b126b7e058cdcd7362bbfbaee3dd66a",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 4,
+    "facts": 14,
+    "ground_rule_instances": 17,
+    "problem_digest": "db43ed8ba4b44ae57f7f44b2f61be48c3d10364921e69b6e3eb0252adf210072",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-616",
+   "in_fragment": true,
+   "n_premises": 22,
+   "problem_sha256": "7a7c32945b5c57deeedb1b9b505bb68af10720469e3a5ebdd0f5e8e883dd1385",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 4,
+    "facts": 14,
+    "ground_rule_instances": 32,
+    "problem_digest": "75055a9fea56a18a5de061e2a533ddfb7d8490e3ae90888b89c147ca5e17eb22",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-645",
+   "in_fragment": true,
+   "n_premises": 20,
+   "problem_sha256": "aff3851cd15c298b202066a37e0c8aded93a4bade2fdf890f7603c418e7e76f5",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 5,
+    "facts": 12,
+    "ground_rule_instances": 32,
+    "problem_digest": "ae9f278d49dac3d3fe4931dccfec484e4b99020d814e338e0bfca3662d76484d",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-669",
+   "in_fragment": true,
+   "n_premises": 18,
+   "problem_sha256": "8350b53a9660bf76f3829c6fa3c728451985c0cee2d141c66045cbfa98a433de",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 4,
+    "facts": 10,
+    "ground_rule_instances": 29,
+    "problem_digest": "8d8515c6e9e0d18157f7b50594b494a7c86eb2d84e08303d582d4b1a5e30fc93",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-677",
+   "in_fragment": true,
+   "n_premises": 15,
+   "problem_sha256": "d5bfbfd1eba6f35dee1884eb4a4100e80168caa202c6eafd7050eb6f42a1df8a",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 5,
+    "facts": 8,
+    "ground_rule_instances": 35,
+    "problem_digest": "a279b0fea06eb207ddd998af984b370be93af92cae7bf450c0785631c78e1e88",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-685",
+   "in_fragment": true,
+   "n_premises": 21,
+   "problem_sha256": "adce840491f49370ffe79748fe84d4ca4834899eafe6566208c8ff8b4c74d402",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 4,
+    "facts": 12,
+    "ground_rule_instances": 27,
+    "problem_digest": "72be2742037f86cf397450e5a29b156ba867c44196ed0940f87f0be343746de6",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-705",
+   "in_fragment": true,
+   "n_premises": 21,
+   "problem_sha256": "7eeaa909800387ccbdccca29ab914aaf0e9bd06facfb5c83748ef80c709ec4ae",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 4,
+    "facts": 12,
+    "ground_rule_instances": 33,
+    "problem_digest": "3922ce60751744935b40cc57327ae22848afe3ebd184a74f74019f3f24ff6a1d",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-715",
+   "in_fragment": true,
+   "n_premises": 20,
+   "problem_sha256": "aa06d74be1d1288e33486d5f3f28ac325bed79424604954ad0d0c6515653eb2e",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 4,
+    "facts": 11,
+    "ground_rule_instances": 36,
+    "problem_digest": "e587d1035aba191fc5acc7c677113dc37838b5252ddefda7bd5affb2f1b5549b",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-763",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "472d095ce01b232f6238b4499f0992a574a46ecaea87a03aa9250bdda1934afa",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 4,
+    "facts": 11,
+    "ground_rule_instances": 29,
+    "problem_digest": "8ebbf477a82bc06f4e05864264ad0ec4ecc475a5516dc239b6521d0945fe734e",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-776",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "64ffecc98dca42c0652434867b90593c3d2c89c4b202ab5e3bab995317fe94a5",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 4,
+    "facts": 11,
+    "ground_rule_instances": 32,
+    "problem_digest": "1661b56549ada7754bc7b6057a1434e26a0523a2f4ebb6a37a08562fa3bb2415",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-779",
+   "in_fragment": true,
+   "n_premises": 21,
+   "problem_sha256": "02260ee2418ef9cfb617a5eaca7afd6ee733c34a620380b52d3b94698592f77d",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 4,
+    "facts": 12,
+    "ground_rule_instances": 36,
+    "problem_digest": "01b9e83913fb949a43c6b17730e4de67339ccc5d6d1304ec05477ca0d28060c9",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-801",
+   "in_fragment": true,
+   "n_premises": 24,
+   "problem_sha256": "ff9c75ce852b69f2887e043ecf063c23b0b9e7deda89808fc9852468610acfc7",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 4,
+    "facts": 16,
+    "ground_rule_instances": 32,
+    "problem_digest": "649bb606c75f05b2778e74d736d2f6a3f56415dee7f11e4e84111a09fd780371",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-806",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "3d50879f199dae64fe0384eeb005ae56d7fa77bd61e97e512615af0456083acf",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 5,
+    "facts": 8,
+    "ground_rule_instances": 36,
+    "problem_digest": "32f63e158631fab603bdbddb72d848c1c71dfe07492094cfceb6278ef2322fe5",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-808",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "eec39c74e1c7c35e91d3bd9ec2735139c5050f7eb596b967b3b418be64276ee3",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 4,
+    "facts": 11,
+    "ground_rule_instances": 29,
+    "problem_digest": "76c74247f9a00c0aa7950797799b42db2a801eba87bfcbee12b698992c678720",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-819",
+   "in_fragment": true,
+   "n_premises": 21,
+   "problem_sha256": "d414e850c1c981be779ff3ba626f50ba78f3cd63284569e4523e6000cbd6fd4f",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 5,
+    "facts": 13,
+    "ground_rule_instances": 32,
+    "problem_digest": "065b5c587cfacc6573bdf99072000f14dd2559867129464a338965dbbe827a32",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-831",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "589a662ddc029236d49ee65443a4b5bb5407ca66ecb34c3c6770d10bc8ed281e",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 5,
+    "facts": 15,
+    "ground_rule_instances": 16,
+    "problem_digest": "ed164eee5e963bf15c041c4fb3a553fefd594afdb962d01d3b37f79c9e4539da",
+    "rules": 4
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-87",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "ac73422373eff8872f598208aab1d0e50e604a9ed11e226a85eb8088478ceaf2",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 5,
+    "facts": 8,
+    "ground_rule_instances": 40,
+    "problem_digest": "a591629f9939b145aac83e6b0eb0bbcbb00a83075ddbd0f8d730f04493e06386",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-871",
+   "in_fragment": true,
+   "n_premises": 23,
+   "problem_sha256": "bb8c4ee898542c41c122d9e68875d6ce2d44aa1fffa4b791e7a9b7237b5d021f",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 4,
+    "facts": 16,
+    "ground_rule_instances": 25,
+    "problem_digest": "59a3ef102ced3cbdcb8a9c6eaac996b3c489fa83bc9136c51f46dc3d039a38fd",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-877",
+   "in_fragment": true,
+   "n_premises": 20,
+   "problem_sha256": "4d8f6293e0d7d7b0ea45bdf3d2d9d43110737c31e851c6a845ee35a98b7d38aa",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 4,
+    "facts": 11,
+    "ground_rule_instances": 33,
+    "problem_digest": "c8163262fed0c9a212558d35c86c293058c9cd1e1cd3ad401899b6547856d65f",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-88",
+   "in_fragment": true,
+   "n_premises": 20,
+   "problem_sha256": "e329f65ae6d3fe4b66a899df78a213c0e8fdcad92be330de9b165efe320ff149",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 4,
+    "facts": 12,
+    "ground_rule_instances": 32,
+    "problem_digest": "8d30b5c548690253cbe34569eaa561afbc193184010c16a7951ef9ecf00e6179",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-908",
+   "in_fragment": true,
+   "n_premises": 20,
+   "problem_sha256": "66455bc666fffbfc4322603880017cdf5f539d6b9ca3d8dcc326d21964c9417b",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 4,
+    "facts": 11,
+    "ground_rule_instances": 33,
+    "problem_digest": "d2bea68893e1ef334ea65d6c8e62697032ca114a9a1831964e36fd6160bb3973",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-912",
+   "in_fragment": true,
+   "n_premises": 18,
+   "problem_sha256": "b2f99e1ea1f6cd41620df28987bc4536d993304b42e8d57291c91b848469bb2c",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 4,
+    "facts": 10,
+    "ground_rule_instances": 32,
+    "problem_digest": "21adf53a90e65cf601a1568c67a000492ae203e3bd8ccbd8719eb8e0fd96c0c0",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-933",
+   "in_fragment": true,
+   "n_premises": 18,
+   "problem_sha256": "6f3e52673808385698a6b3e282935b56dac5a8834897a285c20239a1a51cc5f4",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 4,
+    "facts": 10,
+    "ground_rule_instances": 29,
+    "problem_digest": "bc21007820ae0f5101f4442b0fc9ecfc3bc2fcfc6412c2020d97932eb03b2f83",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-943",
+   "in_fragment": true,
+   "n_premises": 22,
+   "problem_sha256": "878777229944ee13398574d90efeaf06a2cd4e8b6342c82d7fc4f233ee515553",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 4,
+    "facts": 14,
+    "ground_rule_instances": 32,
+    "problem_digest": "f8ada8b6aef319e9b262125afdf76ec8a939bed392d0dbf9848be24c101ab09e",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-954",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "26e9235220b34682373168e01817fb44a9ba09db6b56e9c66e6fa092b0ce8bcf",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 4,
+    "facts": 7,
+    "ground_rule_instances": 30,
+    "problem_digest": "0124e74291f8c7b669770502678e5dbab5a53fb42c7e9e5cad9069cdc63a96ed",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-962",
+   "in_fragment": true,
+   "n_premises": 23,
+   "problem_sha256": "3304ddce33f6fbf22a2385c49b3e4e627ab59bba470ea9e7c07792c8e3c5cba4",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 4,
+    "facts": 14,
+    "ground_rule_instances": 36,
+    "problem_digest": "6cc0e2177eeb4d51022ae9fd0a7f88f6af451cc2c1b9d7d2512bd8b959f59105",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-980",
+   "in_fragment": true,
+   "n_premises": 25,
+   "problem_sha256": "c86416a903e345ba45589aabcdc9eea58e51045353753b011393b015016f7a56",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 4,
+    "facts": 16,
+    "ground_rule_instances": 36,
+    "problem_digest": "4f18a30275eb1bac97c64b2484fcc87fd407baaef4ed7fcc72b9f29c76cdeeca",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-987",
+   "in_fragment": true,
+   "n_premises": 23,
+   "problem_sha256": "6a5deed1a254976972af826285afae576d3b2aefc23d446a889c77076511f637",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 4,
+    "facts": 14,
+    "ground_rule_instances": 24,
+    "problem_digest": "fa959a8d0cac2007aec196a9ec2da8fcdb9e49fa6b03aab42a81ffd043226075",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-1011",
+   "in_fragment": true,
+   "n_premises": 20,
+   "problem_sha256": "395936d1de6a8b30a35c19bfa9906f99594a4aeebd33a11a20776fe190b1f612",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 4,
+    "facts": 12,
+    "ground_rule_instances": 32,
+    "problem_digest": "527e36e5b3cc3ac75429abde4bb8a73c427dd757c5f0333e4d6a4aa638d42458",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-1015",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "7a6ef7e67b09307f5e78a3f6168f89046812949f8610343047b7130632556fa2",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 4,
+    "facts": 7,
+    "ground_rule_instances": 33,
+    "problem_digest": "1b5ba6f1942c61a65bbd8b916540c17c07d3ac44043d82b380687629bbea2b89",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-1019",
+   "in_fragment": true,
+   "n_premises": 22,
+   "problem_sha256": "15fe98b429cd99e70ce7dd8c9e377e5399fe385c678eea8aa9e53eea5bf87499",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 4,
+    "facts": 14,
+    "ground_rule_instances": 26,
+    "problem_digest": "021ff6aab869335e7022ec7389577b977f298c35e5316e78f22eb12e1a0296a5",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-1023",
+   "in_fragment": true,
+   "n_premises": 22,
+   "problem_sha256": "a2ab8512259aeb799fd1c35b3c5dcfea2278cb2b9b2c025ced5dd617f78c2a57",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 4,
+    "facts": 16,
+    "ground_rule_instances": 24,
+    "problem_digest": "c9b37e08f8f395d06ea7a1479d3f09412d963cef59881dcaa40b778df03e9e09",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-1033",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "b1ff87fc5b646a5b1995a5890bb1968bb74aefcb9f947b99b43dacddab51ade0",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 4,
+    "facts": 7,
+    "ground_rule_instances": 36,
+    "problem_digest": "6e09251af50b053f6c489f2d9c0bf81c722d8a6b25dc752a2f94c8d229fa5f6e",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-1035",
+   "in_fragment": true,
+   "n_premises": 22,
+   "problem_sha256": "689bd55b35b03db644c7b91bb9a6dd509d912754331e024d9d34973f16069ec8",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 4,
+    "facts": 14,
+    "ground_rule_instances": 32,
+    "problem_digest": "5aa11373c151731041814f3c361fda92b955f5bb455c274305548cf05854a678",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-106",
+   "in_fragment": true,
+   "n_premises": 20,
+   "problem_sha256": "f5137d2fc4fd86fa4008c9af70000485a9438f432befde73eb047b6726fe79d2",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 4,
+    "facts": 14,
+    "ground_rule_instances": 21,
+    "problem_digest": "48b601aeda323d89a152ccf448cdd3a3b71ea22a1101526ab29034088c9940a4",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-113",
+   "in_fragment": true,
+   "n_premises": 23,
+   "problem_sha256": "5704c4fa2bda2d468507929cbc6903235b613841b3e426b63aa41817732c47d2",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 5,
+    "facts": 15,
+    "ground_rule_instances": 40,
+    "problem_digest": "4a3ae0979e01a90db53efc230daf71ec1c67617451ae2111e3a3e9f16d90fe19",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-138",
+   "in_fragment": true,
+   "n_premises": 25,
+   "problem_sha256": "0c497d30a8f7c716367252b2b67189f1a209840be72e80595f9202181a62e70c",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 4,
+    "facts": 16,
+    "ground_rule_instances": 33,
+    "problem_digest": "a87a4f1687575c89e575a84b46bbb2172be7932688baa9006fd4c5ad58e87a04",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-143",
+   "in_fragment": true,
+   "n_premises": 18,
+   "problem_sha256": "e57b4dbc4729f6efa59b6a92c031318ee421e3c75e9bb8f98d589b2b3da6687f",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 4,
+    "facts": 11,
+    "ground_rule_instances": 28,
+    "problem_digest": "a1e4aa3a5ee52a9e07f9c57627bcfb36c59c61b7c8bfa86a3ff928baacb8dacf",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-158",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "fbcb513020de9f473153a415e3b0feecb9b765771c5db55691f33d0015568e5d",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 5,
+    "facts": 12,
+    "ground_rule_instances": 31,
+    "problem_digest": "f017c86b06b3b8d74d9ef6b571ae63e4456e84c7af593965fae9f906c5e407b5",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-192",
+   "in_fragment": true,
+   "n_premises": 21,
+   "problem_sha256": "a2b7afd5c3e181cae07577ac8dc73cb8cbde7ec44e4184ce33346d24898ed292",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 4,
+    "facts": 12,
+    "ground_rule_instances": 30,
+    "problem_digest": "15c172e02bb5f9fe416f53e7899f92d95ce18e2a3d9d76838ad96deddd5d9b96",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-198",
+   "in_fragment": true,
+   "n_premises": 23,
+   "problem_sha256": "2e99d30132bcbf7386ea6937a3d6b4247a97cb5e3093ea83598074c3c860a690",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 4,
+    "facts": 14,
+    "ground_rule_instances": 33,
+    "problem_digest": "a9ab1b104bbd9b42967f037a94d311ea4e86d36d4acc956f80e21b6eac50d7aa",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-199",
+   "in_fragment": true,
+   "n_premises": 23,
+   "problem_sha256": "b8856fb14bbd3e71b3a3933dbf1963a1e1a4b590e86724193bd3d826a4d1929d",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 4,
+    "facts": 14,
+    "ground_rule_instances": 30,
+    "problem_digest": "c154d8e5d44b11f2ba3288d059a35b58b1b969545bb2f9099a052fbb32d574c7",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-241",
+   "in_fragment": true,
+   "n_premises": 22,
+   "problem_sha256": "e6c3f042b0877a62a7c5a502ee07733cdf7b6fb4b6b89022d7eed14eb5c413e0",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 4,
+    "facts": 14,
+    "ground_rule_instances": 32,
+    "problem_digest": "03702270a81881ca0b93ae56bec45ea5e446992fa550f81172e597b046db2cab",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-245",
+   "in_fragment": true,
+   "n_premises": 25,
+   "problem_sha256": "82cb8bd74c96631400b4fe6c0c873784a86c36667009cc9bc272220b2eecc011",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 4,
+    "facts": 16,
+    "ground_rule_instances": 30,
+    "problem_digest": "dce9576595abefb4e9b412d1f34030dfd8c488eccd55c97628888940f5919d9d",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-255",
+   "in_fragment": true,
+   "n_premises": 21,
+   "problem_sha256": "4a786414aed933fcea58bf0cd91a4d31e33624f7fe0ee125d65200774b08a29f",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 5,
+    "facts": 13,
+    "ground_rule_instances": 32,
+    "problem_digest": "74a0f29c4720857a25e7bb09d59ac349fff7262b8b64f30af9608f985e6cda07",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-256",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "c88a25b757426eff44dea71796c92b4c6fb2247fe1646f63046599bd1d9031f8",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 4,
+    "facts": 11,
+    "ground_rule_instances": 23,
+    "problem_digest": "2b5044a6675c1f971d6e3cd69c007731e2b53d532248450bd284f6afe46dc5a9",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-26",
+   "in_fragment": true,
+   "n_premises": 24,
+   "problem_sha256": "1118166f70aaf62d2f31f8f2c17c283ebd1ebfc65101dc0b5c69e37498c87afb",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 4,
+    "facts": 16,
+    "ground_rule_instances": 32,
+    "problem_digest": "9b0053c135b7ae654c2de99fdbc5d398e33323ec1999741dac5b6087509e09d6",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-263",
+   "in_fragment": true,
+   "n_premises": 21,
+   "problem_sha256": "0d9cf5d577ba9239d72ca28aabf097b86f9eeaa8e4f738edcf624926a8bc6463",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 4,
+    "facts": 12,
+    "ground_rule_instances": 36,
+    "problem_digest": "e67e7cd4762225176988533068417fa0e03a0e772f2f40fc326a6ac2cd367c1f",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-304",
+   "in_fragment": true,
+   "n_premises": 24,
+   "problem_sha256": "5b9f2167b5f212459276b5319b323f4ab665e5f206f513dc718334d56c9e885e",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 4,
+    "facts": 16,
+    "ground_rule_instances": 29,
+    "problem_digest": "6e0404ad206ac7dd1ada5ad4f160fb26d1c4a1808d6f2c89127429d18027a59a",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-315",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "eda1b62e65bc90cbb9e863e31315d0da3ca8103d6e008f4de7cd6451b27a79b0",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 4,
+    "facts": 7,
+    "ground_rule_instances": 27,
+    "problem_digest": "def6a889f1ad648dcfbcb09b14dbfe8326f483194e9dc954d29dce54cd71d458",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-323",
+   "in_fragment": true,
+   "n_premises": 25,
+   "problem_sha256": "dbbc33fcb15dc30062373a9006e70b9c6a7ec3508d5c36bc3d6ac867dec47f7d",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 5,
+    "facts": 17,
+    "ground_rule_instances": 36,
+    "problem_digest": "cf0c1ab3df17c6e99ea3a0ce1537562f0c5490d33c21895339294932aae23582",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-344",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "9c7dcdda7f79c647ca3df0739d40b9ff2ac4d801541ac47d76a8275c65ca8071",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 4,
+    "facts": 11,
+    "ground_rule_instances": 29,
+    "problem_digest": "e065e09abdbb80a2539aa3d42f7573ecfb99afa67b7141cfb5066457be849140",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-354",
+   "in_fragment": true,
+   "n_premises": 15,
+   "problem_sha256": "cf68666b2a0407b7162b3d132a1c6d02b4f5ef9835cc7e6300f0de4b8b4682c0",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 4,
+    "facts": 7,
+    "ground_rule_instances": 32,
+    "problem_digest": "bd866a7d84be5aab01d21641c0e3bf6ae6d95ca791c18f9a646ce393e892f4a9",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-37",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "dcfb9d820c7ddbd66dcdfde6d052cf84d4c3d213accbd6b2a8891533b92208e3",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 4,
+    "facts": 7,
+    "ground_rule_instances": 30,
+    "problem_digest": "e71670b2f42c2f0e0d11b302baee9cd4695e76e5dff450b441c5b90a3bf967cd",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-383",
+   "in_fragment": true,
+   "n_premises": 23,
+   "problem_sha256": "d26a00f2d9a8b2738eb3feb1e283990d0b4bbae73c7965a742a43c433b2296dd",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 4,
+    "facts": 14,
+    "ground_rule_instances": 26,
+    "problem_digest": "d1e0d29a99b2afcc456cec8be54b2e20bc24275156feb3d5ed86c3885c9886e9",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-390",
+   "in_fragment": true,
+   "n_premises": 20,
+   "problem_sha256": "f1566c87a42f0c57569d6bb457f3301cfd51b5afc9bb24ad05618a0035849327",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 4,
+    "facts": 12,
+    "ground_rule_instances": 32,
+    "problem_digest": "ab1a99db763a1487251692ad402bf5cacd331124d33db921ab6c55539b5ac071",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-392",
+   "in_fragment": true,
+   "n_premises": 15,
+   "problem_sha256": "96265c08abaaa49f92ee7c8f573a7f3e06a6413658fe502e93af9e1d12c0042e",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 4,
+    "facts": 7,
+    "ground_rule_instances": 23,
+    "problem_digest": "f7caa41830686712730b6831e48b0ed20b4070b7386f737fde6dc5a251ed4d81",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-40",
+   "in_fragment": true,
+   "n_premises": 23,
+   "problem_sha256": "e3b4a661b33dbbc471c885b4de659b7919b101571487c84284a64f2649dd66ec",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 4,
+    "facts": 14,
+    "ground_rule_instances": 29,
+    "problem_digest": "826d236c8b3ba070195502a6c35c73eb9ea796a002d2b4bf5ab32989548b8400",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-400",
+   "in_fragment": true,
+   "n_premises": 18,
+   "problem_sha256": "744b175f2229a2824b1fad8823286653a7c29d9a2cdcb81e40e20d157a5d7e7d",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 4,
+    "facts": 11,
+    "ground_rule_instances": 28,
+    "problem_digest": "49e25729de592faf228cd7a98877af7ecac1c2f3883fc16a3c872785cc3a5216",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-406",
+   "in_fragment": true,
+   "n_premises": 21,
+   "problem_sha256": "6724231d8a0815e75bf04476b7badad61009bc83526e1d74770f401f137c75d9",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 5,
+    "facts": 17,
+    "ground_rule_instances": 20,
+    "problem_digest": "ef6d610aeb3baf449cfb2b27653b2eafc770b1793c5cad6038ea45ce3ef69c78",
+    "rules": 4
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-420",
+   "in_fragment": true,
+   "n_premises": 17,
+   "problem_sha256": "f4c84261785f929deb461736c383d1c3223560d7c3ed8bc1a15775f1b4e5b437",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 4,
+    "facts": 12,
+    "ground_rule_instances": 20,
+    "problem_digest": "f82d6e1491e07dbf4d8ff5daf8b94e6eb9dfc003bb7ad1c39ed20a18b451b2a6",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-440",
+   "in_fragment": true,
+   "n_premises": 25,
+   "problem_sha256": "20e4ca62ca772c1c8eb5cd320939a3c094cf945a8625efcba7dd42949d6b1b7b",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 4,
+    "facts": 16,
+    "ground_rule_instances": 33,
+    "problem_digest": "830758c6cae0ffffbbe5e8f246f72673751e14a501ed89e8446b671320d45f5f",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-453",
+   "in_fragment": true,
+   "n_premises": 25,
+   "problem_sha256": "d7dbc5d4313840c309650862cbfd1fe767d19d52fb1c25f2c43db6bc3e3758dd",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 5,
+    "facts": 17,
+    "ground_rule_instances": 40,
+    "problem_digest": "157493a69e482038c15e1d051d481b498f4ed81653458dcc336bb04baf1eb025",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-48",
+   "in_fragment": true,
+   "n_premises": 21,
+   "problem_sha256": "27d14c345f21ab70a1aa4d19ccafccc2a863c41d21832c61981ab2e465c37f94",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 4,
+    "facts": 12,
+    "ground_rule_instances": 33,
+    "problem_digest": "a1c774cd0c787a89c17dd14f0d3dc1d72d7cc898617cc8eda191321f537cdd53",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-491",
+   "in_fragment": true,
+   "n_premises": 24,
+   "problem_sha256": "8bbf1f1a0b4c22f89e2f4437e9a91462d75d3efb235d615b44467e3d074e5c9f",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 4,
+    "facts": 16,
+    "ground_rule_instances": 26,
+    "problem_digest": "65a2da45cda72680c0d7498648edb4c6917101e14ca1b1299c41488e1c3e0f24",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-497",
+   "in_fragment": true,
+   "n_premises": 20,
+   "problem_sha256": "256113fc89f173cffcc667a031a0cddd5fa1d8cf5af27647195bb97f9fcd8239",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 4,
+    "facts": 12,
+    "ground_rule_instances": 32,
+    "problem_digest": "cd97942eadb3a2937d1fd1e904e95b3b7d7cef03b5674739be9df740b58b04d4",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-51",
+   "in_fragment": true,
+   "n_premises": 20,
+   "problem_sha256": "c25f9976062ae5ddba992a95a5571066efbc73825e271a089e020203cef44bf5",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 4,
+    "facts": 12,
+    "ground_rule_instances": 26,
+    "problem_digest": "11009599146eacb506cfeacb8311b789175563789697519f82e911fc930a06ae",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-519",
+   "in_fragment": true,
+   "n_premises": 25,
+   "problem_sha256": "fa51894d1e9e4d5d24b377ecae095fb9eaa78d2eb5ec0c55b54d862040e91836",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 5,
+    "facts": 17,
+    "ground_rule_instances": 36,
+    "problem_digest": "fb0c433aafaf621ffa6604af31fd1c25f6b086a7ee1a41242c3702f0511a3b71",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-526",
+   "in_fragment": true,
+   "n_premises": 25,
+   "problem_sha256": "3af03e796c8dcf991a74ec030fde3b3a05d8dd21757e3260ca600c767dd50f2e",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 6,
+    "facts": 18,
+    "ground_rule_instances": 37,
+    "problem_digest": "8efba3da901292e63d4d1d3fcd80a32e4ac26460b5ee0bf0c74499de401d859f",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-539",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "9181b188f173ba8c785e22a170b4ad16b16459d34fa6c12a5231d7a155e41f55",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 4,
+    "facts": 11,
+    "ground_rule_instances": 29,
+    "problem_digest": "15950dcc769869c43e6598db61497666a2ee775c83e06538d251314a20df0c0a",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-548",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "2ff51295d4f4ba1cca91fdc58fdc908497f2d24cd36094156059449080537466",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 4,
+    "facts": 7,
+    "ground_rule_instances": 33,
+    "problem_digest": "6d94b6dbc3628d63a5e49084d80d992f2227be8b6355d183e2d5b316e7f55f87",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-562",
+   "in_fragment": true,
+   "n_premises": 20,
+   "problem_sha256": "77576048fdbc7647277a1016e85bba263577810753b37d3dfe374bac6f905270",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 4,
+    "facts": 11,
+    "ground_rule_instances": 30,
+    "problem_digest": "ea20e439102a225406e15e079595f99a42a6b1123ee02021ba3fdfee485d4aec",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-564",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "62e7fb2f89adf0562d7d4d821f82121ac81cd3b9957b6f6fcb643aa4bbeb1d2d",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 5,
+    "facts": 8,
+    "ground_rule_instances": 32,
+    "problem_digest": "952da1b8aac18d5eb9b54e8ec1ff6787c48d4fdd9b89924ddd51bb1cdba51fea",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-597",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "96933c7083daa6b60663233100e1441b0ceaf39049448e6aa7d874eab36b1ffc",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 4,
+    "facts": 12,
+    "ground_rule_instances": 28,
+    "problem_digest": "b0dfcce7679f4e71cdcb331e8584358c361089e7f84d87d7661fbfa3321a8e44",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-603",
+   "in_fragment": true,
+   "n_premises": 17,
+   "problem_sha256": "21dd415928473eb0fd7b2bbaa1108eba4dde6d688e376ad3aefe4c586dc34d6c",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 4,
+    "facts": 12,
+    "ground_rule_instances": 17,
+    "problem_digest": "7813bc2ec0f799122c34dbdc1c8d93d4bc3cdea00a93e08afef1065470002ac9",
+    "rules": 5
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-609",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "44474eba70e8310046395aff61da179833d6057d4ab4048b59d805cc749e2a41",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 4,
+    "facts": 10,
+    "ground_rule_instances": 36,
+    "problem_digest": "59b8f967042d839f0524b4fc357c0af481d410b99f1f90db9b8be364302fc726",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-640",
+   "in_fragment": true,
+   "n_premises": 20,
+   "problem_sha256": "7f0990008c2c29ea5773ff77b16387a95b1dceee600e9bdd850fcc05c912aa6f",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 4,
+    "facts": 11,
+    "ground_rule_instances": 33,
+    "problem_digest": "0b3350dbbfb497cc2be76eb8efceb0137cf79bab9569c00a282b91ae34de965c",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-642",
+   "in_fragment": true,
+   "n_premises": 25,
+   "problem_sha256": "93a22178fada52ebedddebdb9145e4577662fef1d9c318ec7316baa88cd91e93",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 5,
+    "facts": 17,
+    "ground_rule_instances": 36,
+    "problem_digest": "59c0afcdd91217c9e7c28f545023d82f622d4281288dc22135c94cb8cd9af493",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-645",
+   "in_fragment": true,
+   "n_premises": 20,
+   "problem_sha256": "50a9e2d543d1e274f8c689bcf5545952b2016dc5690503a7878b4d9b3f0a6232",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 4,
+    "facts": 11,
+    "ground_rule_instances": 30,
+    "problem_digest": "93fe814ad14d0168f73b020f9c87fcd3e7320a504858e45c0a9c736d3ab53297",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-65",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "68fa7529acc2014be87e4ea7e0708a4f6fbcafae2dea77d032cbf17f27a122e8",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 4,
+    "facts": 7,
+    "ground_rule_instances": 36,
+    "problem_digest": "7c71a7456fe465430201479ce19ddd3352ba6fb9cebf3170d6f9038fafe31824",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-651",
+   "in_fragment": true,
+   "n_premises": 18,
+   "problem_sha256": "ea3778e6eee8c3dd832cf8c993e3747f0435ea38e9c356aa4cec2138c3e84314",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 4,
+    "facts": 12,
+    "ground_rule_instances": 18,
+    "problem_digest": "b8123b17533b6e513d6bafb13ce86af0d83c9bc61f98d0c765f6ca81d48f0ee6",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-663",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "967a866962bfa52b6b63872b428d6bbe2dd08bed0b1c866db989a36ec0dfe301",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 4,
+    "facts": 10,
+    "ground_rule_instances": 33,
+    "problem_digest": "8b91837e24b8de2e9dd69e8eae1a6a3c70ecd8ec5b090350fd40707384f5bd7c",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-669",
+   "in_fragment": true,
+   "n_premises": 20,
+   "problem_sha256": "b71678fe2b2ff5874b90b649c5628ed963a858fa571b49638716c655ac569837",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 4,
+    "facts": 11,
+    "ground_rule_instances": 33,
+    "problem_digest": "2fdc333f38dfc2e5aafb078c157646992b3d96f175eac7a456db800b7683c8e2",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-712",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "13df16e1df933a4b7923cf1b6130742d4e7564321d2ac80a0765bc842e1a62ba",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 4,
+    "facts": 12,
+    "ground_rule_instances": 25,
+    "problem_digest": "2b4274ad6ae6f8d1992468561c0b3d535378d982b7a255bc656920d0fad3b09d",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-722",
+   "in_fragment": true,
+   "n_premises": 20,
+   "problem_sha256": "a35c84f751c2d7f716749e45637c8c337e752b796c9377d250b86ef5996bacb3",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 4,
+    "facts": 11,
+    "ground_rule_instances": 33,
+    "problem_digest": "3bfd25d09f469a405ea84eb4ef6d4eefcd08c0b18e969e9fc5adc2522187e5b7",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-744",
+   "in_fragment": true,
+   "n_premises": 21,
+   "problem_sha256": "04acc03826b075bdd4134284a5f78b4252414d04b1217398c792f76c5d8a52b3",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 4,
+    "facts": 12,
+    "ground_rule_instances": 33,
+    "problem_digest": "df197f54d4db723cf606dbc6aa053cc5363e9de0367dd71faf0ddb4c26cf771e",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-753",
+   "in_fragment": true,
+   "n_premises": 21,
+   "problem_sha256": "9c9d7b655ee18ed7eb3e43b3635f8ea6049a752f8594c258c307ef9b85473a51",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 4,
+    "facts": 12,
+    "ground_rule_instances": 30,
+    "problem_digest": "9fc47c88552b213090ba0eed0a20ce441f76e1c387fef7b8979d29432652100e",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-766",
+   "in_fragment": true,
+   "n_premises": 24,
+   "problem_sha256": "196d9d8b7a206ba6d662381b9ddcbc0f5f65a7624fe4130f0f757d56244298cc",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 4,
+    "facts": 16,
+    "ground_rule_instances": 26,
+    "problem_digest": "3fcf477a10a514fa5581fd1748675e1bc66a25457d80fd5207a1e2440db8c49b",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-77",
+   "in_fragment": true,
+   "n_premises": 14,
+   "problem_sha256": "94b5ce4a1dbf5dfa63865b502e8eb2dc2a93e0d76b2d76a630280eb3b1bac71b",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 4,
+    "facts": 7,
+    "ground_rule_instances": 22,
+    "problem_digest": "574ce3e6f9f44d6193aaad08899a54e9ff1351ab363bd75b34fa8ec3b62e4ac6",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-788",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "c88551100b700ebdc62f69bcd70bde16cc77b57782ae8a4d5a8b71decbfe607a",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 4,
+    "facts": 10,
+    "ground_rule_instances": 24,
+    "problem_digest": "2eea6b544dfa927eade0bc4f1f79a73a74d320b5680aef607ecff4de1d6765b8",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-79",
+   "in_fragment": true,
+   "n_premises": 21,
+   "problem_sha256": "d3e6e87df1cd42348dd8f075f2b6761a8cd5bd6012231ea724cf3ea310c7347a",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 4,
+    "facts": 14,
+    "ground_rule_instances": 25,
+    "problem_digest": "94129fb0c8eed93c9afbc72b48193541f5adc0727d7264c0a25c8e78973a4e49",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-800",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "6449b421b4a4fde292a0ab6b5ee5b76e67babf0b94cea9d205eae6235e944bac",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 4,
+    "facts": 12,
+    "ground_rule_instances": 22,
+    "problem_digest": "ce1630aecb1307327a5c88b2e24f8b8464c3d6c939ff549b1f5652898525cfb7",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-805",
+   "in_fragment": true,
+   "n_premises": 23,
+   "problem_sha256": "b8b2e6f509a4f3eefd6da34dd18d14142338f18b9ae2225959ae00dc215d1754",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 4,
+    "facts": 16,
+    "ground_rule_instances": 28,
+    "problem_digest": "779a36b5897a7f6d9b558bea7a0b27b377807f3472baa1ec5059249a3aa61e94",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-809",
+   "in_fragment": true,
+   "n_premises": 20,
+   "problem_sha256": "11972e75bf088e13e61faa1f601a610e66ec6a970c0fb7d81109dde436f058d4",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 5,
+    "facts": 13,
+    "ground_rule_instances": 35,
+    "problem_digest": "e60a90d087c38d3e36a1a4fc8899d141aad0e24dc851b1ebbad2f93f5f989c55",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-826",
+   "in_fragment": true,
+   "n_premises": 21,
+   "problem_sha256": "115fb71658c95df79fb5fd7fd2121037b95ba95f181d1731a9ef953750034ce9",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 4,
+    "facts": 12,
+    "ground_rule_instances": 36,
+    "problem_digest": "e5bb0c75ce318dadf7c08541ce75e204c828f4f061b224a2734e5ab2c4cc8c53",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 3,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-837",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "257c6e5467b321fed0286236b1cbed8b72bc7dda443e21c416be35a4bf249625",
+   "screen_reasons": [],
+   "stratum": "PW-D3",
+   "structural": {
+    "domain_size": 4,
+    "facts": 10,
+    "ground_rule_instances": 18,
+    "problem_digest": "b09f3f556cf83b5273b2ada5efa328ded82f7ee353eb3025fbdf7943ccc434b8",
+    "rules": 6
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 4,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-860",
+   "in_fragment": true,
+   "n_premises": 24,
+   "problem_sha256": "500f949589ec681ee038a6851b3cde0c1234a6a8c3bda763caa3b4184418c92e",
+   "screen_reasons": [],
+   "stratum": "PW-D4",
+   "structural": {
+    "domain_size": 4,
+    "facts": 16,
+    "ground_rule_instances": 26,
+    "problem_digest": "1137b55cb14fd55c95334bdc2fba9e2898f5b081e219dc1a34e2e6e1fc3b8a9b",
+    "rules": 8
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 1,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-881",
+   "in_fragment": true,
+   "n_premises": 25,
+   "problem_sha256": "fa2f262747ebbd45db2626cb2943f7226cf7a53796a02763fd5d5aaadf6cbb6c",
+   "screen_reasons": [],
+   "stratum": "PW-D1",
+   "structural": {
+    "domain_size": 4,
+    "facts": 16,
+    "ground_rule_instances": 30,
+    "problem_digest": "9748445d425177445562ab5c21e978299ebdabc97513f8948d6f30b26d230168",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-882",
+   "in_fragment": true,
+   "n_premises": 21,
+   "problem_sha256": "83873de48a44866d74a418c636588154f2882a6b29b24318ff4001456dff05cc",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 4,
+    "facts": 14,
+    "ground_rule_instances": 28,
+    "problem_digest": "838f471d3e0467ddcc8f360662e852eadd27cb794f0724e9452fc5ef5db991d1",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-886",
+   "in_fragment": true,
+   "n_premises": 23,
+   "problem_sha256": "196b9d9f027a7ff0a6c802db13a5181a0254851be01c6651c482503b5adb44c0",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 4,
+    "facts": 16,
+    "ground_rule_instances": 28,
+    "problem_digest": "2875d450b1cbf905f187ee42e092edc32865d8d7622f87ea33467f4b44edf729",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-892",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "10c780ca4e12d9f1ac3bb5bf7a3f9e9e544f82787b43949809707abf1cbb6cbb",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 4,
+    "facts": 7,
+    "ground_rule_instances": 33,
+    "problem_digest": "5c47ad40a3ad679ce142529d051dd8fa9c3ba8dd03611b99efcbd4ceb5c04d72",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-902",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "fd73cf41d1f8d94ae1a109ce2efd4d8d276a68ab6c117c7100e6a39368d1cbd3",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 4,
+    "facts": 10,
+    "ground_rule_instances": 33,
+    "problem_digest": "f12c7ed57c379709de287f0b8663c91a3071a9588c7849aa983ec955632bc984",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 5,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-908",
+   "in_fragment": true,
+   "n_premises": 22,
+   "problem_sha256": "20a5b97ae47c2c589bda422c84851548aa48e19cc761b59dcc2b30a25f72c1e0",
+   "screen_reasons": [],
+   "stratum": "PW-D5",
+   "structural": {
+    "domain_size": 5,
+    "facts": 15,
+    "ground_rule_instances": 35,
+    "problem_digest": "0f4d0eead68c44799833419029579771f221deb9992d11fd76384b6e5293993a",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-910",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "a56ab8898959daa98d1e84b4c3ac7723e437cf68d68d0b4ea326151e06db13cc",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 4,
+    "facts": 7,
+    "ground_rule_instances": 33,
+    "problem_digest": "1b84337c528734787ef26f14f8b449bfe2658c1686477f03dda9149a11613e6a",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-924",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "caec2b934a55d4e2dad55b86728831e5c9a8af5823707129b884a5ef83c6e17f",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 6,
+    "facts": 9,
+    "ground_rule_instances": 37,
+    "problem_digest": "c2453dfb8cd0aa5755d13d60bec51d214a6576e483caa9143f951f7a95d4cbef",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-929",
+   "in_fragment": true,
+   "n_premises": 16,
+   "problem_sha256": "1b2713404383359fb5a015d90a037fd984f1a37abf33bfbf320f6576b17bc38d",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 4,
+    "facts": 7,
+    "ground_rule_instances": 33,
+    "problem_digest": "1c9f0e349f11e4a4898a36af42d65531e81add087c81466fb1a1568fbc14008c",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-954",
+   "in_fragment": true,
+   "n_premises": 14,
+   "problem_sha256": "19d85a5bda6f21b68fb797769e2f1bea3ef63d81503c446ba93645e5bbb921b0",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 4,
+    "facts": 7,
+    "ground_rule_instances": 25,
+    "problem_digest": "1045d6954d424f60937fa916f4ddb76bcc6cf6fc19557b7330acf0870b6893f2",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 0,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-955",
+   "in_fragment": true,
+   "n_premises": 25,
+   "problem_sha256": "460d4b7d4e3ab97fbb7bcf60634da78bc1e7a89aefcfab3c39d371e96991dc2a",
+   "screen_reasons": [],
+   "stratum": "PW-D0",
+   "structural": {
+    "domain_size": 4,
+    "facts": 16,
+    "ground_rule_instances": 30,
+    "problem_digest": "601c6e62a73b9ca64ca48c87839952c0ce1a8b100982748536f3f0027d1371fa",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-980",
+   "in_fragment": true,
+   "n_premises": 20,
+   "problem_sha256": "9932a69639e02f09305da91cd772d47513b01ccfd4bd83cd5eaa117dab9cbe75",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 6,
+    "facts": 13,
+    "ground_rule_instances": 42,
+    "problem_digest": "219ac52cf3a3f343beba0f5447ff003173174df79efb4f4bb6b63e991e116da6",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-987",
+   "in_fragment": true,
+   "n_premises": 19,
+   "problem_sha256": "416340f82eb851ceb3b397f5890892b20e58e95686ce771d124a8ec7984543aa",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 4,
+    "facts": 10,
+    "ground_rule_instances": 33,
+    "problem_digest": "b37a91cf27b765d45fc0b51b6286332bfa2f920956fb9a8872dabcbae13536b5",
+    "rules": 9
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": 2,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-989",
+   "in_fragment": true,
+   "n_premises": 24,
+   "problem_sha256": "ed233bd4289ed3fd436582ede7ac1d4183464c0dd7483d0b3220fe69fdf748d2",
+   "screen_reasons": [],
+   "stratum": "PW-D2",
+   "structural": {
+    "domain_size": 5,
+    "facts": 17,
+    "ground_rule_instances": 31,
+    "problem_digest": "619ec217fada08fd4163b418b70d9c74b826b095aad4e379e1479097cd4951b5",
+    "rules": 7
+   },
+   "suite": "proofwriter"
+  },
+  {
+   "depth": null,
+   "family": "FOLIO",
+   "id": "folio-line-177",
+   "in_fragment": true,
+   "n_premises": 3,
+   "problem_sha256": "943b897a7eded52dbc0957ba9ef0a694da168ad0707912e021823376d8103237",
+   "screen_reasons": [],
+   "stratum": "FOLIO",
+   "structural": {
+    "domain_size": 4,
+    "facts": 3,
+    "ground_rule_instances": 0,
+    "problem_digest": "c6e0873b11d8be2b7d856332846c303b8714ad4e07a416f2aff23a8830e4d9ac",
+    "rules": 0
+   },
+   "suite": "folio"
+  },
+  {
+   "depth": null,
+   "family": "FOLIO",
+   "id": "folio-line-178",
+   "in_fragment": true,
+   "n_premises": 3,
+   "problem_sha256": "7e17d651d5c3a29a1d5d1ffa7e7bd0f0ea60e92b203246cbf94c94ba97f10598",
+   "screen_reasons": [],
+   "stratum": "FOLIO",
+   "structural": {
+    "domain_size": 3,
+    "facts": 3,
+    "ground_rule_instances": 0,
+    "problem_digest": "60fec9b0aa9012a87c165cf4f55f9c51138718af99d3888d2759203081a1d0dd",
+    "rules": 0
+   },
+   "suite": "folio"
+  },
+  {
+   "depth": null,
+   "family": "FOLIO",
+   "id": "folio-line-37",
+   "in_fragment": true,
+   "n_premises": 7,
+   "problem_sha256": "5747d34d3d5d9dee91bf1677a301b1c24bda76b20db92c88a318122281a5ec0c",
+   "screen_reasons": [],
+   "stratum": "FOLIO",
+   "structural": {
+    "domain_size": 3,
+    "facts": 5,
+    "ground_rule_instances": 18,
+    "problem_digest": "9488d58815913c338709408897a1dca16e0378d4f05c9b7b5d4bb16253551faa",
+    "rules": 2
+   },
+   "suite": "folio"
+  },
+  {
+   "depth": null,
+   "family": "FOLIO",
+   "id": "folio-line-39",
+   "in_fragment": true,
+   "n_premises": 7,
+   "problem_sha256": "36d5803e6b703b4c399e98b697ce4948b0395f246a9d4a089a37ca7ff10420bb",
+   "screen_reasons": [],
+   "stratum": "FOLIO",
+   "structural": {
+    "domain_size": 3,
+    "facts": 5,
+    "ground_rule_instances": 18,
+    "problem_digest": "376ad047835c1e763defea07a1f9e479373a8626ffb1291c13afae5bc0d27b9e",
+    "rules": 2
+   },
+   "suite": "folio"
+  },
+  {
+   "depth": null,
+   "family": "FOLIO",
+   "id": "folio-line-50",
+   "in_fragment": true,
+   "n_premises": 5,
+   "problem_sha256": "3ca7082c65971530c085cb5a5cf4e4ffcbc5c2279db930c6b33ace31528817e1",
+   "screen_reasons": [],
+   "stratum": "FOLIO",
+   "structural": {
+    "domain_size": 1,
+    "facts": 0,
+    "ground_rule_instances": 5,
+    "problem_digest": "3ab51a45f84eb2adcd7a3e7cf129cd58747d5a1450d7a77dbd8d4e43b09af471",
+    "rules": 5
+   },
+   "suite": "folio"
+  },
+  {
+   "depth": null,
+   "family": "FOLIO",
+   "id": "folio-line-51",
+   "in_fragment": true,
+   "n_premises": 5,
+   "problem_sha256": "5a91a5c3f10937e98cd242b1e7008ca128ee6b8791cdea0cfd922ad090148d81",
+   "screen_reasons": [],
+   "stratum": "FOLIO",
+   "structural": {
+    "domain_size": 1,
+    "facts": 0,
+    "ground_rule_instances": 5,
+    "problem_digest": "b6d2d61678886d73223278305c8b541ec181c46efc9e219d9fb2ee5abff36efb",
+    "rules": 5
+   },
+   "suite": "folio"
+  },
+  {
+   "depth": null,
+   "family": "FOLIO",
+   "id": "folio-line-52",
+   "in_fragment": true,
+   "n_premises": 5,
+   "problem_sha256": "376541a195cef33cac6dd58d2b185d05467cfc84100defc3b4cd595d5a58f256",
+   "screen_reasons": [],
+   "stratum": "FOLIO",
+   "structural": {
+    "domain_size": 1,
+    "facts": 0,
+    "ground_rule_instances": 5,
+    "problem_digest": "95374bbb8079fb9b3dbdcf43234158eb712f85b4662bce75d91fcb54c7edd23a",
+    "rules": 5
+   },
+   "suite": "folio"
+  },
+  {
+   "depth": null,
+   "family": "FOLIO",
+   "id": "folio-line-56",
+   "in_fragment": true,
+   "n_premises": 4,
+   "problem_sha256": "d7c05bee58c927eb0de730f99657fb31fd523b198b7f73e54dc42b9991ac3ba2",
+   "screen_reasons": [],
+   "stratum": "FOLIO",
+   "structural": {
+    "domain_size": 2,
+    "facts": 2,
+    "ground_rule_instances": 6,
+    "problem_digest": "01f2d4e199c59341be5da1658e6f81745accb6b90545a2694ae6e6600678abac",
+    "rules": 2
+   },
+   "suite": "folio"
+  },
+  {
+   "depth": null,
+   "family": "FOLIO",
+   "id": "folio-line-57",
+   "in_fragment": true,
+   "n_premises": 4,
+   "problem_sha256": "bb266a49a4e73db969edb35d2f0370cc9424864d986d966a0bbb1b3479c52a14",
+   "screen_reasons": [],
+   "stratum": "FOLIO",
+   "structural": {
+    "domain_size": 2,
+    "facts": 2,
+    "ground_rule_instances": 6,
+    "problem_digest": "1bd950347dc20c8c24ea48c345871e262545ac65265698b637ce9f195bdcb35e",
+    "rules": 2
+   },
+   "suite": "folio"
+  },
+  {
+   "depth": null,
+   "family": "FOLIO",
+   "id": "folio-line-58",
+   "in_fragment": true,
+   "n_premises": 4,
+   "problem_sha256": "94d80eab9da0f7cbd0210f1e03a12f441a4b95dffbb6c1347a68ee74399b01de",
+   "screen_reasons": [],
+   "stratum": "FOLIO",
+   "structural": {
+    "domain_size": 2,
+    "facts": 2,
+    "ground_rule_instances": 6,
+    "problem_digest": "b55c71676b039acfe831ba4858837c86f7b39bb0aae2b98291a771ddb43022c4",
+    "rules": 2
+   },
+   "suite": "folio"
+  },
+  {
+   "depth": null,
+   "family": "FOLIO",
+   "id": "folio-line-75",
+   "in_fragment": true,
+   "n_premises": 5,
+   "problem_sha256": "3191c367c91ff54ee98aefa2962a63fe2d0a1e8b5a372f8d01865cad20b70479",
+   "screen_reasons": [],
+   "stratum": "FOLIO",
+   "structural": {
+    "domain_size": 5,
+    "facts": 2,
+    "ground_rule_instances": 15,
+    "problem_digest": "51059b4812d57a8a4afcc9b06b856c33bbb316d56ebf90d4dc306dc0c3a75b9b",
+    "rules": 3
+   },
+   "suite": "folio"
+  },
+  {
+   "depth": null,
+   "family": "FOLIO",
+   "id": "folio-line-76",
+   "in_fragment": true,
+   "n_premises": 5,
+   "problem_sha256": "daf18bd347139d3c29f645b57da74e9500dbe9c2e1a482ed8f3c4b61d4c787e7",
+   "screen_reasons": [],
+   "stratum": "FOLIO",
+   "structural": {
+    "domain_size": 5,
+    "facts": 2,
+    "ground_rule_instances": 15,
+    "problem_digest": "7d8b92fb78d282c8b936f5c500b8ec086e5ef9ab7ea55547df462cddd3d40b3f",
+    "rules": 3
+   },
+   "suite": "folio"
+  },
+  {
+   "depth": null,
+   "family": "FOLIO",
+   "id": "folio-line-97",
+   "in_fragment": true,
+   "n_premises": 6,
+   "problem_sha256": "1b146f757b1e0057128d6e7aa2832789abdf3e21f4628b05f1b8f19ef2e6fcee",
+   "screen_reasons": [],
+   "stratum": "FOLIO",
+   "structural": {
+    "domain_size": 1,
+    "facts": 0,
+    "ground_rule_instances": 6,
+    "problem_digest": "6602b1b21ce0b53a59b3b3b28f6a21bfdfbb8a4dc26bd4de4a73430be7872b5e",
+    "rules": 6
+   },
+   "suite": "folio"
+  }
+ ]
+}

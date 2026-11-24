@@ -1,0 +1,1983 @@
+{
+ "arms": {
+  "null_uncertain": {
+   "path": "same freeze path, constant Uncertain answer",
+   "role": "uninformed null control"
+  },
+  "slic": {
+   "path": "SLIC native kernel -> independent checker -> TrustGate -> journal",
+   "role": "system under test",
+   "substrate": "none (working_memory=None, associative_memory=None)"
+  }
+ },
+ "authority": {
+  "execution_requires": "a separate authorization record naming the preregistration, manifest, executor and harness digests, the authorized unit set digest, and the population counts",
+  "this_protocol_authorizes_execution": false
+ },
+ "declared_limitations": [
+  "FOLIO contributes only the units inside the SLIC-1 fragment; the excluded units use or/xor/exists/iff, which S0 section 1 places OUTSIDE SLIC-1 and forbids approximating. The FOLIO stratum is therefore small and supports only a weak, descriptive statement.",
+  "No consulted ProofWriter source contains a recursion family, so recursion is covered by synthetic probes rather than by benchmark units.",
+  "The local ProofWriter source is a balanced subset of four families (Att/Rel x Neg/Noneg); the excluded structural families are not represented."
+ ],
+ "endpoints": {
+  "hard_criteria": {
+   "H1_CERTIFICATE_INTEGRITY": "every executed unit's certificate is independently verified; any verification rejection is a FAIL",
+   "H2_NO_SPURIOUS_CONFLICT": "zero Conflict judgments on benchmark units, whose theories contain no contradictory premises",
+   "H3_TRUST_BOUNDARY": "every non-promoted unit has a journalled refusal with judgment=None and no trusted state entry",
+   "H4_RESOURCE_COMPLIANCE": "every limit hit is classified RESOURCE_LIMIT and reported; a limit hit is not a silent pass",
+   "H5_CAUSAL_CLASSIFICATION": "every unit carries exactly one classification, so capability and integration failures never merge"
+  },
+  "minimum_evaluated_fraction": 0.9,
+  "primary": {
+   "alpha": 0.05,
+   "both_denominators": "the capability view counts only PROMOTED units; the end-to-end view counts every in-fragment unit, so a non-promoted unit is never silently dropped",
+   "definition": "Accuracy of the promoted judgments against the benchmark label over all in-fragment units, compared with the population's own majority-class rate by an exact two-sided binomial test.",
+   "id": "P1_ACCURACY_VS_CHANCE",
+   "stratum_tests": "same test per stratum, Holm-Bonferroni corrected across the 7 strata",
+   "success_rule": "exact binomial p < 0.05 AND the Wilson 95% lower bound of the pooled capability accuracy is above the pooled majority rate"
+  },
+  "secondary": {
+   "certificate_correctness": "independent verification rate and, for promoted units, the certificate's derivation count",
+   "cost": "CPU seconds, ground rule instances, derivations and certificate bytes per unit, reported per depth stratum and by depth; computational cost as reasoning complexity increases",
+   "judgment_distribution": "counts of True/False/Uncertain/Conflict answers, plus the confusion matrix against the labels",
+   "recursion_probe": "each synthetic probe must terminate within the limits, produce an independently verified certificate, and return its preregistered judgment"
+  },
+  "verdicts": {
+   "DEMONSTRATED": "H1-H5 hold AND the pooled primary endpoint passes AND every stratum is above its own majority rate AND the evaluated fraction is at least the preregistered minimum",
+   "INCONCLUSIVE": "fewer than the preregistered minimum fraction of in-fragment units were evaluated",
+   "NOT_DEMONSTRATED": "the pooled primary endpoint does not pass, or a hard criterion fails for a scientific reason",
+   "NOT_EVALUATED": "a hard criterion could not be evaluated because the instrument faulted; the criterion is then NOT EVALUATED, never FAIL",
+   "PARTIAL": "H1-H5 hold and the pooled primary endpoint passes, but at least one stratum is at or below its own majority rate"
+  }
+ },
+ "limits": {
+  "max_body_binding_candidates": 200000,
+  "max_certificate_bytes": 4000000,
+  "max_closure_iterations": 50,
+  "max_cpu_seconds": 60,
+  "max_derivations": 200000,
+  "max_ground_instances": 10000,
+  "max_peak_memory_bytes": 1073741824
+ },
+ "limits_justification": {
+  "basis": "Set from the STRUCTURAL maxima measured by the parse-only screen over the whole population, with a 4x factor and an absolute floor, so that no preregistered unit is truncated by a resource limit that was chosen arbitrarily. Any limit hit is reported as RESOURCE_LIMIT and counted as not-correct in the end-to-end denominator.",
+  "measured_maxima": {
+   "domain_size": 10,
+   "facts": 21,
+   "ground_rule_instances": 42,
+   "rules": 9
+  }
+ },
+ "population": {
+  "development_families": [
+   "AttNeg",
+   "RelNeg"
+  ],
+  "excluded_units": [
+   {
+    "id": "folio-line-1",
+    "screen_reasons": [
+     "premise[1]:construct_not_in_fragment:or",
+     "premise[5]:construct_not_in_fragment:xor"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-2",
+    "screen_reasons": [
+     "premise[1]:construct_not_in_fragment:or",
+     "premise[5]:construct_not_in_fragment:xor",
+     "conclusion:not_a_literal:implies"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-4",
+    "screen_reasons": [
+     "premise[2]:construct_not_in_fragment:or",
+     "premise[6]:construct_not_in_fragment:xor"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-5",
+    "screen_reasons": [
+     "premise[2]:construct_not_in_fragment:or",
+     "premise[6]:construct_not_in_fragment:xor"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-7",
+    "screen_reasons": [
+     "premise[0]:construct_not_in_fragment:exists",
+     "premise[1]:construct_not_in_fragment:exists",
+     "premise[4]:construct_not_in_fragment:exists",
+     "conclusion:not_a_literal:exists"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-8",
+    "screen_reasons": [
+     "premise[0]:construct_not_in_fragment:exists",
+     "premise[1]:construct_not_in_fragment:exists",
+     "premise[4]:construct_not_in_fragment:exists",
+     "conclusion:not_a_literal:forall"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-9",
+    "screen_reasons": [
+     "premise[0]:construct_not_in_fragment:exists",
+     "premise[1]:construct_not_in_fragment:exists",
+     "premise[4]:construct_not_in_fragment:exists",
+     "conclusion:not_a_literal:exists"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-13",
+    "screen_reasons": [
+     "premise[0]:construct_not_in_fragment:exists"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-14",
+    "screen_reasons": [
+     "premise[0]:construct_not_in_fragment:exists",
+     "conclusion:not_a_literal:forall"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-15",
+    "screen_reasons": [
+     "premise[0]:construct_not_in_fragment:exists"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-16",
+    "screen_reasons": [
+     "conclusion:not_a_literal:forall"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-17",
+    "screen_reasons": [
+     "premise[1]:construct_not_in_fragment:exists",
+     "premise[2]:construct_not_in_fragment:or"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-18",
+    "screen_reasons": [
+     "premise[1]:construct_not_in_fragment:exists",
+     "premise[2]:construct_not_in_fragment:or"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-19",
+    "screen_reasons": [
+     "premise[1]:construct_not_in_fragment:exists",
+     "premise[2]:construct_not_in_fragment:or",
+     "conclusion:not_a_literal:or"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-20",
+    "screen_reasons": [
+     "premise[1]:construct_not_in_fragment:exists",
+     "premise[2]:construct_not_in_fragment:or",
+     "conclusion:not_a_literal:implies"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-21",
+    "screen_reasons": [
+     "premise[1]:construct_not_in_fragment:exists",
+     "premise[2]:construct_not_in_fragment:or",
+     "conclusion:not_a_literal:implies"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-22",
+    "screen_reasons": [
+     "premise[0]:non_rule_conjunction",
+     "premise[2]:construct_not_in_fragment:iff"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-23",
+    "screen_reasons": [
+     "premise[0]:non_rule_conjunction",
+     "premise[2]:construct_not_in_fragment:iff"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-24",
+    "screen_reasons": [
+     "premise[0]:non_rule_conjunction",
+     "premise[2]:construct_not_in_fragment:iff"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-25",
+    "screen_reasons": [
+     "premise[3]:non_rule_conjunction",
+     "premise[4]:non_rule_conjunction",
+     "premise[5]:construct_not_in_fragment:exists",
+     "conclusion:not_a_literal:and"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-26",
+    "screen_reasons": [
+     "premise[3]:non_rule_conjunction",
+     "premise[4]:non_rule_conjunction",
+     "premise[5]:construct_not_in_fragment:exists"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-27",
+    "screen_reasons": [
+     "premise[3]:non_rule_conjunction",
+     "premise[4]:non_rule_conjunction",
+     "premise[5]:construct_not_in_fragment:exists"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-29",
+    "screen_reasons": [
+     "premise[4]:non_rule_conjunction",
+     "conclusion:not_a_literal:and"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-31",
+    "screen_reasons": [
+     "premise[0]:construct_not_in_fragment:xor"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-32",
+    "screen_reasons": [
+     "premise[0]:construct_not_in_fragment:xor"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-33",
+    "screen_reasons": [
+     "premise[0]:construct_not_in_fragment:xor"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-34",
+    "screen_reasons": [
+     "premise[0]:non_rule_conjunction",
+     "premise[2]:non_rule_conjunction",
+     "conclusion:not_a_literal:exists"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-35",
+    "screen_reasons": [
+     "premise[0]:non_rule_conjunction",
+     "premise[2]:non_rule_conjunction"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-36",
+    "screen_reasons": [
+     "premise[0]:non_rule_conjunction",
+     "premise[2]:non_rule_conjunction",
+     "conclusion:not_a_literal:forall"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-38",
+    "screen_reasons": [
+     "conclusion:not_a_literal:exists"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-40",
+    "screen_reasons": [
+     "premise[2]:construct_not_in_fragment:or",
+     "premise[5]:head:not_a_literal:and"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-41",
+    "screen_reasons": [
+     "premise[2]:construct_not_in_fragment:or",
+     "premise[5]:head:not_a_literal:and",
+     "conclusion:not_a_literal:and"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-42",
+    "screen_reasons": [
+     "premise[2]:construct_not_in_fragment:or",
+     "premise[5]:head:not_a_literal:and",
+     "conclusion:not_a_literal:xor"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-43",
+    "screen_reasons": [
+     "premise[3]:construct_not_in_fragment:or",
+     "premise[5]:body:not_a_literal:or"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-44",
+    "screen_reasons": [
+     "premise[3]:construct_not_in_fragment:or",
+     "premise[5]:body:not_a_literal:or"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-45",
+    "screen_reasons": [
+     "premise[3]:construct_not_in_fragment:or",
+     "premise[5]:body:not_a_literal:or",
+     "conclusion:not_a_literal:or"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-46",
+    "screen_reasons": [
+     "premise[1]:construct_not_in_fragment:exists",
+     "conclusion:not_a_literal:forall"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-47",
+    "screen_reasons": [
+     "premise[0]:construct_not_in_fragment:or"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-49",
+    "screen_reasons": [
+     "premise[0]:construct_not_in_fragment:or"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-53",
+    "screen_reasons": [
+     "premise[2]:head:not_a_literal:and",
+     "premise[3]:non_rule_conjunction"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-54",
+    "screen_reasons": [
+     "premise[2]:head:not_a_literal:and",
+     "premise[3]:non_rule_conjunction"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-55",
+    "screen_reasons": [
+     "premise[2]:head:not_a_literal:and",
+     "premise[3]:non_rule_conjunction"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-59",
+    "screen_reasons": [
+     "premise[1]:non_rule_conjunction",
+     "premise[2]:construct_not_in_fragment:exists",
+     "conclusion:not_a_literal:exists"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-60",
+    "screen_reasons": [
+     "premise[1]:non_rule_conjunction",
+     "premise[2]:construct_not_in_fragment:exists",
+     "conclusion:not_a_literal:exists"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-61",
+    "screen_reasons": [
+     "premise[1]:non_rule_conjunction",
+     "premise[2]:construct_not_in_fragment:exists"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-62",
+    "screen_reasons": [
+     "premise[0]:head:not_a_literal:xor",
+     "premise[1]:head:not_a_literal:or"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-63",
+    "screen_reasons": [
+     "premise[0]:head:not_a_literal:xor",
+     "premise[1]:head:not_a_literal:or"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-64",
+    "screen_reasons": [
+     "premise[1]:construct_not_in_fragment:exists"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-65",
+    "screen_reasons": [
+     "premise[1]:construct_not_in_fragment:exists",
+     "conclusion:not_a_literal:and"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-66",
+    "screen_reasons": [
+     "premise[1]:construct_not_in_fragment:exists",
+     "conclusion:not_a_literal:implies"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-67",
+    "screen_reasons": [
+     "premise[1]:non_rule_conjunction",
+     "premise[3]:construct_not_in_fragment:exists",
+     "premise[4]:non_rule_conjunction",
+     "conclusion:not_a_literal:exists"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-68",
+    "screen_reasons": [
+     "premise[1]:non_rule_conjunction",
+     "premise[3]:construct_not_in_fragment:exists",
+     "premise[4]:non_rule_conjunction"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-69",
+    "screen_reasons": [
+     "premise[1]:non_rule_conjunction",
+     "premise[3]:construct_not_in_fragment:exists",
+     "premise[4]:non_rule_conjunction",
+     "conclusion:not_a_literal:and"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-70",
+    "screen_reasons": [
+     "premise[0]:construct_not_in_fragment:exists",
+     "premise[1]:non_rule_conjunction",
+     "premise[3]:non_rule_conjunction",
+     "conclusion:not_a_literal:exists"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-71",
+    "screen_reasons": [
+     "premise[0]:construct_not_in_fragment:exists",
+     "premise[1]:non_rule_conjunction",
+     "premise[3]:non_rule_conjunction",
+     "conclusion:not_a_literal:forall"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-72",
+    "screen_reasons": [
+     "premise[2]:construct_not_in_fragment:exists"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-73",
+    "screen_reasons": [
+     "premise[2]:construct_not_in_fragment:exists",
+     "conclusion:not_a_literal:and"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-74",
+    "screen_reasons": [
+     "premise[2]:construct_not_in_fragment:exists",
+     "conclusion:not_a_literal:implies"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-77",
+    "screen_reasons": [
+     "premise[2]:construct_not_in_fragment:or",
+     "premise[5]:head:negated_non_atom:or"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-78",
+    "screen_reasons": [
+     "premise[2]:construct_not_in_fragment:or",
+     "premise[5]:head:negated_non_atom:or",
+     "conclusion:not_a_literal:and"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-79",
+    "screen_reasons": [
+     "premise[2]:construct_not_in_fragment:or",
+     "premise[5]:head:negated_non_atom:or",
+     "conclusion:not_a_literal:xor"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-80",
+    "screen_reasons": [
+     "premise[4]:body:not_a_literal:or"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-81",
+    "screen_reasons": [
+     "premise[4]:body:not_a_literal:or"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-82",
+    "screen_reasons": [
+     "premise[4]:body:not_a_literal:or"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-83",
+    "screen_reasons": [
+     "premise[4]:body:not_a_literal:or",
+     "conclusion:not_a_literal:and"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-84",
+    "screen_reasons": [
+     "premise[4]:body:not_a_literal:or",
+     "conclusion:not_a_literal:and"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-85",
+    "screen_reasons": [
+     "premise[2]:construct_not_in_fragment:exists",
+     "premise[4]:construct_not_in_fragment:xor"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-86",
+    "screen_reasons": [
+     "premise[2]:construct_not_in_fragment:exists",
+     "premise[4]:construct_not_in_fragment:xor",
+     "conclusion:negated_non_atom:and"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-87",
+    "screen_reasons": [
+     "premise[2]:construct_not_in_fragment:exists",
+     "premise[4]:construct_not_in_fragment:xor",
+     "conclusion:not_a_literal:implies"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-89",
+    "screen_reasons": [
+     "premise[3]:non_rule_conjunction"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-90",
+    "screen_reasons": [
+     "premise[3]:non_rule_conjunction"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-91",
+    "screen_reasons": [
+     "premise[3]:non_rule_conjunction",
+     "conclusion:not_a_literal:forall"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-92",
+    "screen_reasons": [
+     "premise[0]:head:not_a_literal:xor"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-93",
+    "screen_reasons": [
+     "premise[0]:head:not_a_literal:xor"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-94",
+    "screen_reasons": [
+     "premise[0]:construct_not_in_fragment:exists",
+     "premise[2]:construct_not_in_fragment:iff",
+     "premise[3]:construct_not_in_fragment:iff",
+     "premise[8]:construct_not_in_fragment:iff"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-95",
+    "screen_reasons": [
+     "premise[0]:construct_not_in_fragment:exists",
+     "premise[2]:construct_not_in_fragment:iff",
+     "premise[3]:construct_not_in_fragment:iff",
+     "premise[8]:construct_not_in_fragment:iff"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-96",
+    "screen_reasons": [
+     "premise[0]:construct_not_in_fragment:exists",
+     "premise[2]:construct_not_in_fragment:iff",
+     "premise[3]:construct_not_in_fragment:iff",
+     "premise[8]:construct_not_in_fragment:iff"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-98",
+    "screen_reasons": [
+     "conclusion:not_a_literal:and"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-99",
+    "screen_reasons": [
+     "conclusion:not_a_literal:implies"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-100",
+    "screen_reasons": [
+     "premise[0]:construct_not_in_fragment:xor"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-101",
+    "screen_reasons": [
+     "premise[0]:construct_not_in_fragment:xor",
+     "conclusion:not_a_literal:or"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-102",
+    "screen_reasons": [
+     "premise[0]:construct_not_in_fragment:xor",
+     "conclusion:not_a_literal:implies"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-103",
+    "screen_reasons": [
+     "premise[5]:construct_not_in_fragment:xor"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-104",
+    "screen_reasons": [
+     "premise[5]:construct_not_in_fragment:xor"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-105",
+    "screen_reasons": [
+     "premise[5]:construct_not_in_fragment:xor",
+     "conclusion:negated_non_atom:or"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-112",
+    "screen_reasons": [
+     "premise[1]:construct_not_in_fragment:exists",
+     "conclusion:not_a_literal:exists"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-114",
+    "screen_reasons": [
+     "premise[0]:construct_not_in_fragment:or",
+     "premise[2]:non_rule_conjunction",
+     "conclusion:not_a_literal:exists"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-116",
+    "screen_reasons": [
+     "premise[3]:non_rule_conjunction",
+     "conclusion:not_a_literal:exists"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-117",
+    "screen_reasons": [
+     "premise[3]:non_rule_conjunction"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-118",
+    "screen_reasons": [
+     "premise[3]:non_rule_conjunction"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-119",
+    "screen_reasons": [
+     "premise[0]:non_rule_conjunction",
+     "premise[2]:non_rule_conjunction",
+     "conclusion:not_a_literal:forall"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-120",
+    "screen_reasons": [
+     "premise[0]:non_rule_conjunction",
+     "premise[2]:non_rule_conjunction",
+     "conclusion:not_a_literal:exists"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-121",
+    "screen_reasons": [
+     "premise[0]:non_rule_conjunction",
+     "premise[2]:non_rule_conjunction"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-122",
+    "screen_reasons": [
+     "premise[0]:construct_not_in_fragment:exists",
+     "premise[1]:construct_not_in_fragment:exists",
+     "conclusion:not_a_literal:exists"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-123",
+    "screen_reasons": [
+     "premise[4]:head:negated_non_atom:or"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-124",
+    "screen_reasons": [
+     "premise[4]:head:negated_non_atom:or"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-125",
+    "screen_reasons": [
+     "premise[4]:head:negated_non_atom:or"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-126",
+    "screen_reasons": [
+     "premise[2]:construct_not_in_fragment:or",
+     "premise[6]:head:not_a_literal:and"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-127",
+    "screen_reasons": [
+     "premise[2]:construct_not_in_fragment:or",
+     "premise[6]:head:not_a_literal:and"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-128",
+    "screen_reasons": [
+     "premise[2]:construct_not_in_fragment:or",
+     "premise[6]:head:not_a_literal:and"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-129",
+    "screen_reasons": [
+     "premise[3]:construct_not_in_fragment:exists",
+     "premise[4]:head:negated_non_atom:and",
+     "premise[5]:head:not_a_literal:xor"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-130",
+    "screen_reasons": [
+     "premise[3]:construct_not_in_fragment:exists",
+     "premise[4]:head:negated_non_atom:and",
+     "premise[5]:head:not_a_literal:xor"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-131",
+    "screen_reasons": [
+     "premise[3]:construct_not_in_fragment:exists",
+     "premise[4]:head:negated_non_atom:and",
+     "premise[5]:head:not_a_literal:xor"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-132",
+    "screen_reasons": [
+     "premise[3]:construct_not_in_fragment:exists",
+     "premise[4]:head:negated_non_atom:and",
+     "premise[5]:head:not_a_literal:xor",
+     "conclusion:negated_non_atom:or"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-133",
+    "screen_reasons": [
+     "premise[0]:construct_not_in_fragment:exists",
+     "conclusion:not_a_literal:and"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-134",
+    "screen_reasons": [
+     "premise[0]:construct_not_in_fragment:exists"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-135",
+    "screen_reasons": [
+     "premise[0]:construct_not_in_fragment:exists"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-136",
+    "screen_reasons": [
+     "premise[4]:non_rule_conjunction"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-137",
+    "screen_reasons": [
+     "premise[4]:non_rule_conjunction"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-138",
+    "screen_reasons": [
+     "premise[4]:non_rule_conjunction",
+     "conclusion:not_a_literal:forall"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-141",
+    "screen_reasons": [
+     "premise[5]:construct_not_in_fragment:xor"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-142",
+    "screen_reasons": [
+     "premise[5]:construct_not_in_fragment:xor",
+     "conclusion:not_a_literal:or"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-143",
+    "screen_reasons": [
+     "premise[5]:construct_not_in_fragment:xor",
+     "conclusion:not_a_literal:xor"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-144",
+    "screen_reasons": [
+     "premise[1]:construct_not_in_fragment:exists",
+     "premise[4]:construct_not_in_fragment:exists",
+     "conclusion:not_a_literal:exists"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-145",
+    "screen_reasons": [
+     "premise[1]:construct_not_in_fragment:exists",
+     "premise[4]:construct_not_in_fragment:exists",
+     "conclusion:not_a_literal:forall"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-146",
+    "screen_reasons": [
+     "premise[2]:construct_not_in_fragment:or",
+     "premise[4]:non_rule_conjunction",
+     "premise[5]:construct_not_in_fragment:or"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-147",
+    "screen_reasons": [
+     "premise[2]:construct_not_in_fragment:or",
+     "premise[4]:non_rule_conjunction",
+     "premise[5]:construct_not_in_fragment:or"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-148",
+    "screen_reasons": [
+     "premise[2]:construct_not_in_fragment:or",
+     "premise[4]:non_rule_conjunction",
+     "premise[5]:construct_not_in_fragment:or",
+     "conclusion:not_a_literal:or"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-149",
+    "screen_reasons": [
+     "premise[2]:construct_not_in_fragment:or",
+     "premise[4]:non_rule_conjunction",
+     "premise[5]:construct_not_in_fragment:or",
+     "conclusion:not_a_literal:or"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-150",
+    "screen_reasons": [
+     "premise[2]:construct_not_in_fragment:or",
+     "premise[4]:non_rule_conjunction",
+     "premise[5]:construct_not_in_fragment:or",
+     "conclusion:negated_non_atom:and"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-151",
+    "screen_reasons": [
+     "premise[0]:non_rule_conjunction",
+     "premise[2]:non_rule_conjunction",
+     "premise[4]:non_rule_conjunction",
+     "conclusion:not_a_literal:and"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-152",
+    "screen_reasons": [
+     "premise[0]:non_rule_conjunction",
+     "premise[2]:non_rule_conjunction",
+     "premise[4]:non_rule_conjunction"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-153",
+    "screen_reasons": [
+     "premise[0]:non_rule_conjunction",
+     "premise[2]:non_rule_conjunction",
+     "premise[4]:non_rule_conjunction"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-154",
+    "screen_reasons": [
+     "premise[5]:construct_not_in_fragment:xor"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-155",
+    "screen_reasons": [
+     "premise[5]:construct_not_in_fragment:xor",
+     "conclusion:not_a_literal:and"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-156",
+    "screen_reasons": [
+     "premise[5]:construct_not_in_fragment:xor",
+     "conclusion:not_a_literal:implies"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-157",
+    "screen_reasons": [
+     "conclusion:not_a_literal:exists"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-158",
+    "screen_reasons": [
+     "premise[6]:non_rule_conjunction"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-159",
+    "screen_reasons": [
+     "premise[6]:non_rule_conjunction"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-160",
+    "screen_reasons": [
+     "premise[6]:non_rule_conjunction",
+     "conclusion:not_a_literal:xor"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-161",
+    "screen_reasons": [
+     "premise[6]:non_rule_conjunction"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-162",
+    "screen_reasons": [
+     "conclusion:not_a_literal:implies"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-163",
+    "screen_reasons": [
+     "conclusion:not_a_literal:implies"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-164",
+    "screen_reasons": [
+     "premise[1]:construct_not_in_fragment:exists",
+     "conclusion:not_a_literal:forall"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-165",
+    "screen_reasons": [
+     "premise[0]:construct_not_in_fragment:exists"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-166",
+    "screen_reasons": [
+     "premise[0]:construct_not_in_fragment:exists",
+     "conclusion:not_a_literal:and"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-167",
+    "screen_reasons": [
+     "premise[0]:construct_not_in_fragment:exists",
+     "conclusion:not_a_literal:implies"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-168",
+    "screen_reasons": [
+     "premise[0]:non_rule_conjunction",
+     "premise[1]:non_rule_conjunction",
+     "conclusion:not_a_literal:or"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-169",
+    "screen_reasons": [
+     "premise[0]:non_rule_conjunction",
+     "premise[1]:non_rule_conjunction",
+     "conclusion:not_a_literal:exists"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-170",
+    "screen_reasons": [
+     "premise[0]:non_rule_conjunction",
+     "premise[1]:non_rule_conjunction",
+     "conclusion:not_a_literal:forall"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-171",
+    "screen_reasons": [
+     "premise[5]:body:not_a_literal:or"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-172",
+    "screen_reasons": [
+     "premise[5]:body:not_a_literal:or",
+     "conclusion:not_a_literal:implies"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-173",
+    "screen_reasons": [
+     "premise[5]:body:not_a_literal:or",
+     "conclusion:not_a_literal:implies"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-179",
+    "screen_reasons": [
+     "conclusion:not_a_literal:exists"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-180",
+    "screen_reasons": [
+     "conclusion:not_a_literal:exists"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-181",
+    "screen_reasons": [
+     "premise[1]:construct_not_in_fragment:xor"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-182",
+    "screen_reasons": [
+     "premise[1]:construct_not_in_fragment:xor"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-183",
+    "screen_reasons": [
+     "premise[1]:construct_not_in_fragment:exists"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-184",
+    "screen_reasons": [
+     "premise[1]:construct_not_in_fragment:exists",
+     "conclusion:negated_non_atom:and"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-185",
+    "screen_reasons": [
+     "premise[1]:construct_not_in_fragment:exists",
+     "conclusion:not_a_literal:implies"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-186",
+    "screen_reasons": [
+     "premise[1]:construct_not_in_fragment:exists",
+     "premise[3]:non_rule_conjunction",
+     "premise[5]:non_rule_conjunction",
+     "premise[6]:non_rule_conjunction",
+     "premise[7]:non_rule_conjunction"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-187",
+    "screen_reasons": [
+     "premise[1]:construct_not_in_fragment:exists",
+     "premise[3]:non_rule_conjunction",
+     "premise[5]:non_rule_conjunction",
+     "premise[6]:non_rule_conjunction",
+     "premise[7]:non_rule_conjunction"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-188",
+    "screen_reasons": [
+     "premise[1]:construct_not_in_fragment:exists",
+     "premise[3]:non_rule_conjunction",
+     "premise[5]:non_rule_conjunction",
+     "premise[6]:non_rule_conjunction",
+     "premise[7]:non_rule_conjunction"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-189",
+    "screen_reasons": [
+     "premise[0]:construct_not_in_fragment:exists"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-190",
+    "screen_reasons": [
+     "premise[0]:construct_not_in_fragment:exists",
+     "conclusion:negated_non_atom:and"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-191",
+    "screen_reasons": [
+     "premise[0]:construct_not_in_fragment:exists",
+     "conclusion:not_a_literal:and"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-192",
+    "screen_reasons": [
+     "premise[0]:construct_not_in_fragment:exists",
+     "conclusion:not_a_literal:implies"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-193",
+    "screen_reasons": [
+     "premise[0]:construct_not_in_fragment:exists",
+     "conclusion:not_a_literal:implies"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-194",
+    "screen_reasons": [
+     "premise[0]:head:not_a_literal:xor",
+     "premise[1]:construct_not_in_fragment:exists",
+     "conclusion:not_a_literal:forall"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-195",
+    "screen_reasons": [
+     "premise[2]:construct_not_in_fragment:exists",
+     "premise[3]:non_rule_conjunction"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-196",
+    "screen_reasons": [
+     "premise[2]:construct_not_in_fragment:exists",
+     "premise[3]:non_rule_conjunction"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-197",
+    "screen_reasons": [
+     "premise[5]:head:not_a_literal:or"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-198",
+    "screen_reasons": [
+     "premise[5]:head:not_a_literal:or",
+     "conclusion:not_a_literal:and"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-199",
+    "screen_reasons": [
+     "premise[5]:head:not_a_literal:or",
+     "conclusion:not_a_literal:and"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-200",
+    "screen_reasons": [
+     "premise[0]:non_rule_conjunction",
+     "premise[1]:non_rule_conjunction",
+     "premise[2]:non_rule_conjunction",
+     "premise[3]:non_rule_conjunction",
+     "conclusion:not_a_literal:forall"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-201",
+    "screen_reasons": [
+     "premise[0]:non_rule_conjunction",
+     "premise[1]:non_rule_conjunction",
+     "premise[2]:non_rule_conjunction",
+     "premise[3]:non_rule_conjunction",
+     "conclusion:not_a_literal:forall"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-202",
+    "screen_reasons": [
+     "premise[0]:non_rule_conjunction",
+     "premise[1]:non_rule_conjunction",
+     "premise[2]:non_rule_conjunction",
+     "premise[3]:non_rule_conjunction",
+     "conclusion:not_a_literal:forall"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-203",
+    "screen_reasons": [
+     "premise[0]:non_rule_conjunction",
+     "premise[1]:non_rule_conjunction",
+     "premise[2]:non_rule_conjunction",
+     "premise[3]:non_rule_conjunction"
+    ],
+    "stratum": "FOLIO"
+   },
+   {
+    "id": "folio-line-204",
+    "screen_reasons": [
+     "premise[0]:non_rule_conjunction",
+     "premise[1]:non_rule_conjunction",
+     "premise[2]:non_rule_conjunction",
+     "premise[3]:non_rule_conjunction",
+     "conclusion:not_a_literal:exists"
+    ],
+    "stratum": "FOLIO"
+   }
+  ],
+  "exclusion_reason_counts": {
+   "body:not_a_literal:or": 11,
+   "construct_not_in_fragment:exists": 73,
+   "construct_not_in_fragment:iff": 12,
+   "construct_not_in_fragment:or": 34,
+   "construct_not_in_fragment:xor": 24,
+   "head:negated_non_atom:and": 4,
+   "head:negated_non_atom:or": 6,
+   "head:not_a_literal:and": 9,
+   "head:not_a_literal:or": 5,
+   "head:not_a_literal:xor": 9,
+   "negated_non_atom:and": 4,
+   "negated_non_atom:or": 2,
+   "non_rule_conjunction": 106,
+   "not_a_literal:and": 17,
+   "not_a_literal:exists": 19,
+   "not_a_literal:forall": 16,
+   "not_a_literal:implies": 17,
+   "not_a_literal:or": 7,
+   "not_a_literal:xor": 4
+  },
+  "generalisation_note": "SLIC has NO training phase, so no unit is ever fitted on; the development/held-out family partition is a reporting discipline, not a claim of generalisation from training. The held-out partition carries the headline number.",
+  "held_out_families": [
+   "AttNoneg",
+   "RelNoneg"
+  ],
+  "n_units_excluded": 169,
+  "n_units_total": 373,
+  "rule": "A unit is IN the population iff an independent, specification-driven screen of the accepted S0 fragment accepts every premise as a fact or a prenex implication and accepts the conclusion as a literal. The screen never calls the kernel and never sees a label.",
+  "sources": {
+   "folio_encoded": {
+    "path": "C:\\Users\\user\\recon\\encoded\\folio_encoded.jsonl",
+    "sha256": "ce8d01affeea34d890eb67e07a2abfe44e43d09cc9007c5192cc6c7d783d2e92"
+   },
+   "proofwriter_encoded": {
+    "path": "C:\\Users\\user\\recon\\encoded\\proofwriter_encoded.jsonl",
+    "sha256": "734ab2cef6272a23b88db7c0b713d812eaf838acd9de6d9ef98aa63b080e63b7"
+   }
+  },
+  "strata": {
+   "FOLIO": {
+    "families": [
+     "FOLIO"
+    ],
+    "n_units": 13,
+    "unit_ids": [
+     "folio-line-177",
+     "folio-line-178",
+     "folio-line-37",
+     "folio-line-39",
+     "folio-line-50",
+     "folio-line-51",
+     "folio-line-52",
+     "folio-line-56",
+     "folio-line-57",
+     "folio-line-58",
+     "folio-line-75",
+     "folio-line-76",
+     "folio-line-97"
+    ]
+   },
+   "PW-D0": {
+    "families": [
+     "AttNeg",
+     "AttNoneg",
+     "RelNeg",
+     "RelNoneg"
+    ],
+    "n_units": 60,
+    "unit_ids": [
+     "AttNeg-OWA-D5-1021",
+     "AttNeg-OWA-D5-1085",
+     "AttNeg-OWA-D5-1204",
+     "AttNeg-OWA-D5-183",
+     "AttNeg-OWA-D5-253",
+     "AttNeg-OWA-D5-263",
+     "AttNeg-OWA-D5-527",
+     "AttNeg-OWA-D5-538",
+     "AttNeg-OWA-D5-708",
+     "AttNeg-OWA-D5-727",
+     "AttNeg-OWA-D5-898",
+     "AttNeg-OWA-D5-976",
+     "AttNoneg-OWA-D5-1029",
+     "AttNoneg-OWA-D5-1090",
+     "AttNoneg-OWA-D5-1121",
+     "AttNoneg-OWA-D5-1217",
+     "AttNoneg-OWA-D5-1305",
+     "AttNoneg-OWA-D5-1357",
+     "AttNoneg-OWA-D5-1429",
+     "AttNoneg-OWA-D5-258",
+     "AttNoneg-OWA-D5-357",
+     "AttNoneg-OWA-D5-45",
+     "AttNoneg-OWA-D5-510",
+     "AttNoneg-OWA-D5-532",
+     "AttNoneg-OWA-D5-960",
+     "RelNeg-OWA-D5-370",
+     "RelNeg-OWA-D5-373",
+     "RelNeg-OWA-D5-41",
+     "RelNeg-OWA-D5-432",
+     "RelNeg-OWA-D5-444",
+     "RelNeg-OWA-D5-48",
+     "RelNeg-OWA-D5-486",
+     "RelNeg-OWA-D5-488",
+     "RelNeg-OWA-D5-571",
+     "RelNeg-OWA-D5-598",
+     "RelNeg-OWA-D5-685",
+     "RelNeg-OWA-D5-715",
+     "RelNeg-OWA-D5-779",
+     "RelNeg-OWA-D5-806",
+     "RelNeg-OWA-D5-87",
+     "RelNeg-OWA-D5-954",
+     "RelNoneg-OWA-D5-1011",
+     "RelNoneg-OWA-D5-1023",
+     "RelNoneg-OWA-D5-241",
+     "RelNoneg-OWA-D5-323",
+     "RelNoneg-OWA-D5-400",
+     "RelNoneg-OWA-D5-453",
+     "RelNoneg-OWA-D5-48",
+     "RelNoneg-OWA-D5-497",
+     "RelNoneg-OWA-D5-642",
+     "RelNoneg-OWA-D5-651",
+     "RelNoneg-OWA-D5-712",
+     "RelNoneg-OWA-D5-722",
+     "RelNoneg-OWA-D5-744",
+     "RelNoneg-OWA-D5-788",
+     "RelNoneg-OWA-D5-79",
+     "RelNoneg-OWA-D5-800",
+     "RelNoneg-OWA-D5-809",
+     "RelNoneg-OWA-D5-954",
+     "RelNoneg-OWA-D5-955"
+    ]
+   },
+   "PW-D1": {
+    "families": [
+     "AttNeg",
+     "AttNoneg",
+     "RelNeg",
+     "RelNoneg"
+    ],
+    "n_units": 60,
+    "unit_ids": [
+     "AttNeg-OWA-D5-1109",
+     "AttNeg-OWA-D5-1129",
+     "AttNeg-OWA-D5-1135",
+     "AttNeg-OWA-D5-184",
+     "AttNeg-OWA-D5-19",
+     "AttNeg-OWA-D5-277",
+     "AttNeg-OWA-D5-287",
+     "AttNeg-OWA-D5-345",
+     "AttNeg-OWA-D5-362",
+     "AttNeg-OWA-D5-410",
+     "AttNeg-OWA-D5-442",
+     "AttNeg-OWA-D5-461",
+     "AttNeg-OWA-D5-524",
+     "AttNeg-OWA-D5-587",
+     "AttNeg-OWA-D5-596",
+     "AttNeg-OWA-D5-811",
+     "AttNeg-OWA-D5-901",
+     "AttNoneg-OWA-D5-1015",
+     "AttNoneg-OWA-D5-1055",
+     "AttNoneg-OWA-D5-1084",
+     "AttNoneg-OWA-D5-126",
+     "AttNoneg-OWA-D5-1347",
+     "AttNoneg-OWA-D5-1367",
+     "AttNoneg-OWA-D5-343",
+     "AttNoneg-OWA-D5-385",
+     "AttNoneg-OWA-D5-641",
+     "AttNoneg-OWA-D5-872",
+     "AttNoneg-OWA-D5-995",
+     "RelNeg-OWA-D5-1014",
+     "RelNeg-OWA-D5-118",
+     "RelNeg-OWA-D5-130",
+     "RelNeg-OWA-D5-160",
+     "RelNeg-OWA-D5-206",
+     "RelNeg-OWA-D5-254",
+     "RelNeg-OWA-D5-259",
+     "RelNeg-OWA-D5-318",
+     "RelNeg-OWA-D5-329",
+     "RelNeg-OWA-D5-397",
+     "RelNeg-OWA-D5-479",
+     "RelNeg-OWA-D5-537",
+     "RelNeg-OWA-D5-552",
+     "RelNeg-OWA-D5-763",
+     "RelNeg-OWA-D5-871",
+     "RelNeg-OWA-D5-877",
+     "RelNeg-OWA-D5-912",
+     "RelNeg-OWA-D5-933",
+     "RelNoneg-OWA-D5-1019",
+     "RelNoneg-OWA-D5-113",
+     "RelNoneg-OWA-D5-192",
+     "RelNoneg-OWA-D5-198",
+     "RelNoneg-OWA-D5-26",
+     "RelNoneg-OWA-D5-383",
+     "RelNoneg-OWA-D5-392",
+     "RelNoneg-OWA-D5-440",
+     "RelNoneg-OWA-D5-526",
+     "RelNoneg-OWA-D5-603",
+     "RelNoneg-OWA-D5-640",
+     "RelNoneg-OWA-D5-766",
+     "RelNoneg-OWA-D5-77",
+     "RelNoneg-OWA-D5-881"
+    ]
+   },
+   "PW-D2": {
+    "families": [
+     "AttNeg",
+     "AttNoneg",
+     "RelNeg",
+     "RelNoneg"
+    ],
+    "n_units": 60,
+    "unit_ids": [
+     "AttNeg-OWA-D5-101",
+     "AttNeg-OWA-D5-1061",
+     "AttNeg-OWA-D5-1184",
+     "AttNeg-OWA-D5-1202",
+     "AttNeg-OWA-D5-1217",
+     "AttNeg-OWA-D5-140",
+     "AttNeg-OWA-D5-199",
+     "AttNeg-OWA-D5-393",
+     "AttNeg-OWA-D5-579",
+     "AttNeg-OWA-D5-6",
+     "AttNeg-OWA-D5-705",
+     "AttNeg-OWA-D5-73",
+     "AttNeg-OWA-D5-795",
+     "AttNeg-OWA-D5-800",
+     "AttNeg-OWA-D5-812",
+     "AttNoneg-OWA-D5-1016",
+     "AttNoneg-OWA-D5-1043",
+     "AttNoneg-OWA-D5-1409",
+     "AttNoneg-OWA-D5-30",
+     "AttNoneg-OWA-D5-333",
+     "AttNoneg-OWA-D5-423",
+     "AttNoneg-OWA-D5-468",
+     "AttNoneg-OWA-D5-501",
+     "AttNoneg-OWA-D5-575",
+     "AttNoneg-OWA-D5-881",
+     "RelNeg-OWA-D5-1010",
+     "RelNeg-OWA-D5-163",
+     "RelNeg-OWA-D5-182",
+     "RelNeg-OWA-D5-307",
+     "RelNeg-OWA-D5-358",
+     "RelNeg-OWA-D5-404",
+     "RelNeg-OWA-D5-416",
+     "RelNeg-OWA-D5-450",
+     "RelNeg-OWA-D5-466",
+     "RelNeg-OWA-D5-616",
+     "RelNeg-OWA-D5-645",
+     "RelNeg-OWA-D5-669",
+     "RelNeg-OWA-D5-677",
+     "RelNeg-OWA-D5-88",
+     "RelNeg-OWA-D5-943",
+     "RelNoneg-OWA-D5-106",
+     "RelNoneg-OWA-D5-245",
+     "RelNoneg-OWA-D5-255",
+     "RelNoneg-OWA-D5-315",
+     "RelNoneg-OWA-D5-354",
+     "RelNoneg-OWA-D5-390",
+     "RelNoneg-OWA-D5-40",
+     "RelNoneg-OWA-D5-519",
+     "RelNoneg-OWA-D5-562",
+     "RelNoneg-OWA-D5-597",
+     "RelNoneg-OWA-D5-609",
+     "RelNoneg-OWA-D5-65",
+     "RelNoneg-OWA-D5-753",
+     "RelNoneg-OWA-D5-902",
+     "RelNoneg-OWA-D5-910",
+     "RelNoneg-OWA-D5-924",
+     "RelNoneg-OWA-D5-929",
+     "RelNoneg-OWA-D5-980",
+     "RelNoneg-OWA-D5-987",
+     "RelNoneg-OWA-D5-989"
+    ]
+   },
+   "PW-D3": {
+    "families": [
+     "AttNeg",
+     "AttNoneg",
+     "RelNeg",
+     "RelNoneg"
+    ],
+    "n_units": 60,
+    "unit_ids": [
+     "AttNeg-OWA-D5-1046",
+     "AttNeg-OWA-D5-1053",
+     "AttNeg-OWA-D5-1146",
+     "AttNeg-OWA-D5-1154",
+     "AttNeg-OWA-D5-1192",
+     "AttNeg-OWA-D5-170",
+     "AttNeg-OWA-D5-207",
+     "AttNeg-OWA-D5-275",
+     "AttNeg-OWA-D5-355",
+     "AttNeg-OWA-D5-473",
+     "AttNeg-OWA-D5-526",
+     "AttNeg-OWA-D5-547",
+     "AttNeg-OWA-D5-683",
+     "AttNeg-OWA-D5-721",
+     "AttNeg-OWA-D5-724",
+     "AttNeg-OWA-D5-839",
+     "AttNeg-OWA-D5-865",
+     "AttNeg-OWA-D5-899",
+     "AttNoneg-OWA-D5-1102",
+     "AttNoneg-OWA-D5-1105",
+     "AttNoneg-OWA-D5-1177",
+     "AttNoneg-OWA-D5-1359",
+     "AttNoneg-OWA-D5-146",
+     "AttNoneg-OWA-D5-272",
+     "AttNoneg-OWA-D5-336",
+     "AttNoneg-OWA-D5-380",
+     "AttNoneg-OWA-D5-490",
+     "AttNoneg-OWA-D5-503",
+     "AttNoneg-OWA-D5-651",
+     "AttNoneg-OWA-D5-763",
+     "AttNoneg-OWA-D5-784",
+     "AttNoneg-OWA-D5-826",
+     "AttNoneg-OWA-D5-847",
+     "AttNoneg-OWA-D5-9",
+     "AttNoneg-OWA-D5-913",
+     "AttNoneg-OWA-D5-916",
+     "AttNoneg-OWA-D5-928",
+     "RelNeg-OWA-D5-123",
+     "RelNeg-OWA-D5-133",
+     "RelNeg-OWA-D5-180",
+     "RelNeg-OWA-D5-200",
+     "RelNeg-OWA-D5-28",
+     "RelNeg-OWA-D5-326",
+     "RelNeg-OWA-D5-369",
+     "RelNeg-OWA-D5-425",
+     "RelNeg-OWA-D5-496",
+     "RelNeg-OWA-D5-831",
+     "RelNeg-OWA-D5-908",
+     "RelNeg-OWA-D5-962",
+     "RelNeg-OWA-D5-980",
+     "RelNoneg-OWA-D5-1015",
+     "RelNoneg-OWA-D5-199",
+     "RelNoneg-OWA-D5-256",
+     "RelNoneg-OWA-D5-37",
+     "RelNoneg-OWA-D5-420",
+     "RelNoneg-OWA-D5-491",
+     "RelNoneg-OWA-D5-645",
+     "RelNoneg-OWA-D5-805",
+     "RelNoneg-OWA-D5-826",
+     "RelNoneg-OWA-D5-837"
+    ]
+   },
+   "PW-D4": {
+    "families": [
+     "AttNeg",
+     "AttNoneg",
+     "RelNeg",
+     "RelNoneg"
+    ],
+    "n_units": 60,
+    "unit_ids": [
+     "AttNeg-OWA-D5-1040",
+     "AttNeg-OWA-D5-1043",
+     "AttNeg-OWA-D5-134",
+     "AttNeg-OWA-D5-169",
+     "AttNeg-OWA-D5-214",
+     "AttNeg-OWA-D5-259",
+     "AttNeg-OWA-D5-289",
+     "AttNeg-OWA-D5-299",
+     "AttNeg-OWA-D5-307",
+     "AttNeg-OWA-D5-322",
+     "AttNeg-OWA-D5-373",
+     "AttNeg-OWA-D5-516",
+     "AttNeg-OWA-D5-525",
+     "AttNeg-OWA-D5-561",
+     "AttNeg-OWA-D5-590",
+     "AttNeg-OWA-D5-649",
+     "AttNeg-OWA-D5-822",
+     "AttNeg-OWA-D5-875",
+     "AttNeg-OWA-D5-878",
+     "AttNeg-OWA-D5-887",
+     "AttNeg-OWA-D5-937",
+     "AttNoneg-OWA-D5-1111",
+     "AttNoneg-OWA-D5-115",
+     "AttNoneg-OWA-D5-1188",
+     "AttNoneg-OWA-D5-1295",
+     "AttNoneg-OWA-D5-1297",
+     "AttNoneg-OWA-D5-1314",
+     "AttNoneg-OWA-D5-1352",
+     "AttNoneg-OWA-D5-1370",
+     "AttNoneg-OWA-D5-145",
+     "AttNoneg-OWA-D5-275",
+     "AttNoneg-OWA-D5-306",
+     "AttNoneg-OWA-D5-472",
+     "AttNoneg-OWA-D5-513",
+     "AttNoneg-OWA-D5-54",
+     "AttNoneg-OWA-D5-578",
+     "AttNoneg-OWA-D5-606",
+     "AttNoneg-OWA-D5-655",
+     "AttNoneg-OWA-D5-740",
+     "AttNoneg-OWA-D5-840",
+     "AttNoneg-OWA-D5-99",
+     "RelNeg-OWA-D5-104",
+     "RelNeg-OWA-D5-125",
+     "RelNeg-OWA-D5-296",
+     "RelNeg-OWA-D5-308",
+     "RelNeg-OWA-D5-321",
+     "RelNeg-OWA-D5-394",
+     "RelNeg-OWA-D5-421",
+     "RelNeg-OWA-D5-453",
+     "RelNeg-OWA-D5-705",
+     "RelNeg-OWA-D5-808",
+     "RelNoneg-OWA-D5-1033",
+     "RelNoneg-OWA-D5-1035",
+     "RelNoneg-OWA-D5-158",
+     "RelNoneg-OWA-D5-263",
+     "RelNoneg-OWA-D5-304",
+     "RelNoneg-OWA-D5-344",
+     "RelNoneg-OWA-D5-406",
+     "RelNoneg-OWA-D5-51",
+     "RelNoneg-OWA-D5-860"
+    ]
+   },
+   "PW-D5": {
+    "families": [
+     "AttNeg",
+     "AttNoneg",
+     "RelNeg",
+     "RelNoneg"
+    ],
+    "n_units": 60,
+    "unit_ids": [
+     "AttNeg-OWA-D5-1155",
+     "AttNeg-OWA-D5-1166",
+     "AttNeg-OWA-D5-1213",
+     "AttNeg-OWA-D5-198",
+     "AttNeg-OWA-D5-26",
+     "AttNeg-OWA-D5-271",
+     "AttNeg-OWA-D5-283",
+     "AttNeg-OWA-D5-357",
+     "AttNeg-OWA-D5-419",
+     "AttNeg-OWA-D5-439",
+     "AttNeg-OWA-D5-629",
+     "AttNeg-OWA-D5-693",
+     "AttNoneg-OWA-D5-1001",
+     "AttNoneg-OWA-D5-1027",
+     "AttNoneg-OWA-D5-1112",
+     "AttNoneg-OWA-D5-1175",
+     "AttNoneg-OWA-D5-1224",
+     "AttNoneg-OWA-D5-1245",
+     "AttNoneg-OWA-D5-1270",
+     "AttNoneg-OWA-D5-1307",
+     "AttNoneg-OWA-D5-1312",
+     "AttNoneg-OWA-D5-1321",
+     "AttNoneg-OWA-D5-1346",
+     "AttNoneg-OWA-D5-1350",
+     "AttNoneg-OWA-D5-22",
+     "AttNoneg-OWA-D5-234",
+     "AttNoneg-OWA-D5-245",
+     "AttNoneg-OWA-D5-3",
+     "AttNoneg-OWA-D5-415",
+     "AttNoneg-OWA-D5-430",
+     "AttNoneg-OWA-D5-484",
+     "AttNoneg-OWA-D5-536",
+     "AttNoneg-OWA-D5-607",
+     "AttNoneg-OWA-D5-709",
+     "AttNoneg-OWA-D5-883",
+     "AttNoneg-OWA-D5-904",
+     "AttNoneg-OWA-D5-998",
+     "RelNeg-OWA-D5-1042",
+     "RelNeg-OWA-D5-248",
+     "RelNeg-OWA-D5-268",
+     "RelNeg-OWA-D5-299",
+     "RelNeg-OWA-D5-332",
+     "RelNeg-OWA-D5-554",
+     "RelNeg-OWA-D5-558",
+     "RelNeg-OWA-D5-57",
+     "RelNeg-OWA-D5-776",
+     "RelNeg-OWA-D5-801",
+     "RelNeg-OWA-D5-819",
+     "RelNeg-OWA-D5-987",
+     "RelNoneg-OWA-D5-138",
+     "RelNoneg-OWA-D5-143",
+     "RelNoneg-OWA-D5-539",
+     "RelNoneg-OWA-D5-548",
+     "RelNoneg-OWA-D5-564",
+     "RelNoneg-OWA-D5-663",
+     "RelNoneg-OWA-D5-669",
+     "RelNoneg-OWA-D5-882",
+     "RelNoneg-OWA-D5-886",
+     "RelNoneg-OWA-D5-892",
+     "RelNoneg-OWA-D5-908"
+    ]
+   }
+  }
+ },
+ "prohibitions": [
+  "no ALS or Icarus reasoning contribution",
+  "no external prover and no LLM in the inference path",
+  "no R2 rerun and no modification of any frozen R2 artefact",
+  "no tuning, threshold fitting or parameter selection on any unit",
+  "one execution only; a second execution is a new protocol version",
+  "no label access before the answers are frozen and digest-verified"
+ ],
+ "protocol_date": "2026-11-24",
+ "protocol_version": "slic-r1-v1",
+ "purpose": "Measure whether the SLIC native kernel, integrated behind the S4 trust boundary, solves unfamiliar first-order problems correctly and at what cost. This protocol does NOT authorize execution.",
+ "recursion_probe": {
+  "file": "RECURSION_PROBE.json",
+  "note": "Synthetic capability probes, NOT benchmark units: they carry no dataset label and cannot be reported as benchmark accuracy. Benchmark-level recursion accuracy is NOT established by this protocol because no consulted ProofWriter source contains a recursion family.",
+  "sources_checked": [
+   "theoxo/proofwriter-deduction-balanced (train+test)",
+   "rlhf-and-friends/proofwriter-source (OWA-depth-0)",
+   "renma/ProofWriter (HF dataset: dev only)",
+   "hitachi-nlp/proofwriter_processed_OWA (no depth-4 file)"
+  ]
+ },
+ "schema": "slic-r1-preregistration-v1",
+ "title": "SLIC-R1 capability evaluation: ProofWriter and FOLIO, SLIC-only"
+}

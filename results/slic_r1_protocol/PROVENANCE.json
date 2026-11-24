@@ -1,0 +1,35 @@
+{
+ "artefacts": {
+  "folio_encoded": {
+   "origin": "benlipkin/folio (validation split), 182-sample evaluation subset, encoded by the frozen R1 encoder",
+   "path": "C:\\Users\\user\\recon\\encoded\\folio_encoded.jsonl",
+   "sha256": "ce8d01affeea34d890eb67e07a2abfe44e43d09cc9007c5192cc6c7d783d2e92"
+  },
+  "folio_metadata": {
+   "path": "C:\\Users\\user\\recon\\data\\folio_validation.jsonl",
+   "sha256": "91bae754ea0c223a9a942b4b7f13461cf7f4079c8218582893b3e55480282dac",
+   "used_for": "labels (scorer only); joined by conclusion-FOL"
+  },
+  "proofwriter_encoded": {
+   "origin": "theoxo/proofwriter-deduction-balanced (test split), encoded by the frozen R1 encoder",
+   "path": "C:\\Users\\user\\recon\\encoded\\proofwriter_encoded.jsonl",
+   "sha256": "734ab2cef6272a23b88db7c0b713d812eaf838acd9de6d9ef98aa63b080e63b7"
+  },
+  "proofwriter_metadata": {
+   "path": "C:\\Users\\user\\recon\\data\\proofwriter_test.jsonl",
+   "sha256": "d6e8af2b78955bb70e77df1225001cd700bc583deebbc683e7f5cd2ca7935a8c",
+   "used_for": "depth metadata and (scorer only) labels"
+  }
+ },
+ "encoder": "prototypes/reasoning/encoder.py (frozen R1 encoder, unchanged)",
+ "protocol_version": "slic-r1-v1",
+ "schema": "slic-r1-provenance-v1",
+ "screen_cross_check": {
+  "agreement": true,
+  "method": "the kernel's own parse-only inspect() over the same population",
+  "n_in_fragment_by_screen": 373,
+  "n_parseable_by_kernel": 373,
+  "n_units": 542,
+  "note": "Two independent implementations of the same fragment agree on every unit."
+ }
+}

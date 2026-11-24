@@ -1,0 +1,627 @@
+{
+ "protocol_version": "slic-r1-v1",
+ "schema": "slic-r1-recursion-probe-v1",
+ "units": [
+  {
+   "description": "transitive closure over a cyclic fact set",
+   "expected_judgment": "True",
+   "id": "probe/transitive_cycle",
+   "premises": [
+    {
+     "args": [
+      {
+       "name": "a",
+       "node": "const"
+      },
+      {
+       "name": "b",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "r"
+    },
+    {
+     "args": [
+      {
+       "name": "b",
+       "node": "const"
+      },
+      {
+       "name": "c",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "r"
+    },
+    {
+     "args": [
+      {
+       "name": "c",
+       "node": "const"
+      },
+      {
+       "name": "a",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "r"
+    },
+    {
+     "body": {
+      "body": {
+       "body": {
+        "left": {
+         "left": {
+          "args": [
+           {
+            "name": "x",
+            "node": "var"
+           },
+           {
+            "name": "y",
+            "node": "var"
+           }
+          ],
+          "node": "atom",
+          "pred": "r"
+         },
+         "node": "and",
+         "right": {
+          "args": [
+           {
+            "name": "y",
+            "node": "var"
+           },
+           {
+            "name": "z",
+            "node": "var"
+           }
+          ],
+          "node": "atom",
+          "pred": "r"
+         }
+        },
+        "node": "implies",
+        "right": {
+         "args": [
+          {
+           "name": "x",
+           "node": "var"
+          },
+          {
+           "name": "z",
+           "node": "var"
+          }
+         ],
+         "node": "atom",
+         "pred": "r"
+        }
+       },
+       "node": "forall",
+       "var": "z"
+      },
+      "node": "forall",
+      "var": "y"
+     },
+     "node": "forall",
+     "var": "x"
+    }
+   ],
+   "properties": [
+    "terminates",
+    "certificate_verified",
+    "least_fixed_point"
+   ],
+   "query": {
+    "args": [
+     {
+      "name": "a",
+      "node": "const"
+     },
+     {
+      "name": "c",
+      "node": "const"
+     }
+    ],
+    "node": "atom",
+    "pred": "r"
+   }
+  },
+  {
+   "description": "recursive ancestor closure with a base case",
+   "expected_judgment": "True",
+   "id": "probe/ancestor_closure",
+   "premises": [
+    {
+     "args": [
+      {
+       "name": "a",
+       "node": "const"
+      },
+      {
+       "name": "b",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "parent"
+    },
+    {
+     "args": [
+      {
+       "name": "b",
+       "node": "const"
+      },
+      {
+       "name": "c",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "parent"
+    },
+    {
+     "body": {
+      "body": {
+       "body": {
+        "left": {
+         "left": {
+          "args": [
+           {
+            "name": "x",
+            "node": "var"
+           },
+           {
+            "name": "y",
+            "node": "var"
+           }
+          ],
+          "node": "atom",
+          "pred": "parent"
+         },
+         "node": "and",
+         "right": {
+          "args": [
+           {
+            "name": "y",
+            "node": "var"
+           },
+           {
+            "name": "z",
+            "node": "var"
+           }
+          ],
+          "node": "atom",
+          "pred": "parent"
+         }
+        },
+        "node": "implies",
+        "right": {
+         "args": [
+          {
+           "name": "x",
+           "node": "var"
+          },
+          {
+           "name": "z",
+           "node": "var"
+          }
+         ],
+         "node": "atom",
+         "pred": "parent"
+        }
+       },
+       "node": "forall",
+       "var": "z"
+      },
+      "node": "forall",
+      "var": "y"
+     },
+     "node": "forall",
+     "var": "x"
+    }
+   ],
+   "properties": [
+    "terminates",
+    "certificate_verified"
+   ],
+   "query": {
+    "args": [
+     {
+      "name": "a",
+      "node": "const"
+     },
+     {
+      "name": "c",
+      "node": "const"
+     }
+    ],
+    "node": "atom",
+    "pred": "parent"
+   }
+  },
+  {
+   "description": "mutual recursion under explicit negation, no base case",
+   "expected_judgment": "Uncertain",
+   "id": "probe/mutual_recursion_negation",
+   "premises": [
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "p"
+      },
+      "node": "implies",
+      "right": {
+       "f": {
+        "args": [
+         {
+          "name": "x",
+          "node": "var"
+         }
+        ],
+        "node": "atom",
+        "pred": "q"
+       },
+       "node": "not"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "q"
+      },
+      "node": "implies",
+      "right": {
+       "f": {
+        "args": [
+         {
+          "name": "x",
+          "node": "var"
+         }
+        ],
+        "node": "atom",
+        "pred": "p"
+       },
+       "node": "not"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    }
+   ],
+   "properties": [
+    "terminates",
+    "certificate_verified"
+   ],
+   "query": {
+    "args": [
+     {
+      "name": "a",
+      "node": "const"
+     }
+    ],
+    "node": "atom",
+    "pred": "p"
+   }
+  },
+  {
+   "description": "absence of evidence must not become falsity",
+   "expected_judgment": "Uncertain",
+   "id": "probe/open_world_absence",
+   "premises": [
+    {
+     "args": [
+      {
+       "name": "a",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "q"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "p"
+      },
+      "node": "implies",
+      "right": {
+       "f": {
+        "args": [
+         {
+          "name": "x",
+          "node": "var"
+         }
+        ],
+        "node": "atom",
+        "pred": "q"
+       },
+       "node": "not"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    }
+   ],
+   "properties": [
+    "terminates",
+    "certificate_verified"
+   ],
+   "query": {
+    "args": [
+     {
+      "name": "a",
+      "node": "const"
+     }
+    ],
+    "node": "atom",
+    "pred": "p"
+   }
+  },
+  {
+   "description": "self-referential rule must terminate without deriving anything",
+   "expected_judgment": "Uncertain",
+   "id": "probe/self_loop",
+   "premises": [
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "p"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "p"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    }
+   ],
+   "properties": [
+    "terminates",
+    "certificate_verified"
+   ],
+   "query": {
+    "args": [
+     {
+      "name": "a",
+      "node": "const"
+     }
+    ],
+    "node": "atom",
+    "pred": "p"
+   }
+  },
+  {
+   "description": "derivable complement yields False",
+   "expected_judgment": "False",
+   "id": "probe/complement_false",
+   "premises": [
+    {
+     "args": [
+      {
+       "name": "a",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "p"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "p"
+      },
+      "node": "implies",
+      "right": {
+       "f": {
+        "args": [
+         {
+          "name": "x",
+          "node": "var"
+         }
+        ],
+        "node": "atom",
+        "pred": "q"
+       },
+       "node": "not"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    }
+   ],
+   "properties": [
+    "terminates",
+    "certificate_verified"
+   ],
+   "query": {
+    "args": [
+     {
+      "name": "a",
+      "node": "const"
+     }
+    ],
+    "node": "atom",
+    "pred": "q"
+   }
+  },
+  {
+   "description": "a literal and its complement both derivable yields Conflict",
+   "expected_judgment": "Conflict",
+   "id": "probe/conflict",
+   "premises": [
+    {
+     "args": [
+      {
+       "name": "a",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "p"
+    },
+    {
+     "f": {
+      "args": [
+       {
+        "name": "a",
+        "node": "const"
+       }
+      ],
+      "node": "atom",
+      "pred": "p"
+     },
+     "node": "not"
+    }
+   ],
+   "properties": [
+    "terminates",
+    "certificate_verified"
+   ],
+   "query": {
+    "args": [
+     {
+      "name": "a",
+      "node": "const"
+     }
+    ],
+    "node": "atom",
+    "pred": "p"
+   }
+  },
+  {
+   "description": "positive mutual recursion with a base case",
+   "expected_judgment": "True",
+   "id": "probe/mutual_recursion_positive",
+   "premises": [
+    {
+     "args": [
+      {
+       "name": "a",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "p"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "p"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "q"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "q"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "p"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    }
+   ],
+   "properties": [
+    "terminates",
+    "certificate_verified"
+   ],
+   "query": {
+    "args": [
+     {
+      "name": "a",
+      "node": "const"
+     }
+    ],
+    "node": "atom",
+    "pred": "q"
+   }
+  }
+ ]
+}
