@@ -1,0 +1,134 @@
+{
+ "arms": {
+  "diagnostic": {
+   "path": "SLIC kernel -> independent checker -> TrustGate -> certificate -> analyzer",
+   "role": "system under test"
+  },
+  "null_uncertain": {
+   "path": "same freeze path, constant Uncertain answer",
+   "role": "uninformed null control"
+  },
+  "suite": {
+   "role": "constructed recursion and semantics cases"
+  }
+ },
+ "authority": {
+  "execution_requires": "a separate authorization record naming the preregistration, manifest, suite, executor, harness and diagnostics digests, the authorized unit set digest and the population counts",
+  "this_protocol_authorizes_execution": false
+ },
+ "carry_forward": {
+  "INC-1": "the R1 scorer fix and the payload-to-arm integrity check are PRESERVED; R2 uses its own runner and freezes with an arm-bound payload check",
+  "INC-2": "corrected here: the R2 runner records the certificate's ACTUAL metric names (derived_literals, proof_steps, ground_rule_instances, body_matches, body_binding_candidates, closure_iterations, closure_size)",
+  "recursion_coverage": "unresolved; the exhaustive source search is recorded above",
+  "repeatability": "introduced as a preregistered axis: 3 independent process executions",
+  "scorer_successful_read_coverage": "addressed by the R2 validation suite, which exercises the successful read path against executor-written filenames"
+ },
+ "constructed_suite": {
+  "file": "SUITE.json",
+  "n_cases": 16,
+  "recursion_search": {
+   "outcome": "BENCHMARK-LEVEL RECURSION COVERAGE REMAINS UNRESOLVED. The constructed suite is a constructed suite, not a substitute benchmark.",
+   "sources_checked": [
+    "theoxo/proofwriter-deduction-balanced (train + test): 4 families, no recursion",
+    "rlhf-and-friends/proofwriter-source (OWA-depth-0): 4 families, no recursion",
+    "renma/ProofWriter (HF dataset: dev only); GitHub API 404",
+    "hitachi-nlp/proofwriter_processed_OWA (no depth-4 file)",
+    "tasksource/proofwriter: ALL splits, 854,496 rows, depths 0-7, families AttNeg/AttNoneg/RelNeg/RelNoneg/AttPos/AttNonegNatLang, ZERO recursion ids",
+    "the LINC corpus under C:/Users/user/recon: no 'RecNeg' id anywhere"
+   ]
+  },
+  "role": "constructed recursion and semantics cases whose answers are known BY CONSTRUCTION. This is NOT a dataset benchmark and carries no dataset label; it exists because no accessible ProofWriter source contains a recursion family."
+ },
+ "endpoints": {
+  "P1_CAUSE_DECOMPOSITION": {
+   "definition": "the distribution of causes over the R1 failures, with Wilson intervals",
+   "success_rule": "every failure carries exactly one cause, no cause is UNCLASSIFIED, and both defect causes occur zero times"
+  },
+  "P2_D4_D5_ANALYSIS": {
+   "definition": "the cause mix per stratum, with the D4 and D5 strata reported separately and compared",
+   "success_rule": "a dominant cause is identified for D4 and for D5, and that dominant cause is not a defect cause"
+  },
+  "P3_SOUNDNESS_PRESERVATION": {
+   "criteria": [
+    "every answer is a derived conclusion (no unsupported assertion)",
+    "zero spurious Conflict judgments",
+    "every certificate independently verified",
+    "every non-promoted unit refused with judgment=None and no trusted state",
+    "zero CLOSURE_INCOMPLETENESS and zero MISSING_FACT certificates"
+   ],
+   "definition": "the R1 hard criteria re-verified on the diagnostic population"
+  },
+  "P4_REPEATABILITY": {
+   "definition": "identical semantic certificate digests across 3 independent processes",
+   "success_rule": "agreement rate == 1.0 over the diagnostic population"
+  },
+  "P5_CONSTRUCTED_SUITE": {
+   "definition": "every constructed case returns its preregistered judgment",
+   "success_rule": "n_pass == n_cases, with every certificate independently verified"
+  },
+  "minimum_evaluated_fraction": 0.9,
+  "verdicts": {
+   "COMPLETENESS_LIMITS_CHARACTERIZED": "P1-P5 all hold",
+   "INCONCLUSIVE": "fewer than 90% of the diagnostic units were evaluated",
+   "NOT_DEMONSTRATED": "the decomposition could not be produced or a defect cause occurred",
+   "NOT_EVALUATED": "the instrument faulted; the criterion is not evaluated, never FAIL",
+   "PARTIAL": "the decomposition succeeded but one of P2-P5 failed"
+  }
+ },
+ "population": {
+  "control_ids_sha256": "71a1688a2636637b434d2816abebf577506a6d9542b33309d94b1147858a6e99",
+  "failure_ids_sha256": "172f2db98718a369eb5752d3c6fe597fc8cd0b3b828e5990a1e791710be6e3ef",
+  "n_controls": 72,
+  "n_failures": 72,
+  "n_units": 144,
+  "rule": "The diagnostic population is the R1 FAILURES (R1 answer Uncertain while the benchmark label was True or False) plus one MATCHED CONTROL per failure, matched by stratum and then family, chosen deterministically in sorted id order. Failures and controls come from the frozen R1 encodings; no unit is added, dropped or re-selected.",
+  "source_answers_sha256": "816107f6b7ade07fda53a89a8f8a77853e65716653799274c2cd41f41c8141cc",
+  "source_manifest_sha256": "dc1a67c2982a4662fc756f69bad4870449fdb585b282aa66d355940dd056df41",
+  "stratum_counts": {
+   "FOLIO": 6,
+   "PW-D0": 3,
+   "PW-D1": 17,
+   "PW-D2": 22,
+   "PW-D3": 26,
+   "PW-D4": 40,
+   "PW-D5": 30
+  }
+ },
+ "prohibitions": [
+  "no change to the kernel's semantics, the trust gate or the refusal conditions",
+  "no weakening of refusal conditions and no approximate inference outside SLIC-1",
+  "no ALS or Icarus reasoning contribution",
+  "no external prover and no LLM in the inference path",
+  "no modification of any R1 artefact, frozen package or preregistration",
+  "no tuning against the failure set before the decomposition is frozen",
+  "three repeat executions are part of the protocol, not additional experiments"
+ ],
+ "protocol_date": "2026-11-25",
+ "protocol_version": "slic-r2-v1",
+ "question": "What prevents SLIC from deriving conclusions that are logically supported by its available premises, and can those limitations be reduced without compromising the soundness demonstrated in SLIC-R1?",
+ "rationale": "R1 established 80.70% accuracy with 373/373 promoted units, and an error profile consisting entirely of 'Uncertain where the answer was True/False' -- zero unsupported assertions, zero spurious conflicts. The open problem is therefore COMPLETENESS, and this protocol analyses it rather than chasing the score.",
+ "repeatability": {
+  "criterion": "100% of diagnostic units must have identical SEMANTIC certificate digests across all three independent process executions. The RAW digest may differ because it embeds CPU and memory telemetry.",
+  "n_independent_executions": 3
+ },
+ "schema": "slic-r2-preregistration-v1",
+ "taxonomy": {
+  "causes": [
+   "DERIVED",
+   "COMPLEMENT_DERIVED",
+   "CLOSURE_INCOMPLETENESS",
+   "MISSING_FACT",
+   "CHAIN_BROKEN",
+   "UNSUPPORTED_LITERAL",
+   "NO_CANDIDATE_RULE",
+   "RESOURCE_LIMIT",
+   "MIXED_BLOCKERS"
+  ],
+  "defect_causes": [
+   "CLOSURE_INCOMPLETENESS",
+   "MISSING_FACT"
+  ],
+  "rule": "Every diagnostic unit receives exactly ONE cause, assigned by the analyzer from the certificate alone. The defect causes must occur ZERO times: they would indicate a soundness or consistency defect, not a completeness limit."
+ },
+ "title": "SLIC-R2: completeness and derivation failure analysis"
+}

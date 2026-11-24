@@ -1,0 +1,30 @@
+{
+ "label_use": "labels are used ONLY to select the study population and to report the diagnostic run's answers; the kernel and analyzer never see a label",
+ "modules": {
+  "diagnostics": {
+   "path": "C:\\Users\\user\\SIR program\\prototypes\\reasoning\\slic_r2_diagnostics.py",
+   "sha256": "ae62e974151994b11066de3ad2f80b8a5af8baa74c22eda5c10cf218858e1196"
+  },
+  "harness": {
+   "path": "C:\\Users\\user\\SIR program\\prototypes\\reasoning\\slic_r2_harness.py",
+   "sha256": "3389805b83a8c48af42e9a50ec17e83094c79a2e52674c98ab3ce434da1b9b9f"
+  }
+ },
+ "population_selection": "the failure set is the set of frozen R1 answers 'Uncertain' whose benchmark label is True or False; controls are matched by stratum then family in sorted id order",
+ "protocol_version": "slic-r2-v1",
+ "schema": "slic-r2-provenance-v1",
+ "upstream": {
+  "r1_frozen_answers": {
+   "path": "C:\\Users\\user\\SIR program\\results\\slic_r1_run\\answers_frozen_slic.json",
+   "sha256": "816107f6b7ade07fda53a89a8f8a77853e65716653799274c2cd41f41c8141cc"
+  },
+  "r1_manifest": {
+   "path": "C:\\Users\\user\\SIR program\\results\\slic_r1_protocol\\UNIT_MANIFEST.json",
+   "sha256": "dc1a67c2982a4662fc756f69bad4870449fdb585b282aa66d355940dd056df41"
+  },
+  "r1_preregistration": {
+   "path": "C:\\Users\\user\\SIR program\\results\\slic_r1_protocol\\PREREGISTRATION.json",
+   "sha256": "190c76e6a8e3e4971652e98a98a49aa5cc3693a221cca2550d25e658be399ace"
+  }
+ }
+}

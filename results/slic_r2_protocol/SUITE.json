@@ -1,0 +1,1497 @@
+{
+ "cases": [
+  {
+   "description": "transitive chain of 2 edges",
+   "expected_judgment": "True",
+   "family": "transitive_chain",
+   "id": "suite/transitive_chain_2",
+   "premises": [
+    {
+     "args": [
+      {
+       "name": "n0",
+       "node": "const"
+      },
+      {
+       "name": "n1",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "edge"
+    },
+    {
+     "args": [
+      {
+       "name": "n1",
+       "node": "const"
+      },
+      {
+       "name": "n2",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "edge"
+    },
+    {
+     "body": {
+      "body": {
+       "body": {
+        "left": {
+         "left": {
+          "args": [
+           {
+            "name": "x",
+            "node": "var"
+           },
+           {
+            "name": "y",
+            "node": "var"
+           }
+          ],
+          "node": "atom",
+          "pred": "edge"
+         },
+         "node": "and",
+         "right": {
+          "args": [
+           {
+            "name": "y",
+            "node": "var"
+           },
+           {
+            "name": "z",
+            "node": "var"
+           }
+          ],
+          "node": "atom",
+          "pred": "edge"
+         }
+        },
+        "node": "implies",
+        "right": {
+         "args": [
+          {
+           "name": "x",
+           "node": "var"
+          },
+          {
+           "name": "z",
+           "node": "var"
+          }
+         ],
+         "node": "atom",
+         "pred": "edge"
+        }
+       },
+       "node": "forall",
+       "var": "z"
+      },
+      "node": "forall",
+      "var": "y"
+     },
+     "node": "forall",
+     "var": "x"
+    }
+   ],
+   "query": {
+    "args": [
+     {
+      "name": "n0",
+      "node": "const"
+     },
+     {
+      "name": "n2",
+      "node": "const"
+     }
+    ],
+    "node": "atom",
+    "pred": "edge"
+   }
+  },
+  {
+   "description": "transitive chain of 3 edges",
+   "expected_judgment": "True",
+   "family": "transitive_chain",
+   "id": "suite/transitive_chain_3",
+   "premises": [
+    {
+     "args": [
+      {
+       "name": "n0",
+       "node": "const"
+      },
+      {
+       "name": "n1",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "edge"
+    },
+    {
+     "args": [
+      {
+       "name": "n1",
+       "node": "const"
+      },
+      {
+       "name": "n2",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "edge"
+    },
+    {
+     "args": [
+      {
+       "name": "n2",
+       "node": "const"
+      },
+      {
+       "name": "n3",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "edge"
+    },
+    {
+     "body": {
+      "body": {
+       "body": {
+        "left": {
+         "left": {
+          "args": [
+           {
+            "name": "x",
+            "node": "var"
+           },
+           {
+            "name": "y",
+            "node": "var"
+           }
+          ],
+          "node": "atom",
+          "pred": "edge"
+         },
+         "node": "and",
+         "right": {
+          "args": [
+           {
+            "name": "y",
+            "node": "var"
+           },
+           {
+            "name": "z",
+            "node": "var"
+           }
+          ],
+          "node": "atom",
+          "pred": "edge"
+         }
+        },
+        "node": "implies",
+        "right": {
+         "args": [
+          {
+           "name": "x",
+           "node": "var"
+          },
+          {
+           "name": "z",
+           "node": "var"
+          }
+         ],
+         "node": "atom",
+         "pred": "edge"
+        }
+       },
+       "node": "forall",
+       "var": "z"
+      },
+      "node": "forall",
+      "var": "y"
+     },
+     "node": "forall",
+     "var": "x"
+    }
+   ],
+   "query": {
+    "args": [
+     {
+      "name": "n0",
+      "node": "const"
+     },
+     {
+      "name": "n3",
+      "node": "const"
+     }
+    ],
+    "node": "atom",
+    "pred": "edge"
+   }
+  },
+  {
+   "description": "transitive chain of 4 edges",
+   "expected_judgment": "True",
+   "family": "transitive_chain",
+   "id": "suite/transitive_chain_4",
+   "premises": [
+    {
+     "args": [
+      {
+       "name": "n0",
+       "node": "const"
+      },
+      {
+       "name": "n1",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "edge"
+    },
+    {
+     "args": [
+      {
+       "name": "n1",
+       "node": "const"
+      },
+      {
+       "name": "n2",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "edge"
+    },
+    {
+     "args": [
+      {
+       "name": "n2",
+       "node": "const"
+      },
+      {
+       "name": "n3",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "edge"
+    },
+    {
+     "args": [
+      {
+       "name": "n3",
+       "node": "const"
+      },
+      {
+       "name": "n4",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "edge"
+    },
+    {
+     "body": {
+      "body": {
+       "body": {
+        "left": {
+         "left": {
+          "args": [
+           {
+            "name": "x",
+            "node": "var"
+           },
+           {
+            "name": "y",
+            "node": "var"
+           }
+          ],
+          "node": "atom",
+          "pred": "edge"
+         },
+         "node": "and",
+         "right": {
+          "args": [
+           {
+            "name": "y",
+            "node": "var"
+           },
+           {
+            "name": "z",
+            "node": "var"
+           }
+          ],
+          "node": "atom",
+          "pred": "edge"
+         }
+        },
+        "node": "implies",
+        "right": {
+         "args": [
+          {
+           "name": "x",
+           "node": "var"
+          },
+          {
+           "name": "z",
+           "node": "var"
+          }
+         ],
+         "node": "atom",
+         "pred": "edge"
+        }
+       },
+       "node": "forall",
+       "var": "z"
+      },
+      "node": "forall",
+      "var": "y"
+     },
+     "node": "forall",
+     "var": "x"
+    }
+   ],
+   "query": {
+    "args": [
+     {
+      "name": "n0",
+      "node": "const"
+     },
+     {
+      "name": "n4",
+      "node": "const"
+     }
+    ],
+    "node": "atom",
+    "pred": "edge"
+   }
+  },
+  {
+   "description": "transitive chain of 5 edges",
+   "expected_judgment": "True",
+   "family": "transitive_chain",
+   "id": "suite/transitive_chain_5",
+   "premises": [
+    {
+     "args": [
+      {
+       "name": "n0",
+       "node": "const"
+      },
+      {
+       "name": "n1",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "edge"
+    },
+    {
+     "args": [
+      {
+       "name": "n1",
+       "node": "const"
+      },
+      {
+       "name": "n2",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "edge"
+    },
+    {
+     "args": [
+      {
+       "name": "n2",
+       "node": "const"
+      },
+      {
+       "name": "n3",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "edge"
+    },
+    {
+     "args": [
+      {
+       "name": "n3",
+       "node": "const"
+      },
+      {
+       "name": "n4",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "edge"
+    },
+    {
+     "args": [
+      {
+       "name": "n4",
+       "node": "const"
+      },
+      {
+       "name": "n5",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "edge"
+    },
+    {
+     "body": {
+      "body": {
+       "body": {
+        "left": {
+         "left": {
+          "args": [
+           {
+            "name": "x",
+            "node": "var"
+           },
+           {
+            "name": "y",
+            "node": "var"
+           }
+          ],
+          "node": "atom",
+          "pred": "edge"
+         },
+         "node": "and",
+         "right": {
+          "args": [
+           {
+            "name": "y",
+            "node": "var"
+           },
+           {
+            "name": "z",
+            "node": "var"
+           }
+          ],
+          "node": "atom",
+          "pred": "edge"
+         }
+        },
+        "node": "implies",
+        "right": {
+         "args": [
+          {
+           "name": "x",
+           "node": "var"
+          },
+          {
+           "name": "z",
+           "node": "var"
+          }
+         ],
+         "node": "atom",
+         "pred": "edge"
+        }
+       },
+       "node": "forall",
+       "var": "z"
+      },
+      "node": "forall",
+      "var": "y"
+     },
+     "node": "forall",
+     "var": "x"
+    }
+   ],
+   "query": {
+    "args": [
+     {
+      "name": "n0",
+      "node": "const"
+     },
+     {
+      "name": "n5",
+      "node": "const"
+     }
+    ],
+    "node": "atom",
+    "pred": "edge"
+   }
+  },
+  {
+   "description": "transitive chain of 6 edges",
+   "expected_judgment": "True",
+   "family": "transitive_chain",
+   "id": "suite/transitive_chain_6",
+   "premises": [
+    {
+     "args": [
+      {
+       "name": "n0",
+       "node": "const"
+      },
+      {
+       "name": "n1",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "edge"
+    },
+    {
+     "args": [
+      {
+       "name": "n1",
+       "node": "const"
+      },
+      {
+       "name": "n2",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "edge"
+    },
+    {
+     "args": [
+      {
+       "name": "n2",
+       "node": "const"
+      },
+      {
+       "name": "n3",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "edge"
+    },
+    {
+     "args": [
+      {
+       "name": "n3",
+       "node": "const"
+      },
+      {
+       "name": "n4",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "edge"
+    },
+    {
+     "args": [
+      {
+       "name": "n4",
+       "node": "const"
+      },
+      {
+       "name": "n5",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "edge"
+    },
+    {
+     "args": [
+      {
+       "name": "n5",
+       "node": "const"
+      },
+      {
+       "name": "n6",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "edge"
+    },
+    {
+     "body": {
+      "body": {
+       "body": {
+        "left": {
+         "left": {
+          "args": [
+           {
+            "name": "x",
+            "node": "var"
+           },
+           {
+            "name": "y",
+            "node": "var"
+           }
+          ],
+          "node": "atom",
+          "pred": "edge"
+         },
+         "node": "and",
+         "right": {
+          "args": [
+           {
+            "name": "y",
+            "node": "var"
+           },
+           {
+            "name": "z",
+            "node": "var"
+           }
+          ],
+          "node": "atom",
+          "pred": "edge"
+         }
+        },
+        "node": "implies",
+        "right": {
+         "args": [
+          {
+           "name": "x",
+           "node": "var"
+          },
+          {
+           "name": "z",
+           "node": "var"
+          }
+         ],
+         "node": "atom",
+         "pred": "edge"
+        }
+       },
+       "node": "forall",
+       "var": "z"
+      },
+      "node": "forall",
+      "var": "y"
+     },
+     "node": "forall",
+     "var": "x"
+    }
+   ],
+   "query": {
+    "args": [
+     {
+      "name": "n0",
+      "node": "const"
+     },
+     {
+      "name": "n6",
+      "node": "const"
+     }
+    ],
+    "node": "atom",
+    "pred": "edge"
+   }
+  },
+  {
+   "description": "transitive closure over a 3-cycle",
+   "expected_judgment": "True",
+   "family": "transitive_cycle",
+   "id": "suite/transitive_cycle",
+   "premises": [
+    {
+     "args": [
+      {
+       "name": "a",
+       "node": "const"
+      },
+      {
+       "name": "b",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "edge"
+    },
+    {
+     "args": [
+      {
+       "name": "b",
+       "node": "const"
+      },
+      {
+       "name": "c",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "edge"
+    },
+    {
+     "args": [
+      {
+       "name": "c",
+       "node": "const"
+      },
+      {
+       "name": "a",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "edge"
+    },
+    {
+     "body": {
+      "body": {
+       "body": {
+        "left": {
+         "left": {
+          "args": [
+           {
+            "name": "x",
+            "node": "var"
+           },
+           {
+            "name": "y",
+            "node": "var"
+           }
+          ],
+          "node": "atom",
+          "pred": "edge"
+         },
+         "node": "and",
+         "right": {
+          "args": [
+           {
+            "name": "y",
+            "node": "var"
+           },
+           {
+            "name": "z",
+            "node": "var"
+           }
+          ],
+          "node": "atom",
+          "pred": "edge"
+         }
+        },
+        "node": "implies",
+        "right": {
+         "args": [
+          {
+           "name": "x",
+           "node": "var"
+          },
+          {
+           "name": "z",
+           "node": "var"
+          }
+         ],
+         "node": "atom",
+         "pred": "edge"
+        }
+       },
+       "node": "forall",
+       "var": "z"
+      },
+      "node": "forall",
+      "var": "y"
+     },
+     "node": "forall",
+     "var": "x"
+    }
+   ],
+   "query": {
+    "args": [
+     {
+      "name": "a",
+      "node": "const"
+     },
+     {
+      "name": "c",
+      "node": "const"
+     }
+    ],
+    "node": "atom",
+    "pred": "edge"
+   }
+  },
+  {
+   "description": "mutual recursion with a base case",
+   "expected_judgment": "True",
+   "family": "mutual_recursion",
+   "id": "suite/mutual_with_base",
+   "premises": [
+    {
+     "args": [
+      {
+       "name": "a",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "p"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "p"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "q"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "q"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "p"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    }
+   ],
+   "query": {
+    "args": [
+     {
+      "name": "a",
+      "node": "const"
+     }
+    ],
+    "node": "atom",
+    "pred": "q"
+   }
+  },
+  {
+   "description": "mutual recursion with no base case",
+   "expected_judgment": "Uncertain",
+   "family": "mutual_recursion",
+   "id": "suite/mutual_without_base",
+   "premises": [
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "p"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "q"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "q"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "p"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    }
+   ],
+   "query": {
+    "args": [
+     {
+      "name": "a",
+      "node": "const"
+     }
+    ],
+    "node": "atom",
+    "pred": "p"
+   }
+  },
+  {
+   "description": "a derivable complement yields False",
+   "expected_judgment": "False",
+   "family": "complement",
+   "id": "suite/complement_false",
+   "premises": [
+    {
+     "args": [
+      {
+       "name": "a",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "p"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "p"
+      },
+      "node": "implies",
+      "right": {
+       "f": {
+        "args": [
+         {
+          "name": "x",
+          "node": "var"
+         }
+        ],
+        "node": "atom",
+        "pred": "q"
+       },
+       "node": "not"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    }
+   ],
+   "query": {
+    "args": [
+     {
+      "name": "a",
+      "node": "const"
+     }
+    ],
+    "node": "atom",
+    "pred": "q"
+   }
+  },
+  {
+   "description": "a literal and its complement both stated",
+   "expected_judgment": "Conflict",
+   "family": "conflict",
+   "id": "suite/conflict",
+   "premises": [
+    {
+     "args": [
+      {
+       "name": "a",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "p"
+    },
+    {
+     "f": {
+      "args": [
+       {
+        "name": "a",
+        "node": "const"
+       }
+      ],
+      "node": "atom",
+      "pred": "p"
+     },
+     "node": "not"
+    }
+   ],
+   "query": {
+    "args": [
+     {
+      "name": "a",
+      "node": "const"
+     }
+    ],
+    "node": "atom",
+    "pred": "p"
+   }
+  },
+  {
+   "description": "absence of evidence must not become falsity",
+   "expected_judgment": "Uncertain",
+   "family": "open_world",
+   "id": "suite/open_world_absence",
+   "premises": [
+    {
+     "args": [
+      {
+       "name": "a",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "q"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "p"
+      },
+      "node": "implies",
+      "right": {
+       "f": {
+        "args": [
+         {
+          "name": "x",
+          "node": "var"
+         }
+        ],
+        "node": "atom",
+        "pred": "q"
+       },
+       "node": "not"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    }
+   ],
+   "query": {
+    "args": [
+     {
+      "name": "a",
+      "node": "const"
+     }
+    ],
+    "node": "atom",
+    "pred": "p"
+   }
+  },
+  {
+   "description": "self-referential rule must terminate without deriving anything",
+   "expected_judgment": "Uncertain",
+   "family": "self_loop",
+   "id": "suite/self_loop",
+   "premises": [
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "p"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "p"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    }
+   ],
+   "query": {
+    "args": [
+     {
+      "name": "a",
+      "node": "const"
+     }
+    ],
+    "node": "atom",
+    "pred": "p"
+   }
+  },
+  {
+   "description": "a conjunctive body with an underivable conjunct",
+   "expected_judgment": "Uncertain",
+   "family": "conjunction",
+   "id": "suite/conjunct_missing",
+   "premises": [
+    {
+     "args": [
+      {
+       "name": "a",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "r"
+    },
+    {
+     "args": [
+      {
+       "name": "b",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "s"
+    },
+    {
+     "body": {
+      "left": {
+       "left": {
+        "args": [
+         {
+          "name": "x",
+          "node": "var"
+         }
+        ],
+        "node": "atom",
+        "pred": "r"
+       },
+       "node": "and",
+       "right": {
+        "args": [
+         {
+          "name": "x",
+          "node": "var"
+         }
+        ],
+        "node": "atom",
+        "pred": "s"
+       }
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "t"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    }
+   ],
+   "query": {
+    "args": [
+     {
+      "name": "a",
+      "node": "const"
+     }
+    ],
+    "node": "atom",
+    "pred": "t"
+   }
+  },
+  {
+   "description": "a conjunctive body with every conjunct satisfied",
+   "expected_judgment": "True",
+   "family": "conjunction",
+   "id": "suite/conjunct_satisfied",
+   "premises": [
+    {
+     "args": [
+      {
+       "name": "a",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "r"
+    },
+    {
+     "args": [
+      {
+       "name": "a",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "s"
+    },
+    {
+     "body": {
+      "left": {
+       "left": {
+        "args": [
+         {
+          "name": "x",
+          "node": "var"
+         }
+        ],
+        "node": "atom",
+        "pred": "r"
+       },
+       "node": "and",
+       "right": {
+        "args": [
+         {
+          "name": "x",
+          "node": "var"
+         }
+        ],
+        "node": "atom",
+        "pred": "s"
+       }
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "t"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    }
+   ],
+   "query": {
+    "args": [
+     {
+      "name": "a",
+      "node": "const"
+     }
+    ],
+    "node": "atom",
+    "pred": "t"
+   }
+  },
+  {
+   "description": "a conclusion two rule applications deep",
+   "expected_judgment": "True",
+   "family": "depth_chain",
+   "id": "suite/two_step",
+   "premises": [
+    {
+     "args": [
+      {
+       "name": "a",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "base"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "base"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "mid"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "mid"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "top"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    }
+   ],
+   "query": {
+    "args": [
+     {
+      "name": "a",
+      "node": "const"
+     }
+    ],
+    "node": "atom",
+    "pred": "top"
+   }
+  },
+  {
+   "description": "a three-step chain with an unsatisfied middle link",
+   "expected_judgment": "Uncertain",
+   "family": "depth_chain",
+   "id": "suite/three_step_broken",
+   "premises": [
+    {
+     "args": [
+      {
+       "name": "a",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "base"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "base"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "mid"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "top"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "finish"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    }
+   ],
+   "query": {
+    "args": [
+     {
+      "name": "a",
+      "node": "const"
+     }
+    ],
+    "node": "atom",
+    "pred": "finish"
+   }
+  }
+ ],
+ "n_cases": 16,
+ "protocol_version": "slic-r2-v1",
+ "schema": "slic-r2-constructed-suite-v1"
+}
