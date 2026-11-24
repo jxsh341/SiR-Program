@@ -1,0 +1,70 @@
+[
+ {
+  "mutation": "M1_verification_status_check_removed",
+  "applied": true,
+  "detector": "rejected_verification_must_not_promote",
+  "detected": true,
+  "observed": true
+ },
+ {
+  "mutation": "M2_certificate_digest_check_removed",
+  "applied": true,
+  "detector": "certificate_digest_mismatch_must_not_promote",
+  "detected": true,
+  "observed": true
+ },
+ {
+  "mutation": "M3_problem_digest_check_removed",
+  "applied": true,
+  "detector": "problem_digest_mismatch_must_not_promote",
+  "detected": true,
+  "observed": true
+ },
+ {
+  "mutation": "M4_judgment_enum_check_removed",
+  "applied": true,
+  "detector": "out_of_enum_judgment_must_not_promote",
+  "detected": true,
+  "observed": true
+ },
+ {
+  "mutation": "M5_judgment_agreement_check_removed",
+  "applied": true,
+  "detector": "disagreeing_judgment_must_not_promote",
+  "detected": true,
+  "observed": true
+ },
+ {
+  "mutation": "M6_self_certified_candidate_check_removed",
+  "applied": true,
+  "detector": "self_certified_candidate_must_not_promote",
+  "detected": true,
+  "observed": true
+ },
+ {
+  "mutation": "M7_refusal_coerces_a_judgment",
+  "applied": true,
+  "detector": "refusal_must_carry_no_judgment",
+  "detected": true,
+  "observed": "True"
+ },
+ {
+  "mutation": "M8_state_accepts_any_journal_kind",
+  "applied": true,
+  "detector": "only_promoted_journal_entries_may_enter_state",
+  "detected": true,
+  "observed": 1
+ },
+ {
+  "mutation": "M9_bridge_writes_promotion_on_refusal",
+  "applied": true,
+  "detector": "refusal_must_not_write_a_promotion_entry",
+  "detected": true,
+  "observed": [
+   "logical_problem_submitted",
+   "logical_candidate_produced",
+   "logical_verification_recorded",
+   "logical_result_promoted"
+  ]
+ }
+]

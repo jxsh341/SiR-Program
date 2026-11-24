@@ -1,0 +1,109 @@
+{
+ "schema": "slic-s4-validation-v1",
+ "python": "3.11.15 (main, Jun 23 2026, 15:20:37) [MSC v.1944 64 bit (AMD64)]",
+ "python_executable": "C:\\Users\\user\\AppData\\Local\\hermes\\hermes-agent\\venv\\Scripts\\python.exe",
+ "pytest_exit_code": 0,
+ "pytest_tail": [
+  "........................                                                 [100%]"
+ ],
+ "mutation_battery": [
+  {
+   "mutation": "M1_verification_status_check_removed",
+   "applied": true,
+   "detector": "rejected_verification_must_not_promote",
+   "detected": true,
+   "observed": true
+  },
+  {
+   "mutation": "M2_certificate_digest_check_removed",
+   "applied": true,
+   "detector": "certificate_digest_mismatch_must_not_promote",
+   "detected": true,
+   "observed": true
+  },
+  {
+   "mutation": "M3_problem_digest_check_removed",
+   "applied": true,
+   "detector": "problem_digest_mismatch_must_not_promote",
+   "detected": true,
+   "observed": true
+  },
+  {
+   "mutation": "M4_judgment_enum_check_removed",
+   "applied": true,
+   "detector": "out_of_enum_judgment_must_not_promote",
+   "detected": true,
+   "observed": true
+  },
+  {
+   "mutation": "M5_judgment_agreement_check_removed",
+   "applied": true,
+   "detector": "disagreeing_judgment_must_not_promote",
+   "detected": true,
+   "observed": true
+  },
+  {
+   "mutation": "M6_self_certified_candidate_check_removed",
+   "applied": true,
+   "detector": "self_certified_candidate_must_not_promote",
+   "detected": true,
+   "observed": true
+  },
+  {
+   "mutation": "M7_refusal_coerces_a_judgment",
+   "applied": true,
+   "detector": "refusal_must_carry_no_judgment",
+   "detected": true,
+   "observed": "True"
+  },
+  {
+   "mutation": "M8_state_accepts_any_journal_kind",
+   "applied": true,
+   "detector": "only_promoted_journal_entries_may_enter_state",
+   "detected": true,
+   "observed": 1
+  },
+  {
+   "mutation": "M9_bridge_writes_promotion_on_refusal",
+   "applied": true,
+   "detector": "refusal_must_not_write_a_promotion_entry",
+   "detected": true,
+   "observed": [
+    "logical_problem_submitted",
+    "logical_candidate_produced",
+    "logical_verification_recorded",
+    "logical_result_promoted"
+   ]
+  }
+ ],
+ "n_mutations": 9,
+ "n_mutations_applied": 9,
+ "n_mutations_detected": 9,
+ "historically_pinned_files": {
+  "historically_pinned_files_checked": 28,
+  "mismatched": 0,
+  "all_match": true
+ },
+ "regression": {
+  "files": [
+   "tests/test_m1_loop.py",
+   "tests/test_m1_scaffold.py",
+   "tests/test_m1_coordination_arrangement.py",
+   "tests/test_m1_verifier_contract.py",
+   "tests/test_m1_v6_contract.py",
+   "tests/test_slic_s1.py"
+  ],
+  "exit_code": 0,
+  "tail": [
+   "........................................................................ [ 43%]",
+   "........................................................................ [ 87%]",
+   ".....................                                                    [100%]"
+  ]
+ },
+ "benchmark_labels_read": false,
+ "benchmark_scores_computed": false,
+ "r2_or_r3_executed": false,
+ "als_icarus_participation": false,
+ "external_prover_or_llm_used": false,
+ "all_mutations_detected": true
+}
