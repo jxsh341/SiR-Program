@@ -1,0 +1,18 @@
+{
+ "approver": "",
+ "created": "",
+ "executor_sha256": "02c859cfd868864578c8acc45ef0b1ebe99813ae5382cb248c1bab1eeeb2055d",
+ "experiment_execution_authorized": false,
+ "harness_sha256": "d0cf9013d9ec7a556a565a05a2b43524236ebae64eb5c154e356ff650dccd850",
+ "manifest_sha256": "dc1a67c2982a4662fc756f69bad4870449fdb585b282aa66d355940dd056df41",
+ "n_units": 373,
+ "note": "Generated from scripts/slic_r1_validate.py::authorization_record(); every digest matches the frozen package.",
+ "population_sha256": "b9512e0dd267e9551359de9a9b6132435334cc7048c76909c37fe3bc285eba1e",
+ "prereg_sha256": "190c76e6a8e3e4971652e98a98a49aa5cc3693a221cca2550d25e658be399ace",
+ "probe_sha256": "eec19da75d590c7d13364d07aa7840586521dd2fa9d90635026f3f746025f941",
+ "protocol_version": "slic-r1-v1",
+ "schema": "slic-r1-execution-authorization-v1",
+ "scope": "slic-r1-capability-evaluation",
+ "statement": "TEMPLATE \u2014 NOT AN AUTHORIZATION. The owner must set experiment_execution_authorized to true, fill approver and created, and bind this record to the digests below. Until then the executor refuses.",
+ "unit_id_set_sha256": "3bf491c88f7d0984802822bfd49d47558265d8bd5d86184cb4eff6a5eac88c4d"
+}
