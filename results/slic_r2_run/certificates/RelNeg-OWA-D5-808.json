@@ -1,0 +1,1463 @@
+{
+ "algorithm_version": "naive-fixed-point-v1",
+ "closure": {
+  "closure_digest": "0d7bd79bb157edce71438a1b34dc907f237a6be7d82f90587e99e8f964e20b9a",
+  "literals": [
+   {
+    "args": [
+     {
+      "c": "cat"
+     },
+     {
+      "c": "cow"
+     }
+    ],
+    "neg": false,
+    "pred": "eat"
+   },
+   {
+    "args": [
+     {
+      "c": "cat"
+     }
+    ],
+    "neg": false,
+    "pred": "young"
+   },
+   {
+    "args": [
+     {
+      "c": "cow"
+     },
+     {
+      "c": "cat"
+     }
+    ],
+    "neg": false,
+    "pred": "visit"
+   },
+   {
+    "args": [
+     {
+      "c": "cow"
+     },
+     {
+      "c": "mouse"
+     }
+    ],
+    "neg": false,
+    "pred": "visit"
+   },
+   {
+    "args": [
+     {
+      "c": "cow"
+     }
+    ],
+    "neg": false,
+    "pred": "young"
+   },
+   {
+    "args": [
+     {
+      "c": "mouse"
+     },
+     {
+      "c": "cat"
+     }
+    ],
+    "neg": false,
+    "pred": "eat"
+   },
+   {
+    "args": [
+     {
+      "c": "mouse"
+     },
+     {
+      "c": "cat"
+     }
+    ],
+    "neg": false,
+    "pred": "need"
+   },
+   {
+    "args": [
+     {
+      "c": "mouse"
+     },
+     {
+      "c": "cow"
+     }
+    ],
+    "neg": false,
+    "pred": "eat"
+   },
+   {
+    "args": [
+     {
+      "c": "mouse"
+     },
+     {
+      "c": "cow"
+     }
+    ],
+    "neg": false,
+    "pred": "need"
+   },
+   {
+    "args": [
+     {
+      "c": "mouse"
+     },
+     {
+      "c": "cow"
+     }
+    ],
+    "neg": true,
+    "pred": "visit"
+   },
+   {
+    "args": [
+     {
+      "c": "mouse"
+     },
+     {
+      "c": "mouse"
+     }
+    ],
+    "neg": true,
+    "pred": "need"
+   },
+   {
+    "args": [
+     {
+      "c": "mouse"
+     },
+     {
+      "c": "rabbit"
+     }
+    ],
+    "neg": false,
+    "pred": "need"
+   },
+   {
+    "args": [
+     {
+      "c": "mouse"
+     },
+     {
+      "c": "rabbit"
+     }
+    ],
+    "neg": false,
+    "pred": "visit"
+   },
+   {
+    "args": [
+     {
+      "c": "rabbit"
+     },
+     {
+      "c": "cat"
+     }
+    ],
+    "neg": true,
+    "pred": "need"
+   },
+   {
+    "args": [
+     {
+      "c": "rabbit"
+     },
+     {
+      "c": "mouse"
+     }
+    ],
+    "neg": false,
+    "pred": "visit"
+   },
+   {
+    "args": [
+     {
+      "c": "rabbit"
+     }
+    ],
+    "neg": false,
+    "pred": "nice"
+   },
+   {
+    "args": [
+     {
+      "c": "rabbit"
+     }
+    ],
+    "neg": false,
+    "pred": "red"
+   },
+   {
+    "args": [
+     {
+      "c": "rabbit"
+     }
+    ],
+    "neg": false,
+    "pred": "round"
+   }
+  ]
+ },
+ "complete_grounding_digest": "ff85a8d6eaf7701f3824edadcd2a9a8cdb545855d71ea3e8317d04a49a953423",
+ "decision_proofs": {
+  "complement": null,
+  "query": "step_2f2f32e3e169866c4a9372fa33d93dca5901a6d1ce5f5fbd40bdb7316517dadc"
+ },
+ "domain": {
+  "constants": [
+   "cat",
+   "cow",
+   "mouse",
+   "rabbit"
+  ],
+  "domain_digest": "756153e463f48e34f12c47c5991da1da11bf50b23530c7c28f153e8288da1ea9"
+ },
+ "execution_status": "complete",
+ "facts": [
+  {
+   "fact_id": "fact_5279e3bb9a36bebf557b6d38e93438cfeb450920a34933495ad1997a19994115",
+   "literal": {
+    "args": [
+     {
+      "c": "cat"
+     }
+    ],
+    "neg": false,
+    "pred": "young"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_83ffe6afbdd0d3e2cd1978dd41ca5ea98390b858f8bf7b80569eddb83e067f10",
+   "literal": {
+    "args": [
+     {
+      "c": "cow"
+     },
+     {
+      "c": "mouse"
+     }
+    ],
+    "neg": false,
+    "pred": "visit"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_3f79e4c3989bf71a9be8145cafa018b920f66e494d31d40b1d262f85ca905ca9",
+   "literal": {
+    "args": [
+     {
+      "c": "cow"
+     }
+    ],
+    "neg": false,
+    "pred": "young"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_2fdf66b6af1ee3bed50944b8c6818a768c5bfd1d0fd74b9959aed8374d066256",
+   "literal": {
+    "args": [
+     {
+      "c": "mouse"
+     },
+     {
+      "c": "cat"
+     }
+    ],
+    "neg": false,
+    "pred": "eat"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_bb6e79573b7119b45a427afb11ac3b2b053e85cb3fb47dc4799c95956947c1a8",
+   "literal": {
+    "args": [
+     {
+      "c": "mouse"
+     },
+     {
+      "c": "cat"
+     }
+    ],
+    "neg": false,
+    "pred": "need"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_387b72515ed7b20da9e1fe2386582e40b5741ff466f994649e18266a5f318b43",
+   "literal": {
+    "args": [
+     {
+      "c": "mouse"
+     },
+     {
+      "c": "cow"
+     }
+    ],
+    "neg": true,
+    "pred": "visit"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_e57d3b9580d3a60771c472de8bfeb122ba2ba31087ca36f387f0ff16e0219d24",
+   "literal": {
+    "args": [
+     {
+      "c": "mouse"
+     },
+     {
+      "c": "rabbit"
+     }
+    ],
+    "neg": false,
+    "pred": "need"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_293b3ad756f06d4b7be3e3ebd4846f22740ce6fea5759de683ba87e195b3d98f",
+   "literal": {
+    "args": [
+     {
+      "c": "mouse"
+     },
+     {
+      "c": "rabbit"
+     }
+    ],
+    "neg": false,
+    "pred": "visit"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_4068e7255c0bdbb2664066e6136672dd0dcf3f1e82b1fd1ecb28b9d19a7fdb48",
+   "literal": {
+    "args": [
+     {
+      "c": "rabbit"
+     },
+     {
+      "c": "cat"
+     }
+    ],
+    "neg": true,
+    "pred": "need"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_a3353cba27dd1e239c7008475d2ddbad9b10d28495bef37341f2da78684e30e5",
+   "literal": {
+    "args": [
+     {
+      "c": "rabbit"
+     },
+     {
+      "c": "mouse"
+     }
+    ],
+    "neg": false,
+    "pred": "visit"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_a9f846c0e15b123342bcf3cccbf8f71d31f5e32fd0a759406be35cf91ddae30b",
+   "literal": {
+    "args": [
+     {
+      "c": "rabbit"
+     }
+    ],
+    "neg": false,
+    "pred": "round"
+   },
+   "rank": 0
+  }
+ ],
+ "judgment": "True",
+ "metrics": {
+  "body_binding_candidates": 174,
+  "body_matches": 7,
+  "certificate_bytes": 12404,
+  "checker_ground_rules_examined": 0,
+  "closure_iterations": 6,
+  "closure_size": 18,
+  "derived_literals": 7,
+  "domain_size": 4,
+  "duplicate_derivations": 24,
+  "elapsed_cpu_seconds": 0.046875,
+  "ground_rule_instances": 29,
+  "peak_memory_bytes": 156653,
+  "predicate_arities": {
+   "eat/2": 16,
+   "need/2": 16,
+   "nice/1": 4,
+   "red/1": 4,
+   "round/1": 4,
+   "visit/2": 16,
+   "young/1": 4
+  },
+  "proof_steps": 7,
+  "variables_per_rule": {
+   "0": 1,
+   "1": 7
+  }
+ },
+ "problem": {
+  "facts": [
+   {
+    "args": [
+     {
+      "c": "cat"
+     }
+    ],
+    "neg": false,
+    "pred": "young"
+   },
+   {
+    "args": [
+     {
+      "c": "cow"
+     },
+     {
+      "c": "mouse"
+     }
+    ],
+    "neg": false,
+    "pred": "visit"
+   },
+   {
+    "args": [
+     {
+      "c": "cow"
+     }
+    ],
+    "neg": false,
+    "pred": "young"
+   },
+   {
+    "args": [
+     {
+      "c": "mouse"
+     },
+     {
+      "c": "cat"
+     }
+    ],
+    "neg": false,
+    "pred": "eat"
+   },
+   {
+    "args": [
+     {
+      "c": "mouse"
+     },
+     {
+      "c": "cat"
+     }
+    ],
+    "neg": false,
+    "pred": "need"
+   },
+   {
+    "args": [
+     {
+      "c": "mouse"
+     },
+     {
+      "c": "cow"
+     }
+    ],
+    "neg": true,
+    "pred": "visit"
+   },
+   {
+    "args": [
+     {
+      "c": "mouse"
+     },
+     {
+      "c": "rabbit"
+     }
+    ],
+    "neg": false,
+    "pred": "need"
+   },
+   {
+    "args": [
+     {
+      "c": "mouse"
+     },
+     {
+      "c": "rabbit"
+     }
+    ],
+    "neg": false,
+    "pred": "visit"
+   },
+   {
+    "args": [
+     {
+      "c": "rabbit"
+     },
+     {
+      "c": "cat"
+     }
+    ],
+    "neg": true,
+    "pred": "need"
+   },
+   {
+    "args": [
+     {
+      "c": "rabbit"
+     },
+     {
+      "c": "mouse"
+     }
+    ],
+    "neg": false,
+    "pred": "visit"
+   },
+   {
+    "args": [
+     {
+      "c": "rabbit"
+     }
+    ],
+    "neg": false,
+    "pred": "round"
+   }
+  ],
+  "problem_digest": "76c74247f9a00c0aa7950797799b42db2a801eba87bfcbee12b698992c678720",
+  "query": {
+   "args": [
+    {
+     "c": "cow"
+    },
+    {
+     "c": "cat"
+    }
+   ],
+   "neg": false,
+   "pred": "visit"
+  },
+  "rules": [
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "c": "cat"
+       },
+       {
+        "c": "rabbit"
+       }
+      ],
+      "neg": false,
+      "pred": "visit"
+     },
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "cat"
+       }
+      ],
+      "neg": false,
+      "pred": "need"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      },
+      {
+       "c": "rabbit"
+      }
+     ],
+     "neg": true,
+     "pred": "eat"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "c": "mouse"
+       },
+       {
+        "c": "cat"
+       }
+      ],
+      "neg": false,
+      "pred": "eat"
+     },
+     {
+      "args": [
+       {
+        "c": "mouse"
+       },
+       {
+        "c": "rabbit"
+       }
+      ],
+      "neg": false,
+      "pred": "need"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "c": "mouse"
+      },
+      {
+       "c": "cow"
+      }
+     ],
+     "neg": false,
+     "pred": "eat"
+    },
+    "vars": []
+   },
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "cat"
+       }
+      ],
+      "neg": false,
+      "pred": "eat"
+     },
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "cow"
+       }
+      ],
+      "neg": false,
+      "pred": "eat"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      },
+      {
+       "c": "mouse"
+      }
+     ],
+     "neg": true,
+     "pred": "need"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "cat"
+       }
+      ],
+      "neg": false,
+      "pred": "visit"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "c": "cat"
+      },
+      {
+       "c": "cow"
+      }
+     ],
+     "neg": false,
+     "pred": "eat"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "cow"
+       }
+      ],
+      "neg": false,
+      "pred": "need"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "c": "cow"
+      },
+      {
+       "c": "cat"
+      }
+     ],
+     "neg": false,
+     "pred": "visit"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "mouse"
+       }
+      ],
+      "neg": false,
+      "pred": "visit"
+     },
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "red"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "c": "mouse"
+      },
+      {
+       "c": "cow"
+      }
+     ],
+     "neg": false,
+     "pred": "need"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "nice"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      }
+     ],
+     "neg": false,
+     "pred": "red"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "round"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      }
+     ],
+     "neg": false,
+     "pred": "nice"
+    },
+    "vars": [
+     "x"
+    ]
+   }
+  ]
+ },
+ "proof_steps": [
+  {
+   "body": [
+    {
+     "evidence": "fact_2fdf66b6af1ee3bed50944b8c6818a768c5bfd1d0fd74b9959aed8374d066256",
+     "literal": {
+      "args": [
+       {
+        "c": "mouse"
+       },
+       {
+        "c": "cat"
+       }
+      ],
+      "neg": false,
+      "pred": "eat"
+     },
+     "rank": 0
+    },
+    {
+     "evidence": "fact_e57d3b9580d3a60771c472de8bfeb122ba2ba31087ca36f387f0ff16e0219d24",
+     "literal": {
+      "args": [
+       {
+        "c": "mouse"
+       },
+       {
+        "c": "rabbit"
+       }
+      ],
+      "neg": false,
+      "pred": "need"
+     },
+     "rank": 0
+    }
+   ],
+   "head": {
+    "args": [
+     {
+      "c": "mouse"
+     },
+     {
+      "c": "cow"
+     }
+    ],
+    "neg": false,
+    "pred": "eat"
+   },
+   "rank": 1,
+   "rule_id": "rule_330aba63e932d2f09330c459068f7206dafa464f804bc79800810e8ebf565c12",
+   "step_id": "step_151944a630b376e804b0722fbbf7e6b74083a45ed76a38a76ea12df925f43df2",
+   "substitution": {}
+  },
+  {
+   "body": [
+    {
+     "evidence": "fact_a9f846c0e15b123342bcf3cccbf8f71d31f5e32fd0a759406be35cf91ddae30b",
+     "literal": {
+      "args": [
+       {
+        "c": "rabbit"
+       }
+      ],
+      "neg": false,
+      "pred": "round"
+     },
+     "rank": 0
+    }
+   ],
+   "head": {
+    "args": [
+     {
+      "c": "rabbit"
+     }
+    ],
+    "neg": false,
+    "pred": "nice"
+   },
+   "rank": 1,
+   "rule_id": "rule_436425f7134805bec78380ffe270bf633def72620439d903b7cc0de6ab4b9472",
+   "step_id": "step_3546376f76a1b51bec4a9d63c08d8906ffe5dce73647ba0a2c6bbe66d5a3a4e6",
+   "substitution": {
+    "x": "rabbit"
+   }
+  },
+  {
+   "body": [
+    {
+     "evidence": "step_3546376f76a1b51bec4a9d63c08d8906ffe5dce73647ba0a2c6bbe66d5a3a4e6",
+     "literal": {
+      "args": [
+       {
+        "c": "rabbit"
+       }
+      ],
+      "neg": false,
+      "pred": "nice"
+     },
+     "rank": 1
+    }
+   ],
+   "head": {
+    "args": [
+     {
+      "c": "rabbit"
+     }
+    ],
+    "neg": false,
+    "pred": "red"
+   },
+   "rank": 2,
+   "rule_id": "rule_e415fbaa1fc579b231bd4cd87959f7e7b9b91fa88ce30722a97681d155f212ed",
+   "step_id": "step_2eb9862651713174aa22e904d76d74e8e1767bd25ddaf59283d8ce83201b4302",
+   "substitution": {
+    "x": "rabbit"
+   }
+  },
+  {
+   "body": [
+    {
+     "evidence": "fact_2fdf66b6af1ee3bed50944b8c6818a768c5bfd1d0fd74b9959aed8374d066256",
+     "literal": {
+      "args": [
+       {
+        "c": "mouse"
+       },
+       {
+        "c": "cat"
+       }
+      ],
+      "neg": false,
+      "pred": "eat"
+     },
+     "rank": 0
+    },
+    {
+     "evidence": "step_151944a630b376e804b0722fbbf7e6b74083a45ed76a38a76ea12df925f43df2",
+     "literal": {
+      "args": [
+       {
+        "c": "mouse"
+       },
+       {
+        "c": "cow"
+       }
+      ],
+      "neg": false,
+      "pred": "eat"
+     },
+     "rank": 1
+    }
+   ],
+   "head": {
+    "args": [
+     {
+      "c": "mouse"
+     },
+     {
+      "c": "mouse"
+     }
+    ],
+    "neg": true,
+    "pred": "need"
+   },
+   "rank": 2,
+   "rule_id": "rule_047919d720e7d438d74d3cbdcc4e03bfc8ff810b33e2b66e8c2d215b108b1ae4",
+   "step_id": "step_dfcb2509087066201e7c51bc3ceaeab20767552a7c1549e94268524b4f2b3ab5",
+   "substitution": {
+    "x": "mouse"
+   }
+  },
+  {
+   "body": [
+    {
+     "evidence": "fact_a3353cba27dd1e239c7008475d2ddbad9b10d28495bef37341f2da78684e30e5",
+     "literal": {
+      "args": [
+       {
+        "c": "rabbit"
+       },
+       {
+        "c": "mouse"
+       }
+      ],
+      "neg": false,
+      "pred": "visit"
+     },
+     "rank": 0
+    },
+    {
+     "evidence": "step_2eb9862651713174aa22e904d76d74e8e1767bd25ddaf59283d8ce83201b4302",
+     "literal": {
+      "args": [
+       {
+        "c": "rabbit"
+       }
+      ],
+      "neg": false,
+      "pred": "red"
+     },
+     "rank": 2
+    }
+   ],
+   "head": {
+    "args": [
+     {
+      "c": "mouse"
+     },
+     {
+      "c": "cow"
+     }
+    ],
+    "neg": false,
+    "pred": "need"
+   },
+   "rank": 3,
+   "rule_id": "rule_772c622ca3a42555066334c8a0f58303e07fbda67f21b93e628b846c7f65288b",
+   "step_id": "step_61a96a817bf1726dc5bf45485e5faf5ebc32bb8478a1855f9c3b00aeefbb4d9d",
+   "substitution": {
+    "x": "rabbit"
+   }
+  },
+  {
+   "body": [
+    {
+     "evidence": "step_61a96a817bf1726dc5bf45485e5faf5ebc32bb8478a1855f9c3b00aeefbb4d9d",
+     "literal": {
+      "args": [
+       {
+        "c": "mouse"
+       },
+       {
+        "c": "cow"
+       }
+      ],
+      "neg": false,
+      "pred": "need"
+     },
+     "rank": 3
+    }
+   ],
+   "head": {
+    "args": [
+     {
+      "c": "cow"
+     },
+     {
+      "c": "cat"
+     }
+    ],
+    "neg": false,
+    "pred": "visit"
+   },
+   "rank": 4,
+   "rule_id": "rule_4f98d2f7025e0b1309fd16b54b6116cfb669f6d9c74c57b5c906dc534edafeae",
+   "step_id": "step_2f2f32e3e169866c4a9372fa33d93dca5901a6d1ce5f5fbd40bdb7316517dadc",
+   "substitution": {
+    "x": "mouse"
+   }
+  },
+  {
+   "body": [
+    {
+     "evidence": "step_2f2f32e3e169866c4a9372fa33d93dca5901a6d1ce5f5fbd40bdb7316517dadc",
+     "literal": {
+      "args": [
+       {
+        "c": "cow"
+       },
+       {
+        "c": "cat"
+       }
+      ],
+      "neg": false,
+      "pred": "visit"
+     },
+     "rank": 4
+    }
+   ],
+   "head": {
+    "args": [
+     {
+      "c": "cat"
+     },
+     {
+      "c": "cow"
+     }
+    ],
+    "neg": false,
+    "pred": "eat"
+   },
+   "rank": 5,
+   "rule_id": "rule_6f392ce879939b4d3fa180578145e765c278006e66c1b8908cbf1d86f90f08d1",
+   "step_id": "step_c4db0d6ccfa20ab2aebfd2f0dc4867b50176c52ed8da9158ef2aac13996bf7a8",
+   "substitution": {
+    "x": "cow"
+   }
+  }
+ ],
+ "reasoner_version": "slic-s0-v1",
+ "rules": [
+  {
+   "ground_instance_count": 4,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "c": "cat"
+       },
+       {
+        "c": "rabbit"
+       }
+      ],
+      "neg": false,
+      "pred": "visit"
+     },
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "cat"
+       }
+      ],
+      "neg": false,
+      "pred": "need"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      },
+      {
+       "c": "rabbit"
+      }
+     ],
+     "neg": true,
+     "pred": "eat"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   "rule_id": "rule_f8ac49fa73785ac638ebc421e812979251c66144c9095a732519c79e15222853"
+  },
+  {
+   "ground_instance_count": 1,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "c": "mouse"
+       },
+       {
+        "c": "cat"
+       }
+      ],
+      "neg": false,
+      "pred": "eat"
+     },
+     {
+      "args": [
+       {
+        "c": "mouse"
+       },
+       {
+        "c": "rabbit"
+       }
+      ],
+      "neg": false,
+      "pred": "need"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "c": "mouse"
+      },
+      {
+       "c": "cow"
+      }
+     ],
+     "neg": false,
+     "pred": "eat"
+    },
+    "vars": []
+   },
+   "rule_id": "rule_330aba63e932d2f09330c459068f7206dafa464f804bc79800810e8ebf565c12"
+  },
+  {
+   "ground_instance_count": 4,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "cat"
+       }
+      ],
+      "neg": false,
+      "pred": "eat"
+     },
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "cow"
+       }
+      ],
+      "neg": false,
+      "pred": "eat"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      },
+      {
+       "c": "mouse"
+      }
+     ],
+     "neg": true,
+     "pred": "need"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   "rule_id": "rule_047919d720e7d438d74d3cbdcc4e03bfc8ff810b33e2b66e8c2d215b108b1ae4"
+  },
+  {
+   "ground_instance_count": 4,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "cat"
+       }
+      ],
+      "neg": false,
+      "pred": "visit"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "c": "cat"
+      },
+      {
+       "c": "cow"
+      }
+     ],
+     "neg": false,
+     "pred": "eat"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   "rule_id": "rule_6f392ce879939b4d3fa180578145e765c278006e66c1b8908cbf1d86f90f08d1"
+  },
+  {
+   "ground_instance_count": 4,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "cow"
+       }
+      ],
+      "neg": false,
+      "pred": "need"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "c": "cow"
+      },
+      {
+       "c": "cat"
+      }
+     ],
+     "neg": false,
+     "pred": "visit"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   "rule_id": "rule_4f98d2f7025e0b1309fd16b54b6116cfb669f6d9c74c57b5c906dc534edafeae"
+  },
+  {
+   "ground_instance_count": 4,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "mouse"
+       }
+      ],
+      "neg": false,
+      "pred": "visit"
+     },
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "red"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "c": "mouse"
+      },
+      {
+       "c": "cow"
+      }
+     ],
+     "neg": false,
+     "pred": "need"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   "rule_id": "rule_772c622ca3a42555066334c8a0f58303e07fbda67f21b93e628b846c7f65288b"
+  },
+  {
+   "ground_instance_count": 4,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "nice"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      }
+     ],
+     "neg": false,
+     "pred": "red"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   "rule_id": "rule_e415fbaa1fc579b231bd4cd87959f7e7b9b91fa88ce30722a97681d155f212ed"
+  },
+  {
+   "ground_instance_count": 4,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "round"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      }
+     ],
+     "neg": false,
+     "pred": "nice"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   "rule_id": "rule_436425f7134805bec78380ffe270bf633def72620439d903b7cc0de6ab4b9472"
+  }
+ ],
+ "saturation": {
+  "checked": true,
+  "closure_digest": "0d7bd79bb157edce71438a1b34dc907f237a6be7d82f90587e99e8f964e20b9a",
+  "complete_grounding_digest": "ff85a8d6eaf7701f3824edadcd2a9a8cdb545855d71ea3e8317d04a49a953423"
+ },
+ "schema": "slic-certificate-v1",
+ "verification_status": "unverified"
+}

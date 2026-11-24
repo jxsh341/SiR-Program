@@ -1,0 +1,4266 @@
+{
+ "certificates": [
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-1021.json",
+   "certificate_file_sha256": "9b2dd5c3ae41888247c3fe5276067684317d94e474fb9a380bb16d5e7a920d0f",
+   "closure_size": 19,
+   "executed_cause": "COMPLEMENT_DERIVED",
+   "executed_semantic_certificate_digest": "bf69a9b4cf945f888f76cd100978834130cfa9393af003703170e4d268cb3710",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-1021",
+   "n_facts": 17,
+   "n_rules": 8,
+   "query_literal": {
+    "args": [
+     {
+      "c": "harry"
+     }
+    ],
+    "neg": true,
+    "pred": "round"
+   },
+   "reanalysis_cause": "COMPLEMENT_DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "bf69a9b4cf945f888f76cd100978834130cfa9393af003703170e4d268cb3710",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D0"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-1046.json",
+   "certificate_file_sha256": "8cf9890116072ffa3e864ab0ae4f96c24096858c26929e7715eba16af6c67977",
+   "closure_size": 28,
+   "executed_cause": "COMPLEMENT_DERIVED",
+   "executed_semantic_certificate_digest": "b61b710360ba61c1016a29e08640e1fcd1268ba8b2a7313145925ff97bf010b9",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-1046",
+   "n_facts": 18,
+   "n_rules": 7,
+   "query_literal": {
+    "args": [
+     {
+      "c": "erin"
+     }
+    ],
+    "neg": true,
+    "pred": "nice"
+   },
+   "reanalysis_cause": "COMPLEMENT_DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "b61b710360ba61c1016a29e08640e1fcd1268ba8b2a7313145925ff97bf010b9",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D3"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-1053.json",
+   "certificate_file_sha256": "5e4dd3ce97df690258ac81e0ee77c6c782006868aec33e388016fd19e4f2deab",
+   "closure_size": 20,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "7226253b1c6fb15c57cc2905ff088af2a736aa0e06ad13e2a89fd55c799c045e",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-1053",
+   "n_facts": 14,
+   "n_rules": 5,
+   "query_literal": {
+    "args": [
+     {
+      "c": "erin"
+     }
+    ],
+    "neg": true,
+    "pred": "green"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "7226253b1c6fb15c57cc2905ff088af2a736aa0e06ad13e2a89fd55c799c045e",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D3"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-1061.json",
+   "certificate_file_sha256": "d4ce5ac145411d3a52f9db549d912b98190220a256ab975ef45df82e3e006e75",
+   "closure_size": 18,
+   "executed_cause": "DERIVED",
+   "executed_semantic_certificate_digest": "500d41d22f17a6919f9bd89c0c246c8391c6829ef2f192e8eb52b5b6a622df68",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-1061",
+   "n_facts": 10,
+   "n_rules": 8,
+   "query_literal": {
+    "args": [
+     {
+      "c": "anne"
+     }
+    ],
+    "neg": false,
+    "pred": "green"
+   },
+   "reanalysis_cause": "DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "500d41d22f17a6919f9bd89c0c246c8391c6829ef2f192e8eb52b5b6a622df68",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D2"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-1085.json",
+   "certificate_file_sha256": "6f6675cb3182d5b021bef2b53bdd557fea18d6c1d02ca130f6f11e7e7461cd04",
+   "closure_size": 20,
+   "executed_cause": "COMPLEMENT_DERIVED",
+   "executed_semantic_certificate_digest": "0ce2a4acacefba3f66fd077197ac0c91041ce7b5e82941acb3b8ffa9b1e7ed6f",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-1085",
+   "n_facts": 15,
+   "n_rules": 2,
+   "query_literal": {
+    "args": [
+     {
+      "c": "harry"
+     }
+    ],
+    "neg": true,
+    "pred": "cold"
+   },
+   "reanalysis_cause": "COMPLEMENT_DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "0ce2a4acacefba3f66fd077197ac0c91041ce7b5e82941acb3b8ffa9b1e7ed6f",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D0"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-1109.json",
+   "certificate_file_sha256": "3dc2640ae1610e8145881cd83d9cf8015a25219c26ab480d3323c9afd610118a",
+   "closure_size": 17,
+   "executed_cause": "DERIVED",
+   "executed_semantic_certificate_digest": "fdd079dcc79f72e7ab17ad23b0b68a058ff78ba5a71e9846d438be98f4ef1192",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-1109",
+   "n_facts": 11,
+   "n_rules": 8,
+   "query_literal": {
+    "args": [
+     {
+      "c": "charlie"
+     }
+    ],
+    "neg": false,
+    "pred": "red"
+   },
+   "reanalysis_cause": "DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "fdd079dcc79f72e7ab17ad23b0b68a058ff78ba5a71e9846d438be98f4ef1192",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D1"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-1135.json",
+   "certificate_file_sha256": "54e1ddae584adf3a722d5859497f50199ff8c0f2e0f910f1ae67a2db07fcf68c",
+   "closure_size": 14,
+   "executed_cause": "DERIVED",
+   "executed_semantic_certificate_digest": "a5d42803068789dc6d2cf6f0832f15f21c96752fc335ce20c5193227da6ec612",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-1135",
+   "n_facts": 10,
+   "n_rules": 5,
+   "query_literal": {
+    "args": [
+     {
+      "c": "anne"
+     }
+    ],
+    "neg": false,
+    "pred": "green"
+   },
+   "reanalysis_cause": "DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "a5d42803068789dc6d2cf6f0832f15f21c96752fc335ce20c5193227da6ec612",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D1"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-1154.json",
+   "certificate_file_sha256": "704be52057af6d342345f693b606da2762502354938738172341c5f5f6a3d170",
+   "closure_size": 18,
+   "executed_cause": "COMPLEMENT_DERIVED",
+   "executed_semantic_certificate_digest": "3cb0d021561ab27b39df518c9ee4125c2ad4e0fdb8509a2a24c8bc282c056a46",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-1154",
+   "n_facts": 12,
+   "n_rules": 8,
+   "query_literal": {
+    "args": [
+     {
+      "c": "gary"
+     }
+    ],
+    "neg": true,
+    "pred": "kind"
+   },
+   "reanalysis_cause": "COMPLEMENT_DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "3cb0d021561ab27b39df518c9ee4125c2ad4e0fdb8509a2a24c8bc282c056a46",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D3"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-1192.json",
+   "certificate_file_sha256": "2e3bfc242087a2eb01e0111b56f019886893a2a5d558074dda834b0ab15e4065",
+   "closure_size": 17,
+   "executed_cause": "DERIVED",
+   "executed_semantic_certificate_digest": "98da423dd4591e86140e3e010f48b5e823839147122c07b366526c9180ef76c5",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-1192",
+   "n_facts": 9,
+   "n_rules": 6,
+   "query_literal": {
+    "args": [
+     {
+      "c": "harry"
+     }
+    ],
+    "neg": false,
+    "pred": "nice"
+   },
+   "reanalysis_cause": "DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "98da423dd4591e86140e3e010f48b5e823839147122c07b366526c9180ef76c5",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D3"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-1202.json",
+   "certificate_file_sha256": "a6083d7b3d4fd24ed1c2188d42653c8cf31037a45564b4763fd7ad7aa2d55b74",
+   "closure_size": 15,
+   "executed_cause": "DERIVED",
+   "executed_semantic_certificate_digest": "17da6c900a94ff658f1b430685926b5a9dfee0b106879403a413425099939cc5",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-1202",
+   "n_facts": 9,
+   "n_rules": 7,
+   "query_literal": {
+    "args": [
+     {
+      "c": "erin"
+     }
+    ],
+    "neg": false,
+    "pred": "round"
+   },
+   "reanalysis_cause": "DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "17da6c900a94ff658f1b430685926b5a9dfee0b106879403a413425099939cc5",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D2"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-1213.json",
+   "certificate_file_sha256": "bde2951b0677654175064e6cd40a9abbb10b64e95d5102466ad4491ccc2ab4ca",
+   "closure_size": 14,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "83fea0a030a08191cd5dd3e56d3594c5c12d5895961be5ff0cf0078e9d605673",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-1213",
+   "n_facts": 9,
+   "n_rules": 5,
+   "query_literal": {
+    "args": [
+     {
+      "c": "bob"
+     }
+    ],
+    "neg": false,
+    "pred": "green"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "83fea0a030a08191cd5dd3e56d3594c5c12d5895961be5ff0cf0078e9d605673",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D5"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-1217.json",
+   "certificate_file_sha256": "7c6bc37a06b50e006c23bd68b58c2395e4d5439536c0a764a1119997bf2aa948",
+   "closure_size": 13,
+   "executed_cause": "DERIVED",
+   "executed_semantic_certificate_digest": "2d028b36ccc7e1c1f64ee82beb7d0002eeb1529d848c3c54b9747c9906147fb7",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-1217",
+   "n_facts": 9,
+   "n_rules": 6,
+   "query_literal": {
+    "args": [
+     {
+      "c": "anne"
+     }
+    ],
+    "neg": true,
+    "pred": "round"
+   },
+   "reanalysis_cause": "DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "2d028b36ccc7e1c1f64ee82beb7d0002eeb1529d848c3c54b9747c9906147fb7",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D2"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-169.json",
+   "certificate_file_sha256": "d96686b70c72e6d6ac4a3fe4c7c622b882fb2ddd04d8886c32a9476a1a6b56e6",
+   "closure_size": 21,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "55d45059cda20ab25a2289090bd4cbae118128ecd8a2f4bf0d3b1602cf19c711",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-169",
+   "n_facts": 9,
+   "n_rules": 7,
+   "query_literal": {
+    "args": [
+     {
+      "c": "fiona"
+     }
+    ],
+    "neg": true,
+    "pred": "green"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "55d45059cda20ab25a2289090bd4cbae118128ecd8a2f4bf0d3b1602cf19c711",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D4"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-170.json",
+   "certificate_file_sha256": "51289f943118387b2a47b2d53f28ff0261dc317947f2d2124ff9d4631ea8e196",
+   "closure_size": 12,
+   "executed_cause": "COMPLEMENT_DERIVED",
+   "executed_semantic_certificate_digest": "f038f5605fd5d9fb33b84d6c8b2481b7e5241203182d081d034b3a8599bea7ae",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-170",
+   "n_facts": 9,
+   "n_rules": 5,
+   "query_literal": {
+    "args": [
+     {
+      "c": "bob"
+     }
+    ],
+    "neg": true,
+    "pred": "nice"
+   },
+   "reanalysis_cause": "COMPLEMENT_DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "f038f5605fd5d9fb33b84d6c8b2481b7e5241203182d081d034b3a8599bea7ae",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D3"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-184.json",
+   "certificate_file_sha256": "e8b4974492fd0d688d10c6782afff9dc7a8b94f7d17dab5cc955f5e7e50ae773",
+   "closure_size": 11,
+   "executed_cause": "COMPLEMENT_DERIVED",
+   "executed_semantic_certificate_digest": "2c8b7540b94b173b21315c19a6a3adebce3f7ac0603b638e1796cf6a3e113335",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-184",
+   "n_facts": 9,
+   "n_rules": 7,
+   "query_literal": {
+    "args": [
+     {
+      "c": "fiona"
+     }
+    ],
+    "neg": true,
+    "pred": "furry"
+   },
+   "reanalysis_cause": "COMPLEMENT_DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "2c8b7540b94b173b21315c19a6a3adebce3f7ac0603b638e1796cf6a3e113335",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D1"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-19.json",
+   "certificate_file_sha256": "880d832d5742629bf2c79d63039c6a53da9d718dcee1305aa6f21b9c29b9e0aa",
+   "closure_size": 17,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "6307024a4c2feb5d539388804e701175b4647a5a146d8bef5b6f2f1bc342261d",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-19",
+   "n_facts": 9,
+   "n_rules": 7,
+   "query_literal": {
+    "args": [
+     {
+      "c": "bob"
+     }
+    ],
+    "neg": false,
+    "pred": "green"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "6307024a4c2feb5d539388804e701175b4647a5a146d8bef5b6f2f1bc342261d",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D1"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-198.json",
+   "certificate_file_sha256": "37ba0a30b97e5c12bd2ac3b60e7cf2e57c20e5e95e7054cd50f077c2172d6a48",
+   "closure_size": 17,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "7a080ef9e8687df8fc9fdfe08ec7d8535d466606ffaafee62dec45be186245b5",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-198",
+   "n_facts": 13,
+   "n_rules": 6,
+   "query_literal": {
+    "args": [
+     {
+      "c": "bob"
+     }
+    ],
+    "neg": false,
+    "pred": "furry"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "7a080ef9e8687df8fc9fdfe08ec7d8535d466606ffaafee62dec45be186245b5",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D5"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-199.json",
+   "certificate_file_sha256": "485340f23f1463f79f998c164ea9bcf70097fef3db707d5b9c0c849db8368513",
+   "closure_size": 11,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "e47ec753503f976c15b33c45966737704c3595790da6dfe8e1a55fa903c8c23b",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-199",
+   "n_facts": 9,
+   "n_rules": 4,
+   "query_literal": {
+    "args": [
+     {
+      "c": "erin"
+     }
+    ],
+    "neg": true,
+    "pred": "nice"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "e47ec753503f976c15b33c45966737704c3595790da6dfe8e1a55fa903c8c23b",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D2"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-214.json",
+   "certificate_file_sha256": "faf5cb44e8b581c712a52cb67d6c7cad429f156549fdc4131ea986de7052b245",
+   "closure_size": 13,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "7936ccb73dd9d58cd278e54b3a5c72f2578d0708c15a8a603e0c04accf38319a",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-214",
+   "n_facts": 9,
+   "n_rules": 5,
+   "query_literal": {
+    "args": [
+     {
+      "c": "gary"
+     }
+    ],
+    "neg": false,
+    "pred": "nice"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "7936ccb73dd9d58cd278e54b3a5c72f2578d0708c15a8a603e0c04accf38319a",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D4"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-259.json",
+   "certificate_file_sha256": "a30c8674a2433ba7b363d50ccd72c30dde2618a500fe8a5c693b576bacfc42ed",
+   "closure_size": 15,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "b74c66e2157279888232643ec048ac56b4c08c27e932e8c95dc9cb7f1956a7bd",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-259",
+   "n_facts": 12,
+   "n_rules": 4,
+   "query_literal": {
+    "args": [
+     {
+      "c": "erin"
+     }
+    ],
+    "neg": true,
+    "pred": "blue"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "b74c66e2157279888232643ec048ac56b4c08c27e932e8c95dc9cb7f1956a7bd",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D4"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-263.json",
+   "certificate_file_sha256": "58a5792d6fca27b0abc14d7590b14599859e9b6ddca028645b4d30457ac90ca5",
+   "closure_size": 21,
+   "executed_cause": "DERIVED",
+   "executed_semantic_certificate_digest": "5054df15fc0acf78b032043b85b91bb8cc53ca27028b409abe058cb37825f3cf",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-263",
+   "n_facts": 18,
+   "n_rules": 3,
+   "query_literal": {
+    "args": [
+     {
+      "c": "gary"
+     }
+    ],
+    "neg": false,
+    "pred": "furry"
+   },
+   "reanalysis_cause": "DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "5054df15fc0acf78b032043b85b91bb8cc53ca27028b409abe058cb37825f3cf",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D0"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-271.json",
+   "certificate_file_sha256": "59167094472c94f8837c519059ca8d7c09da825c5a22aa4e39903c205b29b396",
+   "closure_size": 22,
+   "executed_cause": "COMPLEMENT_DERIVED",
+   "executed_semantic_certificate_digest": "8efc649f3d8377a543521ff54faba459bf752864f987ed8357d922b50140d40a",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-271",
+   "n_facts": 14,
+   "n_rules": 8,
+   "query_literal": {
+    "args": [
+     {
+      "c": "bob"
+     }
+    ],
+    "neg": true,
+    "pred": "blue"
+   },
+   "reanalysis_cause": "COMPLEMENT_DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "8efc649f3d8377a543521ff54faba459bf752864f987ed8357d922b50140d40a",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D5"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-275.json",
+   "certificate_file_sha256": "fd749e1fc7b16f6c0c6703bd9e27ef22e5a14eedae66cdb644c9e16d1850abb1",
+   "closure_size": 16,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "75064aae4f95ad33fe69cd88571d58332399a4ba58e22d523788978041cf8a99",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-275",
+   "n_facts": 13,
+   "n_rules": 5,
+   "query_literal": {
+    "args": [
+     {
+      "c": "fiona"
+     }
+    ],
+    "neg": true,
+    "pred": "round"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "75064aae4f95ad33fe69cd88571d58332399a4ba58e22d523788978041cf8a99",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D3"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-283.json",
+   "certificate_file_sha256": "f7db693c596cd12f8a81bbb00ea752136eea0283265ba33ca415c02e25e10003",
+   "closure_size": 17,
+   "executed_cause": "COMPLEMENT_DERIVED",
+   "executed_semantic_certificate_digest": "e4637cb8aa63fdacfec27b164adbd7edf0a75b14467af59cf6754b61fab90f99",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-283",
+   "n_facts": 8,
+   "n_rules": 8,
+   "query_literal": {
+    "args": [
+     {
+      "c": "harry"
+     }
+    ],
+    "neg": true,
+    "pred": "kind"
+   },
+   "reanalysis_cause": "COMPLEMENT_DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "e4637cb8aa63fdacfec27b164adbd7edf0a75b14467af59cf6754b61fab90f99",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D5"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-299.json",
+   "certificate_file_sha256": "1ac6f1b82932b151bd5295681ee8763208c2fdc908f860478666e8221830d5ac",
+   "closure_size": 20,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "0c4e4b927b9da24796d859135c997b592c20115fb83affe81a9e0c3294543297",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-299",
+   "n_facts": 13,
+   "n_rules": 6,
+   "query_literal": {
+    "args": [
+     {
+      "c": "charlie"
+     }
+    ],
+    "neg": false,
+    "pred": "white"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "0c4e4b927b9da24796d859135c997b592c20115fb83affe81a9e0c3294543297",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D4"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-307.json",
+   "certificate_file_sha256": "2c77c02fbecdbad70831bcf723f2fa41e24c47964c3a886df6d5a9c098786661",
+   "closure_size": 17,
+   "executed_cause": "DERIVED",
+   "executed_semantic_certificate_digest": "ed2c26e647df9e795676ab00847a67ff12402dc270fb724e73fd6d24ac0e2ad6",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-307",
+   "n_facts": 7,
+   "n_rules": 9,
+   "query_literal": {
+    "args": [
+     {
+      "c": "gary"
+     }
+    ],
+    "neg": false,
+    "pred": "big"
+   },
+   "reanalysis_cause": "DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "ed2c26e647df9e795676ab00847a67ff12402dc270fb724e73fd6d24ac0e2ad6",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D4"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-322.json",
+   "certificate_file_sha256": "86b43fac98ddb4555494d56ba42ed3af3ca67665ba07c82a79b5c77b67122cfa",
+   "closure_size": 18,
+   "executed_cause": "UNSUPPORTED_LITERAL",
+   "executed_semantic_certificate_digest": "8db61917862fe246d77598b43787a294ed7bcdc3a99ec9f6b7192dcb09f598ed",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-322",
+   "n_facts": 8,
+   "n_rules": 8,
+   "query_literal": {
+    "args": [
+     {
+      "c": "fiona"
+     }
+    ],
+    "neg": false,
+    "pred": "big"
+   },
+   "reanalysis_cause": "UNSUPPORTED_LITERAL",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "8db61917862fe246d77598b43787a294ed7bcdc3a99ec9f6b7192dcb09f598ed",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D4"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-345.json",
+   "certificate_file_sha256": "8e647377da517b8fdf405298070d8b7abcbe6c9933124974182cc9ed0f678ade",
+   "closure_size": 17,
+   "executed_cause": "DERIVED",
+   "executed_semantic_certificate_digest": "82c02f86bd637696c422406a3f8b06d52bb69f96d235624d21d756bacde72288",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-345",
+   "n_facts": 7,
+   "n_rules": 9,
+   "query_literal": {
+    "args": [
+     {
+      "c": "anne"
+     }
+    ],
+    "neg": false,
+    "pred": "quiet"
+   },
+   "reanalysis_cause": "DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "82c02f86bd637696c422406a3f8b06d52bb69f96d235624d21d756bacde72288",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D1"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-357.json",
+   "certificate_file_sha256": "ab19c1d69e38ee8186723591be84a7247ad512bc069c30be7d29d5eb5c31fc67",
+   "closure_size": 18,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "ad751410a424524dad120b04a450493c6131387316bf496a1cf2d8d4adf811f6",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-357",
+   "n_facts": 8,
+   "n_rules": 8,
+   "query_literal": {
+    "args": [
+     {
+      "c": "harry"
+     }
+    ],
+    "neg": false,
+    "pred": "rough"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "ad751410a424524dad120b04a450493c6131387316bf496a1cf2d8d4adf811f6",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D5"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-373.json",
+   "certificate_file_sha256": "27d08623cb6c9d8c81517f77a714fe239989a092868a52e9d3f341743e58804e",
+   "closure_size": 15,
+   "executed_cause": "DERIVED",
+   "executed_semantic_certificate_digest": "c1590019b1d795672d7a5fa6c7e3ec66e26392b337a9a577a64cdf6d317efa91",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-373",
+   "n_facts": 7,
+   "n_rules": 9,
+   "query_literal": {
+    "args": [
+     {
+      "c": "erin"
+     }
+    ],
+    "neg": true,
+    "pred": "young"
+   },
+   "reanalysis_cause": "DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "c1590019b1d795672d7a5fa6c7e3ec66e26392b337a9a577a64cdf6d317efa91",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D4"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-393.json",
+   "certificate_file_sha256": "6d8c956447f9332803eed1addc2f402a99d2f36c360b7e19aa84363b30f25abf",
+   "closure_size": 17,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "0b73675ea0c0820f16cd8c9d015a4b5f57d7bc40cec0e94a61313b71ad7476d1",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-393",
+   "n_facts": 14,
+   "n_rules": 7,
+   "query_literal": {
+    "args": [
+     {
+      "c": "dave"
+     }
+    ],
+    "neg": true,
+    "pred": "blue"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "0b73675ea0c0820f16cd8c9d015a4b5f57d7bc40cec0e94a61313b71ad7476d1",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D2"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-410.json",
+   "certificate_file_sha256": "c2d046778764303a1cd1b1bd35eccec70dac57a094f091a90bb83a4b8064c717",
+   "closure_size": 23,
+   "executed_cause": "COMPLEMENT_DERIVED",
+   "executed_semantic_certificate_digest": "ff99eaf250a4cb2f36d41ffee36d1b9dd622e487d1e5b0b36facf64019abd69f",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-410",
+   "n_facts": 15,
+   "n_rules": 5,
+   "query_literal": {
+    "args": [
+     {
+      "c": "fiona"
+     }
+    ],
+    "neg": true,
+    "pred": "young"
+   },
+   "reanalysis_cause": "COMPLEMENT_DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "ff99eaf250a4cb2f36d41ffee36d1b9dd622e487d1e5b0b36facf64019abd69f",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D1"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-442.json",
+   "certificate_file_sha256": "12e93c6c93bf3abc8826d9af811dd606b2a0195878e4a50dcd241e4a8225e10c",
+   "closure_size": 13,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "5c1b8245071b36022314b362f3e51688e8f1c97744166cfc3102acdcb4eb4575",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-442",
+   "n_facts": 11,
+   "n_rules": 5,
+   "query_literal": {
+    "args": [
+     {
+      "c": "anne"
+     }
+    ],
+    "neg": true,
+    "pred": "green"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "5c1b8245071b36022314b362f3e51688e8f1c97744166cfc3102acdcb4eb4575",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D1"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-461.json",
+   "certificate_file_sha256": "c273df7b6df1bd7c56f2c6ccdc56fd1a2d4b17d2cc34be383207df64283f799a",
+   "closure_size": 10,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "768ea3212ddfde64174361d8119847ffccf25c9b9e3b5fc50ee69d98c2e6f173",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-461",
+   "n_facts": 10,
+   "n_rules": 5,
+   "query_literal": {
+    "args": [
+     {
+      "c": "bob"
+     }
+    ],
+    "neg": false,
+    "pred": "young"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "768ea3212ddfde64174361d8119847ffccf25c9b9e3b5fc50ee69d98c2e6f173",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D1"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-473.json",
+   "certificate_file_sha256": "b46a528e2e91e6c21b520fbf730b383460edf304ca4db2ce940011732f6ad6e6",
+   "closure_size": 16,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "0b66ab47bfad8f7348a332b75e018692b6a47ad4187c71cf55310d5252147742",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-473",
+   "n_facts": 16,
+   "n_rules": 3,
+   "query_literal": {
+    "args": [
+     {
+      "c": "erin"
+     }
+    ],
+    "neg": false,
+    "pred": "rough"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "0b66ab47bfad8f7348a332b75e018692b6a47ad4187c71cf55310d5252147742",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D3"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-516.json",
+   "certificate_file_sha256": "cb1d07f970d58cff667f68b4606bf233575dce0f901792fe2145aa3a7820053d",
+   "closure_size": 15,
+   "executed_cause": "COMPLEMENT_DERIVED",
+   "executed_semantic_certificate_digest": "c29c70b791235ec51e70c36724b2f64ad0c890a6d2a4c93989dabb1996a6fa6e",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-516",
+   "n_facts": 9,
+   "n_rules": 7,
+   "query_literal": {
+    "args": [
+     {
+      "c": "gary"
+     }
+    ],
+    "neg": true,
+    "pred": "blue"
+   },
+   "reanalysis_cause": "COMPLEMENT_DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "c29c70b791235ec51e70c36724b2f64ad0c890a6d2a4c93989dabb1996a6fa6e",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D4"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-526.json",
+   "certificate_file_sha256": "ae16c34dfc0c2b99124d316746b39c6c81fe4e9f6f2607e86e7e4f2f70015d65",
+   "closure_size": 12,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "7d42c4e84af7b527ad1eb5933b46a4b5b9854bd147263ebcf2383c0447cc2e2b",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-526",
+   "n_facts": 11,
+   "n_rules": 5,
+   "query_literal": {
+    "args": [
+     {
+      "c": "charlie"
+     }
+    ],
+    "neg": true,
+    "pred": "red"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "7d42c4e84af7b527ad1eb5933b46a4b5b9854bd147263ebcf2383c0447cc2e2b",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D3"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-547.json",
+   "certificate_file_sha256": "5a51f8150775aaccd9f0e7c0c4e08ce55ea2a934c9f37d2154249b1ec3562fab",
+   "closure_size": 14,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "44517ce6d2bb7f73d17e14eab790f725ec7aaae1c9d6ddbfe4f08f8b761f3c85",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-547",
+   "n_facts": 12,
+   "n_rules": 7,
+   "query_literal": {
+    "args": [
+     {
+      "c": "dave"
+     }
+    ],
+    "neg": true,
+    "pred": "cold"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "44517ce6d2bb7f73d17e14eab790f725ec7aaae1c9d6ddbfe4f08f8b761f3c85",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D3"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-579.json",
+   "certificate_file_sha256": "a4f10be5a0466c22a19d17abba3c8d69cdc1d2ff9ae905db5dd78b6ab60425d1",
+   "closure_size": 16,
+   "executed_cause": "DERIVED",
+   "executed_semantic_certificate_digest": "c2d05698d271b01f53f11c460a33948dc0cfd10aec2ae58fae6b50dde50e05a8",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-579",
+   "n_facts": 10,
+   "n_rules": 3,
+   "query_literal": {
+    "args": [
+     {
+      "c": "gary"
+     }
+    ],
+    "neg": false,
+    "pred": "big"
+   },
+   "reanalysis_cause": "DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "c2d05698d271b01f53f11c460a33948dc0cfd10aec2ae58fae6b50dde50e05a8",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D2"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-596.json",
+   "certificate_file_sha256": "ea52fa1e76210a3fa767aa81a2536925393aafb371792b951fb71be32ce00857",
+   "closure_size": 14,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "e6f3970f8abd9ce0abfe9577683ff50d1dd58fef9301758d32a0a2a418f6a877",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-596",
+   "n_facts": 11,
+   "n_rules": 5,
+   "query_literal": {
+    "args": [
+     {
+      "c": "gary"
+     }
+    ],
+    "neg": false,
+    "pred": "quiet"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "e6f3970f8abd9ce0abfe9577683ff50d1dd58fef9301758d32a0a2a418f6a877",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D1"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-6.json",
+   "certificate_file_sha256": "d42f2693a0d7677b49c62a41f5a5dea10b9847440c78898f106a843d507daf51",
+   "closure_size": 17,
+   "executed_cause": "UNSUPPORTED_LITERAL",
+   "executed_semantic_certificate_digest": "eba803187e85ac8b6657c7889fda677e5341303fc7d5100cf6ee01c8f86740d3",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-6",
+   "n_facts": 13,
+   "n_rules": 6,
+   "query_literal": {
+    "args": [
+     {
+      "c": "erin"
+     }
+    ],
+    "neg": false,
+    "pred": "rough"
+   },
+   "reanalysis_cause": "UNSUPPORTED_LITERAL",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "eba803187e85ac8b6657c7889fda677e5341303fc7d5100cf6ee01c8f86740d3",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D2"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-629.json",
+   "certificate_file_sha256": "522fd1411e4e2187bf60737faea27d086c9185f35201ff2f62bfbcff6ade3ffc",
+   "closure_size": 25,
+   "executed_cause": "COMPLEMENT_DERIVED",
+   "executed_semantic_certificate_digest": "191d1de69ceb7ef48f44737b123b6d0ccaefd213ceae71bc42470895b1db4d0c",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-629",
+   "n_facts": 12,
+   "n_rules": 7,
+   "query_literal": {
+    "args": [
+     {
+      "c": "bob"
+     }
+    ],
+    "neg": false,
+    "pred": "quiet"
+   },
+   "reanalysis_cause": "COMPLEMENT_DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "191d1de69ceb7ef48f44737b123b6d0ccaefd213ceae71bc42470895b1db4d0c",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D5"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-649.json",
+   "certificate_file_sha256": "189964ac3eb941b4620f2a9674748c5c9a4622be1f3968b2d25b4a25366be3ff",
+   "closure_size": 17,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "a66caff00e3021250668fdf0867ea996dd66d9eeb5f3138aa17d0514a4de77f8",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-649",
+   "n_facts": 10,
+   "n_rules": 4,
+   "query_literal": {
+    "args": [
+     {
+      "c": "charlie"
+     }
+    ],
+    "neg": true,
+    "pred": "smart"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "a66caff00e3021250668fdf0867ea996dd66d9eeb5f3138aa17d0514a4de77f8",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D4"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-683.json",
+   "certificate_file_sha256": "a3df85e3d0f9c0788c47244627fa9a202e8b28509c203af04d4cf1b7f20f8fed",
+   "closure_size": 25,
+   "executed_cause": "COMPLEMENT_DERIVED",
+   "executed_semantic_certificate_digest": "9578366c3be82ae2380fe21d00e181554c00854270beba73fe8436d74e18af8e",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-683",
+   "n_facts": 10,
+   "n_rules": 6,
+   "query_literal": {
+    "args": [
+     {
+      "c": "anne"
+     }
+    ],
+    "neg": false,
+    "pred": "smart"
+   },
+   "reanalysis_cause": "COMPLEMENT_DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "9578366c3be82ae2380fe21d00e181554c00854270beba73fe8436d74e18af8e",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D3"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-693.json",
+   "certificate_file_sha256": "e65a16c552fd99639a24886852deb87fb26db80d060cb26b6b20b1a09c854ffd",
+   "closure_size": 17,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "92d755e758bdda0a79f3801d36d5315e36ab16ea2d11d5d3c5bfe99528c6a609",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-693",
+   "n_facts": 10,
+   "n_rules": 6,
+   "query_literal": {
+    "args": [
+     {
+      "c": "dave"
+     }
+    ],
+    "neg": true,
+    "pred": "young"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "92d755e758bdda0a79f3801d36d5315e36ab16ea2d11d5d3c5bfe99528c6a609",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D5"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-705.json",
+   "certificate_file_sha256": "a199726b05973566a131ccb2c5f837af5923ebda1d46742fd19a256ace11eb0b",
+   "closure_size": 16,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "0cf369c08da7caca851ad135683910aaa14a71640a75dadb871d7930ba76e894",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-705",
+   "n_facts": 13,
+   "n_rules": 4,
+   "query_literal": {
+    "args": [
+     {
+      "c": "charlie"
+     }
+    ],
+    "neg": true,
+    "pred": "white"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "0cf369c08da7caca851ad135683910aaa14a71640a75dadb871d7930ba76e894",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D2"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-724.json",
+   "certificate_file_sha256": "866a7be302503e31c0f88db26aa325e85d22ff8a668b2a1855be3bd7a45fc25c",
+   "closure_size": 11,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "e0bc1a5df84f1fa5b48cc09d3d4677fd9981b19d22c11761c37d3ab4e8ab2636",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-724",
+   "n_facts": 10,
+   "n_rules": 3,
+   "query_literal": {
+    "args": [
+     {
+      "c": "harry"
+     }
+    ],
+    "neg": true,
+    "pred": "smart"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "e0bc1a5df84f1fa5b48cc09d3d4677fd9981b19d22c11761c37d3ab4e8ab2636",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D3"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-800.json",
+   "certificate_file_sha256": "de322835e70c5497ef4644640046ab28af905363d661ceceb24b409933800e1b",
+   "closure_size": 14,
+   "executed_cause": "DERIVED",
+   "executed_semantic_certificate_digest": "fbd622b435804f23853e2aa23cb4c095a6ae8354be2d914ede8f7c4770c7c632",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-800",
+   "n_facts": 8,
+   "n_rules": 6,
+   "query_literal": {
+    "args": [
+     {
+      "c": "dave"
+     }
+    ],
+    "neg": false,
+    "pred": "white"
+   },
+   "reanalysis_cause": "DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "fbd622b435804f23853e2aa23cb4c095a6ae8354be2d914ede8f7c4770c7c632",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D2"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-822.json",
+   "certificate_file_sha256": "ff08e0f21697b197247a9fccc724d754d57fac3389571e785bd0bfdc67888513",
+   "closure_size": 14,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "c9c0a6b498775e345a9519b5fc0b9209991d2888b27d015832518412d627a0f9",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-822",
+   "n_facts": 9,
+   "n_rules": 6,
+   "query_literal": {
+    "args": [
+     {
+      "c": "fiona"
+     }
+    ],
+    "neg": false,
+    "pred": "cold"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "c9c0a6b498775e345a9519b5fc0b9209991d2888b27d015832518412d627a0f9",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D4"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-839.json",
+   "certificate_file_sha256": "fd57ee0a527486f38a95b34f8c3f821c63c11de5b342896d8299279154436c6a",
+   "closure_size": 20,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "f354f734fa675272e636a6b86213e3a90a391cd5b5c4b0dd98e968fba954e423",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-839",
+   "n_facts": 9,
+   "n_rules": 6,
+   "query_literal": {
+    "args": [
+     {
+      "c": "anne"
+     }
+    ],
+    "neg": true,
+    "pred": "young"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "f354f734fa675272e636a6b86213e3a90a391cd5b5c4b0dd98e968fba954e423",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D3"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-875.json",
+   "certificate_file_sha256": "bfb119bc3d8a1c37a9308e2a0306723e731f81b3ed07d7dffd21977ad728de5a",
+   "closure_size": 16,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "cca99fe01d5dda008a792c62e7a79b5690e825443f44951fb5e0b43ed4ed59ba",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-875",
+   "n_facts": 14,
+   "n_rules": 5,
+   "query_literal": {
+    "args": [
+     {
+      "c": "bob"
+     }
+    ],
+    "neg": false,
+    "pred": "furry"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "cca99fe01d5dda008a792c62e7a79b5690e825443f44951fb5e0b43ed4ed59ba",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D4"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-887.json",
+   "certificate_file_sha256": "3f4dda945a29f8d4d40d8ae64f0aec62e39fb2616a5f01ec01cc1e4bf3ade367",
+   "closure_size": 16,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "f57710ad3d422d3282e1953c1bc820fca7b3ec00f273971cd4aae309bfd210a3",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-887",
+   "n_facts": 13,
+   "n_rules": 5,
+   "query_literal": {
+    "args": [
+     {
+      "c": "bob"
+     }
+    ],
+    "neg": true,
+    "pred": "blue"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "f57710ad3d422d3282e1953c1bc820fca7b3ec00f273971cd4aae309bfd210a3",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D4"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNeg-OWA-D5-899.json",
+   "certificate_file_sha256": "b5222100dfa8d45797c05150340d7f7003c30fb127b3d91a1f0aff44bdbd9203",
+   "closure_size": 18,
+   "executed_cause": "COMPLEMENT_DERIVED",
+   "executed_semantic_certificate_digest": "34a5a45868b1326009e503b8be485c5a9e09f566b8841047ba574ba475b76cec",
+   "execution_status": "complete",
+   "id": "AttNeg-OWA-D5-899",
+   "n_facts": 11,
+   "n_rules": 7,
+   "query_literal": {
+    "args": [
+     {
+      "c": "fiona"
+     }
+    ],
+    "neg": true,
+    "pred": "cold"
+   },
+   "reanalysis_cause": "COMPLEMENT_DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "34a5a45868b1326009e503b8be485c5a9e09f566b8841047ba574ba475b76cec",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D3"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNoneg-OWA-D5-1001.json",
+   "certificate_file_sha256": "866bc2d868d617f0ff800db13ce692664ee96048650609ee9a14254d7ad096c2",
+   "closure_size": 21,
+   "executed_cause": "DERIVED",
+   "executed_semantic_certificate_digest": "56047c8ba3193933c99e9764e1615de4a8918baccd3240e87b765402a4e4c614",
+   "execution_status": "complete",
+   "id": "AttNoneg-OWA-D5-1001",
+   "n_facts": 11,
+   "n_rules": 8,
+   "query_literal": {
+    "args": [
+     {
+      "c": "dave"
+     }
+    ],
+    "neg": false,
+    "pred": "blue"
+   },
+   "reanalysis_cause": "DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "56047c8ba3193933c99e9764e1615de4a8918baccd3240e87b765402a4e4c614",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D5"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNoneg-OWA-D5-1027.json",
+   "certificate_file_sha256": "f41236053b3858d2b8952d9e6cbf05d2be02838770befd6e54f4ba252e2800ca",
+   "closure_size": 22,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "04e72fa085dab2a2de4ee1e4b7379337c88cd25187acbc088e78757fd5cbd886",
+   "execution_status": "complete",
+   "id": "AttNoneg-OWA-D5-1027",
+   "n_facts": 14,
+   "n_rules": 6,
+   "query_literal": {
+    "args": [
+     {
+      "c": "charlie"
+     }
+    ],
+    "neg": false,
+    "pred": "cold"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "04e72fa085dab2a2de4ee1e4b7379337c88cd25187acbc088e78757fd5cbd886",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D5"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNoneg-OWA-D5-1043.json",
+   "certificate_file_sha256": "4caa716605acb67cfb43ffecdbc5240ad5140fcdac43d2da9be0a4aa681f3929",
+   "closure_size": 29,
+   "executed_cause": "DERIVED",
+   "executed_semantic_certificate_digest": "5e7cb605f5bc5919563f3137789bb56503651a0545e888e84492b0483134d418",
+   "execution_status": "complete",
+   "id": "AttNoneg-OWA-D5-1043",
+   "n_facts": 17,
+   "n_rules": 5,
+   "query_literal": {
+    "args": [
+     {
+      "c": "gary"
+     }
+    ],
+    "neg": false,
+    "pred": "smart"
+   },
+   "reanalysis_cause": "DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "5e7cb605f5bc5919563f3137789bb56503651a0545e888e84492b0483134d418",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D2"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNoneg-OWA-D5-1111.json",
+   "certificate_file_sha256": "6914b5294f6babea006b9c095b9c22504f8fde7b209f0ac427b72740bb306d3d",
+   "closure_size": 21,
+   "executed_cause": "CHAIN_BROKEN",
+   "executed_semantic_certificate_digest": "46ce047ea060d34238ab6d4402eab4ff457bc15c974adc9b21b198f3c7f45cfb",
+   "execution_status": "complete",
+   "id": "AttNoneg-OWA-D5-1111",
+   "n_facts": 16,
+   "n_rules": 6,
+   "query_literal": {
+    "args": [
+     {
+      "c": "harry"
+     }
+    ],
+    "neg": false,
+    "pred": "smart"
+   },
+   "reanalysis_cause": "CHAIN_BROKEN",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "46ce047ea060d34238ab6d4402eab4ff457bc15c974adc9b21b198f3c7f45cfb",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D4"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNoneg-OWA-D5-1112.json",
+   "certificate_file_sha256": "7c974a6b6a0b54c9ce5a688e77b68e5d9841047351fecc08e3afb220e7590cb7",
+   "closure_size": 18,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "a97522fd7c1af824432ef920563c93e9cda95aeb3f13f792dff279cd87243e07",
+   "execution_status": "complete",
+   "id": "AttNoneg-OWA-D5-1112",
+   "n_facts": 13,
+   "n_rules": 6,
+   "query_literal": {
+    "args": [
+     {
+      "c": "fiona"
+     }
+    ],
+    "neg": true,
+    "pred": "blue"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "a97522fd7c1af824432ef920563c93e9cda95aeb3f13f792dff279cd87243e07",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D5"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNoneg-OWA-D5-1175.json",
+   "certificate_file_sha256": "b5f81ba79bddb5e6ec741359427f4a7250665f6cdc28c339df21e71e085b6618",
+   "closure_size": 20,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "bf8e34b0c60ff2de1bbbdce9cfe8764c0a66c41c791b7e534cbaf0c9830a1e27",
+   "execution_status": "complete",
+   "id": "AttNoneg-OWA-D5-1175",
+   "n_facts": 8,
+   "n_rules": 6,
+   "query_literal": {
+    "args": [
+     {
+      "c": "bob"
+     }
+    ],
+    "neg": true,
+    "pred": "red"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "bf8e34b0c60ff2de1bbbdce9cfe8764c0a66c41c791b7e534cbaf0c9830a1e27",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D5"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNoneg-OWA-D5-1177.json",
+   "certificate_file_sha256": "740fab88dca47265bc9f6cc9f5af244d8f70eddf8ce1baa112addf6fce23f062",
+   "closure_size": 22,
+   "executed_cause": "COMPLEMENT_DERIVED",
+   "executed_semantic_certificate_digest": "5ac0222d72b4c84420828c89198f8b0a1b8c5ca58737a222c1d5d7667a7aae08",
+   "execution_status": "complete",
+   "id": "AttNoneg-OWA-D5-1177",
+   "n_facts": 13,
+   "n_rules": 6,
+   "query_literal": {
+    "args": [
+     {
+      "c": "fiona"
+     }
+    ],
+    "neg": true,
+    "pred": "red"
+   },
+   "reanalysis_cause": "COMPLEMENT_DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "5ac0222d72b4c84420828c89198f8b0a1b8c5ca58737a222c1d5d7667a7aae08",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D3"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNoneg-OWA-D5-1224.json",
+   "certificate_file_sha256": "0cc292863d6c59c8228aa22bfc026a221e50469516a6db84e2bd8a6ded435d09",
+   "closure_size": 15,
+   "executed_cause": "DERIVED",
+   "executed_semantic_certificate_digest": "90d13ad91389bb301148eff888c6e4314a000619b184477dbb210ada491dad1f",
+   "execution_status": "complete",
+   "id": "AttNoneg-OWA-D5-1224",
+   "n_facts": 7,
+   "n_rules": 8,
+   "query_literal": {
+    "args": [
+     {
+      "c": "gary"
+     }
+    ],
+    "neg": false,
+    "pred": "young"
+   },
+   "reanalysis_cause": "DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "90d13ad91389bb301148eff888c6e4314a000619b184477dbb210ada491dad1f",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D5"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNoneg-OWA-D5-126.json",
+   "certificate_file_sha256": "a632389ad18c78bc81f6f5c67595bfa5e7766622a2346016e01f86d5c2bef45c",
+   "closure_size": 22,
+   "executed_cause": "COMPLEMENT_DERIVED",
+   "executed_semantic_certificate_digest": "9ca1463e75f2a0a7737b321d2d7b41a1bfb86120e2fa3f2550756cae6d6f47b4",
+   "execution_status": "complete",
+   "id": "AttNoneg-OWA-D5-126",
+   "n_facts": 14,
+   "n_rules": 4,
+   "query_literal": {
+    "args": [
+     {
+      "c": "dave"
+     }
+    ],
+    "neg": true,
+    "pred": "rough"
+   },
+   "reanalysis_cause": "COMPLEMENT_DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "9ca1463e75f2a0a7737b321d2d7b41a1bfb86120e2fa3f2550756cae6d6f47b4",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D1"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNoneg-OWA-D5-1270.json",
+   "certificate_file_sha256": "f5d49c94e6883d7a1099d7691abd33b47c81a7f6430fdcc3e66a223652c7de8a",
+   "closure_size": 19,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "8bae23fd18fea85257a5076e699ab79c247d554364d37f522a0f95b44879ae7d",
+   "execution_status": "complete",
+   "id": "AttNoneg-OWA-D5-1270",
+   "n_facts": 13,
+   "n_rules": 7,
+   "query_literal": {
+    "args": [
+     {
+      "c": "dave"
+     }
+    ],
+    "neg": true,
+    "pred": "white"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "8bae23fd18fea85257a5076e699ab79c247d554364d37f522a0f95b44879ae7d",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D5"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNoneg-OWA-D5-1295.json",
+   "certificate_file_sha256": "5ead044a604df3c5b6b5c25048b48f4a916e466dcaf6e20bd2f16487b6438d4d",
+   "closure_size": 18,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "187862fca89f9dc5dac49a66a1140c41961c7ef766a8e330447ea95174c8119d",
+   "execution_status": "complete",
+   "id": "AttNoneg-OWA-D5-1295",
+   "n_facts": 11,
+   "n_rules": 4,
+   "query_literal": {
+    "args": [
+     {
+      "c": "anne"
+     }
+    ],
+    "neg": true,
+    "pred": "white"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "187862fca89f9dc5dac49a66a1140c41961c7ef766a8e330447ea95174c8119d",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D4"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNoneg-OWA-D5-1307.json",
+   "certificate_file_sha256": "feede0a6c3fcdcc8660d8267d380fd605c548a0119e2de020b0bbb228106bd08",
+   "closure_size": 20,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "071f3eb1bd4e838c8a0a932c1e34fb58e0e1600def168b98918c7ccb41a346e2",
+   "execution_status": "complete",
+   "id": "AttNoneg-OWA-D5-1307",
+   "n_facts": 13,
+   "n_rules": 6,
+   "query_literal": {
+    "args": [
+     {
+      "c": "harry"
+     }
+    ],
+    "neg": false,
+    "pred": "green"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "071f3eb1bd4e838c8a0a932c1e34fb58e0e1600def168b98918c7ccb41a346e2",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D5"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNoneg-OWA-D5-1312.json",
+   "certificate_file_sha256": "18854a69b19dd2f34b6c695fca10991dafe10fca0ab7dad2961c3fcec838d6c5",
+   "closure_size": 17,
+   "executed_cause": "UNSUPPORTED_LITERAL",
+   "executed_semantic_certificate_digest": "9f9a69aad1089e21a3ad347eae40c0b386f52b02f48120984105a1ffdcc8aacb",
+   "execution_status": "complete",
+   "id": "AttNoneg-OWA-D5-1312",
+   "n_facts": 8,
+   "n_rules": 8,
+   "query_literal": {
+    "args": [
+     {
+      "c": "fiona"
+     }
+    ],
+    "neg": false,
+    "pred": "red"
+   },
+   "reanalysis_cause": "UNSUPPORTED_LITERAL",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "9f9a69aad1089e21a3ad347eae40c0b386f52b02f48120984105a1ffdcc8aacb",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D5"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNoneg-OWA-D5-1347.json",
+   "certificate_file_sha256": "01a83605af5abc98799c26edb086fa730cf5590be191acef12f9be480e05918f",
+   "closure_size": 18,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "fc15d985455f44c8e01f54da4814ad022e67cb0e6cae4748c7eed5cd979556a3",
+   "execution_status": "complete",
+   "id": "AttNoneg-OWA-D5-1347",
+   "n_facts": 11,
+   "n_rules": 5,
+   "query_literal": {
+    "args": [
+     {
+      "c": "harry"
+     }
+    ],
+    "neg": true,
+    "pred": "cold"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "fc15d985455f44c8e01f54da4814ad022e67cb0e6cae4748c7eed5cd979556a3",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D1"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNoneg-OWA-D5-1352.json",
+   "certificate_file_sha256": "db67dc219ad11bbe0abbaf5f37621fa9807225e05b0340325ac1d4efd7f5fe40",
+   "closure_size": 20,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "d02b755876ac7871908964136cfed83ae946c58aad34cc90ea7b14f76f517758",
+   "execution_status": "complete",
+   "id": "AttNoneg-OWA-D5-1352",
+   "n_facts": 13,
+   "n_rules": 4,
+   "query_literal": {
+    "args": [
+     {
+      "c": "erin"
+     }
+    ],
+    "neg": true,
+    "pred": "big"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "d02b755876ac7871908964136cfed83ae946c58aad34cc90ea7b14f76f517758",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D4"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNoneg-OWA-D5-1367.json",
+   "certificate_file_sha256": "125b4aaa62540eb9ddb2ffb987bf6bb683e7561a8f41fc2f0b3c30533e074b96",
+   "closure_size": 17,
+   "executed_cause": "COMPLEMENT_DERIVED",
+   "executed_semantic_certificate_digest": "8b0b432b3d4791510fbbe609df591a264724ed15089ec440b95d5e7faf345c7b",
+   "execution_status": "complete",
+   "id": "AttNoneg-OWA-D5-1367",
+   "n_facts": 12,
+   "n_rules": 6,
+   "query_literal": {
+    "args": [
+     {
+      "c": "anne"
+     }
+    ],
+    "neg": true,
+    "pred": "quiet"
+   },
+   "reanalysis_cause": "COMPLEMENT_DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "8b0b432b3d4791510fbbe609df591a264724ed15089ec440b95d5e7faf345c7b",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D1"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNoneg-OWA-D5-1370.json",
+   "certificate_file_sha256": "ff4b851ec0483e3c94e244528da410d201857c2dbbfd2fbdc94e3aadfd168bba",
+   "closure_size": 15,
+   "executed_cause": "UNSUPPORTED_LITERAL",
+   "executed_semantic_certificate_digest": "8f8f58369ebd677b6ed77f2e5ec7c759a314d12bfe1b81a13ea87933fa784548",
+   "execution_status": "complete",
+   "id": "AttNoneg-OWA-D5-1370",
+   "n_facts": 9,
+   "n_rules": 7,
+   "query_literal": {
+    "args": [
+     {
+      "c": "erin"
+     }
+    ],
+    "neg": false,
+    "pred": "green"
+   },
+   "reanalysis_cause": "UNSUPPORTED_LITERAL",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "8f8f58369ebd677b6ed77f2e5ec7c759a314d12bfe1b81a13ea87933fa784548",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D4"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNoneg-OWA-D5-1409.json",
+   "certificate_file_sha256": "7541810d23139024776320af3fe6137bc95a9aa41419d587a3d94581b914f46e",
+   "closure_size": 19,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "28632e62275e554f64382c748e1109f0d44a98b0591f501199a66c368795134d",
+   "execution_status": "complete",
+   "id": "AttNoneg-OWA-D5-1409",
+   "n_facts": 18,
+   "n_rules": 4,
+   "query_literal": {
+    "args": [
+     {
+      "c": "gary"
+     }
+    ],
+    "neg": false,
+    "pred": "smart"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "28632e62275e554f64382c748e1109f0d44a98b0591f501199a66c368795134d",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D2"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNoneg-OWA-D5-145.json",
+   "certificate_file_sha256": "d816e39151240e81c2d25b5199fe0cfdf6c02d99cfb1588b32560ba8d0401615",
+   "closure_size": 19,
+   "executed_cause": "UNSUPPORTED_LITERAL",
+   "executed_semantic_certificate_digest": "a2fc3e8f09cb2421561e561799e054ad51d74dc56905d0a13f820c196c0b1d58",
+   "execution_status": "complete",
+   "id": "AttNoneg-OWA-D5-145",
+   "n_facts": 13,
+   "n_rules": 6,
+   "query_literal": {
+    "args": [
+     {
+      "c": "fiona"
+     }
+    ],
+    "neg": false,
+    "pred": "rough"
+   },
+   "reanalysis_cause": "UNSUPPORTED_LITERAL",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "a2fc3e8f09cb2421561e561799e054ad51d74dc56905d0a13f820c196c0b1d58",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D4"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNoneg-OWA-D5-146.json",
+   "certificate_file_sha256": "11b7e7c8686e297df958fe9f8af74d52597dae068b6da15ee0ae72e71460a619",
+   "closure_size": 17,
+   "executed_cause": "CHAIN_BROKEN",
+   "executed_semantic_certificate_digest": "856b72a629c129bff6507f805c7a7923234b37139016227e72ed6ef00c191d7d",
+   "execution_status": "complete",
+   "id": "AttNoneg-OWA-D5-146",
+   "n_facts": 11,
+   "n_rules": 5,
+   "query_literal": {
+    "args": [
+     {
+      "c": "dave"
+     }
+    ],
+    "neg": false,
+    "pred": "kind"
+   },
+   "reanalysis_cause": "CHAIN_BROKEN",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "856b72a629c129bff6507f805c7a7923234b37139016227e72ed6ef00c191d7d",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D3"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNoneg-OWA-D5-275.json",
+   "certificate_file_sha256": "02b4f0b0a1baa8d07d0f721c4035b55f7c037eb35569d9afd8670022fe4426ea",
+   "closure_size": 21,
+   "executed_cause": "CHAIN_BROKEN",
+   "executed_semantic_certificate_digest": "21c800d38461f17b8d9f12d8a435c138a70631c8c93e8c22747ccdbd7ab3999c",
+   "execution_status": "complete",
+   "id": "AttNoneg-OWA-D5-275",
+   "n_facts": 17,
+   "n_rules": 5,
+   "query_literal": {
+    "args": [
+     {
+      "c": "harry"
+     }
+    ],
+    "neg": false,
+    "pred": "rough"
+   },
+   "reanalysis_cause": "CHAIN_BROKEN",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "21c800d38461f17b8d9f12d8a435c138a70631c8c93e8c22747ccdbd7ab3999c",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D4"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNoneg-OWA-D5-3.json",
+   "certificate_file_sha256": "10750e868c39957c7f68339b94d87a882f233845b4381a8e2ed8a4406d826025",
+   "closure_size": 12,
+   "executed_cause": "UNSUPPORTED_LITERAL",
+   "executed_semantic_certificate_digest": "ededed4e1dc0cfd56806081f4d6f22308304062db2625e476274ab072f7b676b",
+   "execution_status": "complete",
+   "id": "AttNoneg-OWA-D5-3",
+   "n_facts": 12,
+   "n_rules": 4,
+   "query_literal": {
+    "args": [
+     {
+      "c": "bob"
+     }
+    ],
+    "neg": false,
+    "pred": "red"
+   },
+   "reanalysis_cause": "UNSUPPORTED_LITERAL",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "ededed4e1dc0cfd56806081f4d6f22308304062db2625e476274ab072f7b676b",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D5"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNoneg-OWA-D5-30.json",
+   "certificate_file_sha256": "b9e88194e5a0fa791bbaf57ad00510611c74e4725c098a110c88657a293f4216",
+   "closure_size": 11,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "d49b3994bcd02bec31328828f9c4897cc8bf867b5177afd33a04bc4ef7fd763c",
+   "execution_status": "complete",
+   "id": "AttNoneg-OWA-D5-30",
+   "n_facts": 8,
+   "n_rules": 6,
+   "query_literal": {
+    "args": [
+     {
+      "c": "dave"
+     }
+    ],
+    "neg": true,
+    "pred": "young"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "d49b3994bcd02bec31328828f9c4897cc8bf867b5177afd33a04bc4ef7fd763c",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D2"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNoneg-OWA-D5-306.json",
+   "certificate_file_sha256": "6ecc92b21d1bfd223deab7174da6fdabc14371d806d7384801865881cb09a8ed",
+   "closure_size": 19,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "8082c948c01613331e21ab79faa2f54a167f36b31d3055ac9fa798bc6ee92bc0",
+   "execution_status": "complete",
+   "id": "AttNoneg-OWA-D5-306",
+   "n_facts": 13,
+   "n_rules": 4,
+   "query_literal": {
+    "args": [
+     {
+      "c": "dave"
+     }
+    ],
+    "neg": true,
+    "pred": "smart"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "8082c948c01613331e21ab79faa2f54a167f36b31d3055ac9fa798bc6ee92bc0",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D4"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNoneg-OWA-D5-333.json",
+   "certificate_file_sha256": "37e746395f9cb344f2aca541b1119011437ee8a0ab68bf3213f3d23542ca261d",
+   "closure_size": 14,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "59d3b2bbb0a4ced5f12001e95b44d1872e3f3496c8bd6811f45ec35ad61c564b",
+   "execution_status": "complete",
+   "id": "AttNoneg-OWA-D5-333",
+   "n_facts": 12,
+   "n_rules": 5,
+   "query_literal": {
+    "args": [
+     {
+      "c": "bob"
+     }
+    ],
+    "neg": true,
+    "pred": "quiet"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "59d3b2bbb0a4ced5f12001e95b44d1872e3f3496c8bd6811f45ec35ad61c564b",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D2"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNoneg-OWA-D5-336.json",
+   "certificate_file_sha256": "35a006789dd9587bfe792a1b33227000f5befde2fc1e56712267e3acb63c01f3",
+   "closure_size": 10,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "eeafb1bd547dd7f53c8d0a831c4ee963e72272dcfefc88923222d6e8f8627bda",
+   "execution_status": "complete",
+   "id": "AttNoneg-OWA-D5-336",
+   "n_facts": 8,
+   "n_rules": 6,
+   "query_literal": {
+    "args": [
+     {
+      "c": "charlie"
+     }
+    ],
+    "neg": false,
+    "pred": "white"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "eeafb1bd547dd7f53c8d0a831c4ee963e72272dcfefc88923222d6e8f8627bda",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D3"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNoneg-OWA-D5-343.json",
+   "certificate_file_sha256": "a05ae5fedd079006cc4a13669b73cf6825844eddb8bebed4456d6574e2061eeb",
+   "closure_size": 23,
+   "executed_cause": "DERIVED",
+   "executed_semantic_certificate_digest": "f798f186f0ce7ec0913bff0d1775b28abf2a14abb6b10771683361467e423da5",
+   "execution_status": "complete",
+   "id": "AttNoneg-OWA-D5-343",
+   "n_facts": 17,
+   "n_rules": 6,
+   "query_literal": {
+    "args": [
+     {
+      "c": "charlie"
+     }
+    ],
+    "neg": false,
+    "pred": "smart"
+   },
+   "reanalysis_cause": "DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "f798f186f0ce7ec0913bff0d1775b28abf2a14abb6b10771683361467e423da5",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D1"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNoneg-OWA-D5-385.json",
+   "certificate_file_sha256": "adba675468a45edbba08cbdb71b38d0996ba12de400ffdb333fdb1250bea1bc8",
+   "closure_size": 17,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "f39317d524949c600e1431927e1cc89abd5d7a677581b85559d11de9006f624b",
+   "execution_status": "complete",
+   "id": "AttNoneg-OWA-D5-385",
+   "n_facts": 14,
+   "n_rules": 4,
+   "query_literal": {
+    "args": [
+     {
+      "c": "charlie"
+     }
+    ],
+    "neg": false,
+    "pred": "young"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "f39317d524949c600e1431927e1cc89abd5d7a677581b85559d11de9006f624b",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D1"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNoneg-OWA-D5-468.json",
+   "certificate_file_sha256": "f91506fb5035cb0e023865f529734adec2574c6f13e2bc0939e22916a4e6c075",
+   "closure_size": 14,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "055a712a4fbff6932640adb1a9dde2e17da07c345f0a414e6722cb9a1bc0b885",
+   "execution_status": "complete",
+   "id": "AttNoneg-OWA-D5-468",
+   "n_facts": 12,
+   "n_rules": 5,
+   "query_literal": {
+    "args": [
+     {
+      "c": "bob"
+     }
+    ],
+    "neg": true,
+    "pred": "smart"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "055a712a4fbff6932640adb1a9dde2e17da07c345f0a414e6722cb9a1bc0b885",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D2"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNoneg-OWA-D5-472.json",
+   "certificate_file_sha256": "da8e0d42917e1de1be7aedbc7b6902d846df1927f082cb295539e2397ec6d0d0",
+   "closure_size": 20,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "3a38cdf8cac97f7035c2c9015328760343aa77d42816f80abca80056e4c7d6b9",
+   "execution_status": "complete",
+   "id": "AttNoneg-OWA-D5-472",
+   "n_facts": 14,
+   "n_rules": 4,
+   "query_literal": {
+    "args": [
+     {
+      "c": "charlie"
+     }
+    ],
+    "neg": true,
+    "pred": "kind"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "3a38cdf8cac97f7035c2c9015328760343aa77d42816f80abca80056e4c7d6b9",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D4"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNoneg-OWA-D5-501.json",
+   "certificate_file_sha256": "7bc6f0f87ca0ece9cf5addce3b7fa414e1dd0d1d029b5e2c10443c7fe8d6b77c",
+   "closure_size": 16,
+   "executed_cause": "COMPLEMENT_DERIVED",
+   "executed_semantic_certificate_digest": "b407ba878adf196a5d76a9a2829c68ad2e324eca14f9c29c21bca07e6a5c4a0b",
+   "execution_status": "complete",
+   "id": "AttNoneg-OWA-D5-501",
+   "n_facts": 13,
+   "n_rules": 4,
+   "query_literal": {
+    "args": [
+     {
+      "c": "gary"
+     }
+    ],
+    "neg": true,
+    "pred": "green"
+   },
+   "reanalysis_cause": "COMPLEMENT_DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "b407ba878adf196a5d76a9a2829c68ad2e324eca14f9c29c21bca07e6a5c4a0b",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D2"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNoneg-OWA-D5-513.json",
+   "certificate_file_sha256": "25e50f4d7269a34d8d760d760bd095bc1f285cac482679a8966cff52946ab01c",
+   "closure_size": 16,
+   "executed_cause": "UNSUPPORTED_LITERAL",
+   "executed_semantic_certificate_digest": "187f5cdb2f62fcf78178754c275f77b2ba0c010d5a67b92c2cf6d0590cd9690a",
+   "execution_status": "complete",
+   "id": "AttNoneg-OWA-D5-513",
+   "n_facts": 15,
+   "n_rules": 2,
+   "query_literal": {
+    "args": [
+     {
+      "c": "fiona"
+     }
+    ],
+    "neg": false,
+    "pred": "blue"
+   },
+   "reanalysis_cause": "UNSUPPORTED_LITERAL",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "187f5cdb2f62fcf78178754c275f77b2ba0c010d5a67b92c2cf6d0590cd9690a",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D4"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNoneg-OWA-D5-606.json",
+   "certificate_file_sha256": "370541d7e9d15be2c112895f48fc11f6918cd33ac56f1cc97007c926a1c17fd6",
+   "closure_size": 24,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "bd76bf06bb6c12ce3dea019c3ec1ae9079976c4de193b759e7ac818e59616470",
+   "execution_status": "complete",
+   "id": "AttNoneg-OWA-D5-606",
+   "n_facts": 10,
+   "n_rules": 5,
+   "query_literal": {
+    "args": [
+     {
+      "c": "gary"
+     }
+    ],
+    "neg": true,
+    "pred": "young"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "bd76bf06bb6c12ce3dea019c3ec1ae9079976c4de193b759e7ac818e59616470",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D4"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNoneg-OWA-D5-607.json",
+   "certificate_file_sha256": "cccef0642b96c6b0767758aaa7b6e629e607095f7a6988688ba004d6a82f1ac2",
+   "closure_size": 18,
+   "executed_cause": "DERIVED",
+   "executed_semantic_certificate_digest": "61e20af8d85b6c9917e643c84e76dff01ffa5d4846b745d83bd1222d307d7508",
+   "execution_status": "complete",
+   "id": "AttNoneg-OWA-D5-607",
+   "n_facts": 7,
+   "n_rules": 7,
+   "query_literal": {
+    "args": [
+     {
+      "c": "gary"
+     }
+    ],
+    "neg": false,
+    "pred": "big"
+   },
+   "reanalysis_cause": "DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "61e20af8d85b6c9917e643c84e76dff01ffa5d4846b745d83bd1222d307d7508",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D5"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNoneg-OWA-D5-641.json",
+   "certificate_file_sha256": "f267fd530af66d0d93cee8b5579f4165629478a0f72c5de797116b6296f02cc2",
+   "closure_size": 16,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "aa6559878da7defb338ecc668f494c09bce396db2afaf3899f63340a39d6d3bb",
+   "execution_status": "complete",
+   "id": "AttNoneg-OWA-D5-641",
+   "n_facts": 12,
+   "n_rules": 6,
+   "query_literal": {
+    "args": [
+     {
+      "c": "bob"
+     }
+    ],
+    "neg": false,
+    "pred": "smart"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "aa6559878da7defb338ecc668f494c09bce396db2afaf3899f63340a39d6d3bb",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D1"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNoneg-OWA-D5-655.json",
+   "certificate_file_sha256": "fe79feb29666bc2bf230a87b7fb8f0444f99c3ef4a68397997cc66c477ed9b23",
+   "closure_size": 16,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "6232925e6f081dd4adda70ea647a81c4638af403bb7b8cab6f662f71ffa80ca9",
+   "execution_status": "complete",
+   "id": "AttNoneg-OWA-D5-655",
+   "n_facts": 8,
+   "n_rules": 6,
+   "query_literal": {
+    "args": [
+     {
+      "c": "erin"
+     }
+    ],
+    "neg": false,
+    "pred": "smart"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "6232925e6f081dd4adda70ea647a81c4638af403bb7b8cab6f662f71ffa80ca9",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D4"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNoneg-OWA-D5-709.json",
+   "certificate_file_sha256": "52f55c071139b16a5cc43022cbca56934d22c04e0e9352b8a96e42c57bf1c2a9",
+   "closure_size": 21,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "e65b3930a2981208402f47c4599779b03654661965439c29f7805cfa347da0ec",
+   "execution_status": "complete",
+   "id": "AttNoneg-OWA-D5-709",
+   "n_facts": 18,
+   "n_rules": 3,
+   "query_literal": {
+    "args": [
+     {
+      "c": "anne"
+     }
+    ],
+    "neg": true,
+    "pred": "blue"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "e65b3930a2981208402f47c4599779b03654661965439c29f7805cfa347da0ec",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D5"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNoneg-OWA-D5-740.json",
+   "certificate_file_sha256": "9f6eba8e35477aafc8ae2e9794a7d6fd1f9137ba9d0b226273c5b00911a1803e",
+   "closure_size": 22,
+   "executed_cause": "DERIVED",
+   "executed_semantic_certificate_digest": "df0125620b209377eec46f6840eddef2c4c167b17f6bbb99d822e47dbc6daed4",
+   "execution_status": "complete",
+   "id": "AttNoneg-OWA-D5-740",
+   "n_facts": 12,
+   "n_rules": 9,
+   "query_literal": {
+    "args": [
+     {
+      "c": "anne"
+     }
+    ],
+    "neg": false,
+    "pred": "smart"
+   },
+   "reanalysis_cause": "DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "df0125620b209377eec46f6840eddef2c4c167b17f6bbb99d822e47dbc6daed4",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D4"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNoneg-OWA-D5-763.json",
+   "certificate_file_sha256": "072a2bfe54fa81fd669635f45c6c4ac94a80a122c2f531207f82ee7e36931359",
+   "closure_size": 20,
+   "executed_cause": "UNSUPPORTED_LITERAL",
+   "executed_semantic_certificate_digest": "010ebb2f3a84de67df99d9714eb0c72f698f24a160ab7e41e3a5976ed7dc88cb",
+   "execution_status": "complete",
+   "id": "AttNoneg-OWA-D5-763",
+   "n_facts": 17,
+   "n_rules": 5,
+   "query_literal": {
+    "args": [
+     {
+      "c": "gary"
+     }
+    ],
+    "neg": false,
+    "pred": "blue"
+   },
+   "reanalysis_cause": "UNSUPPORTED_LITERAL",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "010ebb2f3a84de67df99d9714eb0c72f698f24a160ab7e41e3a5976ed7dc88cb",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D3"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNoneg-OWA-D5-784.json",
+   "certificate_file_sha256": "81d9942081354863a7dc128a3467983699c831eee37feea871f35b18075b9458",
+   "closure_size": 14,
+   "executed_cause": "COMPLEMENT_DERIVED",
+   "executed_semantic_certificate_digest": "a480c5f775e24273066bfd706efc142d4fd80a8a8bc79e547816624770966f9b",
+   "execution_status": "complete",
+   "id": "AttNoneg-OWA-D5-784",
+   "n_facts": 9,
+   "n_rules": 6,
+   "query_literal": {
+    "args": [
+     {
+      "c": "charlie"
+     }
+    ],
+    "neg": true,
+    "pred": "rough"
+   },
+   "reanalysis_cause": "COMPLEMENT_DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "a480c5f775e24273066bfd706efc142d4fd80a8a8bc79e547816624770966f9b",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D3"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNoneg-OWA-D5-826.json",
+   "certificate_file_sha256": "0054b8e06689c1e8f4f4c5addaae9e212055df9b969b4eca790c4a02252b601b",
+   "closure_size": 24,
+   "executed_cause": "DERIVED",
+   "executed_semantic_certificate_digest": "adc149a7fc72ce97be79fe4b97d4650d0245a844ecf8875977feefcdd904253f",
+   "execution_status": "complete",
+   "id": "AttNoneg-OWA-D5-826",
+   "n_facts": 18,
+   "n_rules": 6,
+   "query_literal": {
+    "args": [
+     {
+      "c": "gary"
+     }
+    ],
+    "neg": false,
+    "pred": "big"
+   },
+   "reanalysis_cause": "DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "adc149a7fc72ce97be79fe4b97d4650d0245a844ecf8875977feefcdd904253f",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D3"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNoneg-OWA-D5-847.json",
+   "certificate_file_sha256": "cda63caad19daa53e6fc13072b1cbd918d313c706d2e269d5358498298a9907a",
+   "closure_size": 21,
+   "executed_cause": "DERIVED",
+   "executed_semantic_certificate_digest": "6e4b1aae467956b64dbe1f45c3f188b9e1fa3e8dc07f63700c930f5ff9b94d8b",
+   "execution_status": "complete",
+   "id": "AttNoneg-OWA-D5-847",
+   "n_facts": 8,
+   "n_rules": 5,
+   "query_literal": {
+    "args": [
+     {
+      "c": "charlie"
+     }
+    ],
+    "neg": false,
+    "pred": "white"
+   },
+   "reanalysis_cause": "DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "6e4b1aae467956b64dbe1f45c3f188b9e1fa3e8dc07f63700c930f5ff9b94d8b",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D3"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNoneg-OWA-D5-872.json",
+   "certificate_file_sha256": "defe06d66b3e0d3ba98924685e6e4839ea2246167581c795fbc205c1648d7ce6",
+   "closure_size": 26,
+   "executed_cause": "COMPLEMENT_DERIVED",
+   "executed_semantic_certificate_digest": "766dd3137cc426e2f0c28afba154e715561a9ec100ddf27720ef2203bd7b4c00",
+   "execution_status": "complete",
+   "id": "AttNoneg-OWA-D5-872",
+   "n_facts": 12,
+   "n_rules": 6,
+   "query_literal": {
+    "args": [
+     {
+      "c": "dave"
+     }
+    ],
+    "neg": true,
+    "pred": "nice"
+   },
+   "reanalysis_cause": "COMPLEMENT_DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "766dd3137cc426e2f0c28afba154e715561a9ec100ddf27720ef2203bd7b4c00",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D1"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNoneg-OWA-D5-9.json",
+   "certificate_file_sha256": "fdc5004d961b07341725ad70c5af5df4d5cdcc5642013d2d6d0645a7882a218a",
+   "closure_size": 22,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "0d27dccca2453cb10aea4254c0d7430759e0ffec116f9746b6cded859ec6d02b",
+   "execution_status": "complete",
+   "id": "AttNoneg-OWA-D5-9",
+   "n_facts": 21,
+   "n_rules": 4,
+   "query_literal": {
+    "args": [
+     {
+      "c": "fiona"
+     }
+    ],
+    "neg": true,
+    "pred": "rough"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "0d27dccca2453cb10aea4254c0d7430759e0ffec116f9746b6cded859ec6d02b",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D3"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNoneg-OWA-D5-904.json",
+   "certificate_file_sha256": "981efe5655327af0d715637f5d659a3c05ed86b263fdaa077a81489ebf63c7a0",
+   "closure_size": 27,
+   "executed_cause": "COMPLEMENT_DERIVED",
+   "executed_semantic_certificate_digest": "3b42d69bff7314c35c6bf91d9edeaffab122b616564250a11b1c8e09b757d501",
+   "execution_status": "complete",
+   "id": "AttNoneg-OWA-D5-904",
+   "n_facts": 16,
+   "n_rules": 9,
+   "query_literal": {
+    "args": [
+     {
+      "c": "gary"
+     }
+    ],
+    "neg": true,
+    "pred": "big"
+   },
+   "reanalysis_cause": "COMPLEMENT_DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "3b42d69bff7314c35c6bf91d9edeaffab122b616564250a11b1c8e09b757d501",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D5"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNoneg-OWA-D5-913.json",
+   "certificate_file_sha256": "79ee4cefcd9bb56d742135e936a037e902e532941cf880dbcdc812ee0cdfccb5",
+   "closure_size": 18,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "46f92470d536f84e5d24210532c546eeabb5a0aeb0016f9c24c75039fa677650",
+   "execution_status": "complete",
+   "id": "AttNoneg-OWA-D5-913",
+   "n_facts": 15,
+   "n_rules": 4,
+   "query_literal": {
+    "args": [
+     {
+      "c": "charlie"
+     }
+    ],
+    "neg": false,
+    "pred": "smart"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "46f92470d536f84e5d24210532c546eeabb5a0aeb0016f9c24c75039fa677650",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D3"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/AttNoneg-OWA-D5-995.json",
+   "certificate_file_sha256": "cf1807d932b4350ba3fe4beca180604434be411377150c1372639e086e9cddb7",
+   "closure_size": 17,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "17242995fefe7a45961c77f3a00698b01af1319766b71bf92bb2dff5c12f406b",
+   "execution_status": "complete",
+   "id": "AttNoneg-OWA-D5-995",
+   "n_facts": 12,
+   "n_rules": 4,
+   "query_literal": {
+    "args": [
+     {
+      "c": "anne"
+     }
+    ],
+    "neg": true,
+    "pred": "big"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "17242995fefe7a45961c77f3a00698b01af1319766b71bf92bb2dff5c12f406b",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D1"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/RelNeg-OWA-D5-1010.json",
+   "certificate_file_sha256": "1009e3e8bdc1195a4d226adb69f95da677284a99d73e5cc4a4ca3f3cf4c4837c",
+   "closure_size": 24,
+   "executed_cause": "DERIVED",
+   "executed_semantic_certificate_digest": "d2e54564561269632707003f34c176a6487186391faf65fc0eff3f158daf164f",
+   "execution_status": "complete",
+   "id": "RelNeg-OWA-D5-1010",
+   "n_facts": 16,
+   "n_rules": 9,
+   "query_literal": {
+    "args": [
+     {
+      "c": "bear"
+     },
+     {
+      "c": "squirrel"
+     }
+    ],
+    "neg": false,
+    "pred": "need"
+   },
+   "reanalysis_cause": "DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "d2e54564561269632707003f34c176a6487186391faf65fc0eff3f158daf164f",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D2"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/RelNeg-OWA-D5-104.json",
+   "certificate_file_sha256": "3f5b845b06108d447d6f74ea1c15a8fe3da47e1a66b1b3c0caeb51facd45e122",
+   "closure_size": 15,
+   "executed_cause": "UNSUPPORTED_LITERAL",
+   "executed_semantic_certificate_digest": "a2b31dff704da7ce706738c49b59a707a250522486e5ed1093f0b6b832e456b0",
+   "execution_status": "complete",
+   "id": "RelNeg-OWA-D5-104",
+   "n_facts": 13,
+   "n_rules": 8,
+   "query_literal": {
+    "args": [
+     {
+      "c": "bear"
+     }
+    ],
+    "neg": false,
+    "pred": "nice"
+   },
+   "reanalysis_cause": "UNSUPPORTED_LITERAL",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "a2b31dff704da7ce706738c49b59a707a250522486e5ed1093f0b6b832e456b0",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D4"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/RelNeg-OWA-D5-1042.json",
+   "certificate_file_sha256": "bc16745f39fa9fceba20cd1ff085687bb841d56030f5b100d478b365fed3a398",
+   "closure_size": 18,
+   "executed_cause": "DERIVED",
+   "executed_semantic_certificate_digest": "25b70941616ea6bc2a6a4eda4efdf09eff20f0dc2589d151e9d69b5f886c0144",
+   "execution_status": "complete",
+   "id": "RelNeg-OWA-D5-1042",
+   "n_facts": 11,
+   "n_rules": 8,
+   "query_literal": {
+    "args": [
+     {
+      "c": "cow"
+     },
+     {
+      "c": "cat"
+     }
+    ],
+    "neg": false,
+    "pred": "like"
+   },
+   "reanalysis_cause": "DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "25b70941616ea6bc2a6a4eda4efdf09eff20f0dc2589d151e9d69b5f886c0144",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D5"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/RelNeg-OWA-D5-123.json",
+   "certificate_file_sha256": "45ed0a1285d5367de34ce4475efcdf79863c477af4a0d7387e2aee093fa0ec3b",
+   "closure_size": 17,
+   "executed_cause": "DERIVED",
+   "executed_semantic_certificate_digest": "36161dfcfe33a6e574a39614369be073a475eea02d5e15d62a799444a395d85b",
+   "execution_status": "complete",
+   "id": "RelNeg-OWA-D5-123",
+   "n_facts": 11,
+   "n_rules": 9,
+   "query_literal": {
+    "args": [
+     {
+      "c": "mouse"
+     },
+     {
+      "c": "bear"
+     }
+    ],
+    "neg": false,
+    "pred": "see"
+   },
+   "reanalysis_cause": "DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "36161dfcfe33a6e574a39614369be073a475eea02d5e15d62a799444a395d85b",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D3"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/RelNeg-OWA-D5-125.json",
+   "certificate_file_sha256": "3f05208975739225dc82a854d1ea4e192fcccaa7daa024bfdd785bc604666779",
+   "closure_size": 15,
+   "executed_cause": "COMPLEMENT_DERIVED",
+   "executed_semantic_certificate_digest": "7c8a2d2b3b3e38f36adae3fa8486c25d865e10d70f633855d1c274434db61c8a",
+   "execution_status": "complete",
+   "id": "RelNeg-OWA-D5-125",
+   "n_facts": 10,
+   "n_rules": 8,
+   "query_literal": {
+    "args": [
+     {
+      "c": "rabbit"
+     }
+    ],
+    "neg": true,
+    "pred": "blue"
+   },
+   "reanalysis_cause": "COMPLEMENT_DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "7c8a2d2b3b3e38f36adae3fa8486c25d865e10d70f633855d1c274434db61c8a",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D4"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/RelNeg-OWA-D5-133.json",
+   "certificate_file_sha256": "f3cf84262c369b4bb91b93172a7581e3878c87e2646b4f90d2983a84c9ade82a",
+   "closure_size": 20,
+   "executed_cause": "COMPLEMENT_DERIVED",
+   "executed_semantic_certificate_digest": "5693ef77dd3f5c84a504ed6b266ae09fc9b0d2715562538a48dc05f718ba1f54",
+   "execution_status": "complete",
+   "id": "RelNeg-OWA-D5-133",
+   "n_facts": 10,
+   "n_rules": 8,
+   "query_literal": {
+    "args": [
+     {
+      "c": "dog"
+     },
+     {
+      "c": "cow"
+     }
+    ],
+    "neg": true,
+    "pred": "visit"
+   },
+   "reanalysis_cause": "COMPLEMENT_DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "5693ef77dd3f5c84a504ed6b266ae09fc9b0d2715562538a48dc05f718ba1f54",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D3"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/RelNeg-OWA-D5-163.json",
+   "certificate_file_sha256": "cc1dc2d0a4d9ec4f7edf4c73f56a1b99b67c8537858f0d66f033104729cc4fab",
+   "closure_size": 27,
+   "executed_cause": "COMPLEMENT_DERIVED",
+   "executed_semantic_certificate_digest": "f610234c6231202ca823a7a8c03376869750b5d74abce293473f5b99f22103d5",
+   "execution_status": "complete",
+   "id": "RelNeg-OWA-D5-163",
+   "n_facts": 14,
+   "n_rules": 8,
+   "query_literal": {
+    "args": [
+     {
+      "c": "dog"
+     },
+     {
+      "c": "tiger"
+     }
+    ],
+    "neg": true,
+    "pred": "like"
+   },
+   "reanalysis_cause": "COMPLEMENT_DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "f610234c6231202ca823a7a8c03376869750b5d74abce293473f5b99f22103d5",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D2"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/RelNeg-OWA-D5-180.json",
+   "certificate_file_sha256": "440293f3450c889edc752604713e0a6ca202b0723b4de0e887c3ef564258491f",
+   "closure_size": 22,
+   "executed_cause": "COMPLEMENT_DERIVED",
+   "executed_semantic_certificate_digest": "be473e1c9289288626e94246f660c7502c751303932e7502c7f3c0cf78809bd9",
+   "execution_status": "complete",
+   "id": "RelNeg-OWA-D5-180",
+   "n_facts": 14,
+   "n_rules": 8,
+   "query_literal": {
+    "args": [
+     {
+      "c": "squirrel"
+     },
+     {
+      "c": "bald_eagle"
+     }
+    ],
+    "neg": false,
+    "pred": "like"
+   },
+   "reanalysis_cause": "COMPLEMENT_DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "be473e1c9289288626e94246f660c7502c751303932e7502c7f3c0cf78809bd9",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D3"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/RelNeg-OWA-D5-248.json",
+   "certificate_file_sha256": "4ed2fa6e9e6315778b7e7ff7bf38e513dd427e9420a2fbd989713bf2fdc2c45d",
+   "closure_size": 21,
+   "executed_cause": "DERIVED",
+   "executed_semantic_certificate_digest": "1cf0a20a8c6d76bdabddd0c978dc72dbca7913b59da90229726d8ac04f5c066f",
+   "execution_status": "complete",
+   "id": "RelNeg-OWA-D5-248",
+   "n_facts": 14,
+   "n_rules": 8,
+   "query_literal": {
+    "args": [
+     {
+      "c": "squirrel"
+     }
+    ],
+    "neg": false,
+    "pred": "round"
+   },
+   "reanalysis_cause": "DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "1cf0a20a8c6d76bdabddd0c978dc72dbca7913b59da90229726d8ac04f5c066f",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D5"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/RelNeg-OWA-D5-268.json",
+   "certificate_file_sha256": "b3eaa451ca36149f140b42a7dde9c87a963ae29c190c63f9342bf239d2e9c834",
+   "closure_size": 18,
+   "executed_cause": "COMPLEMENT_DERIVED",
+   "executed_semantic_certificate_digest": "f15932c72c19e85978b27187c071acb73fdc2b6b62bab3fd4b72b2a05c588bf1",
+   "execution_status": "complete",
+   "id": "RelNeg-OWA-D5-268",
+   "n_facts": 11,
+   "n_rules": 9,
+   "query_literal": {
+    "args": [
+     {
+      "c": "squirrel"
+     },
+     {
+      "c": "squirrel"
+     }
+    ],
+    "neg": true,
+    "pred": "eat"
+   },
+   "reanalysis_cause": "COMPLEMENT_DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "f15932c72c19e85978b27187c071acb73fdc2b6b62bab3fd4b72b2a05c588bf1",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D5"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/RelNeg-OWA-D5-296.json",
+   "certificate_file_sha256": "bd3a3a78eb1303b259b6fd02c84f1833181e01c6e722383622ff9bf9abddc28b",
+   "closure_size": 26,
+   "executed_cause": "DERIVED",
+   "executed_semantic_certificate_digest": "f7a37365a4b30e654b5ece119896dc8b115920d5396152b15aeac8a459946347",
+   "execution_status": "complete",
+   "id": "RelNeg-OWA-D5-296",
+   "n_facts": 14,
+   "n_rules": 9,
+   "query_literal": {
+    "args": [
+     {
+      "c": "lion"
+     },
+     {
+      "c": "lion"
+     }
+    ],
+    "neg": false,
+    "pred": "visit"
+   },
+   "reanalysis_cause": "DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "f7a37365a4b30e654b5ece119896dc8b115920d5396152b15aeac8a459946347",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D4"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/RelNeg-OWA-D5-299.json",
+   "certificate_file_sha256": "864544cd7282aff7cabb09f05ead711d996c917a61850164ce8369bd00834c1c",
+   "closure_size": 19,
+   "executed_cause": "DERIVED",
+   "executed_semantic_certificate_digest": "156a2673c1377f5a138499f532455a1cddac136f30cd63079c1cd009e4cfe261",
+   "execution_status": "complete",
+   "id": "RelNeg-OWA-D5-299",
+   "n_facts": 12,
+   "n_rules": 5,
+   "query_literal": {
+    "args": [
+     {
+      "c": "mouse"
+     },
+     {
+      "c": "mouse"
+     }
+    ],
+    "neg": false,
+    "pred": "eat"
+   },
+   "reanalysis_cause": "DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "156a2673c1377f5a138499f532455a1cddac136f30cd63079c1cd009e4cfe261",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D5"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/RelNeg-OWA-D5-308.json",
+   "certificate_file_sha256": "c6b046d0efa7ca92a4ac5bb627a414079b669ec549b9e3fb2c51a75ebec80362",
+   "closure_size": 18,
+   "executed_cause": "COMPLEMENT_DERIVED",
+   "executed_semantic_certificate_digest": "4aa850bd0c24ddcab99135fe830095365843f9a631df7d3a61c6c87db6318dc8",
+   "execution_status": "complete",
+   "id": "RelNeg-OWA-D5-308",
+   "n_facts": 11,
+   "n_rules": 9,
+   "query_literal": {
+    "args": [
+     {
+      "c": "mouse"
+     },
+     {
+      "c": "bald_eagle"
+     }
+    ],
+    "neg": true,
+    "pred": "chase"
+   },
+   "reanalysis_cause": "COMPLEMENT_DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "4aa850bd0c24ddcab99135fe830095365843f9a631df7d3a61c6c87db6318dc8",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D4"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/RelNeg-OWA-D5-321.json",
+   "certificate_file_sha256": "ac8a60419c5778e768c8e2de0c25776757723d88327a858daca47b7b53e04bbd",
+   "closure_size": 22,
+   "executed_cause": "COMPLEMENT_DERIVED",
+   "executed_semantic_certificate_digest": "e4da727e58058456d25a26ad2a6075527167e17f6d31e5f3fc1823ec92cdc385",
+   "execution_status": "complete",
+   "id": "RelNeg-OWA-D5-321",
+   "n_facts": 16,
+   "n_rules": 9,
+   "query_literal": {
+    "args": [
+     {
+      "c": "lion"
+     },
+     {
+      "c": "lion"
+     }
+    ],
+    "neg": true,
+    "pred": "see"
+   },
+   "reanalysis_cause": "COMPLEMENT_DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "e4da727e58058456d25a26ad2a6075527167e17f6d31e5f3fc1823ec92cdc385",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D4"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/RelNeg-OWA-D5-332.json",
+   "certificate_file_sha256": "1eb96fbc56e17ca44a0bb7be7a7ab02a94c425ab173ee759deacc69cf764e767",
+   "closure_size": 18,
+   "executed_cause": "DERIVED",
+   "executed_semantic_certificate_digest": "0e0db798fb26ae43e224cace45aa9817cb1f6e9a8daecac1f04a0deeb259f06a",
+   "execution_status": "complete",
+   "id": "RelNeg-OWA-D5-332",
+   "n_facts": 11,
+   "n_rules": 9,
+   "query_literal": {
+    "args": [
+     {
+      "c": "cow"
+     },
+     {
+      "c": "squirrel"
+     }
+    ],
+    "neg": false,
+    "pred": "see"
+   },
+   "reanalysis_cause": "DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "0e0db798fb26ae43e224cace45aa9817cb1f6e9a8daecac1f04a0deeb259f06a",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D5"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/RelNeg-OWA-D5-421.json",
+   "certificate_file_sha256": "b4cbf907c897ac8c83687f331d77c0ed5cad04bd0d87a413c7db4b1b001e4151",
+   "closure_size": 19,
+   "executed_cause": "COMPLEMENT_DERIVED",
+   "executed_semantic_certificate_digest": "8f46a4a803c18175c9037c9c7b6b5795143b8e26dc7516a81abfca3f2322b1ba",
+   "execution_status": "complete",
+   "id": "RelNeg-OWA-D5-421",
+   "n_facts": 11,
+   "n_rules": 8,
+   "query_literal": {
+    "args": [
+     {
+      "c": "lion"
+     },
+     {
+      "c": "cow"
+     }
+    ],
+    "neg": true,
+    "pred": "like"
+   },
+   "reanalysis_cause": "COMPLEMENT_DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "8f46a4a803c18175c9037c9c7b6b5795143b8e26dc7516a81abfca3f2322b1ba",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D4"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/RelNeg-OWA-D5-453.json",
+   "certificate_file_sha256": "d9d4a68091c5dd1c93367ee2f6e0c5dcfc8ba6469bfc1de7b5a5237bf0a06a5e",
+   "closure_size": 13,
+   "executed_cause": "COMPLEMENT_DERIVED",
+   "executed_semantic_certificate_digest": "9e645610f9f24e6e271f2723dcb049188584a1200474bc98743b14d6ba63516a",
+   "execution_status": "complete",
+   "id": "RelNeg-OWA-D5-453",
+   "n_facts": 7,
+   "n_rules": 9,
+   "query_literal": {
+    "args": [
+     {
+      "c": "tiger"
+     },
+     {
+      "c": "tiger"
+     }
+    ],
+    "neg": true,
+    "pred": "chase"
+   },
+   "reanalysis_cause": "COMPLEMENT_DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "9e645610f9f24e6e271f2723dcb049188584a1200474bc98743b14d6ba63516a",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D4"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/RelNeg-OWA-D5-554.json",
+   "certificate_file_sha256": "bea177303534073f075e5c161801c1079e47ff6d99e40bde9674b98e349d4266",
+   "closure_size": 15,
+   "executed_cause": "COMPLEMENT_DERIVED",
+   "executed_semantic_certificate_digest": "d43a8422f2bbbaff7407da6667de9611b0db9363723926507b59501a421cdc7d",
+   "execution_status": "complete",
+   "id": "RelNeg-OWA-D5-554",
+   "n_facts": 10,
+   "n_rules": 9,
+   "query_literal": {
+    "args": [
+     {
+      "c": "cow"
+     },
+     {
+      "c": "cow"
+     }
+    ],
+    "neg": true,
+    "pred": "chase"
+   },
+   "reanalysis_cause": "COMPLEMENT_DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "d43a8422f2bbbaff7407da6667de9611b0db9363723926507b59501a421cdc7d",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D5"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/RelNeg-OWA-D5-677.json",
+   "certificate_file_sha256": "dca36c307749809e0a0f326d06b0325c8f8f6e63716a6a7d2b79c9188570dfea",
+   "closure_size": 14,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "86d59dde10d75b93e43bc3e49c73d3f3f0cc244226962f33aad1bcb604759aff",
+   "execution_status": "complete",
+   "id": "RelNeg-OWA-D5-677",
+   "n_facts": 8,
+   "n_rules": 7,
+   "query_literal": {
+    "args": [
+     {
+      "c": "lion"
+     },
+     {
+      "c": "mouse"
+     }
+    ],
+    "neg": true,
+    "pred": "see"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "86d59dde10d75b93e43bc3e49c73d3f3f0cc244226962f33aad1bcb604759aff",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D2"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/RelNeg-OWA-D5-705.json",
+   "certificate_file_sha256": "288ad0d7db971f09435beaeba192b6e6f6b415a2fbe505c8c451791b885ecea3",
+   "closure_size": 18,
+   "executed_cause": "DERIVED",
+   "executed_semantic_certificate_digest": "eba2a82cddd46710ed062b16e2e8a430de0e1eacc32be93b1776c648cecda90d",
+   "execution_status": "complete",
+   "id": "RelNeg-OWA-D5-705",
+   "n_facts": 12,
+   "n_rules": 9,
+   "query_literal": {
+    "args": [
+     {
+      "c": "bear"
+     }
+    ],
+    "neg": false,
+    "pred": "kind"
+   },
+   "reanalysis_cause": "DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "eba2a82cddd46710ed062b16e2e8a430de0e1eacc32be93b1776c648cecda90d",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D4"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/RelNeg-OWA-D5-808.json",
+   "certificate_file_sha256": "9984ba2fcdd17f5ac14a6b7231d8a332c4409e92ecfc2ae54777615e8ca7ffe6",
+   "closure_size": 18,
+   "executed_cause": "DERIVED",
+   "executed_semantic_certificate_digest": "8388198e2d5f6b301a24e37692a5eb674a7f22890db616fb7000c956a9bcea0b",
+   "execution_status": "complete",
+   "id": "RelNeg-OWA-D5-808",
+   "n_facts": 11,
+   "n_rules": 8,
+   "query_literal": {
+    "args": [
+     {
+      "c": "cow"
+     },
+     {
+      "c": "cat"
+     }
+    ],
+    "neg": false,
+    "pred": "visit"
+   },
+   "reanalysis_cause": "DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "8388198e2d5f6b301a24e37692a5eb674a7f22890db616fb7000c956a9bcea0b",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D4"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/RelNeg-OWA-D5-819.json",
+   "certificate_file_sha256": "8ae96d2af2b19a6fa751a77a01e3be5e467884fc2295d76a83993533a40946f4",
+   "closure_size": 17,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "d16d691c4eba12acacd9ff8f3869e7005bc9b58413c3622eda235e4dc927a3e6",
+   "execution_status": "complete",
+   "id": "RelNeg-OWA-D5-819",
+   "n_facts": 13,
+   "n_rules": 8,
+   "query_literal": {
+    "args": [
+     {
+      "c": "cat"
+     },
+     {
+      "c": "cow"
+     }
+    ],
+    "neg": true,
+    "pred": "need"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "d16d691c4eba12acacd9ff8f3869e7005bc9b58413c3622eda235e4dc927a3e6",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D5"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/RelNeg-OWA-D5-831.json",
+   "certificate_file_sha256": "ee0b7576ed538cc2353b883c0136fd1f3bdf7d9f8981b4a82d6ccf4335bf03b7",
+   "closure_size": 17,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "bfebefd31d650e388e46ab926073c0fb691c9eb0263ccfdfc778ee5831e8cfe6",
+   "execution_status": "complete",
+   "id": "RelNeg-OWA-D5-831",
+   "n_facts": 15,
+   "n_rules": 4,
+   "query_literal": {
+    "args": [
+     {
+      "c": "cat"
+     },
+     {
+      "c": "dog"
+     }
+    ],
+    "neg": true,
+    "pred": "chase"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "bfebefd31d650e388e46ab926073c0fb691c9eb0263ccfdfc778ee5831e8cfe6",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D3"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/RelNoneg-OWA-D5-1033.json",
+   "certificate_file_sha256": "fe0bfe71b75a4ec16ddd1087244486511ad8212f58b3466e1973881d07ba37a5",
+   "closure_size": 12,
+   "executed_cause": "DERIVED",
+   "executed_semantic_certificate_digest": "0b68f0581e477b49a04c6980f6e0071fbfc4948dfa334dfc02c4d4e3877d7217",
+   "execution_status": "complete",
+   "id": "RelNoneg-OWA-D5-1033",
+   "n_facts": 7,
+   "n_rules": 9,
+   "query_literal": {
+    "args": [
+     {
+      "c": "dog"
+     }
+    ],
+    "neg": false,
+    "pred": "big"
+   },
+   "reanalysis_cause": "DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "0b68f0581e477b49a04c6980f6e0071fbfc4948dfa334dfc02c4d4e3877d7217",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D4"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/RelNoneg-OWA-D5-1035.json",
+   "certificate_file_sha256": "f8661c2680304427b52698dbdfb71672a889b1c909a79c21c5341fa191ac18fd",
+   "closure_size": 19,
+   "executed_cause": "DERIVED",
+   "executed_semantic_certificate_digest": "ac43ebc3334187152e4eda1a868992573d28f6a63afe22959ad23fa34a6a15ce",
+   "execution_status": "complete",
+   "id": "RelNoneg-OWA-D5-1035",
+   "n_facts": 14,
+   "n_rules": 8,
+   "query_literal": {
+    "args": [
+     {
+      "c": "cow"
+     },
+     {
+      "c": "rabbit"
+     }
+    ],
+    "neg": false,
+    "pred": "see"
+   },
+   "reanalysis_cause": "DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "ac43ebc3334187152e4eda1a868992573d28f6a63afe22959ad23fa34a6a15ce",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D4"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/RelNoneg-OWA-D5-106.json",
+   "certificate_file_sha256": "6933407654ab03a7d0e935ec7bddaf076dc0aaf81ceaec8af67c7cf253fb64df",
+   "closure_size": 21,
+   "executed_cause": "DERIVED",
+   "executed_semantic_certificate_digest": "a9cde3feedda5f91494e0701087a01a00e0604b884b8e6882f902c590ce6e19f",
+   "execution_status": "complete",
+   "id": "RelNoneg-OWA-D5-106",
+   "n_facts": 14,
+   "n_rules": 6,
+   "query_literal": {
+    "args": [
+     {
+      "c": "lion"
+     }
+    ],
+    "neg": false,
+    "pred": "nice"
+   },
+   "reanalysis_cause": "DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "a9cde3feedda5f91494e0701087a01a00e0604b884b8e6882f902c590ce6e19f",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D2"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/RelNoneg-OWA-D5-143.json",
+   "certificate_file_sha256": "42020ae8d9d541533cdcbe6af3dc6683c72d212d4425efaa0cbb82f11d6f0062",
+   "closure_size": 18,
+   "executed_cause": "DERIVED",
+   "executed_semantic_certificate_digest": "bc7e26e68d431bd23338dbf8fe942201b5472e167e3d84a3aed99b734f3dba84",
+   "execution_status": "complete",
+   "id": "RelNoneg-OWA-D5-143",
+   "n_facts": 11,
+   "n_rules": 7,
+   "query_literal": {
+    "args": [
+     {
+      "c": "cat"
+     },
+     {
+      "c": "cat"
+     }
+    ],
+    "neg": false,
+    "pred": "eat"
+   },
+   "reanalysis_cause": "DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "bc7e26e68d431bd23338dbf8fe942201b5472e167e3d84a3aed99b734f3dba84",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D5"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/RelNoneg-OWA-D5-158.json",
+   "certificate_file_sha256": "184675fb6e0db30a777082e07d5019e1661e15ed46a7e1c4aa18d44afc290fc0",
+   "closure_size": 19,
+   "executed_cause": "COMPLEMENT_DERIVED",
+   "executed_semantic_certificate_digest": "b79dfb235738780ec2d8d386846de64b4c9b278fb3af6a028bc9d9c444e00b26",
+   "execution_status": "complete",
+   "id": "RelNoneg-OWA-D5-158",
+   "n_facts": 12,
+   "n_rules": 7,
+   "query_literal": {
+    "args": [
+     {
+      "c": "bear"
+     }
+    ],
+    "neg": true,
+    "pred": "rough"
+   },
+   "reanalysis_cause": "COMPLEMENT_DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "b79dfb235738780ec2d8d386846de64b4c9b278fb3af6a028bc9d9c444e00b26",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D4"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/RelNoneg-OWA-D5-245.json",
+   "certificate_file_sha256": "0bd65d71fd0883ec688ed0b923479d8cd08544293dcf6ddc0c32d5cf6ee3df6d",
+   "closure_size": 24,
+   "executed_cause": "COMPLEMENT_DERIVED",
+   "executed_semantic_certificate_digest": "84e5c86b11cb291a0824b43c1dd454faa4c9801c6cc32e35175215e6d5ef630d",
+   "execution_status": "complete",
+   "id": "RelNoneg-OWA-D5-245",
+   "n_facts": 16,
+   "n_rules": 9,
+   "query_literal": {
+    "args": [
+     {
+      "c": "dog"
+     }
+    ],
+    "neg": true,
+    "pred": "nice"
+   },
+   "reanalysis_cause": "COMPLEMENT_DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "84e5c86b11cb291a0824b43c1dd454faa4c9801c6cc32e35175215e6d5ef630d",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D2"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/RelNoneg-OWA-D5-263.json",
+   "certificate_file_sha256": "0cd6d841c3132ea587fa234081edacceeb873b113ec4f40ae5deffa23910f867",
+   "closure_size": 19,
+   "executed_cause": "COMPLEMENT_DERIVED",
+   "executed_semantic_certificate_digest": "dc684d4e2a117fad01a3461e0849f5f339f2ffa661be4ea2579031fba12afc9f",
+   "execution_status": "complete",
+   "id": "RelNoneg-OWA-D5-263",
+   "n_facts": 12,
+   "n_rules": 9,
+   "query_literal": {
+    "args": [
+     {
+      "c": "tiger"
+     }
+    ],
+    "neg": true,
+    "pred": "young"
+   },
+   "reanalysis_cause": "COMPLEMENT_DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "dc684d4e2a117fad01a3461e0849f5f339f2ffa661be4ea2579031fba12afc9f",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D4"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/RelNoneg-OWA-D5-344.json",
+   "certificate_file_sha256": "aa48bf0e765d049609404fa88d2a65e93a6903c2ffd8509d29f8b576c44aafcf",
+   "closure_size": 19,
+   "executed_cause": "COMPLEMENT_DERIVED",
+   "executed_semantic_certificate_digest": "7a519fdffe95e461838fc41b244be20bf697b3688d3cfa3b6481b4a436a884ae",
+   "execution_status": "complete",
+   "id": "RelNoneg-OWA-D5-344",
+   "n_facts": 11,
+   "n_rules": 8,
+   "query_literal": {
+    "args": [
+     {
+      "c": "dog"
+     },
+     {
+      "c": "tiger"
+     }
+    ],
+    "neg": true,
+    "pred": "like"
+   },
+   "reanalysis_cause": "COMPLEMENT_DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "7a519fdffe95e461838fc41b244be20bf697b3688d3cfa3b6481b4a436a884ae",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D4"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/RelNoneg-OWA-D5-406.json",
+   "certificate_file_sha256": "abc5592067a0a45dc9bd84e7965b78409afcf56c21cf2c2d734808a9468b97d7",
+   "closure_size": 19,
+   "executed_cause": "CHAIN_BROKEN",
+   "executed_semantic_certificate_digest": "bbeacf516c8ffd9a1dc89997021b02f6ca49acc738d9a94d44eb1b12b279162a",
+   "execution_status": "complete",
+   "id": "RelNoneg-OWA-D5-406",
+   "n_facts": 17,
+   "n_rules": 4,
+   "query_literal": {
+    "args": [
+     {
+      "c": "rabbit"
+     },
+     {
+      "c": "cat"
+     }
+    ],
+    "neg": false,
+    "pred": "see"
+   },
+   "reanalysis_cause": "CHAIN_BROKEN",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "bbeacf516c8ffd9a1dc89997021b02f6ca49acc738d9a94d44eb1b12b279162a",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D4"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/RelNoneg-OWA-D5-539.json",
+   "certificate_file_sha256": "e459eba0da3a2426748e4bc54359b76e71b40d0f4d5f0173994c443764d98972",
+   "closure_size": 17,
+   "executed_cause": "COMPLEMENT_DERIVED",
+   "executed_semantic_certificate_digest": "f9e2f55e318cc6ee575e837af37c9d29c07e74c78fdc90a1a8755febcf30d7cd",
+   "execution_status": "complete",
+   "id": "RelNoneg-OWA-D5-539",
+   "n_facts": 11,
+   "n_rules": 8,
+   "query_literal": {
+    "args": [
+     {
+      "c": "mouse"
+     },
+     {
+      "c": "squirrel"
+     }
+    ],
+    "neg": true,
+    "pred": "like"
+   },
+   "reanalysis_cause": "COMPLEMENT_DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "f9e2f55e318cc6ee575e837af37c9d29c07e74c78fdc90a1a8755febcf30d7cd",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D5"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/RelNoneg-OWA-D5-564.json",
+   "certificate_file_sha256": "0046e95af8c3c2802cb1b9e3f1c8b0b44c55763a58ce25db0ee9a2fb98ed966a",
+   "closure_size": 10,
+   "executed_cause": "MIXED_BLOCKERS",
+   "executed_semantic_certificate_digest": "a943e1381be23ddea791189e94098f562afbbe4b7823bc59acd216be06605dbf",
+   "execution_status": "complete",
+   "id": "RelNoneg-OWA-D5-564",
+   "n_facts": 8,
+   "n_rules": 8,
+   "query_literal": {
+    "args": [
+     {
+      "c": "tiger"
+     }
+    ],
+    "neg": false,
+    "pred": "red"
+   },
+   "reanalysis_cause": "MIXED_BLOCKERS",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "a943e1381be23ddea791189e94098f562afbbe4b7823bc59acd216be06605dbf",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D5"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/RelNoneg-OWA-D5-860.json",
+   "certificate_file_sha256": "f290261e09e4bee40e3ef0a2645afa8ff6ddc59a372a10b27375372819252406",
+   "closure_size": 22,
+   "executed_cause": "DERIVED",
+   "executed_semantic_certificate_digest": "c1471fab2cc8d611273836baf37a9c7d976b090784f3bee34d81ed8fb59d00d8",
+   "execution_status": "complete",
+   "id": "RelNoneg-OWA-D5-860",
+   "n_facts": 16,
+   "n_rules": 8,
+   "query_literal": {
+    "args": [
+     {
+      "c": "cow"
+     }
+    ],
+    "neg": false,
+    "pred": "rough"
+   },
+   "reanalysis_cause": "DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "c1471fab2cc8d611273836baf37a9c7d976b090784f3bee34d81ed8fb59d00d8",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D4"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/RelNoneg-OWA-D5-908.json",
+   "certificate_file_sha256": "6a60d8d197176ea9d00cdf2812dde096d71fe4ce29a008b889bc0feebf6f29a9",
+   "closure_size": 20,
+   "executed_cause": "CHAIN_BROKEN",
+   "executed_semantic_certificate_digest": "62b94ede4aecc463a4f6171d87cd941287a1d7dbea4114c21a16d0f6ef8dcef6",
+   "execution_status": "complete",
+   "id": "RelNoneg-OWA-D5-908",
+   "n_facts": 15,
+   "n_rules": 7,
+   "query_literal": {
+    "args": [
+     {
+      "c": "squirrel"
+     },
+     {
+      "c": "squirrel"
+     }
+    ],
+    "neg": false,
+    "pred": "see"
+   },
+   "reanalysis_cause": "CHAIN_BROKEN",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "62b94ede4aecc463a4f6171d87cd941287a1d7dbea4114c21a16d0f6ef8dcef6",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D5"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/RelNoneg-OWA-D5-924.json",
+   "certificate_file_sha256": "bcf0d0cbee8a1269344d8b7585d39aaef7399d94668bb2945fac75d23ce5ee4e",
+   "closure_size": 17,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "a2565a1003eda34fa89770b88ce97ff844cd9f84bccf9e1bb98461a8a19b9c86",
+   "execution_status": "complete",
+   "id": "RelNoneg-OWA-D5-924",
+   "n_facts": 9,
+   "n_rules": 7,
+   "query_literal": {
+    "args": [
+     {
+      "c": "cat"
+     }
+    ],
+    "neg": false,
+    "pred": "big"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "a2565a1003eda34fa89770b88ce97ff844cd9f84bccf9e1bb98461a8a19b9c86",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D2"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/RelNoneg-OWA-D5-989.json",
+   "certificate_file_sha256": "fb356f70ede78a37bc749fd8dbe2f8603def2a19a193ec0cccecc918696277cb",
+   "closure_size": 23,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "d522a7f7a4de4a7dda884a58000e1a81db6f8aa297837c200a796b92cea0f0ac",
+   "execution_status": "complete",
+   "id": "RelNoneg-OWA-D5-989",
+   "n_facts": 17,
+   "n_rules": 7,
+   "query_literal": {
+    "args": [
+     {
+      "c": "bald_eagle"
+     }
+    ],
+    "neg": true,
+    "pred": "rough"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "d522a7f7a4de4a7dda884a58000e1a81db6f8aa297837c200a796b92cea0f0ac",
+   "semantic_digest_matches": true,
+   "stratum": "PW-D2"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/folio-line-178.json",
+   "certificate_file_sha256": "b2eb6e395cf5ffc3a3427950a12eea1cbd33759a05979e3e59667630d3b35c0f",
+   "closure_size": 3,
+   "executed_cause": "COMPLEMENT_DERIVED",
+   "executed_semantic_certificate_digest": "22889be7d575b4ec0afdcab894d8ea4178fb12e3f4fe53ff34e6e0ecd20c91a6",
+   "execution_status": "complete",
+   "id": "folio-line-178",
+   "n_facts": 3,
+   "n_rules": 0,
+   "query_literal": {
+    "args": [
+     {
+      "c": "tokyo"
+     }
+    ],
+    "neg": true,
+    "pred": "LastOlympics"
+   },
+   "reanalysis_cause": "COMPLEMENT_DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "22889be7d575b4ec0afdcab894d8ea4178fb12e3f4fe53ff34e6e0ecd20c91a6",
+   "semantic_digest_matches": true,
+   "stratum": "FOLIO"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/folio-line-37.json",
+   "certificate_file_sha256": "fe8ed29b173e0aeffd89e58de3e6bad6d032f1c92ceec242b1a7ae35200f6569",
+   "closure_size": 7,
+   "executed_cause": "DERIVED",
+   "executed_semantic_certificate_digest": "5d5ebecff65a60f08c9ae4b28e03cd1dcf1fe161d3d1adbd02f07b6a4c2655fe",
+   "execution_status": "complete",
+   "id": "folio-line-37",
+   "n_facts": 5,
+   "n_rules": 2,
+   "query_literal": {
+    "args": [
+     {
+      "c": "beethoven"
+     }
+    ],
+    "neg": false,
+    "pred": "Composer"
+   },
+   "reanalysis_cause": "DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "5d5ebecff65a60f08c9ae4b28e03cd1dcf1fe161d3d1adbd02f07b6a4c2655fe",
+   "semantic_digest_matches": true,
+   "stratum": "FOLIO"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/folio-line-39.json",
+   "certificate_file_sha256": "3decca9f05e21ef78f769dc4cbb37d11afc5b03b62eb13c4ec5ae8073d70f543",
+   "closure_size": 7,
+   "executed_cause": "COMPLEMENT_DERIVED",
+   "executed_semantic_certificate_digest": "033adcdeddb8ff1466ad2634909e20accdd1b0fb21b38884287d53046ef1459d",
+   "execution_status": "complete",
+   "id": "folio-line-39",
+   "n_facts": 5,
+   "n_rules": 2,
+   "query_literal": {
+    "args": [
+     {
+      "c": "beethoven"
+     }
+    ],
+    "neg": true,
+    "pred": "Conductor"
+   },
+   "reanalysis_cause": "COMPLEMENT_DERIVED",
+   "role": "MATCHED_CONTROL",
+   "semantic_certificate_digest": "033adcdeddb8ff1466ad2634909e20accdd1b0fb21b38884287d53046ef1459d",
+   "semantic_digest_matches": true,
+   "stratum": "FOLIO"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/folio-line-51.json",
+   "certificate_file_sha256": "ccf746c2fb92a034aa56be4c924a45a8086c6b9a42472f23184661514b45bb68",
+   "closure_size": 0,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "fe391486429e1d9f56b4d1a1a482926b9e4ed63d8ec37f92b471a005ade6ec43",
+   "execution_status": "complete",
+   "id": "folio-line-51",
+   "n_facts": 0,
+   "n_rules": 5,
+   "query_literal": {
+    "args": [
+     {
+      "c": "y1984"
+     }
+    ],
+    "neg": false,
+    "pred": "StreamingService"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "fe391486429e1d9f56b4d1a1a482926b9e4ed63d8ec37f92b471a005ade6ec43",
+   "semantic_digest_matches": true,
+   "stratum": "FOLIO"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/folio-line-52.json",
+   "certificate_file_sha256": "c20f4dd03cf828a9e434a1fa138095b4d125d5e50ab8e126b77c60587f2027d8",
+   "closure_size": 0,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "fbdea6ecbc82a88e63e43efc4f755d09a2194dfe48a8ada694de529ac1c50be3",
+   "execution_status": "complete",
+   "id": "folio-line-52",
+   "n_facts": 0,
+   "n_rules": 5,
+   "query_literal": {
+    "args": [
+     {
+      "c": "y1984"
+     }
+    ],
+    "neg": true,
+    "pred": "StreamingService"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "fbdea6ecbc82a88e63e43efc4f755d09a2194dfe48a8ada694de529ac1c50be3",
+   "semantic_digest_matches": true,
+   "stratum": "FOLIO"
+  },
+  {
+   "cause_agrees": true,
+   "certificate_file": "results/slic_r2_run/certificates/folio-line-76.json",
+   "certificate_file_sha256": "c2cb45ebf1c2fcdbc736e5ab5860552d59f2f3917891ffef3edfcb508ca9d49a",
+   "closure_size": 5,
+   "executed_cause": "NO_CANDIDATE_RULE",
+   "executed_semantic_certificate_digest": "499d01cdee11c519c6ecb8297642e0191035eb17e5d486cd73a75cdccc57417d",
+   "execution_status": "complete",
+   "id": "folio-line-76",
+   "n_facts": 2,
+   "n_rules": 3,
+   "query_literal": {
+    "args": [
+     {
+      "c": "tom"
+     },
+     {
+      "c": "istanbul"
+     }
+    ],
+    "neg": false,
+    "pred": "Vehicleregistrationplate"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "R1_FAILURE",
+   "semantic_certificate_digest": "499d01cdee11c519c6ecb8297642e0191035eb17e5d486cd73a75cdccc57417d",
+   "semantic_digest_matches": true,
+   "stratum": "FOLIO"
+  },
+  {
+   "cause_agrees": null,
+   "certificate_file": "results/slic_r2_run/certificates/suite__transitive_chain_2.json",
+   "certificate_file_sha256": "50f9d562112a050598993664ad4af8df5d8b483de949a27fd35bc6d0192ca0e0",
+   "closure_size": 3,
+   "executed_cause": null,
+   "executed_semantic_certificate_digest": null,
+   "execution_status": "complete",
+   "id": "suite/transitive_chain_2",
+   "n_facts": 2,
+   "n_rules": 1,
+   "query_literal": {
+    "args": [
+     {
+      "c": "n0"
+     },
+     {
+      "c": "n2"
+     }
+    ],
+    "neg": false,
+    "pred": "edge"
+   },
+   "reanalysis_cause": "DERIVED",
+   "role": "CONSTRUCTED",
+   "semantic_certificate_digest": "7eb680f0101114c808eb5d884c3315676d1c7037492f071157fba10adcc79016",
+   "semantic_digest_matches": null,
+   "stratum": "SUITE"
+  },
+  {
+   "cause_agrees": null,
+   "certificate_file": "results/slic_r2_run/certificates/suite__transitive_chain_3.json",
+   "certificate_file_sha256": "67509e918a469a4d52fba39cc471b08d892954cb0eea6f1da84c373bea4cfcb4",
+   "closure_size": 6,
+   "executed_cause": null,
+   "executed_semantic_certificate_digest": null,
+   "execution_status": "complete",
+   "id": "suite/transitive_chain_3",
+   "n_facts": 3,
+   "n_rules": 1,
+   "query_literal": {
+    "args": [
+     {
+      "c": "n0"
+     },
+     {
+      "c": "n3"
+     }
+    ],
+    "neg": false,
+    "pred": "edge"
+   },
+   "reanalysis_cause": "DERIVED",
+   "role": "CONSTRUCTED",
+   "semantic_certificate_digest": "fbcc4f195f645da42e3bf3241929a31fd410ccd1845be2924bdc08f35541644b",
+   "semantic_digest_matches": null,
+   "stratum": "SUITE"
+  },
+  {
+   "cause_agrees": null,
+   "certificate_file": "results/slic_r2_run/certificates/suite__transitive_chain_4.json",
+   "certificate_file_sha256": "7226f2c816b4de805795667118883f0086b988641f3639134485a370833a5a45",
+   "closure_size": 10,
+   "executed_cause": null,
+   "executed_semantic_certificate_digest": null,
+   "execution_status": "complete",
+   "id": "suite/transitive_chain_4",
+   "n_facts": 4,
+   "n_rules": 1,
+   "query_literal": {
+    "args": [
+     {
+      "c": "n0"
+     },
+     {
+      "c": "n4"
+     }
+    ],
+    "neg": false,
+    "pred": "edge"
+   },
+   "reanalysis_cause": "DERIVED",
+   "role": "CONSTRUCTED",
+   "semantic_certificate_digest": "3fe66d315f77286669adf5eaefac3055bc501a04beb902199e83120a22b43e50",
+   "semantic_digest_matches": null,
+   "stratum": "SUITE"
+  },
+  {
+   "cause_agrees": null,
+   "certificate_file": "results/slic_r2_run/certificates/suite__transitive_chain_5.json",
+   "certificate_file_sha256": "418edbef6b3c157c0642bdf511350103bf9dbf012451f4e39eaa9cfef331a82f",
+   "closure_size": 15,
+   "executed_cause": null,
+   "executed_semantic_certificate_digest": null,
+   "execution_status": "complete",
+   "id": "suite/transitive_chain_5",
+   "n_facts": 5,
+   "n_rules": 1,
+   "query_literal": {
+    "args": [
+     {
+      "c": "n0"
+     },
+     {
+      "c": "n5"
+     }
+    ],
+    "neg": false,
+    "pred": "edge"
+   },
+   "reanalysis_cause": "DERIVED",
+   "role": "CONSTRUCTED",
+   "semantic_certificate_digest": "21a79ece35af7472d5884df8ad422b7b369dfee44036472a8cfded7a7a555d68",
+   "semantic_digest_matches": null,
+   "stratum": "SUITE"
+  },
+  {
+   "cause_agrees": null,
+   "certificate_file": "results/slic_r2_run/certificates/suite__transitive_chain_6.json",
+   "certificate_file_sha256": "8dfd4d45c447645d1909e399f692157f12e4ba2b112341e95a9f1dd56905ae00",
+   "closure_size": 21,
+   "executed_cause": null,
+   "executed_semantic_certificate_digest": null,
+   "execution_status": "complete",
+   "id": "suite/transitive_chain_6",
+   "n_facts": 6,
+   "n_rules": 1,
+   "query_literal": {
+    "args": [
+     {
+      "c": "n0"
+     },
+     {
+      "c": "n6"
+     }
+    ],
+    "neg": false,
+    "pred": "edge"
+   },
+   "reanalysis_cause": "DERIVED",
+   "role": "CONSTRUCTED",
+   "semantic_certificate_digest": "38413223c0641d693708dec8accf3509d18ae2166e1ada73863fe7448ad5d71c",
+   "semantic_digest_matches": null,
+   "stratum": "SUITE"
+  },
+  {
+   "cause_agrees": null,
+   "certificate_file": "results/slic_r2_run/certificates/suite__transitive_cycle.json",
+   "certificate_file_sha256": "a9533871506b688f33c1a10b9370bea2eb34f74d4274107eff3337616da915eb",
+   "closure_size": 9,
+   "executed_cause": null,
+   "executed_semantic_certificate_digest": null,
+   "execution_status": "complete",
+   "id": "suite/transitive_cycle",
+   "n_facts": 3,
+   "n_rules": 1,
+   "query_literal": {
+    "args": [
+     {
+      "c": "a"
+     },
+     {
+      "c": "c"
+     }
+    ],
+    "neg": false,
+    "pred": "edge"
+   },
+   "reanalysis_cause": "DERIVED",
+   "role": "CONSTRUCTED",
+   "semantic_certificate_digest": "24bf2ded118205e1d02d712942114be63b5570fcffc3b9c936be4a1c679d1100",
+   "semantic_digest_matches": null,
+   "stratum": "SUITE"
+  },
+  {
+   "cause_agrees": null,
+   "certificate_file": "results/slic_r2_run/certificates/suite__mutual_with_base.json",
+   "certificate_file_sha256": "104c1b6c484899bbabe4c9578410b5ee5b54c4d9cdf7121ab6cdee7cff1075da",
+   "closure_size": 2,
+   "executed_cause": null,
+   "executed_semantic_certificate_digest": null,
+   "execution_status": "complete",
+   "id": "suite/mutual_with_base",
+   "n_facts": 1,
+   "n_rules": 2,
+   "query_literal": {
+    "args": [
+     {
+      "c": "a"
+     }
+    ],
+    "neg": false,
+    "pred": "q"
+   },
+   "reanalysis_cause": "DERIVED",
+   "role": "CONSTRUCTED",
+   "semantic_certificate_digest": "470993eaaae1fab6cde89491f2cf3fffc6fbc22e1abdf3156c0f70dbf44b0988",
+   "semantic_digest_matches": null,
+   "stratum": "SUITE"
+  },
+  {
+   "cause_agrees": null,
+   "certificate_file": "results/slic_r2_run/certificates/suite__mutual_without_base.json",
+   "certificate_file_sha256": "ff2bdf9e39f6e9d4ccff48837c3a1adfcbfc3057f464e1cd8c98cd0584b4df70",
+   "closure_size": 0,
+   "executed_cause": null,
+   "executed_semantic_certificate_digest": null,
+   "execution_status": "complete",
+   "id": "suite/mutual_without_base",
+   "n_facts": 0,
+   "n_rules": 2,
+   "query_literal": {
+    "args": [
+     {
+      "c": "a"
+     }
+    ],
+    "neg": false,
+    "pred": "p"
+   },
+   "reanalysis_cause": "CHAIN_BROKEN",
+   "role": "CONSTRUCTED",
+   "semantic_certificate_digest": "76e44ad517196fa598d9786c2f3bb2c0eadad32066607d12bdaf69556910c379",
+   "semantic_digest_matches": null,
+   "stratum": "SUITE"
+  },
+  {
+   "cause_agrees": null,
+   "certificate_file": "results/slic_r2_run/certificates/suite__complement_false.json",
+   "certificate_file_sha256": "fc6a329be6b150eb0da54029e8f91d29a8deebb70ee16921772bf0ef97aebeee",
+   "closure_size": 2,
+   "executed_cause": null,
+   "executed_semantic_certificate_digest": null,
+   "execution_status": "complete",
+   "id": "suite/complement_false",
+   "n_facts": 1,
+   "n_rules": 1,
+   "query_literal": {
+    "args": [
+     {
+      "c": "a"
+     }
+    ],
+    "neg": false,
+    "pred": "q"
+   },
+   "reanalysis_cause": "COMPLEMENT_DERIVED",
+   "role": "CONSTRUCTED",
+   "semantic_certificate_digest": "623c5681dd834586481b275f1217b2f379fcae71d1f3166f92b7e1ae7bc3048c",
+   "semantic_digest_matches": null,
+   "stratum": "SUITE"
+  },
+  {
+   "cause_agrees": null,
+   "certificate_file": "results/slic_r2_run/certificates/suite__conflict.json",
+   "certificate_file_sha256": "c3614ec6e4c12be0bb2a37e42c1097a5a72a8e08b3dd12f606f9acaeca512a0c",
+   "closure_size": 2,
+   "executed_cause": null,
+   "executed_semantic_certificate_digest": null,
+   "execution_status": "complete",
+   "id": "suite/conflict",
+   "n_facts": 2,
+   "n_rules": 0,
+   "query_literal": {
+    "args": [
+     {
+      "c": "a"
+     }
+    ],
+    "neg": false,
+    "pred": "p"
+   },
+   "reanalysis_cause": "DERIVED",
+   "role": "CONSTRUCTED",
+   "semantic_certificate_digest": "22d04f0ffe19c867cd3ee3e3a851fe674fe5670642c0462fcbf6bc15b137c85e",
+   "semantic_digest_matches": null,
+   "stratum": "SUITE"
+  },
+  {
+   "cause_agrees": null,
+   "certificate_file": "results/slic_r2_run/certificates/suite__open_world_absence.json",
+   "certificate_file_sha256": "37cb17bf0b2275ca93251daba2e1e1b70399228df513fb9e1d9c483046fdf50d",
+   "closure_size": 1,
+   "executed_cause": null,
+   "executed_semantic_certificate_digest": null,
+   "execution_status": "complete",
+   "id": "suite/open_world_absence",
+   "n_facts": 1,
+   "n_rules": 1,
+   "query_literal": {
+    "args": [
+     {
+      "c": "a"
+     }
+    ],
+    "neg": false,
+    "pred": "p"
+   },
+   "reanalysis_cause": "NO_CANDIDATE_RULE",
+   "role": "CONSTRUCTED",
+   "semantic_certificate_digest": "1d5783b7520577d1910d39121a8d02c7d8c40dd6f41acb949c694226ca89cf7c",
+   "semantic_digest_matches": null,
+   "stratum": "SUITE"
+  },
+  {
+   "cause_agrees": null,
+   "certificate_file": "results/slic_r2_run/certificates/suite__self_loop.json",
+   "certificate_file_sha256": "5db41ee433bd0548b8c60d4bff41c369d54b891ee6de084f6f75284e7a8a7bff",
+   "closure_size": 0,
+   "executed_cause": null,
+   "executed_semantic_certificate_digest": null,
+   "execution_status": "complete",
+   "id": "suite/self_loop",
+   "n_facts": 0,
+   "n_rules": 1,
+   "query_literal": {
+    "args": [
+     {
+      "c": "a"
+     }
+    ],
+    "neg": false,
+    "pred": "p"
+   },
+   "reanalysis_cause": "CHAIN_BROKEN",
+   "role": "CONSTRUCTED",
+   "semantic_certificate_digest": "acd0304c07ab46c685504384e439ba4fa107c3225e4922e942ddd3e91cbfe9eb",
+   "semantic_digest_matches": null,
+   "stratum": "SUITE"
+  },
+  {
+   "cause_agrees": null,
+   "certificate_file": "results/slic_r2_run/certificates/suite__conjunct_missing.json",
+   "certificate_file_sha256": "28467f7593a8a53a05021fb3381528135e7e7231320c9491fdc3b649f8b29884",
+   "closure_size": 2,
+   "executed_cause": null,
+   "executed_semantic_certificate_digest": null,
+   "execution_status": "complete",
+   "id": "suite/conjunct_missing",
+   "n_facts": 2,
+   "n_rules": 1,
+   "query_literal": {
+    "args": [
+     {
+      "c": "a"
+     }
+    ],
+    "neg": false,
+    "pred": "t"
+   },
+   "reanalysis_cause": "UNSUPPORTED_LITERAL",
+   "role": "CONSTRUCTED",
+   "semantic_certificate_digest": "29c0b2f177daffc2187e68754ad788029d4ecec6c1204042c03b91140e3228be",
+   "semantic_digest_matches": null,
+   "stratum": "SUITE"
+  },
+  {
+   "cause_agrees": null,
+   "certificate_file": "results/slic_r2_run/certificates/suite__conjunct_satisfied.json",
+   "certificate_file_sha256": "4c906df54d8366ca0aaf33a9cfec21fdda78d611c1414a5f9d56a7d1bbc3f992",
+   "closure_size": 3,
+   "executed_cause": null,
+   "executed_semantic_certificate_digest": null,
+   "execution_status": "complete",
+   "id": "suite/conjunct_satisfied",
+   "n_facts": 2,
+   "n_rules": 1,
+   "query_literal": {
+    "args": [
+     {
+      "c": "a"
+     }
+    ],
+    "neg": false,
+    "pred": "t"
+   },
+   "reanalysis_cause": "DERIVED",
+   "role": "CONSTRUCTED",
+   "semantic_certificate_digest": "b26d4c14d3443a00ac4c93816dc31b62de1895281b7592e39d14b1071054955e",
+   "semantic_digest_matches": null,
+   "stratum": "SUITE"
+  },
+  {
+   "cause_agrees": null,
+   "certificate_file": "results/slic_r2_run/certificates/suite__two_step.json",
+   "certificate_file_sha256": "ced79c113eaa656c76c43e8cc1fcce9d5150619402c1d29dbe75824a42dd8412",
+   "closure_size": 3,
+   "executed_cause": null,
+   "executed_semantic_certificate_digest": null,
+   "execution_status": "complete",
+   "id": "suite/two_step",
+   "n_facts": 1,
+   "n_rules": 2,
+   "query_literal": {
+    "args": [
+     {
+      "c": "a"
+     }
+    ],
+    "neg": false,
+    "pred": "top"
+   },
+   "reanalysis_cause": "DERIVED",
+   "role": "CONSTRUCTED",
+   "semantic_certificate_digest": "c9cc88af57db7b3d184fd56369603c1f89cad0ce18604376f96aa95ff00c9333",
+   "semantic_digest_matches": null,
+   "stratum": "SUITE"
+  },
+  {
+   "cause_agrees": null,
+   "certificate_file": "results/slic_r2_run/certificates/suite__three_step_broken.json",
+   "certificate_file_sha256": "275a0c5f8891264619d9151d71ca42878954c042eab68cb56b2f826bf3b4fa67",
+   "closure_size": 2,
+   "executed_cause": null,
+   "executed_semantic_certificate_digest": null,
+   "execution_status": "complete",
+   "id": "suite/three_step_broken",
+   "n_facts": 1,
+   "n_rules": 2,
+   "query_literal": {
+    "args": [
+     {
+      "c": "a"
+     }
+    ],
+    "neg": false,
+    "pred": "finish"
+   },
+   "reanalysis_cause": "UNSUPPORTED_LITERAL",
+   "role": "CONSTRUCTED",
+   "semantic_certificate_digest": "2149e73be1f464607b0e637d4164cb9ab639807e23411a0069be8edc385012e0",
+   "semantic_digest_matches": null,
+   "stratum": "SUITE"
+  }
+ ],
+ "n_cause_agreements": 144,
+ "n_cause_disagreements": [],
+ "n_certificates": 160,
+ "n_semantic_digest_matches": 144,
+ "note": "the semantic certificate digest excludes CPU and memory telemetry, so a match means the re-derived certificate is logically identical to the executed one; the raw digest legitimately differs because it embeds that telemetry",
+ "schema": "slic-r2-certificate-archive-v1"
+}

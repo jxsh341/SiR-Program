@@ -1,0 +1,173 @@
+{
+ "algorithm_version": "naive-fixed-point-v1",
+ "closure": {
+  "closure_digest": "ff26c77cbbdfbdf16785162427b41111c15ca541e710fb98070f2ee16b9a5290",
+  "literals": [
+   {
+    "args": [
+     {
+      "c": "olympics"
+     }
+    ],
+    "neg": false,
+    "pred": "SportingEvent"
+   },
+   {
+    "args": [
+     {
+      "c": "tokyo"
+     }
+    ],
+    "neg": false,
+    "pred": "LastOlympics"
+   },
+   {
+    "args": [
+     {
+      "c": "unitedStates"
+     },
+     {
+      "c": "tokyo"
+     }
+    ],
+    "neg": false,
+    "pred": "MostMedals"
+   }
+  ]
+ },
+ "complete_grounding_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+ "decision_proofs": {
+  "complement": "fact_16b5065f6c0e45bf59c2cf4b5fb1272f9a9ffb5a1b6de3a5a3d573262ecb6b4b",
+  "query": null
+ },
+ "domain": {
+  "constants": [
+   "olympics",
+   "tokyo",
+   "unitedStates"
+  ],
+  "domain_digest": "c024180d179b1b33c7063e304033bee293a1029c464d3f7a515f4a157a5d13f1"
+ },
+ "execution_status": "complete",
+ "facts": [
+  {
+   "fact_id": "fact_579e073de15ba8fd475c7abd4867461e16a2db6aa14740a55446a0ee919c696c",
+   "literal": {
+    "args": [
+     {
+      "c": "olympics"
+     }
+    ],
+    "neg": false,
+    "pred": "SportingEvent"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_16b5065f6c0e45bf59c2cf4b5fb1272f9a9ffb5a1b6de3a5a3d573262ecb6b4b",
+   "literal": {
+    "args": [
+     {
+      "c": "tokyo"
+     }
+    ],
+    "neg": false,
+    "pred": "LastOlympics"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_718ba04f8cf5f3fc55506c34142e46cb863eff15e4d6ebeff22d402d9935c95f",
+   "literal": {
+    "args": [
+     {
+      "c": "unitedStates"
+     },
+     {
+      "c": "tokyo"
+     }
+    ],
+    "neg": false,
+    "pred": "MostMedals"
+   },
+   "rank": 0
+  }
+ ],
+ "judgment": "False",
+ "metrics": {
+  "body_binding_candidates": 0,
+  "body_matches": 0,
+  "certificate_bytes": 2408,
+  "checker_ground_rules_examined": 0,
+  "closure_iterations": 1,
+  "closure_size": 3,
+  "derived_literals": 0,
+  "domain_size": 3,
+  "duplicate_derivations": 0,
+  "elapsed_cpu_seconds": 0.0,
+  "ground_rule_instances": 0,
+  "peak_memory_bytes": 7218,
+  "predicate_arities": {
+   "LastOlympics/1": 3,
+   "MostMedals/2": 9,
+   "SportingEvent/1": 3
+  },
+  "proof_steps": 0,
+  "variables_per_rule": {}
+ },
+ "problem": {
+  "facts": [
+   {
+    "args": [
+     {
+      "c": "olympics"
+     }
+    ],
+    "neg": false,
+    "pred": "SportingEvent"
+   },
+   {
+    "args": [
+     {
+      "c": "tokyo"
+     }
+    ],
+    "neg": false,
+    "pred": "LastOlympics"
+   },
+   {
+    "args": [
+     {
+      "c": "unitedStates"
+     },
+     {
+      "c": "tokyo"
+     }
+    ],
+    "neg": false,
+    "pred": "MostMedals"
+   }
+  ],
+  "problem_digest": "60fec9b0aa9012a87c165cf4f55f9c51138718af99d3888d2759203081a1d0dd",
+  "query": {
+   "args": [
+    {
+     "c": "tokyo"
+    }
+   ],
+   "neg": true,
+   "pred": "LastOlympics"
+  },
+  "rules": []
+ },
+ "proof_steps": [],
+ "reasoner_version": "slic-s0-v1",
+ "rules": [],
+ "saturation": {
+  "checked": true,
+  "closure_digest": "ff26c77cbbdfbdf16785162427b41111c15ca541e710fb98070f2ee16b9a5290",
+  "complete_grounding_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+ },
+ "schema": "slic-certificate-v1",
+ "verification_status": "unverified"
+}

@@ -1,0 +1,916 @@
+{
+ "algorithm_version": "naive-fixed-point-v1",
+ "closure": {
+  "closure_digest": "a598ccd7d736d9d9b83f14ee4514cbd4af1b4020462b4497d4f339492e7ea9f4",
+  "literals": [
+   {
+    "args": [
+     {
+      "c": "anne"
+     }
+    ],
+    "neg": false,
+    "pred": "kind"
+   },
+   {
+    "args": [
+     {
+      "c": "anne"
+     }
+    ],
+    "neg": false,
+    "pred": "quiet"
+   },
+   {
+    "args": [
+     {
+      "c": "anne"
+     }
+    ],
+    "neg": false,
+    "pred": "young"
+   },
+   {
+    "args": [
+     {
+      "c": "charlie"
+     }
+    ],
+    "neg": false,
+    "pred": "quiet"
+   },
+   {
+    "args": [
+     {
+      "c": "charlie"
+     }
+    ],
+    "neg": false,
+    "pred": "rough"
+   },
+   {
+    "args": [
+     {
+      "c": "erin"
+     }
+    ],
+    "neg": false,
+    "pred": "blue"
+   },
+   {
+    "args": [
+     {
+      "c": "erin"
+     }
+    ],
+    "neg": false,
+    "pred": "green"
+   },
+   {
+    "args": [
+     {
+      "c": "gary"
+     }
+    ],
+    "neg": false,
+    "pred": "blue"
+   },
+   {
+    "args": [
+     {
+      "c": "gary"
+     }
+    ],
+    "neg": false,
+    "pred": "green"
+   },
+   {
+    "args": [
+     {
+      "c": "gary"
+     }
+    ],
+    "neg": false,
+    "pred": "kind"
+   },
+   {
+    "args": [
+     {
+      "c": "gary"
+     }
+    ],
+    "neg": false,
+    "pred": "quiet"
+   },
+   {
+    "args": [
+     {
+      "c": "gary"
+     }
+    ],
+    "neg": false,
+    "pred": "red"
+   },
+   {
+    "args": [
+     {
+      "c": "gary"
+     }
+    ],
+    "neg": false,
+    "pred": "rough"
+   },
+   {
+    "args": [
+     {
+      "c": "gary"
+     }
+    ],
+    "neg": false,
+    "pred": "young"
+   },
+   {
+    "args": [
+     {
+      "c": "green_things"
+     }
+    ],
+    "neg": false,
+    "pred": "red"
+   },
+   {
+    "args": [
+     {
+      "c": "red_,_blue_things"
+     }
+    ],
+    "neg": false,
+    "pred": "rough"
+   },
+   {
+    "args": [
+     {
+      "c": "rough_things"
+     }
+    ],
+    "neg": false,
+    "pred": "young"
+   }
+  ]
+ },
+ "complete_grounding_digest": "eeec80eba38e343c1c8d0cac9cb5703f265f54d6dd71153954d88035800049c8",
+ "decision_proofs": {
+  "complement": null,
+  "query": null
+ },
+ "domain": {
+  "constants": [
+   "anne",
+   "charlie",
+   "erin",
+   "gary",
+   "green_things",
+   "red_,_blue_things",
+   "rough_things"
+  ],
+  "domain_digest": "00268012877bc0aa65101b4622de95e00e21879f13d76d3a8145f19469c7b530"
+ },
+ "execution_status": "complete",
+ "facts": [
+  {
+   "fact_id": "fact_34d734cfdc4d95da3f9955703a2a5cc339e41be1d570d82ee0907052255ff6d0",
+   "literal": {
+    "args": [
+     {
+      "c": "anne"
+     }
+    ],
+    "neg": false,
+    "pred": "kind"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_58fde530d9860e90c9bf7a038109924bd2c595d08534ec0f376ef713fbddf612",
+   "literal": {
+    "args": [
+     {
+      "c": "anne"
+     }
+    ],
+    "neg": false,
+    "pred": "young"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_50a13d651d63741d4a004b8adb7a5499c696bd27cd61c634d6af685ad5dab1be",
+   "literal": {
+    "args": [
+     {
+      "c": "charlie"
+     }
+    ],
+    "neg": false,
+    "pred": "quiet"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_b4ec51181b2de0807b6773d3d7109a0d2b6686869c836cb13a6730b4f150efd4",
+   "literal": {
+    "args": [
+     {
+      "c": "charlie"
+     }
+    ],
+    "neg": false,
+    "pred": "rough"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_1c817106549799d88659fc5625f01c551894a8c7548ed6fd2c4490f02bc86679",
+   "literal": {
+    "args": [
+     {
+      "c": "erin"
+     }
+    ],
+    "neg": false,
+    "pred": "blue"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_0a3202be7fc17ff306b870327bae5a22f4a03da22c229ed6d89ca9ee86d4f9ec",
+   "literal": {
+    "args": [
+     {
+      "c": "erin"
+     }
+    ],
+    "neg": false,
+    "pred": "green"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_43dcb168d483d91c7f2589133d43520463fce30df5ff7738d81748a97e48452e",
+   "literal": {
+    "args": [
+     {
+      "c": "gary"
+     }
+    ],
+    "neg": false,
+    "pred": "blue"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_02a50a4ad211c7ea958db459b4bca6cdf9ccca4eabd87f05ddde7e0c89b5438e",
+   "literal": {
+    "args": [
+     {
+      "c": "gary"
+     }
+    ],
+    "neg": false,
+    "pred": "green"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_615c047d28da1b8dfd911b5d619dd8da2187497036035154d32665a93c3fcc7d",
+   "literal": {
+    "args": [
+     {
+      "c": "gary"
+     }
+    ],
+    "neg": false,
+    "pred": "quiet"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_82988197f3fe030b250f4acbeb3673721d60ecece94edb38b007c5d13a062b3b",
+   "literal": {
+    "args": [
+     {
+      "c": "gary"
+     }
+    ],
+    "neg": false,
+    "pred": "rough"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_bd3d3139951a11c87cd4e279c513230e4ae33efbd995454d5359f94170348820",
+   "literal": {
+    "args": [
+     {
+      "c": "gary"
+     }
+    ],
+    "neg": false,
+    "pred": "young"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_8d329a2fb7a6d226140593dbb3a5bf8eecc41e0840bba1cc4b56ce9b5002d4ac",
+   "literal": {
+    "args": [
+     {
+      "c": "green_things"
+     }
+    ],
+    "neg": false,
+    "pred": "red"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_c6a4bd7febd756fd4eee0104f40d20218cc7c216179e8a2710dde73614d1064f",
+   "literal": {
+    "args": [
+     {
+      "c": "red_,_blue_things"
+     }
+    ],
+    "neg": false,
+    "pred": "rough"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_64d97f4f458e984baf1c3f31d2a462dc7d228496637a0d43b82b25ccbf4e252a",
+   "literal": {
+    "args": [
+     {
+      "c": "rough_things"
+     }
+    ],
+    "neg": false,
+    "pred": "young"
+   },
+   "rank": 0
+  }
+ ],
+ "judgment": "Uncertain",
+ "metrics": {
+  "body_binding_candidates": 44,
+  "body_matches": 3,
+  "certificate_bytes": 8599,
+  "checker_ground_rules_examined": 0,
+  "closure_iterations": 2,
+  "closure_size": 17,
+  "derived_literals": 3,
+  "domain_size": 7,
+  "duplicate_derivations": 4,
+  "elapsed_cpu_seconds": 0.015625,
+  "ground_rule_instances": 22,
+  "peak_memory_bytes": 91847,
+  "predicate_arities": {
+   "blue/1": 7,
+   "green/1": 7,
+   "kind/1": 7,
+   "quiet/1": 7,
+   "red/1": 7,
+   "rough/1": 7,
+   "young/1": 7
+  },
+  "proof_steps": 3,
+  "variables_per_rule": {
+   "0": 1,
+   "1": 3
+  }
+ },
+ "problem": {
+  "facts": [
+   {
+    "args": [
+     {
+      "c": "anne"
+     }
+    ],
+    "neg": false,
+    "pred": "kind"
+   },
+   {
+    "args": [
+     {
+      "c": "anne"
+     }
+    ],
+    "neg": false,
+    "pred": "young"
+   },
+   {
+    "args": [
+     {
+      "c": "charlie"
+     }
+    ],
+    "neg": false,
+    "pred": "quiet"
+   },
+   {
+    "args": [
+     {
+      "c": "charlie"
+     }
+    ],
+    "neg": false,
+    "pred": "rough"
+   },
+   {
+    "args": [
+     {
+      "c": "erin"
+     }
+    ],
+    "neg": false,
+    "pred": "blue"
+   },
+   {
+    "args": [
+     {
+      "c": "erin"
+     }
+    ],
+    "neg": false,
+    "pred": "green"
+   },
+   {
+    "args": [
+     {
+      "c": "gary"
+     }
+    ],
+    "neg": false,
+    "pred": "blue"
+   },
+   {
+    "args": [
+     {
+      "c": "gary"
+     }
+    ],
+    "neg": false,
+    "pred": "green"
+   },
+   {
+    "args": [
+     {
+      "c": "gary"
+     }
+    ],
+    "neg": false,
+    "pred": "quiet"
+   },
+   {
+    "args": [
+     {
+      "c": "gary"
+     }
+    ],
+    "neg": false,
+    "pred": "rough"
+   },
+   {
+    "args": [
+     {
+      "c": "gary"
+     }
+    ],
+    "neg": false,
+    "pred": "young"
+   },
+   {
+    "args": [
+     {
+      "c": "green_things"
+     }
+    ],
+    "neg": false,
+    "pred": "red"
+   },
+   {
+    "args": [
+     {
+      "c": "red_,_blue_things"
+     }
+    ],
+    "neg": false,
+    "pred": "rough"
+   },
+   {
+    "args": [
+     {
+      "c": "rough_things"
+     }
+    ],
+    "neg": false,
+    "pred": "young"
+   }
+  ],
+  "problem_digest": "34df6dac49f6d7284d243d74e99eb9ad0351b82a5ae5a9a397c8522f1492e7c8",
+  "query": {
+   "args": [
+    {
+     "c": "charlie"
+    }
+   ],
+   "neg": false,
+   "pred": "young"
+  },
+  "rules": [
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "c": "anne"
+       }
+      ],
+      "neg": false,
+      "pred": "green"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "c": "anne"
+      }
+     ],
+     "neg": false,
+     "pred": "rough"
+    },
+    "vars": []
+   },
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "kind"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      }
+     ],
+     "neg": false,
+     "pred": "quiet"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "rough"
+     },
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "young"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      }
+     ],
+     "neg": false,
+     "pred": "kind"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "rough"
+     },
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "young"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      }
+     ],
+     "neg": false,
+     "pred": "red"
+    },
+    "vars": [
+     "x"
+    ]
+   }
+  ]
+ },
+ "proof_steps": [
+  {
+   "body": [
+    {
+     "evidence": "fact_82988197f3fe030b250f4acbeb3673721d60ecece94edb38b007c5d13a062b3b",
+     "literal": {
+      "args": [
+       {
+        "c": "gary"
+       }
+      ],
+      "neg": false,
+      "pred": "rough"
+     },
+     "rank": 0
+    },
+    {
+     "evidence": "fact_bd3d3139951a11c87cd4e279c513230e4ae33efbd995454d5359f94170348820",
+     "literal": {
+      "args": [
+       {
+        "c": "gary"
+       }
+      ],
+      "neg": false,
+      "pred": "young"
+     },
+     "rank": 0
+    }
+   ],
+   "head": {
+    "args": [
+     {
+      "c": "gary"
+     }
+    ],
+    "neg": false,
+    "pred": "red"
+   },
+   "rank": 1,
+   "rule_id": "rule_43dde6d093b82b8a15c317dcd9f5de1fe36b37e57777ee2b7bd2b958cb7d4dad",
+   "step_id": "step_5f46368ffba7a919a3919b6859c48559f6e4a7caad816adae66467acc63446f1",
+   "substitution": {
+    "x": "gary"
+   }
+  },
+  {
+   "body": [
+    {
+     "evidence": "fact_34d734cfdc4d95da3f9955703a2a5cc339e41be1d570d82ee0907052255ff6d0",
+     "literal": {
+      "args": [
+       {
+        "c": "anne"
+       }
+      ],
+      "neg": false,
+      "pred": "kind"
+     },
+     "rank": 0
+    }
+   ],
+   "head": {
+    "args": [
+     {
+      "c": "anne"
+     }
+    ],
+    "neg": false,
+    "pred": "quiet"
+   },
+   "rank": 1,
+   "rule_id": "rule_0759b9967927a2cf159b7f9e8983e20de4e165dc7de2933e8117d8020de74de7",
+   "step_id": "step_b9ee324f0398d7d21d1a43a93f7afdd580bbb9a694ec9cea9c5b3bb4fd1dc799",
+   "substitution": {
+    "x": "anne"
+   }
+  },
+  {
+   "body": [
+    {
+     "evidence": "fact_82988197f3fe030b250f4acbeb3673721d60ecece94edb38b007c5d13a062b3b",
+     "literal": {
+      "args": [
+       {
+        "c": "gary"
+       }
+      ],
+      "neg": false,
+      "pred": "rough"
+     },
+     "rank": 0
+    },
+    {
+     "evidence": "fact_bd3d3139951a11c87cd4e279c513230e4ae33efbd995454d5359f94170348820",
+     "literal": {
+      "args": [
+       {
+        "c": "gary"
+       }
+      ],
+      "neg": false,
+      "pred": "young"
+     },
+     "rank": 0
+    }
+   ],
+   "head": {
+    "args": [
+     {
+      "c": "gary"
+     }
+    ],
+    "neg": false,
+    "pred": "kind"
+   },
+   "rank": 1,
+   "rule_id": "rule_94fa0389be23665889ae2818c4ccb902e369da735bb6e55737adb941f2bb3e75",
+   "step_id": "step_c8b0943eea531b2f7852519e876798a966d9838d3a093442e48d32d4979a7602",
+   "substitution": {
+    "x": "gary"
+   }
+  }
+ ],
+ "reasoner_version": "slic-s0-v1",
+ "rules": [
+  {
+   "ground_instance_count": 1,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "c": "anne"
+       }
+      ],
+      "neg": false,
+      "pred": "green"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "c": "anne"
+      }
+     ],
+     "neg": false,
+     "pred": "rough"
+    },
+    "vars": []
+   },
+   "rule_id": "rule_ad6fca8f6175775de679a8c0ac83b4174c331a314859f75321b75ad933c11371"
+  },
+  {
+   "ground_instance_count": 7,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "kind"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      }
+     ],
+     "neg": false,
+     "pred": "quiet"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   "rule_id": "rule_0759b9967927a2cf159b7f9e8983e20de4e165dc7de2933e8117d8020de74de7"
+  },
+  {
+   "ground_instance_count": 7,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "rough"
+     },
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "young"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      }
+     ],
+     "neg": false,
+     "pred": "kind"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   "rule_id": "rule_94fa0389be23665889ae2818c4ccb902e369da735bb6e55737adb941f2bb3e75"
+  },
+  {
+   "ground_instance_count": 7,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "rough"
+     },
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "young"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      }
+     ],
+     "neg": false,
+     "pred": "red"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   "rule_id": "rule_43dde6d093b82b8a15c317dcd9f5de1fe36b37e57777ee2b7bd2b958cb7d4dad"
+  }
+ ],
+ "saturation": {
+  "checked": true,
+  "closure_digest": "a598ccd7d736d9d9b83f14ee4514cbd4af1b4020462b4497d4f339492e7ea9f4",
+  "complete_grounding_digest": "eeec80eba38e343c1c8d0cac9cb5703f265f54d6dd71153954d88035800049c8"
+ },
+ "schema": "slic-certificate-v1",
+ "verification_status": "unverified"
+}

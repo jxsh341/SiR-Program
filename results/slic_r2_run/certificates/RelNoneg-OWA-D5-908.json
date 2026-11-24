@@ -1,0 +1,1436 @@
+{
+ "algorithm_version": "naive-fixed-point-v1",
+ "closure": {
+  "closure_digest": "feae95ca51a8a2620fab3f948c33f4f91d581e6dc87bf7fc7a1b83e97f83cdc8",
+  "literals": [
+   {
+    "args": [
+     {
+      "c": "cow"
+     },
+     {
+      "c": "rabbit"
+     }
+    ],
+    "neg": false,
+    "pred": "chase"
+   },
+   {
+    "args": [
+     {
+      "c": "cow"
+     },
+     {
+      "c": "squirrel"
+     }
+    ],
+    "neg": false,
+    "pred": "need"
+   },
+   {
+    "args": [
+     {
+      "c": "dog"
+     },
+     {
+      "c": "cow"
+     }
+    ],
+    "neg": false,
+    "pred": "need"
+   },
+   {
+    "args": [
+     {
+      "c": "dog"
+     },
+     {
+      "c": "cow"
+     }
+    ],
+    "neg": false,
+    "pred": "see"
+   },
+   {
+    "args": [
+     {
+      "c": "dog"
+     },
+     {
+      "c": "rabbit"
+     }
+    ],
+    "neg": false,
+    "pred": "chase"
+   },
+   {
+    "args": [
+     {
+      "c": "dog"
+     },
+     {
+      "c": "squirrel"
+     }
+    ],
+    "neg": false,
+    "pred": "need"
+   },
+   {
+    "args": [
+     {
+      "c": "dog"
+     },
+     {
+      "c": "squirrel"
+     }
+    ],
+    "neg": false,
+    "pred": "see"
+   },
+   {
+    "args": [
+     {
+      "c": "nice_things"
+     },
+     {
+      "c": "cow"
+     }
+    ],
+    "neg": false,
+    "pred": "chase"
+   },
+   {
+    "args": [
+     {
+      "c": "nice_things"
+     }
+    ],
+    "neg": false,
+    "pred": "green"
+   },
+   {
+    "args": [
+     {
+      "c": "rabbit"
+     },
+     {
+      "c": "cow"
+     }
+    ],
+    "neg": false,
+    "pred": "chase"
+   },
+   {
+    "args": [
+     {
+      "c": "rabbit"
+     },
+     {
+      "c": "cow"
+     }
+    ],
+    "neg": false,
+    "pred": "need"
+   },
+   {
+    "args": [
+     {
+      "c": "rabbit"
+     },
+     {
+      "c": "dog"
+     }
+    ],
+    "neg": false,
+    "pred": "need"
+   },
+   {
+    "args": [
+     {
+      "c": "rabbit"
+     },
+     {
+      "c": "dog"
+     }
+    ],
+    "neg": false,
+    "pred": "see"
+   },
+   {
+    "args": [
+     {
+      "c": "rabbit"
+     },
+     {
+      "c": "squirrel"
+     }
+    ],
+    "neg": false,
+    "pred": "chase"
+   },
+   {
+    "args": [
+     {
+      "c": "rabbit"
+     },
+     {
+      "c": "squirrel"
+     }
+    ],
+    "neg": false,
+    "pred": "need"
+   },
+   {
+    "args": [
+     {
+      "c": "rabbit"
+     },
+     {
+      "c": "squirrel"
+     }
+    ],
+    "neg": false,
+    "pred": "see"
+   },
+   {
+    "args": [
+     {
+      "c": "squirrel"
+     },
+     {
+      "c": "dog"
+     }
+    ],
+    "neg": false,
+    "pred": "see"
+   },
+   {
+    "args": [
+     {
+      "c": "squirrel"
+     },
+     {
+      "c": "rabbit"
+     }
+    ],
+    "neg": false,
+    "pred": "chase"
+   },
+   {
+    "args": [
+     {
+      "c": "squirrel"
+     },
+     {
+      "c": "rabbit"
+     }
+    ],
+    "neg": false,
+    "pred": "need"
+   },
+   {
+    "args": [
+     {
+      "c": "squirrel"
+     }
+    ],
+    "neg": false,
+    "pred": "nice"
+   }
+  ]
+ },
+ "complete_grounding_digest": "6d9d9df174a62d90a9b61a2c375615258d5bb73156f20a62bc077e2717dcbde5",
+ "decision_proofs": {
+  "complement": null,
+  "query": null
+ },
+ "domain": {
+  "constants": [
+   "cow",
+   "dog",
+   "nice_things",
+   "rabbit",
+   "squirrel"
+  ],
+  "domain_digest": "767b6a4c454939063ad2821c902bc69716adc60c24ae9635fbcd23c4cb2b35b2"
+ },
+ "execution_status": "complete",
+ "facts": [
+  {
+   "fact_id": "fact_8114c84c8dce92a6d2ee59410f441431fa4884bd6e7bf9f1b32c0fce42788e70",
+   "literal": {
+    "args": [
+     {
+      "c": "cow"
+     },
+     {
+      "c": "rabbit"
+     }
+    ],
+    "neg": false,
+    "pred": "chase"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_c473a97c74d7b2f464bd543be0cb39e28cc0fd0cc31e954ffb0e701156cb9a02",
+   "literal": {
+    "args": [
+     {
+      "c": "cow"
+     },
+     {
+      "c": "squirrel"
+     }
+    ],
+    "neg": false,
+    "pred": "need"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_0e9f35678eb97c9fdc14227cd40416358e43f34fa95d20a5c8ada9b4285222d2",
+   "literal": {
+    "args": [
+     {
+      "c": "dog"
+     },
+     {
+      "c": "cow"
+     }
+    ],
+    "neg": false,
+    "pred": "need"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_832e861e16715531d76bd3e2f8172f8ade9b49acffb92730ddd238fa01960ebe",
+   "literal": {
+    "args": [
+     {
+      "c": "dog"
+     },
+     {
+      "c": "cow"
+     }
+    ],
+    "neg": false,
+    "pred": "see"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_a70a71f2d3517d89c3db945b00b2e5d4f70c7e496ef325a2a811a0c0e5160fad",
+   "literal": {
+    "args": [
+     {
+      "c": "dog"
+     },
+     {
+      "c": "rabbit"
+     }
+    ],
+    "neg": false,
+    "pred": "chase"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_3c5f438f61a3826f3e0710089501e068458ed91f3456f58a8893788445784e4b",
+   "literal": {
+    "args": [
+     {
+      "c": "nice_things"
+     }
+    ],
+    "neg": false,
+    "pred": "green"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_5adcae1241a3ff02d48ff3f5c392f8e0a87648547a98db0cb292ffada2138966",
+   "literal": {
+    "args": [
+     {
+      "c": "rabbit"
+     },
+     {
+      "c": "cow"
+     }
+    ],
+    "neg": false,
+    "pred": "chase"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_ac46560cceaf446a94fe97f44a8ce37e9c053235dc363b78cc1057ae26c9cd91",
+   "literal": {
+    "args": [
+     {
+      "c": "rabbit"
+     },
+     {
+      "c": "cow"
+     }
+    ],
+    "neg": false,
+    "pred": "need"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_e8dd09fc30d76e3069ef184d53a08a53cc09bc33abae3e4b7683b5578e98a75f",
+   "literal": {
+    "args": [
+     {
+      "c": "rabbit"
+     },
+     {
+      "c": "dog"
+     }
+    ],
+    "neg": false,
+    "pred": "need"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_39a5604188a3b52b627b0af68e21585c830c722070e829c4bed6bfcebdb0e075",
+   "literal": {
+    "args": [
+     {
+      "c": "rabbit"
+     },
+     {
+      "c": "dog"
+     }
+    ],
+    "neg": false,
+    "pred": "see"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_3ba5b0c02b404cdbe8dab0002296f70ceec7123910890fb5746913c251cd5862",
+   "literal": {
+    "args": [
+     {
+      "c": "rabbit"
+     },
+     {
+      "c": "squirrel"
+     }
+    ],
+    "neg": false,
+    "pred": "chase"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_f3b5b2758423546d12c3dae96f2fea47ac37ca144872361332be285ebbed411b",
+   "literal": {
+    "args": [
+     {
+      "c": "rabbit"
+     },
+     {
+      "c": "squirrel"
+     }
+    ],
+    "neg": false,
+    "pred": "need"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_2bf7100cc2f90eaef81e576d3a5bd5db791ac9e9336eb4f0e74351c457c4d47b",
+   "literal": {
+    "args": [
+     {
+      "c": "squirrel"
+     },
+     {
+      "c": "dog"
+     }
+    ],
+    "neg": false,
+    "pred": "see"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_1ef818c3eb9c83b7a92b69f0ee1c8a5813111eec526032efd40655c3fa6198d7",
+   "literal": {
+    "args": [
+     {
+      "c": "squirrel"
+     },
+     {
+      "c": "rabbit"
+     }
+    ],
+    "neg": false,
+    "pred": "chase"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_c4793221fc348c95199f684bc724da6290c7d160baffcdc6e590679f6eb53f64",
+   "literal": {
+    "args": [
+     {
+      "c": "squirrel"
+     },
+     {
+      "c": "rabbit"
+     }
+    ],
+    "neg": false,
+    "pred": "need"
+   },
+   "rank": 0
+  }
+ ],
+ "judgment": "Uncertain",
+ "metrics": {
+  "body_binding_candidates": 105,
+  "body_matches": 5,
+  "certificate_bytes": 11910,
+  "checker_ground_rules_examined": 0,
+  "closure_iterations": 3,
+  "closure_size": 20,
+  "derived_literals": 5,
+  "domain_size": 5,
+  "duplicate_derivations": 12,
+  "elapsed_cpu_seconds": 0.03125,
+  "ground_rule_instances": 35,
+  "peak_memory_bytes": 168487,
+  "predicate_arities": {
+   "chase/2": 25,
+   "green/1": 5,
+   "kind/1": 5,
+   "need/2": 25,
+   "nice/1": 5,
+   "see/2": 25
+  },
+  "proof_steps": 5,
+  "variables_per_rule": {
+   "1": 7
+  }
+ },
+ "problem": {
+  "facts": [
+   {
+    "args": [
+     {
+      "c": "cow"
+     },
+     {
+      "c": "rabbit"
+     }
+    ],
+    "neg": false,
+    "pred": "chase"
+   },
+   {
+    "args": [
+     {
+      "c": "cow"
+     },
+     {
+      "c": "squirrel"
+     }
+    ],
+    "neg": false,
+    "pred": "need"
+   },
+   {
+    "args": [
+     {
+      "c": "dog"
+     },
+     {
+      "c": "cow"
+     }
+    ],
+    "neg": false,
+    "pred": "need"
+   },
+   {
+    "args": [
+     {
+      "c": "dog"
+     },
+     {
+      "c": "cow"
+     }
+    ],
+    "neg": false,
+    "pred": "see"
+   },
+   {
+    "args": [
+     {
+      "c": "dog"
+     },
+     {
+      "c": "rabbit"
+     }
+    ],
+    "neg": false,
+    "pred": "chase"
+   },
+   {
+    "args": [
+     {
+      "c": "nice_things"
+     }
+    ],
+    "neg": false,
+    "pred": "green"
+   },
+   {
+    "args": [
+     {
+      "c": "rabbit"
+     },
+     {
+      "c": "cow"
+     }
+    ],
+    "neg": false,
+    "pred": "chase"
+   },
+   {
+    "args": [
+     {
+      "c": "rabbit"
+     },
+     {
+      "c": "cow"
+     }
+    ],
+    "neg": false,
+    "pred": "need"
+   },
+   {
+    "args": [
+     {
+      "c": "rabbit"
+     },
+     {
+      "c": "dog"
+     }
+    ],
+    "neg": false,
+    "pred": "need"
+   },
+   {
+    "args": [
+     {
+      "c": "rabbit"
+     },
+     {
+      "c": "dog"
+     }
+    ],
+    "neg": false,
+    "pred": "see"
+   },
+   {
+    "args": [
+     {
+      "c": "rabbit"
+     },
+     {
+      "c": "squirrel"
+     }
+    ],
+    "neg": false,
+    "pred": "chase"
+   },
+   {
+    "args": [
+     {
+      "c": "rabbit"
+     },
+     {
+      "c": "squirrel"
+     }
+    ],
+    "neg": false,
+    "pred": "need"
+   },
+   {
+    "args": [
+     {
+      "c": "squirrel"
+     },
+     {
+      "c": "dog"
+     }
+    ],
+    "neg": false,
+    "pred": "see"
+   },
+   {
+    "args": [
+     {
+      "c": "squirrel"
+     },
+     {
+      "c": "rabbit"
+     }
+    ],
+    "neg": false,
+    "pred": "chase"
+   },
+   {
+    "args": [
+     {
+      "c": "squirrel"
+     },
+     {
+      "c": "rabbit"
+     }
+    ],
+    "neg": false,
+    "pred": "need"
+   }
+  ],
+  "problem_digest": "0f4d0eead68c44799833419029579771f221deb9992d11fd76384b6e5293993a",
+  "query": {
+   "args": [
+    {
+     "c": "squirrel"
+    },
+    {
+     "c": "squirrel"
+    }
+   ],
+   "neg": false,
+   "pred": "see"
+  },
+  "rules": [
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "c": "dog"
+       },
+       {
+        "c": "squirrel"
+       }
+      ],
+      "neg": false,
+      "pred": "need"
+     },
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "dog"
+       }
+      ],
+      "neg": false,
+      "pred": "need"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "c": "squirrel"
+      }
+     ],
+     "neg": false,
+     "pred": "nice"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "cow"
+       }
+      ],
+      "neg": false,
+      "pred": "need"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      },
+      {
+       "c": "squirrel"
+      }
+     ],
+     "neg": false,
+     "pred": "need"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "cow"
+       }
+      ],
+      "neg": false,
+      "pred": "need"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      },
+      {
+       "c": "squirrel"
+      }
+     ],
+     "neg": false,
+     "pred": "see"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "dog"
+       }
+      ],
+      "neg": false,
+      "pred": "see"
+     },
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "kind"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "c": "dog"
+      },
+      {
+       "c": "cow"
+      }
+     ],
+     "neg": false,
+     "pred": "need"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "rabbit"
+       }
+      ],
+      "neg": false,
+      "pred": "see"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      },
+      {
+       "c": "squirrel"
+      }
+     ],
+     "neg": false,
+     "pred": "need"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "green"
+     },
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "nice"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      },
+      {
+       "c": "cow"
+      }
+     ],
+     "neg": false,
+     "pred": "need"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "green"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      },
+      {
+       "c": "cow"
+      }
+     ],
+     "neg": false,
+     "pred": "chase"
+    },
+    "vars": [
+     "x"
+    ]
+   }
+  ]
+ },
+ "proof_steps": [
+  {
+   "body": [
+    {
+     "evidence": "fact_3c5f438f61a3826f3e0710089501e068458ed91f3456f58a8893788445784e4b",
+     "literal": {
+      "args": [
+       {
+        "c": "nice_things"
+       }
+      ],
+      "neg": false,
+      "pred": "green"
+     },
+     "rank": 0
+    }
+   ],
+   "head": {
+    "args": [
+     {
+      "c": "nice_things"
+     },
+     {
+      "c": "cow"
+     }
+    ],
+    "neg": false,
+    "pred": "chase"
+   },
+   "rank": 1,
+   "rule_id": "rule_716db563e8821ad8ba4714da9d401bb47976b9691672fe3b9aa31d5e62a53f4c",
+   "step_id": "step_099429cf4876f0f1d3a991c055a75749e72107e152b4729e371db7a70664cdda",
+   "substitution": {
+    "x": "nice_things"
+   }
+  },
+  {
+   "body": [
+    {
+     "evidence": "fact_0e9f35678eb97c9fdc14227cd40416358e43f34fa95d20a5c8ada9b4285222d2",
+     "literal": {
+      "args": [
+       {
+        "c": "dog"
+       },
+       {
+        "c": "cow"
+       }
+      ],
+      "neg": false,
+      "pred": "need"
+     },
+     "rank": 0
+    }
+   ],
+   "head": {
+    "args": [
+     {
+      "c": "dog"
+     },
+     {
+      "c": "squirrel"
+     }
+    ],
+    "neg": false,
+    "pred": "need"
+   },
+   "rank": 1,
+   "rule_id": "rule_12c0be9a72f18d23a0165c83bfcce2dbf68e033f133af3523ea14491fb27ce46",
+   "step_id": "step_712c2f2ac8fca6eea3e32b30f3909d8e694bba88f9736cd951da45b91a6935ac",
+   "substitution": {
+    "x": "dog"
+   }
+  },
+  {
+   "body": [
+    {
+     "evidence": "fact_ac46560cceaf446a94fe97f44a8ce37e9c053235dc363b78cc1057ae26c9cd91",
+     "literal": {
+      "args": [
+       {
+        "c": "rabbit"
+       },
+       {
+        "c": "cow"
+       }
+      ],
+      "neg": false,
+      "pred": "need"
+     },
+     "rank": 0
+    }
+   ],
+   "head": {
+    "args": [
+     {
+      "c": "rabbit"
+     },
+     {
+      "c": "squirrel"
+     }
+    ],
+    "neg": false,
+    "pred": "see"
+   },
+   "rank": 1,
+   "rule_id": "rule_7186142ef4b01c9ea431c9e74766d09437f09455e98ec47a2dbb449c408b2704",
+   "step_id": "step_dc0df9b4cebed987a5687c8374993181b99d2127cca396cc15c05cd798be3f46",
+   "substitution": {
+    "x": "rabbit"
+   }
+  },
+  {
+   "body": [
+    {
+     "evidence": "fact_0e9f35678eb97c9fdc14227cd40416358e43f34fa95d20a5c8ada9b4285222d2",
+     "literal": {
+      "args": [
+       {
+        "c": "dog"
+       },
+       {
+        "c": "cow"
+       }
+      ],
+      "neg": false,
+      "pred": "need"
+     },
+     "rank": 0
+    }
+   ],
+   "head": {
+    "args": [
+     {
+      "c": "dog"
+     },
+     {
+      "c": "squirrel"
+     }
+    ],
+    "neg": false,
+    "pred": "see"
+   },
+   "rank": 1,
+   "rule_id": "rule_7186142ef4b01c9ea431c9e74766d09437f09455e98ec47a2dbb449c408b2704",
+   "step_id": "step_fd5b8d20c0e9a4e5902bae5eb8c31dd2155cacc611df4b22521e2178f3983222",
+   "substitution": {
+    "x": "dog"
+   }
+  },
+  {
+   "body": [
+    {
+     "evidence": "step_712c2f2ac8fca6eea3e32b30f3909d8e694bba88f9736cd951da45b91a6935ac",
+     "literal": {
+      "args": [
+       {
+        "c": "dog"
+       },
+       {
+        "c": "squirrel"
+       }
+      ],
+      "neg": false,
+      "pred": "need"
+     },
+     "rank": 1
+    },
+    {
+     "evidence": "fact_e8dd09fc30d76e3069ef184d53a08a53cc09bc33abae3e4b7683b5578e98a75f",
+     "literal": {
+      "args": [
+       {
+        "c": "rabbit"
+       },
+       {
+        "c": "dog"
+       }
+      ],
+      "neg": false,
+      "pred": "need"
+     },
+     "rank": 0
+    }
+   ],
+   "head": {
+    "args": [
+     {
+      "c": "squirrel"
+     }
+    ],
+    "neg": false,
+    "pred": "nice"
+   },
+   "rank": 2,
+   "rule_id": "rule_6f2d1de9a59e06df3ed8237d4a8ba6d8b2c4e14ef23b004757bb7a44bf2c6f77",
+   "step_id": "step_9b191c220a662bb72e4bedfcc74fefdfeb36c649428dd370a649084e389c1846",
+   "substitution": {
+    "x": "rabbit"
+   }
+  }
+ ],
+ "reasoner_version": "slic-s0-v1",
+ "rules": [
+  {
+   "ground_instance_count": 5,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "c": "dog"
+       },
+       {
+        "c": "squirrel"
+       }
+      ],
+      "neg": false,
+      "pred": "need"
+     },
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "dog"
+       }
+      ],
+      "neg": false,
+      "pred": "need"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "c": "squirrel"
+      }
+     ],
+     "neg": false,
+     "pred": "nice"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   "rule_id": "rule_6f2d1de9a59e06df3ed8237d4a8ba6d8b2c4e14ef23b004757bb7a44bf2c6f77"
+  },
+  {
+   "ground_instance_count": 5,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "cow"
+       }
+      ],
+      "neg": false,
+      "pred": "need"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      },
+      {
+       "c": "squirrel"
+      }
+     ],
+     "neg": false,
+     "pred": "need"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   "rule_id": "rule_12c0be9a72f18d23a0165c83bfcce2dbf68e033f133af3523ea14491fb27ce46"
+  },
+  {
+   "ground_instance_count": 5,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "cow"
+       }
+      ],
+      "neg": false,
+      "pred": "need"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      },
+      {
+       "c": "squirrel"
+      }
+     ],
+     "neg": false,
+     "pred": "see"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   "rule_id": "rule_7186142ef4b01c9ea431c9e74766d09437f09455e98ec47a2dbb449c408b2704"
+  },
+  {
+   "ground_instance_count": 5,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "dog"
+       }
+      ],
+      "neg": false,
+      "pred": "see"
+     },
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "kind"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "c": "dog"
+      },
+      {
+       "c": "cow"
+      }
+     ],
+     "neg": false,
+     "pred": "need"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   "rule_id": "rule_f01f0b9727d42ead9025a21e0d547096ee0c46a237bf6b5475530a7ba9f4e38f"
+  },
+  {
+   "ground_instance_count": 5,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "rabbit"
+       }
+      ],
+      "neg": false,
+      "pred": "see"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      },
+      {
+       "c": "squirrel"
+      }
+     ],
+     "neg": false,
+     "pred": "need"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   "rule_id": "rule_ee4e49f3e0550604ac2863d2cf41b25a106c656f159c2ae891a28542f839611c"
+  },
+  {
+   "ground_instance_count": 5,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "green"
+     },
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "nice"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      },
+      {
+       "c": "cow"
+      }
+     ],
+     "neg": false,
+     "pred": "need"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   "rule_id": "rule_341e2d19d7a00f0a1817a90fa8e52a4120d82616a348801ceba9f56f84d55f19"
+  },
+  {
+   "ground_instance_count": 5,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "green"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      },
+      {
+       "c": "cow"
+      }
+     ],
+     "neg": false,
+     "pred": "chase"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   "rule_id": "rule_716db563e8821ad8ba4714da9d401bb47976b9691672fe3b9aa31d5e62a53f4c"
+  }
+ ],
+ "saturation": {
+  "checked": true,
+  "closure_digest": "feae95ca51a8a2620fab3f948c33f4f91d581e6dc87bf7fc7a1b83e97f83cdc8",
+  "complete_grounding_digest": "6d9d9df174a62d90a9b61a2c375615258d5bb73156f20a62bc077e2717dcbde5"
+ },
+ "schema": "slic-certificate-v1",
+ "verification_status": "unverified"
+}

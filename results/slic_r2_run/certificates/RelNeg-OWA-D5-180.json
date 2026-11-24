@@ -1,0 +1,1604 @@
+{
+ "algorithm_version": "naive-fixed-point-v1",
+ "closure": {
+  "closure_digest": "611a0c7171041e03ee2119f85c1e4315e8de633736d9dc879024ba4bbb2c5add",
+  "literals": [
+   {
+    "args": [
+     {
+      "c": "bald_eagle"
+     },
+     {
+      "c": "cat"
+     }
+    ],
+    "neg": false,
+    "pred": "need"
+   },
+   {
+    "args": [
+     {
+      "c": "bald_eagle"
+     },
+     {
+      "c": "rabbit"
+     }
+    ],
+    "neg": false,
+    "pred": "need"
+   },
+   {
+    "args": [
+     {
+      "c": "bald_eagle"
+     },
+     {
+      "c": "rabbit"
+     }
+    ],
+    "neg": true,
+    "pred": "like"
+   },
+   {
+    "args": [
+     {
+      "c": "bald_eagle"
+     },
+     {
+      "c": "squirrel"
+     }
+    ],
+    "neg": false,
+    "pred": "like"
+   },
+   {
+    "args": [
+     {
+      "c": "bald_eagle"
+     },
+     {
+      "c": "squirrel"
+     }
+    ],
+    "neg": false,
+    "pred": "need"
+   },
+   {
+    "args": [
+     {
+      "c": "bald_eagle"
+     },
+     {
+      "c": "squirrel"
+     }
+    ],
+    "neg": true,
+    "pred": "see"
+   },
+   {
+    "args": [
+     {
+      "c": "bald_eagle"
+     }
+    ],
+    "neg": false,
+    "pred": "big"
+   },
+   {
+    "args": [
+     {
+      "c": "bald_eagle"
+     }
+    ],
+    "neg": false,
+    "pred": "green"
+   },
+   {
+    "args": [
+     {
+      "c": "bald_eagle"
+     }
+    ],
+    "neg": false,
+    "pred": "kind"
+   },
+   {
+    "args": [
+     {
+      "c": "cat"
+     },
+     {
+      "c": "rabbit"
+     }
+    ],
+    "neg": false,
+    "pred": "like"
+   },
+   {
+    "args": [
+     {
+      "c": "cat"
+     }
+    ],
+    "neg": true,
+    "pred": "green"
+   },
+   {
+    "args": [
+     {
+      "c": "rabbit"
+     },
+     {
+      "c": "bald_eagle"
+     }
+    ],
+    "neg": false,
+    "pred": "like"
+   },
+   {
+    "args": [
+     {
+      "c": "squirrel"
+     },
+     {
+      "c": "bald_eagle"
+     }
+    ],
+    "neg": true,
+    "pred": "like"
+   },
+   {
+    "args": [
+     {
+      "c": "squirrel"
+     },
+     {
+      "c": "cat"
+     }
+    ],
+    "neg": false,
+    "pred": "need"
+   },
+   {
+    "args": [
+     {
+      "c": "squirrel"
+     },
+     {
+      "c": "rabbit"
+     }
+    ],
+    "neg": false,
+    "pred": "need"
+   },
+   {
+    "args": [
+     {
+      "c": "squirrel"
+     },
+     {
+      "c": "squirrel"
+     }
+    ],
+    "neg": false,
+    "pred": "like"
+   },
+   {
+    "args": [
+     {
+      "c": "squirrel"
+     },
+     {
+      "c": "squirrel"
+     }
+    ],
+    "neg": false,
+    "pred": "need"
+   },
+   {
+    "args": [
+     {
+      "c": "squirrel"
+     }
+    ],
+    "neg": false,
+    "pred": "big"
+   },
+   {
+    "args": [
+     {
+      "c": "squirrel"
+     }
+    ],
+    "neg": false,
+    "pred": "green"
+   },
+   {
+    "args": [
+     {
+      "c": "squirrel"
+     }
+    ],
+    "neg": false,
+    "pred": "kind"
+   },
+   {
+    "args": [
+     {
+      "c": "squirrel"
+     }
+    ],
+    "neg": true,
+    "pred": "blue"
+   },
+   {
+    "args": [
+     {
+      "c": "squirrel"
+     }
+    ],
+    "neg": true,
+    "pred": "cold"
+   }
+  ]
+ },
+ "complete_grounding_digest": "fef9257e68c1af12267064eee4209839610dffe2d987f118c992fd4904cac125",
+ "decision_proofs": {
+  "complement": "step_02f3ebb49c692b89515c4dfb0d12d543e1432e5ca36ff1b091b4ab97032585c9",
+  "query": null
+ },
+ "domain": {
+  "constants": [
+   "bald_eagle",
+   "cat",
+   "rabbit",
+   "squirrel"
+  ],
+  "domain_digest": "21800e4892d7171659ebe443876b92c26b8385c4bc02a3bfb47680c8d804993d"
+ },
+ "execution_status": "complete",
+ "facts": [
+  {
+   "fact_id": "fact_06d286603dd8d703e5accbcb44e6aae0ecd9ace56c70cea43bf19790d51ceace",
+   "literal": {
+    "args": [
+     {
+      "c": "bald_eagle"
+     },
+     {
+      "c": "cat"
+     }
+    ],
+    "neg": false,
+    "pred": "need"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_c8bc0a476f885730cd46e23157e767df415b567dda2619f8abda202da150b403",
+   "literal": {
+    "args": [
+     {
+      "c": "bald_eagle"
+     },
+     {
+      "c": "rabbit"
+     }
+    ],
+    "neg": false,
+    "pred": "need"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_e73bd570f4f06c6a9090183015b0d433c8bb3ebb52eba33376f14a1a33a48fb2",
+   "literal": {
+    "args": [
+     {
+      "c": "bald_eagle"
+     },
+     {
+      "c": "rabbit"
+     }
+    ],
+    "neg": true,
+    "pred": "like"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_dc009da3c7f47a45b51b357f4f72a9005cdf1ce45baaddad6f27b12873998e20",
+   "literal": {
+    "args": [
+     {
+      "c": "bald_eagle"
+     },
+     {
+      "c": "squirrel"
+     }
+    ],
+    "neg": true,
+    "pred": "see"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_c9063b22faefe84b76ec62807c0523fe508e118c5884247324e27e74133508e6",
+   "literal": {
+    "args": [
+     {
+      "c": "bald_eagle"
+     }
+    ],
+    "neg": false,
+    "pred": "big"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_4c352e991860d96be034dfc3831249398e1159543c7c3962572427993d6493b7",
+   "literal": {
+    "args": [
+     {
+      "c": "bald_eagle"
+     }
+    ],
+    "neg": false,
+    "pred": "kind"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_6a28abc3fbc86465d5769652d8e4cab4ae5ba5b8b8da577ee1caf51455e78068",
+   "literal": {
+    "args": [
+     {
+      "c": "cat"
+     },
+     {
+      "c": "rabbit"
+     }
+    ],
+    "neg": false,
+    "pred": "like"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_aaa1f06b002056612ebf0f13d48124d6fc75bdc13ced4f6b7900ee88cd4abbc4",
+   "literal": {
+    "args": [
+     {
+      "c": "cat"
+     }
+    ],
+    "neg": true,
+    "pred": "green"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_ddaee5d8eea514cac24c5198c9780570f4d2f781474eb06364dfe9fae94aeffb",
+   "literal": {
+    "args": [
+     {
+      "c": "rabbit"
+     },
+     {
+      "c": "bald_eagle"
+     }
+    ],
+    "neg": false,
+    "pred": "like"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_fb939654804e08014fa0c8a8c3723eacc4cfa17f1d18ebc80b522e7416180e05",
+   "literal": {
+    "args": [
+     {
+      "c": "squirrel"
+     },
+     {
+      "c": "cat"
+     }
+    ],
+    "neg": false,
+    "pred": "need"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_c4793221fc348c95199f684bc724da6290c7d160baffcdc6e590679f6eb53f64",
+   "literal": {
+    "args": [
+     {
+      "c": "squirrel"
+     },
+     {
+      "c": "rabbit"
+     }
+    ],
+    "neg": false,
+    "pred": "need"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_bf90ce62cf24e1a07f5c1146932c5bf715d9fc03e6ac863732c1bc82387fa254",
+   "literal": {
+    "args": [
+     {
+      "c": "squirrel"
+     }
+    ],
+    "neg": false,
+    "pred": "kind"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_cc961d6adebdb0c02a4f86e3c2a0762761c73d18e303ff61df263635c7d8827d",
+   "literal": {
+    "args": [
+     {
+      "c": "squirrel"
+     }
+    ],
+    "neg": true,
+    "pred": "blue"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_59946a9d5649f6db88241a0935bf29e53e2644c96148c8f0a4657c9a8d8e9eb1",
+   "literal": {
+    "args": [
+     {
+      "c": "squirrel"
+     }
+    ],
+    "neg": true,
+    "pred": "cold"
+   },
+   "rank": 0
+  }
+ ],
+ "judgment": "False",
+ "metrics": {
+  "body_binding_candidates": 174,
+  "body_matches": 8,
+  "certificate_bytes": 14191,
+  "checker_ground_rules_examined": 0,
+  "closure_iterations": 6,
+  "closure_size": 22,
+  "derived_literals": 8,
+  "domain_size": 4,
+  "duplicate_derivations": 26,
+  "elapsed_cpu_seconds": 0.015625,
+  "ground_rule_instances": 29,
+  "peak_memory_bytes": 170828,
+  "predicate_arities": {
+   "big/1": 4,
+   "blue/1": 4,
+   "cold/1": 4,
+   "green/1": 4,
+   "kind/1": 4,
+   "like/2": 16,
+   "need/2": 16,
+   "see/2": 16
+  },
+  "proof_steps": 8,
+  "variables_per_rule": {
+   "0": 1,
+   "1": 7
+  }
+ },
+ "problem": {
+  "facts": [
+   {
+    "args": [
+     {
+      "c": "bald_eagle"
+     },
+     {
+      "c": "cat"
+     }
+    ],
+    "neg": false,
+    "pred": "need"
+   },
+   {
+    "args": [
+     {
+      "c": "bald_eagle"
+     },
+     {
+      "c": "rabbit"
+     }
+    ],
+    "neg": false,
+    "pred": "need"
+   },
+   {
+    "args": [
+     {
+      "c": "bald_eagle"
+     },
+     {
+      "c": "rabbit"
+     }
+    ],
+    "neg": true,
+    "pred": "like"
+   },
+   {
+    "args": [
+     {
+      "c": "bald_eagle"
+     },
+     {
+      "c": "squirrel"
+     }
+    ],
+    "neg": true,
+    "pred": "see"
+   },
+   {
+    "args": [
+     {
+      "c": "bald_eagle"
+     }
+    ],
+    "neg": false,
+    "pred": "big"
+   },
+   {
+    "args": [
+     {
+      "c": "bald_eagle"
+     }
+    ],
+    "neg": false,
+    "pred": "kind"
+   },
+   {
+    "args": [
+     {
+      "c": "cat"
+     },
+     {
+      "c": "rabbit"
+     }
+    ],
+    "neg": false,
+    "pred": "like"
+   },
+   {
+    "args": [
+     {
+      "c": "cat"
+     }
+    ],
+    "neg": true,
+    "pred": "green"
+   },
+   {
+    "args": [
+     {
+      "c": "rabbit"
+     },
+     {
+      "c": "bald_eagle"
+     }
+    ],
+    "neg": false,
+    "pred": "like"
+   },
+   {
+    "args": [
+     {
+      "c": "squirrel"
+     },
+     {
+      "c": "cat"
+     }
+    ],
+    "neg": false,
+    "pred": "need"
+   },
+   {
+    "args": [
+     {
+      "c": "squirrel"
+     },
+     {
+      "c": "rabbit"
+     }
+    ],
+    "neg": false,
+    "pred": "need"
+   },
+   {
+    "args": [
+     {
+      "c": "squirrel"
+     }
+    ],
+    "neg": false,
+    "pred": "kind"
+   },
+   {
+    "args": [
+     {
+      "c": "squirrel"
+     }
+    ],
+    "neg": true,
+    "pred": "blue"
+   },
+   {
+    "args": [
+     {
+      "c": "squirrel"
+     }
+    ],
+    "neg": true,
+    "pred": "cold"
+   }
+  ],
+  "problem_digest": "11c7ae45e6c8b2d3471a89cc438c9a8c9380cd5d69e831fb1b9f2b97d4245778",
+  "query": {
+   "args": [
+    {
+     "c": "squirrel"
+    },
+    {
+     "c": "bald_eagle"
+    }
+   ],
+   "neg": false,
+   "pred": "like"
+  },
+  "rules": [
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "c": "bald_eagle"
+       },
+       {
+        "c": "squirrel"
+       }
+      ],
+      "neg": false,
+      "pred": "like"
+     },
+     {
+      "args": [
+       {
+        "c": "bald_eagle"
+       },
+       {
+        "c": "squirrel"
+       }
+      ],
+      "neg": false,
+      "pred": "need"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "c": "squirrel"
+      },
+      {
+       "c": "bald_eagle"
+      }
+     ],
+     "neg": true,
+     "pred": "like"
+    },
+    "vars": []
+   },
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "c": "rabbit"
+       }
+      ],
+      "neg": false,
+      "pred": "kind"
+     },
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "rabbit"
+       }
+      ],
+      "neg": false,
+      "pred": "need"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      },
+      {
+       "c": "cat"
+      }
+     ],
+     "neg": false,
+     "pred": "need"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "cat"
+       }
+      ],
+      "neg": false,
+      "pred": "need"
+     },
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "rabbit"
+       }
+      ],
+      "neg": false,
+      "pred": "see"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      },
+      {
+       "c": "rabbit"
+      }
+     ],
+     "neg": true,
+     "pred": "like"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "cat"
+       }
+      ],
+      "neg": false,
+      "pred": "see"
+     },
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "blue"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "c": "cat"
+      },
+      {
+       "c": "bald_eagle"
+      }
+     ],
+     "neg": true,
+     "pred": "see"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "squirrel"
+       }
+      ],
+      "neg": false,
+      "pred": "like"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "c": "squirrel"
+      }
+     ],
+     "neg": false,
+     "pred": "big"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "squirrel"
+       }
+      ],
+      "neg": false,
+      "pred": "need"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      },
+      {
+       "c": "squirrel"
+      }
+     ],
+     "neg": false,
+     "pred": "like"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "big"
+     },
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "kind"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      },
+      {
+       "c": "squirrel"
+      }
+     ],
+     "neg": false,
+     "pred": "need"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "big"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      }
+     ],
+     "neg": false,
+     "pred": "green"
+    },
+    "vars": [
+     "x"
+    ]
+   }
+  ]
+ },
+ "proof_steps": [
+  {
+   "body": [
+    {
+     "evidence": "fact_c9063b22faefe84b76ec62807c0523fe508e118c5884247324e27e74133508e6",
+     "literal": {
+      "args": [
+       {
+        "c": "bald_eagle"
+       }
+      ],
+      "neg": false,
+      "pred": "big"
+     },
+     "rank": 0
+    },
+    {
+     "evidence": "fact_4c352e991860d96be034dfc3831249398e1159543c7c3962572427993d6493b7",
+     "literal": {
+      "args": [
+       {
+        "c": "bald_eagle"
+       }
+      ],
+      "neg": false,
+      "pred": "kind"
+     },
+     "rank": 0
+    }
+   ],
+   "head": {
+    "args": [
+     {
+      "c": "bald_eagle"
+     },
+     {
+      "c": "squirrel"
+     }
+    ],
+    "neg": false,
+    "pred": "need"
+   },
+   "rank": 1,
+   "rule_id": "rule_1f56fcd604567470d644fb2b756af042cb347b36f860d645a610437c8323da28",
+   "step_id": "step_0fbfc221e5c43746475d6f0fe0fe8576219df3637fcb47f0c1ac1d8ca3b014ca",
+   "substitution": {
+    "x": "bald_eagle"
+   }
+  },
+  {
+   "body": [
+    {
+     "evidence": "fact_c9063b22faefe84b76ec62807c0523fe508e118c5884247324e27e74133508e6",
+     "literal": {
+      "args": [
+       {
+        "c": "bald_eagle"
+       }
+      ],
+      "neg": false,
+      "pred": "big"
+     },
+     "rank": 0
+    }
+   ],
+   "head": {
+    "args": [
+     {
+      "c": "bald_eagle"
+     }
+    ],
+    "neg": false,
+    "pred": "green"
+   },
+   "rank": 1,
+   "rule_id": "rule_0758d93667950db1f351ebd23d508163508d557fe790cde6f6f2c284301d6f61",
+   "step_id": "step_bce573827245b062e2396a092dbbd99c92fa52edd435972e591cd0578c60df18",
+   "substitution": {
+    "x": "bald_eagle"
+   }
+  },
+  {
+   "body": [
+    {
+     "evidence": "step_0fbfc221e5c43746475d6f0fe0fe8576219df3637fcb47f0c1ac1d8ca3b014ca",
+     "literal": {
+      "args": [
+       {
+        "c": "bald_eagle"
+       },
+       {
+        "c": "squirrel"
+       }
+      ],
+      "neg": false,
+      "pred": "need"
+     },
+     "rank": 1
+    }
+   ],
+   "head": {
+    "args": [
+     {
+      "c": "bald_eagle"
+     },
+     {
+      "c": "squirrel"
+     }
+    ],
+    "neg": false,
+    "pred": "like"
+   },
+   "rank": 2,
+   "rule_id": "rule_2c5ea25ace2a2a486f59aae972cba60c0088e6a93653b454a152c2145cc94cd0",
+   "step_id": "step_ac964a34984392e09e660ec81f34f00232aab8eecde8222b25cc366dad5da781",
+   "substitution": {
+    "x": "bald_eagle"
+   }
+  },
+  {
+   "body": [
+    {
+     "evidence": "step_ac964a34984392e09e660ec81f34f00232aab8eecde8222b25cc366dad5da781",
+     "literal": {
+      "args": [
+       {
+        "c": "bald_eagle"
+       },
+       {
+        "c": "squirrel"
+       }
+      ],
+      "neg": false,
+      "pred": "like"
+     },
+     "rank": 2
+    },
+    {
+     "evidence": "step_0fbfc221e5c43746475d6f0fe0fe8576219df3637fcb47f0c1ac1d8ca3b014ca",
+     "literal": {
+      "args": [
+       {
+        "c": "bald_eagle"
+       },
+       {
+        "c": "squirrel"
+       }
+      ],
+      "neg": false,
+      "pred": "need"
+     },
+     "rank": 1
+    }
+   ],
+   "head": {
+    "args": [
+     {
+      "c": "squirrel"
+     },
+     {
+      "c": "bald_eagle"
+     }
+    ],
+    "neg": true,
+    "pred": "like"
+   },
+   "rank": 3,
+   "rule_id": "rule_06b09a3260036611b2bc6058d687547a476a9d26cc909fbb039f6b3dad98816e",
+   "step_id": "step_02f3ebb49c692b89515c4dfb0d12d543e1432e5ca36ff1b091b4ab97032585c9",
+   "substitution": {}
+  },
+  {
+   "body": [
+    {
+     "evidence": "step_ac964a34984392e09e660ec81f34f00232aab8eecde8222b25cc366dad5da781",
+     "literal": {
+      "args": [
+       {
+        "c": "bald_eagle"
+       },
+       {
+        "c": "squirrel"
+       }
+      ],
+      "neg": false,
+      "pred": "like"
+     },
+     "rank": 2
+    }
+   ],
+   "head": {
+    "args": [
+     {
+      "c": "squirrel"
+     }
+    ],
+    "neg": false,
+    "pred": "big"
+   },
+   "rank": 3,
+   "rule_id": "rule_0713dccaf5fc0b0c310e34dc98a1d8743d475b6ead658c85a6f47c62fa7f9435",
+   "step_id": "step_728dd5c2e224a89dda1d75719406bae9b47132c1e57303749b17339aec5fdbec",
+   "substitution": {
+    "x": "bald_eagle"
+   }
+  },
+  {
+   "body": [
+    {
+     "evidence": "step_728dd5c2e224a89dda1d75719406bae9b47132c1e57303749b17339aec5fdbec",
+     "literal": {
+      "args": [
+       {
+        "c": "squirrel"
+       }
+      ],
+      "neg": false,
+      "pred": "big"
+     },
+     "rank": 3
+    }
+   ],
+   "head": {
+    "args": [
+     {
+      "c": "squirrel"
+     }
+    ],
+    "neg": false,
+    "pred": "green"
+   },
+   "rank": 4,
+   "rule_id": "rule_0758d93667950db1f351ebd23d508163508d557fe790cde6f6f2c284301d6f61",
+   "step_id": "step_6f09661dbf754b4f920096778d9291dcc4a5d7f419089f1b76cc28966b4c7e68",
+   "substitution": {
+    "x": "squirrel"
+   }
+  },
+  {
+   "body": [
+    {
+     "evidence": "step_728dd5c2e224a89dda1d75719406bae9b47132c1e57303749b17339aec5fdbec",
+     "literal": {
+      "args": [
+       {
+        "c": "squirrel"
+       }
+      ],
+      "neg": false,
+      "pred": "big"
+     },
+     "rank": 3
+    },
+    {
+     "evidence": "fact_bf90ce62cf24e1a07f5c1146932c5bf715d9fc03e6ac863732c1bc82387fa254",
+     "literal": {
+      "args": [
+       {
+        "c": "squirrel"
+       }
+      ],
+      "neg": false,
+      "pred": "kind"
+     },
+     "rank": 0
+    }
+   ],
+   "head": {
+    "args": [
+     {
+      "c": "squirrel"
+     },
+     {
+      "c": "squirrel"
+     }
+    ],
+    "neg": false,
+    "pred": "need"
+   },
+   "rank": 4,
+   "rule_id": "rule_1f56fcd604567470d644fb2b756af042cb347b36f860d645a610437c8323da28",
+   "step_id": "step_7cbece0f7c9df3d9313682c339d7256872363ab9b001491851c5f66cfc3533bb",
+   "substitution": {
+    "x": "squirrel"
+   }
+  },
+  {
+   "body": [
+    {
+     "evidence": "step_7cbece0f7c9df3d9313682c339d7256872363ab9b001491851c5f66cfc3533bb",
+     "literal": {
+      "args": [
+       {
+        "c": "squirrel"
+       },
+       {
+        "c": "squirrel"
+       }
+      ],
+      "neg": false,
+      "pred": "need"
+     },
+     "rank": 4
+    }
+   ],
+   "head": {
+    "args": [
+     {
+      "c": "squirrel"
+     },
+     {
+      "c": "squirrel"
+     }
+    ],
+    "neg": false,
+    "pred": "like"
+   },
+   "rank": 5,
+   "rule_id": "rule_2c5ea25ace2a2a486f59aae972cba60c0088e6a93653b454a152c2145cc94cd0",
+   "step_id": "step_5a8bad681844f0c787bb63d6d622af08b6aeaf3749db81348bcbf42e3247ccd6",
+   "substitution": {
+    "x": "squirrel"
+   }
+  }
+ ],
+ "reasoner_version": "slic-s0-v1",
+ "rules": [
+  {
+   "ground_instance_count": 1,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "c": "bald_eagle"
+       },
+       {
+        "c": "squirrel"
+       }
+      ],
+      "neg": false,
+      "pred": "like"
+     },
+     {
+      "args": [
+       {
+        "c": "bald_eagle"
+       },
+       {
+        "c": "squirrel"
+       }
+      ],
+      "neg": false,
+      "pred": "need"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "c": "squirrel"
+      },
+      {
+       "c": "bald_eagle"
+      }
+     ],
+     "neg": true,
+     "pred": "like"
+    },
+    "vars": []
+   },
+   "rule_id": "rule_06b09a3260036611b2bc6058d687547a476a9d26cc909fbb039f6b3dad98816e"
+  },
+  {
+   "ground_instance_count": 4,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "c": "rabbit"
+       }
+      ],
+      "neg": false,
+      "pred": "kind"
+     },
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "rabbit"
+       }
+      ],
+      "neg": false,
+      "pred": "need"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      },
+      {
+       "c": "cat"
+      }
+     ],
+     "neg": false,
+     "pred": "need"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   "rule_id": "rule_3b92252bbc91fe2c088d9412110cb8b34c83fb3dbeb6215161d0269b568c1f4a"
+  },
+  {
+   "ground_instance_count": 4,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "cat"
+       }
+      ],
+      "neg": false,
+      "pred": "need"
+     },
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "rabbit"
+       }
+      ],
+      "neg": false,
+      "pred": "see"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      },
+      {
+       "c": "rabbit"
+      }
+     ],
+     "neg": true,
+     "pred": "like"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   "rule_id": "rule_c6bcdb01cc5dd26de23ba8e78db6d2a2178fc91ce91652ce233cf70320a6a0e8"
+  },
+  {
+   "ground_instance_count": 4,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "cat"
+       }
+      ],
+      "neg": false,
+      "pred": "see"
+     },
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "blue"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "c": "cat"
+      },
+      {
+       "c": "bald_eagle"
+      }
+     ],
+     "neg": true,
+     "pred": "see"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   "rule_id": "rule_e47ce630819bc11517e0bd5d583eb1bcda253eb3bc8e7c440d2d1977356f7a07"
+  },
+  {
+   "ground_instance_count": 4,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "squirrel"
+       }
+      ],
+      "neg": false,
+      "pred": "like"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "c": "squirrel"
+      }
+     ],
+     "neg": false,
+     "pred": "big"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   "rule_id": "rule_0713dccaf5fc0b0c310e34dc98a1d8743d475b6ead658c85a6f47c62fa7f9435"
+  },
+  {
+   "ground_instance_count": 4,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "squirrel"
+       }
+      ],
+      "neg": false,
+      "pred": "need"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      },
+      {
+       "c": "squirrel"
+      }
+     ],
+     "neg": false,
+     "pred": "like"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   "rule_id": "rule_2c5ea25ace2a2a486f59aae972cba60c0088e6a93653b454a152c2145cc94cd0"
+  },
+  {
+   "ground_instance_count": 4,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "big"
+     },
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "kind"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      },
+      {
+       "c": "squirrel"
+      }
+     ],
+     "neg": false,
+     "pred": "need"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   "rule_id": "rule_1f56fcd604567470d644fb2b756af042cb347b36f860d645a610437c8323da28"
+  },
+  {
+   "ground_instance_count": 4,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "big"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      }
+     ],
+     "neg": false,
+     "pred": "green"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   "rule_id": "rule_0758d93667950db1f351ebd23d508163508d557fe790cde6f6f2c284301d6f61"
+  }
+ ],
+ "saturation": {
+  "checked": true,
+  "closure_digest": "611a0c7171041e03ee2119f85c1e4315e8de633736d9dc879024ba4bbb2c5add",
+  "complete_grounding_digest": "fef9257e68c1af12267064eee4209839610dffe2d987f118c992fd4904cac125"
+ },
+ "schema": "slic-certificate-v1",
+ "verification_status": "unverified"
+}

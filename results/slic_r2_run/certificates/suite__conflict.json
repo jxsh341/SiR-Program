@@ -1,0 +1,129 @@
+{
+ "algorithm_version": "naive-fixed-point-v1",
+ "closure": {
+  "closure_digest": "1ad2c7623010412e69cf2a3b1d6d71baa8db7a820f508d7c7543587dbe2156f6",
+  "literals": [
+   {
+    "args": [
+     {
+      "c": "a"
+     }
+    ],
+    "neg": false,
+    "pred": "p"
+   },
+   {
+    "args": [
+     {
+      "c": "a"
+     }
+    ],
+    "neg": true,
+    "pred": "p"
+   }
+  ]
+ },
+ "complete_grounding_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+ "decision_proofs": {
+  "complement": "fact_1ead855f8b36003813804213421cf2a64cd40de81b1bacaadac96e8c7fc7144f",
+  "query": "fact_5ce2368dfc4a2bad1e531c173b7ff012a78c88e5fd135360a7b19c5635c2d51a"
+ },
+ "domain": {
+  "constants": [
+   "a"
+  ],
+  "domain_digest": "0eb5b8d6f81bc677da8a08567cc4fa9a06a57e9ec8da85ed73a7f62727996002"
+ },
+ "execution_status": "complete",
+ "facts": [
+  {
+   "fact_id": "fact_5ce2368dfc4a2bad1e531c173b7ff012a78c88e5fd135360a7b19c5635c2d51a",
+   "literal": {
+    "args": [
+     {
+      "c": "a"
+     }
+    ],
+    "neg": false,
+    "pred": "p"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_1ead855f8b36003813804213421cf2a64cd40de81b1bacaadac96e8c7fc7144f",
+   "literal": {
+    "args": [
+     {
+      "c": "a"
+     }
+    ],
+    "neg": true,
+    "pred": "p"
+   },
+   "rank": 0
+  }
+ ],
+ "judgment": "Conflict",
+ "metrics": {
+  "body_binding_candidates": 0,
+  "body_matches": 0,
+  "certificate_bytes": 1944,
+  "checker_ground_rules_examined": 0,
+  "closure_iterations": 1,
+  "closure_size": 2,
+  "derived_literals": 0,
+  "domain_size": 1,
+  "duplicate_derivations": 0,
+  "elapsed_cpu_seconds": 0.0,
+  "ground_rule_instances": 0,
+  "peak_memory_bytes": 5716,
+  "predicate_arities": {
+   "p/1": 1
+  },
+  "proof_steps": 0,
+  "variables_per_rule": {}
+ },
+ "problem": {
+  "facts": [
+   {
+    "args": [
+     {
+      "c": "a"
+     }
+    ],
+    "neg": false,
+    "pred": "p"
+   },
+   {
+    "args": [
+     {
+      "c": "a"
+     }
+    ],
+    "neg": true,
+    "pred": "p"
+   }
+  ],
+  "problem_digest": "c6279dff251fbfc805dfc8b13b3da0fda17844f6a91094f3feaab7d905137cf7",
+  "query": {
+   "args": [
+    {
+     "c": "a"
+    }
+   ],
+   "neg": false,
+   "pred": "p"
+  },
+  "rules": []
+ },
+ "proof_steps": [],
+ "reasoner_version": "slic-s0-v1",
+ "rules": [],
+ "saturation": {
+  "checked": true,
+  "closure_digest": "1ad2c7623010412e69cf2a3b1d6d71baa8db7a820f508d7c7543587dbe2156f6",
+  "complete_grounding_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+ },
+ "schema": "slic-certificate-v1",
+ "verification_status": "unverified"
+}

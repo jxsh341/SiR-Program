@@ -1,0 +1,177 @@
+{
+ "algorithm_version": "naive-fixed-point-v1",
+ "closure": {
+  "closure_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "literals": []
+ },
+ "complete_grounding_digest": "8b29b60775ba72dd1411d45f99d716a3b48437cb5b7c04c61466998642edaa05",
+ "decision_proofs": {
+  "complement": null,
+  "query": null
+ },
+ "domain": {
+  "constants": [
+   "a"
+  ],
+  "domain_digest": "0eb5b8d6f81bc677da8a08567cc4fa9a06a57e9ec8da85ed73a7f62727996002"
+ },
+ "execution_status": "complete",
+ "facts": [],
+ "judgment": "Uncertain",
+ "metrics": {
+  "body_binding_candidates": 2,
+  "body_matches": 0,
+  "certificate_bytes": 2073,
+  "checker_ground_rules_examined": 0,
+  "closure_iterations": 1,
+  "closure_size": 0,
+  "derived_literals": 0,
+  "domain_size": 1,
+  "duplicate_derivations": 0,
+  "elapsed_cpu_seconds": 0.015625,
+  "ground_rule_instances": 2,
+  "peak_memory_bytes": 9275,
+  "predicate_arities": {
+   "p/1": 1,
+   "q/1": 1
+  },
+  "proof_steps": 0,
+  "variables_per_rule": {
+   "1": 2
+  }
+ },
+ "problem": {
+  "facts": [],
+  "problem_digest": "0473802e3729aa8138432fe2764707c1a26444b15817299cc0ddc7f9dd479c80",
+  "query": {
+   "args": [
+    {
+     "c": "a"
+    }
+   ],
+   "neg": false,
+   "pred": "p"
+  },
+  "rules": [
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "p"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      }
+     ],
+     "neg": false,
+     "pred": "q"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "q"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      }
+     ],
+     "neg": false,
+     "pred": "p"
+    },
+    "vars": [
+     "x"
+    ]
+   }
+  ]
+ },
+ "proof_steps": [],
+ "reasoner_version": "slic-s0-v1",
+ "rules": [
+  {
+   "ground_instance_count": 1,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "p"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      }
+     ],
+     "neg": false,
+     "pred": "q"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   "rule_id": "rule_1d49d9448580b97f565e36560e60b33e1a0cd5c76653f4fcd3743d67b4a57fb5"
+  },
+  {
+   "ground_instance_count": 1,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "q"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      }
+     ],
+     "neg": false,
+     "pred": "p"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   "rule_id": "rule_a48c4c0a3eaae54fa2e0012b6b1dc1b81307599f1c51130b6a55852a3f6e5803"
+  }
+ ],
+ "saturation": {
+  "checked": true,
+  "closure_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "complete_grounding_digest": "8b29b60775ba72dd1411d45f99d716a3b48437cb5b7c04c61466998642edaa05"
+ },
+ "schema": "slic-certificate-v1",
+ "verification_status": "unverified"
+}

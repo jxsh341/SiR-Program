@@ -1,0 +1,1781 @@
+{
+ "algorithm_version": "naive-fixed-point-v1",
+ "closure": {
+  "closure_digest": "bd34fe472d54b9fb4bab97a5650cf2f8698f964f93caf39088d9eb04791e6c1f",
+  "literals": [
+   {
+    "args": [
+     {
+      "c": "bald_eagle"
+     },
+     {
+      "c": "bear"
+     }
+    ],
+    "neg": false,
+    "pred": "like"
+   },
+   {
+    "args": [
+     {
+      "c": "bald_eagle"
+     },
+     {
+      "c": "dog"
+     }
+    ],
+    "neg": false,
+    "pred": "chase"
+   },
+   {
+    "args": [
+     {
+      "c": "bald_eagle"
+     },
+     {
+      "c": "dog"
+     }
+    ],
+    "neg": false,
+    "pred": "eat"
+   },
+   {
+    "args": [
+     {
+      "c": "bald_eagle"
+     }
+    ],
+    "neg": false,
+    "pred": "big"
+   },
+   {
+    "args": [
+     {
+      "c": "bear"
+     },
+     {
+      "c": "bald_eagle"
+     }
+    ],
+    "neg": false,
+    "pred": "chase"
+   },
+   {
+    "args": [
+     {
+      "c": "bear"
+     },
+     {
+      "c": "bald_eagle"
+     }
+    ],
+    "neg": false,
+    "pred": "eat"
+   },
+   {
+    "args": [
+     {
+      "c": "bear"
+     },
+     {
+      "c": "dog"
+     }
+    ],
+    "neg": false,
+    "pred": "eat"
+   },
+   {
+    "args": [
+     {
+      "c": "bear"
+     },
+     {
+      "c": "dog"
+     }
+    ],
+    "neg": false,
+    "pred": "like"
+   },
+   {
+    "args": [
+     {
+      "c": "bear"
+     },
+     {
+      "c": "tiger"
+     }
+    ],
+    "neg": false,
+    "pred": "like"
+   },
+   {
+    "args": [
+     {
+      "c": "bear"
+     }
+    ],
+    "neg": false,
+    "pred": "kind"
+   },
+   {
+    "args": [
+     {
+      "c": "bear"
+     }
+    ],
+    "neg": false,
+    "pred": "young"
+   },
+   {
+    "args": [
+     {
+      "c": "dog"
+     },
+     {
+      "c": "bald_eagle"
+     }
+    ],
+    "neg": false,
+    "pred": "chase"
+   },
+   {
+    "args": [
+     {
+      "c": "dog"
+     },
+     {
+      "c": "bald_eagle"
+     }
+    ],
+    "neg": false,
+    "pred": "eat"
+   },
+   {
+    "args": [
+     {
+      "c": "dog"
+     },
+     {
+      "c": "dog"
+     }
+    ],
+    "neg": false,
+    "pred": "like"
+   },
+   {
+    "args": [
+     {
+      "c": "dog"
+     },
+     {
+      "c": "tiger"
+     }
+    ],
+    "neg": false,
+    "pred": "chase"
+   },
+   {
+    "args": [
+     {
+      "c": "dog"
+     },
+     {
+      "c": "tiger"
+     }
+    ],
+    "neg": false,
+    "pred": "like"
+   },
+   {
+    "args": [
+     {
+      "c": "dog"
+     }
+    ],
+    "neg": false,
+    "pred": "big"
+   },
+   {
+    "args": [
+     {
+      "c": "dog"
+     }
+    ],
+    "neg": false,
+    "pred": "kind"
+   },
+   {
+    "args": [
+     {
+      "c": "dog"
+     }
+    ],
+    "neg": false,
+    "pred": "young"
+   },
+   {
+    "args": [
+     {
+      "c": "tiger"
+     },
+     {
+      "c": "bald_eagle"
+     }
+    ],
+    "neg": false,
+    "pred": "eat"
+   },
+   {
+    "args": [
+     {
+      "c": "tiger"
+     },
+     {
+      "c": "bear"
+     }
+    ],
+    "neg": false,
+    "pred": "chase"
+   },
+   {
+    "args": [
+     {
+      "c": "tiger"
+     },
+     {
+      "c": "bear"
+     }
+    ],
+    "neg": false,
+    "pred": "eat"
+   },
+   {
+    "args": [
+     {
+      "c": "tiger"
+     },
+     {
+      "c": "dog"
+     }
+    ],
+    "neg": false,
+    "pred": "like"
+   },
+   {
+    "args": [
+     {
+      "c": "tiger"
+     },
+     {
+      "c": "tiger"
+     }
+    ],
+    "neg": false,
+    "pred": "like"
+   },
+   {
+    "args": [
+     {
+      "c": "tiger"
+     }
+    ],
+    "neg": false,
+    "pred": "big"
+   },
+   {
+    "args": [
+     {
+      "c": "tiger"
+     }
+    ],
+    "neg": false,
+    "pred": "round"
+   },
+   {
+    "args": [
+     {
+      "c": "tiger"
+     }
+    ],
+    "neg": false,
+    "pred": "young"
+   }
+  ]
+ },
+ "complete_grounding_digest": "28fde33e576c55bf645620d353dc20476bc41c7785219bb624b842abe9c783cc",
+ "decision_proofs": {
+  "complement": "step_5920418d5a72841fa431ac91404add36c4727723a41319b6a50320fb5f80cf14",
+  "query": null
+ },
+ "domain": {
+  "constants": [
+   "bald_eagle",
+   "bear",
+   "dog",
+   "tiger"
+  ],
+  "domain_digest": "0ee4230cd3bdd368f92e76ec61b8c91132541b2df0c3e3dc07d3682abb859124"
+ },
+ "execution_status": "complete",
+ "facts": [
+  {
+   "fact_id": "fact_9bf8e6f386c5ee7736cd791be41f726236e9f5d285fa44cb95a4ece01f8d9420",
+   "literal": {
+    "args": [
+     {
+      "c": "bald_eagle"
+     },
+     {
+      "c": "bear"
+     }
+    ],
+    "neg": false,
+    "pred": "like"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_922f957ea102cf7a58caa8e62bcbd95113f3fac0839fa08e32f22e675baf91e4",
+   "literal": {
+    "args": [
+     {
+      "c": "bald_eagle"
+     },
+     {
+      "c": "dog"
+     }
+    ],
+    "neg": false,
+    "pred": "chase"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_6c863a4bdb385265537f425b6389bbaa7e70ae9fd4891c11cb4b817b88c53c94",
+   "literal": {
+    "args": [
+     {
+      "c": "bald_eagle"
+     },
+     {
+      "c": "dog"
+     }
+    ],
+    "neg": false,
+    "pred": "eat"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_c9063b22faefe84b76ec62807c0523fe508e118c5884247324e27e74133508e6",
+   "literal": {
+    "args": [
+     {
+      "c": "bald_eagle"
+     }
+    ],
+    "neg": false,
+    "pred": "big"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_858227b8c8fd18468e5dd2efc9a8c6e3626938fce1da1ecb4bcd1218c8451916",
+   "literal": {
+    "args": [
+     {
+      "c": "bear"
+     },
+     {
+      "c": "dog"
+     }
+    ],
+    "neg": false,
+    "pred": "eat"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_b999029abc70834971eea8cbb993ac12b249cf86dc7949ec67760851ddbf505d",
+   "literal": {
+    "args": [
+     {
+      "c": "bear"
+     }
+    ],
+    "neg": false,
+    "pred": "kind"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_fac6e2ac642d1b16941127dceeeeafce65797fea4ea6a1c459f4abfcd0ec4a3a",
+   "literal": {
+    "args": [
+     {
+      "c": "dog"
+     },
+     {
+      "c": "bald_eagle"
+     }
+    ],
+    "neg": false,
+    "pred": "eat"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_d7b7372676518ea53fb0c8d1c550e0c919e1c311d80f41ca7815b5867bcdc7c0",
+   "literal": {
+    "args": [
+     {
+      "c": "dog"
+     },
+     {
+      "c": "tiger"
+     }
+    ],
+    "neg": false,
+    "pred": "chase"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_b4f09af48be592b380b09be70f1fbb93942b20335905531ffa9282408f69f73f",
+   "literal": {
+    "args": [
+     {
+      "c": "dog"
+     }
+    ],
+    "neg": false,
+    "pred": "kind"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_17245aa108f48cace6ef1c3eadb5c8d75ee8591c2cfbfe21fe854ba40f966fa2",
+   "literal": {
+    "args": [
+     {
+      "c": "tiger"
+     },
+     {
+      "c": "bear"
+     }
+    ],
+    "neg": false,
+    "pred": "chase"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_d633c895d30efefe1ddc217afa0c78aea77e919ec2d5761d9ae60968111b7244",
+   "literal": {
+    "args": [
+     {
+      "c": "tiger"
+     },
+     {
+      "c": "bear"
+     }
+    ],
+    "neg": false,
+    "pred": "eat"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_9e453b240a16187a5a0eca8c42abe65bc17a19feec6b024b89515c160451bbd2",
+   "literal": {
+    "args": [
+     {
+      "c": "tiger"
+     }
+    ],
+    "neg": false,
+    "pred": "big"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_64bdecdade211a74f07155fbc5c05a8bc2e68a5b043cf21ae3e5b4587100ebb1",
+   "literal": {
+    "args": [
+     {
+      "c": "tiger"
+     }
+    ],
+    "neg": false,
+    "pred": "round"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_673dc3dfb38bf4d713949c6dca90e913ef68c234f07e2bbd2ced97b5fc67b7e6",
+   "literal": {
+    "args": [
+     {
+      "c": "tiger"
+     }
+    ],
+    "neg": false,
+    "pred": "young"
+   },
+   "rank": 0
+  }
+ ],
+ "judgment": "False",
+ "metrics": {
+  "body_binding_candidates": 224,
+  "body_matches": 13,
+  "certificate_bytes": 15822,
+  "checker_ground_rules_examined": 0,
+  "closure_iterations": 7,
+  "closure_size": 27,
+  "derived_literals": 13,
+  "domain_size": 4,
+  "duplicate_derivations": 72,
+  "elapsed_cpu_seconds": 0.03125,
+  "ground_rule_instances": 32,
+  "peak_memory_bytes": 180836,
+  "predicate_arities": {
+   "big/1": 4,
+   "chase/2": 16,
+   "eat/2": 16,
+   "kind/1": 4,
+   "like/2": 16,
+   "round/1": 4,
+   "young/1": 4
+  },
+  "proof_steps": 13,
+  "variables_per_rule": {
+   "1": 8
+  }
+ },
+ "problem": {
+  "facts": [
+   {
+    "args": [
+     {
+      "c": "bald_eagle"
+     },
+     {
+      "c": "bear"
+     }
+    ],
+    "neg": false,
+    "pred": "like"
+   },
+   {
+    "args": [
+     {
+      "c": "bald_eagle"
+     },
+     {
+      "c": "dog"
+     }
+    ],
+    "neg": false,
+    "pred": "chase"
+   },
+   {
+    "args": [
+     {
+      "c": "bald_eagle"
+     },
+     {
+      "c": "dog"
+     }
+    ],
+    "neg": false,
+    "pred": "eat"
+   },
+   {
+    "args": [
+     {
+      "c": "bald_eagle"
+     }
+    ],
+    "neg": false,
+    "pred": "big"
+   },
+   {
+    "args": [
+     {
+      "c": "bear"
+     },
+     {
+      "c": "dog"
+     }
+    ],
+    "neg": false,
+    "pred": "eat"
+   },
+   {
+    "args": [
+     {
+      "c": "bear"
+     }
+    ],
+    "neg": false,
+    "pred": "kind"
+   },
+   {
+    "args": [
+     {
+      "c": "dog"
+     },
+     {
+      "c": "bald_eagle"
+     }
+    ],
+    "neg": false,
+    "pred": "eat"
+   },
+   {
+    "args": [
+     {
+      "c": "dog"
+     },
+     {
+      "c": "tiger"
+     }
+    ],
+    "neg": false,
+    "pred": "chase"
+   },
+   {
+    "args": [
+     {
+      "c": "dog"
+     }
+    ],
+    "neg": false,
+    "pred": "kind"
+   },
+   {
+    "args": [
+     {
+      "c": "tiger"
+     },
+     {
+      "c": "bear"
+     }
+    ],
+    "neg": false,
+    "pred": "chase"
+   },
+   {
+    "args": [
+     {
+      "c": "tiger"
+     },
+     {
+      "c": "bear"
+     }
+    ],
+    "neg": false,
+    "pred": "eat"
+   },
+   {
+    "args": [
+     {
+      "c": "tiger"
+     }
+    ],
+    "neg": false,
+    "pred": "big"
+   },
+   {
+    "args": [
+     {
+      "c": "tiger"
+     }
+    ],
+    "neg": false,
+    "pred": "round"
+   },
+   {
+    "args": [
+     {
+      "c": "tiger"
+     }
+    ],
+    "neg": false,
+    "pred": "young"
+   }
+  ],
+  "problem_digest": "e57f70591021d68f1f9bd92a6cc4af99102a57c6b70ab8f4c93cfd11cc23c624",
+  "query": {
+   "args": [
+    {
+     "c": "dog"
+    },
+    {
+     "c": "tiger"
+    }
+   ],
+   "neg": true,
+   "pred": "like"
+  },
+  "rules": [
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "c": "bear"
+       },
+       {
+        "c": "tiger"
+       }
+      ],
+      "neg": false,
+      "pred": "like"
+     },
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "bear"
+       }
+      ],
+      "neg": false,
+      "pred": "chase"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      },
+      {
+       "c": "bald_eagle"
+      }
+     ],
+     "neg": false,
+     "pred": "eat"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "bald_eagle"
+       }
+      ],
+      "neg": false,
+      "pred": "eat"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      },
+      {
+       "c": "dog"
+      }
+     ],
+     "neg": false,
+     "pred": "like"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "dog"
+       }
+      ],
+      "neg": false,
+      "pred": "eat"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "c": "dog"
+      }
+     ],
+     "neg": false,
+     "pred": "big"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "dog"
+       }
+      ],
+      "neg": false,
+      "pred": "like"
+     },
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "tiger"
+       }
+      ],
+      "neg": true,
+      "pred": "chase"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "c": "dog"
+      },
+      {
+       "c": "bald_eagle"
+      }
+     ],
+     "neg": false,
+     "pred": "chase"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "dog"
+       }
+      ],
+      "neg": false,
+      "pred": "like"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      },
+      {
+       "c": "tiger"
+      }
+     ],
+     "neg": false,
+     "pred": "like"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "tiger"
+       }
+      ],
+      "neg": false,
+      "pred": "like"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      }
+     ],
+     "neg": false,
+     "pred": "young"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "kind"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      },
+      {
+       "c": "bald_eagle"
+      }
+     ],
+     "neg": false,
+     "pred": "chase"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "kind"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      },
+      {
+       "c": "bald_eagle"
+      }
+     ],
+     "neg": false,
+     "pred": "eat"
+    },
+    "vars": [
+     "x"
+    ]
+   }
+  ]
+ },
+ "proof_steps": [
+  {
+   "body": [
+    {
+     "evidence": "fact_fac6e2ac642d1b16941127dceeeeafce65797fea4ea6a1c459f4abfcd0ec4a3a",
+     "literal": {
+      "args": [
+       {
+        "c": "dog"
+       },
+       {
+        "c": "bald_eagle"
+       }
+      ],
+      "neg": false,
+      "pred": "eat"
+     },
+     "rank": 0
+    }
+   ],
+   "head": {
+    "args": [
+     {
+      "c": "dog"
+     },
+     {
+      "c": "dog"
+     }
+    ],
+    "neg": false,
+    "pred": "like"
+   },
+   "rank": 1,
+   "rule_id": "rule_632b2936ec2b251f91a2517ec48c68d693fb7a8330348496991a876e84f8eb9b",
+   "step_id": "step_50ad48bad0e13805afbe78c90759311312016fb85ba27f1d9960fc94c227bbb0",
+   "substitution": {
+    "x": "dog"
+   }
+  },
+  {
+   "body": [
+    {
+     "evidence": "fact_b4f09af48be592b380b09be70f1fbb93942b20335905531ffa9282408f69f73f",
+     "literal": {
+      "args": [
+       {
+        "c": "dog"
+       }
+      ],
+      "neg": false,
+      "pred": "kind"
+     },
+     "rank": 0
+    }
+   ],
+   "head": {
+    "args": [
+     {
+      "c": "dog"
+     },
+     {
+      "c": "bald_eagle"
+     }
+    ],
+    "neg": false,
+    "pred": "chase"
+   },
+   "rank": 1,
+   "rule_id": "rule_f04bfa9393658f2b59df8501990a17b20c00c446fc19c130314567d5d53a44c2",
+   "step_id": "step_7b005360bcc874708f84dbf55a8f997aa4b35fb818a6cd3e66e371ae045ad164",
+   "substitution": {
+    "x": "dog"
+   }
+  },
+  {
+   "body": [
+    {
+     "evidence": "fact_6c863a4bdb385265537f425b6389bbaa7e70ae9fd4891c11cb4b817b88c53c94",
+     "literal": {
+      "args": [
+       {
+        "c": "bald_eagle"
+       },
+       {
+        "c": "dog"
+       }
+      ],
+      "neg": false,
+      "pred": "eat"
+     },
+     "rank": 0
+    }
+   ],
+   "head": {
+    "args": [
+     {
+      "c": "dog"
+     }
+    ],
+    "neg": false,
+    "pred": "big"
+   },
+   "rank": 1,
+   "rule_id": "rule_edd764f401ccb83706a9bbf221498814f90ac2e71e129df0fff234964adf6790",
+   "step_id": "step_81b12b76d24372a6bf5fd122ee33e8126418e222629de42bf5e60f7a27210a2d",
+   "substitution": {
+    "x": "bald_eagle"
+   }
+  },
+  {
+   "body": [
+    {
+     "evidence": "fact_b999029abc70834971eea8cbb993ac12b249cf86dc7949ec67760851ddbf505d",
+     "literal": {
+      "args": [
+       {
+        "c": "bear"
+       }
+      ],
+      "neg": false,
+      "pred": "kind"
+     },
+     "rank": 0
+    }
+   ],
+   "head": {
+    "args": [
+     {
+      "c": "bear"
+     },
+     {
+      "c": "bald_eagle"
+     }
+    ],
+    "neg": false,
+    "pred": "chase"
+   },
+   "rank": 1,
+   "rule_id": "rule_f04bfa9393658f2b59df8501990a17b20c00c446fc19c130314567d5d53a44c2",
+   "step_id": "step_b2014cdba9058bec38cfe88a8b841c3218df4819b275c053ef6b1623f65dfbdb",
+   "substitution": {
+    "x": "bear"
+   }
+  },
+  {
+   "body": [
+    {
+     "evidence": "fact_b999029abc70834971eea8cbb993ac12b249cf86dc7949ec67760851ddbf505d",
+     "literal": {
+      "args": [
+       {
+        "c": "bear"
+       }
+      ],
+      "neg": false,
+      "pred": "kind"
+     },
+     "rank": 0
+    }
+   ],
+   "head": {
+    "args": [
+     {
+      "c": "bear"
+     },
+     {
+      "c": "bald_eagle"
+     }
+    ],
+    "neg": false,
+    "pred": "eat"
+   },
+   "rank": 1,
+   "rule_id": "rule_7c00477bc2a741fd2368e95acd54a9c65c03016d0b82501fadad51bf948d3c14",
+   "step_id": "step_e59fafb5f8452433106256c34f9f6573a55d204650c82627ce5723b6712bad8b",
+   "substitution": {
+    "x": "bear"
+   }
+  },
+  {
+   "body": [
+    {
+     "evidence": "step_e59fafb5f8452433106256c34f9f6573a55d204650c82627ce5723b6712bad8b",
+     "literal": {
+      "args": [
+       {
+        "c": "bear"
+       },
+       {
+        "c": "bald_eagle"
+       }
+      ],
+      "neg": false,
+      "pred": "eat"
+     },
+     "rank": 1
+    }
+   ],
+   "head": {
+    "args": [
+     {
+      "c": "bear"
+     },
+     {
+      "c": "dog"
+     }
+    ],
+    "neg": false,
+    "pred": "like"
+   },
+   "rank": 2,
+   "rule_id": "rule_632b2936ec2b251f91a2517ec48c68d693fb7a8330348496991a876e84f8eb9b",
+   "step_id": "step_044b8d2b253a7b73ba58ab97dc556416733b8f826f411f9730c3f636c9849100",
+   "substitution": {
+    "x": "bear"
+   }
+  },
+  {
+   "body": [
+    {
+     "evidence": "step_50ad48bad0e13805afbe78c90759311312016fb85ba27f1d9960fc94c227bbb0",
+     "literal": {
+      "args": [
+       {
+        "c": "dog"
+       },
+       {
+        "c": "dog"
+       }
+      ],
+      "neg": false,
+      "pred": "like"
+     },
+     "rank": 1
+    }
+   ],
+   "head": {
+    "args": [
+     {
+      "c": "dog"
+     },
+     {
+      "c": "tiger"
+     }
+    ],
+    "neg": false,
+    "pred": "like"
+   },
+   "rank": 2,
+   "rule_id": "rule_6d91702cde5365368f316269f995e2cb8b4aa27eea59807f41c5f2017ed97e79",
+   "step_id": "step_5920418d5a72841fa431ac91404add36c4727723a41319b6a50320fb5f80cf14",
+   "substitution": {
+    "x": "dog"
+   }
+  },
+  {
+   "body": [
+    {
+     "evidence": "step_5920418d5a72841fa431ac91404add36c4727723a41319b6a50320fb5f80cf14",
+     "literal": {
+      "args": [
+       {
+        "c": "dog"
+       },
+       {
+        "c": "tiger"
+       }
+      ],
+      "neg": false,
+      "pred": "like"
+     },
+     "rank": 2
+    }
+   ],
+   "head": {
+    "args": [
+     {
+      "c": "dog"
+     }
+    ],
+    "neg": false,
+    "pred": "young"
+   },
+   "rank": 3,
+   "rule_id": "rule_d28a39c82555f5a28e766548e0b7a2bffc8bb81d16d3593d6eae01b4d77af194",
+   "step_id": "step_7ca6243ec1412de3ed47c8d1271ad170e919263ede5b2c9d484c72a1ac860692",
+   "substitution": {
+    "x": "dog"
+   }
+  },
+  {
+   "body": [
+    {
+     "evidence": "step_044b8d2b253a7b73ba58ab97dc556416733b8f826f411f9730c3f636c9849100",
+     "literal": {
+      "args": [
+       {
+        "c": "bear"
+       },
+       {
+        "c": "dog"
+       }
+      ],
+      "neg": false,
+      "pred": "like"
+     },
+     "rank": 2
+    }
+   ],
+   "head": {
+    "args": [
+     {
+      "c": "bear"
+     },
+     {
+      "c": "tiger"
+     }
+    ],
+    "neg": false,
+    "pred": "like"
+   },
+   "rank": 3,
+   "rule_id": "rule_6d91702cde5365368f316269f995e2cb8b4aa27eea59807f41c5f2017ed97e79",
+   "step_id": "step_b4c2acec0bf648cd48208666f6eeb25f60d9f003614170d2efe2aa2f76187d10",
+   "substitution": {
+    "x": "bear"
+   }
+  },
+  {
+   "body": [
+    {
+     "evidence": "step_b4c2acec0bf648cd48208666f6eeb25f60d9f003614170d2efe2aa2f76187d10",
+     "literal": {
+      "args": [
+       {
+        "c": "bear"
+       },
+       {
+        "c": "tiger"
+       }
+      ],
+      "neg": false,
+      "pred": "like"
+     },
+     "rank": 3
+    },
+    {
+     "evidence": "fact_17245aa108f48cace6ef1c3eadb5c8d75ee8591c2cfbfe21fe854ba40f966fa2",
+     "literal": {
+      "args": [
+       {
+        "c": "tiger"
+       },
+       {
+        "c": "bear"
+       }
+      ],
+      "neg": false,
+      "pred": "chase"
+     },
+     "rank": 0
+    }
+   ],
+   "head": {
+    "args": [
+     {
+      "c": "tiger"
+     },
+     {
+      "c": "bald_eagle"
+     }
+    ],
+    "neg": false,
+    "pred": "eat"
+   },
+   "rank": 4,
+   "rule_id": "rule_b17841870c201f671738b82c60d05df33a3df31317001b2b24361f463edaf7e3",
+   "step_id": "step_70d36fa5fe88bea4e41211a887f6c748e4abe1357044bdd27634f2db384a06a8",
+   "substitution": {
+    "x": "tiger"
+   }
+  },
+  {
+   "body": [
+    {
+     "evidence": "step_b4c2acec0bf648cd48208666f6eeb25f60d9f003614170d2efe2aa2f76187d10",
+     "literal": {
+      "args": [
+       {
+        "c": "bear"
+       },
+       {
+        "c": "tiger"
+       }
+      ],
+      "neg": false,
+      "pred": "like"
+     },
+     "rank": 3
+    }
+   ],
+   "head": {
+    "args": [
+     {
+      "c": "bear"
+     }
+    ],
+    "neg": false,
+    "pred": "young"
+   },
+   "rank": 4,
+   "rule_id": "rule_d28a39c82555f5a28e766548e0b7a2bffc8bb81d16d3593d6eae01b4d77af194",
+   "step_id": "step_85df34eb27dcf14abb030e7839be92ee7bcdee2e49ac68fe2173e05dbb4fb194",
+   "substitution": {
+    "x": "bear"
+   }
+  },
+  {
+   "body": [
+    {
+     "evidence": "step_70d36fa5fe88bea4e41211a887f6c748e4abe1357044bdd27634f2db384a06a8",
+     "literal": {
+      "args": [
+       {
+        "c": "tiger"
+       },
+       {
+        "c": "bald_eagle"
+       }
+      ],
+      "neg": false,
+      "pred": "eat"
+     },
+     "rank": 4
+    }
+   ],
+   "head": {
+    "args": [
+     {
+      "c": "tiger"
+     },
+     {
+      "c": "dog"
+     }
+    ],
+    "neg": false,
+    "pred": "like"
+   },
+   "rank": 5,
+   "rule_id": "rule_632b2936ec2b251f91a2517ec48c68d693fb7a8330348496991a876e84f8eb9b",
+   "step_id": "step_3a21ba9b3e601e3651e4b32583d9a22da9a7eb8e2855c8109dd1a59d9a2ead77",
+   "substitution": {
+    "x": "tiger"
+   }
+  },
+  {
+   "body": [
+    {
+     "evidence": "step_3a21ba9b3e601e3651e4b32583d9a22da9a7eb8e2855c8109dd1a59d9a2ead77",
+     "literal": {
+      "args": [
+       {
+        "c": "tiger"
+       },
+       {
+        "c": "dog"
+       }
+      ],
+      "neg": false,
+      "pred": "like"
+     },
+     "rank": 5
+    }
+   ],
+   "head": {
+    "args": [
+     {
+      "c": "tiger"
+     },
+     {
+      "c": "tiger"
+     }
+    ],
+    "neg": false,
+    "pred": "like"
+   },
+   "rank": 6,
+   "rule_id": "rule_6d91702cde5365368f316269f995e2cb8b4aa27eea59807f41c5f2017ed97e79",
+   "step_id": "step_19994bf738232a2552bda2f0d470f7aa03528ba75e85077509409948d512ce1d",
+   "substitution": {
+    "x": "tiger"
+   }
+  }
+ ],
+ "reasoner_version": "slic-s0-v1",
+ "rules": [
+  {
+   "ground_instance_count": 4,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "c": "bear"
+       },
+       {
+        "c": "tiger"
+       }
+      ],
+      "neg": false,
+      "pred": "like"
+     },
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "bear"
+       }
+      ],
+      "neg": false,
+      "pred": "chase"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      },
+      {
+       "c": "bald_eagle"
+      }
+     ],
+     "neg": false,
+     "pred": "eat"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   "rule_id": "rule_b17841870c201f671738b82c60d05df33a3df31317001b2b24361f463edaf7e3"
+  },
+  {
+   "ground_instance_count": 4,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "bald_eagle"
+       }
+      ],
+      "neg": false,
+      "pred": "eat"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      },
+      {
+       "c": "dog"
+      }
+     ],
+     "neg": false,
+     "pred": "like"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   "rule_id": "rule_632b2936ec2b251f91a2517ec48c68d693fb7a8330348496991a876e84f8eb9b"
+  },
+  {
+   "ground_instance_count": 4,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "dog"
+       }
+      ],
+      "neg": false,
+      "pred": "eat"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "c": "dog"
+      }
+     ],
+     "neg": false,
+     "pred": "big"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   "rule_id": "rule_edd764f401ccb83706a9bbf221498814f90ac2e71e129df0fff234964adf6790"
+  },
+  {
+   "ground_instance_count": 4,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "dog"
+       }
+      ],
+      "neg": false,
+      "pred": "like"
+     },
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "tiger"
+       }
+      ],
+      "neg": true,
+      "pred": "chase"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "c": "dog"
+      },
+      {
+       "c": "bald_eagle"
+      }
+     ],
+     "neg": false,
+     "pred": "chase"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   "rule_id": "rule_ee299a5cc711bc0f893f8e10773a76bd7e4b19f9f2a567c0c12e9b6991a84d4d"
+  },
+  {
+   "ground_instance_count": 4,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "dog"
+       }
+      ],
+      "neg": false,
+      "pred": "like"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      },
+      {
+       "c": "tiger"
+      }
+     ],
+     "neg": false,
+     "pred": "like"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   "rule_id": "rule_6d91702cde5365368f316269f995e2cb8b4aa27eea59807f41c5f2017ed97e79"
+  },
+  {
+   "ground_instance_count": 4,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "c": "tiger"
+       }
+      ],
+      "neg": false,
+      "pred": "like"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      }
+     ],
+     "neg": false,
+     "pred": "young"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   "rule_id": "rule_d28a39c82555f5a28e766548e0b7a2bffc8bb81d16d3593d6eae01b4d77af194"
+  },
+  {
+   "ground_instance_count": 4,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "kind"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      },
+      {
+       "c": "bald_eagle"
+      }
+     ],
+     "neg": false,
+     "pred": "chase"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   "rule_id": "rule_f04bfa9393658f2b59df8501990a17b20c00c446fc19c130314567d5d53a44c2"
+  },
+  {
+   "ground_instance_count": 4,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "kind"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      },
+      {
+       "c": "bald_eagle"
+      }
+     ],
+     "neg": false,
+     "pred": "eat"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   "rule_id": "rule_7c00477bc2a741fd2368e95acd54a9c65c03016d0b82501fadad51bf948d3c14"
+  }
+ ],
+ "saturation": {
+  "checked": true,
+  "closure_digest": "bd34fe472d54b9fb4bab97a5650cf2f8698f964f93caf39088d9eb04791e6c1f",
+  "complete_grounding_digest": "28fde33e576c55bf645620d353dc20476bc41c7785219bb624b842abe9c783cc"
+ },
+ "schema": "slic-certificate-v1",
+ "verification_status": "unverified"
+}

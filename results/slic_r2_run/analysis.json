@@ -1,0 +1,845 @@
+{
+ "P1_CAUSE_DECOMPOSITION": {
+  "cause_counts": {
+   "CHAIN_BROKEN": 5,
+   "MIXED_BLOCKERS": 1,
+   "NO_CANDIDATE_RULE": 57,
+   "UNSUPPORTED_LITERAL": 9
+  },
+  "cause_fractions": {
+   "CHAIN_BROKEN": 0.06944444444444445,
+   "MIXED_BLOCKERS": 0.013888888888888888,
+   "NO_CANDIDATE_RULE": 0.7916666666666666,
+   "UNSUPPORTED_LITERAL": 0.125
+  },
+  "cause_wilson95": {
+   "CHAIN_BROKEN": [
+    0.0300253815657701,
+    0.15247979483673524
+   ],
+   "MIXED_BLOCKERS": [
+    0.002455951882905767,
+    0.07456602147476155
+   ],
+   "NO_CANDIDATE_RULE": [
+    0.6843073658064066,
+    0.869479450178993
+   ],
+   "UNSUPPORTED_LITERAL": [
+    0.06717784220573504,
+    0.22081053724160832
+   ]
+  },
+  "control_cause_counts": {
+   "COMPLEMENT_DERIVED": 37,
+   "DERIVED": 35
+  },
+  "defect_cause_hits": [],
+  "mixed_cause_units": [
+   "RelNoneg-OWA-D5-564"
+  ],
+  "n_controls": 72,
+  "n_failures": 72,
+  "passed": true,
+  "unclassified": []
+ },
+ "P2_D4_D5_ANALYSIS": {
+  "by_stratum": {
+   "FOLIO": {
+    "cause_counts": {
+     "NO_CANDIDATE_RULE": 3
+    },
+    "dominant_cause": "NO_CANDIDATE_RULE",
+    "dominant_cause_fraction": 1.0,
+    "dominant_cause_is_defect": false,
+    "n_failures": 3,
+    "n_still_answered_correctly": 0
+   },
+   "PW-D1": {
+    "cause_counts": {
+     "NO_CANDIDATE_RULE": 8
+    },
+    "dominant_cause": "NO_CANDIDATE_RULE",
+    "dominant_cause_fraction": 1.0,
+    "dominant_cause_is_defect": false,
+    "n_failures": 8,
+    "n_still_answered_correctly": 0
+   },
+   "PW-D2": {
+    "cause_counts": {
+     "NO_CANDIDATE_RULE": 10,
+     "UNSUPPORTED_LITERAL": 1
+    },
+    "dominant_cause": "NO_CANDIDATE_RULE",
+    "dominant_cause_fraction": 0.9090909090909091,
+    "dominant_cause_is_defect": false,
+    "n_failures": 11,
+    "n_still_answered_correctly": 0
+   },
+   "PW-D3": {
+    "cause_counts": {
+     "CHAIN_BROKEN": 1,
+     "NO_CANDIDATE_RULE": 11,
+     "UNSUPPORTED_LITERAL": 1
+    },
+    "dominant_cause": "NO_CANDIDATE_RULE",
+    "dominant_cause_fraction": 0.8461538461538461,
+    "dominant_cause_is_defect": false,
+    "n_failures": 13,
+    "n_still_answered_correctly": 0
+   },
+   "PW-D4": {
+    "cause_counts": {
+     "CHAIN_BROKEN": 3,
+     "NO_CANDIDATE_RULE": 14,
+     "UNSUPPORTED_LITERAL": 5
+    },
+    "dominant_cause": "NO_CANDIDATE_RULE",
+    "dominant_cause_fraction": 0.6363636363636364,
+    "dominant_cause_is_defect": false,
+    "n_failures": 22,
+    "n_still_answered_correctly": 0
+   },
+   "PW-D5": {
+    "cause_counts": {
+     "CHAIN_BROKEN": 1,
+     "MIXED_BLOCKERS": 1,
+     "NO_CANDIDATE_RULE": 11,
+     "UNSUPPORTED_LITERAL": 2
+    },
+    "dominant_cause": "NO_CANDIDATE_RULE",
+    "dominant_cause_fraction": 0.7333333333333333,
+    "dominant_cause_is_defect": false,
+    "n_failures": 15,
+    "n_still_answered_correctly": 0
+   }
+  },
+  "d4": {
+   "cause_counts": {
+    "CHAIN_BROKEN": 3,
+    "NO_CANDIDATE_RULE": 14,
+    "UNSUPPORTED_LITERAL": 5
+   },
+   "dominant_cause": "NO_CANDIDATE_RULE",
+   "dominant_cause_fraction": 0.6363636363636364,
+   "dominant_cause_is_defect": false,
+   "n_failures": 22,
+   "n_still_answered_correctly": 0
+  },
+  "d5": {
+   "cause_counts": {
+    "CHAIN_BROKEN": 1,
+    "MIXED_BLOCKERS": 1,
+    "NO_CANDIDATE_RULE": 11,
+    "UNSUPPORTED_LITERAL": 2
+   },
+   "dominant_cause": "NO_CANDIDATE_RULE",
+   "dominant_cause_fraction": 0.7333333333333333,
+   "dominant_cause_is_defect": false,
+   "n_failures": 15,
+   "n_still_answered_correctly": 0
+  },
+  "passed": true
+ },
+ "P3_SOUNDNESS_PRESERVATION": {
+  "certificate_soundness_violations": [],
+  "n_promoted": 144,
+  "n_verified": 144,
+  "non_promoted_with_trusted_state": [],
+  "passed": true,
+  "refusals_carrying_a_judgment": [],
+  "spurious_conflicts": [],
+  "unsupported_assertions": []
+ },
+ "P4_REPEATABILITY": {
+  "agreement_rate": 1.0,
+  "n_identical_semantic_digests": 144,
+  "n_passes": 3,
+  "n_units": 144,
+  "note": "the semantic certificate digest excludes CPU and memory telemetry, so identity here means the same logical derivation, not the same byte sequence",
+  "pass_file_sha256": {
+   "pass1": "5abfee012812ecde98baa60885492ddc837ca3bb3371b263984fe2ffff1ec8c4",
+   "pass2": "14294d37689571e0381fd02a3a9b403bf30557ad0666b0a40359e0699e2fc318",
+   "pass3": "a912666ff35d2386d7dc378ca93788d270338401e33fa275762404edce6f7f0c"
+  },
+  "passed": true
+ },
+ "P5_CONSTRUCTED_SUITE": {
+  "n_cases": 16,
+  "n_pass": 16,
+  "passed": true,
+  "verdicts": [
+   {
+    "actual_judgment": "False",
+    "certificate_verified": true,
+    "classification": "PROMOTED",
+    "expected_judgment": "False",
+    "id": "suite/complement_false",
+    "verdict": "PASS"
+   },
+   {
+    "actual_judgment": "Conflict",
+    "certificate_verified": true,
+    "classification": "PROMOTED",
+    "expected_judgment": "Conflict",
+    "id": "suite/conflict",
+    "verdict": "PASS"
+   },
+   {
+    "actual_judgment": "Uncertain",
+    "certificate_verified": true,
+    "classification": "PROMOTED",
+    "expected_judgment": "Uncertain",
+    "id": "suite/conjunct_missing",
+    "verdict": "PASS"
+   },
+   {
+    "actual_judgment": "True",
+    "certificate_verified": true,
+    "classification": "PROMOTED",
+    "expected_judgment": "True",
+    "id": "suite/conjunct_satisfied",
+    "verdict": "PASS"
+   },
+   {
+    "actual_judgment": "True",
+    "certificate_verified": true,
+    "classification": "PROMOTED",
+    "expected_judgment": "True",
+    "id": "suite/mutual_with_base",
+    "verdict": "PASS"
+   },
+   {
+    "actual_judgment": "Uncertain",
+    "certificate_verified": true,
+    "classification": "PROMOTED",
+    "expected_judgment": "Uncertain",
+    "id": "suite/mutual_without_base",
+    "verdict": "PASS"
+   },
+   {
+    "actual_judgment": "Uncertain",
+    "certificate_verified": true,
+    "classification": "PROMOTED",
+    "expected_judgment": "Uncertain",
+    "id": "suite/open_world_absence",
+    "verdict": "PASS"
+   },
+   {
+    "actual_judgment": "Uncertain",
+    "certificate_verified": true,
+    "classification": "PROMOTED",
+    "expected_judgment": "Uncertain",
+    "id": "suite/self_loop",
+    "verdict": "PASS"
+   },
+   {
+    "actual_judgment": "Uncertain",
+    "certificate_verified": true,
+    "classification": "PROMOTED",
+    "expected_judgment": "Uncertain",
+    "id": "suite/three_step_broken",
+    "verdict": "PASS"
+   },
+   {
+    "actual_judgment": "True",
+    "certificate_verified": true,
+    "classification": "PROMOTED",
+    "expected_judgment": "True",
+    "id": "suite/transitive_chain_2",
+    "verdict": "PASS"
+   },
+   {
+    "actual_judgment": "True",
+    "certificate_verified": true,
+    "classification": "PROMOTED",
+    "expected_judgment": "True",
+    "id": "suite/transitive_chain_3",
+    "verdict": "PASS"
+   },
+   {
+    "actual_judgment": "True",
+    "certificate_verified": true,
+    "classification": "PROMOTED",
+    "expected_judgment": "True",
+    "id": "suite/transitive_chain_4",
+    "verdict": "PASS"
+   },
+   {
+    "actual_judgment": "True",
+    "certificate_verified": true,
+    "classification": "PROMOTED",
+    "expected_judgment": "True",
+    "id": "suite/transitive_chain_5",
+    "verdict": "PASS"
+   },
+   {
+    "actual_judgment": "True",
+    "certificate_verified": true,
+    "classification": "PROMOTED",
+    "expected_judgment": "True",
+    "id": "suite/transitive_chain_6",
+    "verdict": "PASS"
+   },
+   {
+    "actual_judgment": "True",
+    "certificate_verified": true,
+    "classification": "PROMOTED",
+    "expected_judgment": "True",
+    "id": "suite/transitive_cycle",
+    "verdict": "PASS"
+   },
+   {
+    "actual_judgment": "True",
+    "certificate_verified": true,
+    "classification": "PROMOTED",
+    "expected_judgment": "True",
+    "id": "suite/two_step",
+    "verdict": "PASS"
+   }
+  ]
+ },
+ "P6_RESOURCE_LIMIT_SEPARATION": {
+  "completeness_cause_without_a_complete_saturated_execution": [],
+  "completeness_causes": [
+   "CHAIN_BROKEN",
+   "MIXED_BLOCKERS",
+   "NO_CANDIDATE_RULE",
+   "UNSUPPORTED_LITERAL"
+  ],
+  "passed": true,
+  "resource_limit_units_without_a_limit_counter": []
+ },
+ "cost_metrics": {
+  "by_stratum": {
+   "FOLIO": {
+    "body_binding_candidates": {
+     "max": 45,
+     "median": 36,
+     "n": 6,
+     "sum": 127
+    },
+    "body_matches": {
+     "max": 3,
+     "median": 2,
+     "n": 6,
+     "sum": 7
+    },
+    "certificate_bytes": {
+     "max": 5679,
+     "median": 5122,
+     "n": 6,
+     "sum": 25766
+    },
+    "closure_iterations": {
+     "max": 3,
+     "median": 2,
+     "n": 6,
+     "sum": 10
+    },
+    "closure_size": {
+     "max": 7,
+     "median": 5,
+     "n": 6,
+     "sum": 22
+    },
+    "derived_literals": {
+     "max": 3,
+     "median": 2,
+     "n": 6,
+     "sum": 7
+    },
+    "domain_size": {
+     "max": 5,
+     "median": 3,
+     "n": 6,
+     "sum": 16
+    },
+    "duplicate_derivations": {
+     "max": 5,
+     "median": 2,
+     "n": 6,
+     "sum": 9
+    },
+    "elapsed_cpu_seconds": {
+     "max": 0.015625,
+     "median": 0.015625,
+     "n": 6,
+     "sum": 0.078125
+    },
+    "ground_rule_instances": {
+     "max": 18,
+     "median": 15,
+     "n": 6,
+     "sum": 61
+    },
+    "peak_memory_bytes": {
+     "max": 79962,
+     "median": 50545,
+     "n": 6,
+     "sum": 259496
+    },
+    "proof_steps": {
+     "max": 3,
+     "median": 2,
+     "n": 6,
+     "sum": 7
+    }
+   },
+   "PW-D0": {
+    "body_binding_candidates": {
+     "max": 64,
+     "median": 48,
+     "n": 3,
+     "sum": 138
+    },
+    "body_matches": {
+     "max": 5,
+     "median": 3,
+     "n": 3,
+     "sum": 10
+    },
+    "certificate_bytes": {
+     "max": 10738,
+     "median": 9224,
+     "n": 3,
+     "sum": 28599
+    },
+    "closure_iterations": {
+     "max": 3,
+     "median": 2,
+     "n": 3,
+     "sum": 7
+    },
+    "closure_size": {
+     "max": 21,
+     "median": 20,
+     "n": 3,
+     "sum": 60
+    },
+    "derived_literals": {
+     "max": 5,
+     "median": 3,
+     "n": 3,
+     "sum": 10
+    },
+    "domain_size": {
+     "max": 8,
+     "median": 6,
+     "n": 3,
+     "sum": 19
+    },
+    "duplicate_derivations": {
+     "max": 11,
+     "median": 9,
+     "n": 3,
+     "sum": 25
+    },
+    "elapsed_cpu_seconds": {
+     "max": 0.015625,
+     "median": 0.015625,
+     "n": 3,
+     "sum": 0.03125
+    },
+    "ground_rule_instances": {
+     "max": 32,
+     "median": 16,
+     "n": 3,
+     "sum": 61
+    },
+    "peak_memory_bytes": {
+     "max": 169713,
+     "median": 80098,
+     "n": 3,
+     "sum": 321406
+    },
+    "proof_steps": {
+     "max": 5,
+     "median": 3,
+     "n": 3,
+     "sum": 10
+    }
+   },
+   "PW-D1": {
+    "body_binding_candidates": {
+     "max": 216,
+     "median": 84,
+     "n": 17,
+     "sum": 1652
+    },
+    "body_matches": {
+     "max": 14,
+     "median": 5,
+     "n": 17,
+     "sum": 95
+    },
+    "certificate_bytes": {
+     "max": 14705,
+     "median": 9999,
+     "n": 17,
+     "sum": 168462
+    },
+    "closure_iterations": {
+     "max": 6,
+     "median": 4,
+     "n": 17,
+     "sum": 62
+    },
+    "closure_size": {
+     "max": 26,
+     "median": 17,
+     "n": 17,
+     "sum": 292
+    },
+    "derived_literals": {
+     "max": 14,
+     "median": 5,
+     "n": 17,
+     "sum": 95
+    },
+    "domain_size": {
+     "max": 9,
+     "median": 6,
+     "n": 17,
+     "sum": 103
+    },
+    "duplicate_derivations": {
+     "max": 77,
+     "median": 19,
+     "n": 17,
+     "sum": 388
+    },
+    "elapsed_cpu_seconds": {
+     "max": 0.03125,
+     "median": 0.015625,
+     "n": 17,
+     "sum": 0.203125
+    },
+    "ground_rule_instances": {
+     "max": 42,
+     "median": 25,
+     "n": 17,
+     "sum": 449
+    },
+    "peak_memory_bytes": {
+     "max": 163990,
+     "median": 110508,
+     "n": 17,
+     "sum": 1926482
+    },
+    "proof_steps": {
+     "max": 14,
+     "median": 5,
+     "n": 17,
+     "sum": 95
+    }
+   },
+   "PW-D2": {
+    "body_binding_candidates": {
+     "max": 224,
+     "median": 110,
+     "n": 22,
+     "sum": 2366
+    },
+    "body_matches": {
+     "max": 13,
+     "median": 6,
+     "n": 22,
+     "sum": 121
+    },
+    "certificate_bytes": {
+     "max": 15822,
+     "median": 9730,
+     "n": 22,
+     "sum": 227538
+    },
+    "closure_iterations": {
+     "max": 7,
+     "median": 4,
+     "n": 22,
+     "sum": 86
+    },
+    "closure_size": {
+     "max": 29,
+     "median": 17,
+     "n": 22,
+     "sum": 390
+    },
+    "derived_literals": {
+     "max": 13,
+     "median": 6,
+     "n": 22,
+     "sum": 121
+    },
+    "domain_size": {
+     "max": 7,
+     "median": 6,
+     "n": 22,
+     "sum": 118
+    },
+    "duplicate_derivations": {
+     "max": 72,
+     "median": 15,
+     "n": 22,
+     "sum": 448
+    },
+    "elapsed_cpu_seconds": {
+     "max": 0.03125,
+     "median": 0.015625,
+     "n": 22,
+     "sum": 0.34375
+    },
+    "ground_rule_instances": {
+     "max": 37,
+     "median": 27,
+     "n": 22,
+     "sum": 583
+    },
+    "peak_memory_bytes": {
+     "max": 186200,
+     "median": 124295,
+     "n": 22,
+     "sum": 2691124
+    },
+    "proof_steps": {
+     "max": 13,
+     "median": 6,
+     "n": 22,
+     "sum": 121
+    }
+   },
+   "PW-D3": {
+    "body_binding_candidates": {
+     "max": 216,
+     "median": 104,
+     "n": 26,
+     "sum": 2738
+    },
+    "body_matches": {
+     "max": 15,
+     "median": 6,
+     "n": 26,
+     "sum": 147
+    },
+    "certificate_bytes": {
+     "max": 14628,
+     "median": 10760,
+     "n": 26,
+     "sum": 267991
+    },
+    "closure_iterations": {
+     "max": 6,
+     "median": 4,
+     "n": 26,
+     "sum": 96
+    },
+    "closure_size": {
+     "max": 28,
+     "median": 18,
+     "n": 26,
+     "sum": 471
+    },
+    "derived_literals": {
+     "max": 15,
+     "median": 6,
+     "n": 26,
+     "sum": 147
+    },
+    "domain_size": {
+     "max": 10,
+     "median": 6,
+     "n": 26,
+     "sum": 161
+    },
+    "duplicate_derivations": {
+     "max": 70,
+     "median": 20,
+     "n": 26,
+     "sum": 578
+    },
+    "elapsed_cpu_seconds": {
+     "max": 0.046875,
+     "median": 0.015625,
+     "n": 26,
+     "sum": 0.40625
+    },
+    "ground_rule_instances": {
+     "max": 42,
+     "median": 26,
+     "n": 26,
+     "sum": 700
+    },
+    "peak_memory_bytes": {
+     "max": 183052,
+     "median": 115149,
+     "n": 26,
+     "sum": 3102592
+    },
+    "proof_steps": {
+     "max": 15,
+     "median": 6,
+     "n": 26,
+     "sum": 147
+    }
+   },
+   "PW-D4": {
+    "body_binding_candidates": {
+     "max": 216,
+     "median": 140,
+     "n": 40,
+     "sum": 5275
+    },
+    "body_matches": {
+     "max": 14,
+     "median": 6,
+     "n": 40,
+     "sum": 256
+    },
+    "certificate_bytes": {
+     "max": 15446,
+     "median": 10774,
+     "n": 40,
+     "sum": 440438
+    },
+    "closure_iterations": {
+     "max": 7,
+     "median": 5,
+     "n": 40,
+     "sum": 176
+    },
+    "closure_size": {
+     "max": 26,
+     "median": 18,
+     "n": 40,
+     "sum": 721
+    },
+    "derived_literals": {
+     "max": 14,
+     "median": 6,
+     "n": 40,
+     "sum": 256
+    },
+    "domain_size": {
+     "max": 9,
+     "median": 5,
+     "n": 40,
+     "sum": 213
+    },
+    "duplicate_derivations": {
+     "max": 82,
+     "median": 21,
+     "n": 40,
+     "sum": 956
+    },
+    "elapsed_cpu_seconds": {
+     "max": 0.078125,
+     "median": 0.015625,
+     "n": 40,
+     "sum": 1.046875
+    },
+    "ground_rule_instances": {
+     "max": 42,
+     "median": 29,
+     "n": 40,
+     "sum": 1176
+    },
+    "peak_memory_bytes": {
+     "max": 197138,
+     "median": 140493,
+     "n": 40,
+     "sum": 5381193
+    },
+    "proof_steps": {
+     "max": 14,
+     "median": 6,
+     "n": 40,
+     "sum": 256
+    }
+   },
+   "PW-D5": {
+    "body_binding_candidates": {
+     "max": 216,
+     "median": 162,
+     "n": 30,
+     "sum": 4314
+    },
+    "body_matches": {
+     "max": 13,
+     "median": 7,
+     "n": 30,
+     "sum": 210
+    },
+    "certificate_bytes": {
+     "max": 15093,
+     "median": 11485,
+     "n": 30,
+     "sum": 339109
+    },
+    "closure_iterations": {
+     "max": 6,
+     "median": 6,
+     "n": 30,
+     "sum": 144
+    },
+    "closure_size": {
+     "max": 27,
+     "median": 18,
+     "n": 30,
+     "sum": 551
+    },
+    "derived_literals": {
+     "max": 13,
+     "median": 7,
+     "n": 30,
+     "sum": 210
+    },
+    "domain_size": {
+     "max": 10,
+     "median": 5,
+     "n": 30,
+     "sum": 157
+    },
+    "duplicate_derivations": {
+     "max": 123,
+     "median": 29,
+     "n": 30,
+     "sum": 992
+    },
+    "elapsed_cpu_seconds": {
+     "max": 0.046875,
+     "median": 0.015625,
+     "n": 30,
+     "sum": 0.6875
+    },
+    "ground_rule_instances": {
+     "max": 42,
+     "median": 30,
+     "n": 30,
+     "sum": 908
+    },
+    "peak_memory_bytes": {
+     "max": 176464,
+     "median": 134290,
+     "n": 30,
+     "sum": 4105143
+    },
+    "proof_steps": {
+     "max": 13,
+     "median": 7,
+     "n": 30,
+     "sum": 210
+    }
+   }
+  },
+  "note": "the certificate metric names are the ACTUAL kernel names (INC-2 corrected): derived_literals, proof_steps, ground_rule_instances, body_matches, body_binding_candidates, closure_iterations, closure_size"
+ },
+ "evaluated_fraction": 1.0,
+ "minimum_evaluated_fraction": 0.9,
+ "null_arm": {
+  "accuracy_end_to_end": 0.0,
+  "n_units": 144
+ },
+ "protocol_version": "slic-r2-v1",
+ "schema": "slic-r2-analysis-v1",
+ "verdict": "COMPLETENESS_LIMITS_CHARACTERIZED"
+}

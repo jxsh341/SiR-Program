@@ -1,0 +1,253 @@
+{
+ "algorithm_version": "naive-fixed-point-v1",
+ "closure": {
+  "closure_digest": "3f658a2bb5e8d5de5f02b82987be04498b0627c878febc38ff419ec4bd79a486",
+  "literals": [
+   {
+    "args": [
+     {
+      "c": "a"
+     }
+    ],
+    "neg": false,
+    "pred": "p"
+   },
+   {
+    "args": [
+     {
+      "c": "a"
+     }
+    ],
+    "neg": false,
+    "pred": "q"
+   }
+  ]
+ },
+ "complete_grounding_digest": "8b29b60775ba72dd1411d45f99d716a3b48437cb5b7c04c61466998642edaa05",
+ "decision_proofs": {
+  "complement": null,
+  "query": "step_561a44d55a81ada32118a3f111985d17725cefdf675dd09b38af955e9f55f769"
+ },
+ "domain": {
+  "constants": [
+   "a"
+  ],
+  "domain_digest": "0eb5b8d6f81bc677da8a08567cc4fa9a06a57e9ec8da85ed73a7f62727996002"
+ },
+ "execution_status": "complete",
+ "facts": [
+  {
+   "fact_id": "fact_5ce2368dfc4a2bad1e531c173b7ff012a78c88e5fd135360a7b19c5635c2d51a",
+   "literal": {
+    "args": [
+     {
+      "c": "a"
+     }
+    ],
+    "neg": false,
+    "pred": "p"
+   },
+   "rank": 0
+  }
+ ],
+ "judgment": "True",
+ "metrics": {
+  "body_binding_candidates": 4,
+  "body_matches": 1,
+  "certificate_bytes": 2814,
+  "checker_ground_rules_examined": 0,
+  "closure_iterations": 2,
+  "closure_size": 2,
+  "derived_literals": 1,
+  "domain_size": 1,
+  "duplicate_derivations": 2,
+  "elapsed_cpu_seconds": 0.0,
+  "ground_rule_instances": 2,
+  "peak_memory_bytes": 11922,
+  "predicate_arities": {
+   "p/1": 1,
+   "q/1": 1
+  },
+  "proof_steps": 1,
+  "variables_per_rule": {
+   "1": 2
+  }
+ },
+ "problem": {
+  "facts": [
+   {
+    "args": [
+     {
+      "c": "a"
+     }
+    ],
+    "neg": false,
+    "pred": "p"
+   }
+  ],
+  "problem_digest": "2e26f92aa6a015760ec9a43c4c3d3b215c1834b79e9a5fea46f581e6081efe41",
+  "query": {
+   "args": [
+    {
+     "c": "a"
+    }
+   ],
+   "neg": false,
+   "pred": "q"
+  },
+  "rules": [
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "p"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      }
+     ],
+     "neg": false,
+     "pred": "q"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "q"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      }
+     ],
+     "neg": false,
+     "pred": "p"
+    },
+    "vars": [
+     "x"
+    ]
+   }
+  ]
+ },
+ "proof_steps": [
+  {
+   "body": [
+    {
+     "evidence": "fact_5ce2368dfc4a2bad1e531c173b7ff012a78c88e5fd135360a7b19c5635c2d51a",
+     "literal": {
+      "args": [
+       {
+        "c": "a"
+       }
+      ],
+      "neg": false,
+      "pred": "p"
+     },
+     "rank": 0
+    }
+   ],
+   "head": {
+    "args": [
+     {
+      "c": "a"
+     }
+    ],
+    "neg": false,
+    "pred": "q"
+   },
+   "rank": 1,
+   "rule_id": "rule_1d49d9448580b97f565e36560e60b33e1a0cd5c76653f4fcd3743d67b4a57fb5",
+   "step_id": "step_561a44d55a81ada32118a3f111985d17725cefdf675dd09b38af955e9f55f769",
+   "substitution": {
+    "x": "a"
+   }
+  }
+ ],
+ "reasoner_version": "slic-s0-v1",
+ "rules": [
+  {
+   "ground_instance_count": 1,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "p"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      }
+     ],
+     "neg": false,
+     "pred": "q"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   "rule_id": "rule_1d49d9448580b97f565e36560e60b33e1a0cd5c76653f4fcd3743d67b4a57fb5"
+  },
+  {
+   "ground_instance_count": 1,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "q"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      }
+     ],
+     "neg": false,
+     "pred": "p"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   "rule_id": "rule_a48c4c0a3eaae54fa2e0012b6b1dc1b81307599f1c51130b6a55852a3f6e5803"
+  }
+ ],
+ "saturation": {
+  "checked": true,
+  "closure_digest": "3f658a2bb5e8d5de5f02b82987be04498b0627c878febc38ff419ec4bd79a486",
+  "complete_grounding_digest": "8b29b60775ba72dd1411d45f99d716a3b48437cb5b7c04c61466998642edaa05"
+ },
+ "schema": "slic-certificate-v1",
+ "verification_status": "unverified"
+}

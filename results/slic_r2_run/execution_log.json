@@ -1,0 +1,63 @@
+{
+ "authorization_sha256": "cd4248421a24eeaad868373500b90d865e8d2efb0c92479ff0e0a33aca95c66b",
+ "bindings": {
+  "diagnostics_sha256": "286671ce0f0ce9ebe61909405a626f0719eeb040f2056e00e3edbf8fbcf35b5a",
+  "executor_sha256": "33450857ee72df5948e553d62b1a4e632b39828482b7313524c0355ceca0f74c",
+  "harness_sha256": "b5d3f0900d9f3160cb3a72bce89e2324bcbfff4709a335ee6fa0824d49406529",
+  "manifest_sha256": "982b5c5cea5f871099f08e45a8f0c26bf5aec4eb88658addcc9d0684974ff6eb",
+  "n_units": 144,
+  "population_sha256": "7a064847bb7ea0aaaa5d278d585d24da624513961e1a951c162a65e5d420e793",
+  "prereg_sha256": "ee3ddc2283514c59019b5d602c12fcefd1fb1b75ad31fc648448297d8a5a2135",
+  "protocol_version": "slic-r2-v1",
+  "scope": "slic-r2-completeness-failure-analysis",
+  "suite_sha256": "85e744eb0e72abc31f4325c328ab11c81b37ceb8f196621d963079eb226839bb",
+  "unit_id_set_sha256": "ce73ef98d4c69778a15128de9cd2103669c313f1c3a0d3ddb2e396cdec6f5069"
+ },
+ "cause_counts": {
+  "CHAIN_BROKEN": 5,
+  "COMPLEMENT_DERIVED": 37,
+  "DERIVED": 35,
+  "MIXED_BLOCKERS": 1,
+  "NO_CANDIDATE_RULE": 57,
+  "UNSUPPORTED_LITERAL": 9
+ },
+ "classification_counts": {
+  "PROMOTED": 144
+ },
+ "external_prover_or_llm": false,
+ "frozen_digests": {
+  "null": "1598d7b2cfc31b511d5ca1eb3b25821e6af4999378cda7219dc4f4ea46605673",
+  "pass1": "5abfee012812ecde98baa60885492ddc837ca3bb3371b263984fe2ffff1ec8c4",
+  "pass2": "14294d37689571e0381fd02a3a9b403bf30557ad0666b0a40359e0699e2fc318",
+  "pass3": "a912666ff35d2386d7dc378ca93788d270338401e33fa275762404edce6f7f0c",
+  "suite": "de482f5f99c22d2c5d93137da110d0ec9839adbf2de4aca97ff06c07da910e18"
+ },
+ "labels_read_in_this_process": false,
+ "limits": {
+  "max_body_binding_candidates": 200000,
+  "max_certificate_bytes": 4000000,
+  "max_closure_iterations": 50,
+  "max_cpu_seconds": 60,
+  "max_derivations": 200000,
+  "max_ground_instances": 10000,
+  "max_peak_memory_bytes": 1073741824
+ },
+ "n_diagnostic_units": 144,
+ "n_independent_executions": 3,
+ "n_suite_cases": 16,
+ "protocol_version": "slic-r2-v1",
+ "repeatability": {
+  "agreement_rate": 1.0,
+  "n_identical_semantic_digests": 144,
+  "n_passes": 3,
+  "n_units": 144,
+  "note": "the semantic certificate digest excludes CPU and memory telemetry, so identity here means the same logical derivation, not the same byte sequence",
+  "pass_file_sha256": {
+   "pass1": "5abfee012812ecde98baa60885492ddc837ca3bb3371b263984fe2ffff1ec8c4",
+   "pass2": "14294d37689571e0381fd02a3a9b403bf30557ad0666b0a40359e0699e2fc318",
+   "pass3": "a912666ff35d2386d7dc378ca93788d270338401e33fa275762404edce6f7f0c"
+  }
+ },
+ "schema": "slic-r2-execution-log-v1",
+ "substrate": "none (working_memory=None, associative_memory=None)"
+}

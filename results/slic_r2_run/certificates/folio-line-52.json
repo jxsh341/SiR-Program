@@ -1,0 +1,339 @@
+{
+ "algorithm_version": "naive-fixed-point-v1",
+ "closure": {
+  "closure_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "literals": []
+ },
+ "complete_grounding_digest": "4b6ba0fa289c7c3a78c45f465c0cdc274d043b82fcf5f80537b7238593c5a47b",
+ "decision_proofs": {
+  "complement": null,
+  "query": null
+ },
+ "domain": {
+  "constants": [
+   "y1984"
+  ],
+  "domain_digest": "926c5c1544bee0054728a2c78cfa1e2d9c7175f37fe19bd161f25fde8d980e82"
+ },
+ "execution_status": "complete",
+ "facts": [],
+ "judgment": "Uncertain",
+ "metrics": {
+  "body_binding_candidates": 5,
+  "body_matches": 0,
+  "certificate_bytes": 3434,
+  "checker_ground_rules_examined": 0,
+  "closure_iterations": 1,
+  "closure_size": 0,
+  "derived_literals": 0,
+  "domain_size": 1,
+  "duplicate_derivations": 0,
+  "elapsed_cpu_seconds": 0.0,
+  "ground_rule_instances": 5,
+  "peak_memory_bytes": 20000,
+  "predicate_arities": {
+   "Analog/1": 1,
+   "Digital/1": 1,
+   "HardcoverBook/1": 1,
+   "PrintedText/1": 1,
+   "StreamingService/1": 1
+  },
+  "proof_steps": 0,
+  "variables_per_rule": {
+   "0": 1,
+   "1": 4
+  }
+ },
+ "problem": {
+  "facts": [],
+  "problem_digest": "95374bbb8079fb9b3dbdcf43234158eb712f85b4662bce75d91fcb54c7edd23a",
+  "query": {
+   "args": [
+    {
+     "c": "y1984"
+    }
+   ],
+   "neg": true,
+   "pred": "StreamingService"
+  },
+  "rules": [
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "c": "y1984"
+       }
+      ],
+      "neg": false,
+      "pred": "StreamingService"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "c": "y1984"
+      }
+     ],
+     "neg": false,
+     "pred": "HardcoverBook"
+    },
+    "vars": []
+   },
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "Digital"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      }
+     ],
+     "neg": true,
+     "pred": "Analog"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "HardcoverBook"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      }
+     ],
+     "neg": false,
+     "pred": "PrintedText"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "PrintedText"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      }
+     ],
+     "neg": false,
+     "pred": "Analog"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "StreamingService"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      }
+     ],
+     "neg": false,
+     "pred": "Digital"
+    },
+    "vars": [
+     "x"
+    ]
+   }
+  ]
+ },
+ "proof_steps": [],
+ "reasoner_version": "slic-s0-v1",
+ "rules": [
+  {
+   "ground_instance_count": 1,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "c": "y1984"
+       }
+      ],
+      "neg": false,
+      "pred": "StreamingService"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "c": "y1984"
+      }
+     ],
+     "neg": false,
+     "pred": "HardcoverBook"
+    },
+    "vars": []
+   },
+   "rule_id": "rule_9a6fca99525ca4b811bb6f89e101c2131229886e10d1b0395c30411cbad98a18"
+  },
+  {
+   "ground_instance_count": 1,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "Digital"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      }
+     ],
+     "neg": true,
+     "pred": "Analog"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   "rule_id": "rule_62e228df215c8fddff7136be617639a267cb615e81af8088cce13af860b83e9c"
+  },
+  {
+   "ground_instance_count": 1,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "HardcoverBook"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      }
+     ],
+     "neg": false,
+     "pred": "PrintedText"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   "rule_id": "rule_6d887d37be71c5b3a292e9a91e4c44b9e8cc5671574522c0f70e892fd5916486"
+  },
+  {
+   "ground_instance_count": 1,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "PrintedText"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      }
+     ],
+     "neg": false,
+     "pred": "Analog"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   "rule_id": "rule_ef701dad8897631d94a9414a87a320f40a52f41e109c2321110756e033f20ab1"
+  },
+  {
+   "ground_instance_count": 1,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "StreamingService"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      }
+     ],
+     "neg": false,
+     "pred": "Digital"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   "rule_id": "rule_38b4b27058368dd4759a69448acba0bd091549fd8c96ddb2262ca8db69c3f2bd"
+  }
+ ],
+ "saturation": {
+  "checked": true,
+  "closure_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "complete_grounding_digest": "4b6ba0fa289c7c3a78c45f465c0cdc274d043b82fcf5f80537b7238593c5a47b"
+ },
+ "schema": "slic-certificate-v1",
+ "verification_status": "unverified"
+}

@@ -1,0 +1,262 @@
+{
+ "algorithm_version": "naive-fixed-point-v1",
+ "closure": {
+  "closure_digest": "c6220c6ce35913374f0959a76c75837b53df4885b7ce3a29fd0d1ffb0c7a2dfd",
+  "literals": [
+   {
+    "args": [
+     {
+      "c": "a"
+     }
+    ],
+    "neg": false,
+    "pred": "r"
+   },
+   {
+    "args": [
+     {
+      "c": "a"
+     }
+    ],
+    "neg": false,
+    "pred": "s"
+   },
+   {
+    "args": [
+     {
+      "c": "a"
+     }
+    ],
+    "neg": false,
+    "pred": "t"
+   }
+  ]
+ },
+ "complete_grounding_digest": "550df0e390ede996c8f94eef4fcbfa7a2184ed5964a0781086566b202115e799",
+ "decision_proofs": {
+  "complement": null,
+  "query": "step_63442a6c00fe4e253a8b829b5c5dd73933f715516910a4cc0af7884506cd0556"
+ },
+ "domain": {
+  "constants": [
+   "a"
+  ],
+  "domain_digest": "0eb5b8d6f81bc677da8a08567cc4fa9a06a57e9ec8da85ed73a7f62727996002"
+ },
+ "execution_status": "complete",
+ "facts": [
+  {
+   "fact_id": "fact_68ece8888c9a67f24ae078ea6913079dcf8ea2c22f376c87e28ad974edb8f118",
+   "literal": {
+    "args": [
+     {
+      "c": "a"
+     }
+    ],
+    "neg": false,
+    "pred": "r"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_61db4fceb23a42200dee9d4949a02eec22c166173188661ac47e8b29af8a864e",
+   "literal": {
+    "args": [
+     {
+      "c": "a"
+     }
+    ],
+    "neg": false,
+    "pred": "s"
+   },
+   "rank": 0
+  }
+ ],
+ "judgment": "True",
+ "metrics": {
+  "body_binding_candidates": 2,
+  "body_matches": 1,
+  "certificate_bytes": 2938,
+  "checker_ground_rules_examined": 0,
+  "closure_iterations": 2,
+  "closure_size": 3,
+  "derived_literals": 1,
+  "domain_size": 1,
+  "duplicate_derivations": 1,
+  "elapsed_cpu_seconds": 0.0,
+  "ground_rule_instances": 1,
+  "peak_memory_bytes": 10990,
+  "predicate_arities": {
+   "r/1": 1,
+   "s/1": 1,
+   "t/1": 1
+  },
+  "proof_steps": 1,
+  "variables_per_rule": {
+   "1": 1
+  }
+ },
+ "problem": {
+  "facts": [
+   {
+    "args": [
+     {
+      "c": "a"
+     }
+    ],
+    "neg": false,
+    "pred": "r"
+   },
+   {
+    "args": [
+     {
+      "c": "a"
+     }
+    ],
+    "neg": false,
+    "pred": "s"
+   }
+  ],
+  "problem_digest": "df02c62b15a4d33315912532815172472cf2e59eb9e29f07c6475beba4b9efae",
+  "query": {
+   "args": [
+    {
+     "c": "a"
+    }
+   ],
+   "neg": false,
+   "pred": "t"
+  },
+  "rules": [
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "r"
+     },
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "s"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      }
+     ],
+     "neg": false,
+     "pred": "t"
+    },
+    "vars": [
+     "x"
+    ]
+   }
+  ]
+ },
+ "proof_steps": [
+  {
+   "body": [
+    {
+     "evidence": "fact_68ece8888c9a67f24ae078ea6913079dcf8ea2c22f376c87e28ad974edb8f118",
+     "literal": {
+      "args": [
+       {
+        "c": "a"
+       }
+      ],
+      "neg": false,
+      "pred": "r"
+     },
+     "rank": 0
+    },
+    {
+     "evidence": "fact_61db4fceb23a42200dee9d4949a02eec22c166173188661ac47e8b29af8a864e",
+     "literal": {
+      "args": [
+       {
+        "c": "a"
+       }
+      ],
+      "neg": false,
+      "pred": "s"
+     },
+     "rank": 0
+    }
+   ],
+   "head": {
+    "args": [
+     {
+      "c": "a"
+     }
+    ],
+    "neg": false,
+    "pred": "t"
+   },
+   "rank": 1,
+   "rule_id": "rule_1de347ffe98d3d532c854e040c6e0fbafe8467cb3107ed971bea2aebcf71b3d5",
+   "step_id": "step_63442a6c00fe4e253a8b829b5c5dd73933f715516910a4cc0af7884506cd0556",
+   "substitution": {
+    "x": "a"
+   }
+  }
+ ],
+ "reasoner_version": "slic-s0-v1",
+ "rules": [
+  {
+   "ground_instance_count": 1,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "r"
+     },
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "s"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      }
+     ],
+     "neg": false,
+     "pred": "t"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   "rule_id": "rule_1de347ffe98d3d532c854e040c6e0fbafe8467cb3107ed971bea2aebcf71b3d5"
+  }
+ ],
+ "saturation": {
+  "checked": true,
+  "closure_digest": "c6220c6ce35913374f0959a76c75837b53df4885b7ce3a29fd0d1ffb0c7a2dfd",
+  "complete_grounding_digest": "550df0e390ede996c8f94eef4fcbfa7a2184ed5964a0781086566b202115e799"
+ },
+ "schema": "slic-certificate-v1",
+ "verification_status": "unverified"
+}

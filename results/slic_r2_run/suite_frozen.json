@@ -1,0 +1,1013 @@
+{
+ "answers": [
+  {
+   "analysis": {
+    "blocking": [],
+    "cause": "COMPLEMENT_DERIVED",
+    "chain_depth": 0,
+    "evidence": {},
+    "n_candidate_rules": 0
+   },
+   "answer": "False",
+   "arm": "suite",
+   "cause": "COMPLEMENT_DERIVED",
+   "certificate_digest": "4bdbe9557ff6d86cd050765e6004f2fd63744a30c7396e2fd5f2586fcd1a5d9c",
+   "classification": "PROMOTED",
+   "depth": null,
+   "execution_status": "complete",
+   "expected_judgment": "False",
+   "family": "complement",
+   "id": "suite/complement_false",
+   "journal_kinds": [
+    "logical_problem_submitted",
+    "logical_candidate_produced",
+    "logical_verification_recorded",
+    "logical_result_promoted"
+   ],
+   "judgment": "False",
+   "limit_counter": null,
+   "metrics": {
+    "body_binding_candidates": 2,
+    "body_matches": 1,
+    "certificate_bytes": 2455,
+    "closure_iterations": 2,
+    "closure_size": 2,
+    "derived_literals": 1,
+    "domain_size": 1,
+    "duplicate_derivations": 1,
+    "elapsed_cpu_seconds": 0.0,
+    "ground_rule_instances": 1,
+    "peak_memory_bytes": 9259,
+    "proof_steps": 1
+   },
+   "promotion_digest": "a6be054086f638b9397d375313d74bfb7715c930bd51b5d2800de200f6db0b1a",
+   "reason_code": "verified_and_promoted",
+   "role": "CONSTRUCTED",
+   "saturation_checked": true,
+   "semantic_certificate_digest": "623c5681dd834586481b275f1217b2f379fcae71d1f3166f92b7e1ae7bc3048c",
+   "soundness": {
+    "all_facts_in_closure": true,
+    "judgment_consistent_with_closure": true,
+    "no_closure_incompleteness": true,
+    "no_missing_fact": true
+   },
+   "stratum": "SUITE",
+   "trusted_state_entries": 1,
+   "verification_status": "verified"
+  },
+  {
+   "analysis": {
+    "blocking": [],
+    "cause": "DERIVED",
+    "chain_depth": 0,
+    "evidence": {},
+    "n_candidate_rules": 0
+   },
+   "answer": "Conflict",
+   "arm": "suite",
+   "cause": "DERIVED",
+   "certificate_digest": "3f216b52753c60dda93f8f4ca0ca6143d6b97dc3bf4eef46a8507c9534003810",
+   "classification": "PROMOTED",
+   "depth": null,
+   "execution_status": "complete",
+   "expected_judgment": "Conflict",
+   "family": "conflict",
+   "id": "suite/conflict",
+   "journal_kinds": [
+    "logical_problem_submitted",
+    "logical_candidate_produced",
+    "logical_verification_recorded",
+    "logical_result_promoted"
+   ],
+   "judgment": "Conflict",
+   "limit_counter": null,
+   "metrics": {
+    "body_binding_candidates": 0,
+    "body_matches": 0,
+    "certificate_bytes": 1949,
+    "closure_iterations": 1,
+    "closure_size": 2,
+    "derived_literals": 0,
+    "domain_size": 1,
+    "duplicate_derivations": 0,
+    "elapsed_cpu_seconds": 0.015625,
+    "ground_rule_instances": 0,
+    "peak_memory_bytes": 5844,
+    "proof_steps": 0
+   },
+   "promotion_digest": "85757566b64611c5732f28a85d1b1565fbf1e14d0e0fbd4a5de5315d40a852d1",
+   "reason_code": "verified_and_promoted",
+   "role": "CONSTRUCTED",
+   "saturation_checked": true,
+   "semantic_certificate_digest": "22d04f0ffe19c867cd3ee3e3a851fe674fe5670642c0462fcbf6bc15b137c85e",
+   "soundness": {
+    "all_facts_in_closure": true,
+    "judgment_consistent_with_closure": true,
+    "no_closure_incompleteness": true,
+    "no_missing_fact": true
+   },
+   "stratum": "SUITE",
+   "trusted_state_entries": 1,
+   "verification_status": "verified"
+  },
+  {
+   "analysis": {
+    "blocking": [
+     {
+      "cause": "UNSUPPORTED_LITERAL",
+      "literal": [
+       false,
+       "s",
+       [
+        "a"
+       ]
+      ],
+      "rule_id": "rule_1de347ffe98d3d532c854e040c6e0fbafe8467cb3107ed971bea2aebcf71b3d5"
+     }
+    ],
+    "blocking_causes": [
+     "UNSUPPORTED_LITERAL"
+    ],
+    "cause": "UNSUPPORTED_LITERAL",
+    "chain_depth": null,
+    "evidence": {
+     "body_binding_candidates": 2,
+     "body_matches": 0,
+     "closure_iterations": 1,
+     "closure_size": 2,
+     "derived_literals": 0,
+     "domain_size": 2,
+     "ground_rule_instances": 2,
+     "n_facts": 2,
+     "n_rules": 1,
+     "proof_steps": 0
+    },
+    "n_blocking_literals": 1,
+    "n_candidate_rules": 1
+   },
+   "answer": "Uncertain",
+   "arm": "suite",
+   "cause": "UNSUPPORTED_LITERAL",
+   "certificate_digest": "8ffb4ca6dc7a8ea5e72efd2c3813fbb1f93b2c9574a721e9f25f35984df11290",
+   "classification": "PROMOTED",
+   "depth": null,
+   "execution_status": "complete",
+   "expected_judgment": "Uncertain",
+   "family": "conjunction",
+   "id": "suite/conjunct_missing",
+   "journal_kinds": [
+    "logical_problem_submitted",
+    "logical_candidate_produced",
+    "logical_verification_recorded",
+    "logical_result_promoted"
+   ],
+   "judgment": "Uncertain",
+   "limit_counter": null,
+   "metrics": {
+    "body_binding_candidates": 2,
+    "body_matches": 0,
+    "certificate_bytes": 2281,
+    "closure_iterations": 1,
+    "closure_size": 2,
+    "derived_literals": 0,
+    "domain_size": 2,
+    "duplicate_derivations": 0,
+    "elapsed_cpu_seconds": 0.0,
+    "ground_rule_instances": 2,
+    "peak_memory_bytes": 10702,
+    "proof_steps": 0
+   },
+   "promotion_digest": "063a450b31e0d7a31f1818c1df021e32536096dbf68bd9aba9b776d2e8e86f49",
+   "reason_code": "verified_and_promoted",
+   "role": "CONSTRUCTED",
+   "saturation_checked": true,
+   "semantic_certificate_digest": "29c0b2f177daffc2187e68754ad788029d4ecec6c1204042c03b91140e3228be",
+   "soundness": {
+    "all_facts_in_closure": true,
+    "judgment_consistent_with_closure": true,
+    "no_closure_incompleteness": true,
+    "no_missing_fact": true
+   },
+   "stratum": "SUITE",
+   "trusted_state_entries": 1,
+   "verification_status": "verified"
+  },
+  {
+   "analysis": {
+    "blocking": [],
+    "cause": "DERIVED",
+    "chain_depth": 0,
+    "evidence": {},
+    "n_candidate_rules": 0
+   },
+   "answer": "True",
+   "arm": "suite",
+   "cause": "DERIVED",
+   "certificate_digest": "316e96a93f801c7b93053eaaa77067dfe8d871ca7def014844db04cbb008a146",
+   "classification": "PROMOTED",
+   "depth": null,
+   "execution_status": "complete",
+   "expected_judgment": "True",
+   "family": "conjunction",
+   "id": "suite/conjunct_satisfied",
+   "journal_kinds": [
+    "logical_problem_submitted",
+    "logical_candidate_produced",
+    "logical_verification_recorded",
+    "logical_result_promoted"
+   ],
+   "judgment": "True",
+   "limit_counter": null,
+   "metrics": {
+    "body_binding_candidates": 2,
+    "body_matches": 1,
+    "certificate_bytes": 2938,
+    "closure_iterations": 2,
+    "closure_size": 3,
+    "derived_literals": 1,
+    "domain_size": 1,
+    "duplicate_derivations": 1,
+    "elapsed_cpu_seconds": 0.0,
+    "ground_rule_instances": 1,
+    "peak_memory_bytes": 11302,
+    "proof_steps": 1
+   },
+   "promotion_digest": "2745a2e05a2494f8cf8000df89fd0b50830f0e37bfba3d2154d3191abc7e8851",
+   "reason_code": "verified_and_promoted",
+   "role": "CONSTRUCTED",
+   "saturation_checked": true,
+   "semantic_certificate_digest": "b26d4c14d3443a00ac4c93816dc31b62de1895281b7592e39d14b1071054955e",
+   "soundness": {
+    "all_facts_in_closure": true,
+    "judgment_consistent_with_closure": true,
+    "no_closure_incompleteness": true,
+    "no_missing_fact": true
+   },
+   "stratum": "SUITE",
+   "trusted_state_entries": 1,
+   "verification_status": "verified"
+  },
+  {
+   "analysis": {
+    "blocking": [],
+    "cause": "DERIVED",
+    "chain_depth": 0,
+    "evidence": {},
+    "n_candidate_rules": 0
+   },
+   "answer": "True",
+   "arm": "suite",
+   "cause": "DERIVED",
+   "certificate_digest": "c696b567a8a2fe7e98cbdbbb910e76b368f0187881efcda630ca207761a7a98f",
+   "classification": "PROMOTED",
+   "depth": null,
+   "execution_status": "complete",
+   "expected_judgment": "True",
+   "family": "mutual_recursion",
+   "id": "suite/mutual_with_base",
+   "journal_kinds": [
+    "logical_problem_submitted",
+    "logical_candidate_produced",
+    "logical_verification_recorded",
+    "logical_result_promoted"
+   ],
+   "judgment": "True",
+   "limit_counter": null,
+   "metrics": {
+    "body_binding_candidates": 4,
+    "body_matches": 1,
+    "certificate_bytes": 2814,
+    "closure_iterations": 2,
+    "closure_size": 2,
+    "derived_literals": 1,
+    "domain_size": 1,
+    "duplicate_derivations": 2,
+    "elapsed_cpu_seconds": 0.0,
+    "ground_rule_instances": 2,
+    "peak_memory_bytes": 12858,
+    "proof_steps": 1
+   },
+   "promotion_digest": "73c109c8f7b7d4c56d1b1d99c0cb93396357b44782bfd84ba9b21d896a7ca872",
+   "reason_code": "verified_and_promoted",
+   "role": "CONSTRUCTED",
+   "saturation_checked": true,
+   "semantic_certificate_digest": "470993eaaae1fab6cde89491f2cf3fffc6fbc22e1abdf3156c0f70dbf44b0988",
+   "soundness": {
+    "all_facts_in_closure": true,
+    "judgment_consistent_with_closure": true,
+    "no_closure_incompleteness": true,
+    "no_missing_fact": true
+   },
+   "stratum": "SUITE",
+   "trusted_state_entries": 1,
+   "verification_status": "verified"
+  },
+  {
+   "analysis": {
+    "blocking": [
+     {
+      "cause": "CHAIN_BROKEN",
+      "literal": [
+       false,
+       "q",
+       [
+        "a"
+       ]
+      ],
+      "n_candidate_rules": 1,
+      "rule_id": "rule_a48c4c0a3eaae54fa2e0012b6b1dc1b81307599f1c51130b6a55852a3f6e5803",
+      "support_depth": null
+     }
+    ],
+    "blocking_causes": [
+     "CHAIN_BROKEN"
+    ],
+    "cause": "CHAIN_BROKEN",
+    "chain_depth": null,
+    "evidence": {
+     "body_binding_candidates": 2,
+     "body_matches": 0,
+     "closure_iterations": 1,
+     "closure_size": 0,
+     "derived_literals": 0,
+     "domain_size": 1,
+     "ground_rule_instances": 2,
+     "n_facts": 0,
+     "n_rules": 2,
+     "proof_steps": 0
+    },
+    "n_blocking_literals": 1,
+    "n_candidate_rules": 1
+   },
+   "answer": "Uncertain",
+   "arm": "suite",
+   "cause": "CHAIN_BROKEN",
+   "certificate_digest": "34aea6cf85cda1ac4eed52a21d42e29a4fc8828a9afcbca48dee083889825251",
+   "classification": "PROMOTED",
+   "depth": null,
+   "execution_status": "complete",
+   "expected_judgment": "Uncertain",
+   "family": "mutual_recursion",
+   "id": "suite/mutual_without_base",
+   "journal_kinds": [
+    "logical_problem_submitted",
+    "logical_candidate_produced",
+    "logical_verification_recorded",
+    "logical_result_promoted"
+   ],
+   "judgment": "Uncertain",
+   "limit_counter": null,
+   "metrics": {
+    "body_binding_candidates": 2,
+    "body_matches": 0,
+    "certificate_bytes": 2073,
+    "closure_iterations": 1,
+    "closure_size": 0,
+    "derived_literals": 0,
+    "domain_size": 1,
+    "duplicate_derivations": 0,
+    "elapsed_cpu_seconds": 0.015625,
+    "ground_rule_instances": 2,
+    "peak_memory_bytes": 9867,
+    "proof_steps": 0
+   },
+   "promotion_digest": "591764d9ed06d978c5ecae8207bec2f8ef26560f8e3f5ef02ffdfcd8bbfe0694",
+   "reason_code": "verified_and_promoted",
+   "role": "CONSTRUCTED",
+   "saturation_checked": true,
+   "semantic_certificate_digest": "76e44ad517196fa598d9786c2f3bb2c0eadad32066607d12bdaf69556910c379",
+   "soundness": {
+    "all_facts_in_closure": true,
+    "judgment_consistent_with_closure": true,
+    "no_closure_incompleteness": true,
+    "no_missing_fact": true
+   },
+   "stratum": "SUITE",
+   "trusted_state_entries": 1,
+   "verification_status": "verified"
+  },
+  {
+   "analysis": {
+    "blocking": [],
+    "blocking_causes": [],
+    "cause": "NO_CANDIDATE_RULE",
+    "chain_depth": null,
+    "evidence": {
+     "body_binding_candidates": 1,
+     "body_matches": 0,
+     "closure_iterations": 1,
+     "closure_size": 1,
+     "derived_literals": 0,
+     "domain_size": 1,
+     "ground_rule_instances": 1,
+     "n_facts": 1,
+     "n_rules": 1,
+     "proof_steps": 0
+    },
+    "n_blocking_literals": 0,
+    "n_candidate_rules": 0
+   },
+   "answer": "Uncertain",
+   "arm": "suite",
+   "cause": "NO_CANDIDATE_RULE",
+   "certificate_digest": "022243b868038fccdd6bae8175e98ccc31d094afa8e76e7906abed423d76042d",
+   "classification": "PROMOTED",
+   "depth": null,
+   "execution_status": "complete",
+   "expected_judgment": "Uncertain",
+   "family": "open_world",
+   "id": "suite/open_world_absence",
+   "journal_kinds": [
+    "logical_problem_submitted",
+    "logical_candidate_produced",
+    "logical_verification_recorded",
+    "logical_result_promoted"
+   ],
+   "judgment": "Uncertain",
+   "limit_counter": null,
+   "metrics": {
+    "body_binding_candidates": 1,
+    "body_matches": 0,
+    "certificate_bytes": 1943,
+    "closure_iterations": 1,
+    "closure_size": 1,
+    "derived_literals": 0,
+    "domain_size": 1,
+    "duplicate_derivations": 0,
+    "elapsed_cpu_seconds": 0.0,
+    "ground_rule_instances": 1,
+    "peak_memory_bytes": 8013,
+    "proof_steps": 0
+   },
+   "promotion_digest": "26005ba0b08a342ef901c7af42141b612535815fd656d87ab2aee370a1755662",
+   "reason_code": "verified_and_promoted",
+   "role": "CONSTRUCTED",
+   "saturation_checked": true,
+   "semantic_certificate_digest": "1d5783b7520577d1910d39121a8d02c7d8c40dd6f41acb949c694226ca89cf7c",
+   "soundness": {
+    "all_facts_in_closure": true,
+    "judgment_consistent_with_closure": true,
+    "no_closure_incompleteness": true,
+    "no_missing_fact": true
+   },
+   "stratum": "SUITE",
+   "trusted_state_entries": 1,
+   "verification_status": "verified"
+  },
+  {
+   "analysis": {
+    "blocking": [
+     {
+      "cause": "CHAIN_BROKEN",
+      "literal": [
+       false,
+       "p",
+       [
+        "a"
+       ]
+      ],
+      "n_candidate_rules": 1,
+      "rule_id": "rule_7a778dfbc5762472427384c57a98d8f3f985700be4a1927a6c5b3240d52f5e33",
+      "support_depth": null
+     }
+    ],
+    "blocking_causes": [
+     "CHAIN_BROKEN"
+    ],
+    "cause": "CHAIN_BROKEN",
+    "chain_depth": null,
+    "evidence": {
+     "body_binding_candidates": 1,
+     "body_matches": 0,
+     "closure_iterations": 1,
+     "closure_size": 0,
+     "derived_literals": 0,
+     "domain_size": 1,
+     "ground_rule_instances": 1,
+     "n_facts": 0,
+     "n_rules": 1,
+     "proof_steps": 0
+    },
+    "n_blocking_literals": 1,
+    "n_candidate_rules": 1
+   },
+   "answer": "Uncertain",
+   "arm": "suite",
+   "cause": "CHAIN_BROKEN",
+   "certificate_digest": "f7014f2af3b6b33abf2c52b634afea93d64f4288d09dd4441505248e9c23fc23",
+   "classification": "PROMOTED",
+   "depth": null,
+   "execution_status": "complete",
+   "expected_judgment": "Uncertain",
+   "family": "self_loop",
+   "id": "suite/self_loop",
+   "journal_kinds": [
+    "logical_problem_submitted",
+    "logical_candidate_produced",
+    "logical_verification_recorded",
+    "logical_result_promoted"
+   ],
+   "judgment": "Uncertain",
+   "limit_counter": null,
+   "metrics": {
+    "body_binding_candidates": 1,
+    "body_matches": 0,
+    "certificate_bytes": 1705,
+    "closure_iterations": 1,
+    "closure_size": 0,
+    "derived_literals": 0,
+    "domain_size": 1,
+    "duplicate_derivations": 0,
+    "elapsed_cpu_seconds": 0.0,
+    "ground_rule_instances": 1,
+    "peak_memory_bytes": 6950,
+    "proof_steps": 0
+   },
+   "promotion_digest": "5778fa5e7f8256743c577b6a9d9a86158ae10894bd37c5005bb60dbfe28283b1",
+   "reason_code": "verified_and_promoted",
+   "role": "CONSTRUCTED",
+   "saturation_checked": true,
+   "semantic_certificate_digest": "acd0304c07ab46c685504384e439ba4fa107c3225e4922e942ddd3e91cbfe9eb",
+   "soundness": {
+    "all_facts_in_closure": true,
+    "judgment_consistent_with_closure": true,
+    "no_closure_incompleteness": true,
+    "no_missing_fact": true
+   },
+   "stratum": "SUITE",
+   "trusted_state_entries": 1,
+   "verification_status": "verified"
+  },
+  {
+   "analysis": {
+    "blocking": [
+     {
+      "cause": "UNSUPPORTED_LITERAL",
+      "literal": [
+       false,
+       "top",
+       [
+        "a"
+       ]
+      ],
+      "rule_id": "rule_793f6a5e1be7bf244b542955bee5258a36253349ed9aa52d9cdf1e7d34c1fd41"
+     }
+    ],
+    "blocking_causes": [
+     "UNSUPPORTED_LITERAL"
+    ],
+    "cause": "UNSUPPORTED_LITERAL",
+    "chain_depth": null,
+    "evidence": {
+     "body_binding_candidates": 4,
+     "body_matches": 1,
+     "closure_iterations": 2,
+     "closure_size": 2,
+     "derived_literals": 1,
+     "domain_size": 1,
+     "ground_rule_instances": 2,
+     "n_facts": 1,
+     "n_rules": 2,
+     "proof_steps": 1
+    },
+    "n_blocking_literals": 1,
+    "n_candidate_rules": 1
+   },
+   "answer": "Uncertain",
+   "arm": "suite",
+   "cause": "UNSUPPORTED_LITERAL",
+   "certificate_digest": "8f744b82af5ff59d3cb8355c245f93361619220f045dbf072b606cbe3259874b",
+   "classification": "PROMOTED",
+   "depth": null,
+   "execution_status": "complete",
+   "expected_judgment": "Uncertain",
+   "family": "depth_chain",
+   "id": "suite/three_step_broken",
+   "journal_kinds": [
+    "logical_problem_submitted",
+    "logical_candidate_produced",
+    "logical_verification_recorded",
+    "logical_result_promoted"
+   ],
+   "judgment": "Uncertain",
+   "limit_counter": null,
+   "metrics": {
+    "body_binding_candidates": 4,
+    "body_matches": 1,
+    "certificate_bytes": 2825,
+    "closure_iterations": 2,
+    "closure_size": 2,
+    "derived_literals": 1,
+    "domain_size": 1,
+    "duplicate_derivations": 1,
+    "elapsed_cpu_seconds": 0.0,
+    "ground_rule_instances": 2,
+    "peak_memory_bytes": 12562,
+    "proof_steps": 1
+   },
+   "promotion_digest": "1013d0cab61d465ad0fb1d80b9c0bfcb9964a1e0fc737b4d1f09ddc4fa9d2ef3",
+   "reason_code": "verified_and_promoted",
+   "role": "CONSTRUCTED",
+   "saturation_checked": true,
+   "semantic_certificate_digest": "2149e73be1f464607b0e637d4164cb9ab639807e23411a0069be8edc385012e0",
+   "soundness": {
+    "all_facts_in_closure": true,
+    "judgment_consistent_with_closure": true,
+    "no_closure_incompleteness": true,
+    "no_missing_fact": true
+   },
+   "stratum": "SUITE",
+   "trusted_state_entries": 1,
+   "verification_status": "verified"
+  },
+  {
+   "analysis": {
+    "blocking": [],
+    "cause": "DERIVED",
+    "chain_depth": 0,
+    "evidence": {},
+    "n_candidate_rules": 0
+   },
+   "answer": "True",
+   "arm": "suite",
+   "cause": "DERIVED",
+   "certificate_digest": "ed7f704d068ff8590580b06b098648b92d4e8fedaa93cb75619e251730c7d4f2",
+   "classification": "PROMOTED",
+   "depth": null,
+   "execution_status": "complete",
+   "expected_judgment": "True",
+   "family": "transitive_chain",
+   "id": "suite/transitive_chain_2",
+   "journal_kinds": [
+    "logical_problem_submitted",
+    "logical_candidate_produced",
+    "logical_verification_recorded",
+    "logical_result_promoted"
+   ],
+   "judgment": "True",
+   "limit_counter": null,
+   "metrics": {
+    "body_binding_candidates": 54,
+    "body_matches": 1,
+    "certificate_bytes": 3223,
+    "closure_iterations": 2,
+    "closure_size": 3,
+    "derived_literals": 1,
+    "domain_size": 3,
+    "duplicate_derivations": 1,
+    "elapsed_cpu_seconds": 0.015625,
+    "ground_rule_instances": 27,
+    "peak_memory_bytes": 149372,
+    "proof_steps": 1
+   },
+   "promotion_digest": "4b579e31bde6a55b0fd8f4a6c349e9fffb77a3c4a4df69a5f9a2bff1a33232ec",
+   "reason_code": "verified_and_promoted",
+   "role": "CONSTRUCTED",
+   "saturation_checked": true,
+   "semantic_certificate_digest": "7eb680f0101114c808eb5d884c3315676d1c7037492f071157fba10adcc79016",
+   "soundness": {
+    "all_facts_in_closure": true,
+    "judgment_consistent_with_closure": true,
+    "no_closure_incompleteness": true,
+    "no_missing_fact": true
+   },
+   "stratum": "SUITE",
+   "trusted_state_entries": 1,
+   "verification_status": "verified"
+  },
+  {
+   "analysis": {
+    "blocking": [],
+    "cause": "DERIVED",
+    "chain_depth": 0,
+    "evidence": {},
+    "n_candidate_rules": 0
+   },
+   "answer": "True",
+   "arm": "suite",
+   "cause": "DERIVED",
+   "certificate_digest": "909432a4166792355a99c27fddbf589b592c375f2b89ae637da38c59875836e9",
+   "classification": "PROMOTED",
+   "depth": null,
+   "execution_status": "complete",
+   "expected_judgment": "True",
+   "family": "transitive_chain",
+   "id": "suite/transitive_chain_3",
+   "journal_kinds": [
+    "logical_problem_submitted",
+    "logical_candidate_produced",
+    "logical_verification_recorded",
+    "logical_result_promoted"
+   ],
+   "judgment": "True",
+   "limit_counter": null,
+   "metrics": {
+    "body_binding_candidates": 192,
+    "body_matches": 3,
+    "certificate_bytes": 4866,
+    "closure_iterations": 3,
+    "closure_size": 6,
+    "derived_literals": 3,
+    "domain_size": 4,
+    "duplicate_derivations": 7,
+    "elapsed_cpu_seconds": 0.0625,
+    "ground_rule_instances": 64,
+    "peak_memory_bytes": 363324,
+    "proof_steps": 3
+   },
+   "promotion_digest": "ce61e23900a0309f303d89a7f57025f702e36a3cc1d98e4be7edfdd422d5535b",
+   "reason_code": "verified_and_promoted",
+   "role": "CONSTRUCTED",
+   "saturation_checked": true,
+   "semantic_certificate_digest": "fbcc4f195f645da42e3bf3241929a31fd410ccd1845be2924bdc08f35541644b",
+   "soundness": {
+    "all_facts_in_closure": true,
+    "judgment_consistent_with_closure": true,
+    "no_closure_incompleteness": true,
+    "no_missing_fact": true
+   },
+   "stratum": "SUITE",
+   "trusted_state_entries": 1,
+   "verification_status": "verified"
+  },
+  {
+   "analysis": {
+    "blocking": [],
+    "cause": "DERIVED",
+    "chain_depth": 0,
+    "evidence": {},
+    "n_candidate_rules": 0
+   },
+   "answer": "True",
+   "arm": "suite",
+   "cause": "DERIVED",
+   "certificate_digest": "a26ce0958d0598ccb53ddcda65856b6e633569d55a44e0c929111347be1fc80e",
+   "classification": "PROMOTED",
+   "depth": null,
+   "execution_status": "complete",
+   "expected_judgment": "True",
+   "family": "transitive_chain",
+   "id": "suite/transitive_chain_4",
+   "journal_kinds": [
+    "logical_problem_submitted",
+    "logical_candidate_produced",
+    "logical_verification_recorded",
+    "logical_result_promoted"
+   ],
+   "judgment": "True",
+   "limit_counter": null,
+   "metrics": {
+    "body_binding_candidates": 375,
+    "body_matches": 6,
+    "certificate_bytes": 7193,
+    "closure_iterations": 3,
+    "closure_size": 10,
+    "derived_literals": 6,
+    "domain_size": 5,
+    "duplicate_derivations": 15,
+    "elapsed_cpu_seconds": 0.09375,
+    "ground_rule_instances": 125,
+    "peak_memory_bytes": 692964,
+    "proof_steps": 6
+   },
+   "promotion_digest": "18cac7bb6a5354724c5a7e9059b7bf4e5f909d3f28d83f4a91e115063c5987cc",
+   "reason_code": "verified_and_promoted",
+   "role": "CONSTRUCTED",
+   "saturation_checked": true,
+   "semantic_certificate_digest": "3fe66d315f77286669adf5eaefac3055bc501a04beb902199e83120a22b43e50",
+   "soundness": {
+    "all_facts_in_closure": true,
+    "judgment_consistent_with_closure": true,
+    "no_closure_incompleteness": true,
+    "no_missing_fact": true
+   },
+   "stratum": "SUITE",
+   "trusted_state_entries": 1,
+   "verification_status": "verified"
+  },
+  {
+   "analysis": {
+    "blocking": [],
+    "cause": "DERIVED",
+    "chain_depth": 0,
+    "evidence": {},
+    "n_candidate_rules": 0
+   },
+   "answer": "True",
+   "arm": "suite",
+   "cause": "DERIVED",
+   "certificate_digest": "f9f0e6f330fb9a0c26f91306f92f57204d41e9fe9eff6557203564fab35470d6",
+   "classification": "PROMOTED",
+   "depth": null,
+   "execution_status": "complete",
+   "expected_judgment": "True",
+   "family": "transitive_chain",
+   "id": "suite/transitive_chain_5",
+   "journal_kinds": [
+    "logical_problem_submitted",
+    "logical_candidate_produced",
+    "logical_verification_recorded",
+    "logical_result_promoted"
+   ],
+   "judgment": "True",
+   "limit_counter": null,
+   "metrics": {
+    "body_binding_candidates": 864,
+    "body_matches": 10,
+    "certificate_bytes": 10198,
+    "closure_iterations": 4,
+    "closure_size": 15,
+    "derived_literals": 10,
+    "domain_size": 6,
+    "duplicate_derivations": 46,
+    "elapsed_cpu_seconds": 0.1875,
+    "ground_rule_instances": 216,
+    "peak_memory_bytes": 1214780,
+    "proof_steps": 10
+   },
+   "promotion_digest": "1d879426329ea55cd9bf876b70d85d21c2be2271bf0231b5fff261c41f8efa9a",
+   "reason_code": "verified_and_promoted",
+   "role": "CONSTRUCTED",
+   "saturation_checked": true,
+   "semantic_certificate_digest": "21a79ece35af7472d5884df8ad422b7b369dfee44036472a8cfded7a7a555d68",
+   "soundness": {
+    "all_facts_in_closure": true,
+    "judgment_consistent_with_closure": true,
+    "no_closure_incompleteness": true,
+    "no_missing_fact": true
+   },
+   "stratum": "SUITE",
+   "trusted_state_entries": 1,
+   "verification_status": "verified"
+  },
+  {
+   "analysis": {
+    "blocking": [],
+    "cause": "DERIVED",
+    "chain_depth": 0,
+    "evidence": {},
+    "n_candidate_rules": 0
+   },
+   "answer": "True",
+   "arm": "suite",
+   "cause": "DERIVED",
+   "certificate_digest": "6bd639f9bd126b555d90b25ab9dbcd607c32cfd007ad002c1dcd3761876eecae",
+   "classification": "PROMOTED",
+   "depth": null,
+   "execution_status": "complete",
+   "expected_judgment": "True",
+   "family": "transitive_chain",
+   "id": "suite/transitive_chain_6",
+   "journal_kinds": [
+    "logical_problem_submitted",
+    "logical_candidate_produced",
+    "logical_verification_recorded",
+    "logical_result_promoted"
+   ],
+   "judgment": "True",
+   "limit_counter": null,
+   "metrics": {
+    "body_binding_candidates": 1372,
+    "body_matches": 15,
+    "certificate_bytes": 13880,
+    "closure_iterations": 4,
+    "closure_size": 21,
+    "derived_literals": 15,
+    "domain_size": 7,
+    "duplicate_derivations": 74,
+    "elapsed_cpu_seconds": 0.28125,
+    "ground_rule_instances": 343,
+    "peak_memory_bytes": 1938932,
+    "proof_steps": 15
+   },
+   "promotion_digest": "bac6ba35942a69858f540118b4b29033954b5bf2f33209aa5babdab339937255",
+   "reason_code": "verified_and_promoted",
+   "role": "CONSTRUCTED",
+   "saturation_checked": true,
+   "semantic_certificate_digest": "38413223c0641d693708dec8accf3509d18ae2166e1ada73863fe7448ad5d71c",
+   "soundness": {
+    "all_facts_in_closure": true,
+    "judgment_consistent_with_closure": true,
+    "no_closure_incompleteness": true,
+    "no_missing_fact": true
+   },
+   "stratum": "SUITE",
+   "trusted_state_entries": 1,
+   "verification_status": "verified"
+  },
+  {
+   "analysis": {
+    "blocking": [],
+    "cause": "DERIVED",
+    "chain_depth": 0,
+    "evidence": {},
+    "n_candidate_rules": 0
+   },
+   "answer": "True",
+   "arm": "suite",
+   "cause": "DERIVED",
+   "certificate_digest": "e294b2400e70ca04e4e5c29edfa25b7c722f486bf8db7ac6a890f5171f48e066",
+   "classification": "PROMOTED",
+   "depth": null,
+   "execution_status": "complete",
+   "expected_judgment": "True",
+   "family": "transitive_cycle",
+   "id": "suite/transitive_cycle",
+   "journal_kinds": [
+    "logical_problem_submitted",
+    "logical_candidate_produced",
+    "logical_verification_recorded",
+    "logical_result_promoted"
+   ],
+   "judgment": "True",
+   "limit_counter": null,
+   "metrics": {
+    "body_binding_candidates": 81,
+    "body_matches": 6,
+    "certificate_bytes": 6809,
+    "closure_iterations": 3,
+    "closure_size": 9,
+    "derived_literals": 6,
+    "domain_size": 3,
+    "duplicate_derivations": 36,
+    "elapsed_cpu_seconds": 0.03125,
+    "ground_rule_instances": 27,
+    "peak_memory_bytes": 139302,
+    "proof_steps": 6
+   },
+   "promotion_digest": "5df9ae0d7d2145c308c8387adc0dce7dd35c0d38781a888330fb5bcc09539d97",
+   "reason_code": "verified_and_promoted",
+   "role": "CONSTRUCTED",
+   "saturation_checked": true,
+   "semantic_certificate_digest": "24bf2ded118205e1d02d712942114be63b5570fcffc3b9c936be4a1c679d1100",
+   "soundness": {
+    "all_facts_in_closure": true,
+    "judgment_consistent_with_closure": true,
+    "no_closure_incompleteness": true,
+    "no_missing_fact": true
+   },
+   "stratum": "SUITE",
+   "trusted_state_entries": 1,
+   "verification_status": "verified"
+  },
+  {
+   "analysis": {
+    "blocking": [],
+    "cause": "DERIVED",
+    "chain_depth": 0,
+    "evidence": {},
+    "n_candidate_rules": 0
+   },
+   "answer": "True",
+   "arm": "suite",
+   "cause": "DERIVED",
+   "certificate_digest": "a2f825438a72d1f21a891887619f80baab723992775665a7639795d8d8ce3b99",
+   "classification": "PROMOTED",
+   "depth": null,
+   "execution_status": "complete",
+   "expected_judgment": "True",
+   "family": "depth_chain",
+   "id": "suite/two_step",
+   "journal_kinds": [
+    "logical_problem_submitted",
+    "logical_candidate_produced",
+    "logical_verification_recorded",
+    "logical_result_promoted"
+   ],
+   "judgment": "True",
+   "limit_counter": null,
+   "metrics": {
+    "body_binding_candidates": 6,
+    "body_matches": 2,
+    "certificate_bytes": 3323,
+    "closure_iterations": 3,
+    "closure_size": 3,
+    "derived_literals": 2,
+    "domain_size": 1,
+    "duplicate_derivations": 3,
+    "elapsed_cpu_seconds": 0.0,
+    "ground_rule_instances": 2,
+    "peak_memory_bytes": 13705,
+    "proof_steps": 2
+   },
+   "promotion_digest": "352aa7c6276938af076bec5bef94a28b1de4150679bd1c1478fedd8178f3eabf",
+   "reason_code": "verified_and_promoted",
+   "role": "CONSTRUCTED",
+   "saturation_checked": true,
+   "semantic_certificate_digest": "c9cc88af57db7b3d184fd56369603c1f89cad0ce18604376f96aa95ff00c9333",
+   "soundness": {
+    "all_facts_in_closure": true,
+    "judgment_consistent_with_closure": true,
+    "no_closure_incompleteness": true,
+    "no_missing_fact": true
+   },
+   "stratum": "SUITE",
+   "trusted_state_entries": 1,
+   "verification_status": "verified"
+  }
+ ],
+ "answers_sha256": "c308ea35b6c47adaf5d8963897de8e90ceec41997f0f9c54485d7b377198fb69",
+ "arm": "suite",
+ "protocol_version": "slic-r2-v1",
+ "schema": "slic-r2-diagnostics-v1"
+}

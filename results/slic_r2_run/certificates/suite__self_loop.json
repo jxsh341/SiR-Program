@@ -1,0 +1,122 @@
+{
+ "algorithm_version": "naive-fixed-point-v1",
+ "closure": {
+  "closure_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "literals": []
+ },
+ "complete_grounding_digest": "b9b479f52d03cd47ff52a0c8204c7a4db5ba674c94cc4226c80945b9859df89b",
+ "decision_proofs": {
+  "complement": null,
+  "query": null
+ },
+ "domain": {
+  "constants": [
+   "a"
+  ],
+  "domain_digest": "0eb5b8d6f81bc677da8a08567cc4fa9a06a57e9ec8da85ed73a7f62727996002"
+ },
+ "execution_status": "complete",
+ "facts": [],
+ "judgment": "Uncertain",
+ "metrics": {
+  "body_binding_candidates": 1,
+  "body_matches": 0,
+  "certificate_bytes": 1705,
+  "checker_ground_rules_examined": 0,
+  "closure_iterations": 1,
+  "closure_size": 0,
+  "derived_literals": 0,
+  "domain_size": 1,
+  "duplicate_derivations": 0,
+  "elapsed_cpu_seconds": 0.0,
+  "ground_rule_instances": 1,
+  "peak_memory_bytes": 6718,
+  "predicate_arities": {
+   "p/1": 1
+  },
+  "proof_steps": 0,
+  "variables_per_rule": {
+   "1": 1
+  }
+ },
+ "problem": {
+  "facts": [],
+  "problem_digest": "cf715c05eceb20ee2ce843dea410bd7a0575029107ecdcb124f3380381419628",
+  "query": {
+   "args": [
+    {
+     "c": "a"
+    }
+   ],
+   "neg": false,
+   "pred": "p"
+  },
+  "rules": [
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "p"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      }
+     ],
+     "neg": false,
+     "pred": "p"
+    },
+    "vars": [
+     "x"
+    ]
+   }
+  ]
+ },
+ "proof_steps": [],
+ "reasoner_version": "slic-s0-v1",
+ "rules": [
+  {
+   "ground_instance_count": 1,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "p"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "x"
+      }
+     ],
+     "neg": false,
+     "pred": "p"
+    },
+    "vars": [
+     "x"
+    ]
+   },
+   "rule_id": "rule_7a778dfbc5762472427384c57a98d8f3f985700be4a1927a6c5b3240d52f5e33"
+  }
+ ],
+ "saturation": {
+  "checked": true,
+  "closure_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "complete_grounding_digest": "b9b479f52d03cd47ff52a0c8204c7a4db5ba674c94cc4226c80945b9859df89b"
+ },
+ "schema": "slic-certificate-v1",
+ "verification_status": "unverified"
+}

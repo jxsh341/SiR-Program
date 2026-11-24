@@ -13,7 +13,7 @@ import json
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 SIR = Path("C:/Users/user/SIR program")
 sys.path.insert(0, str(SIR))
@@ -28,12 +28,26 @@ DEFAULT_OUT = SIR / "results/slic_r2_run"
 AUTHORIZATION_TEMPLATE = SIR / "authorization/slic_r2_execution_authorization_TEMPLATE_2026-11-25.json"
 
 
-def read_frozen(run_dir: Path, name: str, arm: str) -> List[Dict[str, Any]]:
+def read_frozen(run_dir: Path, name: str, arm: str,
+                expected_sha256: Optional[str] = None) -> List[Dict[str, Any]]:
+    """Read a frozen answer file, refusing unless its digest is proven.
+
+    The digest must come from EITHER the file's own sidecar OR the executor's
+    authoritative record (execution_log.json -> frozen_digests). The executor
+    writes sidecars for the suite and null arms but records the three repeat
+    passes in that log, so a reader that demanded a sidecar for every file
+    would refuse validly-frozen evidence.
+    """
     path = run_dir / name
     sidecar = run_dir / name.replace(".json", ".sha256")
-    if not path.exists() or not sidecar.exists():
+    if not path.exists():
         raise SystemExit(f"REFUSED frozen_answers_present: {arm}")
-    expected = sidecar.read_text(encoding="utf-8").split()[0]
+    if sidecar.exists():
+        expected = sidecar.read_text(encoding="utf-8").split()[0]
+    elif expected_sha256 is not None:
+        expected = expected_sha256
+    else:
+        raise SystemExit(f"REFUSED frozen_digest_source_absent: {arm}")
     actual = R1.file_sha256(path)
     if actual != expected:
         raise SystemExit(f"REFUSED frozen_digest_mismatch: {arm} record={actual} expected={expected}")
@@ -83,7 +97,10 @@ def main() -> int:
     except R1.AuthorizationRefused as exc:
         raise SystemExit(f"REFUSED {exc.check}: {exc.detail}")
 
-    diagnostics = read_frozen(run_dir, "diagnostics_pass1.json", "diagnostic")
+    execution_log = json.loads((run_dir / "execution_log.json").read_text(encoding="utf-8"))
+    frozen_digests = execution_log.get("frozen_digests", {})
+    diagnostics = read_frozen(run_dir, "diagnostics_pass1.json", "diagnostic",
+                              expected_sha256=frozen_digests.get("pass1"))
     suite = read_frozen(run_dir, "suite_frozen.json", "suite")
     null_records = read_frozen(run_dir, "null_frozen.json", "null_uncertain")
     repeatability = json.loads((run_dir / "repeatability.json").read_text(encoding="utf-8"))

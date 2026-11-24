@@ -1,0 +1,538 @@
+{
+ "algorithm_version": "naive-fixed-point-v1",
+ "closure": {
+  "closure_digest": "03395b4af0708a74d6ec6a50f142303c2a2f42ad3700d9d5e0ce897df0188ce8",
+  "literals": [
+   {
+    "args": [
+     {
+      "c": "beethoven"
+     },
+     {
+      "c": "viennamusicsociety"
+     }
+    ],
+    "neg": false,
+    "pred": "Lead"
+   },
+   {
+    "args": [
+     {
+      "c": "beethoven"
+     }
+    ],
+    "neg": false,
+    "pred": "Composer"
+   },
+   {
+    "args": [
+     {
+      "c": "beethoven"
+     }
+    ],
+    "neg": false,
+    "pred": "Conductor"
+   },
+   {
+    "args": [
+     {
+      "c": "symphony9"
+     },
+     {
+      "c": "beethoven"
+     }
+    ],
+    "neg": false,
+    "pred": "Writtenby"
+   },
+   {
+    "args": [
+     {
+      "c": "symphony9"
+     }
+    ],
+    "neg": false,
+    "pred": "MusicPiece"
+   },
+   {
+    "args": [
+     {
+      "c": "viennamusicsociety"
+     },
+     {
+      "c": "symphony9"
+     }
+    ],
+    "neg": false,
+    "pred": "Premiered"
+   },
+   {
+    "args": [
+     {
+      "c": "viennamusicsociety"
+     }
+    ],
+    "neg": false,
+    "pred": "Orchestra"
+   }
+  ]
+ },
+ "complete_grounding_digest": "2ea9cc900bbf3d1e149b93f6dd97e65e82c7ceeab40459be2f96afa057ae2563",
+ "decision_proofs": {
+  "complement": null,
+  "query": "step_734231cd071c59657353ee788e932bb257582e8576e13c7fed13438f50bf4f01"
+ },
+ "domain": {
+  "constants": [
+   "beethoven",
+   "symphony9",
+   "viennamusicsociety"
+  ],
+  "domain_digest": "1a9de0784d3824babc291df8079661c57879626bcdfb02a64c104a4390cde5ce"
+ },
+ "execution_status": "complete",
+ "facts": [
+  {
+   "fact_id": "fact_6b57a64cb05b254d52f3f6ea843363741d36706003e136df614e3c2beff68893",
+   "literal": {
+    "args": [
+     {
+      "c": "beethoven"
+     },
+     {
+      "c": "viennamusicsociety"
+     }
+    ],
+    "neg": false,
+    "pred": "Lead"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_1e921c7934c8c33373c58f1f33a281e346e66162553496e054d2676106428f73",
+   "literal": {
+    "args": [
+     {
+      "c": "symphony9"
+     },
+     {
+      "c": "beethoven"
+     }
+    ],
+    "neg": false,
+    "pred": "Writtenby"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_1328176abb432c96c42b54683f837f6837812a479bc60dcaf9d35db9d79dc8be",
+   "literal": {
+    "args": [
+     {
+      "c": "symphony9"
+     }
+    ],
+    "neg": false,
+    "pred": "MusicPiece"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_394814c1f51fc0d2a4d1745d3aa5f2ee3f6431f08e5dfe7d878ac03356742db3",
+   "literal": {
+    "args": [
+     {
+      "c": "viennamusicsociety"
+     },
+     {
+      "c": "symphony9"
+     }
+    ],
+    "neg": false,
+    "pred": "Premiered"
+   },
+   "rank": 0
+  },
+  {
+   "fact_id": "fact_34085ab1935ba65f2870e6be3b45423d4c84e79910560f0f1378793e20ec9aec",
+   "literal": {
+    "args": [
+     {
+      "c": "viennamusicsociety"
+     }
+    ],
+    "neg": false,
+    "pred": "Orchestra"
+   },
+   "rank": 0
+  }
+ ],
+ "judgment": "True",
+ "metrics": {
+  "body_binding_candidates": 36,
+  "body_matches": 2,
+  "certificate_bytes": 5678,
+  "checker_ground_rules_examined": 0,
+  "closure_iterations": 2,
+  "closure_size": 7,
+  "derived_literals": 2,
+  "domain_size": 3,
+  "duplicate_derivations": 2,
+  "elapsed_cpu_seconds": 0.015625,
+  "ground_rule_instances": 18,
+  "peak_memory_bytes": 79130,
+  "predicate_arities": {
+   "Composer/1": 3,
+   "Conductor/1": 3,
+   "Lead/2": 9,
+   "MusicPiece/1": 3,
+   "Orchestra/1": 3,
+   "Premiered/2": 9,
+   "Writtenby/2": 9
+  },
+  "proof_steps": 2,
+  "variables_per_rule": {
+   "2": 2
+  }
+ },
+ "problem": {
+  "facts": [
+   {
+    "args": [
+     {
+      "c": "beethoven"
+     },
+     {
+      "c": "viennamusicsociety"
+     }
+    ],
+    "neg": false,
+    "pred": "Lead"
+   },
+   {
+    "args": [
+     {
+      "c": "symphony9"
+     },
+     {
+      "c": "beethoven"
+     }
+    ],
+    "neg": false,
+    "pred": "Writtenby"
+   },
+   {
+    "args": [
+     {
+      "c": "symphony9"
+     }
+    ],
+    "neg": false,
+    "pred": "MusicPiece"
+   },
+   {
+    "args": [
+     {
+      "c": "viennamusicsociety"
+     },
+     {
+      "c": "symphony9"
+     }
+    ],
+    "neg": false,
+    "pred": "Premiered"
+   },
+   {
+    "args": [
+     {
+      "c": "viennamusicsociety"
+     }
+    ],
+    "neg": false,
+    "pred": "Orchestra"
+   }
+  ],
+  "problem_digest": "9488d58815913c338709408897a1dca16e0378d4f05c9b7b5d4bb16253551faa",
+  "query": {
+   "args": [
+    {
+     "c": "beethoven"
+    }
+   ],
+   "neg": false,
+   "pred": "Composer"
+  },
+  "rules": [
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "v": "y"
+       }
+      ],
+      "neg": false,
+      "pred": "Writtenby"
+     },
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "MusicPiece"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "y"
+      }
+     ],
+     "neg": false,
+     "pred": "Composer"
+    },
+    "vars": [
+     "x",
+     "y"
+    ]
+   },
+   {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "Orchestra"
+     },
+     {
+      "args": [
+       {
+        "v": "y"
+       },
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "Lead"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "y"
+      }
+     ],
+     "neg": false,
+     "pred": "Conductor"
+    },
+    "vars": [
+     "x",
+     "y"
+    ]
+   }
+  ]
+ },
+ "proof_steps": [
+  {
+   "body": [
+    {
+     "evidence": "fact_1e921c7934c8c33373c58f1f33a281e346e66162553496e054d2676106428f73",
+     "literal": {
+      "args": [
+       {
+        "c": "symphony9"
+       },
+       {
+        "c": "beethoven"
+       }
+      ],
+      "neg": false,
+      "pred": "Writtenby"
+     },
+     "rank": 0
+    },
+    {
+     "evidence": "fact_1328176abb432c96c42b54683f837f6837812a479bc60dcaf9d35db9d79dc8be",
+     "literal": {
+      "args": [
+       {
+        "c": "symphony9"
+       }
+      ],
+      "neg": false,
+      "pred": "MusicPiece"
+     },
+     "rank": 0
+    }
+   ],
+   "head": {
+    "args": [
+     {
+      "c": "beethoven"
+     }
+    ],
+    "neg": false,
+    "pred": "Composer"
+   },
+   "rank": 1,
+   "rule_id": "rule_6a8abc51dcec5f01ea9aa59fd0c241ed2fa4af2c487921fa2bf962a8934b3574",
+   "step_id": "step_734231cd071c59657353ee788e932bb257582e8576e13c7fed13438f50bf4f01",
+   "substitution": {
+    "x": "symphony9",
+    "y": "beethoven"
+   }
+  },
+  {
+   "body": [
+    {
+     "evidence": "fact_34085ab1935ba65f2870e6be3b45423d4c84e79910560f0f1378793e20ec9aec",
+     "literal": {
+      "args": [
+       {
+        "c": "viennamusicsociety"
+       }
+      ],
+      "neg": false,
+      "pred": "Orchestra"
+     },
+     "rank": 0
+    },
+    {
+     "evidence": "fact_6b57a64cb05b254d52f3f6ea843363741d36706003e136df614e3c2beff68893",
+     "literal": {
+      "args": [
+       {
+        "c": "beethoven"
+       },
+       {
+        "c": "viennamusicsociety"
+       }
+      ],
+      "neg": false,
+      "pred": "Lead"
+     },
+     "rank": 0
+    }
+   ],
+   "head": {
+    "args": [
+     {
+      "c": "beethoven"
+     }
+    ],
+    "neg": false,
+    "pred": "Conductor"
+   },
+   "rank": 1,
+   "rule_id": "rule_05d3db72c8092077643d545b8b23f51a7065683950487267814489a1fd5ecec2",
+   "step_id": "step_d7e74d28a608011969ad2b9ace52e99754211078a6c2fc5d3adde32faf3793cd",
+   "substitution": {
+    "x": "viennamusicsociety",
+    "y": "beethoven"
+   }
+  }
+ ],
+ "reasoner_version": "slic-s0-v1",
+ "rules": [
+  {
+   "ground_instance_count": 9,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       },
+       {
+        "v": "y"
+       }
+      ],
+      "neg": false,
+      "pred": "Writtenby"
+     },
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "MusicPiece"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "y"
+      }
+     ],
+     "neg": false,
+     "pred": "Composer"
+    },
+    "vars": [
+     "x",
+     "y"
+    ]
+   },
+   "rule_id": "rule_6a8abc51dcec5f01ea9aa59fd0c241ed2fa4af2c487921fa2bf962a8934b3574"
+  },
+  {
+   "ground_instance_count": 9,
+   "rule": {
+    "body": [
+     {
+      "args": [
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "Orchestra"
+     },
+     {
+      "args": [
+       {
+        "v": "y"
+       },
+       {
+        "v": "x"
+       }
+      ],
+      "neg": false,
+      "pred": "Lead"
+     }
+    ],
+    "head": {
+     "args": [
+      {
+       "v": "y"
+      }
+     ],
+     "neg": false,
+     "pred": "Conductor"
+    },
+    "vars": [
+     "x",
+     "y"
+    ]
+   },
+   "rule_id": "rule_05d3db72c8092077643d545b8b23f51a7065683950487267814489a1fd5ecec2"
+  }
+ ],
+ "saturation": {
+  "checked": true,
+  "closure_digest": "03395b4af0708a74d6ec6a50f142303c2a2f42ad3700d9d5e0ce897df0188ce8",
+  "complete_grounding_digest": "2ea9cc900bbf3d1e149b93f6dd97e65e82c7ceeab40459be2f96afa057ae2563"
+ },
+ "schema": "slic-certificate-v1",
+ "verification_status": "unverified"
+}
