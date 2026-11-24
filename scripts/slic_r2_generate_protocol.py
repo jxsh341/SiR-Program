@@ -200,11 +200,44 @@ def build_package() -> Dict[str, Any]:
         "taxonomy": {
             "causes": ["DERIVED", "COMPLEMENT_DERIVED", "CLOSURE_INCOMPLETENESS", "MISSING_FACT",
                        "CHAIN_BROKEN", "UNSUPPORTED_LITERAL", "NO_CANDIDATE_RULE",
-                       "RESOURCE_LIMIT", "MIXED_BLOCKERS"],
+                       "RESOURCE_LIMIT", "SATURATION_INCOMPLETE", "STRUCTURAL_REFUSAL",
+                       "EXECUTION_NOT_COMPLETE", "MALFORMED_CERTIFICATE", "MIXED_BLOCKERS"],
             "defect_causes": ["CLOSURE_INCOMPLETENESS", "MISSING_FACT"],
+            "completeness_causes": ["CHAIN_BROKEN", "UNSUPPORTED_LITERAL", "NO_CANDIDATE_RULE",
+                                    "MIXED_BLOCKERS"],
             "rule": ("Every diagnostic unit receives exactly ONE cause, assigned by the analyzer "
                      "from the certificate alone. The defect causes must occur ZERO times: they "
                      "would indicate a soundness or consistency defect, not a completeness limit."),
+            "ordered_rule": ("The analyzer evaluates the execution status and the saturation "
+                             "record BEFORE any completeness analysis. A unit whose execution did "
+                             "not complete is RESOURCE_LIMIT, STRUCTURAL_REFUSAL or "
+                             "EXECUTION_NOT_COMPLETE; a completed unit whose closure is not "
+                             "certified saturated is SATURATION_INCOMPLETE. Only a completed and "
+                             "saturated unit can receive a completeness cause. Computational "
+                             "exhaustion is therefore never forced into a completeness category."),
+            "resource_limit_separation": {
+                "question": ("Can every resource-limit or saturation-related failure be identified "
+                             "without forcing it into one of the completeness categories?"),
+                "answer": "YES, and the separation is enforced by construction, not by inspection.",
+                "evidence": [
+                    "a REAL kernel certificate produced under max_derivations=1 is classified "
+                    "RESOURCE_LIMIT, with the limit counter preserved",
+                    "a REAL kernel certificate produced under max_cpu_seconds is classified "
+                    "RESOURCE_LIMIT",
+                    "a certificate with saturation.checked=false is classified SATURATION_INCOMPLETE",
+                    "an exhaustive enumeration of the analyzer's decision space (execution status x "
+                    "saturation x query-in-closure x complement-in-closure) yields only causes "
+                    "inside the frozen vocabulary, with no analyzer exception",
+                    "no non-complete execution and no unsaturated closure ever receives a "
+                    "completeness cause",
+                ],
+                "population_fact": ("In SLIC-R1 all 373 units completed with execution_status "
+                                    "'complete', all were promoted and verified, and NO unit hit a "
+                                    "resource limit. No R1 failure was limit-affected, so the "
+                                    "completeness causes are the right vocabulary for this "
+                                    "population -- but the separation is proved anyway, so a limit "
+                                    "in R2 would be reported as exhaustion rather than misfiled."),
+            },
         },
         "arms": {
             "diagnostic": {"role": "system under test",
@@ -243,13 +276,22 @@ def build_package() -> Dict[str, Any]:
                 "definition": "identical semantic certificate digests across 3 independent processes",
                 "success_rule": "agreement rate == 1.0 over the diagnostic population",
             },
+            "P6_RESOURCE_LIMIT_SEPARATION": {
+                "definition": ("every unit whose execution did not complete, or whose closure is "
+                               "not certified saturated, is classified as RESOURCE_LIMIT, "
+                               "SATURATION_INCOMPLETE, STRUCTURAL_REFUSAL or EXECUTION_NOT_COMPLETE, "
+                               "and NEVER as a completeness cause"),
+                "success_rule": ("zero units carry a completeness cause without a completed "
+                                 "execution and a saturated closure; every non-complete unit "
+                                 "reports its limit counter"),
+            },
             "P5_CONSTRUCTED_SUITE": {
                 "definition": "every constructed case returns its preregistered judgment",
                 "success_rule": "n_pass == n_cases, with every certificate independently verified",
             },
             "verdicts": {
-                "COMPLETENESS_LIMITS_CHARACTERIZED": "P1-P5 all hold",
-                "PARTIAL": "the decomposition succeeded but one of P2-P5 failed",
+                "COMPLETENESS_LIMITS_CHARACTERIZED": "P1-P6 all hold",
+                "PARTIAL": "the decomposition succeeded but one of P2-P6 failed",
                 "NOT_DEMONSTRATED": "the decomposition could not be produced or a defect cause occurred",
                 "NOT_EVALUATED": "the instrument faulted; the criterion is not evaluated, never FAIL",
                 "INCONCLUSIVE": "fewer than 90% of the diagnostic units were evaluated",

@@ -24,8 +24,21 @@ Taxonomy (preregistered in docs/SLIC_R2_PREREGISTRATION.md):
                               could ever produce it (representation gap)
   NO_CANDIDATE_RULE           no rule could ever produce the query (the
                               conclusion is not reachable through the rule set)
-  RESOURCE_LIMIT              the closure was not saturated
+  RESOURCE_LIMIT              the execution hit a preregistered resource limit
+                              (computational exhaustion, NOT a completeness limit)
+  SATURATION_INCOMPLETE       the execution completed but the saturation record does
+                              not certify a complete closure (the closure cannot be
+                              trusted, so no completeness cause may be assigned)
+  STRUCTURAL_REFUSAL          the unit is outside the accepted fragment or malformed
+  EXECUTION_NOT_COMPLETE      the execution ended in some other non-complete state
+  MALFORMED_CERTIFICATE       the certificate lacks the fields the analyzer needs
   MIXED_BLOCKERS              more than one distinct blocking cause
+
+The resource-limit and saturation conditions are checked BEFORE any completeness
+analysis, so computational exhaustion is never forced into a completeness
+category. This ordering is the answer to the reviewer's pre-authorization
+question, and it is enforced by validation checks on injected and real limit
+certificates.
 """
 from __future__ import annotations
 
@@ -144,10 +157,39 @@ def analyze_failure(certificate: Mapping[str, Any]) -> Dict[str, Any]:
     Returns a record with the cause, the blocking evidence and the depth of the
     shortest derivation that would have been needed.
     """
+    # ---- 1. non-complete executions are classified BEFORE any completeness work
+    execution_status = certificate.get("execution_status")
+    if execution_status == "resource_limit":
+        return {"cause": "RESOURCE_LIMIT", "blocking": [], "n_candidate_rules": 0,
+                "chain_depth": None,
+                "evidence": {"limit_counter": certificate.get("reason"),
+                             "limit_detail": certificate.get("detail"),
+                             "execution_status": execution_status}}
+    if execution_status in {"unsupported", "malformed"}:
+        return {"cause": "STRUCTURAL_REFUSAL", "blocking": [], "n_candidate_rules": 0,
+                "chain_depth": None,
+                "evidence": {"reason": certificate.get("reason"),
+                             "detail": certificate.get("detail"),
+                             "execution_status": execution_status}}
+    if execution_status != "complete":
+        return {"cause": "EXECUTION_NOT_COMPLETE", "blocking": [], "n_candidate_rules": 0,
+                "chain_depth": None,
+                "evidence": {"reason": certificate.get("reason"),
+                             "detail": certificate.get("detail"),
+                             "execution_status": execution_status}}
+
+    # ---- 2. a closure that is not certified saturated cannot be analysed
+    saturation = certificate.get("saturation", {})
+    if not saturation.get("checked", False):
+        return {"cause": "SATURATION_INCOMPLETE", "blocking": [], "n_candidate_rules": 0,
+                "chain_depth": None,
+                "evidence": {"saturation": saturation,
+                             "execution_status": execution_status}}
+
     problem = certificate.get("problem", {})
     query = problem.get("query")
     if not isinstance(query, Mapping):
-        return {"cause": "NO_QUERY_IN_CERTIFICATE", "blocking": [],
+        return {"cause": "MALFORMED_CERTIFICATE", "blocking": [],
                 "n_candidate_rules": 0, "chain_depth": None, "evidence": {}}
 
     closure = {literal_key(l) for l in certificate.get("closure", {}).get("literals", [])}
@@ -155,7 +197,6 @@ def analyze_failure(certificate: Mapping[str, Any]) -> Dict[str, Any]:
              if isinstance(f, Mapping) and "literal" in f}
     rules = certificate.get("rules", [])
     domain = certificate.get("domain", {}).get("constants", [])
-    saturation = certificate.get("saturation", {})
     metrics = certificate.get("metrics", {})
 
     query_key = literal_key(query)
@@ -167,11 +208,6 @@ def analyze_failure(certificate: Mapping[str, Any]) -> Dict[str, Any]:
     if complement in closure:
         return {"cause": "COMPLEMENT_DERIVED", "blocking": [], "n_candidate_rules": 0,
                 "chain_depth": 0, "evidence": {}}
-    if not saturation.get("checked", True):
-        return {"cause": "RESOURCE_LIMIT", "blocking": [], "n_candidate_rules": 0,
-                "chain_depth": None,
-                "evidence": {"closure_digest": saturation.get("closure_digest")}}
-
     candidates = _head_candidates(rules, query)
     blocking_causes: List[str] = []
     blocking_literals: List[Dict[str, Any]] = []

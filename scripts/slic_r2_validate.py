@@ -306,11 +306,90 @@ def v9_repeat_mechanism() -> Dict[str, Any]:
             and first.get("semantic_certificate_digest") == second.get("semantic_certificate_digest")}
 
 
+def v10_resource_limit_separation() -> Dict[str, Any]:
+    """The reviewer's pre-authorization question, answered by construction."""
+    from src.m1.slic.kernel import NativeProofKernel
+    kernel = NativeProofKernel()
+    vocabulary = {"DERIVED", "COMPLEMENT_DERIVED", "CLOSURE_INCOMPLETENESS", "MISSING_FACT",
+                  "CHAIN_BROKEN", "UNSUPPORTED_LITERAL", "NO_CANDIDATE_RULE", "RESOURCE_LIMIT",
+                  "SATURATION_INCOMPLETE", "STRUCTURAL_REFUSAL", "EXECUTION_NOT_COMPLETE",
+                  "MALFORMED_CERTIFICATE", "MIXED_BLOCKERS"}
+    completeness = {"CHAIN_BROKEN", "UNSUPPORTED_LITERAL", "NO_CANDIDATE_RULE", "MIXED_BLOCKERS"}
+    facts = [atom("p", "a"), atom("p", "b")]
+    body = rule(["x"], var_atom("p", "x"), var_atom("q", "x"))
+    limit_derivations = kernel.evaluate(facts + [body], atom("q", "b"),
+                                        limits={"max_derivations": 1})
+    limit_cpu = kernel.evaluate(facts + [body], atom("q", "b"), limits={"max_cpu_seconds": 0.0})
+    cause_derivations = D.analyze_failure(limit_derivations)["cause"]
+    cause_cpu = D.analyze_failure(limit_cpu)["cause"]
+    base = kernel.evaluate(facts + [body], atom("q", "b"))
+    unsaturated = copy.deepcopy(base)
+    unsaturated["saturation"]["checked"] = False
+    cause_unsaturated = D.analyze_failure(unsaturated)["cause"]
+    cause_malformed = D.analyze_failure({"execution_status": "complete",
+                                         "saturation": {"checked": True}})["cause"]
+
+    # exhaustive enumeration of the analyzer's decision space
+    rows = []
+    for status in ["complete", "resource_limit", "unsupported", "malformed", "other_status"]:
+        for saturated in [True, False]:
+            for drop_query in [False, True]:
+                for drop_complement in [False, True]:
+                    certificate = copy.deepcopy(base)
+                    certificate["execution_status"] = status
+                    certificate["saturation"]["checked"] = saturated
+                    literals = certificate["closure"]["literals"]
+                    if drop_query:
+                        literals = [l for l in literals
+                                    if not (l["pred"] == "q" and l["args"][0].get("c") == "b")]
+                    if drop_complement:
+                        literals = [l for l in literals
+                                    if not (l["pred"] == "q" and l["args"][0].get("c") == "a"
+                                            and l.get("neg"))]
+                    certificate["closure"]["literals"] = literals
+                    try:
+                        cause = D.analyze_failure(certificate)["cause"]
+                    except Exception as exc:
+                        cause = f"RAISED:{type(exc).__name__}"
+                    rows.append({"status": status, "saturated": saturated,
+                                 "drop_query": drop_query, "drop_complement": drop_complement,
+                                 "cause": cause})
+    outside = [r for r in rows if r["cause"] not in vocabulary]
+    raised = [r for r in rows if str(r["cause"]).startswith("RAISED")]
+    non_complete_misfiled = [r for r in rows
+                             if r["status"] != "complete" and r["cause"] in completeness]
+    unsaturated_misfiled = [r for r in rows
+                            if r["status"] == "complete" and not r["saturated"]
+                            and r["cause"] in completeness]
+    return {
+        "check": "resource_limit_separation",
+        "real_limit_max_derivations": {"execution_status": limit_derivations.get("execution_status"),
+                                       "limit_counter": limit_derivations.get("reason"),
+                                       "cause": cause_derivations},
+        "real_limit_max_cpu_seconds": {"execution_status": limit_cpu.get("execution_status"),
+                                       "limit_counter": limit_cpu.get("reason"),
+                                       "cause": cause_cpu},
+        "injected_unsaturated": cause_unsaturated,
+        "malformed_certificate": cause_malformed,
+        "n_combinations": len(rows),
+        "causes_outside_vocabulary": outside,
+        "analyzer_exceptions": raised,
+        "non_complete_given_a_completeness_cause": non_complete_misfiled,
+        "unsaturated_given_a_completeness_cause": unsaturated_misfiled,
+        "passed": (cause_derivations == "RESOURCE_LIMIT" and cause_cpu == "RESOURCE_LIMIT"
+                   and cause_unsaturated == "SATURATION_INCOMPLETE"
+                   and cause_malformed == "MALFORMED_CERTIFICATE"
+                   and not outside and not raised and not non_complete_misfiled
+                   and not unsaturated_misfiled),
+    }
+
+
 def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     checks = [v1_reproducible(), v2_label_separation(), v3_authorization_gate(),
               v4_population_scope(), v5_analyzer_discrimination(), v6_metric_capture(),
-              v7_successful_read_path(), v8_constructed_suite(), v9_repeat_mechanism()]
+              v7_successful_read_path(), v8_constructed_suite(), v9_repeat_mechanism(),
+              v10_resource_limit_separation()]
     report = {
         "schema": "slic-r2-validation-v1",
         "protocol_version": "slic-r2-v1",

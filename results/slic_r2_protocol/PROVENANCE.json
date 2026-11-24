@@ -3,11 +3,11 @@
  "modules": {
   "diagnostics": {
    "path": "C:\\Users\\user\\SIR program\\prototypes\\reasoning\\slic_r2_diagnostics.py",
-   "sha256": "ae62e974151994b11066de3ad2f80b8a5af8baa74c22eda5c10cf218858e1196"
+   "sha256": "286671ce0f0ce9ebe61909405a626f0719eeb040f2056e00e3edbf8fbcf35b5a"
   },
   "harness": {
    "path": "C:\\Users\\user\\SIR program\\prototypes\\reasoning\\slic_r2_harness.py",
-   "sha256": "3389805b83a8c48af42e9a50ec17e83094c79a2e52674c98ab3ce434da1b9b9f"
+   "sha256": "b5d3f0900d9f3160cb3a72bce89e2324bcbfff4709a335ee6fa0824d49406529"
   }
  },
  "population_selection": "the failure set is the set of frozen R1 answers 'Uncertain' whose benchmark label is True or False; controls are matched by stratum then family in sorted id order",

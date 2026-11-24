@@ -2,7 +2,7 @@
 
 Status: **PROTOCOL FROZEN, HARNESS BUILT AND VALIDATED. EXECUTION NOT AUTHORIZED.**
 Machine-readable source of truth: `results/slic_r2_protocol/PREREGISTRATION.json`
-sha256 `defe6737740c5c720713351041d0281da9c04bf13406398d2c8973c8d64adb73`.
+sha256 `ee3ddc2283514c59019b5d602c12fcefd1fb1b75ad31fc648448297d8a5a2135`.
 Where prose and JSON could diverge, the JSON governs.
 
 Unit manifest `982b5c5cea5f871099f08e45a8f0c26bf5aec4eb88658addcc9d0684974ff6eb` ·
@@ -62,11 +62,24 @@ decision proofs and saturation record — and assigns **exactly one cause**:
 | `CHAIN_BROKEN` | the blocking literal is a rule head whose own support failed (multi-step chain) |
 | `UNSUPPORTED_LITERAL` | the blocking literal has no fact and no rule that could produce it (representation gap) |
 | `NO_CANDIDATE_RULE` | no rule could ever produce the query (the conclusion is unreachable through the rule set) |
-| `RESOURCE_LIMIT` | the closure was not saturated |
+| `RESOURCE_LIMIT` | the execution hit a preregistered resource limit — **computational exhaustion, never a completeness category** |
+| `SATURATION_INCOMPLETE` | the execution completed but the saturation record does not certify a complete closure — the closure cannot be trusted, so no completeness cause may be assigned |
+| `STRUCTURAL_REFUSAL` | the unit is outside the accepted fragment or malformed |
+| `EXECUTION_NOT_COMPLETE` | the execution ended in some other non-complete state |
+| `MALFORMED_CERTIFICATE` | the certificate lacks the fields the analyzer needs |
 | `MIXED_BLOCKERS` | more than one distinct blocking cause |
 
 The two defect causes must occur **zero** times. If either occurs, R2 reports a soundness or
 consistency problem — a far more serious finding than any completeness limit.
+
+### The ordered rule (the reviewer's pre-authorization question)
+
+**The analyzer evaluates the execution status and the saturation record BEFORE any
+completeness analysis.** A unit whose execution did not complete is `RESOURCE_LIMIT`,
+`STRUCTURAL_REFUSAL` or `EXECUTION_NOT_COMPLETE`; a completed unit whose closure is not
+certified saturated is `SATURATION_INCOMPLETE`. **Only a completed and saturated unit can
+receive a completeness cause.** Computational exhaustion is therefore never forced into a
+completeness category, and the separation is proved by construction (§4a).
 
 ## 4. Endpoints
 
@@ -77,9 +90,36 @@ consistency problem — a far more serious finding than any completeness limit.
 | **P3** | soundness preservation: R1's hard criteria re-verified on the diagnostic population | every answer is a derived conclusion; zero spurious Conflict; every certificate independently verified; every refusal carries `judgment=None` with no trusted state; zero defect certificates |
 | **P4** | repeatability: **three independent process executions** | 100% of diagnostic units have identical **semantic** certificate digests across all three |
 | **P5** | the constructed suite | every case returns its preregistered judgment with a verified certificate |
+| **P6** | **resource-limit separation** | zero units carry a completeness cause without a completed execution and a saturated closure; every resource-limit unit reports its limit counter |
 
-Verdicts: `COMPLETENESS_LIMITS_CHARACTERIZED` · `PARTIAL` · `NOT_DEMONSTRATED` ·
+Verdicts: `COMPLETENESS_LIMITS_CHARACTERIZED` (P1–P6 all hold) · `PARTIAL` · `NOT_DEMONSTRATED` ·
 `NOT_EVALUATED` (instrument fault, never FAIL) · `INCONCLUSIVE` (< 90% evaluated).
+
+### 4a. The resource-limit question, answered before authorization
+
+> *Can every resource-limit or saturation-related failure be identified without forcing it into
+> one of the four completeness categories?*
+
+**Yes — and the separation is enforced by construction, not by inspection.**
+
+| evidence | result |
+|---|---|
+| a **real** kernel certificate under `max_derivations=1` | classified `RESOURCE_LIMIT`, limit counter `max_derivations` preserved |
+| a **real** kernel certificate under `max_cpu_seconds` | classified `RESOURCE_LIMIT` |
+| a certificate with `saturation.checked=false` | classified `SATURATION_INCOMPLETE` |
+| a certificate with no `problem` field | classified `MALFORMED_CERTIFICATE` |
+| **exhaustive enumeration** of the analyzer's decision space (execution status × saturation × query-in-closure × complement-in-closure) | 40 states → 6 distinct causes, **0 outside the frozen vocabulary, 0 analyzer exceptions** |
+| non-complete executions | **never** receive a completeness cause |
+| unsaturated closures | **never** receive a completeness cause |
+
+The population-level fact behind it: **in SLIC-R1 all 373 units completed with
+`execution_status = "complete"`, all were promoted and verified, and no unit hit a resource
+limit** — so no R1 failure was limit-affected, and the completeness causes are the right
+vocabulary for this population. The separation is proved anyway, so that a limit encountered
+in R2 would be reported as exhaustion rather than misfiled as a reasoning limitation.
+
+This correction was made **before any R2 execution and before any R2 result existed**, in
+direct response to the reviewer's question. No R2 result has been observed.
 
 Repeatability uses the **semantic** certificate digest, which excludes CPU and memory
 telemetry: identity means the same logical derivation, not the same byte sequence.
@@ -157,13 +197,13 @@ R1 verdict: the R1 result stands as recorded.
 ## 10. Artefact hashes
 
 ```
-ae62e974151994b11066de3ad2f80b8a5af8baa74c22eda5c10cf218858e1196  prototypes/reasoning/slic_r2_diagnostics.py
-3389805b83a8c48af42e9a50ec17e83094c79a2e52674c98ab3ce434da1b9b9f  prototypes/reasoning/slic_r2_harness.py
-1c08228da27f62c4eb1732f46dd0b238c3262fe977ba166208ba5f9502939592  scripts/slic_r2_generate_protocol.py
+286671ce0f0ce9ebe61909405a626f0719eeb040f2056e00e3edbf8fbcf35b5a  prototypes/reasoning/slic_r2_diagnostics.py
+b5d3f0900d9f3160cb3a72bce89e2324bcbfff4709a335ee6fa0824d49406529  prototypes/reasoning/slic_r2_harness.py
+7909e205c1ebf9135b88e6802c902110c0bc526526253e5ff4237a002c734a9d  scripts/slic_r2_generate_protocol.py
 33450857ee72df5948e553d62b1a4e632b39828482b7313524c0355ceca0f74c  scripts/slic_r2_execute.py
-c470c6c889f5e1bb3befa4d53df262b6b139de32da7842fce985964d5975c613  scripts/slic_r2_analyze.py
-04a662e3e6cbc9b6a5e9f2c119296d32927a6183c6ab1325883b7f5e3d69461a  scripts/slic_r2_validate.py
-c8254ac330a3d112f31b90f95c9caac9337e678a70ca8b2c76405c62f9d7b827  tests/test_slic_r2.py
+7298e3107d5d3636ba18ab142c79fac9670fc5042ff644b03e12f6feaa59a083  scripts/slic_r2_analyze.py
+f1c9f5057eb116aadf30844698d49a314b1003b8d28bffa68926c8e66bf2e902  scripts/slic_r2_validate.py
+177b99b7a6daf096fe7b2d8ab10841a9e17c278f589fc8a64f93f3d615cee16b  tests/test_slic_r2.py
 ```
 
 Any change to these files invalidates a future authorization bound to their digests.

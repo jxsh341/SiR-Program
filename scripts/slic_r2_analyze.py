@@ -152,12 +152,23 @@ def main() -> int:
         and (not refusals_with_judgment) and (not state_leaks) and (not soundness_violations)
     p4 = repeatability["agreement_rate"] == 1.0
     p5 = suite_pass == len(suite_verdicts)
+    completeness_causes = set(protocol["taxonomy"]["completeness_causes"])
+    p6_misfiled = [{"id": r["id"], "cause": r.get("cause"), "execution_status": r.get("execution_status"),
+                    "saturation_checked": r.get("saturation_checked")}
+                   for r in diagnostics
+                   if r.get("cause") in completeness_causes
+                   and (r.get("execution_status") != "complete"
+                        or r.get("saturation_checked") is not True)]
+    p6_missing_counter = [{"id": r["id"], "execution_status": r.get("execution_status")}
+                           for r in diagnostics
+                           if r.get("execution_status") == "resource_limit" and not r.get("limit_counter")]
+    p6 = (not p6_misfiled) and (not p6_missing_counter)
 
     if evaluated_fraction < protocol["endpoints"]["minimum_evaluated_fraction"]:
         verdict = "INCONCLUSIVE"
     elif not p1:
         verdict = "NOT_DEMONSTRATED"
-    elif p1 and p2 and p3 and p4 and p5:
+    elif p1 and p2 and p3 and p4 and p5 and p6:
         verdict = "COMPLETENESS_LIMITS_CHARACTERIZED"
     elif p1:
         verdict = "PARTIAL"
@@ -190,6 +201,12 @@ def main() -> int:
             "certificate_soundness_violations": soundness_violations,
         },
         "P4_REPEATABILITY": {"passed": p4, **repeatability},
+        "P6_RESOURCE_LIMIT_SEPARATION": {
+            "passed": p6,
+            "completeness_causes": sorted(completeness_causes),
+            "completeness_cause_without_a_complete_saturated_execution": p6_misfiled,
+            "resource_limit_units_without_a_limit_counter": p6_missing_counter,
+        },
         "P5_CONSTRUCTED_SUITE": {
             "passed": p5, "n_cases": len(suite_verdicts), "n_pass": suite_pass,
             "verdicts": suite_verdicts,
@@ -212,7 +229,7 @@ def main() -> int:
     (run_dir / "analysis.json").write_text(
         json.dumps(analysis, indent=1, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps({"verdict": verdict,
-                      "P1": p1, "P2": p2, "P3": p3, "P4": p4, "P5": p5,
+                      "P1": p1, "P2": p2, "P3": p3, "P4": p4, "P5": p5, "P6": p6,
                       "cause_counts": dict(sorted(cause_counts.items())),
                       "by_stratum": {s: v["dominant_cause"] for s, v in context.items()}},
                      indent=1))

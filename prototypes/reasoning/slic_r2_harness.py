@@ -104,6 +104,8 @@ def run_diagnostic(unit: Mapping[str, Any], limits: Mapping[str, Any]) -> Dict[s
         "promotion_digest": decision.promotion_digest,
         "cause": analysis.get("cause") if analysis else None,
         "analysis": analysis,
+        "saturation_checked": certificate.get("saturation", {}).get("checked"),
+        "limit_counter": certificate.get("reason") if record["execution_status"] != "complete" else None,
         "soundness": D.soundness_checks(certificate, analysis) if analysis else None,
         "metrics": {key: certificate.get("metrics", {}).get(key) for key in METRIC_NAMES},
     })

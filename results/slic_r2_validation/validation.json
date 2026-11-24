@@ -245,11 +245,32 @@
     "e4c53814603353589973a385e112bc3b5dae3a8372977bb70a1c89faf78bfd8d"
    ],
    "semantic_digests_identical": true
+  },
+  {
+   "analyzer_exceptions": [],
+   "causes_outside_vocabulary": [],
+   "check": "resource_limit_separation",
+   "injected_unsaturated": "SATURATION_INCOMPLETE",
+   "malformed_certificate": "MALFORMED_CERTIFICATE",
+   "n_combinations": 40,
+   "non_complete_given_a_completeness_cause": [],
+   "passed": true,
+   "real_limit_max_cpu_seconds": {
+    "cause": "RESOURCE_LIMIT",
+    "execution_status": "resource_limit",
+    "limit_counter": "max_cpu_seconds"
+   },
+   "real_limit_max_derivations": {
+    "cause": "RESOURCE_LIMIT",
+    "execution_status": "resource_limit",
+    "limit_counter": "max_derivations"
+   },
+   "unsaturated_given_a_completeness_cause": []
   }
  ],
  "experiment_executed": false,
- "n_checks": 9,
- "n_passed": 9,
+ "n_checks": 10,
+ "n_passed": 10,
  "protocol_version": "slic-r2-v1",
  "schema": "slic-r2-validation-v1",
  "substrate": "none"

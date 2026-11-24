@@ -160,6 +160,77 @@ def test_the_diagnostic_harness_has_no_path_to_a_label():
     assert "load_labels" not in source
 
 
+# ------------------------------------------- resource-limit separation (P6)
+def test_a_real_resource_limit_certificate_is_classified_as_exhaustion():
+    from src.m1.slic.kernel import NativeProofKernel
+    kernel = NativeProofKernel()
+    # two facts -> two body matches, which exceeds max_derivations=1
+    certificate = kernel.evaluate([atom("p", "a"), atom("p", "b"),
+                                   rule(["x"], var_atom("p", "x"), var_atom("q", "x"))],
+                                  atom("q", "b"), limits={"max_derivations": 1})
+    assert certificate["execution_status"] == "resource_limit"
+    analysis = D.analyze_failure(certificate)
+    assert analysis["cause"] == "RESOURCE_LIMIT"
+    assert analysis["evidence"]["limit_counter"] == "max_derivations"
+    assert analysis["cause"] not in {"CHAIN_BROKEN", "UNSUPPORTED_LITERAL",
+                                      "NO_CANDIDATE_RULE", "MIXED_BLOCKERS"}
+
+
+def test_a_non_saturated_closure_is_not_given_a_completeness_cause():
+    from src.m1.slic.kernel import NativeProofKernel
+    kernel = NativeProofKernel()
+    certificate = kernel.evaluate([atom("p", "a"), rule(["x"], var_atom("p", "x"),
+                                                         var_atom("q", "x"))], atom("q", "a"))
+    certificate["saturation"]["checked"] = False
+    assert D.analyze_failure(certificate)["cause"] == "SATURATION_INCOMPLETE"
+
+
+def test_the_analyzer_never_raises_and_never_leaves_the_vocabulary():
+    from src.m1.slic.kernel import NativeProofKernel
+    kernel = NativeProofKernel()
+    base = kernel.evaluate([atom("p", "a"), atom("p", "b"),
+                            rule(["x"], var_atom("p", "x"), var_atom("q", "x"))], atom("q", "b"))
+    vocabulary = {"DERIVED", "COMPLEMENT_DERIVED", "CLOSURE_INCOMPLETENESS", "MISSING_FACT",
+                  "CHAIN_BROKEN", "UNSUPPORTED_LITERAL", "NO_CANDIDATE_RULE", "RESOURCE_LIMIT",
+                  "SATURATION_INCOMPLETE", "STRUCTURAL_REFUSAL", "EXECUTION_NOT_COMPLETE",
+                  "MALFORMED_CERTIFICATE", "MIXED_BLOCKERS"}
+    completeness = {"CHAIN_BROKEN", "UNSUPPORTED_LITERAL", "NO_CANDIDATE_RULE", "MIXED_BLOCKERS"}
+    for status in ["complete", "resource_limit", "unsupported", "malformed", "other"]:
+        for saturated in [True, False]:
+            for drop_query in [False, True]:
+                for drop_complement in [False, True]:
+                    certificate = copy.deepcopy(base)
+                    certificate["execution_status"] = status
+                    certificate["saturation"]["checked"] = saturated
+                    literals = certificate["closure"]["literals"]
+                    if drop_query:
+                        literals = [l for l in literals
+                                    if not (l["pred"] == "q" and l["args"][0].get("c") == "b")]
+                    if drop_complement:
+                        literals = [l for l in literals
+                                    if not (l["pred"] == "q" and l["args"][0].get("c") == "a"
+                                            and l.get("neg"))]
+                    certificate["closure"]["literals"] = literals
+                    cause = D.analyze_failure(certificate)["cause"]
+                    assert cause in vocabulary, cause
+                    if status != "complete":
+                        assert cause not in completeness, (status, cause)
+                    if status == "complete" and not saturated:
+                        assert cause not in completeness, cause
+
+
+def test_the_runner_records_saturation_and_the_limit_counter():
+    limits = json.loads((R2.R1_PROTOCOL_DIR / "PREREGISTRATION.json")
+                        .read_text(encoding="utf-8"))["limits"]
+    unit = {"id": "synthetic/saturation", "stratum": "SYNTH", "family": "SYNTH", "depth": None,
+            "role": "SYNTH", "premises": [atom("p", "a"), rule(["x"], var_atom("p", "x"),
+                                                                var_atom("q", "x"))],
+            "query": atom("q", "a")}
+    record = R2.run_diagnostic(unit, limits)
+    assert record["saturation_checked"] is True
+    assert record["limit_counter"] is None
+
+
 # ------------------------------------------------------------- the suite
 def test_the_constructed_suite_is_inside_the_fragment_and_deterministic(suite):
     assert len(suite["cases"]) == 16
