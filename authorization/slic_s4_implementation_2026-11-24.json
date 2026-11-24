@@ -1,0 +1,45 @@
+{
+ "schema": "slic-s4-implementation-authorization-v1",
+ "decision_id": "D18",
+ "authorized": true,
+ "implementation_authorized": true,
+ "execution_authorized": false,
+ "experiment_execution_authorized": false,
+ "authorized_by": "owner",
+ "granted_at": "2026-11-24T22:07:54+02:00",
+ "owner_grant_verbatim": "Authorize S4 implementation under slic-s4-contract-v1, SHA-256 17861fe052d662c714aa2ea3e86763ea369d2a793a99f3b48c7c5e5fa8b7b8f6, additive modules only.",
+ "s4_contract_version": "slic-s4-contract-v1",
+ "s4_contract_sha256": "17861fe052d662c714aa2ea3e86763ea369d2a793a99f3b48c7c5e5fa8b7b8f6",
+ "s0_sha256": "9fd7bc1e22c2917a6eaafcdda155e0dbc4daa40650919af03fe1592528bcf364",
+ "s1_commit": "5ef5e27",
+ "scope": "Additive implementation of the accepted S4 contract: new modules under src/m1/slic/, S4 tests, validation harness and evidence.",
+ "binding_boundaries": [
+  "additive modules under src/m1/slic/ only",
+  "no modifications to the 28 historically pinned files",
+  "preserve all five frozen packages without re-freezing or superseding",
+  "independent certificate verification required before TrustGate promotion",
+  "journalled refusals preserved; failed verification never becomes a trusted judgment",
+  "no ALS/Icarus reasoning contributions",
+  "no benchmark execution, R2 rerun, external prover or LLM"
+ ],
+ "forbidden": [
+  "editing src/m1/{coordinator,ports,state,journal,environment,planner,experiment}.py or any other historically pinned file",
+  "benchmark execution or label access",
+  "R2 rerun or adapter modification",
+  "ALS/Icarus reasoning participation",
+  "external theorem prover or LLM",
+  "new experiment authorization"
+ ],
+ "allowed_new_paths": [
+  "src/m1/slic/port.py",
+  "src/m1/slic/promoter.py",
+  "src/m1/slic/logical_state.py",
+  "src/m1/slic/bridge.py",
+  "src/m1/slic/integration.py",
+  "tests/test_slic_s4.py",
+  "scripts/slic_s4_validate.py",
+  "results/slic_s4_validation/",
+  "docs/SLIC_S4_IMPLEMENTATION.md"
+ ],
+ "git_head_before_implementation": "65d1366c44c8b000bc3a479a9b54567e6b9ff719"
+}

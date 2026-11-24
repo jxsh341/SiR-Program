@@ -296,8 +296,10 @@ def main() -> int:
     # the owner's environment-only resumption grant after the R2 torch blocker.
     # 2026-11-24: 16 -> 17 for authorization/slic_s1_implementation_2026-11-24.json,
     # the owner's implementation-only S1 grant; both execution flags are false.
+    # 2026-11-24: 17 -> 18 for authorization/slic_s4_implementation_2026-11-24.json,
+    # the owner's additive-only S4 implementation grant; experiment execution false.
     # Any FURTHER record must fail here again until its own grant is recorded.
-    EXPECTED_AUTHORIZATION_RECORDS = 17
+    EXPECTED_AUTHORIZATION_RECORDS = 18
     auth_dir = ROOT / "authorization"
     n_auth = len(list(auth_dir.glob("*.json"))) if auth_dir.is_dir() else 0
     if n_auth != EXPECTED_AUTHORIZATION_RECORDS:
@@ -307,8 +309,8 @@ def main() -> int:
               f"(expected {EXPECTED_AUTHORIZATION_RECORDS})")
     else:
         print(f"  PASS  {EXPECTED_AUTHORIZATION_RECORDS} authorization records, "
-              "the seventeenth being the owner-granted SLIC S1 implementation "
-              "authorization of 2026-11-24 (experiment execution NOT granted)")
+              "the eighteenth being the owner-granted SLIC S4 additive "
+              "implementation authorization of 2026-11-24 (experiment execution NOT granted)")
 
     # ---- summary --------------------------------------------------------
     print()
