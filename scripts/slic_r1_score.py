@@ -25,9 +25,22 @@ AUTHORIZATION_TEMPLATE = SIR / "authorization/slic_r1_execution_authorization_20
 SCRIPT_DIR = SIR / "scripts"
 
 
+# The executor writes the null arm's DATA file with the stem "null" and its
+# SIDECAR with the stem "null_uncertain" (see scripts/slic_r1_execute.py lines
+# 122-128). The scorer therefore resolves the two stems separately. The
+# integrity rule is unchanged: the sidecar's digest must equal the digest of the
+# data file, and the payload's own answers digest must match its contents.
+FROZEN_STEMS = {
+    "slic": ("slic", "slic"),
+    "null_uncertain": ("null", "null_uncertain"),
+    "probe": ("probe", "probe"),
+}
+
+
 def read_frozen(run_dir: Path, arm: str) -> List[Dict[str, Any]]:
-    path = run_dir / f"answers_frozen_{arm}.json"
-    sidecar = run_dir / f"answers_frozen_{arm}.sha256"
+    data_stem, sidecar_stem = FROZEN_STEMS[arm]
+    path = run_dir / f"answers_frozen_{data_stem}.json"
+    sidecar = run_dir / f"answers_frozen_{sidecar_stem}.sha256"
     if not path.exists() or not sidecar.exists():
         raise SystemExit(f"REFUSED frozen_answers_present: {arm}")
     expected = sidecar.read_text(encoding="utf-8").split()[0]
@@ -38,6 +51,8 @@ def read_frozen(run_dir: Path, arm: str) -> List[Dict[str, Any]]:
     answers = payload["answers"]
     if payload.get("answers_sha256") != H.digest(answers):
         raise SystemExit(f"REFUSED frozen_internal_digest: {arm}")
+    if payload.get("arm") != arm:
+        raise SystemExit(f"REFUSED frozen_arm_mismatch: {arm} payload={payload.get('arm')!r}")
     return answers
 
 

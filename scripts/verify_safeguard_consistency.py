@@ -298,8 +298,13 @@ def main() -> int:
     # the owner's implementation-only S1 grant; both execution flags are false.
     # 2026-11-24: 17 -> 18 for authorization/slic_s4_implementation_2026-11-24.json,
     # the owner's additive-only S4 implementation grant; experiment execution false.
+    # 2026-11-25: 18 -> 19 for authorization/slic_r1_execution_authorization_2026-11-24.json,
+    # the owner's explicit SLIC-R1 EXECUTION grant, bound to preregistration
+    # 190c76e6a8e3e4971652e98a98a49aa5cc3693a221cca2550d25e658be399ace and manifest
+    # dc1a67c2982a4662fc756f69bad4870449fdb585b282aa66d355940dd056df41. This sentinel
+    # reconciles the GRANT, not an experimental result.
     # Any FURTHER record must fail here again until its own grant is recorded.
-    EXPECTED_AUTHORIZATION_RECORDS = 18
+    EXPECTED_AUTHORIZATION_RECORDS = 19
     auth_dir = ROOT / "authorization"
     n_auth = len(list(auth_dir.glob("*.json"))) if auth_dir.is_dir() else 0
     if n_auth != EXPECTED_AUTHORIZATION_RECORDS:
@@ -309,8 +314,8 @@ def main() -> int:
               f"(expected {EXPECTED_AUTHORIZATION_RECORDS})")
     else:
         print(f"  PASS  {EXPECTED_AUTHORIZATION_RECORDS} authorization records, "
-              "the eighteenth being the owner-granted SLIC S4 additive "
-              "implementation authorization of 2026-11-24 (experiment execution NOT granted)")
+              "the nineteenth being the owner-granted SLIC-R1 EXECUTION "
+              "authorization of 2026-11-24, bound to the frozen preregistration and manifest")
 
     # ---- summary --------------------------------------------------------
     print()

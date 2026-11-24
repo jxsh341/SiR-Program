@@ -1,0 +1,43 @@
+{
+ "arm": "slic",
+ "authorization_sha256": "9d052536bfe69e55df767ab72ce14b5d329cbc267de2f8935b50122149767aec",
+ "bindings": {
+  "executor_sha256": "02c859cfd868864578c8acc45ef0b1ebe99813ae5382cb248c1bab1eeeb2055d",
+  "harness_sha256": "d0cf9013d9ec7a556a565a05a2b43524236ebae64eb5c154e356ff650dccd850",
+  "manifest_sha256": "dc1a67c2982a4662fc756f69bad4870449fdb585b282aa66d355940dd056df41",
+  "n_units": 373,
+  "population_sha256": "b9512e0dd267e9551359de9a9b6132435334cc7048c76909c37fe3bc285eba1e",
+  "prereg_sha256": "190c76e6a8e3e4971652e98a98a49aa5cc3693a221cca2550d25e658be399ace",
+  "probe_sha256": "eec19da75d590c7d13364d07aa7840586521dd2fa9d90635026f3f746025f941",
+  "protocol_version": "slic-r1-v1",
+  "scope": "slic-r1-capability-evaluation",
+  "unit_id_set_sha256": "3bf491c88f7d0984802822bfd49d47558265d8bd5d86184cb4eff6a5eac88c4d"
+ },
+ "classification_counts": {
+  "PROMOTED": 373
+ },
+ "external_prover_or_llm": false,
+ "frozen_digests": {
+  "null_uncertain": "468215512ce00e972dec1c83bfd215e6b3a8f8636624a5a45d19b02d35b67035",
+  "probe": "309d55c5da88ce2d846e9bb7d7635f59bbe662292d2b12a046bf5163e372b3b4",
+  "slic": "816107f6b7ade07fda53a89a8f8a77853e65716653799274c2cd41f41c8141cc"
+ },
+ "labels_read_in_this_process": false,
+ "limits": {
+  "max_body_binding_candidates": 200000,
+  "max_certificate_bytes": 4000000,
+  "max_closure_iterations": 50,
+  "max_cpu_seconds": 60,
+  "max_derivations": 200000,
+  "max_ground_instances": 10000,
+  "max_peak_memory_bytes": 1073741824
+ },
+ "n_probe_units": 8,
+ "n_units": 373,
+ "probe_classification_counts": {
+  "PROMOTED": 8
+ },
+ "protocol_version": "slic-r1-v1",
+ "schema": "slic-r1-execution-log-v1",
+ "substrate": "none (working_memory=None, associative_memory=None)"
+}\n

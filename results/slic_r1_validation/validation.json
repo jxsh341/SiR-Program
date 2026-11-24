@@ -24,7 +24,7 @@
     {
      "case": "missing_record",
      "exit_code": 2,
-     "message": "REFUSED authorization_present: no authorization record at C:\\Users\\user\\AppData\\Local\\Temp\\tmpx3by6ovp\\missing_record.json",
+     "message": "REFUSED authorization_present: no authorization record at C:\\Users\\user\\AppData\\Local\\Temp\\tmpsb7cgs18\\missing_record.json",
      "output_dir_created": false,
      "passed": true,
      "refused": true
@@ -120,7 +120,7 @@
     {
      "case": "output_dir_exists",
      "exit_code": 2,
-     "message": "REFUSED output_dir_absent: C:\\Users\\user\\AppData\\Local\\Temp\\tmpyttomp_3\\out already exists",
+     "message": "REFUSED output_dir_absent: C:\\Users\\user\\AppData\\Local\\Temp\\tmpmt5qsg_j\\out already exists",
      "output_dir_created": true,
      "passed": true,
      "refused": true
