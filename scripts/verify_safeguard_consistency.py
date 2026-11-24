@@ -287,9 +287,13 @@ def main() -> int:
     # 0f0943d1564e50c9e62cb147a2fe2415e6d4568a14dc9eed9ef6e99976531b53, after D7 closed
     # with PASS. The sentinel FIRED on this record before the expectation was
     # updated; the grant is recorded in docs/SIR_DECISIONS_REGISTER.md D8 and in
-    # docs/M1_STAGE3_V6_EXECUTION_REPORT.md. Any FURTHER record must fail here
-    # again until its own grant is recorded the same way.
-    EXPECTED_AUTHORIZATION_RECORDS = 14
+    # docs/M1_STAGE3_V6_EXECUTION_REPORT.md.
+    # 2026-11-24: 14 -> 15 for authorization/r2_execution_authorization_2026-11-23.json,
+    # the owner's explicit hash-bound R2 execution grant recorded in D11. That
+    # attempt stopped before production units on the documented torch import
+    # blocker; this sentinel reconciles the GRANT, not an experimental result.
+    # Any FURTHER record must fail here again until its own grant is recorded.
+    EXPECTED_AUTHORIZATION_RECORDS = 15
     auth_dir = ROOT / "authorization"
     n_auth = len(list(auth_dir.glob("*.json"))) if auth_dir.is_dir() else 0
     if n_auth != EXPECTED_AUTHORIZATION_RECORDS:
@@ -299,8 +303,8 @@ def main() -> int:
               f"(expected {EXPECTED_AUTHORIZATION_RECORDS})")
     else:
         print(f"  PASS  {EXPECTED_AUTHORIZATION_RECORDS} authorization records, "
-              "the fourteenth being the owner-granted V6 execution authorization "
-              "of 2026-11-22")
+              "the fifteenth being the owner-granted R2 execution authorization "
+              "of 2026-11-24")
 
     # ---- summary --------------------------------------------------------
     print()
