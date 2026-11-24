@@ -1,0 +1,6 @@
+{
+ "n_units": 120,
+ "permuted_labels_and_depths_leave_encodings_identical": true,
+ "recomputed_encodings_match_frozen_population": true,
+ "passed": true
+}

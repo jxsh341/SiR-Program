@@ -1,0 +1,25 @@
+{
+ "predicates": {
+  "big": "P0000",
+  "blue": "P0001",
+  "chase": "P0002",
+  "cold": "P0003",
+  "eat": "P0004",
+  "furry": "P0005",
+  "green": "P0006",
+  "kind": "P0007",
+  "like": "P0008",
+  "need": "P0009",
+  "nice": "P0010",
+  "quiet": "P0011",
+  "red": "P0012",
+  "rough": "P0013",
+  "round": "P0014",
+  "see": "P0015",
+  "smart": "P0016",
+  "visit": "P0017",
+  "white": "P0018",
+  "young": "P0019"
+ },
+ "constants": {}
+}

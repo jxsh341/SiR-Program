@@ -1,0 +1,32 @@
+{
+ "schema": "r2-independent-artefact-verification-v1",
+ "checks": {
+  "frozen_internal_digest": true,
+  "frozen_sidecar_digest": true,
+  "120_unique_units": true,
+  "identity_order_preserved": true,
+  "60_per_depth": true,
+  "all_adapter_expressiveness_failures": true,
+  "no_invalid_or_execution_failures": true,
+  "symbol_table_digest_bound_to_every_unit": true,
+  "feasibility_not_demonstrated": true,
+  "aggregate_counts": true,
+  "depth_counts": true,
+  "null_control_passed": true,
+  "null_control_120_uncertain": true,
+  "r1_blindness_passed": true,
+  "real_production_objects": true,
+  "no_native_logical_interface": true,
+  "protocol_hash_unchanged": true,
+  "population_hash_unchanged": true,
+  "harness_hash_unchanged": true,
+  "wrapper_hash_unchanged": true,
+  "authorization_copy_exact": true
+ },
+ "n_checks": 21,
+ "n_passed": 21,
+ "answers_digest": "ddb91cb3ff925507aa70807ad9846fb341babeec870c9b74346e994bbab3e02f",
+ "answers_file_sha256": "e47c2b4d1aab27c7c9d1e3920bb9e0ce908bdb7dd1fe0b3a73768108a8d6b8b2",
+ "symbol_table_sha256": "1f10059d24438c880f840283357ab54388df4fe586277114cd368e57b457ebb0",
+ "feasibility": "not demonstrated"
+}

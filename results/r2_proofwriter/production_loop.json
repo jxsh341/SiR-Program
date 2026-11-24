@@ -1,0 +1,11 @@
+{
+ "coordinator": "src.m1.coordinator.Coordinator",
+ "working_memory": "src.m1.m1_als_native.NativeALSWorkingMemory",
+ "associative_memory": "src.m1.reference.ReferenceAssociativeMemory",
+ "coordinator_has_logical_problem_interface": false,
+ "working_memory_has_logical_problem_interface": false,
+ "constructor": "make_coordinator(condition='full', seed=0, working_memory=build_native_als())",
+ "environment_seed": 0,
+ "als_base_seed": 42,
+ "note": "The environment seed only constructs the native loop; no GridFetch episode is an R2 answer."
+}

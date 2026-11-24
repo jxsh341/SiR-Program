@@ -1,0 +1,24 @@
+{
+ "started_or_completed_at": "2026-11-24T11:18:56.235454+00:00",
+ "production": {
+  "coordinator": "src.m1.coordinator.Coordinator",
+  "working_memory": "src.m1.m1_als_native.NativeALSWorkingMemory",
+  "associative_memory": "src.m1.reference.ReferenceAssociativeMemory",
+  "coordinator_has_logical_problem_interface": false,
+  "working_memory_has_logical_problem_interface": false,
+  "constructor": "make_coordinator(condition='full', seed=0, working_memory=build_native_als())",
+  "environment_seed": 0,
+  "als_base_seed": 42,
+  "note": "The environment seed only constructs the native loop; no GridFetch episode is an R2 answer."
+ },
+ "answers_digest": "ddb91cb3ff925507aa70807ad9846fb341babeec870c9b74346e994bbab3e02f",
+ "answers_file_sha256": "e47c2b4d1aab27c7c9d1e3920bb9e0ce908bdb7dd1fe0b3a73768108a8d6b8b2",
+ "categories": {
+  "adapter-failure": 120
+ },
+ "labels_opened_in_production": false,
+ "null_control_passed_before_production": true,
+ "git_head": "f62b664f37e0879b6e01e56b3ef155d8bcd1f7ca",
+ "python": "3.11.15 (main, Jun 23 2026, 15:20:37) [MSC v.1944 64 bit (AMD64)]",
+ "platform": "Windows-10-10.0.26300-SP0"
+}

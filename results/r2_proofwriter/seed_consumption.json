@@ -1,0 +1,6 @@
+{
+ "dataset_sampling_seeds_consumed": [],
+ "constructor_environment_seed": 0,
+ "constructor_als_base_seed": 42,
+ "note": "R2's population and order are fixed. No unit-selection or answer seed exists."
+}
