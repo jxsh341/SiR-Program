@@ -218,3 +218,19 @@ Execution of SLIC-R1 requires an explicit authorization naming the digests above
 validation evidence is in place; the owner decision is whether to authorize, amend or decline
 this protocol — in particular whether the declared coverage limits (13 FOLIO units, no
 benchmark recursion) are acceptable for a first capability measurement.
+
+A ready-to-sign template is at `docs/SLIC_R1_EXECUTION_AUTHORIZATION_TEMPLATE.json`. It is
+**not** an authorization: `experiment_execution_authorized` is `false` and `approver`/`created`
+are empty. To grant execution, copy it to
+`authorization/slic_r1_execution_authorization_2026-11-24.json`, set
+`experiment_execution_authorized` to `true`, fill in `approver`, `created` and `statement`, and
+run:
+
+```
+python scripts/slic_r1_execute.py --authorization authorization/slic_r1_execution_authorization_2026-11-24.json
+python scripts/slic_r1_score.py     --authorization authorization/slic_r1_execution_authorization_2026-11-24.json
+```
+
+The executor refuses without that record, and refuses if any named digest has moved. The
+authorization directory must contain only genuine grants — the safeguard consistency check
+counts records, so a template belongs in `docs/`, as it now does.
