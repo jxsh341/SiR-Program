@@ -1,0 +1,71 @@
+{
+ "schema": "slic-s1-validation-v1",
+ "python": "3.11.15 (main, Jun 23 2026, 15:20:37) [MSC v.1944 64 bit (AMD64)]",
+ "python_executable": "C:\\Users\\user\\AppData\\Local\\hermes\\hermes-agent\\venv\\Scripts\\python.exe",
+ "pytest_exit_code": 0,
+ "pytest_tail": [
+  "....................................                                     [100%]"
+ ],
+ "mutation_battery": [
+  {
+   "mutation": "M1_complement_identity_removed",
+   "applied": true,
+   "detector": "complement_semantics",
+   "detected": true,
+   "observed": "Uncertain"
+  },
+  {
+   "mutation": "M2_substitution_propagation_removed",
+   "applied": true,
+   "detector": "substitution_semantics",
+   "detected": true,
+   "observed": "Uncertain"
+  },
+  {
+   "mutation": "M3_unsafe_rule_check_removed",
+   "applied": true,
+   "detector": "unsafe_rule_rejected",
+   "detected": true,
+   "observed": "complete"
+  },
+  {
+   "mutation": "M4_derivation_rank_collapsed",
+   "applied": true,
+   "detector": "checker_rejects_certificate",
+   "detected": true,
+   "observed": "rejected"
+  },
+  {
+   "mutation": "M5_negation_polarity_ignored",
+   "applied": true,
+   "detector": "negation_semantics",
+   "detected": true,
+   "observed": "True"
+  },
+  {
+   "mutation": "M6_grounding_limit_ignored",
+   "applied": true,
+   "detector": "resource_limit_enforced",
+   "detected": true,
+   "observed": "complete"
+  }
+ ],
+ "n_mutations": 6,
+ "n_mutations_applied": 6,
+ "n_mutations_detected": 6,
+ "structural_coverage": {
+  "available": true,
+  "records": 360,
+  "structurally_complete": 360,
+  "rejections": {},
+  "summed_ground_instances": 10539,
+  "labels_read": false,
+  "queries_evaluated": false
+ },
+ "benchmark_labels_read": false,
+ "benchmark_scores_computed": false,
+ "r2_or_r3_executed": false,
+ "als_icarus_integrated": false,
+ "external_prover_or_llm_used": false,
+ "all_mutations_detected": true
+}

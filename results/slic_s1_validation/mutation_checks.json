@@ -1,0 +1,44 @@
+[
+ {
+  "mutation": "M1_complement_identity_removed",
+  "applied": true,
+  "detector": "complement_semantics",
+  "detected": true,
+  "observed": "Uncertain"
+ },
+ {
+  "mutation": "M2_substitution_propagation_removed",
+  "applied": true,
+  "detector": "substitution_semantics",
+  "detected": true,
+  "observed": "Uncertain"
+ },
+ {
+  "mutation": "M3_unsafe_rule_check_removed",
+  "applied": true,
+  "detector": "unsafe_rule_rejected",
+  "detected": true,
+  "observed": "complete"
+ },
+ {
+  "mutation": "M4_derivation_rank_collapsed",
+  "applied": true,
+  "detector": "checker_rejects_certificate",
+  "detected": true,
+  "observed": "rejected"
+ },
+ {
+  "mutation": "M5_negation_polarity_ignored",
+  "applied": true,
+  "detector": "negation_semantics",
+  "detected": true,
+  "observed": "True"
+ },
+ {
+  "mutation": "M6_grounding_limit_ignored",
+  "applied": true,
+  "detector": "resource_limit_enforced",
+  "detected": true,
+  "observed": "complete"
+ }
+]
