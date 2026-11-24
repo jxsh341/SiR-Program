@@ -1,0 +1,44 @@
+{
+ "schema": "slic-s1-implementation-authorization-v1",
+ "decision_id": "D16",
+ "authorized": true,
+ "implementation_authorized": true,
+ "execution_authorized": false,
+ "experiment_execution_authorized": false,
+ "authorized_by": "owner",
+ "granted_at": "2026-11-24T18:09:44+02:00",
+ "owner_grant_verbatim": "Authorize S1 implementation of the native proof kernel and independent certificate checker under accepted slic-s0-v1, SHA-256 9fd7bc1e22c2917a6eaafcdda155e0dbc4daa40650919af03fe1592528bcf364",
+ "s0_version": "slic-s0-v1",
+ "s0_sha256": "9fd7bc1e22c2917a6eaafcdda155e0dbc4daa40650919af03fe1592528bcf364",
+ "s0_commit": "9612986",
+ "scope": "Implement the coordinator-owned native symbolic proof kernel and an independently implemented certificate checker for the accepted ProofWriter fragment; validate only on normative, generated and label-free structural-coverage cases.",
+ "deliverables": [
+  "native finite-grounding fixed-point kernel",
+  "independent post-hoc certificate checker",
+  "four-valued judgments and explicit execution states",
+  "rank-ordered canonical certificates",
+  "resource limits and logical cost telemetry",
+  "normative and generative tests",
+  "cross-process determinism evidence",
+  "mutation/liveness evidence",
+  "validation report and hashes"
+ ],
+ "allowed_new_paths": [
+  "src/m1/slic/",
+  "tests/test_slic_s1.py",
+  "scripts/slic_s1_validate.py",
+  "results/slic_s1_validation/",
+  "docs/SLIC_S1_IMPLEMENTATION.md"
+ ],
+ "forbidden": [
+  "editing accepted S0 or R2/V6 evidence",
+  "ALS/Icarus reasoning integration or attribution",
+  "Coordinator/GridFetch integration",
+  "R2 rerun or R3 benchmark scoring",
+  "labels or proof-depth features in inference",
+  "external theorem prover or LLM inference",
+  "training or fine-tuning"
+ ],
+ "standard_library_only": true,
+ "git_head_before_implementation": "b8c01fd6bde67151052edc2c87295f6d356d4cee"
+}

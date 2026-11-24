@@ -294,8 +294,10 @@ def main() -> int:
     # blocker; this sentinel reconciles the GRANT, not an experimental result.
     # 2026-11-24: 15 -> 16 for authorization/r2_execution_resumption_2026-11-24.json,
     # the owner's environment-only resumption grant after the R2 torch blocker.
+    # 2026-11-24: 16 -> 17 for authorization/slic_s1_implementation_2026-11-24.json,
+    # the owner's implementation-only S1 grant; both execution flags are false.
     # Any FURTHER record must fail here again until its own grant is recorded.
-    EXPECTED_AUTHORIZATION_RECORDS = 16
+    EXPECTED_AUTHORIZATION_RECORDS = 17
     auth_dir = ROOT / "authorization"
     n_auth = len(list(auth_dir.glob("*.json"))) if auth_dir.is_dir() else 0
     if n_auth != EXPECTED_AUTHORIZATION_RECORDS:
@@ -305,8 +307,8 @@ def main() -> int:
               f"(expected {EXPECTED_AUTHORIZATION_RECORDS})")
     else:
         print(f"  PASS  {EXPECTED_AUTHORIZATION_RECORDS} authorization records, "
-              "the sixteenth being the owner-granted R2 environment-only "
-              "resumption authorization of 2026-11-24")
+              "the seventeenth being the owner-granted SLIC S1 implementation "
+              "authorization of 2026-11-24 (experiment execution NOT granted)")
 
     # ---- summary --------------------------------------------------------
     print()
