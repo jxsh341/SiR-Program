@@ -8,7 +8,7 @@
    "freezes": {
     "b1_freeze": {
      "drift": [],
-     "manifest_sha256": "d83011669dad3a56147a16b2ebadb8554469db483da6907961b2c827945d8c35",
+     "manifest_sha256": "e2e8c4cc23d452549363868fb119ee3849e5582dc47ed84ae9f6459812d4f2f6",
      "missing": [],
      "n_artefacts": 19
     },
@@ -26,7 +26,7 @@
     },
     "stage_a_freeze": {
      "drift": [],
-     "manifest_sha256": "6f1a38495ebcac22b5063c34e12ddb8a57325e77138a982bff4188c6b3d0ddff",
+     "manifest_sha256": "b85b0352cf8a313ab5053259cbea8616dc9211e86a5bd01ae305b51e64cfff76",
      "missing": [],
      "n_artefacts": 14
     }
