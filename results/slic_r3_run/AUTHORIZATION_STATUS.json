@@ -1,0 +1,42 @@
+{
+ "authorization_record": {
+  "owner_grant": "SLIC-R3 EXECUTION AUTHORIZED (2026-11-25), bound to executor_sha256 519e2ce7c3cf3820053a6c5c468f9fb99e80142405f8264f93dba08bb6073126",
+  "path": "authorization/slic_r3_execution_authorization_2026-11-25.json",
+  "sha256": "de47a682420ae755b943d689186b46db72cac5b781a8ff8db1381024dbd6a8b4"
+ },
+ "authorization_status": "UNRESOLVED",
+ "executor_rebind": {
+  "evidence": "docs/SLIC_R3_INC6_EXECUTION_PHASE_DEFECT.md",
+  "from": "519e2ce7c3cf3820053a6c5c468f9fb99e80142405f8264f93dba08bb6073126",
+  "reason": "INC-6: the repeat-pass worker crashed before any measurement (KeyError 'limits'); the worker fell back to R2's preregistration, which carries no limits, while R2 resolves them from R1's",
+  "to": "4f6e99cb59d0a03229636c3ae3964aa71d2a2d91834cb16544d37cb5f42bafee"
+ },
+ "experiment": "SLIC-R3",
+ "owner_decision_verbatim": "I do not ratify the executor rebind as covered by the original authorization. This does not mean the scientific measurements are necessarily wrong. It means their execution authorization is not established under the original grant. I would retain all the evidence and journal entries, but mark the execution's authorization status as unresolved. ... My preference is the first [STRICT AUTHORIZATION: retain R3 as an executed but authorization-unresolved diagnostic; prepare a fresh authorization for the corrected executor and repeat the experiment before claiming an authorized R3 result].",
+ "protocol_version": "slic-r3-v1",
+ "recorded_on": "2026-11-25",
+ "repeat_run_package": {
+  "intended_outdir": "results/slic_r3_run_authorized",
+  "note": "prepared only; NOT executed, and NOT authorized. The executor, preregistration, manifest, taxonomy and population are unchanged: this is a re-run under a properly bound instrument, not another implementation cycle.",
+  "request_memo": "docs/SLIC_R3_REAUTHORIZATION_REQUEST.md",
+  "template": "docs/SLIC_R3_REAUTHORIZATION_TEMPLATE_2026-11-25.json"
+ },
+ "required_before_an_authorized_claim": [
+  "a FRESH owner authorization bound to the corrected executor's digest (4f6e99cb...) and to the unchanged preregistration and manifest",
+  "a REPEAT of the complete 71-unit experiment under that fresh authorization, into a SEPARATE output directory",
+  "an independent analysis of the repeat run's own evidence"
+ ],
+ "schema": "slic-r3-authorization-status-v1",
+ "status_explanation": "The owner DECLINED to ratify the executor re-bind as covered by the original authorization. Semantic equivalence is not authorization equivalence. The measurements themselves are not declared wrong, but this execution's authorization is NOT established under the original grant, because the instrument actually used (executor_sha256 4f6e99cb...) is not the instrument the grant named (519e2ce7...). This execution is therefore an EXECUTED BUT AUTHORIZATION-UNRESOLVED DIAGNOSTIC.",
+ "what_may_not_be_claimed": [
+  "that SLIC-R3 is an AUTHORIZED experimental result",
+  "that the verdict COMPLETENESS_OBSTACLES_CHARACTERIZED is an authorized finding of the SiR programme",
+  "any improved production accuracy, unified cognition, substrate contribution, autonomous learning or general recursive reasoning"
+ ],
+ "what_this_status_does_not_change": [
+  "the evidence files are retained byte-for-byte and are not altered",
+  "the scientific characterisation stands as a DIAGNOSTIC result: candidate discovery (15 units) and polarity asymmetry (20 units), with zero rule-satisfaction cases and zero chain-construction defects",
+  "R1, R2 and the V6 freeze are untouched",
+  "the production reasoning mechanism was not modified: 71/71 semantic certificate digests are identical to R2's frozen record"
+ ]
+}

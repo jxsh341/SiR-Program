@@ -1,6 +1,20 @@
 # SLIC-R3 — execution report (polarity-aware derivation analysis)
 
-**Verdict: `COMPLETENESS_OBSTACLES_CHARACTERIZED`. All seven preregistered endpoints passed.**
+> ## ⚠ AUTHORIZATION STATUS: UNRESOLVED — this is an EXECUTED BUT AUTHORIZATION-UNRESOLVED DIAGNOSTIC
+>
+> The owner **declined to ratify the INC-6 executor re-bind** as covered by the original
+> authorization. The instrument that ran was `executor_sha256 4f6e99cb…`; the grant named
+> `519e2ce7…`. **Semantic equivalence is not authorization equivalence.**
+>
+> The scientific characterisation below stands as a **diagnostic** result. It is **not** an
+> authorized experimental result of the SiR programme, and the verdict may not be reported as
+> one. All evidence is retained byte-for-byte and is not altered.
+>
+> See `results/slic_r3_run/AUTHORIZATION_STATUS.json` (the authoritative status record) and the
+> owner's decision in `docs/SIR_DECISIONS_REGISTER.md` D23.
+
+**Scientific verdict (conditional on the authorization question above):
+`COMPLETENESS_OBSTACLES_CHARACTERIZED`. All seven preregistered endpoints passed.**
 
 Authorized by the project owner on 2026-11-25 under `slic-r3-v1` (preregistration
 `a9e537ec…`, manifest `78be0b49…`). Executed 2026-11-25 under authorization

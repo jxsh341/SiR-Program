@@ -1,5 +1,12 @@
 # SLIC-R3 — INC-6: the repeat-pass worker crashed before any measurement (execution-phase defect)
 
+> **OWNER DECISION (2026-11-25): NOT RATIFIED.** The owner declined to ratify the executor
+> re-bind as covered by the original authorization. The execution's authorization status is
+> **UNRESOLVED**; the evidence is retained as an authorization-unresolved diagnostic, and the
+> strict path (fresh authorization for the corrected executor, then a repeat run) was chosen.
+> The decision is recorded in `docs/SIR_DECISIONS_REGISTER.md` D23 and in
+> `results/slic_r3_run/AUTHORIZATION_STATUS.json`.
+
 **Status: the authorized experiment was NOT executed. The owner instruction #4 ("if any
 authorization-bound digest has changed, STOP") was honoured. One digest changed and is
 awaiting the owner's ratification.**

@@ -1,5 +1,11 @@
 # INCIDENTS AND DEVIATIONS — SLIC-R3 execution (2026-11-25)
 
+> **OWNER DECISION ON INC-6 (2026-11-25): NOT RATIFIED.** The executor re-bind was **not**
+> ratified as covered by the original authorization, so this execution's authorization status is
+> **UNRESOLVED** and the evidence is retained as an authorization-unresolved diagnostic. INC-7
+> (the analyser correction) was accepted as an appropriate analysis-phase correction. The
+> authoritative status record is `results/slic_r3_run/AUTHORIZATION_STATUS.json`.
+
 Two incidents occurred. Both are recorded in full, with pre- and post-change hashes. Neither
 altered the protocol, the population, the taxonomy, the mechanism vocabulary, R1, R2 or the V6
 freeze, and neither changed a single measured unit.
