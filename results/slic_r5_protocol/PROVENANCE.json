@@ -1,0 +1,47 @@
+{
+ "bindings": {
+  "r4_final_freeze_manifest_sha256": "ad7f086128f37c40a5bd49def453cb0cc24ead75a638653e1037016e88294bf3",
+  "r4_final_report_sha256": "10e96bb1fc5fe59f77da900709f8465e916171d97cc77f43b67ba29f7bb10765",
+  "r4_populations_sha256": "4e4331d9910a610af27b029742eceaca901e41503c53a541855e3ced56829cfa",
+  "r4_preregistration_sha256": "15396a1b938f075b2cec8cd87dbe2f34e6b73da0a4e6040fd85d75479a774553",
+  "r4_protocol_module_sha256": "b2f59b272398ff4e84c30123be6a0cdba7c464cd9f9e5233207e89300c05177d",
+  "r5_generator_sha256": "f72232495e9c96995aaea8c12fe1eb4e3d12183246b6bda2248c580b2b578a2d",
+  "r5_protocol_module_sha256": "e1523c1cc8cd9009f6214d795b4bb9f10862f98f5c87c22e9b0ab7041aab9b2d"
+ },
+ "digests": {
+  "populations_sha256": "c780751d2c2cabd7ba537487e5d1b40eedc97ed987af9a1fa71e20728f2b5a8d",
+  "preregistration_sha256": "5544942b0db78aecba3bae79d86ad218f6319e03ade337da38d9c96f976d8abc"
+ },
+ "generated_by": "scripts/slic_r5_generate_protocol.py",
+ "generated_on": "2026-11-25",
+ "protocol_version": "slic-r5-v1",
+ "schema": "slic-r5-provenance-v1",
+ "source_evidence": {
+  "r4_closure_baseline": {
+   "path": "results/slic_r4_final_freeze/FREEZE_MANIFEST.json",
+   "role": "the R4 closure baseline at 5f6d9e4",
+   "sha256": "ad7f086128f37c40a5bd49def453cb0cc24ead75a638653e1037016e88294bf3"
+  },
+  "r4_final_report": {
+   "path": "docs/SLIC_R4_FINAL_REPORT.md",
+   "role": "the authoritative R4 closure narrative",
+   "sha256": "10e96bb1fc5fe59f77da900709f8465e916171d97cc77f43b67ba29f7bb10765"
+  },
+  "r4_population": {
+   "path": "results/slic_r4_protocol/POPULATIONS.json",
+   "role": "the frozen 206-unit source population; read, never modified",
+   "sha256": "4e4331d9910a610af27b029742eceaca901e41503c53a541855e3ced56829cfa"
+  }
+ },
+ "status": "PROPOSAL - SPECIFICATION ONLY",
+ "what_this_package_did_not_do": [
+  "run inference",
+  "read any benchmark label",
+  "materialize facts or withheld digests",
+  "materialize candidate instances",
+  "implement any admission pathway",
+  "authorize any stage",
+  "modify production inference or inference semantics",
+  "modify any R1-R4 frozen artefact"
+ ]
+}

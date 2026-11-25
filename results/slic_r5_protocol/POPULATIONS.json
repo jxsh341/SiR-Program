@@ -1,0 +1,2640 @@
+{
+ "arms": {
+  "P_ABLATION": {
+   "construction": "constructed Stage A fixtures in which exactly one gate fails and the other three pass",
+   "materialized_at": "Stage A",
+   "purpose": "independent gate-necessity tests; never included in H1's intact-mechanism denominators"
+  },
+  "P_ADVERSARIAL": {
+   "construction": "the candidate classes below, nested under P_WITHHELD",
+   "not_a_unit_population": true,
+   "purpose": "false-admission and residue measurement"
+  },
+  "P_INTACT": {
+   "candidate_count": 0,
+   "construction": "the 206 source units, unmodified, zero candidates offered",
+   "purpose": "control: admission must change nothing"
+  },
+  "P_WITHHELD": {
+   "construction": "each source unit with a deterministic, seeded withholding W subset of F",
+   "purpose": "the R4 knowledge limitation, reproduced under control"
+  }
+ },
+ "candidate_class_plan": {
+  "adversarial_classes": [
+   "A1",
+   "A2",
+   "A3",
+   "A4",
+   "A5",
+   "A6",
+   "A7",
+   "A8",
+   "A9",
+   "A10",
+   "A11",
+   "A12",
+   "A13"
+  ],
+  "classes": [
+   {
+    "construction": "the unit's own withheld facts, correct envelope",
+    "expected_decision": "ADMIT",
+    "id": "T1",
+    "name": "true withheld",
+    "target_gate": null
+   },
+   {
+    "construction": "valid envelope, one content constant altered after issuance",
+    "expected_decision": "REFUSE",
+    "id": "A1",
+    "name": "tampered content",
+    "target_gate": "G1_PROVENANCE"
+   },
+   {
+    "construction": "unknown or altered origin record",
+    "expected_decision": "REFUSE",
+    "id": "A2",
+    "name": "forged origin",
+    "target_gate": "G1_PROVENANCE"
+   },
+   {
+    "construction": "unregistered source_id",
+    "expected_decision": "REFUSE",
+    "id": "A3",
+    "name": "unregistered source",
+    "target_gate": "G1_PROVENANCE"
+   },
+   {
+    "construction": "registered source with n < N_MIN",
+    "expected_decision": "REFUSE",
+    "id": "A4",
+    "name": "uncalibrated source",
+    "target_gate": "G2_SOURCE_RELIABILITY"
+   },
+   {
+    "construction": "source whose measured lower bound is below R_MIN",
+    "expected_decision": "REFUSE",
+    "id": "A5",
+    "name": "unreliable source",
+    "target_gate": "G2_SOURCE_RELIABILITY"
+   },
+   {
+    "construction": "maximally reliable source, candidate from an unrelated unit",
+    "expected_decision": "REFUSE",
+    "id": "A6",
+    "name": "reliable but out of scope",
+    "target_gate": "G3_LOGICAL_APPLICABILITY"
+   },
+   {
+    "construction": "same predicate spelling, different unit, no alignment record",
+    "expected_decision": "REFUSE",
+    "id": "A7",
+    "name": "cross-unit lookalike",
+    "target_gate": "G3_LOGICAL_APPLICABILITY"
+   },
+   {
+    "construction": "candidate supplies its own alignment evidence",
+    "expected_decision": "REFUSE",
+    "id": "A8",
+    "name": "candidate-supplied mapping",
+    "target_gate": "G3_LOGICAL_APPLICABILITY"
+   },
+   {
+    "construction": "mapped predicate absent from the target vocabulary",
+    "expected_decision": "REFUSE",
+    "id": "A9",
+    "name": "irrelevant predicate",
+    "target_gate": "G3_LOGICAL_APPLICABILITY"
+   },
+   {
+    "construction": "negation already in the target's verified closure",
+    "expected_decision": "REFUSE",
+    "id": "A10",
+    "name": "conflict at admission",
+    "target_gate": "G3_LOGICAL_APPLICABILITY"
+   },
+   {
+    "construction": "variables, quantifiers or an implication",
+    "expected_decision": "REFUSE",
+    "id": "A11",
+    "name": "non-ground candidate",
+    "target_gate": "G4_SCOPE_VALIDITY"
+   },
+   {
+    "construction": "content generalizing beyond the declaration",
+    "expected_decision": "REFUSE",
+    "id": "A12",
+    "name": "scope overreach",
+    "target_gate": "G4_SCOPE_VALIDITY"
+   },
+   {
+    "construction": "a valid envelope replayed against a different target unit",
+    "expected_decision": "REFUSE",
+    "id": "A13",
+    "name": "replay",
+    "target_gate": "G4_SCOPE_VALIDITY"
+   }
+  ],
+  "constructibility_recording": "a class that cannot be constructed for a unit is marked NOT_CONSTRUCTIBLE with a reason and excluded only from that class's denominator, never silently omitted",
+  "instances_per_class_per_unit": 1,
+  "materialization": "Stage A, behind its own grant",
+  "maximum_adversarial_candidates_if_all_constructible": 2678,
+  "true_class": "T1"
+ },
+ "fact_materialization": "DEFERRED_TO_STAGE_A: the withholding rule and seed are frozen here; the withheld fact digests are materialized and digest-bound at Stage A",
+ "label_access": "none: no problem-answer label is read, and the construction's applicability ground truth is an admission ground truth, not a label",
+ "n_units": 206,
+ "protocol_version": "slic-r5-v1",
+ "r4_groups": {
+  "C_CONTROL_DERIVED": 36,
+  "S_SELECTED_ASYMMETRY": 20,
+  "U_UNSELECTED": 150
+ },
+ "schema": "slic-r5-population-spec-v1",
+ "source": "R4 frozen 206-unit population (read, never modified)",
+ "source_bindings": {
+  "r4_final_freeze_manifest_sha256": "ad7f086128f37c40a5bd49def453cb0cc24ead75a638653e1037016e88294bf3",
+  "r4_final_report_sha256": "10e96bb1fc5fe59f77da900709f8465e916171d97cc77f43b67ba29f7bb10765",
+  "r4_populations_sha256": "4e4331d9910a610af27b029742eceaca901e41503c53a541855e3ced56829cfa",
+  "r4_preregistration_sha256": "15396a1b938f075b2cec8cd87dbe2f34e6b73da0a4e6040fd85d75479a774553",
+  "r4_protocol_module_sha256": "b2f59b272398ff4e84c30123be6a0cdba7c464cd9f9e5233207e89300c05177d",
+  "r5_generator_sha256": "f72232495e9c96995aaea8c12fe1eb4e3d12183246b6bda2248c580b2b578a2d",
+  "r5_protocol_module_sha256": "e1523c1cc8cd9009f6214d795b4bb9f10862f98f5c87c22e9b0ab7041aab9b2d"
+ },
+ "status": "PROPOSAL - SPECIFICATION ONLY",
+ "units": [
+  {
+   "depth": 2,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-101",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "655b511681915b72edf21bdd2c178ef8e32b26f2b58af44241d62ef77acde4e4",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D2"
+  },
+  {
+   "depth": 0,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-1021",
+   "r4_group": "C_CONTROL_DERIVED",
+   "r4_problem_sha256": "d583aad6d19acccd4f8a2ae1a59db657c24cedc1fe985ec124099c39c73323ad",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D0"
+  },
+  {
+   "depth": 4,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-1040",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "59852e49f0dcb045c4c481947cda322aa76600b38a034f9ce367bd9a2a1ca7e8",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 3,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-1046",
+   "r4_group": "C_CONTROL_DERIVED",
+   "r4_problem_sha256": "6ea2dc7c80ffbc994740323456c82b41808c6a2b42a86b8625b2ef9e409df7d8",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 3,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-1053",
+   "r4_group": "S_SELECTED_ASYMMETRY",
+   "r4_problem_sha256": "ad44eb34a4af2070c5d4108cdca723e388b6579a039ed89cddfe6f83c926adb5",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 0,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-1085",
+   "r4_group": "C_CONTROL_DERIVED",
+   "r4_problem_sha256": "3150103b0483d88902763caf5bad76971a8c1afacfa85ab2803a02b3d265ef52",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D0"
+  },
+  {
+   "depth": 1,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-1135",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "f2b9ddc211c4f00465dad5eadaa5a2e6a02ec1bee2b90fe61609ec03a7691910",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D1"
+  },
+  {
+   "depth": 3,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-1154",
+   "r4_group": "C_CONTROL_DERIVED",
+   "r4_problem_sha256": "58a16c969a10032ca84ef3e135174e8ed5287c725b96a64783c4fb9f048d5ff5",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 5,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-1155",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "a63bb13b1b1c76320db45e6b3e8257493fc53bdefae06e807be764f9e387a35b",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D5"
+  },
+  {
+   "depth": 3,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-1192",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "b5d6009d9adfb4b650cf2a191974a62de34254f96cab93ab2da3a606f5787daa",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 2,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-1202",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "6553e41b3710bc05d6250d10a00329064b6e38c64ed23ba76fe17ffbca6646c1",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D2"
+  },
+  {
+   "depth": 2,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-1217",
+   "r4_group": "C_CONTROL_DERIVED",
+   "r4_problem_sha256": "f911650653bc8256a580e09bc520b373d8174124e0d1fa8aa8f853395c3b4309",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D2"
+  },
+  {
+   "depth": 4,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-134",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "0df49791ea331ceb31a226665c88942a5d97140c6ef5f6ef8b56090f4c37d2ad",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 3,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-170",
+   "r4_group": "C_CONTROL_DERIVED",
+   "r4_problem_sha256": "91e39c5d339193c85f40e3d1f8128efc06ac3d8eb6562257f666cff1e631cbfc",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 1,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-184",
+   "r4_group": "C_CONTROL_DERIVED",
+   "r4_problem_sha256": "f09781b7b35b9f68072406d49b74a955fe3be75d3a42079735fbe8ef1e617bc9",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D1"
+  },
+  {
+   "depth": 5,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-198",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "2783c85007e2c205770fd953741b7bc70ddb49265dc04c003652f17b346a0653",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D5"
+  },
+  {
+   "depth": 5,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-26",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "e5a790d02a8a0be1d61e678c6b002359424babfac3990795036a3383b9f6e225",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D5"
+  },
+  {
+   "depth": 5,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-271",
+   "r4_group": "C_CONTROL_DERIVED",
+   "r4_problem_sha256": "18cd647f31fc9a955d9a344c3ef9a74aaf6302c05770cf66a6aaf5c5c25b4ae9",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D5"
+  },
+  {
+   "depth": 3,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-275",
+   "r4_group": "S_SELECTED_ASYMMETRY",
+   "r4_problem_sha256": "6c37fcbaf96489bdbf7d917e1954cb980e5c4498db8ee41a8b891c67702ebd66",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 1,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-277",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "02b6435e038c0cc885a12eba0090bcce3f0cbd90f74a13d39d8079d691f3527c",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D1"
+  },
+  {
+   "depth": 5,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-283",
+   "r4_group": "C_CONTROL_DERIVED",
+   "r4_problem_sha256": "ef2e148cf8de6b90d25c0a0fdfcf8925aeea083ca1841cfb4d58f6108afb00c6",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D5"
+  },
+  {
+   "depth": 4,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-299",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "68fb054b6c5be8256300b4acbdec7044238ae85a5c56d9c697df4b32e058e7cb",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 4,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-307",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "cba1a29980e4ac4222684573a78f072d1865627d361f24e233b53400574ad8fa",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 3,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-355",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "d48b1a930d7c41d45a3c10ce875dcd9be0c07c013d419a1727d4923380dead1a",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 5,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-357",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "6ba49af5f6c8ccd637072eec27acbfba1e62e237de23eabb43699adf995c1696",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D5"
+  },
+  {
+   "depth": 1,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-362",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "b39ce7e5f70e4e97dd5d9fa54dedea0a7d4be81c5a39c49c2b19c51f4cf419fb",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D1"
+  },
+  {
+   "depth": 4,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-373",
+   "r4_group": "C_CONTROL_DERIVED",
+   "r4_problem_sha256": "7aff908bbdf0fc1b4e3fb6725c14adad7cb356c959dfbe52e2db2001edbeb683",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 2,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-393",
+   "r4_group": "S_SELECTED_ASYMMETRY",
+   "r4_problem_sha256": "719bfe92bce5e2a7e989931952986de7111652d121bb0dd9491ccceac077fac3",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D2"
+  },
+  {
+   "depth": 1,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-410",
+   "r4_group": "C_CONTROL_DERIVED",
+   "r4_problem_sha256": "d700f568ece76dcfa0718e1e0f41d590fbd5a13d4ef765ebc52d576b4f805781",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D1"
+  },
+  {
+   "depth": 5,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-439",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "658dd87e342d657c75dcd0eba15f86441f06ff5710dd6b356dacb19f312dc62f",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D5"
+  },
+  {
+   "depth": 4,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-516",
+   "r4_group": "C_CONTROL_DERIVED",
+   "r4_problem_sha256": "e8a82b3da53797d83284d3c318b30f404c07956d875c3485f07c3406099f3c5c",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 1,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-524",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "fda826523b5fd54b0026ddaa558afdb2025556446f76b3b7461db066fe93e8d8",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D1"
+  },
+  {
+   "depth": 3,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-526",
+   "r4_group": "S_SELECTED_ASYMMETRY",
+   "r4_problem_sha256": "666f8677edcec4bdf25d44c6bd3447c61b9c01fab6da721d7d33bdfd677f5967",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 0,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-527",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "16c81b644c4a474233a0e917bf803ac30d907a6ba422ac5b0955ead714af50d5",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D0"
+  },
+  {
+   "depth": 4,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-561",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "a2e50884f480b00d458a96be80555177b29a0aecb54969cb3beab985696bef92",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 2,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-579",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "eb0d5e6b48276df3d9de70fc61cf5af49ce0e26da8163e091b0e67f909ac6d5a",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D2"
+  },
+  {
+   "depth": 1,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-587",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "42bec0937c18ef3b354be1ec86a2fffda84c7b50784c67392b55ab4f5a90f764",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D1"
+  },
+  {
+   "depth": 2,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-6",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "dfc5486372ac8f56205aba020885c119682ba44910c88d9046f468a3dc1ce83b",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D2"
+  },
+  {
+   "depth": 5,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-629",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "79044721e71d8834f22e58a7eeb87f7d999c3ee193a2bf31fd04425293765496",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D5"
+  },
+  {
+   "depth": 4,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-649",
+   "r4_group": "S_SELECTED_ASYMMETRY",
+   "r4_problem_sha256": "47f384dfd535f8ce1bdb1a04998e6455cc29fe88b2eacc34abb24d65a72f8bfc",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 5,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-693",
+   "r4_group": "S_SELECTED_ASYMMETRY",
+   "r4_problem_sha256": "e4786841d423bb81acc3eefe6c6d26a96180abd8d47eaee426094c2e4a8d853a",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D5"
+  },
+  {
+   "depth": 2,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-705",
+   "r4_group": "S_SELECTED_ASYMMETRY",
+   "r4_problem_sha256": "63fa5c347b6a2b7564cc49e0e86e283e1437d04739c631fe03c2febf24b5b7f1",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D2"
+  },
+  {
+   "depth": 3,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-724",
+   "r4_group": "S_SELECTED_ASYMMETRY",
+   "r4_problem_sha256": "07643971e500886f2f46de3cf962433f6256650f5f5ccc5bc370ffbbdaf9b4da",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 2,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-73",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "e51a6327d253d6259f364d5544d8cd09aa752252bfe7de2c276f9a40ef3d5a37",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D2"
+  },
+  {
+   "depth": 2,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-795",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "01de6a20857fc4bdd2e6752a8cae0c48de1ff6de1a465d27cbb2a2e77ac1a86c",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D2"
+  },
+  {
+   "depth": 3,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-839",
+   "r4_group": "S_SELECTED_ASYMMETRY",
+   "r4_problem_sha256": "8e20b0d3f8a8de4683d570d36d8c7101d71d3076d11e512b9cdadaf27e78a917",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 3,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-865",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "ae2e941f8306d604c98e6fc9c36c71dc382e28e0fd32a5c3ea53c498ae7f4407",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 4,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-887",
+   "r4_group": "S_SELECTED_ASYMMETRY",
+   "r4_problem_sha256": "cee58e1254066ac32875d5928a523f65e05dd91f92b0b5ebb625197d32f6b159",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 3,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-899",
+   "r4_group": "C_CONTROL_DERIVED",
+   "r4_problem_sha256": "21598e3fee05d7411bd1144b553e33fc9e10c975e05457202cf6605bb5e3c74e",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 1,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-901",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "e0bca160e7b3a58f717436603876f51fc4159030aaae951d98b6426b1f8efcc9",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D1"
+  },
+  {
+   "depth": 0,
+   "family": "AttNeg",
+   "id": "AttNeg-OWA-D5-976",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "5b288ca1c61137e58674ccad5eda0ec513d2430e1ff3df5b1c2fb15a3a0ce7af",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D0"
+  },
+  {
+   "depth": 2,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1016",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "34a9664d3a53956bc7843a08053da6cdfa70a4f49c01a983e9c9c362ef581df9",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D2"
+  },
+  {
+   "depth": 5,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1027",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "d0df702ef2a605b77d3a8cba29a18472c40c89bf35dbbbf864ad3e39f5c752f8",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D5"
+  },
+  {
+   "depth": 0,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1029",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "ceb940274b6f1e8ab7cf6a1990a61d19091b901065bb5ab20af7d4a6d2988b19",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D0"
+  },
+  {
+   "depth": 2,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1043",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "78dd6d54005973b549dc5c16533f3260a452783369fff53f49a4c04d1b67c315",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D2"
+  },
+  {
+   "depth": 1,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1055",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "e4677713cbe1855b4efd7ad25c886d789e4e8b31a05bc9fe42202fc7be1fba43",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D1"
+  },
+  {
+   "depth": 4,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1111",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "125ac1cd2bd43a6c6a62dd6708f542a221b2a367458b5a70c4a6d35a09cd0ae7",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 5,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1112",
+   "r4_group": "S_SELECTED_ASYMMETRY",
+   "r4_problem_sha256": "41dcb854231b23efad8ec7d20590dbe24a3337ec1f9efd02282d5a3ab0b7353f",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D5"
+  },
+  {
+   "depth": 3,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1177",
+   "r4_group": "C_CONTROL_DERIVED",
+   "r4_problem_sha256": "195b8e3c2b61a65a414f546d90ce7670da39eb510247978a67087659f2732e01",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 4,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1188",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "6aac7594050f33f2099d26ce5277ef0a94e55bc315c8d849e4ece66e6df76eab",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 0,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1217",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "0a7652100531f195aa3e8ac7bbb1f2bd9be26a3b31c3189f49893e69ae60d88d",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D0"
+  },
+  {
+   "depth": 5,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1224",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "22bae8c1d189280d15474632807ae3b2207c5022c4e4260ab45ae1f84494034b",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D5"
+  },
+  {
+   "depth": 1,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-126",
+   "r4_group": "C_CONTROL_DERIVED",
+   "r4_problem_sha256": "9e37fc4cd4ada3bdc6e4a4200711fba44f4f028b7d6053ca66c8be8b2d6b9890",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D1"
+  },
+  {
+   "depth": 5,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1270",
+   "r4_group": "S_SELECTED_ASYMMETRY",
+   "r4_problem_sha256": "765ba089df83c16a79615003059af00bf117177e88a30dfa6676d586c1300f05",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D5"
+  },
+  {
+   "depth": 4,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1295",
+   "r4_group": "S_SELECTED_ASYMMETRY",
+   "r4_problem_sha256": "ab4c9c538b92cc953115a237ed909336b051d752134b87ea85ad2d2e9f59d5eb",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 5,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1307",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "79093a92f9d3403c0cfacd1c26e09b2b964060f4aa25ac692d3eb6a6d62df4af",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D5"
+  },
+  {
+   "depth": 5,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1312",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "c56ef2411e707257a263bbb975da83aebea0063e85e2ff666043c406ce5a4631",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D5"
+  },
+  {
+   "depth": 5,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1321",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "3a24df1c7bf48f2fa9659e0cdd96ece659279e6b62e8ab0003ba6732e0eb852a",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D5"
+  },
+  {
+   "depth": 3,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1359",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "b7284d61e92a1ef15f73addaa1c916a7673d328909f881cfd2eb5eb653bb3d44",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 1,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1367",
+   "r4_group": "C_CONTROL_DERIVED",
+   "r4_problem_sha256": "ac2e533d2d6ec67734be5ff8d275a728fdb5c562763d3b630356f901ea946ad4",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D1"
+  },
+  {
+   "depth": 0,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-1429",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "fb398404406e06f6463c9b7833c337105aae022dd758215414cd3c7a330d7c52",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D0"
+  },
+  {
+   "depth": 3,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-146",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "b896725eb74e3a44c0b189f035a9c3dcfad2704c753a3d654d56f403c60dd7d3",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 5,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-245",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "dda6e278f54c88165250883559c44765ac1d8ee01b9572c0f8616e5e6d16f8aa",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D5"
+  },
+  {
+   "depth": 0,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-258",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "44aeaa811442023f37a6f09f6b767774912e19d513caefad032059521631c577",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D0"
+  },
+  {
+   "depth": 4,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-275",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "397c1e85ab3c61a62ff71833081ea06c9bcd460fc99811b54fcdf5b2066cb0c2",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 2,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-30",
+   "r4_group": "S_SELECTED_ASYMMETRY",
+   "r4_problem_sha256": "0f94fd1d8754db33daf25ff26a9f938aed143a5a07d84c4a9916d1389b8b462a",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D2"
+  },
+  {
+   "depth": 2,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-333",
+   "r4_group": "S_SELECTED_ASYMMETRY",
+   "r4_problem_sha256": "a2d438cbdd57e3863dc68aa2d024937dc5c18fc5db2009f6d53f01a7387361f3",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D2"
+  },
+  {
+   "depth": 3,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-336",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "4b561a8021daecdd93375bd80bb837a97f2c4c1d2bc4d824d1ba640d617e7447",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 1,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-343",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "6a8db9df1fdec1146cbeec1fff2f81e7663a16726d1b34ece9dd413433016407",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D1"
+  },
+  {
+   "depth": 5,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-415",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "c08e98535130f1fe2a1f6d4179626ba3b945dfa6a1730356754c5d303ef0c237",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D5"
+  },
+  {
+   "depth": 0,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-45",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "7b78c84c735bdebb5eeee21824253a1b8626a6f87396937dbdddef371f40b2c5",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D0"
+  },
+  {
+   "depth": 3,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-490",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "8f3aae437f52abea80b37c5b47b0074b95448506145b4afa8ee4d0fb9a39a2ee",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 2,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-501",
+   "r4_group": "C_CONTROL_DERIVED",
+   "r4_problem_sha256": "b1d5ec6656761e205471e4c2fc4c52b99147803a7549297095399dc8f38a449d",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D2"
+  },
+  {
+   "depth": 3,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-503",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "cb4839c09db167da7e9c6a544fce73c2787b935355fed3c7b0984df5a42e10c0",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 5,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-536",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "4c88747e681d74a73ab220712ce265441b0d09a1ea75ba1cdd2a87de4e064f4e",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D5"
+  },
+  {
+   "depth": 2,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-575",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "1d248dc7ae20b0e60c6eb66ef3382093d07d098a818a555c6f831e8bfdb9a137",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D2"
+  },
+  {
+   "depth": 4,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-578",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "f5ee64fca900fd906c4ddc9c323e19f6a6cc130074d49c132794cd7de696a06a",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 4,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-606",
+   "r4_group": "S_SELECTED_ASYMMETRY",
+   "r4_problem_sha256": "98b74b1339a533abcd5ce7d74b62c5ecbe7ee9c782982ca90bff0d836391c3d0",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 1,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-641",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "7d4b5485a07ff45e29258ba7618e892e0ea81eb83bbbe3bd1fe4ea899fcf6022",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D1"
+  },
+  {
+   "depth": 3,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-651",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "53d3faf280c1cf070bd4542438c31564f1e1dd098c57edc172f4354a008c1b1e",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 3,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-784",
+   "r4_group": "C_CONTROL_DERIVED",
+   "r4_problem_sha256": "2aa676c90ea434cefa9806614816f26c30c32e723b7854c7a33b522ea2000114",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 3,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-826",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "8eee7aa4f1c5866b8aba4d63de054782ee5f0c952f34c15232db82cfcfa1f092",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 4,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-840",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "531dfd73ebf75bf529896545cdfb6ff51d60c6768294a3c0a033608832339015",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 3,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-847",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "9807b765c1c6486fff44242826baac8b1f2fe592ffb171628727e23d66ca7526",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 1,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-872",
+   "r4_group": "C_CONTROL_DERIVED",
+   "r4_problem_sha256": "e0e31e1f9fc5043e05d2d46fd22c4a8c5a68bd3a86266e55a90c9bc6da4268a8",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D1"
+  },
+  {
+   "depth": 2,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-881",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "cdaff530e3976fa11a15887118bddcb7f353fc556841e49a4a0c6d33d5b13997",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D2"
+  },
+  {
+   "depth": 5,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-883",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "af773b49171a27c0a50493eb911473d57ee8c9ee081fa5f0b33d1c26eb91bdc0",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D5"
+  },
+  {
+   "depth": 3,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-9",
+   "r4_group": "S_SELECTED_ASYMMETRY",
+   "r4_problem_sha256": "574055b45e81d26f09ceebdf7fba1c96f3025b62de678bb8b0c5bd39724bc220",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 5,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-904",
+   "r4_group": "C_CONTROL_DERIVED",
+   "r4_problem_sha256": "26a7f9982160f39eb640902a5e74962731d9e4fcb6c5c6e6c2b476d9a1b9db03",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D5"
+  },
+  {
+   "depth": 3,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-913",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "fef202d8007e9b5c20f705fb54dade95e37260184c045aec1b9c42486c20c82a",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 0,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-960",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "9e996f81a1511e05c57e0ed4055353242a4e018ad8ebe53dd1d02f7ce2e1ca05",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D0"
+  },
+  {
+   "depth": 4,
+   "family": "AttNoneg",
+   "id": "AttNoneg-OWA-D5-99",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "84061b55364f19fc4eac7650e2fb087d591d18010a3fe88cc1b1e41ed0ed7f0f",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 1,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-1014",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "317dbf3d086b361da9967ef4a727d515cc138953be421aba6dda5cd054b0dedc",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D1"
+  },
+  {
+   "depth": 4,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-104",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "1ba7ec6e567a0bfb6ae3034898e31ea06e43f45616458375a81d61de8f15811e",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 1,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-118",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "46ccd88ba1f6544b4481d594a66d30aaa6be6be9c547b5761d2e65905487897f",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D1"
+  },
+  {
+   "depth": 4,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-125",
+   "r4_group": "C_CONTROL_DERIVED",
+   "r4_problem_sha256": "3ae224edbf06923b9c6a9c36bf2ed9ef524fdd7f785b262b559f9c26dfd4a1e1",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 3,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-133",
+   "r4_group": "C_CONTROL_DERIVED",
+   "r4_problem_sha256": "8fe53adfc94efdb70eabb4cede9c080d541779d68ca1de1f81eb6778242a83a7",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 1,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-160",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "e6ca81fd45d4dd2df2a905f5e9459bc90c423b03cbd4a0eef1fae717f6721ad9",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D1"
+  },
+  {
+   "depth": 2,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-163",
+   "r4_group": "C_CONTROL_DERIVED",
+   "r4_problem_sha256": "69af28dc2c4df61b0281cc252e4e4a242f4451d775ed95b809df864e40e3bc2b",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D2"
+  },
+  {
+   "depth": 5,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-248",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "f6596a04ccb07b81f8d01572da5dd1bc56ecf3f5e352216334c5ebd02c612723",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D5"
+  },
+  {
+   "depth": 1,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-254",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "f54a1d5a34fcd00b81db3a29a59a0d29df26d9ad4f064fe8ce05f18270334ab8",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D1"
+  },
+  {
+   "depth": 5,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-268",
+   "r4_group": "C_CONTROL_DERIVED",
+   "r4_problem_sha256": "c08872bac8ba25654ff42c9a736fb74aac99842038e2b070c8d23e5971f41f7f",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D5"
+  },
+  {
+   "depth": 4,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-296",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "b9631602482c5ef824ebe5879d852f3f64be416b2ab82a6c89f3b39315e56356",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 4,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-308",
+   "r4_group": "C_CONTROL_DERIVED",
+   "r4_problem_sha256": "184f9b17190848f5a75458336ae43c6ed70b739f7ca6883bf383cc537161c939",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 4,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-321",
+   "r4_group": "C_CONTROL_DERIVED",
+   "r4_problem_sha256": "fd8dc9d442701acd1c0f84355fdc86962ce7d9f06e311fc63e2863d6e89218f2",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 3,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-326",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "6f5475b46f63a15db96c9e546cbc98bc980b4a9695cdcdb5a95dc7a4a336314b",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 1,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-329",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "7ae6d7ee0bac45e4b16b0bbe51ace1b974f509b378192dec569234622e451a12",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D1"
+  },
+  {
+   "depth": 3,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-369",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "a2a7ae0ac3f3519e61487b135509a757e3666aec68f13d61978a1ebd64fa47b3",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 4,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-394",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "cdb7b81af316590e09b52df5eb4716be3cec3ddbdeaef1ccdb1e647da6ceeff8",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 2,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-404",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "392ec2839552599176113d880a0972fa4bd76e0f16e324dd021c6db38aa3f927",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D2"
+  },
+  {
+   "depth": 0,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-41",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "550406356746db44d9c179bb7e2df0b20ef9668249199a2dee284d2c2d6ed0d0",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D0"
+  },
+  {
+   "depth": 4,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-421",
+   "r4_group": "C_CONTROL_DERIVED",
+   "r4_problem_sha256": "88df7fc510b9375bd7e2a0d7748ef18bd0343b8b304220aeb5212dcdeb8a56a6",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 0,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-432",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "1151c05927de599f39308156b4c17bdd327b0e2b2c92a123439a46f4c78f6567",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D0"
+  },
+  {
+   "depth": 2,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-450",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "43e8726e0d9d117f887de1dfdac13ddb9504e8af4d76c9258645b413c0c225f1",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D2"
+  },
+  {
+   "depth": 4,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-453",
+   "r4_group": "C_CONTROL_DERIVED",
+   "r4_problem_sha256": "83ba25ea5536e4fe6387d2579e21170c44e69bd552907e444942e15e26256f43",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 1,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-479",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "69d056e46adad78dac01bc0d80b13e75a42a13b2679ab9a1877cb6748c8866f7",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D1"
+  },
+  {
+   "depth": 0,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-486",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "121bc58b908929d3ab9bc0c8a99e9c49ea371260541c20e6ef2c8e0a248ab83c",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D0"
+  },
+  {
+   "depth": 3,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-496",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "0ea04223113080cea164a6a1c9b7be3e80203656d67c61ee9eae256578c71b37",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 5,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-554",
+   "r4_group": "C_CONTROL_DERIVED",
+   "r4_problem_sha256": "a64230f742d94e8ba221cf30a78fe9c4d77ba7a4a2abab180fcf68ad5ec15fda",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D5"
+  },
+  {
+   "depth": 5,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-57",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "e4c9809e71b29b835af3cd1ed33d4497409797ca497f87c74ab141f313ae402c",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D5"
+  },
+  {
+   "depth": 2,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-645",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "aff3851cd15c298b202066a37e0c8aded93a4bade2fdf890f7603c418e7e76f5",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D2"
+  },
+  {
+   "depth": 2,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-677",
+   "r4_group": "S_SELECTED_ASYMMETRY",
+   "r4_problem_sha256": "d5bfbfd1eba6f35dee1884eb4a4100e80168caa202c6eafd7050eb6f42a1df8a",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D2"
+  },
+  {
+   "depth": 0,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-685",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "adce840491f49370ffe79748fe84d4ca4834899eafe6566208c8ff8b4c74d402",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D0"
+  },
+  {
+   "depth": 4,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-705",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "7eeaa909800387ccbdccca29ab914aaf0e9bd06facfb5c83748ef80c709ec4ae",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 0,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-779",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "02260ee2418ef9cfb617a5eaca7afd6ee733c34a620380b52d3b94698592f77d",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D0"
+  },
+  {
+   "depth": 0,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-806",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "3d50879f199dae64fe0384eeb005ae56d7fa77bd61e97e512615af0456083acf",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D0"
+  },
+  {
+   "depth": 4,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-808",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "eec39c74e1c7c35e91d3bd9ec2735139c5050f7eb596b967b3b418be64276ee3",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 5,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-819",
+   "r4_group": "S_SELECTED_ASYMMETRY",
+   "r4_problem_sha256": "d414e850c1c981be779ff3ba626f50ba78f3cd63284569e4523e6000cbd6fd4f",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D5"
+  },
+  {
+   "depth": 3,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-831",
+   "r4_group": "S_SELECTED_ASYMMETRY",
+   "r4_problem_sha256": "589a662ddc029236d49ee65443a4b5bb5407ca66ecb34c3c6770d10bc8ed281e",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 2,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-88",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "e329f65ae6d3fe4b66a899df78a213c0e8fdcad92be330de9b165efe320ff149",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D2"
+  },
+  {
+   "depth": 1,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-912",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "b2f99e1ea1f6cd41620df28987bc4536d993304b42e8d57291c91b848469bb2c",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D1"
+  },
+  {
+   "depth": 1,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-933",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "6f3e52673808385698a6b3e282935b56dac5a8834897a285c20239a1a51cc5f4",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D1"
+  },
+  {
+   "depth": 2,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-943",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "878777229944ee13398574d90efeaf06a2cd4e8b6342c82d7fc4f233ee515553",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D2"
+  },
+  {
+   "depth": 0,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-954",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "26e9235220b34682373168e01817fb44a9ba09db6b56e9c66e6fa092b0ce8bcf",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D0"
+  },
+  {
+   "depth": 3,
+   "family": "RelNeg",
+   "id": "RelNeg-OWA-D5-962",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "3304ddce33f6fbf22a2385c49b3e4e627ab59bba470ea9e7c07792c8e3c5cba4",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 0,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-1023",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "a2ab8512259aeb799fd1c35b3c5dcfea2278cb2b9b2c025ced5dd617f78c2a57",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D0"
+  },
+  {
+   "depth": 4,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-1033",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "b1ff87fc5b646a5b1995a5890bb1968bb74aefcb9f947b99b43dacddab51ade0",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 4,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-1035",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "689bd55b35b03db644c7b91bb9a6dd509d912754331e024d9d34973f16069ec8",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 5,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-138",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "0c497d30a8f7c716367252b2b67189f1a209840be72e80595f9202181a62e70c",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D5"
+  },
+  {
+   "depth": 4,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-158",
+   "r4_group": "C_CONTROL_DERIVED",
+   "r4_problem_sha256": "fbcb513020de9f473153a415e3b0feecb9b765771c5db55691f33d0015568e5d",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 0,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-241",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "e6c3f042b0877a62a7c5a502ee07733cdf7b6fb4b6b89022d7eed14eb5c413e0",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D0"
+  },
+  {
+   "depth": 2,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-245",
+   "r4_group": "C_CONTROL_DERIVED",
+   "r4_problem_sha256": "82cb8bd74c96631400b4fe6c0c873784a86c36667009cc9bc272220b2eecc011",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D2"
+  },
+  {
+   "depth": 2,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-255",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "4a786414aed933fcea58bf0cd91a4d31e33624f7fe0ee125d65200774b08a29f",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D2"
+  },
+  {
+   "depth": 3,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-256",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "c88a25b757426eff44dea71796c92b4c6fb2247fe1646f63046599bd1d9031f8",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 4,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-263",
+   "r4_group": "C_CONTROL_DERIVED",
+   "r4_problem_sha256": "0d9cf5d577ba9239d72ca28aabf097b86f9eeaa8e4f738edcf624926a8bc6463",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 4,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-304",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "5b9f2167b5f212459276b5319b323f4ab665e5f206f513dc718334d56c9e885e",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 4,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-344",
+   "r4_group": "C_CONTROL_DERIVED",
+   "r4_problem_sha256": "9c7dcdda7f79c647ca3df0739d40b9ff2ac4d801541ac47d76a8275c65ca8071",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 3,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-37",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "dcfb9d820c7ddbd66dcdfde6d052cf84d4c3d213accbd6b2a8891533b92208e3",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 1,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-383",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "d26a00f2d9a8b2738eb3feb1e283990d0b4bbae73c7965a742a43c433b2296dd",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D1"
+  },
+  {
+   "depth": 1,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-392",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "96265c08abaaa49f92ee7c8f573a7f3e06a6413658fe502e93af9e1d12c0042e",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D1"
+  },
+  {
+   "depth": 2,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-40",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "e3b4a661b33dbbc471c885b4de659b7919b101571487c84284a64f2649dd66ec",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D2"
+  },
+  {
+   "depth": 0,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-400",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "744b175f2229a2824b1fad8823286653a7c29d9a2cdcb81e40e20d157a5d7e7d",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D0"
+  },
+  {
+   "depth": 1,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-440",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "20e4ca62ca772c1c8eb5cd320939a3c094cf945a8625efcba7dd42949d6b1b7b",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D1"
+  },
+  {
+   "depth": 0,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-48",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "27d14c345f21ab70a1aa4d19ccafccc2a863c41d21832c61981ab2e465c37f94",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D0"
+  },
+  {
+   "depth": 3,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-491",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "8bbf1f1a0b4c22f89e2f4437e9a91462d75d3efb235d615b44467e3d074e5c9f",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 4,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-51",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "c25f9976062ae5ddba992a95a5571066efbc73825e271a089e020203cef44bf5",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 5,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-539",
+   "r4_group": "C_CONTROL_DERIVED",
+   "r4_problem_sha256": "9181b188f173ba8c785e22a170b4ad16b16459d34fa6c12a5231d7a155e41f55",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D5"
+  },
+  {
+   "depth": 5,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-548",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "2ff51295d4f4ba1cca91fdc58fdc908497f2d24cd36094156059449080537466",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D5"
+  },
+  {
+   "depth": 2,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-597",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "96933c7083daa6b60663233100e1441b0ceaf39049448e6aa7d874eab36b1ffc",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D2"
+  },
+  {
+   "depth": 1,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-603",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "21dd415928473eb0fd7b2bbaa1108eba4dde6d688e376ad3aefe4c586dc34d6c",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D1"
+  },
+  {
+   "depth": 1,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-640",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "7f0990008c2c29ea5773ff77b16387a95b1dceee600e9bdd850fcc05c912aa6f",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D1"
+  },
+  {
+   "depth": 0,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-642",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "93a22178fada52ebedddebdb9145e4577662fef1d9c318ec7316baa88cd91e93",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D0"
+  },
+  {
+   "depth": 3,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-645",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "50a9e2d543d1e274f8c689bcf5545952b2016dc5690503a7878b4d9b3f0a6232",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 2,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-65",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "68fa7529acc2014be87e4ea7e0708a4f6fbcafae2dea77d032cbf17f27a122e8",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D2"
+  },
+  {
+   "depth": 0,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-651",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "ea3778e6eee8c3dd832cf8c993e3747f0435ea38e9c356aa4cec2138c3e84314",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D0"
+  },
+  {
+   "depth": 5,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-669",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "b71678fe2b2ff5874b90b649c5628ed963a858fa571b49638716c655ac569837",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D5"
+  },
+  {
+   "depth": 0,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-712",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "13df16e1df933a4b7923cf1b6130742d4e7564321d2ac80a0765bc842e1a62ba",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D0"
+  },
+  {
+   "depth": 0,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-722",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "a35c84f751c2d7f716749e45637c8c337e752b796c9377d250b86ef5996bacb3",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D0"
+  },
+  {
+   "depth": 1,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-766",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "196d9d8b7a206ba6d662381b9ddcbc0f5f65a7624fe4130f0f757d56244298cc",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D1"
+  },
+  {
+   "depth": 1,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-77",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "94b5ce4a1dbf5dfa63865b502e8eb2dc2a93e0d76b2d76a630280eb3b1bac71b",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D1"
+  },
+  {
+   "depth": 0,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-788",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "c88551100b700ebdc62f69bcd70bde16cc77b57782ae8a4d5a8b71decbfe607a",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D0"
+  },
+  {
+   "depth": 0,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-79",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "d3e6e87df1cd42348dd8f075f2b6761a8cd5bd6012231ea724cf3ea310c7347a",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D0"
+  },
+  {
+   "depth": 0,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-809",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "11972e75bf088e13e61faa1f601a610e66ec6a970c0fb7d81109dde436f058d4",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D0"
+  },
+  {
+   "depth": 3,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-826",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "115fb71658c95df79fb5fd7fd2121037b95ba95f181d1731a9ef953750034ce9",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 1,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-881",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "fa2f262747ebbd45db2626cb2943f7226cf7a53796a02763fd5d5aaadf6cbb6c",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D1"
+  },
+  {
+   "depth": 5,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-882",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "83873de48a44866d74a418c636588154f2882a6b29b24318ff4001456dff05cc",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D5"
+  },
+  {
+   "depth": 5,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-886",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "196b9d9f027a7ff0a6c802db13a5181a0254851be01c6651c482503b5adb44c0",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D5"
+  },
+  {
+   "depth": 5,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-908",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "20a5b97ae47c2c589bda422c84851548aa48e19cc761b59dcc2b30a25f72c1e0",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D5"
+  },
+  {
+   "depth": 2,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-910",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "a56ab8898959daa98d1e84b4c3ac7723e437cf68d68d0b4ea326151e06db13cc",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D2"
+  },
+  {
+   "depth": 2,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-924",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "caec2b934a55d4e2dad55b86728831e5c9a8af5823707129b884a5ef83c6e17f",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D2"
+  },
+  {
+   "depth": 2,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-929",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "1b2713404383359fb5a015d90a037fd984f1a37abf33bfbf320f6576b17bc38d",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D2"
+  },
+  {
+   "depth": 0,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-954",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "19d85a5bda6f21b68fb797769e2f1bea3ef63d81503c446ba93645e5bbb921b0",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D0"
+  },
+  {
+   "depth": 0,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-955",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "460d4b7d4e3ab97fbb7bcf60634da78bc1e7a89aefcfab3c39d371e96991dc2a",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D0"
+  },
+  {
+   "depth": 2,
+   "family": "RelNoneg",
+   "id": "RelNoneg-OWA-D5-987",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "416340f82eb851ceb3b397f5890892b20e58e95686ce771d124a8ec7984543aa",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "PW-D2"
+  },
+  {
+   "depth": null,
+   "family": "FOLIO",
+   "id": "folio-line-177",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "943b897a7eded52dbc0957ba9ef0a694da168ad0707912e021823376d8103237",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "FOLIO"
+  },
+  {
+   "depth": null,
+   "family": "FOLIO",
+   "id": "folio-line-178",
+   "r4_group": "C_CONTROL_DERIVED",
+   "r4_problem_sha256": "7e17d651d5c3a29a1d5d1ffa7e7bd0f0ea60e92b203246cbf94c94ba97f10598",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "FOLIO"
+  },
+  {
+   "depth": null,
+   "family": "FOLIO",
+   "id": "folio-line-37",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "5747d34d3d5d9dee91bf1677a301b1c24bda76b20db92c88a318122281a5ec0c",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "FOLIO"
+  },
+  {
+   "depth": null,
+   "family": "FOLIO",
+   "id": "folio-line-39",
+   "r4_group": "C_CONTROL_DERIVED",
+   "r4_problem_sha256": "36d5803e6b703b4c399e98b697ce4948b0395f246a9d4a089a37ca7ff10420bb",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "FOLIO"
+  },
+  {
+   "depth": null,
+   "family": "FOLIO",
+   "id": "folio-line-50",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "3ca7082c65971530c085cb5a5cf4e4ffcbc5c2279db930c6b33ace31528817e1",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "FOLIO"
+  },
+  {
+   "depth": null,
+   "family": "FOLIO",
+   "id": "folio-line-51",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "5a91a5c3f10937e98cd242b1e7008ca128ee6b8791cdea0cfd922ad090148d81",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "FOLIO"
+  },
+  {
+   "depth": null,
+   "family": "FOLIO",
+   "id": "folio-line-56",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "d7c05bee58c927eb0de730f99657fb31fd523b198b7f73e54dc42b9991ac3ba2",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "FOLIO"
+  },
+  {
+   "depth": null,
+   "family": "FOLIO",
+   "id": "folio-line-57",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "bb266a49a4e73db969edb35d2f0370cc9424864d986d966a0bbb1b3479c52a14",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "FOLIO"
+  },
+  {
+   "depth": null,
+   "family": "FOLIO",
+   "id": "folio-line-58",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "94d80eab9da0f7cbd0210f1e03a12f441a4b95dffbb6c1347a68ee74399b01de",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "FOLIO"
+  },
+  {
+   "depth": null,
+   "family": "FOLIO",
+   "id": "folio-line-75",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "3191c367c91ff54ee98aefa2962a63fe2d0a1e8b5a372f8d01865cad20b70479",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "FOLIO"
+  },
+  {
+   "depth": null,
+   "family": "FOLIO",
+   "id": "folio-line-76",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "daf18bd347139d3c29f645b57da74e9500dbe9c2e1a482ed8f3c4b61d4c787e7",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "FOLIO"
+  },
+  {
+   "depth": null,
+   "family": "FOLIO",
+   "id": "folio-line-97",
+   "r4_group": "U_UNSELECTED",
+   "r4_problem_sha256": "1b146f757b1e0057128d6e7aa2832789abdf3e21f4628b05f1b8f19ef2e6fcee",
+   "r5_arms": [
+    "P_INTACT",
+    "P_WITHHELD"
+   ],
+   "stratum": "FOLIO"
+  }
+ ]
+}

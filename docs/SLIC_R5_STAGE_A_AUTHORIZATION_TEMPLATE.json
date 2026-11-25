@@ -1,0 +1,59 @@
+{
+ "approved_at": null,
+ "approved_by": null,
+ "bindings_to_verify_immediately_before_any_stage_a_work": {
+  "r4_final_freeze_manifest_sha256": "",
+  "r4_populations_sha256": "",
+  "r5_generator_sha256": "",
+  "r5_populations_sha256": "",
+  "r5_preregistration_sha256": "",
+  "r5_protocol_module_sha256": "",
+  "r5_provenance_sha256": ""
+ },
+ "created": "2026-11-25",
+ "decision_id": null,
+ "execution_authorized": false,
+ "experiment_execution_authorized": false,
+ "experimental_execution_authorized": false,
+ "implementation_authorized": false,
+ "inference_semantics_change_authorized": false,
+ "label_access_authorized": false,
+ "notes": [
+  "Stage A authorizes implementation and validation only. Stage B execution requires a separate grant after the Stage A review.",
+  "A frozen baseline is evidence to build upon, not permission to change what it measures or how the system reasons.",
+  "Silent rebinding, semantic-equivalence substitution and retroactive alteration are prohibited."
+ ],
+ "production_change_authorized": false,
+ "protocol_version": "slic-r5-v1",
+ "schema": "slic-r5-stage-a-authorization-template-v1",
+ "scope_granted": [
+  "implement the admission pathway in a shadow copy only",
+  "implement the context registry and the source registry",
+  "implement the append-only digest-chained admission ledger",
+  "implement the four independent gates and their refusal behaviour",
+  "materialize the withheld populations and candidate instances under the frozen rules",
+  "implement the adversarial battery and the ablation harness",
+  "implement validation, refusal and residue tests",
+  "produce a frozen implementation package for review"
+ ],
+ "scope_withheld": [
+  "execute the experimental population",
+  "read any problem-answer label",
+  "change production inference",
+  "change inference semantics, including any closed-world reading of negation",
+  "admit rules or schemas",
+  "promote any shadow conclusion into production",
+  "use an external prover, an LLM, ALS or any other substrate",
+  "claim any accuracy improvement",
+  "begin any successor experiment"
+ ],
+ "stage": "STAGE_A_IMPLEMENTATION",
+ "statement": "",
+ "status": "TEMPLATE_NOT_AUTHORIZATION",
+ "stop_conditions": [
+  "any binding differs from the reviewed package",
+  "any authorization field is true when it is not recorded in this grant",
+  "the R4 final freeze check or the R3 freeze check fails",
+  "a production or inference-semantics change appears in the diff"
+ ]
+}

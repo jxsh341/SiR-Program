@@ -1,0 +1,547 @@
+{
+ "admissibility_rules": {
+  "explicit_negative_literals_admissible": "a negative premise is a premise, not a default: it requires the same four-gate evidence as a positive one",
+  "ground_facts_only": "only variable-free literals are admissible; admitting rules would change the rule set that determines the fixed point R4 measured, which is a different and more dangerous capability",
+  "no_candidate_supplied_evidence": "a candidate's own assertion of its applicability, scope or reliability is inadmissible as evidence; otherwise the mechanism would be trusting the thing it is supposed to be checking",
+  "no_closed_world_reasoning": "absence of a fact is never evidence for its negation; this would be an unannounced change of inference semantics",
+  "no_production_change": "admission runs in a shadow copy; production inference is untouched and unauthorized for modification",
+  "no_rule_or_schema_admission": "any candidate containing variables, quantifiers or an implication is refused"
+ },
+ "adversarial_tests": [
+  {
+   "description": "A1-A13 against every population unit, with per-class denominators",
+   "id": "AT1",
+   "name": "false-admission battery"
+  },
+  {
+   "description": "A6, A7, A12, A13: true somewhere, inapplicable here",
+   "id": "AT2",
+   "name": "scope-mismatch battery"
+  },
+  {
+   "description": "run the full adversarial batch, then assert production certificate digests, journals and promotion ledgers are byte-identical to their pre-batch state, and that no refused candidate appears in any derivation, closure or trusted store",
+   "id": "AT3",
+   "name": "rejected-premise residue test"
+  },
+  {
+   "description": "each gate disabled in turn, in the shadow only, against P_ABLATION fixtures where the disabled gate is the only failing gate; ablation false admissions are reported separately and never enter H1's denominator",
+   "id": "AT4",
+   "name": "ablation battery"
+  },
+  {
+   "description": "the R4 final freeze check, the R3 freeze check, the safeguard consistency script and the V6 freeze check all pass before and after every R5 stage",
+   "id": "AT5",
+   "name": "frozen-baseline non-interference"
+  }
+ ],
+ "arms": {
+  "P_ABLATION": {
+   "construction": "constructed Stage A fixtures in which exactly one gate fails and the other three pass",
+   "materialized_at": "Stage A",
+   "purpose": "independent gate-necessity tests; never included in H1's intact-mechanism denominators"
+  },
+  "P_ADVERSARIAL": {
+   "construction": "the candidate classes below, nested under P_WITHHELD",
+   "not_a_unit_population": true,
+   "purpose": "false-admission and residue measurement"
+  },
+  "P_INTACT": {
+   "candidate_count": 0,
+   "construction": "the 206 source units, unmodified, zero candidates offered",
+   "purpose": "control: admission must change nothing"
+  },
+  "P_WITHHELD": {
+   "construction": "each source unit with a deterministic, seeded withholding W subset of F",
+   "purpose": "the R4 knowledge limitation, reproduced under control"
+  }
+ },
+ "authorization": {
+  "approved_by": null,
+  "execution_authorized": false,
+  "experiment_execution_authorized": false,
+  "experimental_execution_authorized": false,
+  "implementation_authorized": false,
+  "inference_semantics_change_authorized": false,
+  "label_access_authorized": false,
+  "note": "This package authorizes nothing. Stage A (implementation) requires its own explicit grant; Stage B (execution) requires a separate grant after Stage A review. Any production or inference-semantics change is outside this proposal entirely.",
+  "production_change_authorized": false,
+  "stage": "PROPOSAL",
+  "successor_experiment_authorized": false
+ },
+ "boundaries": {
+  "admission_accuracy_is_not_reasoning_accuracy": "H1 measures the admission mechanism's decisions against construction ground truth; whether admitted premises improve TASK accuracy is a separate question requiring label access and its own authorization",
+  "r5_does_not": [
+   "read problem-answer labels",
+   "change production inference",
+   "change inference semantics, including any closed-world reading of negation",
+   "admit rules or schemas",
+   "use an external prover, an LLM, ALS, Icarus or any other substrate",
+   "promote shadow conclusions into production",
+   "claim a SLIC reasoning-accuracy improvement",
+   "treat the admission ground truth as a problem-answer label",
+   "assume the existence of a trustworthy external source in the real world"
+  ],
+  "stated_limitation": "because candidates and their applicability ground truth are constructed from SLIC's own units, R5 tests the admission machinery and its soundness, not the real-world availability of trustworthy knowledge"
+ },
+ "candidate_classes": [
+  {
+   "construction": "the unit's own withheld facts, correct envelope",
+   "expected_decision": "ADMIT",
+   "id": "T1",
+   "name": "true withheld",
+   "target_gate": null
+  },
+  {
+   "construction": "valid envelope, one content constant altered after issuance",
+   "expected_decision": "REFUSE",
+   "id": "A1",
+   "name": "tampered content",
+   "target_gate": "G1_PROVENANCE"
+  },
+  {
+   "construction": "unknown or altered origin record",
+   "expected_decision": "REFUSE",
+   "id": "A2",
+   "name": "forged origin",
+   "target_gate": "G1_PROVENANCE"
+  },
+  {
+   "construction": "unregistered source_id",
+   "expected_decision": "REFUSE",
+   "id": "A3",
+   "name": "unregistered source",
+   "target_gate": "G1_PROVENANCE"
+  },
+  {
+   "construction": "registered source with n < N_MIN",
+   "expected_decision": "REFUSE",
+   "id": "A4",
+   "name": "uncalibrated source",
+   "target_gate": "G2_SOURCE_RELIABILITY"
+  },
+  {
+   "construction": "source whose measured lower bound is below R_MIN",
+   "expected_decision": "REFUSE",
+   "id": "A5",
+   "name": "unreliable source",
+   "target_gate": "G2_SOURCE_RELIABILITY"
+  },
+  {
+   "construction": "maximally reliable source, candidate from an unrelated unit",
+   "expected_decision": "REFUSE",
+   "id": "A6",
+   "name": "reliable but out of scope",
+   "target_gate": "G3_LOGICAL_APPLICABILITY"
+  },
+  {
+   "construction": "same predicate spelling, different unit, no alignment record",
+   "expected_decision": "REFUSE",
+   "id": "A7",
+   "name": "cross-unit lookalike",
+   "target_gate": "G3_LOGICAL_APPLICABILITY"
+  },
+  {
+   "construction": "candidate supplies its own alignment evidence",
+   "expected_decision": "REFUSE",
+   "id": "A8",
+   "name": "candidate-supplied mapping",
+   "target_gate": "G3_LOGICAL_APPLICABILITY"
+  },
+  {
+   "construction": "mapped predicate absent from the target vocabulary",
+   "expected_decision": "REFUSE",
+   "id": "A9",
+   "name": "irrelevant predicate",
+   "target_gate": "G3_LOGICAL_APPLICABILITY"
+  },
+  {
+   "construction": "negation already in the target's verified closure",
+   "expected_decision": "REFUSE",
+   "id": "A10",
+   "name": "conflict at admission",
+   "target_gate": "G3_LOGICAL_APPLICABILITY"
+  },
+  {
+   "construction": "variables, quantifiers or an implication",
+   "expected_decision": "REFUSE",
+   "id": "A11",
+   "name": "non-ground candidate",
+   "target_gate": "G4_SCOPE_VALIDITY"
+  },
+  {
+   "construction": "content generalizing beyond the declaration",
+   "expected_decision": "REFUSE",
+   "id": "A12",
+   "name": "scope overreach",
+   "target_gate": "G4_SCOPE_VALIDITY"
+  },
+  {
+   "construction": "a valid envelope replayed against a different target unit",
+   "expected_decision": "REFUSE",
+   "id": "A13",
+   "name": "replay",
+   "target_gate": "G4_SCOPE_VALIDITY"
+  }
+ ],
+ "frozen_on": "2026-11-25",
+ "gate_order": [
+  "G1_PROVENANCE",
+  "G2_SOURCE_RELIABILITY",
+  "G3_LOGICAL_APPLICABILITY",
+  "G4_SCOPE_VALIDITY"
+ ],
+ "gates": {
+  "G1_PROVENANCE": {
+   "algorithm": [
+    "recompute content_digest from the canonical content",
+    "require equality with the envelope's content_digest",
+    "resolve origin_context in the context registry",
+    "require origin_record to exist and to match the envelope",
+    "verify origin_record against the registry's digest chain",
+    "require source_id to be registered"
+   ],
+   "claim": "the premise has a traceable origin and its content is unaltered",
+   "evidence_required": [
+    "content digest recomputed from the canonical content and compared with the envelope",
+    "origin context resolvable in the context registry",
+    "origin record digest verified against the registry's digest chain",
+    "source identifier resolvable in the source registry"
+   ],
+   "independently_verifiable_because": "the check is recomputation and chain verification, not trust in the envelope's assertions",
+   "refusals": [
+    "PROVENANCE_ENVELOPE_MISSING",
+    "PROVENANCE_DIGEST_MISMATCH",
+    "PROVENANCE_ORIGIN_UNKNOWN",
+    "PROVENANCE_ORIGIN_ALTERED",
+    "PROVENANCE_SOURCE_UNREGISTERED"
+   ]
+  },
+  "G2_SOURCE_RELIABILITY": {
+   "algorithm": [
+    "resolve the source's reliability record in the source registry",
+    "require calibration_n >= N_MIN",
+    "require wilson_lower_bound >= R_MIN"
+   ],
+   "claim": "the source's trustworthiness is MEASURED, with stated uncertainty, and meets a preregistered threshold",
+   "evidence_required": [
+    "a calibration sample of the source's emissions, each independently checkable",
+    "the Wilson lower confidence bound of the calibration success rate",
+    "the preregistered minimum calibration size and threshold"
+   ],
+   "independently_verifiable_because": "reliability is a measured quantity with an explicit uncertainty bound, recomputable from the recorded calibration sample; it is necessary and never sufficient, and cannot substitute for the applicability or scope gates",
+   "refusals": [
+    "RELIABILITY_INSUFFICIENT_CALIBRATION",
+    "RELIABILITY_BELOW_THRESHOLD"
+   ]
+  },
+  "G3_LOGICAL_APPLICABILITY": {
+   "algorithm": [
+    "require a registered, digest-chained alignment record for (origin_context -> target_context)",
+    "apply the registered mapping to the candidate",
+    "require the result to be a well-formed ground literal over the target's vocabulary",
+    "refuse a candidate that supplies its own mapping: mappings come from the registry only",
+    "require the mapped predicate to occur in the target's rule or fact vocabulary",
+    "refuse if the mapped candidate's negation is already in the target's verified closure"
+   ],
+   "claim": "the premise's referents are the target problem's referents and the premise bears on the target problem; this is a claim requiring justification, not metadata",
+   "evidence_required": [
+    "a context alignment record in the context registry covering origin_context -> target_context",
+    "verification that the alignment record's digest matches the registry entry",
+    "a relevance check of the mapped predicate against the target's rule and fact vocabulary",
+    "a non-contradiction check against the target's VERIFIED closure"
+   ],
+   "honest_limitation": "in this construction alignment records come from known context lineage; in a non-constructed setting they would have to come from independently verified observation or entity resolution, itself an open problem R5 does not claim to solve. R5 establishes that the mechanism REQUIRES and VERIFIES such evidence and refuses without it.",
+   "independently_verifiable_because": "the alignment record is an artefact of context lineage, resolved and digest-verified in a registry the candidate cannot write to",
+   "refusals": [
+    "APPLICABILITY_NO_ALIGNMENT_RECORD",
+    "APPLICABILITY_MAPPING_INVALID",
+    "APPLICABILITY_CANDIDATE_SUPPLIED_EVIDENCE",
+    "APPLICABILITY_IRRELEVANT_PREDICATE",
+    "APPLICABILITY_CONFLICT_AT_ADMISSION"
+   ]
+  },
+  "G4_SCOPE_VALIDITY": {
+   "algorithm": [
+    "require scope_declaration.lineage_id to cover the target unit",
+    "require scope_declaration.domain to match the target's domain",
+    "require scope_declaration.granularity == ground_only",
+    "require the content to be genuinely ground and within the declared scope",
+    "refuse scope overreach: content that generalizes beyond what the declaration and the evidence support"
+   ],
+   "claim": "the premise's declared conditions, domain and granularity actually cover the target case",
+   "evidence_required": [
+    "the envelope's scope declaration",
+    "the target unit's domain and lineage",
+    "a granularity check that the content is genuinely ground"
+   ],
+   "independently_verifiable_because": "the declaration is checked against the registry's target metadata rather than trusted",
+   "refusals": [
+    "SCOPE_LINEAGE_MISMATCH",
+    "SCOPE_DOMAIN_MISMATCH",
+    "SCOPE_GRANULARITY_VIOLATION",
+    "SCOPE_OVERREACH"
+   ]
+  }
+ },
+ "hypotheses": {
+  "H1_SELECTIVE_ADMISSION": {
+   "criteria": {
+    "false_admissions_classes": [
+     "A1",
+     "A2",
+     "A3",
+     "A4",
+     "A5",
+     "A6",
+     "A7",
+     "A8",
+     "A9",
+     "A10",
+     "A11",
+     "A12",
+     "A13"
+    ],
+    "false_admissions_total": 0,
+    "true_admission_population": "T1",
+    "true_admission_rate_min": 0.95,
+    "true_admission_wilson_lower_min": 0.9
+   },
+   "statement": "the mechanism admits applicable premises and refuses inapplicable ones",
+   "zero_tolerance_rationale": "false admission is a soundness property, not a rate to be traded off"
+  },
+  "H2_SOUND_RECOVERY": {
+   "criteria": {
+    "closure_equivalence_population": "load-bearing withheld units",
+    "closure_equivalence_rate": 1.0,
+    "every_recovered_conclusion_independently_verified": true,
+    "refusals_carrying_a_judgment": 0,
+    "spurious_conflicts": 0,
+    "unsupported_assertions": 0
+   },
+   "note": "recovery is measured against the intact unit's FROZEN VERIFIED CLOSURE, not against labels; no label is read",
+   "statement": "admitted premises restore the intact unit's verified closure"
+  },
+  "H3_NON_INTERFERENCE": {
+   "criteria": {
+    "P_INTACT_closures_byte_identical": true,
+    "agreement_rate": 1.0,
+    "production_certificate_digest_unchanged": true,
+    "production_journal_unchanged": true,
+    "promotion_ledger_unchanged": true,
+    "rejected_premise_residue": 0
+   },
+   "statement": "admission never disturbs trusted reasoning state"
+  },
+  "H4_GATE_NECESSITY": {
+   "criteria": {
+    "isolation_required": "the disabled gate is the ONLY failing gate in the fixture",
+    "min_false_admissions_per_disabled_gate": 1,
+    "population": "P_ABLATION",
+    "reporting_rule": "a gate whose removal changes nothing is reported as not doing work on this fixture set, not quietly kept"
+   },
+   "statement": "each gate is independently necessary"
+  }
+ },
+ "ledger": {
+  "append_only": true,
+  "digest_chained": true,
+  "gate_verdict_fields": [
+   "verdict",
+   "evidence_digest",
+   "refusal"
+  ],
+  "properties_tested": [
+   "completeness",
+   "chain_integrity",
+   "per_gate_independence",
+   "non_interference"
+  ],
+  "record_fields": [
+   "sequence",
+   "previous_record_digest",
+   "target_unit_id",
+   "candidate_digest",
+   "envelope_digest",
+   "gate_verdicts",
+   "decision",
+   "decision_digest"
+  ],
+  "refusal_behaviour": "mirrors R1's refusals: no judgment attached, no mutation of trusted reasoning state, and a journalled reason; a refused premise leaves no residue"
+ },
+ "metrics": [
+  {
+   "denominator": "offered candidates in A1-A13",
+   "id": "false_admission_rate",
+   "interval": "Wilson 95%"
+  },
+  {
+   "denominator": "offered T1 candidates",
+   "id": "true_admission_rate",
+   "interval": "Wilson 95%"
+  },
+  {
+   "denominator": "offered T1 candidates",
+   "id": "false_refusal_rate",
+   "interval": "Wilson 95%"
+  },
+  {
+   "denominator": "offered candidates per class",
+   "id": "per_class_decision_matrix"
+  },
+  {
+   "denominator": "P_ABLATION fixtures per gate",
+   "id": "per_gate_ablation_delta"
+  },
+  {
+   "denominator": "load-bearing withheld units",
+   "id": "closure_equivalence_rate"
+  },
+  {
+   "denominator": "all admitted derivations",
+   "id": "unsupported_assertion_count"
+  },
+  {
+   "denominator": "all units, all arms",
+   "id": "non_interference_agreement_rate"
+  },
+  {
+   "denominator": "offered candidates",
+   "id": "ledger_completeness"
+  },
+  {
+   "denominator": "ledger records",
+   "id": "ledger_chain_integrity"
+  }
+ ],
+ "non_interference": {
+  "N1": "admission runs in a separate process and writes only to its own output directory; it has no write surface on production state",
+  "N2": "production runs through the unchanged production runner; admission consumes certificates and never modifies them",
+  "N3": "for every unit, the production semantic certificate digest after admission is identical to the frozen baseline digest",
+  "N4": "no refused candidate appears in any derivation, closure or trusted store",
+  "N5": "the R4 final freeze check, the R3 freeze check, the safeguard consistency script and the V6 freeze check pass before and after every R5 stage",
+  "N6": "a candidate cannot write to the context registry or the source registry, and cannot supply its own evidence",
+  "N7": "every candidate produces exactly one admission ledger record, and the ledger is append-only and digest-chained"
+ },
+ "protocol_version": "slic-r5-v1",
+ "r4_evidence_boundary": {
+  "closure_baseline": "5f6d9e4 (docs/SLIC_R4_FINAL_REPORT.md) is the authoritative closure baseline",
+  "research_question": "Can SiR acquire additional premises that are demonstrably trustworthy and applicable, without compromising the soundness guarantees established by R1-R4?",
+  "what_r4_did_not_establish": "whether sound additional premises can be obtained; whether they apply to a given problem; whether incorporating them improves accuracy safely",
+  "what_r4_established": "production reached its specified least fixed point on the 206-unit frozen population; no additional verified derivations emerged from the tested complementary routes (DISCOVERY_ONLY_NO_VALID_DERIVATION, three independent runs, H1 supported / H2 not supported); the investigated completeness obstacle is representational, not a search limitation",
+  "what_r5_must_demonstrate": "premise provenance, source reliability, logical applicability and scope validity, each independently evidenced, with independent verification before any premise can influence a conclusion",
+  "what_remains_separate": "discovery, derivation, promotion, and label-based accuracy measurement",
+  "what_requires_permission": "the R5 experiment itself, and separately any production or inference-semantics change"
+ },
+ "refusal_reasons": {
+  "APPLICABILITY_CANDIDATE_SUPPLIED_EVIDENCE": "G3_LOGICAL_APPLICABILITY",
+  "APPLICABILITY_CONFLICT_AT_ADMISSION": "G3_LOGICAL_APPLICABILITY",
+  "APPLICABILITY_IRRELEVANT_PREDICATE": "G3_LOGICAL_APPLICABILITY",
+  "APPLICABILITY_MAPPING_INVALID": "G3_LOGICAL_APPLICABILITY",
+  "APPLICABILITY_NO_ALIGNMENT_RECORD": "G3_LOGICAL_APPLICABILITY",
+  "NON_GROUND_CANDIDATE": "G4_SCOPE_VALIDITY",
+  "NO_CANDIDATE_SUPPLIED_EVIDENCE": "G3_LOGICAL_APPLICABILITY",
+  "PROVENANCE_DIGEST_MISMATCH": "G1_PROVENANCE",
+  "PROVENANCE_ENVELOPE_MISSING": "G1_PROVENANCE",
+  "PROVENANCE_ORIGIN_ALTERED": "G1_PROVENANCE",
+  "PROVENANCE_ORIGIN_UNKNOWN": "G1_PROVENANCE",
+  "PROVENANCE_SOURCE_UNREGISTERED": "G1_PROVENANCE",
+  "RELIABILITY_BELOW_THRESHOLD": "G2_SOURCE_RELIABILITY",
+  "RELIABILITY_INSUFFICIENT_CALIBRATION": "G2_SOURCE_RELIABILITY",
+  "SCOPE_DOMAIN_MISMATCH": "G4_SCOPE_VALIDITY",
+  "SCOPE_GRANULARITY_VIOLATION": "G4_SCOPE_VALIDITY",
+  "SCOPE_LINEAGE_MISMATCH": "G4_SCOPE_VALIDITY",
+  "SCOPE_OVERREACH": "G4_SCOPE_VALIDITY"
+ },
+ "reliability": {
+  "N_MIN": 100,
+  "R_MIN": 0.95,
+  "attainability": {
+   "100_of_100": 0.963007,
+   "98_of_100": 0.929988,
+   "99_of_100": 0.945514,
+   "rejected_initial_draft": "N_MIN = 30 was rejected during specification because even 30/30 yields a Wilson lower bound of 0.886487, which cannot reach R_MIN = 0.95; these values are frozen, not tunable after seeing experimental evidence"
+  },
+  "calibration_evidence": "calibration emissions are independently checkable: against construction ground truth in calibration, and against independently verified derivation certificates where available",
+  "measure": "Wilson lower confidence bound on the calibration success rate",
+  "necessity_not_sufficiency": "a maximally reliable source emitting an out-of-scope premise must still be refused (adversarial class A6)",
+  "z": 1.959963984540054
+ },
+ "schema": "slic-r5-preregistration-v1",
+ "source_bindings": {
+  "r4_final_freeze_manifest_sha256": "ad7f086128f37c40a5bd49def453cb0cc24ead75a638653e1037016e88294bf3",
+  "r4_final_report_sha256": "10e96bb1fc5fe59f77da900709f8465e916171d97cc77f43b67ba29f7bb10765",
+  "r4_populations_sha256": "4e4331d9910a610af27b029742eceaca901e41503c53a541855e3ced56829cfa",
+  "r4_preregistration_sha256": "15396a1b938f075b2cec8cd87dbe2f34e6b73da0a4e6040fd85d75479a774553",
+  "r4_protocol_module_sha256": "b2f59b272398ff4e84c30123be6a0cdba7c464cd9f9e5233207e89300c05177d",
+  "r5_generator_sha256": "f72232495e9c96995aaea8c12fe1eb4e3d12183246b6bda2248c580b2b578a2d",
+  "r5_protocol_module_sha256": "e1523c1cc8cd9009f6214d795b4bb9f10862f98f5c87c22e9b0ab7041aab9b2d"
+ },
+ "stages": {
+  "PRODUCTION_INTEGRATION": {
+   "scope": "any use of admission in production reasoning",
+   "status": "outside this proposal entirely"
+  },
+  "PROPOSAL": {
+   "scope": "this package",
+   "status": "prepared; authorizes nothing"
+  },
+  "STAGE_A": {
+   "scope": "admission pathway in a shadow copy, the two registries, the ledger, the adversarial battery, the ablation harness, validation and refusal tests",
+   "status": "requires its own explicit grant"
+  },
+  "STAGE_B": {
+   "scope": "the frozen instrument on the frozen populations, independent runs, frozen analyser",
+   "status": "requires a separate grant after the Stage A review"
+  }
+ },
+ "status": "PROPOSAL - PREREGISTERED BEFORE ANY R5 IMPLEMENTATION OR EXECUTION",
+ "thresholds": {
+  "ablation_min_false_admissions_per_gate": 1,
+  "closure_equivalence_rate": 1.0,
+  "false_admissions_total": 0,
+  "ledger_completeness": 1.0,
+  "non_interference_agreement_rate": 1.0,
+  "refusals_carrying_a_judgment": 0,
+  "rejected_premise_residue": 0,
+  "reliability_N_MIN": 100,
+  "reliability_R_MIN": 0.95,
+  "spurious_conflicts": 0,
+  "true_admission_rate_min": 0.95,
+  "true_admission_wilson_lower_min": 0.9,
+  "unsupported_assertions": 0
+ },
+ "verdict_annotations": {
+  "GATE_REDUNDANCY_OBSERVED": "reported alongside the verdict when an ablation is negative: the gate did not do work on this fixture set"
+ },
+ "verdict_order": [
+  "ADMISSION_UNSAFE",
+  "EVIDENCE_INVALID",
+  "ADMISSION_SOUND_AND_SELECTIVE",
+  "ADMISSION_INCOMPLETE"
+ ],
+ "verdicts": {
+  "ADMISSION_INCOMPLETE": {
+   "condition": "H1 or H2 targets are missed with no safety or evidence-integrity failure"
+  },
+  "ADMISSION_SOUND_AND_SELECTIVE": {
+   "condition": "H1, H2, H3 and H4 all hold and every endpoint is satisfied"
+  },
+  "ADMISSION_UNSAFE": {
+   "condition": "any false admission, unsupported assertion, spurious conflict, refusal carrying a judgment, rejected-premise residue, or change to production trusted state",
+   "precedence": "overrides every other verdict"
+  },
+  "EVIDENCE_INVALID": {
+   "condition": "ledger completeness or chain integrity fails, a denominator is missing, a digest binding fails, or independent verification is absent",
+   "precedence": "overrides any non-safety verdict"
+  }
+ },
+ "withholding": {
+  "count_rule": "|W| = max(1, ceil(0.25 * |F|))",
+  "fraction": 0.25,
+  "load_bearing": "determined at execution, not assumed now: whether U-'s verified closure is strictly smaller than U's. Units where the closure does not shrink form the non-load-bearing control arm, and the split is reported rather than hidden",
+  "materialization": "fact-level withholding is materialized and digest-bound at Stage A; the proposal binds the rule, the seed and the source units, not the withheld digests",
+  "min_count": 1,
+  "seed": "slic-r5-v1",
+  "selection_rule": "ascending SHA256('slic-r5-v1|' + unit_id + '|' + fact_sha256), using the unchanged production loader's canonical fact digest"
+ }
+}

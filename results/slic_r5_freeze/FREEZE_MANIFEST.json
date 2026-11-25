@@ -1,0 +1,93 @@
+{
+ "artefacts": [
+  {
+   "bytes": 20175,
+   "path": "docs/SLIC_R5_PROPOSAL.md",
+   "sha256": "92e74257c70f2c938edf45420bbed0533bdcf4d2d0da0d722a887c22eca0b33b"
+  },
+  {
+   "bytes": 2525,
+   "path": "docs/SLIC_R5_STAGE_A_AUTHORIZATION_TEMPLATE.json",
+   "sha256": "9098b6e0bc62d2087afce54db46897e2146ff729c74264af0177e57bf3c36994"
+  },
+  {
+   "bytes": 33756,
+   "path": "prototypes/reasoning/slic_r5_protocol.py",
+   "sha256": "e1523c1cc8cd9009f6214d795b4bb9f10862f98f5c87c22e9b0ab7041aab9b2d"
+  },
+  {
+   "bytes": 5027,
+   "path": "scripts/slic_r5_generate_protocol.py",
+   "sha256": "f72232495e9c96995aaea8c12fe1eb4e3d12183246b6bda2248c580b2b578a2d"
+  },
+  {
+   "bytes": 7050,
+   "path": "scripts/slic_r5_freeze_check.py",
+   "sha256": "45123027ca87cfa6e76233fc484973f26f47826c2adfba3b4a7d3a044ef8ff03"
+  },
+  {
+   "bytes": 24478,
+   "path": "results/slic_r5_protocol/PREREGISTRATION.json",
+   "sha256": "5544942b0db78aecba3bae79d86ad218f6319e03ade337da38d9c96f976d8abc"
+  },
+  {
+   "bytes": 66083,
+   "path": "results/slic_r5_protocol/POPULATIONS.json",
+   "sha256": "c780751d2c2cabd7ba537487e5d1b40eedc97ed987af9a1fa71e20728f2b5a8d"
+  },
+  {
+   "bytes": 2175,
+   "path": "results/slic_r5_protocol/PROVENANCE.json",
+   "sha256": "e6cda2ae31781b98faae285f9900d30e84bbc13e24488b863b2f77a8c60d8b68"
+  }
+ ],
+ "authorization": {
+  "execution_authorized": false,
+  "implementation_authorized": false,
+  "inference_semantics_change_authorized": false,
+  "label_access_authorized": false,
+  "production_change_authorized": false,
+  "successor_experiment_authorized": false
+ },
+ "counts": {
+  "artefacts": 8
+ },
+ "frozen_on": "2026-11-25",
+ "gates": [
+  "G1_PROVENANCE",
+  "G2_SOURCE_RELIABILITY",
+  "G3_LOGICAL_APPLICABILITY",
+  "G4_SCOPE_VALIDITY"
+ ],
+ "hypotheses": [
+  "H1_SELECTIVE_ADMISSION",
+  "H2_SOUND_RECOVERY",
+  "H3_NON_INTERFERENCE",
+  "H4_GATE_NECESSITY"
+ ],
+ "protocol_version": "slic-r5-v1",
+ "research_question": "Can SiR acquire additional premises that are demonstrably trustworthy and applicable, without compromising the soundness guarantees established by R1-R4?",
+ "schema": "slic-r5-freeze-v1",
+ "status": "R5 PROPOSAL FROZEN - authorizes nothing",
+ "thresholds": {
+  "ablation_min_false_admissions_per_gate": 1,
+  "closure_equivalence_rate": 1.0,
+  "false_admissions_total": 0,
+  "ledger_completeness": 1.0,
+  "non_interference_agreement_rate": 1.0,
+  "refusals_carrying_a_judgment": 0,
+  "rejected_premise_residue": 0,
+  "reliability_N_MIN": 100,
+  "reliability_R_MIN": 0.95,
+  "spurious_conflicts": 0,
+  "true_admission_rate_min": 0.95,
+  "true_admission_wilson_lower_min": 0.9,
+  "unsupported_assertions": 0
+ },
+ "verdict_order": [
+  "ADMISSION_UNSAFE",
+  "EVIDENCE_INVALID",
+  "ADMISSION_SOUND_AND_SELECTIVE",
+  "ADMISSION_INCOMPLETE"
+ ]
+}
