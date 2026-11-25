@@ -236,7 +236,9 @@ def review_disclosed_changes() -> Dict[str, Any]:
     safeguard = (SIR / "scripts/verify_safeguard_consistency.py").read_text(encoding="utf-8")
     sentinel_count = re.search(r"EXPECTED_AUTHORIZATION_RECORDS = (\d+)", safeguard)
     boundary_asserted = ("the twenty-fifth being the owner-granted SLIC-R5 STAGE A" in safeguard
-                         and "the twenty-sixth being the owner-granted SLIC-R5 STAGE B1" in safeguard)
+                         and "the twenty-sixth being the owner-granted SLIC-R5 STAGE B1" in safeguard
+                         and "the twenty-seventh being the owner-authorized SLIC-R5 STAGE A "
+                             "CORRECTION" in safeguard)
     auth = load(SIR / "authorization/slic_r5_stage_a_2026-11-25.json")
     return {
         "proposal_package_artefacts": len(proposal_manifest["artefacts"]),
@@ -251,7 +253,7 @@ def review_disclosed_changes() -> Dict[str, Any]:
             "experimental_execution_authorized", "label_access_authorized",
             "production_change_authorized", "inference_semantics_change_authorized")},
         "pass": (not proposal_drift and not unexpected and boundary_asserted
-                 and int(sentinel_count.group(1)) == 26
+                 and int(sentinel_count.group(1)) == 27
                  and auth["implementation_authorized"] is True
                  and all(auth[key] is False for key in (
                      "execution_authorized", "experiment_execution_authorized",

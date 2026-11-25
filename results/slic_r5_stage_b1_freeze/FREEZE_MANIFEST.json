@@ -31,9 +31,9 @@
    "sha256": "3631075adb5c15130bf9bd7ed2abcdef5e0b7023f44aea81a6feb77dce8b2339"
   },
   {
-   "bytes": 13474,
+   "bytes": 13506,
    "path": "authorization/slic_r5_stage_b1_implementation_2026-11-25.json",
-   "sha256": "59f56d6eba43112645aa77e5c9a34c074179b15311eb7d26976881768d8888e7"
+   "sha256": "42590e70e05cead72d831592b720be34ccd33dda4e103bf3d682ac0964131e89"
   },
   {
    "bytes": 9801,
@@ -76,9 +76,9 @@
    "sha256": "c429e0cb90278797437b93cde424bf23cb1a4e4fcfd33e4f236a2851e713d958"
   },
   {
-   "bytes": 1009,
+   "bytes": 1063,
    "path": "results/slic_r5_stage_b1/validation_run/non_interference.json",
-   "sha256": "0eb7ca574d1af629aa6c286429ac4859252d871ffa616bd28a28c6a76943c2ee"
+   "sha256": "d23c4a6d10a5c0316ad31713c47b6c19b331c6a48765375b443c8214207235eb"
   },
   {
    "bytes": 33372,
@@ -88,7 +88,7 @@
   {
    "bytes": 854,
    "path": "results/slic_r5_stage_b1/validation_run/execution_log.json",
-   "sha256": "9c075008258efb0c065b61dac26cd9154e24a714011b2a46dcce72708fed718b"
+   "sha256": "c0efe38fdf9fb83894420f3c3fc319bd3227577ef34b822a5c05afad32ee87cd"
   },
   {
    "bytes": 3355,
