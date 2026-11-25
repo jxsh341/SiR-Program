@@ -128,8 +128,11 @@ def main() -> int:
             return 2
         units = rebuild_units(manifest["units"])
         certificates = load_certificates_by_unit(manifest["units"])
+        # The limits are R1's frozen limits: R2's preregistration carries none,
+        # and R2's executor resolved them from R1 exactly as here.
         limits = protocol.get("limits") or json.loads(
-            (R3.R2_PROTOCOL_DIR / "PREREGISTRATION.json").read_text(encoding="utf-8"))["limits"]
+            (SIR / "results/slic_r1_protocol/PREREGISTRATION.json")
+            .read_text(encoding="utf-8"))["limits"]
         records = []
         for unit in units:
             record_out = R3.run_polarity_diagnostic(unit, limits, certificates)
