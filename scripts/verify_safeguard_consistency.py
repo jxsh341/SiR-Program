@@ -311,8 +311,12 @@ def main() -> int:
     # the owner's explicit SLIC-R3 EXECUTION grant, bound to preregistration
     # a9e537ec63531364... and manifest 78be0b49a278367f... . This sentinel reconciles
     # the GRANT, not an experimental result.
+    # 2026-11-25: 21 -> 22 for authorization/slic_r3_reauthorization_2026-11-25.json,
+    # the owner's explicit SLIC-R3 D24 REPEAT grant, bound to the CORRECTED executor
+    # 4f6e99cb... and to the unchanged preregistration a9e537ec... and manifest
+    # 78be0b49... . This sentinel reconciles the GRANT, not an experimental result.
     # Any FURTHER record must fail here again until its own grant is recorded.
-    EXPECTED_AUTHORIZATION_RECORDS = 21
+    EXPECTED_AUTHORIZATION_RECORDS = 22
     auth_dir = ROOT / "authorization"
     n_auth = len(list(auth_dir.glob("*.json"))) if auth_dir.is_dir() else 0
     if n_auth != EXPECTED_AUTHORIZATION_RECORDS:
@@ -322,7 +326,7 @@ def main() -> int:
               f"(expected {EXPECTED_AUTHORIZATION_RECORDS})")
     else:
         print(f"  PASS  {EXPECTED_AUTHORIZATION_RECORDS} authorization records, "
-              "the twenty-first being the owner-granted SLIC-R3 EXECUTION "
+              "the twenty-second being the owner-granted SLIC-R3 D24 REPEAT "
               "authorization of 2026-11-25, bound to the frozen preregistration and manifest")
 
     # ---- summary --------------------------------------------------------

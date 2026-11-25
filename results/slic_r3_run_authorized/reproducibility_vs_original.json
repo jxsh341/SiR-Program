@@ -1,0 +1,188 @@
+{
+ "disagreements": [
+  {
+   "examples": [
+    {
+     "id": "AttNeg-OWA-D5-1085",
+     "original": "18802282d0886fb188c2d1407ce4f1c0b535b64a191f1c58e911aca2c51c4a69",
+     "repeat": "c12f5201b0600e42f1138301f5ee9aaba53603c446ed746f9eced91a862a244e"
+    },
+    {
+     "id": "AttNeg-OWA-D5-169",
+     "original": "b9cbe1f8b5a6ef63a6908fdf00a4bbe61350424e7210bbd6e0fb8bb638b93e6d",
+     "repeat": "9319c3b86c4fbe7c9b6dd101aa5ff47b9564784981c7caf84fdf9e11f43dae70"
+    },
+    {
+     "id": "AttNeg-OWA-D5-184",
+     "original": "90fb7d362fcb33b802b587ac53c025c27ea7e722a47026d5a91a68bd1d91f9dd",
+     "repeat": "320807532af91caa5fa0f3f7c27291a09d578c9d9b0ba3adcda6e6a5d83a10dc"
+    },
+    {
+     "id": "AttNeg-OWA-D5-271",
+     "original": "1f2e145d038f1ce2eca524b82821dbf9b45b5783437192de51c662648976f991",
+     "repeat": "731283425c81cb2eeb2652e3e51d63ac0e1efc16421b6af8fb8e8763ca5a6c5e"
+    },
+    {
+     "id": "AttNeg-OWA-D5-275",
+     "original": "76c578ba23960aa335c50212f5ae2075cd5b6cbb219fa2ae9c4151a695bcb42e",
+     "repeat": "b1609bc64f4ee27edd9038d0e35fa44409bb5125cc15aaad93e2f09723c0442e"
+    }
+   ],
+   "field": "certificate_digest",
+   "n_different": 29
+  }
+ ],
+ "evidence_sets": {
+  "original": {
+   "authorization_status": "UNRESOLVED (unchanged by this repeat)",
+   "dir": "C:\\Users\\user\\SIR program\\results\\slic_r3_run",
+   "pass1_sha256": "fa87ff916be87cf9e5b2967782963b07f74e804d553405aaffebaf97e9302293"
+  },
+  "repeat": {
+   "authorization_status": "authorized under D24",
+   "dir": "C:\\Users\\user\\SIR program\\results\\slic_r3_run_authorized",
+   "pass1_sha256": "49ec14b3e2451fe1631bda5229076145eb62c849ca9ba27fc1e751c03267577e"
+  }
+ },
+ "field_agreement": {
+  "answer": {
+   "differences": [],
+   "n_compared": 71,
+   "n_different": 0,
+   "n_identical": 71
+  },
+  "certificate_digest": {
+   "differences": [
+    {
+     "id": "AttNeg-OWA-D5-1085",
+     "original": "18802282d0886fb188c2d1407ce4f1c0b535b64a191f1c58e911aca2c51c4a69",
+     "repeat": "c12f5201b0600e42f1138301f5ee9aaba53603c446ed746f9eced91a862a244e"
+    },
+    {
+     "id": "AttNeg-OWA-D5-169",
+     "original": "b9cbe1f8b5a6ef63a6908fdf00a4bbe61350424e7210bbd6e0fb8bb638b93e6d",
+     "repeat": "9319c3b86c4fbe7c9b6dd101aa5ff47b9564784981c7caf84fdf9e11f43dae70"
+    },
+    {
+     "id": "AttNeg-OWA-D5-184",
+     "original": "90fb7d362fcb33b802b587ac53c025c27ea7e722a47026d5a91a68bd1d91f9dd",
+     "repeat": "320807532af91caa5fa0f3f7c27291a09d578c9d9b0ba3adcda6e6a5d83a10dc"
+    },
+    {
+     "id": "AttNeg-OWA-D5-271",
+     "original": "1f2e145d038f1ce2eca524b82821dbf9b45b5783437192de51c662648976f991",
+     "repeat": "731283425c81cb2eeb2652e3e51d63ac0e1efc16421b6af8fb8e8763ca5a6c5e"
+    },
+    {
+     "id": "AttNeg-OWA-D5-275",
+     "original": "76c578ba23960aa335c50212f5ae2075cd5b6cbb219fa2ae9c4151a695bcb42e",
+     "repeat": "b1609bc64f4ee27edd9038d0e35fa44409bb5125cc15aaad93e2f09723c0442e"
+    },
+    {
+     "id": "AttNeg-OWA-D5-283",
+     "original": "93b64bfcfa7c48d6a96a6261b933aa410ae72edc95d98bea0a82e49f49cf6d80",
+     "repeat": "4f7197e1bfdb6677cdf5396863c623bb87aa1a1c5f2e860ec9ad7dfa57e8c4e2"
+    },
+    {
+     "id": "AttNeg-OWA-D5-516",
+     "original": "23577d2f482036f4a84db74faefe3aea327d1ac38780735a662ec86f1bec7144",
+     "repeat": "eb55387cdb88e93819557def189cf839abc84a28a1835b7901f18af0e75ae3e0"
+    },
+    {
+     "id": "AttNeg-OWA-D5-705",
+     "original": "5feba07fc727ab948d5d069cd340d394cf28ba7ce8e871c55e91322891204933",
+     "repeat": "79067432789ddd4e34a157f830aabdcf3b42bbad9996cd9398e4355c202582d9"
+    },
+    {
+     "id": "AttNeg-OWA-D5-899",
+     "original": "13a567e91f964abee8f0d0d29df2f0040011ebf39f75f4d66c51f377ba9a2168",
+     "repeat": "0efea85f8d1f5c4a716824e35fc0b37fc1f181b6ff9c636b2d67b931a9211b17"
+    },
+    {
+     "id": "AttNoneg-OWA-D5-1270",
+     "original": "6dd9f2216dd84365a2ee333849c2246442ff5bf4509a2175c0f39c25ca34789b",
+     "repeat": "f2d749d6062f307f293752e842f6c1af19707cf484ff8f650c1960a68d818444"
+    }
+   ],
+   "n_compared": 71,
+   "n_different": 29,
+   "n_identical": 42
+  },
+  "classification": {
+   "differences": [],
+   "n_compared": 71,
+   "n_different": 0,
+   "n_identical": 71
+  },
+  "judgment": {
+   "differences": [],
+   "n_compared": 71,
+   "n_different": 0,
+   "n_identical": 71
+  },
+  "polarity_mechanism": {
+   "differences": [],
+   "n_compared": 71,
+   "n_different": 0,
+   "n_identical": 71
+  },
+  "promotion_digest": {
+   "differences": [],
+   "n_compared": 71,
+   "n_different": 0,
+   "n_identical": 71
+  },
+  "r2_cause_retained": {
+   "differences": [],
+   "n_compared": 71,
+   "n_different": 0,
+   "n_identical": 71
+  },
+  "reason_code": {
+   "differences": [],
+   "n_compared": 71,
+   "n_different": 0,
+   "n_identical": 71
+  },
+  "semantic_certificate_digest": {
+   "differences": [],
+   "n_compared": 71,
+   "n_different": 0,
+   "n_identical": 71
+  },
+  "verification_status": {
+   "differences": [],
+   "n_compared": 71,
+   "n_different": 0,
+   "n_identical": 71
+  }
+ },
+ "interpretation": "Full agreement across every compared field would show that the D24 repeat reproduced the original run's per-unit results exactly. It would NOT change the original run's UNRESOLVED authorization status, and it is NOT an endpoint: the repeat's Q1-Q7 verdicts are established independently, on the repeat's own evidence.",
+ "is_an_endpoint": false,
+ "n_fields_with_disagreement": 1,
+ "population_comparison": {
+  "n_original": 71,
+  "n_repeat": 71,
+  "only_in_original": [],
+  "only_in_repeat": [],
+  "unit_ids_identical": true
+ },
+ "purpose": "a reproducibility observation between two evidence sets that are NOT merged; the repeat's endpoint verdicts come solely from its own analysis",
+ "schema": "slic-r3-repeat-reproducibility-v1",
+ "telemetry_attribution": {
+  "all_differences_are_telemetry_attributable": true,
+  "differing_metric_fields_across_those_units": [
+   "certificate_bytes",
+   "elapsed_cpu_seconds"
+  ],
+  "differing_units_with_no_telemetry_difference": [],
+  "explanation": "the raw certificate digest covers the certificate as emitted, including the run's telemetry; the semantic certificate digest is taken over a view that nulls elapsed_cpu_seconds and peak_memory_bytes and recomputes certificate_bytes. A difference in elapsed time therefore changes the raw digest and the certificate's byte width, and leaves the semantic digest unchanged. The two digests answer different questions.",
+  "n_units_where_semantic_digest_differs": 0,
+  "n_units_with_differing_raw_certificate_digest": 29
+ },
+ "within_run_repeatability": {
+  "note": "each run's own three-process repeatability, read from that run's evidence",
+  "original_agreement_rate": 1.0,
+  "repeat_agreement_rate": 1.0
+ }
+}

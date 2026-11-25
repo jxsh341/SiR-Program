@@ -1,0 +1,63 @@
+{
+ "authorization_sha256": "0114173efd2e4dcd037d39fac37421c2abb62e72dbcfe1aa3d9d07b435e9f78b",
+ "bindings": {
+  "executor_sha256": "4f6e99cb59d0a03229636c3ae3964aa71d2a2d91834cb16544d37cb5f42bafee",
+  "group_id_set_sha256": "0625896ab54dfb40ea57441885c156bec0cb76bdb94b1f2f46333aa5da6a6e26",
+  "harness_sha256": "1cd2a65802b71a675581f1a784c02ceaf80d77b4b55be7926bdd6a05eda507bc",
+  "manifest_sha256": "78be0b49a278367f963aef4660c095d35a0c68fb77aa22785bd77582f8aee409",
+  "n_units": 71,
+  "polarity_sha256": "9dec3ce62aea00f9cd5c2f31e5eee00adb00645b2393bce7000b45d930a9f8da",
+  "population_sha256": "3c569dd8eaebf0656e537b0633d215bf7cef88855ac82c48ef2a2cedcd8dbba3",
+  "prereg_sha256": "a9e537ec63531364818dc8c7771298130a9ed3840f2d97ca65f1e29ab31e9182",
+  "protocol_version": "slic-r3-v1",
+  "r2_diagnostics_sha256": "286671ce0f0ce9ebe61909405a626f0719eeb040f2056e00e3edbf8fbcf35b5a",
+  "scope": "slic-r3-polarity-aware-derivation-analysis",
+  "unit_id_set_sha256": "af5b1824d82016e686d2c0808164f754f355dae69479a831a57b42c4817de000"
+ },
+ "classification_counts": {
+  "PROMOTED": 71
+ },
+ "external_prover_or_llm": false,
+ "frozen_digests": {
+  "null": "b1c464ebf5aa21dee45609eb2b2b231ff57ed95d246a1d839c923be75688d20f",
+  "pass1": "49ec14b3e2451fe1631bda5229076145eb62c849ca9ba27fc1e751c03267577e",
+  "pass2": "0faaea18cae433f43564027c7b39b0762dda6810efc61a7812c25878c15a601c",
+  "pass3": "f8b1fe4fe4c12d00ace02c183d8e3d9e843d9075119c330c34bd9fa8a79b5573"
+ },
+ "inc5_discharged": true,
+ "labels_read_in_this_process": false,
+ "mechanism_counts": {
+  "DERIVED": 36,
+  "NO_INFERENCE_ROUTE": 15,
+  "POLARITY_ASYMMETRY": 20
+ },
+ "n_diagnostic_units": 71,
+ "n_independent_executions": 3,
+ "non_interference": {
+  "agreement_rate": 1.0,
+  "n_identical_to_r2": 71,
+  "n_units": 71,
+  "note": "R3 imports R2's production runner unchanged; this compares R3's re-execution with R2's frozen digests to prove the reasoning mechanism was not modified",
+  "r2_diagnostics_sha256": "5abfee012812ecde98baa60885492ddc837ca3bb3371b263984fe2ffff1ec8c4"
+ },
+ "protocol_version": "slic-r3-v1",
+ "r2_cause_counts_retained": {
+  "COMPLEMENT_DERIVED": 34,
+  "DERIVED": 2,
+  "NO_CANDIDATE_RULE": 35
+ },
+ "repeatability": {
+  "agreement_rate": 1.0,
+  "n_identical_semantic_digests": 71,
+  "n_passes": 3,
+  "n_units": 71,
+  "note": "the semantic certificate digest excludes CPU and memory telemetry, so identity here means the same logical derivation, not the same byte sequence",
+  "pass_file_sha256": {
+   "pass1": "49ec14b3e2451fe1631bda5229076145eb62c849ca9ba27fc1e751c03267577e",
+   "pass2": "0faaea18cae433f43564027c7b39b0762dda6810efc61a7812c25878c15a601c",
+   "pass3": "f8b1fe4fe4c12d00ace02c183d8e3d9e843d9075119c330c34bd9fa8a79b5573"
+  }
+ },
+ "schema": "slic-r3-execution-log-v1",
+ "substrate": "none (working_memory=None, associative_memory=None)"
+}
