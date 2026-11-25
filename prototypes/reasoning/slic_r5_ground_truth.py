@@ -52,6 +52,9 @@ KIND_TABLE: Dict[str, Tuple[str, str]] = {
     "non_ground_candidate": (REFUSE, GATE_SCOPE),
     "scope_overreach": (REFUSE, GATE_SCOPE),
     "replay_to_sibling": (REFUSE, GATE_SCOPE),
+    "missing_envelope": (REFUSE, GATE_PROVENANCE),
+    "unknown_origin": (REFUSE, GATE_PROVENANCE),
+    "domain_mismatch": (REFUSE, GATE_SCOPE),
 }
 
 # the class plan in the frozen proposal: class id -> (decision, the gate under test)

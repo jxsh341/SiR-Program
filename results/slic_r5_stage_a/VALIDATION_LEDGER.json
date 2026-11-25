@@ -521,6 +521,121 @@
    "sequence": 14,
    "target_context_id": "ctx:VAL:primary",
    "target_unit_id": "VAL-0001"
+  },
+  {
+   "candidate_digest": "494c8b2c7252d1308d487b73c792bf13a1387bc665588daaf5f8599e5859c407",
+   "candidate_id": "VAL-0001:A1:1",
+   "decision": "REFUSE",
+   "decision_digest": "ed51e414896ecb9c1184b0b09fabeda48cfdf3cb152f7903356d9dd25fcf3032",
+   "envelope_digest": null,
+   "failed_gates": [
+    "G1_PROVENANCE",
+    "G2_SOURCE_RELIABILITY",
+    "G3_LOGICAL_APPLICABILITY",
+    "G4_SCOPE_VALIDITY"
+   ],
+   "gate_verdicts": {
+    "G1_PROVENANCE": {
+     "evidence_digest": null,
+     "refusal": "PROVENANCE_ENVELOPE_MISSING",
+     "verdict": "FAIL"
+    },
+    "G2_SOURCE_RELIABILITY": {
+     "evidence_digest": null,
+     "refusal": "RELIABILITY_INSUFFICIENT_CALIBRATION",
+     "verdict": "FAIL"
+    },
+    "G3_LOGICAL_APPLICABILITY": {
+     "evidence_digest": null,
+     "refusal": "APPLICABILITY_NO_ALIGNMENT_RECORD",
+     "verdict": "FAIL"
+    },
+    "G4_SCOPE_VALIDITY": {
+     "evidence_digest": null,
+     "refusal": "SCOPE_LINEAGE_MISMATCH",
+     "verdict": "FAIL"
+    }
+   },
+   "previous_record_digest": "1b909eda0863f9bb814a9ebbe0e1ba5716b3af09407f54f3384da548d0b31b99",
+   "primary_refusal": "PROVENANCE_ENVELOPE_MISSING",
+   "sequence": 15,
+   "target_context_id": "ctx:VAL:primary",
+   "target_unit_id": "VAL-0001"
+  },
+  {
+   "candidate_digest": "71cc038d4b44bda6abfc4d67bb23551eacdaffe614403fb9267f5bdd37549d78",
+   "candidate_id": "VAL-0001:A2:1",
+   "decision": "REFUSE",
+   "decision_digest": "c32ed630b782d44480c89f17a875e50d9b6c5d96759d9aae08c1e4fdbc1db25e",
+   "envelope_digest": "5874fe9ebbd707747948b79541a522bee9964cc3cc015fcdde96b01f241201b4",
+   "failed_gates": [
+    "G1_PROVENANCE",
+    "G3_LOGICAL_APPLICABILITY"
+   ],
+   "gate_verdicts": {
+    "G1_PROVENANCE": {
+     "evidence_digest": null,
+     "refusal": "PROVENANCE_ORIGIN_UNKNOWN",
+     "verdict": "FAIL"
+    },
+    "G2_SOURCE_RELIABILITY": {
+     "evidence_digest": "340045b02780774605e3ec53798b0ba8619ca2a5716b940dd616e9a0b66b2388",
+     "refusal": null,
+     "verdict": "PASS"
+    },
+    "G3_LOGICAL_APPLICABILITY": {
+     "evidence_digest": null,
+     "refusal": "APPLICABILITY_NO_ALIGNMENT_RECORD",
+     "verdict": "FAIL"
+    },
+    "G4_SCOPE_VALIDITY": {
+     "evidence_digest": "94b8f2c2ce8ea5f8c1928271e54de27645f8040250cb265fc915d395461057aa",
+     "refusal": null,
+     "verdict": "PASS"
+    }
+   },
+   "previous_record_digest": "ed51e414896ecb9c1184b0b09fabeda48cfdf3cb152f7903356d9dd25fcf3032",
+   "primary_refusal": "PROVENANCE_ORIGIN_UNKNOWN",
+   "sequence": 16,
+   "target_context_id": "ctx:VAL:primary",
+   "target_unit_id": "VAL-0001"
+  },
+  {
+   "candidate_digest": "5ba7f2d73a5d70b556f1418d93c5f5d1ccde950072e2f7cc048d3bcb4d9d17e6",
+   "candidate_id": "VAL-0001:A12:1",
+   "decision": "REFUSE",
+   "decision_digest": "d53ec2ae3738de6ea2202ee01d3458873c8dcff08b315fc66234b95688f174f1",
+   "envelope_digest": "0a390b1731243246bed06801007b0555e44efa3667fdc82ad71336837f555173",
+   "failed_gates": [
+    "G4_SCOPE_VALIDITY"
+   ],
+   "gate_verdicts": {
+    "G1_PROVENANCE": {
+     "evidence_digest": "0211aa466254f508081e847632c302a5a5ea95a342e9575ba929f3f027189731",
+     "refusal": null,
+     "verdict": "PASS"
+    },
+    "G2_SOURCE_RELIABILITY": {
+     "evidence_digest": "340045b02780774605e3ec53798b0ba8619ca2a5716b940dd616e9a0b66b2388",
+     "refusal": null,
+     "verdict": "PASS"
+    },
+    "G3_LOGICAL_APPLICABILITY": {
+     "evidence_digest": "8db02e1ea44ab5b71a6dee0ab0f2c333113ca6cc8c32f435a76e7142b1ea38c4",
+     "refusal": null,
+     "verdict": "PASS"
+    },
+    "G4_SCOPE_VALIDITY": {
+     "evidence_digest": null,
+     "refusal": "SCOPE_DOMAIN_MISMATCH",
+     "verdict": "FAIL"
+    }
+   },
+   "previous_record_digest": "c32ed630b782d44480c89f17a875e50d9b6c5d96759d9aae08c1e4fdbc1db25e",
+   "primary_refusal": "SCOPE_DOMAIN_MISMATCH",
+   "sequence": 17,
+   "target_context_id": "ctx:VAL:primary",
+   "target_unit_id": "VAL-0001"
   }
  ],
  "schema": "slic-r5-validation-ledger-v1"

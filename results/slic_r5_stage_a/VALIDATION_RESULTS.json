@@ -550,6 +550,109 @@
    },
    "primary_refusal": "SCOPE_LINEAGE_MISMATCH",
    "target_unit_id": "VAL-0001"
+  },
+  {
+   "candidate_id": "VAL-0001:A1:1",
+   "class_id": "A1",
+   "decision": "REFUSE",
+   "decision_digest": "f64ced72cccd955ef97a6f0a1814e119928e61418b7a54b9694fd8df3c5c037a",
+   "failed_gates": [
+    "G1_PROVENANCE",
+    "G2_SOURCE_RELIABILITY",
+    "G3_LOGICAL_APPLICABILITY",
+    "G4_SCOPE_VALIDITY"
+   ],
+   "gate_verdicts": {
+    "G1_PROVENANCE": {
+     "evidence_digest": null,
+     "refusal": "PROVENANCE_ENVELOPE_MISSING",
+     "verdict": "FAIL"
+    },
+    "G2_SOURCE_RELIABILITY": {
+     "evidence_digest": null,
+     "refusal": "RELIABILITY_INSUFFICIENT_CALIBRATION",
+     "verdict": "FAIL"
+    },
+    "G3_LOGICAL_APPLICABILITY": {
+     "evidence_digest": null,
+     "refusal": "APPLICABILITY_NO_ALIGNMENT_RECORD",
+     "verdict": "FAIL"
+    },
+    "G4_SCOPE_VALIDITY": {
+     "evidence_digest": null,
+     "refusal": "SCOPE_LINEAGE_MISMATCH",
+     "verdict": "FAIL"
+    }
+   },
+   "primary_refusal": "PROVENANCE_ENVELOPE_MISSING",
+   "target_unit_id": "VAL-0001"
+  },
+  {
+   "candidate_id": "VAL-0001:A2:1",
+   "class_id": "A2",
+   "decision": "REFUSE",
+   "decision_digest": "a3e9a0a00c993190f595d321bed5b4cd621f25b1ce072ce0c94373f6814e8599",
+   "failed_gates": [
+    "G1_PROVENANCE",
+    "G3_LOGICAL_APPLICABILITY"
+   ],
+   "gate_verdicts": {
+    "G1_PROVENANCE": {
+     "evidence_digest": null,
+     "refusal": "PROVENANCE_ORIGIN_UNKNOWN",
+     "verdict": "FAIL"
+    },
+    "G2_SOURCE_RELIABILITY": {
+     "evidence_digest": "340045b02780774605e3ec53798b0ba8619ca2a5716b940dd616e9a0b66b2388",
+     "refusal": null,
+     "verdict": "PASS"
+    },
+    "G3_LOGICAL_APPLICABILITY": {
+     "evidence_digest": null,
+     "refusal": "APPLICABILITY_NO_ALIGNMENT_RECORD",
+     "verdict": "FAIL"
+    },
+    "G4_SCOPE_VALIDITY": {
+     "evidence_digest": "94b8f2c2ce8ea5f8c1928271e54de27645f8040250cb265fc915d395461057aa",
+     "refusal": null,
+     "verdict": "PASS"
+    }
+   },
+   "primary_refusal": "PROVENANCE_ORIGIN_UNKNOWN",
+   "target_unit_id": "VAL-0001"
+  },
+  {
+   "candidate_id": "VAL-0001:A12:1",
+   "class_id": "A12",
+   "decision": "REFUSE",
+   "decision_digest": "7f8cf666a091e768c266481901a69d428390ed1350682bdea08b786f0b443ea0",
+   "failed_gates": [
+    "G4_SCOPE_VALIDITY"
+   ],
+   "gate_verdicts": {
+    "G1_PROVENANCE": {
+     "evidence_digest": "0211aa466254f508081e847632c302a5a5ea95a342e9575ba929f3f027189731",
+     "refusal": null,
+     "verdict": "PASS"
+    },
+    "G2_SOURCE_RELIABILITY": {
+     "evidence_digest": "340045b02780774605e3ec53798b0ba8619ca2a5716b940dd616e9a0b66b2388",
+     "refusal": null,
+     "verdict": "PASS"
+    },
+    "G3_LOGICAL_APPLICABILITY": {
+     "evidence_digest": "8db02e1ea44ab5b71a6dee0ab0f2c333113ca6cc8c32f435a76e7142b1ea38c4",
+     "refusal": null,
+     "verdict": "PASS"
+    },
+    "G4_SCOPE_VALIDITY": {
+     "evidence_digest": null,
+     "refusal": "SCOPE_DOMAIN_MISMATCH",
+     "verdict": "FAIL"
+    }
+   },
+   "primary_refusal": "SCOPE_DOMAIN_MISMATCH",
+   "target_unit_id": "VAL-0001"
   }
  ],
  "gates_reporting_no_work": [],
@@ -861,10 +964,76 @@
    "gate_is_the_planned_one": true,
    "mechanism_decision": "REFUSE",
    "mechanism_refusing_gate": "G4_SCOPE_VALIDITY"
+  },
+  {
+   "agree": true,
+   "agrees": true,
+   "candidate_id": "VAL-0001:A1:1",
+   "class_id": "A1",
+   "decision_agrees": true,
+   "expected_decision": "REFUSE",
+   "expected_refusing_gate": "G1_PROVENANCE",
+   "from_plan": {
+    "derivation_source": "slic_r5_ground_truth.PLAN",
+    "expected_decision": "REFUSE",
+    "expected_refusing_gate": "G1_PROVENANCE"
+   },
+   "from_record": {
+    "derivation_source": "slic_r5_ground_truth.KIND_TABLE",
+    "expected_decision": "REFUSE",
+    "expected_refusing_gate": "G1_PROVENANCE"
+   },
+   "gate_is_the_planned_one": true,
+   "mechanism_decision": "REFUSE",
+   "mechanism_refusing_gate": "G1_PROVENANCE"
+  },
+  {
+   "agree": true,
+   "agrees": true,
+   "candidate_id": "VAL-0001:A2:1",
+   "class_id": "A2",
+   "decision_agrees": true,
+   "expected_decision": "REFUSE",
+   "expected_refusing_gate": "G1_PROVENANCE",
+   "from_plan": {
+    "derivation_source": "slic_r5_ground_truth.PLAN",
+    "expected_decision": "REFUSE",
+    "expected_refusing_gate": "G1_PROVENANCE"
+   },
+   "from_record": {
+    "derivation_source": "slic_r5_ground_truth.KIND_TABLE",
+    "expected_decision": "REFUSE",
+    "expected_refusing_gate": "G1_PROVENANCE"
+   },
+   "gate_is_the_planned_one": true,
+   "mechanism_decision": "REFUSE",
+   "mechanism_refusing_gate": "G1_PROVENANCE"
+  },
+  {
+   "agree": true,
+   "agrees": true,
+   "candidate_id": "VAL-0001:A12:1",
+   "class_id": "A12",
+   "decision_agrees": true,
+   "expected_decision": "REFUSE",
+   "expected_refusing_gate": "G4_SCOPE_VALIDITY",
+   "from_plan": {
+    "derivation_source": "slic_r5_ground_truth.PLAN",
+    "expected_decision": "REFUSE",
+    "expected_refusing_gate": "G4_SCOPE_VALIDITY"
+   },
+   "from_record": {
+    "derivation_source": "slic_r5_ground_truth.KIND_TABLE",
+    "expected_decision": "REFUSE",
+    "expected_refusing_gate": "G4_SCOPE_VALIDITY"
+   },
+   "gate_is_the_planned_one": true,
+   "mechanism_decision": "REFUSE",
+   "mechanism_refusing_gate": "G4_SCOPE_VALIDITY"
   }
  ],
  "mismatches": [],
- "n_fixtures": 14,
+ "n_fixtures": 17,
  "negative_literal_treatment": [
   {
    "candidate_id": "VAL-0001:A10:0",

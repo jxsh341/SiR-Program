@@ -43,6 +43,6 @@
   "gates_reporting_no_work": [],
   "isolation_failures": [],
   "ledger_chain_valid": true,
-  "n_fixtures": 14
+  "n_fixtures": 17
  }
 }

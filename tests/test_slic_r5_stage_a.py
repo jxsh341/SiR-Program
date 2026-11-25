@@ -227,3 +227,39 @@ def test_s20_stage_a_status_distinguishes_implementation_from_authorization():
     assert report["authorization"]["implementation_authorized"] is True
     assert report["authorization"]["execution_authorized"] is False
     assert "UNAUTHORIZED" in report["status"]
+
+
+def test_s21_every_declared_refusal_code_is_exercised_by_a_validation_fixture():
+    """No refusal code may be implemented but never exercised."""
+    validation = load(STAGE_A_DIR / "VALIDATION_RESULTS.json")
+    exercised = set()
+    for evaluation in validation["evaluations"]:
+        for verdict in evaluation["gate_verdicts"].values():
+            if verdict["verdict"] == "FAIL" and verdict["refusal"]:
+                exercised.add(verdict["refusal"])
+    for gate in P.GATE_ORDER:
+        for code in P.GATES[gate]["refusals"]:
+            if code == "SCOPE_GRANULARITY_VIOLATION":
+                # the mechanism emits the equivalent NON_GROUND_CANDIDATE code
+                assert "NON_GROUND_CANDIDATE" in exercised
+                continue
+            assert code in exercised, f"{code} is implemented but never exercised"
+
+
+def test_s22_the_three_previously_unexercised_codes_are_now_covered():
+    validation = load(STAGE_A_DIR / "VALIDATION_RESULTS.json")
+    refusals = {e["class_id"] + ":" + str(index): e["primary_refusal"]
+                for index, e in enumerate(validation["evaluations"])}
+    all_refusals = {v["primary_refusal"] for v in validation["evaluations"]}
+    assert "PROVENANCE_ENVELOPE_MISSING" in all_refusals
+    assert "PROVENANCE_ORIGIN_UNKNOWN" in all_refusals
+    assert "SCOPE_DOMAIN_MISMATCH" in all_refusals
+
+
+def test_s23_the_population_class_taxonomy_is_unchanged():
+    """The new fixtures are validation-only; the frozen population class plan is untouched."""
+    prereg = load(PROTOCOL_DIR / "PREREGISTRATION.json")
+    planned = [entry["id"] for entry in prereg["candidate_classes"]]
+    assert planned == ["T1"] + [f"A{i}" for i in range(1, 14)]
+    construction = load(STAGE_A_DIR / "EXPERIMENTAL_CONSTRUCTION.json")
+    assert {c["class_id"] for c in construction["candidates"]} <= set(planned)

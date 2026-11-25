@@ -108,9 +108,10 @@ def _candidate(class_id: str, content: Mapping[str, Any], envelope: Mapping[str,
                kind: str, **extra: Any) -> Dict[str, Any]:
     construction = {"kind": kind}
     construction.update(extra)
-    record = {"unit_id": VAL_UNIT, "class_id": class_id, "index": 0,
+    index = int(construction.pop("index", 0))
+    record = {"unit_id": VAL_UNIT, "class_id": class_id, "index": index,
               "content_digest": A.literal_digest(content), "construction": construction}
-    candidate = {"candidate_id": f"{VAL_UNIT}:{class_id}:0", "class_id": class_id,
+    candidate = {"candidate_id": f"{VAL_UNIT}:{class_id}:{index}", "class_id": class_id,
                  "unit_id": VAL_UNIT, "content": dict(content), "envelope": dict(envelope),
                  "candidate_digest": C.digest(record), "construction_record": record}
     return candidate
@@ -208,6 +209,30 @@ def build_fixtures() -> Dict[str, Any]:
                         declared_context=CTX_PRIMARY, replayed_to_context=CTX_SIBLING)
     replay["target_context_id"] = CTX_SIBLING
     fixtures.append(replay)
+
+    # ---- additional validation fixtures covering the refusal codes that the class
+    # families do not otherwise exercise. They join the EXISTING class families (A1, A2,
+    # A12) so the frozen population class taxonomy is untouched; their construction kinds
+    # are distinct and are cross-checked independently by slic_r5_ground_truth.
+    missing = _candidate("A1", FACT_A, {}, "missing_envelope", source_id=SOURCE_SELF,
+                          declared_context=CTX_PRIMARY)
+    missing["candidate_id"] = f"{VAL_UNIT}:A1:1"
+    missing["envelope"] = {}
+    fixtures.append(missing)
+    unknown_origin = _envelope(FACT_A, "ctx:UNKNOWN", SOURCE_SELF)
+    unknown_origin["origin_context"] = "ctx:UNKNOWN"
+    unknown_origin["envelope_digest"] = C.digest({k: v for k, v in unknown_origin.items()
+                                                   if k != "envelope_digest"})
+    fixtures.append(_candidate("A2", FACT_A, unknown_origin, "unknown_origin",
+                               source_id=SOURCE_SELF, declared_context=CTX_PRIMARY,
+                               index=1))
+    domain_mismatch = _envelope(FACT_A, CTX_ORIGIN, SOURCE_SELF)
+    domain_mismatch["scope_declaration"]["domain"] = ["someone_else"]
+    domain_mismatch["envelope_digest"] = C.digest({k: v for k, v in domain_mismatch.items()
+                                                    if k != "envelope_digest"})
+    fixtures.append(_candidate("A12", FACT_A, domain_mismatch, "domain_mismatch",
+                               source_id=SOURCE_SELF, declared_context=CTX_PRIMARY,
+                               index=1))
 
     # ---- P_ABLATION fixtures: exactly ONE gate fails, the other three pass
     ablation = [
