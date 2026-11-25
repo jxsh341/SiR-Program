@@ -84,14 +84,32 @@ def canonical_digest(value: Any) -> str:
 
 
 # ------------------------------------------------------------------ authorization
+AUTHORIZED_STAGES = ("STAGE_A_IMPLEMENTATION", "STAGE_B1_IMPLEMENTATION", "STAGE_B2_EXECUTION")
+
+
 def load_authorization(path: Path) -> Dict[str, Any]:
+    """Load the authorization record.
+
+    The record must authorize the STAGE being executed. Which population that stage
+    may touch is enforced separately by gate_population(), which checks the
+    population-specific flags.
+
+    The earlier version of this function demanded `implementation_authorized`,
+    which was correct while the executor only ever ran under a Stage A or Stage B1
+    implementation grant, but WRONG for a Stage B2 EXECUTION grant: that record
+    authorizes execution and deliberately carries implementation_authorized false.
+    The defect surfaced as a refusal before any population was touched.
+    """
     if not path.exists():
         raise Refused("authorization_absent", f"no authorization record at {path}")
     record = json.loads(path.read_text(encoding="utf-8"))
-    for key in ("implementation_authorized",):
-        if record.get(key) is not True:
-            raise Refused("authorization_stage_mismatch",
-                          f"the record does not authorize implementation ({key} is not true)")
+    stage = record.get("stage")
+    if stage not in AUTHORIZED_STAGES:
+        raise Refused("authorization_stage_mismatch",
+                      f"the record authorizes stage {stage!r}, which is not an executable stage")
+    if not record.get("approved_by"):
+        raise Refused("authorization_unsigned",
+                      "the authorization record carries no approver")
     return record
 
 

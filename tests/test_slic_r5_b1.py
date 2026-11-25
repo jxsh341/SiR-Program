@@ -252,3 +252,47 @@ def test_b21_the_stage_a_package_is_intact_despite_its_stage_scoped_assertion():
     assert failures
     for line in failures:
         assert any(path in line for path in tolerated), line
+
+
+def test_b22_the_authorization_loader_accepts_an_execution_stage_record():
+    """A Stage B2 EXECUTION grant authorizes execution and deliberately carries
+    implementation_authorized false: the loader must accept it, and the population
+    gate must still decide what it may touch."""
+    sys.path.insert(0, str(SIR / "prototypes/reasoning"))
+    import slic_r5_executor as X
+    record = {"stage": "STAGE_B2_EXECUTION", "approved_by": "owner",
+              "implementation_authorized": False, "execution_authorized": True,
+              "experiment_execution_authorized": True, "experimental_execution_authorized": True}
+    scratch = B1_DIR / "loader_probe.json"
+    scratch.write_text(json.dumps(record, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    loaded = X.load_authorization(scratch)
+    assert loaded["stage"] == "STAGE_B2_EXECUTION"
+    # an unsigned record is refused
+    record["approved_by"] = None
+    scratch.write_text(json.dumps(record, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    with pytest.raises(X.Refused) as excinfo:
+        X.load_authorization(scratch)
+    assert excinfo.value.reason == "authorization_unsigned"
+    # a record for a non-executable stage is refused
+    record["stage"] = "PROPOSAL"
+    record["approved_by"] = "owner"
+    scratch.write_text(json.dumps(record, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    with pytest.raises(X.Refused) as excinfo:
+        X.load_authorization(scratch)
+    assert excinfo.value.reason == "authorization_stage_mismatch"
+
+
+def test_b23_the_population_gate_still_binds_the_execution_to_the_right_population():
+    sys.path.insert(0, str(SIR / "prototypes/reasoning"))
+    import slic_r5_executor as X
+    b1 = load(AUTH)
+    with pytest.raises(X.Refused) as excinfo:
+        X.gate_population(b1, "experimental")
+    assert excinfo.value.reason == "experimental_population_not_authorized"
+    b2_record = {"experiment_execution_authorized": True,
+                 "experimental_execution_authorized": True,
+                 "validation_execution_authorized": False}
+    X.gate_population(b2_record, "experimental")  # permitted: no exception
+    with pytest.raises(X.Refused) as excinfo:
+        X.gate_population(b2_record, "validation")
+    assert excinfo.value.reason == "validation_population_not_authorized"

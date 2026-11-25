@@ -1,0 +1,8 @@
+{
+ "approved_by": "owner",
+ "execution_authorized": true,
+ "experiment_execution_authorized": true,
+ "experimental_execution_authorized": true,
+ "implementation_authorized": false,
+ "stage": "PROPOSAL"
+}

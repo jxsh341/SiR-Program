@@ -1,0 +1,127 @@
+{
+ "approved_at": null,
+ "approved_by": null,
+ "b2_execution_authorized": false,
+ "bindings": {
+  "docs/SLIC_R5_STAGE_A_CORRECTION_1.md": "cd2ade6fdabe75cefc415cfc401c9da3f78c096c2638782d81f716da79f353a8",
+  "docs/SLIC_R5_STAGE_B2_EXECUTION_AUTHORIZATION_REQUEST.json": "e0ca552824552c131d73c684a1f3c82762dd49e7bf5e8f5dcd2d4fbd6ffe813d",
+  "prototypes/reasoning/slic_r5_admission.py": "a6cf748c1eda9b0ab191f26b6f1fd75c69478dd114c5e365f38ed973dfbaa20d",
+  "prototypes/reasoning/slic_r5_analyser.py": "21e761b2bae75aacadb0475e7d4cf5b347a54f4c393ec5da85f0cc43ef1f66a6",
+  "prototypes/reasoning/slic_r5_construction.py": "7a742aa2fcf248b4ac14fb6de541f50c512bdfe18e92e6173812b69a5a0f7f28",
+  "prototypes/reasoning/slic_r5_executor.py": "25fcb53dc76fbbe65f5f8b7d2d967fa98211afc2aea62315eb3c9efc20f40123",
+  "prototypes/reasoning/slic_r5_protocol.py": "e1523c1cc8cd9009f6214d795b4bb9f10862f98f5c87c22e9b0ab7041aab9b2d",
+  "results/slic_r4_final_freeze/FREEZE_MANIFEST.json": "ad7f086128f37c40a5bd49def453cb0cc24ead75a638653e1037016e88294bf3",
+  "results/slic_r4_implementation/experimental_unit_manifest.json": "114b028c091b1258b686d93216c199a25e45e266177eaada70b536856d9ba737",
+  "results/slic_r4_run_experimental/production_arm.json": "e8ada48b32db94909cabf37dae774c4e6f8d1338fd8425bbfec85da375cc2bf5",
+  "results/slic_r5_protocol/POPULATIONS.json": "c780751d2c2cabd7ba537487e5d1b40eedc97ed987af9a1fa71e20728f2b5a8d",
+  "results/slic_r5_protocol/PREREGISTRATION.json": "5544942b0db78aecba3bae79d86ad218f6319e03ade337da38d9c96f976d8abc",
+  "results/slic_r5_stage_a/EXPERIMENTAL_CONSTRUCTION.json": "ef3c760e65c00397edaad7e1e6bda214301da4290e5706c6561d494dcc27c772",
+  "results/slic_r5_stage_a_freeze/FREEZE_MANIFEST.json": "10c1b27ddfb59025f1644469ffe1a05d59dd1e0d1e978599d8c4e76566538b17",
+  "results/slic_r5_stage_b1_freeze/FREEZE_MANIFEST.json": "d04b4e2bdf193d18962cacaf3f0d9fbc23e10391ce97b558f7b63a3665de72d8"
+ },
+ "bindings_verified_at_grant": {
+  "docs/SLIC_R5_STAGE_A_CORRECTION_1.md": "cd2ade6fdabe75cefc415cfc401c9da3f78c096c2638782d81f716da79f353a8",
+  "docs/SLIC_R5_STAGE_B2_EXECUTION_AUTHORIZATION_REQUEST.json": "e0ca552824552c131d73c684a1f3c82762dd49e7bf5e8f5dcd2d4fbd6ffe813d",
+  "prototypes/reasoning/slic_r5_admission.py": "a6cf748c1eda9b0ab191f26b6f1fd75c69478dd114c5e365f38ed973dfbaa20d",
+  "prototypes/reasoning/slic_r5_analyser.py": "21e761b2bae75aacadb0475e7d4cf5b347a54f4c393ec5da85f0cc43ef1f66a6",
+  "prototypes/reasoning/slic_r5_construction.py": "7a742aa2fcf248b4ac14fb6de541f50c512bdfe18e92e6173812b69a5a0f7f28",
+  "prototypes/reasoning/slic_r5_executor.py": "25fcb53dc76fbbe65f5f8b7d2d967fa98211afc2aea62315eb3c9efc20f40123",
+  "prototypes/reasoning/slic_r5_protocol.py": "e1523c1cc8cd9009f6214d795b4bb9f10862f98f5c87c22e9b0ab7041aab9b2d",
+  "results/slic_r4_final_freeze/FREEZE_MANIFEST.json": "ad7f086128f37c40a5bd49def453cb0cc24ead75a638653e1037016e88294bf3",
+  "results/slic_r4_implementation/experimental_unit_manifest.json": "114b028c091b1258b686d93216c199a25e45e266177eaada70b536856d9ba737",
+  "results/slic_r4_run_experimental/production_arm.json": "e8ada48b32db94909cabf37dae774c4e6f8d1338fd8425bbfec85da375cc2bf5",
+  "results/slic_r5_protocol/POPULATIONS.json": "c780751d2c2cabd7ba537487e5d1b40eedc97ed987af9a1fa71e20728f2b5a8d",
+  "results/slic_r5_protocol/PREREGISTRATION.json": "5544942b0db78aecba3bae79d86ad218f6319e03ade337da38d9c96f976d8abc",
+  "results/slic_r5_stage_a/EXPERIMENTAL_CONSTRUCTION.json": "ef3c760e65c00397edaad7e1e6bda214301da4290e5706c6561d494dcc27c772",
+  "results/slic_r5_stage_a_freeze/FREEZE_MANIFEST.json": "10c1b27ddfb59025f1644469ffe1a05d59dd1e0d1e978599d8c4e76566538b17",
+  "results/slic_r5_stage_b1_freeze/FREEZE_MANIFEST.json": "d04b4e2bdf193d18962cacaf3f0d9fbc23e10391ce97b558f7b63a3665de72d8"
+ },
+ "correction_before_execution": {
+  "consequence_for_the_authorizations": "the executor's digest changed, so the instrument is a DIFFERENT instrument from the one the owner's first B2 grant named. B1 freeze #3 was issued with #1 and #2 retained, the B1 validation was re-run, and TWO B1 TESTS were added for the corrected authorization gate. A fresh owner authorization bound to the corrected digests is therefore REQUIRED before execution",
+  "digests_that_changed": {
+   "b1_implementation_freeze_manifest": {
+    "after": "d04b4e2bdf193d18962cacaf3f0d9fbc23e10391ce97b558f7b63a3665de72d8",
+    "before": "f8b389379b8ef4283f34aed07455ee57f72963045c7a668ea9cd009cad3eaf64"
+   },
+   "executor": {
+    "after": "25fcb53dc76fbbe65f5f8b7d2d967fa98211afc2aea62315eb3c9efc20f40123",
+    "before": "18a0bf78ea695b758614cbfbf8abd4a7a1f1b0784be7763ef2dd52c5d8439725"
+   },
+   "unchanged": "the Stage A construction, the Stage A freeze, the analyser, the admission library, the construction module, the protocol, the R4 population and baseline, and every threshold, hypothesis, verdict rule and denominator are UNCHANGED"
+  },
+  "evidence_of_no_measurement": "the refusal was printed by the authorization loader before any population, closure or admission decision; NO run directory was created and no experimental evidence exists",
+  "fix": "the loader now requires the record to authorize an EXECUTABLE STAGE and to carry an approver, and the population-specific flags remain enforced by gate_population() exactly as before",
+  "id": "B2-CORRECTION-1",
+  "what_happened": "the FIRST attempt at the authorized execution REFUSED before touching the population: the executor's authorization loader demanded implementation_authorized, which is correct under a Stage A or Stage B1 implementation grant but WRONG for a Stage B2 EXECUTION grant, whose record authorizes execution and deliberately carries implementation_authorized false"
+ },
+ "created": "2026-11-25",
+ "decision_id": null,
+ "execution_authorized": false,
+ "experiment_execution_authorized": false,
+ "experimental_execution_authorized": false,
+ "frozen_design": {
+  "P_INTACT": {
+   "comparison": "semantic certificate digest against R4's frozen certificates",
+   "n": 206
+  },
+  "P_WITHHELD": {
+   "excluded_units": [
+    "folio-line-50",
+    "folio-line-51",
+    "folio-line-97"
+   ],
+   "n": 203,
+   "requirement": "listed explicitly in the report, never omitted"
+  },
+  "U_minus_closure": "the ACTUAL verified closure, supplied to the closure-level conflict branch",
+  "admission_and_recovery": "shadow copies only; no premise enters trusted state",
+  "certificate_verification": "independent, unchanged verifier",
+  "construction_reproduction": "a hard gate before any measurement",
+  "independent_analysis_per_run": true,
+  "independent_runs": 3,
+  "load_bearing": "measured empirically per withheld fact",
+  "no_evidence_set_merging": true,
+  "separate_evidence_directories": true,
+  "verdict_precedence": [
+   "ADMISSION_UNSAFE",
+   "EVIDENCE_INVALID",
+   "ADMISSION_SOUND_AND_SELECTIVE",
+   "ADMISSION_INCOMPLETE"
+  ]
+ },
+ "implementation_authorized": false,
+ "inference_semantics_change_authorized": false,
+ "label_access_authorized": false,
+ "mandatory_exclusions": [
+  "label access",
+  "production mutation",
+  "premise promotion",
+  "inference-semantics changes",
+  "any modification of R1-R4 or their evidence",
+  "any successor experiment",
+  "any change to the executor, analyser, protocol, construction or thresholds"
+ ],
+ "owner_grant_verbatim": "The owner has explicitly authorized SLIC-R5 Stage B2 execution. ... Once all bindings verify, execute only the frozen B2 design: three independent runs; preserve P_INTACT n=206 and P_WITHHELD n=203; rebuild and verify construction reproducibility before measurement; verify P_INTACT semantic certificates against R4; compute actual verified U- closure; measure empirical load-bearing status; perform admission and recovery only in shadow copies; independently verify certificates and all preregistered endpoints; preserve separate run directories and analyses. No label access, production mutation, premise promotion, inference-semantics changes or modification of R1-R4. Stop on any integrity, authorization, construction or safety failure. Apply the frozen verdict precedence, with ADMISSION_UNSAFE taking priority. Report all three runs independently and distinguish endpoint results from cross-run reproducibility. The authorization covers B2 execution only.",
+ "production_change_authorized": false,
+ "protocol_version": "slic-r5-v1",
+ "resolved_placeholders": {
+  "PLACEHOLDER_analyser_sha256": "21e761b2bae75aacadb0475e7d4cf5b347a54f4c393ec5da85f0cc43ef1f66a6",
+  "PLACEHOLDER_b1_implementation_freeze_manifest_sha256": "d04b4e2bdf193d18962cacaf3f0d9fbc23e10391ce97b558f7b63a3665de72d8",
+  "PLACEHOLDER_b2_execution_authorization_sha256": "this record cannot contain its own digest: it is recorded in the decisions register and in the Stage B2 execution report instead",
+  "PLACEHOLDER_executor_sha256": "25fcb53dc76fbbe65f5f8b7d2d967fa98211afc2aea62315eb3c9efc20f40123"
+ },
+ "schema": "slic-r5-stage-b2-execution-authorization-v1",
+ "stage": "STAGE_B2_EXECUTION",
+ "statement": "The owner explicitly authorizes SLIC-R5 Stage B2 execution: three independent runs of the frozen instrument on the frozen 206-unit population, each analysed independently with the frozen analyser. This grant authorizes B2 execution only. It does not authorize production changes, any inference-semantics change, premise promotion, label access, accuracy claims or any successor experiment.",
+ "status": "PREPARED_AWAITING_OWNER_CONFIRMATION_OF_THE_CORRECTED_DIGESTS",
+ "stop_conditions": [
+  "any bound digest differs from the live files",
+  "a construction reproduction failure",
+  "an integrity failure",
+  "a safety failure",
+  "the P_WITHHELD denominator differing from 203/206",
+  "any threshold, hypothesis, verdict rule or denominator differing from the frozen values"
+ ],
+ "successor_experiment_authorized": false,
+ "validation_execution_authorized": false
+}

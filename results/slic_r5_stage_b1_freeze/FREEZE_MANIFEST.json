@@ -1,9 +1,9 @@
 {
  "artefacts": [
   {
-   "bytes": 36261,
+   "bytes": 37152,
    "path": "prototypes/reasoning/slic_r5_executor.py",
-   "sha256": "18a0bf78ea695b758614cbfbf8abd4a7a1f1b0784be7763ef2dd52c5d8439725"
+   "sha256": "25fcb53dc76fbbe65f5f8b7d2d967fa98211afc2aea62315eb3c9efc20f40123"
   },
   {
    "bytes": 14474,
@@ -26,14 +26,14 @@
    "sha256": "a9bd0db391989e715b508a5f2601b16cc8a1077100512564873f3a779e2e4fdf"
   },
   {
-   "bytes": 11800,
+   "bytes": 14166,
    "path": "tests/test_slic_r5_b1.py",
-   "sha256": "3631075adb5c15130bf9bd7ed2abcdef5e0b7023f44aea81a6feb77dce8b2339"
+   "sha256": "12a2a1465d6519c5715ec525c4e5fcd6b37addbc289778f8035334503831ddcf"
   },
   {
-   "bytes": 13506,
+   "bytes": 14580,
    "path": "authorization/slic_r5_stage_b1_implementation_2026-11-25.json",
-   "sha256": "42590e70e05cead72d831592b720be34ccd33dda4e103bf3d682ac0964131e89"
+   "sha256": "125eca74b5644607249527e2e85d0eec498ed1a12454e826dd7657c5cd67e9ca"
   },
   {
    "bytes": 9801,
@@ -53,7 +53,7 @@
   {
    "bytes": 2426,
    "path": "results/slic_r5_stage_b1/B1_VALIDATION_REPORT.json",
-   "sha256": "67c32b4aa0ce34698f12e8293018442a7a9ae776fb9c585c7280db1d18430a6b"
+   "sha256": "781081da1a5a48b22851f66f8ad467c782d76986af203527cd63902a3de0655a"
   },
   {
    "bytes": 2205,
@@ -78,7 +78,7 @@
   {
    "bytes": 1063,
    "path": "results/slic_r5_stage_b1/validation_run/non_interference.json",
-   "sha256": "d23c4a6d10a5c0316ad31713c47b6c19b331c6a48765375b443c8214207235eb"
+   "sha256": "981ce7660c7d2324c6f918e66d6e95848412b35cf7dd63983c2d6c7b0e372d40"
   },
   {
    "bytes": 33372,
@@ -88,7 +88,7 @@
   {
    "bytes": 854,
    "path": "results/slic_r5_stage_b1/validation_run/execution_log.json",
-   "sha256": "c0efe38fdf9fb83894420f3c3fc319bd3227577ef34b822a5c05afad32ee87cd"
+   "sha256": "b0891a04257249d9d1951f7740acf472f610aab4cd745d484707b15ce1496568"
   },
   {
    "bytes": 3355,

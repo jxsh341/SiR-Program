@@ -358,7 +358,15 @@ def main() -> int:
     # label_access_authorized, production_change_authorized,
     # inference_semantics_change_authorized and b2_execution_authorized are all false. The
     # record's boundary is ASSERTED below.
-    EXPECTED_AUTHORIZATION_RECORDS = 27
+    # 2026-11-25: 27 -> 28 for authorization/slic_r5_stage_b2_execution_2026-11-25.json, the
+    # owner's SLIC-R5 STAGE B2 EXECUTION grant. It authorizes execution of the frozen
+    # instrument on the frozen 206-unit population and nothing else: execution_authorized,
+    # experiment_execution_authorized and experimental_execution_authorized may be true,
+    # while label_access_authorized, production_change_authorized,
+    # inference_semantics_change_authorized and successor_experiment_authorized must all be
+    # false, and any execution flag requires an owner approver. The record's boundary is
+    # ASSERTED below, so the sentinel is stronger than the count alone.
+    EXPECTED_AUTHORIZATION_RECORDS = 28
     auth_dir = ROOT / "authorization"
     n_auth = len(list(auth_dir.glob("*.json"))) if auth_dir.is_dir() else 0
     if n_auth != EXPECTED_AUTHORIZATION_RECORDS:
@@ -464,6 +472,39 @@ def main() -> int:
                       "CORRECTION: the correction, the new freeze, the fresh authorization and the "
                       "B1 re-validation only, with execution, label access, production, semantics "
                       "and B2 all closed")
+        # the twenty-eighth: the owner-authorized SLIC-R5 STAGE B2 EXECUTION grant.
+        b2 = auth_dir / "slic_r5_stage_b2_execution_2026-11-25.json"
+        if not b2.exists():
+            failures.append("the SLIC-R5 Stage B2 execution authorization record is missing")
+            print("  FAIL  authorization/slic_r5_stage_b2_execution_2026-11-25.json is missing")
+        else:
+            try:
+                rec = json.loads(b2.read_text(encoding="utf-8"))
+            except Exception as exc:  # pragma: no cover
+                rec = {}
+                failures.append(f"the SLIC-R5 Stage B2 authorization record is unreadable: {exc}")
+            execution_flags = ("execution_authorized", "experiment_execution_authorized",
+                               "experimental_execution_authorized")
+            open_execution = [flag for flag in execution_flags if rec.get(flag) is True]
+            if open_execution and rec.get("approved_by") != "owner":
+                failures.append("the SLIC-R5 Stage B2 authorization opens execution without an "
+                                "owner approver")
+                print("  FAIL  SLIC-R5 Stage B2: execution is open without an owner approver")
+            for flag in ("label_access_authorized", "production_change_authorized",
+                         "inference_semantics_change_authorized", "successor_experiment_authorized"):
+                if rec.get(flag) is not False:
+                    failures.append(f"the SLIC-R5 Stage B2 authorization's {flag} is not false")
+                    print(f"  FAIL  SLIC-R5 Stage B2: {flag} is not false")
+            if rec.get("b2_execution_authorized") is True and not open_execution:
+                failures.append("the SLIC-R5 Stage B2 authorization claims B2 execution without "
+                                "opening any execution flag")
+                print("  FAIL  SLIC-R5 Stage B2: b2_execution_authorized without an execution flag")
+            if not any(f.startswith("the SLIC-R5 Stage B2 authorization") for f in failures):
+                state = ("EXECUTABLE" if open_execution
+                         else "PREPARED, AWAITING THE OWNER'S CONFIRMATION OF ITS DIGESTS")
+                print(f"  PASS  the twenty-eighth being the owner-authorized SLIC-R5 STAGE B2 "
+                      f"EXECUTION record: {state}; label access, production, semantics and any "
+                      f"successor experiment are closed")
 
     # ---- summary --------------------------------------------------------
     print()
