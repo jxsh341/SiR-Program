@@ -8,11 +8,11 @@
    "passed": true,
    "proposal_bindings_match": true,
    "stage_b_bindings": {
-    "analyser_sha256": "4087a9ec8beefad15246491d9dbba0f6a8acd58bb752ea22be6661ebc4c76e9b",
-    "executor_sha256": "e34211bd415eb266ff2f6269d5c367584833262903c7ce1eb171dfe3ad835487",
+    "analyser_sha256": "28f9adbd89c543bbbaa3293d1cc108b29f54a5bdb4427757cf5abd6754be75cb",
+    "executor_sha256": "3fd8f4ecd53c7afe612cbdf8b230221bd00246999465597f66a40bcb63cec993",
     "experimental_manifest_sha256": "114b028c091b1258b686d93216c199a25e45e266177eaada70b536856d9ba737",
     "group_id_set_sha256": "692dab6a230311f686fa2a0b82cd3c83ec446ed1bc9049df53df987683eddea7",
-    "implementation_freeze_manifest_sha256": "239ce2de4b6922e99b482babc7b0ce0aeb46da191136fff2a8b19a1a920979a8",
+    "implementation_freeze_manifest_sha256": "70ce829d12af3fe97a3888d80b4f4ad56b7752b7bdfdc8b84727442d78edc1eb",
     "n_units": 206,
     "population_sha256": "4956cd1ab13c5338f3a71f98f00cb2e44a7a1f532dee0f0df3341ec8e856cae3",
     "populations_sha256": "4e4331d9910a610af27b029742eceaca901e41503c53a541855e3ced56829cfa",
@@ -21,7 +21,7 @@
     "scope": "slic-r4-shadow-pathway-evaluation",
     "shadow_sha256": "b9c252e67be52a409dfe8fe6fbd75d6cb21bdffe267db4016b5bf6f90b0ced52",
     "unit_id_set_sha256": "36023dd79529fb475dadee6367f124558c6a390c5bd2384496adf0a8a7865bb5",
-    "validation_population_sha256": "245c105eefbf6e7afb3f469705c14e381f1efaf3727ce8cb0ba4a7e0c982302d"
+    "validation_population_sha256": "1b49422611e2ef0254c1742f2fc0c9c9c40f04231a1e76048b4b5ecf7034053a"
    }
   },
   {

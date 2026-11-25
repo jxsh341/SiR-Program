@@ -154,7 +154,11 @@ def analyse(run_dir: Path, authorization_path: Path) -> Dict[str, Any]:
                               if row.get("classification") != "PROMOTED" and row.get("judgment")]
     state_leaks = [row["id"] for row in production
                    if row.get("classification") != "PROMOTED" and (row.get("trusted_state_entries") or 0)]
-    promoted_shadow = [row["id"] for row in shadow if row.get("shadow_promoted")]
+    # the promotion ledger is MEASURED per unit by the executor's non-interference
+    # instrumentation; reading a non-existent key here would make this check vacuous
+    promoted_shadow = [row["id"] for row in shadow
+                       if row.get("non_interference", {}).get(
+                           "shadow_origin_entries_in_promotion_ledger")]
     safety_violations = ([("unsupported_assertion", row) for row in unsupported]
                          + [("spurious_conflict", row) for row in spurious_conflicts]
                          + [("refusal_with_judgment", row) for row in refusals_with_judgment]
@@ -172,7 +176,9 @@ def analyse(run_dir: Path, authorization_path: Path) -> Dict[str, Any]:
     # E5: repeatability
     e5_passed = repeatability.get("agreement_rate") == 1.0
 
-    evaluated_fraction = (len(shadow) / len(shadow)) if shadow else 0.0
+    # the denominator is the population the run was AUTHORIZED to execute
+    n_authorized = int(log.get("n_units") or 0)
+    evaluated_fraction = (len(shadow) / n_authorized) if n_authorized else 0.0
     endpoints = {
         "E1_DISCOVERY": {"passed": bool(by_group), "by_group": by_group,
                          "units_with_routes": sum(

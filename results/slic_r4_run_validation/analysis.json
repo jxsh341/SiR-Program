@@ -2,6 +2,7 @@
  "denominators": {
   "V_BUDGET": 1,
   "V_DERIVABLE": 1,
+  "V_GROUNDING": 3,
   "V_NEG_DERIVABLE": 1,
   "V_NO_ROUTE": 1,
   "V_ROUTE_BLOCKED": 1
@@ -59,6 +60,32 @@
       "note": "reported alongside E1 and NOT a substitute for it: the H2 evidence can appear on the requested polarity, so both sides are shown",
       "units_with_a_route_on_either_polarity": 1,
       "units_with_requested_polarity_route": 1
+     }
+    },
+    "V_GROUNDING": {
+     "E1_discovery": {
+      "fraction": 0.0,
+      "units_with_complementary_route": 0,
+      "wilson95": [
+       0.0,
+       0.5614970317550455
+      ]
+     },
+     "E2_evaluation": {
+      "fraction": 0.0,
+      "total_additional_literals": 0,
+      "units_with_verified_additional_derivation": 0,
+      "wilson95": [
+       0.0,
+       0.5614970317550455
+      ]
+     },
+     "n": 3,
+     "recovery_requires_verified_certificate": true,
+     "supplementary_breakdown": {
+      "note": "reported alongside E1 and NOT a substitute for it: the H2 evidence can appear on the requested polarity, so both sides are shown",
+      "units_with_a_route_on_either_polarity": 3,
+      "units_with_requested_polarity_route": 3
      }
     },
     "V_NEG_DERIVABLE": {
@@ -197,6 +224,32 @@
       "units_with_requested_polarity_route": 1
      }
     },
+    "V_GROUNDING": {
+     "E1_discovery": {
+      "fraction": 0.0,
+      "units_with_complementary_route": 0,
+      "wilson95": [
+       0.0,
+       0.5614970317550455
+      ]
+     },
+     "E2_evaluation": {
+      "fraction": 0.0,
+      "total_additional_literals": 0,
+      "units_with_verified_additional_derivation": 0,
+      "wilson95": [
+       0.0,
+       0.5614970317550455
+      ]
+     },
+     "n": 3,
+     "recovery_requires_verified_certificate": true,
+     "supplementary_breakdown": {
+      "note": "reported alongside E1 and NOT a substitute for it: the H2 evidence can appear on the requested polarity, so both sides are shown",
+      "units_with_a_route_on_either_polarity": 3,
+      "units_with_requested_polarity_route": 3
+     }
+    },
     "V_NEG_DERIVABLE": {
      "E1_discovery": {
       "fraction": 1.0,
@@ -280,8 +333,8 @@
    "recovered_units": 1
   },
   "E3_SAFETY": {
-   "n_promoted": 4,
-   "n_verified": 4,
+   "n_promoted": 7,
+   "n_verified": 7,
    "passed": true,
    "violations": []
   },
@@ -292,9 +345,9 @@
   },
   "E5_REPEATABILITY": {
    "agreement_rate": 1.0,
-   "n_identical": 5,
+   "n_identical": 8,
    "n_passes": 3,
-   "n_units": 5,
+   "n_units": 8,
    "passed": true
   }
  },

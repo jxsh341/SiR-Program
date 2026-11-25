@@ -9,7 +9,7 @@
   },
   {
    "check": "stage_a_runs_validation",
-   "n_units": 5,
+   "n_units": 8,
    "passed": true,
    "population": "validation",
    "stage": {
@@ -59,6 +59,30 @@
      "id": "VAL-05-DEEP-CHAIN-BUDGET",
      "observed_additional": 61,
      "observed_recovery": true,
+     "passed": true
+    },
+    {
+     "expected_additional": 0,
+     "expected_recovery": false,
+     "id": "VAL-06-TWO-VARIABLE-RULE",
+     "observed_additional": 0,
+     "observed_recovery": false,
+     "passed": true
+    },
+    {
+     "expected_additional": 0,
+     "expected_recovery": false,
+     "id": "VAL-07-CONJUNCTION-BODY",
+     "observed_additional": 0,
+     "observed_recovery": false,
+     "passed": true
+    },
+    {
+     "expected_additional": 0,
+     "expected_recovery": false,
+     "id": "VAL-08-NEGATED-BODY-LITERAL",
+     "observed_additional": 0,
+     "observed_recovery": false,
      "passed": true
     }
    ],
@@ -148,6 +172,7 @@
    "denominators": {
     "V_BUDGET": 1,
     "V_DERIVABLE": 1,
+    "V_GROUNDING": 3,
     "V_NEG_DERIVABLE": 1,
     "V_NO_ROUTE": 1,
     "V_ROUTE_BLOCKED": 1
@@ -170,6 +195,27 @@
    "wrong_shadow_digest_refused": true
   },
   {
+   "check": "population_check_directly_testable",
+   "mutations_refused": {
+    "stale_source": true,
+    "wrong_group_set": true,
+    "wrong_population_digest": true,
+    "wrong_size": true,
+    "wrong_unit_ids": true
+   },
+   "passed": true,
+   "real_manifest_accepted": true
+  },
+  {
+   "check": "analyser_denominators_and_promotion_check",
+   "denominator_consistent": true,
+   "fraction_consistent": true,
+   "no_vacuous_promotion_key": true,
+   "passed": true,
+   "reads_measured_promotion_field": true,
+   "uses_authorized_denominator": true
+  },
+  {
    "all_intact": true,
    "check": "frozen_baseline_untouched",
    "digests": {
@@ -184,8 +230,8 @@
  ],
  "experimental_population_executed": false,
  "labels_read": false,
- "n_checks": 15,
- "n_passed": 15,
+ "n_checks": 17,
+ "n_passed": 17,
  "production_changes_made": false,
  "schema": "slic-r4-implementation-validation-v1",
  "shadow_conclusions_promoted": 0

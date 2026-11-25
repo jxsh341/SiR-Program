@@ -1,5 +1,5 @@
 {
- "n_units": 5,
+ "n_units": 8,
  "purpose": "constructed cases that validate the IMPLEMENTATION; this is NOT the experimental population and shares no unit with it",
  "schema": "slic-r4-validation-population-v1",
  "units": [
@@ -1862,6 +1862,216 @@
     ],
     "node": "atom",
     "pred": "s60"
+   },
+   "stratum": "VAL"
+  },
+  {
+   "depth": 0,
+   "expectation": "a two-variable rule must ground over the cartesian product of the domain; production derives q(a,b) and the shadow must add nothing",
+   "expected_shadow": "no_route",
+   "family": "VAL",
+   "group": "V_GROUNDING",
+   "id": "VAL-06-TWO-VARIABLE-RULE",
+   "premises": [
+    {
+     "args": [
+      {
+       "name": "a",
+       "node": "const"
+      },
+      {
+       "name": "b",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "p"
+    },
+    {
+     "body": {
+      "body": {
+       "left": {
+        "args": [
+         {
+          "name": "x",
+          "node": "var"
+         },
+         {
+          "name": "y",
+          "node": "var"
+         }
+        ],
+        "node": "atom",
+        "pred": "p"
+       },
+       "node": "implies",
+       "right": {
+        "args": [
+         {
+          "name": "x",
+          "node": "var"
+         },
+         {
+          "name": "y",
+          "node": "var"
+         }
+        ],
+        "node": "atom",
+        "pred": "q"
+       }
+      },
+      "node": "forall",
+      "var": "y"
+     },
+     "node": "forall",
+     "var": "x"
+    }
+   ],
+   "query": {
+    "args": [
+     {
+      "name": "a",
+      "node": "const"
+     },
+     {
+      "name": "b",
+      "node": "const"
+     }
+    ],
+    "node": "atom",
+    "pred": "q"
+   },
+   "stratum": "VAL"
+  },
+  {
+   "depth": 0,
+   "expectation": "a conjunctive rule body must be grounded as a set of literals; production derives q(a) and the shadow must add nothing",
+   "expected_shadow": "no_route",
+   "family": "VAL",
+   "group": "V_GROUNDING",
+   "id": "VAL-07-CONJUNCTION-BODY",
+   "premises": [
+    {
+     "args": [
+      {
+       "name": "a",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "p"
+    },
+    {
+     "args": [
+      {
+       "name": "a",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "r"
+    },
+    {
+     "body": {
+      "left": {
+       "left": {
+        "args": [
+         {
+          "name": "x",
+          "node": "var"
+         }
+        ],
+        "node": "atom",
+        "pred": "p"
+       },
+       "node": "and",
+       "right": {
+        "args": [
+         {
+          "name": "x",
+          "node": "var"
+         }
+        ],
+        "node": "atom",
+        "pred": "r"
+       }
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "q"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    }
+   ],
+   "query": {
+    "args": [
+     {
+      "name": "a",
+      "node": "const"
+     }
+    ],
+    "node": "atom",
+    "pred": "q"
+   },
+   "stratum": "VAL"
+  },
+  {
+   "depth": 0,
+   "expectation": "a negated body literal is never satisfiable under SLIC-1: production answers Uncertain, the shadow discovers the route, and the shadow must NOT assume a closed-world reading and derive anything",
+   "expected_shadow": "route_blocked",
+   "family": "VAL",
+   "group": "V_GROUNDING",
+   "id": "VAL-08-NEGATED-BODY-LITERAL",
+   "premises": [
+    {
+     "body": {
+      "left": {
+       "f": {
+        "args": [
+         {
+          "name": "x",
+          "node": "var"
+         }
+        ],
+        "node": "atom",
+        "pred": "p"
+       },
+       "node": "not"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "q"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    }
+   ],
+   "query": {
+    "args": [
+     {
+      "name": "a",
+      "node": "const"
+     }
+    ],
+    "node": "atom",
+    "pred": "q"
    },
    "stratum": "VAL"
   }

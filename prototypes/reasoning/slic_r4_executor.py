@@ -133,6 +133,35 @@ def verify_authorization(record: Mapping[str, Any], expected: Mapping[str, Any],
             "implementation_bindings_verified": stage_b}
 
 
+
+def verify_experimental_population(expected: Mapping[str, Any],
+                                   manifest_payload: Mapping[str, Any]) -> None:
+    """Refuse unless the inert experimental manifest matches the frozen population.
+
+    Extracted as a FUNCTION so it can be tested directly, without executing the
+    population. The previous in-line version sat behind the authorization gate,
+    where Stage A refused the experimental path before it was ever reached -
+    which is how a broken expression survived into an authorized run.
+    """
+    if manifest_payload.get("populations_source_sha256") != expected["populations_sha256"]:
+        raise Refused("population_manifest_stale",
+                      "the experimental manifest was not built from the frozen POPULATIONS.json")
+    if manifest_payload.get("n_units") != expected["n_units"]:
+        raise Refused("population_manifest_size",
+                      f"the experimental manifest's size differs from the frozen population: "
+                      f"manifest={manifest_payload.get('n_units')} "
+                      f"expected={expected['n_units']}")
+    if manifest_payload.get("unit_id_set_sha256") != expected["unit_id_set_sha256"]:
+        raise Refused("population_manifest_unit_ids",
+                      "the experimental manifest's unit id set differs from the frozen population")
+    if manifest_payload.get("population_sha256") != expected["population_sha256"]:
+        raise Refused("population_manifest_digest",
+                      "the experimental manifest's population digest differs from the frozen one")
+    if manifest_payload.get("group_id_set_sha256") != expected["group_id_set_sha256"]:
+        raise Refused("population_manifest_groups",
+                      "the experimental manifest's group set differs from the frozen population")
+
+
 # ------------------------------------------------------------- the two arms
 def run_production_arm(unit: Mapping[str, Any], limits: Mapping[str, Any]) -> Dict[str, Any]:
     """Run the UNCHANGED production path once and capture its certificate."""
@@ -329,19 +358,12 @@ def main() -> int:
         return 2
     units = load_population(args.population)
     if args.population == "experimental":
-        import hashlib
         manifest_payload = json.loads(
             (IMPLEMENTATION_DIR / "experimental_unit_manifest.json").read_text(encoding="utf-8"))
-        actual_population = hashlib.sha256(json.dumps(
-            manifest_payload.get("population_sha256", "").encode("utf-8")).hexdigest().encode(
-                "utf-8")).hexdigest()
-        if manifest_payload.get("populations_source_sha256") != expected["populations_sha256"]:
-            print("REFUSED population_manifest_stale: the experimental manifest was not built "
-                  "from the frozen POPULATIONS.json")
-            return 2
-        if manifest_payload.get("n_units") != expected["n_units"]:
-            print("REFUSED population_manifest_size: the experimental manifest's size differs "
-                  "from the frozen population")
+        try:
+            verify_experimental_population(expected, manifest_payload)
+        except Refused as exc:
+            print(f"REFUSED {exc.check}: {exc.detail}")
             return 2
     outdir.mkdir(parents=True, exist_ok=True)
 

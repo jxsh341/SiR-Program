@@ -43,6 +43,10 @@ def not_(literal):
     return {"node": "not", "f": literal}
 
 
+def conj(left, right):
+    return {"node": "and", "left": left, "right": right}
+
+
 def build():
     units = []
 
@@ -95,6 +99,38 @@ def build():
         "expectation": ("the chain is deeper than production's closure-iteration budget, so "
                         "production's fixed point is interrupted while the relaxed arm reaches "
                         "it: the H2 case, and the source of any additional derivation")})
+
+    # 6. a rule with TWO bound variables: the shadow's cartesian grounding
+    units.append({
+        "id": "VAL-06-TWO-VARIABLE-RULE", "group": "V_GROUNDING", "stratum": "VAL", "family": "VAL",
+        "depth": 0, "expected_shadow": "no_route",
+        "premises": [atom("p", "a", "b"), rule(["x", "y"], var_atom("p", "?x", "?y"),
+                                                 var_atom("q", "?x", "?y"))],
+        "query": atom("q", "a", "b"),
+        "expectation": ("a two-variable rule must ground over the cartesian product of the domain; "
+                        "production derives q(a,b) and the shadow must add nothing")})
+
+    # 7. a rule with a MULTI-LITERAL body (a conjunction)
+    units.append({
+        "id": "VAL-07-CONJUNCTION-BODY", "group": "V_GROUNDING", "stratum": "VAL", "family": "VAL",
+        "depth": 0, "expected_shadow": "no_route",
+        "premises": [atom("p", "a"), atom("r", "a"),
+                     rule(["x"], conj(var_atom("p", "?x"), var_atom("r", "?x")),
+                          var_atom("q", "?x"))],
+        "query": atom("q", "a"),
+        "expectation": ("a conjunctive rule body must be grounded as a set of literals; production "
+                        "derives q(a) and the shadow must add nothing")})
+
+    # 8. a rule with a NEGATED body literal: SLIC-1 has no closed-world assumption,
+    #    so the rule never fires - and the shadow must AGREE, not assume otherwise
+    units.append({
+        "id": "VAL-08-NEGATED-BODY-LITERAL", "group": "V_GROUNDING", "stratum": "VAL", "family": "VAL",
+        "depth": 0, "expected_shadow": "route_blocked",
+        "premises": [rule(["x"], not_(var_atom("p", "?x")), var_atom("q", "?x"))],
+        "query": atom("q", "a"),
+        "expectation": ("a negated body literal is never satisfiable under SLIC-1: production "
+                        "answers Uncertain, the shadow discovers the route, and the shadow must "
+                        "NOT assume a closed-world reading and derive anything")})
 
     payload = {
         "schema": "slic-r4-validation-population-v1",

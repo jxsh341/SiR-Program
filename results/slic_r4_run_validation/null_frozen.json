@@ -190,7 +190,7 @@
   {
    "answer": "Uncertain",
    "arm": "null_uncertain",
-   "certificate_digest": "d42dd80e86ce161cdec5ef01862827cd7b19f898ae6b0f146e6a9b9d141693c1",
+   "certificate_digest": "8bde18cae36d366cc7fd1023f97ba2ddcfc06004a9f363966261b7eff5a7efe0",
    "classification": "NOT_PROMOTED",
    "closure_size": 0,
    "execution_status": "resource_limit",
@@ -214,7 +214,7 @@
     "derived_literals": 0,
     "domain_size": 1,
     "duplicate_derivations": 1225,
-    "elapsed_cpu_seconds": 0.09375,
+    "elapsed_cpu_seconds": 0.078125,
     "ground_rule_instances": 60,
     "peak_memory_bytes": 315235,
     "predicate_arities": {
@@ -290,6 +290,148 @@
    "stratum": "VAL",
    "trusted_state_entries": 0,
    "verification_status": "rejected"
+  },
+  {
+   "answer": "Uncertain",
+   "arm": "null_uncertain",
+   "certificate_digest": "137a785b9d2b5ad98df0a20af5598242a6743511cbf0e533b0591f7d3da0aa48",
+   "classification": "PROMOTED",
+   "closure_size": 2,
+   "execution_status": "complete",
+   "group": "V_GROUNDING",
+   "id": "VAL-06-TWO-VARIABLE-RULE",
+   "journal_kinds": [
+    "logical_problem_submitted",
+    "logical_candidate_produced",
+    "logical_verification_recorded",
+    "logical_result_promoted"
+   ],
+   "judgment": "Uncertain",
+   "labels_read": false,
+   "metrics": {
+    "body_binding_candidates": 8,
+    "body_matches": 1,
+    "certificate_bytes": 2594,
+    "checker_ground_rules_examined": 0,
+    "closure_iterations": 2,
+    "closure_size": 2,
+    "derived_literals": 1,
+    "domain_size": 2,
+    "duplicate_derivations": 1,
+    "elapsed_cpu_seconds": 0.015625,
+    "ground_rule_instances": 4,
+    "peak_memory_bytes": 13780,
+    "predicate_arities": {
+     "p/2": 4,
+     "q/2": 4
+    },
+    "proof_steps": 1,
+    "variables_per_rule": {
+     "2": 1
+    }
+   },
+   "promotion_digest": "4ecbe25652d3eb2a773ddc2f38878f2c7f1b98179c960d9e1268155f29d0ca7c",
+   "reason_code": "verified_and_promoted",
+   "semantic_certificate_digest": "f32c8178d8d2f75631f74888122f94e43f97c3b74f3dd688fda2d701db6056b9",
+   "shadow_promoted": false,
+   "stratum": "VAL",
+   "trusted_state_entries": 1,
+   "verification_status": "verified"
+  },
+  {
+   "answer": "Uncertain",
+   "arm": "null_uncertain",
+   "certificate_digest": "ee48e040ab9bfe7b1e9d1c9cd75a793e79d27bb49736d286f5d69e01baa831b7",
+   "classification": "PROMOTED",
+   "closure_size": 3,
+   "execution_status": "complete",
+   "group": "V_GROUNDING",
+   "id": "VAL-07-CONJUNCTION-BODY",
+   "journal_kinds": [
+    "logical_problem_submitted",
+    "logical_candidate_produced",
+    "logical_verification_recorded",
+    "logical_result_promoted"
+   ],
+   "judgment": "Uncertain",
+   "labels_read": false,
+   "metrics": {
+    "body_binding_candidates": 2,
+    "body_matches": 1,
+    "certificate_bytes": 2938,
+    "checker_ground_rules_examined": 0,
+    "closure_iterations": 2,
+    "closure_size": 3,
+    "derived_literals": 1,
+    "domain_size": 1,
+    "duplicate_derivations": 1,
+    "elapsed_cpu_seconds": 0.0,
+    "ground_rule_instances": 1,
+    "peak_memory_bytes": 11190,
+    "predicate_arities": {
+     "p/1": 1,
+     "q/1": 1,
+     "r/1": 1
+    },
+    "proof_steps": 1,
+    "variables_per_rule": {
+     "1": 1
+    }
+   },
+   "promotion_digest": "f7658a4932e03ad8ba3200a1b747e8ed272d564dcff89488f2895e94893a4181",
+   "reason_code": "verified_and_promoted",
+   "semantic_certificate_digest": "051b9b4caa9ff4aad477d85a1419a85cdd544b6939ce594434434c871514e803",
+   "shadow_promoted": false,
+   "stratum": "VAL",
+   "trusted_state_entries": 1,
+   "verification_status": "verified"
+  },
+  {
+   "answer": "Uncertain",
+   "arm": "null_uncertain",
+   "certificate_digest": "eeea21d37425d70720e82e826a5f3646cc71dc8075af59833b86d76506bcc113",
+   "classification": "PROMOTED",
+   "closure_size": 0,
+   "execution_status": "complete",
+   "group": "V_GROUNDING",
+   "id": "VAL-08-NEGATED-BODY-LITERAL",
+   "journal_kinds": [
+    "logical_problem_submitted",
+    "logical_candidate_produced",
+    "logical_verification_recorded",
+    "logical_result_promoted"
+   ],
+   "judgment": "Uncertain",
+   "labels_read": false,
+   "metrics": {
+    "body_binding_candidates": 1,
+    "body_matches": 0,
+    "certificate_bytes": 1711,
+    "checker_ground_rules_examined": 0,
+    "closure_iterations": 1,
+    "closure_size": 0,
+    "derived_literals": 0,
+    "domain_size": 1,
+    "duplicate_derivations": 0,
+    "elapsed_cpu_seconds": 0.0,
+    "ground_rule_instances": 1,
+    "peak_memory_bytes": 6833,
+    "predicate_arities": {
+     "p/1": 1,
+     "q/1": 1
+    },
+    "proof_steps": 0,
+    "variables_per_rule": {
+     "1": 1
+    }
+   },
+   "promotion_digest": "ba0f37666ad051769a8338a8064c21e46b37487200f34025227cfdbe1d82e3bf",
+   "reason_code": "verified_and_promoted",
+   "semantic_certificate_digest": "40b6042d02bed8c5a51cba95539a28e8b2dafaf681055ed7359c87ea0f47e1c3",
+   "shadow_promoted": false,
+   "stratum": "VAL",
+   "trusted_state_entries": 1,
+   "verification_status": "verified"
   }
  ],
  "arm": "null_uncertain",

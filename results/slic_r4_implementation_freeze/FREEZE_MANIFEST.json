@@ -6,7 +6,6 @@
   "proposal_package": 4,
   "validation_run_evidence": 6
  },
- "frozen_on": "2026-11-25",
  "governance_invariants": {
   "experimental_execution_authorized": false,
   "experimental_population_executed": false,
@@ -27,9 +26,9 @@
   ],
   "implementation_artefacts": [
    {
-    "bytes": 31728,
+    "bytes": 35676,
     "path": "results/slic_r4_implementation/validation_population.json",
-    "sha256": "245c105eefbf6e7afb3f469705c14e381f1efaf3727ce8cb0ba4a7e0c982302d"
+    "sha256": "1b49422611e2ef0254c1742f2fc0c9c9c40f04231a1e76048b4b5ecf7034053a"
    },
    {
     "bytes": 1360619,
@@ -37,9 +36,9 @@
     "sha256": "114b028c091b1258b686d93216c199a25e45e266177eaada70b536856d9ba737"
    },
    {
-    "bytes": 4422,
+    "bytes": 5650,
     "path": "results/slic_r4_implementation/implementation_validation.json",
-    "sha256": "43025b4760e31220aa463036c6092f1df3a242b028755e83d548781b05e10409"
+    "sha256": "db745f669acd487a8ec8d9498bbb963c8a610a462aea8a40e05e78f72df867e2"
    }
   ],
   "implementation_modules": [
@@ -49,9 +48,9 @@
     "sha256": "b9c252e67be52a409dfe8fe6fbd75d6cb21bdffe267db4016b5bf6f90b0ced52"
    },
    {
-    "bytes": 23008,
+    "bytes": 24345,
     "path": "prototypes/reasoning/slic_r4_executor.py",
-    "sha256": "e34211bd415eb266ff2f6269d5c367584833262903c7ce1eb171dfe3ad835487"
+    "sha256": "3fd8f4ecd53c7afe612cbdf8b230221bd00246999465597f66a40bcb63cec993"
    },
    {
     "bytes": 15844,
@@ -64,9 +63,9 @@
     "sha256": "bc92f2c93e4ccf925ae84b61219510ac1b012f9cc584c690b5dd64771f656a7d"
    },
    {
-    "bytes": 5101,
+    "bytes": 7216,
     "path": "scripts/slic_r4_make_validation_population.py",
-    "sha256": "31e28b9ae24e547cb55f7b273e95ab9e8dbe8d5980a8f6c01f97a8e22977dcca"
+    "sha256": "f79649390a7dee8193dde06f18d68aa80a1005b2d2999cdfebdf6f88eee757d8"
    },
    {
     "bytes": 4070,
@@ -74,19 +73,19 @@
     "sha256": "e989201decb6ffdf38cea26d20031e86f500ec049b4ef656a5bab33aee91c5a6"
    },
    {
-    "bytes": 21831,
+    "bytes": 25901,
     "path": "scripts/slic_r4_implementation_validate.py",
-    "sha256": "971071f520bd60ea0fc70910007d7fdc6cb4d7fc128e9b8d04ef97a2fb1f9cc2"
+    "sha256": "24cb9d41d4d639758ffd82bd49dde039eafe84260374401fb2f31c5e75b2bb36"
    },
    {
-    "bytes": 11111,
+    "bytes": 11753,
     "path": "scripts/slic_r4_implementation_freeze_check.py",
-    "sha256": "b11675134d9100d1f9df4526d189a079f7e807d598df843535af04bc58f39b25"
+    "sha256": "a7ea8adc82ee525a246eda04ad34b94ebc7089815d2b9cc6537fbe96f6985829"
    },
    {
-    "bytes": 13296,
+    "bytes": 13704,
     "path": "scripts/slic_r4_analyze.py",
-    "sha256": "4087a9ec8beefad15246491d9dbba0f6a8acd58bb752ea22be6661ebc4c76e9b"
+    "sha256": "28f9adbd89c543bbbaa3293d1cc108b29f54a5bdb4427757cf5abd6754be75cb"
    },
    {
     "bytes": 24122,
@@ -125,45 +124,49 @@
    {
     "bytes": 1788,
     "path": "results/slic_r4_run_validation/execution_log.json",
-    "sha256": "679987bf5df77af4cf47ccfe09a782231201d9a776514a800175c74847b664a0"
+    "sha256": "dd0aa3409ab267c83a26aa41b5bf7f9106c47147e815c4816e08dec1782bb064"
    },
    {
-    "bytes": 8208,
+    "bytes": 12507,
     "path": "results/slic_r4_run_validation/production_arm.json",
-    "sha256": "fb693fdff788152c2b412c052ea15cbc0a2e02596a2a344bb5d3dcb2054f1e6f"
+    "sha256": "342133694f4b54d3bdf65c1307f042ef88db1652b0e2adbfd4ace48b8ecf941c"
    },
    {
-    "bytes": 23024,
+    "bytes": 35789,
     "path": "results/slic_r4_run_validation/shadow_arm.json",
-    "sha256": "fe65311e808c9ee9e305834c158b3a40d680eed6b76335be63dfa151ec9ead55"
+    "sha256": "30819b1958262141f13185d5895f5e9017eb023427dd818460c2f3fbdc64b6f0"
    },
    {
     "bytes": 87,
     "path": "results/slic_r4_run_validation/non_interference.json",
-    "sha256": "6f7555581fb1403a9fc85b2d05c5542e61e33558029306295402c91cc6739d4a"
+    "sha256": "29484773451f5c58b0cc9149c0b706ca84392dd35222c43af0e32efef6dd9119"
    },
    {
     "bytes": 83,
     "path": "results/slic_r4_run_validation/repeatability.json",
-    "sha256": "622c3fff4dea83b48c59a92f84409d273114ce31d848e20af209d06fdacff2fe"
+    "sha256": "3b16de2a2c34516932a52be72e5303c8d902cb765ca22df4ca288352e9e37f27"
    },
    {
-    "bytes": 8268,
+    "bytes": 12599,
     "path": "results/slic_r4_run_validation/null_frozen.json",
-    "sha256": "c127b7e820a2140b6b68afacdcc35bf5086a2330e031f440846224361f3c2964"
+    "sha256": "c55ec9336289b2f5c57a801c47f35a15aa4c4fd753a766346c2ef3f68a9e0cfb"
    }
   ]
  },
  "stage": "A_IMPLEMENTATION_COMPLETE",
- "status": "IMPLEMENTATION FROZEN - the instrument is complete and verified; EXPERIMENTAL EXECUTION IS NOT AUTHORIZED",
  "supersedes": {
-  "manifest": "results/slic_r4_implementation_freeze_second_issue/FREEZE_MANIFEST.json",
-  "reason": "the Stage B execution attempt refused before any measurement because the executor's population loader pointed at a path that does not exist (results/slic_r4_protocol/UNIT_MANIFEST.json) instead of the inert manifest the executor itself binds (results/slic_r4_implementation/experimental_unit_manifest.json). The loader was corrected to read the bound inert manifest, the constructed validation was re-run, the implementation validation (15/15) and the consolidated review (7/7) were re-run, and the instrument was re-frozen. NO measurement logic changed: the fix is a path correction to the loader. The proposal package was NOT changed, so the Stage A grant remains valid. Under the owner's rule, a fresh Stage B authorization is required before execution."
+  "earlier_issues_retained": [
+   "results/slic_r4_implementation_freeze_first_issue/",
+   "results/slic_r4_implementation_freeze_second_issue/",
+   "results/slic_r4_implementation_freeze_third_issue/"
+  ],
+  "manifest": "results/slic_r4_implementation_freeze_third_issue/FREEZE_MANIFEST.json",
+  "reason": "the second Stage B attempt refused before any measurement on a defect in the SAME untested path: a leftover, unused expression in the population staleness check that serialised bytes. The audit of that path found TWO further latent defects in it - the analyser's evaluated-fraction denominator was len/len (always 1.0) and its E3 promotion check read a key that does not exist, making that safety check VACUOUS. All three were corrected: the leftover was removed; the population check was EXTRACTED into a directly testable function (it had been unreachable by any test, because Stage A refuses the experimental path at the authorization gate); the analyser's denominator now uses the AUTHORIZED population; and the E3 check now reads the MEASURED promotion ledger. The constructed validation was extended from 5 to 8 cases to cover the shapes the experimental population contains but the constructed set did not - a two-variable rule, a conjunctive rule body and a NEGATED body literal (where SLIC-1 has no closed-world assumption, so the shadow must agree with production rather than assume otherwise). NO measurement logic changed. The proposal package was NOT changed, so the Stage A grant remains valid. Under the owner's rule, a fresh Stage B authorization is required before execution."
  },
  "validation": {
   "all_passed": true,
-  "n_checks": 15,
-  "n_passed": 15
+  "n_checks": 17,
+  "n_passed": 17
  },
  "what_does_NOT_exist": [
   "any experimental execution evidence",

@@ -84,7 +84,7 @@ def i2_validation_runs() -> Dict[str, Any]:
     payload = json.loads(log.read_text(encoding="utf-8"))
     stage_ok = payload["stage"]["stage"] == "A_IMPLEMENTATION"
     population_ok = payload["population"] == "validation"
-    units_ok = payload["n_units"] == 5
+    units_ok = payload["n_units"] == 8
     return {"check": "stage_a_runs_validation", "stage": payload["stage"],
             "population": payload["population"], "n_units": payload["n_units"],
             "passed": stage_ok and population_ok and units_ok}
@@ -99,6 +99,9 @@ def i3_constructed_cases() -> Dict[str, Any]:
         "VAL-03-ROUTE-BLOCKED-BY-ABSENT-PREMISE": {"n_additional": 0, "recovery": False},
         "VAL-04-NO-ROUTE": {"n_additional": 0, "recovery": False},
         "VAL-05-DEEP-CHAIN-BUDGET": {"n_additional": 61, "recovery": True},
+        "VAL-06-TWO-VARIABLE-RULE": {"n_additional": 0, "recovery": False},
+        "VAL-07-CONJUNCTION-BODY": {"n_additional": 0, "recovery": False},
+        "VAL-08-NEGATED-BODY-LITERAL": {"n_additional": 0, "recovery": False},
     }
     results = []
     for unit_id, expected in expectations.items():
@@ -326,7 +329,7 @@ def i14_analyser_computes_the_endpoints() -> Dict[str, Any]:
     present = set(endpoints) == required
     verdict_present = bool(analysis.get("verdict"))
     denominators = analysis.get("denominators", {})
-    groups_present = len(denominators) == 5
+    groups_present = len(denominators) == 6
     return {"check": "analyser_computes_endpoints", "endpoints": sorted(endpoints),
             "verdict": analysis.get("verdict"), "denominators": denominators,
             "passed": present and verdict_present and groups_present}
@@ -364,6 +367,75 @@ def i15_stage_b_binds_the_instrument() -> Dict[str, Any]:
             "passed": accepted and broken_refused}
 
 
+def i16_population_check_is_directly_testable() -> Dict[str, Any]:
+    """The experimental-population check must be exercisable WITHOUT executing the population.
+
+    This is the path that Stage A can never reach (it refuses the experimental
+    population at the authorization gate), so it is tested by calling the
+    function directly: it must ACCEPT the real manifest and REFUSE a stale one,
+    a wrong-sized one, a wrong unit-id set, a wrong population digest and a
+    wrong group set.
+    """
+    import slic_r4_executor as EX
+    import slic_r4_gate as G
+    protocol = json.loads((PROTOCOL_DIR / "PREREGISTRATION.json").read_text(encoding="utf-8"))
+    populations = json.loads((PROTOCOL_DIR / "POPULATIONS.json").read_text(encoding="utf-8"))
+    expected = G.expected_bindings(protocol, populations)
+    manifest = json.loads((IMPLEMENTATION_DIR / "experimental_unit_manifest.json")
+                          .read_text(encoding="utf-8"))
+    try:
+        EX.verify_experimental_population(expected, manifest)
+        accepted = True
+    except EX.Refused:
+        accepted = False
+    mutations = {
+        "stale_source": {**manifest, "populations_source_sha256": "0" * 64},
+        "wrong_size": {**manifest, "n_units": 999},
+        "wrong_unit_ids": {**manifest, "unit_id_set_sha256": "0" * 64},
+        "wrong_population_digest": {**manifest, "population_sha256": "0" * 64},
+        "wrong_group_set": {**manifest, "group_id_set_sha256": "0" * 64},
+    }
+    refusals = {}
+    for name, mutation in mutations.items():
+        try:
+            EX.verify_experimental_population(expected, mutation)
+            refusals[name] = False
+        except EX.Refused:
+            refusals[name] = True
+    return {"check": "population_check_directly_testable",
+            "real_manifest_accepted": accepted,
+            "mutations_refused": refusals,
+            "passed": accepted and all(refusals.values())}
+
+
+def i17_analyser_denominators_and_promotion_check() -> Dict[str, Any]:
+    """The analyser must use the AUTHORIZED population as its denominator, and its
+    promotion check must read the MEASURED field rather than a key that does not exist."""
+    source = (SIR / "scripts/slic_r4_analyze.py").read_text(encoding="utf-8")
+    uses_authorized_denominator = 'log.get("n_units")' in source
+    reads_measured_promotion = "shadow_origin_entries_in_promotion_ledger" in source
+    no_vacuous_key = 'row.get("shadow_promoted")' not in source
+    analysis_path = VALIDATION_RUN / "analysis.json"
+    fraction_ok = False
+    denominator_ok = False
+    if analysis_path.exists():
+        analysis = json.loads(analysis_path.read_text(encoding="utf-8"))
+        log = json.loads((VALIDATION_RUN / "execution_log.json").read_text(encoding="utf-8"))
+        fraction_ok = (analysis.get("evaluated_fraction") == 1.0
+                       and log.get("n_units") == 8
+                       and bool(analysis.get("denominators")))
+        denominator_ok = analysis.get("evaluated_fraction") == (
+            len(json.loads((VALIDATION_RUN / "shadow_arm.json").read_text(encoding="utf-8"))["answers"])
+            / log["n_units"])
+    return {"check": "analyser_denominators_and_promotion_check",
+            "uses_authorized_denominator": uses_authorized_denominator,
+            "reads_measured_promotion_field": reads_measured_promotion,
+            "no_vacuous_promotion_key": no_vacuous_key,
+            "fraction_consistent": fraction_ok, "denominator_consistent": denominator_ok,
+            "passed": (uses_authorized_denominator and reads_measured_promotion
+                       and no_vacuous_key and fraction_ok and denominator_ok)}
+
+
 def i13_frozen_baseline_untouched() -> Dict[str, Any]:
     run = subprocess.run([PYTHON, str(SIR / "scripts/slic_r3_freeze_check.py"), "--check"],
                          capture_output=True, text=True, cwd=SIR)
@@ -387,6 +459,8 @@ CHECKS = [i1_stage_a_refuses_experimental, i2_validation_runs, i3_constructed_ca
           i9_worker_verifies_authorization, i10_no_production_write_surface,
           i11_experimental_manifest_matches, i12_no_label_access,
           i14_analyser_computes_the_endpoints, i15_stage_b_binds_the_instrument,
+          i16_population_check_is_directly_testable,
+          i17_analyser_denominators_and_promotion_check,
           i13_frozen_baseline_untouched]
 
 

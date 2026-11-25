@@ -91,23 +91,30 @@ def build() -> Dict[str, Any]:
         "protocol_version": "slic-r4-v1",
         "stage": "A_IMPLEMENTATION_COMPLETE",
         "supersedes": {
-            "manifest": "results/slic_r4_implementation_freeze_second_issue/FREEZE_MANIFEST.json",
-            "reason": ("the Stage B execution attempt refused before any measurement because the "
-                       "executor\'s population loader pointed at a path that does not exist "
-                       "(results/slic_r4_protocol/UNIT_MANIFEST.json) instead of the inert "
-                       "manifest the executor itself binds "
-                       "(results/slic_r4_implementation/experimental_unit_manifest.json). The "
-                       "loader was corrected to read the bound inert manifest, the constructed "
-                       "validation was re-run, the implementation validation (15/15) and the "
-                       "consolidated review (7/7) were re-run, and the instrument was re-frozen. "
-                       "NO measurement logic changed: the fix is a path correction to the loader. "
-                       "The proposal package was NOT changed, so the Stage A grant remains valid. "
-                       "Under the owner\'s rule, a fresh Stage B authorization is required before "
-                       "execution."),
+            "manifest": "results/slic_r4_implementation_freeze_third_issue/FREEZE_MANIFEST.json",
+            "reason": (
+                "the second Stage B attempt refused before any measurement on a defect in the "
+                "SAME untested path: a leftover, unused expression in the population staleness "
+                "check that serialised bytes. The audit of that path found TWO further latent "
+                "defects in it - the analyser's evaluated-fraction denominator was len/len "
+                "(always 1.0) and its E3 promotion check read a key that does not exist, making "
+                "that safety check VACUOUS. All three were corrected: the leftover was removed; "
+                "the population check was EXTRACTED into a directly testable function (it had "
+                "been unreachable by any test, because Stage A refuses the experimental path at "
+                "the authorization gate); the analyser's denominator now uses the AUTHORIZED "
+                "population; and the E3 check now reads the MEASURED promotion ledger. The "
+                "constructed validation was extended from 5 to 8 cases to cover the shapes the "
+                "experimental population contains but the constructed set did not - a "
+                "two-variable rule, a conjunctive rule body and a NEGATED body literal (where "
+                "SLIC-1 has no closed-world assumption, so the shadow must agree with production "
+                "rather than assume otherwise). NO measurement logic changed. The proposal "
+                "package was NOT changed, so the Stage A grant remains valid. Under the owner's "
+                "rule, a fresh Stage B authorization is required before execution."),
+            "earlier_issues_retained": [
+                "results/slic_r4_implementation_freeze_first_issue/",
+                "results/slic_r4_implementation_freeze_second_issue/",
+                "results/slic_r4_implementation_freeze_third_issue/"],
         },
-        "frozen_on": "2026-11-25",
-        "status": ("IMPLEMENTATION FROZEN - the instrument is complete and verified; "
-                   "EXPERIMENTAL EXECUTION IS NOT AUTHORIZED"),
         "what_is_frozen": [
             "the shadow pathway (two independent arms)",
             "the executor and its authorization boundary",

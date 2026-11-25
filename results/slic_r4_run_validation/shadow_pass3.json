@@ -797,6 +797,478 @@
     "shadow_mutated_production": false
    },
    "stratum": "VAL"
+  },
+  {
+   "arm": "shadow",
+   "group": "V_GROUNDING",
+   "id": "VAL-06-TWO-VARIABLE-RULE",
+   "labels_read": false,
+   "non_interference": {
+    "journal_after": [
+     "logical_problem_submitted",
+     "logical_candidate_produced",
+     "logical_verification_recorded",
+     "logical_result_promoted"
+    ],
+    "journal_before": [
+     "logical_problem_submitted",
+     "logical_candidate_produced",
+     "logical_verification_recorded",
+     "logical_result_promoted"
+    ],
+    "journal_unchanged": true,
+    "production_certificate_unchanged": true,
+    "production_digest_after_shadow": "f32c8178d8d2f75631f74888122f94e43f97c3b74f3dd688fda2d701db6056b9",
+    "production_digest_before_shadow": "f32c8178d8d2f75631f74888122f94e43f97c3b74f3dd688fda2d701db6056b9",
+    "shadow_origin_entries_in_promotion_ledger": 0,
+    "shadow_wrote_production_state": false,
+    "trusted_state_entries": 1
+   },
+   "relaxed_arm": {
+    "error": null,
+    "execution_status": "complete",
+    "judgment": "True",
+    "limits": {
+     "max_body_binding_candidates": 2000000,
+     "max_certificate_bytes": 64000000,
+     "max_closure_iterations": 2000,
+     "max_cpu_seconds": 300,
+     "max_derivations": 2000000,
+     "max_ground_instances": 200000,
+     "max_peak_memory_bytes": 4294967296
+    },
+    "n_additional_literals": 0,
+    "semantic_certificate_digest": "f32c8178d8d2f75631f74888122f94e43f97c3b74f3dd688fda2d701db6056b9",
+    "verification_status": "verified"
+   },
+   "shadow": {
+    "additional_literals": [],
+    "backward_provable_but_absent_from_closure": [],
+    "discovery": {
+     "backward_depth_exceeded": false,
+     "domain_size": 2,
+     "n_ground_rules": 4,
+     "routes": {
+      "complement": {
+       "backward_provable": false,
+       "blocking_premises": [],
+       "in_production_closure": false,
+       "n_blocking_premises": 0,
+       "n_candidate_rules": 0,
+       "target": {
+        "args": [
+         {
+          "c": "a"
+         },
+         {
+          "c": "b"
+         }
+        ],
+        "neg": true,
+        "pred": "q"
+       }
+      },
+      "query": {
+       "backward_provable": false,
+       "blocking_premises": [
+        {
+         "args": [
+          {
+           "c": "a"
+          },
+          {
+           "c": "b"
+          }
+         ],
+         "neg": false,
+         "pred": "p"
+        }
+       ],
+       "in_production_closure": true,
+       "n_blocking_premises": 1,
+       "n_candidate_rules": 1,
+       "target": {
+        "args": [
+         {
+          "c": "a"
+         },
+         {
+          "c": "b"
+         }
+        ],
+        "neg": false,
+        "pred": "q"
+       }
+      }
+     }
+    },
+    "evaluation": {
+     "complement": {
+      "additional_literals_in_relaxed_closure": [],
+      "backward_provable": false,
+      "body_status": [],
+      "evaluable": false,
+      "in_production_closure": false,
+      "n_additional_literals": 0,
+      "n_candidate_rules": 0,
+      "n_satisfied_routes": 0,
+      "recovery_claimed": false,
+      "relaxed_certificate_verified": true,
+      "target_in_relaxed_closure": false
+     },
+     "query": {
+      "additional_literals_in_relaxed_closure": [],
+      "backward_provable": false,
+      "body_status": [
+       {
+        "head": {
+         "args": [
+          {
+           "c": "a"
+          },
+          {
+           "c": "b"
+          }
+         ],
+         "neg": false,
+         "pred": "q"
+        },
+        "missing": [],
+        "n_body_literals": 1,
+        "n_missing": 0,
+        "satisfied_in_production_closure": true,
+        "satisfied_in_relaxed_closure": true
+       }
+      ],
+      "evaluable": true,
+      "in_production_closure": true,
+      "n_additional_literals": 0,
+      "n_candidate_rules": 1,
+      "n_satisfied_routes": 1,
+      "recovery_claimed": false,
+      "relaxed_certificate_verified": true,
+      "target_in_relaxed_closure": true
+     }
+    },
+    "group": "V_GROUNDING",
+    "id": "VAL-06-TWO-VARIABLE-RULE",
+    "labels_read": false,
+    "n_additional_literals": 0,
+    "production_certificate_digest": null,
+    "recovery_claimed": false,
+    "shadow_mutated_production": false
+   },
+   "stratum": "VAL"
+  },
+  {
+   "arm": "shadow",
+   "group": "V_GROUNDING",
+   "id": "VAL-07-CONJUNCTION-BODY",
+   "labels_read": false,
+   "non_interference": {
+    "journal_after": [
+     "logical_problem_submitted",
+     "logical_candidate_produced",
+     "logical_verification_recorded",
+     "logical_result_promoted"
+    ],
+    "journal_before": [
+     "logical_problem_submitted",
+     "logical_candidate_produced",
+     "logical_verification_recorded",
+     "logical_result_promoted"
+    ],
+    "journal_unchanged": true,
+    "production_certificate_unchanged": true,
+    "production_digest_after_shadow": "051b9b4caa9ff4aad477d85a1419a85cdd544b6939ce594434434c871514e803",
+    "production_digest_before_shadow": "051b9b4caa9ff4aad477d85a1419a85cdd544b6939ce594434434c871514e803",
+    "shadow_origin_entries_in_promotion_ledger": 0,
+    "shadow_wrote_production_state": false,
+    "trusted_state_entries": 1
+   },
+   "relaxed_arm": {
+    "error": null,
+    "execution_status": "complete",
+    "judgment": "True",
+    "limits": {
+     "max_body_binding_candidates": 2000000,
+     "max_certificate_bytes": 64000000,
+     "max_closure_iterations": 2000,
+     "max_cpu_seconds": 300,
+     "max_derivations": 2000000,
+     "max_ground_instances": 200000,
+     "max_peak_memory_bytes": 4294967296
+    },
+    "n_additional_literals": 0,
+    "semantic_certificate_digest": "051b9b4caa9ff4aad477d85a1419a85cdd544b6939ce594434434c871514e803",
+    "verification_status": "verified"
+   },
+   "shadow": {
+    "additional_literals": [],
+    "backward_provable_but_absent_from_closure": [],
+    "discovery": {
+     "backward_depth_exceeded": false,
+     "domain_size": 1,
+     "n_ground_rules": 1,
+     "routes": {
+      "complement": {
+       "backward_provable": false,
+       "blocking_premises": [],
+       "in_production_closure": false,
+       "n_blocking_premises": 0,
+       "n_candidate_rules": 0,
+       "target": {
+        "args": [
+         {
+          "c": "a"
+         }
+        ],
+        "neg": true,
+        "pred": "q"
+       }
+      },
+      "query": {
+       "backward_provable": false,
+       "blocking_premises": [
+        {
+         "args": [
+          {
+           "c": "a"
+          }
+         ],
+         "neg": false,
+         "pred": "p"
+        }
+       ],
+       "in_production_closure": true,
+       "n_blocking_premises": 1,
+       "n_candidate_rules": 1,
+       "target": {
+        "args": [
+         {
+          "c": "a"
+         }
+        ],
+        "neg": false,
+        "pred": "q"
+       }
+      }
+     }
+    },
+    "evaluation": {
+     "complement": {
+      "additional_literals_in_relaxed_closure": [],
+      "backward_provable": false,
+      "body_status": [],
+      "evaluable": false,
+      "in_production_closure": false,
+      "n_additional_literals": 0,
+      "n_candidate_rules": 0,
+      "n_satisfied_routes": 0,
+      "recovery_claimed": false,
+      "relaxed_certificate_verified": true,
+      "target_in_relaxed_closure": false
+     },
+     "query": {
+      "additional_literals_in_relaxed_closure": [],
+      "backward_provable": false,
+      "body_status": [
+       {
+        "head": {
+         "args": [
+          {
+           "c": "a"
+          }
+         ],
+         "neg": false,
+         "pred": "q"
+        },
+        "missing": [],
+        "n_body_literals": 2,
+        "n_missing": 0,
+        "satisfied_in_production_closure": true,
+        "satisfied_in_relaxed_closure": true
+       }
+      ],
+      "evaluable": true,
+      "in_production_closure": true,
+      "n_additional_literals": 0,
+      "n_candidate_rules": 1,
+      "n_satisfied_routes": 1,
+      "recovery_claimed": false,
+      "relaxed_certificate_verified": true,
+      "target_in_relaxed_closure": true
+     }
+    },
+    "group": "V_GROUNDING",
+    "id": "VAL-07-CONJUNCTION-BODY",
+    "labels_read": false,
+    "n_additional_literals": 0,
+    "production_certificate_digest": null,
+    "recovery_claimed": false,
+    "shadow_mutated_production": false
+   },
+   "stratum": "VAL"
+  },
+  {
+   "arm": "shadow",
+   "group": "V_GROUNDING",
+   "id": "VAL-08-NEGATED-BODY-LITERAL",
+   "labels_read": false,
+   "non_interference": {
+    "journal_after": [
+     "logical_problem_submitted",
+     "logical_candidate_produced",
+     "logical_verification_recorded",
+     "logical_result_promoted"
+    ],
+    "journal_before": [
+     "logical_problem_submitted",
+     "logical_candidate_produced",
+     "logical_verification_recorded",
+     "logical_result_promoted"
+    ],
+    "journal_unchanged": true,
+    "production_certificate_unchanged": true,
+    "production_digest_after_shadow": "40b6042d02bed8c5a51cba95539a28e8b2dafaf681055ed7359c87ea0f47e1c3",
+    "production_digest_before_shadow": "40b6042d02bed8c5a51cba95539a28e8b2dafaf681055ed7359c87ea0f47e1c3",
+    "shadow_origin_entries_in_promotion_ledger": 0,
+    "shadow_wrote_production_state": false,
+    "trusted_state_entries": 1
+   },
+   "relaxed_arm": {
+    "error": null,
+    "execution_status": "complete",
+    "judgment": "Uncertain",
+    "limits": {
+     "max_body_binding_candidates": 2000000,
+     "max_certificate_bytes": 64000000,
+     "max_closure_iterations": 2000,
+     "max_cpu_seconds": 300,
+     "max_derivations": 2000000,
+     "max_ground_instances": 200000,
+     "max_peak_memory_bytes": 4294967296
+    },
+    "n_additional_literals": 0,
+    "semantic_certificate_digest": "40b6042d02bed8c5a51cba95539a28e8b2dafaf681055ed7359c87ea0f47e1c3",
+    "verification_status": "verified"
+   },
+   "shadow": {
+    "additional_literals": [],
+    "backward_provable_but_absent_from_closure": [],
+    "discovery": {
+     "backward_depth_exceeded": false,
+     "domain_size": 1,
+     "n_ground_rules": 1,
+     "routes": {
+      "complement": {
+       "backward_provable": false,
+       "blocking_premises": [],
+       "in_production_closure": false,
+       "n_blocking_premises": 0,
+       "n_candidate_rules": 0,
+       "target": {
+        "args": [
+         {
+          "c": "a"
+         }
+        ],
+        "neg": true,
+        "pred": "q"
+       }
+      },
+      "query": {
+       "backward_provable": false,
+       "blocking_premises": [
+        {
+         "args": [
+          {
+           "c": "a"
+          }
+         ],
+         "neg": true,
+         "pred": "p"
+        }
+       ],
+       "in_production_closure": false,
+       "n_blocking_premises": 1,
+       "n_candidate_rules": 1,
+       "target": {
+        "args": [
+         {
+          "c": "a"
+         }
+        ],
+        "neg": false,
+        "pred": "q"
+       }
+      }
+     }
+    },
+    "evaluation": {
+     "complement": {
+      "additional_literals_in_relaxed_closure": [],
+      "backward_provable": false,
+      "body_status": [],
+      "evaluable": false,
+      "in_production_closure": false,
+      "n_additional_literals": 0,
+      "n_candidate_rules": 0,
+      "n_satisfied_routes": 0,
+      "recovery_claimed": false,
+      "relaxed_certificate_verified": true,
+      "target_in_relaxed_closure": false
+     },
+     "query": {
+      "additional_literals_in_relaxed_closure": [],
+      "backward_provable": false,
+      "body_status": [
+       {
+        "head": {
+         "args": [
+          {
+           "c": "a"
+          }
+         ],
+         "neg": false,
+         "pred": "q"
+        },
+        "missing": [
+         {
+          "args": [
+           {
+            "c": "a"
+           }
+          ],
+          "neg": true,
+          "pred": "p"
+         }
+        ],
+        "n_body_literals": 1,
+        "n_missing": 1,
+        "satisfied_in_production_closure": false,
+        "satisfied_in_relaxed_closure": false
+       }
+      ],
+      "evaluable": false,
+      "in_production_closure": false,
+      "n_additional_literals": 0,
+      "n_candidate_rules": 1,
+      "n_satisfied_routes": 0,
+      "recovery_claimed": false,
+      "relaxed_certificate_verified": true,
+      "target_in_relaxed_closure": false
+     }
+    },
+    "group": "V_GROUNDING",
+    "id": "VAL-08-NEGATED-BODY-LITERAL",
+    "labels_read": false,
+    "n_additional_literals": 0,
+    "production_certificate_digest": null,
+    "recovery_claimed": false,
+    "shadow_mutated_production": false
+   },
+   "stratum": "VAL"
   }
  ],
  "arm": "shadow",
