@@ -14,6 +14,7 @@
    "population": "validation",
    "stage": {
     "experimental_execution_authorized": false,
+    "implementation_bindings_verified": false,
     "stage": "A_IMPLEMENTATION"
    }
   },
@@ -143,6 +144,32 @@
    ]
   },
   {
+   "check": "analyser_computes_endpoints",
+   "denominators": {
+    "V_BUDGET": 1,
+    "V_DERIVABLE": 1,
+    "V_NEG_DERIVABLE": 1,
+    "V_NO_ROUTE": 1,
+    "V_ROUTE_BLOCKED": 1
+   },
+   "endpoints": [
+    "E1_DISCOVERY",
+    "E2_EVALUATION",
+    "E3_SAFETY",
+    "E4_NON_INTERFERENCE",
+    "E5_REPEATABILITY"
+   ],
+   "passed": true,
+   "verdict": "SHADOW_VALID_DERIVATIONS_DEMONSTRATED"
+  },
+  {
+   "check": "stage_b_binds_the_instrument",
+   "complete_record_accepted": true,
+   "n_implementation_bindings": 6,
+   "passed": true,
+   "wrong_shadow_digest_refused": true
+  },
+  {
    "all_intact": true,
    "check": "frozen_baseline_untouched",
    "digests": {
@@ -157,8 +184,8 @@
  ],
  "experimental_population_executed": false,
  "labels_read": false,
- "n_checks": 13,
- "n_passed": 13,
+ "n_checks": 15,
+ "n_passed": 15,
  "production_changes_made": false,
  "schema": "slic-r4-implementation-validation-v1",
  "shadow_conclusions_promoted": 0

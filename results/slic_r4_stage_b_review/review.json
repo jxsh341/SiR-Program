@@ -1,0 +1,98 @@
+{
+ "all_passed": true,
+ "checks": [
+  {
+   "check": "r1_digest_binding",
+   "drift": [],
+   "n_checked": 25,
+   "passed": true,
+   "proposal_bindings_match": true,
+   "stage_b_bindings": {
+    "analyser_sha256": "4087a9ec8beefad15246491d9dbba0f6a8acd58bb752ea22be6661ebc4c76e9b",
+    "executor_sha256": "4226fda81dc4e38fb59c4d91ba5b927447c7ccc68a7351b1002e904795e4f471",
+    "experimental_manifest_sha256": "114b028c091b1258b686d93216c199a25e45e266177eaada70b536856d9ba737",
+    "group_id_set_sha256": "692dab6a230311f686fa2a0b82cd3c83ec446ed1bc9049df53df987683eddea7",
+    "implementation_freeze_manifest_sha256": "f934532cd3ba8703cbb216f997211cfe16e1e5b229b02ca410609bea759175e9",
+    "n_units": 206,
+    "population_sha256": "4956cd1ab13c5338f3a71f98f00cb2e44a7a1f532dee0f0df3341ec8e856cae3",
+    "populations_sha256": "4e4331d9910a610af27b029742eceaca901e41503c53a541855e3ced56829cfa",
+    "prereg_sha256": "15396a1b938f075b2cec8cd87dbe2f34e6b73da0a4e6040fd85d75479a774553",
+    "provenance_sha256": "5481ce6684010f87cfd7d569e0e2c4c799599a8031b2b30cb3a30f9df391927a",
+    "scope": "slic-r4-shadow-pathway-evaluation",
+    "shadow_sha256": "b9c252e67be52a409dfe8fe6fbd75d6cb21bdffe267db4016b5bf6f90b0ced52",
+    "unit_id_set_sha256": "36023dd79529fb475dadee6367f124558c6a390c5bd2384496adf0a8a7865bb5",
+    "validation_population_sha256": "245c105eefbf6e7afb3f469705c14e381f1efaf3727ce8cb0ba4a7e0c982302d"
+   }
+  },
+  {
+   "check": "r2_population_integrity",
+   "label_fields_in_manifest": [],
+   "label_paths_in_execution": [],
+   "n_units": 206,
+   "passed": true,
+   "problems": []
+  },
+  {
+   "check": "r3_authorization_enforcement",
+   "executor_created_output": false,
+   "executor_refused_stage_a": true,
+   "gate_accept_path_works_in_memory": true,
+   "gate_refuses_a_wrong_digest": true,
+   "passed": true,
+   "worker_created_evidence": false,
+   "worker_refused_stage_a": true
+  },
+  {
+   "backward_result_identical_under_falsified_closure": true,
+   "backward_search_takes_no_closure_parameter": true,
+   "check": "r4_arm_independence",
+   "grounding_is_the_shadows_own": true,
+   "passed": true,
+   "production_declared_ground_instances": 60,
+   "routes_identical_under_falsified_closure": true,
+   "search_constructed_with": [],
+   "shadow_grounded_rules": 60
+  },
+  {
+   "check": "r5_recovery_verification",
+   "discovery_alone_never_recovery": true,
+   "passed": true,
+   "recovery_claimed_with_verification": true,
+   "recovery_claimed_without_verification": false
+  },
+  {
+   "analysis_refuses_tampered_evidence": true,
+   "check": "r6_non_interference",
+   "executor_instruments_every_protection": true,
+   "n1_n4_declared": [
+    "N1",
+    "N2",
+    "N3",
+    "N4"
+   ],
+   "n_violations_in_the_constructed_run": 0,
+   "passed": true,
+   "per_unit_violations": 0,
+   "safety_violation_forces_failed_safety": true
+  },
+  {
+   "analyser_endpoints_match_preregistration": true,
+   "check": "r7_endpoint_integrity",
+   "denominators": {
+    "C_CONTROL_DERIVED": 36,
+    "S_SELECTED_ASYMMETRY": 20,
+    "U_UNSELECTED": 150
+   },
+   "passed": true,
+   "problems": [],
+   "proposal_package_drift": []
+  }
+ ],
+ "experimental_population_executed": false,
+ "labels_read": false,
+ "n_checks": 7,
+ "n_passed": 7,
+ "production_changes_made": false,
+ "review_only": true,
+ "schema": "slic-r4-stage-b-review-v1"
+}

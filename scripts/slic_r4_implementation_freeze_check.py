@@ -39,6 +39,8 @@ INSTRUMENT_MODULES = [
     SIR / "scripts/slic_r4_build_experimental_manifest.py",
     SIR / "scripts/slic_r4_implementation_validate.py",
     SIR / "scripts/slic_r4_implementation_freeze_check.py",
+    SIR / "scripts/slic_r4_analyze.py",
+    SIR / "scripts/slic_r4_stage_b_review.py",
     SIR / "tests/test_slic_r4_implementation.py",
 ]
 FORBIDDEN_IMPORTS = ("promoter", "promote", "trust_gate", "trustgate")
@@ -88,12 +90,22 @@ def build() -> Dict[str, Any]:
         "schema": "slic-r4-implementation-freeze-v1",
         "protocol_version": "slic-r4-v1",
         "stage": "A_IMPLEMENTATION_COMPLETE",
+        "supersedes": {
+            "manifest": "results/slic_r4_implementation_freeze/FREEZE_MANIFEST.json (first issue)",
+            "reason": ("the consolidated Stage B review found that the endpoint ANALYSER was not "
+                       "part of the frozen package, and that the authorization gate did not bind "
+                       "the instrument's own digests; both were corrected BEFORE any experimental "
+                       "run, and the instrument was re-frozen. The proposal package was NOT "
+                       "changed, so the Stage A grant remains valid."),
+        },
         "frozen_on": "2026-11-25",
         "status": ("IMPLEMENTATION FROZEN - the instrument is complete and verified; "
                    "EXPERIMENTAL EXECUTION IS NOT AUTHORIZED"),
         "what_is_frozen": [
             "the shadow pathway (two independent arms)",
             "the executor and its authorization boundary",
+            "the endpoint analyser (E1-E5 and the verdict)",
+            "the consolidated Stage B review script",
             "the reference authorization gate",
             "the constructed validation population",
             "the inert experimental unit manifest",

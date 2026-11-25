@@ -190,7 +190,7 @@
   {
    "answer": null,
    "arm": "production",
-   "certificate_digest": "a6c1e231dc28f6da67582a9c945888877b31e40324246c5376c4b7e7e296ebff",
+   "certificate_digest": "8bde18cae36d366cc7fd1023f97ba2ddcfc06004a9f363966261b7eff5a7efe0",
    "classification": "NOT_PROMOTED",
    "closure_size": 0,
    "execution_status": "resource_limit",
@@ -214,7 +214,7 @@
     "derived_literals": 0,
     "domain_size": 1,
     "duplicate_derivations": 1225,
-    "elapsed_cpu_seconds": 0.109375,
+    "elapsed_cpu_seconds": 0.078125,
     "ground_rule_instances": 60,
     "peak_memory_bytes": 315235,
     "predicate_arities": {

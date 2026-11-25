@@ -1,13 +1,13 @@
 {
- "authorization_sha256": "0bdc5f7a27b1878a4ed6473235326ab85898ffb3b88c9a2c3a206a433329b2ad",
+ "authorization_sha256": "558db54c5589c059af9d9a8dfc7e15a8d8896ce16deece23197f948a51bc23b4",
  "external_prover_or_llm": false,
  "frozen_digests": {
-  "null": "669d460bd6d000b526ef54ede2546aaebda66ac39ce7be754eff8f5bc9986c43",
-  "pass1": "635a56fbfa88ee991a1dc7fe5b330d29c3231e3208caa5c5bf9979f28198e411",
-  "pass2": "635a56fbfa88ee991a1dc7fe5b330d29c3231e3208caa5c5bf9979f28198e411",
-  "pass3": "635a56fbfa88ee991a1dc7fe5b330d29c3231e3208caa5c5bf9979f28198e411",
-  "production": "d26aa81f2bc1bc43f5220ef3406b28753e8cfa50f21ccc97c448eede50724526",
-  "shadow": "635a56fbfa88ee991a1dc7fe5b330d29c3231e3208caa5c5bf9979f28198e411"
+  "null": "f1d5249336abd3bc631be3571545fd80ef119f4205377f67b709798313b197c7",
+  "pass1": "fe65311e808c9ee9e305834c158b3a40d680eed6b76335be63dfa151ec9ead55",
+  "pass2": "fe65311e808c9ee9e305834c158b3a40d680eed6b76335be63dfa151ec9ead55",
+  "pass3": "fe65311e808c9ee9e305834c158b3a40d680eed6b76335be63dfa151ec9ead55",
+  "production": "7d46d3d6886254653f7b6647dbc0db8035a28189602e7259c515d570e9422ad2",
+  "shadow": "fe65311e808c9ee9e305834c158b3a40d680eed6b76335be63dfa151ec9ead55"
  },
  "labels_read_in_this_process": false,
  "n_units": 5,
@@ -48,6 +48,7 @@
  "shadow_conclusions_promoted": 0,
  "stage": {
   "experimental_execution_authorized": false,
+  "implementation_bindings_verified": false,
   "stage": "A_IMPLEMENTATION"
  }
 }

@@ -314,6 +314,56 @@ def i12_no_label_access() -> Dict[str, Any]:
             "passed": not hits}
 
 
+def i14_analyser_computes_the_endpoints() -> Dict[str, Any]:
+    """The endpoint analyser must produce E1-E5 and a verdict from the run's OWN evidence."""
+    analysis_path = VALIDATION_RUN / "analysis.json"
+    if not analysis_path.exists():
+        return {"check": "analyser_computes_endpoints", "passed": False, "error": "no analysis"}
+    analysis = json.loads(analysis_path.read_text(encoding="utf-8"))
+    endpoints = analysis.get("endpoints", {})
+    required = {"E1_DISCOVERY", "E2_EVALUATION", "E3_SAFETY", "E4_NON_INTERFERENCE",
+                "E5_REPEATABILITY"}
+    present = set(endpoints) == required
+    verdict_present = bool(analysis.get("verdict"))
+    denominators = analysis.get("denominators", {})
+    groups_present = len(denominators) == 5
+    return {"check": "analyser_computes_endpoints", "endpoints": sorted(endpoints),
+            "verdict": analysis.get("verdict"), "denominators": denominators,
+            "passed": present and verdict_present and groups_present}
+
+
+def i15_stage_b_binds_the_instrument() -> Dict[str, Any]:
+    """A Stage B grant must name the instrument's own digests, and the executor checks them."""
+    import slic_r4_executor as EX
+    live = EX.implementation_bindings()
+    record = dict(live)
+    record.update({"protocol_version": "slic-r4-v1",
+                   "experiment_execution_authorized": True,
+                   "experimental_execution_authorized": True})
+    protocol = json.loads((PROTOCOL_DIR / "PREREGISTRATION.json").read_text(encoding="utf-8"))
+    populations = json.loads((PROTOCOL_DIR / "POPULATIONS.json").read_text(encoding="utf-8"))
+    import slic_r4_gate as G
+    expected = G.expected_bindings(protocol, populations)
+    record.update(expected)
+    try:
+        EX.verify_authorization(record, expected, "experimental")
+        accepted = True
+    except EX.Refused:
+        accepted = False
+    broken = dict(record)
+    broken["shadow_sha256"] = "0" * 64
+    try:
+        EX.verify_authorization(broken, expected, "experimental")
+        broken_refused = False
+    except EX.Refused:
+        broken_refused = True
+    return {"check": "stage_b_binds_the_instrument",
+            "n_implementation_bindings": len(EX.IMPLEMENTATION_BINDING_FIELDS),
+            "complete_record_accepted": accepted,
+            "wrong_shadow_digest_refused": broken_refused,
+            "passed": accepted and broken_refused}
+
+
 def i13_frozen_baseline_untouched() -> Dict[str, Any]:
     run = subprocess.run([PYTHON, str(SIR / "scripts/slic_r3_freeze_check.py"), "--check"],
                          capture_output=True, text=True, cwd=SIR)
@@ -336,6 +386,7 @@ CHECKS = [i1_stage_a_refuses_experimental, i2_validation_runs, i3_constructed_ca
           i7_both_arms_exercised, i8_refuses_bad_authorizations,
           i9_worker_verifies_authorization, i10_no_production_write_surface,
           i11_experimental_manifest_matches, i12_no_label_access,
+          i14_analyser_computes_the_endpoints, i15_stage_b_binds_the_instrument,
           i13_frozen_baseline_untouched]
 
 

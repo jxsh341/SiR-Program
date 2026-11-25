@@ -2,7 +2,7 @@
  "counts": {
   "authorization": 1,
   "implementation_artefacts": 3,
-  "implementation_modules": 9,
+  "implementation_modules": 11,
   "proposal_package": 4,
   "validation_run_evidence": 6
  },
@@ -37,9 +37,9 @@
     "sha256": "114b028c091b1258b686d93216c199a25e45e266177eaada70b536856d9ba737"
    },
    {
-    "bytes": 3768,
+    "bytes": 4422,
     "path": "results/slic_r4_implementation/implementation_validation.json",
-    "sha256": "0e2c2d5db76ab29e8ea36d9f83c7700d981d181dad31932010dd2169b9285ba0"
+    "sha256": "43025b4760e31220aa463036c6092f1df3a242b028755e83d548781b05e10409"
    }
   ],
   "implementation_modules": [
@@ -49,9 +49,9 @@
     "sha256": "b9c252e67be52a409dfe8fe6fbd75d6cb21bdffe267db4016b5bf6f90b0ced52"
    },
    {
-    "bytes": 19655,
+    "bytes": 22773,
     "path": "prototypes/reasoning/slic_r4_executor.py",
-    "sha256": "b1dafd08eaeec6e7e95c87065fde996b3936a61b5960474ad7315df946334c8b"
+    "sha256": "4226fda81dc4e38fb59c4d91ba5b927447c7ccc68a7351b1002e904795e4f471"
    },
    {
     "bytes": 15844,
@@ -74,14 +74,24 @@
     "sha256": "e989201decb6ffdf38cea26d20031e86f500ec049b4ef656a5bab33aee91c5a6"
    },
    {
-    "bytes": 19302,
+    "bytes": 21831,
     "path": "scripts/slic_r4_implementation_validate.py",
-    "sha256": "0a3e62acb7e1fc61ce422dbfb8eb40b49e1d9b168a6278cec5bac17c289009aa"
+    "sha256": "971071f520bd60ea0fc70910007d7fdc6cb4d7fc128e9b8d04ef97a2fb1f9cc2"
    },
    {
-    "bytes": 9684,
+    "bytes": 10497,
     "path": "scripts/slic_r4_implementation_freeze_check.py",
-    "sha256": "3e6f8a823b97a3b8d2500a444c0e52f9aa5803bf2bff3613b9daee37ad5b917b"
+    "sha256": "b4206b9bfe9b55cb7f9a5ad74c8d0672c517d62cbc112c0ecf7d87118eef418f"
+   },
+   {
+    "bytes": 13296,
+    "path": "scripts/slic_r4_analyze.py",
+    "sha256": "4087a9ec8beefad15246491d9dbba0f6a8acd58bb752ea22be6661ebc4c76e9b"
+   },
+   {
+    "bytes": 24122,
+    "path": "scripts/slic_r4_stage_b_review.py",
+    "sha256": "61a1c3bbd8352a11f0a9994d9cd99ef44d712584ed2ba67a1e7cbde5369ccc57"
    },
    {
     "bytes": 8345,
@@ -113,14 +123,14 @@
   ],
   "validation_run_evidence": [
    {
-    "bytes": 1742,
+    "bytes": 1788,
     "path": "results/slic_r4_run_validation/execution_log.json",
-    "sha256": "70bafff579fa1416db661f407155c141100fa360e9a1ae00ef95a8f043e34473"
+    "sha256": "2fa5747de3f01dc8e378a205a52260c65cd1e0cde18e736f68b69fc60897c174"
    },
    {
     "bytes": 8209,
     "path": "results/slic_r4_run_validation/production_arm.json",
-    "sha256": "c2eb30eb903c797c7ddb26a8bdd857dc6c95870106af69e898f3580f02b03e56"
+    "sha256": "7d46d3d6886254653f7b6647dbc0db8035a28189602e7259c515d570e9422ad2"
    },
    {
     "bytes": 23024,
@@ -140,16 +150,20 @@
    {
     "bytes": 8269,
     "path": "results/slic_r4_run_validation/null_frozen.json",
-    "sha256": "885d00d1699f7fe7f1fded5f5bb82bb45d08a60f472a64b176f68ceff51749bd"
+    "sha256": "f1d5249336abd3bc631be3571545fd80ef119f4205377f67b709798313b197c7"
    }
   ]
  },
  "stage": "A_IMPLEMENTATION_COMPLETE",
  "status": "IMPLEMENTATION FROZEN - the instrument is complete and verified; EXPERIMENTAL EXECUTION IS NOT AUTHORIZED",
+ "supersedes": {
+  "manifest": "results/slic_r4_implementation_freeze/FREEZE_MANIFEST.json (first issue)",
+  "reason": "the consolidated Stage B review found that the endpoint ANALYSER was not part of the frozen package, and that the authorization gate did not bind the instrument's own digests; both were corrected BEFORE any experimental run, and the instrument was re-frozen. The proposal package was NOT changed, so the Stage A grant remains valid."
+ },
  "validation": {
   "all_passed": true,
-  "n_checks": 13,
-  "n_passed": 13
+  "n_checks": 15,
+  "n_passed": 15
  },
  "what_does_NOT_exist": [
   "any experimental execution evidence",
@@ -161,6 +175,8 @@
  "what_is_frozen": [
   "the shadow pathway (two independent arms)",
   "the executor and its authorization boundary",
+  "the endpoint analyser (E1-E5 and the verdict)",
+  "the consolidated Stage B review script",
   "the reference authorization gate",
   "the constructed validation population",
   "the inert experimental unit manifest",

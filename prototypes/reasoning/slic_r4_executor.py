@@ -66,6 +66,35 @@ class Refused(Exception):
         self.detail = detail
 
 
+# ------------------------------------------------- the implementation bindings
+# A Stage B grant must name the EXACT instrument it authorizes. The proposal
+# package's gate binds the protocol, not the instrument, because the instrument
+# did not exist when the proposal was frozen: the executor therefore verifies
+# the implementation bindings ITSELF.
+IMPLEMENTATION_BINDING_FIELDS = ("implementation_freeze_manifest_sha256", "shadow_sha256",
+                                  "executor_sha256", "analyser_sha256",
+                                  "experimental_manifest_sha256", "validation_population_sha256")
+
+
+def implementation_bindings() -> Dict[str, str]:
+    """The live digests of the instrument this executor would run."""
+    import hashlib
+
+    def digest_of(path: Path) -> str:
+        return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+    return {
+        "implementation_freeze_manifest_sha256": digest_of(
+            SIR / "results/slic_r4_implementation_freeze/FREEZE_MANIFEST.json"),
+        "shadow_sha256": digest_of(SIR / "prototypes/reasoning/slic_r4_shadow.py"),
+        "executor_sha256": digest_of(Path(__file__)),
+        "analyser_sha256": digest_of(SIR / "scripts/slic_r4_analyze.py"),
+        "experimental_manifest_sha256": digest_of(
+            IMPLEMENTATION_DIR / "experimental_unit_manifest.json"),
+        "validation_population_sha256": digest_of(IMPLEMENTATION_DIR / "validation_population.json"),
+    }
+
+
 # --------------------------------------------------------------- the gate
 def verify_authorization(record: Mapping[str, Any], expected: Mapping[str, Any],
                          population_kind: str) -> Dict[str, Any]:
@@ -92,8 +121,16 @@ def verify_authorization(record: Mapping[str, Any], expected: Mapping[str, Any],
                       "separate Stage B authorization binding the implementation digests")
     if population_kind == "validation" and not (stage_a or stage_b):
         raise Refused("validation_population_not_authorized", "no stage authorizes any run")
+    if stage_b:
+        # a Stage B grant must bind the exact instrument, and the executor checks
+        # those bindings against the LIVE files itself
+        live = implementation_bindings()
+        for field in IMPLEMENTATION_BINDING_FIELDS:
+            if record.get(field) != live[field]:
+                raise Refused(field, f"record={record.get(field)!r} expected={live[field]!r}")
     return {"stage": "A_IMPLEMENTATION" if stage_a and not stage_b else "B_EXECUTION",
-            "experimental_execution_authorized": stage_b}
+            "experimental_execution_authorized": stage_b,
+            "implementation_bindings_verified": stage_b}
 
 
 # ------------------------------------------------------------- the two arms
@@ -221,15 +258,23 @@ def load_population(kind: str) -> List[Dict[str, Any]]:
 
 
 def freeze_records(records: List[Dict[str, Any]], path: Path, arm: str) -> str:
+    """Write a frozen evidence file and return the digest of the FILE BYTES.
+
+    The digest is of the artefact as it exists on disk, not of a
+    newline-normalised re-encoding: bound artefacts are identified by their
+    bytes. (The analyser verifies file-byte digests; an earlier text-normalised
+    convention was caught by the fail-closed reader and corrected BEFORE any
+    experimental run.)
+    """
     payload = {"schema": f"slic-r4-{arm}-v1", "arm": arm, "answers": list(records)}
     text = json.dumps(payload, indent=1, sort_keys=True, ensure_ascii=False) + "\n"
     path.write_text(text, encoding="utf-8")
-    return hashlib_sha256(text)
+    return file_sha256(path)
 
 
-def hashlib_sha256(text: str) -> str:
+def file_sha256(path: Path) -> str:
     import hashlib
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
 def main() -> int:
@@ -279,6 +324,21 @@ def main() -> int:
         print(f"REFUSED output_dir_absent: {outdir} already exists")
         return 2
     units = load_population(args.population)
+    if args.population == "experimental":
+        import hashlib
+        manifest_payload = json.loads(
+            (IMPLEMENTATION_DIR / "experimental_unit_manifest.json").read_text(encoding="utf-8"))
+        actual_population = hashlib.sha256(json.dumps(
+            manifest_payload.get("population_sha256", "").encode("utf-8")).hexdigest().encode(
+                "utf-8")).hexdigest()
+        if manifest_payload.get("populations_source_sha256") != expected["populations_sha256"]:
+            print("REFUSED population_manifest_stale: the experimental manifest was not built "
+                  "from the frozen POPULATIONS.json")
+            return 2
+        if manifest_payload.get("n_units") != expected["n_units"]:
+            print("REFUSED population_manifest_size: the experimental manifest's size differs "
+                  "from the frozen population")
+            return 2
     outdir.mkdir(parents=True, exist_ok=True)
 
     production_records: List[Dict[str, Any]] = []
@@ -305,8 +365,7 @@ def main() -> int:
             print(f"REFUSED repeat_pass_failed: pass {pass_id}: "
                   f"{(worker.stdout + worker.stderr).strip()[-300:]}")
             return 2
-        pass_digests[f"pass{pass_id}"] = hashlib_sha256(
-            (outdir / f"shadow_pass{pass_id}.json").read_text(encoding="utf-8"))
+        pass_digests[f"pass{pass_id}"] = file_sha256(outdir / f"shadow_pass{pass_id}.json")
 
     # repeatability: do the passes agree on the shadow record's semantics?
     per_pass: Dict[int, Dict[str, str]] = {}
@@ -352,14 +411,14 @@ def main() -> int:
         "protocol_version": protocol["protocol_version"],
         "population": args.population,
         "stage": stage,
-        "authorization_sha256": hashlib_sha256(authorization_path.read_text(encoding="utf-8")),
+        "authorization_sha256": file_sha256(authorization_path),
         "n_units": len(units),
         "production_limits": PRODUCTION_LIMITS,
         "relaxed_limits": S.RELAXED_LIMITS,
         "repeatability": repeatability,
         "non_interference": non_interference,
-        "frozen_digests": {"production": hashlib_sha256(production_path.read_text(encoding="utf-8")),
-                           "shadow": hashlib_sha256(shadow_path.read_text(encoding="utf-8")),
+        "frozen_digests": {"production": file_sha256(production_path),
+                           "shadow": file_sha256(shadow_path),
                            "null": null_digest,
                            **{f"pass{key[-1]}": value for key, value in pass_digests.items()}},
         "labels_read_in_this_process": False,
