@@ -4,14 +4,16 @@
  "schema": "slic-r5-stage-a-acceptance-review-v1",
  "sections": {
   "A_baseline_integrity": {
-   "dirty_entries": [],
-   "head": "46194c9",
-   "pass": true,
+   "dirty_entries": [
+    " M scripts/slic_r5_stage_a_acceptance_review.py"
+   ],
+   "head": "be5f458",
+   "pass": false,
    "reviewed_commit": "45696da",
    "reviewed_commit_is_an_ancestor_of_head": true,
    "stage_a_artefacts_checked": 14,
    "stage_a_digest_drift": [],
-   "working_tree_clean": true
+   "working_tree_clean": false
   },
   "B_gates_and_refusal_semantics": {
    "decision_rule_errors": [],
@@ -362,15 +364,22 @@
    "pass": true
   },
   "E_disclosed_checker_and_sentinel_changes": {
+   "authorized_implementation_transitions_tolerated": [
+    "prototypes/reasoning/slic_r5_admission.py",
+    "prototypes/reasoning/slic_r5_executor.py",
+    "prototypes/reasoning/slic_r5_analyser.py"
+   ],
    "pass": true,
    "proposal_checker_failures": [
-    "- an R5 implementation or evidence path exists under an unauthorized proposal: prototypes/reasoning/slic_r5_admission.py"
+    "- an R5 implementation or evidence path exists under an unauthorized proposal: prototypes/reasoning/slic_r5_admission.py",
+    "- an R5 implementation or evidence path exists under an unauthorized proposal: prototypes/reasoning/slic_r5_executor.py",
+    "- an R5 implementation or evidence path exists under an unauthorized proposal: prototypes/reasoning/slic_r5_analyser.py"
    ],
    "proposal_checker_unexpected_failures": [],
    "proposal_package_artefacts": 8,
    "proposal_package_digest_drift": [],
    "safeguard_asserts_the_stage_a_boundary": true,
-   "safeguard_expected_authorization_records": 25,
+   "safeguard_expected_authorization_records": 26,
    "stage_a_authorization_boundary": {
     "execution_authorized": false,
     "experiment_execution_authorized": false,
@@ -434,7 +443,7 @@
    "docs/SLIC_R5_STAGE_A_AUTHORIZATION_TEMPLATE.json": "9098b6e0bc62d2087afce54db46897e2146ff729c74264af0177e57bf3c36994",
    "docs/SLIC_R5_STAGE_A_REPORT.md": "91554da4c382ab909da10ecb1b61ce19ab0f38bfbf6c1b96f7335e9e4dc75935",
    "prototypes/reasoning/slic_r5_admission.py": "a6cf748c1eda9b0ab191f26b6f1fd75c69478dd114c5e365f38ed973dfbaa20d",
-   "prototypes/reasoning/slic_r5_construction.py": "fe3bbd8c4b15e390bc78aead64593e9f10011b1bdcd69a0b6b2cdc2a437af2d0",
+   "prototypes/reasoning/slic_r5_construction.py": "7a742aa2fcf248b4ac14fb6de541f50c512bdfe18e92e6173812b69a5a0f7f28",
    "prototypes/reasoning/slic_r5_ground_truth.py": "1a489c91b10bcdb9c243af09b6162e5fe93a696fea740a81198b734e86d9538a",
    "prototypes/reasoning/slic_r5_protocol.py": "e1523c1cc8cd9009f6214d795b4bb9f10862f98f5c87c22e9b0ab7041aab9b2d",
    "prototypes/reasoning/slic_r5_validation_population.py": "506610eaf23a615c34f58b5a3b55ba33aca6b5f72e6f2e4d83d8ecf970dc25db",
@@ -444,17 +453,17 @@
    "results/slic_r5_protocol/POPULATIONS.json": "c780751d2c2cabd7ba537487e5d1b40eedc97ed987af9a1fa71e20728f2b5a8d",
    "results/slic_r5_protocol/PREREGISTRATION.json": "5544942b0db78aecba3bae79d86ad218f6319e03ade337da38d9c96f976d8abc",
    "results/slic_r5_protocol/PROVENANCE.json": "e6cda2ae31781b98faae285f9900d30e84bbc13e24488b863b2f77a8c60d8b68",
-   "results/slic_r5_stage_a/EXPERIMENTAL_CONSTRUCTION.json": "0aea53c22fb3f7a43a97e077e19584fa8711f637c627f453b8f2b88818c070df",
+   "results/slic_r5_stage_a/EXPERIMENTAL_CONSTRUCTION.json": "ef3c760e65c00397edaad7e1e6bda214301da4290e5706c6561d494dcc27c772",
    "results/slic_r5_stage_a/GROUND_TRUTH_VERIFICATION.json": "b07450d4e0a923a1cd564310b050f3ad5bf63f34266de42751231abfd5fdb1e5",
    "results/slic_r5_stage_a/STAGE_A_REPORT.json": "6808c8cddfd2797670e592222b79b6d2fc28966388cde068bc64cb1437610d1b",
    "results/slic_r5_stage_a/VALIDATION_LEDGER.json": "10d4901a638d00d731348f47dccb3da22615c76aef54e7cd0c3d71dd8ecc5646",
    "results/slic_r5_stage_a/VALIDATION_RESULTS.json": "55688323ad2e6c884c8b94359ea81e4f3dedadebaaa7bca7759fab9dd02c0ded",
-   "results/slic_r5_stage_a_freeze/FREEZE_MANIFEST.json": "f0eeb11d3f43e13f2dd88dafa0b8d4137c02c74c9a944c4498dbf970a4d7690c",
+   "results/slic_r5_stage_a_freeze/FREEZE_MANIFEST.json": "c06281c10a0eedfe12863b3c282e6c963772884c1640fbde9008f6b9bf18ea0b",
    "scripts/slic_r5_build_stage_a.py": "0ecd177e39c402e1e3caabad26f43a70eebc50285ac7c8b3bd7fe5dae1b41961",
    "scripts/slic_r5_freeze_check.py": "45123027ca87cfa6e76233fc484973f26f47826c2adfba3b4a7d3a044ef8ff03",
    "scripts/slic_r5_generate_protocol.py": "f72232495e9c96995aaea8c12fe1eb4e3d12183246b6bda2248c580b2b578a2d",
    "scripts/slic_r5_stage_a_freeze_check.py": "9b03b122a02682b5e017d21c79a6a554b2597f8dc9ba3a42bc92e7ef3dcf1385",
-   "tests/test_slic_r5_stage_a.py": "f0853b43801996a1eef0f30d6566c2402a74732883bc005a4805b7273ccad656"
+   "tests/test_slic_r5_stage_a.py": "64154471469b5e538fdb958861432b57de1655fab839c14f83e4a936fbc6d43b"
   },
   "not_yet_existing_must_be_bound_before_execution": [
    "prototypes/reasoning/slic_r5_executor.py",
@@ -462,5 +471,5 @@
   ],
   "note": "the executor and the analyser do not exist yet; a Stage B grant must bind their digests after their implementation is frozen, and must be re-verified immediately before execution"
  },
- "verdict": "STAGE A ACCEPTED"
+ "verdict": "STAGE A NOT ACCEPTED"
 }

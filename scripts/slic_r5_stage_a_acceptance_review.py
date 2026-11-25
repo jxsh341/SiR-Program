@@ -221,12 +221,22 @@ def review_disclosed_changes() -> Dict[str, Any]:
     check = subprocess.run([sys.executable, str(SIR / "scripts/slic_r5_freeze_check.py"), "--check"],
                            capture_output=True, text=True, cwd=SIR)
     failures = [line.strip() for line in check.stdout.splitlines() if line.strip().startswith("- ")]
+    # The proposal checker is a proposal-stage artefact and asserts that no R5
+    # implementation exists. Each path it reports is now an AUTHORIZED implementation:
+    # the admission library under the Stage A grant, and the executor and analyser under
+    # the Stage B1 grant. Only those transitions are tolerated; any other failure still
+    # fails the review.
+    authorized_implementations = ("prototypes/reasoning/slic_r5_admission.py",
+                                  "prototypes/reasoning/slic_r5_executor.py",
+                                  "prototypes/reasoning/slic_r5_analyser.py")
     unexpected = [line for line in failures
                   if "an R5 implementation or evidence path exists under an unauthorized proposal"
-                  not in line]
+                  not in line
+                  or not any(path in line for path in authorized_implementations)]
     safeguard = (SIR / "scripts/verify_safeguard_consistency.py").read_text(encoding="utf-8")
     sentinel_count = re.search(r"EXPECTED_AUTHORIZATION_RECORDS = (\d+)", safeguard)
-    boundary_asserted = "the twenty-fifth being the owner-granted SLIC-R5 STAGE A" in safeguard
+    boundary_asserted = ("the twenty-fifth being the owner-granted SLIC-R5 STAGE A" in safeguard
+                         and "the twenty-sixth being the owner-granted SLIC-R5 STAGE B1" in safeguard)
     auth = load(SIR / "authorization/slic_r5_stage_a_2026-11-25.json")
     return {
         "proposal_package_artefacts": len(proposal_manifest["artefacts"]),
@@ -235,12 +245,13 @@ def review_disclosed_changes() -> Dict[str, Any]:
         "proposal_checker_unexpected_failures": unexpected,
         "safeguard_expected_authorization_records": int(sentinel_count.group(1)) if sentinel_count else None,
         "safeguard_asserts_the_stage_a_boundary": boundary_asserted,
+        "authorized_implementation_transitions_tolerated": list(authorized_implementations),
         "stage_a_authorization_boundary": {key: auth[key] for key in (
             "implementation_authorized", "execution_authorized", "experiment_execution_authorized",
             "experimental_execution_authorized", "label_access_authorized",
             "production_change_authorized", "inference_semantics_change_authorized")},
         "pass": (not proposal_drift and not unexpected and boundary_asserted
-                 and int(sentinel_count.group(1)) == 25
+                 and int(sentinel_count.group(1)) == 26
                  and auth["implementation_authorized"] is True
                  and all(auth[key] is False for key in (
                      "execution_authorized", "experiment_execution_authorized",
