@@ -147,12 +147,21 @@ def main() -> int:
     q5 = (not conflicts) and (verified == promoted) and (not refusals_with_judgment) \
         and (not state_leaks) and (not soundness_violations)
     q6 = repeatability["agreement_rate"] == 1.0
+    group_c = groups["C_CONTROL"]
+    group_c_disagreements = []
+    for record in group_c:
+        mechanism = record.get("polarity_mechanism")
+        r2_cause = record.get("r2_cause") or record.get("r2_cause_retained")
+        if mechanism != "DERIVED" or r2_cause not in {"DERIVED", "COMPLEMENT_DERIVED"}:
+            group_c_disagreements.append({"id": record["id"], "r3_mechanism": mechanism,
+                                           "r2_cause": r2_cause})
+    q7 = (not group_c_disagreements) and len(group_c) == 36
 
     if evaluated_fraction < protocol["endpoints"]["minimum_evaluated_fraction"]:
         verdict = "INCONCLUSIVE"
     elif not q1:
         verdict = "NOT_DEMONSTRATED"
-    elif q1 and q2 and q3 and q4 and q5 and q6:
+    elif q1 and q2 and q3 and q4 and q5 and q6 and q7:
         verdict = "COMPLETENESS_OBSTACLES_CHARACTERIZED"
     elif q1:
         verdict = "PARTIAL"
@@ -202,6 +211,11 @@ def main() -> int:
             "certificate_soundness_violations": soundness_violations,
         },
         "Q6_REPEATABILITY": {"passed": q6, **repeatability},
+        "Q7_GROUP_C_EXACT_AGREEMENT": {
+            "passed": q7, "n_units": len(group_c),
+            "n_exact_agreement": len(group_c) - len(group_c_disagreements),
+            "required": "36 of 36 exact agreement; a percentage threshold is not acceptable",
+            "disagreements": group_c_disagreements},
         "r2_causes_retained": dict(sorted(Counter(r.get("r2_cause") for r in diagnostics).items())),
         "null_arm": {
             "n_units": len(null_records),
@@ -212,7 +226,7 @@ def main() -> int:
     }
     (run_dir / "analysis.json").write_text(
         json.dumps(analysis, indent=1, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(json.dumps({"verdict": verdict, "Q1": q1, "Q2": q2, "Q3": q3, "Q4": q4, "Q5": q5, "Q6": q6,
+    print(json.dumps({"verdict": verdict, "Q1": q1, "Q2": q2, "Q3": q3, "Q4": q4, "Q5": q5, "Q6": q6, "Q7": q7,
                       "mechanism_counts": dict(sorted(mechanism_counts.items())),
                       "by_group_dominant": {k: v["dominant_mechanism"] for k, v in by_group.items()},
                       "counterfactual_flips": len(flips)}, indent=1))

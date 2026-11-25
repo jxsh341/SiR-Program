@@ -254,8 +254,8 @@ def v7_polarity_discrimination() -> Dict[str, Any]:
     # (c) neither polarity has a rule -> NO_CANDIDATE_EITHER
     neither = kernel.evaluate([atom("p", "a")], {"node": "not", "f": atom("z", "a")})
     analysis = P.analyse_certificate(neither)
-    cases.append({"expected": "NO_CANDIDATE_EITHER", "observed": analysis["mechanism"],
-                  "passed": analysis["mechanism"] == "NO_CANDIDATE_EITHER"})
+    cases.append({"expected": P.NO_INFERENCE_ROUTE, "observed": analysis["mechanism"],
+                  "passed": analysis["mechanism"] == P.NO_INFERENCE_ROUTE})
     # (d) a candidate whose body IS derivable yet the head is absent -> CHAIN_CONSTRUCTION
     injected = copy.deepcopy(certificate)
     injected["closure"]["literals"] = [l for l in injected["closure"]["literals"]
@@ -267,8 +267,8 @@ def v7_polarity_discrimination() -> Dict[str, Any]:
     unsatisfied = kernel.evaluate([atom("p", "a"), rule(["x"], var_atom("s", "x"),
                                                          var_atom("q", "x"))], atom("q", "a"))
     analysis = P.analyse_certificate(unsatisfied)
-    cases.append({"expected": "RULE_SATISFIED", "observed": analysis["mechanism"],
-                  "passed": analysis["mechanism"] == "RULE_SATISFIED"})
+    cases.append({"expected": P.RULE_BODIES_UNSATISFIED, "observed": analysis["mechanism"],
+                  "passed": analysis["mechanism"] == P.RULE_BODIES_UNSATISFIED})
     return {"check": "polarity_discrimination", "cases": cases,
             "passed": all(c["passed"] for c in cases)}
 
@@ -311,6 +311,84 @@ def v9_counterfactual_is_pure() -> Dict[str, Any]:
             "passed": before == after and analysis["current_judgment"] == "Uncertain"}
 
 
+def v11_situation_separation() -> Dict[str, Any]:
+    """Demonstrate that the vocabulary distinguishes Situations A, B and C.
+
+    Each situation is constructed, and the mapping is checked against the
+    frozen truth table over (query_has_candidates, complement_has_candidates).
+    """
+    from src.m1.slic.kernel import NativeProofKernel
+    kernel = NativeProofKernel()
+    cases = []
+    # Situation A: neither polarity has a rule
+    a = kernel.evaluate([atom("p", "a")], {"node": "not", "f": atom("z", "a")})
+    cases.append(("A", a, P.NO_INFERENCE_ROUTE))
+    # Situation B: the requested polarity has rules whose bodies are unsatisfied
+    b = kernel.evaluate([atom("p", "a"), rule(["x"], var_atom("s", "x"), var_atom("q", "x"))],
+                         atom("q", "a"))
+    cases.append(("B", b, P.RULE_BODIES_UNSATISFIED))
+    # Situation C: only the complement has rules
+    c = kernel.evaluate([rule(["x"], var_atom("s", "x"), var_atom("q", "x"))],
+                         {"node": "not", "f": atom("q", "a")})
+    cases.append(("C", c, P.POLARITY_ASYMMETRY))
+    results = []
+    for situation, certificate, expected in cases:
+        analysis = P.analyse_certificate(certificate)
+        expected_from_table = P.SITUATION_TABLE[(analysis["query_has_candidates"],
+                                                  analysis["complement_has_candidates"])]
+        results.append({
+            "situation": situation, "expected": expected,
+            "observed": analysis["mechanism"],
+            "table_says": expected_from_table,
+            "query_has_candidates": analysis["query_has_candidates"],
+            "complement_has_candidates": analysis["complement_has_candidates"],
+            "passed": (analysis["mechanism"] == expected
+                       and expected_from_table == expected),
+        })
+    distinct = {r["observed"] for r in results}
+    # The ambiguous predecessor name must be absent from the vocabulary.
+    ambiguous = "RULE_" + "SATISFIED"
+    return {"check": "situation_separation", "cases": results,
+            "n_distinct_mechanisms": len(distinct),
+            "vocabulary": list(P.MECHANISMS),
+            "ambiguous_name_absent": ambiguous not in P.MECHANISMS,
+            "one_name_per_situation": len(P.MECHANISMS) == len(set(P.MECHANISMS)),
+            "passed": (all(r["passed"] for r in results) and len(distinct) == 3
+                       and ambiguous not in P.MECHANISMS
+                       and len(P.MECHANISMS) == len(set(P.MECHANISMS)))}
+
+
+def v12_group_c_requirement_is_preregistered() -> Dict[str, Any]:
+    """Group C must be an EXACT-agreement requirement, not a percentage."""
+    protocol = json.loads((PROTOCOL_DIR / "PREREGISTRATION.json").read_text(encoding="utf-8"))
+    q7 = protocol["endpoints"].get("Q7_GROUP_C_EXACT_AGREEMENT", {})
+    groups = protocol["population"]["groups"]
+    binding = " ".join(protocol.get("binding_requirements", []))
+    return {"check": "group_c_requirement_preregistered",
+            "q7_defined": bool(q7),
+            "required_text": q7.get("success_rule"),
+            "group_c_n": groups["C_CONTROL"]["n"],
+            "binding_mentions_exact_agreement": "36 of 36" in binding,
+            "passed": (bool(q7) and "36 of 36" in (q7.get("success_rule") or "")
+                       and groups["C_CONTROL"]["n"] == 36
+                       and "36 of 36" in binding)}
+
+
+def v13_dates_are_consistent() -> Dict[str, Any]:
+    """The experiment is NOVEMBER 2026; no July date may survive."""
+    protocol = json.loads((PROTOCOL_DIR / "PREREGISTRATION.json").read_text(encoding="utf-8"))
+    sources = {rel: (SIR / rel).read_text(encoding="utf-8") for rel in
+               ("scripts/slic_r3_execute.py", "scripts/slic_r3_validate.py",
+                "docs/SLIC_R3_PREREGISTRATION.md")}
+    stale_token = "2026-" + "07" + "-25"   # built, so this file does not contain it
+    stale = {rel: text.count(stale_token) for rel, text in sources.items()
+             if stale_token in text}
+    protocol_date = protocol.get("protocol_date")
+    return {"check": "dates_consistent", "protocol_date": protocol_date,
+            "stale_july_dates": stale,
+            "passed": protocol_date == "2026-11-25" and not stale}
+
+
 def v10_population_groups() -> Dict[str, Any]:
     protocol = json.loads((PROTOCOL_DIR / "PREREGISTRATION.json").read_text(encoding="utf-8"))
     groups = protocol["population"]["groups"]
@@ -330,7 +408,9 @@ def main() -> int:
     checks = [v1_reproducible(), v2_label_separation(), v3_authorization_gate(),
               v4_population_scope(), v5_worker_enforces_authorization(),
               v6_successful_read_path(), v7_polarity_discrimination(),
-              v8_cross_module_agreement(), v9_counterfactual_is_pure(), v10_population_groups()]
+              v8_cross_module_agreement(), v9_counterfactual_is_pure(), v10_population_groups(),
+              v11_situation_separation(), v12_group_c_requirement_is_preregistered(),
+              v13_dates_are_consistent()]
     report = {
         "schema": "slic-r3-validation-v1",
         "protocol_version": "slic-r3-v1",

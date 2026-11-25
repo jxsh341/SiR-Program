@@ -13,6 +13,20 @@
   "execution_requires": "a separate authorization record naming the preregistration, manifest, executor, harness, polarity and diagnostics digests, the authorized unit-set digest and the population counts",
   "this_protocol_authorizes_execution": false
  },
+ "binding_requirements": [
+  "R1 integrity unchanged",
+  "R2 integrity unchanged",
+  "population exactly 71 units",
+  "label isolation preserved",
+  "the R2 production runner is imported unchanged",
+  "the counterfactual is an analysis only",
+  "certificate digests agree exactly with R2 (Q4)",
+  "Group C agrees exactly with R2: 36 of 36 (Q7)",
+  "chain-construction defects: zero",
+  "every repeat-pass worker verifies the authorization independently",
+  "the production mechanism is untouched",
+  "the corrected R2 interpretation (20 of 35 negated-query failures) remains visible in the scientific record"
+ ],
  "carry_forward": {
   "INC-3": "the fail-closed reader correction is PRESERVED: R3's reader accepts the digest from the sidecar OR the executor's authoritative record, and R3's validation exercises a sidecar-less pass file so the gap cannot recur",
   "INC-4": "PRESERVED as a permanent record. R2's taxonomy and results are untouched; R3 investigates the limitation with a NEW, separately frozen mechanism vocabulary",
@@ -55,13 +69,17 @@
    "definition": "identical semantic certificate digests across 3 independent processes",
    "success_rule": "agreement rate == 1.0"
   },
+  "Q7_GROUP_C_EXACT_AGREEMENT": {
+   "definition": "Group C (the 36 negated-query controls whose complement WAS derivable) must be classified DERIVED by the polarity analysis, and their retained R2 cause must be DERIVED or COMPLEMENT_DERIVED",
+   "success_rule": "EXACT agreement: 36 of 36 units, with no unit falling back to a non-derived mechanism. A percentage threshold is NOT acceptable here: the requirement is exact agreement"
+  },
   "minimum_evaluated_fraction": 0.9,
   "verdicts": {
-   "COMPLETENESS_OBSTACLES_CHARACTERIZED": "Q1-Q6 all hold",
+   "COMPLETENESS_OBSTACLES_CHARACTERIZED": "Q1-Q7 all hold",
    "INCONCLUSIVE": "fewer than 90% of the diagnostic units were evaluated",
    "NOT_DEMONSTRATED": "the analysis could not be produced, or a defect mechanism occurred",
    "NOT_EVALUATED": "the instrument faulted; the criterion is not evaluated, never FAIL",
-   "PARTIAL": "the analysis succeeded but one of Q2-Q6 failed"
+   "PARTIAL": "the analysis succeeded but one of Q2-Q7 failed"
   }
  },
  "mechanisms": {
@@ -69,20 +87,42 @@
    "CHAIN_CONSTRUCTION"
   ],
   "definitions": {
-   "CANDIDATE_DISCOVERY": "no rule of either polarity could produce the requested literal: the obstacle is candidate discovery",
    "CHAIN_CONSTRUCTION": "a candidate's body literals ARE derivable, yet the head is absent from the closure: a consistency defect, which must occur ZERO times",
    "DERIVED": "one of the two polarities is already in the closure",
-   "NO_CANDIDATE_EITHER": "neither polarity has any rule",
+   "NO_INFERENCE_ROUTE": "no rule of either polarity could produce the requested literal: no available inference route",
    "POLARITY_ASYMMETRY": "only the OPPOSITE polarity has candidate rules: the failure is explained by the opposite polarity's rule set, which R2's analyser did not examine",
-   "RULE_SATISFIED": "candidate rules exist for the requested polarity (or for both), but their bodies are not derivable: the obstacle is rule satisfaction"
+   "RULE_BODIES_UNSATISFIED": "candidate rules exist for the requested polarity (or for both), but their bodies are NOT derivable: the obstacle is rule satisfaction"
   },
+  "naming_note": "The vocabulary was revised during preparation, before any R3 result existed, at the reviewer's request. `RULE_SATISFIED` was renamed `RULE_BODIES_UNSATISFIED` because it describes UNSATISFIED bodies and read as a successful inference; and `CANDIDATE_DISCOVERY` and `NO_CANDIDATE_EITHER` were merged into `NO_INFERENCE_ROUTE` because they named ONE situation. Each remaining name corresponds to exactly one situation, and no name reads as a success.",
   "rule": "Every unit receives exactly one mechanism. CHAIN_CONSTRUCTION is a DEFECT class and must occur zero times.",
+  "situation_table": {
+   "False_False": "NO_INFERENCE_ROUTE",
+   "False_True": "POLARITY_ASYMMETRY",
+   "True_False": "RULE_BODIES_UNSATISFIED",
+   "True_True": "RULE_BODIES_UNSATISFIED"
+  },
+  "situations": {
+   "A": {
+    "definition": "no available inference route: neither polarity has candidate rules",
+    "name": "NO_INFERENCE_ROUTE",
+    "predicate": "query_has_candidates = False AND complement_has_candidates = False"
+   },
+   "B": {
+    "definition": "an inference route exists, but its conditions are not satisfied: candidate rules exist for the requested polarity (or for both), and their bodies are not derivable",
+    "name": "RULE_BODIES_UNSATISFIED",
+    "predicate": "query_has_candidates = True AND complement_has_candidates = False, OR both True"
+   },
+   "C": {
+    "definition": "polarity asymmetry: the requested polarity has no candidates, but its complement does",
+    "name": "POLARITY_ASYMMETRY",
+    "predicate": "query_has_candidates = False AND complement_has_candidates = True"
+   }
+  },
   "vocabulary": [
-   "CANDIDATE_DISCOVERY",
-   "RULE_SATISFIED",
+   "NO_INFERENCE_ROUTE",
+   "RULE_BODIES_UNSATISFIED",
    "CHAIN_CONSTRUCTION",
    "POLARITY_ASYMMETRY",
-   "NO_CANDIDATE_EITHER",
    "DERIVED"
   ]
  },
@@ -198,7 +238,7 @@
   "no tuning against the failure set before the analysis is frozen",
   "three repeat executions are part of the protocol, not additional experiments"
  ],
- "protocol_date": "2026-07-25",
+ "protocol_date": "2026-11-25",
  "protocol_version": "slic-r3-v1",
  "question": "When SLIC cannot derive a requested literal, does examining the COMPLEMENTARY polarity reveal additional derivation opportunities, or explain the failure more accurately?",
  "rationale": "R2 decomposed the 72 failures with a frozen analyser that reasoned only about rules matching the QUERY literal's polarity. For the 35 negated-query failures that produced NO_CANDIDATE_RULE without examining the complement's rule set, so 79.2% describes the analyser's observable classification, NOT the underlying distribution of logical obstacles. R3 investigates that instrument limitation directly.",

@@ -7,7 +7,7 @@
   },
   "polarity": {
    "path": "C:\\Users\\user\\SIR program\\prototypes\\reasoning\\slic_r3_polarity.py",
-   "sha256": "2ad34e30c6430bbeacb6336733395c6d30ed506ebaf0380b1a7c9e123ab5d0d9"
+   "sha256": "9dec3ce62aea00f9cd5c2f31e5eee00adb00645b2393bce7000b45d930a9f8da"
   },
   "reused_production_runner": {
    "note": "R3 IMPORTS R2's runner unchanged, so the production path is identical; the non-interference endpoint proves the resulting certificates match R2's frozen digests",

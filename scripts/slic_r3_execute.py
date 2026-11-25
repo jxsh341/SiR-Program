@@ -37,7 +37,7 @@ import slic_r3_harness as R3
 
 PROTOCOL_DIR = SIR / "results/slic_r3_protocol"
 DEFAULT_OUT = SIR / "results/slic_r3_run"
-AUTHORIZATION_TEMPLATE = SIR / "authorization/slic_r3_execution_authorization_TEMPLATE_2026-07-25.json"
+AUTHORIZATION_TEMPLATE = SIR / "authorization/slic_r3_execution_authorization_TEMPLATE_2026-11-25.json"
 PYTHON = sys.executable
 N_PASSES = 3
 

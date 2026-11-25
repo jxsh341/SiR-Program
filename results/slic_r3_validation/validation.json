@@ -184,8 +184,8 @@
      "passed": true
     },
     {
-     "expected": "NO_CANDIDATE_EITHER",
-     "observed": "NO_CANDIDATE_EITHER",
+     "expected": "NO_INFERENCE_ROUTE",
+     "observed": "NO_INFERENCE_ROUTE",
      "passed": true
     },
     {
@@ -194,8 +194,8 @@
      "passed": true
     },
     {
-     "expected": "RULE_SATISFIED",
-     "observed": "RULE_SATISFIED",
+     "expected": "RULE_BODIES_UNSATISFIED",
+     "observed": "RULE_BODIES_UNSATISFIED",
      "passed": true
     }
    ],
@@ -226,13 +226,70 @@
     "C_CONTROL": 36
    },
    "passed": true
+  },
+  {
+   "ambiguous_name_absent": true,
+   "cases": [
+    {
+     "complement_has_candidates": false,
+     "expected": "NO_INFERENCE_ROUTE",
+     "observed": "NO_INFERENCE_ROUTE",
+     "passed": true,
+     "query_has_candidates": false,
+     "situation": "A",
+     "table_says": "NO_INFERENCE_ROUTE"
+    },
+    {
+     "complement_has_candidates": false,
+     "expected": "RULE_BODIES_UNSATISFIED",
+     "observed": "RULE_BODIES_UNSATISFIED",
+     "passed": true,
+     "query_has_candidates": true,
+     "situation": "B",
+     "table_says": "RULE_BODIES_UNSATISFIED"
+    },
+    {
+     "complement_has_candidates": true,
+     "expected": "POLARITY_ASYMMETRY",
+     "observed": "POLARITY_ASYMMETRY",
+     "passed": true,
+     "query_has_candidates": false,
+     "situation": "C",
+     "table_says": "POLARITY_ASYMMETRY"
+    }
+   ],
+   "check": "situation_separation",
+   "n_distinct_mechanisms": 3,
+   "one_name_per_situation": true,
+   "passed": true,
+   "vocabulary": [
+    "NO_INFERENCE_ROUTE",
+    "RULE_BODIES_UNSATISFIED",
+    "CHAIN_CONSTRUCTION",
+    "POLARITY_ASYMMETRY",
+    "DERIVED"
+   ]
+  },
+  {
+   "binding_mentions_exact_agreement": true,
+   "check": "group_c_requirement_preregistered",
+   "group_c_n": 36,
+   "passed": true,
+   "q7_defined": true,
+   "required_text": "EXACT agreement: 36 of 36 units, with no unit falling back to a non-derived mechanism. A percentage threshold is NOT acceptable here: the requirement is exact agreement"
+  },
+  {
+   "check": "dates_consistent",
+   "passed": true,
+   "protocol_date": "2026-11-25",
+   "stale_july_dates": {}
   }
  ],
  "experiment_executed": false,
  "inc3_carry_forward_tested": true,
  "inc5_discharged": true,
- "n_checks": 10,
- "n_passed": 10,
+ "n_checks": 13,
+ "n_passed": 13,
  "protocol_version": "slic-r3-v1",
  "schema": "slic-r3-validation-v1",
  "substrate": "none"

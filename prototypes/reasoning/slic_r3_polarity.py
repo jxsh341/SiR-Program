@@ -38,17 +38,34 @@ import slic_r2_diagnostics as D
 
 Literal = D.Literal
 
-# R3 mechanisms
-CANDIDATE_DISCOVERY = "CANDIDATE_DISCOVERY"        # neither polarity has any rule
-RULE_SATISFACTION = "RULE_SATISFIED"                 # candidates exist; their bodies are not derivable
-CHAIN_CONSTRUCTION = "CHAIN_CONSTRUCTION"            # a candidate's bodies ARE derivable, yet the head is absent
-POLARITY_ASYMMETRY = "POLARITY_ASYMMETRY"            # only the opposite polarity has rules
-NO_CANDIDATE_EITHER = "NO_CANDIDATE_EITHER"          # neither polarity has any rule (explicit alias)
-DERIVED_SIDE = "DERIVED"                             # this polarity is already in the closure
+# R3 mechanisms. Exactly one name per distinct situation, and NO name may read
+# as a successful inference when the situation is a failure.
+#
+#   Situation A  no available inference route   -> NO_INFERENCE_ROUTE
+#   Situation B  a route exists but its conditions are not satisfied
+#                                            -> RULE_BODIES_UNSATISFIED
+#   Situation C  the requested polarity has no candidates, its complement does
+#                                            -> POLARITY_ASYMMETRY
+#   plus a DEFECT class and the non-failure case.
+NO_INFERENCE_ROUTE = "NO_INFERENCE_ROUTE"        # neither polarity has any rule
+RULE_BODIES_UNSATISFIED = "RULE_BODIES_UNSATISFIED"  # rules exist; their bodies are NOT derivable
+CHAIN_CONSTRUCTION = "CHAIN_CONSTRUCTION"        # a candidate's bodies ARE derivable, yet the head is absent
+POLARITY_ASYMMETRY = "POLARITY_ASYMMETRY"        # only the opposite polarity has rules
+DERIVED_SIDE = "DERIVED"                         # one polarity is already in the closure
 DEFECT_CAUSES = (CHAIN_CONSTRUCTION,)
 
-MECHANISMS = (CANDIDATE_DISCOVERY, RULE_SATISFACTION, CHAIN_CONSTRUCTION,
-               POLARITY_ASYMMETRY, NO_CANDIDATE_EITHER, DERIVED_SIDE)
+MECHANISMS = (NO_INFERENCE_ROUTE, RULE_BODIES_UNSATISFIED, CHAIN_CONSTRUCTION,
+               POLARITY_ASYMMETRY, DERIVED_SIDE)
+
+# The three fundamental situations, as a truth table over the two candidate
+# predicates. This mapping is the taxonomy's contract and is checked by the
+# validation suite.
+SITUATION_TABLE = {
+    (False, False): NO_INFERENCE_ROUTE,        # Situation A
+    (True, False): RULE_BODIES_UNSATISFIED,    # Situation B (requested polarity)
+    (False, True): POLARITY_ASYMMETRY,         # Situation C (opposite polarity only)
+    (True, True): RULE_BODIES_UNSATISFIED,     # Situation B (both polarities)
+}
 
 
 def analyse_polarity(certificate: Mapping[str, Any], target: Literal) -> Dict[str, Any]:
@@ -117,17 +134,11 @@ def analyse_certificate(certificate: Mapping[str, Any]) -> Dict[str, Any]:
         mechanism = DERIVED_SIDE
     elif defect:
         mechanism = CHAIN_CONSTRUCTION
-    elif query_has_candidates and complement_has_candidates:
-        # rules exist for both polarities; both sides are unsatisfied
-        mechanism = RULE_SATISFACTION
     elif complement_has_candidates and not query_has_candidates:
         # ONLY THE OPPOSITE polarity has rules: the INC-4 case
         mechanism = POLARITY_ASYMMETRY
-    elif query_has_candidates and not complement_has_candidates:
-        # the requested polarity's own rules exist but are unsatisfied
-        mechanism = RULE_SATISFACTION
     else:
-        mechanism = NO_CANDIDATE_EITHER
+        mechanism = SITUATION_TABLE[(query_has_candidates, complement_has_candidates)]
 
     # ---- DIAGNOSTIC counterfactual -------------------------------------
     # If the blocking premises of the OPPOSITE polarity's rules were
@@ -137,7 +148,7 @@ def analyse_certificate(certificate: Mapping[str, Any]) -> Dict[str, Any]:
     current = certificate.get("judgment")
     counterfactual_judgment = None
     changes = False
-    if mechanism in {POLARITY_ASYMMETRY, RULE_SATISFACTION}:
+    if mechanism in {POLARITY_ASYMMETRY, RULE_BODIES_UNSATISFIED}:
         # The counterfactual concerns the polarity that HAS unsatisfied rules:
         # if the COMPLEMENT were derivable the judgment would be False; if the
         # REQUESTED literal were derivable it would be True.

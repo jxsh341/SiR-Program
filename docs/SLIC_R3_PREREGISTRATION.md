@@ -2,9 +2,9 @@
 
 Status: **PROTOCOL FROZEN, HARNESS BUILT AND VALIDATED. EXECUTION NOT AUTHORIZED.**
 Machine-readable source of truth: `results/slic_r3_protocol/PREREGISTRATION.json`
-sha256 `71e9bb35264c38bd60ebf9dd11e1d11c7fe13f2c194aad329b17e434b6f4d6ec`. Where prose and JSON could diverge, the JSON governs.
+sha256 `a9e537ec63531364818dc8c7771298130a9ed3840f2d97ca65f1e29ab31e9182`. Where prose and JSON could diverge, the JSON governs.
 
-Unit manifest `78be0b49a278367f963aef4660c095d35a0c68fb77aa22785bd77582f8aee409` · provenance `52f9d8c1f1a1cb7cee31804858d94bf2726a6be5d07dab7ae2bab5abb8299eb7`.
+Unit manifest `78be0b49a278367f963aef4660c095d35a0c68fb77aa22785bd77582f8aee409` · provenance `710460c2b1330cd3ad699d77ed021c50eebbdfa3efd3f6fe9e75590357b136fc`.
 
 ## 1. The question
 
@@ -56,16 +56,28 @@ rule support of either sign.
 
 Every unit receives exactly one mechanism, computed from the certificate:
 
-| mechanism | meaning |
-|---|---|
-| `CANDIDATE_DISCOVERY` / `NO_CANDIDATE_EITHER` | no rule of either polarity could produce the requested literal |
-| `RULE_SATISFIED` | candidate rules exist for the requested polarity (or both), but their bodies are not derivable — the obstacle is **rule satisfaction** |
-| `POLARITY_ASYMMETRY` | **only the opposite polarity** has candidate rules — the INC-4 case |
-| `CHAIN_CONSTRUCTION` | a candidate's body literals ARE derivable yet the head is absent from the closure — a **consistency defect**, which must occur **zero** times |
-| `DERIVED` | one of the two polarities is already in the closure |
+**The vocabulary was revised during preparation, before any R3 result existed**, at the
+reviewer's request, and each name now corresponds to exactly one situation:
 
-This separates the reviewer's candidate explanations — candidate discovery, rule
-satisfaction, proof-chain construction — and adds the polarity dimension that R2 lacked.
+| situation | mechanism | predicate | meaning |
+|---|---|---|---|
+| **A** | `NO_INFERENCE_ROUTE` | query ✗ / complement ✗ | **no available inference route** — neither polarity has candidate rules |
+| **B** | `RULE_BODIES_UNSATISFIED` | query ✓ (and/or complement ✓) | **an inference route exists, but its conditions are not satisfied** — candidate rules exist and their bodies are NOT derivable |
+| **C** | `POLARITY_ASYMMETRY` | query ✗ / complement ✓ | **the requested polarity has no candidates, its complement does** — the INC-4 case |
+| defect | `CHAIN_CONSTRUCTION` | — | a candidate's body literals ARE derivable yet the head is absent from the closure — must occur **zero** times |
+| non-failure | `DERIVED` | — | one of the two polarities is already in the closure |
+
+Two naming problems were fixed rather than left ambiguous:
+
+- `RULE_SATISFIED` → **`RULE_BODIES_UNSATISFIED`**: the old name read as a *successful*
+  inference while describing *unsatisfied* bodies.
+- `CANDIDATE_DISCOVERY` and `NO_CANDIDATE_EITHER` → **`NO_INFERENCE_ROUTE`**: they were two
+  names for one situation.
+
+The mapping is frozen as an explicit truth table over
+`(query_has_candidates, complement_has_candidates)` and is checked by the validation suite:
+three constructed situations must land on three **distinct** mechanisms, each agreeing with
+the table.
 
 ## 5. Endpoints
 
@@ -77,13 +89,24 @@ satisfaction, proof-chain construction — and adds the polarity dimension that 
 | **Q4** | **non-interference**: R3's re-execution must reproduce R2's frozen semantic certificate digests exactly | agreement rate == 1.0 |
 | **Q5** | soundness preservation: R1's and R2's properties re-verified | zero unsupported assertions, zero spurious Conflict, every certificate verified, every refusal carries `judgment=None` with no trusted state, zero defect certificates |
 | **Q6** | repeatability: three independent process executions | agreement rate == 1.0 |
+| **Q7** | **Group C exact agreement with R2** | **36 of 36 units** — every Group C unit classified `DERIVED` with a retained R2 cause of `DERIVED` or `COMPLEMENT_DERIVED`. A percentage threshold is **not** acceptable here |
 
 **Q4 is what makes Q3 safe.** R3 imports R2's production runner **unchanged**; the
 non-interference endpoint proves that the reasoning mechanism was not modified, so the
 counterfactual is an analysis artefact and never an intervention.
 
-Verdicts: `COMPLETENESS_OBSTACLES_CHARACTERIZED` · `PARTIAL` · `NOT_DEMONSTRATED` ·
+Verdicts: `COMPLETENESS_OBSTACLES_CHARACTERIZED` (Q1–Q7) · `PARTIAL` · `NOT_DEMONSTRATED` ·
 `NOT_EVALUATED` (instrument fault, never FAIL) · `INCONCLUSIVE` (< 90% evaluated).
+
+### Binding requirements
+
+R1 integrity unchanged · R2 integrity unchanged · population exactly **71** units · label
+isolation preserved · the R2 production runner **imported unchanged** · the counterfactual is
+an analysis only · certificate digests agree **exactly** with R2 (Q4) · **Group C agrees
+exactly: 36/36** (Q7) · chain-construction defects **zero** · **every** repeat-pass worker
+verifies the authorization independently · the production mechanism is untouched · the
+corrected R2 interpretation (**20 of 35** negated-query failures) remains visible in the
+scientific record.
 
 ## 6. Boundaries
 
@@ -120,8 +143,11 @@ Verdicts: `COMPLETENESS_OBSTACLES_CHARACTERIZED` · `PARTIAL` · `NOT_DEMONSTRAT
 | **polarity discrimination** | PASS — both polarities examined; the two modules agree on candidate counts for every unit |
 | counterfactual purity | PASS — the certificate is unchanged by the analysis |
 | population groups | PASS — 20 / 15 / 36 |
+| **Situation A/B/C separation** | PASS — three constructed situations land on three **distinct** mechanisms, each agreeing with the frozen truth table; the ambiguous predecessor name is absent |
+| **Group C requirement preregistered** | PASS — Q7 demands **36 of 36 exact agreement**, and the binding-requirements block repeats it |
+| **dates consistent** | PASS — the protocol date is 2026-11-25 and no July date survives in the R3 sources |
 
-R3 test suite: **27/27 passed**. No tracked experimental implementation file was modified.
+R3 test suite: **27/27 passed**. Validation: **13/13 checks**. No tracked experimental implementation file was modified.
 
 **Two preparation-phase defects were found by this validation suite before any execution and
 were fixed in preparation**, both in R3's own gate and instrument:
@@ -152,12 +178,12 @@ demonstrated remains the property to preserve.**
 ## 10. Artefact hashes
 
 ```
-2ad34e30c6430bbeacb6336733395c6d30ed506ebaf0380b1a7c9e123ab5d0d9  prototypes/reasoning/slic_r3_polarity.py
+9dec3ce62aea00f9cd5c2f31e5eee00adb00645b2393bce7000b45d930a9f8da  prototypes/reasoning/slic_r3_polarity.py
 1cd2a65802b71a675581f1a784c02ceaf80d77b4b55be7926bdd6a05eda507bc  prototypes/reasoning/slic_r3_harness.py
-73d78d85dfa2c653278642b0af125da1c8f8fc04e5b9d242e97939d19a686c96  scripts/slic_r3_generate_protocol.py
-dfbb1c18b3cd83f95b374eb738cbbcaec35380e4e6b25b5f51d5ec7d9f56c582  scripts/slic_r3_execute.py
-fd5e66cf03752ea66cc1bed33d81c00db962dbdf16681150d04701e28bc5eaf1  scripts/slic_r3_analyze.py
-426749422c8ec06dc28f922b76c5929adf2b110f0d1b38ec9a9a21d01385fc23  scripts/slic_r3_validate.py
+0ecfd983cabcc884b0232f5a66d07fb3747f1ac17989f580efa593d7fedf6a51  scripts/slic_r3_generate_protocol.py
+519e2ce7c3cf3820053a6c5c468f9fb99e80142405f8264f93dba08bb6073126  scripts/slic_r3_execute.py
+eee7b5144b4d89772fb99a8033b072500b2848d7761a53c31728d5369e5df345  scripts/slic_r3_analyze.py
+579f28f4fa86e2553cff35b6671d61e58426594e73273802aba50e87f46e95e4  scripts/slic_r3_validate.py
 da8c19a98c6b9105a248789e09fee732854c464d9ee6182e502ee2c121d763ad  tests/test_slic_r3.py
 ```
 

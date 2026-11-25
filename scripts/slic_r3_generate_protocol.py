@@ -24,7 +24,7 @@ import slic_r3_harness as R3
 import slic_r3_polarity as P
 
 OUT = SIR / "results/slic_r3_protocol"
-PROTOCOL_DATE = "2026-07-25"
+PROTOCOL_DATE = "2026-11-25"
 PROTOCOL_VERSION = "slic-r3-v1"
 
 
@@ -78,20 +78,44 @@ def build_package() -> Dict[str, Any]:
         "mechanisms": {
             "vocabulary": list(P.MECHANISMS),
             "defect_mechanisms": list(P.DEFECT_CAUSES),
+            "naming_note": ("The vocabulary was revised during preparation, before any R3 result "
+                            "existed, at the reviewer's request. `RULE_SATISFIED` was renamed "
+                            "`RULE_BODIES_UNSATISFIED` because it describes UNSATISFIED bodies and "
+                            "read as a successful inference; and `CANDIDATE_DISCOVERY` and "
+                            "`NO_CANDIDATE_EITHER` were merged into `NO_INFERENCE_ROUTE` because "
+                            "they named ONE situation. Each remaining name corresponds to exactly "
+                            "one situation, and no name reads as a success."),
+            "situations": {
+                "A": {"name": P.NO_INFERENCE_ROUTE,
+                      "definition": ("no available inference route: neither polarity has candidate "
+                                     "rules"),
+                      "predicate": "query_has_candidates = False AND complement_has_candidates = False"},
+                "B": {"name": P.RULE_BODIES_UNSATISFIED,
+                      "definition": ("an inference route exists, but its conditions are not "
+                                     "satisfied: candidate rules exist for the requested polarity "
+                                     "(or for both), and their bodies are not derivable"),
+                      "predicate": ("query_has_candidates = True AND complement_has_candidates = "
+                                    "False, OR both True")},
+                "C": {"name": P.POLARITY_ASYMMETRY,
+                      "definition": ("polarity asymmetry: the requested polarity has no candidates, "
+                                     "but its complement does"),
+                      "predicate": "query_has_candidates = False AND complement_has_candidates = True"},
+            },
+            "situation_table": {f"{key[0]}_{key[1]}": value
+                                for key, value in P.SITUATION_TABLE.items()},
             "definitions": {
-                "CANDIDATE_DISCOVERY": ("no rule of either polarity could produce the requested "
-                                        "literal: the obstacle is candidate discovery"),
-                "RULE_SATISFIED": ("candidate rules exist for the requested polarity (or for both), "
-                                   "but their bodies are not derivable: the obstacle is rule "
-                                   "satisfaction"),
-                "CHAIN_CONSTRUCTION": ("a candidate's body literals ARE derivable, yet the head is "
+                P.NO_INFERENCE_ROUTE: ("no rule of either polarity could produce the requested "
+                                       "literal: no available inference route"),
+                P.RULE_BODIES_UNSATISFIED: ("candidate rules exist for the requested polarity (or for "
+                                            "both), but their bodies are NOT derivable: the "
+                                            "obstacle is rule satisfaction"),
+                P.CHAIN_CONSTRUCTION: ("a candidate's body literals ARE derivable, yet the head is "
                                        "absent from the closure: a consistency defect, which must "
                                        "occur ZERO times"),
-                "POLARITY_ASYMMETRY": ("only the OPPOSITE polarity has candidate rules: the "
+                P.POLARITY_ASYMMETRY: ("only the OPPOSITE polarity has candidate rules: the "
                                        "failure is explained by the opposite polarity's rule set, "
                                        "which R2's analyser did not examine"),
-                "NO_CANDIDATE_EITHER": ("neither polarity has any rule"),
-                "DERIVED": "one of the two polarities is already in the closure",
+                P.DERIVED_SIDE: "one of the two polarities is already in the closure",
             },
             "rule": ("Every unit receives exactly one mechanism. CHAIN_CONSTRUCTION is a DEFECT "
                      "class and must occur zero times."),
@@ -158,13 +182,21 @@ def build_package() -> Dict[str, Any]:
                              "every refusal carries judgment=None with no trusted state",
                              "zero CHAIN_CONSTRUCTION certificates"],
             },
+            "Q7_GROUP_C_EXACT_AGREEMENT": {
+                "definition": ("Group C (the 36 negated-query controls whose complement WAS "
+                               "derivable) must be classified DERIVED by the polarity analysis, and "
+                               "their retained R2 cause must be DERIVED or COMPLEMENT_DERIVED"),
+                "success_rule": ("EXACT agreement: 36 of 36 units, with no unit falling back to a "
+                                 "non-derived mechanism. A percentage threshold is NOT acceptable "
+                                 "here: the requirement is exact agreement"),
+            },
             "Q6_REPEATABILITY": {
                 "definition": "identical semantic certificate digests across 3 independent processes",
                 "success_rule": "agreement rate == 1.0",
             },
             "verdicts": {
-                "COMPLETENESS_OBSTACLES_CHARACTERIZED": "Q1-Q6 all hold",
-                "PARTIAL": "the analysis succeeded but one of Q2-Q6 failed",
+                "COMPLETENESS_OBSTACLES_CHARACTERIZED": "Q1-Q7 all hold",
+                "PARTIAL": "the analysis succeeded but one of Q2-Q7 failed",
                 "NOT_DEMONSTRATED": ("the analysis could not be produced, or a defect mechanism "
                                      "occurred"),
                 "NOT_EVALUATED": "the instrument faulted; the criterion is not evaluated, never FAIL",
@@ -182,6 +214,21 @@ def build_package() -> Dict[str, Any]:
             "no modification of any R1 or R2 artefact, frozen package or preregistration",
             "no tuning against the failure set before the analysis is frozen",
             "three repeat executions are part of the protocol, not additional experiments",
+        ],
+        "binding_requirements": [
+            "R1 integrity unchanged",
+            "R2 integrity unchanged",
+            "population exactly 71 units",
+            "label isolation preserved",
+            "the R2 production runner is imported unchanged",
+            "the counterfactual is an analysis only",
+            "certificate digests agree exactly with R2 (Q4)",
+            "Group C agrees exactly with R2: 36 of 36 (Q7)",
+            "chain-construction defects: zero",
+            "every repeat-pass worker verifies the authorization independently",
+            "the production mechanism is untouched",
+            "the corrected R2 interpretation (20 of 35 negated-query failures) remains visible in "
+            "the scientific record",
         ],
         "authority": {
             "this_protocol_authorizes_execution": False,
