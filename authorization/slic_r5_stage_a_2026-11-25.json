@@ -1,0 +1,130 @@
+{
+ "approved_at": "2026-11-25",
+ "approved_by": "owner",
+ "authorized_work": [
+  "materialize fact-level data for the 206 frozen units",
+  "identify load-bearing withheld facts",
+  "construct legitimate and illegitimate premise candidates",
+  "construct the A1-A13 fixtures",
+  "construct P_ABLATION fixtures in which exactly one gate fails and the other three pass",
+  "establish independently verifiable admission ground truth",
+  "validate the construction, fixture coverage and evidence integrity",
+  "produce the Stage A implementation freeze and its checker"
+ ],
+ "bindings": {
+  "proposal_baseline_commit": "573c5d4",
+  "proposal_package": {
+   "docs/SLIC_R5_PROPOSAL.md": "92e74257c70f2c938edf45420bbed0533bdcf4d2d0da0d722a887c22eca0b33b",
+   "docs/SLIC_R5_STAGE_A_AUTHORIZATION_TEMPLATE.json": "9098b6e0bc62d2087afce54db46897e2146ff729c74264af0177e57bf3c36994",
+   "prototypes/reasoning/slic_r5_protocol.py": "e1523c1cc8cd9009f6214d795b4bb9f10862f98f5c87c22e9b0ab7041aab9b2d",
+   "results/slic_r5_protocol/POPULATIONS.json": "c780751d2c2cabd7ba537487e5d1b40eedc97ed987af9a1fa71e20728f2b5a8d",
+   "results/slic_r5_protocol/PREREGISTRATION.json": "5544942b0db78aecba3bae79d86ad218f6319e03ade337da38d9c96f976d8abc",
+   "results/slic_r5_protocol/PROVENANCE.json": "e6cda2ae31781b98faae285f9900d30e84bbc13e24488b863b2f77a8c60d8b68",
+   "scripts/slic_r5_freeze_check.py": "45123027ca87cfa6e76233fc484973f26f47826c2adfba3b4a7d3a044ef8ff03",
+   "scripts/slic_r5_generate_protocol.py": "f72232495e9c96995aaea8c12fe1eb4e3d12183246b6bda2248c580b2b578a2d"
+  },
+  "r4_experimental_unit_manifest_sha256": "114b028c091b1258b686d93216c199a25e45e266177eaada70b536856d9ba737",
+  "r4_final_freeze_manifest_sha256": "ad7f086128f37c40a5bd49def453cb0cc24ead75a638653e1037016e88294bf3",
+  "r5_freeze_manifest_sha256": "ce0e5748b40eb619060b2c8e26293017cbbefde1293595777220a5d7c7d626a6",
+  "r5_stage_a_authorization_template_sha256": "9098b6e0bc62d2087afce54db46897e2146ff729c74264af0177e57bf3c36994"
+ },
+ "completion_note": "Stage A completion does not grant Stage B permission; the final status must distinguish implementation completion from experimental authorization",
+ "created": "2026-11-25",
+ "decision_id": "D42",
+ "execution_authorized": false,
+ "experiment_execution_authorized": false,
+ "experimental_execution_authorized": false,
+ "implementation_authorized": true,
+ "inference_semantics_change_authorized": false,
+ "label_access_authorized": false,
+ "mandatory_exclusions": [
+  "any inference or admission experiment run",
+  "P_INTACT or P_WITHHELD execution",
+  "admission of premises into trusted reasoning state",
+  "production inference changes",
+  "rule admission or closed-world reasoning",
+  "reading or joining answer labels",
+  "accuracy measurement or claims",
+  "changes to R1-R4, their evidence, or any frozen baseline",
+  "Stage B implementation or execution beyond what the frozen Stage A specification explicitly requires"
+ ],
+ "owner_grant_verbatim": "OWNER AUTHORIZATION: SLIC-R5 STAGE A. The owner explicitly authorizes SLIC-R5 Stage A implementation under the frozen proposal package at commit 573c5d4. This authorization covers implementation and construction of admission ground truth only. It does not authorize Stage B execution.",
+ "preserved_from_the_frozen_proposal": {
+  "gates": [
+   "G1_PROVENANCE",
+   "G2_SOURCE_RELIABILITY",
+   "G3_LOGICAL_APPLICABILITY",
+   "G4_SCOPE_VALIDITY"
+  ],
+  "note": "frozen thresholds, hypotheses, verdict precedence, refusal semantics and population definitions are preserved and must not be tuned after observing constructed results",
+  "population_definitions": {
+   "P_ABLATION": {
+    "construction": "constructed Stage A fixtures in which exactly one gate fails and the other three pass",
+    "materialized_at": "Stage A",
+    "purpose": "independent gate-necessity tests; never included in H1's intact-mechanism denominators"
+   },
+   "P_ADVERSARIAL": {
+    "construction": "the candidate classes below, nested under P_WITHHELD",
+    "not_a_unit_population": true,
+    "purpose": "false-admission and residue measurement"
+   },
+   "P_INTACT": {
+    "candidate_count": 0,
+    "construction": "the 206 source units, unmodified, zero candidates offered",
+    "purpose": "control: admission must change nothing"
+   },
+   "P_WITHHELD": {
+    "construction": "each source unit with a deterministic, seeded withholding W subset of F",
+    "purpose": "the R4 knowledge limitation, reproduced under control"
+   }
+  },
+  "thresholds": {
+   "ablation_min_false_admissions_per_gate": 1,
+   "closure_equivalence_rate": 1.0,
+   "false_admissions_total": 0,
+   "ledger_completeness": 1.0,
+   "non_interference_agreement_rate": 1.0,
+   "refusals_carrying_a_judgment": 0,
+   "rejected_premise_residue": 0,
+   "reliability_N_MIN": 100,
+   "reliability_R_MIN": 0.95,
+   "spurious_conflicts": 0,
+   "true_admission_rate_min": 0.95,
+   "true_admission_wilson_lower_min": 0.9,
+   "unsupported_assertions": 0
+  },
+  "verdict_order": [
+   "ADMISSION_UNSAFE",
+   "EVIDENCE_INVALID",
+   "ADMISSION_SOUND_AND_SELECTIVE",
+   "ADMISSION_INCOMPLETE"
+  ]
+ },
+ "production_change_authorized": false,
+ "protocol_version": "slic-r5-v1",
+ "required_validation": [
+  "all 206 unit identities and source bindings remain correct",
+  "withheld facts and candidate constructions match the frozen construction rules",
+  "admission ground truth is independently reproducible",
+  "every gate has positive, independently testable failure fixtures",
+  "A6 refuses despite maximal source reliability",
+  "candidate-supplied applicability mappings are refused",
+  "explicit negative literals receive the same four-gate treatment",
+  "P_ABLATION isolates each gate's contribution",
+  "no labels are read",
+  "no production state, certificates, journals or promotion ledgers are modified",
+  "all refusal and evidence-integrity tests pass"
+ ],
+ "schema": "slic-r5-stage-a-authorization-v1",
+ "stage": "STAGE_A_IMPLEMENTATION",
+ "statement": "The owner explicitly authorizes SLIC-R5 Stage A implementation under the frozen proposal package at commit 573c5d4. This authorization covers implementation and construction of admission ground truth only. It does not authorize Stage B execution.",
+ "status": "AUTHORIZED - Stage A implementation and construction only",
+ "stop_conditions": [
+  "any authorization-bound digest differs from the reviewed package",
+  "any label access",
+  "any production mutation",
+  "any scope violation",
+  "an unexpected digest mismatch"
+ ],
+ "successor_experiment_authorized": false
+}

@@ -158,11 +158,22 @@ def test_v14_fact_materialization_is_deferred_to_stage_a():
     assert population["candidate_class_plan"]["materialization"] == "Stage A, behind its own grant"
 
 
-def test_v15_no_admission_pathway_or_evidence_exists():
-    for rel in ["prototypes/reasoning/slic_r5_admission.py", "prototypes/reasoning/slic_r5_executor.py",
+def test_v15_no_admission_execution_pathway_or_evidence_exists():
+    """An implementation may exist only under an authorized Stage A grant; an
+    EXECUTION pathway or experimental evidence may never exist."""
+    for rel in ["prototypes/reasoning/slic_r5_executor.py", "prototypes/reasoning/slic_r5_analyser.py",
+                "scripts/slic_r5_execute.py", "scripts/slic_r5_analyse.py",
                 "results/slic_r5_run", "results/slic_r5_run_2", "results/slic_r5_run_3",
                 "results/slic_r5_implementation"]:
-        assert not (SIR / rel).exists(), f"{rel} must not exist under an unauthorized proposal"
+        assert not (SIR / rel).exists(), f"{rel} must not exist"
+    auth_path = SIR / "authorization/slic_r5_stage_a_2026-11-25.json"
+    if auth_path.exists():
+        record = json.loads(auth_path.read_text(encoding="utf-8"))
+        assert record.get("implementation_authorized") is True
+        assert record.get("execution_authorized") is False
+    else:
+        assert not (SIR / "prototypes/reasoning/slic_r5_admission.py").exists(), \
+            "an admission implementation may not exist under an unauthorized proposal"
 
 
 def test_v16_stage_a_template_is_not_an_authorization():
@@ -176,11 +187,24 @@ def test_v16_stage_a_template_is_not_an_authorization():
     assert "change production inference" in template["scope_withheld"]
 
 
-def test_v17_freeze_check_passes():
+def test_v17_proposal_package_is_byte_identical_and_its_check_passes_or_fails_only_on_the_known_transition():
+    """The proposal package is frozen and must stay byte-identical. Its stage-scoped
+    assertion that no implementation exists is superseded by an authorized Stage A
+    implementation, so the checker may fail ONLY on that one known transition."""
+    import hashlib
+    manifest = json.loads((SIR / "results/slic_r5_freeze/FREEZE_MANIFEST.json").read_text(encoding="utf-8"))
+    for entry in manifest["artefacts"]:
+        assert (SIR / entry["path"]).exists(), entry["path"]
+        assert hashlib.sha256((SIR / entry["path"]).read_bytes()).hexdigest() == entry["sha256"], entry["path"]
     result = subprocess.run([sys.executable, str(SIR / "scripts/slic_r5_freeze_check.py"), "--check"],
                             capture_output=True, text=True, cwd=SIR)
-    assert result.returncode == 0, result.stdout + result.stderr
-    assert "PASS" in result.stdout
+    if result.returncode == 0:
+        assert "PASS" in result.stdout
+        return
+    failures = [line.strip() for line in result.stdout.splitlines() if line.strip().startswith("- ")]
+    assert failures, "the proposal checker failed without a reportable reason"
+    for line in failures:
+        assert "an R5 implementation or evidence path exists under an unauthorized proposal" in line, line
 
 
 def test_v18_r4_closure_baseline_still_passes():

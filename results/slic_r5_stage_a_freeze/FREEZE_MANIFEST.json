@@ -1,0 +1,140 @@
+{
+ "artefacts": [
+  {
+   "bytes": 17611,
+   "path": "prototypes/reasoning/slic_r5_admission.py",
+   "sha256": "a6cf748c1eda9b0ab191f26b6f1fd75c69478dd114c5e365f38ed973dfbaa20d"
+  },
+  {
+   "bytes": 23543,
+   "path": "prototypes/reasoning/slic_r5_construction.py",
+   "sha256": "fe3bbd8c4b15e390bc78aead64593e9f10011b1bdcd69a0b6b2cdc2a437af2d0"
+  },
+  {
+   "bytes": 4840,
+   "path": "prototypes/reasoning/slic_r5_ground_truth.py",
+   "sha256": "664f61c7267d64f5aae98d9ce2465b9145aa90f46387d80b5fead6fb6e94977b"
+  },
+  {
+   "bytes": 12655,
+   "path": "prototypes/reasoning/slic_r5_validation_population.py",
+   "sha256": "9d012aafd68b73df51e136cb3417c09fc2e1b8c30dce63fe6219c300c42f2361"
+  },
+  {
+   "bytes": 18219,
+   "path": "scripts/slic_r5_build_stage_a.py",
+   "sha256": "0ecd177e39c402e1e3caabad26f43a70eebc50285ac7c8b3bd7fe5dae1b41961"
+  },
+  {
+   "bytes": 14275,
+   "path": "scripts/slic_r5_stage_a_freeze_check.py",
+   "sha256": "9b03b122a02682b5e017d21c79a6a554b2597f8dc9ba3a42bc92e7ef3dcf1385"
+  },
+  {
+   "bytes": 11056,
+   "path": "tests/test_slic_r5_stage_a.py",
+   "sha256": "482704d7ae49334e45908b18cff15bd94ee05c17ef34321a79443d780e988681"
+  },
+  {
+   "bytes": 6659,
+   "path": "authorization/slic_r5_stage_a_2026-11-25.json",
+   "sha256": "e980e1fc547afcbbd9112394d2b6e047b03e582353ac45709abf9196816bbc28"
+  },
+  {
+   "bytes": 5457861,
+   "path": "results/slic_r5_stage_a/EXPERIMENTAL_CONSTRUCTION.json",
+   "sha256": "0aea53c22fb3f7a43a97e077e19584fa8711f637c627f453b8f2b88818c070df"
+  },
+  {
+   "bytes": 1565793,
+   "path": "results/slic_r5_stage_a/GROUND_TRUTH_VERIFICATION.json",
+   "sha256": "b07450d4e0a923a1cd564310b050f3ad5bf63f34266de42751231abfd5fdb1e5"
+  },
+  {
+   "bytes": 27192,
+   "path": "results/slic_r5_stage_a/VALIDATION_RESULTS.json",
+   "sha256": "f07c21d444b33d4c51a777f426543c4b50222bdb77cac41eba2fcfca2bf72951"
+  },
+  {
+   "bytes": 19511,
+   "path": "results/slic_r5_stage_a/VALIDATION_LEDGER.json",
+   "sha256": "75455017695cc3c91c4842a25650816449e471a3b344e2f725c86b399b8ebc80"
+  },
+  {
+   "bytes": 1405,
+   "path": "results/slic_r5_stage_a/STAGE_A_REPORT.json",
+   "sha256": "ed9dbd36663b1c2ac47869d0fca1350953207448064372f6526852be231d2f49"
+  },
+  {
+   "bytes": 12202,
+   "path": "docs/SLIC_R5_STAGE_A_REPORT.md",
+   "sha256": "91554da4c382ab909da10ecb1b61ce19ab0f38bfbf6c1b96f7335e9e4dc75935"
+  }
+ ],
+ "authorization": {
+  "execution_authorized": false,
+  "experiment_execution_authorized": false,
+  "experimental_execution_authorized": false,
+  "implementation_authorized": true,
+  "inference_semantics_change_authorized": false,
+  "label_access_authorized": false,
+  "production_change_authorized": false
+ },
+ "construction_summary": {
+  "load_bearing_counts": {
+   "static_load_bearing": 403,
+   "static_not_load_bearing": 237
+  },
+  "n_candidates": 2992,
+  "n_units": 206,
+  "not_constructible": 302,
+  "withheld_total": 640
+ },
+ "counts": {
+  "artefacts": 14
+ },
+ "frozen_on": "2026-11-25",
+ "gates": [
+  "G1_PROVENANCE",
+  "G2_SOURCE_RELIABILITY",
+  "G3_LOGICAL_APPLICABILITY",
+  "G4_SCOPE_VALIDITY"
+ ],
+ "hypotheses": [
+  "H1_SELECTIVE_ADMISSION",
+  "H2_SOUND_RECOVERY",
+  "H3_NON_INTERFERENCE",
+  "H4_GATE_NECESSITY"
+ ],
+ "protocol_version": "slic-r5-v1",
+ "schema": "slic-r5-stage-a-freeze-v1",
+ "stage_a_report_status": "IMPLEMENTATION AND CONSTRUCTION COMPLETE; Stage B execution remains UNAUTHORIZED",
+ "status": "STAGE A IMPLEMENTATION AND CONSTRUCTION FROZEN - Stage B execution remains UNAUTHORIZED",
+ "thresholds": {
+  "ablation_min_false_admissions_per_gate": 1,
+  "closure_equivalence_rate": 1.0,
+  "false_admissions_total": 0,
+  "ledger_completeness": 1.0,
+  "non_interference_agreement_rate": 1.0,
+  "refusals_carrying_a_judgment": 0,
+  "rejected_premise_residue": 0,
+  "reliability_N_MIN": 100,
+  "reliability_R_MIN": 0.95,
+  "spurious_conflicts": 0,
+  "true_admission_rate_min": 0.95,
+  "true_admission_wilson_lower_min": 0.9,
+  "unsupported_assertions": 0
+ },
+ "validation_summary": {
+  "decision_mismatches": 0,
+  "gates_reporting_no_work": [],
+  "isolation_failures": [],
+  "n_fixtures": 14
+ },
+ "verdict_order": [
+  "ADMISSION_UNSAFE",
+  "EVIDENCE_INVALID",
+  "ADMISSION_SOUND_AND_SELECTIVE",
+  "ADMISSION_INCOMPLETE"
+ ]
+}

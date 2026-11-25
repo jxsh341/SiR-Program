@@ -1,0 +1,48 @@
+{
+ "authorization": {
+  "execution_authorized": false,
+  "experiment_execution_authorized": false,
+  "experimental_execution_authorized": false,
+  "implementation_authorized": true,
+  "inference_semantics_change_authorized": false,
+  "label_access_authorized": false,
+  "production_change_authorized": false
+ },
+ "experimental_construction": {
+  "load_bearing_counts": {
+   "static_load_bearing": 403,
+   "static_not_load_bearing": 237
+  },
+  "n_candidates": 2992,
+  "n_units": 206,
+  "not_constructible": 302,
+  "withheld_total": 640
+ },
+ "ground_truth": {
+  "n_candidates": 2992,
+  "n_disagreements": 0
+ },
+ "protocol_version": "slic-r5-v1",
+ "schema": "slic-r5-stage-a-report-v1",
+ "stage": "STAGE_A_IMPLEMENTATION",
+ "static_safety_scan": {
+  "findings": [],
+  "modules_scanned": [
+   "prototypes/reasoning/slic_r5_admission.py",
+   "prototypes/reasoning/slic_r5_construction.py",
+   "prototypes/reasoning/slic_r5_ground_truth.py",
+   "prototypes/reasoning/slic_r5_validation_population.py",
+   "scripts/slic_r5_build_stage_a.py"
+  ],
+  "no_inference_pathway": true,
+  "no_label_pathway": true
+ },
+ "status": "IMPLEMENTATION AND CONSTRUCTION COMPLETE; Stage B execution remains UNAUTHORIZED",
+ "validation": {
+  "decision_mismatches": 0,
+  "gates_reporting_no_work": [],
+  "isolation_failures": [],
+  "ledger_chain_valid": true,
+  "n_fixtures": 14
+ }
+}

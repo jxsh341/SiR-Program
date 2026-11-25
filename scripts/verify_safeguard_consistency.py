@@ -331,7 +331,16 @@ def main() -> int:
     # replacement is UNSIGNED and UNFLAGGED pending the owner's fresh grant. This
     # sentinel reconciles the GRANT, not an experimental result.
     # Any FURTHER record must fail here again until its own grant is recorded.
-    EXPECTED_AUTHORIZATION_RECORDS = 24
+    # 2026-11-25: 24 -> 25 for authorization/slic_r5_stage_a_2026-11-25.json, the owner's
+    # explicit SLIC-R5 STAGE A IMPLEMENTATION grant. It authorizes implementation and
+    # construction of admission ground truth only: implementation_authorized is true and
+    # execution_authorized, experiment_execution_authorized,
+    # experimental_execution_authorized, label_access_authorized,
+    # production_change_authorized and inference_semantics_change_authorized are all false.
+    # The record's boundary is now ASSERTED below, so the sentinel is stronger than the
+    # count alone: a stage-A grant that quietly opened execution would fail here.
+    # Any FURTHER record must fail here again until its own grant is recorded.
+    EXPECTED_AUTHORIZATION_RECORDS = 25
     auth_dir = ROOT / "authorization"
     n_auth = len(list(auth_dir.glob("*.json"))) if auth_dir.is_dir() else 0
     if n_auth != EXPECTED_AUTHORIZATION_RECORDS:
@@ -343,6 +352,36 @@ def main() -> int:
         print(f"  PASS  {EXPECTED_AUTHORIZATION_RECORDS} authorization records, "
               "the twenty-fourth being the owner-granted SLIC-R4 STAGE B EXECUTION "
               "authorization of 2026-11-25, bound to the frozen preregistration and manifest")
+        # the twenty-fifth: the owner-granted SLIC-R5 STAGE A IMPLEMENTATION grant.
+        # Its boundary is asserted, not merely counted.
+        stage_a = auth_dir / "slic_r5_stage_a_2026-11-25.json"
+        if not stage_a.exists():
+            failures.append("the SLIC-R5 Stage A authorization record is missing")
+            print("  FAIL  authorization/slic_r5_stage_a_2026-11-25.json is missing")
+        else:
+            try:
+                record = json.loads(stage_a.read_text(encoding="utf-8"))
+            except Exception as exc:  # pragma: no cover
+                record = {}
+                failures.append(f"the SLIC-R5 Stage A authorization record is unreadable: {exc}")
+            if record.get("implementation_authorized") is not True:
+                failures.append("the SLIC-R5 Stage A authorization no longer authorizes "
+                                "implementation")
+                print("  FAIL  SLIC-R5 Stage A: implementation_authorized is not true")
+            open_flags = ("execution_authorized", "experiment_execution_authorized",
+                          "experimental_execution_authorized", "label_access_authorized",
+                          "production_change_authorized", "inference_semantics_change_authorized")
+            for flag in open_flags:
+                if record.get(flag) is not False:
+                    failures.append(f"the SLIC-R5 Stage A authorization's {flag} is not false")
+                    print(f"  FAIL  SLIC-R5 Stage A: {flag} is not false")
+            if record.get("approved_by") != "owner":
+                failures.append("the SLIC-R5 Stage A authorization has no owner approver")
+                print("  FAIL  SLIC-R5 Stage A: approved_by is not 'owner'")
+            if not any(f.startswith("the SLIC-R5 Stage A authorization") for f in failures):
+                print("  PASS  the twenty-fifth being the owner-granted SLIC-R5 STAGE A "
+                      "IMPLEMENTATION authorization: implementation only, with execution, "
+                      "label access, production and semantics all closed")
 
     # ---- summary --------------------------------------------------------
     print()
