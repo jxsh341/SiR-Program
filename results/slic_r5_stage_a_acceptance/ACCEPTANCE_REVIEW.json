@@ -5,7 +5,7 @@
  "sections": {
   "A_baseline_integrity": {
    "dirty_entries": [],
-   "head": "a85c726",
+   "head": "01da173",
    "pass": true,
    "reviewed_commit": "45696da",
    "reviewed_commit_is_an_ancestor_of_head": true,
@@ -377,7 +377,7 @@
    "proposal_package_artefacts": 8,
    "proposal_package_digest_drift": [],
    "safeguard_asserts_the_stage_a_boundary": true,
-   "safeguard_expected_authorization_records": 26,
+   "safeguard_expected_authorization_records": 27,
    "stage_a_authorization_boundary": {
     "execution_authorized": false,
     "experiment_execution_authorized": false,
@@ -439,7 +439,7 @@
    "docs/SLIC_R4_FINAL_REPORT.md": "10e96bb1fc5fe59f77da900709f8465e916171d97cc77f43b67ba29f7bb10765",
    "docs/SLIC_R5_PROPOSAL.md": "92e74257c70f2c938edf45420bbed0533bdcf4d2d0da0d722a887c22eca0b33b",
    "docs/SLIC_R5_STAGE_A_AUTHORIZATION_TEMPLATE.json": "9098b6e0bc62d2087afce54db46897e2146ff729c74264af0177e57bf3c36994",
-   "docs/SLIC_R5_STAGE_A_REPORT.md": "91554da4c382ab909da10ecb1b61ce19ab0f38bfbf6c1b96f7335e9e4dc75935",
+   "docs/SLIC_R5_STAGE_A_REPORT.md": "8b93f965f23803d1ea7a59c27e9e2f9d9b3438d36e930b7962ec3bb4c5013af4",
    "prototypes/reasoning/slic_r5_admission.py": "a6cf748c1eda9b0ab191f26b6f1fd75c69478dd114c5e365f38ed973dfbaa20d",
    "prototypes/reasoning/slic_r5_construction.py": "7a742aa2fcf248b4ac14fb6de541f50c512bdfe18e92e6173812b69a5a0f7f28",
    "prototypes/reasoning/slic_r5_ground_truth.py": "1a489c91b10bcdb9c243af09b6162e5fe93a696fea740a81198b734e86d9538a",
@@ -456,7 +456,7 @@
    "results/slic_r5_stage_a/STAGE_A_REPORT.json": "6808c8cddfd2797670e592222b79b6d2fc28966388cde068bc64cb1437610d1b",
    "results/slic_r5_stage_a/VALIDATION_LEDGER.json": "10d4901a638d00d731348f47dccb3da22615c76aef54e7cd0c3d71dd8ecc5646",
    "results/slic_r5_stage_a/VALIDATION_RESULTS.json": "55688323ad2e6c884c8b94359ea81e4f3dedadebaaa7bca7759fab9dd02c0ded",
-   "results/slic_r5_stage_a_freeze/FREEZE_MANIFEST.json": "c06281c10a0eedfe12863b3c282e6c963772884c1640fbde9008f6b9bf18ea0b",
+   "results/slic_r5_stage_a_freeze/FREEZE_MANIFEST.json": "10c1b27ddfb59025f1644469ffe1a05d59dd1e0d1e978599d8c4e76566538b17",
    "scripts/slic_r5_build_stage_a.py": "0ecd177e39c402e1e3caabad26f43a70eebc50285ac7c8b3bd7fe5dae1b41961",
    "scripts/slic_r5_freeze_check.py": "45123027ca87cfa6e76233fc484973f26f47826c2adfba3b4a7d3a044ef8ff03",
    "scripts/slic_r5_generate_protocol.py": "f72232495e9c96995aaea8c12fe1eb4e3d12183246b6bda2248c580b2b578a2d",
