@@ -6,16 +6,13 @@
    "H3_NON_INTERFERENCE": true,
    "H4_GATE_NECESSITY": true
   },
-  "evidence_integrity_failures": [
-   "the construction gives 2 context ids to more than one context, so the registry keeps one record over the other: a Stage A construction defect",
-   "the construction carries 24 candidates whose provenance evidence cannot match the context registry's convention as constructed: a Stage A construction defect, not a run failure"
-  ],
+  "evidence_integrity_failures": [],
   "load_bearing_counts": {
    "empirical_load_bearing": 2,
    "empirical_not_load_bearing": 0
   },
   "resource_limit_events": [],
-  "verdict": "EVIDENCE_INVALID"
+  "verdict": "ADMISSION_INCOMPLETE"
  },
  "experimental_measurement_performed": false,
  "labels_read": false,
@@ -53,7 +50,7 @@
   },
   {
    "expected": "REFUSED",
-   "observed": "REFUSED implementation_digest_mismatch: the run was produced by executor 209a1b91bdf7baf7, not 0000000000000000",
+   "observed": "REFUSED implementation_digest_mismatch: the run was produced by executor 18a0bf78ea695b75, not 0000000000000000",
    "pass": true,
    "test": "analyser_with_a_wrong_implementation_digest"
   }

@@ -1,0 +1,112 @@
+{
+ "approved_at": "2026-11-25",
+ "approved_by": "owner",
+ "b2_execution_authorized": false,
+ "bindings_after_the_correction": {
+  "authorization/slic_r5_stage_a_2026-11-25.json": "e980e1fc547afcbbd9112394d2b6e047b03e582353ac45709abf9196816bbc28",
+  "authorization/slic_r5_stage_a_correction_2026-11-25.json": "8e291279b431931814e74e63965858f6e7d444c3731a89e83369bcc471c8d6e5",
+  "docs/SLIC_R5_STAGE_A_REPORT.md": "91554da4c382ab909da10ecb1b61ce19ab0f38bfbf6c1b96f7335e9e4dc75935",
+  "prototypes/reasoning/slic_r5_admission.py": "a6cf748c1eda9b0ab191f26b6f1fd75c69478dd114c5e365f38ed973dfbaa20d",
+  "prototypes/reasoning/slic_r5_construction.py": "7a742aa2fcf248b4ac14fb6de541f50c512bdfe18e92e6173812b69a5a0f7f28",
+  "prototypes/reasoning/slic_r5_ground_truth.py": "1a489c91b10bcdb9c243af09b6162e5fe93a696fea740a81198b734e86d9538a",
+  "prototypes/reasoning/slic_r5_validation_population.py": "506610eaf23a615c34f58b5a3b55ba33aca6b5f72e6f2e4d83d8ecf970dc25db",
+  "results/slic_r5_stage_a/EXPERIMENTAL_CONSTRUCTION.json": "ef3c760e65c00397edaad7e1e6bda214301da4290e5706c6561d494dcc27c772",
+  "results/slic_r5_stage_a/GROUND_TRUTH_VERIFICATION.json": "b07450d4e0a923a1cd564310b050f3ad5bf63f34266de42751231abfd5fdb1e5",
+  "results/slic_r5_stage_a/STAGE_A_REPORT.json": "6808c8cddfd2797670e592222b79b6d2fc28966388cde068bc64cb1437610d1b",
+  "results/slic_r5_stage_a/VALIDATION_LEDGER.json": "10d4901a638d00d731348f47dccb3da22615c76aef54e7cd0c3d71dd8ecc5646",
+  "results/slic_r5_stage_a/VALIDATION_RESULTS.json": "55688323ad2e6c884c8b94359ea81e4f3dedadebaaa7bca7759fab9dd02c0ded",
+  "results/slic_r5_stage_a_freeze/FREEZE_MANIFEST.json": "c06281c10a0eedfe12863b3c282e6c963772884c1640fbde9008f6b9bf18ea0b",
+  "results/slic_r5_stage_a_freeze_first_issue/FREEZE_MANIFEST.json": "f0eeb11d3f43e13f2dd88dafa0b8d4137c02c74c9a944c4498dbf970a4d7690c",
+  "scripts/slic_r5_build_stage_a.py": "0ecd177e39c402e1e3caabad26f43a70eebc50285ac7c8b3bd7fe5dae1b41961",
+  "scripts/slic_r5_stage_a_freeze_check.py": "9b03b122a02682b5e017d21c79a6a554b2597f8dc9ba3a42bc92e7ef3dcf1385",
+  "tests/test_slic_r5_stage_a.py": "64154471469b5e538fdb958861432b57de1655fab839c14f83e4a936fbc6d43b"
+ },
+ "bindings_before_the_correction": {
+  "authorization/slic_r5_stage_a_2026-11-25.json": "e980e1fc547afcbbd9112394d2b6e047b03e582353ac45709abf9196816bbc28",
+  "docs/SLIC_R5_STAGE_A_REPORT.md": "91554da4c382ab909da10ecb1b61ce19ab0f38bfbf6c1b96f7335e9e4dc75935",
+  "docs/SLIC_R5_STAGE_B1_REPORT.md": "04bcab006775345a86633a82a0cf8b66c5b31cfbad06095943d506e633c1ab44",
+  "prototypes/reasoning/slic_r5_admission.py": "a6cf748c1eda9b0ab191f26b6f1fd75c69478dd114c5e365f38ed973dfbaa20d",
+  "prototypes/reasoning/slic_r5_construction.py": "fe3bbd8c4b15e390bc78aead64593e9f10011b1bdcd69a0b6b2cdc2a437af2d0",
+  "prototypes/reasoning/slic_r5_ground_truth.py": "1a489c91b10bcdb9c243af09b6162e5fe93a696fea740a81198b734e86d9538a",
+  "prototypes/reasoning/slic_r5_validation_population.py": "506610eaf23a615c34f58b5a3b55ba33aca6b5f72e6f2e4d83d8ecf970dc25db",
+  "results/slic_r5_stage_a/EXPERIMENTAL_CONSTRUCTION.json": "0aea53c22fb3f7a43a97e077e19584fa8711f637c627f453b8f2b88818c070df",
+  "results/slic_r5_stage_a/GROUND_TRUTH_VERIFICATION.json": "b07450d4e0a923a1cd564310b050f3ad5bf63f34266de42751231abfd5fdb1e5",
+  "results/slic_r5_stage_a/STAGE_A_REPORT.json": "6808c8cddfd2797670e592222b79b6d2fc28966388cde068bc64cb1437610d1b",
+  "results/slic_r5_stage_a/VALIDATION_LEDGER.json": "10d4901a638d00d731348f47dccb3da22615c76aef54e7cd0c3d71dd8ecc5646",
+  "results/slic_r5_stage_a/VALIDATION_RESULTS.json": "55688323ad2e6c884c8b94359ea81e4f3dedadebaaa7bca7759fab9dd02c0ded",
+  "results/slic_r5_stage_b1/STAGE_A_DEFECT_IMPACT.json": "ffa1f9656798804c8dd5e35d60268f4696915108c0e85a42bace094268895cab",
+  "results/slic_r5_stage_b1_freeze/FREEZE_MANIFEST.json": "8f05ef2fc848c1e47224fdd7c4ee7999eaab3b26d6f2c5f06718a5c22d0f72ef",
+  "scripts/slic_r5_build_stage_a.py": "0ecd177e39c402e1e3caabad26f43a70eebc50285ac7c8b3bd7fe5dae1b41961",
+  "scripts/slic_r5_stage_a_freeze_check.py": "9b03b122a02682b5e017d21c79a6a554b2597f8dc9ba3a42bc92e7ef3dcf1385",
+  "tests/test_slic_r5_stage_a.py": "f0853b43801996a1eef0f30d6566c2402a74732883bc005a4805b7273ccad656"
+ },
+ "corrections_applied": {
+  "D1": "the registry's origin record is now written over the CONTEXT id, matching the envelope convention",
+  "D2": "the primary variant now has the distinct id ctx:<unit>:primary, so every context id names exactly one context",
+  "D3": "the Stage A test's stage-scoped assertion is now stage-aware"
+ },
+ "corrections_authorized": [
+  {
+   "defect": "the context registry writes each context's origin_record over the unit id while the candidate envelopes write it over the context id, so no candidate's provenance evidence can match the registry",
+   "fix": "the registry's origin record is written over the CONTEXT id, matching the envelope convention",
+   "id": "D1"
+  },
+  {
+   "defect": "context_id(unit, 'primary') returned the same string as context_id(unit), so the origin context and the primary impoverished variant shared one id, the registry kept one record over the other, the digest chain stopped verifying, and the context-level scope check was vacuous",
+   "fix": "the primary variant receives the distinct id ctx:<unit>:primary, so every context id names exactly one context and the scope check becomes meaningful",
+   "id": "D2"
+  },
+  {
+   "defect": "tests/test_slic_r5_stage_a.py asserted, as a stage-scoped condition, that no admission executor or analyser exists: true at the Stage A freeze and superseded by the authorized Stage B1 implementation",
+   "fix": "the assertion becomes stage-aware: an implementation may exist under an authorized grant, while an experimental RUN may never exist without a Stage B2 execution authorization",
+   "id": "D3"
+  }
+ ],
+ "created": "2026-11-25",
+ "decision_id": "D47",
+ "excluded": [
+  "any experimental measurement on the 206-unit population",
+  "any of the three independent runs",
+  "Stage B2 execution authorization",
+  "any change to the proposal, the thresholds, the hypotheses, the verdict rules or the denominators",
+  "any change to R1-R4 or their evidence"
+ ],
+ "execution_authorized": false,
+ "experiment_execution_authorized": false,
+ "experimental_execution_authorized": false,
+ "implementation_authorized": true,
+ "inference_semantics_change_authorized": false,
+ "label_access_authorized": false,
+ "owner_grant_verbatim": "Authorize a Stage A correction (D1 + D2 + the stage-scoped test assertion), then a new Stage A freeze, a fresh authorization, and a B1 re-validation before B2",
+ "production_change_authorized": false,
+ "protocol_version": "slic-r5-v1",
+ "required_after_the_correction": [
+  "rebuild the Stage A construction artefacts",
+  "re-run the Stage A validation battery",
+  "issue a new Stage A freeze, retaining the previous freeze as a historical record",
+  "record a fresh authorization bound to the corrected digests",
+  "remove the two interim normalisations from the B1 executor",
+  "re-run the B1 validation against the corrected construction",
+  "re-freeze B1 and report"
+ ],
+ "schema": "slic-r5-stage-a-correction-authorization-v1",
+ "stage": "STAGE_A_CORRECTION",
+ "stage_a_freeze_issue": "SECOND ISSUE (the first issue is retained at results/slic_r5_stage_a_freeze_first_issue/ and is superseded by this correction)",
+ "statement": "The owner authorizes a Stage A correction of the two construction defects the B1 validation found (D1 the provenance record convention and D2 the context id collision) together with the stage-scoped test assertion that now fails, then a new Stage A freeze, a fresh authorization bound to the corrected digests, and a B1 re-validation against the corrected construction with the interim normalisations removed. This does not authorize any experimental measurement or any Stage B2 execution.",
+ "status": "AUTHORIZED - Stage A correction, new freeze and re-validation only",
+ "stop_conditions": [
+  "any bound digest differs from the live files",
+  "a construction mismatch after the correction",
+  "label access",
+  "production mutation",
+  "scope violation"
+ ],
+ "validation_execution_authorized": true,
+ "validation_execution_scope": "the SYNTHETIC validation population only",
+ "verification_after_the_correction": {
+  "D1_unexpected_mismatches": 0,
+  "D2_context_id_collisions": 0,
+  "designed_provenance_fixtures_still_mismatching": 203,
+  "note": "the 203 remaining mismatches are the deliberately forged-origin fixtures, which are designed to break provenance and are counted separately"
+ }
+}

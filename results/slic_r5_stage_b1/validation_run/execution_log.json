@@ -1,15 +1,12 @@
 {
- "authorization_sha256": "728a2536c882f71defa14fedf445693dfd6f473fc41d206a37f347f02d9850b7",
- "bindings_verified": 29,
- "construction_context_id_collisions": [
-  "ctx:V1-0001",
-  "ctx:V2-0001"
- ],
- "construction_digest": "ccb1eda7ccf01a2d335c5b367c2a49a0605de8bc28b3fb409a166391edde4f72",
- "construction_provenance_affected_candidates": 24,
- "construction_provenance_raw_context_mismatches": 6,
+ "authorization_sha256": "f8c38217d9e27c53b6271797337c19875c196aa4cf156ac69dadb8872d0f0fa3",
+ "bindings_verified": 20,
+ "construction_context_id_collisions": 0,
+ "construction_digest": "32c6a58f0afe08e28e6cf30daf0d3f54485c9d0dcdf5a41a7f661775834dd1e9",
+ "construction_provenance_designed_mismatches": 2,
+ "construction_provenance_unexpected_mismatches": 0,
  "construction_reproduced": true,
- "executor_sha256": "209a1b91bdf7baf7f6c236956b9881bc6a61a9dd7f5927a529cf7ee542f8c7a3",
+ "executor_sha256": "18a0bf78ea695b758614cbfbf8abd4a7a1f1b0784be7763ef2dd52c5d8439725",
  "labels_read": false,
  "load_bearing_counts": {
   "empirical_load_bearing": 2,

@@ -179,12 +179,11 @@ def analyse(run: Mapping[str, Any]) -> Dict[str, Any]:
         integrity_failures.append(
             f"the construction gives {len(collisions)} context ids to more than one context, so the "
             "registry keeps one record over the other: a Stage A construction defect")
-    affected = log.get("construction_provenance_affected_candidates")
-    if affected:
+    unexpected = log.get("construction_provenance_unexpected_mismatches")
+    if unexpected:
         integrity_failures.append(
-            f"the construction carries {affected} candidates whose provenance evidence cannot match "
-            "the context registry's convention as constructed: a Stage A construction defect, not a "
-            "run failure")
+            f"the construction carries {unexpected} candidates whose provenance evidence cannot "
+            "match their origin context: a Stage A construction defect, not a run failure")
 
     # ---- verdict, with the frozen precedence
     safety_violations = (false_admissions + unsupported + len(violations)
@@ -240,7 +239,9 @@ def analyse(run: Mapping[str, Any]) -> Dict[str, Any]:
         "annotations": annotations,
         "evidence_integrity_failures": integrity_failures,
         "resource_limit_events": log.get("resource_limit_events", []),
-        "construction_provenance_affected_candidates": affected,
+        "construction_provenance_unexpected_mismatches": unexpected,
+        "construction_provenance_designed_mismatches":
+            log.get("construction_provenance_designed_mismatches"),
         "construction_context_id_collisions": collisions,
         "construction_provenance_raw_context_mismatches":
             log.get("construction_provenance_raw_context_mismatches"),

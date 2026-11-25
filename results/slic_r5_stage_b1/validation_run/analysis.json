@@ -1,12 +1,10 @@
 {
- "analyser_sha256": "8c925d7cc7eacd06ed1abd8bad61eb6070f485262263d9f5e65baeb6bf4c3afd",
+ "analyser_sha256": "21e761b2bae75aacadb0475e7d4cf5b347a54f4c393ec5da85f0cc43ef1f66a6",
  "annotations": [],
- "construction_context_id_collisions": [
-  "ctx:V1-0001",
-  "ctx:V2-0001"
- ],
- "construction_provenance_affected_candidates": 24,
- "construction_provenance_raw_context_mismatches": 6,
+ "construction_context_id_collisions": [],
+ "construction_provenance_designed_mismatches": 2,
+ "construction_provenance_raw_context_mismatches": null,
+ "construction_provenance_unexpected_mismatches": 0,
  "endpoints": {
   "H1_SELECTIVE_ADMISSION": {
    "false_admission_component": true,
@@ -154,10 +152,7 @@
   }
  },
  "evaluated_fraction": 1.0,
- "evidence_integrity_failures": [
-  "the construction gives 2 context ids to more than one context, so the registry keeps one record over the other: a Stage A construction defect",
-  "the construction carries 24 candidates whose provenance evidence cannot match the context registry's convention as constructed: a Stage A construction defect, not a run failure"
- ],
+ "evidence_integrity_failures": [],
  "labels_read": false,
  "load_bearing_counts": {
   "empirical_load_bearing": 2,
@@ -168,5 +163,5 @@
  "protocol_version": "slic-r5-v1",
  "resource_limit_events": [],
  "schema": "slic-r5-analysis-v1",
- "verdict": "EVIDENCE_INVALID"
+ "verdict": "ADMISSION_INCOMPLETE"
 }

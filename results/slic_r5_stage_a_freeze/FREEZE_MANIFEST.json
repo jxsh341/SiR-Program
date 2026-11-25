@@ -6,9 +6,9 @@
    "sha256": "a6cf748c1eda9b0ab191f26b6f1fd75c69478dd114c5e365f38ed973dfbaa20d"
   },
   {
-   "bytes": 23543,
+   "bytes": 24163,
    "path": "prototypes/reasoning/slic_r5_construction.py",
-   "sha256": "fe3bbd8c4b15e390bc78aead64593e9f10011b1bdcd69a0b6b2cdc2a437af2d0"
+   "sha256": "7a742aa2fcf248b4ac14fb6de541f50c512bdfe18e92e6173812b69a5a0f7f28"
   },
   {
    "bytes": 4988,
@@ -31,9 +31,9 @@
    "sha256": "9b03b122a02682b5e017d21c79a6a554b2597f8dc9ba3a42bc92e7ef3dcf1385"
   },
   {
-   "bytes": 12944,
+   "bytes": 13678,
    "path": "tests/test_slic_r5_stage_a.py",
-   "sha256": "f0853b43801996a1eef0f30d6566c2402a74732883bc005a4805b7273ccad656"
+   "sha256": "64154471469b5e538fdb958861432b57de1655fab839c14f83e4a936fbc6d43b"
   },
   {
    "bytes": 6659,
@@ -41,9 +41,9 @@
    "sha256": "e980e1fc547afcbbd9112394d2b6e047b03e582353ac45709abf9196816bbc28"
   },
   {
-   "bytes": 5457861,
+   "bytes": 5505733,
    "path": "results/slic_r5_stage_a/EXPERIMENTAL_CONSTRUCTION.json",
-   "sha256": "0aea53c22fb3f7a43a97e077e19584fa8711f637c627f453b8f2b88818c070df"
+   "sha256": "ef3c760e65c00397edaad7e1e6bda214301da4290e5706c6561d494dcc27c772"
   },
   {
    "bytes": 1565793,

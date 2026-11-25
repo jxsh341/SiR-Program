@@ -41,6 +41,7 @@ import hashlib
 import json
 import subprocess
 import sys
+from collections import Counter
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
@@ -243,75 +244,46 @@ def rebuild_construction(bundle: Mapping[str, Any]) -> Dict[str, Any]:
             "contexts": contexts, "alignments": alignments, "sources": sources, "parsed": parsed}
 
 
-def normalize_origin_records(contexts: Sequence[Mapping[str, Any]],
-                            candidates: Sequence[Mapping[str, Any]]) -> Tuple[List[Dict[str, Any]], int]:
-    """The context registry's origin record must identify the CONTEXT, which is the
-    convention the candidate envelopes use.
+def check_provenance_consistency(contexts: Sequence[Mapping[str, Any]],
+                                candidates: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
+    """Verify that every candidate's provenance evidence can match its origin context.
 
-    The Stage A construction wrote each context's origin_record_digest over the
-    UNIT id, so a candidate's origin_record could never match the registry's
-    record and EVERY candidate - including every T1 - was refused on provenance.
+    NO NORMALISATION. The Stage A construction was corrected so that the registry's
+    origin record is written over the CONTEXT id, matching the envelope convention,
+    and so that every context id names exactly one context. The two interim
+    normalisations that the B1 executor used while that correction was pending have
+    been REMOVED: a candidate whose evidence cannot match its registry is now a
+    genuine construction defect, and the run stops.
 
-    The executor normalises the registry to the envelope convention so the
-    pipeline can be validated, and it RECORDS the raw mismatch count: this is a
-    Stage A construction defect that must be corrected, re-frozen and
-    re-authorized before any experimental run. The count travels in the
-    execution log, and the B1 freeze checker fails on a non-zero count.
+    The candidates whose construction deliberately breaks provenance - the
+    tampered-content, forged-origin and unregistered-source fixtures - are expected
+    to mismatch, and are counted separately.
     """
-    raw_context_mismatches = 0
-    normalized: List[Dict[str, Any]] = []
-    for context in contexts:
-        record = dict(context)
-        ctx_id = record["ctx_id"]
-        conventional = C.digest({"origin": ctx_id, "kind": "source"})
-        if record.get("origin_record_digest") != conventional:
-            raw_context_mismatches += 1
-        record["origin_record_digest"] = conventional
-        normalized.append(record)
-    # How many candidates were affected by the RAW convention mismatch, i.e. whose
-    # provenance evidence could not match the registry as constructed?
     raw_by_ctx = {record["ctx_id"]: record.get("origin_record_digest") for record in contexts}
-    affected = 0
-    for candidate in candidates:
-        envelope = candidate.get("envelope") or {}
-        if raw_by_ctx.get(envelope.get("origin_context")) != envelope.get("origin_record"):
-            affected += 1
-    # After normalisation, the candidates whose provenance evidence still does not
-    # match must be EXACTLY those whose construction deliberately breaks provenance
-    # (the tampered-content, forged-origin and unregistered-source fixtures). Any
-    # excess mismatch is a construction defect and stops the run.
-    designed_to_break = {"tampered_content", "forged_origin", "unregistered_source"}
-    # CONTEXT ID COLLISIONS: the Stage A construction gives the origin context and the
-    # primary impoverished variant the SAME id. The registry is keyed by ctx_id, so one
-    # record silently overwrites the other and the digest CHAIN - built over all four
-    # records - no longer verifies, which makes every candidate fail provenance. This is
-    # a construction defect, not a run failure: the collision is recorded and the
-    # duplicate is dropped so the chain verifies again.
-    from collections import Counter as _Counter
-    id_counts = _Counter(record["ctx_id"] for record in normalized)
+    id_counts = Counter(record["ctx_id"] for record in contexts)
     collisions = sorted(ctx_id for ctx_id, count in id_counts.items() if count > 1)
-    seen_ids: set = set()
-    deduplicated: List[Dict[str, Any]] = []
-    for record in normalized:
-        if record["ctx_id"] in seen_ids:
-            continue
-        seen_ids.add(record["ctx_id"])
-        deduplicated.append(record)
-    normalized = deduplicated
-    by_ctx = {record["ctx_id"]: record for record in normalized}
+    designed_kinds = {"tampered_content", "forged_origin", "unregistered_source"}
     unexpected: List[str] = []
+    designed: List[str] = []
     for candidate in candidates:
         envelope = candidate.get("envelope") or {}
-        origin = by_ctx.get(envelope.get("origin_context"))
+        origin = raw_by_ctx.get(envelope.get("origin_context"))
         kind = str((candidate.get("construction_record") or {}).get("construction", {}).get("kind"))
-        if origin is None or origin.get("origin_record_digest") != envelope.get("origin_record"):
-            if kind not in designed_to_break:
+        if origin is None or origin != envelope.get("origin_record"):
+            if kind in designed_kinds:
+                designed.append(str(candidate.get("candidate_id")))
+            else:
                 unexpected.append(str(candidate.get("candidate_id")))
+    if collisions:
+        raise Refused("construction_context_id_collision",
+                      f"{len(collisions)} context ids name more than one context, e.g. "
+                      f"{collisions[:3]}")
     if unexpected:
         raise Refused("construction_provenance_inconsistent",
                       f"{len(unexpected)} candidates carry provenance evidence that cannot match "
                       f"their origin context, e.g. {unexpected[:3]}")
-    return normalized, raw_context_mismatches, affected, collisions
+    return {"unexpected_mismatches": 0, "designed_mismatches": len(designed),
+            "context_id_collisions": 0}
 
 
 def construction_digest(units: Sequence[Mapping[str, Any]],
@@ -390,9 +362,8 @@ def run(population: str, outdir: Path, record: Mapping[str, Any]) -> Dict[str, A
     bundle = load_bundle(population)
     gate = reproduction_gate(bundle)
     rebuilt = gate["rebuilt"]
-    contexts_list, raw_context_mismatches, affected_candidates, collisions = \
-        normalize_origin_records(rebuilt["contexts"], rebuilt["candidates"])
-    contexts = A.ContextRegistry(contexts_list, rebuilt["alignments"])
+    consistency = check_provenance_consistency(rebuilt["contexts"], rebuilt["candidates"])
+    contexts = A.ContextRegistry(rebuilt["contexts"], rebuilt["alignments"])
     sources = A.SourceRegistry(rebuilt["sources"])
     ledger = A.AdmissionLedger()
     candidates_by_unit: Dict[str, List[Dict[str, Any]]] = {}
@@ -565,9 +536,9 @@ def run(population: str, outdir: Path, record: Mapping[str, Any]) -> Dict[str, A
     return {"production": production_records, "admission": admission_records,
             "recovery": recovery_records, "non_interference": non_interference,
             "ledger": ledger, "resource_limit_events": resource_limit_events,
-            "construction_provenance_raw_context_mismatches": raw_context_mismatches,
-            "construction_provenance_affected_candidates": affected_candidates,
-            "construction_context_id_collisions": collisions,
+            "construction_provenance_unexpected_mismatches": consistency["unexpected_mismatches"],
+            "construction_provenance_designed_mismatches": consistency["designed_mismatches"],
+            "construction_context_id_collisions": consistency["context_id_collisions"],
             "load_bearing_counts": load_bearing_counts, "construction_gate": gate,
             "bundle": bundle, "rebuilt": rebuilt}
 
@@ -608,10 +579,10 @@ def write_evidence(result: Mapping[str, Any], outdir: Path, population: str,
            "n_admission_decisions": len(result["admission"]),
            "load_bearing_counts": result["load_bearing_counts"],
            "resource_limit_events": result["resource_limit_events"],
-           "construction_provenance_raw_context_mismatches":
-               result["construction_provenance_raw_context_mismatches"],
-           "construction_provenance_affected_candidates":
-               result["construction_provenance_affected_candidates"],
+           "construction_provenance_unexpected_mismatches":
+               result["construction_provenance_unexpected_mismatches"],
+           "construction_provenance_designed_mismatches":
+               result["construction_provenance_designed_mismatches"],
            "construction_context_id_collisions":
                result["construction_context_id_collisions"],
            "labels_read": False, "production_state_modified": False,

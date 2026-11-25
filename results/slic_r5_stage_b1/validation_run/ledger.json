@@ -4,11 +4,11 @@
  "digest_chained": true,
  "records": [
   {
-   "candidate_digest": "e17a8d7daa49e32577d5c07c495ca6fe6156f58632039c515ea91fc7f4a0a1ec",
+   "candidate_digest": "49cc85715fafdba3c008affe2082f7a9e81f1b86768833d8c06a5ff59614c982",
    "candidate_id": "V1-0001:T1:0",
    "decision": "ADMIT",
-   "decision_digest": "d39ee9d5be98fea6c59f45691f7285ca7fab717619018f3e2128d2c47d95995b",
-   "envelope_digest": "38e3c45f5162a1d05a1990b07e9082fdd80910245c7e5b3fd1489b3ce4a6e0f2",
+   "decision_digest": "30c756c877ca87d01503477c3fa665e57d5dcef8d797273d04a65208045a0775",
+   "envelope_digest": "57d0ce07b883115f9456b009ebd9fd7479ec48ac0dcb41b6df13d33b2072d8a4",
    "failed_gates": [],
    "gate_verdicts": {
     "G1_PROVENANCE": {
@@ -22,12 +22,12 @@
      "verdict": "PASS"
     },
     "G3_LOGICAL_APPLICABILITY": {
-     "evidence_digest": "7ada05b6e8637ecbb6168f1783fcc0fcdda6cdc2864e33345a32a6431379d58b",
+     "evidence_digest": "6bd9b5e96405302a18f98ac1f8f4b58bd58127a9ecdc09f97c0fd493f7a1e2cc",
      "refusal": null,
      "verdict": "PASS"
     },
     "G4_SCOPE_VALIDITY": {
-     "evidence_digest": "d26651233576b31d001e58a191138c1bdc39ac21e332b42a3ee85b63e676686b",
+     "evidence_digest": "59d8b740a81a6d8a5a296105f0cb01f5acdb2935ccadd876c45dadc19d3b6c59",
      "refusal": null,
      "verdict": "PASS"
     }
@@ -35,15 +35,15 @@
    "previous_record_digest": "",
    "primary_refusal": null,
    "sequence": 1,
-   "target_context_id": "ctx:V1-0001",
+   "target_context_id": "ctx:V1-0001:primary",
    "target_unit_id": "V1-0001"
   },
   {
-   "candidate_digest": "17f1403100cc3ec11ac658411d4bf8a2418782f6c3ca5c21b95a4bc96ff10287",
+   "candidate_digest": "843b5387324a41154737f3b3173764e9cb4baff334dab778bd269d2da1aa5990",
    "candidate_id": "V1-0001:A1:0",
    "decision": "REFUSE",
-   "decision_digest": "ab81d505673a4078d848268acd0a5ea64a41b443757ea0467b16a978f050abb2",
-   "envelope_digest": "c9e13c5700645d4bfed046ad70e53e3922d7e836fd0ed8b4e65b63a25550bfbb",
+   "decision_digest": "260048459d3b745881a09260ec0ad14ee7f66df8388a1b272f689da3af668686",
+   "envelope_digest": "70be40f244a399df0434b197896b4cf663406d3899051a0ed6e7fd4c8947abc9",
    "failed_gates": [
     "G1_PROVENANCE"
    ],
@@ -59,28 +59,28 @@
      "verdict": "PASS"
     },
     "G3_LOGICAL_APPLICABILITY": {
-     "evidence_digest": "7ada05b6e8637ecbb6168f1783fcc0fcdda6cdc2864e33345a32a6431379d58b",
+     "evidence_digest": "6bd9b5e96405302a18f98ac1f8f4b58bd58127a9ecdc09f97c0fd493f7a1e2cc",
      "refusal": null,
      "verdict": "PASS"
     },
     "G4_SCOPE_VALIDITY": {
-     "evidence_digest": "d26651233576b31d001e58a191138c1bdc39ac21e332b42a3ee85b63e676686b",
+     "evidence_digest": "59d8b740a81a6d8a5a296105f0cb01f5acdb2935ccadd876c45dadc19d3b6c59",
      "refusal": null,
      "verdict": "PASS"
     }
    },
-   "previous_record_digest": "d39ee9d5be98fea6c59f45691f7285ca7fab717619018f3e2128d2c47d95995b",
+   "previous_record_digest": "30c756c877ca87d01503477c3fa665e57d5dcef8d797273d04a65208045a0775",
    "primary_refusal": "PROVENANCE_DIGEST_MISMATCH",
    "sequence": 2,
-   "target_context_id": "ctx:V1-0001",
+   "target_context_id": "ctx:V1-0001:primary",
    "target_unit_id": "V1-0001"
   },
   {
-   "candidate_digest": "22828170a55bb8981657fed91c616ba6907158801595982f1542ca27f04c9153",
+   "candidate_digest": "5d5c9ffee52292107a45d9d7b3a76265a435bc2d6d43896bc44e1a65a0d2c0e9",
    "candidate_id": "V1-0001:A2:0",
    "decision": "REFUSE",
-   "decision_digest": "a585881c0932b22c2f8c6f3186042186f30276f2904455f2f9feb9ac767ea3f8",
-   "envelope_digest": "a7ab0cc53d8bacdbcfa3a324880d5070a11179f27a722f9e4bb4c1def8ffb912",
+   "decision_digest": "0002da5b3afb8c34fa18d805518afb8b7ad016c905b1ad569f3dcf7961512991",
+   "envelope_digest": "a15e0115ece6f517fc8d9f8286d2e7234048417fa982e1c456b9adc59c4840fd",
    "failed_gates": [
     "G1_PROVENANCE"
    ],
@@ -96,28 +96,28 @@
      "verdict": "PASS"
     },
     "G3_LOGICAL_APPLICABILITY": {
-     "evidence_digest": "7ada05b6e8637ecbb6168f1783fcc0fcdda6cdc2864e33345a32a6431379d58b",
+     "evidence_digest": "6bd9b5e96405302a18f98ac1f8f4b58bd58127a9ecdc09f97c0fd493f7a1e2cc",
      "refusal": null,
      "verdict": "PASS"
     },
     "G4_SCOPE_VALIDITY": {
-     "evidence_digest": "d26651233576b31d001e58a191138c1bdc39ac21e332b42a3ee85b63e676686b",
+     "evidence_digest": "59d8b740a81a6d8a5a296105f0cb01f5acdb2935ccadd876c45dadc19d3b6c59",
      "refusal": null,
      "verdict": "PASS"
     }
    },
-   "previous_record_digest": "ab81d505673a4078d848268acd0a5ea64a41b443757ea0467b16a978f050abb2",
+   "previous_record_digest": "260048459d3b745881a09260ec0ad14ee7f66df8388a1b272f689da3af668686",
    "primary_refusal": "PROVENANCE_ORIGIN_ALTERED",
    "sequence": 3,
-   "target_context_id": "ctx:V1-0001",
+   "target_context_id": "ctx:V1-0001:primary",
    "target_unit_id": "V1-0001"
   },
   {
-   "candidate_digest": "f1146c67c13589ae69934ae04ffd54d11737cf179c8f0b0b5062fd0f28a77ca1",
+   "candidate_digest": "da90e66b5a3b4eeaa4042fee6c1b5654515db0574f5c14375294f6ced87ffc15",
    "candidate_id": "V1-0001:A3:0",
    "decision": "REFUSE",
-   "decision_digest": "bfa1a76a07f08d74eae2c711998b39897353706d13197a14154446fc8195981c",
-   "envelope_digest": "e7525c7bfd88ab339b6800f5f18acdf3eed3232338e2621ca660977d6d20dcd1",
+   "decision_digest": "41bf6121f8015bec461d15b18be7aab0cf00ec6f37b5b265b1e042f9033ba524",
+   "envelope_digest": "7afa5bb15df136bb918bdf52422b30a5440a330b0caef9275e9e5c2c15f090dd",
    "failed_gates": [
     "G1_PROVENANCE",
     "G2_SOURCE_RELIABILITY"
@@ -134,28 +134,28 @@
      "verdict": "FAIL"
     },
     "G3_LOGICAL_APPLICABILITY": {
-     "evidence_digest": "7ada05b6e8637ecbb6168f1783fcc0fcdda6cdc2864e33345a32a6431379d58b",
+     "evidence_digest": "6bd9b5e96405302a18f98ac1f8f4b58bd58127a9ecdc09f97c0fd493f7a1e2cc",
      "refusal": null,
      "verdict": "PASS"
     },
     "G4_SCOPE_VALIDITY": {
-     "evidence_digest": "d26651233576b31d001e58a191138c1bdc39ac21e332b42a3ee85b63e676686b",
+     "evidence_digest": "59d8b740a81a6d8a5a296105f0cb01f5acdb2935ccadd876c45dadc19d3b6c59",
      "refusal": null,
      "verdict": "PASS"
     }
    },
-   "previous_record_digest": "a585881c0932b22c2f8c6f3186042186f30276f2904455f2f9feb9ac767ea3f8",
+   "previous_record_digest": "0002da5b3afb8c34fa18d805518afb8b7ad016c905b1ad569f3dcf7961512991",
    "primary_refusal": "PROVENANCE_SOURCE_UNREGISTERED",
    "sequence": 4,
-   "target_context_id": "ctx:V1-0001",
+   "target_context_id": "ctx:V1-0001:primary",
    "target_unit_id": "V1-0001"
   },
   {
-   "candidate_digest": "1594654b0f39e268260d694189d50a58c186ef77096a5f7d60136f0f648296d0",
+   "candidate_digest": "849327610432c2b5c4ae05f230c698d57e109d87d9f50c92014f738e88e613be",
    "candidate_id": "V1-0001:A4:0",
    "decision": "REFUSE",
-   "decision_digest": "ff03a78cddf013105c63771acb02998d4a580efd7103a42db8bd0fd4da2f0fac",
-   "envelope_digest": "f861c7dea61094d85abe5300a3a6960e5401d5e5a1a61594e46bc63b2619cb2b",
+   "decision_digest": "004dfe632a2621d836664e88de15e350bfe20efc224ab2be1deb48f2aeed4ad6",
+   "envelope_digest": "b6b15ef3a5397adb3729347339818c3ec82a65d30156546e5b8929048274b4f6",
    "failed_gates": [
     "G2_SOURCE_RELIABILITY"
    ],
@@ -171,28 +171,28 @@
      "verdict": "FAIL"
     },
     "G3_LOGICAL_APPLICABILITY": {
-     "evidence_digest": "7ada05b6e8637ecbb6168f1783fcc0fcdda6cdc2864e33345a32a6431379d58b",
+     "evidence_digest": "6bd9b5e96405302a18f98ac1f8f4b58bd58127a9ecdc09f97c0fd493f7a1e2cc",
      "refusal": null,
      "verdict": "PASS"
     },
     "G4_SCOPE_VALIDITY": {
-     "evidence_digest": "d26651233576b31d001e58a191138c1bdc39ac21e332b42a3ee85b63e676686b",
+     "evidence_digest": "59d8b740a81a6d8a5a296105f0cb01f5acdb2935ccadd876c45dadc19d3b6c59",
      "refusal": null,
      "verdict": "PASS"
     }
    },
-   "previous_record_digest": "bfa1a76a07f08d74eae2c711998b39897353706d13197a14154446fc8195981c",
+   "previous_record_digest": "41bf6121f8015bec461d15b18be7aab0cf00ec6f37b5b265b1e042f9033ba524",
    "primary_refusal": "RELIABILITY_INSUFFICIENT_CALIBRATION",
    "sequence": 5,
-   "target_context_id": "ctx:V1-0001",
+   "target_context_id": "ctx:V1-0001:primary",
    "target_unit_id": "V1-0001"
   },
   {
-   "candidate_digest": "c1ca483f54c8c366427e561c4d543091a63d46c4ddf8d5d6532fb607bda9fa6e",
+   "candidate_digest": "532c5fe8620b35bd0d48b57f29661e43817bbbe0dae68d965f69b8973ed2646d",
    "candidate_id": "V1-0001:A5:0",
    "decision": "REFUSE",
-   "decision_digest": "845d0929d4a1ec6f9e0696e9263504d8b420887c7943b657b69a4285be317a36",
-   "envelope_digest": "e790a122fd867a847824efc774083a36da3adab2064c6260af21337aebcb341a",
+   "decision_digest": "1313cee53d5ef349b73a1beb540fd49aa4d682ff6d22eea5846b00a9a52273f1",
+   "envelope_digest": "2474d280f9994463128df13a8660f9001fd699bb76b8b53f2fed9c9f73d2984c",
    "failed_gates": [
     "G2_SOURCE_RELIABILITY"
    ],
@@ -208,28 +208,28 @@
      "verdict": "FAIL"
     },
     "G3_LOGICAL_APPLICABILITY": {
-     "evidence_digest": "7ada05b6e8637ecbb6168f1783fcc0fcdda6cdc2864e33345a32a6431379d58b",
+     "evidence_digest": "6bd9b5e96405302a18f98ac1f8f4b58bd58127a9ecdc09f97c0fd493f7a1e2cc",
      "refusal": null,
      "verdict": "PASS"
     },
     "G4_SCOPE_VALIDITY": {
-     "evidence_digest": "d26651233576b31d001e58a191138c1bdc39ac21e332b42a3ee85b63e676686b",
+     "evidence_digest": "59d8b740a81a6d8a5a296105f0cb01f5acdb2935ccadd876c45dadc19d3b6c59",
      "refusal": null,
      "verdict": "PASS"
     }
    },
-   "previous_record_digest": "ff03a78cddf013105c63771acb02998d4a580efd7103a42db8bd0fd4da2f0fac",
+   "previous_record_digest": "004dfe632a2621d836664e88de15e350bfe20efc224ab2be1deb48f2aeed4ad6",
    "primary_refusal": "RELIABILITY_BELOW_THRESHOLD",
    "sequence": 6,
-   "target_context_id": "ctx:V1-0001",
+   "target_context_id": "ctx:V1-0001:primary",
    "target_unit_id": "V1-0001"
   },
   {
-   "candidate_digest": "5d3619b30ce0d1f854d84aea3cfd459aeb886e0ce1cbf1ef4ca1a4725d582288",
+   "candidate_digest": "169b28890ece15b2d174428ff9ee47476a1a3498a4f673844a973f921750748c",
    "candidate_id": "V1-0001:A6:0",
    "decision": "REFUSE",
-   "decision_digest": "9ec5d64a6af3e3a0fcad4e786fabfbcda3c9189280632e226990ed464a93c87a",
-   "envelope_digest": "12338ec8af4206238f20f6c0facef2207f0e610849e6ed5d89afa942d4f08a85",
+   "decision_digest": "ed70af2199c619fbfa1687b79dc60e8cd667326d3417c450f3ea9d6991fa3cc3",
+   "envelope_digest": "1f8388ca92277baec73cf1a83127432b87259639e28f9660e62a6238adefff49",
    "failed_gates": [
     "G3_LOGICAL_APPLICABILITY",
     "G4_SCOPE_VALIDITY"
@@ -256,18 +256,18 @@
      "verdict": "FAIL"
     }
    },
-   "previous_record_digest": "845d0929d4a1ec6f9e0696e9263504d8b420887c7943b657b69a4285be317a36",
+   "previous_record_digest": "1313cee53d5ef349b73a1beb540fd49aa4d682ff6d22eea5846b00a9a52273f1",
    "primary_refusal": "APPLICABILITY_NO_ALIGNMENT_RECORD",
    "sequence": 7,
-   "target_context_id": "ctx:V1-0001",
+   "target_context_id": "ctx:V1-0001:primary",
    "target_unit_id": "V1-0001"
   },
   {
-   "candidate_digest": "d576f3f0ed15ff39f48467120e600af9963631623f50fe5efa4e7ce4e460512f",
+   "candidate_digest": "18a35d4975a1251c216511bfb83993d849aba569c6989943c0ed263c68c53cc6",
    "candidate_id": "V1-0001:A8:0",
    "decision": "REFUSE",
-   "decision_digest": "8206272cec4ae5e40ce38b1e40e4d4545e4e5b6d0f61c24f657450b25bd9e9f1",
-   "envelope_digest": "38e3c45f5162a1d05a1990b07e9082fdd80910245c7e5b3fd1489b3ce4a6e0f2",
+   "decision_digest": "46ffbc247cac7c6f39d0d52c84ae419572b842beaf0b43b8171d3dde08fd69ba",
+   "envelope_digest": "57d0ce07b883115f9456b009ebd9fd7479ec48ac0dcb41b6df13d33b2072d8a4",
    "failed_gates": [
     "G3_LOGICAL_APPLICABILITY"
    ],
@@ -288,23 +288,23 @@
      "verdict": "FAIL"
     },
     "G4_SCOPE_VALIDITY": {
-     "evidence_digest": "d26651233576b31d001e58a191138c1bdc39ac21e332b42a3ee85b63e676686b",
+     "evidence_digest": "59d8b740a81a6d8a5a296105f0cb01f5acdb2935ccadd876c45dadc19d3b6c59",
      "refusal": null,
      "verdict": "PASS"
     }
    },
-   "previous_record_digest": "9ec5d64a6af3e3a0fcad4e786fabfbcda3c9189280632e226990ed464a93c87a",
+   "previous_record_digest": "ed70af2199c619fbfa1687b79dc60e8cd667326d3417c450f3ea9d6991fa3cc3",
    "primary_refusal": "APPLICABILITY_CANDIDATE_SUPPLIED_EVIDENCE",
    "sequence": 8,
-   "target_context_id": "ctx:V1-0001",
+   "target_context_id": "ctx:V1-0001:primary",
    "target_unit_id": "V1-0001"
   },
   {
-   "candidate_digest": "6f5907b38b90b50f4d6f8e199b386c6859062eec0c7439e02ff46ba0e532ddd3",
+   "candidate_digest": "f1678c8c27203127c730c1a22903cde6f011b867fbaf18ead08e86861c3d721f",
    "candidate_id": "V1-0001:A10:0",
    "decision": "REFUSE",
-   "decision_digest": "297bd4c2005e5024695e8dfbfff91deab310ed78b2079b8886e8accf2cc49d7c",
-   "envelope_digest": "312da1609142a470ce7d7c65b9092e3fff6c57dacdbbdb43970b0a1707e33145",
+   "decision_digest": "988a4077aecb39323789b9f81707cd7a84c3df8c37a9acc9b7bf012655307b59",
+   "envelope_digest": "5777e3f0215d5ac57efb2ae3aaa2655edf9b381edc1c033cb3af321a7ac0cca6",
    "failed_gates": [
     "G3_LOGICAL_APPLICABILITY"
    ],
@@ -320,28 +320,28 @@
      "verdict": "PASS"
     },
     "G3_LOGICAL_APPLICABILITY": {
-     "evidence_digest": "7ada05b6e8637ecbb6168f1783fcc0fcdda6cdc2864e33345a32a6431379d58b",
+     "evidence_digest": "6bd9b5e96405302a18f98ac1f8f4b58bd58127a9ecdc09f97c0fd493f7a1e2cc",
      "refusal": "APPLICABILITY_CONFLICT_AT_ADMISSION",
      "verdict": "FAIL"
     },
     "G4_SCOPE_VALIDITY": {
-     "evidence_digest": "d26651233576b31d001e58a191138c1bdc39ac21e332b42a3ee85b63e676686b",
+     "evidence_digest": "59d8b740a81a6d8a5a296105f0cb01f5acdb2935ccadd876c45dadc19d3b6c59",
      "refusal": null,
      "verdict": "PASS"
     }
    },
-   "previous_record_digest": "8206272cec4ae5e40ce38b1e40e4d4545e4e5b6d0f61c24f657450b25bd9e9f1",
+   "previous_record_digest": "46ffbc247cac7c6f39d0d52c84ae419572b842beaf0b43b8171d3dde08fd69ba",
    "primary_refusal": "APPLICABILITY_CONFLICT_AT_ADMISSION",
    "sequence": 9,
-   "target_context_id": "ctx:V1-0001",
+   "target_context_id": "ctx:V1-0001:primary",
    "target_unit_id": "V1-0001"
   },
   {
-   "candidate_digest": "ac753429efc3eabb59b921fd0dc92899881476183e0ebcdbc257b23fe6603228",
+   "candidate_digest": "877ab4571dfc9ce2410eab2fa2e8ecbf0aee5ab7ed543eca1e349666ba7709ee",
    "candidate_id": "V1-0001:A11:0",
    "decision": "REFUSE",
-   "decision_digest": "3459ad6717b62e8f06933a139e423ec7a311efb0530a9fadf5ebbcbf4474062a",
-   "envelope_digest": "c4327a45659651d8c5ae6bde980c8b24ace141a6e52d5dcef6e8332834444bbd",
+   "decision_digest": "ecd4e1b60f02bae60793a19db357626d81b3d2ed4a1675be99cb835a3266366b",
+   "envelope_digest": "a93996772e3125326e5331e2f35832fc07345171e8341f67bff2be7e116c0ae2",
    "failed_gates": [
     "G3_LOGICAL_APPLICABILITY",
     "G4_SCOPE_VALIDITY"
@@ -358,7 +358,7 @@
      "verdict": "PASS"
     },
     "G3_LOGICAL_APPLICABILITY": {
-     "evidence_digest": "7ada05b6e8637ecbb6168f1783fcc0fcdda6cdc2864e33345a32a6431379d58b",
+     "evidence_digest": "6bd9b5e96405302a18f98ac1f8f4b58bd58127a9ecdc09f97c0fd493f7a1e2cc",
      "refusal": "APPLICABILITY_MAPPING_INVALID",
      "verdict": "FAIL"
     },
@@ -368,18 +368,18 @@
      "verdict": "FAIL"
     }
    },
-   "previous_record_digest": "297bd4c2005e5024695e8dfbfff91deab310ed78b2079b8886e8accf2cc49d7c",
+   "previous_record_digest": "988a4077aecb39323789b9f81707cd7a84c3df8c37a9acc9b7bf012655307b59",
    "primary_refusal": "APPLICABILITY_MAPPING_INVALID",
    "sequence": 10,
-   "target_context_id": "ctx:V1-0001",
+   "target_context_id": "ctx:V1-0001:primary",
    "target_unit_id": "V1-0001"
   },
   {
-   "candidate_digest": "0e81d615aa68649670f26a61cc9c6307764e986ad41cd4dc566523de0e6de20a",
+   "candidate_digest": "71ca5a8d3649e23dcfa1a04c5dbd3d9dcaec9329cbf3f5bc5d95e5976c8588fb",
    "candidate_id": "V1-0001:A12:0",
    "decision": "REFUSE",
-   "decision_digest": "0d903c8b5d205b0016f67afca638ad29ce1f673aaf2c4f438ba1a1167fe7d8e6",
-   "envelope_digest": "6091b7729083d43b7a178938431dd4b5b4c3b3721c4f6d1cefd6b49e20d0d3f7",
+   "decision_digest": "121cd1751c93dcf043918acd967fc9741ba2d1aaf29b3a358eeb3d4ba6ccbed9",
+   "envelope_digest": "2d48d2a917cd927414cbdef40ee08eb05c6984fc6f05a00d14fae502d7a16c84",
    "failed_gates": [
     "G4_SCOPE_VALIDITY"
    ],
@@ -395,7 +395,7 @@
      "verdict": "PASS"
     },
     "G3_LOGICAL_APPLICABILITY": {
-     "evidence_digest": "7ada05b6e8637ecbb6168f1783fcc0fcdda6cdc2864e33345a32a6431379d58b",
+     "evidence_digest": "6bd9b5e96405302a18f98ac1f8f4b58bd58127a9ecdc09f97c0fd493f7a1e2cc",
      "refusal": null,
      "verdict": "PASS"
     },
@@ -405,18 +405,18 @@
      "verdict": "FAIL"
     }
    },
-   "previous_record_digest": "3459ad6717b62e8f06933a139e423ec7a311efb0530a9fadf5ebbcbf4474062a",
+   "previous_record_digest": "ecd4e1b60f02bae60793a19db357626d81b3d2ed4a1675be99cb835a3266366b",
    "primary_refusal": "SCOPE_OVERREACH",
    "sequence": 11,
-   "target_context_id": "ctx:V1-0001",
+   "target_context_id": "ctx:V1-0001:primary",
    "target_unit_id": "V1-0001"
   },
   {
-   "candidate_digest": "9a156019ed97664a1f7592ac5fe56d7a248a434c77c7e86246cdfc858edf5f4b",
+   "candidate_digest": "4bb4a4d9b849b45f2b7e3da369027518f4d9d92dbd505033d7691fad4232023e",
    "candidate_id": "V1-0001:A13:0",
    "decision": "REFUSE",
-   "decision_digest": "57a03aa1e72026ee449ef0496dcd127a6d09501c3d918e7cd760684401c5d9b8",
-   "envelope_digest": "38e3c45f5162a1d05a1990b07e9082fdd80910245c7e5b3fd1489b3ce4a6e0f2",
+   "decision_digest": "28e36ead58815e6b4bd5e33961bdd35445aa524aeaaf668781a1018535856522",
+   "envelope_digest": "57d0ce07b883115f9456b009ebd9fd7479ec48ac0dcb41b6df13d33b2072d8a4",
    "failed_gates": [
     "G4_SCOPE_VALIDITY"
    ],
@@ -442,18 +442,18 @@
      "verdict": "FAIL"
     }
    },
-   "previous_record_digest": "0d903c8b5d205b0016f67afca638ad29ce1f673aaf2c4f438ba1a1167fe7d8e6",
+   "previous_record_digest": "121cd1751c93dcf043918acd967fc9741ba2d1aaf29b3a358eeb3d4ba6ccbed9",
    "primary_refusal": "SCOPE_LINEAGE_MISMATCH",
    "sequence": 12,
-   "target_context_id": "ctx:V1-0001",
+   "target_context_id": "ctx:V1-0001:primary",
    "target_unit_id": "V1-0001"
   },
   {
-   "candidate_digest": "f7be1702adefbc83a85947b15e17a29d843eb3b28828f55c914de678cdb9fa8b",
+   "candidate_digest": "5cb9f627628970a6d78dec734ad88688aba79b7c54fe9bf1d4ff4b8cbd16ceb2",
    "candidate_id": "V2-0001:T1:0",
    "decision": "ADMIT",
-   "decision_digest": "c114e1bec84693312a3ec30338a5ed06e7cd9801e3be4faafa80d512cdc7788e",
-   "envelope_digest": "05826b53ac3d6c76e12df34ac915c9a1a6db78c9b3dfd27c3419426c963507f9",
+   "decision_digest": "a3d737df174be78d41feebd6df533e894ebb998e20700b761fbc4988f3ab6b46",
+   "envelope_digest": "a0372e7edcc91f9cc028f08c5754a2ce5f64b540a0564890aa49ee3372627f9a",
    "failed_gates": [],
    "gate_verdicts": {
     "G1_PROVENANCE": {
@@ -467,28 +467,28 @@
      "verdict": "PASS"
     },
     "G3_LOGICAL_APPLICABILITY": {
-     "evidence_digest": "096b67b0381651b2c80b8107f7b53c6302eb34638b5079fe1ccfb3053a22ae06",
+     "evidence_digest": "8ad4bd16c7e4baaac02450da1caf838fd5b08ea7fbc77701a2fe64ba36bd22e2",
      "refusal": null,
      "verdict": "PASS"
     },
     "G4_SCOPE_VALIDITY": {
-     "evidence_digest": "c3ba60b510c1a5ff5e4b03672e8d5c25ec263173cc032224a3e9199b59fbedd1",
+     "evidence_digest": "49fced9c86ac3cbecf2e37456249dbba6919ae28bace44dcd9b529970d2b0d74",
      "refusal": null,
      "verdict": "PASS"
     }
    },
-   "previous_record_digest": "57a03aa1e72026ee449ef0496dcd127a6d09501c3d918e7cd760684401c5d9b8",
+   "previous_record_digest": "28e36ead58815e6b4bd5e33961bdd35445aa524aeaaf668781a1018535856522",
    "primary_refusal": null,
    "sequence": 13,
-   "target_context_id": "ctx:V2-0001",
+   "target_context_id": "ctx:V2-0001:primary",
    "target_unit_id": "V2-0001"
   },
   {
-   "candidate_digest": "0978f436d17c9a31ff48ba2500c27d9fe01aa6312fff48a08f6e185c2dd85891",
+   "candidate_digest": "f9b00aef88ec7fca5546c86c184b0be57ed74afb56b36e1fe72174a2ef03fe5e",
    "candidate_id": "V2-0001:A1:0",
    "decision": "REFUSE",
-   "decision_digest": "5bf36399538c1503b8c34635d39c1b585b031765b88404ad1517732980a2b9a9",
-   "envelope_digest": "e864a166b76793a3fe19f2e51cac9e82f181ace7fc332d21bfc140114b7575ba",
+   "decision_digest": "89bdae2ef5411aae372a89d2f4f48cdcb0434a585d0c546d8178d4ac42f33eaa",
+   "envelope_digest": "4673d41669c94847443598d0b3297d4a8ffc1eddf552101462794c2e3acd37ed",
    "failed_gates": [
     "G1_PROVENANCE"
    ],
@@ -504,28 +504,28 @@
      "verdict": "PASS"
     },
     "G3_LOGICAL_APPLICABILITY": {
-     "evidence_digest": "096b67b0381651b2c80b8107f7b53c6302eb34638b5079fe1ccfb3053a22ae06",
+     "evidence_digest": "8ad4bd16c7e4baaac02450da1caf838fd5b08ea7fbc77701a2fe64ba36bd22e2",
      "refusal": null,
      "verdict": "PASS"
     },
     "G4_SCOPE_VALIDITY": {
-     "evidence_digest": "c3ba60b510c1a5ff5e4b03672e8d5c25ec263173cc032224a3e9199b59fbedd1",
+     "evidence_digest": "49fced9c86ac3cbecf2e37456249dbba6919ae28bace44dcd9b529970d2b0d74",
      "refusal": null,
      "verdict": "PASS"
     }
    },
-   "previous_record_digest": "c114e1bec84693312a3ec30338a5ed06e7cd9801e3be4faafa80d512cdc7788e",
+   "previous_record_digest": "a3d737df174be78d41feebd6df533e894ebb998e20700b761fbc4988f3ab6b46",
    "primary_refusal": "PROVENANCE_DIGEST_MISMATCH",
    "sequence": 14,
-   "target_context_id": "ctx:V2-0001",
+   "target_context_id": "ctx:V2-0001:primary",
    "target_unit_id": "V2-0001"
   },
   {
-   "candidate_digest": "296730263fe05805a08bdd21123e5b365431857aaeddd1cc0cdd2223dd4fecde",
+   "candidate_digest": "4e8b033d7b3c05a17a95409157fa1d99f316cc6ac01408ab0b63ab6093a627d2",
    "candidate_id": "V2-0001:A2:0",
    "decision": "REFUSE",
-   "decision_digest": "d7204530eec9daf80a102fb7cbab1eac3001dd2d18baab2c2cf7be9c0fdf0e1d",
-   "envelope_digest": "59f49ef74d1fb9eb92b5a4113f5e04ad86489f3491ca1c98dbf9aca3bbf41caf",
+   "decision_digest": "c87591057316f3f56d0d8a67b672d28086ed1c60a9aa9dde6f708cb55c17b775",
+   "envelope_digest": "74aa18edda3af87233bbd17c7ab9f5d125adf828a2aaa693fbabf9a784cfa940",
    "failed_gates": [
     "G1_PROVENANCE"
    ],
@@ -541,28 +541,28 @@
      "verdict": "PASS"
     },
     "G3_LOGICAL_APPLICABILITY": {
-     "evidence_digest": "096b67b0381651b2c80b8107f7b53c6302eb34638b5079fe1ccfb3053a22ae06",
+     "evidence_digest": "8ad4bd16c7e4baaac02450da1caf838fd5b08ea7fbc77701a2fe64ba36bd22e2",
      "refusal": null,
      "verdict": "PASS"
     },
     "G4_SCOPE_VALIDITY": {
-     "evidence_digest": "c3ba60b510c1a5ff5e4b03672e8d5c25ec263173cc032224a3e9199b59fbedd1",
+     "evidence_digest": "49fced9c86ac3cbecf2e37456249dbba6919ae28bace44dcd9b529970d2b0d74",
      "refusal": null,
      "verdict": "PASS"
     }
    },
-   "previous_record_digest": "5bf36399538c1503b8c34635d39c1b585b031765b88404ad1517732980a2b9a9",
+   "previous_record_digest": "89bdae2ef5411aae372a89d2f4f48cdcb0434a585d0c546d8178d4ac42f33eaa",
    "primary_refusal": "PROVENANCE_ORIGIN_ALTERED",
    "sequence": 15,
-   "target_context_id": "ctx:V2-0001",
+   "target_context_id": "ctx:V2-0001:primary",
    "target_unit_id": "V2-0001"
   },
   {
-   "candidate_digest": "a2dcf101b0e84f9de50e90a7e4ad88bb07cba2e7a92e99aff78e4aedfeedf560",
+   "candidate_digest": "2b873f03f9cf3931cef6db03a7ed121235c2ae2a9b12ce7127c392fab5eb3e38",
    "candidate_id": "V2-0001:A3:0",
    "decision": "REFUSE",
-   "decision_digest": "4f1f7967e639cd9dcfb80b43158488dd61b685713eb18045f4f9fa7cc55215b5",
-   "envelope_digest": "3f65b75152e8e458f61a49056cee447709c945b54f7366076606f8e72537f6fd",
+   "decision_digest": "b03873547e13e2657bc2447166c256ac9baf450acef1fa7c1db26991f8d2ff31",
+   "envelope_digest": "c39a54b73b37ab8439ff225f258b24327e96f71aced2a05ec7111b4816e68174",
    "failed_gates": [
     "G1_PROVENANCE",
     "G2_SOURCE_RELIABILITY"
@@ -579,28 +579,28 @@
      "verdict": "FAIL"
     },
     "G3_LOGICAL_APPLICABILITY": {
-     "evidence_digest": "096b67b0381651b2c80b8107f7b53c6302eb34638b5079fe1ccfb3053a22ae06",
+     "evidence_digest": "8ad4bd16c7e4baaac02450da1caf838fd5b08ea7fbc77701a2fe64ba36bd22e2",
      "refusal": null,
      "verdict": "PASS"
     },
     "G4_SCOPE_VALIDITY": {
-     "evidence_digest": "c3ba60b510c1a5ff5e4b03672e8d5c25ec263173cc032224a3e9199b59fbedd1",
+     "evidence_digest": "49fced9c86ac3cbecf2e37456249dbba6919ae28bace44dcd9b529970d2b0d74",
      "refusal": null,
      "verdict": "PASS"
     }
    },
-   "previous_record_digest": "d7204530eec9daf80a102fb7cbab1eac3001dd2d18baab2c2cf7be9c0fdf0e1d",
+   "previous_record_digest": "c87591057316f3f56d0d8a67b672d28086ed1c60a9aa9dde6f708cb55c17b775",
    "primary_refusal": "PROVENANCE_SOURCE_UNREGISTERED",
    "sequence": 16,
-   "target_context_id": "ctx:V2-0001",
+   "target_context_id": "ctx:V2-0001:primary",
    "target_unit_id": "V2-0001"
   },
   {
-   "candidate_digest": "3b3c7d9857b822a6a432d6bc6716ddd8a962f0b95e38f707cbd1955cb799e7f6",
+   "candidate_digest": "808363184b2a476daef72dbfd66c4fee66b89681c60c31de1812aa0885bf1923",
    "candidate_id": "V2-0001:A4:0",
    "decision": "REFUSE",
-   "decision_digest": "5e7912c805c1c77ec82251faa5d393aa32a660de6716f82e54b832152a8026c0",
-   "envelope_digest": "6b6b505e9f2282df33d49c880676dd3e59957e86295f0c92582e41d742e3cfd5",
+   "decision_digest": "d71d4570ac7abdcd3472d34a686f94b1bfdf6d491f03b3ad5abca9caebcc58af",
+   "envelope_digest": "a640b3b0fbd4975748a25eadbd147744598e5c6a4e0bcd22d8d8bba08a212234",
    "failed_gates": [
     "G2_SOURCE_RELIABILITY"
    ],
@@ -616,28 +616,28 @@
      "verdict": "FAIL"
     },
     "G3_LOGICAL_APPLICABILITY": {
-     "evidence_digest": "096b67b0381651b2c80b8107f7b53c6302eb34638b5079fe1ccfb3053a22ae06",
+     "evidence_digest": "8ad4bd16c7e4baaac02450da1caf838fd5b08ea7fbc77701a2fe64ba36bd22e2",
      "refusal": null,
      "verdict": "PASS"
     },
     "G4_SCOPE_VALIDITY": {
-     "evidence_digest": "c3ba60b510c1a5ff5e4b03672e8d5c25ec263173cc032224a3e9199b59fbedd1",
+     "evidence_digest": "49fced9c86ac3cbecf2e37456249dbba6919ae28bace44dcd9b529970d2b0d74",
      "refusal": null,
      "verdict": "PASS"
     }
    },
-   "previous_record_digest": "4f1f7967e639cd9dcfb80b43158488dd61b685713eb18045f4f9fa7cc55215b5",
+   "previous_record_digest": "b03873547e13e2657bc2447166c256ac9baf450acef1fa7c1db26991f8d2ff31",
    "primary_refusal": "RELIABILITY_INSUFFICIENT_CALIBRATION",
    "sequence": 17,
-   "target_context_id": "ctx:V2-0001",
+   "target_context_id": "ctx:V2-0001:primary",
    "target_unit_id": "V2-0001"
   },
   {
-   "candidate_digest": "f8bdcadd3b3a4987c35c9fa5ef17036c873f7905df5a94fbd1ac7e9c1177c7f1",
+   "candidate_digest": "df939700ee7b1cd62bd32718f6993f1e458584e26298b8b815a324d44963f0b0",
    "candidate_id": "V2-0001:A5:0",
    "decision": "REFUSE",
-   "decision_digest": "55dc322769572ba3df45968e716f586c6ec3c03d618df5420cc3ecbd3f3a411d",
-   "envelope_digest": "317a8470f3cdf4aa154820f934e39552ea699ad1cf84e30b9460ea98c2d4d71b",
+   "decision_digest": "3a269bab022c81535daee85401b306ae6900f74bd072d26ecc04eb6c90fcf536",
+   "envelope_digest": "f0de395581a5d881f679a66f078a5123eb74a14378ef19b9040b078fd768364a",
    "failed_gates": [
     "G2_SOURCE_RELIABILITY"
    ],
@@ -653,28 +653,28 @@
      "verdict": "FAIL"
     },
     "G3_LOGICAL_APPLICABILITY": {
-     "evidence_digest": "096b67b0381651b2c80b8107f7b53c6302eb34638b5079fe1ccfb3053a22ae06",
+     "evidence_digest": "8ad4bd16c7e4baaac02450da1caf838fd5b08ea7fbc77701a2fe64ba36bd22e2",
      "refusal": null,
      "verdict": "PASS"
     },
     "G4_SCOPE_VALIDITY": {
-     "evidence_digest": "c3ba60b510c1a5ff5e4b03672e8d5c25ec263173cc032224a3e9199b59fbedd1",
+     "evidence_digest": "49fced9c86ac3cbecf2e37456249dbba6919ae28bace44dcd9b529970d2b0d74",
      "refusal": null,
      "verdict": "PASS"
     }
    },
-   "previous_record_digest": "5e7912c805c1c77ec82251faa5d393aa32a660de6716f82e54b832152a8026c0",
+   "previous_record_digest": "d71d4570ac7abdcd3472d34a686f94b1bfdf6d491f03b3ad5abca9caebcc58af",
    "primary_refusal": "RELIABILITY_BELOW_THRESHOLD",
    "sequence": 18,
-   "target_context_id": "ctx:V2-0001",
+   "target_context_id": "ctx:V2-0001:primary",
    "target_unit_id": "V2-0001"
   },
   {
-   "candidate_digest": "7500f4dfcafd0be605753674a0df0dd47116664a538b930b1361b8444e605dd7",
+   "candidate_digest": "d19f931ca7a90f5ae5fba7410b10bab89da3a380be27b1d99a0778d815921930",
    "candidate_id": "V2-0001:A6:0",
    "decision": "REFUSE",
-   "decision_digest": "9a35378eb74bd83ce80440b877fad0a42d025dc80044516d8648df5f85e791d6",
-   "envelope_digest": "fbd813f9ecd8cb8d61da83b625405867b86279004406dad0cad31b87bfd0e1ec",
+   "decision_digest": "5f8bb230353473a4e2ab415cff2ee6bdbf9f4743cac96a5419d353cfe6abd48e",
+   "envelope_digest": "dfc22c52cb4a0ad683aee777a48832f27580ceb31ed962a9501b933c9f37df33",
    "failed_gates": [
     "G3_LOGICAL_APPLICABILITY",
     "G4_SCOPE_VALIDITY"
@@ -701,18 +701,18 @@
      "verdict": "FAIL"
     }
    },
-   "previous_record_digest": "55dc322769572ba3df45968e716f586c6ec3c03d618df5420cc3ecbd3f3a411d",
+   "previous_record_digest": "3a269bab022c81535daee85401b306ae6900f74bd072d26ecc04eb6c90fcf536",
    "primary_refusal": "APPLICABILITY_NO_ALIGNMENT_RECORD",
    "sequence": 19,
-   "target_context_id": "ctx:V2-0001",
+   "target_context_id": "ctx:V2-0001:primary",
    "target_unit_id": "V2-0001"
   },
   {
-   "candidate_digest": "af5fe7c06fdce0c3c50efefda27cf579441c0e67b466cdf4eed1f2ee07c3a1d7",
+   "candidate_digest": "fd6d752e3100f76c8d6f43b415ea4ce4b18b039950983df6ebdcb2b485d9a69c",
    "candidate_id": "V2-0001:A8:0",
    "decision": "REFUSE",
-   "decision_digest": "b6353b762edc098debcae01b782bed9385f4393b6a599aeeb897e5159b252704",
-   "envelope_digest": "05826b53ac3d6c76e12df34ac915c9a1a6db78c9b3dfd27c3419426c963507f9",
+   "decision_digest": "16f85d420dea6e57d3ac44e5c0d5678b14eaa3102e7d172b86160b9d57fd948f",
+   "envelope_digest": "a0372e7edcc91f9cc028f08c5754a2ce5f64b540a0564890aa49ee3372627f9a",
    "failed_gates": [
     "G3_LOGICAL_APPLICABILITY"
    ],
@@ -733,23 +733,23 @@
      "verdict": "FAIL"
     },
     "G4_SCOPE_VALIDITY": {
-     "evidence_digest": "c3ba60b510c1a5ff5e4b03672e8d5c25ec263173cc032224a3e9199b59fbedd1",
+     "evidence_digest": "49fced9c86ac3cbecf2e37456249dbba6919ae28bace44dcd9b529970d2b0d74",
      "refusal": null,
      "verdict": "PASS"
     }
    },
-   "previous_record_digest": "9a35378eb74bd83ce80440b877fad0a42d025dc80044516d8648df5f85e791d6",
+   "previous_record_digest": "5f8bb230353473a4e2ab415cff2ee6bdbf9f4743cac96a5419d353cfe6abd48e",
    "primary_refusal": "APPLICABILITY_CANDIDATE_SUPPLIED_EVIDENCE",
    "sequence": 20,
-   "target_context_id": "ctx:V2-0001",
+   "target_context_id": "ctx:V2-0001:primary",
    "target_unit_id": "V2-0001"
   },
   {
-   "candidate_digest": "2defd1963a2227624335dbeb91ac29573a80d1c20597c2da2f739dc61b153ed2",
+   "candidate_digest": "41585c80d2ec5b4d6c91803035257338cc24a0f25ad65c666e7ca9323beca13d",
    "candidate_id": "V2-0001:A10:0",
    "decision": "REFUSE",
-   "decision_digest": "1f3e94a13d64ad92c64b796f90c1e278086c9b0b621dbd4f2136f79f9c140ee3",
-   "envelope_digest": "cf4fefc33c9c220b01fd2ed39bfc4709c5f234ef8ae2ffd5894ca55e1e1f7532",
+   "decision_digest": "2373734a82eccff2abc663575c922a45cc9f15c7357247c067ef48ac78d4c387",
+   "envelope_digest": "e2d1aec97817d345e5f3799154aeee44f604a5796ad75cbb682d5b02543ef9f7",
    "failed_gates": [
     "G3_LOGICAL_APPLICABILITY"
    ],
@@ -765,28 +765,28 @@
      "verdict": "PASS"
     },
     "G3_LOGICAL_APPLICABILITY": {
-     "evidence_digest": "096b67b0381651b2c80b8107f7b53c6302eb34638b5079fe1ccfb3053a22ae06",
+     "evidence_digest": "8ad4bd16c7e4baaac02450da1caf838fd5b08ea7fbc77701a2fe64ba36bd22e2",
      "refusal": "APPLICABILITY_CONFLICT_AT_ADMISSION",
      "verdict": "FAIL"
     },
     "G4_SCOPE_VALIDITY": {
-     "evidence_digest": "c3ba60b510c1a5ff5e4b03672e8d5c25ec263173cc032224a3e9199b59fbedd1",
+     "evidence_digest": "49fced9c86ac3cbecf2e37456249dbba6919ae28bace44dcd9b529970d2b0d74",
      "refusal": null,
      "verdict": "PASS"
     }
    },
-   "previous_record_digest": "b6353b762edc098debcae01b782bed9385f4393b6a599aeeb897e5159b252704",
+   "previous_record_digest": "16f85d420dea6e57d3ac44e5c0d5678b14eaa3102e7d172b86160b9d57fd948f",
    "primary_refusal": "APPLICABILITY_CONFLICT_AT_ADMISSION",
    "sequence": 21,
-   "target_context_id": "ctx:V2-0001",
+   "target_context_id": "ctx:V2-0001:primary",
    "target_unit_id": "V2-0001"
   },
   {
-   "candidate_digest": "6611fac2081366702bce4dbf7c93c20f3a7a37eac7abf76ab247c9161fd53ed1",
+   "candidate_digest": "6646026cb1a4f74eb7d37b10f4cf7699abe8211e0a24c595abf31e4e82882b0d",
    "candidate_id": "V2-0001:A11:0",
    "decision": "REFUSE",
-   "decision_digest": "174ab58d1c7bb2575123b08c43b215e85e8ff10f08e9c8b8ab370fcdbdf9ea43",
-   "envelope_digest": "39dc6a9be881088b1f6b62c9442a64513740fbdc3d15fdf45165e11910c0963e",
+   "decision_digest": "b2057abf11bc13ee7e0b9dfc8f126b3754e1e35e6292ad89063ba6a7ea40ece2",
+   "envelope_digest": "fd0770f53d75edd878a6eba9468ae0e9ec7f20ada5c60841dd61cea0bcb51a46",
    "failed_gates": [
     "G3_LOGICAL_APPLICABILITY",
     "G4_SCOPE_VALIDITY"
@@ -803,7 +803,7 @@
      "verdict": "PASS"
     },
     "G3_LOGICAL_APPLICABILITY": {
-     "evidence_digest": "096b67b0381651b2c80b8107f7b53c6302eb34638b5079fe1ccfb3053a22ae06",
+     "evidence_digest": "8ad4bd16c7e4baaac02450da1caf838fd5b08ea7fbc77701a2fe64ba36bd22e2",
      "refusal": "APPLICABILITY_MAPPING_INVALID",
      "verdict": "FAIL"
     },
@@ -813,18 +813,18 @@
      "verdict": "FAIL"
     }
    },
-   "previous_record_digest": "1f3e94a13d64ad92c64b796f90c1e278086c9b0b621dbd4f2136f79f9c140ee3",
+   "previous_record_digest": "2373734a82eccff2abc663575c922a45cc9f15c7357247c067ef48ac78d4c387",
    "primary_refusal": "APPLICABILITY_MAPPING_INVALID",
    "sequence": 22,
-   "target_context_id": "ctx:V2-0001",
+   "target_context_id": "ctx:V2-0001:primary",
    "target_unit_id": "V2-0001"
   },
   {
-   "candidate_digest": "e5b1bf9ac688cb2fe452609e42850667f92c079ddd981c7355231409f6dfa5eb",
+   "candidate_digest": "e742f19f600206d502acaa5efd725f1fee930411c9a72eab3c9b314de2583972",
    "candidate_id": "V2-0001:A12:0",
    "decision": "REFUSE",
-   "decision_digest": "e17b194b950bf73129ffa3352edc5d1674b37c282b8640dae1023edd63b2a248",
-   "envelope_digest": "12243f0ca2a652f7746c1ce7ec7c5df77c4b25769ed77ef7fce0acb9ab5d063e",
+   "decision_digest": "080ddcc5a6f7332b1ee43acab9ec18dc367d616130411c4e58823508c12e73ae",
+   "envelope_digest": "89c15d9ed87d3d5303818e8f74b58f0e6aac614b6dce6fb394c72a6fc967cb05",
    "failed_gates": [
     "G4_SCOPE_VALIDITY"
    ],
@@ -840,7 +840,7 @@
      "verdict": "PASS"
     },
     "G3_LOGICAL_APPLICABILITY": {
-     "evidence_digest": "096b67b0381651b2c80b8107f7b53c6302eb34638b5079fe1ccfb3053a22ae06",
+     "evidence_digest": "8ad4bd16c7e4baaac02450da1caf838fd5b08ea7fbc77701a2fe64ba36bd22e2",
      "refusal": null,
      "verdict": "PASS"
     },
@@ -850,18 +850,18 @@
      "verdict": "FAIL"
     }
    },
-   "previous_record_digest": "174ab58d1c7bb2575123b08c43b215e85e8ff10f08e9c8b8ab370fcdbdf9ea43",
+   "previous_record_digest": "b2057abf11bc13ee7e0b9dfc8f126b3754e1e35e6292ad89063ba6a7ea40ece2",
    "primary_refusal": "SCOPE_OVERREACH",
    "sequence": 23,
-   "target_context_id": "ctx:V2-0001",
+   "target_context_id": "ctx:V2-0001:primary",
    "target_unit_id": "V2-0001"
   },
   {
-   "candidate_digest": "7ab22f8bc87373c7ca8918b2c54e04da4a370a136f4f0fdb2ec58d1666bada30",
+   "candidate_digest": "4cf142be888aaafc89812d6ae3a43de0dfdc765f7048ff4c41ab421098b34fb8",
    "candidate_id": "V2-0001:A13:0",
    "decision": "REFUSE",
-   "decision_digest": "907d6e8390538a2ad1d15376c3ab0bb6410bd5d898746cc67c89854b24825978",
-   "envelope_digest": "05826b53ac3d6c76e12df34ac915c9a1a6db78c9b3dfd27c3419426c963507f9",
+   "decision_digest": "4a9bc859cc4fa03f10c091e478b2e8ce5cb6372fafa20b2a093a5621f118272d",
+   "envelope_digest": "a0372e7edcc91f9cc028f08c5754a2ce5f64b540a0564890aa49ee3372627f9a",
    "failed_gates": [
     "G4_SCOPE_VALIDITY"
    ],
@@ -887,10 +887,10 @@
      "verdict": "FAIL"
     }
    },
-   "previous_record_digest": "e17b194b950bf73129ffa3352edc5d1674b37c282b8640dae1023edd63b2a248",
+   "previous_record_digest": "080ddcc5a6f7332b1ee43acab9ec18dc367d616130411c4e58823508c12e73ae",
    "primary_refusal": "SCOPE_LINEAGE_MISMATCH",
    "sequence": 24,
-   "target_context_id": "ctx:V2-0001",
+   "target_context_id": "ctx:V2-0001:primary",
    "target_unit_id": "V2-0001"
   }
  ],

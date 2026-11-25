@@ -8,24 +8,18 @@
   "description": "the origin context and the primary impoverished variant share one context id, so the registry keeps one record over the other and its digest chain no longer verifies"
  },
  "experimental_population": {
-  "D1_examples": [
-   "AttNeg-OWA-D5-101:T1:0",
-   "AttNeg-OWA-D5-101:T1:1",
-   "AttNeg-OWA-D5-101:T1:2",
-   "AttNeg-OWA-D5-101:T1:3",
-   "AttNeg-OWA-D5-101:A1:0"
+  "D1_designed_fixture_examples": [
+   "AttNeg-OWA-D5-101:A2:0",
+   "AttNeg-OWA-D5-1021:A2:0",
+   "AttNeg-OWA-D5-1040:A2:0"
   ],
-  "D1_fraction_of_candidates": 1.0,
-  "D1_provenance_records_that_cannot_match": 2992,
-  "D2_colliding_context_ids": 206,
-  "D2_examples": [
-   "ctx:AttNeg-OWA-D5-101",
-   "ctx:AttNeg-OWA-D5-1021",
-   "ctx:AttNeg-OWA-D5-1040",
-   "ctx:AttNeg-OWA-D5-1046",
-   "ctx:AttNeg-OWA-D5-1053"
-  ],
-  "D2_fraction_of_units": 1.0,
+  "D1_designed_fixture_mismatches": 203,
+  "D1_examples": [],
+  "D1_fraction_of_candidates": 0.0,
+  "D1_provenance_records_that_cannot_match": 0,
+  "D2_colliding_context_ids": 0,
+  "D2_examples": [],
+  "D2_fraction_of_units": 0.0,
   "n_candidates": 2992,
   "n_units": 206
  },
@@ -34,25 +28,21 @@
  "schema": "slic-r5-stage-a-defect-impact-v1",
  "source_digests": {
   "r4_manifest_sha256": "114b028c091b1258b686d93216c199a25e45e266177eaada70b536856d9ba737",
-  "stage_a_construction_sha256": "0aea53c22fb3f7a43a97e077e19584fa8711f637c627f453b8f2b88818c070df"
+  "stage_a_construction_sha256": "ef3c760e65c00397edaad7e1e6bda214301da4290e5706c6561d494dcc27c772"
  },
  "stage_b2_status": "BLOCKED until the Stage A construction is corrected, re-frozen and re-authorized",
  "synthetic_validation_population": {
-  "D1_examples": [
-   "V1-0001:T1:0",
-   "V1-0001:A1:0",
+  "D1_designed_fixture_examples": [
    "V1-0001:A2:0",
-   "V1-0001:A3:0",
-   "V1-0001:A4:0"
+   "V2-0001:A2:0"
   ],
-  "D1_fraction_of_candidates": 1.0,
-  "D1_provenance_records_that_cannot_match": 24,
-  "D2_colliding_context_ids": 2,
-  "D2_examples": [
-   "ctx:V1-0001",
-   "ctx:V2-0001"
-  ],
-  "D2_fraction_of_units": 1.0,
+  "D1_designed_fixture_mismatches": 2,
+  "D1_examples": [],
+  "D1_fraction_of_candidates": 0.0,
+  "D1_provenance_records_that_cannot_match": 0,
+  "D2_colliding_context_ids": 0,
+  "D2_examples": [],
+  "D2_fraction_of_units": 0.0,
   "n_candidates": 24,
   "n_units": 2
  }

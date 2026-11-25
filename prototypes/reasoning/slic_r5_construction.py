@@ -156,8 +156,15 @@ def build_sources() -> List[Dict[str, Any]]:
     ]
 
 
-def context_id(unit_id: str, variant: str = "primary") -> str:
-    return f"ctx:{unit_id}" if variant == "primary" else f"ctx:{unit_id}:{variant}"
+def context_id(unit_id: str, variant: str = "origin") -> str:
+    """The ORIGIN context of a unit is ctx:<unit>; every DERIVED variant gets its own
+    distinct id. The previous implementation returned ctx:<unit> for the primary
+    variant as well, so the origin context and the primary impoverished variant
+    shared one id: the registry kept one record over the other, its digest chain
+    no longer verified, and the context-level scope check was vacuous."""
+    if variant in ("origin", "", None):
+        return f"ctx:{unit_id}"
+    return f"ctx:{unit_id}:{variant}"
 
 
 def lineage_id(unit_id: str) -> str:
@@ -176,13 +183,15 @@ def build_contexts(units: Sequence[Mapping[str, Any]]) -> Tuple[List[Dict[str, A
         domain = sorted(set(parsed["domain"]))
         contexts.append({"ctx_id": context_id(uid), "lineage_id": lineage_id(uid),
                          "parent_ctx": None, "domain": domain,
-                         "origin_record_digest": digest({"origin": uid, "kind": "source"})})
+                         # D1: the origin record is written over the CONTEXT id, which is
+                         # the convention the candidate envelopes use, so a candidate's
+                         # provenance evidence can match the registry
+                         "origin_record_digest": digest({"origin": context_id(uid), "kind": "source"})})
         for variant, seed in (("primary", PRIMARY_SEED), ("sibling", SIBLING_SEED)):
             ctx = context_id(uid, variant)
             contexts.append({"ctx_id": ctx, "lineage_id": lineage_id(uid),
                              "parent_ctx": context_id(uid), "domain": domain,
-                             "origin_record_digest": digest({"origin": ctx, "kind": "derived",
-                                                             "seed": seed})})
+                             "origin_record_digest": digest({"origin": ctx, "kind": "source"})})
             alignments.append({"from_lineage": lineage_id(uid), "to_context": ctx,
                                "mapping": {"constants": {}, "predicates": {}}})
     return contexts, alignments
