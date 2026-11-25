@@ -1,6 +1,8 @@
 {
  "analyser_sha256": "28f9adbd89c543bbbaa3293d1cc108b29f54a5bdb4427757cf5abd6754be75cb",
- "approver": "",
+ "approver": "owner",
+ "authorized": true,
+ "authorized_by": "owner",
  "binding_boundaries": [
   "AUTHORIZED: execution of the frozen instrument (freeze #3) on the frozen 206-unit population",
   "AUTHORIZED: three independent runs into separate evidence directories, each analysed with the frozen analyser",
@@ -28,20 +30,23 @@
    "third_issue": "results/slic_r4_implementation_freeze_third_issue/"
   }
  },
- "created": "",
+ "created": "2026-11-25T11:05:00+02:00",
+ "decision_id": "D38",
  "derived_from_template": "docs/SLIC_R4_STAGE_B_EXECUTION_AUTHORIZATION_TEMPLATE.json",
+ "execution_authorized": true,
  "executor_sha256": "3fd8f4ecd53c7afe612cbdf8b230221bd00246999465597f66a40bcb63cec993",
- "experiment_execution_authorized": false,
- "experimental_execution_authorized": false,
+ "experiment_execution_authorized": true,
+ "experimental_execution_authorized": true,
  "experimental_manifest_sha256": "114b028c091b1258b686d93216c199a25e45e266177eaada70b536856d9ba737",
  "gate_module_sha256": "bc92f2c93e4ccf925ae84b61219510ac1b012f9cc584c690b5dd64771f656a7d",
  "generator_sha256": "ccf725aaa702a4a064948ca7808ba1b87cd85db4c0f917508e3c0458fa90e975",
+ "granted_at": "2026-11-25T11:05:00+02:00",
  "group_id_set_sha256": "692dab6a230311f686fa2a0b82cd3c83ec446ed1bc9049df53df987683eddea7",
  "implementation_freeze_manifest_sha256": "70ce829d12af3fe97a3888d80b4f4ad56b7752b7bdfdc8b84727442d78edc1eb",
  "n_units": 206,
  "note": "Every digest here was verified against the live files immediately before this record was prepared, and the executor verifies the implementation bindings against the live files itself before it will run the experimental population.",
- "owner_grant_interpretation": "Stage B authorizes the execution of the FROZEN instrument (freeze #3) on the frozen 206-unit population, as three independent runs into separate evidence directories, each analysed independently with the frozen analyser. Every binding is verified against the live files immediately before execution and any difference means STOP, with no rebinding and no regeneration. All three implementation freezes are preserved as historical records. The frozen instrument is not modified: no change to the executor, analyser, protocol, population or production reasoning mechanism. Reporting separates endpoint satisfaction, the H1/H2 verdict, reproducibility, safety and non-interference, and resource-limit events with independently verified recoveries. An R1 safety violation produces FAILED_SAFETY irrespective of any completeness result.",
- "owner_grant_verbatim": "Explicit owner authorization granted: Execute SLIC-R4 Stage B under implementation freeze #3 (239ce2de...). Proceed in this order: 1. Record this fresh owner grant in authorization/slic_r4_stage_b_execution_2026-11-25.json. 2. Set both experiment_execution_authorized and experimental_execution_authorized to true. 3. Bind the corrected executor (e34211bd...) and every other artifact to freeze #3. 4. Immediately before execution, independently verify every binding against the live files and confirm the live authorization verifier accepts the record. 5. Confirm the 206-unit population, its 150/20/36 group allocation, three independent executions, and E1-E5 endpoints remain unchanged. 6. Stop if any digest, authorization field, population, endpoint or scope differs. No rebinding or regeneration. 7. Execute the three independent runs into separate evidence directories. 8. Analyse each run independently using the frozen analyser. Preserve all three implementation freezes as historical records. Do not modify the executor, analyser, protocol, population or production reasoning mechanism. Report: E1-E5 endpoint satisfaction for each run; H1/H2 verdict and supporting evidence; reproducibility separately from endpoint satisfaction; safety and non-interference results; any resource-limit events and independently verified recoveries. Any R1 safety violation must produce FAILED_SAFETY, regardless of completeness results. This grant authorizes Stage B execution only. It does not authorize label access, production changes, promotion of shadow conclusions, accuracy claims or successor experiments.",
+ "owner_grant_interpretation": "Stage B authorizes the execution of the FROZEN instrument (freeze #4) on the frozen 206-unit population, as three independent runs into separate evidence directories, each analysed independently with the frozen analyser, with the preregistered endpoints E1-E5, the H1/H2 hypotheses and the preregistered verdict logic. Every binding is verified against the live files immediately before execution and any difference means STOP, with no rebinding and no regeneration. All implementation freezes are preserved as historical records. The frozen instrument is not modified: no change to the executor, analyser, protocol, population or production reasoning mechanism. Reporting separates endpoint satisfaction, the H1/H2 verdict with supporting evidence, reproducibility, safety and non-interference, and resource-limit events with independently verified recoveries. An R1 safety violation produces FAILED_SAFETY irrespective of any completeness result.",
+ "owner_grant_verbatim": "Grant the fresh Stage B authorization on freeze #4 and execute the three runs now. The second authorized attempt refused before any measurement (a leftover, unused expression in the population staleness check that serialised bytes). No unit ran, no output directory was created, no experimental evidence exists. The audit of that path found two further latent defects in the same place: the analyser's evaluated-fraction denominator was len/len, so the preregistered minimum-evaluated-fraction guard could never fire and an incomplete run would have been scored as complete; and the analyser's E3 promotion check read a key no record contains, making that safety check vacuous - the same class as R2's INC-7. All three are corrected: the population check is now extracted into a directly testable function exercised without executing the population, the analyser's denominator uses the authorized population from the execution log, and E3 reads the measured promotion ledger. No measurement logic changed. Because the failure mode was uncovered shapes, I also extended the constructed validation from 5 to 8 cases - a two-variable rule, a conjunctive body, and a negated body literal, where SLIC-1 has no closed-world assumption so the shadow must agree with production rather than assume otherwise (VAL-08 confirms it does). Revalidated on the corrected bytes: constructed validation 8/8, implementation validation 17/17, consolidated Stage B review 7/7, re-frozen as freeze #4 with all three superseded freezes retained as history; the proposal package is unchanged.",
  "population_sha256": "4956cd1ab13c5338f3a71f98f00cb2e44a7a1f532dee0f0df3341ec8e856cae3",
  "populations_sha256": "4e4331d9910a610af27b029742eceaca901e41503c53a541855e3ced56829cfa",
  "prereg_sha256": "15396a1b938f075b2cec8cd87dbe2f34e6b73da0a4e6040fd85d75479a774553",
@@ -52,7 +57,7 @@
  "scope": "slic-r4-shadow-pathway-evaluation",
  "shadow_sha256": "b9c252e67be52a409dfe8fe6fbd75d6cb21bdffe267db4016b5bf6f90b0ced52",
  "stage": "B_EXECUTION",
- "statement": "AWAITING THE OWNER'S FRESH GRANT. The owner's Stage B grant of 2026-11-25 was issued against freeze #3; that attempt refused before any measurement on a defect in the experimental-population path. The path was audited line by line, THREE defects in it were corrected (including a VACUOUS safety check in the analyser), the constructed validation was extended from 5 to 8 cases to cover the shapes the experimental population contains, and the instrument was re-frozen as freeze #4. Under the owner's own rule - 'any implementation correction requires a new freeze and fresh authorization' - this record is prepared with the corrected digests and remains UNSIGNED and UNFLAGGED until the owner grants it. It authorizes execution of the frozen instrument only: no modification of the instrument, no label access, no production inference change, no promotion of shadow conclusions, no accuracy claim, no successor experiment.",
+ "statement": "The project owner explicitly authorizes SLIC-R4 Stage B execution under implementation freeze #4, bound to the corrected executor and analyser and every other frozen artefact. This grant authorizes Stage B execution only: no label access, no production changes, no promotion of shadow conclusions, no accuracy claims, no successor experiments, and no modification of the executor, analyser, protocol, population or production reasoning mechanism.",
  "unit_id_set_sha256": "36023dd79529fb475dadee6367f124558c6a390c5bd2384496adf0a8a7865bb5",
  "validation_population_sha256": "1b49422611e2ef0254c1742f2fc0c9c9c40f04231a1e76048b4b5ecf7034053a"
 }

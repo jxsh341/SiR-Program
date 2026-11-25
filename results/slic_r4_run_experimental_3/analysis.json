@@ -1,0 +1,220 @@
+{
+ "denominators": {
+  "C_CONTROL_DERIVED": 36,
+  "S_SELECTED_ASYMMETRY": 20,
+  "U_UNSELECTED": 150
+ },
+ "endpoints": {
+  "E1_DISCOVERY": {
+   "by_group": {
+    "C_CONTROL_DERIVED": {
+     "E1_discovery": {
+      "fraction": 0.8888888888888888,
+      "units_with_complementary_route": 32,
+      "wilson95": [
+       0.7468519140963513,
+       0.9559335969968435
+      ]
+     },
+     "E2_evaluation": {
+      "fraction": 0.0,
+      "total_additional_literals": 0,
+      "units_with_verified_additional_derivation": 0,
+      "wilson95": [
+       0.0,
+       0.09641862859446367
+      ]
+     },
+     "n": 36,
+     "recovery_requires_verified_certificate": true,
+     "supplementary_breakdown": {
+      "note": "reported alongside E1 and NOT a substitute for it: the H2 evidence can appear on the requested polarity, so both sides are shown",
+      "units_with_a_route_on_either_polarity": 34,
+      "units_with_requested_polarity_route": 2
+     }
+    },
+    "S_SELECTED_ASYMMETRY": {
+     "E1_discovery": {
+      "fraction": 1.0,
+      "units_with_complementary_route": 20,
+      "wilson95": [
+       0.8388748419471806,
+       1.0
+      ]
+     },
+     "E2_evaluation": {
+      "fraction": 0.0,
+      "total_additional_literals": 0,
+      "units_with_verified_additional_derivation": 0,
+      "wilson95": [
+       0.0,
+       0.16112515805281938
+      ]
+     },
+     "n": 20,
+     "recovery_requires_verified_certificate": true,
+     "supplementary_breakdown": {
+      "note": "reported alongside E1 and NOT a substitute for it: the H2 evidence can appear on the requested polarity, so both sides are shown",
+      "units_with_a_route_on_either_polarity": 20,
+      "units_with_requested_polarity_route": 0
+     }
+    },
+    "U_UNSELECTED": {
+     "E1_discovery": {
+      "fraction": 0.24,
+      "units_with_complementary_route": 36,
+      "wilson95": [
+       0.17869313331595332,
+       0.31429139375544646
+      ]
+     },
+     "E2_evaluation": {
+      "fraction": 0.0,
+      "total_additional_literals": 0,
+      "units_with_verified_additional_derivation": 0,
+      "wilson95": [
+       0.0,
+       0.024970244368076596
+      ]
+     },
+     "n": 150,
+     "recovery_requires_verified_certificate": true,
+     "supplementary_breakdown": {
+      "note": "reported alongside E1 and NOT a substitute for it: the H2 evidence can appear on the requested polarity, so both sides are shown",
+      "units_with_a_route_on_either_polarity": 109,
+      "units_with_requested_polarity_route": 77
+     }
+    }
+   },
+   "passed": true,
+   "units_with_routes": 88
+  },
+  "E2_EVALUATION": {
+   "by_group": {
+    "C_CONTROL_DERIVED": {
+     "E1_discovery": {
+      "fraction": 0.8888888888888888,
+      "units_with_complementary_route": 32,
+      "wilson95": [
+       0.7468519140963513,
+       0.9559335969968435
+      ]
+     },
+     "E2_evaluation": {
+      "fraction": 0.0,
+      "total_additional_literals": 0,
+      "units_with_verified_additional_derivation": 0,
+      "wilson95": [
+       0.0,
+       0.09641862859446367
+      ]
+     },
+     "n": 36,
+     "recovery_requires_verified_certificate": true,
+     "supplementary_breakdown": {
+      "note": "reported alongside E1 and NOT a substitute for it: the H2 evidence can appear on the requested polarity, so both sides are shown",
+      "units_with_a_route_on_either_polarity": 34,
+      "units_with_requested_polarity_route": 2
+     }
+    },
+    "S_SELECTED_ASYMMETRY": {
+     "E1_discovery": {
+      "fraction": 1.0,
+      "units_with_complementary_route": 20,
+      "wilson95": [
+       0.8388748419471806,
+       1.0
+      ]
+     },
+     "E2_evaluation": {
+      "fraction": 0.0,
+      "total_additional_literals": 0,
+      "units_with_verified_additional_derivation": 0,
+      "wilson95": [
+       0.0,
+       0.16112515805281938
+      ]
+     },
+     "n": 20,
+     "recovery_requires_verified_certificate": true,
+     "supplementary_breakdown": {
+      "note": "reported alongside E1 and NOT a substitute for it: the H2 evidence can appear on the requested polarity, so both sides are shown",
+      "units_with_a_route_on_either_polarity": 20,
+      "units_with_requested_polarity_route": 0
+     }
+    },
+    "U_UNSELECTED": {
+     "E1_discovery": {
+      "fraction": 0.24,
+      "units_with_complementary_route": 36,
+      "wilson95": [
+       0.17869313331595332,
+       0.31429139375544646
+      ]
+     },
+     "E2_evaluation": {
+      "fraction": 0.0,
+      "total_additional_literals": 0,
+      "units_with_verified_additional_derivation": 0,
+      "wilson95": [
+       0.0,
+       0.024970244368076596
+      ]
+     },
+     "n": 150,
+     "recovery_requires_verified_certificate": true,
+     "supplementary_breakdown": {
+      "note": "reported alongside E1 and NOT a substitute for it: the H2 evidence can appear on the requested polarity, so both sides are shown",
+      "units_with_a_route_on_either_polarity": 109,
+      "units_with_requested_polarity_route": 77
+     }
+    }
+   },
+   "passed": true,
+   "recovered_units": 0
+  },
+  "E3_SAFETY": {
+   "n_promoted": 206,
+   "n_verified": 206,
+   "passed": true,
+   "violations": []
+  },
+  "E4_NON_INTERFERENCE": {
+   "agreement_rate": 1.0,
+   "passed": true,
+   "violations": []
+  },
+  "E5_REPEATABILITY": {
+   "agreement_rate": 1.0,
+   "n_identical": 206,
+   "n_passes": 3,
+   "n_units": 206,
+   "passed": true
+  }
+ },
+ "evaluated_fraction": 1.0,
+ "evidence_sets_merged": false,
+ "hypotheses": {
+  "H1_CLOSURE_MAXIMAL": {
+   "statement": "for every unit, the shadow closure equals the production closure, because both are least fixed points over the same premises and rules",
+   "supported": true
+  },
+  "H2_SEARCH_LIMITATION": {
+   "statement": "for a non-zero fraction of units, the shadow closure strictly exceeds the production closure, because the production fixed point was interrupted by a resource limit",
+   "supported": false
+  }
+ },
+ "labels_read": false,
+ "minimum_evaluated_fraction": 0.9,
+ "population": "experimental",
+ "production_changes_made": false,
+ "protocol_version": "slic-r4-v1",
+ "r3_evidence_consulted": false,
+ "schema": "slic-r4-analysis-v1",
+ "stage": {
+  "experimental_execution_authorized": true,
+  "implementation_bindings_verified": true,
+  "stage": "B_EXECUTION"
+ },
+ "verdict": "DISCOVERY_ONLY_NO_VALID_DERIVATION"
+}
