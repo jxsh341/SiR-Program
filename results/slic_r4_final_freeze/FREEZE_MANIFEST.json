@@ -1,0 +1,290 @@
+{
+ "conclusion": {
+  "H1_closure_maximal": "SUPPORTED",
+  "H2_search_limitation": "NOT SUPPORTED",
+  "endpoints": {
+   "E1": true,
+   "E2": true,
+   "E3": true,
+   "E4": true,
+   "E5": true
+  },
+  "finding": "under the specified rule set, premises, inference semantics and execution assumptions, production reaches its specified least fixed point; the investigated completeness obstacles are not explained by interrupted search",
+  "implementation_freezes_retained": 4,
+  "labels_read": false,
+  "production_changes_made": false,
+  "resource_limit_events": 0,
+  "shadow_conclusions_promoted": 0,
+  "status": "CLOSED \u2014 R4 answered its scientific question within its defined scope",
+  "successor_experiment_authorized": false,
+  "tooling_interruption_disclosure": "the first attempt at run 3 was terminated by the session tooling's 300-second ceiling, NOT by the instrument; the partial directory was removed and run 3 was repeated from scratch with the frozen instrument, and the partial artefacts were discarded, not analysed",
+  "unselected_opportunity_prevalence": {
+   "fraction": 0.24,
+   "n": 150,
+   "units": 36,
+   "wilson95": [
+    0.179,
+    0.314
+   ]
+  },
+  "verdict": "DISCOVERY_ONLY_NO_VALID_DERIVATION (identical in all three independent runs)",
+  "verified_additional_derivations": 0,
+  "what_the_prevalence_is_not": "it is the prevalence of an OPERATIONALLY DEFINED OPPORTUNITY, not a recoverable-answer rate and not an accuracy improvement; the E2 count is zero"
+ },
+ "counts": {
+  "closing_documents": 4,
+  "historical_implementation_freezes": 4,
+  "proposal_and_authorization": 5,
+  "run_1_evidence": 11,
+  "run_2_evidence": 11,
+  "run_3_evidence": 11
+ },
+ "frozen_on": "2026-11-25",
+ "protocol_version": "slic-r4-v1",
+ "schema": "slic-r4-final-freeze-v1",
+ "sections": {
+  "closing_documents": [
+   {
+    "bytes": 6594,
+    "path": "docs/SLIC_R4_FINAL_REPORT.md",
+    "sha256": "10e96bb1fc5fe59f77da900709f8465e916171d97cc77f43b67ba29f7bb10765"
+   },
+   {
+    "bytes": 10413,
+    "path": "docs/SLIC_R4_EXECUTION_REPORT.md",
+    "sha256": "7c2990854e2df986defa546a1bb3c02dc77a0b77298b372c5f294dca6b8d5089"
+   },
+   {
+    "bytes": 4180,
+    "path": "docs/SLIC_R4_STAGE_B_CORRECTION_1.md",
+    "sha256": "f149ed80dc21d84e504b5467618b4270e0663e55219923475779e04533be7e92"
+   },
+   {
+    "bytes": 5435,
+    "path": "docs/SLIC_R4_STAGE_B_CORRECTION_2.md",
+    "sha256": "fb9d3bea2601373797c34145283682160b21750059b708af6783858da9245f1c"
+   }
+  ],
+  "historical_implementation_freezes": [
+   {
+    "bytes": 5604,
+    "path": "results/slic_r4_implementation_freeze_first_issue/FREEZE_MANIFEST.json",
+    "sha256": "cb38c0df5a088ea3bef81da7fb85c4e7c415fa7b872ee58377b07d72bd3b948c"
+   },
+   {
+    "bytes": 6490,
+    "path": "results/slic_r4_implementation_freeze_second_issue/FREEZE_MANIFEST.json",
+    "sha256": "f934532cd3ba8703cbb216f997211cfe16e1e5b229b02ca410609bea759175e9"
+   },
+   {
+    "bytes": 6913,
+    "path": "results/slic_r4_implementation_freeze_third_issue/FREEZE_MANIFEST.json",
+    "sha256": "239ce2de4b6922e99b482babc7b0ce0aeb46da191136fff2a8b19a1a920979a8"
+   },
+   {
+    "bytes": 7512,
+    "path": "results/slic_r4_implementation_freeze/FREEZE_MANIFEST.json",
+    "sha256": "70ce829d12af3fe97a3888d80b4f4ad56b7752b7bdfdc8b84727442d78edc1eb"
+   }
+  ],
+  "proposal_and_authorization": [
+   {
+    "bytes": 13084,
+    "path": "results/slic_r4_protocol/PREREGISTRATION.json",
+    "sha256": "15396a1b938f075b2cec8cd87dbe2f34e6b73da0a4e6040fd85d75479a774553"
+   },
+   {
+    "bytes": 61480,
+    "path": "results/slic_r4_protocol/POPULATIONS.json",
+    "sha256": "4e4331d9910a610af27b029742eceaca901e41503c53a541855e3ced56829cfa"
+   },
+   {
+    "bytes": 2961,
+    "path": "results/slic_r4_protocol/PROVENANCE.json",
+    "sha256": "5481ce6684010f87cfd7d569e0e2c4c799599a8031b2b30cb3a30f9df391927a"
+   },
+   {
+    "bytes": 8562,
+    "path": "authorization/slic_r4_stage_b_execution_2026-11-25.json",
+    "sha256": "11dba53018042c095d2c135ce4297e256e91e06d11d770503b1bb47007780639"
+   },
+   {
+    "bytes": 4661,
+    "path": "authorization/slic_r4_implementation_2026-11-25.json",
+    "sha256": "558db54c5589c059af9d9a8dfc7e15a8d8896ce16deece23197f948a51bc23b4"
+   }
+  ],
+  "run_1_evidence": [
+   {
+    "bytes": 319934,
+    "path": "results/slic_r4_run_experimental/production_arm.json",
+    "sha256": "e8ada48b32db94909cabf37dae774c4e6f8d1338fd8425bbfec85da375cc2bf5"
+   },
+   {
+    "bytes": 911011,
+    "path": "results/slic_r4_run_experimental/shadow_arm.json",
+    "sha256": "d419cc038fa795e05c28ba26979d0427d7124ef4661070649e8cc920876df628"
+   },
+   {
+    "bytes": 911011,
+    "path": "results/slic_r4_run_experimental/shadow_pass1.json",
+    "sha256": "d419cc038fa795e05c28ba26979d0427d7124ef4661070649e8cc920876df628"
+   },
+   {
+    "bytes": 911011,
+    "path": "results/slic_r4_run_experimental/shadow_pass2.json",
+    "sha256": "d419cc038fa795e05c28ba26979d0427d7124ef4661070649e8cc920876df628"
+   },
+   {
+    "bytes": 911011,
+    "path": "results/slic_r4_run_experimental/shadow_pass3.json",
+    "sha256": "d419cc038fa795e05c28ba26979d0427d7124ef4661070649e8cc920876df628"
+   },
+   {
+    "bytes": 87,
+    "path": "results/slic_r4_run_experimental/repeatability.json",
+    "sha256": "b91f14218692a738e1deddfc00da8927dea3063e6c4a0f55c3a5965cffd5a4ea"
+   },
+   {
+    "bytes": 89,
+    "path": "results/slic_r4_run_experimental/non_interference.json",
+    "sha256": "3e9b10c457981f7d564cad2e025421b69a1a7e79fdbf4ee0cb4d127469f368fe"
+   },
+   {
+    "bytes": 321706,
+    "path": "results/slic_r4_run_experimental/null_frozen.json",
+    "sha256": "8ed70220e9e731bc1fea02e72db7cce55807d52c2ba25349c2067e46710bd2f4"
+   },
+   {
+    "bytes": 84,
+    "path": "results/slic_r4_run_experimental/null_frozen.sha256",
+    "sha256": "ca20d727f908cb022ab1b90103679a91c10f0a9acdd5b3da0f65a953dab01379"
+   },
+   {
+    "bytes": 1791,
+    "path": "results/slic_r4_run_experimental/execution_log.json",
+    "sha256": "b91c52f28a4a0038a6d91587e63e976af1c565b79c5e8881900a6b830bfd553a"
+   },
+   {
+    "bytes": 6479,
+    "path": "results/slic_r4_run_experimental/analysis.json",
+    "sha256": "9d71893546e95b82fda9b38a327e6f39d922193119ebe0eac19c3802edacd48f"
+   }
+  ],
+  "run_2_evidence": [
+   {
+    "bytes": 319938,
+    "path": "results/slic_r4_run_experimental_2/production_arm.json",
+    "sha256": "36b2aabaf67bfbda266360bf8b144ddae13dc7bd66fb499e760a4207859682cf"
+   },
+   {
+    "bytes": 911011,
+    "path": "results/slic_r4_run_experimental_2/shadow_arm.json",
+    "sha256": "d419cc038fa795e05c28ba26979d0427d7124ef4661070649e8cc920876df628"
+   },
+   {
+    "bytes": 911011,
+    "path": "results/slic_r4_run_experimental_2/shadow_pass1.json",
+    "sha256": "d419cc038fa795e05c28ba26979d0427d7124ef4661070649e8cc920876df628"
+   },
+   {
+    "bytes": 911011,
+    "path": "results/slic_r4_run_experimental_2/shadow_pass2.json",
+    "sha256": "d419cc038fa795e05c28ba26979d0427d7124ef4661070649e8cc920876df628"
+   },
+   {
+    "bytes": 911011,
+    "path": "results/slic_r4_run_experimental_2/shadow_pass3.json",
+    "sha256": "d419cc038fa795e05c28ba26979d0427d7124ef4661070649e8cc920876df628"
+   },
+   {
+    "bytes": 87,
+    "path": "results/slic_r4_run_experimental_2/repeatability.json",
+    "sha256": "b91f14218692a738e1deddfc00da8927dea3063e6c4a0f55c3a5965cffd5a4ea"
+   },
+   {
+    "bytes": 89,
+    "path": "results/slic_r4_run_experimental_2/non_interference.json",
+    "sha256": "3e9b10c457981f7d564cad2e025421b69a1a7e79fdbf4ee0cb4d127469f368fe"
+   },
+   {
+    "bytes": 321710,
+    "path": "results/slic_r4_run_experimental_2/null_frozen.json",
+    "sha256": "a6b5a73ec49e0b0b36e3229b1305bc4d1b4cbef60b784afd46e1c724462801b8"
+   },
+   {
+    "bytes": 84,
+    "path": "results/slic_r4_run_experimental_2/null_frozen.sha256",
+    "sha256": "f203620df9021d50201a76f802d122d296a863726f82b90132573d4335d94131"
+   },
+   {
+    "bytes": 1791,
+    "path": "results/slic_r4_run_experimental_2/execution_log.json",
+    "sha256": "e1c592208205016ea9fcfe1e1c9c0a1435ce31e31f036c3a0520083840943286"
+   },
+   {
+    "bytes": 6479,
+    "path": "results/slic_r4_run_experimental_2/analysis.json",
+    "sha256": "9d71893546e95b82fda9b38a327e6f39d922193119ebe0eac19c3802edacd48f"
+   }
+  ],
+  "run_3_evidence": [
+   {
+    "bytes": 319922,
+    "path": "results/slic_r4_run_experimental_3/production_arm.json",
+    "sha256": "ceb07e1a1cc1a4165f0c25670add6258a139152d5bd94e23a4fb94ed887c2e48"
+   },
+   {
+    "bytes": 911011,
+    "path": "results/slic_r4_run_experimental_3/shadow_arm.json",
+    "sha256": "d419cc038fa795e05c28ba26979d0427d7124ef4661070649e8cc920876df628"
+   },
+   {
+    "bytes": 911011,
+    "path": "results/slic_r4_run_experimental_3/shadow_pass1.json",
+    "sha256": "d419cc038fa795e05c28ba26979d0427d7124ef4661070649e8cc920876df628"
+   },
+   {
+    "bytes": 911011,
+    "path": "results/slic_r4_run_experimental_3/shadow_pass2.json",
+    "sha256": "d419cc038fa795e05c28ba26979d0427d7124ef4661070649e8cc920876df628"
+   },
+   {
+    "bytes": 911011,
+    "path": "results/slic_r4_run_experimental_3/shadow_pass3.json",
+    "sha256": "d419cc038fa795e05c28ba26979d0427d7124ef4661070649e8cc920876df628"
+   },
+   {
+    "bytes": 87,
+    "path": "results/slic_r4_run_experimental_3/repeatability.json",
+    "sha256": "b91f14218692a738e1deddfc00da8927dea3063e6c4a0f55c3a5965cffd5a4ea"
+   },
+   {
+    "bytes": 89,
+    "path": "results/slic_r4_run_experimental_3/non_interference.json",
+    "sha256": "3e9b10c457981f7d564cad2e025421b69a1a7e79fdbf4ee0cb4d127469f368fe"
+   },
+   {
+    "bytes": 321694,
+    "path": "results/slic_r4_run_experimental_3/null_frozen.json",
+    "sha256": "aa18681e0e040a11daaa64adfda79bc7a850d371e07d8e4323f9171f8e623e9c"
+   },
+   {
+    "bytes": 84,
+    "path": "results/slic_r4_run_experimental_3/null_frozen.sha256",
+    "sha256": "1ba5b17b2b67fc7e1c3c3b46d4baabe99149e9c9f43e619a36039ce566ffb6a0"
+   },
+   {
+    "bytes": 1791,
+    "path": "results/slic_r4_run_experimental_3/execution_log.json",
+    "sha256": "65b5ea640b1f28e07933303d90f479927a788a027fe4cafadc43d3e4148afdb2"
+   },
+   {
+    "bytes": 6479,
+    "path": "results/slic_r4_run_experimental_3/analysis.json",
+    "sha256": "9d71893546e95b82fda9b38a327e6f39d922193119ebe0eac19c3802edacd48f"
+   }
+  ]
+ },
+ "status": "R4 CLOSED - the completed experimental baseline"
+}
