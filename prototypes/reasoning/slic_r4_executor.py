@@ -247,11 +247,15 @@ def run_unit(unit: Mapping[str, Any], limits: Mapping[str, Any],
 # --------------------------------------------------------------- the run
 def load_population(kind: str) -> List[Dict[str, Any]]:
     if kind == "experimental":
-        payload = json.loads((PROTOCOL_DIR / "POPULATIONS.json").read_text(encoding="utf-8"))
-        manifest = json.loads((PROTOCOL_DIR / "UNIT_MANIFEST.json").read_text(encoding="utf-8")) \
-            if (PROTOCOL_DIR / "UNIT_MANIFEST.json").exists() else None
-        if manifest is None:
-            raise Refused("population_absent", "the experimental population has no unit manifest")
+        # The experimental population is the INERT manifest the executor itself
+        # binds (implementation_bindings()["experimental_manifest_sha256"]). It is
+        # rebuilt from R1's label-free encoded sources and checked against the
+        # frozen POPULATIONS.json before it is used.
+        manifest_path = IMPLEMENTATION_DIR / "experimental_unit_manifest.json"
+        if not manifest_path.exists():
+            raise Refused("population_absent",
+                          f"the experimental unit manifest is missing at {manifest_path}")
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         return manifest["units"]
     payload = json.loads(VALIDATION_POPULATION.read_text(encoding="utf-8"))
     return payload["units"]

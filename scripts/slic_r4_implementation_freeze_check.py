@@ -91,12 +91,19 @@ def build() -> Dict[str, Any]:
         "protocol_version": "slic-r4-v1",
         "stage": "A_IMPLEMENTATION_COMPLETE",
         "supersedes": {
-            "manifest": "results/slic_r4_implementation_freeze/FREEZE_MANIFEST.json (first issue)",
-            "reason": ("the consolidated Stage B review found that the endpoint ANALYSER was not "
-                       "part of the frozen package, and that the authorization gate did not bind "
-                       "the instrument's own digests; both were corrected BEFORE any experimental "
-                       "run, and the instrument was re-frozen. The proposal package was NOT "
-                       "changed, so the Stage A grant remains valid."),
+            "manifest": "results/slic_r4_implementation_freeze_second_issue/FREEZE_MANIFEST.json",
+            "reason": ("the Stage B execution attempt refused before any measurement because the "
+                       "executor\'s population loader pointed at a path that does not exist "
+                       "(results/slic_r4_protocol/UNIT_MANIFEST.json) instead of the inert "
+                       "manifest the executor itself binds "
+                       "(results/slic_r4_implementation/experimental_unit_manifest.json). The "
+                       "loader was corrected to read the bound inert manifest, the constructed "
+                       "validation was re-run, the implementation validation (15/15) and the "
+                       "consolidated review (7/7) were re-run, and the instrument was re-frozen. "
+                       "NO measurement logic changed: the fix is a path correction to the loader. "
+                       "The proposal package was NOT changed, so the Stage A grant remains valid. "
+                       "Under the owner\'s rule, a fresh Stage B authorization is required before "
+                       "execution."),
         },
         "frozen_on": "2026-11-25",
         "status": ("IMPLEMENTATION FROZEN - the instrument is complete and verified; "

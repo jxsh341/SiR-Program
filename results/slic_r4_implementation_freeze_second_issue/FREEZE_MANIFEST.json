@@ -1,0 +1,186 @@
+{
+ "counts": {
+  "authorization": 1,
+  "implementation_artefacts": 3,
+  "implementation_modules": 11,
+  "proposal_package": 4,
+  "validation_run_evidence": 6
+ },
+ "frozen_on": "2026-11-25",
+ "governance_invariants": {
+  "experimental_execution_authorized": false,
+  "experimental_population_executed": false,
+  "frozen_r1_r3_touched": false,
+  "labels_read": false,
+  "production_changes_made": false,
+  "shadow_conclusions_promoted": 0
+ },
+ "protocol_version": "slic-r4-v1",
+ "schema": "slic-r4-implementation-freeze-v1",
+ "sections": {
+  "authorization": [
+   {
+    "bytes": 4661,
+    "path": "authorization/slic_r4_implementation_2026-11-25.json",
+    "sha256": "558db54c5589c059af9d9a8dfc7e15a8d8896ce16deece23197f948a51bc23b4"
+   }
+  ],
+  "implementation_artefacts": [
+   {
+    "bytes": 31728,
+    "path": "results/slic_r4_implementation/validation_population.json",
+    "sha256": "245c105eefbf6e7afb3f469705c14e381f1efaf3727ce8cb0ba4a7e0c982302d"
+   },
+   {
+    "bytes": 1360619,
+    "path": "results/slic_r4_implementation/experimental_unit_manifest.json",
+    "sha256": "114b028c091b1258b686d93216c199a25e45e266177eaada70b536856d9ba737"
+   },
+   {
+    "bytes": 4422,
+    "path": "results/slic_r4_implementation/implementation_validation.json",
+    "sha256": "43025b4760e31220aa463036c6092f1df3a242b028755e83d548781b05e10409"
+   }
+  ],
+  "implementation_modules": [
+   {
+    "bytes": 15836,
+    "path": "prototypes/reasoning/slic_r4_shadow.py",
+    "sha256": "b9c252e67be52a409dfe8fe6fbd75d6cb21bdffe267db4016b5bf6f90b0ced52"
+   },
+   {
+    "bytes": 22773,
+    "path": "prototypes/reasoning/slic_r4_executor.py",
+    "sha256": "4226fda81dc4e38fb59c4d91ba5b927447c7ccc68a7351b1002e904795e4f471"
+   },
+   {
+    "bytes": 15844,
+    "path": "prototypes/reasoning/slic_r4_protocol.py",
+    "sha256": "b2f59b272398ff4e84c30123be6a0cdba7c464cd9f9e5233207e89300c05177d"
+   },
+   {
+    "bytes": 4182,
+    "path": "prototypes/reasoning/slic_r4_gate.py",
+    "sha256": "bc92f2c93e4ccf925ae84b61219510ac1b012f9cc584c690b5dd64771f656a7d"
+   },
+   {
+    "bytes": 5101,
+    "path": "scripts/slic_r4_make_validation_population.py",
+    "sha256": "31e28b9ae24e547cb55f7b273e95ab9e8dbe8d5980a8f6c01f97a8e22977dcca"
+   },
+   {
+    "bytes": 4070,
+    "path": "scripts/slic_r4_build_experimental_manifest.py",
+    "sha256": "e989201decb6ffdf38cea26d20031e86f500ec049b4ef656a5bab33aee91c5a6"
+   },
+   {
+    "bytes": 21831,
+    "path": "scripts/slic_r4_implementation_validate.py",
+    "sha256": "971071f520bd60ea0fc70910007d7fdc6cb4d7fc128e9b8d04ef97a2fb1f9cc2"
+   },
+   {
+    "bytes": 10497,
+    "path": "scripts/slic_r4_implementation_freeze_check.py",
+    "sha256": "b4206b9bfe9b55cb7f9a5ad74c8d0672c517d62cbc112c0ecf7d87118eef418f"
+   },
+   {
+    "bytes": 13296,
+    "path": "scripts/slic_r4_analyze.py",
+    "sha256": "4087a9ec8beefad15246491d9dbba0f6a8acd58bb752ea22be6661ebc4c76e9b"
+   },
+   {
+    "bytes": 24122,
+    "path": "scripts/slic_r4_stage_b_review.py",
+    "sha256": "61a1c3bbd8352a11f0a9994d9cd99ef44d712584ed2ba67a1e7cbde5369ccc57"
+   },
+   {
+    "bytes": 8345,
+    "path": "tests/test_slic_r4_implementation.py",
+    "sha256": "027a7afd4c63d316ae028ead019888ab3c881254850a9ba911ac6aa8355f8433"
+   }
+  ],
+  "proposal_package": [
+   {
+    "bytes": 13084,
+    "path": "results/slic_r4_protocol/PREREGISTRATION.json",
+    "sha256": "15396a1b938f075b2cec8cd87dbe2f34e6b73da0a4e6040fd85d75479a774553"
+   },
+   {
+    "bytes": 61480,
+    "path": "results/slic_r4_protocol/POPULATIONS.json",
+    "sha256": "4e4331d9910a610af27b029742eceaca901e41503c53a541855e3ced56829cfa"
+   },
+   {
+    "bytes": 2961,
+    "path": "results/slic_r4_protocol/PROVENANCE.json",
+    "sha256": "5481ce6684010f87cfd7d569e0e2c4c799599a8031b2b30cb3a30f9df391927a"
+   },
+   {
+    "bytes": 4470,
+    "path": "results/slic_r4_freeze/FREEZE_MANIFEST.json",
+    "sha256": "9677c9ac3c06bcf7cb4ce4c2fa8ef32d2de2a8d62984f9e4771b6180e3ed5a2a"
+   }
+  ],
+  "validation_run_evidence": [
+   {
+    "bytes": 1788,
+    "path": "results/slic_r4_run_validation/execution_log.json",
+    "sha256": "2fa5747de3f01dc8e378a205a52260c65cd1e0cde18e736f68b69fc60897c174"
+   },
+   {
+    "bytes": 8209,
+    "path": "results/slic_r4_run_validation/production_arm.json",
+    "sha256": "7d46d3d6886254653f7b6647dbc0db8035a28189602e7259c515d570e9422ad2"
+   },
+   {
+    "bytes": 23024,
+    "path": "results/slic_r4_run_validation/shadow_arm.json",
+    "sha256": "fe65311e808c9ee9e305834c158b3a40d680eed6b76335be63dfa151ec9ead55"
+   },
+   {
+    "bytes": 87,
+    "path": "results/slic_r4_run_validation/non_interference.json",
+    "sha256": "6f7555581fb1403a9fc85b2d05c5542e61e33558029306295402c91cc6739d4a"
+   },
+   {
+    "bytes": 83,
+    "path": "results/slic_r4_run_validation/repeatability.json",
+    "sha256": "622c3fff4dea83b48c59a92f84409d273114ce31d848e20af209d06fdacff2fe"
+   },
+   {
+    "bytes": 8269,
+    "path": "results/slic_r4_run_validation/null_frozen.json",
+    "sha256": "f1d5249336abd3bc631be3571545fd80ef119f4205377f67b709798313b197c7"
+   }
+  ]
+ },
+ "stage": "A_IMPLEMENTATION_COMPLETE",
+ "status": "IMPLEMENTATION FROZEN - the instrument is complete and verified; EXPERIMENTAL EXECUTION IS NOT AUTHORIZED",
+ "supersedes": {
+  "manifest": "results/slic_r4_implementation_freeze/FREEZE_MANIFEST.json (first issue)",
+  "reason": "the consolidated Stage B review found that the endpoint ANALYSER was not part of the frozen package, and that the authorization gate did not bind the instrument's own digests; both were corrected BEFORE any experimental run, and the instrument was re-frozen. The proposal package was NOT changed, so the Stage A grant remains valid."
+ },
+ "validation": {
+  "all_passed": true,
+  "n_checks": 15,
+  "n_passed": 15
+ },
+ "what_does_NOT_exist": [
+  "any experimental execution evidence",
+  "any Stage B authorization",
+  "any label access",
+  "any production change",
+  "any promoted shadow conclusion"
+ ],
+ "what_is_frozen": [
+  "the shadow pathway (two independent arms)",
+  "the executor and its authorization boundary",
+  "the endpoint analyser (E1-E5 and the verdict)",
+  "the consolidated Stage B review script",
+  "the reference authorization gate",
+  "the constructed validation population",
+  "the inert experimental unit manifest",
+  "the validation and refusal results",
+  "the Stage A authorization record"
+ ]
+}

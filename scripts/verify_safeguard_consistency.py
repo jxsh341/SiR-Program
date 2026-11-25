@@ -321,8 +321,17 @@ def main() -> int:
     # carries experimental_execution_authorized false, and the executor must refuse
     # the experimental population under it. This sentinel reconciles the GRANT, not
     # an experimental result.
+    # 2026-11-25: 23 -> 24 for authorization/slic_r4_stage_b_execution_2026-11-25.json,
+    # the owner's explicit SLIC-R4 STAGE B EXECUTION grant. It authorizes execution of
+    # the frozen instrument on the frozen 206-unit population; it does NOT authorize
+    # instrument modifications, label access, production inference changes, promotion
+    # of shadow conclusions, accuracy claims or any successor experiment. The record
+    # was subsequently REPLACED by a fresh record bound to the corrected executor
+    # (freeze #3) after the first attempt refused on a loader-path defect; the
+    # replacement is UNSIGNED and UNFLAGGED pending the owner's fresh grant. This
+    # sentinel reconciles the GRANT, not an experimental result.
     # Any FURTHER record must fail here again until its own grant is recorded.
-    EXPECTED_AUTHORIZATION_RECORDS = 23
+    EXPECTED_AUTHORIZATION_RECORDS = 24
     auth_dir = ROOT / "authorization"
     n_auth = len(list(auth_dir.glob("*.json"))) if auth_dir.is_dir() else 0
     if n_auth != EXPECTED_AUTHORIZATION_RECORDS:
@@ -332,7 +341,7 @@ def main() -> int:
               f"(expected {EXPECTED_AUTHORIZATION_RECORDS})")
     else:
         print(f"  PASS  {EXPECTED_AUTHORIZATION_RECORDS} authorization records, "
-              "the twenty-third being the owner-granted SLIC-R4 STAGE A IMPLEMENTATION "
+              "the twenty-fourth being the owner-granted SLIC-R4 STAGE B EXECUTION "
               "authorization of 2026-11-25, bound to the frozen preregistration and manifest")
 
     # ---- summary --------------------------------------------------------

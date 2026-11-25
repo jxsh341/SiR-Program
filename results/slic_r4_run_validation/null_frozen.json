@@ -190,7 +190,7 @@
   {
    "answer": "Uncertain",
    "arm": "null_uncertain",
-   "certificate_digest": "8bde18cae36d366cc7fd1023f97ba2ddcfc06004a9f363966261b7eff5a7efe0",
+   "certificate_digest": "d42dd80e86ce161cdec5ef01862827cd7b19f898ae6b0f146e6a9b9d141693c1",
    "classification": "NOT_PROMOTED",
    "closure_size": 0,
    "execution_status": "resource_limit",
@@ -214,7 +214,7 @@
     "derived_literals": 0,
     "domain_size": 1,
     "duplicate_derivations": 1225,
-    "elapsed_cpu_seconds": 0.078125,
+    "elapsed_cpu_seconds": 0.09375,
     "ground_rule_instances": 60,
     "peak_memory_bytes": 315235,
     "predicate_arities": {

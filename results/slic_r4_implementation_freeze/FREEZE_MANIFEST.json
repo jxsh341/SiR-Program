@@ -49,9 +49,9 @@
     "sha256": "b9c252e67be52a409dfe8fe6fbd75d6cb21bdffe267db4016b5bf6f90b0ced52"
    },
    {
-    "bytes": 22773,
+    "bytes": 23008,
     "path": "prototypes/reasoning/slic_r4_executor.py",
-    "sha256": "4226fda81dc4e38fb59c4d91ba5b927447c7ccc68a7351b1002e904795e4f471"
+    "sha256": "e34211bd415eb266ff2f6269d5c367584833262903c7ce1eb171dfe3ad835487"
    },
    {
     "bytes": 15844,
@@ -79,9 +79,9 @@
     "sha256": "971071f520bd60ea0fc70910007d7fdc6cb4d7fc128e9b8d04ef97a2fb1f9cc2"
    },
    {
-    "bytes": 10497,
+    "bytes": 11111,
     "path": "scripts/slic_r4_implementation_freeze_check.py",
-    "sha256": "b4206b9bfe9b55cb7f9a5ad74c8d0672c517d62cbc112c0ecf7d87118eef418f"
+    "sha256": "b11675134d9100d1f9df4526d189a079f7e807d598df843535af04bc58f39b25"
    },
    {
     "bytes": 13296,
@@ -125,12 +125,12 @@
    {
     "bytes": 1788,
     "path": "results/slic_r4_run_validation/execution_log.json",
-    "sha256": "2fa5747de3f01dc8e378a205a52260c65cd1e0cde18e736f68b69fc60897c174"
+    "sha256": "679987bf5df77af4cf47ccfe09a782231201d9a776514a800175c74847b664a0"
    },
    {
-    "bytes": 8209,
+    "bytes": 8208,
     "path": "results/slic_r4_run_validation/production_arm.json",
-    "sha256": "7d46d3d6886254653f7b6647dbc0db8035a28189602e7259c515d570e9422ad2"
+    "sha256": "fb693fdff788152c2b412c052ea15cbc0a2e02596a2a344bb5d3dcb2054f1e6f"
    },
    {
     "bytes": 23024,
@@ -148,17 +148,17 @@
     "sha256": "622c3fff4dea83b48c59a92f84409d273114ce31d848e20af209d06fdacff2fe"
    },
    {
-    "bytes": 8269,
+    "bytes": 8268,
     "path": "results/slic_r4_run_validation/null_frozen.json",
-    "sha256": "f1d5249336abd3bc631be3571545fd80ef119f4205377f67b709798313b197c7"
+    "sha256": "c127b7e820a2140b6b68afacdcc35bf5086a2330e031f440846224361f3c2964"
    }
   ]
  },
  "stage": "A_IMPLEMENTATION_COMPLETE",
  "status": "IMPLEMENTATION FROZEN - the instrument is complete and verified; EXPERIMENTAL EXECUTION IS NOT AUTHORIZED",
  "supersedes": {
-  "manifest": "results/slic_r4_implementation_freeze/FREEZE_MANIFEST.json (first issue)",
-  "reason": "the consolidated Stage B review found that the endpoint ANALYSER was not part of the frozen package, and that the authorization gate did not bind the instrument's own digests; both were corrected BEFORE any experimental run, and the instrument was re-frozen. The proposal package was NOT changed, so the Stage A grant remains valid."
+  "manifest": "results/slic_r4_implementation_freeze_second_issue/FREEZE_MANIFEST.json",
+  "reason": "the Stage B execution attempt refused before any measurement because the executor's population loader pointed at a path that does not exist (results/slic_r4_protocol/UNIT_MANIFEST.json) instead of the inert manifest the executor itself binds (results/slic_r4_implementation/experimental_unit_manifest.json). The loader was corrected to read the bound inert manifest, the constructed validation was re-run, the implementation validation (15/15) and the consolidated review (7/7) were re-run, and the instrument was re-frozen. NO measurement logic changed: the fix is a path correction to the loader. The proposal package was NOT changed, so the Stage A grant remains valid. Under the owner's rule, a fresh Stage B authorization is required before execution."
  },
  "validation": {
   "all_passed": true,
