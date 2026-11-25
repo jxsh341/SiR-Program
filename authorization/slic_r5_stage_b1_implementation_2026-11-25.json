@@ -37,6 +37,7 @@
   "docs/SLIC_R5_STAGE_B1_REPORT.md": "09e3c5ca345772083642b7d121c94ec4eb878cfc369e20fba00842a257e04e95",
   "prototypes/reasoning/slic_r5_admission.py": "a6cf748c1eda9b0ab191f26b6f1fd75c69478dd114c5e365f38ed973dfbaa20d",
   "prototypes/reasoning/slic_r5_construction.py": "7a742aa2fcf248b4ac14fb6de541f50c512bdfe18e92e6173812b69a5a0f7f28",
+  "prototypes/reasoning/slic_r5_executor.py": "25fcb53dc76fbbe65f5f8b7d2d967fa98211afc2aea62315eb3c9efc20f40123",
   "prototypes/reasoning/slic_r5_ground_truth.py": "1a489c91b10bcdb9c243af09b6162e5fe93a696fea740a81198b734e86d9538a",
   "prototypes/reasoning/slic_r5_validation_population.py": "506610eaf23a615c34f58b5a3b55ba33aca6b5f72e6f2e4d83d8ecf970dc25db",
   "results/slic_r5_stage_a/EXPERIMENTAL_CONSTRUCTION.json": "ef3c760e65c00397edaad7e1e6bda214301da4290e5706c6561d494dcc27c772",
@@ -59,6 +60,7 @@
   "docs/SLIC_R5_STAGE_B1_REPORT.md": "09e3c5ca345772083642b7d121c94ec4eb878cfc369e20fba00842a257e04e95",
   "prototypes/reasoning/slic_r5_admission.py": "a6cf748c1eda9b0ab191f26b6f1fd75c69478dd114c5e365f38ed973dfbaa20d",
   "prototypes/reasoning/slic_r5_construction.py": "7a742aa2fcf248b4ac14fb6de541f50c512bdfe18e92e6173812b69a5a0f7f28",
+  "prototypes/reasoning/slic_r5_executor.py": "25fcb53dc76fbbe65f5f8b7d2d967fa98211afc2aea62315eb3c9efc20f40123",
   "prototypes/reasoning/slic_r5_ground_truth.py": "1a489c91b10bcdb9c243af09b6162e5fe93a696fea740a81198b734e86d9538a",
   "prototypes/reasoning/slic_r5_validation_population.py": "506610eaf23a615c34f58b5a3b55ba33aca6b5f72e6f2e4d83d8ecf970dc25db",
   "results/slic_r5_stage_a/EXPERIMENTAL_CONSTRUCTION.json": "ef3c760e65c00397edaad7e1e6bda214301da4290e5706c6561d494dcc27c772",
@@ -74,6 +76,12 @@
   "tests/test_slic_r5_stage_a.py": "64154471469b5e538fdb958861432b57de1655fab839c14f83e4a936fbc6d43b"
  },
  "completion_requirement": "the final status must explicitly state: B1 implementation complete or incomplete; B1 frozen or unfrozen; B2 execution unauthorized",
+ "correction": {
+  "authorization_effect": "none: the B1 grant's own population flags are unchanged, so the executor still refuses the experimental population under it",
+  "defect": "the executor's authorization loader demanded implementation_authorized, which is correct under a Stage A or Stage B1 implementation grant but WRONG for a Stage B2 EXECUTION grant, whose record authorizes execution and deliberately carries implementation_authorized false. The defect surfaced as a refusal of the experimental population BEFORE any population was touched, under the owner's B2 authorization: NO MEASUREMENT OCCURRED",
+  "fix": "the loader now requires the record to authorize an EXECUTABLE STAGE and to carry an approver, and the population-specific flags are enforced by gate_population() exactly as before",
+  "id": "B1-CORRECTION-1"
+ },
  "created": "2026-11-25",
  "decision_id": "D45",
  "disclosure_notes": [
