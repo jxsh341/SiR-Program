@@ -1,0 +1,97 @@
+{
+ "authorization_fields": {
+  "approved_at": null,
+  "approved_by": null,
+  "decision_id": null,
+  "execution_authorized": false,
+  "experiment_execution_authorized": false,
+  "experimental_execution_authorized": false,
+  "implementation_authorized": false,
+  "inference_semantics_change_authorized": false,
+  "label_access_authorized": false,
+  "production_change_authorized": false
+ },
+ "bindings_to_verify_immediately_before_execution": {
+  "PLACEHOLDER_analyser_sha256": null,
+  "PLACEHOLDER_b1_implementation_freeze_manifest_sha256": null,
+  "PLACEHOLDER_b2_execution_authorization_sha256": null,
+  "PLACEHOLDER_executor_sha256": null,
+  "all_other_bindings": "the 27 Stage A bindings plus the B1 specification and the acceptance review, as listed in the B1 request"
+ },
+ "endpoints_unchanged": {
+  "H1_SELECTIVE_ADMISSION": {
+   "false_admissions_total": 0,
+   "population": "T1",
+   "true_admission_rate_min": 0.95,
+   "true_admission_wilson_lower_min": 0.9
+  },
+  "H2_SOUND_RECOVERY": {
+   "closure_equivalence_rate": 1.0,
+   "population": "empirically load-bearing withheld units",
+   "refusals_carrying_a_judgment": 0,
+   "spurious_conflicts": 0,
+   "unsupported_assertions": 0
+  },
+  "H3_NON_INTERFERENCE": {
+   "P_INTACT_closures_byte_identical": true,
+   "agreement_rate": 1.0,
+   "rejected_premise_residue": 0
+  },
+  "H4_GATE_NECESSITY": {
+   "min_false_admissions_per_disabled_gate": 1,
+   "population": "experimental per-class candidates plus the constructed P_ABLATION fixtures"
+  }
+ },
+ "execution_design": {
+  "independent_analysis_per_run": true,
+  "independent_runs": 3,
+  "labels_read": false,
+  "no_evidence_set_merging": true,
+  "separate_evidence_directories": true
+ },
+ "population_and_denominators": {
+  "P_INTACT": {
+   "n": 206
+  },
+  "P_WITHHELD": {
+   "excluded_units": [
+    "folio-line-50",
+    "folio-line-51",
+    "folio-line-97"
+   ],
+   "n": 203,
+   "requirement": "listed explicitly in the Stage B report, never omitted"
+  },
+  "adversarial_denominators": "per class as constructed, with every NOT_CONSTRUCTIBLE entry reported",
+  "total_population_denominator": 206,
+  "true_candidate_denominator": "640 T1 candidates"
+ },
+ "precondition": "This request CANNOT be granted until the Stage B1 implementation is complete, frozen and reviewed. Its executor and analyser digests are placeholders by necessity: they cannot be filled before the artefacts exist. A grant issued with unresolved placeholders would authorize an instrument nobody has inspected.",
+ "prepared_on": "2026-11-25",
+ "schema": "slic-r5-stage-b2-execution-authorization-request-v1",
+ "scientific_question": "Can the four-gate admission mechanism selectively recover legitimate withheld premises while refusing illegitimate ones, without compromising soundness or production non-interference?",
+ "stage": "STAGE_B2_EXECUTION",
+ "status": "REQUEST_PREPARED_NOT_AUTHORIZED_PLACEHOLDERS_UNRESOLVED",
+ "stop_conditions": [
+  "any bound digest differs from the live files",
+  "any placeholder is unresolved",
+  "any authorization field is true when this request does not record it as true",
+  "the R4 final freeze, R3 freeze, safeguards or V6 freeze fails",
+  "a label is read",
+  "production state, certificates, journals or promotion ledgers are modified",
+  "the P_WITHHELD denominator differs from 203/206",
+  "any threshold, hypothesis, verdict rule or denominator differs from the frozen values"
+ ],
+ "verdict_precedence": [
+  "ADMISSION_UNSAFE",
+  "EVIDENCE_INVALID",
+  "ADMISSION_SOUND_AND_SELECTIVE",
+  "ADMISSION_INCOMPLETE"
+ ],
+ "what_this_request_would_ask_for": [
+  "authorize execution of the frozen Stage B instrument on the frozen 206-unit population",
+  "authorize three independent runs into separate evidence directories",
+  "authorize independent analysis of each run with the frozen analyser",
+  "authorize NO change to the instrument, the library, the construction, the thresholds, the hypotheses, the verdict rules or the denominators"
+ ]
+}

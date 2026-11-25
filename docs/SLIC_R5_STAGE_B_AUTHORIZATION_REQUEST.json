@@ -128,7 +128,7 @@
  },
  "reviewed_commit": "45696da",
  "schema": "slic-r5-stage-b-authorization-request-v1",
- "status": "REQUEST_PREPARED_NOT_AUTHORIZED",
+ "status": "SUPERSEDED_BY_SEQUENTIAL_REQUESTS_RETAINED_FOR_HISTORY",
  "stop_conditions": [
   "any bound digest differs from the live files",
   "any authorization field is true when this request does not record it as true",
@@ -137,6 +137,11 @@
   "production state, certificates, journals or promotion ledgers are modified",
   "the P_WITHHELD denominator differs from 203/206 as recorded above"
  ],
+ "superseded_by": [
+  "docs/SLIC_R5_STAGE_B1_IMPLEMENTATION_AUTHORIZATION_REQUEST.json",
+  "docs/SLIC_R5_STAGE_B2_EXECUTION_AUTHORIZATION_REQUEST.json"
+ ],
+ "supersession_note": "the owner's review of this request recommended treating Stage B as two sequential authorization boundaries - implementation, then execution - because the executor and analyser do not exist and their digests cannot be bound by an execution grant issued today. This umbrella request is retained in substance as the historical record of what was first prepared; it authorizes nothing and was never granted.",
  "what_this_request_asks_for": [
   "authorize Stage B IMPLEMENTATION of the executor and the analyser against the frozen Stage A admission library, with their own implementation freeze",
   "and, ONLY after that implementation is frozen and its digests are verified, authorize the execution of the three independent runs and their independent analyses",
