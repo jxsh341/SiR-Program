@@ -1,0 +1,1869 @@
+{
+ "n_units": 5,
+ "purpose": "constructed cases that validate the IMPLEMENTATION; this is NOT the experimental population and shares no unit with it",
+ "schema": "slic-r4-validation-population-v1",
+ "units": [
+  {
+   "depth": 0,
+   "expectation": "production derives q(a); the shadow must discover no complementary route and add nothing",
+   "expected_shadow": "no_route",
+   "family": "VAL",
+   "group": "V_DERIVABLE",
+   "id": "VAL-01-DERIVABLE",
+   "premises": [
+    {
+     "args": [
+      {
+       "name": "a",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "p"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "p"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "q"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    }
+   ],
+   "query": {
+    "args": [
+     {
+      "name": "a",
+      "node": "const"
+     }
+    ],
+    "node": "atom",
+    "pred": "q"
+   },
+   "stratum": "VAL"
+  },
+  {
+   "depth": 0,
+   "expectation": "the complement q(a) is derivable, so production answers False; the shadow must add nothing",
+   "expected_shadow": "no_route",
+   "family": "VAL",
+   "group": "V_NEG_DERIVABLE",
+   "id": "VAL-02-NEG-DERIVABLE-COMPLEMENT",
+   "premises": [
+    {
+     "args": [
+      {
+       "name": "a",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "p"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "p"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "q"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    }
+   ],
+   "query": {
+    "f": {
+     "args": [
+      {
+       "name": "a",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "q"
+    },
+    "node": "not"
+   },
+   "stratum": "VAL"
+  },
+  {
+   "depth": 0,
+   "expectation": "the complement q(a) has a candidate route whose body s(a) is absent: discovery finds the route, evaluation is blocked by an absent premise, and NO additional derivation may be claimed",
+   "expected_shadow": "route_blocked",
+   "family": "VAL",
+   "group": "V_ROUTE_BLOCKED",
+   "id": "VAL-03-ROUTE-BLOCKED-BY-ABSENT-PREMISE",
+   "premises": [
+    {
+     "args": [
+      {
+       "name": "a",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "p"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "q"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    }
+   ],
+   "query": {
+    "f": {
+     "args": [
+      {
+       "name": "a",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "q"
+    },
+    "node": "not"
+   },
+   "stratum": "VAL"
+  },
+  {
+   "depth": 0,
+   "expectation": "neither polarity has a candidate rule: discovery finds nothing",
+   "expected_shadow": "no_route",
+   "family": "VAL",
+   "group": "V_NO_ROUTE",
+   "id": "VAL-04-NO-ROUTE",
+   "premises": [
+    {
+     "args": [
+      {
+       "name": "a",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "p"
+    }
+   ],
+   "query": {
+    "args": [
+     {
+      "name": "a",
+      "node": "const"
+     }
+    ],
+    "node": "atom",
+    "pred": "r"
+   },
+   "stratum": "VAL"
+  },
+  {
+   "depth": 60,
+   "expectation": "the chain is deeper than production's closure-iteration budget, so production's fixed point is interrupted while the relaxed arm reaches it: the H2 case, and the source of any additional derivation",
+   "expected_shadow": "budget_interrupted",
+   "family": "VAL",
+   "group": "V_BUDGET",
+   "id": "VAL-05-DEEP-CHAIN-BUDGET",
+   "premises": [
+    {
+     "args": [
+      {
+       "name": "a",
+       "node": "const"
+      }
+     ],
+     "node": "atom",
+     "pred": "s0"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s0"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s1"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s1"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s2"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s2"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s3"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s3"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s4"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s4"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s5"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s5"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s6"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s6"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s7"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s7"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s8"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s8"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s9"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s9"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s10"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s10"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s11"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s11"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s12"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s12"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s13"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s13"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s14"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s14"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s15"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s15"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s16"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s16"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s17"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s17"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s18"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s18"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s19"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s19"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s20"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s20"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s21"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s21"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s22"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s22"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s23"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s23"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s24"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s24"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s25"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s25"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s26"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s26"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s27"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s27"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s28"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s28"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s29"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s29"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s30"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s30"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s31"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s31"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s32"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s32"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s33"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s33"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s34"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s34"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s35"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s35"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s36"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s36"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s37"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s37"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s38"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s38"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s39"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s39"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s40"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s40"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s41"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s41"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s42"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s42"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s43"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s43"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s44"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s44"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s45"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s45"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s46"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s46"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s47"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s47"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s48"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s48"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s49"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s49"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s50"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s50"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s51"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s51"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s52"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s52"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s53"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s53"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s54"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s54"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s55"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s55"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s56"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s56"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s57"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s57"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s58"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s58"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s59"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    },
+    {
+     "body": {
+      "left": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s59"
+      },
+      "node": "implies",
+      "right": {
+       "args": [
+        {
+         "name": "x",
+         "node": "var"
+        }
+       ],
+       "node": "atom",
+       "pred": "s60"
+      }
+     },
+     "node": "forall",
+     "var": "x"
+    }
+   ],
+   "query": {
+    "args": [
+     {
+      "name": "a",
+      "node": "const"
+     }
+    ],
+    "node": "atom",
+    "pred": "s60"
+   },
+   "stratum": "VAL"
+  }
+ ]
+}

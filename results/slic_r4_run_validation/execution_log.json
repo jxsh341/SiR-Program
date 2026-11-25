@@ -1,0 +1,53 @@
+{
+ "authorization_sha256": "0bdc5f7a27b1878a4ed6473235326ab85898ffb3b88c9a2c3a206a433329b2ad",
+ "external_prover_or_llm": false,
+ "frozen_digests": {
+  "null": "669d460bd6d000b526ef54ede2546aaebda66ac39ce7be754eff8f5bc9986c43",
+  "pass1": "635a56fbfa88ee991a1dc7fe5b330d29c3231e3208caa5c5bf9979f28198e411",
+  "pass2": "635a56fbfa88ee991a1dc7fe5b330d29c3231e3208caa5c5bf9979f28198e411",
+  "pass3": "635a56fbfa88ee991a1dc7fe5b330d29c3231e3208caa5c5bf9979f28198e411",
+  "production": "d26aa81f2bc1bc43f5220ef3406b28753e8cfa50f21ccc97c448eede50724526",
+  "shadow": "635a56fbfa88ee991a1dc7fe5b330d29c3231e3208caa5c5bf9979f28198e411"
+ },
+ "labels_read_in_this_process": false,
+ "n_units": 5,
+ "non_interference": {
+  "agreement_rate": 1.0,
+  "n_units": 5,
+  "n_violations": 0,
+  "violations": []
+ },
+ "population": "validation",
+ "production_changes_made": false,
+ "production_limits": {
+  "max_body_binding_candidates": 200000,
+  "max_certificate_bytes": 4000000,
+  "max_closure_iterations": 50,
+  "max_cpu_seconds": 60,
+  "max_derivations": 200000,
+  "max_ground_instances": 10000,
+  "max_peak_memory_bytes": 1073741824
+ },
+ "protocol_version": "slic-r4-v1",
+ "relaxed_limits": {
+  "max_body_binding_candidates": 2000000,
+  "max_certificate_bytes": 64000000,
+  "max_closure_iterations": 2000,
+  "max_cpu_seconds": 300,
+  "max_derivations": 2000000,
+  "max_ground_instances": 200000,
+  "max_peak_memory_bytes": 4294967296
+ },
+ "repeatability": {
+  "agreement_rate": 1.0,
+  "n_identical": 5,
+  "n_passes": 3,
+  "n_units": 5
+ },
+ "schema": "slic-r4-execution-log-v1",
+ "shadow_conclusions_promoted": 0,
+ "stage": {
+  "experimental_execution_authorized": false,
+  "stage": "A_IMPLEMENTATION"
+ }
+}

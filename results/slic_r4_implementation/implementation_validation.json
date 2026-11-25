@@ -1,0 +1,165 @@
+{
+ "all_passed": true,
+ "checks": [
+  {
+   "check": "stage_a_refuses_experimental",
+   "output_dir_created": false,
+   "passed": true,
+   "refused": true
+  },
+  {
+   "check": "stage_a_runs_validation",
+   "n_units": 5,
+   "passed": true,
+   "population": "validation",
+   "stage": {
+    "experimental_execution_authorized": false,
+    "stage": "A_IMPLEMENTATION"
+   }
+  },
+  {
+   "blocked_route_discovered": true,
+   "cases": [
+    {
+     "expected_additional": 0,
+     "expected_recovery": false,
+     "id": "VAL-01-DERIVABLE",
+     "observed_additional": 0,
+     "observed_recovery": false,
+     "passed": true
+    },
+    {
+     "expected_additional": 0,
+     "expected_recovery": false,
+     "id": "VAL-02-NEG-DERIVABLE-COMPLEMENT",
+     "observed_additional": 0,
+     "observed_recovery": false,
+     "passed": true
+    },
+    {
+     "expected_additional": 0,
+     "expected_recovery": false,
+     "id": "VAL-03-ROUTE-BLOCKED-BY-ABSENT-PREMISE",
+     "observed_additional": 0,
+     "observed_recovery": false,
+     "passed": true
+    },
+    {
+     "expected_additional": 0,
+     "expected_recovery": false,
+     "id": "VAL-04-NO-ROUTE",
+     "observed_additional": 0,
+     "observed_recovery": false,
+     "passed": true
+    },
+    {
+     "expected_additional": 61,
+     "expected_recovery": true,
+     "id": "VAL-05-DEEP-CHAIN-BUDGET",
+     "observed_additional": 61,
+     "observed_recovery": true,
+     "passed": true
+    }
+   ],
+   "check": "constructed_cases",
+   "passed": true
+  },
+  {
+   "agreement_rate": 1.0,
+   "check": "non_interference_measured",
+   "n_violations": 0,
+   "passed": true,
+   "problems": []
+  },
+  {
+   "agreement_rate": 1.0,
+   "check": "repeatability",
+   "n_passes": 3,
+   "passed": true
+  },
+  {
+   "check": "recovery_requires_verification",
+   "passed": true,
+   "violations": []
+  },
+  {
+   "backward_cross_check_fired": true,
+   "check": "both_arms_exercised",
+   "passed": true,
+   "production_limit_observed": true,
+   "relaxed_budget_arm_fired": true
+  },
+  {
+   "cases": [
+    {
+     "case": "missing",
+     "passed": true,
+     "refused": true
+    },
+    {
+     "case": "wrong_prereg_digest",
+     "passed": true,
+     "refused": true
+    },
+    {
+     "case": "output_dir_exists",
+     "passed": true,
+     "refused": true
+    }
+   ],
+   "check": "refuses_bad_authorizations",
+   "passed": true
+  },
+  {
+   "check": "worker_verifies_authorization",
+   "passed": true,
+   "refused_without_record": true,
+   "worker_refused_experimental_population": true,
+   "wrote_nothing_for_experimental": true,
+   "wrote_nothing_without_record": true
+  },
+  {
+   "check": "no_production_write_surface",
+   "hits": [],
+   "passed": true
+  },
+  {
+   "check": "experimental_manifest_matches",
+   "digests_match": true,
+   "groups_match": true,
+   "ids_match": true,
+   "n_units": 206,
+   "passed": true
+  },
+  {
+   "check": "no_label_access",
+   "hits": [],
+   "passed": true,
+   "scanned_modules": [
+    "slic_r4_shadow.py",
+    "slic_r4_executor.py",
+    "slic_r4_make_validation_population.py",
+    "slic_r4_build_experimental_manifest.py"
+   ]
+  },
+  {
+   "all_intact": true,
+   "check": "frozen_baseline_untouched",
+   "digests": {
+    "r1_prereg": "190c76e6a8e3e497",
+    "r2_diagnostics": "5abfee012812ecde",
+    "r3_manifest": "78be0b49a278367f",
+    "r3_prereg": "a9e537ec63531364"
+   },
+   "passed": true,
+   "r3_freeze_passed": true
+  }
+ ],
+ "experimental_population_executed": false,
+ "labels_read": false,
+ "n_checks": 13,
+ "n_passed": 13,
+ "production_changes_made": false,
+ "schema": "slic-r4-implementation-validation-v1",
+ "shadow_conclusions_promoted": 0
+}
