@@ -1,12 +1,12 @@
 {
- "authorization_sha256": "125eca74b5644607249527e2e85d0eec498ed1a12454e826dd7657c5cd67e9ca",
- "bindings_verified": 20,
+ "authorization_sha256": "535a099d21c139be4b0226cd647fb15b83283fcd2c1f950bae43e233d6722b66",
+ "bindings_verified": 27,
  "construction_context_id_collisions": 0,
  "construction_digest": "32c6a58f0afe08e28e6cf30daf0d3f54485c9d0dcdf5a41a7f661775834dd1e9",
  "construction_provenance_designed_mismatches": 2,
  "construction_provenance_unexpected_mismatches": 0,
  "construction_reproduced": true,
- "executor_sha256": "25fcb53dc76fbbe65f5f8b7d2d967fa98211afc2aea62315eb3c9efc20f40123",
+ "executor_sha256": "20551c459644067df2190111379bbbae363b94a6a88be19108c98c7f97ec4c51",
  "labels_read": false,
  "load_bearing_counts": {
   "empirical_load_bearing": 2,

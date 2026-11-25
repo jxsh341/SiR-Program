@@ -126,15 +126,40 @@ def analyse(run: Mapping[str, Any]) -> Dict[str, Any]:
                  ("NOT_EVALUABLE_AT_THIS_POPULATION_SIZE"
                   if not threshold_evaluable and false_admission_component else "FAIL"))
 
-    # ---- H2 sound recovery
+    # ---- H2 sound recovery, with the REVISED eligibility rule (H2-REVISION-1).
+    # Eligibility is determined from the frozen admission criteria INDEPENDENTLY of the recovery
+    # results: a unit is eligible only if EVERY one of its withheld premises (its T1 candidates)
+    # was ADMITTED. The excluded units, their refusal reasons, and the all-population closure
+    # difference are reported separately.
+    t1_by_unit: Dict[str, List[Mapping[str, Any]]] = {}
+    for record in admission:
+        if record["class_id"] == "T1":
+            t1_by_unit.setdefault(record["target_unit_id"], []).append(record)
+    eligible: List[str] = []
+    excluded: List[Dict[str, Any]] = []
+    for unit_id, records in sorted(t1_by_unit.items()):
+        refused = [record for record in records if record["decision"] != "ADMIT"]
+        if refused:
+            excluded.append({"unit_id": unit_id,
+                             "refusal_reasons": sorted({record["primary_refusal"]
+                                                        for record in refused}),
+                             "n_refused_premises": len(refused),
+                             "n_withheld_premises": len(records)})
+        else:
+            eligible.append(unit_id)
     load_bearing = [record for record in recovery
                     if record.get("closure_equivalent_to_intact") is not None]
-    equivalent = sum(1 for record in load_bearing
+    eligible_set = set(eligible)
+    eligible_records = [record for record in load_bearing if record["unit_id"] in eligible_set]
+    excluded_records = [record for record in load_bearing if record["unit_id"] not in eligible_set]
+    equivalent = sum(1 for record in eligible_records
                      if record.get("closure_equivalent_to_intact") is True)
+    all_population_equivalent = sum(1 for record in load_bearing
+                                    if record.get("closure_equivalent_to_intact") is True)
     claimed = sum(1 for record in recovery if record.get("recovery_claimed"))
     unsupported = sum(1 for record in recovery
                       if record.get("recovery_claimed") and not record.get("independently_verified"))
-    h2_pass = (equivalent == len(load_bearing) and unsupported == 0
+    h2_pass = (bool(eligible_records) and equivalent == len(eligible_records) and unsupported == 0
                and all(record.get("shadow_only") for record in recovery))
 
     # ---- H3 non-interference
@@ -221,10 +246,20 @@ def analyse(run: Mapping[str, Any]) -> Dict[str, Any]:
                 "false_refusal": false_refusal},
             "H2_SOUND_RECOVERY": {
                 "pass": h2_pass,
-                "closure_equivalence": wilson(equivalent, len(load_bearing)),
+                "revision": "H2-REVISION-1 (eligibility restricted to units whose withheld premises are all admissible)",
+                "closure_equivalence": wilson(equivalent, len(eligible_records)),
+                "n_eligible_units": len(eligible_records),
                 "n_recovery_claimed": claimed,
                 "n_unsupported_recoveries": unsupported,
-                "n_load_bearing_units": len(load_bearing)},
+                "n_load_bearing_units": len(load_bearing),
+                "reported_separately": {
+                    "excluded_units": excluded,
+                    "n_excluded_units": len(excluded_records),
+                    "closure_equivalence_over_all_population": wilson(all_population_equivalent,
+                                                                     len(load_bearing)),
+                    "note": ("the excluded units are those with at least one withheld premise the "
+                             "frozen criteria correctly refuse; their closure difference is reported "
+                             "here and is NOT counted against the primary criterion")}},
             "H3_NON_INTERFERENCE": {
                 "pass": h3_pass,
                 "n_violations": len(violations),

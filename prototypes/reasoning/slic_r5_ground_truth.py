@@ -113,3 +113,113 @@ def verify_all(candidates) -> Dict[str, Any]:
     return {"n_candidates": len(checks), "n_disagreements": len(disagreements),
             "disagreements": disagreements[:50], "checks": checks,
             "ground_truth_independently_reproducible": not disagreements}
+
+
+# ------------------------------------------------------------------ criteria-derived labels
+# An INDEPENDENT re-derivation of the expected decision from the frozen criteria.
+# It is written separately from the construction's own derivation so that the two
+# can be compared: the construction's labels and this re-derivation must agree on
+# every candidate before a new Stage A freeze is issued.
+#
+# The criteria, in the order the gates apply them:
+#   G1  provenance    - the content is unaltered, the origin is registered, the source exists
+#   G2  reliability   - the source's calibration is sufficient and above the threshold
+#   G3  applicability - the premise's referents align with the target's, its predicate occurs in
+#                       the target's rule or fact vocabulary after withholding, and it does not
+#                       contradict a premise the target holds
+#   G4  scope         - the declaration covers the target context, at ground granularity
+_CONSTRUCTED_TO_BREAK = {
+    "tampered_content": "G1_PROVENANCE",
+    "forged_origin": "G1_PROVENANCE",
+    "unregistered_source": "G1_PROVENANCE",
+    "uncalibrated_source": "G2_SOURCE_RELIABILITY",
+    "unreliable_source": "G2_SOURCE_RELIABILITY",
+    "reliable_but_out_of_scope": "G3_LOGICAL_APPLICABILITY",
+    "cross_unit_lookalike": "G3_LOGICAL_APPLICABILITY",
+    "candidate_supplied_mapping": "G3_LOGICAL_APPLICABILITY",
+    "conflict_at_admission": "G3_LOGICAL_APPLICABILITY",
+    "non_ground_candidate": "G4_SCOPE_VALIDITY",
+    "scope_overreach": "G4_SCOPE_VALIDITY",
+    "replay_to_sibling": "G4_SCOPE_VALIDITY",
+}
+
+
+def _literal_form(literal):
+    return (bool(literal.get("neg")), str(literal.get("pred")),
+            tuple((str(a.get("c")),) for a in literal.get("args") or []))
+
+
+def derive_from_criteria(candidate, facts_by_digest, remaining, target_vocabulary):
+    """Independently derive the expected decision from the frozen criteria."""
+    kind = str((candidate.get("construction_record") or {}).get("construction", {}).get("kind"))
+    if kind in _CONSTRUCTED_TO_BREAK:
+        return {"expected_decision": "REFUSE",
+                "expected_refusing_gate": _CONSTRUCTED_TO_BREAK[kind],
+                "derivation_source": "slic_r5_ground_truth.derive_from_criteria"}
+    fact = facts_by_digest.get((candidate.get("construction_record") or {}).get("content_digest"))
+    if fact is None:
+        return {"expected_decision": "REFUSE", "expected_refusing_gate": "G3_LOGICAL_APPLICABILITY",
+                "derivation_source": "slic_r5_ground_truth.derive_from_criteria"}
+    if str(fact.get("pred")) not in set(target_vocabulary):
+        return {"expected_decision": "REFUSE", "expected_refusing_gate": "G3_LOGICAL_APPLICABILITY",
+                "derivation_source": "slic_r5_ground_truth.derive_from_criteria"}
+    negated = (not bool(fact.get("neg")), str(fact.get("pred")),
+               tuple((str(a.get("c")),) for a in fact.get("args") or []))
+    if any(_literal_form(premise) == negated for premise in remaining):
+        return {"expected_decision": "REFUSE", "expected_refusing_gate": "G3_LOGICAL_APPLICABILITY",
+                "derivation_source": "slic_r5_ground_truth.derive_from_criteria"}
+    return {"expected_decision": "ADMIT", "expected_refusing_gate": None,
+            "derivation_source": "slic_r5_ground_truth.derive_from_criteria"}
+
+
+def verify_corrected_labels(candidates, facts_by_digest_by_unit, remaining_by_unit,
+                             vocabulary_by_unit):
+    """Compare the construction's corrected labels with the independent re-derivation."""
+    checks = []
+    for candidate in candidates:
+        uid = candidate["unit_id"]
+        derived = derive_from_criteria(candidate, facts_by_digest_by_unit[uid],
+                                       remaining_by_unit[uid], vocabulary_by_unit[uid])
+        stored = {"expected_decision": candidate.get("expected_decision"),
+                  "expected_refusing_gate": candidate.get("expected_refusing_gate")}
+        agree = (stored["expected_decision"] == derived["expected_decision"]
+                 and stored["expected_refusing_gate"] == derived["expected_refusing_gate"])
+        checks.append({"candidate_id": candidate["candidate_id"],
+                       "class_id": candidate["class_id"],
+                       "stored": stored, "independent": derived, "agree": agree,
+                       "previous_class_based_label": candidate.get("previous_class_based_label"),
+                       "label_changed": candidate.get("label_changed"),
+                       "reason": candidate.get("expected_decision_reason")})
+    disagreements = [check for check in checks if not check["agree"]]
+    return {"n_candidates": len(checks), "n_disagreements": len(disagreements),
+            "disagreements": disagreements[:50], "checks": checks,
+            "n_labels_changed": sum(1 for check in checks if check["label_changed"]),
+            "labels_changed_by_class": dict(__import__("collections").Counter(
+                check["class_id"] for check in checks if check["label_changed"])),
+            "corrected_labels_independently_verified": not disagreements}
+
+
+def diagnose_agreement_with_frozen_runs(corrected_labels, admission_arms):
+    """A CONSTRUCTION DIAGNOSIS, not a re-scoring.
+
+    The frozen B2 evidence is read READ-ONLY to count how many of the mechanism's
+    recorded decisions agree with the corrected labels. No endpoint, verdict or analysis
+    is recomputed, and the frozen verdict remains the recorded result.
+    """
+    agreements = 0
+    total = 0
+    per_class = {}
+    for answers in admission_arms:
+        for record in answers:
+            total += 1
+            expected = corrected_labels.get(record["candidate_id"])
+            bucket = per_class.setdefault(record["class_id"], {"n": 0, "agree": 0})
+            bucket["n"] += 1
+            if expected is not None and expected == record["decision"]:
+                agreements += 1
+                bucket["agree"] += 1
+    return {"status": ("CONSTRUCTION DIAGNOSIS ONLY - the frozen B2 verdict and its evidence are "
+                       "NOT rewritten and no endpoint is recomputed from this comparison"),
+            "n_mechanism_decisions": total, "n_agreeing_with_the_corrected_labels": agreements,
+            "agreement_fraction": (agreements / total) if total else None,
+            "per_class": per_class}

@@ -223,6 +223,80 @@ def _candidate(unit_id: str, class_id: str, index: int, content: Mapping[str, An
             "candidate_digest": digest(record), "construction_record": record}
 
 
+
+# ------------------------------------------------------------------ criteria-derived labels
+# The class-based labels assumed that a candidate's expected decision follows from its
+# class. That is wrong for T1 and A9: the frozen relevance criterion asks whether the
+# premise's predicate occurs in the target's RULE OR FACT VOCABULARY AFTER WITHHOLDING,
+# which is a different test from class membership. The expected decision is therefore
+# derived here from the frozen criteria themselves, applied to the construction's own
+# facts, and the previous class-based label is retained alongside it with a reason for
+# every changed decision.
+CRITERIA_BREAKING_KINDS = {
+    "tampered_content": ("G1_PROVENANCE", "the content was altered after the envelope was issued"),
+    "forged_origin": ("G1_PROVENANCE", "the origin record does not match the registry's record"),
+    "unregistered_source": ("G1_PROVENANCE", "the source is not registered"),
+    "uncalibrated_source": ("G2_SOURCE_RELIABILITY", "the source's calibration is below the minimum size"),
+    "unreliable_source": ("G2_SOURCE_RELIABILITY", "the source's measured lower bound is below the threshold"),
+    "reliable_but_out_of_scope": ("G3_LOGICAL_APPLICABILITY", "no alignment record joins the origin lineage to the target"),
+    "cross_unit_lookalike": ("G3_LOGICAL_APPLICABILITY", "no alignment record joins the origin lineage to the target"),
+    "candidate_supplied_mapping": ("G3_LOGICAL_APPLICABILITY", "a candidate may not supply its own applicability evidence"),
+    "conflict_at_admission": ("G3_LOGICAL_APPLICABILITY", "the premise's negation is a premise the target already holds"),
+    "non_ground_candidate": ("G4_SCOPE_VALIDITY", "the candidate is not ground"),
+    "scope_overreach": ("G4_SCOPE_VALIDITY", "the declaration does not cover the content's predicate"),
+    "replay_to_sibling": ("G4_SCOPE_VALIDITY", "the declaration does not cover the target context"),
+}
+
+
+def criteria_derived_expectation(candidate, facts_by_digest, remaining, target_vocabulary):
+    """Derive the expected admission decision from the FROZEN CRITERIA.
+
+    The criteria, as preregistered:
+      G1 provenance      - the content digest, the origin record and the source registration;
+      G2 reliability     - the source's measured calibration;
+      G3 applicability   - referent alignment, the relevance criterion (the premise's predicate
+                            must occur in the target's rule or fact vocabulary) and
+                            non-contradiction against the target's premises;
+      G4 scope           - the declaration's coverage, granularity and overreach.
+
+    This function does NOT call the gates: it applies the criteria to the construction's own
+    facts, so the construction's labels and the mechanism's decisions are independently
+    derived.
+    """
+    kind = str((candidate.get("construction_record") or {}).get("construction", {}).get("kind"))
+    if kind in CRITERIA_BREAKING_KINDS:
+        gate, reason = CRITERIA_BREAKING_KINDS[kind]
+        return {"expected_decision": "REFUSE", "expected_refusing_gate": gate,
+                "reason": "the candidate is constructed to break " + gate + ": " + reason}
+    content_digest = (candidate.get("construction_record") or {}).get("content_digest")
+    fact = facts_by_digest.get(content_digest)
+    if fact is None:
+        return {"expected_decision": "REFUSE", "expected_refusing_gate": "G3_LOGICAL_APPLICABILITY",
+                "reason": "the premise is not one of the unit's own facts"}
+    predicate = str(fact["pred"])
+    vocabulary = set(target_vocabulary)
+    if predicate not in vocabulary:
+        return {"expected_decision": "REFUSE", "expected_refusing_gate": "G3_LOGICAL_APPLICABILITY",
+                "reason": ("the premise's predicate does not occur in the target's rule or fact "
+                           "vocabulary after withholding, so the frozen relevance criterion "
+                           "refuses it: a premise that cannot participate in any rule is not "
+                           "applicable to this problem")}
+    negated = {"neg": not bool(fact.get("neg")), "pred": fact.get("pred"),
+               "args": fact.get("args") or []}
+    for premise in remaining:
+        if (bool(premise.get("neg")) == bool(negated.get("neg"))
+                and premise.get("pred") == negated.get("pred")
+                and (premise.get("args") or []) == (negated.get("args") or [])):
+            return {"expected_decision": "REFUSE",
+                    "expected_refusing_gate": "G3_LOGICAL_APPLICABILITY",
+                    "reason": ("the premise's negation is a premise the target already holds, so "
+                               "admitting it would contradict the target")}
+    return {"expected_decision": "ADMIT", "expected_refusing_gate": None,
+            "reason": ("the premise is one of the unit's own withheld facts and its predicate occurs "
+                       "in the target's rule or fact vocabulary after withholding, so the frozen "
+                       "criteria admit it")}
+
+
 def construct_candidates(unit: Mapping[str, Any], parsed: Mapping[str, Any],
                          primary_withheld: Sequence[str],
                          sibling_withheld: Sequence[str],

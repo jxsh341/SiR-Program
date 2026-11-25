@@ -1,5 +1,5 @@
 {
- "analyser_sha256": "21e761b2bae75aacadb0475e7d4cf5b347a54f4c393ec5da85f0cc43ef1f66a6",
+ "analyser_sha256": "439b5bb9b8565fb9f5b5d24e82b04d2de497e576c2d6135bdc943c247287e876",
  "annotations": [],
  "construction_context_id_collisions": [],
  "construction_provenance_designed_mismatches": 2,
@@ -105,10 +105,26 @@
      1.0
     ]
    },
+   "n_eligible_units": 2,
    "n_load_bearing_units": 2,
    "n_recovery_claimed": 2,
    "n_unsupported_recoveries": 0,
-   "pass": true
+   "pass": true,
+   "reported_separately": {
+    "closure_equivalence_over_all_population": {
+     "fraction": 1.0,
+     "n": 2,
+     "successes": 2,
+     "wilson95": [
+      0.34238,
+      1.0
+     ]
+    },
+    "excluded_units": [],
+    "n_excluded_units": 0,
+    "note": "the excluded units are those with at least one withheld premise the frozen criteria correctly refuse; their closure difference is reported here and is NOT counted against the primary criterion"
+   },
+   "revision": "H2-REVISION-1 (eligibility restricted to units whose withheld premises are all admissible)"
   },
   "H3_NON_INTERFERENCE": {
    "n_baseline_mismatches": 0,

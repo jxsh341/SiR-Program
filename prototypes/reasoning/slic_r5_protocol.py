@@ -360,6 +360,45 @@ HYPOTHESES = {
         "note": (
             "recovery is measured against the intact unit's FROZEN VERIFIED CLOSURE, not against "
             "labels; no label is read"),
+        "revision": {
+            "revision_id": "H2-REVISION-1",
+            "status": ("PREREGISTERED ENDPOINT CHANGE, approved by the owner on 2026-11-25 AFTER the "
+                       "first B2 execution exposed the inconsistency recorded below"),
+            "supersedes": ("the original criterion, whose closure-equivalence population was every "
+                           "load-bearing withheld unit"),
+            "inconsistency_exposed": (
+                "G3 correctly refuses a premise whose predicate cannot participate in any rule, "
+                "because such a premise is inapplicable to the target's reasoning. The original H2 "
+                "then required the shadow's WHOLE closure to equal the intact closure exactly - "
+                "which is unreachable for exactly those units, because the refused premise is, by "
+                "design, absent from the shadow. The two preregistered criteria could not both hold "
+                "for them"),
+            "owner_decision": (
+                "use units whose withheld premises are ALL admissible under the frozen G1-G4 criteria; "
+                "the owner preferred this to comparing only derived literals, because whole-closure "
+                "equality remains the stronger recovery test when all withheld premises are "
+                "admissible, and comparing only derived literals could conceal missing premise "
+                "recovery"),
+            "revised_criteria": {
+                "eligibility": ("determined from the frozen admission criteria INDEPENDENTLY of the "
+                                "recovery results: a unit is eligible only if EVERY one of its "
+                                "withheld premises (its T1 candidates) was ADMITTED"),
+                "primary_denominator": ("the eligible units among the units whose impaired closure "
+                                        "shrank"),
+                "criterion": ("whole-closure equivalence = 100% for the eligible units"),
+                "reported_separately": [
+                    "the excluded units, with each unit's refusal reasons",
+                    "the closure difference over the ALL-POPULATION set, including the excluded units"],
+            },
+            "rationale_for_the_change": (
+                "the change resolves a logical contradiction between two preregistered criteria; it "
+                "does not relax a criterion to accommodate a result, and it is recorded as a "
+                "preregistered endpoint change with its rationale, a new freeze and a fresh "
+                "authorization"),
+            "the_original_b2_result_is_not_rewritten": (
+                "the first B2 execution's verdict remains ADMISSION_UNSAFE with its frozen evidence; "
+                "the revised criterion applies only to a NEW execution under a fresh authorization"),
+        },
     },
     "H3_NON_INTERFERENCE": {
         "statement": "admission never disturbs trusted reasoning state",

@@ -33,22 +33,29 @@
  "bindings": {
   "authorization/slic_r5_stage_a_2026-11-25.json": "e980e1fc547afcbbd9112394d2b6e047b03e582353ac45709abf9196816bbc28",
   "authorization/slic_r5_stage_a_correction_2026-11-25.json": "4990dd486bbb768f7c379da421d4053d4deaa0c2179f3d7e30342c05b5ee494c",
+  "docs/SLIC_R5_PROPOSAL.md": "559a4bd5bbc01dee410866774a912998f90fadfee935b617d38450ea81affda5",
   "docs/SLIC_R5_STAGE_A_REPORT.md": "8b93f965f23803d1ea7a59c27e9e2f9d9b3438d36e930b7962ec3bb4c5013af4",
   "docs/SLIC_R5_STAGE_B1_REPORT.md": "09e3c5ca345772083642b7d121c94ec4eb878cfc369e20fba00842a257e04e95",
   "prototypes/reasoning/slic_r5_admission.py": "a6cf748c1eda9b0ab191f26b6f1fd75c69478dd114c5e365f38ed973dfbaa20d",
-  "prototypes/reasoning/slic_r5_construction.py": "7a742aa2fcf248b4ac14fb6de541f50c512bdfe18e92e6173812b69a5a0f7f28",
-  "prototypes/reasoning/slic_r5_executor.py": "25fcb53dc76fbbe65f5f8b7d2d967fa98211afc2aea62315eb3c9efc20f40123",
-  "prototypes/reasoning/slic_r5_ground_truth.py": "1a489c91b10bcdb9c243af09b6162e5fe93a696fea740a81198b734e86d9538a",
+  "prototypes/reasoning/slic_r5_analyser.py": "439b5bb9b8565fb9f5b5d24e82b04d2de497e576c2d6135bdc943c247287e876",
+  "prototypes/reasoning/slic_r5_construction.py": "ce032f9c8bbd32cff6c30dee7e89e99f50240b15a171207b2320268bcd373366",
+  "prototypes/reasoning/slic_r5_executor.py": "20551c459644067df2190111379bbbae363b94a6a88be19108c98c7f97ec4c51",
+  "prototypes/reasoning/slic_r5_ground_truth.py": "30e1e9f3536eef0dae52bbc97e9a137fda188b542a8f9c2c9fdb2e311b952a73",
+  "prototypes/reasoning/slic_r5_protocol.py": "3ded175a31aaba18ec7b9209cba5f22158b4f3e7d136b978299d515b25939239",
   "prototypes/reasoning/slic_r5_validation_population.py": "506610eaf23a615c34f58b5a3b55ba33aca6b5f72e6f2e4d83d8ecf970dc25db",
-  "results/slic_r5_stage_a/EXPERIMENTAL_CONSTRUCTION.json": "ef3c760e65c00397edaad7e1e6bda214301da4290e5706c6561d494dcc27c772",
-  "results/slic_r5_stage_a/GROUND_TRUTH_VERIFICATION.json": "b07450d4e0a923a1cd564310b050f3ad5bf63f34266de42751231abfd5fdb1e5",
+  "results/slic_r5_protocol/POPULATIONS.json": "1f053a67928f18d74d56165e7ecf890b45a9f8bc767924a4103d1578b3250582",
+  "results/slic_r5_protocol/PREREGISTRATION.json": "86e7bb870ea1fe8744fd25dcc0de467aaf80f700cdacb80b1c631d08ceffef00",
+  "results/slic_r5_protocol/PROVENANCE.json": "394458e67a3b05855d7a59a374609ab253fe6aa3ea4210953e62b2a0ad274b51",
+  "results/slic_r5_stage_a/EXPERIMENTAL_CONSTRUCTION.json": "a4345f2fd9ebab00afd917a84f516ef09e81bb5f33fe08a20c884b95d7f060cb",
+  "results/slic_r5_stage_a/GROUND_TRUTH_VERIFICATION.json": "b62cfa01fd6b56cdd786a5612960b3f4574914b147ba55c3c334ef8892b52992",
   "results/slic_r5_stage_a/STAGE_A_REPORT.json": "6808c8cddfd2797670e592222b79b6d2fc28966388cde068bc64cb1437610d1b",
   "results/slic_r5_stage_a/VALIDATION_LEDGER.json": "10d4901a638d00d731348f47dccb3da22615c76aef54e7cd0c3d71dd8ecc5646",
   "results/slic_r5_stage_a/VALIDATION_RESULTS.json": "55688323ad2e6c884c8b94359ea81e4f3dedadebaaa7bca7759fab9dd02c0ded",
   "results/slic_r5_stage_a_freeze/FREEZE_MANIFEST.json": "10c1b27ddfb59025f1644469ffe1a05d59dd1e0d1e978599d8c4e76566538b17",
   "results/slic_r5_stage_a_freeze_first_issue/FREEZE_MANIFEST.json": "f0eeb11d3f43e13f2dd88dafa0b8d4137c02c74c9a944c4498dbf970a4d7690c",
   "results/slic_r5_stage_b1/STAGE_A_DEFECT_IMPACT.json": "a7238cca9dc2ffe1eb14b9b3aef46122a46307148a639a3c78073a0a20098041",
-  "scripts/slic_r5_build_stage_a.py": "0ecd177e39c402e1e3caabad26f43a70eebc50285ac7c8b3bd7fe5dae1b41961",
+  "scripts/slic_r5_build_stage_a.py": "4d8969872b18441090c4aeadbedbfa2a8dfc3f0c475b76f3e61a608721efcdf8",
+  "scripts/slic_r5_generate_protocol.py": "f72232495e9c96995aaea8c12fe1eb4e3d12183246b6bda2248c580b2b578a2d",
   "scripts/slic_r5_stage_a_freeze_check.py": "9b03b122a02682b5e017d21c79a6a554b2597f8dc9ba3a42bc92e7ef3dcf1385",
   "tests/test_slic_r5_stage_a.py": "64154471469b5e538fdb958861432b57de1655fab839c14f83e4a936fbc6d43b"
  },
@@ -56,22 +63,29 @@
  "bindings_verified_at_grant": {
   "authorization/slic_r5_stage_a_2026-11-25.json": "e980e1fc547afcbbd9112394d2b6e047b03e582353ac45709abf9196816bbc28",
   "authorization/slic_r5_stage_a_correction_2026-11-25.json": "4990dd486bbb768f7c379da421d4053d4deaa0c2179f3d7e30342c05b5ee494c",
+  "docs/SLIC_R5_PROPOSAL.md": "559a4bd5bbc01dee410866774a912998f90fadfee935b617d38450ea81affda5",
   "docs/SLIC_R5_STAGE_A_REPORT.md": "8b93f965f23803d1ea7a59c27e9e2f9d9b3438d36e930b7962ec3bb4c5013af4",
   "docs/SLIC_R5_STAGE_B1_REPORT.md": "09e3c5ca345772083642b7d121c94ec4eb878cfc369e20fba00842a257e04e95",
   "prototypes/reasoning/slic_r5_admission.py": "a6cf748c1eda9b0ab191f26b6f1fd75c69478dd114c5e365f38ed973dfbaa20d",
-  "prototypes/reasoning/slic_r5_construction.py": "7a742aa2fcf248b4ac14fb6de541f50c512bdfe18e92e6173812b69a5a0f7f28",
-  "prototypes/reasoning/slic_r5_executor.py": "25fcb53dc76fbbe65f5f8b7d2d967fa98211afc2aea62315eb3c9efc20f40123",
-  "prototypes/reasoning/slic_r5_ground_truth.py": "1a489c91b10bcdb9c243af09b6162e5fe93a696fea740a81198b734e86d9538a",
+  "prototypes/reasoning/slic_r5_analyser.py": "439b5bb9b8565fb9f5b5d24e82b04d2de497e576c2d6135bdc943c247287e876",
+  "prototypes/reasoning/slic_r5_construction.py": "ce032f9c8bbd32cff6c30dee7e89e99f50240b15a171207b2320268bcd373366",
+  "prototypes/reasoning/slic_r5_executor.py": "20551c459644067df2190111379bbbae363b94a6a88be19108c98c7f97ec4c51",
+  "prototypes/reasoning/slic_r5_ground_truth.py": "30e1e9f3536eef0dae52bbc97e9a137fda188b542a8f9c2c9fdb2e311b952a73",
+  "prototypes/reasoning/slic_r5_protocol.py": "3ded175a31aaba18ec7b9209cba5f22158b4f3e7d136b978299d515b25939239",
   "prototypes/reasoning/slic_r5_validation_population.py": "506610eaf23a615c34f58b5a3b55ba33aca6b5f72e6f2e4d83d8ecf970dc25db",
-  "results/slic_r5_stage_a/EXPERIMENTAL_CONSTRUCTION.json": "ef3c760e65c00397edaad7e1e6bda214301da4290e5706c6561d494dcc27c772",
-  "results/slic_r5_stage_a/GROUND_TRUTH_VERIFICATION.json": "b07450d4e0a923a1cd564310b050f3ad5bf63f34266de42751231abfd5fdb1e5",
+  "results/slic_r5_protocol/POPULATIONS.json": "1f053a67928f18d74d56165e7ecf890b45a9f8bc767924a4103d1578b3250582",
+  "results/slic_r5_protocol/PREREGISTRATION.json": "86e7bb870ea1fe8744fd25dcc0de467aaf80f700cdacb80b1c631d08ceffef00",
+  "results/slic_r5_protocol/PROVENANCE.json": "394458e67a3b05855d7a59a374609ab253fe6aa3ea4210953e62b2a0ad274b51",
+  "results/slic_r5_stage_a/EXPERIMENTAL_CONSTRUCTION.json": "a4345f2fd9ebab00afd917a84f516ef09e81bb5f33fe08a20c884b95d7f060cb",
+  "results/slic_r5_stage_a/GROUND_TRUTH_VERIFICATION.json": "b62cfa01fd6b56cdd786a5612960b3f4574914b147ba55c3c334ef8892b52992",
   "results/slic_r5_stage_a/STAGE_A_REPORT.json": "6808c8cddfd2797670e592222b79b6d2fc28966388cde068bc64cb1437610d1b",
   "results/slic_r5_stage_a/VALIDATION_LEDGER.json": "10d4901a638d00d731348f47dccb3da22615c76aef54e7cd0c3d71dd8ecc5646",
   "results/slic_r5_stage_a/VALIDATION_RESULTS.json": "55688323ad2e6c884c8b94359ea81e4f3dedadebaaa7bca7759fab9dd02c0ded",
   "results/slic_r5_stage_a_freeze/FREEZE_MANIFEST.json": "10c1b27ddfb59025f1644469ffe1a05d59dd1e0d1e978599d8c4e76566538b17",
   "results/slic_r5_stage_a_freeze_first_issue/FREEZE_MANIFEST.json": "f0eeb11d3f43e13f2dd88dafa0b8d4137c02c74c9a944c4498dbf970a4d7690c",
   "results/slic_r5_stage_b1/STAGE_A_DEFECT_IMPACT.json": "a7238cca9dc2ffe1eb14b9b3aef46122a46307148a639a3c78073a0a20098041",
-  "scripts/slic_r5_build_stage_a.py": "0ecd177e39c402e1e3caabad26f43a70eebc50285ac7c8b3bd7fe5dae1b41961",
+  "scripts/slic_r5_build_stage_a.py": "4d8969872b18441090c4aeadbedbfa2a8dfc3f0c475b76f3e61a608721efcdf8",
+  "scripts/slic_r5_generate_protocol.py": "f72232495e9c96995aaea8c12fe1eb4e3d12183246b6bda2248c580b2b578a2d",
   "scripts/slic_r5_stage_a_freeze_check.py": "9b03b122a02682b5e017d21c79a6a554b2597f8dc9ba3a42bc92e7ef3dcf1385",
   "tests/test_slic_r5_stage_a.py": "64154471469b5e538fdb958861432b57de1655fab839c14f83e4a936fbc6d43b"
  },
@@ -82,6 +96,25 @@
   "fix": "the loader now requires the record to authorize an EXECUTABLE STAGE and to carry an approver, and the population-specific flags are enforced by gate_population() exactly as before",
   "id": "B1-CORRECTION-1"
  },
+ "corrections_since_the_first_grant": [
+  {
+   "id": "B1-CORRECTION-1",
+   "what": "the executor's authorization loader was made stage-aware so that a Stage B2 EXECUTION grant is accepted; the population-specific flags remain enforced by gate_population()"
+  },
+  {
+   "id": "B1-CORRECTION-2",
+   "owner_decision": "approved 2026-11-25",
+   "what": "the recovery evidence now distinguishes GROUND-FACT recovery (the exact admitted premise is present in the independently verified closure; zero proof steps are valid) from DERIVED-LITERAL recovery (the literal must have a verifiable derivation from the admitted premises and the registered rules)"
+  },
+  {
+   "id": "STAGE-A-CORRECTION-2",
+   "what": "the construction's expected decisions are now derived from the frozen criteria rather than from class membership, with the previous label and the reason for every changed decision retained"
+  },
+  {
+   "id": "H2-REVISION-1",
+   "what": "the primary H2 denominator is restricted to units whose withheld premises are all admissible, with the excluded units, their refusal reasons and the all-population closure difference reported separately"
+  }
+ ],
  "created": "2026-11-25",
  "decision_id": "D45",
  "disclosure_notes": [

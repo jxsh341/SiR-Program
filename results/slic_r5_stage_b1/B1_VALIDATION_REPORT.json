@@ -50,7 +50,7 @@
   },
   {
    "expected": "REFUSED",
-   "observed": "REFUSED implementation_digest_mismatch: the run was produced by executor 25fcb53dc76fbbe6, not 0000000000000000",
+   "observed": "REFUSED implementation_digest_mismatch: the run was produced by executor 20551c459644067d, not 0000000000000000",
    "pass": true,
    "test": "analyser_with_a_wrong_implementation_digest"
   }

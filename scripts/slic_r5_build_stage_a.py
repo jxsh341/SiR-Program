@@ -22,6 +22,7 @@ import ast
 import hashlib
 import json
 import sys
+from collections import Counter
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Sequence
 
@@ -228,6 +229,19 @@ def build_experimental_construction() -> Dict[str, Any]:
                                                      foreign_unit, foreign_parsed, foreign_fact)
         for candidate in candidates:
             candidate["withholding_variant"] = "primary"
+            # the corrected label: derived from the FROZEN CRITERIA, with the previous
+            # class-based label and the reason for every changed decision retained
+            facts_by_digest = {C.fact_digest(f): f for f in parsed["facts"]}
+            remaining = [f for f in parsed["facts"]
+                         if C.fact_digest(f) not in set(primary)]
+            vocabulary = C.predicate_vocabulary(parsed, remaining)
+            derived = C.criteria_derived_expectation(candidate, facts_by_digest, remaining, vocabulary)
+            previous = "ADMIT" if candidate["class_id"] == "T1" else "REFUSE"
+            candidate["previous_class_based_label"] = previous
+            candidate["expected_decision"] = derived["expected_decision"]
+            candidate["expected_refusing_gate"] = derived["expected_refusing_gate"]
+            candidate["expected_decision_reason"] = derived["reason"]
+            candidate["label_changed"] = previous != derived["expected_decision"]
         for entry in missing:
             entry["unit_id"] = uid
         not_constructible.extend(missing)
@@ -269,6 +283,31 @@ def main() -> int:
           f"{len(experimental['not_constructible'])} NOT_CONSTRUCTIBLE entries")
 
     ground = G.verify_all(experimental["candidates"])
+    # the corrected labels, independently re-derived and compared
+    facts_by_unit = {}
+    remaining_by_unit = {}
+    vocabulary_by_unit = {}
+    r4_manifest = json.loads((SIR / "results/slic_r4_implementation/experimental_unit_manifest.json")
+                             .read_text(encoding="utf-8"))
+    for unit in experimental["records"]:
+        uid = unit["unit_id"]
+        parsed = C.parse_unit(next(u for u in r4_manifest["units"] if u["id"] == uid))
+        primary = set(unit["primary_withheld_digests"])
+        facts_by_unit[uid] = {C.fact_digest(f): f for f in parsed["facts"]}
+        remaining_by_unit[uid] = [f for f in parsed["facts"] if C.fact_digest(f) not in primary]
+        vocabulary_by_unit[uid] = C.predicate_vocabulary(parsed, remaining_by_unit[uid])
+    corrected = G.verify_corrected_labels(experimental["candidates"], facts_by_unit,
+                                           remaining_by_unit, vocabulary_by_unit)
+    corrected_labels = {check["candidate_id"]: check["independent"]["expected_decision"]
+                        for check in corrected["checks"]}
+    # a CONSTRUCTION DIAGNOSIS against the frozen B2 evidence, read-only
+    frozen_arms = []
+    for run_dir in ["results/slic_r5_run_experimental_1", "results/slic_r5_run_experimental_2",
+                    "results/slic_r5_run_experimental_3"]:
+        path = SIR / run_dir / "admission_arm.json"
+        if path.exists():
+            frozen_arms.append(json.loads(path.read_text(encoding="utf-8"))["answers"])
+    diagnosis = G.diagnose_agreement_with_frozen_runs(corrected_labels, frozen_arms)
     print(f"  ground truth: {ground['n_candidates']} candidates, "
           f"{ground['n_disagreements']} record/plan disagreements")
 
@@ -296,11 +335,35 @@ def main() -> int:
             "from the query predicate. The EMPIRICAL test (does the verified closure actually "
             "shrink?) is Stage B work and is NOT performed here"),
         "not_constructible": experimental["not_constructible"],
+        "label_correction": {
+            "status": ("the expected decisions are derived from the FROZEN CRITERIA, not from class "
+                       "membership; the previous class-based label and the reason for every changed "
+                       "decision are retained on each candidate"),
+            "n_candidates": len(experimental["candidates"]),
+            "n_labels_changed": sum(1 for c in experimental["candidates"] if c.get("label_changed")),
+            "n_labels_changed_by_class": dict(Counter(
+                c["class_id"] for c in experimental["candidates"] if c.get("label_changed"))),
+            "note": ("the corrected labels are a CONSTRUCTION DIAGNOSIS and are not a replacement "
+                     "experimental result: the original B2 verdict and its frozen evidence are not "
+                     "rewritten")},
         "units": experimental["records"],
         "candidates": experimental["candidates"],
     })
     write_json(OUT / "GROUND_TRUTH_VERIFICATION.json", {
-        "schema": "slic-r5-ground-truth-verification-v1",
+        "schema": "slic-r5-ground-truth-verification-v2",
+        "corrected_labels": {
+            "status": ("the expected decisions are derived from the frozen criteria rather than from "
+                       "class membership; the previous class-based label and the reason for every "
+                       "changed decision are retained on each candidate"),
+            "n_candidates": corrected["n_candidates"],
+            "n_disagreements": corrected["n_disagreements"],
+            "n_labels_changed": corrected["n_labels_changed"],
+            "labels_changed_by_class": corrected["labels_changed_by_class"],
+            "corrected_labels_independently_verified":
+                corrected["corrected_labels_independently_verified"],
+            "disagreements": corrected["disagreements"],
+            "checks": corrected["checks"]},
+        "construction_diagnosis_against_the_frozen_runs": diagnosis,
         "n_candidates": ground["n_candidates"],
         "n_disagreements": ground["n_disagreements"],
         "ground_truth_independently_reproducible": ground["ground_truth_independently_reproducible"],

@@ -74,6 +74,11 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def canonical_json(value: Any) -> str:
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+                      default=str)
+
+
 def canonical(value: Any) -> str:
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
                       default=str)
@@ -194,6 +199,12 @@ def run_production(unit_id: str, premises: Sequence[Mapping[str, Any]],
         "closure": closure,
         "closure_digest": (certificate.get("closure") or {}).get("closure_digest"),
         "proof_step_count": len(certificate.get("proof_steps") or []),
+        # the DERIVED literal of a proof step is its HEAD; the body holds the premises it
+        # consumed. A derived conclusion is established by a step whose head it is.
+        "proved_literals": sorted({
+            canonical_json(step.get("head"))
+            for step in (certificate.get("proof_steps") or [])
+            if isinstance(step, dict) and step.get("head") is not None}),
         "journal_kinds": [entry.kind for entry in coordinator.journal.entries],
         "trusted_state_entries": len(integration.logical_state.entries),
         "metrics": dict(certificate.get("metrics") or {}),
@@ -507,12 +518,41 @@ def run(population: str, outdir: Path, record: Mapping[str, Any]) -> Dict[str, A
                 shadow_keys = {A.literal_key(literal) for literal in shadow["closure"]}
                 equivalent = shadow_keys == intact_keys
                 verified = shadow["verification_status"] == "verified"
-                proven = shadow["proof_step_count"] > 0 or not shadow_keys
+                # RECOVERY EVIDENCE, revised (B1-CORRECTION-1):
+                #   GROUND-FACT recovery - the exact admitted premise is present in the
+                #     independently verified closure. A ground fact already present as a premise
+                #     does NOT need an inference step to establish its presence, so zero proof
+                #     steps are valid for it.
+                #   DERIVED-LITERAL recovery - the literal must have a verifiable derivation from
+                #     the admitted premises and the registered rules, i.e. a proof step.
+                # A zero-step ground fact is never an unsupported assertion: the independent
+                # closure verification and the admission and provenance evidence remain mandatory.
+                # the candidate content is already in the parser's literal form, which is the
+                # form the closure literals use
+                # the shadow problem's premises are the RETAINED facts plus the ADMITTED
+                # premises; both are ground facts and need no inference step
+                retained_keys = {A.literal_key(fact) for fact in kept}
+                admitted_keys = {A.literal_key(c["content"])
+                                 for c in admitted if c["class_id"] == "T1"}
+                ground_keys = retained_keys | admitted_keys
+                admitted_present = admitted_keys.issubset(shadow_keys)
+                proved = set(shadow.get("proved_literals") or [])
+                derived_proven = all(A.literal_key(literal) in proved
+                                     for literal in shadow["closure"]
+                                     if A.literal_key(literal) not in ground_keys)
+                ground_fact_recovery = admitted_present
+                derived_literal_recovery = derived_proven
+                proven = ground_fact_recovery and derived_literal_recovery
                 recovery_records.append({
                     "unit_id": uid, "shadow_only": True,
                     "closure_equivalent_to_intact": equivalent,
                     "independently_verified": verified,
+                    "ground_fact_recovery": ground_fact_recovery,
+                    "derived_literal_recovery": derived_literal_recovery,
                     "every_closure_literal_has_a_proof_step": proven,
+                    "n_admitted_premises_present": len(admitted_keys & shadow_keys),
+                    "n_admitted_premises": len(admitted_keys),
+                    "n_retained_facts": len(retained_keys),
                     "recovery_claimed": bool(equivalent and verified and proven),
                     "n_admitted_true_candidates": sum(1 for c in admitted if c["class_id"] == "T1"),
                     "n_admitted_total": len(admitted),

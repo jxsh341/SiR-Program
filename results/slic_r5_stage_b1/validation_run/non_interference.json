@@ -9,8 +9,6 @@
    "production_raw_certificate_digest_unchanged": false,
    "production_semantic_digest_unchanged": true,
    "raw_difference_telemetry_fields": [
-    "certificate_bytes",
-    "elapsed_cpu_seconds",
     "peak_memory_bytes"
    ],
    "trusted_state_unchanged": true,

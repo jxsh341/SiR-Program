@@ -6,14 +6,14 @@
    "sha256": "a6cf748c1eda9b0ab191f26b6f1fd75c69478dd114c5e365f38ed973dfbaa20d"
   },
   {
-   "bytes": 24163,
+   "bytes": 29317,
    "path": "prototypes/reasoning/slic_r5_construction.py",
-   "sha256": "7a742aa2fcf248b4ac14fb6de541f50c512bdfe18e92e6173812b69a5a0f7f28"
+   "sha256": "ce032f9c8bbd32cff6c30dee7e89e99f50240b15a171207b2320268bcd373366"
   },
   {
-   "bytes": 4988,
+   "bytes": 11500,
    "path": "prototypes/reasoning/slic_r5_ground_truth.py",
-   "sha256": "1a489c91b10bcdb9c243af09b6162e5fe93a696fea740a81198b734e86d9538a"
+   "sha256": "30e1e9f3536eef0dae52bbc97e9a137fda188b542a8f9c2c9fdb2e311b952a73"
   },
   {
    "bytes": 14336,
@@ -21,9 +21,9 @@
    "sha256": "506610eaf23a615c34f58b5a3b55ba33aca6b5f72e6f2e4d83d8ecf970dc25db"
   },
   {
-   "bytes": 18219,
+   "bytes": 22606,
    "path": "scripts/slic_r5_build_stage_a.py",
-   "sha256": "0ecd177e39c402e1e3caabad26f43a70eebc50285ac7c8b3bd7fe5dae1b41961"
+   "sha256": "4d8969872b18441090c4aeadbedbfa2a8dfc3f0c475b76f3e61a608721efcdf8"
   },
   {
    "bytes": 14275,
@@ -41,14 +41,14 @@
    "sha256": "e980e1fc547afcbbd9112394d2b6e047b03e582353ac45709abf9196816bbc28"
   },
   {
-   "bytes": 5505733,
+   "bytes": 6453046,
    "path": "results/slic_r5_stage_a/EXPERIMENTAL_CONSTRUCTION.json",
-   "sha256": "ef3c760e65c00397edaad7e1e6bda214301da4290e5706c6561d494dcc27c772"
+   "sha256": "a4345f2fd9ebab00afd917a84f516ef09e81bb5f33fe08a20c884b95d7f060cb"
   },
   {
-   "bytes": 1565793,
+   "bytes": 3428696,
    "path": "results/slic_r5_stage_a/GROUND_TRUTH_VERIFICATION.json",
-   "sha256": "b07450d4e0a923a1cd564310b050f3ad5bf63f34266de42751231abfd5fdb1e5"
+   "sha256": "b62cfa01fd6b56cdd786a5612960b3f4574914b147ba55c3c334ef8892b52992"
   },
   {
    "bytes": 32299,

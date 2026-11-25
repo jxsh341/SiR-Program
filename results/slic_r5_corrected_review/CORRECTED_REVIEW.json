@@ -1,0 +1,89 @@
+{
+ "reviewed_on": "2026-11-25",
+ "schema": "slic-r5-corrected-review-v1",
+ "scope": "REVIEW ONLY - it authorizes nothing and recomputes no experimental result",
+ "sections": {
+  "bindings_and_frozen_artefacts": {
+   "failures": [],
+   "freezes": {
+    "b1_freeze": {
+     "drift": [],
+     "manifest_sha256": "e5ad54936443804f818c73425ac7c6d14c0725f2a8cc9a0f2da7687408e9130b",
+     "missing": [],
+     "n_artefacts": 19
+    },
+    "b2_evidence_freeze": {
+     "drift": [],
+     "manifest_sha256": "a001ca55720e8e85cb8aa4517f4246aba16544677faedf19b4a681e9c3a270e3",
+     "missing": [],
+     "n_artefacts": 34
+    },
+    "proposal_freeze": {
+     "drift": [],
+     "manifest_sha256": "e2e815677a56d63624c755ab6dbfcf894f0e1c0328311011c10ca432fe897e62",
+     "missing": [],
+     "n_artefacts": 8
+    },
+    "stage_a_freeze": {
+     "drift": [],
+     "manifest_sha256": "6f1a38495ebcac22b5063c34e12ddb8a57325e77138a982bff4188c6b3d0ddff",
+     "missing": [],
+     "n_artefacts": 14
+    }
+   },
+   "pass": true
+  },
+  "correction_1_corrected_ground_truth": {
+   "b2_evidence_retained": true,
+   "construction_diagnosis": {
+    "agreement_fraction": 1.0,
+    "n_agreeing_with_the_corrected_labels": 8970,
+    "n_mechanism_decisions": 8970
+   },
+   "every_candidate_has_a_reason": true,
+   "every_candidate_has_its_previous_label": true,
+   "failures": [],
+   "independent_disagreements": 0,
+   "independently_verified": true,
+   "labels_changed_by_class": {
+    "A9": 26,
+    "T1": 25
+   },
+   "n_candidates": 2992,
+   "n_labels_changed": 51,
+   "original_stage_a_freeze_retained": true,
+   "pass": true
+  },
+  "correction_2_h2_revision": {
+   "analyser_implements_it": true,
+   "failures": [],
+   "pass": true,
+   "proposal_records_it": true,
+   "revision_id": "H2-REVISION-1",
+   "revision_present": true
+  },
+  "correction_3_proof_step_criterion": {
+   "derived_literal_recovery_fixtures": 2,
+   "executor_implements_it": true,
+   "failures": [],
+   "ground_fact_recovery_fixtures": 2,
+   "n_refusal_tests": 6,
+   "pass": true,
+   "validation_verdict": "ADMISSION_INCOMPLETE"
+  },
+  "the_first_execution_is_not_rescored": {
+   "failures": [],
+   "false_admissions_total": 26,
+   "pass": true,
+   "recorded_endpoint_status": {
+    "H1_SELECTIVE_ADMISSION": "FAIL",
+    "H2_SOUND_RECOVERY": "FAIL",
+    "H3_NON_INTERFERENCE": "PASS",
+    "H4_GATE_NECESSITY": "PASS"
+   },
+   "recorded_verdict": "ADMISSION_UNSAFE",
+   "the_first_execution_was_not_re_scored": true
+  }
+ },
+ "verdict": "ALL THREE CORRECTIONS VERIFIED"
+}

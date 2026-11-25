@@ -1,9 +1,9 @@
 {
  "artefacts": [
   {
-   "bytes": 20175,
+   "bytes": 21823,
    "path": "docs/SLIC_R5_PROPOSAL.md",
-   "sha256": "92e74257c70f2c938edf45420bbed0533bdcf4d2d0da0d722a887c22eca0b33b"
+   "sha256": "559a4bd5bbc01dee410866774a912998f90fadfee935b617d38450ea81affda5"
   },
   {
    "bytes": 2525,
@@ -11,9 +11,9 @@
    "sha256": "9098b6e0bc62d2087afce54db46897e2146ff729c74264af0177e57bf3c36994"
   },
   {
-   "bytes": 33756,
+   "bytes": 36675,
    "path": "prototypes/reasoning/slic_r5_protocol.py",
-   "sha256": "e1523c1cc8cd9009f6214d795b4bb9f10862f98f5c87c22e9b0ab7041aab9b2d"
+   "sha256": "3ded175a31aaba18ec7b9209cba5f22158b4f3e7d136b978299d515b25939239"
   },
   {
    "bytes": 5027,
@@ -26,19 +26,19 @@
    "sha256": "45123027ca87cfa6e76233fc484973f26f47826c2adfba3b4a7d3a044ef8ff03"
   },
   {
-   "bytes": 24478,
+   "bytes": 26724,
    "path": "results/slic_r5_protocol/PREREGISTRATION.json",
-   "sha256": "5544942b0db78aecba3bae79d86ad218f6319e03ade337da38d9c96f976d8abc"
+   "sha256": "86e7bb870ea1fe8744fd25dcc0de467aaf80f700cdacb80b1c631d08ceffef00"
   },
   {
    "bytes": 66083,
    "path": "results/slic_r5_protocol/POPULATIONS.json",
-   "sha256": "c780751d2c2cabd7ba537487e5d1b40eedc97ed987af9a1fa71e20728f2b5a8d"
+   "sha256": "1f053a67928f18d74d56165e7ecf890b45a9f8bc767924a4103d1578b3250582"
   },
   {
    "bytes": 2175,
    "path": "results/slic_r5_protocol/PROVENANCE.json",
-   "sha256": "e6cda2ae31781b98faae285f9900d30e84bbc13e24488b863b2f77a8c60d8b68"
+   "sha256": "394458e67a3b05855d7a59a374609ab253fe6aa3ea4210953e62b2a0ad274b51"
   }
  ],
  "authorization": {

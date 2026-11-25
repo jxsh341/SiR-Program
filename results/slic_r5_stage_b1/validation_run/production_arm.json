@@ -40,6 +40,9 @@
    },
    "promotion_digest": "f0862cbd684518655fccc452ce37273dbc35d7fb3200a4d4e089d63e28320ced",
    "proof_step_count": 1,
+   "proved_literals": [
+    "{\"args\":[{\"c\":\"a\"}],\"neg\":false,\"pred\":\"q\"}"
+   ],
    "reason_code": "verified_and_promoted",
    "semantic_certificate_digest": "7c3b140a31c70fea11b0425587b41a318e49db1a8268f9c54e754009a5c22aab",
    "trusted_state_entries": 1,
@@ -85,6 +88,9 @@
    },
    "promotion_digest": "37f4d5a31c08af43f50c00e10d08c009b15f38d95734d555ac53036bcf8f8df3",
    "proof_step_count": 1,
+   "proved_literals": [
+    "{\"args\":[{\"c\":\"b\"}],\"neg\":false,\"pred\":\"s\"}"
+   ],
    "reason_code": "verified_and_promoted",
    "semantic_certificate_digest": "2464dd81a1392ff56a5eb9cf9e7b5400d57816c480785366b6ce24cd5b0d283c",
    "trusted_state_entries": 1,

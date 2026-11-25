@@ -273,6 +273,33 @@ reported rather than hidden.
 
 ---
 
+## 7a. PREREGISTERED ENDPOINT CHANGE — H2-REVISION-1 (approved 2026-11-25, after the first B2 execution)
+
+**This section is a marked revision. The original H2 text above is retained unchanged as the
+historical statement of what was preregistered; it is superseded, not rewritten.**
+
+**The inconsistency the first B2 execution exposed.** G3 correctly refuses a premise whose
+predicate cannot participate in any rule, because such a premise is inapplicable to the target's
+reasoning. The original H2 then required the shadow's **whole closure** to equal the intact closure
+exactly — which is unreachable for exactly those units, because the refused premise is, by design,
+absent from the shadow. The two preregistered criteria could not both hold.
+
+**The owner's decision.** The primary H2 denominator is restricted to **units whose withheld
+premises are all admissible under the frozen G1–G4 criteria**:
+
+1. eligibility is determined from the frozen admission criteria **independently of the recovery
+   results**;
+2. a unit is included only if **every** one of its withheld premises was admitted;
+3. **whole-closure equivalence** — the stronger test — is required for those eligible units;
+4. the **excluded units**, their **refusal reasons**, and the **closure difference over the
+   all-population set** are reported separately.
+
+Comparing only derived literals was considered and rejected: it could conceal missing premise
+recovery.
+
+**The first B2 execution's verdict remains `ADMISSION_UNSAFE` with its frozen evidence.** The
+revised criterion applies only to a new execution under a fresh authorization.
+
 ## 8. Hypotheses, metrics and preregistered thresholds
 
 | hypothesis | statement | preregistered criterion |
