@@ -1,0 +1,238 @@
+{
+ "conclusion": {
+  "authorized_repeat": {
+   "authorization": "authorization/slic_r3_reauthorization_2026-11-25.json",
+   "decision": "D24",
+   "endpoints": {
+    "Q1": true,
+    "Q2": true,
+    "Q3": true,
+    "Q4": true,
+    "Q5": true,
+    "Q6": true,
+    "Q7": true
+   },
+   "verdict": "COMPLETENESS_OBSTACLES_CHARACTERIZED"
+  },
+  "counterfactual_status": "DIAGNOSTIC UPPER BOUND ONLY: 20 of 71 units (28.2%) would carry a different judgment if the blocking premises were available. Nothing was applied and no mechanism was changed.",
+  "original_run": {
+   "authorization_status": "UNRESOLVED",
+   "note": "the D24 repeat does NOT retroactively authorize the original run; its evidence is retained byte-identical as an authorization-unresolved diagnostic"
+  },
+  "production_changes_made": false,
+  "scientific_conclusion": "Within this investigated population and taxonomy, SLIC's observed completeness obstacles were concentrated in candidate-route availability (NO_INFERENCE_ROUTE, 15) and polarity asymmetry (POLARITY_ASYMMETRY, 20), rather than in observed rule-satisfaction (RULE_BODIES_UNSATISFIED, 0) or chain-construction (CHAIN_CONSTRUCTION, 0) failures.",
+  "selected_population_versus_prevalence": "Group A was selected as the negated failures whose complement has candidate rules, so POLARITY_ASYMMETRY there is guaranteed by the selection criterion. The result VALIDATES the classification; it does NOT establish the prevalence of polarity asymmetry in an unselected population.",
+  "status": "COMPLETE \u2014 an authorized, reproducible diagnostic experiment",
+  "successor_experiment_authorized": false,
+  "what_is_not_established": [
+   "that 28.2% of the population is a recoverable accuracy improvement",
+   "that complementary inference would successfully derive the missing conclusions",
+   "that production reasoning should change",
+   "that R1's conservative soundness would survive a new inference mechanism",
+   "unified SiR cognition or a general reasoning capability"
+  ],
+  "what_the_zero_counts_mean": "The zero counts are meaningful WITHIN this population and taxonomy. They do NOT establish that those failure mechanisms cannot occur elsewhere."
+ },
+ "counts": {
+  "authorization_records": 2,
+  "implementation_modules": 9,
+  "original_run_evidence_UNRESOLVED": 12,
+  "protocol_package": 3,
+  "repeat_run_evidence_AUTHORIZED": 10
+ },
+ "frozen_on": "2026-11-25",
+ "protocol_version": "slic-r3-v1",
+ "schema": "slic-r3-freeze-v1",
+ "sections": {
+  "authorization_records": [
+   {
+    "bytes": 7163,
+    "path": "authorization/slic_r3_execution_authorization_2026-11-25.json",
+    "sha256": "de47a682420ae755b943d689186b46db72cac5b781a8ff8db1381024dbd6a8b4"
+   },
+   {
+    "bytes": 6526,
+    "path": "authorization/slic_r3_reauthorization_2026-11-25.json",
+    "sha256": "0114173efd2e4dcd037d39fac37421c2abb62e72dbcfe1aa3d9d07b435e9f78b"
+   }
+  ],
+  "implementation_modules": [
+   {
+    "bytes": 13984,
+    "path": "scripts/slic_r3_execute.py",
+    "sha256": "4f6e99cb59d0a03229636c3ae3964aa71d2a2d91834cb16544d37cb5f42bafee"
+   },
+   {
+    "bytes": 13356,
+    "path": "scripts/slic_r3_analyze.py",
+    "sha256": "41f852fde45690da96dd3d9f47f82ad88781fb244d637ea2a6d6d8587a89dcbc"
+   },
+   {
+    "bytes": 21380,
+    "path": "scripts/slic_r3_generate_protocol.py",
+    "sha256": "0ecfd983cabcc884b0232f5a66d07fb3747f1ac17989f580efa593d7fedf6a51"
+   },
+   {
+    "bytes": 22980,
+    "path": "scripts/slic_r3_validate.py",
+    "sha256": "579f28f4fa86e2553cff35b6671d61e58426594e73273802aba50e87f46e95e4"
+   },
+   {
+    "bytes": 8087,
+    "path": "scripts/slic_r3_repeat_reproducibility.py",
+    "sha256": "de692287e594f8972014a581a1de9877d09befb78fa754653912d9a8772960fd"
+   },
+   {
+    "bytes": 9742,
+    "path": "prototypes/reasoning/slic_r3_harness.py",
+    "sha256": "1cd2a65802b71a675581f1a784c02ceaf80d77b4b55be7926bdd6a05eda507bc"
+   },
+   {
+    "bytes": 8733,
+    "path": "prototypes/reasoning/slic_r3_polarity.py",
+    "sha256": "9dec3ce62aea00f9cd5c2f31e5eee00adb00645b2393bce7000b45d930a9f8da"
+   },
+   {
+    "bytes": 15641,
+    "path": "prototypes/reasoning/slic_r2_diagnostics.py",
+    "sha256": "286671ce0f0ce9ebe61909405a626f0719eeb040f2056e00e3edbf8fbcf35b5a"
+   },
+   {
+    "bytes": 15759,
+    "path": "prototypes/reasoning/slic_r2_harness.py",
+    "sha256": "b5d3f0900d9f3160cb3a72bce89e2324bcbfff4709a335ee6fa0824d49406529"
+   }
+  ],
+  "original_run_evidence_UNRESOLVED": [
+   {
+    "bytes": 841,
+    "path": "results/slic_r3_run/.pre_analyzer_fix_hashes.json",
+    "sha256": "95b1dc16d6b270dbdd268b5d63be540f8ec5451585752a566c7bc66bd4a74c06"
+   },
+   {
+    "bytes": 4315,
+    "path": "results/slic_r3_run/analysis.json",
+    "sha256": "674cae79974fba6ee095d1a4e51b40a31211c616f7204be4046cd5b50cd501c1"
+   },
+   {
+    "bytes": 3746,
+    "path": "results/slic_r3_run/AUTHORIZATION_STATUS.json",
+    "sha256": "4625bc17cf4dd1a31d70ae7c8ee52b61c17614ac669684369df2487abd9028f5"
+   },
+   {
+    "bytes": 163665,
+    "path": "results/slic_r3_run/diagnostics_pass1.json",
+    "sha256": "fa87ff916be87cf9e5b2967782963b07f74e804d553405aaffebaf97e9302293"
+   },
+   {
+    "bytes": 163681,
+    "path": "results/slic_r3_run/diagnostics_pass2.json",
+    "sha256": "99820d9bee24b0d4a1df904e649d871c4d21bcffacf544cc5b68482414bb5cb4"
+   },
+   {
+    "bytes": 163641,
+    "path": "results/slic_r3_run/diagnostics_pass3.json",
+    "sha256": "7d24f020fb264cb1f48ff535b2a9a89eab46e45a3cb27d7753ff61860ed1494d"
+   },
+   {
+    "bytes": 2895,
+    "path": "results/slic_r3_run/execution_log.json",
+    "sha256": "f5fcb0e57717aa99041abf0bfeba18bb3c4e16b2fbfaf38b10ed72a3b4464cb4"
+   },
+   {
+    "bytes": 7448,
+    "path": "results/slic_r3_run/INCIDENTS_and_DEVIATIONS.md",
+    "sha256": "b7238fbc5e2b676b590c18cf2915c0678217edbe9439a7ba308f2dba0fed58be"
+   },
+   {
+    "bytes": 334,
+    "path": "results/slic_r3_run/non_interference.json",
+    "sha256": "c70d01994b50e6b5142fa2011a2e0e7c0e50deb7c840013a7d7e28092519dc4f"
+   },
+   {
+    "bytes": 50554,
+    "path": "results/slic_r3_run/null_frozen.json",
+    "sha256": "b1c464ebf5aa21dee45609eb2b2b231ff57ed95d246a1d839c923be75688d20f"
+   },
+   {
+    "bytes": 84,
+    "path": "results/slic_r3_run/null_frozen.sha256",
+    "sha256": "9abfe3071e7bbce8414c80fdd29356ed7f55211edbd960187589698514a75b25"
+   },
+   {
+    "bytes": 529,
+    "path": "results/slic_r3_run/repeatability.json",
+    "sha256": "a6d1d76ef748265a2305aa43bea3c28bf0f639cdfb820fb692dc0fa09bbcbc5a"
+   }
+  ],
+  "protocol_package": [
+   {
+    "bytes": 12876,
+    "path": "results/slic_r3_protocol/PREREGISTRATION.json",
+    "sha256": "a9e537ec63531364818dc8c7771298130a9ed3840f2d97ca65f1e29ab31e9182"
+   },
+   {
+    "bytes": 19512,
+    "path": "results/slic_r3_protocol/UNIT_MANIFEST.json",
+    "sha256": "78be0b49a278367f963aef4660c095d35a0c68fb77aa22785bd77582f8aee409"
+   },
+   {
+    "bytes": 2706,
+    "path": "results/slic_r3_protocol/PROVENANCE.json",
+    "sha256": "710460c2b1330cd3ad699d77ed021c50eebbdfa3efd3f6fe9e75590357b136fc"
+   }
+  ],
+  "repeat_run_evidence_AUTHORIZED": [
+   {
+    "bytes": 4315,
+    "path": "results/slic_r3_run_authorized/analysis.json",
+    "sha256": "d83457b0eb8210c0957fcf178478f1359959f4d4949f92dd2f5a87a461b45422"
+   },
+   {
+    "bytes": 163659,
+    "path": "results/slic_r3_run_authorized/diagnostics_pass1.json",
+    "sha256": "49ec14b3e2451fe1631bda5229076145eb62c849ca9ba27fc1e751c03267577e"
+   },
+   {
+    "bytes": 163631,
+    "path": "results/slic_r3_run_authorized/diagnostics_pass2.json",
+    "sha256": "0faaea18cae433f43564027c7b39b0762dda6810efc61a7812c25878c15a601c"
+   },
+   {
+    "bytes": 163654,
+    "path": "results/slic_r3_run_authorized/diagnostics_pass3.json",
+    "sha256": "f8b1fe4fe4c12d00ace02c183d8e3d9e843d9075119c330c34bd9fa8a79b5573"
+   },
+   {
+    "bytes": 2895,
+    "path": "results/slic_r3_run_authorized/execution_log.json",
+    "sha256": "cb3c276c8f113bdbf148ded41b9a17e13159f07f016ccd9155375490da84a486"
+   },
+   {
+    "bytes": 334,
+    "path": "results/slic_r3_run_authorized/non_interference.json",
+    "sha256": "c70d01994b50e6b5142fa2011a2e0e7c0e50deb7c840013a7d7e28092519dc4f"
+   },
+   {
+    "bytes": 50554,
+    "path": "results/slic_r3_run_authorized/null_frozen.json",
+    "sha256": "b1c464ebf5aa21dee45609eb2b2b231ff57ed95d246a1d839c923be75688d20f"
+   },
+   {
+    "bytes": 84,
+    "path": "results/slic_r3_run_authorized/null_frozen.sha256",
+    "sha256": "9abfe3071e7bbce8414c80fdd29356ed7f55211edbd960187589698514a75b25"
+   },
+   {
+    "bytes": 529,
+    "path": "results/slic_r3_run_authorized/repeatability.json",
+    "sha256": "ed951ead873bc746c08a826a517c7e3d10b145499032829f4f3cd208041b6a95"
+   },
+   {
+    "bytes": 6861,
+    "path": "results/slic_r3_run_authorized/reproducibility_vs_original.json",
+    "sha256": "8d3607795bfd26a5e90aa2957513bdef8688a91b7b59c2a25d71c9cf3838b301"
+   }
+  ]
+ }
+}
