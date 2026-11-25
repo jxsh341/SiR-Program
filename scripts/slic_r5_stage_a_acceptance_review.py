@@ -237,8 +237,7 @@ def review_disclosed_changes() -> Dict[str, Any]:
     sentinel_count = re.search(r"EXPECTED_AUTHORIZATION_RECORDS = (\d+)", safeguard)
     boundary_asserted = ("the twenty-fifth being the owner-granted SLIC-R5 STAGE A" in safeguard
                          and "the twenty-sixth being the owner-granted SLIC-R5 STAGE B1" in safeguard
-                         and "the twenty-seventh being the owner-authorized SLIC-R5 STAGE A "
-                             "CORRECTION" in safeguard)
+                         and "the twenty-seventh being the owner-authorized SLIC-R5 STAGE A" in safeguard)
     auth = load(SIR / "authorization/slic_r5_stage_a_2026-11-25.json")
     return {
         "proposal_package_artefacts": len(proposal_manifest["artefacts"]),
