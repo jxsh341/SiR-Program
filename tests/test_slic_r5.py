@@ -161,19 +161,25 @@ def test_v14_fact_materialization_is_deferred_to_stage_a():
 def test_v15_no_admission_execution_pathway_or_evidence_exists():
     """An implementation may exist only under an authorized Stage A grant; an
     EXECUTION pathway or experimental evidence may never exist."""
-    for rel in ["prototypes/reasoning/slic_r5_executor.py", "prototypes/reasoning/slic_r5_analyser.py",
-                "scripts/slic_r5_execute.py", "scripts/slic_r5_analyse.py",
+    for rel in ["scripts/slic_r5_execute.py", "scripts/slic_r5_analyse.py",
                 "results/slic_r5_run", "results/slic_r5_run_2", "results/slic_r5_run_3",
                 "results/slic_r5_implementation"]:
         assert not (SIR / rel).exists(), f"{rel} must not exist"
+    # an implementation may exist under an authorized Stage A or B1 grant; an
+    # EXPERIMENTAL RUN may never exist without a Stage B2 execution authorization
+    for rel in ["prototypes/reasoning/slic_r5_executor.py",
+                "prototypes/reasoning/slic_r5_analyser.py"]:
+        if (SIR / rel).exists():
+            grants = [SIR / "authorization/slic_r5_stage_a_2026-11-25.json",
+                      SIR / "authorization/slic_r5_stage_b1_implementation_2026-11-25.json"]
+            assert any(path.exists() and json.loads(path.read_text(encoding="utf-8"))
+                       .get("implementation_authorized") is True for path in grants), \
+                f"{rel} may not exist under an unauthorized proposal"
     auth_path = SIR / "authorization/slic_r5_stage_a_2026-11-25.json"
     if auth_path.exists():
         record = json.loads(auth_path.read_text(encoding="utf-8"))
         assert record.get("implementation_authorized") is True
         assert record.get("execution_authorized") is False
-    else:
-        assert not (SIR / "prototypes/reasoning/slic_r5_admission.py").exists(), \
-            "an admission implementation may not exist under an unauthorized proposal"
 
 
 def test_v16_stage_a_template_is_not_an_authorization():

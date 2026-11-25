@@ -340,7 +340,16 @@ def main() -> int:
     # The record's boundary is now ASSERTED below, so the sentinel is stronger than the
     # count alone: a stage-A grant that quietly opened execution would fail here.
     # Any FURTHER record must fail here again until its own grant is recorded.
-    EXPECTED_AUTHORIZATION_RECORDS = 25
+    # 2026-11-25: 25 -> 26 for authorization/slic_r5_stage_b1_implementation_2026-11-25.json,
+    # the owner's explicit SLIC-R5 STAGE B1 IMPLEMENTATION grant. It authorizes implementation
+    # and the synthetic validation population only: implementation_authorized and
+    # validation_execution_authorized are true, while execution_authorized,
+    # experiment_execution_authorized, experimental_execution_authorized,
+    # label_access_authorized, production_change_authorized,
+    # inference_semantics_change_authorized and b2_execution_authorized are all false. The
+    # record's boundary is ASSERTED below, so the sentinel is stronger than the count alone.
+    # Any FURTHER record must fail here again until its own grant is recorded.
+    EXPECTED_AUTHORIZATION_RECORDS = 26
     auth_dir = ROOT / "authorization"
     n_auth = len(list(auth_dir.glob("*.json"))) if auth_dir.is_dir() else 0
     if n_auth != EXPECTED_AUTHORIZATION_RECORDS:
@@ -382,6 +391,41 @@ def main() -> int:
                 print("  PASS  the twenty-fifth being the owner-granted SLIC-R5 STAGE A "
                       "IMPLEMENTATION authorization: implementation only, with execution, "
                       "label access, production and semantics all closed")
+        # the twenty-sixth: the owner-granted SLIC-R5 STAGE B1 IMPLEMENTATION grant.
+        stage_b1 = auth_dir / "slic_r5_stage_b1_implementation_2026-11-25.json"
+        if not stage_b1.exists():
+            failures.append("the SLIC-R5 Stage B1 authorization record is missing")
+            print("  FAIL  authorization/slic_r5_stage_b1_implementation_2026-11-25.json is missing")
+        else:
+            try:
+                b1 = json.loads(stage_b1.read_text(encoding="utf-8"))
+            except Exception as exc:  # pragma: no cover
+                b1 = {}
+                failures.append(f"the SLIC-R5 Stage B1 authorization record is unreadable: {exc}")
+            if b1.get("implementation_authorized") is not True:
+                failures.append("the SLIC-R5 Stage B1 authorization no longer authorizes "
+                                "implementation")
+                print("  FAIL  SLIC-R5 Stage B1: implementation_authorized is not true")
+            if b1.get("validation_execution_authorized") is not True:
+                failures.append("the SLIC-R5 Stage B1 authorization no longer authorizes the "
+                                "synthetic validation population")
+                print("  FAIL  SLIC-R5 Stage B1: validation_execution_authorized is not true")
+            closed_flags = ("execution_authorized", "experiment_execution_authorized",
+                            "experimental_execution_authorized", "label_access_authorized",
+                            "production_change_authorized", "inference_semantics_change_authorized",
+                            "b2_execution_authorized")
+            for flag in closed_flags:
+                if b1.get(flag) is not False:
+                    failures.append(f"the SLIC-R5 Stage B1 authorization's {flag} is not false")
+                    print(f"  FAIL  SLIC-R5 Stage B1: {flag} is not false")
+            if b1.get("approved_by") != "owner":
+                failures.append("the SLIC-R5 Stage B1 authorization has no owner approver")
+                print("  FAIL  SLIC-R5 Stage B1: approved_by is not 'owner'")
+            if not any(f.startswith("the SLIC-R5 Stage B1 authorization") for f in failures):
+                print("  PASS  the twenty-sixth being the owner-granted SLIC-R5 STAGE B1 "
+                      "IMPLEMENTATION authorization: implementation and the synthetic validation "
+                      "population only, with execution, label access, production, semantics and "
+                      "B2 all closed")
 
     # ---- summary --------------------------------------------------------
     print()

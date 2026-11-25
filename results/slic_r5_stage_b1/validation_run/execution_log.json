@@ -1,0 +1,26 @@
+{
+ "authorization_sha256": "728a2536c882f71defa14fedf445693dfd6f473fc41d206a37f347f02d9850b7",
+ "bindings_verified": 29,
+ "construction_context_id_collisions": [
+  "ctx:V1-0001",
+  "ctx:V2-0001"
+ ],
+ "construction_digest": "ccb1eda7ccf01a2d335c5b367c2a49a0605de8bc28b3fb409a166391edde4f72",
+ "construction_provenance_affected_candidates": 24,
+ "construction_provenance_raw_context_mismatches": 6,
+ "construction_reproduced": true,
+ "executor_sha256": "209a1b91bdf7baf7f6c236956b9881bc6a61a9dd7f5927a529cf7ee542f8c7a3",
+ "labels_read": false,
+ "load_bearing_counts": {
+  "empirical_load_bearing": 2,
+  "empirical_not_load_bearing": 0
+ },
+ "n_admission_decisions": 24,
+ "n_units": 2,
+ "population": "validation",
+ "production_state_modified": false,
+ "promoted": false,
+ "resource_limit_events": [],
+ "schema": "slic-r5-execution-log-v1",
+ "shadow_only_recovery": true
+}

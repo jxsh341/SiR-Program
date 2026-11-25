@@ -1,0 +1,74 @@
+{
+ "analysis": {
+  "endpoints": {
+   "H1_SELECTIVE_ADMISSION": false,
+   "H2_SOUND_RECOVERY": true,
+   "H3_NON_INTERFERENCE": true,
+   "H4_GATE_NECESSITY": true
+  },
+  "evidence_integrity_failures": [
+   "the construction gives 2 context ids to more than one context, so the registry keeps one record over the other: a Stage A construction defect",
+   "the construction carries 24 candidates whose provenance evidence cannot match the context registry's convention as constructed: a Stage A construction defect, not a run failure"
+  ],
+  "load_bearing_counts": {
+   "empirical_load_bearing": 2,
+   "empirical_not_load_bearing": 0
+  },
+  "resource_limit_events": [],
+  "verdict": "EVIDENCE_INVALID"
+ },
+ "experimental_measurement_performed": false,
+ "labels_read": false,
+ "production_state_modified": false,
+ "refusal_tests": [
+  {
+   "expected": "REFUSED",
+   "observed": "REFUSED authorization_absent: no authorization record supplied",
+   "pass": true,
+   "test": "no_authorization_supplied"
+  },
+  {
+   "expected": "REFUSED",
+   "observed": "REFUSED experimental_population_not_authorized: the experimental population may only be executed under an explicit Stage B2 execution authorization; this record carries experiment_execution_authorized false",
+   "pass": true,
+   "test": "experimental_population_under_a_b1_grant"
+  },
+  {
+   "expected": "REFUSED",
+   "observed": "REFUSED binding_digest_mismatch: authorization/slic_r5_stage_a_2026-11-25.json: bound 0000000000000000 but live e980e1fc547afcbb",
+   "pass": true,
+   "test": "tampered_authorization_binding"
+  },
+  {
+   "expected": "REFUSED",
+   "observed": "REFUSED output_directory_exists: the run refuses to overwrite an existing evidence directory: C:\\Users\\user\\SIR program\\results\\slic_r5_stage_b1\\existing_dir",
+   "pass": true,
+   "test": "existing_evidence_directory"
+  },
+  {
+   "expected": "REFUSED",
+   "observed": "REFUSED implementation_binding_absent: the analyser refuses to run without the frozen implementation digest",
+   "pass": true,
+   "test": "analyser_without_implementation_binding"
+  },
+  {
+   "expected": "REFUSED",
+   "observed": "REFUSED implementation_digest_mismatch: the run was produced by executor 209a1b91bdf7baf7, not 0000000000000000",
+   "pass": true,
+   "test": "analyser_with_a_wrong_implementation_digest"
+  }
+ ],
+ "run": {
+  "construction_reproduced": true,
+  "returncode": 0
+ },
+ "schema": "slic-r5-b1-validation-report-v1",
+ "stage": "STAGE_B1_IMPLEMENTATION",
+ "status": "VALIDATION COMPLETE - no experimental measurement was performed",
+ "validation_population": {
+  "is_the_experimental_population": false,
+  "n_candidates": 24,
+  "n_units": 2,
+  "synthetic": true
+ }
+}

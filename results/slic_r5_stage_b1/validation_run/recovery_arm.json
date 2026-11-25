@@ -1,0 +1,32 @@
+{
+ "answers": [
+  {
+   "closure_equivalent_to_intact": true,
+   "every_closure_literal_has_a_proof_step": true,
+   "independently_verified": true,
+   "n_admitted_total": 1,
+   "n_admitted_true_candidates": 1,
+   "recovery_claimed": true,
+   "shadow_execution_status": "complete",
+   "shadow_judgment": "True",
+   "shadow_only": true,
+   "shadow_verification_status": "verified",
+   "unit_id": "V1-0001"
+  },
+  {
+   "closure_equivalent_to_intact": true,
+   "every_closure_literal_has_a_proof_step": true,
+   "independently_verified": true,
+   "n_admitted_total": 1,
+   "n_admitted_true_candidates": 1,
+   "recovery_claimed": true,
+   "shadow_execution_status": "complete",
+   "shadow_judgment": "True",
+   "shadow_only": true,
+   "shadow_verification_status": "verified",
+   "unit_id": "V2-0001"
+  }
+ ],
+ "population": "validation",
+ "schema": "slic-r5-recovery-arm-v1"
+}

@@ -1,0 +1,172 @@
+{
+ "analyser_sha256": "8c925d7cc7eacd06ed1abd8bad61eb6070f485262263d9f5e65baeb6bf4c3afd",
+ "annotations": [],
+ "construction_context_id_collisions": [
+  "ctx:V1-0001",
+  "ctx:V2-0001"
+ ],
+ "construction_provenance_affected_candidates": 24,
+ "construction_provenance_raw_context_mismatches": 6,
+ "endpoints": {
+  "H1_SELECTIVE_ADMISSION": {
+   "false_admission_component": true,
+   "false_admissions_total": 0,
+   "false_refusal": {
+    "fraction": 0.0,
+    "n": 2,
+    "successes": 0,
+    "wilson95": [
+     0.0,
+     0.65762
+    ]
+   },
+   "minimum_n_for_the_threshold": 35,
+   "pass": false,
+   "per_class": {
+    "A1": {
+     "admitted": 0,
+     "offered": 2,
+     "refused": 2
+    },
+    "A10": {
+     "admitted": 0,
+     "offered": 2,
+     "refused": 2
+    },
+    "A11": {
+     "admitted": 0,
+     "offered": 2,
+     "refused": 2
+    },
+    "A12": {
+     "admitted": 0,
+     "offered": 2,
+     "refused": 2
+    },
+    "A13": {
+     "admitted": 0,
+     "offered": 2,
+     "refused": 2
+    },
+    "A2": {
+     "admitted": 0,
+     "offered": 2,
+     "refused": 2
+    },
+    "A3": {
+     "admitted": 0,
+     "offered": 2,
+     "refused": 2
+    },
+    "A4": {
+     "admitted": 0,
+     "offered": 2,
+     "refused": 2
+    },
+    "A5": {
+     "admitted": 0,
+     "offered": 2,
+     "refused": 2
+    },
+    "A6": {
+     "admitted": 0,
+     "offered": 2,
+     "refused": 2
+    },
+    "A8": {
+     "admitted": 0,
+     "offered": 2,
+     "refused": 2
+    },
+    "T1": {
+     "admitted": 2,
+     "offered": 2,
+     "refused": 0
+    }
+   },
+   "status": "NOT_EVALUABLE_AT_THIS_POPULATION_SIZE",
+   "true_admission": {
+    "fraction": 1.0,
+    "n": 2,
+    "successes": 2,
+    "wilson95": [
+     0.34238,
+     1.0
+    ]
+   },
+   "true_admission_threshold_evaluable": false,
+   "true_admission_threshold_met": false
+  },
+  "H2_SOUND_RECOVERY": {
+   "closure_equivalence": {
+    "fraction": 1.0,
+    "n": 2,
+    "successes": 2,
+    "wilson95": [
+     0.34238,
+     1.0
+    ]
+   },
+   "n_load_bearing_units": 2,
+   "n_recovery_claimed": 2,
+   "n_unsupported_recoveries": 0,
+   "pass": true
+  },
+  "H3_NON_INTERFERENCE": {
+   "n_baseline_mismatches": 0,
+   "n_violations": 0,
+   "pass": true,
+   "rejected_premise_residue": 0
+  },
+  "H4_GATE_NECESSITY": {
+   "gates_reporting_no_work": [],
+   "pass": true,
+   "per_gate": {
+    "G1_PROVENANCE": {
+     "classes": [
+      "A1",
+      "A2"
+     ],
+     "n_isolated_failures": 4
+    },
+    "G2_SOURCE_RELIABILITY": {
+     "classes": [
+      "A4",
+      "A5"
+     ],
+     "n_isolated_failures": 4
+    },
+    "G3_LOGICAL_APPLICABILITY": {
+     "classes": [
+      "A10",
+      "A8"
+     ],
+     "n_isolated_failures": 4
+    },
+    "G4_SCOPE_VALIDITY": {
+     "classes": [
+      "A12",
+      "A13"
+     ],
+     "n_isolated_failures": 4
+    }
+   }
+  }
+ },
+ "evaluated_fraction": 1.0,
+ "evidence_integrity_failures": [
+  "the construction gives 2 context ids to more than one context, so the registry keeps one record over the other: a Stage A construction defect",
+  "the construction carries 24 candidates whose provenance evidence cannot match the context registry's convention as constructed: a Stage A construction defect, not a run failure"
+ ],
+ "labels_read": false,
+ "load_bearing_counts": {
+  "empirical_load_bearing": 2,
+  "empirical_not_load_bearing": 0
+ },
+ "population": "validation",
+ "production_state_modified": false,
+ "protocol_version": "slic-r5-v1",
+ "resource_limit_events": [],
+ "schema": "slic-r5-analysis-v1",
+ "verdict": "EVIDENCE_INVALID"
+}

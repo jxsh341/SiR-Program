@@ -1,0 +1,34 @@
+{
+ "answers": [
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 1,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "V1-0001"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 1,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "V2-0001"
+  }
+ ],
+ "population": "validation",
+ "schema": "slic-r5-non-interference-v1"
+}
