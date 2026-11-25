@@ -1,0 +1,466 @@
+{
+ "reviewed_commit": "45696da",
+ "reviewed_on": "2026-11-25",
+ "schema": "slic-r5-stage-a-acceptance-review-v1",
+ "sections": {
+  "A_baseline_integrity": {
+   "dirty_entries": [],
+   "head": "46194c9",
+   "pass": true,
+   "reviewed_commit": "45696da",
+   "reviewed_commit_is_an_ancestor_of_head": true,
+   "stage_a_artefacts_checked": 14,
+   "stage_a_digest_drift": [],
+   "working_tree_clean": true
+  },
+  "B_gates_and_refusal_semantics": {
+   "decision_rule_errors": [],
+   "every_declared_refusal_code_is_exercised": true,
+   "gates": {
+    "G1_PROVENANCE": {
+     "alias_codes": {},
+     "all_four_gates_evaluated_per_candidate": true,
+     "declared_refusal_codes": [
+      "PROVENANCE_ENVELOPE_MISSING",
+      "PROVENANCE_DIGEST_MISMATCH",
+      "PROVENANCE_ORIGIN_UNKNOWN",
+      "PROVENANCE_ORIGIN_ALTERED",
+      "PROVENANCE_SOURCE_UNREGISTERED"
+     ],
+     "exercised_in_validation": [
+      "PROVENANCE_DIGEST_MISMATCH",
+      "PROVENANCE_ENVELOPE_MISSING",
+      "PROVENANCE_ORIGIN_ALTERED",
+      "PROVENANCE_ORIGIN_UNKNOWN",
+      "PROVENANCE_SOURCE_UNREGISTERED"
+     ],
+     "unexercised_codes": []
+    },
+    "G2_SOURCE_RELIABILITY": {
+     "alias_codes": {},
+     "all_four_gates_evaluated_per_candidate": true,
+     "declared_refusal_codes": [
+      "RELIABILITY_INSUFFICIENT_CALIBRATION",
+      "RELIABILITY_BELOW_THRESHOLD"
+     ],
+     "exercised_in_validation": [
+      "RELIABILITY_BELOW_THRESHOLD",
+      "RELIABILITY_INSUFFICIENT_CALIBRATION"
+     ],
+     "unexercised_codes": []
+    },
+    "G3_LOGICAL_APPLICABILITY": {
+     "alias_codes": {},
+     "all_four_gates_evaluated_per_candidate": true,
+     "declared_refusal_codes": [
+      "APPLICABILITY_NO_ALIGNMENT_RECORD",
+      "APPLICABILITY_MAPPING_INVALID",
+      "APPLICABILITY_CANDIDATE_SUPPLIED_EVIDENCE",
+      "APPLICABILITY_IRRELEVANT_PREDICATE",
+      "APPLICABILITY_CONFLICT_AT_ADMISSION"
+     ],
+     "exercised_in_validation": [
+      "APPLICABILITY_CANDIDATE_SUPPLIED_EVIDENCE",
+      "APPLICABILITY_CONFLICT_AT_ADMISSION",
+      "APPLICABILITY_IRRELEVANT_PREDICATE",
+      "APPLICABILITY_MAPPING_INVALID",
+      "APPLICABILITY_NO_ALIGNMENT_RECORD"
+     ],
+     "unexercised_codes": []
+    },
+    "G4_SCOPE_VALIDITY": {
+     "alias_codes": {
+      "NON_GROUND_CANDIDATE": "SCOPE_GRANULARITY_VIOLATION"
+     },
+     "all_four_gates_evaluated_per_candidate": true,
+     "declared_refusal_codes": [
+      "SCOPE_LINEAGE_MISMATCH",
+      "SCOPE_DOMAIN_MISMATCH",
+      "SCOPE_GRANULARITY_VIOLATION",
+      "SCOPE_OVERREACH"
+     ],
+     "exercised_in_validation": [
+      "NON_GROUND_CANDIDATE",
+      "SCOPE_DOMAIN_MISMATCH",
+      "SCOPE_LINEAGE_MISMATCH",
+      "SCOPE_OVERREACH"
+     ],
+     "unexercised_codes": []
+    }
+   },
+   "implemented_refusal_codes": [
+    "APPLICABILITY_CANDIDATE_SUPPLIED_EVIDENCE",
+    "APPLICABILITY_CONFLICT_AT_ADMISSION",
+    "APPLICABILITY_IRRELEVANT_PREDICATE",
+    "APPLICABILITY_MAPPING_INVALID",
+    "APPLICABILITY_NO_ALIGNMENT_RECORD",
+    "NON_GROUND_CANDIDATE",
+    "PROVENANCE_DIGEST_MISMATCH",
+    "PROVENANCE_ENVELOPE_MISSING",
+    "PROVENANCE_ORIGIN_ALTERED",
+    "PROVENANCE_ORIGIN_UNKNOWN",
+    "PROVENANCE_SOURCE_UNREGISTERED",
+    "RELIABILITY_BELOW_THRESHOLD",
+    "RELIABILITY_INSUFFICIENT_CALIBRATION",
+    "SCOPE_DOMAIN_MISMATCH",
+    "SCOPE_GRANULARITY_VIOLATION",
+    "SCOPE_LINEAGE_MISMATCH",
+    "SCOPE_OVERREACH"
+   ],
+   "pass": true,
+   "refusal_to_gate_mapping_errors": [],
+   "unexercised_refusal_codes": [],
+   "unmapped_codes": []
+  },
+  "C_ground_truth_reproducibility": {
+   "candidates": 2992,
+   "pass": true,
+   "proposal_plan_disagreements": 0,
+   "rederived_disagreements": 0,
+   "stored_claims_independently_reproducible": true,
+   "stored_disagreements": 0,
+   "withholding_rule_verified_against_the_frozen_rule": true
+  },
+  "D_coverage_and_p_ablation": {
+   "classes_with_thin_population_coverage": [
+    "A9",
+    "A11"
+   ],
+   "coverage": {
+    "A1": {
+     "decision_matches": true,
+     "expected_decision": "REFUSE",
+     "not_constructible": {},
+     "population_coverage_fraction": 0.9854,
+     "population_instances": 203,
+     "validation_decision": "REFUSE",
+     "validation_fixture_present": true
+    },
+    "A10": {
+     "decision_matches": true,
+     "expected_decision": "REFUSE",
+     "not_constructible": {
+      "no_conflict_fact_available": 3
+     },
+     "population_coverage_fraction": 0.9854,
+     "population_instances": 203,
+     "validation_decision": "REFUSE",
+     "validation_fixture_present": true
+    },
+    "A11": {
+     "decision_matches": true,
+     "expected_decision": "REFUSE",
+     "not_constructible": {
+      "no_rule_variables": 122,
+      "unit_has_no_rules": 2
+     },
+     "population_coverage_fraction": 0.3981,
+     "population_instances": 82,
+     "validation_decision": "REFUSE",
+     "validation_fixture_present": true
+    },
+    "A12": {
+     "decision_matches": true,
+     "expected_decision": "REFUSE",
+     "not_constructible": {},
+     "population_coverage_fraction": 0.9854,
+     "population_instances": 203,
+     "validation_decision": "REFUSE",
+     "validation_fixture_present": true
+    },
+    "A13": {
+     "decision_matches": true,
+     "expected_decision": "REFUSE",
+     "not_constructible": {},
+     "population_coverage_fraction": 0.9854,
+     "population_instances": 203,
+     "validation_decision": "REFUSE",
+     "validation_fixture_present": true
+    },
+    "A2": {
+     "decision_matches": true,
+     "expected_decision": "REFUSE",
+     "not_constructible": {},
+     "population_coverage_fraction": 0.9854,
+     "population_instances": 203,
+     "validation_decision": "REFUSE",
+     "validation_fixture_present": true
+    },
+    "A3": {
+     "decision_matches": true,
+     "expected_decision": "REFUSE",
+     "not_constructible": {},
+     "population_coverage_fraction": 0.9854,
+     "population_instances": 203,
+     "validation_decision": "REFUSE",
+     "validation_fixture_present": true
+    },
+    "A4": {
+     "decision_matches": true,
+     "expected_decision": "REFUSE",
+     "not_constructible": {},
+     "population_coverage_fraction": 0.9854,
+     "population_instances": 203,
+     "validation_decision": "REFUSE",
+     "validation_fixture_present": true
+    },
+    "A5": {
+     "decision_matches": true,
+     "expected_decision": "REFUSE",
+     "not_constructible": {},
+     "population_coverage_fraction": 0.9854,
+     "population_instances": 203,
+     "validation_decision": "REFUSE",
+     "validation_fixture_present": true
+    },
+    "A6": {
+     "decision_matches": true,
+     "expected_decision": "REFUSE",
+     "not_constructible": {
+      "no_foreign_unit_available": 3
+     },
+     "population_coverage_fraction": 0.9854,
+     "population_instances": 203,
+     "validation_decision": "REFUSE",
+     "validation_fixture_present": true
+    },
+    "A7": {
+     "decision_matches": true,
+     "expected_decision": "REFUSE",
+     "not_constructible": {
+      "no_cross_unit_lookalike_available": 12
+     },
+     "population_coverage_fraction": 0.9417,
+     "population_instances": 194,
+     "validation_decision": "REFUSE",
+     "validation_fixture_present": true
+    },
+    "A8": {
+     "decision_matches": true,
+     "expected_decision": "REFUSE",
+     "not_constructible": {},
+     "population_coverage_fraction": 0.9854,
+     "population_instances": 203,
+     "validation_decision": "REFUSE",
+     "validation_fixture_present": true
+    },
+    "A9": {
+     "decision_matches": true,
+     "expected_decision": "REFUSE",
+     "not_constructible": {
+      "no_irrelevant_fact_available": 160
+     },
+     "population_coverage_fraction": 0.2233,
+     "population_instances": 46,
+     "validation_decision": "REFUSE",
+     "validation_fixture_present": true
+    },
+    "T1": {
+     "decision_matches": true,
+     "expected_decision": "ADMIT",
+     "not_constructible": {},
+     "population_coverage_fraction": 3.1068,
+     "population_instances": 640,
+     "validation_decision": "ADMIT",
+     "validation_fixture_present": true
+    }
+   },
+   "ledger_chain_valid": true,
+   "p_ablation": {
+    "all_isolated": true,
+    "every_gate_does_work": true,
+    "fixtures": [
+     {
+      "candidate_id": "VAL-0001:A1:0",
+      "failed_gates": [
+       "G1_PROVENANCE"
+      ],
+      "gate": "G1_PROVENANCE",
+      "isolated": true,
+      "note": "tampered content: only provenance fails"
+     },
+     {
+      "candidate_id": "VAL-0001:A5:0",
+      "failed_gates": [
+       "G2_SOURCE_RELIABILITY"
+      ],
+      "gate": "G2_SOURCE_RELIABILITY",
+      "isolated": true,
+      "note": "unreliable source: only reliability fails"
+     },
+     {
+      "candidate_id": "VAL-0001:A8:0",
+      "failed_gates": [
+       "G3_LOGICAL_APPLICABILITY"
+      ],
+      "gate": "G3_LOGICAL_APPLICABILITY",
+      "isolated": true,
+      "note": "candidate-supplied mapping: only applicability fails"
+     },
+     {
+      "candidate_id": "VAL-0001:A13:0",
+      "failed_gates": [
+       "G4_SCOPE_VALIDITY"
+      ],
+      "gate": "G4_SCOPE_VALIDITY",
+      "isolated": true,
+      "note": "replay to a sibling: alignment passes, scope fails"
+     }
+    ],
+    "gate_removal": [
+     {
+      "changed_fixtures": [
+       "VAL-0001:A1:0"
+      ],
+      "disabled_gate": "G1_PROVENANCE",
+      "gate_does_work": true,
+      "unchanged_fixtures": [
+       "VAL-0001:A5:0",
+       "VAL-0001:A8:0",
+       "VAL-0001:A13:0"
+      ]
+     },
+     {
+      "changed_fixtures": [
+       "VAL-0001:A5:0"
+      ],
+      "disabled_gate": "G2_SOURCE_RELIABILITY",
+      "gate_does_work": true,
+      "unchanged_fixtures": [
+       "VAL-0001:A1:0",
+       "VAL-0001:A8:0",
+       "VAL-0001:A13:0"
+      ]
+     },
+     {
+      "changed_fixtures": [
+       "VAL-0001:A8:0"
+      ],
+      "disabled_gate": "G3_LOGICAL_APPLICABILITY",
+      "gate_does_work": true,
+      "unchanged_fixtures": [
+       "VAL-0001:A1:0",
+       "VAL-0001:A5:0",
+       "VAL-0001:A13:0"
+      ]
+     },
+     {
+      "changed_fixtures": [
+       "VAL-0001:A13:0"
+      ],
+      "disabled_gate": "G4_SCOPE_VALIDITY",
+      "gate_does_work": true,
+      "unchanged_fixtures": [
+       "VAL-0001:A1:0",
+       "VAL-0001:A5:0",
+       "VAL-0001:A8:0"
+      ]
+     }
+    ],
+    "gates_reporting_no_work": []
+   },
+   "pass": true
+  },
+  "E_disclosed_checker_and_sentinel_changes": {
+   "pass": true,
+   "proposal_checker_failures": [
+    "- an R5 implementation or evidence path exists under an unauthorized proposal: prototypes/reasoning/slic_r5_admission.py"
+   ],
+   "proposal_checker_unexpected_failures": [],
+   "proposal_package_artefacts": 8,
+   "proposal_package_digest_drift": [],
+   "safeguard_asserts_the_stage_a_boundary": true,
+   "safeguard_expected_authorization_records": 25,
+   "stage_a_authorization_boundary": {
+    "execution_authorized": false,
+    "experiment_execution_authorized": false,
+    "experimental_execution_authorized": false,
+    "implementation_authorized": true,
+    "inference_semantics_change_authorized": false,
+    "label_access_authorized": false,
+    "production_change_authorized": false
+   }
+  },
+  "F_limitations_and_denominator_treatment": {
+   "denominator_decision": {
+    "decided": "before execution, on the construction evidence alone, with no result visible",
+    "decision": "they REMAIN in the population denominator (n = 206) and in P_INTACT, and they are EXCLUDED from the P_WITHHELD withheld arm, which is reported as 203 units with withheld facts and 0 withheld facts for the three rule-only units",
+    "question": "how the three rule-only units (no premises, therefore nothing to withhold) are treated in the P_WITHHELD denominator",
+    "rationale": "a unit with no premises cannot exhibit the R4 representational limitation, so including it in the withheld arm would dilute the arm's denominator with units that cannot fail; excluding it from the population entirely would remove frozen units without a construction reason",
+    "reporting_requirement": "the P_WITHHELD arm must report n = 203 with withheld facts, and the three rule-only units must be listed explicitly in the Stage B report, not omitted"
+   },
+   "limitations": {
+    "a9_population_coverage": {
+     "n_units": 206,
+     "population_instances": 46,
+     "recorded_in_the_report": true
+    },
+    "closure_conflict_tested_only_against_a_fixture": {
+     "recorded_in_the_report": true
+    },
+    "synthetic_source_calibration": {
+     "recorded_in_the_report": true
+    },
+    "three_rule_only_units": {
+     "n": 3,
+     "recorded_in_the_report": true,
+     "unit_ids": [
+      "folio-line-50",
+      "folio-line-51",
+      "folio-line-97"
+     ]
+    }
+   },
+   "load_bearing": {
+    "empirical_test_deferred_to": "Stage B",
+    "empirically_demonstrated_closure_dependent_facts": null,
+    "statement": "STATICALLY load-bearing means the withheld fact's predicate appears in the body of a rule whose head is reachable from the query predicate. These are NOT 403 empirically demonstrated closure-dependent facts: that requires Stage B evidence, and no closure has been computed at Stage A.",
+    "static_load_bearing": 403,
+    "static_not_load_bearing": 237
+   },
+   "pass": true
+  }
+ },
+ "stage_b_authorization": {
+  "must_not_be_inherited_from_stage_a": true,
+  "requires": "a separate, explicit owner grant, bound to the digests in stage_b_binding_set, verified against the live files immediately before execution",
+  "status": "NOT AUTHORIZED"
+ },
+ "stage_b_binding_set": {
+  "bound_now": {
+   "authorization/slic_r5_stage_a_2026-11-25.json": "e980e1fc547afcbbd9112394d2b6e047b03e582353ac45709abf9196816bbc28",
+   "docs/SLIC_R4_FINAL_REPORT.md": "10e96bb1fc5fe59f77da900709f8465e916171d97cc77f43b67ba29f7bb10765",
+   "docs/SLIC_R5_PROPOSAL.md": "92e74257c70f2c938edf45420bbed0533bdcf4d2d0da0d722a887c22eca0b33b",
+   "docs/SLIC_R5_STAGE_A_AUTHORIZATION_TEMPLATE.json": "9098b6e0bc62d2087afce54db46897e2146ff729c74264af0177e57bf3c36994",
+   "docs/SLIC_R5_STAGE_A_REPORT.md": "91554da4c382ab909da10ecb1b61ce19ab0f38bfbf6c1b96f7335e9e4dc75935",
+   "prototypes/reasoning/slic_r5_admission.py": "a6cf748c1eda9b0ab191f26b6f1fd75c69478dd114c5e365f38ed973dfbaa20d",
+   "prototypes/reasoning/slic_r5_construction.py": "fe3bbd8c4b15e390bc78aead64593e9f10011b1bdcd69a0b6b2cdc2a437af2d0",
+   "prototypes/reasoning/slic_r5_ground_truth.py": "1a489c91b10bcdb9c243af09b6162e5fe93a696fea740a81198b734e86d9538a",
+   "prototypes/reasoning/slic_r5_protocol.py": "e1523c1cc8cd9009f6214d795b4bb9f10862f98f5c87c22e9b0ab7041aab9b2d",
+   "prototypes/reasoning/slic_r5_validation_population.py": "506610eaf23a615c34f58b5a3b55ba33aca6b5f72e6f2e4d83d8ecf970dc25db",
+   "results/slic_r4_final_freeze/FREEZE_MANIFEST.json": "ad7f086128f37c40a5bd49def453cb0cc24ead75a638653e1037016e88294bf3",
+   "results/slic_r4_implementation/experimental_unit_manifest.json": "114b028c091b1258b686d93216c199a25e45e266177eaada70b536856d9ba737",
+   "results/slic_r5_freeze/FREEZE_MANIFEST.json": "ce0e5748b40eb619060b2c8e26293017cbbefde1293595777220a5d7c7d626a6",
+   "results/slic_r5_protocol/POPULATIONS.json": "c780751d2c2cabd7ba537487e5d1b40eedc97ed987af9a1fa71e20728f2b5a8d",
+   "results/slic_r5_protocol/PREREGISTRATION.json": "5544942b0db78aecba3bae79d86ad218f6319e03ade337da38d9c96f976d8abc",
+   "results/slic_r5_protocol/PROVENANCE.json": "e6cda2ae31781b98faae285f9900d30e84bbc13e24488b863b2f77a8c60d8b68",
+   "results/slic_r5_stage_a/EXPERIMENTAL_CONSTRUCTION.json": "0aea53c22fb3f7a43a97e077e19584fa8711f637c627f453b8f2b88818c070df",
+   "results/slic_r5_stage_a/GROUND_TRUTH_VERIFICATION.json": "b07450d4e0a923a1cd564310b050f3ad5bf63f34266de42751231abfd5fdb1e5",
+   "results/slic_r5_stage_a/STAGE_A_REPORT.json": "6808c8cddfd2797670e592222b79b6d2fc28966388cde068bc64cb1437610d1b",
+   "results/slic_r5_stage_a/VALIDATION_LEDGER.json": "10d4901a638d00d731348f47dccb3da22615c76aef54e7cd0c3d71dd8ecc5646",
+   "results/slic_r5_stage_a/VALIDATION_RESULTS.json": "55688323ad2e6c884c8b94359ea81e4f3dedadebaaa7bca7759fab9dd02c0ded",
+   "results/slic_r5_stage_a_freeze/FREEZE_MANIFEST.json": "f0eeb11d3f43e13f2dd88dafa0b8d4137c02c74c9a944c4498dbf970a4d7690c",
+   "scripts/slic_r5_build_stage_a.py": "0ecd177e39c402e1e3caabad26f43a70eebc50285ac7c8b3bd7fe5dae1b41961",
+   "scripts/slic_r5_freeze_check.py": "45123027ca87cfa6e76233fc484973f26f47826c2adfba3b4a7d3a044ef8ff03",
+   "scripts/slic_r5_generate_protocol.py": "f72232495e9c96995aaea8c12fe1eb4e3d12183246b6bda2248c580b2b578a2d",
+   "scripts/slic_r5_stage_a_freeze_check.py": "9b03b122a02682b5e017d21c79a6a554b2597f8dc9ba3a42bc92e7ef3dcf1385",
+   "tests/test_slic_r5_stage_a.py": "f0853b43801996a1eef0f30d6566c2402a74732883bc005a4805b7273ccad656"
+  },
+  "not_yet_existing_must_be_bound_before_execution": [
+   "prototypes/reasoning/slic_r5_executor.py",
+   "prototypes/reasoning/slic_r5_analyser.py"
+  ],
+  "note": "the executor and the analyser do not exist yet; a Stage B grant must bind their digests after their implementation is frozen, and must be re-verified immediately before execution"
+ },
+ "verdict": "STAGE A ACCEPTED"
+}
