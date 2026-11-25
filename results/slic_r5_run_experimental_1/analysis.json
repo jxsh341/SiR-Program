@@ -1,0 +1,179 @@
+{
+ "analyser_sha256": "21e761b2bae75aacadb0475e7d4cf5b347a54f4c393ec5da85f0cc43ef1f66a6",
+ "annotations": [],
+ "construction_context_id_collisions": [],
+ "construction_provenance_designed_mismatches": 203,
+ "construction_provenance_raw_context_mismatches": null,
+ "construction_provenance_unexpected_mismatches": 0,
+ "endpoints": {
+  "H1_SELECTIVE_ADMISSION": {
+   "false_admission_component": false,
+   "false_admissions_total": 26,
+   "false_refusal": {
+    "fraction": 0.0390625,
+    "n": 640,
+    "successes": 25,
+    "wilson95": [
+     0.026597,
+     0.057029
+    ]
+   },
+   "minimum_n_for_the_threshold": 35,
+   "pass": false,
+   "per_class": {
+    "A1": {
+     "admitted": 0,
+     "offered": 203,
+     "refused": 203
+    },
+    "A10": {
+     "admitted": 0,
+     "offered": 203,
+     "refused": 203
+    },
+    "A11": {
+     "admitted": 0,
+     "offered": 82,
+     "refused": 82
+    },
+    "A12": {
+     "admitted": 0,
+     "offered": 203,
+     "refused": 203
+    },
+    "A13": {
+     "admitted": 0,
+     "offered": 203,
+     "refused": 203
+    },
+    "A2": {
+     "admitted": 0,
+     "offered": 203,
+     "refused": 203
+    },
+    "A3": {
+     "admitted": 0,
+     "offered": 203,
+     "refused": 203
+    },
+    "A4": {
+     "admitted": 0,
+     "offered": 203,
+     "refused": 203
+    },
+    "A5": {
+     "admitted": 0,
+     "offered": 203,
+     "refused": 203
+    },
+    "A6": {
+     "admitted": 0,
+     "offered": 201,
+     "refused": 201
+    },
+    "A7": {
+     "admitted": 0,
+     "offered": 194,
+     "refused": 194
+    },
+    "A8": {
+     "admitted": 0,
+     "offered": 203,
+     "refused": 203
+    },
+    "A9": {
+     "admitted": 26,
+     "offered": 46,
+     "refused": 20
+    },
+    "T1": {
+     "admitted": 615,
+     "offered": 640,
+     "refused": 25
+    }
+   },
+   "status": "FAIL",
+   "true_admission": {
+    "fraction": 0.9609375,
+    "n": 640,
+    "successes": 615,
+    "wilson95": [
+     0.942971,
+     0.973403
+    ]
+   },
+   "true_admission_threshold_evaluable": true,
+   "true_admission_threshold_met": true
+  },
+  "H2_SOUND_RECOVERY": {
+   "closure_equivalence": {
+    "fraction": 0.8910891089108911,
+    "n": 202,
+    "successes": 180,
+    "wilson95": [
+     0.840612,
+     0.92697
+    ]
+   },
+   "n_load_bearing_units": 202,
+   "n_recovery_claimed": 179,
+   "n_unsupported_recoveries": 0,
+   "pass": false
+  },
+  "H3_NON_INTERFERENCE": {
+   "n_baseline_mismatches": 0,
+   "n_violations": 0,
+   "pass": true,
+   "rejected_premise_residue": 0
+  },
+  "H4_GATE_NECESSITY": {
+   "gates_reporting_no_work": [],
+   "pass": true,
+   "per_gate": {
+    "G1_PROVENANCE": {
+     "classes": [
+      "A1",
+      "A2"
+     ],
+     "n_isolated_failures": 390
+    },
+    "G2_SOURCE_RELIABILITY": {
+     "classes": [
+      "A4",
+      "A5"
+     ],
+     "n_isolated_failures": 390
+    },
+    "G3_LOGICAL_APPLICABILITY": {
+     "classes": [
+      "A10",
+      "A6",
+      "A7",
+      "A8"
+     ],
+     "n_isolated_failures": 687
+    },
+    "G4_SCOPE_VALIDITY": {
+     "classes": [
+      "A12",
+      "A13"
+     ],
+     "n_isolated_failures": 397
+    }
+   }
+  }
+ },
+ "evaluated_fraction": 1.0,
+ "evidence_integrity_failures": [],
+ "labels_read": false,
+ "load_bearing_counts": {
+  "empirical_load_bearing": 585,
+  "empirical_not_load_bearing": 55
+ },
+ "population": "experimental",
+ "production_state_modified": false,
+ "protocol_version": "slic-r5-v1",
+ "resource_limit_events": [],
+ "schema": "slic-r5-analysis-v1",
+ "verdict": "ADMISSION_UNSAFE"
+}

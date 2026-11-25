@@ -1,7 +1,7 @@
 {
- "approved_at": null,
- "approved_by": null,
- "b2_execution_authorized": false,
+ "approved_at": "2026-11-25",
+ "approved_by": "owner",
+ "b2_execution_authorized": true,
  "bindings": {
   "docs/SLIC_R5_STAGE_A_CORRECTION_1.md": "cd2ade6fdabe75cefc415cfc401c9da3f78c096c2638782d81f716da79f353a8",
   "docs/SLIC_R5_STAGE_B2_EXECUTION_AUTHORIZATION_REQUEST.json": "e0ca552824552c131d73c684a1f3c82762dd49e7bf5e8f5dcd2d4fbd6ffe813d",
@@ -55,10 +55,33 @@
   "what_happened": "the FIRST attempt at the authorized execution REFUSED before touching the population: the executor's authorization loader demanded implementation_authorized, which is correct under a Stage A or Stage B1 implementation grant but WRONG for a Stage B2 EXECUTION grant, whose record authorizes execution and deliberately carries implementation_authorized false"
  },
  "created": "2026-11-25",
- "decision_id": null,
- "execution_authorized": false,
- "experiment_execution_authorized": false,
- "experimental_execution_authorized": false,
+ "decision_id": "D50",
+ "execution_authorized": true,
+ "experiment_execution_authorized": true,
+ "experimental_execution_authorized": true,
+ "fresh_authorization_after_the_correction": {
+  "basis": "the first attempt refused before touching the population because the executor's authorization loader demanded implementation_authorized, which is wrong for a B2 execution grant. The loader was corrected, the B1 validation re-run, B1 freeze #3 issued, and the owner's fresh grant is bound to the CORRECTED digests with NO placeholder inherited",
+  "confirmed_by": "owner",
+  "confirmed_on": "2026-11-25",
+  "digests_bound": {
+   "docs/SLIC_R5_STAGE_A_CORRECTION_1.md": "cd2ade6fdabe75cefc415cfc401c9da3f78c096c2638782d81f716da79f353a8",
+   "docs/SLIC_R5_STAGE_B2_EXECUTION_AUTHORIZATION_REQUEST.json": "e0ca552824552c131d73c684a1f3c82762dd49e7bf5e8f5dcd2d4fbd6ffe813d",
+   "prototypes/reasoning/slic_r5_admission.py": "a6cf748c1eda9b0ab191f26b6f1fd75c69478dd114c5e365f38ed973dfbaa20d",
+   "prototypes/reasoning/slic_r5_analyser.py": "21e761b2bae75aacadb0475e7d4cf5b347a54f4c393ec5da85f0cc43ef1f66a6",
+   "prototypes/reasoning/slic_r5_construction.py": "7a742aa2fcf248b4ac14fb6de541f50c512bdfe18e92e6173812b69a5a0f7f28",
+   "prototypes/reasoning/slic_r5_executor.py": "25fcb53dc76fbbe65f5f8b7d2d967fa98211afc2aea62315eb3c9efc20f40123",
+   "prototypes/reasoning/slic_r5_protocol.py": "e1523c1cc8cd9009f6214d795b4bb9f10862f98f5c87c22e9b0ab7041aab9b2d",
+   "results/slic_r4_final_freeze/FREEZE_MANIFEST.json": "ad7f086128f37c40a5bd49def453cb0cc24ead75a638653e1037016e88294bf3",
+   "results/slic_r4_implementation/experimental_unit_manifest.json": "114b028c091b1258b686d93216c199a25e45e266177eaada70b536856d9ba737",
+   "results/slic_r4_run_experimental/production_arm.json": "e8ada48b32db94909cabf37dae774c4e6f8d1338fd8425bbfec85da375cc2bf5",
+   "results/slic_r5_protocol/POPULATIONS.json": "c780751d2c2cabd7ba537487e5d1b40eedc97ed987af9a1fa71e20728f2b5a8d",
+   "results/slic_r5_protocol/PREREGISTRATION.json": "5544942b0db78aecba3bae79d86ad218f6319e03ade337da38d9c96f976d8abc",
+   "results/slic_r5_stage_a/EXPERIMENTAL_CONSTRUCTION.json": "ef3c760e65c00397edaad7e1e6bda214301da4290e5706c6561d494dcc27c772",
+   "results/slic_r5_stage_a_freeze/FREEZE_MANIFEST.json": "10c1b27ddfb59025f1644469ffe1a05d59dd1e0d1e978599d8c4e76566538b17",
+   "results/slic_r5_stage_b1_freeze/FREEZE_MANIFEST.json": "d04b4e2bdf193d18962cacaf3f0d9fbc23e10391ce97b558f7b63a3665de72d8"
+  },
+  "owner_confirmation": "Confirm the fresh Stage B2 authorization against the corrected digests, and execute the three runs now"
+ },
  "frozen_design": {
   "P_INTACT": {
    "comparison": "semantic certificate digest against R4's frozen certificates",
@@ -113,7 +136,7 @@
  "schema": "slic-r5-stage-b2-execution-authorization-v1",
  "stage": "STAGE_B2_EXECUTION",
  "statement": "The owner explicitly authorizes SLIC-R5 Stage B2 execution: three independent runs of the frozen instrument on the frozen 206-unit population, each analysed independently with the frozen analyser. This grant authorizes B2 execution only. It does not authorize production changes, any inference-semantics change, premise promotion, label access, accuracy claims or any successor experiment.",
- "status": "PREPARED_AWAITING_OWNER_CONFIRMATION_OF_THE_CORRECTED_DIGESTS",
+ "status": "AUTHORIZED - Stage B2 execution only, bound to the CORRECTED digests",
  "stop_conditions": [
   "any bound digest differs from the live files",
   "a construction reproduction failure",

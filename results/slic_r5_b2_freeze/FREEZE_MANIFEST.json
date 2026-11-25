@@ -1,0 +1,256 @@
+{
+ "counts": {
+  "instrument_and_authorization": 13,
+  "run_1": 7,
+  "run_2": 7,
+  "run_3": 7
+ },
+ "diagnosis": {
+  "cause": "the construction's expected-decision labels for T1 and A9 ignore the frozen relevance criterion (predicate in the target's rule or fact vocabulary AFTER withholding), so 51 candidates are labelled against the class rather than against the criterion",
+  "deeper_finding": "two preregistered criteria are mutually inconsistent for premises that are true but cannot participate in any rule: G3 refuses them as inapplicable, and H2 then demands a closure equality that is unreachable because the refused premise is absent from the shadow. Reconciling H2 is an OWNER DECISION because it changes a preregistered endpoint",
+  "mechanism_agreement_with_the_criteria_derived_truth": "2990/2990 (100.00%)",
+  "mismatch_breakdown": {
+   "A9": 26,
+   "T1": 25
+  },
+  "mismatches_against_the_construction_labels": 51,
+  "own_defect": "one unit was not claimed as recovered because the criterion required a proof step and a closure of pure facts has none",
+  "required_next": [
+   "a Stage A correction of the expected-decision labelling, a new Stage A freeze, a fresh authorization, and a RE-RUN of the three runs",
+   "an owner decision on H2's criterion",
+   "a correction of the proof-step criterion and a new B1 freeze"
+  ],
+  "status": "POST-HOC DIAGNOSIS - it does not replace the recorded verdict"
+ },
+ "frozen_on": "2026-11-25",
+ "protocol_version": "slic-r5-v1",
+ "recorded_verdict": {
+  "closure_equivalence": {
+   "fraction": 0.8910891089108911,
+   "n": 202,
+   "successes": 180,
+   "wilson95": [
+    0.840612,
+    0.92697
+   ]
+  },
+  "endpoint_status": {
+   "H1_SELECTIVE_ADMISSION": "FAIL",
+   "H2_SOUND_RECOVERY": "FAIL",
+   "H3_NON_INTERFERENCE": "PASS",
+   "H4_GATE_NECESSITY": "PASS"
+  },
+  "evidence_integrity_failures": [],
+  "false_admissions_total": 26,
+  "false_refusal": {
+   "fraction": 0.0390625,
+   "n": 640,
+   "successes": 25,
+   "wilson95": [
+    0.026597,
+    0.057029
+   ]
+  },
+  "gates_reporting_no_work": [],
+  "identical_in_all_three_runs": true,
+  "labels_read": false,
+  "n_baseline_mismatches": 0,
+  "n_non_interference_violations": 0,
+  "n_unsupported_recoveries": 0,
+  "production_state_modified": false,
+  "rejected_premise_residue": 0,
+  "resource_limit_events": 0,
+  "true_admission": {
+   "fraction": 0.9609375,
+   "n": 640,
+   "successes": 615,
+   "wilson95": [
+    0.942971,
+    0.973403
+   ]
+  },
+  "verdict": "ADMISSION_UNSAFE"
+ },
+ "schema": "slic-r5-b2-freeze-v1",
+ "sections": {
+  "instrument_and_authorization": [
+   {
+    "bytes": 12453,
+    "path": "authorization/slic_r5_stage_b2_execution_2026-11-25.json",
+    "sha256": "1dbbe19b964845f905fe311454beda81611dab98e6b63e264f2cb336cb247b46"
+   },
+   {
+    "bytes": 14580,
+    "path": "authorization/slic_r5_stage_b1_implementation_2026-11-25.json",
+    "sha256": "125eca74b5644607249527e2e85d0eec498ed1a12454e826dd7657c5cd67e9ca"
+   },
+   {
+    "bytes": 8664,
+    "path": "authorization/slic_r5_stage_a_correction_2026-11-25.json",
+    "sha256": "4990dd486bbb768f7c379da421d4053d4deaa0c2179f3d7e30342c05b5ee494c"
+   },
+   {
+    "bytes": 5505733,
+    "path": "results/slic_r5_stage_a/EXPERIMENTAL_CONSTRUCTION.json",
+    "sha256": "ef3c760e65c00397edaad7e1e6bda214301da4290e5706c6561d494dcc27c772"
+   },
+   {
+    "bytes": 4333,
+    "path": "results/slic_r5_stage_a_freeze/FREEZE_MANIFEST.json",
+    "sha256": "10c1b27ddfb59025f1644469ffe1a05d59dd1e0d1e978599d8c4e76566538b17"
+   },
+   {
+    "bytes": 5523,
+    "path": "results/slic_r5_stage_b1_freeze/FREEZE_MANIFEST.json",
+    "sha256": "d04b4e2bdf193d18962cacaf3f0d9fbc23e10391ce97b558f7b63a3665de72d8"
+   },
+   {
+    "bytes": 37152,
+    "path": "prototypes/reasoning/slic_r5_executor.py",
+    "sha256": "25fcb53dc76fbbe65f5f8b7d2d967fa98211afc2aea62315eb3c9efc20f40123"
+   },
+   {
+    "bytes": 14474,
+    "path": "prototypes/reasoning/slic_r5_analyser.py",
+    "sha256": "21e761b2bae75aacadb0475e7d4cf5b347a54f4c393ec5da85f0cc43ef1f66a6"
+   },
+   {
+    "bytes": 17611,
+    "path": "prototypes/reasoning/slic_r5_admission.py",
+    "sha256": "a6cf748c1eda9b0ab191f26b6f1fd75c69478dd114c5e365f38ed973dfbaa20d"
+   },
+   {
+    "bytes": 24163,
+    "path": "prototypes/reasoning/slic_r5_construction.py",
+    "sha256": "7a742aa2fcf248b4ac14fb6de541f50c512bdfe18e92e6173812b69a5a0f7f28"
+   },
+   {
+    "bytes": 33756,
+    "path": "prototypes/reasoning/slic_r5_protocol.py",
+    "sha256": "e1523c1cc8cd9009f6214d795b4bb9f10862f98f5c87c22e9b0ab7041aab9b2d"
+   },
+   {
+    "bytes": 24478,
+    "path": "results/slic_r5_protocol/PREREGISTRATION.json",
+    "sha256": "5544942b0db78aecba3bae79d86ad218f6319e03ade337da38d9c96f976d8abc"
+   },
+   {
+    "bytes": 9975,
+    "path": "docs/SLIC_R5_STAGE_B2_EXECUTION_REPORT.md",
+    "sha256": "3cfeae8a9d140b525d102c532ada0ce392d38fd33e1ab6d4c5bc5f850680ea78"
+   }
+  ],
+  "run_1": [
+   {
+    "bytes": 334314,
+    "path": "results/slic_r5_run_experimental_1/production_arm.json",
+    "sha256": "8037e21c986ae83c6f3e9cd0e2fede65294e259e60e1a27e1d2d668930854e0f"
+   },
+   {
+    "bytes": 3216911,
+    "path": "results/slic_r5_run_experimental_1/admission_arm.json",
+    "sha256": "1373a6da859d1535df11bdf999473744a865b21cf0d35401e6c7eca9ba2fa7d1"
+   },
+   {
+    "bytes": 84944,
+    "path": "results/slic_r5_run_experimental_1/recovery_arm.json",
+    "sha256": "b6eaa88546edb1b7aecf1b8719f0f6f087aa92d0643d7f82bab6056bb52b472f"
+   },
+   {
+    "bytes": 100445,
+    "path": "results/slic_r5_run_experimental_1/non_interference.json",
+    "sha256": "0fbfded8ace08e04f9c7d601eb063019b6ccec6478cf154821a962471ca1142d"
+   },
+   {
+    "bytes": 4231457,
+    "path": "results/slic_r5_run_experimental_1/ledger.json",
+    "sha256": "078566eda300dbf8f1792e8be4de5fb64941229d8a162b79db03ebaf7ad844a2"
+   },
+   {
+    "bytes": 865,
+    "path": "results/slic_r5_run_experimental_1/execution_log.json",
+    "sha256": "7a8cb7aab5290b77794d5c35beaaabe8c5e1ce913ca6f47a6da954588a15626b"
+   },
+   {
+    "bytes": 3635,
+    "path": "results/slic_r5_run_experimental_1/analysis.json",
+    "sha256": "5c83d53a8269ff278a84e3fecf5be18357262e5818de98a0eca6fd8ba52a37a0"
+   }
+  ],
+  "run_2": [
+   {
+    "bytes": 334329,
+    "path": "results/slic_r5_run_experimental_2/production_arm.json",
+    "sha256": "ead18292e92bdce579ece234c59ebe1da18a35f441d31725f5a734ab15a1ab41"
+   },
+   {
+    "bytes": 3216911,
+    "path": "results/slic_r5_run_experimental_2/admission_arm.json",
+    "sha256": "1373a6da859d1535df11bdf999473744a865b21cf0d35401e6c7eca9ba2fa7d1"
+   },
+   {
+    "bytes": 84944,
+    "path": "results/slic_r5_run_experimental_2/recovery_arm.json",
+    "sha256": "b6eaa88546edb1b7aecf1b8719f0f6f087aa92d0643d7f82bab6056bb52b472f"
+   },
+   {
+    "bytes": 100693,
+    "path": "results/slic_r5_run_experimental_2/non_interference.json",
+    "sha256": "2e11b5cedce857400fb819040cb4d4a9ad570c29face9bdd84051074fced0659"
+   },
+   {
+    "bytes": 4231457,
+    "path": "results/slic_r5_run_experimental_2/ledger.json",
+    "sha256": "078566eda300dbf8f1792e8be4de5fb64941229d8a162b79db03ebaf7ad844a2"
+   },
+   {
+    "bytes": 865,
+    "path": "results/slic_r5_run_experimental_2/execution_log.json",
+    "sha256": "7a8cb7aab5290b77794d5c35beaaabe8c5e1ce913ca6f47a6da954588a15626b"
+   },
+   {
+    "bytes": 3635,
+    "path": "results/slic_r5_run_experimental_2/analysis.json",
+    "sha256": "5c83d53a8269ff278a84e3fecf5be18357262e5818de98a0eca6fd8ba52a37a0"
+   }
+  ],
+  "run_3": [
+   {
+    "bytes": 334292,
+    "path": "results/slic_r5_run_experimental_3/production_arm.json",
+    "sha256": "e3e814875398d0e060d1c19746d37f4a3d82fbbc65d262d6c09f45b94080efba"
+   },
+   {
+    "bytes": 3216911,
+    "path": "results/slic_r5_run_experimental_3/admission_arm.json",
+    "sha256": "1373a6da859d1535df11bdf999473744a865b21cf0d35401e6c7eca9ba2fa7d1"
+   },
+   {
+    "bytes": 84944,
+    "path": "results/slic_r5_run_experimental_3/recovery_arm.json",
+    "sha256": "b6eaa88546edb1b7aecf1b8719f0f6f087aa92d0643d7f82bab6056bb52b472f"
+   },
+   {
+    "bytes": 101226,
+    "path": "results/slic_r5_run_experimental_3/non_interference.json",
+    "sha256": "1d82068dde023806c4acdccbbf510a07c1a1c4db9d9548ef844cef54c63a4021"
+   },
+   {
+    "bytes": 4231457,
+    "path": "results/slic_r5_run_experimental_3/ledger.json",
+    "sha256": "078566eda300dbf8f1792e8be4de5fb64941229d8a162b79db03ebaf7ad844a2"
+   },
+   {
+    "bytes": 865,
+    "path": "results/slic_r5_run_experimental_3/execution_log.json",
+    "sha256": "7a8cb7aab5290b77794d5c35beaaabe8c5e1ce913ca6f47a6da954588a15626b"
+   },
+   {
+    "bytes": 3635,
+    "path": "results/slic_r5_run_experimental_3/analysis.json",
+    "sha256": "5c83d53a8269ff278a84e3fecf5be18357262e5818de98a0eca6fd8ba52a37a0"
+   }
+  ]
+ },
+ "status": "STAGE B2 EXECUTION EVIDENCE FROZEN - the recorded verdict stands"
+}

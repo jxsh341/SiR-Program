@@ -1,0 +1,23 @@
+{
+ "authorization_sha256": "1dbbe19b964845f905fe311454beda81611dab98e6b63e264f2cb336cb247b46",
+ "bindings_verified": 15,
+ "construction_context_id_collisions": 0,
+ "construction_digest": "74d3f16ba03b296cc0a7e27c28ccb53769efc9949ec795a1401a42b0c09824ea",
+ "construction_provenance_designed_mismatches": 203,
+ "construction_provenance_unexpected_mismatches": 0,
+ "construction_reproduced": true,
+ "executor_sha256": "25fcb53dc76fbbe65f5f8b7d2d967fa98211afc2aea62315eb3c9efc20f40123",
+ "labels_read": false,
+ "load_bearing_counts": {
+  "empirical_load_bearing": 585,
+  "empirical_not_load_bearing": 55
+ },
+ "n_admission_decisions": 2990,
+ "n_units": 206,
+ "population": "experimental",
+ "production_state_modified": false,
+ "promoted": false,
+ "resource_limit_events": [],
+ "schema": "slic-r5-execution-log-v1",
+ "shadow_only_recovery": true
+}
