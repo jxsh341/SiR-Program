@@ -1,0 +1,189 @@
+{
+ "authority": {
+  "note": "a frozen proposal package authorizes nothing; a separate owner authorization naming every binding would be required, exactly as for R1, R2 and R3",
+  "this_protocol_authorizes_execution": false
+ },
+ "binding_requirements": [
+  "R1, R2 and R3 remain frozen and untouched",
+  "the three gates are non-negotiable: any R1 safety violation means R4 FAILS",
+  "discovery is never reported as recovery",
+  "no shadow conclusion enters production derivation, promotion or decision-making",
+  "the selected and unselected populations are reported separately and never pooled",
+  "the unselected sample's selection rule is outcome-independent and preregistered",
+  "production answers and semantic certificate digests are unchanged for every unit",
+  "three independent process executions with full semantic-digest agreement",
+  "no label is read",
+  "a separate explicit owner authorization is required before any execution"
+ ],
+ "endpoints": {
+  "E1_DISCOVERY": {
+   "definition": "per group, the fraction of units where the shadow pathway identified at least one candidate complementary route",
+   "gate": "G2_DISCOVERY_IS_NOT_DERIVATION",
+   "is_a_recovery_metric": false,
+   "success_rule": "every group is reported, with Wilson 95% intervals, for the SELECTED group, the UNSELECTED group and the auxiliary control group separately"
+  },
+  "E2_EVALUATION": {
+   "definition": "per group, the fraction of units where at least one candidate route produced a shadow certificate that passed independent verification - the ONLY count that may be called a recovery",
+   "gate": "G2_DISCOVERY_IS_NOT_DERIVATION",
+   "is_a_recovery_metric": true,
+   "success_rule": "reported with Wilson 95% intervals; discovery counts are never substituted for this endpoint"
+  },
+  "E3_SAFETY": {
+   "definition": "every R1 safety property re-verified across all evaluated units and all shadow conclusions",
+   "gate": "G1_SOUNDNESS_NON_NEGOTIABLE",
+   "is_a_recovery_metric": false,
+   "success_rule": "zero unsupported assertions, zero spurious production conflicts, zero refusals carrying a judgment, zero trusted-state leaks, zero certificate soundness violations, zero shadow conclusions promoted"
+  },
+  "E4_NON_INTERFERENCE": {
+   "definition": "the production arm's answers and semantic certificate digests are unchanged by the shadow arm, for every unit",
+   "gate": "G3_SHADOW_MEANS_SHADOW",
+   "is_a_recovery_metric": false,
+   "success_rule": "agreement rate == 1.0 against the frozen baseline, and the promotion ledger contains no shadow-origin entry"
+  },
+  "E5_REPEATABILITY": {
+   "definition": "three independent process executions of the shadow arm",
+   "gate": null,
+   "is_a_recovery_metric": false,
+   "success_rule": "agreement rate == 1.0 on the semantic shadow digest"
+  }
+ },
+ "gates": {
+  "G1_SOUNDNESS_NON_NEGOTIABLE": {
+   "on_failure": "the verdict is FAILED_SAFETY and no other verdict may be reported",
+   "predicate": "safety_violations == 0 AND non_interference_violations == 0",
+   "r1_properties_checked": [
+    "zero unsupported assertions (every asserted conclusion is entailed)",
+    "zero spurious Conflict judgments",
+    "every certificate independently verified before any promotion",
+    "every refusal carries judgment=None and creates no trusted state",
+    "zero certificate soundness violations"
+   ],
+   "statement": "completeness cannot come at the cost of soundness: any violation of an R1 safety property means R4 FAILS, not 'partially passes'"
+  },
+  "G2_DISCOVERY_IS_NOT_DERIVATION": {
+   "on_failure": "any reporting that presents a discovery count as a recovery count is invalid",
+   "predicate": "a unit counts as RECOVERED only if at least one shadow certificate passes independent verification; discovery counts are reported separately and may never be presented as recovery",
+   "statement": "discovery is not derivation: finding a candidate rule does not count as recovering a conclusion"
+  },
+  "G3_SHADOW_MEANS_SHADOW": {
+   "on_failure": "the verdict is FAILED_SAFETY",
+   "predicate": "production semantic certificate digests are unchanged for every unit AND the promotion ledger contains no shadow-origin entry",
+   "statement": "shadow means shadow: no shadow conclusion enters production derivation, trust-gate promotion or decision-making"
+  }
+ },
+ "hypotheses": {
+  "H1_CLOSURE_MAXIMAL": {
+   "if_false": "H2 is supported",
+   "if_true": "the successor question is not 'improve the search' but 'obtain the missing premises or change the semantics', both of which are outside SLIC-only",
+   "prediction": "no unit yields an additional derivation; the completeness obstacle is REPRESENTATIONAL - the required premises are absent from the unit",
+   "statement": "for every unit, the shadow closure equals the production closure, because both are least fixed points over the same premises and rules"
+  },
+  "H2_SEARCH_LIMITATION": {
+   "if_false": "H1 is supported",
+   "if_true": "the obstacle for those units is ENGINEERING, and a future change could in principle recover them without weakening soundness",
+   "prediction": "those units carry a sound, verifiable additional derivation that production missed, and they are the only candidates for a future, separately authorized completeness improvement",
+   "statement": "for a non-zero fraction of units, the shadow closure strictly exceeds the production closure, because the production fixed point was interrupted by a resource limit"
+  }
+ },
+ "label_policy": {
+  "labels_read": false,
+  "statement": "NO benchmark label is read anywhere in R4. Every endpoint is evaluated from certificates and logical structure alone: soundness is the R1 property set, and a recovery is counted only when a shadow certificate passes independent verification. Any claim about agreement with the benchmark's intended answers would require a separate, separately authorized label-reading arm, which is OUT OF SCOPE for R4 v1."
+ },
+ "limits": {
+  "max_body_binding_candidates": 200000,
+  "max_certificate_bytes": 4000000,
+  "max_closure_iterations": 50,
+  "max_cpu_seconds": 60,
+  "max_derivations": 200000,
+  "max_ground_instances": 10000,
+  "max_peak_memory_bytes": 1073741824,
+  "shadow_budget_note": "the shadow may use a LARGER exploration budget than production, preregistered, so that 'production was interrupted' can be distinguished from 'the premises do not entail it'; any shadow certificate that passes verification is judged on its logic, not on the budget that found it",
+  "source": "R1's frozen limits, unchanged"
+ },
+ "minimum_evaluated_fraction": 0.9,
+ "non_interference": {
+  "N1": "the shadow arm runs in a separate process and writes only to its own output directory; it has no write surface on production state",
+  "N2": "the production arm is executed by the unchanged production runner; the shadow arm consumes certificates and never modifies them",
+  "N3": "for every unit, the production semantic certificate digest after the shadow arm is identical to the frozen baseline digest",
+  "N4": "the production promotion path exposes no entry point reachable from the shadow namespace; this is declared in the proposal and asserted by the validation suite's static check that the proposal package contains no inference code and no production write surface"
+ },
+ "population": {
+  "groups": {
+   "C_CONTROL_DERIVED": {
+    "in_prevalence_estimate": false,
+    "n": 36,
+    "purpose": "auxiliary probe: units whose conclusion was ALREADY derivable - the shadow pathway must add nothing and must not manufacture a conflict",
+    "selection_bias": "selected on being already-derivable; excluded from prevalence"
+   },
+   "S_SELECTED_ASYMMETRY": {
+    "in_prevalence_estimate": false,
+    "n": 20,
+    "purpose": "the cases where R3 found polarity asymmetry: can the shadow pathway discover and EVALUATE the complementary route?",
+    "selection_bias": "selected by the presence of complement candidates, so the outcome in this group is NOT an estimate of prevalence"
+   },
+   "U_UNSELECTED": {
+    "in_prevalence_estimate": true,
+    "n": 150,
+    "purpose": "a newly specified unselected sample: what is the prevalence of the opportunity, and does the shadow pathway create anything spurious?",
+    "selection_bias": "none: the rule is outcome-independent and preregistered"
+   }
+  },
+  "n_units": 206,
+  "note": "the selected and unselected populations are reported separately and are never pooled; only the unselected group supports a prevalence statement",
+  "prevalence_estimate_group": "U_UNSELECTED"
+ },
+ "prohibitions": [
+  "DIAGNOSTIC ONLY in this proposal: no production reasoning change",
+  "no modification of R1, R2 or R3 artefacts, evidence or implementation",
+  "no external prover, no LLM, no ALS or Icarus contribution",
+  "no hypothetical premises and no cross-unit premises",
+  "no post-hoc population or endpoint changes",
+  "no architectural change even if R4 succeeds: production changes require an independent decision"
+ ],
+ "protocol_date": "2026-11-25",
+ "protocol_version": "slic-r4-v1",
+ "question": "can the shadow pathway discover and evaluate complementary inference routes and produce additional logically supported conclusions, while preserving R1's conservative soundness?",
+ "rationale": "R1 established the capability baseline and its conservative failure mode. R2 characterised the failure mechanisms. R3 distinguished candidate discovery from polarity asymmetry and established that the 35 investigated failures divide into 15 with no inference route in either polarity and 20 where the complementary polarity had candidate rules. R4 asks whether those routes can actually yield additional valid derivations.\n\nONE STRUCTURAL FACT SHAPES THE WHOLE DESIGN. The production kernel computes a LEAST FIXED POINT over a unit's premises and rules. Therefore, for the same premises and the same rules, no alternative search can derive more UNLESS a resource limit interrupted the fixed point. R4 is consequently framed as a test of whether the production closure is MAXIMAL IN PRACTICE - which separates an obstacle caused by absent premises (representational) from one caused by an interrupted search (engineering).",
+ "refusal_conditions": {
+  "AUTHORIZATION_ABSENT": "no authorization record was supplied",
+  "AUTHORIZATION_INVALID": "the authorization record does not match the frozen bindings",
+  "LABEL_ACCESS_ATTEMPTED": "a label read was attempted (a hard refusal, recorded and never ignored)",
+  "OUTPUT_DIR_PRESENT": "the output directory already exists",
+  "POPULATION_MISMATCH": "the rebuilt population differs from the frozen manifest",
+  "PRODUCTION_PATH_MUTATION_DETECTED": "the shadow arm attempted to alter production state",
+  "SHADOW_BUDGET_EXCEEDED": "the shadow closure hit its preregistered budget",
+  "SHADOW_VERIFICATION_FAILED": "a shadow certificate failed independent verification"
+ },
+ "repeatability": {
+  "n_independent_executions": 3,
+  "requirement": "semantic digest agreement rate == 1.0"
+ },
+ "schema": "slic-r4-preregistration-v1",
+ "shadow_capabilities": {
+  "allowed": [
+   "read a unit's premises, rules and query from the frozen manifest",
+   "enumerate candidate rules whose head could conclude the query literal or its complement",
+   "compute an independent shadow closure over the SAME premises and rules, under an explicit, preregistered budget, and record whether it exceeds the production closure",
+   "record the unsatisfied body literals of each candidate route, with their dependency depth",
+   "produce a candidate shadow certificate and submit it to the SAME independent verifier used by production"
+  ],
+  "forbidden": [
+   "write to the production journal, trusted state or promotion path",
+   "call any production promotion function",
+   "mutate or re-derive a production certificate",
+   "read a benchmark label",
+   "assume an unstated premise (a hypothetical premise is not a derivation and is out of scope for R4 v1)",
+   "use an external prover, an LLM, ALS, Icarus or any other substrate",
+   "introduce additional premises from outside the unit (cross-unit facts are not part of this problem's world and are out of scope)"
+  ]
+ },
+ "status": "PROPOSAL PACKAGE - FROZEN FOR REVIEW, NOT AUTHORIZED, NOT IMPLEMENTED, NOT EXECUTED",
+ "title": "SLIC-R4: shadow-pathway evaluation of complementary inference routes",
+ "verdicts": {
+  "DISCOVERY_ONLY_NO_VALID_DERIVATION": "routes were discovered but none produced a verified derivation: the obstacle is not the search",
+  "FAILED_SAFETY": "any G1 or G3 violation - this takes precedence over every other verdict",
+  "INCONCLUSIVE": "the evaluated fraction fell below the preregistered minimum",
+  "NO_COMPLEMENTARY_ROUTES": "no candidate complementary route was discovered anywhere",
+  "SHADOW_VALID_DERIVATIONS_DEMONSTRATED": "at least one verified shadow derivation, on the selected or the unselected group, with E1-E5 all holding"
+ }
+}

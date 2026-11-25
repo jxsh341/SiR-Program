@@ -1,0 +1,20 @@
+{
+ "approver": "",
+ "created": "",
+ "experiment_execution_authorized": false,
+ "gate_module_sha256": "bc92f2c93e4ccf925ae84b61219510ac1b012f9cc584c690b5dd64771f656a7d",
+ "generator_sha256": "ccf725aaa702a4a064948ca7808ba1b87cd85db4c0f917508e3c0458fa90e975",
+ "group_id_set_sha256": "692dab6a230311f686fa2a0b82cd3c83ec446ed1bc9049df53df987683eddea7",
+ "n_units": 206,
+ "note": "Generated from slic_r4_gate.expected_bindings() against the frozen proposal package; every digest matches. The gate is a reference implementation: the future executor must use it.",
+ "population_sha256": "4956cd1ab13c5338f3a71f98f00cb2e44a7a1f532dee0f0df3341ec8e856cae3",
+ "populations_sha256": "4e4331d9910a610af27b029742eceaca901e41503c53a541855e3ced56829cfa",
+ "prereg_sha256": "15396a1b938f075b2cec8cd87dbe2f34e6b73da0a4e6040fd85d75479a774553",
+ "protocol_module_sha256": "b2f59b272398ff4e84c30123be6a0cdba7c464cd9f9e5233207e89300c05177d",
+ "protocol_version": "slic-r4-v1",
+ "provenance_sha256": "5481ce6684010f87cfd7d569e0e2c4c799599a8031b2b30cb3a30f9df391927a",
+ "schema": "slic-r4-execution-authorization-v1",
+ "scope": "slic-r4-shadow-pathway-evaluation",
+ "statement": "TEMPLATE - NOT AN AUTHORIZATION. The owner must set experiment_execution_authorized to true, fill approver and created, and bind this record to the digests below. Until then every gate refuses. This template authorizes nothing: the R4 proposal package is frozen for REVIEW, and no shadow pathway is implemented.",
+ "unit_id_set_sha256": "36023dd79529fb475dadee6367f124558c6a390c5bd2384496adf0a8a7865bb5"
+}

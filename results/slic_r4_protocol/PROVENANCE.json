@@ -1,0 +1,68 @@
+{
+ "label_use": "no benchmark label is read by R4 at any point: the proposal package, the populations and every endpoint are label-free",
+ "modules": {
+  "gate": {
+   "path": "C:\\Users\\user\\SIR program\\prototypes\\reasoning\\slic_r4_gate.py",
+   "sha256": "bc92f2c93e4ccf925ae84b61219510ac1b012f9cc584c690b5dd64771f656a7d"
+  },
+  "generator": {
+   "path": "C:\\Users\\user\\SIR program\\scripts\\slic_r4_generate_protocol.py",
+   "sha256": "ccf725aaa702a4a064948ca7808ba1b87cd85db4c0f917508e3c0458fa90e975"
+  },
+  "protocol": {
+   "path": "C:\\Users\\user\\SIR program\\prototypes\\reasoning\\slic_r4_protocol.py",
+   "sha256": "b2f59b272398ff4e84c30123be6a0cdba7c464cd9f9e5233207e89300c05177d"
+  }
+ },
+ "population_selection": {
+  "allocation": {
+   "FOLIO": "census (the entire stratum)",
+   "PW-D0..D5": "proportional by largest remainder over the remaining budget"
+  },
+  "exclusion": "R3's 71 diagnostic units, so the populations are disjoint",
+  "folio_census_size": 10,
+  "n_total": 150,
+  "ordering": "sha256(seed|unit_id) ascending, within each stratum",
+  "outcome_independence": "the rule never inspects a unit's answer, failure status, complement candidates or R3 cause; it is fixed before any R4 run",
+  "seed": "slic-r4-unselected-v1|20261125",
+  "selected": 150,
+  "stratum_allocation": {
+   "PW-D0": 28,
+   "PW-D1": 25,
+   "PW-D2": 23,
+   "PW-D3": 21,
+   "PW-D4": 20,
+   "PW-D5": 23
+  },
+  "stratum_pool_sizes": {
+   "PW-D0": 58,
+   "PW-D1": 52,
+   "PW-D2": 48,
+   "PW-D3": 45,
+   "PW-D4": 41,
+   "PW-D5": 48
+  }
+ },
+ "protocol_version": "slic-r4-v1",
+ "r1_r3_untouched": "this package is additive: it creates new files under prototypes/reasoning/, scripts/, tests/, docs/ and results/slic_r4_*; no frozen R1-R3 artefact is read for anything but its manifest and its digests, and none is modified",
+ "schema": "slic-r4-provenance-v1",
+ "upstream_frozen_artefacts": {
+  "r1_unit_manifest": {
+   "path": "C:\\Users\\user\\SIR program\\results\\slic_r1_protocol\\UNIT_MANIFEST.json",
+   "sha256": "dc1a67c2982a4662fc756f69bad4870449fdb585b282aa66d355940dd056df41"
+  },
+  "r3_freeze_manifest": {
+   "path": "C:\\Users\\user\\SIR program\\results\\slic_r3_freeze\\FREEZE_MANIFEST.json",
+   "sha256": "b46cc251fa83d9710a2b03afdef394d29f017d1a60708429f79e5d090dcf3444"
+  },
+  "r3_repeat_diagnostics": {
+   "note": "the authorised R3 repeat is the scientific baseline R4 is designed against; the original R3 run's authorization remains UNRESOLVED and is not relied upon for any R4 selection",
+   "path": "C:\\Users\\user\\SIR program\\results\\slic_r3_run_authorized\\diagnostics_pass1.json",
+   "sha256": "49ec14b3e2451fe1631bda5229076145eb62c849ca9ba27fc1e751c03267577e"
+  },
+  "r3_unit_manifest": {
+   "path": "C:\\Users\\user\\SIR program\\results\\slic_r3_protocol\\UNIT_MANIFEST.json",
+   "sha256": "78be0b49a278367f963aef4660c095d35a0c68fb77aa22785bd77582f8aee409"
+  }
+ }
+}

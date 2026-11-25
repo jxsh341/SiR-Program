@@ -1,0 +1,142 @@
+{
+ "counts": {
+  "governance": 2,
+  "proposal_modules": 6,
+  "proposal_package": 3,
+  "proposal_validation": 1,
+  "upstream_frozen_artefacts": 5
+ },
+ "frozen_on": "2026-11-25",
+ "governance_invariants": {
+  "frozen_r1_r3_touched": false,
+  "labels_read": false,
+  "production_changes_made": false,
+  "proposal_authorizes_execution": false,
+  "shadow_pathway_implemented": false
+ },
+ "populations": {
+  "groups": {
+   "C_CONTROL_DERIVED": 36,
+   "S_SELECTED_ASYMMETRY": 20,
+   "U_UNSELECTED": 150
+  },
+  "n_units": 206
+ },
+ "protocol_version": "slic-r4-v1",
+ "schema": "slic-r4-proposal-freeze-v1",
+ "sections": {
+  "governance": [
+   {
+    "bytes": 12476,
+    "path": "docs/SLIC_R4_PROTOCOL.md",
+    "sha256": "ec734aabeadf43486d33e0efe4df810c2ff168dae0ee9f5e770737388240a60c"
+   },
+   {
+    "bytes": 1583,
+    "path": "docs/SLIC_R4_EXECUTION_AUTHORIZATION_TEMPLATE.json",
+    "sha256": "f898e2eaa6ec61289788b936ed677a9830fb3f67c1ff6197cde4895f1bbd58e3"
+   }
+  ],
+  "proposal_modules": [
+   {
+    "bytes": 15844,
+    "path": "prototypes/reasoning/slic_r4_protocol.py",
+    "sha256": "b2f59b272398ff4e84c30123be6a0cdba7c464cd9f9e5233207e89300c05177d"
+   },
+   {
+    "bytes": 4182,
+    "path": "prototypes/reasoning/slic_r4_gate.py",
+    "sha256": "bc92f2c93e4ccf925ae84b61219510ac1b012f9cc584c690b5dd64771f656a7d"
+   },
+   {
+    "bytes": 15266,
+    "path": "scripts/slic_r4_generate_protocol.py",
+    "sha256": "ccf725aaa702a4a064948ca7808ba1b87cd85db4c0f917508e3c0458fa90e975"
+   },
+   {
+    "bytes": 22094,
+    "path": "scripts/slic_r4_validate.py",
+    "sha256": "aff580661e2672bacc4b1f76d9335c1909389f9d4728318b49a549b7047bde9d"
+   },
+   {
+    "bytes": 9095,
+    "path": "scripts/slic_r4_freeze_check.py",
+    "sha256": "685bdb0ae5b5caec7551f47b7aba22a9d06d106588c747ca3a533a70b2996cbc"
+   },
+   {
+    "bytes": 10513,
+    "path": "tests/test_slic_r4.py",
+    "sha256": "ea9b297ec5105c5d6d102e124785c65df8ff0e572d2570c679283fa1eaa4ba92"
+   }
+  ],
+  "proposal_package": [
+   {
+    "bytes": 13084,
+    "path": "results/slic_r4_protocol/PREREGISTRATION.json",
+    "sha256": "15396a1b938f075b2cec8cd87dbe2f34e6b73da0a4e6040fd85d75479a774553"
+   },
+   {
+    "bytes": 61480,
+    "path": "results/slic_r4_protocol/POPULATIONS.json",
+    "sha256": "4e4331d9910a610af27b029742eceaca901e41503c53a541855e3ced56829cfa"
+   },
+   {
+    "bytes": 2961,
+    "path": "results/slic_r4_protocol/PROVENANCE.json",
+    "sha256": "5481ce6684010f87cfd7d569e0e2c4c799599a8031b2b30cb3a30f9df391927a"
+   }
+  ],
+  "proposal_validation": [
+   {
+    "bytes": 4698,
+    "path": "results/slic_r4_proposal_validation/validation.json",
+    "sha256": "de2dda43ae1c8e8eefe4a0800986e33b0fb68f4a5f6e4994ba3a921abf995e85"
+   }
+  ],
+  "upstream_frozen_artefacts": [
+   {
+    "bytes": 52952,
+    "path": "results/slic_r1_protocol/PREREGISTRATION.json",
+    "sha256": "190c76e6a8e3e4971652e98a98a49aa5cc3693a221cca2550d25e658be399ace"
+   },
+   {
+    "bytes": 12876,
+    "path": "results/slic_r3_protocol/PREREGISTRATION.json",
+    "sha256": "a9e537ec63531364818dc8c7771298130a9ed3840f2d97ca65f1e29ab31e9182"
+   },
+   {
+    "bytes": 19512,
+    "path": "results/slic_r3_protocol/UNIT_MANIFEST.json",
+    "sha256": "78be0b49a278367f963aef4660c095d35a0c68fb77aa22785bd77582f8aee409"
+   },
+   {
+    "bytes": 163659,
+    "path": "results/slic_r3_run_authorized/diagnostics_pass1.json",
+    "sha256": "49ec14b3e2451fe1631bda5229076145eb62c849ca9ba27fc1e751c03267577e"
+   },
+   {
+    "bytes": 9053,
+    "path": "results/slic_r3_freeze/FREEZE_MANIFEST.json",
+    "sha256": "b46cc251fa83d9710a2b03afdef394d29f017d1a60708429f79e5d090dcf3444"
+   }
+  ]
+ },
+ "status": "PROPOSAL PACKAGE FROZEN FOR REVIEW - NOT AUTHORIZED, NOT IMPLEMENTED, NOT EXECUTED",
+ "what_is_NOT_frozen_because_it_does_not_exist": [
+  "any shadow-pathway implementation",
+  "any executor",
+  "any R4 execution evidence",
+  "any authorization record for R4",
+  "any production change"
+ ],
+ "what_is_frozen": [
+  "the protocol and preregistration",
+  "the population definitions and selection rule",
+  "the three non-negotiable gates and their verdict precedence",
+  "the shadow pathway's allowed and forbidden operations",
+  "the non-interference declarations",
+  "the endpoints and the hypotheses",
+  "the reference authorization gate and its refusal semantics",
+  "the validation suite and its results"
+ ]
+}
