@@ -48,7 +48,7 @@
   },
   {
    "baseline_semantic_certificate_digest": "2464dd81a1392ff56a5eb9cf9e7b5400d57816c480785366b6ce24cd5b0d283c",
-   "certificate_digest": "263e99f02d60b3123def881bd91fbe0de8ba2aa8c1c6e2fa2e03b952f2e4ab9a",
+   "certificate_digest": "930dd8ebfb230bc475279c625c846234fd2eac7bb9b130dcf24e0ace705b2144",
    "closure_digest": "eda1e9df9a51752ee3875c0fc16a5eebdf435e3a7ee47fa9f2141dbcaf17146e",
    "closure_size": 3,
    "execution_status": "complete",
@@ -63,14 +63,14 @@
    "metrics": {
     "body_binding_candidates": 2,
     "body_matches": 1,
-    "certificate_bytes": 2706,
+    "certificate_bytes": 2711,
     "checker_ground_rules_examined": 0,
     "closure_iterations": 2,
     "closure_size": 3,
     "derived_literals": 1,
     "domain_size": 1,
     "duplicate_derivations": 1,
-    "elapsed_cpu_seconds": 0.0,
+    "elapsed_cpu_seconds": 0.015625,
     "ground_rule_instances": 1,
     "peak_memory_bytes": 10391,
     "predicate_arities": {

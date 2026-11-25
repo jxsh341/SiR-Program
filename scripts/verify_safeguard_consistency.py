@@ -349,7 +349,16 @@ def main() -> int:
     # inference_semantics_change_authorized and b2_execution_authorized are all false. The
     # record's boundary is ASSERTED below, so the sentinel is stronger than the count alone.
     # Any FURTHER record must fail here again until its own grant is recorded.
-    EXPECTED_AUTHORIZATION_RECORDS = 26
+    # 2026-11-25: 26 -> 27 for authorization/slic_r5_stage_a_correction_2026-11-25.json, the
+    # owner's authorized Stage A CORRECTION of the two construction defects the B1 validation
+    # found, together with the stage-scoped test assertion. It authorizes the correction, the
+    # new Stage A freeze, the fresh authorization and the B1 re-validation only:
+    # implementation_authorized and validation_execution_authorized are true, while
+    # execution_authorized, experiment_execution_authorized, experimental_execution_authorized,
+    # label_access_authorized, production_change_authorized,
+    # inference_semantics_change_authorized and b2_execution_authorized are all false. The
+    # record's boundary is ASSERTED below.
+    EXPECTED_AUTHORIZATION_RECORDS = 27
     auth_dir = ROOT / "authorization"
     n_auth = len(list(auth_dir.glob("*.json"))) if auth_dir.is_dir() else 0
     if n_auth != EXPECTED_AUTHORIZATION_RECORDS:
@@ -426,6 +435,35 @@ def main() -> int:
                       "IMPLEMENTATION authorization: implementation and the synthetic validation "
                       "population only, with execution, label access, production, semantics and "
                       "B2 all closed")
+        # the twenty-seventh: the owner-authorized SLIC-R5 STAGE A CORRECTION.
+        correction = auth_dir / "slic_r5_stage_a_correction_2026-11-25.json"
+        if not correction.exists():
+            failures.append("the SLIC-R5 Stage A correction authorization record is missing")
+            print("  FAIL  authorization/slic_r5_stage_a_correction_2026-11-25.json is missing")
+        else:
+            try:
+                rec = json.loads(correction.read_text(encoding="utf-8"))
+            except Exception as exc:  # pragma: no cover
+                rec = {}
+                failures.append(f"the SLIC-R5 Stage A correction authorization is unreadable: {exc}")
+            if rec.get("implementation_authorized") is not True:
+                failures.append("the SLIC-R5 Stage A correction no longer authorizes the correction")
+                print("  FAIL  SLIC-R5 Stage A correction: implementation_authorized is not true")
+            for flag in ("execution_authorized", "experiment_execution_authorized",
+                         "experimental_execution_authorized", "label_access_authorized",
+                         "production_change_authorized", "inference_semantics_change_authorized",
+                         "b2_execution_authorized"):
+                if rec.get(flag) is not False:
+                    failures.append(f"the SLIC-R5 Stage A correction authorization's {flag} is not false")
+                    print(f"  FAIL  SLIC-R5 Stage A correction: {flag} is not false")
+            if rec.get("approved_by") != "owner":
+                failures.append("the SLIC-R5 Stage A correction authorization has no owner approver")
+                print("  FAIL  SLIC-R5 Stage A correction: approved_by is not 'owner'")
+            if not any(f.startswith("the SLIC-R5 Stage A correction") for f in failures):
+                print("  PASS  the twenty-seventh being the owner-authorized SLIC-R5 STAGE A "
+                      "CORRECTION: the correction, the new freeze, the fresh authorization and the "
+                      "B1 re-validation only, with execution, label access, production, semantics "
+                      "and B2 all closed")
 
     # ---- summary --------------------------------------------------------
     print()

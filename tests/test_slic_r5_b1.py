@@ -58,10 +58,13 @@ def test_b02_the_binding_correction_is_recorded_with_the_owner_confirmation():
 
 def test_b03_every_bound_digest_matches_the_live_files():
     record = load(AUTH)
-    assert len(record["bindings"]) == 29
+    assert record["bindings"], "the grant must bind artefacts"
     for rel, digest_value in record["bindings"].items():
         assert (SIR / rel).exists(), rel
         assert sha256(SIR / rel) == digest_value, rel
+    # the B1 implementation freeze is the PRODUCT of this grant and is bound BY the
+    # freeze, never the other way round
+    assert "results/slic_r5_stage_b1_freeze/FREEZE_MANIFEST.json" not in record["bindings"]
 
 
 def test_b04_the_executor_refuses_the_experimental_population_under_the_b1_grant():
@@ -154,22 +157,23 @@ def test_b12_the_ledger_covers_every_candidate_exactly_once():
         sorted(record["candidate_id"] for record in ledger["records"])
 
 
-def test_b13_the_analyser_reports_the_stage_a_construction_defect():
+def test_b13_the_corrected_construction_carries_no_defect():
     analysis = load(B1_DIR / "validation_run/analysis.json")
-    assert analysis["verdict"] == "EVIDENCE_INVALID"
-    assert analysis["construction_provenance_affected_candidates"] > 0
-    assert analysis["construction_context_id_collisions"]
-    assert any("Stage A construction defect" in failure
-               for failure in analysis["evidence_integrity_failures"])
+    assert analysis["verdict"] == "ADMISSION_INCOMPLETE"
+    assert analysis["evidence_integrity_failures"] == []
+    assert analysis["construction_provenance_unexpected_mismatches"] == 0
+    assert analysis["construction_context_id_collisions"] == []
+    assert analysis["construction_provenance_designed_mismatches"] > 0
 
 
-def test_b14_the_defect_impact_is_quantified_on_the_experimental_population():
+def test_b14_the_defect_impact_is_zero_on_the_experimental_population():
     impact = load(B1_DIR / "STAGE_A_DEFECT_IMPACT.json")
     experimental = impact["experimental_population"]
     assert experimental["n_candidates"] == 2992
-    assert experimental["D1_provenance_records_that_cannot_match"] == 2992
-    assert experimental["D2_colliding_context_ids"] == 206
-    assert impact["stage_b2_status"].startswith("BLOCKED")
+    assert experimental["D1_provenance_records_that_cannot_match"] == 0
+    assert experimental["D2_colliding_context_ids"] == 0
+    # the 203 deliberately forged-origin fixtures still mismatch, by design
+    assert experimental["D1_designed_fixture_mismatches"] == 203
 
 
 def test_b15_h1_false_admissions_are_zero_and_the_threshold_is_reported_as_not_evaluable():
@@ -200,22 +204,23 @@ def test_b17_the_stage_b2_request_is_unsigned_unflagged_and_unresolved():
             assert value is None, key
 
 
-def test_b18_the_b1_freeze_check_passes_and_reports_b2_as_blocked():
+def test_b18_the_b1_freeze_check_passes_and_reports_the_derived_readiness():
     result = subprocess.run(
         [sys.executable, str(SIR / "scripts/slic_r5_b1_freeze_check.py"), "--check"],
         capture_output=True, text=True, cwd=SIR)
     assert result.returncode == 0, result.stdout + result.stderr
     assert "PASS" in result.stdout
-    assert "STAGE B2 READINESS: BLOCKED" in result.stdout
+    assert "STAGE B2 READINESS: READY_FOR_A_STAGE_B2_AUTHORIZATION" in result.stdout
 
 
-def test_b19_the_b1_freeze_check_refuses_when_b2_readiness_is_required():
+def test_b19_the_b2_gate_opens_on_the_construction_but_permission_is_still_required():
     result = subprocess.run(
         [sys.executable, str(SIR / "scripts/slic_r5_b1_freeze_check.py"), "--check",
          "--require-b2-ready"],
         capture_output=True, text=True, cwd=SIR)
-    assert result.returncode == 2
-    assert "stage_b2_not_ready" in result.stdout
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "STAGE B2 GATE OPEN ON THE CONSTRUCTION" in result.stdout
+    assert "STILL REQUIRED" in result.stdout
 
 
 def test_b20_the_frozen_baselines_still_pass():

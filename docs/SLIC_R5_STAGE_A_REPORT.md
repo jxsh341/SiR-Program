@@ -175,6 +175,16 @@ record's boundary**: `implementation_authorized` true, and execution, label acce
 semantics all false, with `approved_by: owner`. A Stage A grant that quietly opened execution
 would now fail the safeguard check.
 
+## 6a. CORRECTION 1 — applied on the owner's authorization
+
+The B1 validation found **two defects in this construction** — D1, the provenance records were
+written over the unit id while the envelopes write them over the context id, and D2, the origin
+context and the primary impoverished variant shared one context id, so the registry's digest
+chain stopped verifying and the context-level scope check was vacuous. Both are corrected, the
+construction is rebuilt, this report's artefacts are re-frozen as **Stage A freeze #2** (with
+freeze #1 retained), and the acceptance review reports **`STAGE A ACCEPTED`** against the
+corrected package. See `docs/SLIC_R5_STAGE_A_CORRECTION_1.md`.
+
 ## 7. Final status
 
 | | |

@@ -67,6 +67,40 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def _readiness(experimental_impact: Dict[str, Any]) -> Dict[str, Any]:
+    """Derive the construction's Stage B2 readiness from the measured impact.
+
+    Readiness describes the FITNESS OF THE FROZEN CONSTRUCTION only. A Stage B2
+    execution authorization is still required and is never implied by readiness.
+    """
+    d1_unexpected = experimental_impact.get("D1_provenance_records_that_cannot_match", 0)
+    d2_collisions = experimental_impact.get("D2_colliding_context_ids", 0)
+    ready = d1_unexpected == 0 and d2_collisions == 0
+    reasons = []
+    if d1_unexpected:
+        reasons.append("D1 provenance records that no candidate can match")
+    if d2_collisions:
+        reasons.append("D2 one context id given to two contexts")
+    return {
+        "status": "READY_FOR_A_STAGE_B2_AUTHORIZATION" if ready else "BLOCKED",
+        "note": ("readiness describes the fitness of the frozen construction only; a Stage B2 "
+                 "execution authorization is still REQUIRED and is NOT implied by it"),
+        "reasons": reasons,
+        "experimental_impact": experimental_impact,
+        "required_to_unblock": [] if ready else [
+            "a Stage A correction of the construction's context ids and origin records",
+            "a new Stage A freeze with the corrected artefacts",
+            "a fresh owner authorization bound to the corrected digests",
+            "a re-run of the B1 validation against the corrected construction"],
+        "remaining_before_stage_b2": [
+            "a Stage B2 execution authorization, bound to the corrected Stage A digests and to "
+            "the frozen B1 executor and analyser",
+            "verification of every binding against the live files immediately before execution",
+            "the three independent runs into separate evidence directories",
+            "an independent analysis per run with the frozen analyser"],
+    }
+
+
 def build() -> Dict[str, Any]:
     entries = []
     for rel in B1_ARTEFACTS:
@@ -100,18 +134,9 @@ def build() -> Dict[str, Any]:
                                 for name, entry in analysis["endpoints"].items()},
             "experimental_measurement_performed": validation["experimental_measurement_performed"],
         },
-        "stage_b2_readiness": {
-            "status": "BLOCKED",
-            "reasons": ["D1 provenance records that no candidate can match",
-                        "D2 one context id given to two contexts"],
-            "experimental_impact": impact["experimental_population"],
-            "required_to_unblock": [
-                "a Stage A correction of the construction's context ids and origin records",
-                "a new Stage A freeze with the corrected artefacts",
-                "a fresh owner authorization bound to the corrected digests",
-                "a re-run of the B1 validation against the corrected construction",
-                "only then a Stage B2 execution authorization"],
-        },
+        # The readiness of the FROZEN STAGE A CONSTRUCTION is DERIVED from the measured
+        # impact, never hardcoded: a stale readiness claim is therefore impossible.
+        "stage_b2_readiness": _readiness(impact["experimental_population"]),
         "artefacts": entries,
         "counts": {"artefacts": len(entries)},
     }
@@ -222,7 +247,13 @@ def check(require_b2_ready: bool = False) -> int:
           "evidence exists; the executor still refuses the experimental population under the B1 "
           "grant; the Stage B2 request is unsigned, unflagged and unresolved; and the Stage A, "
           "R4 and R3 freezes, the safeguards and the V6 freeze all pass")
+    impact_now = json.loads((B1_DIR / "STAGE_A_DEFECT_IMPACT.json").read_text(encoding="utf-8"))
+    readiness_now = _readiness(impact_now["experimental_population"])
     readiness = manifest["stage_b2_readiness"]
+    if readiness["status"] != readiness_now["status"]:
+        failures.append("the frozen Stage B2 readiness claim is stale relative to the measured "
+                        "impact; re-issue the B1 freeze")
+    readiness = readiness_now
     print(f"  STAGE B2 READINESS: {readiness['status']}")
     for reason in readiness["reasons"]:
         print(f"        - {reason}")
@@ -232,9 +263,12 @@ def check(require_b2_ready: bool = False) -> int:
           f"affected by D1, {impact['D2_colliding_context_ids']}/{impact['n_units']} units affected "
           f"by D2")
     if require_b2_ready:
-        print("  REFUSED stage_b2_not_ready: the Stage A construction is defective and Stage B2 "
-              "cannot be authorized against it")
-        return 2
+        if readiness["status"] != "READY_FOR_A_STAGE_B2_AUTHORIZATION":
+            print("  REFUSED stage_b2_not_ready: the Stage A construction is defective and Stage B2 "
+                  "cannot be authorized against it")
+            return 2
+        print("  STAGE B2 GATE OPEN ON THE CONSTRUCTION: the frozen Stage A construction is sound. "
+              "A Stage B2 EXECUTION AUTHORIZATION IS STILL REQUIRED - readiness is not permission.")
     return 0
 
 

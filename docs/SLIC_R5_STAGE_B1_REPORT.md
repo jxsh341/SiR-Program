@@ -146,6 +146,25 @@ true at the Stage A freeze and superseded by this authorized Stage B1 implementa
 lives inside a **frozen Stage A artefact**, which this grant forbids altering, so it was left
 untouched and is carried into the Stage A correction that the D1/D2 defects already require.
 
+## 8a. CORRECTION 1 — applied, and this validation re-run against it
+
+The owner's correction chain has been executed. **D1 and D2 are corrected, both interim
+normalisations are removed, Stage A was re-frozen (#2, with #1 retained) and re-reviewed
+(`STAGE A ACCEPTED`), and this B1 validation was re-run against the corrected construction.**
+
+The re-validation now reports **`ADMISSION_INCOMPLETE` with no integrity failures** — the
+construction defect is gone. H2, H3 and H4 pass; H1's false-admission component passes with zero
+false admissions; and H1's true-admission threshold is reported as not evaluable at the
+validation population's size of two, because the Wilson lower bound of 0.90 needs at least
+n = 35 while the synthetic population has 2. The frozen construction's measured impact is
+**0 / 2,992** candidates affected by D1 and **0 / 206** units affected by D2, with the 203
+deliberately forged-origin fixtures counted separately.
+
+**The B1 freeze checker's readiness dimension is now derived from the measured impact** rather
+than hardcoded, so a stale readiness claim is impossible. It reports
+`READY_FOR_A_STAGE_B2_AUTHORIZATION`, which describes **the fitness of the frozen construction
+only**: a Stage B2 execution authorization is still required, and readiness is not permission.
+
 ## 9. Final status
 
 | | |

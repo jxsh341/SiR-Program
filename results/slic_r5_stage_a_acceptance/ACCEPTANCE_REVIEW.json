@@ -4,16 +4,14 @@
  "schema": "slic-r5-stage-a-acceptance-review-v1",
  "sections": {
   "A_baseline_integrity": {
-   "dirty_entries": [
-    " M scripts/slic_r5_stage_a_acceptance_review.py"
-   ],
-   "head": "be5f458",
-   "pass": false,
+   "dirty_entries": [],
+   "head": "a85c726",
+   "pass": true,
    "reviewed_commit": "45696da",
    "reviewed_commit_is_an_ancestor_of_head": true,
    "stage_a_artefacts_checked": 14,
    "stage_a_digest_drift": [],
-   "working_tree_clean": false
+   "working_tree_clean": true
   },
   "B_gates_and_refusal_semantics": {
    "decision_rule_errors": [],
@@ -471,5 +469,5 @@
   ],
   "note": "the executor and the analyser do not exist yet; a Stage B grant must bind their digests after their implementation is frozen, and must be re-verified immediately before execution"
  },
- "verdict": "STAGE A NOT ACCEPTED"
+ "verdict": "STAGE A ACCEPTED"
 }
