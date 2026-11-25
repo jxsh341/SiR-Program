@@ -1,0 +1,162 @@
+{
+ "Q1_POLARITY_CHARACTERISATION": {
+  "defect_mechanism_hits": [],
+  "mechanism_counts": {
+   "DERIVED": 36,
+   "NO_INFERENCE_ROUTE": 15,
+   "POLARITY_ASYMMETRY": 20
+  },
+  "mechanism_fractions": {
+   "DERIVED": 0.5070422535211268,
+   "NO_INFERENCE_ROUTE": 0.2112676056338028,
+   "POLARITY_ASYMMETRY": 0.28169014084507044
+  },
+  "mechanism_wilson95": {
+   "DERIVED": [
+    0.39341308325020075,
+    0.6199484948878713
+   ],
+   "NO_INFERENCE_ROUTE": [
+    0.132425514176991,
+    0.31974978216205835
+   ],
+   "POLARITY_ASYMMETRY": [
+    0.19037090703170384,
+    0.3954201706880652
+   ]
+  },
+  "n_units": 71,
+  "passed": true,
+  "unclassified": []
+ },
+ "Q2_MECHANISM_MIX": {
+  "by_group": {
+   "A_CORE": {
+    "dominant_fraction": 1.0,
+    "dominant_is_defect": false,
+    "dominant_mechanism": "POLARITY_ASYMMETRY",
+    "mechanism_counts": {
+     "POLARITY_ASYMMETRY": 20
+    },
+    "n": 20,
+    "r2_cause_counts_retained": {
+     "NO_CANDIDATE_RULE": 20
+    }
+   },
+   "B_CONTRAST": {
+    "dominant_fraction": 1.0,
+    "dominant_is_defect": false,
+    "dominant_mechanism": "NO_INFERENCE_ROUTE",
+    "mechanism_counts": {
+     "NO_INFERENCE_ROUTE": 15
+    },
+    "n": 15,
+    "r2_cause_counts_retained": {
+     "NO_CANDIDATE_RULE": 15
+    }
+   },
+   "C_CONTROL": {
+    "dominant_fraction": 1.0,
+    "dominant_is_defect": false,
+    "dominant_mechanism": "DERIVED",
+    "mechanism_counts": {
+     "DERIVED": 36
+    },
+    "n": 36,
+    "r2_cause_counts_retained": {
+     "COMPLEMENT_DERIVED": 34,
+     "DERIVED": 2
+    }
+   }
+  },
+  "core_vs_contrast": {
+   "contrast_dominant": "NO_INFERENCE_ROUTE",
+   "contrast_dominant_wilson95": [
+    0.7961166989641514,
+    1.0
+   ],
+   "core_dominant": "POLARITY_ASYMMETRY",
+   "core_dominant_wilson95": [
+    0.8388748419471806,
+    1.0
+   ]
+  },
+  "passed": true
+ },
+ "Q3_COUNTERFACTUAL_GAIN": {
+  "by_group": {
+   "A_CORE": 20
+  },
+  "fraction": 0.28169014084507044,
+  "n_units_whose_judgment_would_change": 20,
+  "passed": true,
+  "status": "DIAGNOSTIC UPPER BOUND ONLY: the production kernel was not modified, nothing was re-run with altered inputs, and no answer was changed",
+  "wilson95": [
+   0.19037090703170384,
+   0.3954201706880652
+  ]
+ },
+ "Q4_NON_INTERFERENCE": {
+  "agreement_rate": 1.0,
+  "n_identical_to_r2": 71,
+  "n_units": 71,
+  "note": "R3 imports R2's production runner unchanged; this compares R3's re-execution with R2's frozen digests to prove the reasoning mechanism was not modified",
+  "passed": true,
+  "r2_diagnostics_sha256": "5abfee012812ecde98baa60885492ddc837ca3bb3371b263984fe2ffff1ec8c4"
+ },
+ "Q5_SOUNDNESS_PRESERVATION": {
+  "certificate_soundness_violations": [],
+  "n_promoted": 71,
+  "n_verified": 71,
+  "non_promoted_with_trusted_state": [],
+  "passed": true,
+  "refusals_carrying_a_judgment": [],
+  "spurious_conflicts": []
+ },
+ "Q6_REPEATABILITY": {
+  "agreement_rate": 1.0,
+  "n_identical_semantic_digests": 71,
+  "n_passes": 3,
+  "n_units": 71,
+  "note": "the semantic certificate digest excludes CPU and memory telemetry, so identity here means the same logical derivation, not the same byte sequence",
+  "pass_file_sha256": {
+   "pass1": "fa87ff916be87cf9e5b2967782963b07f74e804d553405aaffebaf97e9302293",
+   "pass2": "99820d9bee24b0d4a1df904e649d871c4d21bcffacf544cc5b68482414bb5cb4",
+   "pass3": "7d24f020fb264cb1f48ff535b2a9a89eab46e45a3cb27d7753ff61860ed1494d"
+  },
+  "passed": true
+ },
+ "Q7_GROUP_C_EXACT_AGREEMENT": {
+  "disagreements": [],
+  "n_exact_agreement": 36,
+  "n_units": 36,
+  "passed": true,
+  "required": "36 of 36 exact agreement; a percentage threshold is not acceptable"
+ },
+ "evaluated_fraction": 1.0,
+ "group_join": {
+  "group_sizes": {
+   "A_CORE": 20,
+   "B_CONTRAST": 15,
+   "C_CONTROL": 36
+  },
+  "n_matched": 71,
+  "n_unmatched": 0,
+  "source": "the frozen, digest-bound UNIT_MANIFEST.json (by unit id)"
+ },
+ "minimum_evaluated_fraction": 0.9,
+ "null_arm": {
+  "answers": {
+   "Uncertain": 71
+  },
+  "n_units": 71
+ },
+ "protocol_version": "slic-r3-v1",
+ "r2_causes_retained": {
+  "COMPLEMENT_DERIVED": 34,
+  "DERIVED": 2,
+  "NO_CANDIDATE_RULE": 35
+ },
+ "schema": "slic-r3-analysis-v1",
+ "verdict": "COMPLETENESS_OBSTACLES_CHARACTERIZED"
+}

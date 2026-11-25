@@ -1,0 +1,7 @@
+{
+ "agreement_rate": 1.0,
+ "n_identical_to_r2": 71,
+ "n_units": 71,
+ "note": "R3 imports R2's production runner unchanged; this compares R3's re-execution with R2's frozen digests to prove the reasoning mechanism was not modified",
+ "r2_diagnostics_sha256": "5abfee012812ecde98baa60885492ddc837ca3bb3371b263984fe2ffff1ec8c4"
+}

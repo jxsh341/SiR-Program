@@ -1,0 +1,12 @@
+{
+ "agreement_rate": 1.0,
+ "n_identical_semantic_digests": 71,
+ "n_passes": 3,
+ "n_units": 71,
+ "note": "the semantic certificate digest excludes CPU and memory telemetry, so identity here means the same logical derivation, not the same byte sequence",
+ "pass_file_sha256": {
+  "pass1": "fa87ff916be87cf9e5b2967782963b07f74e804d553405aaffebaf97e9302293",
+  "pass2": "99820d9bee24b0d4a1df904e649d871c4d21bcffacf544cc5b68482414bb5cb4",
+  "pass3": "7d24f020fb264cb1f48ff535b2a9a89eab46e45a3cb27d7753ff61860ed1494d"
+ }
+}

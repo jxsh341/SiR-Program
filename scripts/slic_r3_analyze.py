@@ -101,7 +101,16 @@ def main() -> int:
     repeatability = json.loads((run_dir / "repeatability.json").read_text(encoding="utf-8"))
     interference = json.loads((run_dir / "non_interference.json").read_text(encoding="utf-8"))
 
-    groups = {name: [r for r in diagnostics if r.get("group") == name]
+    # The diagnostic records are group-agnostic: the R3 group is a SELECTION
+    # property of the population, and its authority is the frozen, digest-bound
+    # manifest. Join it on the unit id, and fail closed if any record is
+    # unmatched (a silently dropped unit would empty a group).
+    group_of = {u["id"]: u["group"] for u in manifest["units"]}
+    unmatched = [r["id"] for r in diagnostics if r["id"] not in group_of]
+    if unmatched:
+        raise SystemExit(f"REFUSED unit_group_join: {len(unmatched)} record(s) are absent from "
+                         f"the frozen manifest: {unmatched[:5]}")
+    groups = {name: [r for r in diagnostics if group_of[r["id"]] == name]
               for name in ("A_CORE", "B_CONTRAST", "C_CONTROL")}
     defect_mechanisms = set(protocol["mechanisms"]["defect_mechanisms"])
 
@@ -123,7 +132,7 @@ def main() -> int:
 
     flips = [r for r in diagnostics if (r.get("polarity_analysis") or {}).get(
         "counterfactual_changes_answer")]
-    by_group_flips = Counter(r.get("group") for r in flips)
+    by_group_flips = Counter(group_of[r["id"]] for r in flips)
 
     verified = sum(1 for r in diagnostics if r.get("verification_status") == "verified")
     promoted = sum(1 for r in diagnostics if r.get("classification") == "PROMOTED")
@@ -140,9 +149,16 @@ def main() -> int:
 
     evaluated_fraction = (promoted / len(diagnostics)) if diagnostics else 0.0
     q1 = (not unclassified) and (not defect_hits)
-    q2 = all(by_group[name]["dominant_mechanism"] and not by_group[name]["dominant_is_defect"]
-             for name in by_group if by_group[name]["n"] > 0)
-    q3 = True          # the counterfactual is reported, never applied
+    q2 = (all(by_group[name]["n"] > 0 for name in ("A_CORE", "B_CONTRAST", "C_CONTROL"))
+          and all(by_group[name]["dominant_mechanism"]
+                  and not by_group[name]["dominant_is_defect"] for name in by_group))
+    # the counterfactual is REPORTED, never applied: it must carry the diagnostic
+    # label and a concrete judgment for every unit whose answer would change
+    counterfactual_status = protocol.get("counterfactual", {}).get("status", "")
+    flips_without_judgment = [r["id"] for r in flips
+                              if not (r.get("polarity_analysis") or {}).get("counterfactual_judgment")]
+    q3 = (counterfactual_status.startswith("DIAGNOSTIC UPPER BOUND ONLY")
+          and not flips_without_judgment)
     q4 = interference["agreement_rate"] == 1.0
     q5 = (not conflicts) and (verified == promoted) and (not refusals_with_judgment) \
         and (not state_leaks) and (not soundness_violations)
@@ -221,6 +237,9 @@ def main() -> int:
             "n_units": len(null_records),
             "answers": dict(sorted(Counter(r.get("answer") for r in null_records).items())),
         },
+        "group_join": {"source": "the frozen, digest-bound UNIT_MANIFEST.json (by unit id)",
+                       "n_matched": len(diagnostics), "n_unmatched": len(unmatched),
+                       "group_sizes": {k: v["n"] for k, v in by_group.items()}},
         "evaluated_fraction": evaluated_fraction,
         "minimum_evaluated_fraction": protocol["endpoints"]["minimum_evaluated_fraction"],
     }
