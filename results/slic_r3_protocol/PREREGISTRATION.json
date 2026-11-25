@@ -1,0 +1,212 @@
+{
+ "arms": {
+  "null_uncertain": {
+   "path": "same freeze path, constant Uncertain answer",
+   "role": "uninformed null control"
+  },
+  "polarity": {
+   "path": "SLIC kernel -> independent checker -> TrustGate -> certificate -> polarity-aware analysis",
+   "role": "system under test, unchanged production path"
+  }
+ },
+ "authority": {
+  "execution_requires": "a separate authorization record naming the preregistration, manifest, executor, harness, polarity and diagnostics digests, the authorized unit-set digest and the population counts",
+  "this_protocol_authorizes_execution": false
+ },
+ "carry_forward": {
+  "INC-3": "the fail-closed reader correction is PRESERVED: R3's reader accepts the digest from the sidecar OR the executor's authoritative record, and R3's validation exercises a sidecar-less pass file so the gap cannot recur",
+  "INC-4": "PRESERVED as a permanent record. R2's taxonomy and results are untouched; R3 investigates the limitation with a NEW, separately frozen mechanism vocabulary",
+  "INC-5": "DISCHARGED for R3: every repeat-pass worker verifies the authorization independently, and a worker invoked without one refuses and writes nothing",
+  "inc2_metric_capture": "preserved: the certificate's actual metric names are recorded",
+  "recursion_coverage": "still unresolved; no consulted ProofWriter source contains a recursion family"
+ },
+ "counterfactual": {
+  "definition": "For a unit whose opposite polarity has candidate rules with underivable bodies, the judgment that WOULD follow if those blocking premises were available. It is computed by the analyser alone.",
+  "status": "DIAGNOSTIC UPPER BOUND ONLY. The production kernel is not modified, not re-run with different inputs, and no answer is changed. The counterfactual does not enter trusted state and is not a claim that the blocking premises can be derived."
+ },
+ "endpoints": {
+  "Q1_POLARITY_CHARACTERISATION": {
+   "definition": "both polarities analysed for every unit, one mechanism each",
+   "success_rule": "every unit carries exactly one mechanism; no unit is unclassified; CHAIN_CONSTRUCTION occurs zero times"
+  },
+  "Q2_MECHANISM_MIX": {
+   "definition": "the mechanism distribution per group, with Wilson intervals, and the Group A versus Group B contrast",
+   "success_rule": "Group A's dominant mechanism is identified and is NOT a defect mechanism; the contrast against Group B is reported with intervals"
+  },
+  "Q3_COUNTERFACTUAL_GAIN": {
+   "definition": "the number of units whose judgment would change under the stated hypothetical",
+   "success_rule": "the count is reported with its interval and explicitly labelled a diagnostic upper bound; no mechanism is changed"
+  },
+  "Q4_NON_INTERFERENCE": {
+   "definition": "semantic certificate digests identical to R2's frozen digests",
+   "success_rule": "agreement rate == 1.0"
+  },
+  "Q5_SOUNDNESS_PRESERVATION": {
+   "criteria": [
+    "every answer is a derived conclusion",
+    "zero spurious Conflict judgments",
+    "every certificate independently verified",
+    "every refusal carries judgment=None with no trusted state",
+    "zero CHAIN_CONSTRUCTION certificates"
+   ],
+   "definition": "R1's and R2's soundness properties re-verified on the R3 population"
+  },
+  "Q6_REPEATABILITY": {
+   "definition": "identical semantic certificate digests across 3 independent processes",
+   "success_rule": "agreement rate == 1.0"
+  },
+  "minimum_evaluated_fraction": 0.9,
+  "verdicts": {
+   "COMPLETENESS_OBSTACLES_CHARACTERIZED": "Q1-Q6 all hold",
+   "INCONCLUSIVE": "fewer than 90% of the diagnostic units were evaluated",
+   "NOT_DEMONSTRATED": "the analysis could not be produced, or a defect mechanism occurred",
+   "NOT_EVALUATED": "the instrument faulted; the criterion is not evaluated, never FAIL",
+   "PARTIAL": "the analysis succeeded but one of Q2-Q6 failed"
+  }
+ },
+ "mechanisms": {
+  "defect_mechanisms": [
+   "CHAIN_CONSTRUCTION"
+  ],
+  "definitions": {
+   "CANDIDATE_DISCOVERY": "no rule of either polarity could produce the requested literal: the obstacle is candidate discovery",
+   "CHAIN_CONSTRUCTION": "a candidate's body literals ARE derivable, yet the head is absent from the closure: a consistency defect, which must occur ZERO times",
+   "DERIVED": "one of the two polarities is already in the closure",
+   "NO_CANDIDATE_EITHER": "neither polarity has any rule",
+   "POLARITY_ASYMMETRY": "only the OPPOSITE polarity has candidate rules: the failure is explained by the opposite polarity's rule set, which R2's analyser did not examine",
+   "RULE_SATISFIED": "candidate rules exist for the requested polarity (or for both), but their bodies are not derivable: the obstacle is rule satisfaction"
+  },
+  "rule": "Every unit receives exactly one mechanism. CHAIN_CONSTRUCTION is a DEFECT class and must occur zero times.",
+  "vocabulary": [
+   "CANDIDATE_DISCOVERY",
+   "RULE_SATISFIED",
+   "CHAIN_CONSTRUCTION",
+   "POLARITY_ASYMMETRY",
+   "NO_CANDIDATE_EITHER",
+   "DERIVED"
+  ]
+ },
+ "non_interference": {
+  "definition": "the semantic certificate digests obtained by R3's re-execution must be IDENTICAL to R2's frozen digests for the same units",
+  "success_rule": "agreement rate == 1.0 over the R3 population",
+  "why": "R3 is a DIAGNOSTIC investigation. It must not modify the production reasoning mechanism, and this check proves it did not."
+ },
+ "population": {
+  "group_id_set_sha256": "0625896ab54dfb40ea57441885c156bec0cb76bdb94b1f2f46333aa5da6a6e26",
+  "groups": {
+   "A_CORE": {
+    "n": 20,
+    "unit_ids": [
+     "AttNeg-OWA-D5-1053",
+     "AttNeg-OWA-D5-275",
+     "AttNeg-OWA-D5-393",
+     "AttNeg-OWA-D5-526",
+     "AttNeg-OWA-D5-649",
+     "AttNeg-OWA-D5-693",
+     "AttNeg-OWA-D5-705",
+     "AttNeg-OWA-D5-724",
+     "AttNeg-OWA-D5-839",
+     "AttNeg-OWA-D5-887",
+     "AttNoneg-OWA-D5-1112",
+     "AttNoneg-OWA-D5-1270",
+     "AttNoneg-OWA-D5-1295",
+     "AttNoneg-OWA-D5-30",
+     "AttNoneg-OWA-D5-333",
+     "AttNoneg-OWA-D5-606",
+     "AttNoneg-OWA-D5-9",
+     "RelNeg-OWA-D5-677",
+     "RelNeg-OWA-D5-819",
+     "RelNeg-OWA-D5-831"
+    ]
+   },
+   "B_CONTRAST": {
+    "n": 15,
+    "unit_ids": [
+     "AttNeg-OWA-D5-169",
+     "AttNeg-OWA-D5-199",
+     "AttNeg-OWA-D5-259",
+     "AttNeg-OWA-D5-442",
+     "AttNeg-OWA-D5-547",
+     "AttNoneg-OWA-D5-1175",
+     "AttNoneg-OWA-D5-1347",
+     "AttNoneg-OWA-D5-1352",
+     "AttNoneg-OWA-D5-306",
+     "AttNoneg-OWA-D5-468",
+     "AttNoneg-OWA-D5-472",
+     "AttNoneg-OWA-D5-709",
+     "AttNoneg-OWA-D5-995",
+     "RelNoneg-OWA-D5-989",
+     "folio-line-52"
+    ]
+   },
+   "C_CONTROL": {
+    "n": 36,
+    "unit_ids": [
+     "AttNeg-OWA-D5-1021",
+     "AttNeg-OWA-D5-1046",
+     "AttNeg-OWA-D5-1085",
+     "AttNeg-OWA-D5-1154",
+     "AttNeg-OWA-D5-1217",
+     "AttNeg-OWA-D5-170",
+     "AttNeg-OWA-D5-184",
+     "AttNeg-OWA-D5-271",
+     "AttNeg-OWA-D5-283",
+     "AttNeg-OWA-D5-373",
+     "AttNeg-OWA-D5-410",
+     "AttNeg-OWA-D5-516",
+     "AttNeg-OWA-D5-899",
+     "AttNoneg-OWA-D5-1177",
+     "AttNoneg-OWA-D5-126",
+     "AttNoneg-OWA-D5-1367",
+     "AttNoneg-OWA-D5-501",
+     "AttNoneg-OWA-D5-784",
+     "AttNoneg-OWA-D5-872",
+     "AttNoneg-OWA-D5-904",
+     "RelNeg-OWA-D5-125",
+     "RelNeg-OWA-D5-133",
+     "RelNeg-OWA-D5-163",
+     "RelNeg-OWA-D5-268",
+     "RelNeg-OWA-D5-308",
+     "RelNeg-OWA-D5-321",
+     "RelNeg-OWA-D5-421",
+     "RelNeg-OWA-D5-453",
+     "RelNeg-OWA-D5-554",
+     "RelNoneg-OWA-D5-158",
+     "RelNoneg-OWA-D5-245",
+     "RelNoneg-OWA-D5-263",
+     "RelNoneg-OWA-D5-344",
+     "RelNoneg-OWA-D5-539",
+     "folio-line-178",
+     "folio-line-39"
+    ]
+   }
+  },
+  "n_units": 71,
+  "rule": "Three preregistered groups, selected from R2's frozen evidence and its archived certificates. Group A is the INC-4 population (negated-query failures whose complement HAS candidate rules); Group B is the contrast (negated-query failures whose complement has NO candidate rules); Group C is the positive control (R2's negated-query controls, whose complement WAS derivable). No unit is added, dropped or re-selected.",
+  "source_r2_certificate_archive_sha256": "a5514897091112ef6204d76894be1efd2f390e17e0dc4664222758fc6bb40bad",
+  "source_r2_diagnostics_sha256": "5abfee012812ecde98baa60885492ddc837ca3bb3371b263984fe2ffff1ec8c4",
+  "source_r2_manifest_sha256": "982b5c5cea5f871099f08e45a8f0c26bf5aec4eb88658addcc9d0684974ff6eb"
+ },
+ "prohibitions": [
+  "DIAGNOSTIC ONLY: no modification of the kernel, the trust gate or the refusal conditions",
+  "no change to the production reasoning mechanism and no re-run with altered inputs",
+  "no retroactive repair of R2 and no rewrite of R2's taxonomy or results",
+  "the counterfactual is an analysis artefact and never enters trusted state",
+  "no ALS or Icarus reasoning contribution",
+  "no external prover and no LLM in the inference path",
+  "no modification of any R1 or R2 artefact, frozen package or preregistration",
+  "no tuning against the failure set before the analysis is frozen",
+  "three repeat executions are part of the protocol, not additional experiments"
+ ],
+ "protocol_date": "2026-07-25",
+ "protocol_version": "slic-r3-v1",
+ "question": "When SLIC cannot derive a requested literal, does examining the COMPLEMENTARY polarity reveal additional derivation opportunities, or explain the failure more accurately?",
+ "rationale": "R2 decomposed the 72 failures with a frozen analyser that reasoned only about rules matching the QUERY literal's polarity. For the 35 negated-query failures that produced NO_CANDIDATE_RULE without examining the complement's rule set, so 79.2% describes the analyser's observable classification, NOT the underlying distribution of logical obstacles. R3 investigates that instrument limitation directly.",
+ "repeatability": {
+  "criterion": "100% of diagnostic units must have identical SEMANTIC certificate digests across all three independent process executions",
+  "inc5_discharge": "EACH repeat-pass WORKER verifies the authorization independently. A worker invoked without a valid authorization refuses and writes nothing. This discharges INC-5 for R3.",
+  "n_independent_executions": 3
+ },
+ "schema": "slic-r3-preregistration-v1",
+ "title": "SLIC-R3: polarity-aware derivation analysis"
+}

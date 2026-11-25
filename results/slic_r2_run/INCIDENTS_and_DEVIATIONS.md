@@ -66,9 +66,17 @@ the query literal**, including its polarity, and classifies the blocker among th
 ### The gap, measured
 
 **35 of the 72 failures have a negated query literal.** For all 35, the preregistered
-analyser reported `NO_CANDIDATE_RULE`. But for **25 of those 35**, the **complement** `q(a)`
+analyser reported `NO_CANDIDATE_RULE`. But for **20 of those 35**, the **complement** `q(a)`
 *does* have candidate rules — rules whose body is not satisfied — which the preregistered
 analyser did not examine, because it reasoned only about the query literal.
+
+> **CORRECTION (2026-07-25).** This note originally said "for **25** of those 35". That
+> conflated two denominators. **25** is the number of the **57** `NO_CANDIDATE_RULE` failures
+> with complement candidates (20 negated-query + 5 positive-query units whose complement is a
+> negated literal). For the **35 negated-query** failures the correct figure is **20**, and the
+> remaining **15** have no complement candidates either. Recomputed independently by two
+> methods (R2 diagnostics and R3 polarity), which agree on every unit. No stored result, cause
+> count or endpoint verdict changed; only this interpretive number was wrong.
 
 For a negated conclusion, SLIC's judgment depends on both literals: `¬q(a)` in the closure
 gives True, `q(a)` in the closure gives False, neither gives Uncertain. A complete diagnosis
@@ -82,8 +90,9 @@ complement's candidate rules. The frozen taxonomy does not.
 - It is a decomposition of the **query literal's** derivation. For the 35 negated-query
   failures it does **not** characterise the complement's chain.
 - **The headline "79.2% NO_CANDIDATE_RULE" must NOT be read as "the conclusion is
-  unreachable" for the negated subset.** For 25 of those units the complement's rule chain
-  exists and is simply unsatisfied, which is a different failure mechanism.
+  unreachable" for the negated subset.** For **20** of those units the complement's rule chain
+  exists and is simply unsatisfied, which is a different failure mechanism. For the other 15
+  the reading stands in both polarities.
 - The controls show the analyser is not broken in general: of the **36 negated-query
   controls**, **34** were correctly classified `COMPLEMENT_DERIVED` (and 2 `DERIVED`) —
   i.e. when the complement *is* derivable, the analyser identifies it. The limitation bites

@@ -1,0 +1,722 @@
+{
+ "group_id_set_sha256": "0625896ab54dfb40ea57441885c156bec0cb76bdb94b1f2f46333aa5da6a6e26",
+ "n_units": 71,
+ "note": "Diagnostic units only: the INC-4 core group, its contrast group and the negated-query controls.",
+ "protocol_version": "slic-r3-v1",
+ "schema": "slic-r3-unit-manifest-v1",
+ "unit_id_set_sha256": "af5b1824d82016e686d2c0808164f754f355dae69479a831a57b42c4817de000",
+ "unit_ids": [
+  "AttNeg-OWA-D5-1021",
+  "AttNeg-OWA-D5-1046",
+  "AttNeg-OWA-D5-1053",
+  "AttNeg-OWA-D5-1085",
+  "AttNeg-OWA-D5-1154",
+  "AttNeg-OWA-D5-1217",
+  "AttNeg-OWA-D5-169",
+  "AttNeg-OWA-D5-170",
+  "AttNeg-OWA-D5-184",
+  "AttNeg-OWA-D5-199",
+  "AttNeg-OWA-D5-259",
+  "AttNeg-OWA-D5-271",
+  "AttNeg-OWA-D5-275",
+  "AttNeg-OWA-D5-283",
+  "AttNeg-OWA-D5-373",
+  "AttNeg-OWA-D5-393",
+  "AttNeg-OWA-D5-410",
+  "AttNeg-OWA-D5-442",
+  "AttNeg-OWA-D5-516",
+  "AttNeg-OWA-D5-526",
+  "AttNeg-OWA-D5-547",
+  "AttNeg-OWA-D5-649",
+  "AttNeg-OWA-D5-693",
+  "AttNeg-OWA-D5-705",
+  "AttNeg-OWA-D5-724",
+  "AttNeg-OWA-D5-839",
+  "AttNeg-OWA-D5-887",
+  "AttNeg-OWA-D5-899",
+  "AttNoneg-OWA-D5-1112",
+  "AttNoneg-OWA-D5-1175",
+  "AttNoneg-OWA-D5-1177",
+  "AttNoneg-OWA-D5-126",
+  "AttNoneg-OWA-D5-1270",
+  "AttNoneg-OWA-D5-1295",
+  "AttNoneg-OWA-D5-1347",
+  "AttNoneg-OWA-D5-1352",
+  "AttNoneg-OWA-D5-1367",
+  "AttNoneg-OWA-D5-30",
+  "AttNoneg-OWA-D5-306",
+  "AttNoneg-OWA-D5-333",
+  "AttNoneg-OWA-D5-468",
+  "AttNoneg-OWA-D5-472",
+  "AttNoneg-OWA-D5-501",
+  "AttNoneg-OWA-D5-606",
+  "AttNoneg-OWA-D5-709",
+  "AttNoneg-OWA-D5-784",
+  "AttNoneg-OWA-D5-872",
+  "AttNoneg-OWA-D5-9",
+  "AttNoneg-OWA-D5-904",
+  "AttNoneg-OWA-D5-995",
+  "RelNeg-OWA-D5-125",
+  "RelNeg-OWA-D5-133",
+  "RelNeg-OWA-D5-163",
+  "RelNeg-OWA-D5-268",
+  "RelNeg-OWA-D5-308",
+  "RelNeg-OWA-D5-321",
+  "RelNeg-OWA-D5-421",
+  "RelNeg-OWA-D5-453",
+  "RelNeg-OWA-D5-554",
+  "RelNeg-OWA-D5-677",
+  "RelNeg-OWA-D5-819",
+  "RelNeg-OWA-D5-831",
+  "RelNoneg-OWA-D5-158",
+  "RelNoneg-OWA-D5-245",
+  "RelNoneg-OWA-D5-263",
+  "RelNoneg-OWA-D5-344",
+  "RelNoneg-OWA-D5-539",
+  "RelNoneg-OWA-D5-989",
+  "folio-line-178",
+  "folio-line-39",
+  "folio-line-52"
+ ],
+ "units": [
+  {
+   "depth": 0,
+   "family": "AttNeg",
+   "group": "C_CONTROL",
+   "id": "AttNeg-OWA-D5-1021",
+   "n_premises": 25,
+   "problem_sha256": "d583aad6d19acccd4f8a2ae1a59db657c24cedc1fe985ec124099c39c73323ad",
+   "stratum": "PW-D0"
+  },
+  {
+   "depth": 3,
+   "family": "AttNeg",
+   "group": "C_CONTROL",
+   "id": "AttNeg-OWA-D5-1046",
+   "n_premises": 25,
+   "problem_sha256": "6ea2dc7c80ffbc994740323456c82b41808c6a2b42a86b8625b2ef9e409df7d8",
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 3,
+   "family": "AttNeg",
+   "group": "A_CORE",
+   "id": "AttNeg-OWA-D5-1053",
+   "n_premises": 19,
+   "problem_sha256": "ad44eb34a4af2070c5d4108cdca723e388b6579a039ed89cddfe6f83c926adb5",
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 0,
+   "family": "AttNeg",
+   "group": "C_CONTROL",
+   "id": "AttNeg-OWA-D5-1085",
+   "n_premises": 17,
+   "problem_sha256": "3150103b0483d88902763caf5bad76971a8c1afacfa85ab2803a02b3d265ef52",
+   "stratum": "PW-D0"
+  },
+  {
+   "depth": 3,
+   "family": "AttNeg",
+   "group": "C_CONTROL",
+   "id": "AttNeg-OWA-D5-1154",
+   "n_premises": 20,
+   "problem_sha256": "58a16c969a10032ca84ef3e135174e8ed5287c725b96a64783c4fb9f048d5ff5",
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 2,
+   "family": "AttNeg",
+   "group": "C_CONTROL",
+   "id": "AttNeg-OWA-D5-1217",
+   "n_premises": 15,
+   "problem_sha256": "f911650653bc8256a580e09bc520b373d8174124e0d1fa8aa8f853395c3b4309",
+   "stratum": "PW-D2"
+  },
+  {
+   "depth": 4,
+   "family": "AttNeg",
+   "group": "B_CONTRAST",
+   "id": "AttNeg-OWA-D5-169",
+   "n_premises": 16,
+   "problem_sha256": "efa135abe20a34eda0d95096d88256a21a8ef744b0c269663262bdd6d8256969",
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 3,
+   "family": "AttNeg",
+   "group": "C_CONTROL",
+   "id": "AttNeg-OWA-D5-170",
+   "n_premises": 14,
+   "problem_sha256": "91e39c5d339193c85f40e3d1f8128efc06ac3d8eb6562257f666cff1e631cbfc",
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 1,
+   "family": "AttNeg",
+   "group": "C_CONTROL",
+   "id": "AttNeg-OWA-D5-184",
+   "n_premises": 16,
+   "problem_sha256": "f09781b7b35b9f68072406d49b74a955fe3be75d3a42079735fbe8ef1e617bc9",
+   "stratum": "PW-D1"
+  },
+  {
+   "depth": 2,
+   "family": "AttNeg",
+   "group": "B_CONTRAST",
+   "id": "AttNeg-OWA-D5-199",
+   "n_premises": 13,
+   "problem_sha256": "a0a5dd9005f720d258c545ae6deebfe9446f3e14074f58fbdfa6abd13348d399",
+   "stratum": "PW-D2"
+  },
+  {
+   "depth": 4,
+   "family": "AttNeg",
+   "group": "B_CONTRAST",
+   "id": "AttNeg-OWA-D5-259",
+   "n_premises": 16,
+   "problem_sha256": "152ad3e1d51caf332a408dbf89369e89170de93a6f7cbb0fa830f60818b3daa8",
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 5,
+   "family": "AttNeg",
+   "group": "C_CONTROL",
+   "id": "AttNeg-OWA-D5-271",
+   "n_premises": 22,
+   "problem_sha256": "18cd647f31fc9a955d9a344c3ef9a74aaf6302c05770cf66a6aaf5c5c25b4ae9",
+   "stratum": "PW-D5"
+  },
+  {
+   "depth": 3,
+   "family": "AttNeg",
+   "group": "A_CORE",
+   "id": "AttNeg-OWA-D5-275",
+   "n_premises": 18,
+   "problem_sha256": "6c37fcbaf96489bdbf7d917e1954cb980e5c4498db8ee41a8b891c67702ebd66",
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 5,
+   "family": "AttNeg",
+   "group": "C_CONTROL",
+   "id": "AttNeg-OWA-D5-283",
+   "n_premises": 16,
+   "problem_sha256": "ef2e148cf8de6b90d25c0a0fdfcf8925aeea083ca1841cfb4d58f6108afb00c6",
+   "stratum": "PW-D5"
+  },
+  {
+   "depth": 4,
+   "family": "AttNeg",
+   "group": "C_CONTROL",
+   "id": "AttNeg-OWA-D5-373",
+   "n_premises": 16,
+   "problem_sha256": "7aff908bbdf0fc1b4e3fb6725c14adad7cb356c959dfbe52e2db2001edbeb683",
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 2,
+   "family": "AttNeg",
+   "group": "A_CORE",
+   "id": "AttNeg-OWA-D5-393",
+   "n_premises": 21,
+   "problem_sha256": "719bfe92bce5e2a7e989931952986de7111652d121bb0dd9491ccceac077fac3",
+   "stratum": "PW-D2"
+  },
+  {
+   "depth": 1,
+   "family": "AttNeg",
+   "group": "C_CONTROL",
+   "id": "AttNeg-OWA-D5-410",
+   "n_premises": 20,
+   "problem_sha256": "d700f568ece76dcfa0718e1e0f41d590fbd5a13d4ef765ebc52d576b4f805781",
+   "stratum": "PW-D1"
+  },
+  {
+   "depth": 1,
+   "family": "AttNeg",
+   "group": "B_CONTRAST",
+   "id": "AttNeg-OWA-D5-442",
+   "n_premises": 16,
+   "problem_sha256": "d40c01011ec6784504dcbd394218da8756cee9014b3cb62ee09910d6960d093d",
+   "stratum": "PW-D1"
+  },
+  {
+   "depth": 4,
+   "family": "AttNeg",
+   "group": "C_CONTROL",
+   "id": "AttNeg-OWA-D5-516",
+   "n_premises": 16,
+   "problem_sha256": "e8a82b3da53797d83284d3c318b30f404c07956d875c3485f07c3406099f3c5c",
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 3,
+   "family": "AttNeg",
+   "group": "A_CORE",
+   "id": "AttNeg-OWA-D5-526",
+   "n_premises": 16,
+   "problem_sha256": "666f8677edcec4bdf25d44c6bd3447c61b9c01fab6da721d7d33bdfd677f5967",
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 3,
+   "family": "AttNeg",
+   "group": "B_CONTRAST",
+   "id": "AttNeg-OWA-D5-547",
+   "n_premises": 19,
+   "problem_sha256": "2fdcc1657778eff0acb430cf6b6a2a4d1e165b3ba7c5bdaa356921de69db445b",
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 4,
+   "family": "AttNeg",
+   "group": "A_CORE",
+   "id": "AttNeg-OWA-D5-649",
+   "n_premises": 14,
+   "problem_sha256": "47f384dfd535f8ce1bdb1a04998e6455cc29fe88b2eacc34abb24d65a72f8bfc",
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 5,
+   "family": "AttNeg",
+   "group": "A_CORE",
+   "id": "AttNeg-OWA-D5-693",
+   "n_premises": 16,
+   "problem_sha256": "e4786841d423bb81acc3eefe6c6d26a96180abd8d47eaee426094c2e4a8d853a",
+   "stratum": "PW-D5"
+  },
+  {
+   "depth": 2,
+   "family": "AttNeg",
+   "group": "A_CORE",
+   "id": "AttNeg-OWA-D5-705",
+   "n_premises": 17,
+   "problem_sha256": "63fa5c347b6a2b7564cc49e0e86e283e1437d04739c631fe03c2febf24b5b7f1",
+   "stratum": "PW-D2"
+  },
+  {
+   "depth": 3,
+   "family": "AttNeg",
+   "group": "A_CORE",
+   "id": "AttNeg-OWA-D5-724",
+   "n_premises": 13,
+   "problem_sha256": "07643971e500886f2f46de3cf962433f6256650f5f5ccc5bc370ffbbdaf9b4da",
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 3,
+   "family": "AttNeg",
+   "group": "A_CORE",
+   "id": "AttNeg-OWA-D5-839",
+   "n_premises": 15,
+   "problem_sha256": "8e20b0d3f8a8de4683d570d36d8c7101d71d3076d11e512b9cdadaf27e78a917",
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 4,
+   "family": "AttNeg",
+   "group": "A_CORE",
+   "id": "AttNeg-OWA-D5-887",
+   "n_premises": 18,
+   "problem_sha256": "cee58e1254066ac32875d5928a523f65e05dd91f92b0b5ebb625197d32f6b159",
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 3,
+   "family": "AttNeg",
+   "group": "C_CONTROL",
+   "id": "AttNeg-OWA-D5-899",
+   "n_premises": 19,
+   "problem_sha256": "21598e3fee05d7411bd1144b553e33fc9e10c975e05457202cf6605bb5e3c74e",
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 5,
+   "family": "AttNoneg",
+   "group": "A_CORE",
+   "id": "AttNoneg-OWA-D5-1112",
+   "n_premises": 19,
+   "problem_sha256": "41dcb854231b23efad8ec7d20590dbe24a3337ec1f9efd02282d5a3ab0b7353f",
+   "stratum": "PW-D5"
+  },
+  {
+   "depth": 5,
+   "family": "AttNoneg",
+   "group": "B_CONTRAST",
+   "id": "AttNoneg-OWA-D5-1175",
+   "n_premises": 14,
+   "problem_sha256": "f2f5e08ca7fe4691246fb47ae79990cfdd576347a7bb496f1f9c3c9deaf8aa93",
+   "stratum": "PW-D5"
+  },
+  {
+   "depth": 3,
+   "family": "AttNoneg",
+   "group": "C_CONTROL",
+   "id": "AttNoneg-OWA-D5-1177",
+   "n_premises": 19,
+   "problem_sha256": "195b8e3c2b61a65a414f546d90ce7670da39eb510247978a67087659f2732e01",
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 1,
+   "family": "AttNoneg",
+   "group": "C_CONTROL",
+   "id": "AttNoneg-OWA-D5-126",
+   "n_premises": 18,
+   "problem_sha256": "9e37fc4cd4ada3bdc6e4a4200711fba44f4f028b7d6053ca66c8be8b2d6b9890",
+   "stratum": "PW-D1"
+  },
+  {
+   "depth": 5,
+   "family": "AttNoneg",
+   "group": "A_CORE",
+   "id": "AttNoneg-OWA-D5-1270",
+   "n_premises": 20,
+   "problem_sha256": "765ba089df83c16a79615003059af00bf117177e88a30dfa6676d586c1300f05",
+   "stratum": "PW-D5"
+  },
+  {
+   "depth": 4,
+   "family": "AttNoneg",
+   "group": "A_CORE",
+   "id": "AttNoneg-OWA-D5-1295",
+   "n_premises": 15,
+   "problem_sha256": "ab4c9c538b92cc953115a237ed909336b051d752134b87ea85ad2d2e9f59d5eb",
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 1,
+   "family": "AttNoneg",
+   "group": "B_CONTRAST",
+   "id": "AttNoneg-OWA-D5-1347",
+   "n_premises": 17,
+   "problem_sha256": "1bc6acfa473daff34c5024a524df433c9a286ba6eab387862bcaf3cbf43e4955",
+   "stratum": "PW-D1"
+  },
+  {
+   "depth": 4,
+   "family": "AttNoneg",
+   "group": "B_CONTRAST",
+   "id": "AttNoneg-OWA-D5-1352",
+   "n_premises": 17,
+   "problem_sha256": "f39d1121bcde5d0a7d29c981f763169fb444b0d673afa57a0c8167598cd4e2d3",
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 1,
+   "family": "AttNoneg",
+   "group": "C_CONTROL",
+   "id": "AttNoneg-OWA-D5-1367",
+   "n_premises": 18,
+   "problem_sha256": "ac2e533d2d6ec67734be5ff8d275a728fdb5c562763d3b630356f901ea946ad4",
+   "stratum": "PW-D1"
+  },
+  {
+   "depth": 2,
+   "family": "AttNoneg",
+   "group": "A_CORE",
+   "id": "AttNoneg-OWA-D5-30",
+   "n_premises": 14,
+   "problem_sha256": "0f94fd1d8754db33daf25ff26a9f938aed143a5a07d84c4a9916d1389b8b462a",
+   "stratum": "PW-D2"
+  },
+  {
+   "depth": 4,
+   "family": "AttNoneg",
+   "group": "B_CONTRAST",
+   "id": "AttNoneg-OWA-D5-306",
+   "n_premises": 17,
+   "problem_sha256": "93399b63122ad3b2ca07a3555d9c2c565b81471ffbf2b33dfb0567a17c21bf73",
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 2,
+   "family": "AttNoneg",
+   "group": "A_CORE",
+   "id": "AttNoneg-OWA-D5-333",
+   "n_premises": 17,
+   "problem_sha256": "a2d438cbdd57e3863dc68aa2d024937dc5c18fc5db2009f6d53f01a7387361f3",
+   "stratum": "PW-D2"
+  },
+  {
+   "depth": 2,
+   "family": "AttNoneg",
+   "group": "B_CONTRAST",
+   "id": "AttNoneg-OWA-D5-468",
+   "n_premises": 17,
+   "problem_sha256": "8af08e9a53a69b0427e08095268d60e281bcc0cd4ac571131c0366a723c09c48",
+   "stratum": "PW-D2"
+  },
+  {
+   "depth": 4,
+   "family": "AttNoneg",
+   "group": "B_CONTRAST",
+   "id": "AttNoneg-OWA-D5-472",
+   "n_premises": 18,
+   "problem_sha256": "f412079fbe88ede2d95a69374dc51afb3e24e2090e8ef64977d3f343fb6d1c7c",
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 2,
+   "family": "AttNoneg",
+   "group": "C_CONTROL",
+   "id": "AttNoneg-OWA-D5-501",
+   "n_premises": 17,
+   "problem_sha256": "b1d5ec6656761e205471e4c2fc4c52b99147803a7549297095399dc8f38a449d",
+   "stratum": "PW-D2"
+  },
+  {
+   "depth": 4,
+   "family": "AttNoneg",
+   "group": "A_CORE",
+   "id": "AttNoneg-OWA-D5-606",
+   "n_premises": 15,
+   "problem_sha256": "98b74b1339a533abcd5ce7d74b62c5ecbe7ee9c782982ca90bff0d836391c3d0",
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 5,
+   "family": "AttNoneg",
+   "group": "B_CONTRAST",
+   "id": "AttNoneg-OWA-D5-709",
+   "n_premises": 21,
+   "problem_sha256": "eadd87c4869287b9724033e41f004f8c32e71b07b8d488689e699055ee87a0e2",
+   "stratum": "PW-D5"
+  },
+  {
+   "depth": 3,
+   "family": "AttNoneg",
+   "group": "C_CONTROL",
+   "id": "AttNoneg-OWA-D5-784",
+   "n_premises": 15,
+   "problem_sha256": "2aa676c90ea434cefa9806614816f26c30c32e723b7854c7a33b522ea2000114",
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 1,
+   "family": "AttNoneg",
+   "group": "C_CONTROL",
+   "id": "AttNoneg-OWA-D5-872",
+   "n_premises": 18,
+   "problem_sha256": "e0e31e1f9fc5043e05d2d46fd22c4a8c5a68bd3a86266e55a90c9bc6da4268a8",
+   "stratum": "PW-D1"
+  },
+  {
+   "depth": 3,
+   "family": "AttNoneg",
+   "group": "A_CORE",
+   "id": "AttNoneg-OWA-D5-9",
+   "n_premises": 25,
+   "problem_sha256": "574055b45e81d26f09ceebdf7fba1c96f3025b62de678bb8b0c5bd39724bc220",
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 5,
+   "family": "AttNoneg",
+   "group": "C_CONTROL",
+   "id": "AttNoneg-OWA-D5-904",
+   "n_premises": 25,
+   "problem_sha256": "26a7f9982160f39eb640902a5e74962731d9e4fcb6c5c6e6c2b476d9a1b9db03",
+   "stratum": "PW-D5"
+  },
+  {
+   "depth": 1,
+   "family": "AttNoneg",
+   "group": "B_CONTRAST",
+   "id": "AttNoneg-OWA-D5-995",
+   "n_premises": 16,
+   "problem_sha256": "e2f793441be6c699705ab8e2d4732a914c7dacef52aae9ddb8741ea4154eec6f",
+   "stratum": "PW-D1"
+  },
+  {
+   "depth": 4,
+   "family": "RelNeg",
+   "group": "C_CONTROL",
+   "id": "RelNeg-OWA-D5-125",
+   "n_premises": 18,
+   "problem_sha256": "3ae224edbf06923b9c6a9c36bf2ed9ef524fdd7f785b262b559f9c26dfd4a1e1",
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 3,
+   "family": "RelNeg",
+   "group": "C_CONTROL",
+   "id": "RelNeg-OWA-D5-133",
+   "n_premises": 19,
+   "problem_sha256": "8fe53adfc94efdb70eabb4cede9c080d541779d68ca1de1f81eb6778242a83a7",
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 2,
+   "family": "RelNeg",
+   "group": "C_CONTROL",
+   "id": "RelNeg-OWA-D5-163",
+   "n_premises": 22,
+   "problem_sha256": "69af28dc2c4df61b0281cc252e4e4a242f4451d775ed95b809df864e40e3bc2b",
+   "stratum": "PW-D2"
+  },
+  {
+   "depth": 5,
+   "family": "RelNeg",
+   "group": "C_CONTROL",
+   "id": "RelNeg-OWA-D5-268",
+   "n_premises": 20,
+   "problem_sha256": "c08872bac8ba25654ff42c9a736fb74aac99842038e2b070c8d23e5971f41f7f",
+   "stratum": "PW-D5"
+  },
+  {
+   "depth": 4,
+   "family": "RelNeg",
+   "group": "C_CONTROL",
+   "id": "RelNeg-OWA-D5-308",
+   "n_premises": 20,
+   "problem_sha256": "184f9b17190848f5a75458336ae43c6ed70b739f7ca6883bf383cc537161c939",
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 4,
+   "family": "RelNeg",
+   "group": "C_CONTROL",
+   "id": "RelNeg-OWA-D5-321",
+   "n_premises": 25,
+   "problem_sha256": "fd8dc9d442701acd1c0f84355fdc86962ce7d9f06e311fc63e2863d6e89218f2",
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 4,
+   "family": "RelNeg",
+   "group": "C_CONTROL",
+   "id": "RelNeg-OWA-D5-421",
+   "n_premises": 19,
+   "problem_sha256": "88df7fc510b9375bd7e2a0d7748ef18bd0343b8b304220aeb5212dcdeb8a56a6",
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 4,
+   "family": "RelNeg",
+   "group": "C_CONTROL",
+   "id": "RelNeg-OWA-D5-453",
+   "n_premises": 16,
+   "problem_sha256": "83ba25ea5536e4fe6387d2579e21170c44e69bd552907e444942e15e26256f43",
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 5,
+   "family": "RelNeg",
+   "group": "C_CONTROL",
+   "id": "RelNeg-OWA-D5-554",
+   "n_premises": 19,
+   "problem_sha256": "a64230f742d94e8ba221cf30a78fe9c4d77ba7a4a2abab180fcf68ad5ec15fda",
+   "stratum": "PW-D5"
+  },
+  {
+   "depth": 2,
+   "family": "RelNeg",
+   "group": "A_CORE",
+   "id": "RelNeg-OWA-D5-677",
+   "n_premises": 15,
+   "problem_sha256": "d5bfbfd1eba6f35dee1884eb4a4100e80168caa202c6eafd7050eb6f42a1df8a",
+   "stratum": "PW-D2"
+  },
+  {
+   "depth": 5,
+   "family": "RelNeg",
+   "group": "A_CORE",
+   "id": "RelNeg-OWA-D5-819",
+   "n_premises": 21,
+   "problem_sha256": "d414e850c1c981be779ff3ba626f50ba78f3cd63284569e4523e6000cbd6fd4f",
+   "stratum": "PW-D5"
+  },
+  {
+   "depth": 3,
+   "family": "RelNeg",
+   "group": "A_CORE",
+   "id": "RelNeg-OWA-D5-831",
+   "n_premises": 19,
+   "problem_sha256": "589a662ddc029236d49ee65443a4b5bb5407ca66ecb34c3c6770d10bc8ed281e",
+   "stratum": "PW-D3"
+  },
+  {
+   "depth": 4,
+   "family": "RelNoneg",
+   "group": "C_CONTROL",
+   "id": "RelNoneg-OWA-D5-158",
+   "n_premises": 19,
+   "problem_sha256": "fbcb513020de9f473153a415e3b0feecb9b765771c5db55691f33d0015568e5d",
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 2,
+   "family": "RelNoneg",
+   "group": "C_CONTROL",
+   "id": "RelNoneg-OWA-D5-245",
+   "n_premises": 25,
+   "problem_sha256": "82cb8bd74c96631400b4fe6c0c873784a86c36667009cc9bc272220b2eecc011",
+   "stratum": "PW-D2"
+  },
+  {
+   "depth": 4,
+   "family": "RelNoneg",
+   "group": "C_CONTROL",
+   "id": "RelNoneg-OWA-D5-263",
+   "n_premises": 21,
+   "problem_sha256": "0d9cf5d577ba9239d72ca28aabf097b86f9eeaa8e4f738edcf624926a8bc6463",
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 4,
+   "family": "RelNoneg",
+   "group": "C_CONTROL",
+   "id": "RelNoneg-OWA-D5-344",
+   "n_premises": 19,
+   "problem_sha256": "9c7dcdda7f79c647ca3df0739d40b9ff2ac4d801541ac47d76a8275c65ca8071",
+   "stratum": "PW-D4"
+  },
+  {
+   "depth": 5,
+   "family": "RelNoneg",
+   "group": "C_CONTROL",
+   "id": "RelNoneg-OWA-D5-539",
+   "n_premises": 19,
+   "problem_sha256": "9181b188f173ba8c785e22a170b4ad16b16459d34fa6c12a5231d7a155e41f55",
+   "stratum": "PW-D5"
+  },
+  {
+   "depth": 2,
+   "family": "RelNoneg",
+   "group": "B_CONTRAST",
+   "id": "RelNoneg-OWA-D5-989",
+   "n_premises": 24,
+   "problem_sha256": "ed233bd4289ed3fd436582ede7ac1d4183464c0dd7483d0b3220fe69fdf748d2",
+   "stratum": "PW-D2"
+  },
+  {
+   "depth": null,
+   "family": "FOLIO",
+   "group": "C_CONTROL",
+   "id": "folio-line-178",
+   "n_premises": 3,
+   "problem_sha256": "7e17d651d5c3a29a1d5d1ffa7e7bd0f0ea60e92b203246cbf94c94ba97f10598",
+   "stratum": "FOLIO"
+  },
+  {
+   "depth": null,
+   "family": "FOLIO",
+   "group": "C_CONTROL",
+   "id": "folio-line-39",
+   "n_premises": 7,
+   "problem_sha256": "36d5803e6b703b4c399e98b697ce4948b0395f246a9d4a089a37ca7ff10420bb",
+   "stratum": "FOLIO"
+  },
+  {
+   "depth": null,
+   "family": "FOLIO",
+   "group": "B_CONTRAST",
+   "id": "folio-line-52",
+   "n_premises": 5,
+   "problem_sha256": "376541a195cef33cac6dd58d2b185d05467cfc84100defc3b4cd595d5a58f256",
+   "stratum": "FOLIO"
+  }
+ ]
+}

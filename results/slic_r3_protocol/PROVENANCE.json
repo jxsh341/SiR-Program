@@ -1,0 +1,48 @@
+{
+ "label_use": "no benchmark label is read by R3 at all: the population is selected from R2's frozen records and archived certificates, which carry no label",
+ "modules": {
+  "harness": {
+   "path": "C:\\Users\\user\\SIR program\\prototypes\\reasoning\\slic_r3_harness.py",
+   "sha256": "1cd2a65802b71a675581f1a784c02ceaf80d77b4b55be7926bdd6a05eda507bc"
+  },
+  "polarity": {
+   "path": "C:\\Users\\user\\SIR program\\prototypes\\reasoning\\slic_r3_polarity.py",
+   "sha256": "2ad34e30c6430bbeacb6336733395c6d30ed506ebaf0380b1a7c9e123ab5d0d9"
+  },
+  "reused_production_runner": {
+   "note": "R3 IMPORTS R2's runner unchanged, so the production path is identical; the non-interference endpoint proves the resulting certificates match R2's frozen digests",
+   "path": "C:\\Users\\user\\SIR program\\prototypes\\reasoning\\slic_r2_harness.py",
+   "sha256": "b5d3f0900d9f3160cb3a72bce89e2324bcbfff4709a335ee6fa0824d49406529"
+  }
+ },
+ "population_selection": "the INC-4 core group is the set of R2 failures whose archived certificate carries a NEGATED query literal and whose complement has candidate rules; the contrast group is the remaining negated-query failures; the control group is R2's negated-query controls",
+ "protocol_version": "slic-r3-v1",
+ "rebuild_source": {
+  "manifest": "C:\\Users\\user\\SIR program\\results\\slic_r1_protocol\\UNIT_MANIFEST.json",
+  "note": "the diagnostic units are rebuilt from R1's canonical manifest, which carries the unit metadata, and checked against R3's manifest problem digests",
+  "sha256": "dc1a67c2982a4662fc756f69bad4870449fdb585b282aa66d355940dd056df41"
+ },
+ "schema": "slic-r3-provenance-v1",
+ "upstream": {
+  "r2_certificate_archive": {
+   "path": "C:\\Users\\user\\SIR program\\results\\slic_r2_run\\certificate_archive.json",
+   "sha256": "a5514897091112ef6204d76894be1efd2f390e17e0dc4664222758fc6bb40bad"
+  },
+  "r2_diagnostics": {
+   "path": "C:\\Users\\user\\SIR program\\results\\slic_r2_run\\diagnostics_pass1.json",
+   "sha256": "5abfee012812ecde98baa60885492ddc837ca3bb3371b263984fe2ffff1ec8c4"
+  },
+  "r2_incidents": {
+   "path": "C:\\Users\\user\\SIR program\\results\\slic_r2_run\\INCIDENTS_and_DEVIATIONS.md",
+   "sha256": "bf28598fb8dee9870c61930cc2cb0ddc21a000728bbeebda0b9783444373ba1d"
+  },
+  "r2_manifest": {
+   "path": "C:\\Users\\user\\SIR program\\results\\slic_r2_protocol\\UNIT_MANIFEST.json",
+   "sha256": "982b5c5cea5f871099f08e45a8f0c26bf5aec4eb88658addcc9d0684974ff6eb"
+  },
+  "r2_preregistration": {
+   "path": "C:\\Users\\user\\SIR program\\results\\slic_r2_protocol\\PREREGISTRATION.json",
+   "sha256": "ee3ddc2283514c59019b5d602c12fcefd1fb1b75ad31fc648448297d8a5a2135"
+  }
+ }
+}

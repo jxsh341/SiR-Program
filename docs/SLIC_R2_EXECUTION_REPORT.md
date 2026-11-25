@@ -39,9 +39,9 @@ with no overlap — a positive-control check on the instrument itself.
 
 **Read §7 before interpreting the dominant cause.** For 35 of the 72 failures the conclusion
 is a *negated* literal, and the frozen analyser characterises the query literal's derivation
-only; for 25 of those, the complement's rule chain exists and is unsatisfied but was not
+only; for **20** of those, the complement's rule chain exists and is unsatisfied but was not
 examined. The 79.2% figure is therefore **not** a claim that 79.2% of the conclusions are
-unreachable.
+unreachable. (See the correction note in §7: an earlier version said 25 here.)
 
 ## 2. P2 — per-stratum cause mix, and the D4/D5 question
 
@@ -107,9 +107,22 @@ practice as well as in construction.
 
 **35 of the 72 failures have a negated query literal.** For all 35 the frozen analyser
 reported `NO_CANDIDATE_RULE`, because it reasons about rules whose head matches the query
-literal *including polarity*. For **25 of those 35**, the **complement** has candidate rules
+literal *including polarity*. For **20 of those 35**, the **complement** has candidate rules
 whose bodies are unsatisfied — a different mechanism, and one the frozen analyser did not
-examine.
+examine. For the remaining **15**, the complement has no candidate rules either, so the
+`NO_CANDIDATE_RULE` reading stands for both polarities.
+
+> **CORRECTION (2026-07-25, after the R2 execution).** An earlier version of this report and
+> of `results/slic_r2_run/INCIDENTS_and_DEVIATIONS.md` stated "for **25** of those 35". That
+> figure conflated two denominators: **25** is the number of the **57** `NO_CANDIDATE_RULE`
+> failures that have complement candidates — comprising **20 negated-query** units and **5
+> positive-query** units whose complement is a negated literal and whose theory contains a
+> negated-head rule. The correct figure for the **35 negated-query** failures is **20**. The
+> measurement was recomputed independently by two methods (the R2 diagnostics module and the
+> R3 polarity module) and they agree on every unit, so no stored result changed: the cause
+> counts, the stratum mixes, all six endpoint verdicts, the 144/144 repeatability result and
+> the 144/144 archive re-derivation are unaffected. **Only this interpretive number was
+> wrong.** The reviewer's note inherited the same figure from this report.
 
 The instrument is not broken: of the **36 negated-query controls**, **34** were correctly
 classified `COMPLEMENT_DERIVED` and 2 `DERIVED`. The limitation bites only in the failure case.
