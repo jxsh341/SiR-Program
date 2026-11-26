@@ -38,7 +38,7 @@
  "bindings_external_repositories_note": "paths are relative to the repository root recorded in repository_state_at_preparation; neither external repository is modified by this package",
  "bindings_resolved": {
   "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION.md": "716dfa9f24cb897929798ecd67df0d746ddd6ed862fe6e6256502d260a15fff3",
-  "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION_AMENDMENT_1.md": "6ac0457aae5fa969b8a8d16e82165fef2fad05cf79b6b5e85bbfdb4791552673",
+  "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION_AMENDMENT_1.md": "ad9e14d9e33463e71ac4a0dbe33bafd7a62669aaf973840e9a4be22d710c4fcc",
   "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PROPOSAL.md": "11da14222af26cbc42827a450bb42a6983ef1e4571b604b1ca63112ab2aacd19",
   "docs/SLIC_R5_STAGE_B2_CORRECTED_EXECUTION_REPORT.md": "e54833bfe880a1933f51a0ea4d8bb5bafa71f245ede287c872604a01881813ad",
   "prototypes/verify_e0.py": "aecea38f334cee40368e9adf73e2c8e12aa0939c4ae2042cbb028d6ce043da80",
@@ -156,9 +156,10 @@
   "the owner records an explicit grant bound to those exact digests",
   "the retention interval G is fixed by an owner-approved amendment and bound by digest in this record"
  ],
+ "implementation_authorization_state": "NOT AUTHORIZED - the Hybrid implementation milestone (the harness and the two pass-throughs) requires its own explicit grant; the experimental execution requires a further grant bound to the post-implementation digests",
  "location_note": "filed under authorization/ungranted/ because it grants no authority; the safeguard sentinel's\nauthorization-record count tracks GRANTS in authorization/, and an ungranted request is not a grant.\nThe owner's grant will supersede this record and will be visible as a counted grant.",
  "never_true_flags_note": "every flag above is false in this record; the implementation, calibration, training and execution permissions are separate and are not granted by an execution grant",
- "note": "the task's own outcome labels are the ALS's demonstrated training signal and are used identically in every cell; they are distinct from an evaluation answer key, which this experiment does not read The retention interval G is proposed as 15 substrate trials (300 ms) by AMENDMENT 1 and is marked PROPOSED until the owner approves it; the execution grant may only cite an approved amendment's digest.",
+ "note": "the task's own outcome labels are the ALS's demonstrated training signal and are used identically in every cell; they are distinct from an evaluation answer key, which this experiment does not read The retention interval G is APPROVED at 15 substrate trials (300 ms) by AMENDMENT 1, whose digest is bound above; the execution grant may cite only this approved digest.",
  "owner_grant_verbatim": null,
  "preregistration": {
   "file": "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION.md",
@@ -187,10 +188,20 @@
   "sha256": "716dfa9f24cb897929798ecd67df0d746ddd6ed862fe6e6256502d260a15fff3"
  },
  "preregistration_amendment_1": {
-  "note": "the preregistration at f733bad is not edited in place; this record names the amendment",
   "path": "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION_AMENDMENT_1.md",
-  "sha256": "6ac0457aae5fa969b8a8d16e82165fef2fad05cf79b6b5e85bbfdb4791552673",
-  "status": "PROPOSED - awaiting the owner's explicit approval"
+  "predecessor_unchanged": {
+   "commit": "f733bad",
+   "file": "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION.md",
+   "note": "the preregistration is NOT edited in place; this amendment is a successor record",
+   "sha256": "716dfa9f24cb897929798ecd67df0d746ddd6ed862fe6e6256502d260a15fff3"
+  },
+  "sha256": "ad9e14d9e33463e71ac4a0dbe33bafd7a62669aaf973840e9a4be22d710c4fcc",
+  "status": "APPROVED by the owner 2026-11-26; both conditions discharged",
+  "supersedes_draft": {
+   "commit": "38728c4",
+   "note": "the draft was marked PROPOSED; it is preserved in git history and its digest is recorded in the amendment's revision history",
+   "sha256": "6ac0457aae5fa969b8a8d16e82165fef2fad05cf79b6b5e85bbfdb4791552673"
+  }
  },
  "repository_state_at_preparation": {
   "als": {
@@ -213,10 +224,37 @@
  "retention_gap": {
   "admissibility_gate": "before any cell runs, the substrate's learned association must still be retrievable after G silent trials; if the gate fails the run set does not start, and reducing G requires the owner's amendment approval",
   "als_blank_steps_across_the_gap": "configuration-derived: ceil(G * 20ms / als_dt); 6 steps at the 50 ms ALS step",
+  "amendment_sha256": "ad9e14d9e33463e71ac4a0dbe33bafd7a62669aaf973840e9a4be22d710c4fcc",
+  "approval_record": "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION_AMENDMENT_1.md",
   "invariance": "identical in all four cells, all 12 seeds and both restarts; a configuration field, not a per-cell choice",
+  "reconciled_cost": {
+   "baseline_cpu_hours": 14.46,
+   "cell_runs": 96,
+   "cpu_hours_at_G15": 19.67,
+   "gap_cpu_hours_per_unit_G": 0.347,
+   "marginal_wall_hours_per_unit_G_at_4_workers": 0.1,
+   "recommended_workers": 4,
+   "reconciliation": "G=12 to G=30 is 18 units x 0.100 h = 1.8 h, exactly the difference between the 5.4 h and 7.2 h projections",
+   "trials_per_cell_run": "1800 acquisition + 360 probe + 60*G gap",
+   "wall_hours_by_workers": {
+    "1": 19.7,
+    "2": 10.6,
+    "4": 5.7,
+    "6": 4.1
+   }
+  },
   "retention_gap_ms_substrate": 300,
   "retention_gap_trials": 15,
-  "status": "PROPOSED - final on the owner's approval of AMENDMENT 1; null and ungranted until then",
+  "retrievability_gate": {
+   "evidence_manifest_files": 204,
+   "evidence_manifest_note": "sha256 of the sorted 'path  sha256' listing of the 192 retention-window checkpoints plus the 12 block histories; the listing itself is bound in the Icarus repository",
+   "evidence_manifest_sha256": "ce63d25f348ad7e0e1ed68a8e4c9b6addc49f8557e4b8f38f1e46bf0f251d6f1",
+   "failure_action": "STOP the retention analysis; report as an integrity failure; G is never adjusted to accommodate it (stopping condition S7, added by Amendment 1)",
+   "part_A_documentary": "discharged by the frozen Icarus R1 evidence; NO execution required (no preflight, no calibration, no trial, no training run, no new measurement)",
+   "part_A_evidence": "the acquired weight state is bit-identical across the 15 no-stimulus retention trials in 12 of 12 L1 blocks (192 checkpoints, verified from the files); the registered probe points [0,5,10,15,20,25] show 15 silent rows per block and a flat cue-alone response across the retention points (authoritative figure 76-89 Hz)",
+   "part_B_in_run_state_identity": "the Icarus's weight-matrix hash at the end of the gap must equal the hash at the end of the acquisition phase; both are participation receipts the preregistered run already produces, so the gate adds no trial, no stimulus, no probe and no measurement"
+  },
+  "status": "APPROVED by the owner on 2026-11-26 (Amendment 1), with both of the owner's conditions discharged",
   "unit_definition": "one unstimulated Icarus trial on the run-007 substrate at trial_duration_ms=20.0 (20 ms of substrate time)"
  },
  "schema": "sir-icarus-integrated-cognitive-experiment-execution-authorization-v1",
