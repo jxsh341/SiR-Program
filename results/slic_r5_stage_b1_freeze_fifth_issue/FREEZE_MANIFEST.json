@@ -1,0 +1,157 @@
+{
+ "artefacts": [
+  {
+   "bytes": 39916,
+   "path": "prototypes/reasoning/slic_r5_executor.py",
+   "sha256": "20551c459644067df2190111379bbbae363b94a6a88be19108c98c7f97ec4c51"
+  },
+  {
+   "bytes": 16950,
+   "path": "prototypes/reasoning/slic_r5_analyser.py",
+   "sha256": "439b5bb9b8565fb9f5b5d24e82b04d2de497e576c2d6135bdc943c247287e876"
+  },
+  {
+   "bytes": 15217,
+   "path": "scripts/slic_r5_b1_validate.py",
+   "sha256": "2123a737e6a4fd71dde73533cc3ce7770a948c4b532d31a42e4a2a3af64c8281"
+  },
+  {
+   "bytes": 6161,
+   "path": "scripts/slic_r5_b1_impact_probe.py",
+   "sha256": "3f94c32a4e14e80a9a51422bea5706a264e656a8ad0ccd922a848b07618906a7"
+  },
+  {
+   "bytes": 16598,
+   "path": "scripts/slic_r5_b1_freeze_check.py",
+   "sha256": "a9bd0db391989e715b508a5f2601b16cc8a1077100512564873f3a779e2e4fdf"
+  },
+  {
+   "bytes": 14166,
+   "path": "tests/test_slic_r5_b1.py",
+   "sha256": "12a2a1465d6519c5715ec525c4e5fcd6b37addbc289778f8035334503831ddcf"
+  },
+  {
+   "bytes": 17523,
+   "path": "authorization/slic_r5_stage_b1_implementation_2026-11-25.json",
+   "sha256": "cf19feff5fbec4268c75bba5725024a2ea3028cd5f1681649bac918d9bf293ae"
+  },
+  {
+   "bytes": 9801,
+   "path": "docs/SLIC_R5_STAGE_B1_IMPLEMENTATION_SPECIFICATION.md",
+   "sha256": "fb82f9504e3f8007f20f63e8812f584b12c64e389990da535c266f64d2664bf7"
+  },
+  {
+   "bytes": 4061,
+   "path": "docs/SLIC_R5_STAGE_B2_EXECUTION_AUTHORIZATION_REQUEST.json",
+   "sha256": "e0ca552824552c131d73c684a1f3c82762dd49e7bf5e8f5dcd2d4fbd6ffe813d"
+  },
+  {
+   "bytes": 96976,
+   "path": "results/slic_r5_stage_b1/validation_population.json",
+   "sha256": "007e3818b6b072a29bf91871738c76e13f7d275077ab58d6f5ef054e0c00ee58"
+  },
+  {
+   "bytes": 2426,
+   "path": "results/slic_r5_stage_b1/B1_VALIDATION_REPORT.json",
+   "sha256": "5d1e2f1c4f2fcc73346d84ea60dc724b159ab2645685caaf71807175c294d310"
+  },
+  {
+   "bytes": 2205,
+   "path": "results/slic_r5_stage_b1/STAGE_A_DEFECT_IMPACT.json",
+   "sha256": "a7238cca9dc2ffe1eb14b9b3aef46122a46307148a639a3c78073a0a20098041"
+  },
+  {
+   "bytes": 3300,
+   "path": "results/slic_r5_stage_b1/validation_run/production_arm.json",
+   "sha256": "305f61c847d1063ab2074b05216b49bf8efdcf94522ef44430fca2a5fd194da5"
+  },
+  {
+   "bytes": 25570,
+   "path": "results/slic_r5_stage_b1/validation_run/admission_arm.json",
+   "sha256": "84801526e4f889f28cdc884122ed60457311259c283069d0904e55cf4858b0e1"
+  },
+  {
+   "bytes": 1237,
+   "path": "results/slic_r5_stage_b1/validation_run/recovery_arm.json",
+   "sha256": "deffbd25c282af29b5a7b8857e7aba768015e5fef56978181e6dab8b7333029b"
+  },
+  {
+   "bytes": 1009,
+   "path": "results/slic_r5_stage_b1/validation_run/non_interference.json",
+   "sha256": "0eb7ca574d1af629aa6c286429ac4859252d871ffa616bd28a28c6a76943c2ee"
+  },
+  {
+   "bytes": 33372,
+   "path": "results/slic_r5_stage_b1/validation_run/ledger.json",
+   "sha256": "72eff18dd8dff8513a695c80a8c9435dab4f7a3b763ead9ab6a7f69d7cafec64"
+  },
+  {
+   "bytes": 854,
+   "path": "results/slic_r5_stage_b1/validation_run/execution_log.json",
+   "sha256": "ae900eee3c08c54743991978e16d6f832ee167a292dd44c1b3230306c334a3fd"
+  },
+  {
+   "bytes": 3963,
+   "path": "results/slic_r5_stage_b1/validation_run/analysis.json",
+   "sha256": "390476cea6913aa7ad96487e4bd8a9ab451a5ffc120c6adbc72d2edb5a0a18fe"
+  }
+ ],
+ "authorization": {
+  "b2_execution_authorized": false,
+  "execution_authorized": false,
+  "experiment_execution_authorized": false,
+  "experimental_execution_authorized": false,
+  "implementation_authorized": true,
+  "inference_semantics_change_authorized": false,
+  "label_access_authorized": false,
+  "production_change_authorized": false,
+  "validation_execution_authorized": true
+ },
+ "counts": {
+  "artefacts": 19
+ },
+ "frozen_on": "2026-11-25",
+ "protocol_version": "slic-r5-v1",
+ "schema": "slic-r5-stage-b1-freeze-v1",
+ "stage_b2_readiness": {
+  "experimental_impact": {
+   "D1_designed_fixture_examples": [
+    "AttNeg-OWA-D5-101:A2:0",
+    "AttNeg-OWA-D5-1021:A2:0",
+    "AttNeg-OWA-D5-1040:A2:0"
+   ],
+   "D1_designed_fixture_mismatches": 203,
+   "D1_examples": [],
+   "D1_fraction_of_candidates": 0.0,
+   "D1_provenance_records_that_cannot_match": 0,
+   "D2_colliding_context_ids": 0,
+   "D2_examples": [],
+   "D2_fraction_of_units": 0.0,
+   "n_candidates": 2992,
+   "n_units": 206
+  },
+  "note": "readiness describes the fitness of the frozen construction only; a Stage B2 execution authorization is still REQUIRED and is NOT implied by it",
+  "reasons": [],
+  "remaining_before_stage_b2": [
+   "a Stage B2 execution authorization, bound to the corrected Stage A digests and to the frozen B1 executor and analyser",
+   "verification of every binding against the live files immediately before execution",
+   "the three independent runs into separate evidence directories",
+   "an independent analysis per run with the frozen analyser"
+  ],
+  "required_to_unblock": [],
+  "status": "READY_FOR_A_STAGE_B2_AUTHORIZATION"
+ },
+ "status": "STAGE B1 IMPLEMENTATION FROZEN - Stage B2 execution remains UNAUTHORIZED and BLOCKED",
+ "validation_summary": {
+  "endpoint_status": {
+   "H1_SELECTIVE_ADMISSION": "NOT_EVALUABLE_AT_THIS_POPULATION_SIZE",
+   "H2_SOUND_RECOVERY": "PASS",
+   "H3_NON_INTERFERENCE": "PASS",
+   "H4_GATE_NECESSITY": "PASS"
+  },
+  "experimental_measurement_performed": false,
+  "n_refusal_tests": 6,
+  "n_refusal_tests_passed": 6,
+  "verdict": "ADMISSION_INCOMPLETE"
+ }
+}

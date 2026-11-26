@@ -188,10 +188,25 @@ def check() -> int:
         failures.append("the gate set or order changed")
     if sorted(prereg["hypotheses"]) != manifest["hypotheses"]:
         failures.append("the hypothesis set changed")
-    # no execution pathway, no experimental evidence
+    # No execution pathway, no experimental evidence. Stage A's assertion that none exists is
+    # stage-scoped: a LATER authorized stage may create one, and then the assertion is
+    # superseded by THAT stage's grant. The tolerance is therefore EVIDENCE-BASED - a path is
+    # tolerated only if a later authorization record explicitly lists it - and any path that is
+    # not so authorized remains a failure. The experimental evidence directories are NEVER
+    # tolerated: a Stage A freeze may not contain experimental evidence.
+    authorized_later: List[str] = []
+    for later in ("authorization/slic_r5_stage_b1_implementation_2026-11-25.json",):
+        path = SIR / later
+        if not path.exists():
+            continue
+        record = json.loads(path.read_text(encoding="utf-8"))
+        authorized_later.extend(record.get("authorized_implementation") or [])
     for rel in FORBIDDEN_PATHS:
-        if (SIR / rel).exists():
-            failures.append(f"an admission execution pathway or evidence directory exists: {rel}")
+        if not (SIR / rel).exists():
+            continue
+        if rel in authorized_later and not rel.startswith("results/"):
+            continue  # explicitly authorized by a later, recorded grant
+        failures.append(f"an admission execution pathway or evidence directory exists: {rel}")
     # no inference, label or production-mutation path in the Stage A modules
     for finding in scan_modules():
         failures.append(f"forbidden path: {finding}")
@@ -258,8 +273,10 @@ def check() -> int:
             print(f"        - {failure}")
         return 1
     print("  PASS  R5 STAGE A FREEZE INTACT - the implementation and construction are byte-identical, "
-          "the validation battery is clean, no admission execution pathway or experimental evidence "
-          "exists, no module can reach inference or a label, Stage B execution remains unauthorized, "
+          "the validation battery is clean, no UNAUTHORIZED admission execution pathway and no "
+          "experimental evidence exist (the only such paths present are those a later recorded grant "
+          "explicitly authorizes), no module can reach inference or a label, Stage B execution remains "
+          "unauthorized, "
           "and the frozen R4/R3 baselines, the safeguards and the V6 freeze all still pass")
     return 0
 

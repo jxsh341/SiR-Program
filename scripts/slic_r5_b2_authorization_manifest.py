@@ -34,11 +34,17 @@ SUPERSEDED_FREEZES = [
     ("stage_a_freeze_2", "results/slic_r5_stage_a_freeze_second_issue/FREEZE_MANIFEST.json"),
     ("stage_a_freeze_3", "results/slic_r5_stage_a_freeze_third_issue/FREEZE_MANIFEST.json"),
     ("stage_a_freeze_4", "results/slic_r5_stage_a_freeze_fourth_issue/FREEZE_MANIFEST.json"),
+    ("stage_a_freeze_5", "results/slic_r5_stage_a_freeze_fifth_issue/FREEZE_MANIFEST.json"),
+    ("stage_a_freeze_6", "results/slic_r5_stage_a_freeze_sixth_issue/FREEZE_MANIFEST.json"),
+    ("stage_a_freeze_7", "results/slic_r5_stage_a_freeze_seventh_issue/FREEZE_MANIFEST.json"),
     ("proposal_protocol_freeze_1", "results/slic_r5_freeze_first_issue/FREEZE_MANIFEST.json"),
     ("b1_freeze_1", "results/slic_r5_stage_b1_freeze_first_issue/FREEZE_MANIFEST.json"),
     ("b1_freeze_2", "results/slic_r5_stage_b1_freeze_second_issue/FREEZE_MANIFEST.json"),
     ("b1_freeze_3", "results/slic_r5_stage_b1_freeze_third_issue/FREEZE_MANIFEST.json"),
     ("b1_freeze_4", "results/slic_r5_stage_b1_freeze_fourth_issue/FREEZE_MANIFEST.json"),
+    ("b1_freeze_5", "results/slic_r5_stage_b1_freeze_fifth_issue/FREEZE_MANIFEST.json"),
+    ("b1_freeze_6", "results/slic_r5_stage_b1_freeze_sixth_issue/FREEZE_MANIFEST.json"),
+    ("b1_freeze_7", "results/slic_r5_stage_b1_freeze_seventh_issue/FREEZE_MANIFEST.json"),
 ]
 CURRENT_IMPLEMENTATION_FREEZES = [
     ("stage_a_freeze_4", "results/slic_r5_stage_a_freeze/FREEZE_MANIFEST.json"),

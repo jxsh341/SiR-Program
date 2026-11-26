@@ -51,13 +51,13 @@
   "results/slic_r5_stage_a/STAGE_A_REPORT.json": "6808c8cddfd2797670e592222b79b6d2fc28966388cde068bc64cb1437610d1b",
   "results/slic_r5_stage_a/VALIDATION_LEDGER.json": "10d4901a638d00d731348f47dccb3da22615c76aef54e7cd0c3d71dd8ecc5646",
   "results/slic_r5_stage_a/VALIDATION_RESULTS.json": "55688323ad2e6c884c8b94359ea81e4f3dedadebaaa7bca7759fab9dd02c0ded",
-  "results/slic_r5_stage_a_freeze/FREEZE_MANIFEST.json": "6f1a38495ebcac22b5063c34e12ddb8a57325e77138a982bff4188c6b3d0ddff",
+  "results/slic_r5_stage_a_freeze/FREEZE_MANIFEST.json": "8146443dfce61712abf039f666d34babbf790546f92b00fba8e6e63ffe74d4f4",
   "results/slic_r5_stage_a_freeze_first_issue/FREEZE_MANIFEST.json": "f0eeb11d3f43e13f2dd88dafa0b8d4137c02c74c9a944c4498dbf970a4d7690c",
   "results/slic_r5_stage_b1/STAGE_A_DEFECT_IMPACT.json": "a7238cca9dc2ffe1eb14b9b3aef46122a46307148a639a3c78073a0a20098041",
   "scripts/slic_r5_build_stage_a.py": "4d8969872b18441090c4aeadbedbfa2a8dfc3f0c475b76f3e61a608721efcdf8",
   "scripts/slic_r5_generate_protocol.py": "f72232495e9c96995aaea8c12fe1eb4e3d12183246b6bda2248c580b2b578a2d",
-  "scripts/slic_r5_stage_a_freeze_check.py": "9b03b122a02682b5e017d21c79a6a554b2597f8dc9ba3a42bc92e7ef3dcf1385",
-  "tests/test_slic_r5_stage_a.py": "64154471469b5e538fdb958861432b57de1655fab839c14f83e4a936fbc6d43b"
+  "scripts/slic_r5_stage_a_freeze_check.py": "2b33276b3b26939d189ea8f91a226648c320775ece4b3ec24b40c40b9ced8017",
+  "tests/test_slic_r5_stage_a.py": "59015391700f1509ae17a1924f86d9470e991b2f67d9b6cf80af08fdb5a1514a"
  },
  "bindings_note": "the B1 implementation freeze manifest is NOT bound here: it is the PRODUCT of this grant, and binding it would be circular. The freeze binds the grant instead, which is the correct direction. The acceptance-review artefact is ALSO not bound: it is a derived review output that embeds the current HEAD, so it is not idempotent and binding it would invalidate this grant on every re-run. The STAGE A FREEZE is the idempotent binding for the Stage A package. The grant is refreshed AFTER every freeze re-issue, because it binds the freeze manifests; a stale binding makes the executor refuse before it does anything, which is the intended behaviour.",
  "bindings_verified_at_grant": {
@@ -81,13 +81,13 @@
   "results/slic_r5_stage_a/STAGE_A_REPORT.json": "6808c8cddfd2797670e592222b79b6d2fc28966388cde068bc64cb1437610d1b",
   "results/slic_r5_stage_a/VALIDATION_LEDGER.json": "10d4901a638d00d731348f47dccb3da22615c76aef54e7cd0c3d71dd8ecc5646",
   "results/slic_r5_stage_a/VALIDATION_RESULTS.json": "55688323ad2e6c884c8b94359ea81e4f3dedadebaaa7bca7759fab9dd02c0ded",
-  "results/slic_r5_stage_a_freeze/FREEZE_MANIFEST.json": "6f1a38495ebcac22b5063c34e12ddb8a57325e77138a982bff4188c6b3d0ddff",
+  "results/slic_r5_stage_a_freeze/FREEZE_MANIFEST.json": "8146443dfce61712abf039f666d34babbf790546f92b00fba8e6e63ffe74d4f4",
   "results/slic_r5_stage_a_freeze_first_issue/FREEZE_MANIFEST.json": "f0eeb11d3f43e13f2dd88dafa0b8d4137c02c74c9a944c4498dbf970a4d7690c",
   "results/slic_r5_stage_b1/STAGE_A_DEFECT_IMPACT.json": "a7238cca9dc2ffe1eb14b9b3aef46122a46307148a639a3c78073a0a20098041",
   "scripts/slic_r5_build_stage_a.py": "4d8969872b18441090c4aeadbedbfa2a8dfc3f0c475b76f3e61a608721efcdf8",
   "scripts/slic_r5_generate_protocol.py": "f72232495e9c96995aaea8c12fe1eb4e3d12183246b6bda2248c580b2b578a2d",
-  "scripts/slic_r5_stage_a_freeze_check.py": "9b03b122a02682b5e017d21c79a6a554b2597f8dc9ba3a42bc92e7ef3dcf1385",
-  "tests/test_slic_r5_stage_a.py": "64154471469b5e538fdb958861432b57de1655fab839c14f83e4a936fbc6d43b"
+  "scripts/slic_r5_stage_a_freeze_check.py": "2b33276b3b26939d189ea8f91a226648c320775ece4b3ec24b40c40b9ced8017",
+  "tests/test_slic_r5_stage_a.py": "59015391700f1509ae17a1924f86d9470e991b2f67d9b6cf80af08fdb5a1514a"
  },
  "completion_requirement": "the final status must explicitly state: B1 implementation complete or incomplete; B1 frozen or unfrozen; B2 execution unauthorized",
  "correction": {
