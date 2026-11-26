@@ -38,6 +38,7 @@
  "bindings_external_repositories_note": "paths are relative to the repository root recorded in repository_state_at_preparation; neither external repository is modified by this package",
  "bindings_resolved": {
   "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION.md": "716dfa9f24cb897929798ecd67df0d746ddd6ed862fe6e6256502d260a15fff3",
+  "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION_AMENDMENT_1.md": "6ac0457aae5fa969b8a8d16e82165fef2fad05cf79b6b5e85bbfdb4791552673",
   "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PROPOSAL.md": "11da14222af26cbc42827a450bb42a6983ef1e4571b604b1ca63112ab2aacd19",
   "docs/SLIC_R5_STAGE_B2_CORRECTED_EXECUTION_REPORT.md": "e54833bfe880a1933f51a0ea4d8bb5bafa71f245ede287c872604a01881813ad",
   "prototypes/verify_e0.py": "aecea38f334cee40368e9adf73e2c8e12aa0939c4ae2042cbb028d6ce043da80",
@@ -88,6 +89,24 @@
   "file": "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PROPOSAL.md",
   "sha256": "11da14222af26cbc42827a450bb42a6983ef1e4571b604b1ca63112ab2aacd19"
  },
+ "execution_envelope_recalculated": {
+  "basis": "G=15, the measured per-trial costs of 2026-11-26, 96 cell-runs",
+  "cpu_hours": 19.67,
+  "note": "the 8-worker configuration is rejected on this host (2.38 GiB against 2.5 GiB available)",
+  "parallel_efficiency_allowance": {
+   "2": "~8%",
+   "4": "~15%",
+   "6": "~25%"
+  },
+  "ram_per_worker_MiB": 305,
+  "recommended_workers": 4,
+  "wall_hours_by_workers": {
+   "1": 19.7,
+   "2": 10.6,
+   "4": 5.7,
+   "6": 4.1
+  }
+ },
  "execution_scope_if_granted": {
   "cells": [
    "C0",
@@ -134,11 +153,12 @@
   "every binding in this record is resolved and its digest verified against the live files",
   "the preregistration's digest is unchanged",
   "the ALS and Icarus repositories are clean at the commits recorded above",
-  "the owner records an explicit grant bound to those exact digests"
+  "the owner records an explicit grant bound to those exact digests",
+  "the retention interval G is fixed by an owner-approved amendment and bound by digest in this record"
  ],
  "location_note": "filed under authorization/ungranted/ because it grants no authority; the safeguard sentinel's\nauthorization-record count tracks GRANTS in authorization/, and an ungranted request is not a grant.\nThe owner's grant will supersede this record and will be visible as a counted grant.",
  "never_true_flags_note": "every flag above is false in this record; the implementation, calibration, training and execution permissions are separate and are not granted by an execution grant",
- "note": "the task's own outcome labels are the ALS's demonstrated training signal and are used identically in every cell; they are distinct from an evaluation answer key, which this experiment does not read",
+ "note": "the task's own outcome labels are the ALS's demonstrated training signal and are used identically in every cell; they are distinct from an evaluation answer key, which this experiment does not read The retention interval G is proposed as 15 substrate trials (300 ms) by AMENDMENT 1 and is marked PROPOSED until the owner approves it; the execution grant may only cite an approved amendment's digest.",
  "owner_grant_verbatim": null,
  "preregistration": {
   "file": "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION.md",
@@ -166,6 +186,12 @@
   },
   "sha256": "716dfa9f24cb897929798ecd67df0d746ddd6ed862fe6e6256502d260a15fff3"
  },
+ "preregistration_amendment_1": {
+  "note": "the preregistration at f733bad is not edited in place; this record names the amendment",
+  "path": "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION_AMENDMENT_1.md",
+  "sha256": "6ac0457aae5fa969b8a8d16e82165fef2fad05cf79b6b5e85bbfdb4791552673",
+  "status": "PROPOSED - awaiting the owner's explicit approval"
+ },
  "repository_state_at_preparation": {
   "als": {
    "clean": true,
@@ -183,6 +209,15 @@
    "path": "C:\\Users\\user\\fly-cognition"
   },
   "note": "the ALS and Icarus repositories are recorded read-only; neither is modified by this package"
+ },
+ "retention_gap": {
+  "admissibility_gate": "before any cell runs, the substrate's learned association must still be retrievable after G silent trials; if the gate fails the run set does not start, and reducing G requires the owner's amendment approval",
+  "als_blank_steps_across_the_gap": "configuration-derived: ceil(G * 20ms / als_dt); 6 steps at the 50 ms ALS step",
+  "invariance": "identical in all four cells, all 12 seeds and both restarts; a configuration field, not a per-cell choice",
+  "retention_gap_ms_substrate": 300,
+  "retention_gap_trials": 15,
+  "status": "PROPOSED - final on the owner's approval of AMENDMENT 1; null and ungranted until then",
+  "unit_definition": "one unstimulated Icarus trial on the run-007 substrate at trial_duration_ms=20.0 (20 ms of substrate time)"
  },
  "schema": "sir-icarus-integrated-cognitive-experiment-execution-authorization-v1",
  "stage": "INTEGRATED_COGNITIVE_EXPERIMENT_EXECUTION",
