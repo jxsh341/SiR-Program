@@ -1,0 +1,2169 @@
+{
+ "config_digest": "a5028ec0b7e62c2b9913c6ec955c9607910f525a51b2f161225369588d9b6eff",
+ "n_control": 144,
+ "n_primary": 96,
+ "n_units": 240,
+ "schema": "sir-ice-final-execution-manifest-v1",
+ "units": [
+  {
+   "cell": "C0",
+   "directory": "seed00_restart0/C0",
+   "identity": "C0_seed00_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 0,
+   "substrates": "real"
+  },
+  {
+   "cell": "C1",
+   "directory": "seed00_restart0/C1",
+   "identity": "C1_seed00_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 0,
+   "substrates": "real"
+  },
+  {
+   "cell": "C2",
+   "directory": "seed00_restart0/C2",
+   "identity": "C2_seed00_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 0,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3",
+   "directory": "seed00_restart0/C3",
+   "identity": "C3_seed00_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 0,
+   "substrates": "real"
+  },
+  {
+   "cell": "C0",
+   "directory": "seed00_restart1/C0",
+   "identity": "C0_seed00_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 0,
+   "substrates": "real"
+  },
+  {
+   "cell": "C1",
+   "directory": "seed00_restart1/C1",
+   "identity": "C1_seed00_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 0,
+   "substrates": "real"
+  },
+  {
+   "cell": "C2",
+   "directory": "seed00_restart1/C2",
+   "identity": "C2_seed00_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 0,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3",
+   "directory": "seed00_restart1/C3",
+   "identity": "C3_seed00_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 0,
+   "substrates": "real"
+  },
+  {
+   "cell": "C0",
+   "directory": "seed01_restart0/C0",
+   "identity": "C0_seed01_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 1,
+   "substrates": "real"
+  },
+  {
+   "cell": "C1",
+   "directory": "seed01_restart0/C1",
+   "identity": "C1_seed01_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 1,
+   "substrates": "real"
+  },
+  {
+   "cell": "C2",
+   "directory": "seed01_restart0/C2",
+   "identity": "C2_seed01_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 1,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3",
+   "directory": "seed01_restart0/C3",
+   "identity": "C3_seed01_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 1,
+   "substrates": "real"
+  },
+  {
+   "cell": "C0",
+   "directory": "seed01_restart1/C0",
+   "identity": "C0_seed01_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 1,
+   "substrates": "real"
+  },
+  {
+   "cell": "C1",
+   "directory": "seed01_restart1/C1",
+   "identity": "C1_seed01_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 1,
+   "substrates": "real"
+  },
+  {
+   "cell": "C2",
+   "directory": "seed01_restart1/C2",
+   "identity": "C2_seed01_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 1,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3",
+   "directory": "seed01_restart1/C3",
+   "identity": "C3_seed01_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 1,
+   "substrates": "real"
+  },
+  {
+   "cell": "C0",
+   "directory": "seed02_restart0/C0",
+   "identity": "C0_seed02_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 2,
+   "substrates": "real"
+  },
+  {
+   "cell": "C1",
+   "directory": "seed02_restart0/C1",
+   "identity": "C1_seed02_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 2,
+   "substrates": "real"
+  },
+  {
+   "cell": "C2",
+   "directory": "seed02_restart0/C2",
+   "identity": "C2_seed02_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 2,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3",
+   "directory": "seed02_restart0/C3",
+   "identity": "C3_seed02_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 2,
+   "substrates": "real"
+  },
+  {
+   "cell": "C0",
+   "directory": "seed02_restart1/C0",
+   "identity": "C0_seed02_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 2,
+   "substrates": "real"
+  },
+  {
+   "cell": "C1",
+   "directory": "seed02_restart1/C1",
+   "identity": "C1_seed02_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 2,
+   "substrates": "real"
+  },
+  {
+   "cell": "C2",
+   "directory": "seed02_restart1/C2",
+   "identity": "C2_seed02_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 2,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3",
+   "directory": "seed02_restart1/C3",
+   "identity": "C3_seed02_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 2,
+   "substrates": "real"
+  },
+  {
+   "cell": "C0",
+   "directory": "seed03_restart0/C0",
+   "identity": "C0_seed03_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 3,
+   "substrates": "real"
+  },
+  {
+   "cell": "C1",
+   "directory": "seed03_restart0/C1",
+   "identity": "C1_seed03_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 3,
+   "substrates": "real"
+  },
+  {
+   "cell": "C2",
+   "directory": "seed03_restart0/C2",
+   "identity": "C2_seed03_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 3,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3",
+   "directory": "seed03_restart0/C3",
+   "identity": "C3_seed03_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 3,
+   "substrates": "real"
+  },
+  {
+   "cell": "C0",
+   "directory": "seed03_restart1/C0",
+   "identity": "C0_seed03_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 3,
+   "substrates": "real"
+  },
+  {
+   "cell": "C1",
+   "directory": "seed03_restart1/C1",
+   "identity": "C1_seed03_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 3,
+   "substrates": "real"
+  },
+  {
+   "cell": "C2",
+   "directory": "seed03_restart1/C2",
+   "identity": "C2_seed03_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 3,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3",
+   "directory": "seed03_restart1/C3",
+   "identity": "C3_seed03_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 3,
+   "substrates": "real"
+  },
+  {
+   "cell": "C0",
+   "directory": "seed04_restart0/C0",
+   "identity": "C0_seed04_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 4,
+   "substrates": "real"
+  },
+  {
+   "cell": "C1",
+   "directory": "seed04_restart0/C1",
+   "identity": "C1_seed04_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 4,
+   "substrates": "real"
+  },
+  {
+   "cell": "C2",
+   "directory": "seed04_restart0/C2",
+   "identity": "C2_seed04_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 4,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3",
+   "directory": "seed04_restart0/C3",
+   "identity": "C3_seed04_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 4,
+   "substrates": "real"
+  },
+  {
+   "cell": "C0",
+   "directory": "seed04_restart1/C0",
+   "identity": "C0_seed04_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 4,
+   "substrates": "real"
+  },
+  {
+   "cell": "C1",
+   "directory": "seed04_restart1/C1",
+   "identity": "C1_seed04_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 4,
+   "substrates": "real"
+  },
+  {
+   "cell": "C2",
+   "directory": "seed04_restart1/C2",
+   "identity": "C2_seed04_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 4,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3",
+   "directory": "seed04_restart1/C3",
+   "identity": "C3_seed04_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 4,
+   "substrates": "real"
+  },
+  {
+   "cell": "C0",
+   "directory": "seed05_restart0/C0",
+   "identity": "C0_seed05_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 5,
+   "substrates": "real"
+  },
+  {
+   "cell": "C1",
+   "directory": "seed05_restart0/C1",
+   "identity": "C1_seed05_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 5,
+   "substrates": "real"
+  },
+  {
+   "cell": "C2",
+   "directory": "seed05_restart0/C2",
+   "identity": "C2_seed05_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 5,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3",
+   "directory": "seed05_restart0/C3",
+   "identity": "C3_seed05_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 5,
+   "substrates": "real"
+  },
+  {
+   "cell": "C0",
+   "directory": "seed05_restart1/C0",
+   "identity": "C0_seed05_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 5,
+   "substrates": "real"
+  },
+  {
+   "cell": "C1",
+   "directory": "seed05_restart1/C1",
+   "identity": "C1_seed05_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 5,
+   "substrates": "real"
+  },
+  {
+   "cell": "C2",
+   "directory": "seed05_restart1/C2",
+   "identity": "C2_seed05_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 5,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3",
+   "directory": "seed05_restart1/C3",
+   "identity": "C3_seed05_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 5,
+   "substrates": "real"
+  },
+  {
+   "cell": "C0",
+   "directory": "seed06_restart0/C0",
+   "identity": "C0_seed06_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 6,
+   "substrates": "real"
+  },
+  {
+   "cell": "C1",
+   "directory": "seed06_restart0/C1",
+   "identity": "C1_seed06_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 6,
+   "substrates": "real"
+  },
+  {
+   "cell": "C2",
+   "directory": "seed06_restart0/C2",
+   "identity": "C2_seed06_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 6,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3",
+   "directory": "seed06_restart0/C3",
+   "identity": "C3_seed06_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 6,
+   "substrates": "real"
+  },
+  {
+   "cell": "C0",
+   "directory": "seed06_restart1/C0",
+   "identity": "C0_seed06_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 6,
+   "substrates": "real"
+  },
+  {
+   "cell": "C1",
+   "directory": "seed06_restart1/C1",
+   "identity": "C1_seed06_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 6,
+   "substrates": "real"
+  },
+  {
+   "cell": "C2",
+   "directory": "seed06_restart1/C2",
+   "identity": "C2_seed06_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 6,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3",
+   "directory": "seed06_restart1/C3",
+   "identity": "C3_seed06_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 6,
+   "substrates": "real"
+  },
+  {
+   "cell": "C0",
+   "directory": "seed07_restart0/C0",
+   "identity": "C0_seed07_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 7,
+   "substrates": "real"
+  },
+  {
+   "cell": "C1",
+   "directory": "seed07_restart0/C1",
+   "identity": "C1_seed07_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 7,
+   "substrates": "real"
+  },
+  {
+   "cell": "C2",
+   "directory": "seed07_restart0/C2",
+   "identity": "C2_seed07_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 7,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3",
+   "directory": "seed07_restart0/C3",
+   "identity": "C3_seed07_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 7,
+   "substrates": "real"
+  },
+  {
+   "cell": "C0",
+   "directory": "seed07_restart1/C0",
+   "identity": "C0_seed07_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 7,
+   "substrates": "real"
+  },
+  {
+   "cell": "C1",
+   "directory": "seed07_restart1/C1",
+   "identity": "C1_seed07_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 7,
+   "substrates": "real"
+  },
+  {
+   "cell": "C2",
+   "directory": "seed07_restart1/C2",
+   "identity": "C2_seed07_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 7,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3",
+   "directory": "seed07_restart1/C3",
+   "identity": "C3_seed07_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 7,
+   "substrates": "real"
+  },
+  {
+   "cell": "C0",
+   "directory": "seed08_restart0/C0",
+   "identity": "C0_seed08_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 8,
+   "substrates": "real"
+  },
+  {
+   "cell": "C1",
+   "directory": "seed08_restart0/C1",
+   "identity": "C1_seed08_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 8,
+   "substrates": "real"
+  },
+  {
+   "cell": "C2",
+   "directory": "seed08_restart0/C2",
+   "identity": "C2_seed08_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 8,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3",
+   "directory": "seed08_restart0/C3",
+   "identity": "C3_seed08_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 8,
+   "substrates": "real"
+  },
+  {
+   "cell": "C0",
+   "directory": "seed08_restart1/C0",
+   "identity": "C0_seed08_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 8,
+   "substrates": "real"
+  },
+  {
+   "cell": "C1",
+   "directory": "seed08_restart1/C1",
+   "identity": "C1_seed08_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 8,
+   "substrates": "real"
+  },
+  {
+   "cell": "C2",
+   "directory": "seed08_restart1/C2",
+   "identity": "C2_seed08_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 8,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3",
+   "directory": "seed08_restart1/C3",
+   "identity": "C3_seed08_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 8,
+   "substrates": "real"
+  },
+  {
+   "cell": "C0",
+   "directory": "seed09_restart0/C0",
+   "identity": "C0_seed09_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 9,
+   "substrates": "real"
+  },
+  {
+   "cell": "C1",
+   "directory": "seed09_restart0/C1",
+   "identity": "C1_seed09_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 9,
+   "substrates": "real"
+  },
+  {
+   "cell": "C2",
+   "directory": "seed09_restart0/C2",
+   "identity": "C2_seed09_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 9,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3",
+   "directory": "seed09_restart0/C3",
+   "identity": "C3_seed09_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 9,
+   "substrates": "real"
+  },
+  {
+   "cell": "C0",
+   "directory": "seed09_restart1/C0",
+   "identity": "C0_seed09_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 9,
+   "substrates": "real"
+  },
+  {
+   "cell": "C1",
+   "directory": "seed09_restart1/C1",
+   "identity": "C1_seed09_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 9,
+   "substrates": "real"
+  },
+  {
+   "cell": "C2",
+   "directory": "seed09_restart1/C2",
+   "identity": "C2_seed09_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 9,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3",
+   "directory": "seed09_restart1/C3",
+   "identity": "C3_seed09_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 9,
+   "substrates": "real"
+  },
+  {
+   "cell": "C0",
+   "directory": "seed10_restart0/C0",
+   "identity": "C0_seed10_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 10,
+   "substrates": "real"
+  },
+  {
+   "cell": "C1",
+   "directory": "seed10_restart0/C1",
+   "identity": "C1_seed10_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 10,
+   "substrates": "real"
+  },
+  {
+   "cell": "C2",
+   "directory": "seed10_restart0/C2",
+   "identity": "C2_seed10_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 10,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3",
+   "directory": "seed10_restart0/C3",
+   "identity": "C3_seed10_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 10,
+   "substrates": "real"
+  },
+  {
+   "cell": "C0",
+   "directory": "seed10_restart1/C0",
+   "identity": "C0_seed10_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 10,
+   "substrates": "real"
+  },
+  {
+   "cell": "C1",
+   "directory": "seed10_restart1/C1",
+   "identity": "C1_seed10_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 10,
+   "substrates": "real"
+  },
+  {
+   "cell": "C2",
+   "directory": "seed10_restart1/C2",
+   "identity": "C2_seed10_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 10,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3",
+   "directory": "seed10_restart1/C3",
+   "identity": "C3_seed10_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 10,
+   "substrates": "real"
+  },
+  {
+   "cell": "C0",
+   "directory": "seed11_restart0/C0",
+   "identity": "C0_seed11_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 11,
+   "substrates": "real"
+  },
+  {
+   "cell": "C1",
+   "directory": "seed11_restart0/C1",
+   "identity": "C1_seed11_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 11,
+   "substrates": "real"
+  },
+  {
+   "cell": "C2",
+   "directory": "seed11_restart0/C2",
+   "identity": "C2_seed11_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 11,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3",
+   "directory": "seed11_restart0/C3",
+   "identity": "C3_seed11_restart0",
+   "kind": "primary",
+   "restart": 0,
+   "seed": 11,
+   "substrates": "real"
+  },
+  {
+   "cell": "C0",
+   "directory": "seed11_restart1/C0",
+   "identity": "C0_seed11_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 11,
+   "substrates": "real"
+  },
+  {
+   "cell": "C1",
+   "directory": "seed11_restart1/C1",
+   "identity": "C1_seed11_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 11,
+   "substrates": "real"
+  },
+  {
+   "cell": "C2",
+   "directory": "seed11_restart1/C2",
+   "identity": "C2_seed11_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 11,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3",
+   "directory": "seed11_restart1/C3",
+   "identity": "C3_seed11_restart1",
+   "kind": "primary",
+   "restart": 1,
+   "seed": 11,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/shuffled_response",
+   "directory": "seed00_restart0/C3__shuffled_response",
+   "identity": "C3/shuffled_response_seed00_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 0,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/random_channel",
+   "directory": "seed00_restart0/C3__random_channel",
+   "identity": "C3/random_channel_seed00_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 0,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/stateless_substrate",
+   "directory": "seed00_restart0/C3__stateless_substrate",
+   "identity": "C3/stateless_substrate_seed00_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 0,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/pristine_restore",
+   "directory": "seed00_restart0/C3__pristine_restore",
+   "identity": "C3/pristine_restore_seed00_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 0,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/ideal_drive",
+   "directory": "seed00_restart0/C3__ideal_drive",
+   "identity": "C3/ideal_drive_seed00_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 0,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/misaligned_drive",
+   "directory": "seed00_restart0/C3__misaligned_drive",
+   "identity": "C3/misaligned_drive_seed00_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 0,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/shuffled_response",
+   "directory": "seed00_restart1/C3__shuffled_response",
+   "identity": "C3/shuffled_response_seed00_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 0,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/random_channel",
+   "directory": "seed00_restart1/C3__random_channel",
+   "identity": "C3/random_channel_seed00_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 0,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/stateless_substrate",
+   "directory": "seed00_restart1/C3__stateless_substrate",
+   "identity": "C3/stateless_substrate_seed00_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 0,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/pristine_restore",
+   "directory": "seed00_restart1/C3__pristine_restore",
+   "identity": "C3/pristine_restore_seed00_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 0,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/ideal_drive",
+   "directory": "seed00_restart1/C3__ideal_drive",
+   "identity": "C3/ideal_drive_seed00_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 0,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/misaligned_drive",
+   "directory": "seed00_restart1/C3__misaligned_drive",
+   "identity": "C3/misaligned_drive_seed00_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 0,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/shuffled_response",
+   "directory": "seed01_restart0/C3__shuffled_response",
+   "identity": "C3/shuffled_response_seed01_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 1,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/random_channel",
+   "directory": "seed01_restart0/C3__random_channel",
+   "identity": "C3/random_channel_seed01_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 1,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/stateless_substrate",
+   "directory": "seed01_restart0/C3__stateless_substrate",
+   "identity": "C3/stateless_substrate_seed01_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 1,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/pristine_restore",
+   "directory": "seed01_restart0/C3__pristine_restore",
+   "identity": "C3/pristine_restore_seed01_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 1,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/ideal_drive",
+   "directory": "seed01_restart0/C3__ideal_drive",
+   "identity": "C3/ideal_drive_seed01_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 1,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/misaligned_drive",
+   "directory": "seed01_restart0/C3__misaligned_drive",
+   "identity": "C3/misaligned_drive_seed01_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 1,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/shuffled_response",
+   "directory": "seed01_restart1/C3__shuffled_response",
+   "identity": "C3/shuffled_response_seed01_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 1,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/random_channel",
+   "directory": "seed01_restart1/C3__random_channel",
+   "identity": "C3/random_channel_seed01_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 1,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/stateless_substrate",
+   "directory": "seed01_restart1/C3__stateless_substrate",
+   "identity": "C3/stateless_substrate_seed01_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 1,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/pristine_restore",
+   "directory": "seed01_restart1/C3__pristine_restore",
+   "identity": "C3/pristine_restore_seed01_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 1,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/ideal_drive",
+   "directory": "seed01_restart1/C3__ideal_drive",
+   "identity": "C3/ideal_drive_seed01_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 1,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/misaligned_drive",
+   "directory": "seed01_restart1/C3__misaligned_drive",
+   "identity": "C3/misaligned_drive_seed01_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 1,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/shuffled_response",
+   "directory": "seed02_restart0/C3__shuffled_response",
+   "identity": "C3/shuffled_response_seed02_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 2,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/random_channel",
+   "directory": "seed02_restart0/C3__random_channel",
+   "identity": "C3/random_channel_seed02_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 2,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/stateless_substrate",
+   "directory": "seed02_restart0/C3__stateless_substrate",
+   "identity": "C3/stateless_substrate_seed02_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 2,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/pristine_restore",
+   "directory": "seed02_restart0/C3__pristine_restore",
+   "identity": "C3/pristine_restore_seed02_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 2,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/ideal_drive",
+   "directory": "seed02_restart0/C3__ideal_drive",
+   "identity": "C3/ideal_drive_seed02_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 2,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/misaligned_drive",
+   "directory": "seed02_restart0/C3__misaligned_drive",
+   "identity": "C3/misaligned_drive_seed02_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 2,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/shuffled_response",
+   "directory": "seed02_restart1/C3__shuffled_response",
+   "identity": "C3/shuffled_response_seed02_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 2,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/random_channel",
+   "directory": "seed02_restart1/C3__random_channel",
+   "identity": "C3/random_channel_seed02_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 2,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/stateless_substrate",
+   "directory": "seed02_restart1/C3__stateless_substrate",
+   "identity": "C3/stateless_substrate_seed02_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 2,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/pristine_restore",
+   "directory": "seed02_restart1/C3__pristine_restore",
+   "identity": "C3/pristine_restore_seed02_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 2,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/ideal_drive",
+   "directory": "seed02_restart1/C3__ideal_drive",
+   "identity": "C3/ideal_drive_seed02_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 2,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/misaligned_drive",
+   "directory": "seed02_restart1/C3__misaligned_drive",
+   "identity": "C3/misaligned_drive_seed02_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 2,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/shuffled_response",
+   "directory": "seed03_restart0/C3__shuffled_response",
+   "identity": "C3/shuffled_response_seed03_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 3,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/random_channel",
+   "directory": "seed03_restart0/C3__random_channel",
+   "identity": "C3/random_channel_seed03_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 3,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/stateless_substrate",
+   "directory": "seed03_restart0/C3__stateless_substrate",
+   "identity": "C3/stateless_substrate_seed03_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 3,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/pristine_restore",
+   "directory": "seed03_restart0/C3__pristine_restore",
+   "identity": "C3/pristine_restore_seed03_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 3,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/ideal_drive",
+   "directory": "seed03_restart0/C3__ideal_drive",
+   "identity": "C3/ideal_drive_seed03_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 3,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/misaligned_drive",
+   "directory": "seed03_restart0/C3__misaligned_drive",
+   "identity": "C3/misaligned_drive_seed03_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 3,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/shuffled_response",
+   "directory": "seed03_restart1/C3__shuffled_response",
+   "identity": "C3/shuffled_response_seed03_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 3,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/random_channel",
+   "directory": "seed03_restart1/C3__random_channel",
+   "identity": "C3/random_channel_seed03_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 3,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/stateless_substrate",
+   "directory": "seed03_restart1/C3__stateless_substrate",
+   "identity": "C3/stateless_substrate_seed03_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 3,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/pristine_restore",
+   "directory": "seed03_restart1/C3__pristine_restore",
+   "identity": "C3/pristine_restore_seed03_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 3,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/ideal_drive",
+   "directory": "seed03_restart1/C3__ideal_drive",
+   "identity": "C3/ideal_drive_seed03_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 3,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/misaligned_drive",
+   "directory": "seed03_restart1/C3__misaligned_drive",
+   "identity": "C3/misaligned_drive_seed03_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 3,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/shuffled_response",
+   "directory": "seed04_restart0/C3__shuffled_response",
+   "identity": "C3/shuffled_response_seed04_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 4,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/random_channel",
+   "directory": "seed04_restart0/C3__random_channel",
+   "identity": "C3/random_channel_seed04_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 4,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/stateless_substrate",
+   "directory": "seed04_restart0/C3__stateless_substrate",
+   "identity": "C3/stateless_substrate_seed04_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 4,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/pristine_restore",
+   "directory": "seed04_restart0/C3__pristine_restore",
+   "identity": "C3/pristine_restore_seed04_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 4,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/ideal_drive",
+   "directory": "seed04_restart0/C3__ideal_drive",
+   "identity": "C3/ideal_drive_seed04_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 4,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/misaligned_drive",
+   "directory": "seed04_restart0/C3__misaligned_drive",
+   "identity": "C3/misaligned_drive_seed04_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 4,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/shuffled_response",
+   "directory": "seed04_restart1/C3__shuffled_response",
+   "identity": "C3/shuffled_response_seed04_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 4,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/random_channel",
+   "directory": "seed04_restart1/C3__random_channel",
+   "identity": "C3/random_channel_seed04_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 4,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/stateless_substrate",
+   "directory": "seed04_restart1/C3__stateless_substrate",
+   "identity": "C3/stateless_substrate_seed04_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 4,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/pristine_restore",
+   "directory": "seed04_restart1/C3__pristine_restore",
+   "identity": "C3/pristine_restore_seed04_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 4,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/ideal_drive",
+   "directory": "seed04_restart1/C3__ideal_drive",
+   "identity": "C3/ideal_drive_seed04_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 4,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/misaligned_drive",
+   "directory": "seed04_restart1/C3__misaligned_drive",
+   "identity": "C3/misaligned_drive_seed04_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 4,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/shuffled_response",
+   "directory": "seed05_restart0/C3__shuffled_response",
+   "identity": "C3/shuffled_response_seed05_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 5,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/random_channel",
+   "directory": "seed05_restart0/C3__random_channel",
+   "identity": "C3/random_channel_seed05_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 5,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/stateless_substrate",
+   "directory": "seed05_restart0/C3__stateless_substrate",
+   "identity": "C3/stateless_substrate_seed05_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 5,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/pristine_restore",
+   "directory": "seed05_restart0/C3__pristine_restore",
+   "identity": "C3/pristine_restore_seed05_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 5,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/ideal_drive",
+   "directory": "seed05_restart0/C3__ideal_drive",
+   "identity": "C3/ideal_drive_seed05_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 5,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/misaligned_drive",
+   "directory": "seed05_restart0/C3__misaligned_drive",
+   "identity": "C3/misaligned_drive_seed05_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 5,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/shuffled_response",
+   "directory": "seed05_restart1/C3__shuffled_response",
+   "identity": "C3/shuffled_response_seed05_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 5,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/random_channel",
+   "directory": "seed05_restart1/C3__random_channel",
+   "identity": "C3/random_channel_seed05_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 5,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/stateless_substrate",
+   "directory": "seed05_restart1/C3__stateless_substrate",
+   "identity": "C3/stateless_substrate_seed05_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 5,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/pristine_restore",
+   "directory": "seed05_restart1/C3__pristine_restore",
+   "identity": "C3/pristine_restore_seed05_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 5,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/ideal_drive",
+   "directory": "seed05_restart1/C3__ideal_drive",
+   "identity": "C3/ideal_drive_seed05_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 5,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/misaligned_drive",
+   "directory": "seed05_restart1/C3__misaligned_drive",
+   "identity": "C3/misaligned_drive_seed05_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 5,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/shuffled_response",
+   "directory": "seed06_restart0/C3__shuffled_response",
+   "identity": "C3/shuffled_response_seed06_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 6,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/random_channel",
+   "directory": "seed06_restart0/C3__random_channel",
+   "identity": "C3/random_channel_seed06_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 6,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/stateless_substrate",
+   "directory": "seed06_restart0/C3__stateless_substrate",
+   "identity": "C3/stateless_substrate_seed06_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 6,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/pristine_restore",
+   "directory": "seed06_restart0/C3__pristine_restore",
+   "identity": "C3/pristine_restore_seed06_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 6,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/ideal_drive",
+   "directory": "seed06_restart0/C3__ideal_drive",
+   "identity": "C3/ideal_drive_seed06_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 6,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/misaligned_drive",
+   "directory": "seed06_restart0/C3__misaligned_drive",
+   "identity": "C3/misaligned_drive_seed06_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 6,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/shuffled_response",
+   "directory": "seed06_restart1/C3__shuffled_response",
+   "identity": "C3/shuffled_response_seed06_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 6,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/random_channel",
+   "directory": "seed06_restart1/C3__random_channel",
+   "identity": "C3/random_channel_seed06_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 6,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/stateless_substrate",
+   "directory": "seed06_restart1/C3__stateless_substrate",
+   "identity": "C3/stateless_substrate_seed06_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 6,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/pristine_restore",
+   "directory": "seed06_restart1/C3__pristine_restore",
+   "identity": "C3/pristine_restore_seed06_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 6,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/ideal_drive",
+   "directory": "seed06_restart1/C3__ideal_drive",
+   "identity": "C3/ideal_drive_seed06_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 6,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/misaligned_drive",
+   "directory": "seed06_restart1/C3__misaligned_drive",
+   "identity": "C3/misaligned_drive_seed06_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 6,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/shuffled_response",
+   "directory": "seed07_restart0/C3__shuffled_response",
+   "identity": "C3/shuffled_response_seed07_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 7,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/random_channel",
+   "directory": "seed07_restart0/C3__random_channel",
+   "identity": "C3/random_channel_seed07_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 7,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/stateless_substrate",
+   "directory": "seed07_restart0/C3__stateless_substrate",
+   "identity": "C3/stateless_substrate_seed07_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 7,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/pristine_restore",
+   "directory": "seed07_restart0/C3__pristine_restore",
+   "identity": "C3/pristine_restore_seed07_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 7,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/ideal_drive",
+   "directory": "seed07_restart0/C3__ideal_drive",
+   "identity": "C3/ideal_drive_seed07_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 7,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/misaligned_drive",
+   "directory": "seed07_restart0/C3__misaligned_drive",
+   "identity": "C3/misaligned_drive_seed07_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 7,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/shuffled_response",
+   "directory": "seed07_restart1/C3__shuffled_response",
+   "identity": "C3/shuffled_response_seed07_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 7,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/random_channel",
+   "directory": "seed07_restart1/C3__random_channel",
+   "identity": "C3/random_channel_seed07_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 7,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/stateless_substrate",
+   "directory": "seed07_restart1/C3__stateless_substrate",
+   "identity": "C3/stateless_substrate_seed07_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 7,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/pristine_restore",
+   "directory": "seed07_restart1/C3__pristine_restore",
+   "identity": "C3/pristine_restore_seed07_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 7,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/ideal_drive",
+   "directory": "seed07_restart1/C3__ideal_drive",
+   "identity": "C3/ideal_drive_seed07_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 7,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/misaligned_drive",
+   "directory": "seed07_restart1/C3__misaligned_drive",
+   "identity": "C3/misaligned_drive_seed07_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 7,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/shuffled_response",
+   "directory": "seed08_restart0/C3__shuffled_response",
+   "identity": "C3/shuffled_response_seed08_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 8,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/random_channel",
+   "directory": "seed08_restart0/C3__random_channel",
+   "identity": "C3/random_channel_seed08_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 8,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/stateless_substrate",
+   "directory": "seed08_restart0/C3__stateless_substrate",
+   "identity": "C3/stateless_substrate_seed08_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 8,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/pristine_restore",
+   "directory": "seed08_restart0/C3__pristine_restore",
+   "identity": "C3/pristine_restore_seed08_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 8,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/ideal_drive",
+   "directory": "seed08_restart0/C3__ideal_drive",
+   "identity": "C3/ideal_drive_seed08_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 8,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/misaligned_drive",
+   "directory": "seed08_restart0/C3__misaligned_drive",
+   "identity": "C3/misaligned_drive_seed08_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 8,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/shuffled_response",
+   "directory": "seed08_restart1/C3__shuffled_response",
+   "identity": "C3/shuffled_response_seed08_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 8,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/random_channel",
+   "directory": "seed08_restart1/C3__random_channel",
+   "identity": "C3/random_channel_seed08_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 8,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/stateless_substrate",
+   "directory": "seed08_restart1/C3__stateless_substrate",
+   "identity": "C3/stateless_substrate_seed08_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 8,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/pristine_restore",
+   "directory": "seed08_restart1/C3__pristine_restore",
+   "identity": "C3/pristine_restore_seed08_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 8,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/ideal_drive",
+   "directory": "seed08_restart1/C3__ideal_drive",
+   "identity": "C3/ideal_drive_seed08_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 8,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/misaligned_drive",
+   "directory": "seed08_restart1/C3__misaligned_drive",
+   "identity": "C3/misaligned_drive_seed08_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 8,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/shuffled_response",
+   "directory": "seed09_restart0/C3__shuffled_response",
+   "identity": "C3/shuffled_response_seed09_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 9,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/random_channel",
+   "directory": "seed09_restart0/C3__random_channel",
+   "identity": "C3/random_channel_seed09_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 9,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/stateless_substrate",
+   "directory": "seed09_restart0/C3__stateless_substrate",
+   "identity": "C3/stateless_substrate_seed09_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 9,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/pristine_restore",
+   "directory": "seed09_restart0/C3__pristine_restore",
+   "identity": "C3/pristine_restore_seed09_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 9,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/ideal_drive",
+   "directory": "seed09_restart0/C3__ideal_drive",
+   "identity": "C3/ideal_drive_seed09_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 9,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/misaligned_drive",
+   "directory": "seed09_restart0/C3__misaligned_drive",
+   "identity": "C3/misaligned_drive_seed09_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 9,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/shuffled_response",
+   "directory": "seed09_restart1/C3__shuffled_response",
+   "identity": "C3/shuffled_response_seed09_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 9,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/random_channel",
+   "directory": "seed09_restart1/C3__random_channel",
+   "identity": "C3/random_channel_seed09_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 9,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/stateless_substrate",
+   "directory": "seed09_restart1/C3__stateless_substrate",
+   "identity": "C3/stateless_substrate_seed09_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 9,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/pristine_restore",
+   "directory": "seed09_restart1/C3__pristine_restore",
+   "identity": "C3/pristine_restore_seed09_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 9,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/ideal_drive",
+   "directory": "seed09_restart1/C3__ideal_drive",
+   "identity": "C3/ideal_drive_seed09_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 9,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/misaligned_drive",
+   "directory": "seed09_restart1/C3__misaligned_drive",
+   "identity": "C3/misaligned_drive_seed09_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 9,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/shuffled_response",
+   "directory": "seed10_restart0/C3__shuffled_response",
+   "identity": "C3/shuffled_response_seed10_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 10,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/random_channel",
+   "directory": "seed10_restart0/C3__random_channel",
+   "identity": "C3/random_channel_seed10_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 10,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/stateless_substrate",
+   "directory": "seed10_restart0/C3__stateless_substrate",
+   "identity": "C3/stateless_substrate_seed10_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 10,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/pristine_restore",
+   "directory": "seed10_restart0/C3__pristine_restore",
+   "identity": "C3/pristine_restore_seed10_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 10,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/ideal_drive",
+   "directory": "seed10_restart0/C3__ideal_drive",
+   "identity": "C3/ideal_drive_seed10_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 10,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/misaligned_drive",
+   "directory": "seed10_restart0/C3__misaligned_drive",
+   "identity": "C3/misaligned_drive_seed10_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 10,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/shuffled_response",
+   "directory": "seed10_restart1/C3__shuffled_response",
+   "identity": "C3/shuffled_response_seed10_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 10,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/random_channel",
+   "directory": "seed10_restart1/C3__random_channel",
+   "identity": "C3/random_channel_seed10_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 10,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/stateless_substrate",
+   "directory": "seed10_restart1/C3__stateless_substrate",
+   "identity": "C3/stateless_substrate_seed10_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 10,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/pristine_restore",
+   "directory": "seed10_restart1/C3__pristine_restore",
+   "identity": "C3/pristine_restore_seed10_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 10,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/ideal_drive",
+   "directory": "seed10_restart1/C3__ideal_drive",
+   "identity": "C3/ideal_drive_seed10_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 10,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/misaligned_drive",
+   "directory": "seed10_restart1/C3__misaligned_drive",
+   "identity": "C3/misaligned_drive_seed10_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 10,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/shuffled_response",
+   "directory": "seed11_restart0/C3__shuffled_response",
+   "identity": "C3/shuffled_response_seed11_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 11,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/random_channel",
+   "directory": "seed11_restart0/C3__random_channel",
+   "identity": "C3/random_channel_seed11_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 11,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/stateless_substrate",
+   "directory": "seed11_restart0/C3__stateless_substrate",
+   "identity": "C3/stateless_substrate_seed11_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 11,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/pristine_restore",
+   "directory": "seed11_restart0/C3__pristine_restore",
+   "identity": "C3/pristine_restore_seed11_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 11,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/ideal_drive",
+   "directory": "seed11_restart0/C3__ideal_drive",
+   "identity": "C3/ideal_drive_seed11_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 11,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/misaligned_drive",
+   "directory": "seed11_restart0/C3__misaligned_drive",
+   "identity": "C3/misaligned_drive_seed11_restart0",
+   "kind": "control",
+   "restart": 0,
+   "seed": 11,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/shuffled_response",
+   "directory": "seed11_restart1/C3__shuffled_response",
+   "identity": "C3/shuffled_response_seed11_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 11,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/random_channel",
+   "directory": "seed11_restart1/C3__random_channel",
+   "identity": "C3/random_channel_seed11_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 11,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/stateless_substrate",
+   "directory": "seed11_restart1/C3__stateless_substrate",
+   "identity": "C3/stateless_substrate_seed11_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 11,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/pristine_restore",
+   "directory": "seed11_restart1/C3__pristine_restore",
+   "identity": "C3/pristine_restore_seed11_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 11,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/ideal_drive",
+   "directory": "seed11_restart1/C3__ideal_drive",
+   "identity": "C3/ideal_drive_seed11_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 11,
+   "substrates": "real"
+  },
+  {
+   "cell": "C3/misaligned_drive",
+   "directory": "seed11_restart1/C3__misaligned_drive",
+   "identity": "C3/misaligned_drive_seed11_restart1",
+   "kind": "control",
+   "restart": 1,
+   "seed": 11,
+   "substrates": "real"
+  }
+ ]
+}

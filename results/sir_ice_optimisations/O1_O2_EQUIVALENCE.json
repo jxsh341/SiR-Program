@@ -1,0 +1,53 @@
+{
+ "o1": {
+  "fresh_worker_run": {
+   "als_parameter_hash": "d6df96ae5c5f60b9db2c0a6c1caa9f77b8cf677f7a3ca661fc0daf1547b5669d",
+   "icarus_weight_hash": "ce3e280f8fbdac2b"
+  },
+  "identical": true,
+  "note": "the second cell-run on a reused worker restores the substrate to pristine and re-initialises the ALS, so its state identity must equal a freshly loaded worker's",
+  "reused_worker_second_run": {
+   "als_parameter_hash": "d6df96ae5c5f60b9db2c0a6c1caa9f77b8cf677f7a3ca661fc0daf1547b5669d",
+   "icarus_weight_hash": "ce3e280f8fbdac2b"
+  }
+ },
+ "o2": {
+  "default_threads": {
+   "spike_counts": [
+    10,
+    13,
+    13,
+    8,
+    7
+   ],
+   "stimulated_neurons": 2,
+   "threads": "default",
+   "weight_hashes": [
+    "384406e9278ae0c0",
+    "384406e9278ae0c0",
+    "384406e9278ae0c0",
+    "384406e9278ae0c0",
+    "384406e9278ae0c0"
+   ]
+  },
+  "identical": true,
+  "one_thread": {
+   "spike_counts": [
+    10,
+    13,
+    13,
+    8,
+    7
+   ],
+   "stimulated_neurons": 2,
+   "threads": 1,
+   "weight_hashes": [
+    "384406e9278ae0c0",
+    "384406e9278ae0c0",
+    "384406e9278ae0c0",
+    "384406e9278ae0c0",
+    "384406e9278ae0c0"
+   ]
+  }
+ }
+}

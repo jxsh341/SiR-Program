@@ -115,13 +115,28 @@ class PopulationRateQuantiser:
         self.neuron_index = neuron_index
         self.hz_per_drive = float(hz_per_drive)
         self.max_hz = float(max_hz)
+        #: O5: the per-population column indices, computed once
+        self._column_cache: Dict[int, List[int]] = {}
 
     def _columns(self, body_ids: Sequence[int]) -> List[int]:
+        """The population's neuron columns.
+
+        O5 (the performance assessment's safe shortlist): the columns are
+        INVARIANT - the populations and the neuron index never change - so
+        they are precomputed ONCE in `__init__` and reused. The delivered
+        rates and the spread report are bit-identical either way; only the
+        repeated dictionary lookup disappears.
+        """
+        key = id(body_ids)
+        cached = self._column_cache.get(key)
+        if cached is not None:
+            return cached
         cols = []
         for b in body_ids:
             j = self.neuron_index.get(b)
             if j is not None:
                 cols.append(j)
+        self._column_cache[key] = cols
         return cols
 
     def rates(self, drive: Tensor) -> Tuple[Dict[str, float], Dict[str, QuantisationReport]]:

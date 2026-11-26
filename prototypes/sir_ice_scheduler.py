@@ -42,6 +42,7 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -82,7 +83,8 @@ class Unit:
 
     @property
     def directory(self) -> str:
-        return f"seed{self.seed:02d}_restart{self.restart}/{self.cell}"
+        cell = self.cell.replace("/", "__")
+        return f"seed{self.seed:02d}_restart{self.restart}/{cell}"
 
 
 def build_queue(config: ExperimentConfig) -> List[Unit]:
@@ -112,7 +114,7 @@ def worker_environment() -> Dict[str, str]:
 
 
 def run_unit(unit: Unit, config: ExperimentConfig, results_root: Path,
-             dry_run: bool = False) -> Dict[str, Any]:
+             dry_run: bool = False, real: bool = True) -> Dict[str, Any]:
     """Run one cell-run in a FRESH process, with the predetermined restart rule."""
     outdir = results_root / unit.directory
     if outdir.exists():
@@ -125,6 +127,8 @@ def run_unit(unit: Unit, config: ExperimentConfig, results_root: Path,
                "--restart", str(unit.restart),
                "--outdir", str(outdir),
                "--config-digest", config.config_digest()]
+    if real:
+        command.append("--real")
     if dry_run:
         return {"unit": unit.identity, "status": "DRY_RUN", "command": command}
     attempts = 0
@@ -159,26 +163,162 @@ def plan(config: ExperimentConfig) -> Dict[str, Any]:
             "per_worker_units": len(units) / DEFAULT_WORKERS}
 
 
+def available_memory_gib() -> float:
+    """The host's AVAILABLE memory, read live (the memory guard)."""
+    try:
+        import ctypes
+
+        class MEMORYSTATUSEX(ctypes.Structure):
+            _fields_ = [("dwLength", ctypes.c_ulong),
+                        ("dwMemoryLoad", ctypes.c_ulong),
+                        ("ullTotalPhys", ctypes.c_ulonglong),
+                        ("ullAvailPhys", ctypes.c_ulonglong),
+                        ("ullTotalPageFile", ctypes.c_ulonglong),
+                        ("ullAvailPageFile", ctypes.c_ulonglong),
+                        ("ullTotalVirtual", ctypes.c_ulonglong),
+                        ("ullAvailVirtual", ctypes.c_ulonglong),
+                        ("ullAvailExtendedVirtual", ctypes.c_ulonglong)]
+
+        status = MEMORYSTATUSEX()
+        status.dwLength = ctypes.sizeof(MEMORYSTATUSEX)
+        ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status))
+        return status.ullAvailPhys / (1024.0 ** 3)
+    except Exception:
+        return float("inf")
+
+
+def memory_guard(workers: int, per_worker_mib: int = 305,
+                 reserve_gib: float = 0.5) -> Dict[str, Any]:
+    """The live memory guard.
+
+    The performance assessment measured 305 MiB peak RSS per worker and 2.5 GiB
+    available on this host. Six workers are permitted ONLY if the live check
+    passes; four is the approved configuration.
+    """
+    available = available_memory_gib()
+    required = workers * per_worker_mib / 1024.0 + reserve_gib
+    return {"workers": workers, "available_gib": available,
+            "required_gib": required, "per_worker_mib": per_worker_mib,
+            "reserve_gib": reserve_gib,
+            "passes": available >= required,
+            "note": ("the four-worker configuration is the approved one; six workers "
+                     "require this live guard to pass")}
+
+
+def execute(units: List[Unit], config: ExperimentConfig, root: Path,
+            workers: int, real: bool = True,
+            progress: Optional[Any] = None) -> List[Dict[str, Any]]:
+    """Execute the units with the approved concurrency (O4).
+
+    Each unit runs in its OWN PROCESS (the isolation guarantee), and the
+    process is pinned to one compute thread (O2). A failed unit is restarted
+    from scratch under the predetermined rule and is never dropped.
+    """
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+
+    results: List[Dict[str, Any]] = []
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        futures = {pool.submit(run_unit, unit, config, root, False, real): unit
+                   for unit in units}
+        for future in as_completed(futures):
+            unit = futures[future]
+            try:
+                payload = future.result()
+            except Exception as exc:
+                payload = {"unit": unit.identity, "status": "FAILED",
+                           "error": str(exc)[:400], "attempts": 0}
+            results.append(payload)
+            if progress is not None:
+                progress(unit, payload, len(results), len(units))
+    return results
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--plan", action="store_true")
     parser.add_argument("--workers", type=int, default=DEFAULT_WORKERS)
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--results-root", default=None)
+    parser.add_argument("--controls", action="store_true",
+                        help="include the 144 control cell-runs")
+    parser.add_argument("--execute", action="store_true",
+                        help="execute the run set (requires an execution grant)")
+    parser.add_argument("--real", action="store_true", default=True,
+                        help="drive the REAL substrates (the default)")
+    parser.add_argument("--doubles", action="store_true",
+                        help="drive the test doubles instead (a rehearsal only)")
+    parser.add_argument("--grant", default=None,
+                        help="the execution authorization record that permits execution")
     args = parser.parse_args()
     config = DEFAULT_CONFIG
+    units = build_queue(config)
+    if args.controls:
+        units = units + build_control_queue(config)
     if args.plan:
         print(json.dumps(plan(config), indent=1))
         return 0
-    root = Path(args.results_root or (SIR / "results" / "sir_ice_runs"))
+    root = Path(args.results_root or (SIR / "results/sir_ice_runs"))
     root.mkdir(parents=True, exist_ok=True)
-    units = build_queue(config)
     if args.dry_run:
         print(json.dumps(run_unit(units[0], config, root, dry_run=True), indent=1))
         return 0
-    print(f"the scheduler would execute {len(units)} cell-runs with {args.workers} workers; "
-          f"this build refuses to execute without an execution grant")
-    return 2
+
+    guard = memory_guard(args.workers)
+    print(f"the scheduler would execute {len(units)} cell-runs with {args.workers} workers")
+    print(f"  memory guard: {guard['available_gib']:.2f} GiB available, "
+          f"{guard['required_gib']:.2f} GiB required -> "
+          f"{'PASS' if guard['passes'] else 'FAIL'}")
+    if not guard["passes"]:
+        print("  REFUSED: the live memory guard failed; the run set is not reduced")
+        return 2
+    if not args.execute:
+        print("  this build refuses to execute without --execute and an execution grant")
+        return 2
+    if not args.grant:
+        print("  REFUSED: no execution authorization record was supplied")
+        return 2
+    grant_path = Path(args.grant)
+    if not grant_path.exists():
+        print(f"  REFUSED: the execution authorization record {grant_path} does not exist")
+        return 2
+    grant = json.loads(grant_path.read_text(encoding="utf-8"))
+    flags = grant.get("authorisation_flags") or {}
+    if not flags.get("experimental_execution_authorized"):
+        print("  REFUSED: the authorization record does not grant experimental execution")
+        return 2
+    if grant.get("config_digest") not in (None, config.config_digest()):
+        print("  REFUSED: the authorization record's config digest does not match")
+        return 2
+
+    print(f"  executing {len(units)} cell-runs with {args.workers} workers")
+    started = time.time()
+    completed = {"COMPLETE": 0, "STOPPED": 0, "FAILED": 0}
+
+    def progress(unit, payload, done, total):
+        status = payload.get("status", "?")
+        completed[status] = completed.get(status, 0) + 1
+        elapsed = time.time() - started
+        print(f"    [{done:3d}/{total}] {unit.identity}: {status} "
+              f"({elapsed/60:.1f} min elapsed)", flush=True)
+
+    results = execute(units, config, root, args.workers,
+                      real=not args.doubles, progress=progress)
+    summary = {
+        "planned": len(units),
+        "completed": completed.get("COMPLETE", 0),
+        "stopped": completed.get("STOPPED", 0),
+        "failed": completed.get("FAILED", 0),
+        "workers": args.workers,
+        "elapsed_seconds": time.time() - started,
+        "results_root": str(root),
+        "config_digest": config.config_digest(),
+        "authorization": grant.get("authorization_id"),
+    }
+    (root / "EXECUTION_SUMMARY.json").write_text(
+        json.dumps(summary, indent=1, sort_keys=True, default=str) + "\n",
+        encoding="utf-8")
+    print(json.dumps(summary, indent=1))
+    return 0 if summary["failed"] == 0 else 1
 
 
 if __name__ == "__main__":

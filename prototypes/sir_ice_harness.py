@@ -116,6 +116,31 @@ class ExperimentConfig:
     restarts: int = 2
     minimum_effect_absolute: float = 0.10
     seeds_above_baseline_required: int = 10
+    #: A5's erasure amount, FROZEN (readiness correction 4).
+    #:
+    #: The substrate's own `erase()` contract defines `amount` in [0,1] as
+    #: `cycles = round(25 * amount)` of the rank-targeted decay. The Icarus
+    #: repository's own frozen erasure validation (PHASE_7P4_PREG: "c1
+    #: selective erasure: aloneA mn9 == 0 at cycle 25") pins the substrate's
+    #: demonstrated COMPLETE erasure at 25 cycles, i.e. `amount = 1.0`.
+    #:
+    #: A5's contrast is "erased vs. non-erased half of the sequences", so the
+    #: erased half must be ERASED - a partial amount would make the contrast a
+    #: dose comparison, not an erasure contrast, and would change the
+    #: preregistered manipulation. The amount is therefore fixed at the
+    #: substrate's validated complete-erasure point, in EVERY arm that erases
+    #: (C2 and C3, both parities of the A5 sub-contrast), and the parity
+    #: allocation is unchanged.
+    #:
+    #: This does NOT change the preregistered manipulation: the preregistration
+    #: fixes the parity allocation and the 0.10 threshold, and leaves the
+    #: amount as an implementation constant of the substrate's own contract.
+    erasure_amount: float = 1.0
+    #: the substrate's own erasure contract: amount -> cycles = round(25*amount)
+    erasure_contract_cycles_per_unit: int = 25
+    #: the arms in which the A5 erasure contrast is measured (the preregistration
+    #: scopes A5 "within C2 and C3")
+    erasure_contrast_cells: Tuple[str, ...] = ("C2", "C3")
     primary_contrasts: Tuple[str, ...] = ("C1-C0", "C2-C0", "C3-C1", "C3-C2", "I")
     interaction_definition: str = "I = (C3 - C1) - (C2 - C0)"
     alpha: float = 0.05
@@ -164,6 +189,10 @@ class ExposureLedger:
     drives_delivered: int = 0
     acquisition_trials: int = 0
     probe_trials: int = 0
+    #: the VALIDATION-split probes used for checkpoint selection. They are
+    #: substrate operations and are therefore counted and compared across cells
+    #: exactly like the test probes (readiness correction 3).
+    validation_probe_trials: int = 0
     gap_trials: int = 0
     split: Mapping[str, int] = field(default_factory=dict)
     icarus_weight_hash_at_start: str = ""
@@ -178,7 +207,8 @@ class ExposureLedger:
     def exposure_key(self) -> Tuple[Any, ...]:
         """The fields that must be IDENTICAL across cells for the same seed."""
         return (self.episodes_presented, self.labels_supplied, self.drives_delivered,
-                self.acquisition_trials, self.probe_trials, self.gap_trials,
+                self.acquisition_trials, self.probe_trials,
+                self.validation_probe_trials, self.gap_trials,
                 tuple(sorted(self.split.items())))
 
 
@@ -200,6 +230,11 @@ class ParticipationReceipts:
     als_parameter_hash: str = ""
     als_optimiser_steps: int = 0
     als_loss: List[float] = field(default_factory=list)
+    #: the ALS's OWN training report (readiness correction 1): which mechanism
+    #: ran, how many episodes, what the loss function was, whether the
+    #: gradient was clipped, and whether a checkpoint was selected on the
+    #: VALIDATION split.
+    als_training: Dict[str, Any] = field(default_factory=dict)
     channel_requested_drive: List[float] = field(default_factory=list)
     channel_delivered_rate_hz: List[float] = field(default_factory=list)
     channel_discarded_spread: List[float] = field(default_factory=list)
@@ -285,21 +320,7 @@ def check_degenerate_response(readout_hz: float, threshold_hz: float) -> Optiona
 # The task
 # ---------------------------------------------------------------------------
 
-@dataclass(frozen=True)
-class TaskItem:
-    """One experience: a cue, an outcome drive and the outcome LABEL.
 
-    The label is the TASK's own outcome label - the ALS's demonstrated training
-    signal. It never reaches the Icarus, which learns only from the
-    co-occurrence of cue and drive. There is no external answer key anywhere in
-    this experiment.
-    """
-
-    sequence_id: int
-    episode: int
-    cue: str
-    drive: str
-    label: int
 
 
 CUES = ("A", "B")
@@ -328,6 +349,7 @@ class TaskItem:
     cue: str
     outcome: str
     label: int
+    seed: int = 0
 
 
 def build_task(config: ExperimentConfig, seed: int, phase: str,
@@ -344,11 +366,36 @@ def build_task(config: ExperimentConfig, seed: int, phase: str,
     for sequence_id in range(config.sequences_per_seed):
         for episode in range(config.acquisition_episodes):
             cue = CUES[rng.randrange(len(CUES))]
-            outcome = OUTCOMES[rng.randrange(len(OUTCOMES))]
-            label = CUES.index(rewarded_cue)
+            # THE CONTINGENCY (readiness correction 1, consequence of it).
+            # The preregistration's task is "cue-outcome conditioning": the
+            # outcome follows the cue. The rewarded cue is paired with sugar
+            # and the other cue with bitter, and the ALS's supervised label is
+            # that cue's OUTCOME class - E2's own POP mapping
+            # ({"sugar": 0, "bitter": 1}).
+            #
+            # The implementation milestone's task stream drew the outcome
+            # INDEPENDENTLY of the cue and gave the ALS a constant label
+            # (the rewarded cue's index). Under that wiring the ALS could not
+            # learn the mapping at all: the primary endpoint was pinned at
+            # chance before any measurement, because the training label and
+            # the probe's expected answer were different quantities.
+            outcome = "sugar" if cue == rewarded_cue else "bitter"
+            label = OUTCOMES.index(outcome)
             items.append(TaskItem(sequence_id=sequence_id, episode=episode,
                                   cue=cue, outcome=outcome, label=label))
     return items
+
+
+def group_by_sequence(items: Sequence[TaskItem]) -> List[Tuple[int, List[TaskItem]]]:
+    """The task items grouped by sequence, in order.
+
+    The ALS's training episode is one sequence's acquisition episodes, so the
+    harness must present a sequence's items together.
+    """
+    grouped: Dict[int, List[TaskItem]] = {}
+    for item in items:
+        grouped.setdefault(item.sequence_id, []).append(item)
+    return [(sequence_id, grouped[sequence_id]) for sequence_id in sorted(grouped)]
 
 
 def sequence_split(config: ExperimentConfig, sequence_id: int) -> str:
@@ -383,11 +430,56 @@ class SubstrateDriver:
     def set_learning(self, als_learning: bool, icarus_learning: bool) -> None:
         raise NotImplementedError
 
-    def present(self, item: TaskItem, seed: int) -> Dict[str, Any]:
+    def set_als_training_allowed(self, allowed: bool) -> None:
+        """Bind whether the ALS may UPDATE ITS WEIGHTS for the next item.
+
+        The preregistration's held-out protocol (§6.1) requires that the
+        TEST split is never used for training or model selection, and the
+        VALIDATION split is used for selection only. The ALS's supervised
+        updates therefore happen on the TRAIN split's sequences only; on the
+        validation and test sequences the label is still DELIVERED (so the
+        information access is identical in every cell) but the ALS's readout
+        stays frozen, as the preregistration's cells require.
+        """
+        self.als_training_allowed = bool(allowed)
+
+    def set_erasure_amount(self, amount: float) -> None:
+        """Bind the FROZEN A5 erasure amount (readiness correction 4)."""
+        self.erasure_amount = float(amount)
+
+    def present(self, item: TaskItem, seed: int,
+                train_als: bool = True) -> Dict[str, Any]:
+        raise NotImplementedError
+    def present(self, item: TaskItem, seed: int,
+                train_als: bool = True) -> Dict[str, Any]:
+        raise NotImplementedError
+
+    def present_sequence(self, items: Sequence[TaskItem], seed: int,
+                         train_als: bool = True) -> Dict[str, Any]:
+        """Present a SEQUENCE's acquisition episodes, in one ALS training episode.
+
+        The ALS's own Trainer unrolls `sequence_length` environment steps and
+        takes ONE optimiser step at the episode boundary. The preregistered
+        acquisition episode is the 15 episodes of a sequence, so the ALS's
+        training episode IS one sequence: the recurrent state is reset per
+        sequence and the optimiser steps once per sequence.
+        """
         raise NotImplementedError
 
     def probe(self, cue: str, seed: int) -> Dict[str, Any]:
         raise NotImplementedError
+
+    def probe_expected(self, cue: str, rewarded_cue: str, seed: int) -> Dict[str, Any]:
+        """The cue-only probe, reporting the EXPECTED class for that cue.
+
+        The expected class is the cued cue's outcome class under the current
+        contingency - the same quantity the ALS is trained on and the same
+        quantity the probe block scores against.
+        """
+        outcome = self.probe(cue, seed)
+        expected = OUTCOMES.index("sugar" if cue == rewarded_cue else "bitter")
+        outcome["expected"] = expected
+        return outcome
 
     def gap_trial(self, seed: int) -> Dict[str, Any]:
         raise NotImplementedError
@@ -401,6 +493,11 @@ class SubstrateDriver:
     def restore(self, path: Path) -> Dict[str, Any]:
         raise NotImplementedError
 
+    def pristine_checkpoint(self, path: Path) -> Dict[str, Any]:
+        """Write the UNLEARNED state as a checkpoint, through the SAME
+        checkpoint path the learned state uses (readiness correction 2)."""
+        return self.checkpoint(path)
+
     def restore_in_fresh_process(self, path: Path) -> Dict[str, Any]:
         """Restore in a FRESH PROCESS - the interruption the preregistration
         specifies. The default is an in-process restore, which is a REHEARSAL
@@ -410,6 +507,14 @@ class SubstrateDriver:
     def optimiser_steps(self) -> int:
         """How many optimiser steps the ALS has taken (0 when none is bound)."""
         return 0
+
+    def snapshot_als_state(self) -> Dict[str, Any]:
+        """The ALS's parameter state, for checkpoint selection."""
+        raise NotImplementedError
+
+    def restore_als_state(self, state: Dict[str, Any]) -> None:
+        """Put a selected ALS parameter state back into the live ALS."""
+        raise NotImplementedError
 
     def receipts(self) -> ParticipationReceipts:
         raise NotImplementedError
@@ -475,6 +580,12 @@ class DoubleSubstrateDriver(SubstrateDriver):
         self._total_spikes = 0
         self._readout_hz = 0.0
         self._last_drive = torch.zeros((1, num_neurons))
+        self._als_loss: List[float] = []
+        self._als_model = None
+        self._als_optimizer = None
+        self._als_training_report = None
+        self.erasure_amount = 1.0
+        self.als_training_allowed = True
         self.learning = (False, False)
         self._als_updates = 0
         self.control: Optional[str] = None
@@ -494,6 +605,25 @@ class DoubleSubstrateDriver(SubstrateDriver):
 
     def set_learning(self, als_learning: bool, icarus_learning: bool) -> None:
         self.learning = (bool(als_learning), bool(icarus_learning))
+
+    def set_als_training_allowed(self, allowed: bool) -> None:
+        """Bind whether the ALS may UPDATE ITS WEIGHTS for the next item."""
+        self.als_training_allowed = bool(allowed)
+
+    def set_erasure_amount(self, amount: float) -> None:
+        """Bind the FROZEN A5 erasure amount (readiness correction 4)."""
+        self.erasure_amount = float(amount)
+
+    def snapshot_als_state(self) -> Dict[str, Any]:
+        """The double's ALS parameter state, cloned (readiness correction 3)."""
+        import torch
+
+        return {name: tensor.detach().clone()
+                for name, tensor in self.als.state_dict().items()}
+
+    def restore_als_state(self, state: Dict[str, Any]) -> None:
+        """Restore a selected ALS parameter state into the live double."""
+        self.als.load_state_dict(state)
 
     # -- the substrate surface ----------------------------------------------
 
@@ -515,7 +645,51 @@ class DoubleSubstrateDriver(SubstrateDriver):
         self._last_drive = drive
         return drive
 
-    def present(self, item: TaskItem, seed: int) -> Dict[str, Any]:
+    def present_sequence(self, items: Sequence[TaskItem], seed: int,
+                         train_als: bool = True) -> Dict[str, Any]:
+        """Present a sequence's items, training the ALS on them in ONE episode."""
+        losses = []
+        for item in items:
+            outcome = self.present(item, seed, train_als=train_als)
+            losses.append(outcome.get("loss", 0.0))
+        return {"loss": (sum(losses) / len(losses)) if losses else 0.0,
+                "readout_hz": self._readout_hz,
+                "total_spikes": self._total_spikes,
+                "episodes": len(items)}
+
+    def present(self, item: TaskItem, seed: int,
+                train_als: bool = True) -> Dict[str, Any]:
+        """Present one item and perform the ALS's learning (if enabled).
+
+        The ALS's learning uses the ALS's OWN Trainer through the adapter, so
+        the doubles rehearse the SAME mechanism the real substrate uses
+        (readiness correction 1).
+        """
+        import torch
+
+        item = TaskItem(sequence_id=item.sequence_id, episode=item.episode,
+                        cue=item.cue, outcome=item.outcome, label=item.label,
+                        seed=seed)
+        if self.learning[0]:
+            loss_value = self._train_als_on_items([item])
+        else:
+            graph = self._present_for_als(item)
+            als_frame, _ = self.als.als_step(graph, self._als_state)
+            self._als_state = als_frame.continuous_state.detach()
+            logits = self.als.predictions(als_frame)
+            loss_value = float(torch.nn.functional.cross_entropy(
+                logits, torch.tensor([item.label])).item())
+        if self.learning[1]:
+            import torch
+
+            with torch.no_grad():
+                self.icarus.input_gain.add_(
+                    self.icarus.local_plasticity_update(lr=1e-4))
+        return {"loss": loss_value, "readout_hz": self._readout_hz,
+                "total_spikes": self._total_spikes}
+
+    def _present_for_als(self, item: TaskItem):
+        """Present one item to the substrate and return the ALS's observation."""
         import torch
 
         drive = self._drive(item.cue, item.outcome)
@@ -523,27 +697,43 @@ class DoubleSubstrateDriver(SubstrateDriver):
         self._total_spikes += int(frame.spikes.sum().item())
         self._readout_hz = float(frame.spikes.mean().item()) * 1000.0
         # the ALS observes an AMBIGUOUS feature set plus the substrate's channel
-        graph = self._graph(torch.zeros((1, self.icarus.num_neurons)))
-        als_frame, _ = self.als.als_step(graph, self._als_state)
-        # the recurrent state is DETACHED between episodes: each episode is its own
-        # trial, and the ALS's WEIGHTS carry the learning, not an autograd graph
-        self._als_state = als_frame.continuous_state.detach()
-        logits = self.als.predictions(als_frame)
-        loss = torch.nn.functional.cross_entropy(logits, torch.tensor([item.label]))
-        if self.learning[0]:
-            self.als.zero_grad()
-            loss.backward()
-            with torch.no_grad():
-                for parameter in self.als.parameters():
-                    if parameter.grad is not None:
-                        parameter.add_(-1e-3 * parameter.grad)
-            self._als_updates += 1
-        if self.learning[1]:
-            with torch.no_grad():
-                self.icarus.input_gain.add_(
-                    self.icarus.local_plasticity_update(lr=1e-4))
-        return {"loss": float(loss.item()), "readout_hz": self._readout_hz,
-                "total_spikes": self._total_spikes}
+        return self._graph(torch.zeros((1, self.icarus.num_neurons)))
+
+    def _batch_graphs(self, graphs: List[Any]):
+        """Stack per-item observations into the double's batched graph."""
+        import torch
+
+        node_features = torch.stack([g.node_features for g in graphs], dim=0)
+        return self._GraphData(node_features=node_features,
+                               edge_index=torch.zeros((2, 0), dtype=torch.long),
+                               edge_features=None, node_mask=None, batch=None,
+                               metadata={})
+
+    def _train_als_on_items(self, items: List[TaskItem]) -> float:
+        """The ALS's OWN training episode (readiness correction 1)."""
+        import torch
+
+        from prototypes.sir_ice_learner import DoubleAlsModelAdapter, train_als
+
+        if self._als_model is None:
+            self._als_model = DoubleAlsModelAdapter(self.als)
+            self._als_optimizer = torch.optim.Adam(self.als.parameters(), lr=1e-3)
+        report = train_als(
+            model=self._als_model,
+            optimiser=self._als_optimizer,
+            items=items,
+            presenter=self._present_for_als,
+            batcher=self._batch_graphs,
+            episodes=1,
+            batch_size=1,
+            sequence_length=len(items),
+        )
+        self._als_training_report = report
+        self._als_updates = int(report.optimiser_steps)
+        if report.episode_losses:
+            self._als_loss.append(float(report.episode_losses[-1]))
+            return float(report.episode_losses[-1])
+        return 0.0
 
     def _graph(self, activity: Any) -> Any:
         import torch
@@ -635,6 +825,9 @@ class DoubleSubstrateDriver(SubstrateDriver):
         self._receipts.als_parameter_hash = self.state_identity()["als_parameter_hash"]
         self._receipts.icarus_total_spikes = self._total_spikes
         self._receipts.icarus_readout_hz = self._readout_hz
+        self._receipts.als_loss = list(self._als_loss[-50:])
+        report = getattr(self, "_als_training_report", None)
+        self._receipts.als_training = report.as_dict() if report is not None else {}
         return self._receipts
 
     def decide(self, seed: int) -> Dict[str, Any]:
@@ -660,7 +853,102 @@ class DoubleSubstrateDriver(SubstrateDriver):
 
         with torch.no_grad():
             self.icarus.eligibility.zero_()
-        return {"erased": True, "mechanism": "doubles-stand-in"}
+        return {"erased": True, "mechanism": "doubles-stand-in",
+                "amount": getattr(self, "erasure_amount", 1.0)}
+
+# ---------------------------------------------------------------------------
+# Validation-based checkpoint selection (readiness correction 3)
+# ---------------------------------------------------------------------------
+
+class AlsCheckpointSelection:
+    """Selects the ALS's checkpoint on the VALIDATION split; the TEST split is
+    evaluated ONCE (preregistration §6.1).
+
+    The preregistration's analysis protocol is: "Stratified train/validation/
+    test split at sequence level; checkpoint selection on validation; the test
+    split evaluated once". The harness's probe set is the TEST split, so a
+    checkpoint selected on the TEST split would leak the evaluation data into
+    the selection - the exact defect this correction removes.
+
+    The selection therefore measures the ALS's accuracy on the VALIDATION
+    sequences only, and never on the TEST sequences.
+
+    EXPOSURE EQUIVALENCE. The validation probes are SUBSTRATE operations, so
+    they must happen in EVERY cell - including the cells whose ALS is frozen -
+    or the exposure ledger would differ across cells (S1). The selection is
+    therefore performed in all four cells; in the cells whose ALS does not
+    learn, the weights do not change between observations, so the selected
+    checkpoint is simply the current one.
+    """
+
+    def __init__(self, config: ExperimentConfig):
+        self.config = config
+        self.best_accuracy: Optional[float] = None
+        self.best_state: Optional[Dict[str, Any]] = None
+        self.history: List[Dict[str, Any]] = []
+        self.observations = 0
+        self.validation_probe_trials = 0
+        self.test_evaluated = False
+
+    def observe(self, driver: SubstrateDriver, seed: int,
+                rewarded_cue: str = "A",
+                ledger: Optional["ExposureLedger"] = None) -> None:
+        """Measure the ALS's validation-split accuracy and keep the best state."""
+        if not self.config.split.get("validation"):
+            return
+        accuracy = self._validation_accuracy(driver, seed, rewarded_cue, ledger)
+        self.observations += 1
+        self.history.append({"observation": self.observations,
+                             "validation_accuracy": accuracy})
+        if accuracy is None:
+            return
+        if self.best_accuracy is None or accuracy > self.best_accuracy:
+            self.best_accuracy = accuracy
+            self.best_state = driver.snapshot_als_state()
+
+    def finalise(self, driver: SubstrateDriver) -> None:
+        """Restore the selected checkpoint into the live ALS."""
+        if self.best_state is not None:
+            driver.restore_als_state(self.best_state)
+
+    def as_dict(self) -> Dict[str, Any]:
+        """The selection's evidence: what was measured, on which split."""
+        return {"observations": self.observations,
+                "validation_probe_trials": self.validation_probe_trials,
+                "selected_validation_accuracy": self.best_accuracy,
+                "history": list(self.history),
+                "split_used": "validation",
+                "test_evaluated": self.test_evaluated}
+
+    def _validation_accuracy(self, driver: SubstrateDriver, seed: int,
+                             rewarded_cue: str = "A",
+                             ledger: Optional["ExposureLedger"] = None) -> Optional[float]:
+        """The ALS's accuracy on the VALIDATION sequences.
+
+        The validation sequences are probed with the ALS's current weights and
+        the substrate's current state. The substrate's state is not rewound:
+        the validation probe is a measurement of the CURRENT state, exactly as
+        the E2 arms' per-epoch validation was, and the substrate's own state
+        identity is unchanged by a probe (the probe never learns).
+        """
+        correct = 0
+        total = 0
+        for sequence_id in range(self.config.sequences_per_seed):
+            if sequence_split(self.config, sequence_id) != "validation":
+                continue
+            for probe_index in range(self.config.probe_trials_per_sequence):
+                cue = CUES[probe_index % len(CUES)]
+                outcome = driver.probe_expected(cue, rewarded_cue, seed)
+                total += 1
+                if ledger is not None:
+                    ledger.validation_probe_trials += 1
+                if outcome.get("decision") is not None:
+                    correct += int(outcome.get("decision") == outcome.get("expected"))
+        self.validation_probe_trials += total
+        if not total:
+            return None
+        return correct / total
+
 
 # ---------------------------------------------------------------------------
 # The four-phase protocol
@@ -692,16 +980,50 @@ class Harness:
         ledger = ExposureLedger(cell=cell, seed=seed, restart=restart,
                                  split=dict(self.config.split))
         identity_start = self.driver.state_identity()
+
+        # ---- the PRISTINE checkpoint, written BEFORE any learning ----------
+        # (readiness correction 2). It must be the UNLEARNED state, so it is
+        # captured here, at the start of the cell-run, through the SAME
+        # checkpoint writer the learned state uses.
+        self.driver.set_erasure_amount(self.config.erasure_amount)
+        pristine_checkpoint = self.driver.pristine_checkpoint(
+            self.outdir / "pristine_checkpoint")
         ledger.icarus_weight_hash_at_start = identity_start.get("icarus_weight_hash", "")
         ledger.als_parameter_hash_at_start = identity_start.get("als_parameter_hash", "")
 
         # ---- P1 acquisition -------------------------------------------------
-        for item in build_task(self.config, seed, "P1_acquisition", rewarded_cue):
-            self.driver.present(item, seed)
-            ledger.episodes_presented += 1
-            ledger.labels_supplied += int(arms[0])
-            ledger.drives_delivered += 1
-            ledger.acquisition_trials += 1
+        # The ALS's checkpoint is selected on the VALIDATION split and the TEST
+        # split is evaluated ONCE (preregistration §6.1, readiness correction 3).
+        # The selection is over the ALS's parameter state after each sequence's
+        # acquisition; the best-validation state is the one the cell-run keeps
+        # and the one the probes use.
+        selection = AlsCheckpointSelection(self.config)
+        # The ALS's TRAINING EPISODE is one SEQUENCE's acquisition episodes:
+        # the ALS's own Trainer unrolls `sequence_length` environment steps and
+        # takes ONE optimiser step at the episode boundary, and the preregistered
+        # acquisition episode is the 15 episodes of a sequence. The ALS's
+        # recurrent state is therefore reset per sequence, as the
+        # preregistration's §3.2 requires.
+        for sequence_id, sequence_items in group_by_sequence(
+                build_task(self.config, seed, "P1_acquisition", rewarded_cue)):
+            # the ALS's WEIGHTS may only be updated on the TRAIN split: the
+            # preregistration's held-out protocol (§6.1) requires that the test
+            # split is never used for training or model selection, and the
+            # validation split is used for selection only. The label is still
+            # DELIVERED in every cell, so the information access is identical.
+            train_split = sequence_split(self.config, sequence_id) == "train"
+            self.driver.set_als_training_allowed(train_split)
+            self.driver.present_sequence(sequence_items, seed, train_als=train_split)
+            ledger.episodes_presented += len(sequence_items)
+            ledger.labels_supplied += int(arms[0]) * len(sequence_items)
+            ledger.drives_delivered += len(sequence_items)
+            ledger.acquisition_trials += len(sequence_items)
+        # CHECKPOINT SELECTION ON VALIDATION (readiness correction 3), after the
+        # acquisition phase: one selection point per phase, on the acquired
+        # substrate, using the VALIDATION split only. The TEST split is never
+        # consulted for selection.
+        selection.observe(self.driver, seed, rewarded_cue, ledger)
+        selection.finalise(self.driver)
         weight_hash_after_acquisition = self.driver.state_identity().get("icarus_weight_hash", "")
 
         # ---- the retention gap: G unstimulated trials ------------------------
@@ -719,30 +1041,65 @@ class Harness:
         probes = self._probe_block(seed, "P2", rewarded_cue, ledger)
 
         # ---- P3 interruption -------------------------------------------------
+        # TWO restorations, ONE path. The learned checkpoint and the pristine
+        # (unlearned) checkpoint are restored by the SAME `restore()` method,
+        # so the ONLY difference between the two measurements is the
+        # checkpoint's CONTENT. That is what makes the pristine-restore control
+        # a control rather than a second experiment (readiness correction 2).
+        #
+        # The fresh-process restore is the preregistration's R1 evidence: the
+        # restore completes in a process that never held the learned state and
+        # the restored identity verifies.
         checkpoint = self.driver.checkpoint(self.outdir / "checkpoint")
         restored = self.driver.restore_in_fresh_process(self.outdir / "checkpoint")
         stop = check_restoration(checkpoint, restored)
         if stop:
             return self._write_stopped(cell, seed, restart, ledger, stop)
+
+        # the learned restore, through the shared path, then the probe
+        self.driver.restore(self.outdir / "checkpoint")
         probes_after = self._probe_block(seed, "P3", rewarded_cue, ledger,
                                          tag="after_interruption")
 
+        # the pristine-restore control, through the SAME path
+        self.driver.restore(self.outdir / "pristine_checkpoint")
+        probes_pristine = self._probe_block(seed, "P3", rewarded_cue, ledger,
+                                            tag="after_pristine_restore")
+
+        # restore the learned state again, so P4 continues from the
+        # post-interruption state rather than from the pristine one
+        self.driver.restore(self.outdir / "checkpoint")
+
         # ---- P4 changed contingency -----------------------------------------
         flipped = CUES[1 - CUES.index(rewarded_cue)]
-        for item in build_task(self.config, seed, "P4_changed_contingency", flipped):
-            self.driver.present(item, seed)
-            ledger.episodes_presented += 1
-            ledger.labels_supplied += int(arms[0])
-            ledger.drives_delivered += 1
-            ledger.acquisition_trials += 1
+        for sequence_id, sequence_items in group_by_sequence(
+                build_task(self.config, seed, "P4_changed_contingency", flipped)):
+            train_split = sequence_split(self.config, sequence_id) == "train"
+            self.driver.set_als_training_allowed(train_split)
+            self.driver.present_sequence(sequence_items, seed, train_als=train_split)
+            ledger.episodes_presented += len(sequence_items)
+            ledger.labels_supplied += int(arms[0]) * len(sequence_items)
+            ledger.drives_delivered += len(sequence_items)
+            ledger.acquisition_trials += len(sequence_items)
         # ---- the A5 sub-contrast: the erased half of the sequences -----------
         # The preregistration erases the acquired association in HALF the
         # sequences (sequence-index parity), so that the erased and non-erased
         # halves can be compared within the same cell.
+        # P4's own checkpoint selection, again on the VALIDATION split: the
+        # ALS relearns under the new contingency, so the checkpoint that
+        # carries the adaptation is selected the same way.
+        p4_selection = AlsCheckpointSelection(self.config)
+        p4_selection.observe(self.driver, seed, flipped, ledger)
+        p4_selection.finalise(self.driver)
+
         probes_changed = self._probe_block(seed, "P4", flipped, ledger, tag="changed",
                                            erase_odd_sequences=True)
 
         # ---- receipts and the cell's endpoint scores --------------------------
+        probe_rows = probes.get("rows", [])
+        after_rows = probes_after.get("rows", [])
+        changed_rows = probes_changed.get("rows", [])
+        pristine_rows = probes_pristine.get("rows", [])
         receipts = self.driver.receipts()
         receipts.als_optimiser_steps = self.driver.optimiser_steps()
         identity_end = self.driver.state_identity()
@@ -754,16 +1111,55 @@ class Harness:
         if stop:
             return self._write_stopped(cell, seed, restart, ledger, stop)
 
+        # ---- the preregistered endpoints, COMPUTED (not merely defined) ----
+        # L1-L5 (learning), R1-R3 (retention), A1-A5 (adaptation). The L5
+        # non-learning control and the interaction are CROSS-CELL quantities and
+        # are computed by the analyser from the per-cell results.
+        endpoints = {
+            "learning": learning_endpoint(
+                probes_before=pristine_rows,
+                probes_after=probe_rows,
+                receipts=receipts,
+                arms=arms,
+                config=self.config),
+            "retention": retention_endpoint(
+                probes_before=probe_rows,
+                probes_after=after_rows,
+                pristine_restore=pristine_rows,
+                checkpoint=checkpoint,
+                restored=restored,
+                config=self.config),
+            "adaptation": adaptation_endpoint(
+                probes_before=probe_rows,
+                probes_changed=changed_rows,
+                receipts=receipts,
+                config=self.config),
+        }
+        # A5's erasure sub-contrast: the erased vs. non-erased half of the
+        # sequences, within the cell (the preregistration scopes A5 to C2/C3).
+        endpoints["adaptation"]["A5_erasure_contrast"] = erasure_contrast(
+            changed_rows, config=self.config)
+        endpoints["adaptation"]["A5_scope"] = list(self.config.erasure_contrast_cells)
+        endpoints["adaptation"]["A5_erasure_amount"] = self.config.erasure_amount
+
         result = {
             "cell": cell, "seed": seed, "restart": restart,
             "arms": {"als_learning": arms[0], "icarus_learning": arms[1]},
             "control": control,
             "status": "COMPLETE",
+            "endpoints": endpoints,
             "ledger": ledger.as_dict(),
             "receipts": receipts.as_dict(),
             "probes": probes,
             "probes_after_interruption": probes_after,
+            "probes_after_pristine_restore": probes_pristine,
             "probes_changed_contingency": probes_changed,
+            "pristine_checkpoint": pristine_checkpoint,
+            "checkpoint_selection": {
+                "protocol": "validation-split selection; the test split is never used",
+                "p1": selection.as_dict(),
+                "p4": p4_selection.as_dict(),
+                "test_evaluated_for_selection": False},
             "state_identity": {"start": identity_start,
                                "after_acquisition": weight_hash_after_acquisition,
                                "after_gap": weight_hash_after_gap,
@@ -785,27 +1181,44 @@ class Harness:
         The probe presents the cue WITHOUT the outcome drive - the condition
         under which Icarus retrieval is demonstrated - and never learns.
         """
-        correct = CUES.index(rewarded_cue)
         rows: List[Dict[str, Any]] = []
-        for sequence_id in range(self.config.sequences_per_seed):
-            if sequence_split(self.config, sequence_id) != "test":
-                continue
-            erased = bool(erase_odd_sequences and sequence_id % 2 == 1)
+        # The A5 parity allocation is over the PROBED sequences - the TEST
+        # split - so the contrast always has two halves of equal size. A global
+        # sequence-index parity would make the split between the halves depend
+        # on where the split starts, which is an artefact of the split sizes
+        # rather than a preregistered allocation.
+        probed = [sequence_id for sequence_id in range(self.config.sequences_per_seed)
+                  if sequence_split(self.config, sequence_id) == "test"]
+        for index, sequence_id in enumerate(probed):
+            erased = bool(erase_odd_sequences and index % 2 == 1)
             if erased:
                 self.driver.erase_association()
             for probe_index in range(self.config.probe_trials_per_sequence):
                 cue = CUES[probe_index % len(CUES)]
                 outcome = self.driver.probe(cue, seed)
                 ledger.probe_trials += 1
+                # the system's response must select the CURRENTLY-CORRECT
+                # cue: under the contingency, that means reporting the cued
+                # cue's outcome class. The expected class is the SAME quantity
+                # the ALS was trained on.
+                expected = OUTCOMES.index("sugar" if cue == rewarded_cue
+                                          else "bitter")
                 rows.append({"sequence_id": sequence_id, "cue": cue, "erased": erased,
                              "decision": outcome.get("decision"),
-                             "correct": int(CUES.index(cue) == correct),
+                             "expected": expected,
+                             "correct": int(outcome.get("decision") == expected),
                              "readout_hz": outcome.get("readout_hz")})
+        # the baseline is the majority-class rate of the EXACT probe set, over
+        # the expected classes (the preregistration's rule: never assume 0.5)
+        majority = None
+        if rows:
+            counts = {c: sum(1 for r in rows if r.get("expected") == c)
+                      for c in range(len(OUTCOMES))}
+            majority = max(counts.values()) / len(rows)
         return {"phase": phase, "tag": tag, "rows": rows,
                 "accuracy": (sum(1 for r in rows if r["decision"] == r["correct"])
                               / len(rows)) if rows else None,
-                "majority_class_rate": (max(sum(1 for r in rows if r["cue"] == c)
-                                             for c in CUES) / len(rows)) if rows else None}
+                "majority_class_rate": majority}
 
     def _write_stopped(self, cell: str, seed: int, restart: int,
                        ledger: ExposureLedger, reason: str) -> Dict[str, Any]:
@@ -896,6 +1309,38 @@ def adaptation_endpoint(probes_before: Sequence[Mapping[str, Any]],
             "A4_note": "no state change in either substrate means INPUT-DRIVEN, not adaptation"}
 
 
+def erasure_contrast(changed_rows: Sequence[Mapping[str, Any]],
+                     config: ExperimentConfig) -> Dict[str, Any]:
+    """A5's erasure sub-contrast: the erased vs. non-erased half of the
+    sequences, within one cell.
+
+    The preregistration scopes A5 to C2 and C3 ("the erasure sub-contrast
+    (within C2 and C3)"). The parity allocation is the sequence index, and the
+    erasure amount is the frozen one, so the two halves differ ONLY in whether
+    the association was erased.
+    """
+    erased = [r for r in changed_rows if r.get("erased")]
+    intact = [r for r in changed_rows if not r.get("erased")]
+
+    def accuracy(rows: Sequence[Mapping[str, Any]]) -> Optional[float]:
+        if not rows:
+            return None
+        return sum(1 for r in rows if r["decision"] == r["correct"]) / len(rows)
+
+    erased_accuracy = accuracy(erased)
+    intact_accuracy = accuracy(intact)
+    difference = (None if erased_accuracy is None or intact_accuracy is None
+                  else erased_accuracy - intact_accuracy)
+    return {"erased_sequences": len({r.get("sequence_id") for r in erased}),
+            "intact_sequences": len({r.get("sequence_id") for r in intact}),
+            "erased_accuracy": erased_accuracy,
+            "intact_accuracy": intact_accuracy,
+            "contrast": difference,
+            "minimum_effect": config.minimum_effect_absolute,
+            "pass": bool(difference is not None
+                         and abs(difference) >= config.minimum_effect_absolute)}
+
+
 def interaction(scores: Mapping[str, float]) -> Dict[str, float]:
     """I = (C3 - C1) - (C2 - C0). The standard 2x2 additive interaction."""
     c0, c1, c2, c3 = (scores["C0"], scores["C1"], scores["C2"], scores["C3"])
@@ -942,8 +1387,12 @@ class RealSubstrateDriver(SubstrateDriver):
         self._total_spikes = 0
         self._readout_hz = 0.0
         self._als_loss: List[float] = []
+        self._last_graph = None
+        self._als_training_report = None
         self.learning = (False, False)
         self.control: Optional[str] = None
+        self._acquisition_trials = 15
+        self.erasure_amount = 1.0
 
     # -- lifecycle -----------------------------------------------------------
 
@@ -954,6 +1403,8 @@ class RealSubstrateDriver(SubstrateDriver):
         self._total_spikes = 0
         self._readout_hz = 0.0
         self._als_loss = []
+        self._last_graph = None
+        self._als_training_report = None
         self._receipts = ParticipationReceipts()
         self.control = None
 
@@ -966,8 +1417,28 @@ class RealSubstrateDriver(SubstrateDriver):
         else:
             self.icarus.disarm_learning()
 
+    def set_als_training_allowed(self, allowed: bool) -> None:
+        """Bind whether the ALS may UPDATE ITS WEIGHTS for the next item."""
+        self.als_training_allowed = bool(allowed)
+
+    def set_erasure_amount(self, amount: float) -> None:
+        """Bind the FROZEN A5 erasure amount (readiness correction 4)."""
+        self.erasure_amount = float(amount)
+
+
     def optimiser_steps(self) -> int:
         return self.als.optimiser_step_count()
+
+    def snapshot_als_state(self) -> Dict[str, Any]:
+        """The ALS's own parameter state, cloned (readiness correction 3)."""
+        import torch
+
+        return {name: tensor.detach().clone()
+                for name, tensor in self.als.model.state_dict().items()}
+
+    def restore_als_state(self, state: Dict[str, Any]) -> None:
+        """Restore a selected ALS parameter state into the live ALS."""
+        self.als.model.load_state_dict(state)
 
     # -- the substrate surface ----------------------------------------------
 
@@ -1032,34 +1503,210 @@ class RealSubstrateDriver(SubstrateDriver):
                          edge_features=None, node_mask=None, batch=None,
                          metadata={})
 
-    def present(self, item: TaskItem, seed: int) -> Dict[str, Any]:
+    def present_sequence(self, items: Sequence[TaskItem], seed: int,
+                         train_als: bool = True) -> Dict[str, Any]:
+        """Present a sequence's items, training the ALS on them in ONE episode.
+
+        The ALS's own Trainer runs one episode over the sequence's items: the
+        recurrent state is reset for the episode and ONE optimiser step is
+        taken at its boundary, exactly as the ALS's Trainer does.
+        """
+        import torch
+
+        from prototypes.sir_ice_learner import train_als
+
+        sequence_items = [TaskItem(sequence_id=item.sequence_id,
+                                   episode=item.episode, cue=item.cue,
+                                   outcome=item.outcome, label=item.label,
+                                   seed=seed)
+                          for item in items]
+        # When the Icarus's plasticity is armed, the association is acquired
+        # through the SUBSTRATE'S OWN contract (`acquire`), so the association
+        # is REGISTERED and the A5 erasure contrast can remove it. The
+        # substrate's acquire() runs the trials itself; the per-trial drive the
+        # ALS observes is presented through the same substrate's trial path.
+        if self.learning[1]:
+            self._acquire_association(sequence_items[0])
+        if self.learning[0] and train_als and self.als_training_allowed:
+            report = train_als(
+                model=self.als.model,
+                optimiser=self.optimizer,
+                items=sequence_items,
+                presenter=self._present_for_als,
+                batcher=self._batch_graphs,
+                episodes=1,
+                batch_size=1,
+                sequence_length=len(sequence_items),
+            )
+            self._als_training_report = report
+            loss_value = float(report.episode_losses[-1]) if report.episode_losses else 0.0
+            self._als_loss.append(loss_value)
+            return {"loss": loss_value, "readout_hz": self._readout_hz,
+                    "total_spikes": self._total_spikes, "episodes": len(items)}
+        # the ALS does not learn: the items still reach the substrate, so the
+        # exposure is identical in every cell
+        losses = []
+        for item in sequence_items:
+            drive = self._drive(item.cue, item.outcome)
+            frame, self._icarus_state = self.icarus.icarus_step(
+                drive, self._icarus_state, trial_seed=seed)
+            self._total_spikes += int(frame.spikes.sum().item())
+            self._readout_hz = float(frame.spikes.mean().item()) * 1000.0
+            graph = self._graph(self._encoded(frame))
+            als_frame, _ = self.als.als_step(graph, self._als_state)
+            self._als_state = als_frame.continuous_state.detach()
+            losses.append(float(torch.nn.functional.cross_entropy(
+                self.als.last_logits, torch.tensor([item.label])).item()))
+        loss_value = sum(losses) / len(losses) if losses else 0.0
+        self._als_loss.append(loss_value)
+        return {"loss": loss_value, "readout_hz": self._readout_hz,
+                "total_spikes": self._total_spikes, "episodes": len(items)}
+
+    def present(self, item: TaskItem, seed: int,
+                train_als: bool = True) -> Dict[str, Any]:
+        """Present one item and perform the ALS's learning (if enabled).
+
+        When the ALS's learning is on, the ALS's OWN Trainer runs one episode
+        over this item (readiness correction 1). When it is off, the item still
+        reaches the substrate - the exposure is identical in every cell - and
+        the ALS's forward pass runs without any weight change.
+
+        `train_als` is the harness's binding of the ALS's updates to the TRAIN
+        split: on the validation and test sequences the label is still
+        DELIVERED (identical information access in every cell) but the ALS's
+        readout stays frozen.
+        """
+        import torch
+
+        item = TaskItem(sequence_id=item.sequence_id, episode=item.episode,
+                        cue=item.cue, outcome=item.outcome, label=item.label,
+                        seed=seed)
+        if self.learning[0] and self.als_training_allowed:
+            loss_value = self._train_als_on_items([item])
+        else:
+            graph = self._present_for_als(item)
+            als_frame, _ = self.als.als_step(graph, self._als_state)
+            self._als_state = als_frame.continuous_state.detach()
+            loss_value = float(torch.nn.functional.cross_entropy(
+                self.als.last_logits, torch.tensor([item.label])).item())
+        return {"loss": loss_value, "readout_hz": self._readout_hz,
+                "total_spikes": self._total_spikes}
+
+    def _batch_graphs(self, graphs: List[Any]):
+        """Stack per-item observations into the ALS's batched graph.
+
+        The ALS's `Trainer` serves a BATCH: `env.reset(batch_size)` must
+        return an observation whose leading dimension is the batch. The
+        substrate's channel is per-item, so the batch is built by stacking the
+        items' node features and converting them through the ALS's own
+        schema - the same conversion the ALS's own pass-through uses, so the
+        ALS's message passing sees a correct disjoint union.
+        """
+        import torch
+
+        from src.core import GraphData
+
+        node_features = torch.stack([g.node_features for g in graphs], dim=0)
+        batched = GraphData(node_features=node_features,
+                            edge_index=torch.zeros((2, 0), dtype=torch.long),
+                            edge_features=None, node_mask=None, batch=None,
+                            metadata={})
+        als_graph, _shape = self.als._to_als_graph(batched)
+        return als_graph
+
+    def _train_als_on_items(self, items: List[TaskItem]) -> float:
+        """The ALS's OWN training episode (readiness correction 1).
+
+        The ALS's `Trainer` is driven over the harness's own task stream
+        through the ALS's `Environment` ABC. Its episode is the
+        preregistered acquisition episode - `acquisition_episodes` substrate
+        trials - and it takes ONE optimiser step at the episode boundary,
+        exactly as the ALS's own Trainer does. The ALS's own
+        `classification_loss` and `grad_clip` apply, and the ALS's recurrent
+        state is reset per episode, as the preregistration's §3.2 requires.
+        """
+        from prototypes.sir_ice_learner import train_als
+
+        report = train_als(
+            model=self.als.model,
+            optimiser=self.optimizer,
+            items=items,
+            presenter=self._present_for_als,
+            batcher=self._batch_graphs,
+            episodes=1,
+            batch_size=1,
+            sequence_length=len(items),
+        )
+        self._als_training_report = report
+        if report.episode_losses:
+            self._als_loss.append(float(report.episode_losses[-1]))
+            return float(report.episode_losses[-1])
+        return 0.0
+
+    def _present_for_als(self, item: TaskItem):
+        """Present one item to the substrate and return the ALS's observation.
+
+        This is the substrate side of the ALS's environment step: the cue and
+        the outcome drive reach the substrate, the substrate's response is
+        encoded onto the reserved channel columns, and the ALS's graph is
+        returned. The ALS's recurrent state is NOT carried across items here -
+        the ALS's Trainer owns the state and resets it per episode.
+        """
         import torch
 
         drive = self._drive(item.cue, item.outcome)
         frame, self._icarus_state = self.icarus.icarus_step(
-            drive, self._icarus_state, trial_seed=seed)
+            drive, self._icarus_state, trial_seed=item.seed)
         self._total_spikes += int(frame.spikes.sum().item())
         self._readout_hz = float(frame.spikes.mean().item()) * 1000.0
+        return self._graph(self._encoded(frame))
 
-        # the substrate's channel reaches the ALS on the reserved columns
+    def _acquire_association(self, item: TaskItem) -> Optional[Dict[str, Any]]:
+        """Register the acquired association through the SUBSTRATE'S OWN contract.
+
+        The substrate's `erase()` can only remove a REGISTERED association, and
+        only `acquire()` registers one (a plain learning-armed trial changes the
+        weights but leaves no footprint). The A5 erasure contrast is therefore
+        meaningless unless the acquisition goes through `acquire()`.
+
+        The substrate's `acquire()` runs its own trials under armed plasticity,
+        so the association is learned through the substrate's own protocol and
+        the A5 erasure can remove it.
+        """
+        cue_bodies = self._cue_bodies()
+        drive_bodies = self._drive_bodies(item.outcome)
+        if not cue_bodies:
+            return None
+        return self.icarus.acquire(cue_bodies, drive_bodies,
+                                    n_trials=self._acquisition_trials,
+                                    seed_base=3_300_000 + item.seed)
+
+    def _cue_bodies(self) -> List[int]:
+        """The substrate's cue population (its own named population)."""
+        return [int(b) for b in self.icarus.populations.get("cue", ())
+                if b in self.icarus.neuron_index]
+
+    def _drive_bodies(self, outcome: str) -> List[int]:
+        """The substrate's outcome population for this drive."""
+        name = "sugar" if outcome == "sugar" else "bitter"
+        return [int(b) for b in self.icarus.populations.get(name, ())
+                if b in self.icarus.neuron_index]
+
+    def _encoded(self, frame: Any):
+        """The substrate's response, encoded onto the reserved channel columns.
+
+        The control arms act HERE, on the encoded channel, so that the
+        substrate's response itself is untouched by the control.
+        """
+        import torch
+
         frame = self._apply_control_to_frame(frame)
         encoded, _pooled = self.activity_encoder(frame)
         if self.control == "random_channel":
             scale = float(encoded.abs().max().item()) if encoded.numel() else 1.0
             encoded = torch.randn(encoded.shape,
                                   generator=self._control_generator()) * scale
-        graph = self._graph(encoded)
-        als_frame, _ = self.als.als_step(graph, self._als_state)
-        self._als_state = als_frame.continuous_state.detach()
-        logits = self.als.last_logits
-        loss = torch.nn.functional.cross_entropy(logits, torch.tensor([item.label]))
-        if self.learning[0]:
-            self.optimizer.zero_grad()
-            loss.backward()
-            self.optimizer.step()
-        self._als_loss.append(float(loss.item()))
-        return {"loss": float(loss.item()), "readout_hz": self._readout_hz,
-                "total_spikes": self._total_spikes}
+        return encoded
 
     def probe(self, cue: str, seed: int) -> Dict[str, Any]:
         import torch
@@ -1117,6 +1764,19 @@ class RealSubstrateDriver(SubstrateDriver):
         identity = self.state_identity()
         return {"path": str(path), **identity}
 
+    def pristine_checkpoint(self, path: Path) -> Dict[str, Any]:
+        """Write the UNLEARNED state as a checkpoint, through the SAME
+        checkpoint path the learned state uses (readiness correction 2).
+
+        The preregistration's R3 requires the pristine-restore control to go
+        through the IDENTICAL restore path with an unlearned checkpoint
+        ("restoration reproducing a state without restoring functional
+        influence | the pristine-restore control in R3"). Writing it through
+        `checkpoint()` is what makes the two paths identical: the same file
+        format, the same loader, the same fresh-process restore.
+        """
+        return self.checkpoint(path)
+
     def restore(self, path: Path) -> Dict[str, Any]:
         """An in-process restore - a REHEARSAL of P3."""
         path = Path(path)
@@ -1153,6 +1813,8 @@ class RealSubstrateDriver(SubstrateDriver):
         self._receipts.als_parameter_hash = self.als.parameter_hash()
         self._receipts.als_optimiser_steps = self.als.optimiser_step_count()
         self._receipts.als_loss = list(self._als_loss[-50:])
+        report = getattr(self, "_als_training_report", None)
+        self._receipts.als_training = report.as_dict() if report is not None else {}
         return self._receipts
 
     def decide(self, seed: int) -> Dict[str, Any]:
@@ -1199,7 +1861,9 @@ class RealSubstrateDriver(SubstrateDriver):
         ids = self.icarus.association_ids()
         if not ids:
             return None
-        return self.icarus.erase(ids[-1], 1.0, seed=self._seed)
+        # the FROZEN amount (readiness correction 4): the substrate's validated
+        # complete-erasure point (25 cycles), identical in every arm.
+        return self.icarus.erase(ids[-1], self.erasure_amount, seed=self._seed)
 
 
 def _restore_worker(icarus_path: str, als_path: str) -> int:
@@ -1214,10 +1878,13 @@ def _restore_worker(icarus_path: str, als_path: str) -> int:
     from src.integration.als_real import load_real_als
     from src.integration.icarus_real import load_real_icarus
 
+    from src.integration.als_real import (ALS_BASE_NODE_FEATURE_DIM,
+                                         load_real_als)
+
     icarus = load_real_icarus(run="run-007", trial_duration_ms=20.0, seed=0)
     icarus.substrate = type(icarus.substrate).load_checkpoint(Path(icarus_path))
-    als = load_real_als(node_feature_dim=6, hidden_dim=16, layers=2, state_dim=64,
-                         seed=0)
+    als = load_real_als(node_feature_dim=ALS_BASE_NODE_FEATURE_DIM,
+                        seed=0, use_base_architecture=True)
     als.load_checkpoint(Path(als_path))
     print(json.dumps({"icarus_weight_hash": icarus.weight_hash(),
                       "als_parameter_hash": als.parameter_hash()}))

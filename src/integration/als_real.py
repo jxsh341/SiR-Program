@@ -237,6 +237,63 @@ class RealALSShim:
                 "global_step": self._step_index, "restored": True}
 
 
+#: The ALS's BASE architecture, from the ALS's own `configs/base.yaml`. The
+#: per-seed base checkpoints are saved with THIS architecture, so the
+#: experiment's ALS must be built with it for the checkpoint to load at all.
+ALS_BASE_ARCHITECTURE: Dict[str, Any] = {
+    "gnn": {"layers": 2, "hidden_dim": 64, "dropout": 0.0, "aggregation": "mean",
+            "residual": True, "use_edge_features": False},
+    "ssm": {"state_dim": 64, "diagonal": True, "max_radius": 0.99,
+            "init_decay": 0.9, "nonlinearity": "tanh"},
+    "readout": {"pooling": "attention", "selected_nodes": None, "head_hidden": 0},
+}
+
+#: the ALS's base node-feature width (the base checkpoints' input width)
+ALS_BASE_NODE_FEATURE_DIM = 16
+
+#: the ALS repository's per-seed base checkpoints. The preregistration binds
+#: "the ALS's **base** checkpoint for the seed; **the pre-trained
+#: `checkpoint_reversed.pt` must never be used**" - a pre-trained reversed
+#: checkpoint would make P4 look like retrieval instead of relearning.
+ALS_BASE_CHECKPOINTS = {
+    0: "results/base/seed_000/checkpoint.pt",
+    1: "results/base/seed_001/checkpoint.pt",
+}
+
+
+#: where the HYBRID keeps the per-seed base checkpoints it produced with the
+#: ALS repository's OWN base curriculum (the ALS repository is read, never
+#: written, so it stays clean at its recorded commit).
+HYBRID_BASE_CHECKPOINTS = Path("C:/Users/user/SIR program/results/sir_ice_als_base_checkpoints")
+
+
+def als_base_checkpoint_path(seed: int, repo: Path = ALS_SRC) -> Optional[Path]:
+    """The ALS's per-seed BASE checkpoint.
+
+    The preregistration requires the ALS to start from its base checkpoint for
+    the seed and forbids the pre-trained reversed checkpoint. Two sources are
+    consulted, in order:
+
+      1. the HYBRID's own per-seed base checkpoints, produced with the ALS
+         repository's OWN base curriculum (the ALS's runner, the ALS's config,
+         the ALS's code, unmodified) and written into the HYBRID's results
+         area so the ALS repository is never modified;
+      2. the ALS repository's own base checkpoint, if the HYBRID has none.
+
+    The pre-trained REVERSED checkpoint is never a candidate: a reversed
+    checkpoint would make P4 look like retrieval instead of relearning.
+    """
+    hybrid = HYBRID_BASE_CHECKPOINTS / f"seed_{int(seed):03d}.pt"
+    if hybrid.exists():
+        return hybrid
+    repo = Path(repo)
+    relative = ALS_BASE_CHECKPOINTS.get(int(seed))
+    if relative is None:
+        return None
+    path = repo / relative
+    return path if path.exists() else None
+
+
 def load_real_als(node_feature_dim: int,
                   hidden_dim: int = 64,
                   layers: int = 2,
@@ -245,12 +302,19 @@ def load_real_als(node_feature_dim: int,
                   pooling: str = 'mean',
                   dt: float = 1.0,
                   seed: int = 42,
-                  repo: Path = ALS_SRC) -> RealALSShim:
+                  repo: Path = ALS_SRC,
+                  base_checkpoint: Optional[Path] = None,
+                  use_base_architecture: bool = False) -> RealALSShim:
     """Build the real ALS and wrap it.
 
     The model is assembled with the ALS's OWN `build_model` from its own
     config schema, so the wrapper inherits the ALS's architecture exactly
     as that repository defines it.
+
+    `base_checkpoint` loads the ALS's own per-seed BASE checkpoint (the
+    preregistration's required starting state). The checkpoint's
+    `model_state` is loaded strictly: a mismatch is an error, never a silent
+    partial load. The pre-trained reversed checkpoint is NEVER accepted.
     """
     repo = Path(repo)
     if str(repo) not in sys.path:
@@ -258,11 +322,24 @@ def load_real_als(node_feature_dim: int,
     from artificial_system.models.gnn_ssm import build_model
 
     torch.manual_seed(seed)
-    cfg = {
-        "gnn": {"hidden_dim": hidden_dim, "layers": layers},
-        "ssm": {"state_dim": state_dim, "output_dim": state_dim},
-        "readout": {"pooling": pooling},
-    }
+    if use_base_architecture:
+        cfg = {k: dict(v) for k, v in ALS_BASE_ARCHITECTURE.items()}
+    else:
+        cfg = {
+            "gnn": {"hidden_dim": hidden_dim, "layers": layers},
+            "ssm": {"state_dim": state_dim, "output_dim": state_dim},
+            "readout": {"pooling": pooling},
+        }
     model = build_model(cfg, node_feature_dim=node_feature_dim,
                         num_actions=num_actions)
+    if base_checkpoint is not None:
+        path = Path(base_checkpoint)
+        if path.name == "checkpoint_reversed.pt":
+            raise ValueError(
+                "the pre-trained reversed checkpoint must never be used: a "
+                "reversed checkpoint would make P4 look like retrieval "
+                "instead of relearning")
+        payload = torch.load(path, map_location="cpu", weights_only=False)
+        state = payload.get("model_state") or payload.get("model") or payload
+        model.load_state_dict(state, strict=True)
     return RealALSShim(model, dt=dt, node_feature_dim=node_feature_dim)

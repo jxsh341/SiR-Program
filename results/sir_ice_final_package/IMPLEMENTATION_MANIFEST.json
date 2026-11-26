@@ -1,0 +1,270 @@
+{
+ "artefacts": [
+  {
+   "bytes": 83612,
+   "exists": true,
+   "path": "prototypes/sir_ice_harness.py",
+   "sha256": "f3d6ae5b874a744e534bd4e63c3ae17bd7658f5863170716a26faa5e839238ad"
+  },
+  {
+   "bytes": 17426,
+   "exists": true,
+   "path": "prototypes/sir_ice_learner.py",
+   "sha256": "1aedbdcf4c54944fd0025091a6090d50c0f9fd09c8ca31900f8dd4c0350a0dd0"
+  },
+  {
+   "bytes": 14003,
+   "exists": true,
+   "path": "prototypes/sir_ice_scheduler.py",
+   "sha256": "f51dba94a0bf0d58d6f7a37a6702623b702973273961dd898ff90683b06dfbc3"
+  },
+  {
+   "bytes": 4697,
+   "exists": true,
+   "path": "prototypes/sir_ice_worker.py",
+   "sha256": "0517ec4c1a26c3ee165fcd5af67e12be793cca8862364f80ec75f8e84a706814"
+  },
+  {
+   "bytes": 17170,
+   "exists": true,
+   "path": "prototypes/sir_ice_analyser.py",
+   "sha256": "d20df60c974aecf947d95013b65a71ed5e828dabdc70b868c1c15e1634a55e77"
+  },
+  {
+   "bytes": 15141,
+   "exists": true,
+   "path": "prototypes/sir_ice_cost_model.py",
+   "sha256": "350daf363b61b77ecbe285b245e93188934ccf8b019464733d1bcb1d48998b05"
+  },
+  {
+   "bytes": 2680,
+   "exists": true,
+   "path": "prototypes/sir_ice_als_base_checkpoints.py",
+   "sha256": "564be4d9d1843db3e1f1b6839b604f59be242ddb9e11f5b51a4b2625d12516f1"
+  },
+  {
+   "bytes": 6997,
+   "exists": true,
+   "path": "prototypes/sir_ice_optimisation_evidence.py",
+   "sha256": "f9c659ae11f1455e5c172c8c88c0206d7b7a977e507a0bf5936d2e2f2320e96a"
+  },
+  {
+   "bytes": 7740,
+   "exists": true,
+   "path": "prototypes/verify_sir_ice.py",
+   "sha256": "b926081bb2f83d06974b6c803b883a7dd35099d421ecde1cc11cb306c30ffaa8"
+  },
+  {
+   "bytes": 15071,
+   "exists": true,
+   "path": "src/integration/als_real.py",
+   "sha256": "97dedfe5040f72b329c1e32a04bfea56fa6db47279b446715717196954b4d262"
+  },
+  {
+   "bytes": 23814,
+   "exists": true,
+   "path": "src/integration/icarus_real.py",
+   "sha256": "7f6047a990f7fbcead0e60f373fd63f9c34b5662c4d16e82e843917ab5d42dcf"
+  },
+  {
+   "bytes": 29630,
+   "exists": true,
+   "path": "src/integration/als_icarus_adapter.py",
+   "sha256": "7d1a404a8b8c021b6ce1489e1d47550f7be306875c070010189af8716f466d7f"
+  },
+  {
+   "bytes": 26487,
+   "exists": true,
+   "path": "src/integration/protocols.py",
+   "sha256": "46b22775194793d5dfc7eee9ca812de47c0a1ea58716d3d795fa6d15aad6c69d"
+  },
+  {
+   "bytes": 9490,
+   "exists": true,
+   "path": "scripts/sir_ice_implementation_freeze_check.py",
+   "sha256": "1328d702d6498262d2be172975cb88c827b5cb421d86351617623a7a0836adc9"
+  },
+  {
+   "bytes": 13756,
+   "exists": true,
+   "path": "scripts/sir_ice_readiness_review.py",
+   "sha256": "dac1366962a7fd08f482020e7d58c8ca4c8124acd219503726b493852b5990de"
+  },
+  {
+   "bytes": 11875,
+   "exists": true,
+   "path": "scripts/sir_ice_finalize.py",
+   "sha256": "82742b3881076afab69b3fcbc03949efeb0ac3458fa791b82339c9dab5e31235"
+  },
+  {
+   "bytes": 12866,
+   "exists": true,
+   "path": "tests/test_sir_ice_harness.py",
+   "sha256": "b55f968d79eb7637fcb175e883faf1acab6ba39d84af4867e4fc04a25fcb3dce"
+  },
+  {
+   "bytes": 8114,
+   "exists": true,
+   "path": "tests/test_sir_ice_pass_throughs.py",
+   "sha256": "d3b9a7c37ba4db5cba0bf4c480c9d5dbcff870b2184fccf58c915d12defc1ab7"
+  },
+  {
+   "bytes": 10419,
+   "exists": true,
+   "path": "tests/test_sir_ice_readiness.py",
+   "sha256": "6757134ea2f7675b2d4479b1ff4fd0a10e11aea904a274f9287056e73e434c24"
+  },
+  {
+   "bytes": 28506,
+   "exists": true,
+   "path": "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION.md",
+   "sha256": "716dfa9f24cb897929798ecd67df0d746ddd6ed862fe6e6256502d260a15fff3"
+  },
+  {
+   "bytes": 14035,
+   "exists": true,
+   "path": "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION_AMENDMENT_1.md",
+   "sha256": "ad9e14d9e33463e71ac4a0dbe33bafd7a62669aaf973840e9a4be22d710c4fcc"
+  },
+  {
+   "bytes": 53814,
+   "exists": true,
+   "path": "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PROPOSAL.md",
+   "sha256": "11da14222af26cbc42827a450bb42a6983ef1e4571b604b1ca63112ab2aacd19"
+  },
+  {
+   "bytes": 23127,
+   "exists": true,
+   "path": "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PERFORMANCE_ASSESSMENT.md",
+   "sha256": "49ba68921f20f778c0f2c7144a2907ed17b5ddd70cfe30cd4b419d4b6c2ca914"
+  }
+ ],
+ "experiment_configuration": {
+  "acquisition_episodes": 15,
+  "alpha": 0.05,
+  "amendment_sha256": "ad9e14d9e33463e71ac4a0dbe33bafd7a62669aaf973840e9a4be22d710c4fcc",
+  "cells": [
+   "C0",
+   "C1",
+   "C2",
+   "C3"
+  ],
+  "config_digest": "a5028ec0b7e62c2b9913c6ec955c9607910f525a51b2f161225369588d9b6eff",
+  "erasure_amount": 1.0,
+  "erasure_contrast_cells": [
+   "C2",
+   "C3"
+  ],
+  "family_size": 5,
+  "minimum_effect_absolute": 0.1,
+  "phases": [
+   "P1_acquisition",
+   "P2_cue_only_probe",
+   "P3_episode_boundary_interruption",
+   "P4_changed_contingency"
+  ],
+  "preregistration_sha256": "716dfa9f24cb897929798ecd67df0d746ddd6ed862fe6e6256502d260a15fff3",
+  "primary_contrasts": [
+   "C1-C0",
+   "C2-C0",
+   "C3-C1",
+   "C3-C2",
+   "I"
+  ],
+  "probe_trials_per_sequence": 2,
+  "restarts": 2,
+  "retention_gap_ms_substrate": 300,
+  "retention_gap_trials": 15,
+  "seeds": 12,
+  "seeds_above_baseline_required": 10,
+  "sequences_per_seed": 60,
+  "split": {
+   "test": 24,
+   "train": 24,
+   "validation": 12
+  }
+ },
+ "external_bindings": {
+  "ALS/configs/base.yaml": {
+   "bytes": 2208,
+   "exists": true,
+   "sha256": "b50bb4a144df3478714aea00c8c0e8ca585375f47b10ebfb903dbdc7c55f057c"
+  },
+  "ALS/src/artificial_system/environment/base.py": {
+   "bytes": 982,
+   "exists": true,
+   "sha256": "938780683867507a4d482d86c5f85a2e8ba3ae3e033d2aa323ce5fe6b8e366d9"
+  },
+  "ALS/src/artificial_system/models/gnn_ssm.py": {
+   "bytes": 4997,
+   "exists": true,
+   "sha256": "7ede1f61077c8261de357845de3ad1e23c767b3a1090e7155b70aafab26b76ce"
+  },
+  "ALS/src/artificial_system/training/losses.py": {
+   "bytes": 1087,
+   "exists": true,
+   "sha256": "bdf2fadafdd1778008c10c7b72c9d64f5cfd43cab2056c26ffc37caacb15d49a"
+  },
+  "ALS/src/artificial_system/training/trainer.py": {
+   "bytes": 7772,
+   "exists": true,
+   "sha256": "a1bfa2b0812776dd43800e8161dfe0a54d51efc836022b0be3b5c0243f4dd403"
+  },
+  "ALS/src/artificial_system/utils/checkpoints.py": {
+   "bytes": 6197,
+   "exists": true,
+   "sha256": "60619a9893dd4569ecf6bc0e2a2211c55e04c512a954f0bc0e2d25f97569e039"
+  },
+  "ICARUS/data/checksums/run-007_raw_sha256.json": {
+   "bytes": 174003,
+   "exists": true,
+   "sha256": "575d299aba5793edf379d2667f707d74d00e95a8e3547979a6a9f92831f38a9f"
+  },
+  "ICARUS/fly/api.py": {
+   "bytes": 33098,
+   "exists": true,
+   "sha256": "41d5154a03daa3fa026467af059699fc83df28fbce05714bbac6a7d1cba0281f"
+  },
+  "ICARUS/fly/plasticity.py": {
+   "bytes": 14618,
+   "exists": true,
+   "sha256": "191e7c10bfb250b9b3aafb3760f4a4c361c71e34ad2cb6320167747ab6662098"
+  },
+  "ICARUS/fly/training.py": {
+   "bytes": 10923,
+   "exists": true,
+   "sha256": "87ff7f82f7675dedd88f45a37a65db9c9627875dbbc1acd0a40881e12848eb95"
+  }
+ },
+ "repositories": {
+  "als": {
+   "clean": true,
+   "head": "b9c6d3ddab88982078d6e48bee589cb9a0704477",
+   "path": "C:\\Users\\user\\Artificial Learning System\\artificial_cns"
+  },
+  "icarus": {
+   "clean": true,
+   "head": "5a82c8f37f4119c20365cad58fe0b1e37e805479",
+   "path": "C:\\Users\\user\\fly-cognition"
+  }
+ },
+ "scheduler": {
+  "control_arms": [
+   "shuffled_response",
+   "random_channel",
+   "stateless_substrate",
+   "pristine_restore",
+   "ideal_drive",
+   "misaligned_drive"
+  ],
+  "max_restarts": 2,
+  "thread_environment": {
+   "MKL_NUM_THREADS": "1",
+   "NUMEXPR_NUM_THREADS": "1",
+   "OMP_NUM_THREADS": "1",
+   "OPENBLAS_NUM_THREADS": "1"
+  },
+  "workers_default": 4
+ },
+ "schema": "sir-ice-final-implementation-manifest-v1"
+}

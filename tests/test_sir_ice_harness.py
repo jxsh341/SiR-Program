@@ -226,9 +226,15 @@ def test_a_cell_run_completes_and_records_the_exposure(tmp_path):
     ledger = result["ledger"]
     assert ledger["episodes_presented"] == config.sequences_per_seed * config.acquisition_episodes * 2
     assert ledger["gap_trials"] == config.retention_gap_trials
-    # the probes are evaluated on the TEST split only, in three probe blocks
+    # The TEST split is probed in FOUR blocks: P2 (after acquisition), P3
+    # (after the interruption), P3 after the PRISTINE-RESTORE control
+    # (readiness correction 2), and P4 (after the changed contingency). The
+    # VALIDATION probes used for checkpoint selection (correction 3) are
+    # counted separately and are equal across cells.
     test_sequences = config.split["test"]
-    assert ledger["probe_trials"] == test_sequences * config.probe_trials_per_sequence * 3
+    assert ledger["probe_trials"] == test_sequences * config.probe_trials_per_sequence * 4
+    assert ledger["validation_probe_trials"] == (
+        config.split["validation"] * config.probe_trials_per_sequence * 2)
     assert result["config_digest"] == config.config_digest()
 
 
@@ -254,17 +260,27 @@ def test_the_stop_conditions_stop_the_run(tmp_path):
     driver = DoubleSubstrateDriver()
     harness = Harness(config, driver, tmp_path / "stopped")
     original = driver.state_identity
-    calls = {"n": 0}
+    # The state must drift ONLY on the identity read that follows the retention
+    # gap - that is the read S7 compares against the post-acquisition one.
+    # The drift is armed by the gap itself rather than by a call count, so the
+    # test does not depend on how many identity reads the protocol makes.
+    state = {"armed": False}
 
     def drifting():
-        # the state drifts only AFTER the acquisition, so the S7 gate can see it
-        calls["n"] += 1
-        state = original()
-        if calls["n"] >= 3:   # the AFTER-GAP identity is the one that drifts
-            return {"icarus_weight_hash": state["icarus_weight_hash"] + "drift",
-                    "als_parameter_hash": state["als_parameter_hash"]}
-        return state
+        identity = original()
+        if state["armed"]:
+            return {"icarus_weight_hash": identity["icarus_weight_hash"] + "drift",
+                    "als_parameter_hash": identity["als_parameter_hash"]}
+        return identity
+
+    original_gap = driver.gap_trial
+
+    def gap_trial(seed):
+        state["armed"] = True
+        return original_gap(seed)
+
     driver.state_identity = drifting
+    driver.gap_trial = gap_trial
     result = harness.run_cell_run("C3", 0, 0)
     assert result["status"] == "STOPPED"
     assert "S7" in result["stopping_condition"]

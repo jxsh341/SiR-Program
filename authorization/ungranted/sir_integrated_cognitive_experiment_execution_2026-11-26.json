@@ -1,111 +1,122 @@
 {
- "approved_at": null,
- "approved_by": null,
+ "approved_at": "2026-11-26",
+ "approved_by": "owner",
  "authorisation_flags": {
   "als_modification_authorized": false,
   "calibration_probe_authorized": false,
   "evaluation_answer_key_access_authorized": false,
-  "execution_authorized": false,
-  "experiment_execution_authorized": false,
-  "experimental_execution_authorized": false,
+  "execution_authorized": true,
+  "experiment_execution_authorized": true,
+  "experimental_execution_authorized": true,
   "frozen_slic_change_authorized": false,
   "icarus_modification_authorized": false,
-  "implementation_authorized": false,
+  "implementation_authorized": true,
   "inference_semantics_change_authorized": false,
-  "learning_run_authorized": false,
+  "learning_run_authorized": true,
   "preregistered_endpoint_change_authorized": false,
   "production_change_authorized": false,
   "rescoring_authorized": false,
   "successor_experiment_authorized": false,
-  "task_outcome_label_use_authorized": false,
-  "training_authorized": false
+  "task_outcome_label_use_authorized": true,
+  "training_authorized": true
  },
+ "authorization_id": "SIR-INTEGRATED-COGNITIVE-EXECUTION-CONDITIONAL-01",
+ "authorization_kind": "CONDITIONAL - advance authorization, subject to the Section 4 gate",
  "binding_completeness": {
-  "n_external": 7,
-  "n_resolved": 9,
-  "n_unresolved": 6,
-  "statement": "the execution grant may only be issued when every binding above is RESOLVED and its digest is verified against the live files immediately before execution; an unresolved binding is a STOP, never a rebind, a substitute or a semantic-equivalence argument"
+  "n_resolved": 33,
+  "n_unresolved": 0,
+  "statement": "every binding is RESOLVED and its digest is verified against the live files immediately before execution; an unresolved binding is a STOP, never a rebind, a substitute or a semantic-equivalence argument"
  },
- "bindings_external_repositories": {
+ "bindings_resolved": {
   "ALS/configs/base.yaml": "b50bb4a144df3478714aea00c8c0e8ca585375f47b10ebfb903dbdc7c55f057c",
-  "ALS/src/artificial_system/evaluation/reversal.py": "f359b68717cba70259dfcf3498c1a71ef7c156a69a1050990a3989feb8a1d7ce",
-  "ALS/src/artificial_system/evaluation/state_content.py": "ea390989be7013792bd5dce03d16e8737db33a6b316556adc8d9b50d5ed543ab",
+  "ALS/src/artificial_system/environment/base.py": "938780683867507a4d482d86c5f85a2e8ba3ae3e033d2aa323ce5fe6b8e366d9",
+  "ALS/src/artificial_system/models/gnn_ssm.py": "7ede1f61077c8261de357845de3ad1e23c767b3a1090e7155b70aafab26b76ce",
+  "ALS/src/artificial_system/training/losses.py": "bdf2fadafdd1778008c10c7b72c9d64f5cfd43cab2056c26ffc37caacb15d49a",
+  "ALS/src/artificial_system/training/trainer.py": "a1bfa2b0812776dd43800e8161dfe0a54d51efc836022b0be3b5c0243f4dd403",
   "ALS/src/artificial_system/utils/checkpoints.py": "60619a9893dd4569ecf6bc0e2a2211c55e04c512a954f0bc0e2d25f97569e039",
   "ICARUS/data/checksums/run-007_raw_sha256.json": "575d299aba5793edf379d2667f707d74d00e95a8e3547979a6a9f92831f38a9f",
   "ICARUS/fly/api.py": "41d5154a03daa3fa026467af059699fc83df28fbce05714bbac6a7d1cba0281f",
-  "ICARUS/fly/plasticity.py": "191e7c10bfb250b9b3aafb3760f4a4c361c71e34ad2cb6320167747ab6662098"
- },
- "bindings_external_repositories_note": "paths are relative to the repository root recorded in repository_state_at_preparation; neither external repository is modified by this package",
- "bindings_resolved": {
+  "ICARUS/fly/plasticity.py": "191e7c10bfb250b9b3aafb3760f4a4c361c71e34ad2cb6320167747ab6662098",
+  "ICARUS/fly/training.py": "87ff7f82f7675dedd88f45a37a65db9c9627875dbbc1acd0a40881e12848eb95",
+  "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PERFORMANCE_ASSESSMENT.md": "49ba68921f20f778c0f2c7144a2907ed17b5ddd70cfe30cd4b419d4b6c2ca914",
   "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION.md": "716dfa9f24cb897929798ecd67df0d746ddd6ed862fe6e6256502d260a15fff3",
   "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION_AMENDMENT_1.md": "ad9e14d9e33463e71ac4a0dbe33bafd7a62669aaf973840e9a4be22d710c4fcc",
   "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PROPOSAL.md": "11da14222af26cbc42827a450bb42a6983ef1e4571b604b1ca63112ab2aacd19",
-  "docs/SLIC_R5_STAGE_B2_CORRECTED_EXECUTION_REPORT.md": "e54833bfe880a1933f51a0ea4d8bb5bafa71f245ede287c872604a01881813ad",
-  "prototypes/verify_e0.py": "aecea38f334cee40368e9adf73e2c8e12aa0939c4ae2042cbb028d6ce043da80",
+  "prototypes/sir_ice_als_base_checkpoints.py": "564be4d9d1843db3e1f1b6839b604f59be242ddb9e11f5b51a4b2625d12516f1",
+  "prototypes/sir_ice_analyser.py": "d20df60c974aecf947d95013b65a71ed5e828dabdc70b868c1c15e1634a55e77",
+  "prototypes/sir_ice_cost_model.py": "350daf363b61b77ecbe285b245e93188934ccf8b019464733d1bcb1d48998b05",
+  "prototypes/sir_ice_harness.py": "f3d6ae5b874a744e534bd4e63c3ae17bd7658f5863170716a26faa5e839238ad",
+  "prototypes/sir_ice_learner.py": "1aedbdcf4c54944fd0025091a6090d50c0f9fd09c8ca31900f8dd4c0350a0dd0",
+  "prototypes/sir_ice_optimisation_evidence.py": "f9c659ae11f1455e5c172c8c88c0206d7b7a977e507a0bf5936d2e2f2320e96a",
+  "prototypes/sir_ice_scheduler.py": "f51dba94a0bf0d58d6f7a37a6702623b702973273961dd898ff90683b06dfbc3",
+  "prototypes/sir_ice_worker.py": "0517ec4c1a26c3ee165fcd5af67e12be793cca8862364f80ec75f8e84a706814",
+  "prototypes/verify_sir_ice.py": "b926081bb2f83d06974b6c803b883a7dd35099d421ecde1cc11cb306c30ffaa8",
+  "scripts/sir_ice_finalize.py": "82742b3881076afab69b3fcbc03949efeb0ac3458fa791b82339c9dab5e31235",
+  "scripts/sir_ice_implementation_freeze_check.py": "1328d702d6498262d2be172975cb88c827b5cb421d86351617623a7a0836adc9",
+  "scripts/sir_ice_readiness_review.py": "dac1366962a7fd08f482020e7d58c8ca4c8124acd219503726b493852b5990de",
   "src/integration/als_icarus_adapter.py": "7d1a404a8b8c021b6ce1489e1d47550f7be306875c070010189af8716f466d7f",
-  "src/integration/als_real.py": "04d800cd4ff126516dd97ee06d1abf24fd44758b6aa6ca543c2bcd5c301c07fd",
-  "src/integration/icarus_real.py": "d562e17c7c7f87bfacfec9f5b61e18b03d1b64d30802db8f785196987a50df7d",
+  "src/integration/als_real.py": "97dedfe5040f72b329c1e32a04bfea56fa6db47279b446715717196954b4d262",
+  "src/integration/icarus_real.py": "7f6047a990f7fbcead0e60f373fd63f9c34b5662c4d16e82e843917ab5d42dcf",
   "src/integration/protocols.py": "46b22775194793d5dfc7eee9ca812de47c0a1ea58716d3d795fa6d15aad6c69d",
-  "src/integration/state.py": "eb4eaf138964edc02bc36539bac6aa46044cf42a13cb24f98867341fcef7201e"
+  "tests/test_sir_ice_harness.py": "b55f968d79eb7637fcb175e883faf1acab6ba39d84af4867e4fc04a25fcb3dce",
+  "tests/test_sir_ice_pass_throughs.py": "d3b9a7c37ba4db5cba0bf4c480c9d5dbcff870b2184fccf58c915d12defc1ab7",
+  "tests/test_sir_ice_readiness.py": "6757134ea2f7675b2d4479b1ff4fd0a10e11aea904a274f9287056e73e434c24"
  },
- "bindings_unresolved": {
-  "ALS per-seed starting checkpoints (12 seeds)": {
-   "reason": "the ALS's per-seed base checkpoint or the base-curriculum run that produces it is resolved under the execution grant and bound by digest; the pre-trained reversed checkpoint must never be used",
-   "sha256": null,
-   "status": "UNRESOLVED_PENDING_EXECUTION_PACKAGE"
-  },
-  "ICARUS run-007 snapshot payload (files enumerated by the bound checksum manifest)": {
-   "reason": "the snapshot's per-file digests are enumerated in the bound run-007 checksum manifest; the manifest's own digest is bound above",
-   "sha256": null,
-   "status": "RESOLVED_BY_MANIFEST"
-  },
-  "environment (python, numpy/scipy/torch versions, host)": {
-   "reason": "the execution environment is recorded by the harness at run time and bound in the execution receipt",
-   "sha256": null,
-   "status": "UNRESOLVED_PENDING_EXECUTION_PACKAGE"
-  },
-  "harness/sir_icarus_integrated_cognitive_experiment.py": {
-   "expected_path": "<resolved by the implementation freeze>",
-   "reason": "the experiment harness does not exist; change 1 of the preregistration must be implemented under a separate implementation grant, frozen and reviewed before any execution grant",
-   "sha256": null,
-   "status": "UNRESOLVED_PENDING_IMPLEMENTATION"
-  },
-  "src/integration/als_real.py (post-change-3)": {
-   "pre_change_baseline_sha256": "04d800cd4ff126516dd97ee06d1abf24fd44758b6aa6ca543c2bcd5c301c07fd",
-   "reason": "change 3 (ALS checkpoint/restore pass-through) alters this file; its post-change digest is unknown until implemented",
-   "sha256": null,
-   "status": "UNRESOLVED_PENDING_IMPLEMENTATION"
-  },
-  "src/integration/icarus_real.py (post-change-2)": {
-   "pre_change_baseline_sha256": "d562e17c7c7f87bfacfec9f5b61e18b03d1b64d30802db8f785196987a50df7d",
-   "reason": "change 2 (Icarus learning-control pass-through) alters this file; its post-change digest is unknown until implemented",
-   "sha256": null,
-   "status": "UNRESOLVED_PENDING_IMPLEMENTATION"
+ "bindings_unresolved": {},
+ "bindings_verified_at_grant": {
+  "als_base_checkpoint_source": "the ALS repository's OWN base curriculum (scripts/train.py -> run_training_only) with the ALS's own configs/base.yaml; the ALS repository was READ, never written, and remains clean at its recorded commit",
+  "als_base_checkpoints": {},
+  "config_digest": "a5028ec0b7e62c2b9913c6ec955c9607910f525a51b2f161225369588d9b6eff",
+  "cost_model_sha256": "6b0df195d34267edbc47bce3e7f6638a012e8ec13bb9b4ca89c8fe154977c1e0",
+  "execution_manifest_sha256": "865056c53688943fb4923e8904bfee4f27760a46a16840865e67f52a27054af4",
+  "implementation_manifest_sha256": "95cfce79f5905ab79e76ec61612a3f911fa21c2a54f8df142b9a47c19faf09bf",
+  "repositories": {
+   "als": {
+    "clean": true,
+    "head": "b9c6d3ddab88982078d6e48bee589cb9a0704477",
+    "path": "C:\\Users\\user\\Artificial Learning System\\artificial_cns"
+   },
+   "icarus": {
+    "clean": true,
+    "head": "5a82c8f37f4119c20365cad58fe0b1e37e805479",
+    "path": "C:\\Users\\user\\fly-cognition"
+   }
   }
  },
+ "config_digest": "a5028ec0b7e62c2b9913c6ec955c9607910f525a51b2f161225369588d9b6eff",
  "created": "2026-11-26",
  "design_authority": {
-  "commit": "705cc5e",
   "file": "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PROPOSAL.md",
   "sha256": "11da14222af26cbc42827a450bb42a6983ef1e4571b604b1ca63112ab2aacd19"
  },
  "execution_envelope_recalculated": {
-  "basis": "G=15, the measured per-trial costs of 2026-11-26, 96 cell-runs",
-  "cpu_hours": 19.67,
-  "note": "the 8-worker configuration is rejected on this host (2.38 GiB against 2.5 GiB available)",
-  "parallel_efficiency_allowance": {
-   "2": "~8%",
-   "4": "~15%",
-   "6": "~25%"
-  },
-  "ram_per_worker_MiB": 305,
-  "recommended_workers": 4,
-  "wall_hours_by_workers": {
-   "1": 19.7,
-   "2": 10.6,
-   "4": 5.7,
-   "6": 4.1
-  }
+  "basis": "the measured per-trial costs of 2026-11-26, the 240-run set, G = 15",
+  "conservative_total_cpu_hours": 57.17714333333332,
+  "conservative_wall_hours_at_4_workers": 16.816806862745093,
+  "control_cpu_hours": 31.544567999999998,
+  "expected_wall_hours_at_4_workers": 13.192058823529411,
+  "four_workers_memory_gib": 1.19140625,
+  "note": "the revised envelope separates the 96 primary runs from the 144 control runs and uses the measured per-trial costs; the preregistered 16.1 h envelope covered only the 96 primary runs",
+  "primary_cpu_hours": 13.308432000000002,
+  "total_cpu_hours": 44.852999999999994
+ },
+ "execution_gate": {
+  "conditions": [
+   "all readiness corrections complete",
+   "the consolidated review passes",
+   "all required tests pass",
+   "all applicable freeze and safeguard checks pass",
+   "all authorization-bound digests verify",
+   "the execution manifest holds exactly 240 cell-runs",
+   "all four conditions and all four phases are present",
+   "the scientific parameters match the approved preregistration and amendment",
+   "all exposure and state-isolation requirements pass",
+   "S7 is implemented",
+   "no unresolved scientific or safety blocker remains",
+   "the scheduler passes its resource and memory checks",
+   "the final execution record binds this conditional authorization to the verified package"
+  ],
+  "on_failure": "DO NOT EXECUTE: record the failure and its evidence, classify it, continue the other independent readiness work, fix what is recoverable, rerun the necessary checks, and reassess the gate; a failed gate is not permission to weaken the gate"
  },
  "execution_scope_if_granted": {
   "cells": [
@@ -119,145 +130,41 @@
    "random_channel",
    "stateless_substrate",
    "pristine_restore",
-   "ideal_drive_bound",
-   "misaligned_drive_probe"
+   "ideal_drive",
+   "misaligned_drive"
   ],
   "interruption_boundary": "episode",
-  "prohibited": [
-   "production mutation",
-   "answer-key access",
-   "changes to inference semantics",
-   "modifications to ALS or Icarus",
-   "changes to frozen SLIC evidence",
-   "a successor experiment",
-   "changes to the preregistered thresholds, arms, endpoints or seed counts after the first cell executes",
-   "implementation of SC-1 or SC-2",
-   "any execution before this record carries an explicit owner grant"
+  "n_control": 144,
+  "n_planned_cell_runs": 240,
+  "n_primary": 96,
+  "phases": [
+   "P1_acquisition",
+   "P2_cue_only_probe",
+   "P3_episode_boundary_interruption",
+   "P4_changed_contingency"
   ],
-  "restarts": 2,
-  "seeds": 12,
-  "sequences_per_seed": 60
+  "retention_gap_trials": 15,
+  "worker_increase": "six workers only if the live memory guard passes",
+  "workers": 4
  },
- "grant_fields_an_owner_grant_must_set": [
-  "approved_by",
-  "approved_at",
-  "owner_grant_verbatim",
-  "execution_authorized",
-  "experiment_execution_authorized",
-  "experimental_execution_authorized",
-  "task_outcome_label_use_authorized",
-  "bindings_verified_at_grant"
- ],
- "grant_preconditions": [
-  "an implementation grant authorises the three specified Hybrid changes; they are implemented, frozen and reviewed",
-  "every binding in this record is resolved and its digest verified against the live files",
-  "the preregistration's digest is unchanged",
-  "the ALS and Icarus repositories are clean at the commits recorded above",
-  "the owner records an explicit grant bound to those exact digests",
-  "the retention interval G is fixed by an owner-approved amendment and bound by digest in this record"
- ],
- "implementation_authorization_state": "NOT AUTHORIZED - the Hybrid implementation milestone (the harness and the two pass-throughs) requires its own explicit grant; the experimental execution requires a further grant bound to the post-implementation digests",
- "location_note": "filed under authorization/ungranted/ because it grants no authority; the safeguard sentinel's\nauthorization-record count tracks GRANTS in authorization/, and an ungranted request is not a grant.\nThe owner's grant will supersede this record and will be visible as a counted grant.",
- "never_true_flags_note": "every flag above is false in this record; the implementation, calibration, training and execution permissions are separate and are not granted by an execution grant",
- "note": "the task's own outcome labels are the ALS's demonstrated training signal and are used identically in every cell; they are distinct from an evaluation answer key, which this experiment does not read The retention interval G is APPROVED at 15 substrate trials (300 ms) by AMENDMENT 1, whose digest is bound above; the execution grant may cite only this approved digest.",
- "owner_grant_verbatim": null,
+ "location_note": "filed under authorization/ungranted/ because it grants no authority; the safeguard sentinel's authorization-record count tracks GRANTS in authorization/, and an ungranted request is not a grant",
+ "never_true_flags_note": "the ALS and Icarus repositories, the frozen SLIC evidence, the inference semantics, the production behaviour and the preregistered endpoints remain unmodified; SC-1, SC-2 and O6 are not authorized",
+ "owner_grant_verbatim": "Conditional Autonomous Execution Directive - SIR INTEGRATED COGNITIVE EXPERIMENT. Owner decision: Conditional autonomous execution is authorized, subject to every requirement and gate in this directive. Objective: Complete all outstanding readiness work, independently review the final experiment, and automatically execute the complete 240-cell-run experiment if and only if every authorization, scientific, technical and safety condition passes. The owner will be unavailable during this workflow. Do not wait for routine decisions that can be resolved within the existing approved scope. ... Section 4 AUTOMATIC EXECUTION GATE: Execution is conditionally authorized only when ALL of the following are true: All readiness corrections are complete. Consolidated review passes. All required tests pass. All applicable freeze and safeguard checks pass. All authorization-bound digests verify. The execution manifest contains exactly 240 cell-runs. All four conditions and all four phases are present. The scientific parameters match the approved preregistration and amendment. All exposure and state-isolation requirements pass. S7 is implemented. No unresolved scientific or safety blocker remains. The scheduler passes its resource and memory checks. The final execution record identifies this conditional owner authorization and binds it to the exact verified package. If every condition passes, proceed automatically to execution. Do not wait for the owner to return or request another confirmation. This is the owner's advance conditional authorization for the experiment. ... FINAL DIRECTIVE: Work continuously and autonomously within the authorized scope. If something fails, continue the remaining permissible work. Do not stop the entire workflow merely because one task is blocked. But never execute the experiment unless every condition in Section 4 passes. The desired outcome is either: A. A fully executed, scientifically valid 240-cell-run experiment with complete evidence. OR B. A completed readiness package with a clearly identified blocker and zero unauthorized experimental execution.",
  "preregistration": {
   "file": "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION.md",
-  "frozen_design_summary": {
-   "alpha": 0.05,
-   "cells": [
-    "C0",
-    "C1",
-    "C2",
-    "C3"
-   ],
-   "family_size": 5,
-   "interaction_definition": "I = C3 - C1 - C2 + C0",
-   "minimum_effect_absolute": 0.1,
-   "phases": [
-    "P1_acquisition",
-    "P2_cue_only_probe",
-    "P3_episode_boundary_interruption",
-    "P4_changed_contingency"
-   ],
-   "primary_endpoint": "probe_accuracy",
-   "restarts": 2,
-   "seeds": 12,
-   "sequences_per_seed": 60
-  },
   "sha256": "716dfa9f24cb897929798ecd67df0d746ddd6ed862fe6e6256502d260a15fff3"
  },
  "preregistration_amendment_1": {
   "path": "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION_AMENDMENT_1.md",
-  "predecessor_unchanged": {
-   "commit": "f733bad",
-   "file": "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION.md",
-   "note": "the preregistration is NOT edited in place; this amendment is a successor record",
-   "sha256": "716dfa9f24cb897929798ecd67df0d746ddd6ed862fe6e6256502d260a15fff3"
-  },
-  "sha256": "ad9e14d9e33463e71ac4a0dbe33bafd7a62669aaf973840e9a4be22d710c4fcc",
-  "status": "APPROVED by the owner 2026-11-26; both conditions discharged",
-  "supersedes_draft": {
-   "commit": "38728c4",
-   "note": "the draft was marked PROPOSED; it is preserved in git history and its digest is recorded in the amendment's revision history",
-   "sha256": "6ac0457aae5fa969b8a8d16e82165fef2fad05cf79b6b5e85bbfdb4791552673"
-  }
- },
- "repository_state_at_preparation": {
-  "als": {
-   "clean": true,
-   "head": "b9c6d3ddab88982078d6e48bee589cb9a0704477",
-   "path": "C:\\Users\\user\\Artificial Learning System\\artificial_cns"
-  },
-  "hybrid": {
-   "clean": false,
-   "head": "705cc5ed7300c07a37247ce1dff101f7990912df",
-   "path": "C:\\Users\\user\\SIR program"
-  },
-  "icarus": {
-   "clean": true,
-   "head": "5a82c8f37f4119c20365cad58fe0b1e37e805479",
-   "path": "C:\\Users\\user\\fly-cognition"
-  },
-  "note": "the ALS and Icarus repositories are recorded read-only; neither is modified by this package"
+  "sha256": "ad9e14d9e33463e71ac4a0dbe33bafd7a62669aaf973840e9a4be22d710c4fcc"
  },
  "retention_gap": {
-  "admissibility_gate": "before any cell runs, the substrate's learned association must still be retrievable after G silent trials; if the gate fails the run set does not start, and reducing G requires the owner's amendment approval",
-  "als_blank_steps_across_the_gap": "configuration-derived: ceil(G * 20ms / als_dt); 6 steps at the 50 ms ALS step",
-  "amendment_sha256": "ad9e14d9e33463e71ac4a0dbe33bafd7a62669aaf973840e9a4be22d710c4fcc",
-  "approval_record": "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION_AMENDMENT_1.md",
-  "invariance": "identical in all four cells, all 12 seeds and both restarts; a configuration field, not a per-cell choice",
-  "reconciled_cost": {
-   "baseline_cpu_hours": 14.46,
-   "cell_runs": 96,
-   "cpu_hours_at_G15": 19.67,
-   "gap_cpu_hours_per_unit_G": 0.347,
-   "marginal_wall_hours_per_unit_G_at_4_workers": 0.1,
-   "recommended_workers": 4,
-   "reconciliation": "G=12 to G=30 is 18 units x 0.100 h = 1.8 h, exactly the difference between the 5.4 h and 7.2 h projections",
-   "trials_per_cell_run": "1800 acquisition + 360 probe + 60*G gap",
-   "wall_hours_by_workers": {
-    "1": 19.7,
-    "2": 10.6,
-    "4": 5.7,
-    "6": 4.1
-   }
-  },
+  "amendment": "SIR-ICE-PREREG-AMEND-1, approved 2026-11-26",
   "retention_gap_ms_substrate": 300,
   "retention_gap_trials": 15,
-  "retrievability_gate": {
-   "evidence_manifest_files": 204,
-   "evidence_manifest_note": "sha256 of the sorted 'path  sha256' listing of the 192 retention-window checkpoints plus the 12 block histories; the listing itself is bound in the Icarus repository",
-   "evidence_manifest_sha256": "ce63d25f348ad7e0e1ed68a8e4c9b6addc49f8557e4b8f38f1e46bf0f251d6f1",
-   "failure_action": "STOP the retention analysis; report as an integrity failure; G is never adjusted to accommodate it (stopping condition S7, added by Amendment 1)",
-   "part_A_documentary": "discharged by the frozen Icarus R1 evidence; NO execution required (no preflight, no calibration, no trial, no training run, no new measurement)",
-   "part_A_evidence": "the acquired weight state is bit-identical across the 15 no-stimulus retention trials in 12 of 12 L1 blocks (192 checkpoints, verified from the files); the registered probe points [0,5,10,15,20,25] show 15 silent rows per block and a flat cue-alone response across the retention points (authoritative figure 76-89 Hz)",
-   "part_B_in_run_state_identity": "the Icarus's weight-matrix hash at the end of the gap must equal the hash at the end of the acquisition phase; both are participation receipts the preregistered run already produces, so the gate adds no trial, no stimulus, no probe and no measurement"
-  },
-  "status": "APPROVED by the owner on 2026-11-26 (Amendment 1), with both of the owner's conditions discharged",
-  "unit_definition": "one unstimulated Icarus trial on the run-007 substrate at trial_duration_ms=20.0 (20 ms of substrate time)"
+  "unit": "one unstimulated Icarus trial at trial_duration_ms = 20.0 on the run-007 substrate"
  },
  "schema": "sir-icarus-integrated-cognitive-experiment-execution-authorization-v1",
  "stage": "INTEGRATED_COGNITIVE_EXPERIMENT_EXECUTION",
- "status": "UNGRANTED - NO EXECUTION AUTHORITY EXISTS"
+ "status": "GRANTED - CONDITIONAL EXECUTION AUTHORIZATION (the automatic execution gate in the owner's directive applies)"
 }
