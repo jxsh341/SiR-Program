@@ -1,0 +1,581 @@
+{
+ "1_corrected_stage_a_construction": {
+  "artefact": {
+   "bytes": "29317",
+   "path": "prototypes/reasoning/slic_r5_construction.py",
+   "sha256": "ce032f9c8bbd32cff6c30dee7e89e99f50240b15a171207b2320268bcd373366"
+  },
+  "construction_data": {
+   "bytes": "6453046",
+   "path": "results/slic_r5_stage_a/EXPERIMENTAL_CONSTRUCTION.json",
+   "sha256": "a4345f2fd9ebab00afd917a84f516ef09e81bb5f33fe08a20c884b95d7f060cb"
+  },
+  "freeze": "stage_a_freeze_4",
+  "freeze_manifest": {
+   "artefacts_as_recorded_are_intact": true,
+   "artefacts_moved_on_since": [],
+   "freeze": "stage_a_freeze_4",
+   "manifest_path": "results/slic_r5_stage_a_freeze/FREEZE_MANIFEST.json",
+   "manifest_sha256": "b85b0352cf8a313ab5053259cbea8616dc9211e86a5bd01ae305b51e64cfff76",
+   "missing": [],
+   "n_artefacts": 14,
+   "n_artefacts_moved_on_since": 0,
+   "unexplained_drift_or_missing": []
+  },
+  "ground_truth_verification": {
+   "bytes": "3428696",
+   "path": "results/slic_r5_stage_a/GROUND_TRUTH_VERIFICATION.json",
+   "sha256": "b62cfa01fd6b56cdd786a5612960b3f4574914b147ba55c3c334ef8892b52992"
+  }
+ },
+ "2_h2_revision_1_protocol": {
+  "freeze": "proposal_protocol_freeze_2",
+  "freeze_manifest": {
+   "artefacts_as_recorded_are_intact": true,
+   "artefacts_moved_on_since": [],
+   "freeze": "proposal_protocol_freeze_2",
+   "manifest_path": "results/slic_r5_freeze/FREEZE_MANIFEST.json",
+   "manifest_sha256": "e2e815677a56d63624c755ab6dbfcf894f0e1c0328311011c10ca432fe897e62",
+   "missing": [],
+   "n_artefacts": 8,
+   "n_artefacts_moved_on_since": 0,
+   "unexplained_drift_or_missing": []
+  },
+  "populations": {
+   "bytes": "66083",
+   "path": "results/slic_r5_protocol/POPULATIONS.json",
+   "sha256": "1f053a67928f18d74d56165e7ecf890b45a9f8bc767924a4103d1578b3250582"
+  },
+  "preregistration": {
+   "bytes": "26724",
+   "path": "results/slic_r5_protocol/PREREGISTRATION.json",
+   "sha256": "86e7bb870ea1fe8744fd25dcc0de467aaf80f700cdacb80b1c631d08ceffef00"
+  },
+  "protocol_module": {
+   "bytes": "36675",
+   "path": "prototypes/reasoning/slic_r5_protocol.py",
+   "sha256": "3ded175a31aaba18ec7b9209cba5f22158b4f3e7d136b978299d515b25939239"
+  },
+  "provenance": {
+   "bytes": "2175",
+   "path": "results/slic_r5_protocol/PROVENANCE.json",
+   "sha256": "394458e67a3b05855d7a59a374609ab253fe6aa3ea4210953e62b2a0ad274b51"
+  },
+  "revision_id": "H2-REVISION-1"
+ },
+ "3_corrected_b1_executor": {
+  "artefact": {
+   "bytes": "39916",
+   "path": "prototypes/reasoning/slic_r5_executor.py",
+   "sha256": "20551c459644067df2190111379bbbae363b94a6a88be19108c98c7f97ec4c51"
+  },
+  "freeze": "b1_freeze_4",
+  "freeze_manifest": {
+   "artefacts_as_recorded_are_intact": true,
+   "artefacts_moved_on_since": [],
+   "freeze": "b1_freeze_4",
+   "manifest_path": "results/slic_r5_stage_b1_freeze/FREEZE_MANIFEST.json",
+   "manifest_sha256": "e2e8c4cc23d452549363868fb119ee3849e5582dc47ed84ae9f6459812d4f2f6",
+   "missing": [],
+   "n_artefacts": 19,
+   "n_artefacts_moved_on_since": 0,
+   "unexplained_drift_or_missing": []
+  }
+ },
+ "4_corrected_analyser": {
+  "artefact": {
+   "bytes": "16950",
+   "path": "prototypes/reasoning/slic_r5_analyser.py",
+   "sha256": "439b5bb9b8565fb9f5b5d24e82b04d2de497e576c2d6135bdc943c247287e876"
+  },
+  "freeze": "b1_freeze_4",
+  "freeze_manifest": {
+   "artefacts_as_recorded_are_intact": true,
+   "artefacts_moved_on_since": [],
+   "freeze": "b1_freeze_4",
+   "manifest_path": "results/slic_r5_stage_b1_freeze/FREEZE_MANIFEST.json",
+   "manifest_sha256": "e2e8c4cc23d452549363868fb119ee3849e5582dc47ed84ae9f6459812d4f2f6",
+   "missing": [],
+   "n_artefacts": 19,
+   "n_artefacts_moved_on_since": 0,
+   "unexplained_drift_or_missing": []
+  }
+ },
+ "5_b2_execution_instrument_and_analysis_bindings": {
+  "analysis": {
+   "analysis_producer": {
+    "bytes": "16950",
+    "path": "prototypes/reasoning/slic_r5_analyser.py",
+    "sha256": "439b5bb9b8565fb9f5b5d24e82b04d2de497e576c2d6135bdc943c247287e876"
+   },
+   "analysis_protocol": {
+    "bytes": "26724",
+    "path": "results/slic_r5_protocol/PREREGISTRATION.json",
+    "sha256": "86e7bb870ea1fe8744fd25dcc0de467aaf80f700cdacb80b1c631d08ceffef00"
+   },
+   "analysis_protocol_version": {
+    "bytes": "2175",
+    "path": "results/slic_r5_protocol/PROVENANCE.json",
+    "sha256": "394458e67a3b05855d7a59a374609ab253fe6aa3ea4210953e62b2a0ad274b51"
+   }
+  },
+  "current_freezes": [
+   {
+    "artefacts_as_recorded_are_intact": true,
+    "artefacts_moved_on_since": [],
+    "freeze": "stage_a_freeze_4",
+    "manifest_path": "results/slic_r5_stage_a_freeze/FREEZE_MANIFEST.json",
+    "manifest_sha256": "b85b0352cf8a313ab5053259cbea8616dc9211e86a5bd01ae305b51e64cfff76",
+    "missing": [],
+    "n_artefacts": 14,
+    "n_artefacts_moved_on_since": 0,
+    "unexplained_drift_or_missing": []
+   },
+   {
+    "artefacts_as_recorded_are_intact": true,
+    "artefacts_moved_on_since": [],
+    "freeze": "proposal_protocol_freeze_2",
+    "manifest_path": "results/slic_r5_freeze/FREEZE_MANIFEST.json",
+    "manifest_sha256": "e2e815677a56d63624c755ab6dbfcf894f0e1c0328311011c10ca432fe897e62",
+    "missing": [],
+    "n_artefacts": 8,
+    "n_artefacts_moved_on_since": 0,
+    "unexplained_drift_or_missing": []
+   },
+   {
+    "artefacts_as_recorded_are_intact": true,
+    "artefacts_moved_on_since": [],
+    "freeze": "b1_freeze_4",
+    "manifest_path": "results/slic_r5_stage_b1_freeze/FREEZE_MANIFEST.json",
+    "manifest_sha256": "e2e8c4cc23d452549363868fb119ee3849e5582dc47ed84ae9f6459812d4f2f6",
+    "missing": [],
+    "n_artefacts": 19,
+    "n_artefacts_moved_on_since": 0,
+    "unexplained_drift_or_missing": []
+   },
+   {
+    "artefacts_as_recorded_are_intact": false,
+    "artefacts_moved_on_since": [
+     "authorization/slic_r5_stage_b1_implementation_2026-11-25.json",
+     "results/slic_r5_stage_a/EXPERIMENTAL_CONSTRUCTION.json",
+     "prototypes/reasoning/slic_r5_executor.py",
+     "prototypes/reasoning/slic_r5_analyser.py",
+     "prototypes/reasoning/slic_r5_construction.py",
+     "prototypes/reasoning/slic_r5_protocol.py",
+     "results/slic_r5_protocol/PREREGISTRATION.json"
+    ],
+    "freeze": "b2_evidence_freeze_first_execution",
+    "manifest_path": "results/slic_r5_b2_freeze/FREEZE_MANIFEST.json",
+    "manifest_sha256": "a001ca55720e8e85cb8aa4517f4246aba16544677faedf19b4a681e9c3a270e3",
+    "missing": [],
+    "n_artefacts": 34,
+    "n_artefacts_moved_on_since": 7,
+    "unexplained_drift_or_missing": [
+     "authorization/slic_r5_stage_b2_execution_2026-11-25.json",
+     "results/slic_r5_stage_a_freeze/FREEZE_MANIFEST.json",
+     "results/slic_r5_stage_b1_freeze/FREEZE_MANIFEST.json"
+    ]
+   }
+  ],
+  "data": {
+   "b1_validation_report": {
+    "bytes": "2426",
+    "path": "results/slic_r5_stage_b1/B1_VALIDATION_REPORT.json",
+    "sha256": "5d1e2f1c4f2fcc73346d84ea60dc724b159ab2645685caaf71807175c294d310"
+   },
+   "corrected_ground_truth_verification": {
+    "bytes": "3428696",
+    "path": "results/slic_r5_stage_a/GROUND_TRUTH_VERIFICATION.json",
+    "sha256": "b62cfa01fd6b56cdd786a5612960b3f4574914b147ba55c3c334ef8892b52992"
+   },
+   "corrected_review": {
+    "bytes": "2601",
+    "path": "results/slic_r5_corrected_review/CORRECTED_REVIEW.json",
+    "sha256": "ec43ac18ba675ed20a1c5782059e31d0651e5ee92568eabac67436221127ff42"
+   },
+   "corrected_stage_a_construction": {
+    "bytes": "6453046",
+    "path": "results/slic_r5_stage_a/EXPERIMENTAL_CONSTRUCTION.json",
+    "sha256": "a4345f2fd9ebab00afd917a84f516ef09e81bb5f33fe08a20c884b95d7f060cb"
+   },
+   "h2_revision_1_populations": {
+    "bytes": "66083",
+    "path": "results/slic_r5_protocol/POPULATIONS.json",
+    "sha256": "1f053a67928f18d74d56165e7ecf890b45a9f8bc767924a4103d1578b3250582"
+   },
+   "h2_revision_1_preregistration": {
+    "bytes": "26724",
+    "path": "results/slic_r5_protocol/PREREGISTRATION.json",
+    "sha256": "86e7bb870ea1fe8744fd25dcc0de467aaf80f700cdacb80b1c631d08ceffef00"
+   },
+   "h2_revision_1_provenance": {
+    "bytes": "2175",
+    "path": "results/slic_r5_protocol/PROVENANCE.json",
+    "sha256": "394458e67a3b05855d7a59a374609ab253fe6aa3ea4210953e62b2a0ad274b51"
+   },
+   "r4_experimental_unit_manifest": {
+    "bytes": "1360619",
+    "path": "results/slic_r4_implementation/experimental_unit_manifest.json",
+    "sha256": "114b028c091b1258b686d93216c199a25e45e266177eaada70b536856d9ba737"
+   },
+   "r4_final_freeze_manifest": {
+    "bytes": "10539",
+    "path": "results/slic_r4_final_freeze/FREEZE_MANIFEST.json",
+    "sha256": "ad7f086128f37c40a5bd49def453cb0cc24ead75a638653e1037016e88294bf3"
+   },
+   "r4_production_arm": {
+    "bytes": "319934",
+    "path": "results/slic_r4_run_experimental/production_arm.json",
+    "sha256": "e8ada48b32db94909cabf37dae774c4e6f8d1338fd8425bbfec85da375cc2bf5"
+   }
+  },
+  "instrument": {
+   "corrected_admission_module": {
+    "bytes": "17611",
+    "path": "prototypes/reasoning/slic_r5_admission.py",
+    "sha256": "a6cf748c1eda9b0ab191f26b6f1fd75c69478dd114c5e365f38ed973dfbaa20d"
+   },
+   "corrected_b1_analyser": {
+    "bytes": "16950",
+    "path": "prototypes/reasoning/slic_r5_analyser.py",
+    "sha256": "439b5bb9b8565fb9f5b5d24e82b04d2de497e576c2d6135bdc943c247287e876"
+   },
+   "corrected_b1_executor": {
+    "bytes": "39916",
+    "path": "prototypes/reasoning/slic_r5_executor.py",
+    "sha256": "20551c459644067df2190111379bbbae363b94a6a88be19108c98c7f97ec4c51"
+   },
+   "corrected_ground_truth_derivation": {
+    "bytes": "11500",
+    "path": "prototypes/reasoning/slic_r5_ground_truth.py",
+    "sha256": "30e1e9f3536eef0dae52bbc97e9a137fda188b542a8f9c2c9fdb2e311b952a73"
+   },
+   "corrected_protocol_module_h2_revision_1": {
+    "bytes": "36675",
+    "path": "prototypes/reasoning/slic_r5_protocol.py",
+    "sha256": "3ded175a31aaba18ec7b9209cba5f22158b4f3e7d136b978299d515b25939239"
+   },
+   "corrected_stage_a_construction_module": {
+    "bytes": "29317",
+    "path": "prototypes/reasoning/slic_r5_construction.py",
+    "sha256": "ce032f9c8bbd32cff6c30dee7e89e99f50240b15a171207b2320268bcd373366"
+   }
+  },
+  "invocation_contract": {
+   "analyser": "python prototypes/reasoning/slic_r5_analyser.py --rundir results/slic_r5_run_experimental_N --implementation-digest <sha256 of the corrected executor> --authorization authorization/slic_r5_stage_b2_execution_2026-11-25.json --out results/slic_r5_run_experimental_N/analysis.json",
+   "executor": "python prototypes/reasoning/slic_r5_executor.py --authorization authorization/slic_r5_stage_b2_execution_2026-11-25.json --population experimental --outdir results/slic_r5_run_experimental_N",
+   "runs": "three independent runs, each with its own directory and its own analysis"
+  }
+ },
+ "6_exact_authorization_payload": {
+  "approved_at": null,
+  "approved_by": "owner",
+  "b2_execution_authorized": false,
+  "bindings": {
+   "prototypes/reasoning/slic_r5_admission.py": "a6cf748c1eda9b0ab191f26b6f1fd75c69478dd114c5e365f38ed973dfbaa20d",
+   "prototypes/reasoning/slic_r5_analyser.py": "439b5bb9b8565fb9f5b5d24e82b04d2de497e576c2d6135bdc943c247287e876",
+   "prototypes/reasoning/slic_r5_construction.py": "ce032f9c8bbd32cff6c30dee7e89e99f50240b15a171207b2320268bcd373366",
+   "prototypes/reasoning/slic_r5_executor.py": "20551c459644067df2190111379bbbae363b94a6a88be19108c98c7f97ec4c51",
+   "prototypes/reasoning/slic_r5_ground_truth.py": "30e1e9f3536eef0dae52bbc97e9a137fda188b542a8f9c2c9fdb2e311b952a73",
+   "prototypes/reasoning/slic_r5_protocol.py": "3ded175a31aaba18ec7b9209cba5f22158b4f3e7d136b978299d515b25939239",
+   "results/slic_r4_final_freeze/FREEZE_MANIFEST.json": "ad7f086128f37c40a5bd49def453cb0cc24ead75a638653e1037016e88294bf3",
+   "results/slic_r4_implementation/experimental_unit_manifest.json": "114b028c091b1258b686d93216c199a25e45e266177eaada70b536856d9ba737",
+   "results/slic_r4_run_experimental/production_arm.json": "e8ada48b32db94909cabf37dae774c4e6f8d1338fd8425bbfec85da375cc2bf5",
+   "results/slic_r5_b2_freeze/FREEZE_MANIFEST.json": "a001ca55720e8e85cb8aa4517f4246aba16544677faedf19b4a681e9c3a270e3",
+   "results/slic_r5_b2_freeze/STAGE_B2_AUTHORIZATION_AS_EXECUTED.json": "4ff6aeccdabcff6ab5f6419db9b97373ddd4f3ca481cba3f5242d566b4094c42",
+   "results/slic_r5_corrected_review/CORRECTED_REVIEW.json": "ec43ac18ba675ed20a1c5782059e31d0651e5ee92568eabac67436221127ff42",
+   "results/slic_r5_freeze/FREEZE_MANIFEST.json": "e2e815677a56d63624c755ab6dbfcf894f0e1c0328311011c10ca432fe897e62",
+   "results/slic_r5_protocol/POPULATIONS.json": "1f053a67928f18d74d56165e7ecf890b45a9f8bc767924a4103d1578b3250582",
+   "results/slic_r5_protocol/PREREGISTRATION.json": "86e7bb870ea1fe8744fd25dcc0de467aaf80f700cdacb80b1c631d08ceffef00",
+   "results/slic_r5_protocol/PROVENANCE.json": "394458e67a3b05855d7a59a374609ab253fe6aa3ea4210953e62b2a0ad274b51",
+   "results/slic_r5_stage_a/EXPERIMENTAL_CONSTRUCTION.json": "a4345f2fd9ebab00afd917a84f516ef09e81bb5f33fe08a20c884b95d7f060cb",
+   "results/slic_r5_stage_a/GROUND_TRUTH_VERIFICATION.json": "b62cfa01fd6b56cdd786a5612960b3f4574914b147ba55c3c334ef8892b52992",
+   "results/slic_r5_stage_a_freeze/FREEZE_MANIFEST.json": "b85b0352cf8a313ab5053259cbea8616dc9211e86a5bd01ae305b51e64cfff76",
+   "results/slic_r5_stage_b1/B1_VALIDATION_REPORT.json": "5d1e2f1c4f2fcc73346d84ea60dc724b159ab2645685caaf71807175c294d310",
+   "results/slic_r5_stage_b1_freeze/FREEZE_MANIFEST.json": "e2e8c4cc23d452549363868fb119ee3849e5582dc47ed84ae9f6459812d4f2f6"
+  },
+  "bindings_verified_at_grant": null,
+  "execution_authorized": false,
+  "experiment_execution_authorized": false,
+  "experimental_execution_authorized": false,
+  "implementation_authorized": false,
+  "inference_semantics_change_authorized": false,
+  "label_access_authorized": false,
+  "live_authorization_record_sha256": "ba5b6a68fe48204f248bc744ef6535661d976cfe51a20d83745d0ca374a4e02a",
+  "mandatory_exclusions": [
+   "no production mutation",
+   "no answer-label access",
+   "no change to inference semantics",
+   "no premise promotion",
+   "no successor experiment",
+   "no rewriting of the first execution's evidence"
+  ],
+  "owner_grant_verbatim": null,
+  "production_change_authorized": false,
+  "protocol_version": "slic-r5-v2 (H2-REVISION-1)",
+  "schema": "slic-r5-stage-b2-execution-authorization-v1",
+  "scope": "three independent Stage B2 runs under the corrected frozen design only; no production mutation, no labels, no change to inference semantics, no successor experiment",
+  "stage": "STAGE_B2_EXECUTION",
+  "status": "AWAITING THE OWNER'S FRESH EXECUTION GRANT",
+  "successor_experiment_authorized": false,
+  "the_grant_sets_exactly_these_fields": {
+   "approved_at": "<the owner's grant date>",
+   "b2_execution_authorized": true,
+   "bindings_verified_at_grant": "<a copy of bindings, recomputed against the live files immediately before execution>",
+   "execution_authorized": true,
+   "experiment_execution_authorized": true,
+   "experimental_execution_authorized": true,
+   "owner_grant_verbatim": "<the owner's exact grant text>",
+   "status": "AUTHORIZED FOR THREE INDEPENDENT STAGE B2 RUNS"
+  },
+  "validation_execution_authorized": false
+ },
+ "7_flags_confirmation": {
+  "all_execution_flags_false": true,
+  "execution_flags": {
+   "b2_execution_authorized": false,
+   "execution_authorized": false,
+   "experiment_execution_authorized": false,
+   "experimental_execution_authorized": false
+  },
+  "never_true_flags": {
+   "implementation_authorized": false,
+   "inference_semantics_change_authorized": false,
+   "label_access_authorized": false,
+   "production_change_authorized": false,
+   "successor_experiment_authorized": false,
+   "validation_execution_authorized": false
+  },
+  "statement": "NO EXECUTION AUTHORITY EXISTS. The executor refuses the experimental population under the live record. The first grant was consumed by the first execution and does not carry forward."
+ },
+ "all_execution_flags_are_false": true,
+ "execution_flags_in_the_live_authorization_record": {
+  "b2_execution_authorized": false,
+  "execution_authorized": false,
+  "experiment_execution_authorized": false,
+  "experimental_execution_authorized": false
+ },
+ "generated_on": "2026-11-25",
+ "historical_evidence_preserved": {
+  "first_execution_verdict": "ADMISSION_UNSAFE",
+  "note": "the first execution's verdict and evidence are untouched; the corrected labels agreement is a CONSTRUCTION DIAGNOSIS, not a replacement result"
+ },
+ "never_true_flags_in_the_live_authorization_record": {
+  "implementation_authorized": false,
+  "inference_semantics_change_authorized": false,
+  "label_access_authorized": false,
+  "production_change_authorized": false,
+  "successor_experiment_authorized": false,
+  "validation_execution_authorized": false
+ },
+ "original_executed_instrument_vs_corrected_live_instrument": {
+  "comparison": [
+   {
+    "changed": false,
+    "corrected_live_sha256": "a6cf748c1eda9b0ab191f26b6f1fd75c69478dd114c5e365f38ed973dfbaa20d",
+    "original_executed_sha256": "a6cf748c1eda9b0ab191f26b6f1fd75c69478dd114c5e365f38ed973dfbaa20d",
+    "path": "prototypes/reasoning/slic_r5_admission.py"
+   },
+   {
+    "changed": true,
+    "corrected_live_sha256": "439b5bb9b8565fb9f5b5d24e82b04d2de497e576c2d6135bdc943c247287e876",
+    "original_executed_sha256": "21e761b2bae75aacadb0475e7d4cf5b347a54f4c393ec5da85f0cc43ef1f66a6",
+    "path": "prototypes/reasoning/slic_r5_analyser.py"
+   },
+   {
+    "changed": true,
+    "corrected_live_sha256": "ce032f9c8bbd32cff6c30dee7e89e99f50240b15a171207b2320268bcd373366",
+    "original_executed_sha256": "7a742aa2fcf248b4ac14fb6de541f50c512bdfe18e92e6173812b69a5a0f7f28",
+    "path": "prototypes/reasoning/slic_r5_construction.py"
+   },
+   {
+    "changed": true,
+    "corrected_live_sha256": "20551c459644067df2190111379bbbae363b94a6a88be19108c98c7f97ec4c51",
+    "original_executed_sha256": "25fcb53dc76fbbe65f5f8b7d2d967fa98211afc2aea62315eb3c9efc20f40123",
+    "path": "prototypes/reasoning/slic_r5_executor.py"
+   },
+   {
+    "changed": true,
+    "corrected_live_sha256": "30e1e9f3536eef0dae52bbc97e9a137fda188b542a8f9c2c9fdb2e311b952a73",
+    "original_executed_sha256": null,
+    "path": "prototypes/reasoning/slic_r5_ground_truth.py"
+   },
+   {
+    "changed": true,
+    "corrected_live_sha256": "3ded175a31aaba18ec7b9209cba5f22158b4f3e7d136b978299d515b25939239",
+    "original_executed_sha256": "e1523c1cc8cd9009f6214d795b4bb9f10862f98f5c87c22e9b0ab7041aab9b2d",
+    "path": "prototypes/reasoning/slic_r5_protocol.py"
+   }
+  ],
+  "corrected_live_instrument": {
+   "prototypes/reasoning/slic_r5_admission.py": "a6cf748c1eda9b0ab191f26b6f1fd75c69478dd114c5e365f38ed973dfbaa20d",
+   "prototypes/reasoning/slic_r5_analyser.py": "439b5bb9b8565fb9f5b5d24e82b04d2de497e576c2d6135bdc943c247287e876",
+   "prototypes/reasoning/slic_r5_construction.py": "ce032f9c8bbd32cff6c30dee7e89e99f50240b15a171207b2320268bcd373366",
+   "prototypes/reasoning/slic_r5_executor.py": "20551c459644067df2190111379bbbae363b94a6a88be19108c98c7f97ec4c51",
+   "prototypes/reasoning/slic_r5_ground_truth.py": "30e1e9f3536eef0dae52bbc97e9a137fda188b542a8f9c2c9fdb2e311b952a73",
+   "prototypes/reasoning/slic_r5_protocol.py": "3ded175a31aaba18ec7b9209cba5f22158b4f3e7d136b978299d515b25939239"
+  },
+  "n_changed": 5,
+  "original_executed_authorization_record": {
+   "note": "the authorization AS IT WAS when the first experiment ran; it produced the frozen ADMISSION_UNSAFE verdict and is never rewritten",
+   "path": "results/slic_r5_b2_freeze/STAGE_B2_AUTHORIZATION_AS_EXECUTED.json",
+   "sha256": "4ff6aeccdabcff6ab5f6419db9b97373ddd4f3ca481cba3f5242d566b4094c42"
+  },
+  "original_executed_instrument": {
+   "prototypes/reasoning/slic_r5_admission.py": "a6cf748c1eda9b0ab191f26b6f1fd75c69478dd114c5e365f38ed973dfbaa20d",
+   "prototypes/reasoning/slic_r5_analyser.py": "21e761b2bae75aacadb0475e7d4cf5b347a54f4c393ec5da85f0cc43ef1f66a6",
+   "prototypes/reasoning/slic_r5_construction.py": "7a742aa2fcf248b4ac14fb6de541f50c512bdfe18e92e6173812b69a5a0f7f28",
+   "prototypes/reasoning/slic_r5_executor.py": "25fcb53dc76fbbe65f5f8b7d2d967fa98211afc2aea62315eb3c9efc20f40123",
+   "prototypes/reasoning/slic_r5_protocol.py": "e1523c1cc8cd9009f6214d795b4bb9f10862f98f5c87c22e9b0ab7041aab9b2d"
+  }
+ },
+ "schema": "slic-r5-stage-b2-authorization-manifest-v1",
+ "status": "EXECUTION UNAUTHORIZED - this manifest is a request for a fresh owner grant; it grants nothing and executes nothing",
+ "superseded_freezes": {
+  "all_retained": true,
+  "count": 7,
+  "entries": [
+   {
+    "artefacts_as_recorded_are_intact": true,
+    "artefacts_moved_on_since": [
+     "prototypes/reasoning/slic_r5_construction.py",
+     "prototypes/reasoning/slic_r5_ground_truth.py",
+     "scripts/slic_r5_build_stage_a.py",
+     "tests/test_slic_r5_stage_a.py",
+     "results/slic_r5_stage_a/EXPERIMENTAL_CONSTRUCTION.json",
+     "results/slic_r5_stage_a/GROUND_TRUTH_VERIFICATION.json",
+     "docs/SLIC_R5_STAGE_A_REPORT.md"
+    ],
+    "freeze": "stage_a_freeze_1",
+    "manifest_path": "results/slic_r5_stage_a_freeze_first_issue/FREEZE_MANIFEST.json",
+    "manifest_sha256": "f0eeb11d3f43e13f2dd88dafa0b8d4137c02c74c9a944c4498dbf970a4d7690c",
+    "missing": [],
+    "n_artefacts": 14,
+    "n_artefacts_moved_on_since": 7,
+    "unexplained_drift_or_missing": []
+   },
+   {
+    "artefacts_as_recorded_are_intact": true,
+    "artefacts_moved_on_since": [
+     "prototypes/reasoning/slic_r5_construction.py",
+     "prototypes/reasoning/slic_r5_ground_truth.py",
+     "scripts/slic_r5_build_stage_a.py",
+     "tests/test_slic_r5_stage_a.py",
+     "results/slic_r5_stage_a/EXPERIMENTAL_CONSTRUCTION.json",
+     "results/slic_r5_stage_a/GROUND_TRUTH_VERIFICATION.json"
+    ],
+    "freeze": "stage_a_freeze_2",
+    "manifest_path": "results/slic_r5_stage_a_freeze_second_issue/FREEZE_MANIFEST.json",
+    "manifest_sha256": "10c1b27ddfb59025f1644469ffe1a05d59dd1e0d1e978599d8c4e76566538b17",
+    "missing": [],
+    "n_artefacts": 14,
+    "n_artefacts_moved_on_since": 6,
+    "unexplained_drift_or_missing": []
+   },
+   {
+    "artefacts_as_recorded_are_intact": true,
+    "artefacts_moved_on_since": [
+     "tests/test_slic_r5_stage_a.py"
+    ],
+    "freeze": "stage_a_freeze_3",
+    "manifest_path": "results/slic_r5_stage_a_freeze_third_issue/FREEZE_MANIFEST.json",
+    "manifest_sha256": "6f1a38495ebcac22b5063c34e12ddb8a57325e77138a982bff4188c6b3d0ddff",
+    "missing": [],
+    "n_artefacts": 14,
+    "n_artefacts_moved_on_since": 1,
+    "unexplained_drift_or_missing": []
+   },
+   {
+    "artefacts_as_recorded_are_intact": true,
+    "artefacts_moved_on_since": [
+     "docs/SLIC_R5_PROPOSAL.md",
+     "prototypes/reasoning/slic_r5_protocol.py",
+     "results/slic_r5_protocol/PREREGISTRATION.json",
+     "results/slic_r5_protocol/POPULATIONS.json",
+     "results/slic_r5_protocol/PROVENANCE.json"
+    ],
+    "freeze": "proposal_protocol_freeze_1",
+    "manifest_path": "results/slic_r5_freeze_first_issue/FREEZE_MANIFEST.json",
+    "manifest_sha256": "ce0e5748b40eb619060b2c8e26293017cbbefde1293595777220a5d7c7d626a6",
+    "missing": [],
+    "n_artefacts": 8,
+    "n_artefacts_moved_on_since": 5,
+    "unexplained_drift_or_missing": []
+   },
+   {
+    "artefacts_as_recorded_are_intact": true,
+    "artefacts_moved_on_since": [
+     "prototypes/reasoning/slic_r5_executor.py",
+     "prototypes/reasoning/slic_r5_analyser.py",
+     "scripts/slic_r5_b1_impact_probe.py",
+     "scripts/slic_r5_b1_freeze_check.py",
+     "tests/test_slic_r5_b1.py",
+     "authorization/slic_r5_stage_b1_implementation_2026-11-25.json",
+     "results/slic_r5_stage_b1/validation_population.json",
+     "results/slic_r5_stage_b1/B1_VALIDATION_REPORT.json",
+     "results/slic_r5_stage_b1/STAGE_A_DEFECT_IMPACT.json",
+     "results/slic_r5_stage_b1/validation_run/production_arm.json",
+     "results/slic_r5_stage_b1/validation_run/admission_arm.json",
+     "results/slic_r5_stage_b1/validation_run/recovery_arm.json",
+     "results/slic_r5_stage_b1/validation_run/ledger.json",
+     "results/slic_r5_stage_b1/validation_run/execution_log.json",
+     "results/slic_r5_stage_b1/validation_run/analysis.json"
+    ],
+    "freeze": "b1_freeze_1",
+    "manifest_path": "results/slic_r5_stage_b1_freeze_first_issue/FREEZE_MANIFEST.json",
+    "manifest_sha256": "8f05ef2fc848c1e47224fdd7c4ee7999eaab3b26d6f2c5f06718a5c22d0f72ef",
+    "missing": [],
+    "n_artefacts": 19,
+    "n_artefacts_moved_on_since": 15,
+    "unexplained_drift_or_missing": []
+   },
+   {
+    "artefacts_as_recorded_are_intact": true,
+    "artefacts_moved_on_since": [
+     "prototypes/reasoning/slic_r5_executor.py",
+     "prototypes/reasoning/slic_r5_analyser.py",
+     "tests/test_slic_r5_b1.py",
+     "authorization/slic_r5_stage_b1_implementation_2026-11-25.json",
+     "results/slic_r5_stage_b1/B1_VALIDATION_REPORT.json",
+     "results/slic_r5_stage_b1/validation_run/production_arm.json",
+     "results/slic_r5_stage_b1/validation_run/recovery_arm.json",
+     "results/slic_r5_stage_b1/validation_run/non_interference.json",
+     "results/slic_r5_stage_b1/validation_run/execution_log.json",
+     "results/slic_r5_stage_b1/validation_run/analysis.json"
+    ],
+    "freeze": "b1_freeze_2",
+    "manifest_path": "results/slic_r5_stage_b1_freeze_second_issue/FREEZE_MANIFEST.json",
+    "manifest_sha256": "f8b389379b8ef4283f34aed07455ee57f72963045c7a668ea9cd009cad3eaf64",
+    "missing": [],
+    "n_artefacts": 19,
+    "n_artefacts_moved_on_since": 10,
+    "unexplained_drift_or_missing": []
+   },
+   {
+    "artefacts_as_recorded_are_intact": true,
+    "artefacts_moved_on_since": [
+     "prototypes/reasoning/slic_r5_executor.py",
+     "prototypes/reasoning/slic_r5_analyser.py",
+     "authorization/slic_r5_stage_b1_implementation_2026-11-25.json",
+     "results/slic_r5_stage_b1/B1_VALIDATION_REPORT.json",
+     "results/slic_r5_stage_b1/validation_run/production_arm.json",
+     "results/slic_r5_stage_b1/validation_run/recovery_arm.json",
+     "results/slic_r5_stage_b1/validation_run/non_interference.json",
+     "results/slic_r5_stage_b1/validation_run/execution_log.json",
+     "results/slic_r5_stage_b1/validation_run/analysis.json"
+    ],
+    "freeze": "b1_freeze_3",
+    "manifest_path": "results/slic_r5_stage_b1_freeze_third_issue/FREEZE_MANIFEST.json",
+    "manifest_sha256": "d04b4e2bdf193d18962cacaf3f0d9fbc23e10391ce97b558f7b63a3665de72d8",
+    "missing": [],
+    "n_artefacts": 19,
+    "n_artefacts_moved_on_since": 9,
+    "unexplained_drift_or_missing": []
+   }
+  ],
+  "every_moved_on_artefact_is_accounted_for_by_a_current_freeze": true,
+  "freezes_with_unexplained_drift_or_missing": [],
+  "missing": [],
+  "total_artefacts_moved_on_since": 53
+ }
+}
