@@ -37,7 +37,7 @@
  },
  "bindings_external_repositories_note": "paths are relative to the repository root recorded in repository_state_at_preparation; neither external repository is modified by this package",
  "bindings_resolved": {
-  "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION.md": "52641871b2a551b64fb72706a5c35cb181e75edcfc99c371532084346a948b48",
+  "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION.md": "716dfa9f24cb897929798ecd67df0d746ddd6ed862fe6e6256502d260a15fff3",
   "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PROPOSAL.md": "11da14222af26cbc42827a450bb42a6983ef1e4571b604b1ca63112ab2aacd19",
   "docs/SLIC_R5_STAGE_B2_CORRECTED_EXECUTION_REPORT.md": "e54833bfe880a1933f51a0ea4d8bb5bafa71f245ede287c872604a01881813ad",
   "prototypes/verify_e0.py": "aecea38f334cee40368e9adf73e2c8e12aa0939c4ae2042cbb028d6ce043da80",
@@ -136,6 +136,7 @@
   "the ALS and Icarus repositories are clean at the commits recorded above",
   "the owner records an explicit grant bound to those exact digests"
  ],
+ "location_note": "filed under authorization/ungranted/ because it grants no authority; the safeguard sentinel's\nauthorization-record count tracks GRANTS in authorization/, and an ungranted request is not a grant.\nThe owner's grant will supersede this record and will be visible as a counted grant.",
  "never_true_flags_note": "every flag above is false in this record; the implementation, calibration, training and execution permissions are separate and are not granted by an execution grant",
  "note": "the task's own outcome labels are the ALS's demonstrated training signal and are used identically in every cell; they are distinct from an evaluation answer key, which this experiment does not read",
  "owner_grant_verbatim": null,
@@ -163,7 +164,7 @@
    "seeds": 12,
    "sequences_per_seed": 60
   },
-  "sha256": "52641871b2a551b64fb72706a5c35cb181e75edcfc99c371532084346a948b48"
+  "sha256": "716dfa9f24cb897929798ecd67df0d746ddd6ed862fe6e6256502d260a15fff3"
  },
  "repository_state_at_preparation": {
   "als": {

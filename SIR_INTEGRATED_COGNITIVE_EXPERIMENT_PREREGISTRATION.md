@@ -10,8 +10,9 @@ that proposal's design; where it resolves a number the proposal left open, the r
 from a result of this experiment.
 
 **Prepared:** 2026-11-26 · **Authorising record:**
-`authorization/sir_integrated_cognitive_experiment_execution_2026-11-26.json` (ungranted; every
-execution permission false).
+`authorization/ungranted/sir_integrated_cognitive_experiment_execution_2026-11-26.json` (ungranted; every
+execution permission false). It is filed under `authorization/ungranted/` because it grants no authority: the
+safeguard sentinel counts *grants* in `authorization/`, and an ungranted request is not a grant.
 
 **Scope exclusions honoured in preparing this package:** no harness implementation, no calibration probe,
 no execution of any condition, no training or learning run, no production change, no modification to ALS
