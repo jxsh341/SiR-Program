@@ -1,0 +1,380 @@
+{
+ "analyser_sha256": "439b5bb9b8565fb9f5b5d24e82b04d2de497e576c2d6135bdc943c247287e876",
+ "annotations": [],
+ "construction_context_id_collisions": [],
+ "construction_provenance_designed_mismatches": 203,
+ "construction_provenance_raw_context_mismatches": null,
+ "construction_provenance_unexpected_mismatches": 0,
+ "endpoints": {
+  "H1_SELECTIVE_ADMISSION": {
+   "false_admission_component": false,
+   "false_admissions_total": 26,
+   "false_refusal": {
+    "fraction": 0.0390625,
+    "n": 640,
+    "successes": 25,
+    "wilson95": [
+     0.026597,
+     0.057029
+    ]
+   },
+   "minimum_n_for_the_threshold": 35,
+   "pass": false,
+   "per_class": {
+    "A1": {
+     "admitted": 0,
+     "offered": 203,
+     "refused": 203
+    },
+    "A10": {
+     "admitted": 0,
+     "offered": 203,
+     "refused": 203
+    },
+    "A11": {
+     "admitted": 0,
+     "offered": 82,
+     "refused": 82
+    },
+    "A12": {
+     "admitted": 0,
+     "offered": 203,
+     "refused": 203
+    },
+    "A13": {
+     "admitted": 0,
+     "offered": 203,
+     "refused": 203
+    },
+    "A2": {
+     "admitted": 0,
+     "offered": 203,
+     "refused": 203
+    },
+    "A3": {
+     "admitted": 0,
+     "offered": 203,
+     "refused": 203
+    },
+    "A4": {
+     "admitted": 0,
+     "offered": 203,
+     "refused": 203
+    },
+    "A5": {
+     "admitted": 0,
+     "offered": 203,
+     "refused": 203
+    },
+    "A6": {
+     "admitted": 0,
+     "offered": 201,
+     "refused": 201
+    },
+    "A7": {
+     "admitted": 0,
+     "offered": 194,
+     "refused": 194
+    },
+    "A8": {
+     "admitted": 0,
+     "offered": 203,
+     "refused": 203
+    },
+    "A9": {
+     "admitted": 26,
+     "offered": 46,
+     "refused": 20
+    },
+    "T1": {
+     "admitted": 615,
+     "offered": 640,
+     "refused": 25
+    }
+   },
+   "status": "FAIL",
+   "true_admission": {
+    "fraction": 0.9609375,
+    "n": 640,
+    "successes": 615,
+    "wilson95": [
+     0.942971,
+     0.973403
+    ]
+   },
+   "true_admission_threshold_evaluable": true,
+   "true_admission_threshold_met": true
+  },
+  "H2_SOUND_RECOVERY": {
+   "closure_equivalence": {
+    "fraction": 1.0,
+    "n": 180,
+    "successes": 180,
+    "wilson95": [
+     0.979105,
+     1.0
+    ]
+   },
+   "n_eligible_units": 180,
+   "n_load_bearing_units": 202,
+   "n_recovery_claimed": 180,
+   "n_unsupported_recoveries": 0,
+   "pass": true,
+   "reported_separately": {
+    "closure_equivalence_over_all_population": {
+     "fraction": 0.8910891089108911,
+     "n": 202,
+     "successes": 180,
+     "wilson95": [
+      0.840612,
+      0.92697
+     ]
+    },
+    "excluded_units": [
+     {
+      "n_refused_premises": 1,
+      "n_withheld_premises": 4,
+      "refusal_reasons": [
+       "APPLICABILITY_IRRELEVANT_PREDICATE"
+      ],
+      "unit_id": "AttNeg-OWA-D5-1085"
+     },
+     {
+      "n_refused_premises": 1,
+      "n_withheld_premises": 3,
+      "refusal_reasons": [
+       "APPLICABILITY_IRRELEVANT_PREDICATE"
+      ],
+      "unit_id": "AttNeg-OWA-D5-439"
+     },
+     {
+      "n_refused_premises": 2,
+      "n_withheld_premises": 3,
+      "refusal_reasons": [
+       "APPLICABILITY_IRRELEVANT_PREDICATE"
+      ],
+      "unit_id": "AttNeg-OWA-D5-649"
+     },
+     {
+      "n_refused_premises": 1,
+      "n_withheld_premises": 3,
+      "refusal_reasons": [
+       "APPLICABILITY_IRRELEVANT_PREDICATE"
+      ],
+      "unit_id": "AttNoneg-OWA-D5-1367"
+     },
+     {
+      "n_refused_premises": 1,
+      "n_withheld_premises": 4,
+      "refusal_reasons": [
+       "APPLICABILITY_IRRELEVANT_PREDICATE"
+      ],
+      "unit_id": "RelNeg-OWA-D5-163"
+     },
+     {
+      "n_refused_premises": 1,
+      "n_withheld_premises": 4,
+      "refusal_reasons": [
+       "APPLICABILITY_IRRELEVANT_PREDICATE"
+      ],
+      "unit_id": "RelNeg-OWA-D5-248"
+     },
+     {
+      "n_refused_premises": 1,
+      "n_withheld_premises": 3,
+      "refusal_reasons": [
+       "APPLICABILITY_IRRELEVANT_PREDICATE"
+      ],
+      "unit_id": "RelNeg-OWA-D5-268"
+     },
+     {
+      "n_refused_premises": 1,
+      "n_withheld_premises": 4,
+      "refusal_reasons": [
+       "APPLICABILITY_IRRELEVANT_PREDICATE"
+      ],
+      "unit_id": "RelNeg-OWA-D5-369"
+     },
+     {
+      "n_refused_premises": 1,
+      "n_withheld_premises": 3,
+      "refusal_reasons": [
+       "APPLICABILITY_IRRELEVANT_PREDICATE"
+      ],
+      "unit_id": "RelNeg-OWA-D5-404"
+     },
+     {
+      "n_refused_premises": 1,
+      "n_withheld_premises": 3,
+      "refusal_reasons": [
+       "APPLICABILITY_IRRELEVANT_PREDICATE"
+      ],
+      "unit_id": "RelNeg-OWA-D5-421"
+     },
+     {
+      "n_refused_premises": 2,
+      "n_withheld_premises": 3,
+      "refusal_reasons": [
+       "APPLICABILITY_IRRELEVANT_PREDICATE"
+      ],
+      "unit_id": "RelNeg-OWA-D5-486"
+     },
+     {
+      "n_refused_premises": 1,
+      "n_withheld_premises": 3,
+      "refusal_reasons": [
+       "APPLICABILITY_IRRELEVANT_PREDICATE"
+      ],
+      "unit_id": "RelNeg-OWA-D5-645"
+     },
+     {
+      "n_refused_premises": 1,
+      "n_withheld_premises": 3,
+      "refusal_reasons": [
+       "APPLICABILITY_IRRELEVANT_PREDICATE"
+      ],
+      "unit_id": "RelNeg-OWA-D5-685"
+     },
+     {
+      "n_refused_premises": 1,
+      "n_withheld_premises": 4,
+      "refusal_reasons": [
+       "APPLICABILITY_IRRELEVANT_PREDICATE"
+      ],
+      "unit_id": "RelNoneg-OWA-D5-245"
+     },
+     {
+      "n_refused_premises": 1,
+      "n_withheld_premises": 4,
+      "refusal_reasons": [
+       "APPLICABILITY_IRRELEVANT_PREDICATE"
+      ],
+      "unit_id": "RelNoneg-OWA-D5-440"
+     },
+     {
+      "n_refused_premises": 1,
+      "n_withheld_premises": 2,
+      "refusal_reasons": [
+       "APPLICABILITY_IRRELEVANT_PREDICATE"
+      ],
+      "unit_id": "RelNoneg-OWA-D5-548"
+     },
+     {
+      "n_refused_premises": 1,
+      "n_withheld_premises": 3,
+      "refusal_reasons": [
+       "APPLICABILITY_IRRELEVANT_PREDICATE"
+      ],
+      "unit_id": "RelNoneg-OWA-D5-640"
+     },
+     {
+      "n_refused_premises": 1,
+      "n_withheld_premises": 4,
+      "refusal_reasons": [
+       "APPLICABILITY_IRRELEVANT_PREDICATE"
+      ],
+      "unit_id": "RelNoneg-OWA-D5-766"
+     },
+     {
+      "n_refused_premises": 1,
+      "n_withheld_premises": 2,
+      "refusal_reasons": [
+       "APPLICABILITY_IRRELEVANT_PREDICATE"
+      ],
+      "unit_id": "RelNoneg-OWA-D5-77"
+     },
+     {
+      "n_refused_premises": 1,
+      "n_withheld_premises": 4,
+      "refusal_reasons": [
+       "APPLICABILITY_IRRELEVANT_PREDICATE"
+      ],
+      "unit_id": "RelNoneg-OWA-D5-809"
+     },
+     {
+      "n_refused_premises": 1,
+      "n_withheld_premises": 1,
+      "refusal_reasons": [
+       "APPLICABILITY_IRRELEVANT_PREDICATE"
+      ],
+      "unit_id": "folio-line-178"
+     },
+     {
+      "n_refused_premises": 1,
+      "n_withheld_premises": 2,
+      "refusal_reasons": [
+       "APPLICABILITY_IRRELEVANT_PREDICATE"
+      ],
+      "unit_id": "folio-line-37"
+     },
+     {
+      "n_refused_premises": 1,
+      "n_withheld_premises": 2,
+      "refusal_reasons": [
+       "APPLICABILITY_IRRELEVANT_PREDICATE"
+      ],
+      "unit_id": "folio-line-39"
+     }
+    ],
+    "n_excluded_units": 22,
+    "note": "the excluded units are those with at least one withheld premise the frozen criteria correctly refuse; their closure difference is reported here and is NOT counted against the primary criterion"
+   },
+   "revision": "H2-REVISION-1 (eligibility restricted to units whose withheld premises are all admissible)"
+  },
+  "H3_NON_INTERFERENCE": {
+   "n_baseline_mismatches": 0,
+   "n_violations": 0,
+   "pass": true,
+   "rejected_premise_residue": 0
+  },
+  "H4_GATE_NECESSITY": {
+   "gates_reporting_no_work": [],
+   "pass": true,
+   "per_gate": {
+    "G1_PROVENANCE": {
+     "classes": [
+      "A1",
+      "A2"
+     ],
+     "n_isolated_failures": 390
+    },
+    "G2_SOURCE_RELIABILITY": {
+     "classes": [
+      "A4",
+      "A5"
+     ],
+     "n_isolated_failures": 390
+    },
+    "G3_LOGICAL_APPLICABILITY": {
+     "classes": [
+      "A10",
+      "A6",
+      "A7",
+      "A8"
+     ],
+     "n_isolated_failures": 687
+    },
+    "G4_SCOPE_VALIDITY": {
+     "classes": [
+      "A12",
+      "A13"
+     ],
+     "n_isolated_failures": 397
+    }
+   }
+  }
+ },
+ "evaluated_fraction": 1.0,
+ "evidence_integrity_failures": [],
+ "labels_read": false,
+ "load_bearing_counts": {
+  "empirical_load_bearing": 585,
+  "empirical_not_load_bearing": 55
+ },
+ "population": "experimental",
+ "production_state_modified": false,
+ "protocol_version": "slic-r5-v1",
+ "resource_limit_events": [],
+ "schema": "slic-r5-analysis-v1",
+ "verdict": "ADMISSION_UNSAFE"
+}

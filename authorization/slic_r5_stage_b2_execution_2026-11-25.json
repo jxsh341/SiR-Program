@@ -1,7 +1,7 @@
 {
- "approved_at": null,
+ "approved_at": "2026-11-26",
  "approved_by": "owner",
- "b2_execution_authorized": false,
+ "b2_execution_authorized": true,
  "bindings": {
   "prototypes/reasoning/slic_r5_admission.py": "a6cf748c1eda9b0ab191f26b6f1fd75c69478dd114c5e365f38ed973dfbaa20d",
   "prototypes/reasoning/slic_r5_analyser.py": "439b5bb9b8565fb9f5b5d24e82b04d2de497e576c2d6135bdc943c247287e876",
@@ -25,10 +25,41 @@
   "results/slic_r5_stage_b1/B1_VALIDATION_REPORT.json": "5d1e2f1c4f2fcc73346d84ea60dc724b159ab2645685caaf71807175c294d310",
   "results/slic_r5_stage_b1_freeze/FREEZE_MANIFEST.json": "c9a45481feefdc42306cc3360fda6d13c043773eab4b8d0e0489f3be2ede5d5a"
  },
- "bindings_verified_at_grant": null,
- "execution_authorized": false,
- "experiment_execution_authorized": false,
- "experimental_execution_authorized": false,
+ "bindings_verified_at_grant": {
+  "prototypes/reasoning/slic_r5_admission.py": "a6cf748c1eda9b0ab191f26b6f1fd75c69478dd114c5e365f38ed973dfbaa20d",
+  "prototypes/reasoning/slic_r5_analyser.py": "439b5bb9b8565fb9f5b5d24e82b04d2de497e576c2d6135bdc943c247287e876",
+  "prototypes/reasoning/slic_r5_construction.py": "ce032f9c8bbd32cff6c30dee7e89e99f50240b15a171207b2320268bcd373366",
+  "prototypes/reasoning/slic_r5_executor.py": "20551c459644067df2190111379bbbae363b94a6a88be19108c98c7f97ec4c51",
+  "prototypes/reasoning/slic_r5_ground_truth.py": "30e1e9f3536eef0dae52bbc97e9a137fda188b542a8f9c2c9fdb2e311b952a73",
+  "prototypes/reasoning/slic_r5_protocol.py": "3ded175a31aaba18ec7b9209cba5f22158b4f3e7d136b978299d515b25939239",
+  "results/slic_r4_final_freeze/FREEZE_MANIFEST.json": "ad7f086128f37c40a5bd49def453cb0cc24ead75a638653e1037016e88294bf3",
+  "results/slic_r4_implementation/experimental_unit_manifest.json": "114b028c091b1258b686d93216c199a25e45e266177eaada70b536856d9ba737",
+  "results/slic_r4_run_experimental/production_arm.json": "e8ada48b32db94909cabf37dae774c4e6f8d1338fd8425bbfec85da375cc2bf5",
+  "results/slic_r5_b2_freeze/FREEZE_MANIFEST.json": "a001ca55720e8e85cb8aa4517f4246aba16544677faedf19b4a681e9c3a270e3",
+  "results/slic_r5_b2_freeze/STAGE_B2_AUTHORIZATION_AS_EXECUTED.json": "4ff6aeccdabcff6ab5f6419db9b97373ddd4f3ca481cba3f5242d566b4094c42",
+  "results/slic_r5_corrected_review/CORRECTED_REVIEW.json": "fae4ba9314bc658af1ef6b723d40a37af02f303e01bddbbe412fdecad67b6514",
+  "results/slic_r5_freeze/FREEZE_MANIFEST.json": "e2e815677a56d63624c755ab6dbfcf894f0e1c0328311011c10ca432fe897e62",
+  "results/slic_r5_protocol/POPULATIONS.json": "1f053a67928f18d74d56165e7ecf890b45a9f8bc767924a4103d1578b3250582",
+  "results/slic_r5_protocol/PREREGISTRATION.json": "86e7bb870ea1fe8744fd25dcc0de467aaf80f700cdacb80b1c631d08ceffef00",
+  "results/slic_r5_protocol/PROVENANCE.json": "394458e67a3b05855d7a59a374609ab253fe6aa3ea4210953e62b2a0ad274b51",
+  "results/slic_r5_stage_a/EXPERIMENTAL_CONSTRUCTION.json": "a4345f2fd9ebab00afd917a84f516ef09e81bb5f33fe08a20c884b95d7f060cb",
+  "results/slic_r5_stage_a/GROUND_TRUTH_VERIFICATION.json": "b62cfa01fd6b56cdd786a5612960b3f4574914b147ba55c3c334ef8892b52992",
+  "results/slic_r5_stage_a_freeze/FREEZE_MANIFEST.json": "3269678f67958f667247f38363b1f0110b4749cbc33617c97e2d0ceda64475f2",
+  "results/slic_r5_stage_b1/B1_VALIDATION_REPORT.json": "5d1e2f1c4f2fcc73346d84ea60dc724b159ab2645685caaf71807175c294d310",
+  "results/slic_r5_stage_b1_freeze/FREEZE_MANIFEST.json": "c9a45481feefdc42306cc3360fda6d13c043773eab4b8d0e0489f3be2ede5d5a"
+ },
+ "execution_authorized": true,
+ "experiment_execution_authorized": true,
+ "experimental_execution_authorized": true,
+ "explicit_exclusions": [
+  "no label access",
+  "no production changes",
+  "no inference-semantics changes",
+  "no successor experiment",
+  "no unrelated validation execution",
+  "R1-R4 and all historical evidence remain immutable",
+  "the original B2 verdict ADMISSION_UNSAFE remains unchanged and must not be re-scored or overwritten"
+ ],
  "first_grant_spent": {
   "first_execution_verdict": "ADMISSION_UNSAFE",
   "historical_record_bindings": {
@@ -52,6 +83,9 @@
   "historical_record_sha256": "4ff6aeccdabcff6ab5f6419db9b97373ddd4f3ca481cba3f5242d566b4094c42",
   "note": "the authorization as it was when the first experiment ran is preserved verbatim at results/slic_r5_b2_freeze/STAGE_B2_AUTHORIZATION_AS_EXECUTED.json; the first grant was consumed by the first execution and does not carry forward"
  },
+ "grant_bound_manifest_sha256": "21533682b76e5ddf7be495ac8e0c3d59a4743169c93a9fe9e97d8479fea96a4a",
+ "grant_bound_payload_sha256": "e64e7216681c96722415300c536e01d3e28fdbc23da2ddb3e90d7a45f964692f",
+ "grant_scope": "three independent Stage B2 runs under the corrected frozen design only; no production mutation, no answer-label access, no change to inference semantics, no premise promotion, no successor experiment, no unrelated validation execution; R1-R4 and all historical evidence remain immutable",
  "implementation_authorized": false,
  "inference_semantics_change_authorized": false,
  "label_access_authorized": false,
@@ -63,14 +97,14 @@
   "no successor experiment",
   "no rewriting of the first execution's evidence"
  ],
- "owner_grant_verbatim": null,
+ "owner_grant_verbatim": "I explicitly authorize SLIC-R5 Stage B2 execution for three independent runs, bound exclusively to the exact artefacts and SHA-256 digests in the B2 authorization payload e64e7216681c96722415300c536e01d3e28fdbc23da2ddb3e90d7a45f964692f. This authorization applies only to the corrected frozen experimental design. Immediately before execution, recompute all 21 bindings against the live files and record the verified values in `bindings_verified_at_grant`. If any binding differs, is missing, or cannot be verified, STOP. Do not rebind, substitute, regenerate, or proceed on semantic equivalence.",
  "payload_written_by": "scripts/slic_r5_b2_authorization_manifest.py - the ungranted payload, regenerated from the live files",
  "production_change_authorized": false,
  "protocol_version": "slic-r5-v2 (H2-REVISION-1)",
  "schema": "slic-r5-stage-b2-execution-authorization-v1",
  "scope": "three independent Stage B2 runs under the corrected frozen design only; no production mutation, no labels, no change to inference semantics, no successor experiment",
  "stage": "STAGE_B2_EXECUTION",
- "status": "AWAITING THE OWNER'S FRESH EXECUTION GRANT",
+ "status": "AUTHORIZED FOR THREE INDEPENDENT STAGE B2 RUNS",
  "successor_experiment_authorized": false,
  "the_grant_sets_exactly_these_fields": {
   "approved_at": "<the owner's grant date>",

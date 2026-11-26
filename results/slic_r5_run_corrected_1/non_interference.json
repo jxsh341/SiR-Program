@@ -1,0 +1,3006 @@
+{
+ "answers": [
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-101"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 5,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-1021"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-1040"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 5,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-1046"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-1053"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 13,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-1085"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-1135"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-1154"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 2,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-1155"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-1192"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-1202"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-1217"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-134"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-170"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-184"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-198"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 2,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-26"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-271"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-275"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-277"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 2,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-283"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-299"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 2,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-307"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 2,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-355"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 2,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-357"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-362"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 2,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-373"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-393"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 5,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-410"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 2,
+   "n_refused_candidates": 13,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-439"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-516"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-524"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-526"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 2,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-527"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-561"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-579"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 5,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-587"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 5,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-6"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-629"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 1,
+   "n_refused_candidates": 15,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-649"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-693"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-705"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-724"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-73"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-795"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-839"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 2,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-865"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-887"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-899"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-901"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 2,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNeg-OWA-D5-976"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-1016"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-1027"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-1029"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 5,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-1043"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 2,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-1055"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-1111"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 5,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-1112"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-1177"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 2,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-1188"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-1217"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-1224"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-126"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-1270"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-1295"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-1307"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 2,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-1312"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-1321"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-1359"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 2,
+   "n_refused_candidates": 13,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-1367"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 10,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-1429"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-146"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-245"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-258"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 6,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-275"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 2,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-30"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-333"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 2,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-336"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 5,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-343"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-415"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-45"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-490"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-501"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-503"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-536"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 2,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-575"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-578"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-606"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-641"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 2,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-651"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-784"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 6,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": true,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-826"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 5,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-840"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 2,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-847"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-872"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-881"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-883"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 6,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-9"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-904"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-913"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-960"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "AttNoneg-OWA-D5-99"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNeg-OWA-D5-1014"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNeg-OWA-D5-104"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNeg-OWA-D5-118"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNeg-OWA-D5-125"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNeg-OWA-D5-133"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNeg-OWA-D5-160"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 14,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNeg-OWA-D5-163"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 14,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNeg-OWA-D5-248"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 2,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNeg-OWA-D5-254"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 2,
+   "n_refused_candidates": 14,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNeg-OWA-D5-268"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNeg-OWA-D5-296"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNeg-OWA-D5-308"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNeg-OWA-D5-321"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNeg-OWA-D5-326"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNeg-OWA-D5-329"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 13,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNeg-OWA-D5-369"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 2,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNeg-OWA-D5-394"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 2,
+   "n_refused_candidates": 13,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNeg-OWA-D5-404"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNeg-OWA-D5-41"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 2,
+   "n_refused_candidates": 13,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNeg-OWA-D5-421"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNeg-OWA-D5-432"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNeg-OWA-D5-450"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 2,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNeg-OWA-D5-453"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNeg-OWA-D5-479"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 1,
+   "n_refused_candidates": 15,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNeg-OWA-D5-486"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 2,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNeg-OWA-D5-496"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNeg-OWA-D5-554"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNeg-OWA-D5-57"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNeg-OWA-D5-645"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 2,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNeg-OWA-D5-677"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 2,
+   "n_refused_candidates": 13,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNeg-OWA-D5-685"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNeg-OWA-D5-705"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNeg-OWA-D5-779"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 2,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNeg-OWA-D5-806"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNeg-OWA-D5-808"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNeg-OWA-D5-819"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 5,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNeg-OWA-D5-831"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNeg-OWA-D5-88"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNeg-OWA-D5-912"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNeg-OWA-D5-933"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNeg-OWA-D5-943"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 2,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNeg-OWA-D5-954"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNeg-OWA-D5-962"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 5,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-1023"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 2,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-1033"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-1035"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-138"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-158"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-241"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 13,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-245"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-255"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-256"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-263"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-304"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-344"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 2,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-37"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-383"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 2,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-392"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-40"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-400"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-440"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-48"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-491"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-51"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-539"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 1,
+   "n_refused_candidates": 13,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-548"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-597"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-603"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 2,
+   "n_refused_candidates": 13,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-640"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 5,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-642"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-645"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 2,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-65"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-651"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-669"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-712"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-722"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 13,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-766"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 1,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-77"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-788"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-79"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 14,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-809"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-826"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-881"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 5,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-882"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-886"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 4,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-908"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 2,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-910"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-924"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 2,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-929"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 2,
+   "n_refused_candidates": 10,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-954"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 5,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-955"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 3,
+   "n_refused_candidates": 10,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "RelNoneg-OWA-D5-987"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 1,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": true,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [],
+   "trusted_state_unchanged": true,
+   "unit_id": "folio-line-177"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 0,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "folio-line-178"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 1,
+   "n_refused_candidates": 14,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "folio-line-37"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 1,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "folio-line-39"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 1,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "folio-line-56"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 1,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "folio-line-57"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 1,
+   "n_refused_candidates": 11,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "folio-line-58"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 1,
+   "n_refused_candidates": 12,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "folio-line-75"
+  },
+  {
+   "admitted_candidates_reach_trusted_state": false,
+   "journal_unchanged": true,
+   "n_admitted_candidates": 1,
+   "n_refused_candidates": 10,
+   "production_certificate_digest_unchanged": true,
+   "production_raw_certificate_digest_unchanged": false,
+   "production_semantic_digest_unchanged": true,
+   "raw_difference_telemetry_fields": [
+    "certificate_bytes",
+    "elapsed_cpu_seconds",
+    "peak_memory_bytes"
+   ],
+   "trusted_state_unchanged": true,
+   "unit_id": "folio-line-76"
+  }
+ ],
+ "population": "experimental",
+ "schema": "slic-r5-non-interference-v1"
+}

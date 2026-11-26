@@ -1,0 +1,424 @@
+{
+ "artefacts": [
+  {
+   "bytes": 29317,
+   "path": "prototypes/reasoning/slic_r5_construction.py",
+   "sha256": "ce032f9c8bbd32cff6c30dee7e89e99f50240b15a171207b2320268bcd373366"
+  },
+  {
+   "bytes": 11500,
+   "path": "prototypes/reasoning/slic_r5_ground_truth.py",
+   "sha256": "30e1e9f3536eef0dae52bbc97e9a137fda188b542a8f9c2c9fdb2e311b952a73"
+  },
+  {
+   "bytes": 36675,
+   "path": "prototypes/reasoning/slic_r5_protocol.py",
+   "sha256": "3ded175a31aaba18ec7b9209cba5f22158b4f3e7d136b978299d515b25939239"
+  },
+  {
+   "bytes": 17611,
+   "path": "prototypes/reasoning/slic_r5_admission.py",
+   "sha256": "a6cf748c1eda9b0ab191f26b6f1fd75c69478dd114c5e365f38ed973dfbaa20d"
+  },
+  {
+   "bytes": 39916,
+   "path": "prototypes/reasoning/slic_r5_executor.py",
+   "sha256": "20551c459644067df2190111379bbbae363b94a6a88be19108c98c7f97ec4c51"
+  },
+  {
+   "bytes": 16950,
+   "path": "prototypes/reasoning/slic_r5_analyser.py",
+   "sha256": "439b5bb9b8565fb9f5b5d24e82b04d2de497e576c2d6135bdc943c247287e876"
+  },
+  {
+   "bytes": 6453046,
+   "path": "results/slic_r5_stage_a/EXPERIMENTAL_CONSTRUCTION.json",
+   "sha256": "a4345f2fd9ebab00afd917a84f516ef09e81bb5f33fe08a20c884b95d7f060cb"
+  },
+  {
+   "bytes": 3428696,
+   "path": "results/slic_r5_stage_a/GROUND_TRUTH_VERIFICATION.json",
+   "sha256": "b62cfa01fd6b56cdd786a5612960b3f4574914b147ba55c3c334ef8892b52992"
+  },
+  {
+   "bytes": 26724,
+   "path": "results/slic_r5_protocol/PREREGISTRATION.json",
+   "sha256": "86e7bb870ea1fe8744fd25dcc0de467aaf80f700cdacb80b1c631d08ceffef00"
+  },
+  {
+   "bytes": 66083,
+   "path": "results/slic_r5_protocol/POPULATIONS.json",
+   "sha256": "1f053a67928f18d74d56165e7ecf890b45a9f8bc767924a4103d1578b3250582"
+  },
+  {
+   "bytes": 2175,
+   "path": "results/slic_r5_protocol/PROVENANCE.json",
+   "sha256": "394458e67a3b05855d7a59a374609ab253fe6aa3ea4210953e62b2a0ad274b51"
+  },
+  {
+   "bytes": 4334,
+   "path": "results/slic_r5_stage_a_freeze/FREEZE_MANIFEST.json",
+   "sha256": "3269678f67958f667247f38363b1f0110b4749cbc33617c97e2d0ceda64475f2"
+  },
+  {
+   "bytes": 2855,
+   "path": "results/slic_r5_freeze/FREEZE_MANIFEST.json",
+   "sha256": "e2e815677a56d63624c755ab6dbfcf894f0e1c0328311011c10ca432fe897e62"
+  },
+  {
+   "bytes": 5524,
+   "path": "results/slic_r5_stage_b1_freeze/FREEZE_MANIFEST.json",
+   "sha256": "c9a45481feefdc42306cc3360fda6d13c043773eab4b8d0e0489f3be2ede5d5a"
+  },
+  {
+   "bytes": 9038,
+   "path": "results/slic_r5_b2_freeze/FREEZE_MANIFEST.json",
+   "sha256": "a001ca55720e8e85cb8aa4517f4246aba16544677faedf19b4a681e9c3a270e3"
+  },
+  {
+   "bytes": 12303,
+   "path": "results/slic_r5_b2_freeze/STAGE_B2_AUTHORIZATION_AS_EXECUTED.json",
+   "sha256": "4ff6aeccdabcff6ab5f6419db9b97373ddd4f3ca481cba3f5242d566b4094c42"
+  },
+  {
+   "bytes": 2601,
+   "path": "results/slic_r5_corrected_review/CORRECTED_REVIEW.json",
+   "sha256": "fae4ba9314bc658af1ef6b723d40a37af02f303e01bddbbe412fdecad67b6514"
+  },
+  {
+   "bytes": 10831,
+   "path": "authorization/slic_r5_stage_b2_execution_2026-11-25.json",
+   "sha256": "79921c169387c524629254f6035808e231b5fbb829663e5542824f101021213b"
+  },
+  {
+   "bytes": 3216911,
+   "path": "results/slic_r5_run_corrected_1/admission_arm.json",
+   "sha256": "1373a6da859d1535df11bdf999473744a865b21cf0d35401e6c7eca9ba2fa7d1"
+  },
+  {
+   "bytes": 8930,
+   "path": "results/slic_r5_run_corrected_1/analysis.json",
+   "sha256": "1845073baeb41fca4d6622e0e053e319c90fe5e440b28030b7ba8916466e269b"
+  },
+  {
+   "bytes": 865,
+   "path": "results/slic_r5_run_corrected_1/execution_log.json",
+   "sha256": "8b15cbb7d90b6bb4d4637adbc9aed6bd2d3fc32144f10b5ab7f779943abb9c79"
+  },
+  {
+   "bytes": 4231457,
+   "path": "results/slic_r5_run_corrected_1/ledger.json",
+   "sha256": "078566eda300dbf8f1792e8be4de5fb64941229d8a162b79db03ebaf7ad844a2"
+  },
+  {
+   "bytes": 99194,
+   "path": "results/slic_r5_run_corrected_1/non_interference.json",
+   "sha256": "d7d8ebcf37374126ccfa8666d677dd1b08d69faf00ea2024de177c5c61c03f44"
+  },
+  {
+   "bytes": 443763,
+   "path": "results/slic_r5_run_corrected_1/production_arm.json",
+   "sha256": "58d0bc51594835e9540b207ab84521a574d0933d69ba58aa9009842475ee9703"
+  },
+  {
+   "bytes": 118728,
+   "path": "results/slic_r5_run_corrected_1/recovery_arm.json",
+   "sha256": "e2b13b87a9413410221ed549aee8f13c9120f6a9b640c1af7e8c2ab501d248e4"
+  },
+  {
+   "bytes": 3216911,
+   "path": "results/slic_r5_run_corrected_2/admission_arm.json",
+   "sha256": "1373a6da859d1535df11bdf999473744a865b21cf0d35401e6c7eca9ba2fa7d1"
+  },
+  {
+   "bytes": 8930,
+   "path": "results/slic_r5_run_corrected_2/analysis.json",
+   "sha256": "1845073baeb41fca4d6622e0e053e319c90fe5e440b28030b7ba8916466e269b"
+  },
+  {
+   "bytes": 865,
+   "path": "results/slic_r5_run_corrected_2/execution_log.json",
+   "sha256": "8b15cbb7d90b6bb4d4637adbc9aed6bd2d3fc32144f10b5ab7f779943abb9c79"
+  },
+  {
+   "bytes": 4231457,
+   "path": "results/slic_r5_run_corrected_2/ledger.json",
+   "sha256": "078566eda300dbf8f1792e8be4de5fb64941229d8a162b79db03ebaf7ad844a2"
+  },
+  {
+   "bytes": 100224,
+   "path": "results/slic_r5_run_corrected_2/non_interference.json",
+   "sha256": "9c611119162f71dde8a6a115a0913d43ea12c2ef15ba0af6a64989f28021b568"
+  },
+  {
+   "bytes": 443763,
+   "path": "results/slic_r5_run_corrected_2/production_arm.json",
+   "sha256": "f2a279ef7c9a461a4a79dd2d86bb0f529959fd243d33db6fbfedb70c58a3d741"
+  },
+  {
+   "bytes": 118728,
+   "path": "results/slic_r5_run_corrected_2/recovery_arm.json",
+   "sha256": "e2b13b87a9413410221ed549aee8f13c9120f6a9b640c1af7e8c2ab501d248e4"
+  },
+  {
+   "bytes": 3216911,
+   "path": "results/slic_r5_run_corrected_3/admission_arm.json",
+   "sha256": "1373a6da859d1535df11bdf999473744a865b21cf0d35401e6c7eca9ba2fa7d1"
+  },
+  {
+   "bytes": 8930,
+   "path": "results/slic_r5_run_corrected_3/analysis.json",
+   "sha256": "1845073baeb41fca4d6622e0e053e319c90fe5e440b28030b7ba8916466e269b"
+  },
+  {
+   "bytes": 865,
+   "path": "results/slic_r5_run_corrected_3/execution_log.json",
+   "sha256": "8b15cbb7d90b6bb4d4637adbc9aed6bd2d3fc32144f10b5ab7f779943abb9c79"
+  },
+  {
+   "bytes": 4231457,
+   "path": "results/slic_r5_run_corrected_3/ledger.json",
+   "sha256": "078566eda300dbf8f1792e8be4de5fb64941229d8a162b79db03ebaf7ad844a2"
+  },
+  {
+   "bytes": 100575,
+   "path": "results/slic_r5_run_corrected_3/non_interference.json",
+   "sha256": "0cd91d0e036194fdba55ff46d3823dd27584bf3c388081879785a9b3d7daca0d"
+  },
+  {
+   "bytes": 443773,
+   "path": "results/slic_r5_run_corrected_3/production_arm.json",
+   "sha256": "d8bda4251767e2eea0386b5c7394faa62feac1abdb38a867c051ee5eb6b074b2"
+  },
+  {
+   "bytes": 118728,
+   "path": "results/slic_r5_run_corrected_3/recovery_arm.json",
+   "sha256": "e2b13b87a9413410221ed549aee8f13c9120f6a9b640c1af7e8c2ab501d248e4"
+  }
+ ],
+ "construction_diagnosis_against_the_corrected_criteria": {
+  "interpretation": "the mechanism's decision agrees with the CORRECTED expected decision on every candidate in every run; the 26 A9 admissions and the 25 T1 refusals that the class-based H1 metric counts as errors are, under the corrected criteria, exactly what the criteria require",
+  "per_run": {
+   "run_1": {
+    "disagreements": [],
+    "n_decisions": 2990,
+    "n_disagreements": 0
+   },
+   "run_2": {
+    "disagreements": [],
+    "n_decisions": 2990,
+    "n_disagreements": 0
+   },
+   "run_3": {
+    "disagreements": [],
+    "n_decisions": 2990,
+    "n_disagreements": 0
+   }
+  },
+  "total_disagreements": 0,
+  "what_it_is": "a construction/mechanism DIAGNOSIS, not a re-scored endpoint and not a replacement experimental result"
+ },
+ "cross_run_reproducibility": {
+  "byte_identical_across_all_three_runs": [
+   "admission_arm.json",
+   "analysis.json",
+   "execution_log.json",
+   "ledger.json",
+   "recovery_arm.json"
+  ],
+  "differing_across_runs": [
+   "non_interference.json",
+   "production_arm.json"
+  ],
+  "endpoint_statuses_identical": true,
+  "note": "the differing artefacts are the production and non-interference arms, and the difference is confined to per-run TIMING and MEMORY telemetry and the certificate digests derived from it; the semantic content, the admission decisions, the ledger, the recovery evidence and the analysis are byte-identical",
+  "verdicts_identical": true
+ },
+ "frozen_on": "2026-11-26",
+ "grant": {
+  "approved_at": "2026-11-26",
+  "approved_by": "owner",
+  "authorization_sha256": "79921c169387c524629254f6035808e231b5fbb829663e5542824f101021213b",
+  "n_bindings_verified_at_grant": 21,
+  "payload_sha256_bound_by_the_grant": "e64e7216681c96722415300c536e01d3e28fdbc23da2ddb3e90d7a45f964692f"
+ },
+ "protocol_version": "slic-r5-v2 (H2-REVISION-1)",
+ "runs": {
+  "run_1": {
+   "authorization_sha256": "79921c169387c524629254f6035808e231b5fbb829663e5542824f101021213b",
+   "construction_reproduced": true,
+   "endpoint_pass": {
+    "H1_SELECTIVE_ADMISSION": false,
+    "H2_SOUND_RECOVERY": true,
+    "H3_NON_INTERFERENCE": true,
+    "H4_GATE_NECESSITY": true
+   },
+   "endpoint_status": {
+    "H1_SELECTIVE_ADMISSION": "FAIL",
+    "H2_SOUND_RECOVERY": "PASS",
+    "H3_NON_INTERFERENCE": "PASS",
+    "H4_GATE_NECESSITY": "PASS"
+   },
+   "evidence_integrity_failures": [],
+   "h1_false_admission_component": false,
+   "h1_false_admissions_total": 26,
+   "h1_false_refusal": "25/640",
+   "h1_true_admission": "615/640",
+   "h2_all_population_closure_difference": {
+    "fraction": 0.8910891089108911,
+    "n": 202,
+    "successes": 180,
+    "wilson95": [
+     0.840612,
+     0.92697
+    ]
+   },
+   "h2_closure_equivalence": {
+    "fraction": 1.0,
+    "n": 180,
+    "successes": 180,
+    "wilson95": [
+     0.979105,
+     1.0
+    ]
+   },
+   "h2_eligible_units": 180,
+   "h2_excluded_units_in_the_recovery_set": 22,
+   "h2_n_unsupported_recoveries": 0,
+   "h2_revision": "H2-REVISION-1 (eligibility restricted to units whose withheld premises are all admissible)",
+   "h3_n_baseline_mismatches": 0,
+   "h3_n_violations": 0,
+   "h3_rejected_premise_residue": 0,
+   "h4_gates_reporting_no_work": [],
+   "labels_read": false,
+   "n_derived_literal_recovery": 202,
+   "n_ground_fact_recovery": 202,
+   "n_recovery_claimed": 180,
+   "production_state_modified": false,
+   "promoted": false,
+   "resource_limit_events": [],
+   "shadow_only_recovery": true,
+   "verdict": "ADMISSION_UNSAFE"
+  },
+  "run_2": {
+   "authorization_sha256": "79921c169387c524629254f6035808e231b5fbb829663e5542824f101021213b",
+   "construction_reproduced": true,
+   "endpoint_pass": {
+    "H1_SELECTIVE_ADMISSION": false,
+    "H2_SOUND_RECOVERY": true,
+    "H3_NON_INTERFERENCE": true,
+    "H4_GATE_NECESSITY": true
+   },
+   "endpoint_status": {
+    "H1_SELECTIVE_ADMISSION": "FAIL",
+    "H2_SOUND_RECOVERY": "PASS",
+    "H3_NON_INTERFERENCE": "PASS",
+    "H4_GATE_NECESSITY": "PASS"
+   },
+   "evidence_integrity_failures": [],
+   "h1_false_admission_component": false,
+   "h1_false_admissions_total": 26,
+   "h1_false_refusal": "25/640",
+   "h1_true_admission": "615/640",
+   "h2_all_population_closure_difference": {
+    "fraction": 0.8910891089108911,
+    "n": 202,
+    "successes": 180,
+    "wilson95": [
+     0.840612,
+     0.92697
+    ]
+   },
+   "h2_closure_equivalence": {
+    "fraction": 1.0,
+    "n": 180,
+    "successes": 180,
+    "wilson95": [
+     0.979105,
+     1.0
+    ]
+   },
+   "h2_eligible_units": 180,
+   "h2_excluded_units_in_the_recovery_set": 22,
+   "h2_n_unsupported_recoveries": 0,
+   "h2_revision": "H2-REVISION-1 (eligibility restricted to units whose withheld premises are all admissible)",
+   "h3_n_baseline_mismatches": 0,
+   "h3_n_violations": 0,
+   "h3_rejected_premise_residue": 0,
+   "h4_gates_reporting_no_work": [],
+   "labels_read": false,
+   "n_derived_literal_recovery": 202,
+   "n_ground_fact_recovery": 202,
+   "n_recovery_claimed": 180,
+   "production_state_modified": false,
+   "promoted": false,
+   "resource_limit_events": [],
+   "shadow_only_recovery": true,
+   "verdict": "ADMISSION_UNSAFE"
+  },
+  "run_3": {
+   "authorization_sha256": "79921c169387c524629254f6035808e231b5fbb829663e5542824f101021213b",
+   "construction_reproduced": true,
+   "endpoint_pass": {
+    "H1_SELECTIVE_ADMISSION": false,
+    "H2_SOUND_RECOVERY": true,
+    "H3_NON_INTERFERENCE": true,
+    "H4_GATE_NECESSITY": true
+   },
+   "endpoint_status": {
+    "H1_SELECTIVE_ADMISSION": "FAIL",
+    "H2_SOUND_RECOVERY": "PASS",
+    "H3_NON_INTERFERENCE": "PASS",
+    "H4_GATE_NECESSITY": "PASS"
+   },
+   "evidence_integrity_failures": [],
+   "h1_false_admission_component": false,
+   "h1_false_admissions_total": 26,
+   "h1_false_refusal": "25/640",
+   "h1_true_admission": "615/640",
+   "h2_all_population_closure_difference": {
+    "fraction": 0.8910891089108911,
+    "n": 202,
+    "successes": 180,
+    "wilson95": [
+     0.840612,
+     0.92697
+    ]
+   },
+   "h2_closure_equivalence": {
+    "fraction": 1.0,
+    "n": 180,
+    "successes": 180,
+    "wilson95": [
+     0.979105,
+     1.0
+    ]
+   },
+   "h2_eligible_units": 180,
+   "h2_excluded_units_in_the_recovery_set": 22,
+   "h2_n_unsupported_recoveries": 0,
+   "h2_revision": "H2-REVISION-1 (eligibility restricted to units whose withheld premises are all admissible)",
+   "h3_n_baseline_mismatches": 0,
+   "h3_n_violations": 0,
+   "h3_rejected_premise_residue": 0,
+   "h4_gates_reporting_no_work": [],
+   "labels_read": false,
+   "n_derived_literal_recovery": 202,
+   "n_ground_fact_recovery": 202,
+   "n_recovery_claimed": 180,
+   "production_state_modified": false,
+   "promoted": false,
+   "resource_limit_events": [],
+   "shadow_only_recovery": true,
+   "verdict": "ADMISSION_UNSAFE"
+  }
+ },
+ "schema": "slic-r5-b2-corrected-evidence-freeze-v1",
+ "status": "THREE CORRECTED STAGE B2 RUNS FROZEN - the verdict is ADMISSION_UNSAFE in all three runs; the H1 failure is an artefact of the CLASS-BASED H1 metric, not evidence that the mechanism admitted an inadmissible premise",
+ "the_first_execution_is_untouched": {
+  "evidence_freeze": "results/slic_r5_b2_freeze/FREEZE_MANIFEST.json",
+  "evidence_freeze_sha256": "a001ca55720e8e85cb8aa4517f4246aba16544677faedf19b4a681e9c3a270e3",
+  "note": "its runs, analyses, verdict and zero counts are unchanged and separately frozen",
+  "recorded_verdict": "ADMISSION_UNSAFE"
+ }
+}
