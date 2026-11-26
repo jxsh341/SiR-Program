@@ -8,6 +8,10 @@
 > criteria on **every candidate in every run — 8,970 of 8,970, zero disagreements**. A corrected
 > analyser requires a new freeze and a fresh grant.
 
+> **OWNER DECISION — 2026-11-26: OPTION 2. THE EXECUTED RESULT IS ACCEPTED, THE ORIGINAL VERDICT IS
+> PRESERVED, AND NO FURTHER EXECUTION IS AUTHORIZED.** The formal result, the scientific interpretation
+> and the authorization-scope incident are three distinct things, and all three are recorded below.
+
 **Grant:** owner, 2026-11-26, bound to the payload `e64e7216…f964692f` and its 21 digests, all
 recomputed and verified against the live files immediately before execution and recorded in
 `bindings_verified_at_grant`. Granted record digest: `79921c169387c524629254f6035808e231b5fbb829663e5542824f101021213b`.
@@ -115,3 +119,72 @@ execution grant. **None of that is authorized here, and none of it has been done
    class-based counts, and the 8,970/8,970 agreement recorded as the explanation.
 
 **No successor experiment is authorized, and no production change is authorized.**
+
+---
+
+## 6. The owner's decision — 2026-11-26 (Option 2): the cycle is closed
+
+The owner accepts the executed result, preserves the original verdict, and authorizes **no** further
+execution. Three things are distinguished and all three are preserved.
+
+### 6.1 The formal experimental result
+
+The frozen verdict stands, as the result of the preregistered H1 metric actually executed:
+
+| | |
+|---|---|
+| **verdict** | **`ADMISSION_UNSAFE`** |
+| H1 selective admission | **FAIL** |
+| H2 sound recovery | **PASS** |
+| H3 non-interference | **PASS** |
+| H4 gate necessity | **PASS** |
+
+It cannot be retrospectively replaced by a different metric, and it has not been.
+
+### 6.2 The scientific interpretation
+
+The evidence substantially changes how H1 is read. The mechanism agreed with the corrected criteria on
+**8,970 of 8,970 decisions across three runs**: all 26 A9 admissions were correct under the corrected
+criteria, all 25 T1 refusals were correct under them, and the H1 analyser classified those legitimate
+decisions as errors because its metric remained class-based.
+
+**The experiment therefore does not establish that the four-gate admission mechanism is unsafe.** It
+establishes that the frozen H1 evaluation classified legitimate decisions as errors. The remaining
+results are meaningful and stand: **H2 — 180/180 eligible units achieved whole-closure equivalence;
+H3 — zero non-interference violations; H4 — all four gates demonstrated necessity.** These support the
+admission and recovery design **within the tested construction**; they do not establish general-purpose
+trustworthy knowledge acquisition.
+
+### 6.3 The fourth-run incident
+
+The grant covered three runs. The fourth execution was outside that exhausted scope, even though the
+authorization record had not yet been closed. It is **excluded from the experimental evidence** and is
+**not** used to strengthen or weaken the three-run result.
+
+Its record is preserved in `results/slic_r5_b2_corrected_freeze/FOURTH_RUN_INCIDENT.json`
+(`59d3aec3477a4800…`), with the execution metadata that was captured, the fact of its exclusion, the
+fact that the raw artefacts were deleted at detection, and the statement that they are not recoverable.
+The control gap that allowed it — the executor enforces flags, digests and directory refusal, but not a
+run count — is recorded as **successor correction SC-2**.
+
+### 6.4 The closing decisions
+
+| Question | Decision |
+|---|---|
+| Was the frozen H1 endpoint passed? | **No** |
+| Did the mechanism agree with corrected ground truth? | **Yes — 8,970/8,970** |
+| Did recovery pass? | **Yes — 180/180 eligible units** |
+| Did non-interference pass? | **Yes** |
+| Did all four gates demonstrate necessity? | **Yes** |
+| Is the mechanism proven generally safe? | **No** |
+| Is another execution authorized? | **No** |
+
+**The H1 analyser defect is a documented successor correction, not a reason to rewrite this
+experiment.** If it is pursued, the corrected metric must be independently reviewed, frozen and
+separately authorized before any new execution — `docs/SLIC_R5_SUCCESSOR_CORRECTIONS.md` (SC-1, SC-2).
+Neither correction has been implemented, and neither is authorized.
+
+### 6.5 What remains immutable
+
+R1–R4 remain closed. The original B2 evidence and the corrected B2 evidence remain immutable, each in
+its own freeze. No production changes and no successor experiments are authorized.

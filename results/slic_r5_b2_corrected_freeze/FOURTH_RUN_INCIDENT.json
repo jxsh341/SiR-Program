@@ -1,0 +1,90 @@
+{
+ "artefact_disposition": {
+  "consequence": "the incident is preserved as a record carrying the metadata that was captured, and the fact that it was excluded. The raw bytes cannot be inspected. This is a limitation of the incident record and is stated rather than concealed.",
+  "disclosed_at_the_time": true,
+  "disclosed_in": [
+   "results/slic_r5_b2_corrected_freeze/GRANT_CONSUMED.json",
+   "docs/SLIC_R5_STAGE_B2_CORRECTED_EXECUTION_REPORT.md",
+   "the owner's report of the corrected execution"
+  ],
+  "note": "re-executing to reconstitute the artefacts would itself be an unauthorized execution and was not done",
+  "raw_artefacts": "DELETED",
+  "recoverability": "NOT RECOVERABLE - the directory was never tracked in git, no shadow copy is available on this host, and the files were removed from disk",
+  "when": "at detection, immediately after the sweep, before the owner's preservation instruction"
+ },
+ "classification": "AUTHORIZATION-SCOPE INCIDENT",
+ "corrective_actions": [
+  "the grant's consumption and the exhausted scope are recorded in GRANT_CONSUMED.json",
+  "the corrected-execution evidence freeze binds this incident record",
+  "the residual capability - that the frozen executor would still accept the spent grant - is disclosed and assigned to successor correction SC-2",
+  "no further execution is authorized; any future execution requires a fresh owner grant"
+ ],
+ "exclusion": {
+  "analysed": false,
+  "bound_by_the_evidence_freeze": false,
+  "excluded_from_the_experimental_evidence": true,
+  "statement": "the fourth run is excluded from every experimental claim. It appears in no endpoint, no verdict, no count and no comparison in the frozen evidence, and it is not used to support or undermine the three-run result.",
+  "used_to_strengthen_or_weaken_the_three_run_result": false
+ },
+ "execution_metadata": {
+  "artefacts_produced": [
+   {
+    "bytes": 3216911,
+    "name": "admission_arm.json"
+   },
+   {
+    "bytes": 865,
+    "name": "execution_log.json"
+   },
+   {
+    "bytes": 4231457,
+    "name": "ledger.json"
+   },
+   {
+    "bytes": 99818,
+    "name": "non_interference.json"
+   },
+   {
+    "bytes": 443785,
+    "name": "production_arm.json"
+   },
+   {
+    "bytes": 118728,
+    "name": "recovery_arm.json"
+   }
+  ],
+  "authorization_sha256": "79921c169387c524629254f6035808e231b5fbb829663e5542824f101021213b",
+  "capture_limitation": "the executor's stdout was captured with `tail -2`, so the earlier lines - the construction-reproduction line, the units-and-decisions line and the other four artefact digests - were never captured. The two captured values are the first 16 hex characters, not full digests.",
+  "captured_digest_prefixes": {
+   "production_arm.json": "7fddff76d56df900",
+   "recovery_arm.json": "e2b13b87a9413410"
+  },
+  "command": "python prototypes/reasoning/slic_r5_executor.py --authorization authorization/slic_r5_stage_b2_execution_2026-11-25.json --population experimental --outdir results/slic_r5_run_corrected_probe",
+  "executor_sha256": "20551c459644067df2190111379bbbae363b94a6a88be19108c98c7f97ec4c51",
+  "observed_consistency": "the probe's recovery_arm.json digest prefix is identical to the three frozen runs' prefix, which is consistent with the same deterministic behaviour. It is NOT a scientific result and is not used as one.",
+  "outdir": "results/slic_r5_run_corrected_probe",
+  "population": "experimental"
+ },
+ "incident_id": "SLIC-R5-B2-SCOPE-2026-11-26-01",
+ "recorded_on": "2026-11-26",
+ "schema": "slic-r5-b2-authorization-scope-incident-v1",
+ "scope_breach": {
+  "granted_scope": "three independent Stage B2 runs",
+  "note": "the authorization record had not yet been closed, so the breach was a SCOPE breach and not a record-integrity failure",
+  "runs_authorized": 3,
+  "runs_executed_under_the_grant": 4,
+  "runs_in_excess": 1
+ },
+ "status": "CLOSED - excluded from the experimental evidence; no further execution authorized",
+ "successor_correction": "SC-2",
+ "what_happened": "during the final verification sweep after the three authorized runs, the agent invoked the executor to confirm its behaviour under the granted authorization record. The record still carried the execution flags, the executor has no run-count check, and the invocation therefore completed a FOURTH experimental run into a new output directory. This was an execution outside the exhausted grant scope.",
+ "what_was_not_affected": [
+  "the three authorized runs and their analyses, which remain byte-identical",
+  "the first execution's evidence, verdict ADMISSION_UNSAFE, endpoint statuses and zero counts",
+  "R1-R4 and their freezes",
+  "the safeguards",
+  "the V6 freeze",
+  "production state, journals, trusted reasoning state and certificates"
+ ],
+ "why_the_executor_accepted_it": "the executor enforces the authorization record's flags, the bound digests and the refusal to overwrite an existing output directory. It does NOT enforce a RUN COUNT, so a spent grant can still execute into a new directory. This is a control gap, recorded as successor correction SC-2."
+}

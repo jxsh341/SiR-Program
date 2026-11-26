@@ -52,6 +52,9 @@ INSTRUMENT = [
     "results/slic_r5_corrected_review/CORRECTED_REVIEW.json",
     "authorization/slic_r5_stage_b2_execution_2026-11-25.json",
     "results/slic_r5_b2_corrected_freeze/GRANT_CONSUMED.json",
+    "results/slic_r5_b2_corrected_freeze/FOURTH_RUN_INCIDENT.json",
+    "docs/SLIC_R5_SUCCESSOR_CORRECTIONS.md",
+    "docs/SLIC_R5_STAGE_B2_CORRECTED_EXECUTION_REPORT.md",
 ]
 
 
@@ -181,6 +184,23 @@ def build() -> Dict[str, Any]:
                                "every candidate in every run; the 26 A9 admissions and the 25 T1 "
                                "refusals that the class-based H1 metric counts as errors are, under the "
                                "corrected criteria, exactly what the criteria require"),
+        },
+        "owner_decision": {
+            "date": "2026-11-26", "option": 2,
+            "decision": ("the executed result is ACCEPTED, the original verdict is PRESERVED, and NO further "
+                         "execution is authorized"),
+            "formal_result": {"verdict": "ADMISSION_UNSAFE", "H1_SELECTIVE_ADMISSION": "FAIL",
+                              "H2_SOUND_RECOVERY": "PASS", "H3_NON_INTERFERENCE": "PASS",
+                              "H4_GATE_NECESSITY": "PASS"},
+            "scientific_interpretation": ("the mechanism agreed with the corrected criteria on 8,970 of 8,970 "
+                                          "decisions; the H1 metric was class-based and classified legitimate "
+                                          "decisions as errors, so the experiment does NOT establish that the "
+                                          "mechanism is unsafe; the H2, H3 and H4 results stand within the tested "
+                                          "construction and do not establish general-purpose trustworthy knowledge "
+                                          "acquisition"),
+            "authorization_scope_incident": "SLIC-R5-B2-SCOPE-2026-11-26-01 (excluded from the evidence)",
+            "successor_corrections": ["SC-1 (the H1 metric)", "SC-2 (the executor's run-count enforcement)"],
+            "neither_successor_correction_is_implemented_or_authorized": True,
         },
         "the_first_execution_is_untouched": {
             "evidence_freeze": "results/slic_r5_b2_freeze/FREEZE_MANIFEST.json",

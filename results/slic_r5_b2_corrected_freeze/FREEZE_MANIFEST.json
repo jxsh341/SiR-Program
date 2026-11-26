@@ -96,6 +96,21 @@
    "sha256": "2c94e76669692dad7243b7d54fb39299b6070d2b51f43e601a10e155bb477c9f"
   },
   {
+   "bytes": 5134,
+   "path": "results/slic_r5_b2_corrected_freeze/FOURTH_RUN_INCIDENT.json",
+   "sha256": "59d3aec3477a4800e752f9afbe08cba9d6f49974ec26a8f9ae5e399f0008d526"
+  },
+  {
+   "bytes": 5035,
+   "path": "docs/SLIC_R5_SUCCESSOR_CORRECTIONS.md",
+   "sha256": "5069d7230ec6ebf17cce3794076bbea1526c7af024a692c022747bab15fa77cf"
+  },
+  {
+   "bytes": 10982,
+   "path": "docs/SLIC_R5_STAGE_B2_CORRECTED_EXECUTION_REPORT.md",
+   "sha256": "e54833bfe880a1933f51a0ea4d8bb5bafa71f245ede287c872604a01881813ad"
+  },
+  {
    "bytes": 3216911,
    "path": "results/slic_r5_run_corrected_1/admission_arm.json",
    "sha256": "1373a6da859d1535df11bdf999473744a865b21cf0d35401e6c7eca9ba2fa7d1"
@@ -246,6 +261,25 @@
   "authorization_sha256": "79921c169387c524629254f6035808e231b5fbb829663e5542824f101021213b",
   "n_bindings_verified_at_grant": 21,
   "payload_sha256_bound_by_the_grant": "e64e7216681c96722415300c536e01d3e28fdbc23da2ddb3e90d7a45f964692f"
+ },
+ "owner_decision": {
+  "authorization_scope_incident": "SLIC-R5-B2-SCOPE-2026-11-26-01 (excluded from the evidence)",
+  "date": "2026-11-26",
+  "decision": "the executed result is ACCEPTED, the original verdict is PRESERVED, and NO further execution is authorized",
+  "formal_result": {
+   "H1_SELECTIVE_ADMISSION": "FAIL",
+   "H2_SOUND_RECOVERY": "PASS",
+   "H3_NON_INTERFERENCE": "PASS",
+   "H4_GATE_NECESSITY": "PASS",
+   "verdict": "ADMISSION_UNSAFE"
+  },
+  "neither_successor_correction_is_implemented_or_authorized": true,
+  "option": 2,
+  "scientific_interpretation": "the mechanism agreed with the corrected criteria on 8,970 of 8,970 decisions; the H1 metric was class-based and classified legitimate decisions as errors, so the experiment does NOT establish that the mechanism is unsafe; the H2, H3 and H4 results stand within the tested construction and do not establish general-purpose trustworthy knowledge acquisition",
+  "successor_corrections": [
+   "SC-1 (the H1 metric)",
+   "SC-2 (the executor's run-count enforcement)"
+  ]
  },
  "protocol_version": "slic-r5-v2 (H2-REVISION-1)",
  "runs": {
