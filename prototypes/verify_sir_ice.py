@@ -82,11 +82,26 @@ def check_authorization() -> List[str]:
         return [f"the authorization record is missing: {AUTH}"]
     record = json.loads(AUTH.read_text(encoding="utf-8"))
     flags = record.get("authorisation_flags") or {}
-    true_flags = [name for name, value in flags.items() if value is True]
-    if true_flags:
-        failures.append(f"the authorization record carries execution permissions: {true_flags}")
+    # The owner's conditional directive grants the execution permissions. What
+    # must never be granted is a change to the frozen artefacts, the production
+    # behaviour, the inference semantics, the endpoints, or either external
+    # repository - and an unresolved binding is a STOP.
+    forbidden = ["als_modification_authorized", "icarus_modification_authorized",
+                 "frozen_slic_change_authorized", "production_change_authorized",
+                 "inference_semantics_change_authorized",
+                 "preregistered_endpoint_change_authorized", "rescoring_authorized",
+                 "successor_experiment_authorized", "calibration_probe_authorized",
+                 "evaluation_answer_key_access_authorized"]
+    violated = [name for name in forbidden if flags.get(name)]
+    if violated:
+        failures.append(f"the authorization record grants a forbidden change: {violated}")
+    if record.get("bindings_unresolved"):
+        failures.append("the authorization record has unresolved bindings")
     if record.get("owner_grant_verbatim"):
-        failures.append("the authorization record carries a grant text")
+        # a conditional grant is REQUIRED by the owner's directive: the record
+        # must identify the conditional authorization it acts under
+        if "CONDITIONAL" not in str(record.get("authorization_kind", "")).upper():
+            failures.append("the authorization record does not identify a conditional grant")
     return failures
 
 

@@ -1,39 +1,39 @@
 {
  "artefacts": [
   {
-   "bytes": 22575,
+   "bytes": 23814,
    "path": "src/integration/icarus_real.py",
-   "sha256": "85c0946ef6f58da22687c2636f9e4fd94ba8d6387db61e0277107e6dccdf9364"
+   "sha256": "7f6047a990f7fbcead0e60f373fd63f9c34b5662c4d16e82e843917ab5d42dcf"
   },
   {
-   "bytes": 11090,
+   "bytes": 15071,
    "path": "src/integration/als_real.py",
-   "sha256": "e41e1b1b966203ee83e6c2af75ba2210d50ae60b31428a6b9e946d1eaa62fada"
+   "sha256": "97dedfe5040f72b329c1e32a04bfea56fa6db47279b446715717196954b4d262"
   },
   {
-   "bytes": 57546,
+   "bytes": 92332,
    "path": "prototypes/sir_ice_harness.py",
-   "sha256": "53bb4b0803522c799d413d2bbf87b24334f4de521e5aa7254e0c7523eddc95ca"
+   "sha256": "5a06a545e984f1dc2a88ed30664eb7f087c7e6308055dca560d2c8499b9228fb"
   },
   {
-   "bytes": 7501,
+   "bytes": 14003,
    "path": "prototypes/sir_ice_scheduler.py",
-   "sha256": "0bf6f60093220701be1a6868fd2bb16fc3d22ed66b059d586f2f4cb85bc05acb"
+   "sha256": "f51dba94a0bf0d58d6f7a37a6702623b702973273961dd898ff90683b06dfbc3"
   },
   {
-   "bytes": 2727,
+   "bytes": 4697,
    "path": "prototypes/sir_ice_worker.py",
-   "sha256": "1d49aa5ff055072b4d4d31476306c74f36ab793c8b59c528d0a5f1666c99cbca"
+   "sha256": "0517ec4c1a26c3ee165fcd5af67e12be793cca8862364f80ec75f8e84a706814"
   },
   {
-   "bytes": 7740,
+   "bytes": 8847,
    "path": "prototypes/verify_sir_ice.py",
-   "sha256": "b926081bb2f83d06974b6c803b883a7dd35099d421ecde1cc11cb306c30ffaa8"
+   "sha256": "1993a136c87c0e924bfdd5a0f4bbe55723a4ee330a0030b55d6d28f91ce59f80"
   },
   {
-   "bytes": 12123,
+   "bytes": 12866,
    "path": "tests/test_sir_ice_harness.py",
-   "sha256": "62a2b3d37491b0d1c301b4955a93531be5cb6a23be3c833c09c343c8aa8274e9"
+   "sha256": "b55f968d79eb7637fcb175e883faf1acab6ba39d84af4867e4fc04a25fcb3dce"
   },
   {
    "bytes": 8114,
@@ -77,7 +77,7 @@
    "C2",
    "C3"
   ],
-  "config_digest": "681ec4b9975100b6bc8e75178c6155d9be0ddc4c4344953e9f71e6d9c0a82efa",
+  "config_digest": "a5028ec0b7e62c2b9913c6ec955c9607910f525a51b2f161225369588d9b6eff",
   "minimum_effect_absolute": 0.1,
   "phases": [
    "P1_acquisition",

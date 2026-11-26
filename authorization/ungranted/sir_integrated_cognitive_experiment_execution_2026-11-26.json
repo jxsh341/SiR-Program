@@ -44,8 +44,8 @@
   "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PROPOSAL.md": "11da14222af26cbc42827a450bb42a6983ef1e4571b604b1ca63112ab2aacd19",
   "prototypes/sir_ice_als_base_checkpoints.py": "564be4d9d1843db3e1f1b6839b604f59be242ddb9e11f5b51a4b2625d12516f1",
   "prototypes/sir_ice_analyser.py": "d20df60c974aecf947d95013b65a71ed5e828dabdc70b868c1c15e1634a55e77",
-  "prototypes/sir_ice_cost_model.py": "350daf363b61b77ecbe285b245e93188934ccf8b019464733d1bcb1d48998b05",
-  "prototypes/sir_ice_harness.py": "f3d6ae5b874a744e534bd4e63c3ae17bd7658f5863170716a26faa5e839238ad",
+  "prototypes/sir_ice_cost_model.py": "1fb002ed21b530f485875c74108680559bf7a27c87d841fdd2bdfb542bdb4b64",
+  "prototypes/sir_ice_harness.py": "5a06a545e984f1dc2a88ed30664eb7f087c7e6308055dca560d2c8499b9228fb",
   "prototypes/sir_ice_learner.py": "1aedbdcf4c54944fd0025091a6090d50c0f9fd09c8ca31900f8dd4c0350a0dd0",
   "prototypes/sir_ice_optimisation_evidence.py": "f9c659ae11f1455e5c172c8c88c0206d7b7a977e507a0bf5936d2e2f2320e96a",
   "prototypes/sir_ice_scheduler.py": "f51dba94a0bf0d58d6f7a37a6702623b702973273961dd898ff90683b06dfbc3",
@@ -53,23 +53,37 @@
   "prototypes/verify_sir_ice.py": "b926081bb2f83d06974b6c803b883a7dd35099d421ecde1cc11cb306c30ffaa8",
   "scripts/sir_ice_finalize.py": "82742b3881076afab69b3fcbc03949efeb0ac3458fa791b82339c9dab5e31235",
   "scripts/sir_ice_implementation_freeze_check.py": "1328d702d6498262d2be172975cb88c827b5cb421d86351617623a7a0836adc9",
-  "scripts/sir_ice_readiness_review.py": "dac1366962a7fd08f482020e7d58c8ca4c8124acd219503726b493852b5990de",
+  "scripts/sir_ice_readiness_review.py": "ef3ab11c51e0296931eafbd1fb03073c7ff94863bbd6a1139ff9e87d2a79a72e",
   "src/integration/als_icarus_adapter.py": "7d1a404a8b8c021b6ce1489e1d47550f7be306875c070010189af8716f466d7f",
   "src/integration/als_real.py": "97dedfe5040f72b329c1e32a04bfea56fa6db47279b446715717196954b4d262",
   "src/integration/icarus_real.py": "7f6047a990f7fbcead0e60f373fd63f9c34b5662c4d16e82e843917ab5d42dcf",
   "src/integration/protocols.py": "46b22775194793d5dfc7eee9ca812de47c0a1ea58716d3d795fa6d15aad6c69d",
   "tests/test_sir_ice_harness.py": "b55f968d79eb7637fcb175e883faf1acab6ba39d84af4867e4fc04a25fcb3dce",
   "tests/test_sir_ice_pass_throughs.py": "d3b9a7c37ba4db5cba0bf4c480c9d5dbcff870b2184fccf58c915d12defc1ab7",
-  "tests/test_sir_ice_readiness.py": "6757134ea2f7675b2d4479b1ff4fd0a10e11aea904a274f9287056e73e434c24"
+  "tests/test_sir_ice_readiness.py": "609caa95c254622ed45ceca64943eef3c783b2f9151c0871a2f42ac66af374f0"
  },
  "bindings_unresolved": {},
  "bindings_verified_at_grant": {
   "als_base_checkpoint_source": "the ALS repository's OWN base curriculum (scripts/train.py -> run_training_only) with the ALS's own configs/base.yaml; the ALS repository was READ, never written, and remains clean at its recorded commit",
-  "als_base_checkpoints": {},
+  "als_base_checkpoints": {
+   "seed_000.pt": "8421acfcd7bdbcee79a2679dbbe6b61ca9f45ba820318d5ce78cbad84c8732d7",
+   "seed_001.pt": "f5caee24ed20b89ee1c94363f23f9a970379bc1de942fde91a13fef47b2e9e95",
+   "seed_002.pt": "3170af9bc9fa76fc96bc99b10995a6bc0105bbf1b684f72a127ea0fb02b03538",
+   "seed_003.pt": "aa317f32d67fe6db702248c7951fbea2943703b444381e240cdb330f527fbd02",
+   "seed_004.pt": "1a754a1260a568eb01c368561cc6f5227515a737dfd87236a6fbb854094d48ae",
+   "seed_005.pt": "ff51937a461ebf064c774f24f872becf7124ba97cb36dfdcf29a5904c2b6fd83",
+   "seed_006.pt": "0e206883a9048b3c7bb253085ef30423b6808411483ae6074c92bc47c8b4bfa8",
+   "seed_007.pt": "9076db23d3352bb2700ccb2dfab3826a1bdd097c5404413609068fce848f9e2d",
+   "seed_008.pt": "fffaeee96b845c99cbdc10c5759924df2d31444847272886d5c654a81c08f76f",
+   "seed_009.pt": "a1955a54c29588a13f4bb520fadecef786dd0fcd348af08a63d6523a956c94d8",
+   "seed_010.pt": "782a91ec1fe44a10d375858ea5818a0c2b99b9d83d3759b32a7f8cef410ffae1",
+   "seed_011.pt": "fb0bfd91e07d122ceeb61a3379b92fb63725d096a290b160d73c81496b2b4dbf"
+  },
   "config_digest": "a5028ec0b7e62c2b9913c6ec955c9607910f525a51b2f161225369588d9b6eff",
-  "cost_model_sha256": "6b0df195d34267edbc47bce3e7f6638a012e8ec13bb9b4ca89c8fe154977c1e0",
+  "cost_model_sha256": "af621c44f4bfb90dc92208e7642be9f6d9ab993f06e9a93c3e85ebd1ae2bccdb",
   "execution_manifest_sha256": "865056c53688943fb4923e8904bfee4f27760a46a16840865e67f52a27054af4",
-  "implementation_manifest_sha256": "95cfce79f5905ab79e76ec61612a3f911fa21c2a54f8df142b9a47c19faf09bf",
+  "implementation_commit": "591ecab",
+  "implementation_manifest_sha256": "c5a4d46a95f507505ca970e1bf4df7137cb10c1ce38490b5a49cc33927b50727",
   "repositories": {
    "als": {
     "clean": true,
@@ -91,14 +105,14 @@
  },
  "execution_envelope_recalculated": {
   "basis": "the measured per-trial costs of 2026-11-26, the 240-run set, G = 15",
-  "conservative_total_cpu_hours": 57.17714333333332,
-  "conservative_wall_hours_at_4_workers": 16.816806862745093,
-  "control_cpu_hours": 31.544567999999998,
-  "expected_wall_hours_at_4_workers": 13.192058823529411,
+  "conservative_total_cpu_hours": 54.53931933333332,
+  "conservative_wall_hours_at_4_workers": 16.0409762745098,
+  "control_cpu_hours": 30.555384,
+  "expected_wall_hours_at_4_workers": 12.804143529411764,
   "four_workers_memory_gib": 1.19140625,
   "note": "the revised envelope separates the 96 primary runs from the 144 control runs and uses the measured per-trial costs; the preregistered 16.1 h envelope covered only the 96 primary runs",
-  "primary_cpu_hours": 13.308432000000002,
-  "total_cpu_hours": 44.852999999999994
+  "primary_cpu_hours": 12.978704000000002,
+  "total_cpu_hours": 43.534088
  },
  "execution_gate": {
   "conditions": [

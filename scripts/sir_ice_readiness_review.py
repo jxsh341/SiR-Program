@@ -151,8 +151,8 @@ def run_checks() -> List[Tuple[str, bool, str]]:
         "the driver receives the frozen amount"))
     results.append(check(
         "c4.the parity allocation is unchanged",
-        "erase_odd_sequences=True" in harness_text and "sequence_id % 2 == 1" in harness_text,
-        "the sequence-index parity split is intact"))
+        "erase_odd_sequences=True" in harness_text and "index % 2 == 1" in harness_text,
+        "the parity allocation over the probed sequences is intact"))
 
     # ---- correction 5: the revised cost model ------------------------------
     if COST_MODEL.exists():
@@ -218,7 +218,8 @@ def run_checks() -> List[Tuple[str, bool, str]]:
     # ---- the test split must be isolated from the ALS's training ------------
     results.append(check(
         "the ALS's weight updates are bound to the train split",
-        'sequence_split(self.config, item.sequence_id) == "train"' in harness_source,
+        'sequence_split(self.config, sequence_id) == "train"' in harness_source
+        and "train_als=train_split" in harness_source,
         "the harness binds the ALS's updates to the train split"))
 
     # ---- the standing invariants -------------------------------------------

@@ -1,10 +1,10 @@
 {
  "artefacts": [
   {
-   "bytes": 83612,
+   "bytes": 92332,
    "exists": true,
    "path": "prototypes/sir_ice_harness.py",
-   "sha256": "f3d6ae5b874a744e534bd4e63c3ae17bd7658f5863170716a26faa5e839238ad"
+   "sha256": "5a06a545e984f1dc2a88ed30664eb7f087c7e6308055dca560d2c8499b9228fb"
   },
   {
    "bytes": 17426,
@@ -31,10 +31,10 @@
    "sha256": "d20df60c974aecf947d95013b65a71ed5e828dabdc70b868c1c15e1634a55e77"
   },
   {
-   "bytes": 15141,
+   "bytes": 15319,
    "exists": true,
    "path": "prototypes/sir_ice_cost_model.py",
-   "sha256": "350daf363b61b77ecbe285b245e93188934ccf8b019464733d1bcb1d48998b05"
+   "sha256": "1fb002ed21b530f485875c74108680559bf7a27c87d841fdd2bdfb542bdb4b64"
   },
   {
    "bytes": 2680,
@@ -85,10 +85,10 @@
    "sha256": "1328d702d6498262d2be172975cb88c827b5cb421d86351617623a7a0836adc9"
   },
   {
-   "bytes": 13756,
+   "bytes": 18028,
    "exists": true,
    "path": "scripts/sir_ice_readiness_review.py",
-   "sha256": "dac1366962a7fd08f482020e7d58c8ca4c8124acd219503726b493852b5990de"
+   "sha256": "ef3ab11c51e0296931eafbd1fb03073c7ff94863bbd6a1139ff9e87d2a79a72e"
   },
   {
    "bytes": 11875,
@@ -109,10 +109,10 @@
    "sha256": "d3b9a7c37ba4db5cba0bf4c480c9d5dbcff870b2184fccf58c915d12defc1ab7"
   },
   {
-   "bytes": 10419,
+   "bytes": 11918,
    "exists": true,
    "path": "tests/test_sir_ice_readiness.py",
-   "sha256": "6757134ea2f7675b2d4479b1ff4fd0a10e11aea904a274f9287056e73e434c24"
+   "sha256": "609caa95c254622ed45ceca64943eef3c783b2f9151c0871a2f42ac66af374f0"
   },
   {
    "bytes": 28506,
