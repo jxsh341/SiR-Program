@@ -1,0 +1,31 @@
+{
+ "consumed": {
+  "all_produced_under_the_grant": true,
+  "n_runs": 3,
+  "run_directories": [
+   "results/slic_r5_run_corrected_1",
+   "results/slic_r5_run_corrected_2",
+   "results/slic_r5_run_corrected_3"
+  ],
+  "scope_status": "EXHAUSTED"
+ },
+ "disclosure": "during the final verification the agent's own probe command executed one additional run under the still-valid grant. It was not analysed, was never part of the frozen evidence, and was deleted. It is recorded here rather than omitted. The three frozen runs and their analyses are unaffected and remain byte-identical.",
+ "further_execution": "NOT AUTHORIZED - any further execution of this design requires a fresh owner grant; the grant above is not renewable and does not cover additional runs",
+ "grant": {
+  "approved_at": "2026-11-26",
+  "approved_by": "owner",
+  "authorization_sha256": "79921c169387c524629254f6035808e231b5fbb829663e5542824f101021213b",
+  "authorized_scope": "three independent Stage B2 runs",
+  "payload_sha256_bound_by_the_grant": "e64e7216681c96722415300c536e01d3e28fdbc23da2ddb3e90d7a45f964692f"
+ },
+ "recorded_on": "2026-11-26",
+ "schema": "slic-r5-b2-grant-consumption-v1",
+ "unchanged": {
+  "first_execution_evidence_untouched": true,
+  "first_execution_verdict": "ADMISSION_UNSAFE",
+  "no_inference_semantics_change": true,
+  "no_label_access": true,
+  "no_production_mutation": true,
+  "no_successor_experiment": true
+ }
+}

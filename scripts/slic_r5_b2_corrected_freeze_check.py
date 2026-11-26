@@ -51,6 +51,7 @@ INSTRUMENT = [
     "results/slic_r5_b2_freeze/STAGE_B2_AUTHORIZATION_AS_EXECUTED.json",
     "results/slic_r5_corrected_review/CORRECTED_REVIEW.json",
     "authorization/slic_r5_stage_b2_execution_2026-11-25.json",
+    "results/slic_r5_b2_corrected_freeze/GRANT_CONSUMED.json",
 ]
 
 

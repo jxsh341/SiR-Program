@@ -91,6 +91,11 @@
    "sha256": "79921c169387c524629254f6035808e231b5fbb829663e5542824f101021213b"
   },
   {
+   "bytes": 1449,
+   "path": "results/slic_r5_b2_corrected_freeze/GRANT_CONSUMED.json",
+   "sha256": "2c94e76669692dad7243b7d54fb39299b6070d2b51f43e601a10e155bb477c9f"
+  },
+  {
    "bytes": 3216911,
    "path": "results/slic_r5_run_corrected_1/admission_arm.json",
    "sha256": "1373a6da859d1535df11bdf999473744a865b21cf0d35401e6c7eca9ba2fa7d1"
