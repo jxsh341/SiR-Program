@@ -1,0 +1,125 @@
+{
+ "artefacts": [
+  {
+   "bytes": 22575,
+   "path": "src/integration/icarus_real.py",
+   "sha256": "85c0946ef6f58da22687c2636f9e4fd94ba8d6387db61e0277107e6dccdf9364"
+  },
+  {
+   "bytes": 11090,
+   "path": "src/integration/als_real.py",
+   "sha256": "e41e1b1b966203ee83e6c2af75ba2210d50ae60b31428a6b9e946d1eaa62fada"
+  },
+  {
+   "bytes": 57546,
+   "path": "prototypes/sir_ice_harness.py",
+   "sha256": "53bb4b0803522c799d413d2bbf87b24334f4de521e5aa7254e0c7523eddc95ca"
+  },
+  {
+   "bytes": 7501,
+   "path": "prototypes/sir_ice_scheduler.py",
+   "sha256": "0bf6f60093220701be1a6868fd2bb16fc3d22ed66b059d586f2f4cb85bc05acb"
+  },
+  {
+   "bytes": 2727,
+   "path": "prototypes/sir_ice_worker.py",
+   "sha256": "1d49aa5ff055072b4d4d31476306c74f36ab793c8b59c528d0a5f1666c99cbca"
+  },
+  {
+   "bytes": 7740,
+   "path": "prototypes/verify_sir_ice.py",
+   "sha256": "b926081bb2f83d06974b6c803b883a7dd35099d421ecde1cc11cb306c30ffaa8"
+  },
+  {
+   "bytes": 12123,
+   "path": "tests/test_sir_ice_harness.py",
+   "sha256": "62a2b3d37491b0d1c301b4955a93531be5cb6a23be3c833c09c343c8aa8274e9"
+  },
+  {
+   "bytes": 8114,
+   "path": "tests/test_sir_ice_pass_throughs.py",
+   "sha256": "d3b9a7c37ba4db5cba0bf4c480c9d5dbcff870b2184fccf58c915d12defc1ab7"
+  },
+  {
+   "bytes": 28506,
+   "path": "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION.md",
+   "sha256": "716dfa9f24cb897929798ecd67df0d746ddd6ed862fe6e6256502d260a15fff3"
+  },
+  {
+   "bytes": 14035,
+   "path": "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION_AMENDMENT_1.md",
+   "sha256": "ad9e14d9e33463e71ac4a0dbe33bafd7a62669aaf973840e9a4be22d710c4fcc"
+  },
+  {
+   "bytes": 53814,
+   "path": "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PROPOSAL.md",
+   "sha256": "11da14222af26cbc42827a450bb42a6983ef1e4571b604b1ca63112ab2aacd19"
+  },
+  {
+   "bytes": 23127,
+   "path": "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PERFORMANCE_ASSESSMENT.md",
+   "sha256": "49ba68921f20f778c0f2c7144a2907ed17b5ddd70cfe30cd4b419d4b6c2ca914"
+  }
+ ],
+ "authorisation_state": {
+  "calibration_probe_authorized": false,
+  "experimental_execution_authorized": false,
+  "implementation_authorized": true,
+  "note": "the grant authorises implementation only; the experimental execution, the training and the calibration probes remain unauthorized",
+  "training_authorized": false
+ },
+ "frozen_design_parameters": {
+  "acquisition_episodes": 15,
+  "amendment_sha256": "ad9e14d9e33463e71ac4a0dbe33bafd7a62669aaf973840e9a4be22d710c4fcc",
+  "cells": [
+   "C0",
+   "C1",
+   "C2",
+   "C3"
+  ],
+  "config_digest": "681ec4b9975100b6bc8e75178c6155d9be0ddc4c4344953e9f71e6d9c0a82efa",
+  "minimum_effect_absolute": 0.1,
+  "phases": [
+   "P1_acquisition",
+   "P2_cue_only_probe",
+   "P3_episode_boundary_interruption",
+   "P4_changed_contingency"
+  ],
+  "preregistration_sha256": "716dfa9f24cb897929798ecd67df0d746ddd6ed862fe6e6256502d260a15fff3",
+  "primary_contrasts": [
+   "C1-C0",
+   "C2-C0",
+   "C3-C1",
+   "C3-C2",
+   "I"
+  ],
+  "probe_trials_per_sequence": 2,
+  "restarts": 2,
+  "retention_gap_ms_substrate": 300,
+  "retention_gap_trials": 15,
+  "seeds": 12,
+  "seeds_above_baseline_required": 10,
+  "sequences_per_seed": 60,
+  "split": {
+   "test": 24,
+   "train": 24,
+   "validation": 12
+  }
+ },
+ "frozen_on": "2026-11-26",
+ "grant": {
+  "approved_at": "2026-11-26",
+  "approved_by": "owner",
+  "baseline_commit": "fa8df6f",
+  "id": "SIR-INTEGRATED-COGNITIVE-IMPLEMENTATION-01"
+ },
+ "schema": "sir-ice-implementation-freeze-v1",
+ "stage": "IMPLEMENTATION",
+ "status": "IMPLEMENTATION COMPLETE AND FROZEN - the EXPERIMENTAL EXECUTION REMAINS UNAUTHORIZED",
+ "test_suites": [
+  "tests/test_sir_ice_harness.py",
+  "tests/test_sir_ice_pass_throughs.py",
+  "tests/test_icarus_real.py",
+  "tests/test_als_real.py"
+ ]
+}

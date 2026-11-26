@@ -1,0 +1,287 @@
+"""The SIR-ICE harness: the frozen configuration, the exposure ledger, the
+stopping conditions and the four-phase protocol.
+
+These tests use the repository's own TEST DOUBLES, so they exercise the
+PROTOCOL without either external repository and without running an
+experimental condition. The real-substrate contract tests live in
+`test_sir_ice_pass_throughs.py`.
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+SIR = Path(__file__).resolve().parent.parent
+if str(SIR) not in sys.path:
+    sys.path.insert(0, str(SIR))
+
+from prototypes.sir_ice_harness import (
+    DEFAULT_CONFIG,
+    DoubleSubstrateDriver,
+    ExposureLedger,
+    Harness,
+    ParticipationReceipts,
+    adaptation_endpoint,
+    build_task,
+    check_missing_contribution,
+    check_restoration,
+    check_state_survived_gap,
+    interaction,
+    learning_endpoint,
+    retention_endpoint,
+    sequence_split,
+)
+from prototypes.sir_ice_scheduler import MAX_RESTARTS, THREAD_ENV, build_queue
+
+SMALL = {
+    "sequences_per_seed": 3,
+    "split": {"train": 1, "validation": 1, "test": 1},
+    "acquisition_episodes": 2,
+    "retention_gap_trials": 2,
+    "probe_trials_per_sequence": 2,
+}
+
+
+def small_config(**overrides):
+    from prototypes.sir_ice_harness import ExperimentConfig
+    values = dict(SMALL)
+    values.update(overrides)
+    return ExperimentConfig(**values)
+
+
+# -- the frozen configuration -------------------------------------------------
+
+def test_the_frozen_configuration_matches_the_preregistration():
+    c = DEFAULT_CONFIG
+    assert c.retention_gap_trials == 15
+    assert c.retention_gap_ms_substrate == 300
+    assert c.sequences_per_seed == 60
+    assert dict(c.split) == {"train": 24, "validation": 12, "test": 24}
+    assert c.acquisition_episodes == 15
+    assert c.probe_trials_per_sequence == 2
+    assert c.seeds == 12 and c.restarts == 2
+    assert c.minimum_effect_absolute == 0.10
+    assert c.seeds_above_baseline_required == 10
+    assert c.cells == ("C0", "C1", "C2", "C3")
+    assert len(c.phases) == 4
+    assert c.primary_contrasts == ("C1-C0", "C2-C0", "C3-C1", "C3-C2", "I")
+    assert c.interaction_definition == "I = (C3 - C1) - (C2 - C0)"
+    assert c.family_size == 5 and c.alpha == 0.05
+    assert c.preregistration_sha256.startswith("716dfa9f")
+    assert c.amendment_sha256.startswith("ad9e14d9")
+
+
+def test_the_cells_are_the_2x2_factorial():
+    arms = DEFAULT_CONFIG.learning_arms
+    assert arms["C0"] == (False, False)
+    assert arms["C1"] == (True, False)
+    assert arms["C2"] == (False, True)
+    assert arms["C3"] == (True, True)
+
+
+def test_the_configuration_digest_is_stable_and_bound():
+    assert DEFAULT_CONFIG.config_digest() == DEFAULT_CONFIG.config_digest()
+    assert len(DEFAULT_CONFIG.config_digest()) == 64
+
+
+# -- exposure ----------------------------------------------------------------
+
+def test_the_task_stream_is_identical_across_cells():
+    config = small_config()
+    a = build_task(config, 3, "P1_acquisition")
+    b = build_task(config, 3, "P1_acquisition")
+    assert a == b
+    assert len(a) == config.sequences_per_seed * config.acquisition_episodes
+
+
+def test_the_task_stream_differs_between_seeds_and_phases():
+    config = small_config()
+    assert build_task(config, 3, "P1_acquisition") != build_task(config, 4, "P1_acquisition")
+    assert build_task(config, 3, "P1_acquisition") != build_task(config, 3, "P4_changed_contingency")
+
+
+def test_the_sequence_split_moves_whole_sequences():
+    config = DEFAULT_CONFIG
+    assert sequence_split(config, 0) == "train"
+    assert sequence_split(config, 23) == "train"
+    assert sequence_split(config, 24) == "validation"
+    assert sequence_split(config, 35) == "validation"
+    assert sequence_split(config, 36) == "test"
+    assert sequence_split(config, 59) == "test"
+
+
+def test_the_exposure_key_is_identical_across_cells():
+    ledgers = [ExposureLedger(cell=cell, seed=0, restart=0,
+                              episodes_presented=10, labels_supplied=10,
+                              drives_delivered=10, acquisition_trials=10,
+                              probe_trials=4, gap_trials=15,
+                              split={"train": 1, "validation": 1, "test": 1})
+               for cell in ("C0", "C1", "C2", "C3")]
+    assert len({ledger.exposure_key() for ledger in ledgers}) == 1
+
+
+def test_S1_fires_when_the_exposure_differs():
+    from prototypes.sir_ice_harness import check_exposure_equivalence
+    a = ExposureLedger(cell="C0", seed=0, restart=0, episodes_presented=10,
+                       probe_trials=4, gap_trials=15, split={"train": 1})
+    b = ExposureLedger(cell="C1", seed=0, restart=0, episodes_presented=11,
+                       probe_trials=4, gap_trials=15, split={"train": 1})
+    assert check_exposure_equivalence([a, b]) is not None
+    assert check_exposure_equivalence([a, a]) is None
+
+
+# -- the stopping conditions --------------------------------------------------
+
+def test_S7_fires_only_on_a_state_change():
+    assert check_state_survived_gap("abc", "abc") is None
+    reason = check_state_survived_gap("abc", "def")
+    assert reason is not None and "S7" in reason
+
+
+def test_S3_fires_on_a_restoration_mismatch():
+    assert check_restoration({"icarus_weight_hash": "a"}, {"icarus_weight_hash": "a"}) is None
+    reason = check_restoration({"icarus_weight_hash": "a"}, {"icarus_weight_hash": "b"})
+    assert reason is not None and "S3" in reason
+
+
+def test_S3_fires_when_the_pristine_restore_mimics_the_learned_restore():
+    reason = check_restoration({"icarus_weight_hash": "learned"},
+                               {"icarus_weight_hash": "pristine"},
+                               pristine_restore={"icarus_weight_hash": "pristine"})
+    assert reason is not None and "S3" in reason
+
+
+def test_S2_fires_when_a_substrate_claims_learning_and_shows_no_state_change():
+    receipts = ParticipationReceipts()
+    assert check_missing_contribution(receipts, (True, False)) is not None
+    receipts.als_optimiser_steps = 3
+    receipts.als_parameter_hash = "hash"
+    assert check_missing_contribution(receipts, (True, False)) is None
+
+
+# -- the endpoints ------------------------------------------------------------
+
+def test_the_interaction_is_the_standard_2x2():
+    scores = {"C0": 0.2, "C1": 0.4, "C2": 0.3, "C3": 0.8}
+    values = interaction(scores)
+    assert values["I"] == pytest.approx((0.8 - 0.4) - (0.3 - 0.2))
+    assert values["C3-C1"] == pytest.approx(0.4)
+
+
+def test_the_learning_endpoint_requires_the_state_identifier():
+    config = small_config()
+    probes = [{"decision": 0, "correct": 1} for _ in range(10)]
+    improved = [{"decision": 1, "correct": 1} for _ in range(10)]
+    receipts = ParticipationReceipts()
+    result = learning_endpoint(probes, improved, receipts, (True, True), config)
+    assert result["L1_probe_accuracy_change"] == pytest.approx(1.0)
+    assert result["L1_pass"] is True
+    assert result["learned"] is False       # no state identifier
+    receipts.als_optimiser_steps = 2
+    receipts.als_parameter_hash = "h"
+    result = learning_endpoint(probes, improved, receipts, (True, False), config)
+    assert result["learned"] is True
+    # with BOTH arms on, BOTH substrates' state identifiers are required
+    result = learning_endpoint(probes, improved, receipts, (True, True), config)
+    assert result["learned"] is False
+
+
+def test_the_retention_endpoint_separates_storage_from_function():
+    config = small_config()
+    probes = [{"decision": 1, "correct": 1} for _ in range(10)]
+    poor = [{"decision": 0, "correct": 1} for _ in range(10)]
+    good = learning_endpoint  # keep the import used
+    result = retention_endpoint(probes, poor, None,
+                                {"icarus_weight_hash": "a"}, {"icarus_weight_hash": "a",
+                                                             "restored": True}, config)
+    assert result["R1_state_restoration"] is True
+    assert result["R3_pass"] is False
+    assert "never evidence of memory" in result["R1_note"]
+    restored = retention_endpoint(probes, probes, [{"decision": 0, "correct": 1}] * 10,
+                                   {"icarus_weight_hash": "a"}, {"icarus_weight_hash": "a",
+                                                                "restored": True}, config)
+    assert restored["R3_pass"] is True
+
+
+def test_the_adaptation_endpoint_flags_input_driven_change():
+    config = small_config()
+    probes = [{"decision": 1, "correct": 1} for _ in range(10)]
+    changed = [{"decision": 0, "correct": 1} for _ in range(10)]
+    result = adaptation_endpoint(probes, changed, ParticipationReceipts(), config)
+    assert result["A4_state_changed"] is False
+    assert "INPUT-DRIVEN" in result["A4_note"]
+
+
+# -- the four-phase protocol --------------------------------------------------
+
+def test_a_cell_run_completes_and_records_the_exposure(tmp_path):
+    config = small_config()
+    driver = DoubleSubstrateDriver()
+    harness = Harness(config, driver, tmp_path / "C3")
+    result = harness.run_cell_run("C3", 0, 0)
+    assert result["status"] == "COMPLETE"
+    ledger = result["ledger"]
+    assert ledger["episodes_presented"] == config.sequences_per_seed * config.acquisition_episodes * 2
+    assert ledger["gap_trials"] == config.retention_gap_trials
+    # the probes are evaluated on the TEST split only, in three probe blocks
+    test_sequences = config.split["test"]
+    assert ledger["probe_trials"] == test_sequences * config.probe_trials_per_sequence * 3
+    assert result["config_digest"] == config.config_digest()
+
+
+def test_the_four_cells_are_isolated_in_their_learning_state(tmp_path):
+    config = small_config()
+    icarus_hashes, als_hashes = {}, {}
+    for cell in ("C0", "C1", "C2", "C3"):
+        driver = DoubleSubstrateDriver()
+        harness = Harness(config, driver, tmp_path / cell)
+        result = harness.run_cell_run(cell, 0, 0)
+        icarus_hashes[cell] = result["state_identity"]["end"]["icarus_weight_hash"]
+        als_hashes[cell] = result["state_identity"]["end"]["als_parameter_hash"]
+    # the cells are isolated: the ALS's learned state differs between C0 and C1, the
+    # Icarus's between C0 and C2, and both are present in C3
+    assert als_hashes["C1"] != als_hashes["C0"]
+    assert icarus_hashes["C2"] != icarus_hashes["C0"]
+    assert als_hashes["C3"] != als_hashes["C0"]
+    assert icarus_hashes["C3"] != icarus_hashes["C0"]
+
+
+def test_the_stop_conditions_stop_the_run(tmp_path):
+    config = small_config()
+    driver = DoubleSubstrateDriver()
+    harness = Harness(config, driver, tmp_path / "stopped")
+    original = driver.state_identity
+    calls = {"n": 0}
+
+    def drifting():
+        # the state drifts only AFTER the acquisition, so the S7 gate can see it
+        calls["n"] += 1
+        state = original()
+        if calls["n"] >= 3:   # the AFTER-GAP identity is the one that drifts
+            return {"icarus_weight_hash": state["icarus_weight_hash"] + "drift",
+                    "als_parameter_hash": state["als_parameter_hash"]}
+        return state
+    driver.state_identity = drifting
+    result = harness.run_cell_run("C3", 0, 0)
+    assert result["status"] == "STOPPED"
+    assert "S7" in result["stopping_condition"]
+
+
+# -- the scheduler ------------------------------------------------------------
+
+def test_the_queue_is_the_96_cell_runs_in_the_approved_order():
+    units = build_queue(DEFAULT_CONFIG)
+    assert len(units) == 96
+    assert units[0].identity == "C0_seed00_restart0"
+    assert [u.cell for u in units[:4]] == ["C0", "C1", "C2", "C3"]
+    assert units[-1].identity == "C3_seed11_restart1"
+    assert len({u.identity for u in units}) == 96
+
+
+def test_the_scheduler_pins_one_thread_per_worker():
+    assert THREAD_ENV["OMP_NUM_THREADS"] == "1"
+    assert THREAD_ENV["MKL_NUM_THREADS"] == "1"
+    assert MAX_RESTARTS == 2

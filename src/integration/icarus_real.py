@@ -241,6 +241,14 @@ class RealIcarusSubstrate:
         self.last_observation = None
         self._step_index = 0
         self._ensure_running()
+        # The substrate's own learning controller is DISARMED by default and the
+        # shim's `learn` flag is kept in step with it, so the probe path can never
+        # learn. `learn=True` arms the substrate's OWN rule, window and clip -
+        # nothing about the mechanism is overridden here.
+        if self.learn:
+            self.arm_learning()
+        else:
+            self.disarm_learning()
 
     # -- lifecycle ----------------------------------------------------------
 
@@ -367,6 +375,93 @@ class RealIcarusSubstrate:
     def named_parameters(self):
         return iter(())
 
+    # -- learning control and state pass-through ------------------------------
+    #
+    # SIR-ICE implementation change 2. These are thin delegations to the
+    # SUBSTRATE's own documented contracts (fly/api.py v1.1.0): the rule, the
+    # eligibility window, the clip and the acquisition protocol are the
+    # substrate's, not this shim's. The shim's job is to make them REACHABLE
+    # from the Hybrid integration, so that the harness can create, identify,
+    # erase and persist a learned state without touching the substrate.
+
+    @property
+    def learning_enabled(self) -> bool:
+        """Whether the substrate's learning controller is armed."""
+        return bool(self.substrate.learning.enabled)
+
+    def arm_learning(self, config=None) -> None:
+        """Arm the substrate's own learning controller and enable learning trials."""
+        self.substrate.learning.arm(config)
+        self.learn = True
+
+    def disarm_learning(self) -> None:
+        """Disarm the substrate's learning controller. The probe path never learns."""
+        self.substrate.learning.disarm()
+        self.learn = False
+
+    def acquire(self, cue_body_ids: Sequence[int],
+                drive_body_ids: Sequence[int] = (),
+                n_trials: int = 20,
+                seed_base: int = 3_300_000,
+                duration_ms: Optional[float] = None) -> Dict[str, Any]:
+        """The substrate's own acquisition contract: cue(+drive) under armed plasticity.
+
+        Returns the substrate's versioned dict {id, footprint_sha256, n_edges,
+        weight_hash, trial_index}. The association id is the substrate's.
+        """
+        return self.substrate.acquire(
+            tuple(int(b) for b in cue_body_ids),
+            tuple(int(b) for b in drive_body_ids),
+            n_trials=int(n_trials),
+            seed_base=int(seed_base),
+            duration_ms=float(duration_ms if duration_ms is not None
+                              else self.trial_duration_ms))
+
+    def present_cue(self, cue_body_ids: Sequence[int],
+                    seed: int = 0,
+                    duration_ms: Optional[float] = None) -> Dict[str, Any]:
+        """The substrate's own retrieval contract: cue alone, no drive, no plasticity."""
+        return self.substrate.present_cue(
+            tuple(int(b) for b in cue_body_ids),
+            seed=int(seed),
+            duration_ms=float(duration_ms if duration_ms is not None
+                              else self.trial_duration_ms))
+
+    def erase(self, assoc_id: str, amount: float, seed: int = 0) -> Dict[str, Any]:
+        """The substrate's own erasure contract (rank-targeted decay)."""
+        return self.substrate.erase(assoc_id, float(amount), seed=int(seed))
+
+    def association_ids(self) -> List[str]:
+        """The association ids the substrate has registered."""
+        return sorted(getattr(self.substrate, 'associations', {}) or {})
+
+    def weight_hash(self) -> str:
+        """The substrate's own weight-matrix hash - the state identity of record."""
+        from fly.training import weight_matrix_hash
+        return weight_matrix_hash(self.substrate.matrix)
+
+    def edge_count(self) -> int:
+        """Stored edges. Plasticity never creates edges, so this is a CONSTANT."""
+        return int(self.substrate.matrix.nnz)
+
+    def pristine_weight_hash(self) -> str:
+        """The hash of the substrate's pristine matrix, captured at initialize()."""
+        from fly.training import weight_matrix_hash
+        pristine = getattr(self.substrate, '_pristine', None)
+        if pristine is None:
+            return ''
+        return weight_matrix_hash(pristine)
+
+    def save_checkpoint(self, path) -> Path:
+        """The substrate's own documented checkpoint format (manifest + weights + state)."""
+        return self.substrate.save_checkpoint(Path(path))
+
+    @staticmethod
+    def load_checkpoint(path):
+        """Restore a substrate from the substrate's own checkpoint format."""
+        from fly.api import FlySubstrate
+        return FlySubstrate.load_checkpoint(Path(path))
+
     # -- reporting ----------------------------------------------------------
 
     def describe(self) -> Dict[str, Any]:
@@ -379,6 +474,11 @@ class RealIcarusSubstrate:
             'readout_neuron': self.readout_neuron,
             'readout_present': self.readout_neuron in self.neuron_index,
             'learn': self.learn,
+            'learning_enabled': self.learning_enabled,
+            'weight_hash': self.weight_hash(),
+            'edge_count': self.edge_count(),
+            'pristine_weight_hash': self.pristine_weight_hash(),
+            'associations': self.association_ids(),
             'last_rates': dict(self.last_rates),
             'last_quantisation': {k: v.as_dict()
                                   for k, v in self.last_quantisation.items()},
