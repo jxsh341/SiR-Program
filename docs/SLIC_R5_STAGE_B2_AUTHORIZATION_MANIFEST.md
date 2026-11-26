@@ -72,7 +72,7 @@ Generated: 2026-11-25 · machine-readable manifest: `results/slic_r5_b2_authoriz
 
 | h2_revision_1_provenance | `results/slic_r5_protocol/PROVENANCE.json` | `394458e67a3b05855d7a59a374609ab253fe6aa3ea4210953e62b2a0ad274b51` |
 
-| corrected_review | `results/slic_r5_corrected_review/CORRECTED_REVIEW.json` | `ad6b0b061a5d8ea752463b54450be20dc36a11b1cd21febaf0e33b58b49f240e` |
+| corrected_review | `results/slic_r5_corrected_review/CORRECTED_REVIEW.json` | `fae4ba9314bc658af1ef6b723d40a37af02f303e01bddbbe412fdecad67b6514` |
 
 | b1_validation_report | `results/slic_r5_stage_b1/B1_VALIDATION_REPORT.json` | `5d1e2f1c4f2fcc73346d84ea60dc724b159ab2645685caaf71807175c294d310` |
 
@@ -108,7 +108,7 @@ Generated: 2026-11-25 · machine-readable manifest: `results/slic_r5_b2_authoriz
   "results/slic_r4_run_experimental/production_arm.json": "e8ada48b32db94909cabf37dae774c4e6f8d1338fd8425bbfec85da375cc2bf5",
   "results/slic_r5_b2_freeze/FREEZE_MANIFEST.json": "a001ca55720e8e85cb8aa4517f4246aba16544677faedf19b4a681e9c3a270e3",
   "results/slic_r5_b2_freeze/STAGE_B2_AUTHORIZATION_AS_EXECUTED.json": "4ff6aeccdabcff6ab5f6419db9b97373ddd4f3ca481cba3f5242d566b4094c42",
-  "results/slic_r5_corrected_review/CORRECTED_REVIEW.json": "ad6b0b061a5d8ea752463b54450be20dc36a11b1cd21febaf0e33b58b49f240e",
+  "results/slic_r5_corrected_review/CORRECTED_REVIEW.json": "fae4ba9314bc658af1ef6b723d40a37af02f303e01bddbbe412fdecad67b6514",
   "results/slic_r5_freeze/FREEZE_MANIFEST.json": "e2e815677a56d63624c755ab6dbfcf894f0e1c0328311011c10ca432fe897e62",
   "results/slic_r5_protocol/POPULATIONS.json": "1f053a67928f18d74d56165e7ecf890b45a9f8bc767924a4103d1578b3250582",
   "results/slic_r5_protocol/PREREGISTRATION.json": "86e7bb870ea1fe8744fd25dcc0de467aaf80f700cdacb80b1c631d08ceffef00",
@@ -126,7 +126,7 @@ Generated: 2026-11-25 · machine-readable manifest: `results/slic_r5_b2_authoriz
  "implementation_authorized": false,
  "inference_semantics_change_authorized": false,
  "label_access_authorized": false,
- "live_authorization_record_sha256": "ee4eec2379482ba74ab369d819fd96f4e624b250e5510a5dd8c4f7216d4e2ee5",
+ "live_authorization_record_sha256": "e64e7216681c96722415300c536e01d3e28fdbc23da2ddb3e90d7a45f964692f",
  "mandatory_exclusions": [
   "no production mutation",
   "no answer-label access",
