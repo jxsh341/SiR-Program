@@ -10,11 +10,11 @@
    "path": "results/slic_r5_stage_a/EXPERIMENTAL_CONSTRUCTION.json",
    "sha256": "a4345f2fd9ebab00afd917a84f516ef09e81bb5f33fe08a20c884b95d7f060cb"
   },
-  "freeze": "stage_a_freeze_4",
+  "freeze": "stage_a_freeze_7",
   "freeze_manifest": {
    "artefacts_as_recorded_are_intact": true,
    "artefacts_moved_on_since": [],
-   "freeze": "stage_a_freeze_4",
+   "freeze": "stage_a_freeze_7",
    "manifest_path": "results/slic_r5_stage_a_freeze/FREEZE_MANIFEST.json",
    "manifest_sha256": "3269678f67958f667247f38363b1f0110b4749cbc33617c97e2d0ceda64475f2",
    "missing": [],
@@ -69,11 +69,11 @@
    "path": "prototypes/reasoning/slic_r5_executor.py",
    "sha256": "20551c459644067df2190111379bbbae363b94a6a88be19108c98c7f97ec4c51"
   },
-  "freeze": "b1_freeze_4",
+  "freeze": "b1_freeze_7",
   "freeze_manifest": {
    "artefacts_as_recorded_are_intact": true,
    "artefacts_moved_on_since": [],
-   "freeze": "b1_freeze_4",
+   "freeze": "b1_freeze_7",
    "manifest_path": "results/slic_r5_stage_b1_freeze/FREEZE_MANIFEST.json",
    "manifest_sha256": "c9a45481feefdc42306cc3360fda6d13c043773eab4b8d0e0489f3be2ede5d5a",
    "missing": [],
@@ -88,11 +88,11 @@
    "path": "prototypes/reasoning/slic_r5_analyser.py",
    "sha256": "439b5bb9b8565fb9f5b5d24e82b04d2de497e576c2d6135bdc943c247287e876"
   },
-  "freeze": "b1_freeze_4",
+  "freeze": "b1_freeze_7",
   "freeze_manifest": {
    "artefacts_as_recorded_are_intact": true,
    "artefacts_moved_on_since": [],
-   "freeze": "b1_freeze_4",
+   "freeze": "b1_freeze_7",
    "manifest_path": "results/slic_r5_stage_b1_freeze/FREEZE_MANIFEST.json",
    "manifest_sha256": "c9a45481feefdc42306cc3360fda6d13c043773eab4b8d0e0489f3be2ede5d5a",
    "missing": [],
@@ -123,7 +123,7 @@
    {
     "artefacts_as_recorded_are_intact": true,
     "artefacts_moved_on_since": [],
-    "freeze": "stage_a_freeze_4",
+    "freeze": "stage_a_freeze_7",
     "manifest_path": "results/slic_r5_stage_a_freeze/FREEZE_MANIFEST.json",
     "manifest_sha256": "3269678f67958f667247f38363b1f0110b4749cbc33617c97e2d0ceda64475f2",
     "missing": [],
@@ -145,7 +145,7 @@
    {
     "artefacts_as_recorded_are_intact": true,
     "artefacts_moved_on_since": [],
-    "freeze": "b1_freeze_4",
+    "freeze": "b1_freeze_7",
     "manifest_path": "results/slic_r5_stage_b1_freeze/FREEZE_MANIFEST.json",
     "manifest_sha256": "c9a45481feefdc42306cc3360fda6d13c043773eab4b8d0e0489f3be2ede5d5a",
     "missing": [],
@@ -433,7 +433,7 @@
  "status": "EXECUTION UNAUTHORIZED - this manifest is a request for a fresh owner grant; it grants nothing and executes nothing",
  "superseded_freezes": {
   "all_retained": true,
-  "count": 15,
+  "count": 13,
   "entries": [
    {
     "artefacts_as_recorded_are_intact": true,
@@ -521,19 +521,6 @@
     ],
     "freeze": "stage_a_freeze_6",
     "manifest_path": "results/slic_r5_stage_a_freeze_sixth_issue/FREEZE_MANIFEST.json",
-    "manifest_sha256": "979387bd073b25a572d0235fd677dc1618dba1cf3adbd0ba6ab0a3dc398e2dd6",
-    "missing": [],
-    "n_artefacts": 14,
-    "n_artefacts_moved_on_since": 1,
-    "unexplained_drift_or_missing": []
-   },
-   {
-    "artefacts_as_recorded_are_intact": true,
-    "artefacts_moved_on_since": [
-     "scripts/slic_r5_stage_a_freeze_check.py"
-    ],
-    "freeze": "stage_a_freeze_7",
-    "manifest_path": "results/slic_r5_stage_a_freeze_seventh_issue/FREEZE_MANIFEST.json",
     "manifest_sha256": "979387bd073b25a572d0235fd677dc1618dba1cf3adbd0ba6ab0a3dc398e2dd6",
     "missing": [],
     "n_artefacts": 14,
@@ -668,25 +655,11 @@
     "n_artefacts": 19,
     "n_artefacts_moved_on_since": 2,
     "unexplained_drift_or_missing": []
-   },
-   {
-    "artefacts_as_recorded_are_intact": true,
-    "artefacts_moved_on_since": [
-     "authorization/slic_r5_stage_b1_implementation_2026-11-25.json",
-     "results/slic_r5_stage_b1/validation_run/execution_log.json"
-    ],
-    "freeze": "b1_freeze_7",
-    "manifest_path": "results/slic_r5_stage_b1_freeze_seventh_issue/FREEZE_MANIFEST.json",
-    "manifest_sha256": "167816af3a6ef3199d96afee33f681a274c2d15045a6759b6b3298064eade24f",
-    "missing": [],
-    "n_artefacts": 19,
-    "n_artefacts_moved_on_since": 2,
-    "unexplained_drift_or_missing": []
    }
   ],
   "every_moved_on_artefact_is_accounted_for_by_a_current_freeze": true,
   "freezes_with_unexplained_drift_or_missing": [],
   "missing": [],
-  "total_artefacts_moved_on_since": 68
+  "total_artefacts_moved_on_since": 65
  }
 }

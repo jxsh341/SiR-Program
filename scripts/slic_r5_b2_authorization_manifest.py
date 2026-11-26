@@ -251,8 +251,8 @@ def main() -> int:
             "artefact": instrument["corrected_stage_a_construction_module"],
             "construction_data": data["corrected_stage_a_construction"],
             "ground_truth_verification": data["corrected_ground_truth_verification"],
-            "freeze": "stage_a_freeze_4",
-            "freeze_manifest": next(entry for entry in current if entry["freeze"] == "stage_a_freeze_4"),
+            "freeze": "stage_a_freeze_7",
+            "freeze_manifest": next(entry for entry in current if entry["freeze"] == "stage_a_freeze_7"),
         },
         "2_h2_revision_1_protocol": {
             "protocol_module": instrument["corrected_protocol_module_h2_revision_1"],
@@ -266,13 +266,13 @@ def main() -> int:
         },
         "3_corrected_b1_executor": {
             "artefact": instrument["corrected_b1_executor"],
-            "freeze": "b1_freeze_4",
-            "freeze_manifest": next(entry for entry in current if entry["freeze"] == "b1_freeze_4"),
+            "freeze": "b1_freeze_7",
+            "freeze_manifest": next(entry for entry in current if entry["freeze"] == "b1_freeze_7"),
         },
         "4_corrected_analyser": {
             "artefact": instrument["corrected_b1_analyser"],
-            "freeze": "b1_freeze_4",
-            "freeze_manifest": next(entry for entry in current if entry["freeze"] == "b1_freeze_4"),
+            "freeze": "b1_freeze_7",
+            "freeze_manifest": next(entry for entry in current if entry["freeze"] == "b1_freeze_7"),
         },
         "5_b2_execution_instrument_and_analysis_bindings": {
             "instrument": instrument,

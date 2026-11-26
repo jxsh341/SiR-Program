@@ -195,7 +195,6 @@ NO EXECUTION AUTHORITY EXISTS. The executor refuses the experimental population 
 | stage_a_freeze_4 | `results/slic_r5_stage_a_freeze_fourth_issue/FREEZE_MANIFEST.json` | `b85b0352cf8a313ab5053259cbea8616dc9211e86a5bd01ae305b51e64cfff76` | 14 | 1 | 0 |
 | stage_a_freeze_5 | `results/slic_r5_stage_a_freeze_fifth_issue/FREEZE_MANIFEST.json` | `8146443dfce61712abf039f666d34babbf790546f92b00fba8e6e63ffe74d4f4` | 14 | 1 | 0 |
 | stage_a_freeze_6 | `results/slic_r5_stage_a_freeze_sixth_issue/FREEZE_MANIFEST.json` | `979387bd073b25a572d0235fd677dc1618dba1cf3adbd0ba6ab0a3dc398e2dd6` | 14 | 1 | 0 |
-| stage_a_freeze_7 | `results/slic_r5_stage_a_freeze_seventh_issue/FREEZE_MANIFEST.json` | `979387bd073b25a572d0235fd677dc1618dba1cf3adbd0ba6ab0a3dc398e2dd6` | 14 | 1 | 0 |
 | proposal_protocol_freeze_1 | `results/slic_r5_freeze_first_issue/FREEZE_MANIFEST.json` | `ce0e5748b40eb619060b2c8e26293017cbbefde1293595777220a5d7c7d626a6` | 8 | 5 | 0 |
 | b1_freeze_1 | `results/slic_r5_stage_b1_freeze_first_issue/FREEZE_MANIFEST.json` | `8f05ef2fc848c1e47224fdd7c4ee7999eaab3b26d6f2c5f06718a5c22d0f72ef` | 19 | 15 | 0 |
 | b1_freeze_2 | `results/slic_r5_stage_b1_freeze_second_issue/FREEZE_MANIFEST.json` | `f8b389379b8ef4283f34aed07455ee57f72963045c7a668ea9cd009cad3eaf64` | 19 | 10 | 0 |
@@ -203,4 +202,3 @@ NO EXECUTION AUTHORITY EXISTS. The executor refuses the experimental population 
 | b1_freeze_4 | `results/slic_r5_stage_b1_freeze_fourth_issue/FREEZE_MANIFEST.json` | `e2e8c4cc23d452549363868fb119ee3849e5582dc47ed84ae9f6459812d4f2f6` | 19 | 2 | 0 |
 | b1_freeze_5 | `results/slic_r5_stage_b1_freeze_fifth_issue/FREEZE_MANIFEST.json` | `7bcf7fe05e492939b198326d17bf13e6eb09609fbf7544d3f921ae17665fab49` | 19 | 2 | 0 |
 | b1_freeze_6 | `results/slic_r5_stage_b1_freeze_sixth_issue/FREEZE_MANIFEST.json` | `167816af3a6ef3199d96afee33f681a274c2d15045a6759b6b3298064eade24f` | 19 | 2 | 0 |
-| b1_freeze_7 | `results/slic_r5_stage_b1_freeze_seventh_issue/FREEZE_MANIFEST.json` | `167816af3a6ef3199d96afee33f681a274c2d15045a6759b6b3298064eade24f` | 19 | 2 | 0 |
