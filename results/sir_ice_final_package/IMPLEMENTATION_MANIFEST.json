@@ -49,10 +49,10 @@
    "sha256": "f9c659ae11f1455e5c172c8c88c0206d7b7a977e507a0bf5936d2e2f2320e96a"
   },
   {
-   "bytes": 7740,
+   "bytes": 8847,
    "exists": true,
    "path": "prototypes/verify_sir_ice.py",
-   "sha256": "b926081bb2f83d06974b6c803b883a7dd35099d421ecde1cc11cb306c30ffaa8"
+   "sha256": "1993a136c87c0e924bfdd5a0f4bbe55723a4ee330a0030b55d6d28f91ce59f80"
   },
   {
    "bytes": 15071,
@@ -79,16 +79,16 @@
    "sha256": "46b22775194793d5dfc7eee9ca812de47c0a1ea58716d3d795fa6d15aad6c69d"
   },
   {
-   "bytes": 9490,
+   "bytes": 10391,
    "exists": true,
    "path": "scripts/sir_ice_implementation_freeze_check.py",
-   "sha256": "1328d702d6498262d2be172975cb88c827b5cb421d86351617623a7a0836adc9"
+   "sha256": "82ea01fe27a8919327da51e72560eedb0f954f01d98f9c120bd1f325de0450b8"
   },
   {
-   "bytes": 18028,
+   "bytes": 18088,
    "exists": true,
    "path": "scripts/sir_ice_readiness_review.py",
-   "sha256": "ef3ab11c51e0296931eafbd1fb03073c7ff94863bbd6a1139ff9e87d2a79a72e"
+   "sha256": "b4e57fade3bdeea15eba4159364b8078689387f94b2586c197ef2737dc82d585"
   },
   {
    "bytes": 11875,
