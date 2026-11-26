@@ -230,7 +230,13 @@ def check() -> int:
     proposal = subprocess.run([sys.executable, str(SIR / "scripts/slic_r5_freeze_check.py"), "--check"],
                               capture_output=True, text=True, cwd=SIR)
     if proposal.returncode != 0:
-        tolerated = ("prototypes/reasoning/slic_r5_admission.py",)
+        # every path below is an IMPLEMENTATION authorized by the owner (Stage A and Stage B1
+        # implementation grants). The proposal-stage assertion that no implementation exists
+        # was true at the proposal freeze and is superseded by those grants. ANY other failure
+        # - including a drift in the proposal package itself - still fails this check.
+        tolerated = ("prototypes/reasoning/slic_r5_admission.py",
+                     "prototypes/reasoning/slic_r5_executor.py",
+                     "prototypes/reasoning/slic_r5_analyser.py")
         lines = [line.strip() for line in proposal.stdout.splitlines() if line.strip().startswith("- ")]
         for line in lines:
             if not any(path in line for path in tolerated):

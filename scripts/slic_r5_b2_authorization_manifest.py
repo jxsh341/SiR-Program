@@ -33,10 +33,12 @@ SUPERSEDED_FREEZES = [
     ("stage_a_freeze_1", "results/slic_r5_stage_a_freeze_first_issue/FREEZE_MANIFEST.json"),
     ("stage_a_freeze_2", "results/slic_r5_stage_a_freeze_second_issue/FREEZE_MANIFEST.json"),
     ("stage_a_freeze_3", "results/slic_r5_stage_a_freeze_third_issue/FREEZE_MANIFEST.json"),
+    ("stage_a_freeze_4", "results/slic_r5_stage_a_freeze_fourth_issue/FREEZE_MANIFEST.json"),
     ("proposal_protocol_freeze_1", "results/slic_r5_freeze_first_issue/FREEZE_MANIFEST.json"),
     ("b1_freeze_1", "results/slic_r5_stage_b1_freeze_first_issue/FREEZE_MANIFEST.json"),
     ("b1_freeze_2", "results/slic_r5_stage_b1_freeze_second_issue/FREEZE_MANIFEST.json"),
     ("b1_freeze_3", "results/slic_r5_stage_b1_freeze_third_issue/FREEZE_MANIFEST.json"),
+    ("b1_freeze_4", "results/slic_r5_stage_b1_freeze_fourth_issue/FREEZE_MANIFEST.json"),
 ]
 CURRENT_IMPLEMENTATION_FREEZES = [
     ("stage_a_freeze_4", "results/slic_r5_stage_a_freeze/FREEZE_MANIFEST.json"),
@@ -360,7 +362,7 @@ def main() -> int:
     print(f"  status: {manifest['status']}")
     print(f"  all execution flags false: {manifest['all_execution_flags_are_false']}")
     print(f"  superseded freezes retained: {manifest['superseded_freezes']['all_retained']} "
-          f"({manifest['superseded_freezes']['count']}/7), every moved-on artefact accounted for by "
+          f"({manifest['superseded_freezes']['count']}), every moved-on artefact accounted for by "
           f"a current freeze: "
           f"{manifest['superseded_freezes']['every_moved_on_artefact_is_accounted_for_by_a_current_freeze']}")
     print(f"  instrument artefacts changed since the first execution: "
@@ -434,7 +436,7 @@ def write_markdown(manifest: Dict[str, Any]) -> None:
         before = entry["original_executed_sha256"] or "—"
         lines.append(f"| `{entry['path']}` | `{before}` | `{entry['corrected_live_sha256']}` | "
                      f"{'**yes**' if entry['changed'] else 'no'} |")
-    lines += ["", "## The seven superseded freezes", "",
+    lines += ["", "## The superseded freezes", "",
               "| freeze | manifest | SHA-256 | artefacts | moved on since | unexplained drift |",
               "|---|---|---|---|---|---|"]
     for entry in manifest["superseded_freezes"]["entries"]:
