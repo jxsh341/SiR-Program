@@ -1,0 +1,189 @@
+{
+ "approved_at": null,
+ "approved_by": null,
+ "authorisation_flags": {
+  "als_modification_authorized": false,
+  "calibration_probe_authorized": false,
+  "evaluation_answer_key_access_authorized": false,
+  "execution_authorized": false,
+  "experiment_execution_authorized": false,
+  "experimental_execution_authorized": false,
+  "frozen_slic_change_authorized": false,
+  "icarus_modification_authorized": false,
+  "implementation_authorized": false,
+  "inference_semantics_change_authorized": false,
+  "learning_run_authorized": false,
+  "preregistered_endpoint_change_authorized": false,
+  "production_change_authorized": false,
+  "rescoring_authorized": false,
+  "successor_experiment_authorized": false,
+  "task_outcome_label_use_authorized": false,
+  "training_authorized": false
+ },
+ "binding_completeness": {
+  "n_external": 7,
+  "n_resolved": 9,
+  "n_unresolved": 6,
+  "statement": "the execution grant may only be issued when every binding above is RESOLVED and its digest is verified against the live files immediately before execution; an unresolved binding is a STOP, never a rebind, a substitute or a semantic-equivalence argument"
+ },
+ "bindings_external_repositories": {
+  "ALS/configs/base.yaml": "b50bb4a144df3478714aea00c8c0e8ca585375f47b10ebfb903dbdc7c55f057c",
+  "ALS/src/artificial_system/evaluation/reversal.py": "f359b68717cba70259dfcf3498c1a71ef7c156a69a1050990a3989feb8a1d7ce",
+  "ALS/src/artificial_system/evaluation/state_content.py": "ea390989be7013792bd5dce03d16e8737db33a6b316556adc8d9b50d5ed543ab",
+  "ALS/src/artificial_system/utils/checkpoints.py": "60619a9893dd4569ecf6bc0e2a2211c55e04c512a954f0bc0e2d25f97569e039",
+  "ICARUS/data/checksums/run-007_raw_sha256.json": "575d299aba5793edf379d2667f707d74d00e95a8e3547979a6a9f92831f38a9f",
+  "ICARUS/fly/api.py": "41d5154a03daa3fa026467af059699fc83df28fbce05714bbac6a7d1cba0281f",
+  "ICARUS/fly/plasticity.py": "191e7c10bfb250b9b3aafb3760f4a4c361c71e34ad2cb6320167747ab6662098"
+ },
+ "bindings_external_repositories_note": "paths are relative to the repository root recorded in repository_state_at_preparation; neither external repository is modified by this package",
+ "bindings_resolved": {
+  "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION.md": "52641871b2a551b64fb72706a5c35cb181e75edcfc99c371532084346a948b48",
+  "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PROPOSAL.md": "11da14222af26cbc42827a450bb42a6983ef1e4571b604b1ca63112ab2aacd19",
+  "docs/SLIC_R5_STAGE_B2_CORRECTED_EXECUTION_REPORT.md": "e54833bfe880a1933f51a0ea4d8bb5bafa71f245ede287c872604a01881813ad",
+  "prototypes/verify_e0.py": "aecea38f334cee40368e9adf73e2c8e12aa0939c4ae2042cbb028d6ce043da80",
+  "src/integration/als_icarus_adapter.py": "7d1a404a8b8c021b6ce1489e1d47550f7be306875c070010189af8716f466d7f",
+  "src/integration/als_real.py": "04d800cd4ff126516dd97ee06d1abf24fd44758b6aa6ca543c2bcd5c301c07fd",
+  "src/integration/icarus_real.py": "d562e17c7c7f87bfacfec9f5b61e18b03d1b64d30802db8f785196987a50df7d",
+  "src/integration/protocols.py": "46b22775194793d5dfc7eee9ca812de47c0a1ea58716d3d795fa6d15aad6c69d",
+  "src/integration/state.py": "eb4eaf138964edc02bc36539bac6aa46044cf42a13cb24f98867341fcef7201e"
+ },
+ "bindings_unresolved": {
+  "ALS per-seed starting checkpoints (12 seeds)": {
+   "reason": "the ALS's per-seed base checkpoint or the base-curriculum run that produces it is resolved under the execution grant and bound by digest; the pre-trained reversed checkpoint must never be used",
+   "sha256": null,
+   "status": "UNRESOLVED_PENDING_EXECUTION_PACKAGE"
+  },
+  "ICARUS run-007 snapshot payload (files enumerated by the bound checksum manifest)": {
+   "reason": "the snapshot's per-file digests are enumerated in the bound run-007 checksum manifest; the manifest's own digest is bound above",
+   "sha256": null,
+   "status": "RESOLVED_BY_MANIFEST"
+  },
+  "environment (python, numpy/scipy/torch versions, host)": {
+   "reason": "the execution environment is recorded by the harness at run time and bound in the execution receipt",
+   "sha256": null,
+   "status": "UNRESOLVED_PENDING_EXECUTION_PACKAGE"
+  },
+  "harness/sir_icarus_integrated_cognitive_experiment.py": {
+   "expected_path": "<resolved by the implementation freeze>",
+   "reason": "the experiment harness does not exist; change 1 of the preregistration must be implemented under a separate implementation grant, frozen and reviewed before any execution grant",
+   "sha256": null,
+   "status": "UNRESOLVED_PENDING_IMPLEMENTATION"
+  },
+  "src/integration/als_real.py (post-change-3)": {
+   "pre_change_baseline_sha256": "04d800cd4ff126516dd97ee06d1abf24fd44758b6aa6ca543c2bcd5c301c07fd",
+   "reason": "change 3 (ALS checkpoint/restore pass-through) alters this file; its post-change digest is unknown until implemented",
+   "sha256": null,
+   "status": "UNRESOLVED_PENDING_IMPLEMENTATION"
+  },
+  "src/integration/icarus_real.py (post-change-2)": {
+   "pre_change_baseline_sha256": "d562e17c7c7f87bfacfec9f5b61e18b03d1b64d30802db8f785196987a50df7d",
+   "reason": "change 2 (Icarus learning-control pass-through) alters this file; its post-change digest is unknown until implemented",
+   "sha256": null,
+   "status": "UNRESOLVED_PENDING_IMPLEMENTATION"
+  }
+ },
+ "created": "2026-11-26",
+ "design_authority": {
+  "commit": "705cc5e",
+  "file": "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PROPOSAL.md",
+  "sha256": "11da14222af26cbc42827a450bb42a6983ef1e4571b604b1ca63112ab2aacd19"
+ },
+ "execution_scope_if_granted": {
+  "cells": [
+   "C0",
+   "C1",
+   "C2",
+   "C3"
+  ],
+  "control_arms": [
+   "shuffled_response",
+   "random_channel",
+   "stateless_substrate",
+   "pristine_restore",
+   "ideal_drive_bound",
+   "misaligned_drive_probe"
+  ],
+  "interruption_boundary": "episode",
+  "prohibited": [
+   "production mutation",
+   "answer-key access",
+   "changes to inference semantics",
+   "modifications to ALS or Icarus",
+   "changes to frozen SLIC evidence",
+   "a successor experiment",
+   "changes to the preregistered thresholds, arms, endpoints or seed counts after the first cell executes",
+   "implementation of SC-1 or SC-2",
+   "any execution before this record carries an explicit owner grant"
+  ],
+  "restarts": 2,
+  "seeds": 12,
+  "sequences_per_seed": 60
+ },
+ "grant_fields_an_owner_grant_must_set": [
+  "approved_by",
+  "approved_at",
+  "owner_grant_verbatim",
+  "execution_authorized",
+  "experiment_execution_authorized",
+  "experimental_execution_authorized",
+  "task_outcome_label_use_authorized",
+  "bindings_verified_at_grant"
+ ],
+ "grant_preconditions": [
+  "an implementation grant authorises the three specified Hybrid changes; they are implemented, frozen and reviewed",
+  "every binding in this record is resolved and its digest verified against the live files",
+  "the preregistration's digest is unchanged",
+  "the ALS and Icarus repositories are clean at the commits recorded above",
+  "the owner records an explicit grant bound to those exact digests"
+ ],
+ "never_true_flags_note": "every flag above is false in this record; the implementation, calibration, training and execution permissions are separate and are not granted by an execution grant",
+ "note": "the task's own outcome labels are the ALS's demonstrated training signal and are used identically in every cell; they are distinct from an evaluation answer key, which this experiment does not read",
+ "owner_grant_verbatim": null,
+ "preregistration": {
+  "file": "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION.md",
+  "frozen_design_summary": {
+   "alpha": 0.05,
+   "cells": [
+    "C0",
+    "C1",
+    "C2",
+    "C3"
+   ],
+   "family_size": 5,
+   "interaction_definition": "I = C3 - C1 - C2 + C0",
+   "minimum_effect_absolute": 0.1,
+   "phases": [
+    "P1_acquisition",
+    "P2_cue_only_probe",
+    "P3_episode_boundary_interruption",
+    "P4_changed_contingency"
+   ],
+   "primary_endpoint": "probe_accuracy",
+   "restarts": 2,
+   "seeds": 12,
+   "sequences_per_seed": 60
+  },
+  "sha256": "52641871b2a551b64fb72706a5c35cb181e75edcfc99c371532084346a948b48"
+ },
+ "repository_state_at_preparation": {
+  "als": {
+   "clean": true,
+   "head": "b9c6d3ddab88982078d6e48bee589cb9a0704477",
+   "path": "C:\\Users\\user\\Artificial Learning System\\artificial_cns"
+  },
+  "hybrid": {
+   "clean": false,
+   "head": "705cc5ed7300c07a37247ce1dff101f7990912df",
+   "path": "C:\\Users\\user\\SIR program"
+  },
+  "icarus": {
+   "clean": true,
+   "head": "5a82c8f37f4119c20365cad58fe0b1e37e805479",
+   "path": "C:\\Users\\user\\fly-cognition"
+  },
+  "note": "the ALS and Icarus repositories are recorded read-only; neither is modified by this package"
+ },
+ "schema": "sir-icarus-integrated-cognitive-experiment-execution-authorization-v1",
+ "stage": "INTEGRATED_COGNITIVE_EXPERIMENT_EXECUTION",
+ "status": "UNGRANTED - NO EXECUTION AUTHORITY EXISTS"
+}
