@@ -93,5 +93,11 @@
   "the_consequence_for_TPMN2": "TPMN2 is NOT adopted, and the reason is recorded: it retrieves for no cue in isolation, it is a sugar-gated population (ten frozen pilot seeds: cue_cosugar 85-92 Hz, cue_alone ~2.5 Hz), and making the CONTROL cue retrieve would remove the presence/absence discrimination the design measures.",
   "the_remaining_items": "one specification gap - the retrieval criterion's semantics must be the multi-trial mean over the run's existing 48 probe rows per cue, which needs no new calibration - and one design risk - 514197's 35.6 Hz baseline is 86% of the threshold, so L_B (baseline 0.0 Hz) is the cleaner control cue.",
   "the_authoritative_decision_document": "docs/SIR_ICE_SUCCESSOR_DESIGN_DECISION.md"
+ },
+ "the_successor_control_cue": {
+  "decision": "L_B (GNG491) - the M1 location mapping's OWN second cue - is the successor's control cue",
+  "measured": "baseline 0.0 +/- 0.0 Hz, post-acquisition with bitter 0.0 +/- 0.0 Hz, 0/10 probes above 41.5 Hz - a perfect control",
+  "why": "it is the substrate's own location cue from the mapping the preregistration names; it is the population the harness's FIRST implementation used, changed to the synthetic body 514197 on a 180 ms-only sweep (the same single-duration error that produced the withdrawn blocker); and it carries no inherited measurement - it is on the frozen G2/G3 E4 'never previously acquired' list, NOT on the E3 'previously measured' list",
+  "the_replaced_control_cue": "514197 (DNge032), baseline 35.6 +/- 2.5 Hz - 86% of the 41.5 Hz threshold, so its channel is not empty"
  }
 }

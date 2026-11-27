@@ -27,9 +27,10 @@ the substrate's readout is a **one-trial** spike count — see §1.2).
 | cue | outcome | baseline (mean ± sd) | after acquisition (mean ± sd) | trials ≥ 41.5 Hz | retrieves |
 |---|---|---|---|---|---|
 | **L_A** (GNG521) | **sugar** | 0.0 ± 0.0 Hz | **91.3 ± 1.1 Hz** | **10/10** | **YES** |
-| L_A | bitter | 0.0 ± 0.0 Hz | 39.2 ± 19.0 Hz | 5/10 | no |
-| L_B (GNG491) | sugar | 0.0 ± 0.0 Hz | 10.5 ± 19.1 Hz | 1/10 | no |
+| **L_B** (GNG491) | **bitter** | **0.0 ± 0.0 Hz** | **0.0 ± 0.0 Hz** | **0/10** | **no** |
 | **514197** (DNge032) | **bitter** | 35.6 ± 2.5 Hz | **35.1 ± 3.5 Hz** | **0/10** | **no** |
+| L_A | bitter | 0.0 ± 0.0 Hz | 39.2 ± 19.0 Hz | 5/10 | no |
+| L_B | sugar | 0.0 ± 0.0 Hz | 10.5 ± 19.1 Hz | 1/10 | no |
 | L_A | TPMN2 | — | 0.0 Hz | 0/10 | no |
 | L_B | TPMN2 | — | 0.0 Hz | 0/10 | no |
 | 514197 | TPMN2 | — | 27.8–44.4 Hz (probe-seed dependent) | — | marginal |
@@ -39,7 +40,33 @@ The TPMN2 figures are from `results/sir_ice_tpmn2_decision.jsonl` (180 ms,
 frozen seeds, where TPMN2 read `cue_alone` 1–32 Hz (median ≈ 2.5) and
 `cue_cosugar` 85–92 Hz (median ≈ 89, 10/10 seeds).
 
-### 1.2 The measurement defect that invalidated the earlier readings
+### 1.2 The co-held contingency with the A5 erasure control
+
+The contingency is the preregistered pairing, both legs acquired **together**
+in one substrate, then the A5 erasure applied and both cues re-probed:
+
+| | before erasure | after erasure |
+|---|---|---|
+| **cue A (L_A) + sugar** | **91.9 ± 1.8 Hz, 10/10 above 41.5 Hz, RETRIEVES** | **0.0 ± 0.0 Hz** |
+| cue B (514197) + bitter | 37.1 ± 3.0 Hz, 1/10, does not retrieve | 36.4 ± 3.5 Hz (unchanged) |
+
+**Three things this establishes.**
+
+1. **Co-holding does not interfere with the rewarded leg.** The cue reads
+   91.9 ± 1.8 Hz with 10/10 probes above threshold while the control leg's
+   association is also held — a signal as strong as the isolated measurement.
+2. **The retrieval is caused by the LEARNED ASSOCIATION.** The A5 erasure
+   drops the rewarded cue from 91.9 Hz to **0.0 Hz**. The readout is not an
+   artefact of the cue's baseline or of anything but the acquired footprint.
+3. **The control cue behaves as a control.** It never crosses the threshold,
+   and the erasure leaves it unchanged, exactly as a control cue should.
+
+The swapped pairing, measured identically, is weaker and is rejected:
+L_A + bitter reads 54.0 ± 18.4 Hz with 8/10 (a signal four times noisier than
+the preregistered pairing's 1.8 Hz sd) and L_B + sugar reads 2.0 ± 3.7 Hz
+with 0/10.
+
+### 1.3 The measurement defect that invalidated the earlier readings
 
 `fly/api.py:483` — the substrate's own retrieval contract:
 
@@ -62,7 +89,7 @@ from a distribution with **mean 39.2 ± 19.0 Hz**, and the "65.0 Hz for
 L_B + sugar" is a draw from **10.5 ± 19.1 Hz**. Both earlier readings were
 noise.
 
-### 1.3 Evidence
+### 1.4 Evidence
 
 | artefact | what it holds |
 |---|---|
@@ -125,18 +152,47 @@ and `cue_alone` ≈ 2.5 Hz across ten frozen seeds), and in isolation it
 retrieves for no cue at all: 0.0 Hz for L_A, 0.0 Hz for L_B, 27.8–44.4 Hz for
 514197.
 
-### 2.3 One real design risk remains: the control cue's baseline
+### 2.3 The control cue's baseline, and the measurement that settles it
 
 The preregistration's cue criterion is that a cue be **silent at baseline** —
 the cue screen's own rule, and the reason 514197 was selected over fifteen
 innate-active candidates. **514197's baseline is 35.6 ± 2.5 Hz — 86% of the
 41.5 Hz threshold.** It is not silent. Its post-acquisition readout is
-unchanged, so it is a valid control *in the presence/absence sense*, but the
+unchanged, so it is a valid control in the presence/absence sense, but the
 cue-B channel is not empty and the ALS's discrimination could in principle
-lean on the cue's baseline rather than on the learned state. **L_B — the M1
-mapping's own audited second cue — has a 0.0 Hz baseline**, and it is the
-cleaner control. Its post-acquisition readout under the bitter drive is
-being measured now (§4, item 3).
+lean on the cue's baseline rather than on the learned state.
+
+**L_B — the M1 location mapping's OWN second cue (GNG491) — is the clean
+control, and it is now measured:**
+
+| cue | baseline | after acquisition with bitter | trials ≥ 41.5 Hz |
+|---|---|---|---|
+| L_B (GNG491) | **0.0 ± 0.0 Hz** | **0.0 ± 0.0 Hz** | **0/10** |
+
+Silent at baseline, silent after acquisition, and the readout's spread is
+exactly zero. **L_B as the control cue is the successor's better choice**, and
+it is a move *towards* the preregistration's own intent rather than away from
+it:
+
+- L_B is the substrate's own second **location cue**, from the M1 location
+  mapping — the same mapping the preregistration names in its "anatomical
+  correspondence (cue / sugar / bitter / MN9_L)". The harness's own docstring
+  records that the substrate has **four** distinct gate-passing location cue
+  populations (GNG521 / GNG491 / GNG557 / GNG610) and that its FIRST
+  implementation used L_B; it was changed to the synthetic body 514197 on the
+  strength of a **180 ms-only** sweep — the same single-duration error that
+  produced the withdrawn blocker. **Reverting to L_B corrects that error; it
+  does not introduce an invention.**
+- **L_B carries no inherited measurement.** It is **not** on the frozen G2/G3
+  **E3** list of thirteen types excluded for having been previously measured
+  (`ANXXX255, ANXXX462a, BM_Taste, GNG029, GNG108, GNG197, GNG224, GNG318,
+  GNG380, GNG518, GNG521, GNG557, TPMN2`). It appears instead in **E4**,
+  "never previously acquired" (`GNG521, GNG557, GNG611, GNG622, PRW043,
+  GNG491, GNG610`) — i.e. the frozen split records L_B as a type that had
+  **not** been acquired. It therefore carries no inherited measurement, and
+  the E3 rationale ("a reader cannot tell a fresh result from a remembered
+  one") does not attach to it. **514197, by contrast, was introduced by this
+  programme's own cue screen and has no such standing.**
 
 ### 2.4 What the controls are for
 
@@ -192,12 +248,15 @@ any earlier draft of itself.
    stays the control cue's outcome, because the control cue's leg is *not*
    supposed to retrieve. TPMN2 is **not** adopted, and the reason is
    recorded (§2.2) rather than left implicit.
-3. **The control cue's population.** L_B if its post-acquisition readout under
-   the bitter drive is confirmed clean (0.0 Hz, 0/10 above threshold);
-   otherwise 514197 with its 35.6 Hz baseline recorded as a stated risk and
-   the C1 control's sensitivity to it named as the thing that would detect it.
-   *The measurement is running; §5's decision does not depend on it, because
-   both choices are admissible and only one is cleaner.*
+3. **The control cue's population: L_B (GNG491), the M1 location mapping's own
+   second cue.** Measured: baseline **0.0 ± 0.0 Hz**, post-acquisition
+   **0.0 ± 0.0 Hz**, **0/10** probes above threshold — a perfect control. It
+   is the substrate's own location cue, it is the population the harness's
+   first implementation used, and it carries no inherited measurement (it is
+   on the frozen G2/G3 **E4** "never previously acquired" list, not on the
+   **E3** "previously measured" list). The current harness's synthetic body
+   514197 is **replaced** on this ground, and the replacement is recorded
+   with the reason (§2.3).
 4. **A failure condition, not new work.** The amendment may ADD a stopping
    condition that can only stop a run — for example: *if the substrate's
    rewarded-cue leg fails the multi-trial criterion in the preregistration's
@@ -268,6 +327,7 @@ it is the correction that makes any successor's evidence interpretable.
 - **No authorization.** No cell-run is authorized by this document, and none
   may occur before the owner's step-6 fresh grant against the exact frozen
   package (`docs/SIR_DECISIONS_REGISTER.md` D55, steps 1–6).
-- **The L_B control-cue measurement is still running.** Its result refines
-  §4 item 3; it does not change §5's decision, because both control-cue
-  choices are admissible and only one is cleaner.
+- **The L_B control-cue measurement's co-held confirmation is still running.**
+  Its isolated legs are measured and decisive (§2.3); the co-held run
+  confirms that the discrimination holds when both legs are held together,
+  and it does not change §5's decision.
