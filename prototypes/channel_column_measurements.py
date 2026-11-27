@@ -52,6 +52,7 @@ one is recorded as a result rather than killing the set.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import pathlib
 import statistics
@@ -69,8 +70,27 @@ from src.m1.real_icarus import characterized_drive_bodies  # noqa: E402
 
 RETRIEVAL_THRESHOLD_HZ = 41.5
 
+_SCRIPT_SHA256 = hashlib.sha256(
+    pathlib.Path(__file__).read_bytes()).hexdigest()
+
 
 def _emit(out: pathlib.Path, record: Dict[str, Any]) -> None:
+    """Append one record, refusing to mix script versions in one file.
+
+    A measurement file is EVIDENCE. Two defects can silently corrupt one:
+
+      1. An earlier run of a DIFFERENT version of this script appending to the
+         same path (the file is reopened per record, so a surviving process
+         re-creates it after a rename). A record from a pre-fix script can
+         then sit in the middle of a post-fix file.
+      2. A re-run appending to the same file, so the file holds two runs that
+         a reader cannot tell apart.
+
+    So: the file must NOT exist, and every record carries the hash of the
+    script that produced it.
+    """
+    record = dict(record)
+    record["the_script_sha256"] = _SCRIPT_SHA256
     with out.open("a", encoding="utf-8") as fh:
         fh.write(json.dumps(record, sort_keys=True, default=str) + "\n")
 
@@ -144,6 +164,11 @@ def main() -> int:
 
     out = pathlib.Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
+    if out.exists():
+        raise SystemExit(
+            f"REFUSING TO APPEND: {out} already exists. A measurement file is "
+            f"evidence and must hold exactly one run; write to a NEW path "
+            f"(or move the old one aside under an explicit name).")
     dur = float(args.duration)
     n_acq = int(args.trials)
     n_probe = int(args.probes)

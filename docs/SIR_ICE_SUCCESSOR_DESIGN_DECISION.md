@@ -254,7 +254,7 @@ cues and destroy the discrimination — not because "the control cue must not
 retrieve" is a rule, but because MN9_L is the only cue-specific channel
 signal at the probe and it would be ambiguous.
 
-Evidence: `results/sir_ice_drive_readout_mechanism.jsonl`,
+Evidence: `results/sir_ice_drive_readout_mechanism.jsonl` (the verified, independently reproduced run),
 `results/sir_ice_channel_control_L_B.jsonl`,
 `results/sir_ice_channel_control_514197.jsonl`,
 `prototypes/drive_readout_mechanism.py`,

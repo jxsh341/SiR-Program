@@ -309,7 +309,7 @@ measure this rather than assume it away. What the amendment must add is the
 **reporting rule**: a C3 probe accuracy is never, on its own, evidence of an
 integrated effect.
 
-Evidence: `results/sir_ice_drive_readout_mechanism.jsonl`,
+Evidence: `results/sir_ice_drive_readout_mechanism.jsonl` (the verified, independently reproduced run),
 `results/sir_ice_channel_frozen_180ms.jsonl`,
 `results/sir_ice_cue_identity_ambiguity.jsonl`, and the two
 `results/*_SUPERSEDED_no_op_erasure.jsonl` files.

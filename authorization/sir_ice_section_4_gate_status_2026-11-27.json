@@ -28,7 +28,7 @@
  "after_the_decision": "re-freeze the config digest, re-verify the complete authorization binding set, re-run the Section 4 gate, then execute",
  "never_true_flags_note": "no unified cognition, no general intelligence and no capability finding is claimed. The single positive result established is that the substrate's retrieval pathway is now correctly reachable from the harness (55.6-94.4 Hz, retrieved True for the cues it learned) - a fix, not a finding",
  "readiness_report": "docs/SIR_INTEGRATED_COGNITIVE_EXPERIMENT_READINESS_REPORT.md",
- "readiness_report_sha256": "b9167801a3739f59e90cb7e84df56209631a7d8815a685da913514c48db9d1b1",
+ "readiness_report_sha256": "c4c74f02a62462e5f9484a0214b4c6ad4535bc97970d140680c479c1fe12c4e6",
  "correction_2026_11_27": {
   "what_changed": "The first version of this record reported the blocker as an ANATOMICAL IMPOSSIBILITY: 'the bitter outcome cannot reach the MN9_L readout'. That claim was falsified by later measurement and is WITHDRAWN.",
   "the_falsifying_measurement": "cue L_A + the bitter_R population, on the real run-007 substrate: 180 ms at 15/40/100/300 trials -> 0.0 Hz; 500 ms at 60 trials -> 0.0 Hz; 500 ms at 100 trials -> 46.0 Hz retrieved True; 1000 ms at 40 trials -> 0.0 Hz; 1000 ms at 60 trials -> 59.0 Hz retrieved True; 80 -> 64.0 Hz; 100 -> 67.0 Hz; 150 -> 72.0 Hz. The readout SCALES with the acquisition length while the edge count stays at 13, i.e. the acquisition strengthens the existing footprint's weights. A dose-response relationship is what a weak-but-present pathway shows, and it is direct evidence against the withdrawn 'anatomical impossibility' claim.",
@@ -120,7 +120,8 @@
   "the_finding": "MN9_L is a SUGAR-SPECIFIC readout on this substrate: the bitter drive activates the bitter population and has no path to MN9_L",
   "at_the_cue_only_probe": "the outcome columns are STRUCTURALLY DEAD (the drive is absent), so the only cue-specific substrate signal at the probe is MN9_L's presence or absence. The channel is not broken; it is silent by construction",
   "the_consequence_for_TPMN2": "TPMN2's association DRIVES MN9_L (44.4 Hz on cue B, 55.6 Hz co-held), so adopting it would make the probe's cue-specific signal ambiguous between the two cues - the disqualification is mechanistic, not a rule",
-  "evidence": "results/sir_ice_drive_readout_mechanism.jsonl"
+  "evidence": "results/sir_ice_drive_readout_mechanism.jsonl",
+  "the_independent_verification": "the mechanism was re-measured by a fresh run of the guarded script and reproduced EXACTLY: at 500 ms the sugar drive reads sugar 198.1 Hz with MN9_L 80.8 Hz and the bitter drive reads bitter 214.8 Hz with MN9_L 0.0 Hz; at 1000 ms, sugar 198.3 Hz with MN9_L 82.1 Hz and bitter 216.4 Hz with MN9_L 0.0 Hz. The canonical evidence file is the verified run."
  },
  "the_erasure_control_was_a_no_op_in_three_files": {
   "the_defect": "acquire() reports its association id under 'id'; the measurement script read 'association_id', so the id list came back empty, the erasure loop did nothing, and the after_erasure rows were a second copy of the before_erasure rows",
@@ -136,5 +137,11 @@
   "why_it_is_not_fatal": "the preregistration's section 5.2 names this confound - 'coordinator producing the result independently -> the ALS-only cell C1' - and H1 is the INTERACTION I = C3 - C1 - C2 + C0, not raw probe accuracy. The design measures this rather than assuming it away",
   "the_requirement_it_adds": "the successor amendment must require that a C3 probe accuracy is never, on its own, reported as evidence of an integrated effect",
   "evidence": "results/sir_ice_cue_identity_ambiguity.jsonl"
+ },
+ "the_evidence_file_contamination_that_was_found_and_removed": {
+  "what_it_was": "a pre-fix run of drive_readout_mechanism.py survived a terminal timeout and, because the measurement file is reopened per record, re-created the output path after it had been renamed. Its 500 ms block - whose 'drive_alone_sugar' arm reported the BITTER population because a loop variable had leaked - ended up at index 0 of the canonical file, before that file's own SETUP",
+  "the_fix": "the contaminated record was dropped and retained under an explicit name (results/sir_ice_drive_readout_mechanism_CONTAMINATED_pre_fix.jsonl), and the canonical file was REPLACED by a fresh verified run rather than by hand-cleaning",
+  "the_guard_now": "the measurement scripts refuse to append to an existing file, and every record carries the hash of the script that produced it, so a file can never silently mix script versions or two runs",
+  "the_lesson": "a measurement file is evidence: it must hold exactly one run from exactly one version of the script that produced it"
  }
 }
