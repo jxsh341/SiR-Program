@@ -61,6 +61,18 @@ in one substrate, then the A5 erasure applied and both cues re-probed:
 3. **The control cue behaves as a control.** It never crosses the threshold,
    and the erasure leaves it unchanged, exactly as a control cue should.
 
+**With L_B as the control cue — the successor's recommended configuration —
+the separation is total:**
+
+| | before erasure | after erasure |
+|---|---|---|
+| **cue A (L_A) + sugar** | **91.9 ± 1.8 Hz, 10/10 above 41.5 Hz, RETRIEVES** | **0.0 ± 0.0 Hz** |
+| **cue B (L_B) + bitter** | **0.0 ± 0.0 Hz, 0/10 above 41.5 Hz** | **0.0 ± 0.0 Hz** |
+
+A 91.9 Hz signal with a standard deviation of 1.8 Hz against a control that is
+**exactly zero with exactly zero spread**, and the erasure removes the
+signal. At the substrate level the two cues are perfectly separable.
+
 The swapped pairing, measured identically, is weaker and is rejected:
 L_A + bitter reads 54.0 ± 18.4 Hz with 8/10 (a signal four times noisier than
 the preregistered pairing's 1.8 Hz sd) and L_B + sugar reads 2.0 ± 3.7 Hz
@@ -327,7 +339,7 @@ it is the correction that makes any successor's evidence interpretable.
 - **No authorization.** No cell-run is authorized by this document, and none
   may occur before the owner's step-6 fresh grant against the exact frozen
   package (`docs/SIR_DECISIONS_REGISTER.md` D55, steps 1–6).
-- **The L_B control-cue measurement's co-held confirmation is still running.**
-  Its isolated legs are measured and decisive (§2.3); the co-held run
-  confirms that the discrimination holds when both legs are held together,
-  and it does not change §5's decision.
+- **The L_B control-cue measurement is complete**, including its co-held
+  confirmation with the A5 erasure control (§1.2). What remains unmeasured is
+  everything the experiment exists to measure: the ALS's probe accuracy, the
+  four cells' contrast family, and the controls' behaviour.

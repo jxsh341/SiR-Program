@@ -301,10 +301,23 @@ innate-active candidates. **514197's baseline is 35.6 ± 2.5 Hz — 86% of the
 41.5 Hz threshold.** It is not silent. Its post-acquisition readout is
 unchanged, so it is a valid control in the presence/absence sense, but the
 cue-B channel is not empty and the ALS's discrimination could in principle
-lean on the cue's baseline rather than on the learned state. **L_B — the M1
-mapping's own audited second cue — has a 0.0 Hz baseline** and is the
-cleaner control; its post-acquisition readout under the bitter drive is being
-measured (`results/sir_ice_successor_controlLB.jsonl`).
+lean on the cue's baseline rather than on the learned state. **L_B — the M1 location mapping's OWN second cue (GNG491) — is the clean
+control, and it is now measured:** baseline **0.0 ± 0.0 Hz**, post-acquisition
+under the bitter drive **0.0 ± 0.0 Hz**, **0/10** probes above threshold — a
+perfect control with exactly zero spread. Co-held with the rewarded leg, the
+separation is total: **91.9 ± 1.8 Hz (10/10) for L_A + sugar against 0.0 ± 0.0
+Hz (0/10) for L_B + bitter**, with the erasure dropping the rewarded cue to
+0.0 Hz and leaving the control at 0.0 Hz
+(`results/sir_ice_successor_controlLB.jsonl`).
+
+L_B is also the substrate's own location cue from the mapping the
+preregistration names in its anatomical correspondence, and it is the
+population the harness's **first** implementation used — it was changed to the
+synthetic body 514197 on the strength of a **180 ms-only** sweep, the same
+single-duration error that produced the withdrawn blocker. It also carries no
+inherited measurement: it appears in the frozen G2/G3 **E4** "never previously
+acquired" list, not in the **E3** "previously measured" list of thirteen
+types (which includes TPMN2).
 
 ### 3.4 The cost envelope (unchanged, and still relevant)
 
