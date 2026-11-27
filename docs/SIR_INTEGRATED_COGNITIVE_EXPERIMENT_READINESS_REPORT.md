@@ -143,7 +143,8 @@ Measured on the real substrate, cue L_A + the `bitter_R` population:
 | 1000 ms | 100 | 13 | 67.0 Hz | yes |
 
 So the bitter leg is reachable, but only in a narrow corner: the frozen
-**1000 ms** characterised duration, with **≥60** acquisition trials. The
+**1000 ms** characterised duration, with **≥60** acquisition trials — **for
+the L_A cue** (§3.2 shows the other two cue pathways do not reach it). The
 connectome's own signed path-product sums to MN9_L explain the asymmetry
 without appealing to impossibility:
 
