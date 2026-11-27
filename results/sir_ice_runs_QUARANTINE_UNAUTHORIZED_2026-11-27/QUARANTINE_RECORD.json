@@ -1,0 +1,91 @@
+{
+ "incident": "UNAUTHORIZED EXECUTIONAL RUN",
+ "severity": "HIGH - the execution gate was not enforced in code",
+ "what_happened": "Six REAL cell-runs were executed on 2026-11-27 between 02:39 and 03:18 by prototypes/sir_ice_scheduler.py. The scheduler's grant gate checked only three things: that the authorization record file existed, that its experimental_execution_authorized flag was truthy, and that its config digest matched. It verified NOTHING about the owner's directive Section 4: the authorization-bound file digests were never checked against the live files, the working tree was never checked, and the Section 4 gate record was never consulted. The Section 4 gate status was not committed as a STOP until 09:16 the same day, nearly six hours AFTER the runs.",
+ "why_these_are_not_evidence": "The directive Section 4 requires ALL of: 'All authorization-bound digests verify' and 'No unresolved scientific or safety blocker remains'. Neither held. Four authorization-bound digests do not verify against the live files (prototypes/sir_ice_harness.py, prototypes/sir_ice_scheduler.py, prototypes/sir_ice_worker.py, src/integration/icarus_real.py), and the scientific blocker - the preregistered two-outcome contingency does not hold - was established by measurement. The directive Section 6: 'If ANY execution-gate requirement fails: DO NOT EXECUTE THE EXPERIMENT.' The directive's FINAL DIRECTIVE also names the acceptable alternative as 'a completed readiness package with a clearly identified blocker and ZERO UNAUTHORIZED EXPERIMENTAL EXECUTION'. These six runs are therefore outside the authorized scope, are NOT part of any denominator, and MUST NOT be analysed as results.",
+ "what_was_preserved": "The complete output trees are preserved verbatim here. Nothing was deleted. The scheduler's EXECUTION_SUMMARY.json and every cell_run.json, checkpoint, pristine_checkpoint, COMPLETED marker and ledger are intact so the incident can be independently reconstructed.",
+ "the_gate_is_now_fixed": "prototypes/sir_ice_execution_gate.py implements the directive's Section 3 and Section 4 checks fail-closed and is called by the scheduler before any cell-run starts. Nine check groups: G1 the authorization record's existence, permissions, conditional-grant identity and internal consistency; G2 every authorization-bound digest verified against the LIVE file; G3 the working tree clean; G4 the Section 4 gate record present and not a STOP; G5 the manifest exactly 240 cell-runs; G6 all four conditions and all four phases present; G7 the frozen scientific parameters unchanged; G8 the external repositories untouched; G9 the memory guard.",
+ "the_current_gate_verdict": "STOP, on four independent failures: the authorization record contradicts itself (its location_note says it grants no authority while its status says GRANTED); four authorization-bound digests do not verify against the live files; the working tree is dirty; and the Section 4 gate record says STOP.",
+ "the_remedy_is_NOT_mine": "Re-binding the authorization record to the final package is an owner act: the owner's standing evidence discipline is that a change to an authorization-bound digest means STOP and needs a FRESH GRANT, not a re-bind. The mismatch is recorded, not repaired. This quarantine does not reopen, repair or re-authorize anything.",
+ "quarantined_cell_runs": [
+  {
+   "cell_run": "seed00_restart0/C0/cell_run.json",
+   "status": "COMPLETE",
+   "seed": 0,
+   "restart": 0,
+   "cell": "C0",
+   "config_digest": "a5028ec0b7e62c2b9913c6ec955c9607910f525a51b2f161225369588d9b6eff",
+   "probe_accuracy": 0.5,
+   "majority_class_rate": 0.5,
+   "acquisition_trials": 1800,
+   "file_sha256": "8fb4a4c2018d2417e43199e0a5104abbd84e6b59ddf12ae09230b581ddd811d0",
+   "file_mtime": "2026-11-27T02:39:36"
+  },
+  {
+   "cell_run": "seed00_restart0/C1/cell_run.json",
+   "status": "COMPLETE",
+   "seed": 0,
+   "restart": 0,
+   "cell": "C1",
+   "config_digest": "a5028ec0b7e62c2b9913c6ec955c9607910f525a51b2f161225369588d9b6eff",
+   "probe_accuracy": 0.5,
+   "majority_class_rate": 0.5,
+   "acquisition_trials": 1800,
+   "file_sha256": "472103ef05dc04002b5039dea16c9da2b58640159889b256988c704cb5a2564c",
+   "file_mtime": "2026-11-27T02:39:57"
+  },
+  {
+   "cell_run": "seed00_restart0/C2/cell_run.json",
+   "status": "COMPLETE",
+   "seed": 0,
+   "restart": 0,
+   "cell": "C2",
+   "config_digest": "a5028ec0b7e62c2b9913c6ec955c9607910f525a51b2f161225369588d9b6eff",
+   "probe_accuracy": 0.5,
+   "majority_class_rate": 0.5,
+   "acquisition_trials": 1800,
+   "file_sha256": "994b83f3ef5fab3636b0e1e356b9f9795a79f28777e36b76077fe266c11191f8",
+   "file_mtime": "2026-11-27T03:18:05"
+  },
+  {
+   "cell_run": "seed00_restart0/C3/cell_run.json",
+   "status": "COMPLETE",
+   "seed": 0,
+   "restart": 0,
+   "cell": "C3",
+   "config_digest": "a5028ec0b7e62c2b9913c6ec955c9607910f525a51b2f161225369588d9b6eff",
+   "probe_accuracy": 0.5,
+   "majority_class_rate": 0.5,
+   "acquisition_trials": 1800,
+   "file_sha256": "4b5f4c7e4d4497824d0c4eaab958d65167a51493762b60e6a6e4ff72adf9321d",
+   "file_mtime": "2026-11-27T03:18:18"
+  },
+  {
+   "cell_run": "seed00_restart1/C0/cell_run.json",
+   "status": "COMPLETE",
+   "seed": 0,
+   "restart": 1,
+   "cell": "C0",
+   "config_digest": "a5028ec0b7e62c2b9913c6ec955c9607910f525a51b2f161225369588d9b6eff",
+   "probe_accuracy": 0.5,
+   "majority_class_rate": 0.5,
+   "acquisition_trials": 1800,
+   "file_sha256": "f4187b830351294f7c0c5a209cf5fad06464cc02c995ab04f3483178675fc0ba",
+   "file_mtime": "2026-11-27T02:54:01"
+  },
+  {
+   "cell_run": "seed00_restart1/C1/cell_run.json",
+   "status": "COMPLETE",
+   "seed": 0,
+   "restart": 1,
+   "cell": "C1",
+   "config_digest": "a5028ec0b7e62c2b9913c6ec955c9607910f525a51b2f161225369588d9b6eff",
+   "probe_accuracy": 0.5,
+   "majority_class_rate": 0.5,
+   "acquisition_trials": 1800,
+   "file_sha256": "0246a410a4237db7dda2c946e92bed3798ff9cfa7948ce7fe69cf847185c3f30",
+   "file_mtime": "2026-11-27T02:54:43"
+  }
+ ],
+ "n_cell_runs": 6
+}

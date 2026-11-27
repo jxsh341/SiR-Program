@@ -1128,7 +1128,16 @@ class Harness:
             self.driver.set_als_training_allowed(train_split)
             self.driver.present_sequence(sequence_items, seed, train_als=train_split)
             ledger.episodes_presented += len(sequence_items)
-            ledger.labels_supplied += int(arms[0]) * len(sequence_items)
+            # The label is SUPPLIED in every cell: the ALS's forward pass runs
+            # and its loss is computed against the label whether or not the
+            # ALS's weights may change. Only the WEIGHT UPDATE is gated by
+            # the cell's arm. The counter used to be gated by arms[0], which
+            # recorded 0 labels in C0/C2 and 1800 in C1/C3 - and the
+            # preregistration's S1 requires "exact equality of episodes,
+            # labels, drives, probe trials", so the miscount would have VOIDED
+            # every seed of a legitimate run set (S1: "STOP the run set. Void;
+            # report the difference; no result") on a bookkeeping artefact.
+            ledger.labels_supplied += len(sequence_items)
             ledger.drives_delivered += len(sequence_items)
             ledger.acquisition_trials += len(sequence_items)
         # CHECKPOINT SELECTION ON VALIDATION (readiness correction 3), after the
@@ -1199,7 +1208,16 @@ class Harness:
             self.driver.set_als_training_allowed(train_split)
             self.driver.present_sequence(sequence_items, seed, train_als=train_split)
             ledger.episodes_presented += len(sequence_items)
-            ledger.labels_supplied += int(arms[0]) * len(sequence_items)
+            # The label is SUPPLIED in every cell: the ALS's forward pass runs
+            # and its loss is computed against the label whether or not the
+            # ALS's weights may change. Only the WEIGHT UPDATE is gated by
+            # the cell's arm. The counter used to be gated by arms[0], which
+            # recorded 0 labels in C0/C2 and 1800 in C1/C3 - and the
+            # preregistration's S1 requires "exact equality of episodes,
+            # labels, drives, probe trials", so the miscount would have VOIDED
+            # every seed of a legitimate run set (S1: "STOP the run set. Void;
+            # report the difference; no result") on a bookkeeping artefact.
+            ledger.labels_supplied += len(sequence_items)
             ledger.drives_delivered += len(sequence_items)
             ledger.acquisition_trials += len(sequence_items)
         self.driver.set_substrate_acquisition_allowed(True)

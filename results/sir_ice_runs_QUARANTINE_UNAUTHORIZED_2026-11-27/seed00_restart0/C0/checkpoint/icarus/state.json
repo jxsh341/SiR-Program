@@ -1,0 +1,27 @@
+{
+ "schema_version": 1,
+ "trial_index": 987,
+ "phase": "running",
+ "weight_hash": "384406e9278ae0c0",
+ "lif_params": {
+  "v0_mV": -52.0,
+  "v_reset_mV": -52.0,
+  "v_thresh_mV": -45.0,
+  "tau_mbr_ms": 20.0,
+  "tau_syn_ms": 5.0,
+  "t_refractory_ms": 2.2,
+  "t_delay_ms": 1.8,
+  "w_syn_mV": 0.275,
+  "r_poisson_Hz": 150.0,
+  "f_poisson": 250.0,
+  "dt_ms": 0.1
+ },
+ "learning": {
+  "armed": false,
+  "config": null,
+  "config_hash": "disarmed",
+  "window_hops": 1
+ },
+ "body": null,
+ "readout_body_id": 10331
+}

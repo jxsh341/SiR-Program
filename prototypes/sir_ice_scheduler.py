@@ -52,6 +52,13 @@ if str(SIR) not in sys.path:
     sys.path.insert(0, str(SIR))
 
 from prototypes.sir_ice_harness import DEFAULT_CONFIG, ExperimentConfig  # noqa: E402
+from prototypes.sir_ice_execution_gate import (  # noqa: E402
+    AUTH_RECORD,
+    GATE_RECORD,
+    check_execution_gate,
+    format_results,
+    gate_failures,
+)
 
 DEFAULT_WORKERS = 4
 MAX_RESTARTS = 2
@@ -249,6 +256,9 @@ def main() -> int:
                         help="drive the test doubles instead (a rehearsal only)")
     parser.add_argument("--grant", default=None,
                         help="the execution authorization record that permits execution")
+    parser.add_argument("--gate", default=str(GATE_RECORD),
+                        help="the Section 4 gate status record; execution is refused "
+                             "while it records a STOP")
     args = parser.parse_args()
     config = DEFAULT_CONFIG
     units = build_queue(config)
@@ -282,13 +292,30 @@ def main() -> int:
         print(f"  REFUSED: the execution authorization record {grant_path} does not exist")
         return 2
     grant = json.loads(grant_path.read_text(encoding="utf-8"))
-    flags = grant.get("authorisation_flags") or {}
-    if not flags.get("experimental_execution_authorized"):
-        print("  REFUSED: the authorization record does not grant experimental execution")
-        return 2
     if grant.get("config_digest") not in (None, config.config_digest()):
         print("  REFUSED: the authorization record's config digest does not match")
         return 2
+
+    # THE EXECUTION GATE. The owner's directive Section 4 enumerates fourteen
+    # conditions that must ALL hold, and Section 6 says "If ANY execution-gate
+    # requirement fails: DO NOT EXECUTE THE EXPERIMENT." This build used to
+    # check only the grant file's existence, one flag and the config digest -
+    # six real cell-runs were executed on 2026-11-27 02:39-03:18 under that
+    # gate, before the Section 4 gate had been recorded as a STOP. The gate is
+    # now enforced in full and fails closed.
+    gate_results = check_execution_gate(
+        config, auth=grant_path, gate=Path(args.gate),
+        workers=args.workers)
+    print("  the Section 4 execution gate:")
+    print(format_results(gate_results))
+    failures = gate_failures(gate_results)
+    if failures:
+        print(f"  REFUSED: {len(failures)} execution-gate requirement(s) failed; "
+              f"the experiment is not executed")
+        for failure in failures:
+            print(f"    - {failure}")
+        return 2
+    print("  the Section 4 execution gate PASSES")
 
     print(f"  executing {len(units)} cell-runs with {args.workers} workers")
     started = time.time()

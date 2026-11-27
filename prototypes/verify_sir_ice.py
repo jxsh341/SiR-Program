@@ -12,7 +12,11 @@ It asserts, mechanically:
   - the S7 integrity holds: the learned state's identity at the end of the gap
     equals its identity at the end of the acquisition;
   - the external repositories are untouched at their recorded commits;
-  - the execution authorization record carries NO execution permission.
+  - the authorization record grants NO forbidden change and identifies the
+    conditional owner authorization it acts under;
+  - EVERY authorization-bound digest verifies against the LIVE file - the
+    directive's Section 3 requirement, which this verifier previously did not
+    perform at all.
 
 It FAILS CLOSED: any failed check makes the whole verification fail.
 """
@@ -24,7 +28,7 @@ import json
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional, Tuple
 
 SIR = Path(__file__).resolve().parent.parent
 if str(SIR) not in sys.path:
@@ -97,6 +101,15 @@ def check_authorization() -> List[str]:
         failures.append(f"the authorization record grants a forbidden change: {violated}")
     if record.get("bindings_unresolved"):
         failures.append("the authorization record has unresolved bindings")
+    # Section 3: "Verify every authorization-bound digest against the actual
+    # live files. ... If any digest is unresolved, mismatched, regenerated,
+    # substituted or changed after verification, execution is prohibited."
+    # This check was ABSENT from this verifier, which is why the scheduler was
+    # able to execute six real cell-runs against drifted bindings.
+    from prototypes.sir_ice_execution_gate import check_bound_digests
+    for name, ok, detail in check_bound_digests(AUTH):
+        if not ok:
+            failures.append(f"the authorization-bound digests do not verify - {name}: {detail}")
     if record.get("owner_grant_verbatim"):
         # a conditional grant is REQUIRED by the owner's directive: the record
         # must identify the conditional authorization it acts under
@@ -117,11 +130,37 @@ def check_external_repositories() -> List[str]:
     return failures
 
 
+def _identity_from_path(path: Path) -> Optional[Tuple[int, int, str]]:
+    """Recover (seed, restart, cell) from a cell-run's output directory."""
+    import re
+    # the scheduler's layout is <root>/seedSS_restartR/<cell>/cell_run.json
+    # and the rehearsal's is <root>/{cell}_seedSS_restartR/cell_run.json
+    for directory in (path.parent.name, path.parent.parent.name):
+        match = re.search(r"seed(\d+)_restart(\d+)", directory)
+        if match is None:
+            continue
+        seed = int(match.group(1))
+        restart = int(match.group(2))
+        if directory.startswith("seed"):
+            cell = path.parent.parent.name
+        else:
+            cell = directory.split("_seed")[0]
+        return (seed, restart, cell)
+    return None
+
+
 def check_results(results_root: Path, config: ExperimentConfig) -> List[str]:
     failures: List[str] = []
     if not results_root.exists():
         return [f"no results directory: {results_root}"]
-    cell_runs = sorted(results_root.glob("seed*/restart*/**/cell_run.json"))
+    # LAYOUT-AGNOSTIC DISCOVERY. The scheduler writes
+    #   <root>/seed{SS}_restart{R}/{cell}/cell_run.json
+    # and the rehearsal writes
+    #   <root>/{cell}_seed{SS}_restart{R}/cell_run.json
+    # so the previous glob ("seed*/restart*/**/cell_run.json") matched NEITHER
+    # and the verifier would have reported "no cell-runs found" against a real
+    # results tree - it could never have verified a real execution.
+    cell_runs = sorted(results_root.glob("**/cell_run.json"))
     if not cell_runs:
         return [f"no cell-runs found under {results_root}"]
     ledgers: Dict[Any, List[Dict[str, Any]]] = {}
@@ -136,6 +175,19 @@ def check_results(results_root: Path, config: ExperimentConfig) -> List[str]:
         for key in ("ledger", "receipts", "state_identity"):
             if key not in payload:
                 failures.append(f"{path}: the {key} is missing")
+        # the cell-run's IDENTITY must agree with the directory it sits in:
+        # a cell-run filed under the wrong (seed, restart, cell) would silently
+        # corrupt the seed's exposure-ledger comparison.
+        identity = _identity_from_path(path)
+        if identity is None:
+            failures.append(f"{path}: the directory name carries no "
+                            f"(seed, restart, cell) identity")
+        else:
+            recorded = (payload.get("seed"), payload.get("restart"),
+                        str(payload.get("cell", "")).split("/")[0])
+            if identity != recorded:
+                failures.append(f"{path}: the directory identity {identity} does not "
+                                f"match the recorded identity {recorded}")
         ledger = payload.get("ledger") or {}
         receipts = payload.get("receipts") or {}
         if not receipts:
