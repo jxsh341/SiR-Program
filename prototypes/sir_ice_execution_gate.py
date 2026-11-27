@@ -117,12 +117,13 @@ def check_authorization_record(path: Path = AUTH_RECORD) -> List[Tuple[str, bool
     failures.append(_result("G1 the authorization record exists", True, str(path)))
     record = json.loads(path.read_text(encoding="utf-8"))
     flags = record.get("authorisation_flags") or {}
-    if not flags.get("experimental_execution_authorized"):
-        failures.append(_result("G1 the record grants experimental execution", False,
-                                "experimental_execution_authorized is not true"))
-    else:
-        failures.append(_result("G1 the record grants experimental execution", True,
-                                "experimental_execution_authorized is true"))
+    # THE THREE FLAGS ARE CHECKED SEPARATELY. An implementation-only record
+    # must never satisfy an execution gate, so each permission is verified
+    # against its own name rather than one flag standing in for all three.
+    for flag in ("implementation_authorized", "execution_authorized",
+                 "experimental_execution_authorized"):
+        failures.append(_result(f"G1 the record grants {flag}", bool(flags.get(flag)),
+                                f"{flag} = {flags.get(flag)!r}"))
     # the record must identify the conditional authorization it acts under
     if "CONDITIONAL" not in str(record.get("authorization_kind", "")).upper():
         failures.append(_result("G1 the record identifies a conditional grant", False,
@@ -222,6 +223,32 @@ def _resolve_binding_path(rel: str) -> Optional[Path]:
         if candidate.exists():
             return candidate
     return candidates[0] if candidates else None
+
+
+def check_run_count_consumption(root: Path, auth: Path = AUTH_RECORD) -> List[Tuple[str, bool, str]]:
+    """G10 - a grant scoped to N runs must be enforced at N.
+
+    The authorization record's scope names `n_planned_cell_runs`. A grant that
+    is enforced by flags but not by a COUNT is an unbounded authorisation in
+    practice: the flags stay true after the scope is spent. This counts the
+    cell-runs that already exist under the results root and refuses when the
+    scope is exhausted.
+    """
+    failures: List[Tuple[str, bool, str]] = []
+    if not auth.exists():
+        return [_result("G10 the run scope is not exhausted", False,
+                        "the authorization record is missing")]
+    record = json.loads(auth.read_text(encoding="utf-8"))
+    scope = record.get("execution_scope_if_granted") or {}
+    allowed = scope.get("n_planned_cell_runs")
+    if not isinstance(allowed, int):
+        failures.append(_result("G10 the run scope is not exhausted", False,
+                                f"the record names no n_planned_cell_runs: {scope}"))
+        return failures
+    consumed = len(list(Path(root).glob("**/cell_run.json"))) if Path(root).exists() else 0
+    failures.append(_result("G10 the run scope is not exhausted", consumed < allowed,
+                            f"{consumed} of {allowed} cell-runs consumed"))
+    return failures
 
 
 def check_working_tree_clean() -> List[Tuple[str, bool, str]]:

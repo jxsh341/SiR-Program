@@ -121,8 +121,15 @@ def worker_environment() -> Dict[str, str]:
 
 
 def run_unit(unit: Unit, config: ExperimentConfig, results_root: Path,
-             dry_run: bool = False, real: bool = True) -> Dict[str, Any]:
-    """Run one cell-run in a FRESH process, with the predetermined restart rule."""
+             dry_run: bool = False, real: bool = True,
+             grant: Optional[Path] = None,
+             gate: Optional[Path] = None) -> Dict[str, Any]:
+    """Run one cell-run in a FRESH process, with the predetermined restart rule.
+
+    The grant, the gate record and the results root are passed to the WORKER,
+    so the Section 4 gate is enforced in the process that actually runs the
+    cell-run and not only in this scheduler.
+    """
     outdir = results_root / unit.directory
     if outdir.exists():
         quarantine = outdir.with_name(outdir.name + ".failed")
@@ -134,6 +141,11 @@ def run_unit(unit: Unit, config: ExperimentConfig, results_root: Path,
                "--restart", str(unit.restart),
                "--outdir", str(outdir),
                "--config-digest", config.config_digest()]
+    if grant is not None:
+        command += ["--grant", str(grant)]
+    if gate is not None:
+        command += ["--gate", str(gate)]
+    command += ["--results-root", str(results_root)]
     if real:
         command.append("--real")
     if dry_run:
@@ -214,7 +226,9 @@ def memory_guard(workers: int, per_worker_mib: int = 305,
 
 def execute(units: List[Unit], config: ExperimentConfig, root: Path,
             workers: int, real: bool = True,
-            progress: Optional[Any] = None) -> List[Dict[str, Any]]:
+            progress: Optional[Any] = None,
+            grant: Optional[Path] = None,
+            gate: Optional[Path] = None) -> List[Dict[str, Any]]:
     """Execute the units with the approved concurrency (O4).
 
     Each unit runs in its OWN PROCESS (the isolation guarantee), and the
@@ -225,7 +239,8 @@ def execute(units: List[Unit], config: ExperimentConfig, root: Path,
 
     results: List[Dict[str, Any]] = []
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        futures = {pool.submit(run_unit, unit, config, root, False, real): unit
+        futures = {pool.submit(run_unit, unit, config, root, False, real,
+                               grant, gate): unit
                    for unit in units}
         for future in as_completed(futures):
             unit = futures[future]
@@ -329,7 +344,8 @@ def main() -> int:
               f"({elapsed/60:.1f} min elapsed)", flush=True)
 
     results = execute(units, config, root, args.workers,
-                      real=not args.doubles, progress=progress)
+                      real=not args.doubles, progress=progress,
+                      grant=grant_path, gate=Path(args.gate))
     summary = {
         "planned": len(units),
         "completed": completed.get("COMPLETE", 0),

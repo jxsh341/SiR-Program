@@ -39,7 +39,9 @@ def test_a_missing_authorization_record_is_a_refusal(tmp_path):
 
 def test_a_record_that_grants_no_execution_is_a_refusal(tmp_path):
     record = {
-        "authorisation_flags": {"experimental_execution_authorized": False},
+        "authorisation_flags": {"implementation_authorized": True,
+                                "execution_authorized": True,
+                                "experimental_execution_authorized": False},
         "authorization_kind": "CONDITIONAL - advance authorization",
         "status": "GRANTED",
         "location_note": "filed under authorization/ungranted/",
@@ -53,6 +55,8 @@ def test_a_record_that_grants_no_execution_is_a_refusal(tmp_path):
 def test_a_record_that_grants_a_forbidden_change_is_a_refusal(tmp_path):
     record = {
         "authorisation_flags": {
+            "implementation_authorized": True,
+            "execution_authorized": True,
             "experimental_execution_authorized": True,
             "icarus_modification_authorized": True,
         },
@@ -70,7 +74,9 @@ def test_a_record_that_contradicts_itself_is_a_refusal(tmp_path):
     """The live record's location_note says it grants no authority while its
     status says GRANTED. A record that says both cannot authorize anything."""
     record = {
-        "authorisation_flags": {"experimental_execution_authorized": True},
+        "authorisation_flags": {"implementation_authorized": True,
+                                "execution_authorized": True,
+                                "experimental_execution_authorized": True},
         "authorization_kind": "CONDITIONAL - advance authorization",
         "status": "GRANTED - CONDITIONAL EXECUTION AUTHORIZATION",
         "location_note": "filed under authorization/ungranted/ because it grants "
@@ -85,7 +91,9 @@ def test_a_record_that_contradicts_itself_is_a_refusal(tmp_path):
 
 def test_a_consistent_conditional_record_passes(tmp_path):
     record = {
-        "authorisation_flags": {"experimental_execution_authorized": True},
+        "authorisation_flags": {"implementation_authorized": True,
+                                "execution_authorized": True,
+                                "experimental_execution_authorized": True},
         "authorization_kind": "CONDITIONAL - advance authorization",
         "status": "GRANTED - CONDITIONAL EXECUTION AUTHORIZATION",
         "location_note": "the conditional owner directive is the grant",
@@ -303,3 +311,108 @@ def test_the_ledger_counter_is_not_gated_by_the_cells_arm(tmp_path):
     assert supplied["C0"] == supplied["C3"], (
         f"the label supply differs between the non-learning and learning cells: "
         f"{supplied}")
+
+
+# --- the WORKER is an execution boundary in its own right -----------------
+#
+# The six-run incident of 2026-11-27 02:39-03:18 happened partly because the
+# WORKER - the process that actually runs a cell-run - checked nothing but a
+# config digest. The owner's ruling: "The gate must be enforced at the
+# execution boundary, not merely checked by a separate preparatory process."
+# These tests drive the worker directly, without the scheduler.
+
+WORKER = SIR / "prototypes" / "sir_ice_worker.py"
+
+
+def _run_worker(args_list, cwd=None):
+    import subprocess
+    return subprocess.run([sys.executable, str(WORKER)] + args_list,
+                          capture_output=True, text=True,
+                          cwd=cwd or str(SIR), timeout=600)
+
+
+def test_the_worker_refuses_a_real_cell_run_with_no_grant(tmp_path):
+    outdir = tmp_path / "cellrun"
+    proc = _run_worker(["--cell", "C0", "--seed", "0", "--restart", "0",
+                        "--outdir", str(outdir), "--real"])
+    assert proc.returncode == 2, proc.stdout + proc.stderr
+    assert "REFUSED" in proc.stdout
+    assert not outdir.exists(), "the worker created its output directory"
+
+
+def test_the_worker_refuses_a_real_cell_run_when_the_gate_is_a_stop(tmp_path):
+    """The Section 4 gate is a STOP on the live state, so a real cell-run
+    must not run even with the grant supplied."""
+    outdir = tmp_path / "cellrun"
+    proc = _run_worker(["--cell", "C0", "--seed", "0", "--restart", "0",
+                        "--outdir", str(outdir), "--real",
+                        "--grant", str(gate.AUTH_RECORD)])
+    assert proc.returncode == 2, proc.stdout + proc.stderr
+    assert "REFUSED" in proc.stdout
+    assert not (outdir / "cell_run.json").exists()
+
+
+def test_the_worker_refuses_a_doubles_run_in_an_unmarked_directory(tmp_path):
+    """A rehearsal consumes no experiment scope, so it needs no grant - but it
+    must be unmistakably a rehearsal, so it can never be mistaken for an
+    experiment unit."""
+    outdir = tmp_path / "plain_dir"
+    proc = _run_worker(["--cell", "C0", "--seed", "0", "--restart", "0",
+                        "--outdir", str(outdir)])
+    assert proc.returncode == 2, proc.stdout + proc.stderr
+    assert "REFUSED" in proc.stdout
+    assert not (outdir / "cell_run.json").exists()
+
+
+def test_a_marked_rehearsal_runs_and_declares_its_scope(tmp_path):
+    outdir = tmp_path / "rehearsal" / "C0"
+    proc = _run_worker(["--cell", "C0", "--seed", "0", "--restart", "0",
+                        "--outdir", str(outdir)])
+    assert proc.returncode in (0, 1), proc.stdout + proc.stderr
+    marker = outdir / "COMPLETED"
+    assert marker.exists()
+    import json as _json
+    payload = _json.loads(marker.read_text(encoding="utf-8"))
+    assert payload.get("scope") == "rehearsal",         f"the rehearsal did not declare its scope: {payload}"
+
+
+def test_the_run_scope_is_enforced_at_n(tmp_path):
+    """A grant scoped to N runs must be enforced at N."""
+    from prototypes.sir_ice_execution_gate import check_run_count_consumption
+    root = tmp_path / "runs"
+    root.mkdir()
+    results = check_run_count_consumption(root, gate.AUTH_RECORD)
+    assert all(ok for _, ok, _ in results), results
+    # consume the scope
+    for i in range(240):
+        # 240 DISTINCT cell-run files: 60 seeds x 4 cells. (An earlier
+        # version of this test varied the restart by i % 2, which is
+        # redundant with i % 4 and produced only 120 distinct paths - so the
+        # scope was never actually exhausted and the test passed vacuously.)
+        d = root / f"seed{i // 4:02d}_restart0" / f"C{i % 4}"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "cell_run.json").write_text("{}", encoding="utf-8")
+    assert len(list(root.glob("**/cell_run.json"))) == 240
+    results = check_run_count_consumption(root, gate.AUTH_RECORD)
+    assert not all(ok for _, ok, _ in results), \
+        "the run scope was not enforced when it was exhausted"
+
+
+def test_an_implementation_only_record_cannot_satisfy_the_gate(tmp_path):
+    """implementation_authorized, execution_authorized and
+    experimental_execution_authorized are checked SEPARATELY, so an
+    implementation-only record can never satisfy an execution gate."""
+    record = {
+        "authorisation_flags": {"implementation_authorized": True,
+                                "execution_authorized": False,
+                                "experimental_execution_authorized": False},
+        "authorization_kind": "CONDITIONAL - advance authorization",
+        "status": "GRANTED",
+        "location_note": "the conditional owner directive is the grant",
+    }
+    path = tmp_path / "grant.json"
+    path.write_text(json.dumps(record), encoding="utf-8")
+    results = gate.check_authorization_record(path)
+    assert not all(ok for _, ok, _ in results)
+    failed = [name for name, ok, _ in results if not ok]
+    assert any("execution_authorized" in n for n in failed), failed
