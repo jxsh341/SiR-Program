@@ -252,6 +252,68 @@ Evidence: `results/sir_ice_successor_preregistered.jsonl`,
 `results/sir_ice_successor_swapped.jsonl`,
 `results/sir_ice_successor_controlLB.jsonl`.
 
+### 3.1b The channel the ALS actually reads, and the erasure control that was a no-op
+
+Two findings that post-date this report's original §3 and change what the
+readiness review must say.
+
+**THE CHANNEL IS FOUR COLUMNS, AND MN9_L IS SUGAR-SPECIFIC.** The
+preregistered channel is `(cue / sugar / bitter / MN9_L)`, and every
+measurement above read only MN9_L. Reading all four columns, on the real
+substrate, at 200, 500 and 1000 ms:
+
+| arm | sugar | bitter | MN9_L |
+|---|---|---|---|
+| cue alone | 0.0 | 0.0 | **0.0** |
+| cue + **sugar** drive | **196.4** | 0.0 | **82.0** |
+| cue + **bitter** drive | 0.0 | **217.1** | **0.0** |
+| sugar drive alone | 198.3 | 0.0 | **82.1** |
+| bitter drive alone | 0.0 | 216.4 | **0.0** |
+
+The bitter drive activates the bitter population and has **no path to MN9_L**;
+the sugar drive activates the sugar population and drives MN9_L at 82–84 Hz.
+At the **cue-only probe** the outcome columns are **structurally dead** — the
+drive is absent — so the only cue-specific substrate signal at the probe is
+**MN9_L's presence or absence**. The channel is not broken; it is silent by
+construction.
+
+This is the mechanism behind §3.2, and it is why TPMN2 is the wrong shape of
+solution: TPMN2's association **drives MN9_L** (44.4 Hz on cue B, 55.6 Hz
+co-held), so adopting it would make the probe's cue-specific signal ambiguous
+between the two cues.
+
+**THE A5 ERASURE CONTROL WAS A NO-OP IN THREE FILES.** `acquire()` reports its
+association id under `"id"`; the measurement script read
+`"association_id"`, so the id list came back empty, the erasure loop did
+nothing, and the `after_erasure` rows were a **second copy** of the
+`before_erasure` rows. Those files are retained, marked **SUPERSEDED**, as
+the record of the defect; the script now **asserts** the erasure instead of
+assuming it.
+
+With the control working, **at the design's frozen regime** (180 ms, 15
+acquisition trials): cue A **66.1 Hz → 0.0 Hz** after erasure (`f_meas` 1.0 on
+both associations), cue B **0.0 Hz** throughout. **The discrimination holds in
+the frozen regime itself**, and the retrieval is causally the learned
+association.
+
+**THE CUE-IDENTITY CONFOUND, measured.** The harness's `_graph` writes the cue
+identity one-hot into the first eight feature columns, and its docstring
+claims that identity is ambiguous. Over the real P1 stream it is **not**: cue
+A is 510/510 sugar, cue B 390/390 bitter, **zero** sequences reverse the
+mapping (P4 mirrors it). The majority-class baseline is therefore **0.5**, not
+1.0, so L1 is not unsatisfiable by construction. The preregistration already
+names this confound in its §5.2 control set — *"coordinator producing the
+result independently → the ALS-only cell C1"* — and H1 is the **interaction**
+`I = C3 − C1 − C2 + C0`, not raw probe accuracy. The design is built to
+measure this rather than assume it away. What the amendment must add is the
+**reporting rule**: a C3 probe accuracy is never, on its own, evidence of an
+integrated effect.
+
+Evidence: `results/sir_ice_drive_readout_mechanism.jsonl`,
+`results/sir_ice_channel_frozen_180ms.jsonl`,
+`results/sir_ice_cue_identity_ambiguity.jsonl`, and the two
+`results/*_SUPERSEDED_no_op_erasure.jsonl` files.
+
 ### 3.2 What the design actually requires — and why the blocker dissolves
 
 The preregistration's P2 reads:

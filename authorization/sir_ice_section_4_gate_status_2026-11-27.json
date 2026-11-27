@@ -28,7 +28,7 @@
  "after_the_decision": "re-freeze the config digest, re-verify the complete authorization binding set, re-run the Section 4 gate, then execute",
  "never_true_flags_note": "no unified cognition, no general intelligence and no capability finding is claimed. The single positive result established is that the substrate's retrieval pathway is now correctly reachable from the harness (55.6-94.4 Hz, retrieved True for the cues it learned) - a fix, not a finding",
  "readiness_report": "docs/SIR_INTEGRATED_COGNITIVE_EXPERIMENT_READINESS_REPORT.md",
- "readiness_report_sha256": "e3e7cd236086935f1e62978528c8f80688ebfc8fbe0bedf5894021757d1dc7cb",
+ "readiness_report_sha256": "b9167801a3739f59e90cb7e84df56209631a7d8815a685da913514c48db9d1b1",
  "correction_2026_11_27": {
   "what_changed": "The first version of this record reported the blocker as an ANATOMICAL IMPOSSIBILITY: 'the bitter outcome cannot reach the MN9_L readout'. That claim was falsified by later measurement and is WITHDRAWN.",
   "the_falsifying_measurement": "cue L_A + the bitter_R population, on the real run-007 substrate: 180 ms at 15/40/100/300 trials -> 0.0 Hz; 500 ms at 60 trials -> 0.0 Hz; 500 ms at 100 trials -> 46.0 Hz retrieved True; 1000 ms at 40 trials -> 0.0 Hz; 1000 ms at 60 trials -> 59.0 Hz retrieved True; 80 -> 64.0 Hz; 100 -> 67.0 Hz; 150 -> 72.0 Hz. The readout SCALES with the acquisition length while the edge count stays at 13, i.e. the acquisition strengthens the existing footprint's weights. A dose-response relationship is what a weak-but-present pathway shows, and it is direct evidence against the withdrawn 'anatomical impossibility' claim.",
@@ -101,5 +101,34 @@
   "the_replaced_control_cue": "514197 (DNge032), baseline 35.6 +/- 2.5 Hz - 86% of the 41.5 Hz threshold, so its channel is not empty",
   "co_held_confirmation": "co-held with the rewarded leg and with the A5 erasure control: cue A (L_A) + sugar 91.9 +/- 1.8 Hz, 10/10 probes above 41.5 Hz, RETRIEVES; cue B (L_B) + bitter 0.0 +/- 0.0 Hz, 0/10; after erasure 0.0 +/- 0.0 Hz and 0.0 +/- 0.0 Hz. The two cues are perfectly separable at the substrate level.",
   "evidence": "results/sir_ice_successor_controlLB.jsonl"
+ },
+ "the_channel_mechanism": {
+  "what_it_is": "the preregistered channel is (cue / sugar / bitter / MN9_L), and every earlier measurement read only MN9_L. Reading all four columns on the real substrate at 200, 500 and 1000 ms:",
+  "the_measurements": {
+   "cue alone": "sugar 0.0, bitter 0.0, MN9L 0.0",
+   "cue + sugar drive": "sugar 196.4, bitter 0.0, MN9L 82.0",
+   "cue + bitter drive": "sugar 0.0, bitter 217.1, MN9L 0.0",
+   "sugar drive alone": "sugar 198.3, MN9L 82.1",
+   "bitter drive alone": "bitter 216.4, MN9L 0.0"
+  },
+  "the_finding": "MN9_L is a SUGAR-SPECIFIC readout on this substrate: the bitter drive activates the bitter population and has no path to MN9_L",
+  "at_the_cue_only_probe": "the outcome columns are STRUCTURALLY DEAD (the drive is absent), so the only cue-specific substrate signal at the probe is MN9_L's presence or absence. The channel is not broken; it is silent by construction",
+  "the_consequence_for_TPMN2": "TPMN2's association DRIVES MN9_L (44.4 Hz on cue B, 55.6 Hz co-held), so adopting it would make the probe's cue-specific signal ambiguous between the two cues - the disqualification is mechanistic, not a rule",
+  "evidence": "results/sir_ice_drive_readout_mechanism.jsonl"
+ },
+ "the_erasure_control_was_a_no_op_in_three_files": {
+  "the_defect": "acquire() reports its association id under 'id'; the measurement script read 'association_id', so the id list came back empty, the erasure loop did nothing, and the after_erasure rows were a second copy of the before_erasure rows",
+  "the_files": "results/sir_ice_channel_control_L_B_SUPERSEDED_no_op_erasure.jsonl, results/sir_ice_channel_control_514197_SUPERSEDED_no_op_erasure.jsonl (both retained and marked SUPERSEDED as the record of the defect)",
+  "the_fix": "the script now asserts the erasure rather than assuming it, and records an explicit failure record when no ids are present",
+  "the_corrected_result_at_the_frozen_regime": "180 ms, 15 acquisition trials: cue A 66.1 Hz -> 0.0 Hz after erasure (f_meas 1.0 on both associations), cue B 0.0 Hz throughout. The discrimination holds in the design's own frozen regime and the retrieval is causally the learned association",
+  "evidence": "results/sir_ice_channel_frozen_180ms.jsonl"
+ },
+ "the_cue_identity_confound": {
+  "what_it_is": "the harness's _graph writes the cue identity one-hot into the first eight feature columns, and its docstring claims that identity is ambiguous",
+  "the_measurement": "over the real P1 stream, cue A is 510/510 sugar and cue B 390/390 bitter, with ZERO sequences reversing the mapping (P4 mirrors it). The cue symbol perfectly predicts the label within a phase",
+  "the_baseline": "the majority-class rate of the exact test split is 0.5, not 1.0, so L1 is not unsatisfiable by construction",
+  "why_it_is_not_fatal": "the preregistration's section 5.2 names this confound - 'coordinator producing the result independently -> the ALS-only cell C1' - and H1 is the INTERACTION I = C3 - C1 - C2 + C0, not raw probe accuracy. The design measures this rather than assuming it away",
+  "the_requirement_it_adds": "the successor amendment must require that a C3 probe accuracy is never, on its own, reported as evidence of an integrated effect",
+  "evidence": "results/sir_ice_cue_identity_ambiguity.jsonl"
  }
 }
