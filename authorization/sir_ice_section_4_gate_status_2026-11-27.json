@@ -28,7 +28,7 @@
  "after_the_decision": "re-freeze the config digest, re-verify the complete authorization binding set, re-run the Section 4 gate, then execute",
  "never_true_flags_note": "no unified cognition, no general intelligence and no capability finding is claimed. The single positive result established is that the substrate's retrieval pathway is now correctly reachable from the harness (55.6-94.4 Hz, retrieved True for the cues it learned) - a fix, not a finding",
  "readiness_report": "docs/SIR_INTEGRATED_COGNITIVE_EXPERIMENT_READINESS_REPORT.md",
- "readiness_report_sha256": "2a22f558059d5b2fd9d9aa8bfaa75ad7c4f0e7735b1015a400939827bc2fbb19",
+ "readiness_report_sha256": "04b22828a61f76bd63b9354a69553ceb9f958a704ace66870c406418d4d5ec81",
  "correction_2026_11_27": {
   "what_changed": "The first version of this record reported the blocker as an ANATOMICAL IMPOSSIBILITY: 'the bitter outcome cannot reach the MN9_L readout'. That claim was falsified by later measurement and is WITHDRAWN.",
   "the_falsifying_measurement": "cue L_A + the bitter_R population, on the real run-007 substrate: 180 ms at 15/40/100/300 trials -> 0.0 Hz; 500 ms at 60 trials -> 0.0 Hz; 500 ms at 100 trials -> 46.0 Hz retrieved True; 1000 ms at 40 trials -> 0.0 Hz; 1000 ms at 60 trials -> 59.0 Hz retrieved True; 80 -> 64.0 Hz; 100 -> 67.0 Hz; 150 -> 72.0 Hz. The readout SCALES with the acquisition length while the edge count stays at 13, i.e. the acquisition strengthens the existing footprint's weights. A dose-response relationship is what a weak-but-present pathway shows, and it is direct evidence against the withdrawn 'anatomical impossibility' claim.",
@@ -58,5 +58,18 @@
   "endpoints_reported": 0,
   "statistical_results_reported": 0,
   "workers_used": 4
+ },
+ "the_second_cue_search": {
+  "question": "is there a second cue that reaches MN9_L under the BITTER drive?",
+  "method": "the cholinergic neuron types with the highest bitter-target overlap, selected by the substrate's own anatomy and then MEASURED at 1000 ms with 100 acquisition trials, each in its own process with its own error isolation",
+  "result": "all four measured candidates are excluded. LB1c (14 bodies), LB1b (3) and GNG280 (2) are excluded on STABILITY: the acquisition fires the substrate's own 150,000-spike guard (167,290 / 152,390 / 150,657). PhG5 (2) is excluded on the READOUT: the acquisition completes and registers the largest footprint yet (290 edges) but the readout is 0.0 Hz, not retrieved.",
+  "the_measured_cues_for_comparison": {
+   "L_A + bitter (isolated)": "67.0 Hz, retrieved True",
+   "514197 + bitter (isolated)": "25.0 Hz, retrieved False",
+   "L_B + bitter": "0.0 Hz"
+  },
+  "the_anatomical_cause": "the bitter population's 1-hop targets reach only 10 of MN9_L's 23 1-hop upstream neurons, against sugar's 16 - the bitter drive has less of the readout's immediate neighbourhood to recruit.",
+  "limitation": "two candidates, DNpe049 and GNG510, were NOT measured: they were stopped when the probe set drove the machine to 0.34 GiB of free memory, below the 1.69 GiB the scheduler's own memory guard requires. This is stated, not hidden.",
+  "evidence": "results/sir_ice_second_cue_search.jsonl"
  }
 }

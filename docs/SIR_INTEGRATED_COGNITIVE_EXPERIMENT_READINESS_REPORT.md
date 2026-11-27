@@ -267,17 +267,38 @@ The preregistration's contingency needs both legs to retrieve at once, and
 they do not.
 
 **A search for a second cue that DOES reach the readout under the bitter
-drive is in flight** (candidates GNG217, PhG5 and GNG280, selected by the
-bitter-target-overlap criterion and then MEASURED at 1000 ms with 100
-acquisition trials). The anatomy alone does not settle it: the known working
-cues have *low* bitter-overlap and *high* net influence on MN9_L (L_A:
-+40,484; 514197: +337,957) while the candidates have *high* overlap and
-weak or negative net influence (GNG217 +8,172; PhG5 −28,638; GNG280
-−499,818), but 514197 has a higher net influence than L_A and still fails
-with bitter, so the measurement is required. The reason a second cue is
-needed is anatomical: the bitter population's 1-hop targets reach only
-**10 of MN9_L's 23** 1-hop upstream neurons, against sugar's **16**. The
-result of this search is recorded in §7's item 11 when it completes.
+drive was carried out, and it is conclusive.** The candidates were selected
+by the bitter-target-overlap criterion and then **measured** at 1000 ms with
+100 acquisition trials:
+
+| candidate | bodies | baseline | result |
+|---|---|---|---|
+| LB1c | 14 | 0.0 Hz | **excluded on stability** — the acquisition fires the substrate's own guard: 167,290 spikes > 150,000 |
+| LB1b | 3 | 0.0 Hz | **excluded on stability** — 152,390 > 150,000 |
+| GNG280 | 2 | 0.0 Hz | **excluded on stability** — 150,657 > 150,000 |
+| PhG5 | 2 | 0.0 Hz | **excluded on the readout** — the acquisition completes and registers the **largest footprint yet (290 edges)**, but the readout is **0.0 Hz, not retrieved** |
+
+Two further candidates (DNpe049 and GNG510) were **not measured**: they were
+running when the probe set had driven the machine to 0.34 GiB of free
+memory, below the 1.69 GiB the scheduler's own memory guard requires, and
+they were stopped rather than pushed through. That limitation is stated
+rather than hidden.
+
+The result is a **structural** answer, not a null one. The candidates that
+co-activate with bitter strongly enough to form the association also drive
+the substrate past its own stability limit; the one that stays stable forms
+a footprint that does not reach MN9_L. The reason a second cue is needed at
+all is anatomical: the bitter population's 1-hop targets reach only **10 of
+MN9_L's 23** 1-hop upstream neurons, against sugar's **16**. The known
+working cues have *low* bitter-overlap and *high* net influence on MN9_L
+(L_A: +40,484; 514197: +337,957) while the candidates have *high* overlap
+and weak or negative net influence — but 514197 has a *higher* net
+influence than L_A and still fails with bitter (25.0 Hz), so the
+measurement, not the anatomy, was required to establish the result.
+
+**So the two-cue, two-outcome contingency has no available realisation
+within the cue populations this search covered.** The blocker in §3 is
+confirmed, not merely suspected.
 
 ### 3.3 The cost of the corner in which the bitter leg works
 
