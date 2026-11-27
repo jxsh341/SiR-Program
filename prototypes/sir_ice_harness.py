@@ -498,6 +498,15 @@ class SubstrateDriver:
         """Bind the FROZEN A5 erasure amount (readiness correction 4)."""
         self.erasure_amount = float(amount)
 
+    def set_substrate_acquisition_allowed(self, allowed: bool) -> None:
+        """Whether a sequence's presentation may ACQUIRE a substrate association.
+
+        The preregistration's P4 is explicit: "the Icarus's association is
+        **left in place** (its reversal is a known negative)". The substrate
+        must therefore NOT re-acquire under the changed contingency.
+        """
+        self._substrate_acquisition_allowed = bool(allowed)
+
     def present(self, item: TaskItem, seed: int,
                 train_als: bool = True) -> Dict[str, Any]:
         raise NotImplementedError
@@ -1176,6 +1185,14 @@ class Harness:
 
         # ---- P4 changed contingency -----------------------------------------
         flipped = CUES[1 - CUES.index(rewarded_cue)]
+        # THE SUBSTRATE'S ASSOCIATION IS LEFT IN PLACE. The preregistration:
+        # "the Icarus's association is **left in place** (its reversal is a
+        # known negative)". So P4 must NOT re-acquire: the substrate's state
+        # is held exactly as P1 left it, and the ALS relearns from the
+        # unchanged channel. Re-acquiring would silently measure a substrate
+        # reversal - a negative the substrate has already been shown not to
+        # perform - instead of the preregistered contrast.
+        self.driver.set_substrate_acquisition_allowed(False)
         for sequence_id, sequence_items in group_by_sequence(
                 build_task(self.config, seed, "P4_changed_contingency", flipped)):
             train_split = sequence_split(self.config, sequence_id) == "train"
@@ -1185,6 +1202,7 @@ class Harness:
             ledger.labels_supplied += int(arms[0]) * len(sequence_items)
             ledger.drives_delivered += len(sequence_items)
             ledger.acquisition_trials += len(sequence_items)
+        self.driver.set_substrate_acquisition_allowed(True)
         # ---- the A5 sub-contrast: the erased half of the sequences -----------
         # The preregistration erases the acquired association in HALF the
         # sequences (sequence-index parity), so that the erased and non-erased
@@ -1505,6 +1523,14 @@ class RealSubstrateDriver(SubstrateDriver):
         self._last_graph = None
         self._als_training_report = None
         self.learning = (False, False)
+        # Whether a sequence's presentation may ACQUIRE a substrate association.
+        # The preregistration's P4 is explicit: "the Icarus's association is
+        # **left in place** (its reversal is a known negative)". The substrate
+        # must therefore NOT re-acquire under the changed contingency, or P4
+        # would measure a substrate reversal the substrate has already been
+        # shown not to perform - and P4's whole point is that the ALS
+        # relearns while the substrate's state is held fixed.
+        self._substrate_acquisition_allowed = True
         # whether the ALS may update its weights on the NEXT item. It starts
         # permissive (the harness sets it per phase); the attribute existed only
         # after `set_als_training_allowed` was called, so a driver used
@@ -1675,7 +1701,7 @@ class RealSubstrateDriver(SubstrateDriver):
         # is REGISTERED and the A5 erasure contrast can remove it. The
         # substrate's acquire() runs the trials itself; the per-trial drive the
         # ALS observes is presented through the same substrate's trial path.
-        if self.learning[1]:
+        if self.learning[1] and self._substrate_acquisition_allowed:
             self._acquire_associations(sequence_items[0])
         if self.learning[0] and train_als and self.als_training_allowed:
             report = train_als(
