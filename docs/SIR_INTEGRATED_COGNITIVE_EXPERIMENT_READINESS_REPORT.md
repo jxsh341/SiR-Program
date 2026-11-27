@@ -137,10 +137,20 @@ Measured on the real substrate, cue L_A + the `bitter_R` population:
 | duration | trials | edges | readout | retrieved |
 |---|---|---|---|---|
 | 180 ms | 15 / 40 / 100 / 300 | 9–11 | 0.0 Hz | no |
+| 500 ms | 60 | 11 | 0.0 Hz | no |
+| **500 ms** | **100** | 11 | **46.0 Hz** | **yes** |
 | **1000 ms** | **40** | 13 | **0.0 Hz** | **no** |
 | **1000 ms** | **60** | 13 | **59.0 Hz** | **yes** |
 | **1000 ms** | **80** | 13 | **64.0 Hz** | **yes** |
 | 1000 ms | 100 | 13 | 67.0 Hz | yes |
+| 1000 ms | 150 | 13 | 72.0 Hz | yes |
+
+The readout **scales with the acquisition length** (60 → 59.0, 80 → 64.0,
+100 → 67.0, 150 → 72.0 Hz) while the edge count stays at 13: the
+acquisition strengthens the existing footprint's weights rather than growing
+new edges. The bitter leg therefore has a **dose-response relationship**,
+which is exactly what a weak-but-present pathway should show and is further
+evidence against the withdrawn "anatomical impossibility" claim.
 
 So the bitter leg is reachable, but only in a narrow corner: the frozen
 **1000 ms** characterised duration, with **≥60** acquisition trials — **for
@@ -199,6 +209,7 @@ trial; 26.6 s per trial measured under concurrent load):
 | 180 ms | 15 | 147 min | **147 h** | 98 h |
 | 500 ms | 15 | 316 min | 316 h | 211 h |
 | 1000 ms | 15 | 603 min | 603 h | 402 h |
+| **500 ms** | **100** | ~920 min | **~920 h (38 days)** | ~613 h |
 | **1000 ms** | **60** | ~1730 min | **~1730 h (72 days)** | ~1150 h |
 | 1000 ms | 100 | 2770 min | 2770 h (115 days) | 1847 h |
 
