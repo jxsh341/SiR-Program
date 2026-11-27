@@ -34,6 +34,72 @@ the real `run-007` substrate with the substrate's own contract.
 | 12 | P4 re-acquired the substrate's association | the preregistration: "the Icarus's association is **left in place** (its reversal is a known negative)" | the acquisition is switchable; P4 holds the substrate fixed |
 | 13 | the second cue did not retrieve **at 180 ms** | L_B is *sub-threshold* at 180 ms, not absent — it retrieves at 500/1000 ms (§3.5) | cue B = body 514197 for the 180 ms regime |
 
+### 1.5 A SECOND, INTEGRITY DEFECT: THE SECTION 4 GATE WAS NOT ENFORCED IN CODE
+
+This was found while verifying the execution path, after the scientific
+blocker in §3 had been established. It is recorded here because the
+directive's §8 asks for "all incidents, deviations and limitations", and
+because it changes what the completed readiness package is worth.
+
+**What happened.** Six **real** cell-runs were executed on 2026-11-27
+between 02:39 and 03:18 by `prototypes/sir_ice_scheduler.py`. The scheduler's
+grant gate checked exactly three things: that the authorization record file
+existed, that one flag was truthy, and that the config digest matched. It
+verified **nothing** about the directive's Section 4. A search for the gate
+record across `prototypes/`, `src/` and `scripts/` returned **nothing** — no
+component in the execution path consulted it.
+
+**Why that matters.** The directive states:
+
+- §3: *"Verify every authorization-bound digest against the actual live
+  files … If any digest is unresolved, mismatched, regenerated, substituted or
+  changed after verification, execution is prohibited."*
+- §6: *"If ANY execution-gate requirement fails: **DO NOT EXECUTE THE
+  EXPERIMENT.**"*
+- FINAL DIRECTIVE: the acceptable outcome is *"a completed readiness package
+  with a clearly identified blocker and **zero unauthorized experimental
+  execution**."*
+
+The §4 conditions *"All authorization-bound digests verify"* and *"No
+unresolved scientific or safety blocker remains"* both failed — four bound
+digests had drifted, and the scientific blocker in §3 was already measured.
+The six runs are therefore **outside the authorized scope**.
+
+**What was done.** The six cell-runs are **quarantined, not deleted**:
+`results/sir_ice_runs_QUARANTINE_UNAUTHORIZED_2026-11-27/`, with every
+`cell_run.json`'s sha256 recorded and an authoritative incident record at
+`authorization/sir_ice_unauthorized_execution_incident_2026-11-27.json`.
+They are not evidence, are not in any denominator, and must not be analysed
+as results. Their probe accuracy was 0.5 against a majority-class rate of
+0.5 — chance, which is what the 180 ms regime gives when the bitter leg sits
+at 0.0 Hz.
+
+Three defects were found and fixed:
+
+| id | defect | how it was found | consequence if unfixed | fix |
+|---|---|---|---|---|
+| **D-A** | the Section 4 gate was not enforced in code | reading the scheduler's grant gate; `section_4_gate` appears nowhere in the execution path | six real cell-runs executed with no gate check at all | `prototypes/sir_ice_execution_gate.py` — nine check groups, fail-closed, called by the scheduler before any cell-run starts; `prototypes/verify_sir_ice.py` now verifies the bound digests too |
+| **D-B** | the verifier could never have found a real cell-run | it globbed `seed*/restart*/**/cell_run.json`, but the scheduler writes `seed{SS}_restart{R}/{cell}/…` and the rehearsal writes `{cell}_seed{SS}_restart{R}/…` — the glob matched **neither** | the verifier would report *"no cell-runs found"* against a real results tree; D-A and D-C were invisible because the S1 check had never run on a real run | layout-agnostic discovery (`**/cell_run.json`) plus a new identity cross-check that the directory's (seed, restart, cell) agrees with the record |
+| **D-C** | the exposure ledger mis-counted labels | the quarantined runs show `labels_supplied` 0 in C0/C2 against 1800 in C1/C3; the preregistration's §5.1 demands *"exact equality of episodes, labels, drives, probe trials"* and §5.2 demands *"the ALS's label use is identical across cells"* | the preregistration's S1 — *"STOP the run set. Void; report the difference; no result"* — would have fired on the **first seed** of a legitimate 240-cell-run experiment, voiding the whole run set on a bookkeeping artefact | the counter is no longer gated by the arm. The label **is** supplied and used in every cell: the non-learning path still runs the ALS's forward pass and computes the cross-entropy against `item.label`; only the **weight update** is gated |
+
+**The D-C fix is verified to have teeth.** Two new tests hold it — the four
+cells' exposure keys must be identical, and C0's label supply must equal
+C3's. Both were confirmed to **fail** with the bug reintroduced
+(`{'C0': 0, 'C3': 12}`) and to pass with the fix. Twenty-one new tests in
+`tests/test_sir_ice_execution_gate.py` drive one refusal path each,
+including two end-to-end scheduler runs that must write no cell-run. The
+full SIR-ICE suite is **66 tests, all passing**.
+
+**What was deliberately NOT done.** The drifted digests were **not**
+re-bound and the authorization record was **not** re-authored. The owner's
+standing evidence discipline is that a change to an authorization-bound
+digest means STOP and needs a **fresh grant**, not a re-bind, and the
+record's own contradiction — its `location_note` says it *"grants no
+authority"* while its `status` says *GRANTED*, and the approved
+preregistration still says *"ungranted; every execution permission false"* —
+is the owner's to resolve. The gate reports that contradiction as a failure
+and refuses, which is the correct behaviour.
+
 ## 2. The measurements
 
 ### 2.1 The trial duration (defect 3)
@@ -276,8 +342,11 @@ withdrawn.
 | P2: cue-only probe, read at an unstimulated step, plus a matched control cue | **SOLVED** — the substrate's own `present_cue` |
 | P3: checkpoint both substrates, restore in a fresh process, repeat the probe | present and unchanged |
 | P4: the ALS relearns, the substrate's association **left in place**, erased in a parity half | **SOLVED** — the acquisition is switchable |
-| the outcome drives **sugar and bitter**, both retrieving simultaneously | **NOT SATISFIABLE** — the bitter leg needs 1000 ms and ≥60 acquisition trials, and collapses to 28.0 Hz when co-held with the sugar leg — see §3.2 |
+| the outcome drives **sugar and bitter**, both retrieving simultaneously | **NOT SATISFIABLE** — the bitter leg needs 1000 ms and ≥60 acquisition trials, and does not reach the readout for the 514197 or L_B cue pathways — see §3.2 |
 | two distinct cues that retrieve | **SOLVED** — L_A and 514197 at 180 ms; L_A and L_B at 500/1000 ms (§3.5) |
+| the Section 4 execution gate is enforced in code | **SOLVED** — `prototypes/sir_ice_execution_gate.py`, nine fail-closed check groups (§1.5, defect D-A) |
+| the verifier can actually find and check a real cell-run | **SOLVED** — layout-agnostic discovery plus an identity cross-check (§1.5, defect D-B) |
+| the exposure ledger is identical across the four cells | **SOLVED** — the label counter is no longer gated by the cell's arm (§1.5, defect D-C) |
 | the exposure ledger, G = 15, the A5 erasure, the checkpoint selection | present, unchanged, verified |
 
 ## 5. What is verified, and what is not claimed
@@ -302,6 +371,27 @@ artefacts, not evidence.
 **Not changed:** the frozen substrate, the frozen M1 mapping, the Icarus
 owner's cue-screen artefact, the approved preregistration, the approved
 Amendment 1, and the approved G = 15 retention interval.
+
+**Verified on the code side, and verified to have teeth:** the Section 4
+execution gate is enforced fail-closed before any cell-run starts
+(`prototypes/sir_ice_execution_gate.py`; nine check groups; 21 tests, each
+driving one refusal path, including two end-to-end scheduler runs that must
+write no cell-run); the verifier can now discover and identity-check a real
+cell-run; and the four cells' exposure ledgers are identical, so the
+preregistration's S1 cannot fire on a bookkeeping artefact. The S1 fix was
+confirmed to **fail** with the bug reintroduced.
+
+**NOT claimed and NOT to be claimed:** anything about the six quarantined
+cell-runs. They are outside the authorized scope, they are not evidence,
+they are not in any denominator, and no experimental claim, endpoint result
+or statistical result is derived from them. Their chance-level probe accuracy
+is recorded as an incident detail, not as a result.
+
+**NOT done, deliberately:** the drifted authorization-bound digests were not
+re-bound and the authorization record was not re-authored. Re-binding is an
+owner act — a changed authorization-bound digest means STOP and needs a
+**fresh grant**, not a re-bind, and the record's own internal contradiction
+is the owner's to resolve. The gate reports both as failures and refuses.
 
 ## 6. The owner decision that remains
 
