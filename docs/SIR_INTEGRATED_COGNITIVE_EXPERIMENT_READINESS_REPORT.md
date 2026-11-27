@@ -53,9 +53,11 @@ real substrate with the cue's own population and the characterised drive
 
 180 ms is the shortest measured duration that retrieves and costs 5.6× less
 than the 1000 ms characterised regime. The cost is decisive: the full
-240-unit set at 1000 ms is ~756 h on four workers (~504 h on six), which is
-not a feasible execution envelope; at 180 ms it is 161.4 h on four
-(107.6 h on six).
+240-unit set at 1000 ms is **603 h on four workers** (402 h on six), which is
+not a feasible execution envelope; at 180 ms it is **147 h on four** (98 h on
+six). The cost model behind those figures is in §3.3, and it is built from
+the substrate's *measured* per-trial costs rather than from the nominal
+trial duration.
 
 ### 2.2 The cue populations (defect 13)
 
@@ -169,7 +171,7 @@ inhibition before it drives the readout — which is exactly what a longer
 acquisition at the longer duration achieves. **The pathway is weak, not
 absent.** The first draft's "anatomically impossible" was wrong.
 
-### 3.2 What still fails: the two-outcome contingency under co-holding
+### 3.2 What still fails: the second cue does not reach the readout under the bitter drive
 
 The preregistration's task requires **both** legs to work **simultaneously**,
 because P2 probes both cues (the sequence's cue and the matched control) in
@@ -200,9 +202,14 @@ they do not.
 
 ### 3.3 The cost of the corner in which the bitter leg works
 
-The bitter leg requires the frozen 1000 ms duration and ≥60 acquisition
-trials. Recalculated on the measured per-trial costs (12.2 s per 1000 ms
-trial; 26.6 s per trial measured under concurrent load):
+The bitter leg requires a long duration and many acquisition trials.
+Recalculated on the **measured** per-trial costs — 12.2 s per 1000 ms trial
+and 2.50 s per 180 ms trial, measured in isolation on the real substrate;
+26.6 s per 1000 ms trial when several probes compete for the machine, so
+the figures below are a floor, not a ceiling. The model is
+`per cell-run = 60 × (15 ALS-observation trials + 2 × n_acq acquisition
+trials + 2 probes) + 0.55 s per trial of measured Hebbian-apply overhead`,
+and the 240-unit set is that total divided by the worker count:
 
 | duration | acquisition trials | per cell-run | 240 runs / 4 workers | / 6 workers |
 |---|---|---|---|---|
