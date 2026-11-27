@@ -1,0 +1,10 @@
+{"test": "full_contingency", "dur": 1000.0, "n": 100, "t": 64339.4}
+{"test": "full_contingency_result", "a_edges": 25, "b_edges": 31, "A_after_sugar": 91.0, "A_after_both": 96.0, "A_retrieved": true, "B_after_both": 28.0, "B_retrieved": false, "t": 67898.8}
+{"test": "A_bitter_trials", "n": 40, "dur": 1000.0, "edges": 13, "hz": 0.0, "retrieved": false, "t": 68796.3}
+{"test": "A_bitter_trials", "n": 60, "dur": 1000.0, "edges": 13, "hz": 59.0, "retrieved": true, "t": 69852.1}
+{"test": "A_bitter_trials", "n": 80, "dur": 1000.0, "edges": 13, "hz": 64.0, "retrieved": true, "t": 71282.9}
+{"test": "A_bitter_trials", "n": 150, "dur": 1000.0, "edges": 13, "hz": 72.0, "retrieved": true, "t": 73849.2}
+{"test": "A_bitter_500ms", "n": 60, "dur": 500.0, "edges": 11, "hz": 0.0, "retrieved": false, "t": 74376.2}
+{"test": "A_bitter_500ms", "n": 100, "dur": 500.0, "edges": 11, "hz": 46.0, "retrieved": true, "t": 75253.6}
+{"test": "B_bitter_100", "n": 100, "dur": 1000.0, "edges": 6, "hz": 25.0, "retrieved": false, "t": 77007.9}
+{"test": "DONE", "t": 77007.9}

@@ -71,5 +71,11 @@
   "the_anatomical_cause": "the bitter population's 1-hop targets reach only 10 of MN9_L's 23 1-hop upstream neurons, against sugar's 16 - the bitter drive has less of the readout's immediate neighbourhood to recruit.",
   "limitation": "two candidates, DNpe049 and GNG510, were NOT measured: they were stopped when the probe set drove the machine to 0.34 GiB of free memory, below the 1.69 GiB the scheduler's own memory guard requires. This is stated, not hidden.",
   "evidence": "results/sir_ice_second_cue_search.jsonl"
+ },
+ "the_bitter_leg_evidence": {
+  "path": "results/sir_ice_bitter_leg_evidence.jsonl",
+  "sha256": "c826e01617266ce3888ab5aa219099a81d13d7da8cad805bab6ed3ee033d8510",
+  "what_it_records": "the real-substrate measurements behind the report's section 3: the full two-outcome contingency at 1000 ms with 100 acquisition trials (A+sugar 91.0 Hz; A after both acquired 96.0 Hz retrieved; B+bitter 28.0 Hz NOT retrieved), the bitter leg's dose-response at 1000 ms (40 trials 0.0 Hz / 60 trials 59.0 Hz / 80 trials 64.0 Hz / 150 trials 72.0 Hz, all with 13 edges), the 500 ms cases (60 trials 0.0 Hz / 100 trials 46.0 Hz, 11 edges), and B+bitter in isolation at 1000 ms with 100 trials (6 edges, 25.0 Hz, not retrieved).",
+  "produced_by": "prototypes' probe over the real run-007 substrate, cell C3, seed 0, restart 0, through src/integration/icarus_real.py"
  }
 }
