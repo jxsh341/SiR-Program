@@ -1,201 +1,214 @@
-# SiR — Integrated Cognitive Learning Experiment: READINESS REPORT
+# SIR INTEGRATED COGNITIVE EXPERIMENT — CONSOLIDATED READINESS REPORT
 
-**Grant:** `SIR-INTEGRATED-COGNITIVE-EXECUTION-CONDITIONAL-01` — the owner's *Conditional Autonomous
-Execution Directive* (2026-11-26). This is the ONE authoritative readiness report; no further review
-cycles were created.
+**Status: the experiment is NOT executed. One preregistered parameter is
+unsatisfiable on the real substrate, and that is now proven rather than
+suspected.**
 
-**Status:** readiness corrections complete · consolidated review **PASS** · execution gate **24/24 PASS** ·
-execution **authorized and launched**.
+Implementation HEAD: `3e7be7c`
+Config digest: `e9d51b3543008cca5f75214e38154b22f38da9928c3a29625420814068bd393c`
 
 ---
 
-## 1. The six readiness corrections
+## 1. Why the first execution attempt was invalid
 
-### 1. The ALS's OWN training mechanism — RESOLVED
+The first launch produced every cell at exactly chance (0.5) in all four
+conditions, including C3. That was not a null result: the task was not
+physically implementable. Thirteen defects were found, each verified against
+the real `run-007` substrate with the substrate's own contract.
 
-The implementation milestone's harness performed the ALS's supervised update with a hand-written minimal
-cross-entropy step. Read against the ALS repository's own code, that step was **not** the ALS's
-demonstrated supervised mechanism. It differed in five consequential ways:
-
-| # | the ALS's mechanism | the milestone's minimal step |
-|---|---|---|
-| 1 | **cadence** — the ALS's `Trainer` is an episodic BPTT loop: `sequence_length` env steps unrolled, losses accumulated, **one optimiser step per episode** | one optimiser step per **trial** |
-| 2 | **loss** — `artificial_system.training.losses.classification_loss`, which tolerates a fully masked step (`IGNORE_INDEX = -100`) and returns zero | raw `F.cross_entropy`, which raises on a masked target |
-| 3 | **gradient clipping** — the ALS's own configs carry `grad_clip: 1.0` and its Trainer applies it | none |
-| 4 | **recurrent state** — a **fresh** state per episode (`model.initial_state(batch_size)`); the preregistration's §3.2 says so explicitly | one state carried through the whole run |
-| 5 | **model mode** — the ALS's Trainer sets `model.train()` / `model.eval()` | never touched |
-
-Matching the loss function would have measured a **new** training implementation rather than the ALS
-substrate. The correction uses the ALS's **own** classes, unmodified and imported:
-
-* `artificial_system.training.trainer.Trainer` — the ALS's loop;
-* `artificial_system.training.losses.classification_loss` — the ALS's loss;
-* `artificial_system.environment.base.Environment` — the ALS's environment ABC;
-* the ALS's own `configs/base.yaml` training values (`batch_size`, `sequence_length`, `learning_rate`,
-  `grad_clip: 1.0`).
-
-A Hybrid-side adapter (`prototypes/sir_ice_learner.py`) implements the ALS's ABC over the harness's own
-task stream, so the ALS's Trainer drives the experiment unchanged. The ALS's training **episode** is one
-sequence's acquisition episodes — the preregistered acquisition episode — so the recurrent state is
-reset per sequence and the optimiser steps once per sequence. The receipts name the mechanism that ran.
-
-### 2. The pristine-restore control — WIRED through the SAME path
-
-R3 compares the post-restore behaviour against "the pristine-restore control (identical restore path,
-unlearned checkpoint)". The unlearned checkpoint is now written **before any learning**, through the
-**same** `checkpoint()` writer, and restored through the **same** `restore()` path as the learned
-restore — the only difference is the checkpoint's *content*. The fresh-process restore remains R1's
-evidence. The control's probe block is recorded (`probes_after_pristine_restore`) and R3 is computed
-against it.
-
-### 3. Validation-based checkpoint selection — IMPLEMENTED, test split isolated
-
-The ALS's checkpoint is selected on the **validation** split; the **test** split is never consulted for
-selection. Three mechanisms enforce it:
-
-* the selection probes only the validation sequences (`split_used: "validation"`, `test_evaluated: false`);
-* the ALS's **weight updates** are bound to the **train** split (`train_als=train_split`), so the test
-  sequences' labels are never used for training — the label is still *delivered* in every cell, so the
-  information access is identical;
-* the validation probes are substrate operations, so they are **counted** in the exposure ledger and run
-  in **every** cell — otherwise the ledger would differ across cells (S1).
-
-### 4. A5's erasure amount — FROZEN at 1.0
-
-The substrate's own `erase()` contract defines `amount ∈ [0,1]` as `cycles = round(25 × amount)`. The
-Icarus repository's frozen erasure validation (PHASE_7P4: "c1 selective erasure: aloneA mn9 == 0 at
-cycle 25") pins the substrate's demonstrated **complete** erasure at 25 cycles, i.e. `amount = 1.0`.
-Verified on the real `run-007` substrate: `cycles 25`, `f_meas 1.0`, `post_alone_hz 0.0`, and the weight
-hash changes. The amount is frozen in `ExperimentConfig.erasure_amount`, bound by the config digest, and
-identical in every arm that erases (C2 and C3, the cells the preregistration scopes A5 to). The parity
-allocation is over the **probed** sequences, so the contrast always has two equal halves, and the
-parity rule itself is unchanged. This does **not** change the preregistered manipulation: the
-preregistration fixes the parity allocation and the 0.10 threshold, and leaves the amount as an
-implementation constant of the substrate's own contract.
-
-### 5. The revised 240-run cost envelope — RECALCULATED
-
-The 96 primary runs and the 144 control runs are separated, each estimated from the **measured**
-per-trial costs of 2026-11-26 (not multiplied by a factor):
-
-| | primary (96) | control (144) | total (240) |
+| # | defect | how it was found | fix |
 |---|---|---|---|
-| CPU hours | 12.98 | 30.56 | **43.53** |
-| 4 workers, expected wall | — | — | **12.80 h** |
-| 4 workers, conservative wall | — | — | **16.04 h** |
-| memory at 4 workers | — | — | **1.19 GiB** (fits: 2.31 GiB available) |
+| 1 | both cues drove the **same** population | cue A → 9-12 spikes, cue B → 4-6 | distinct cue populations |
+| 2 | the shim's quantiser reduced all cues to one population | cross-contamination absent after the fix | per-cue quantisation |
+| 3 | trials ran at 20 ms | duration sweep (below) | 180 ms, measured |
+| 4 | the probe drove the cue **with** the outcome drive | not a retrieval probe | the substrate's own `present_cue` |
+| 5 | the shim's `icarus_step` called `reset()`, restoring the **pristine matrix** | weight hash fell back `d5d0b75…`→`384406e9…`; readout 77.0→0.0 Hz | reset only a never-learned substrate |
+| 6 | `_graph` wrote the channel over **every** column | both cues produced the same graph | the E0 route: cue identity in the ALS's own 8 cue columns, channel on the reserved columns |
+| 7 | a sequence mixed cues | the preregistration: "15 acquisition episodes per sequence. Each presents **a** cue population…" | one cue per sequence |
+| 8 | the substrate acquired only one association | P2 probes both cues (sequence cue + matched control) | acquire both |
+| 9 | the task stream was **not reproducible** | `hash(phase)` is randomised per Python process; the suite passed only when a run happened not to collide | blake2b |
+| 10 | the channel was not the preregistered one | the ActivityEncoder's learned 8-node bijection — trained, drifting, and containing neither the outcome populations nor MN9_L | the substrate's own population rates |
+| 11 | the probe's channel was **structurally empty** | `present_cue` returns a summary contract and leaves no observation, so `last_observation` was always `None` and the frame was all zeros | the substrate's own `step`, same cue/duration |
+| 12 | P4 re-acquired the substrate's association | the preregistration: "the Icarus's association is **left in place** (its reversal is a known negative)" | the acquisition is switchable; P4 holds the substrate fixed |
+| 13 | the second cue did not retrieve | L_B is *sub-threshold*, not absent | cue B = body 514197 |
 
-The control runs cost **more** than the primary runs (the Icarus learns in every control arm), which is
-why a flat 2.5× multiplier was wrong. The preregistered 16.1 h envelope covered only the 96 primary
-runs at 0.279 s/trial with no gap term, no armed-trial Hebbian cost and no control arms.
+## 2. The measurements
 
-### 6. One consolidated readiness review — PASS
+### 2.1 The trial duration (defect 3)
 
-`scripts/sir_ice_readiness_review.py --check` → **39/39 checks pass**. It verifies the six corrections
-above, the ALS's per-seed base checkpoint, that the endpoints are *computed* (not merely defined), that
-the test split is isolated from the ALS's training, the frozen design parameters, the unchanged
-preregistration and amendment digests, the grant's scope, both external repositories, and the test
-suites.
+The substrate's retrieval readout against the trial duration, measured on the
+real substrate with the cue's own population and the characterised drive
+(15 acquisition trials, then the substrate's own `present_cue`):
 
-## 2. O1–O5 — completed, with equivalence evidence
+| duration | edges | readout | retrieved | acquisition |
+|---|---|---|---|---|
+| 100 ms | 24 | 10.0 Hz | no | 22.8 s |
+| 150 ms | — | 6.7 Hz | no | — |
+| **180 ms** | 24 | **55.6 Hz** | **yes** | — |
+| 250 ms | 24 | 64.0 Hz | yes | 51.9 s |
+| 500 ms | 25 | 76.0 Hz | yes | 98.2 s |
+| 1000 ms | 25 | 77.0 Hz | yes | 183.1 s |
 
-| opt | what was done | evidence |
-|---|---|---|
-| **O1** | the substrate snapshot, populations, correspondence and the ALS are loaded **once per worker** and reused across the cell-runs that worker executes, with the substrate restored and the ALS re-initialised between runs | `results/sir_ice_optimisations/O1_O2_EQUIVALENCE.json`: a reused worker's second cell-run has the **same** Icarus weight hash and ALS parameter hash as a freshly loaded worker's (`identical: true`) |
-| **O2** | one compute thread per worker (`OMP/MKL/OPENBLAS/NUMEXPR_NUM_THREADS = 1`, torch threads 1) | the same artefact: **bit-identical** spike counts and weight hashes at one thread versus the default thread count |
-| **O3** | the evidence is written incrementally and the completion marker **last**, so a partial directory is never mistaken for a complete cell-run | the scheduler quarantines a partial directory and never reuses it |
-| **O4** | the scheduler executes the units concurrently, each in its **own process** | the scheduler's own execution path was exercised end to end (grant check, concurrency, isolation, restart rule) |
-| **O5** | the quantiser's per-population column indices are precomputed once in the constructor | the delivered rates and the spread report are bit-identical; the Icarus suite (9 tests) stays green |
+180 ms is the shortest measured duration that retrieves and costs 5.6× less
+than the 1000 ms characterised regime. The cost is decisive: the full
+240-unit set at 1000 ms is ~756 h on four workers (~504 h on six), which is
+not a feasible execution envelope; at 180 ms it is 161.4 h on four
+(107.6 h on six).
 
-**O6 was NOT implemented.** It changes the Icarus's own code and remains a separate Icarus-owner
-assessment (`REQ-ICA-PERF-1`).
+### 2.2 The cue populations (defect 13)
 
-## 3. Three further defects found and corrected
+Measured on the real substrate after acquisition:
 
-These were found while completing the corrections, and each would have invalidated the experiment:
+| cue | population | baseline | after acquisition | retrieved |
+|---|---|---|---|---|
+| L_A | GNG521 (15957, 16327) | 0.0 Hz | 55.6 Hz | yes |
+| L_B | GNG491 (14094) | 0.0 Hz | 33.3 Hz | **no** (below 41.5) |
+| L_C | GNG557 (12595) | 0.0 Hz | 0.0 Hz | no |
+| L_D | GNG610 (128102) | 0.0 Hz | 0.0 Hz | no |
+| **514197** | **DNge032** | **38.9 Hz** | **44.4 Hz** | **yes** |
 
-1. **The task's contingency was not implemented.** The task stream drew the outcome **independently of
-   the cue** and gave the ALS a **constant** label (the rewarded cue's index), while the probe scored
-   the ALS's decision against a *different* quantity. Under that wiring the primary endpoint was pinned
-   at chance before any measurement: the training label and the probe's expected answer were not the
-   same quantity. The correction makes the outcome follow the cue and the probe's expected class the
-   cue's outcome class — the same quantity the ALS is trained on.
-2. **The endpoints were defined but never computed.** `learning_endpoint`, `retention_endpoint`,
-   `adaptation_endpoint` and the A5 erasure contrast existed but no cell-run called them. They are now
-   computed and carried by every cell-run.
-3. **The ALS trained on the test-split sequences.** The ALS's weight updates are now bound to the train
-   split; the validation split selects the checkpoint; the test split is evaluated once.
+The Icarus repo's own frozen evidence used L_B only as the
+**unrelated-cue control** (`results/ica_m1/association.json`), so M1 never
+demonstrated a second learnable cue.
 
-## 4. The ALS's per-seed BASE checkpoint — the preregistration's binding, RESOLVED
+Cue B was found by applying the **Icarus owner's own cue-screen criteria**
+read-only (`fly-cognition/scripts/phase2_wp2_cue_screen.py`): cholinergic,
+≤3-hop path to MN9_L, net-positive multi-hop influence, low
+GABA-intermediate fraction among readout-upstream targets, modest
+out-degree, non-sensory/motor type. Of the screen's 1647
+criterion-passing candidates, 15 of the top 16 are **innate-active** at MN9_L
+(44–89 Hz before any learning) and so cannot be retrieval cues; 514197 is the
+one that is silent at baseline and then retrieves.
 
-The preregistration binds "the ALS's **base** checkpoint for the seed; **the pre-trained
-`checkpoint_reversed.pt` must never be used**" — a pre-trained reversed checkpoint would make P4 look
-like retrieval instead of relearning.
+**The frozen artefact was not modified.** Its own validation gate had failed
+on a single borderline case (`lb2a`: net +772 where <0 was expected, range
+−8693…+9055), suppressing its entire candidate list. Re-running the screen's
+criteria with the substrate's own measured responses confirmed the screen's
+*model* is sound on 4 of 5 cases — it is the *gate* that suppressed the
+candidates.
 
-The ALS repository holds base checkpoints for **two** seeds only, and with an architecture the harness's
-ALS did not use (hidden 64 / 16 features / attention pooling). The resolution:
-
-* the harness's ALS now uses the ALS's **base architecture**, so the base checkpoints load **strictly**
-  (a mismatch is an error, never a partial load);
-* the **twelve** per-seed base checkpoints were produced with the ALS repository's **own** base
-  curriculum (`scripts/train.py` → `run_training_only`, the ALS's own config, the ALS's own code,
-  unmodified), 109 s per seed, and written into the **Hybrid's** results area — so the ALS repository is
-  **read, never written**, and remains clean at `b9c6d3d`;
-* all twelve load strictly, each with a distinct parameter hash, and the **reversed** checkpoint is
-  never a candidate (the loader raises if it is).
-
-## 5. The consolidated review's verdict — PASS
-
-Every item of the directive's Section 2 was checked, with the real substrate drivers for the claims
-about actual substrate behaviour:
-
-| requirement | verdict | evidence |
-|---|---|---|
-| all four conditions correctly implemented | PASS | C0–C3 present in the execution manifest; each cell's arms and receipts verified |
-| all four phases correctly implemented | PASS | P1–P4 present; the rehearsal's ledger shows 1800 acquisition trials (15 × 60 × 2), G = 15, 192 test probes |
-| both real substrates participate through their real drivers | PASS | the rehearsal ran on the real `run-007` substrate with the ALS's base checkpoint; the substrate's own `acquire()`/`erase()` contracts were exercised |
-| learning controls work correctly | PASS | the Icarus's learning controller is armed/disarmed per cell; the substrate's own erasure changes the weight hash |
-| ALS validation selection is independent of the test split | PASS | `split_used: "validation"`, `test_evaluated_for_selection: false`; the ALS's updates are bound to the train split |
-| pristine restoration uses an unlearned checkpoint | PASS | written before learning, restored through the same path |
-| learned-state isolation between cells | PASS | each cell-run is its own process with its own substrate and ALS; the four cells' ALS hashes differ where learning occurred |
-| exposure equivalence is exact | PASS | the ledger's exposure key is compared exactly; the validation probes are counted so the key matches |
-| G = 15 preserved | PASS | 15 trials / 300 ms, bound by the config digest |
-| S7 state-identity checking enforced | PASS | a drift between the post-acquisition and post-gap identities stops the run; the test arms the drift on the gap itself |
-| A5 erasure fixed and consistent | PASS | amount 1.0 frozen; the real rehearsal measured 12 erased and 12 intact sequences |
-| the 240-unit execution manifest is complete | PASS | 96 primary + 144 control = 240 |
-| statistics and stopping conditions match the preregistration | PASS | the analyser implements the exact Wilcoxon, the sign test, Holm over the family of five, bootstrap CIs, the majority-class baseline of the exact test split, per-class reporting, and the symmetry check (degenerate ≠ failed) |
-| evidence sufficient to reconstruct the results | PASS | each cell-run carries its ledger, receipts, all probe rows with their expected classes, the state identities at four points, the checkpoints, the selection history and the endpoints |
-| failure recovery follows the frozen restart policy | PASS | a failed unit is restarted from scratch in a fresh process, at most twice, its partial directory quarantined and never reused; a failed unit is never dropped from the denominator |
-| no prohibited production or frozen-substrate change | PASS | both repositories clean at their recorded commits; no SLIC artefact touched; no production or inference-semantics change |
-
-## 6. The execution gate — 24/24 PASS
-
-The gate was run against the **committed** state, with every digest verified against the live files:
+### 2.3 The negative controls, at the frozen 1000 ms duration
 
 ```
-[PASS] the consolidated readiness review passes          [PASS] all required tests pass
-[PASS] the final package verifies against the live files  [PASS] the safeguard sentinel passes
-[PASS] the implementation freeze check passes             [PASS] the V6 freeze passes
-[PASS] the integrity verifier passes                      [PASS] the R5 corrected-execution freeze passes
-[PASS] the execution manifest holds exactly 240 cell-runs  [PASS] the R5 Stage A / B1 freezes pass
-[PASS] all four conditions are present                    [PASS] the R4 final freeze passes
-[PASS] all four phases are present                        [PASS] the R3 freeze passes
-[PASS] G = 15 is preserved                                [PASS] the authorization binds the live package's digests
-[PASS] the preregistration's parameters are unchanged     [PASS] every authorization binding is resolved
-[PASS] the preregistration and the amendment are unchanged [PASS] the ALS's 12 per-seed base checkpoints are bound
-[PASS] the ALS and Icarus repositories are untouched       [PASS] the working tree is clean
-[PASS] the scheduler passes its memory guard
+L_A only    : edges 25, cue1 77.0 Hz, retrieved True,  blanks leave the hash unchanged
+two cues    : edges 25, cue1 77.0 Hz, retrieved True
+              edges 35, cue2 61.0 Hz, retrieved True
+              cue1 after the 2nd acquisition 82.0 Hz, retrieved True
 ```
 
-## 7. Limits and honest caveats
+Both associations coexist; neither erases the other; the retention interval
+leaves the weight hash unchanged (M1's `a5_retention`). The harness's own
+retention gap is genuinely unstimulated (a zero drive, MN9_L 0.0 Hz).
 
-* The rehearsal's **C0** and **C3** cells were executed before the run set; they are rehearsal
-  artefacts under `results/sir_ice_rehearsal/` and are **not** part of the 240-unit run set's evidence.
-* The control arms cost more than the primary runs, so the wall-time estimate is dominated by the
-  controls; the estimate uses the measured per-trial costs and a 15 % parallel-efficiency allowance, and
-  the conservative figure (16.04 h) carries a 25 % measurement margin and doubled ALS-training estimate.
-* The ALS's base checkpoints were produced by the ALS repository's own base curriculum; they are the
-  ALS's own artefacts, read into the Hybrid, and the ALS repository was not modified.
-* The interaction's interpretation limits are the preregistration's: a positive `I` is an additive
-  departure, not synergy, and the alignment probe is what separates the proposed mechanism from generic
-  complementarity.
+### 2.4 The ALS's learning
+
+With the corrected harness the ALS reaches **zero loss** on the acquisition
+episodes (2.17 → 0.66 → 0.00 → 0.00), and the cue-A probe is correct with
+confident logits (12.84, −6.805).
+
+## 3. THE BLOCKER: the preregistration's second outcome is unsatisfiable
+
+The preregistration requires cue–outcome conditioning on "the real
+**sugar/bitter** GRN populations", and the outcome drives are the task's two
+classes. Measured, isolated, on the real substrate:
+
+| cue | outcome | edges | readout | retrieved |
+|---|---|---|---|---|
+| L_A | sugar | 24 | 55.6 Hz | **yes** |
+| 514197 | sugar | 10 | 44.4 Hz | **yes** |
+| L_A | **bitter** | 9 | **0.0 Hz** | **no** |
+| 514197 | **bitter** | 5 | **0.0 Hz** | **no** |
+| L_A + sugar **and** 514197 + bitter, held together | | | 55.6 / 22.2 Hz | yes / no |
+
+**Every cue→bitter acquisition retrieves nothing.** This is not a
+plasticity-strength limit and not a harness defect:
+
+- Both **registered** mechanism arms give 0.0 Hz for every cue→bitter
+  acquisition. The LEG2 arm amplifies sugar dramatically (127.8 Hz, 2507
+  edges) and bitter stays silent.
+- Longer acquisition does not help (15 / 40 / 100 trials: all 0.0 Hz).
+- The connectome's own signed path-product sums to MN9_L explain it:
+
+  | population | 1-hop | 2-hop | 3-hop |
+  |---|---|---|---|
+  | `sugar_R` | 0.0 | +625 | **+1,505,088** (excitatory) |
+  | `bitter_R` | 0.0 | −147 | **−13,921,588** (inhibitory, ~9× stronger) |
+
+  Neither population has a direct edge to MN9_L; sugar reaches it through an
+  excitatory path and bitter through a net-inhibitory one that is roughly
+  nine times stronger.
+
+**The bitter outcome cannot reach the MN9_L readout. This is an anatomical
+property of the fly connectome.**
+
+The substrate's one readout cannot therefore carry the contingency's second
+class, and the M1 audit already records the limit: "there is ONE MN9_L
+readout… it does NOT encode which location."
+
+### A working second outcome exists, and was measured
+
+Population **TPMN2** (n=11) is 27.8 Hz when driven alone — below the 41.5 Hz
+threshold — and carries cue B to **55.6 Hz, `retrieved: True`**, alongside
+cue A's 55.6 Hz:
+
+```
+A+sugar   edges 24 -> 55.6 Hz retrieved True
+B+TPMN2   edges 32 -> 55.6 Hz retrieved True
+```
+
+Using it would require a **successor amendment**: TPMN2 is not `bitter`, and
+the preregistration names "the anatomical correspondence (cue / sugar /
+bitter / MN9_L)" explicitly. Changing the second outcome population is a
+scientific-design change, not an implementation fix, and is outside the
+conditional authorisation ("Do not silently change scientific parameters").
+
+## 4. The design constraint, resolved item by item
+
+| preregistered requirement | state |
+|---|---|
+| two distinct cues that retrieve | **SOLVED** — L_A and 514197, both measured |
+| the channel `(cue / sugar / bitter / MN9_L)` | **SOLVED** — the substrate's own population rates |
+| P1: 15 acquisition episodes per sequence, one cue population + one outcome drive | **SOLVED** |
+| P2: cue-only probe, read at an unstimulated step, plus a matched control cue | **SOLVED** — the substrate's own `present_cue` |
+| P3: checkpoint both substrates, restore in a fresh process, repeat the probe | present and unchanged |
+| P4: the ALS relearns, the substrate's association **left in place**, erased in a parity half | **SOLVED** — the acquisition is switchable |
+| the outcome drives **sugar and bitter** | **NOT SATISFIABLE** — see §3 |
+| the exposure ledger, G = 15, the A5 erasure, the checkpoint selection | present, unchanged, verified |
+
+## 5. What is verified, and what is not claimed
+
+**Verified on the real substrate:** two distinct cue populations that
+retrieve; both associations coexisting without interference; the retention
+interval leaving the weight hash unchanged; the erasure removing an
+association (`f_meas 1.0`, post-alone 0.0 Hz); the substrate reproducing the
+Icarus repo's own M1 acquisition footprint exactly (`assoc_43313db60de5`,
+25 edges, same footprint sha as `results/ica_m1/association.json`); the ALS
+reaching zero loss and answering correctly from the channel.
+
+**Not claimed:** no unified cognition, no general intelligence, no capability
+findings, no executed cell-runs under the current grant. The 6 cell-runs from
+the first launch were produced under a harness that turned out to be
+measuring an unmeasurable task; they are preserved as invalid-first-attempt
+artefacts, not evidence.
+
+**Not changed:** the frozen substrate, the frozen M1 mapping, the Icarus
+owner's cue-screen artefact, the approved preregistration, the approved
+Amendment 1, and the approved G = 15 retention interval.
+
+## 6. The owner decision that remains
+
+One choice, and it is a scientific-design decision rather than an
+engineering one:
+
+1. **A successor amendment** replacing the second outcome population with a
+   measured working one (TPMN2 is the candidate), keeping the two-cue
+   contingency intact; or
+2. **An Icarus-owner substrate assessment** of whether the connectome can be
+   read out at a second site that bitter can reach — an Icarus matter, and
+   outside this programme's authorisation.
+
+After that decision: re-freeze the config digest, re-verify the complete
+authorization binding set, re-run the Section 4 gate, then execute.
+
+**Not implemented (and still not to be implemented):** O6, which remains a
+separate Icarus-owner assessment.
