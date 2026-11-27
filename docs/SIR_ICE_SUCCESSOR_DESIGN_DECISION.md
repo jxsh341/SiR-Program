@@ -524,6 +524,25 @@ outcome columns are structurally dead there) and the reporting rule (§4 item 6
 reported quantity is the preregistered interaction, never a C3 probe accuracy
 on its own).
 
+**Two outcomes are therefore NOT adopted, and both were the owner's own
+starting preferences or candidates of mine:**
+
+- **TPMN2 is not adopted as the second outcome population.** The
+  disqualification is mechanistic, not a matter of taste: its association
+  **drives MN9_L**, and MN9_L is the only cue-specific substrate signal at
+  the cue-only probe (§1.4), so a control cue that reaches it would make the
+  probe's signal ambiguous between the two cues and the ALS could not
+  discriminate them. Its measured properties agree: 0.0 Hz for L_A, 0.0 Hz
+  for L_B, 27.8–44.4 Hz for 514197 in isolation, and a sugar-gated pilot
+  profile (`cue_cosugar` 85–92 Hz, `cue_alone` ≈ 2.5 Hz over ten frozen
+  seeds).
+- **The 60-trial / 1000 ms regime is not adopted** as the successor's
+  acquisition regime. The discrimination holds in the design's **frozen**
+  regime at 180 ms with 15 acquisition trials (§1.2: 66.1 Hz → 0.0 Hz on
+  erasure, control cue 0.0 Hz throughout), and the frozen regime is also the
+  affordable one (§3.4 of the readiness report). The 1000 ms / 60-trial
+  regime is a **measurement** regime, not a **design** regime.
+
 **Rejected alternatives, and why.**
 
 | alternative | why not |
