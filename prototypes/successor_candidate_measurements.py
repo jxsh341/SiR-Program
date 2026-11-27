@@ -120,7 +120,8 @@ def main() -> int:
     parser.add_argument("--run", default="run-007")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--pairing", default="swapped",
-                        choices=("swapped", "preregistered", "tpmn2"))
+                        choices=("swapped", "preregistered", "tpmn2",
+                                 "control_514197", "control_L_B"))
     args = parser.parse_args()
 
     out = pathlib.Path(args.out)
@@ -142,6 +143,16 @@ def main() -> int:
     if args.pairing == "swapped":
         legs = (("A", L_A, "bitter", bitter), ("B", L_B, "sugar", sugar))
     elif args.pairing == "preregistered":
+        legs = (("A", L_A, "sugar", sugar), ("B", CUE_514197, "bitter", bitter))
+    elif args.pairing == "control_L_B":
+        # THE PREREGISTERED DESIGN WITH THE MAPPING'S OWN AUDITED SECOND CUE.
+        # The preregistration's P2 is "the cue population stimulated without the
+        # outcome drive ... plus a matched control cue", and the endpoint is the
+        # ALS's PROBE ACCURACY: so the design needs the REWARDED cue to retrieve
+        # and the CONTROL cue NOT to. L_B is the M1 mapping's own second cue
+        # and its baseline is 0.0 Hz, so it is the clean control.
+        legs = (("A", L_A, "sugar", sugar), ("B", L_B, "bitter", bitter))
+    elif args.pairing == "control_514197":
         legs = (("A", L_A, "sugar", sugar), ("B", CUE_514197, "bitter", bitter))
     else:
         legs = (("A", L_A, "sugar", sugar), ("B", CUE_514197, "tpmn2", tpmn2))

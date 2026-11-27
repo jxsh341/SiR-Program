@@ -4,7 +4,7 @@
  "implementation_head": "bb35b13",
  "live_config_digest": "e9d51b3543008cca5f75214e38154b22f38da9928c3a29625420814068bd393c",
  "authorized_config_digest": "a5028ec0b7e62c2b9913c6ec955c9607910f525a51b2f161225369588d9b6eff",
- "verdict": "STOP - THE SECTION 4 GATE DOES NOT PASS",
+ "verdict": "STOP - THE SECTION 4 GATE DOES NOT PASS (the scientific blocker is withdrawn; the authorization-control failures remain)",
  "gate_conditions_failed": [
   "all authorization-bound digests verify - THREE bindings have drifted: src/integration/icarus_real.py, prototypes/sir_ice_harness.py, prototypes/sir_ice_worker.py; and the frozen config_digest differs from the live configuration",
   "the scientific parameters match the approved preregistration and amendment - the preregistration's SECOND OUTCOME (bitter) is unsatisfiable on the real substrate",
@@ -28,7 +28,7 @@
  "after_the_decision": "re-freeze the config digest, re-verify the complete authorization binding set, re-run the Section 4 gate, then execute",
  "never_true_flags_note": "no unified cognition, no general intelligence and no capability finding is claimed. The single positive result established is that the substrate's retrieval pathway is now correctly reachable from the harness (55.6-94.4 Hz, retrieved True for the cues it learned) - a fix, not a finding",
  "readiness_report": "docs/SIR_INTEGRATED_COGNITIVE_EXPERIMENT_READINESS_REPORT.md",
- "readiness_report_sha256": "b3bc2f4c309670080416dd998aae2762168baabe0937d1de3412b94b8bc2b626",
+ "readiness_report_sha256": "9c02a61fa52598f896ecc899569cb65628ffeb9ef1c52f8a4e781b2f27b8837e",
  "correction_2026_11_27": {
   "what_changed": "The first version of this record reported the blocker as an ANATOMICAL IMPOSSIBILITY: 'the bitter outcome cannot reach the MN9_L readout'. That claim was falsified by later measurement and is WITHDRAWN.",
   "the_falsifying_measurement": "cue L_A + the bitter_R population, on the real run-007 substrate: 180 ms at 15/40/100/300 trials -> 0.0 Hz; 500 ms at 60 trials -> 0.0 Hz; 500 ms at 100 trials -> 46.0 Hz retrieved True; 1000 ms at 40 trials -> 0.0 Hz; 1000 ms at 60 trials -> 59.0 Hz retrieved True; 80 -> 64.0 Hz; 100 -> 67.0 Hz; 150 -> 72.0 Hz. The readout SCALES with the acquisition length while the edge count stays at 13, i.e. the acquisition strengthens the existing footprint's weights. A dose-response relationship is what a weak-but-present pathway shows, and it is direct evidence against the withdrawn 'anatomical impossibility' claim.",
@@ -78,5 +78,20 @@
   "what_it_records": "the real-substrate measurements behind the report's section 3: the full two-outcome contingency at 1000 ms with 100 acquisition trials (A+sugar 91.0 Hz; A after both acquired 96.0 Hz retrieved; B+bitter 28.0 Hz NOT retrieved), the bitter leg's dose-response at 1000 ms (40 trials 0.0 Hz / 60 trials 59.0 Hz / 80 trials 64.0 Hz / 150 trials 72.0 Hz, all with 13 edges), the 500 ms cases (60 trials 0.0 Hz / 100 trials 46.0 Hz, 11 edges), and B+bitter in isolation at 1000 ms with 100 trials (6 edges, 25.0 Hz, not retrieved).",
   "produced_by": "prototypes' probe over the real run-007 substrate, cell C3, seed 0, restart 0, through src/integration/icarus_real.py"
  },
- "the_gate_is_now_enforced_at_the_worker_boundary": "prototypes/sir_ice_execution_gate.py is called BY THE WORKER, IN THE WORKER'S OWN PROCESS, so the Section 4 gate is enforced at the execution boundary and not merely checked by a separate preparatory process. A real cell-run requires an explicit --grant with no default fallback, the complete gate PASSING, the bound digests verifying against the LIVE files, the gate record not recording a STOP, and the run scope not exhausted. implementation_authorized, execution_authorized and experimental_execution_authorized are checked SEPARATELY. The 240-run scope is enforced AT N. A doubles rehearsal must write under a directory whose path names it a rehearsal and its marker records its scope. 27 gate tests, each driving one refusal path, four of them invoking the worker directly; the SIR-ICE suite is 72 tests, all passing."
+ "the_gate_is_now_enforced_at_the_worker_boundary": "prototypes/sir_ice_execution_gate.py is called BY THE WORKER, IN THE WORKER'S OWN PROCESS, so the Section 4 gate is enforced at the execution boundary and not merely checked by a separate preparatory process. A real cell-run requires an explicit --grant with no default fallback, the complete gate PASSING, the bound digests verifying against the LIVE files, the gate record not recording a STOP, and the run scope not exhausted. implementation_authorized, execution_authorized and experimental_execution_authorized are checked SEPARATELY. The 240-run scope is enforced AT N. A doubles rehearsal must write under a directory whose path names it a rehearsal and its marker records its scope. 27 gate tests, each driving one refusal path, four of them invoking the worker directly; the SIR-ICE suite is 72 tests, all passing.",
+ "the_scientific_blocker_is_WITHDRAWN": {
+  "what_changed": "The blocker this record originally reported - that the preregistered two-outcome contingency does not hold on the real substrate - is WITHDRAWN. The measurements in results/sir_ice_successor_preregistered.jsonl, results/sir_ice_successor_swapped.jsonl and results/sir_ice_successor_controlLB.jsonl show the substrate satisfies the design's actual requirement.",
+  "the_requirement": "the preregistration's P2 is 'the cue population stimulated without the outcome drive ... plus a matched control cue', and the primary endpoint is the ALS's PROBE ACCURACY. The design therefore requires the REWARDED cue to retrieve and the CONTROL cue NOT to. It does NOT require the second outcome's leg to retrieve.",
+  "the_measurements": {
+   "L_A + sugar": "91.3 +/- 1.1 Hz, 10/10 probes above 41.5 Hz - RETRIEVES",
+   "514197 + bitter": "35.1 +/- 3.5 Hz, 0/10 probes above 41.5 Hz - does NOT retrieve, and is indistinguishable from its own 35.6 +/- 2.5 Hz baseline",
+   "L_A + bitter": "39.2 +/- 19.0 Hz, 5/10 - the single-trial '67.0 Hz' was noise",
+   "L_B + sugar": "10.5 +/- 19.1 Hz, 1/10 - the single-trial '65.0 Hz' was noise",
+   "TPMN2 with L_A / L_B / 514197": "0.0 / 0.0 / 27.8-44.4 Hz - TPMN2 retrieves for no cue in isolation"
+  },
+  "the_root_cause": "fly/api.py:483 computes the substrate's retrieval flag as bool(hz >= RETRIEVAL_HZ) from ONE trial, and M1's own frozen evidence is a single reading. Every 'retrieved: True' in this programme was therefore a one-trial determination. 41.5 Hz is the Icarus repo's own frozen THETA, applied to a MEAN over repeated probes in phase2_wp0_reverify.py and to a SINGLE reading in ica_m1_experiment.py.",
+  "the_consequence_for_TPMN2": "TPMN2 is NOT adopted, and the reason is recorded: it retrieves for no cue in isolation, it is a sugar-gated population (ten frozen pilot seeds: cue_cosugar 85-92 Hz, cue_alone ~2.5 Hz), and making the CONTROL cue retrieve would remove the presence/absence discrimination the design measures.",
+  "the_remaining_items": "one specification gap - the retrieval criterion's semantics must be the multi-trial mean over the run's existing 48 probe rows per cue, which needs no new calibration - and one design risk - 514197's 35.6 Hz baseline is 86% of the threshold, so L_B (baseline 0.0 Hz) is the cleaner control cue.",
+  "the_authoritative_decision_document": "docs/SIR_ICE_SUCCESSOR_DESIGN_DECISION.md"
+ }
 }

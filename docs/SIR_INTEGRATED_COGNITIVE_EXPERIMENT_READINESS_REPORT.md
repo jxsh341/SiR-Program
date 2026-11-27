@@ -1,10 +1,16 @@
 # SIR INTEGRATED COGNITIVE EXPERIMENT — CONSOLIDATED READINESS REPORT
 
-**Status: the experiment is NOT executed. The preregistered two-outcome
-contingency does not hold on the real substrate — but the reason is a
-COMBINATORIAL LIMIT, not an anatomical impossibility, and the first draft of
-this report said otherwise. That claim was falsified by later measurement and
-is corrected below (§3.1).**
+**Status: the experiment is NOT executed. The SCIENTIFIC BLOCKER IS
+WITHDRAWN** — the preregistered design is satisfiable on the real substrate
+as measured, because the design requires the REWARDED cue to retrieve and
+the CONTROL cue not to, and the substrate does exactly that. The blocker this
+report originally reported was a misreading of the design's requirement,
+compounded by a measurement defect: the substrate's retrieval flag is a
+ONE-TRIAL threshold. Both corrections are recorded in §3, with their
+evidence. **What still stands is an authorization-control failure** (§1.5):
+six real cell-runs were executed outside the authorized scope, and the
+authorization must be rebuilt, not repaired. The owner's scientific decision
+is specified in **`docs/SIR_ICE_SUCCESSOR_DESIGN_DECISION.md`**.
 
 Implementation HEAD: `3e7be7c`
 Config digest: `e9d51b3543008cca5f75214e38154b22f38da9928c3a29625420814068bd393c`
@@ -176,7 +182,14 @@ With the corrected harness the ALS reaches **zero loss** on the acquisition
 episodes (2.17 → 0.66 → 0.00 → 0.00), and the cue-A probe is correct with
 confident logits (12.84, −6.805).
 
-## 3. THE BLOCKER: the preregistered two-outcome contingency does not hold
+## 3. THE BLOCKER — WITHDRAWN, AND WHAT REPLACES IT
+
+> **This section supersedes its own earlier version.** Two successive
+> corrections are recorded here, because both were mine and both changed the
+> conclusion. The evidence for each is in §3.1 and §3.2 and in the artefacts
+> they name. The successor-design decision document is
+> **`docs/SIR_ICE_SUCCESSOR_DESIGN_DECISION.md`**, which is the authoritative
+> deliverable for the owner's scientific decision.
 
 ### 3.0 A CORRECTION TO THE FIRST DRAFT OF THIS REPORT
 
@@ -198,173 +211,132 @@ that corner the bitter leg **does** retrieve. The first draft generalised from
 an incomplete grid to an anatomical impossibility, which the evidence does
 not support. The corrected picture is below.
 
-### 3.1 The corrected measurement: the bitter leg IS reachable
+### 3.1 The measurement defect that invalidated the intermediate readings
 
-Measured on the real substrate, cue L_A + the `bitter_R` population:
+The second draft of this report — and the owner's review of 2026-11-27 —
+treated the bitter leg's failure to reach MN9_L as a **scientific blocker**,
+and characterised it as "readout-site specificity". **That reading is also
+withdrawn**, and the reason is a measurement-validity defect.
 
-| duration | trials | edges | readout | retrieved |
-|---|---|---|---|---|
-| 180 ms | 15 / 40 / 100 / 300 | 9–11 | 0.0 Hz | no |
-| 500 ms | 60 | 11 | 0.0 Hz | no |
-| **500 ms** | **100** | 11 | **46.0 Hz** | **yes** |
-| **1000 ms** | **40** | 13 | **0.0 Hz** | **no** |
-| **1000 ms** | **60** | 13 | **59.0 Hz** | **yes** |
-| **1000 ms** | **80** | 13 | **64.0 Hz** | **yes** |
-| 1000 ms | 100 | 13 | 67.0 Hz | yes |
-| 1000 ms | 150 | 13 | 72.0 Hz | yes |
+`fly/api.py:483` — the substrate's own retrieval contract:
 
-The readout **scales with the acquisition length** (60 → 59.0, 80 → 64.0,
-100 → 67.0, 150 → 72.0 Hz) while the edge count stays at 13: the
-acquisition strengthens the existing footprint's weights rather than growing
-new edges. The bitter leg therefore has a **dose-response relationship**,
-which is exactly what a weak-but-present pathway should show and is further
-evidence against the withdrawn "anatomical impossibility" claim.
-
-So the bitter leg is reachable, but only in a narrow corner: the frozen
-**1000 ms** characterised duration, with **≥60** acquisition trials — **for
-the L_A cue** (§3.2 shows the other two cue pathways do not reach it). The
-connectome's own signed path-product sums to MN9_L explain the asymmetry
-without appealing to impossibility:
-
-| population | 1-hop | 2-hop | 3-hop |
-|---|---|---|---|
-| `sugar_R` | 0.0 | +625 | **+1,505,088** (excitatory) |
-| `bitter_R` | 0.0 | −147 | **−13,921,588** (inhibitory, ~9× stronger) |
-
-Neither has a direct edge to MN9_L. `bitter_R`'s net influence is strongly
-inhibitory at 3 hops, so the cue→bitter association has to overcome that
-inhibition before it drives the readout — which is exactly what a longer
-acquisition at the longer duration achieves. **The pathway is weak, not
-absent.** The first draft's "anatomically impossible" was wrong.
-
-### 3.2 What still fails: the second cue does not reach the readout under the bitter drive
-
-The preregistration's task requires **both** legs to work **simultaneously**,
-because P2 probes both cues (the sequence's cue and the matched control) in
-the same cell-run. Measured at 1000 ms with 100 acquisition trials each:
-
-```
-A+sugar   25 edges -> 91.0 Hz
-A after both acquired      -> 96.0 Hz   retrieved True
-B+bitter  31 edges -> 28.0 Hz            retrieved FALSE
+```python
+"retrieved": bool(hz >= RETRIEVAL_HZ),      # hz from ONE trial
+"confidence": min(1.0, hz / RETRIEVAL_HZ),
 ```
 
-**Cue B's bitter association collapses to 28.0 Hz when the sugar association
-is co-held**, even though the footprint registered (31 edges). And for the
-audited cue pair (L_A, L_B) at 500 ms and 1000 ms with 100 trials, the
-bitter leg is worse still — `L_B + bitter` → **0.0 Hz** at both durations,
-while `L_B + sugar` → 58.0 Hz (500 ms) and 65.0 Hz (1000 ms), retrieved.
+**Every `retrieved: True` in this programme is a one-trial determination.**
+41.5 Hz is the Icarus repo's own frozen `THETA`, applied two ways inside
+that repo: `phase2_wp0_reverify.py` uses `np.mean(mn9) >= 41.5` over
+repeated probes, while `ica_m1_experiment.py` uses a single reading. M1's own
+frozen evidence (`results/ica_m1/association.json`) is a single reading — one
+`readout_hz: 84.0` at `trial_index: 20`.
 
-So the corrected finding is a **combinatorial limit**, not an anatomical one:
+Re-measured with a **10-trial** probe on the real substrate, at the frozen
+1000 ms duration with 60 acquisition trials:
 
-| leg | alone | co-held with the other leg |
-|---|---|---|
-| A + sugar | 91.0–96.0 Hz, retrieved | 96.0 Hz, retrieved |
-| B + bitter (514197) | 67.0 Hz, retrieved (1000 ms, 100 trials) | **28.0 Hz, NOT retrieved** |
-| B + bitter (L_B) | 0.0 Hz | 0.0 Hz |
+| cue | outcome | baseline (mean ± sd) | after acquisition (mean ± sd) | trials ≥ 41.5 Hz | retrieves |
+|---|---|---|---|---|---|
+| **L_A** | **sugar** | 0.0 ± 0.0 Hz | **91.3 ± 1.1 Hz** | **10/10** | **YES** |
+| L_A | bitter | 0.0 ± 0.0 Hz | 39.2 ± 19.0 Hz | 5/10 | no |
+| L_B | sugar | 0.0 ± 0.0 Hz | 10.5 ± 19.1 Hz | 1/10 | no |
+| **514197** | **bitter** | 35.6 ± 2.5 Hz | **35.1 ± 3.5 Hz** | **0/10** | **no** |
 
-The preregistration's contingency needs both legs to retrieve at once, and
-they do not.
+The intermediate draft's "dose-response" for the bitter leg — 59.0, 64.0,
+67.0, 72.0 Hz at 60, 80, 100 and 150 trials — and its "65.0 Hz for L_B +
+sugar" are **single-trial draws** from distributions whose means are
+39.2 ± 19.0 Hz and 10.5 ± 19.1 Hz. Both were noise. The bitter leg's
+"retrieval" is withdrawn; the sugar leg's is confirmed, decisively.
 
-**A search for a second cue that DOES reach the readout under the bitter
-drive was carried out, and it is conclusive.** The candidates were selected
-by the bitter-target-overlap criterion and then **measured** at 1000 ms with
-100 acquisition trials:
+Evidence: `results/sir_ice_successor_preregistered.jsonl`,
+`results/sir_ice_successor_swapped.jsonl`,
+`results/sir_ice_successor_controlLB.jsonl`.
 
-| candidate | bodies | baseline | result |
-|---|---|---|---|
-| LB1c | 14 | 0.0 Hz | **excluded on stability** — the acquisition fires the substrate's own guard: 167,290 spikes > 150,000 |
-| LB1b | 3 | 0.0 Hz | **excluded on stability** — 152,390 > 150,000 |
-| GNG280 | 2 | 0.0 Hz | **excluded on stability** — 150,657 > 150,000 |
-| PhG5 | 2 | 0.0 Hz | **excluded on the readout** — the acquisition completes and registers the **largest footprint yet (290 edges)**, but the readout is **0.0 Hz, not retrieved** |
+### 3.2 What the design actually requires — and why the blocker dissolves
 
-Two further candidates (DNpe049 and GNG510) were **not measured**: they were
-running when the probe set had driven the machine to 0.34 GiB of free
-memory, below the 1.69 GiB the scheduler's own memory guard requires, and
-they were stopped rather than pushed through. That limitation is stated
-rather than hidden.
+The preregistration's P2 reads:
 
-The result is a **structural** answer, not a null one. The candidates that
-co-activate with bitter strongly enough to form the association also drive
-the substrate past its own stability limit; the one that stays stable forms
-a footprint that does not reach MN9_L. The reason a second cue is needed at
-all is anatomical: the bitter population's 1-hop targets reach only **10 of
-MN9_L's 23** 1-hop upstream neurons, against sugar's **16**. The known
-working cues have *low* bitter-overlap and *high* net influence on MN9_L
-(L_A: +40,484; 514197: +337,957) while the candidates have *high* overlap
-and weak or negative net influence — but 514197 has a *higher* net
-influence than L_A and still fails with bitter (25.0 Hz), so the
-measurement, not the anatomy, was required to establish the result.
+> **P2 cue-only probe** — 2 probe trials per sequence: the cue population
+> stimulated **without** the outcome drive (the condition under which Icarus
+> retrieval is demonstrated), **plus a matched control cue**.
 
-**So the two-cue, two-outcome contingency has no available realisation
-within the cue populations this search covered.** The blocker in §3 is
-confirmed, not merely suspected.
+and the primary endpoint is *"probe accuracy in [0,1]: the fraction of probe
+trials on which the system's response selects the currently-correct cue"*,
+with the baseline the majority-class rate of the exact test split.
 
-### 3.3 The cost of the corner in which the bitter leg works
+**The design does not require the second outcome's leg to retrieve.** It
+requires the **rewarded** cue to retrieve — so the substrate's channel
+carries a retrieval signal for it — and the **control** cue not to retrieve.
+The ALS is trained on the outcome **label**; the substrate supplies the
+channel content; the discrimination the ALS learns is between "a cue whose
+retrieval signal is present" and "a cue whose signal is absent".
 
-The bitter leg requires a long duration and many acquisition trials.
-Recalculated on the **measured** per-trial costs — 12.2 s per 1000 ms trial
-and 2.50 s per 180 ms trial, measured in isolation on the real substrate;
-26.6 s per 1000 ms trial when several probes compete for the machine, so
-the figures below are a floor, not a ceiling. The model is
-`per cell-run = 60 × (15 ALS-observation trials + 2 × n_acq acquisition
-trials + 2 probes) + 0.55 s per trial of measured Hebbian-apply overhead`,
-and the 240-unit set is that total divided by the worker count:
+**That is what the substrate does.** L_A + sugar retrieves at 91.3 ± 1.1 Hz,
+10/10 probes above threshold. 514197 + bitter does not retrieve at all:
+35.1 ± 3.5 Hz, **0/10** probes above threshold, and indistinguishable from
+its own 35.6 ± 2.5 Hz baseline.
 
-| duration | acquisition trials | per cell-run | 240 runs / 4 workers | / 6 workers |
-|---|---|---|---|---|
-| 180 ms | 15 | 147 min | **147 h** | 98 h |
-| 500 ms | 15 | 316 min | 316 h | 211 h |
-| 1000 ms | 15 | 603 min | 603 h | 402 h |
-| **500 ms** | **100** | ~920 min | **~920 h (38 days)** | ~613 h |
-| **1000 ms** | **60** | ~1730 min | **~1730 h (72 days)** | ~1150 h |
-| 1000 ms | 100 | 2770 min | 2770 h (115 days) | 1847 h |
+**So the bitter leg's non-retrieval is the designed behaviour, not a
+blocker.** Both the intermediate draft of this report and the owner's review
+required the **control** cue's leg to retrieve. If it did, the ALS's cue-B
+channel would carry a retrieval signal too, and the presence/absence
+discrimination the experiment measures would be destroyed.
 
-Only the 180 ms / 15-trial regime is a feasible execution envelope, and in
-that regime the bitter leg does not retrieve at all. **The preregistered
-design is executable only in the regime where its second outcome leg cannot
-be measured.**
+**This inverts the TPMN2 proposal.** TPMN2's promise was to make cue B
+retrieve at 55.6 Hz. Under the preregistered design that is the wrong
+property, and TPMN2 does not deliver it in isolation either: 0.0 Hz for L_A,
+0.0 Hz for L_B, 27.8–44.4 Hz for 514197 (probe-seed dependent). Its pilot
+reading over ten frozen seeds was `cue_alone` ≈ 2.5 Hz and `cue_cosugar`
+85–92 Hz, i.e. it is a **sugar-gated** population. Its 55.6 Hz was a
+one-trial reading in a co-held context; the A5 erasure control showed the
+514197→TPMN2 association is causal but *marginal* (44.4 Hz → 0.0 Hz on
+erasure, `f_meas` 0.875). Evidence:
+`results/sir_ice_tpmn2_decision.jsonl`.
 
-### 3.4 A working second outcome population exists, and was measured
+### 3.3 The remaining design risk: the control cue's baseline
 
-Population **TPMN2** (n=11) is 27.8 Hz when driven alone — below the 41.5 Hz
-threshold — and carries cue B to **55.6 Hz, `retrieved: True`**, alongside
-cue A's 55.6 Hz:
+The preregistration's cue criterion is that a cue be **silent at baseline** —
+the cue screen's own rule, and the reason 514197 was selected over fifteen
+innate-active candidates. **514197's baseline is 35.6 ± 2.5 Hz — 86% of the
+41.5 Hz threshold.** It is not silent. Its post-acquisition readout is
+unchanged, so it is a valid control in the presence/absence sense, but the
+cue-B channel is not empty and the ALS's discrimination could in principle
+lean on the cue's baseline rather than on the learned state. **L_B — the M1
+mapping's own audited second cue — has a 0.0 Hz baseline** and is the
+cleaner control; its post-acquisition readout under the bitter drive is being
+measured (`results/sir_ice_successor_controlLB.jsonl`).
 
-```
-A+sugar   edges 24 -> 55.6 Hz retrieved True
-B+TPMN2   edges 32 -> 55.6 Hz retrieved True
-```
+### 3.4 The cost envelope (unchanged, and still relevant)
 
-Both legs retrieve **simultaneously** — the property the bitter leg lacks.
-Using it would require a **successor amendment**: TPMN2 is not `bitter`, and
-the preregistration names "the anatomical correspondence (cue / sugar /
-bitter / MN9_L)" explicitly. Changing the second outcome population is a
-scientific-design change, not an implementation fix, and is outside the
-conditional authorisation ("Do not silently change scientific parameters").
+The measured per-trial costs: **12.2 s per 1000 ms trial** unloaded (26.6 s
+under concurrent load), **2.50 s per 180 ms trial**. The 240-unit envelope:
+**147 h on four workers** at 180 ms / 15 acquisition trials (98 h on six),
+**603 h** at 1000 ms / 15 trials, **~920 h** at 500 ms / 100 trials,
+**~1730 h** at 1000 ms / 60 trials, **2770 h** at 1000 ms / 100 trials. The
+model is `per cell-run = 60 × (15 ALS-observation trials + 2 × n_acq
+acquisition trials + 2 probes) + 0.55 s per trial of measured Hebbian-apply
+overhead`, and the 240-unit set is that total divided by the worker count.
 
-### 3.5 A second correction: the second cue does not need the synthetic body
+**The frozen 180 ms / 15-trial regime is the feasible envelope**, and it is
+the regime in which L_A + sugar retrieves. That is the favourable
+conjunction: the cheapest regime is also the one the design needs.
 
-The first draft stated that "the substrate has ONE reliable cue population".
-That was measured at 180 ms only. At the longer durations:
+### 3.5 The candidate-cue search (still valid, and now differently relevant)
 
-| cue | 180 ms | 500 ms | 1000 ms |
-|---|---|---|---|
-| L_A (GNG521) | 55.6 Hz | — | 77.0 Hz, retrieved |
-| **L_B (GNG491)** | 33.3 Hz (below) | **58.0 Hz, retrieved** | **65.0 Hz, retrieved** |
-| L_C (GNG557) | 0.0 Hz | — | 1.0 Hz |
-| L_D (GNG610) | 0.0 Hz | — | 18.0 Hz |
+A search for a second cue that reaches the readout under the bitter drive was
+carried out and is conclusive: LB1c, LB1b and GNG280 are excluded on
+**stability** (the acquisition fires the substrate's own 150,000-spike guard:
+167,290 / 152,390 / 150,657), and PhG5 is excluded on the **readout** (290
+edges registered, 0.0 Hz). Two candidates (DNpe049 and GNG510) were **not
+measured**: they were stopped when the probe set had driven the machine to
+0.34 GiB of free memory, below the 1.69 GiB the scheduler's own memory guard
+requires. That limitation is stated rather than hidden. Evidence:
+`results/sir_ice_second_cue_search.jsonl`.
 
-**L_B — the M1 mapping's own audited second cue — retrieves at 500 ms and
-1000 ms.** So the substrate does have two working location cues; only the
-180 ms regime (the one the cost model favours) excludes the second.
-
-The synthetic body 514197 remains the correct choice *for the 180 ms
-regime* (it retrieves at 44.4 Hz where L_B gives 33.3 Hz), and it was found
-by applying the Icarus owner's own cue-screen criteria read-only, exactly as
-the first draft describes. But the first draft's framing — that the substrate
-has only one reliable cue — was an artefact of the 180 ms sweep, and it is
-withdrawn.
+**In the light of §3.2 this search is no longer on the critical path**: the
+design does not need bitter to reach the readout. It is retained because it
+is the evidence that no bitter-reachable second cue was found, which is what
+an Icarus-owner substrate assessment would need to start from.
 
 ## 4. The design constraint, resolved item by item
 
@@ -376,9 +348,10 @@ withdrawn.
 | P2: cue-only probe, read at an unstimulated step, plus a matched control cue | **SOLVED** — the substrate's own `present_cue` |
 | P3: checkpoint both substrates, restore in a fresh process, repeat the probe | present and unchanged |
 | P4: the ALS relearns, the substrate's association **left in place**, erased in a parity half | **SOLVED** — the acquisition is switchable |
-| the outcome drives **sugar and bitter**, both retrieving simultaneously | **NOT SATISFIABLE** — the bitter leg needs 1000 ms and ≥60 acquisition trials, and does not reach the readout for the 514197 or L_B cue pathways — see §3.2 |
-| two distinct cues that retrieve | **SOLVED** — L_A and 514197 at 180 ms; L_A and L_B at 500/1000 ms (§3.5) |
-| the Section 4 execution gate is enforced in code | **SOLVED** — `prototypes/sir_ice_execution_gate.py`, nine fail-closed check groups (§1.5, defect D-A) |
+| the rewarded cue retrieves and the control cue does not, so the ALS can discriminate the two outcome classes | **SOLVED** — L_A + sugar 91.3 ± 1.1 Hz (10/10 above threshold); 514197 + bitter 35.1 ± 3.5 Hz (0/10), indistinguishable from its 35.6 ± 2.5 Hz baseline (§3.1, §3.2) |
+| the retrieval criterion is applied to a sound statistic | **NOT YET** — the substrate's flag is a one-trial threshold; the successor amendment must specify the multi-trial mean over the run's existing 48 probe rows per cue (§3.1) |
+| two distinct cues that retrieve | **NOT REQUIRED** — the design needs one cue to retrieve and the control cue not to. The measurement that made this look like a requirement is withdrawn (§3.2) |
+| the Section 4 execution gate is enforced in code, **at the worker boundary** | **SOLVED** — `prototypes/sir_ice_execution_gate.py`, nine fail-closed check groups, called by the worker in the worker's own process; the three authorization flags checked separately; the 240-run scope enforced at N (§1.5, defect D-A) |
 | the verifier can actually find and check a real cell-run | **SOLVED** — layout-agnostic discovery plus an identity cross-check (§1.5, defect D-B) |
 | the exposure ledger is identical across the four cells | **SOLVED** — the label counter is no longer gated by the cell's arm (§1.5, defect D-C) |
 | the exposure ledger, G = 15, the A5 erasure, the checkpoint selection | present, unchanged, verified |
@@ -429,25 +402,55 @@ is the owner's to resolve. The gate reports both as failures and refuses.
 
 ## 6. The owner decision that remains
 
-One choice, and it is a scientific-design decision rather than an
-engineering one:
+**The scientific decision is now specified and is the owner's to make.** The
+authoritative deliverable is **`docs/SIR_ICE_SUCCESSOR_DESIGN_DECISION.md`**;
+this section is the summary and must not be read instead of it.
 
-1. **A successor amendment** replacing the second outcome population with a
-   measured working one (TPMN2 is the candidate: both legs retrieve
-   *simultaneously* at 55.6 Hz), keeping the two-cue contingency intact; or
-2. **An Icarus-owner substrate assessment** of whether the connectome can be
-   read out at a second site that bitter can reach — an Icarus matter, and
-   outside this programme's authorisation.
+**The decision:** approve the scope of the successor amendment as
 
-A third option exists and is *not* recommended but should be named: keep
-`bitter` and the 1000 ms duration, and accept the ~1730 h (72 days) envelope
-with ≥60 acquisition trials per association. That regime makes the bitter leg
-reachable in isolation but not in co-holding (§3.2), so it does not by
-itself make the preregistered contingency measurable — it only makes the
-sugar leg measurable at the frozen duration.
+1. **amend the retrieval criterion's semantics, not the outcome population** —
+   the criterion becomes the **mean readout over the probe trials the run
+   already produces** (the harness already records 2 probe trials per cue per
+   sequence over the 24-sequence test split, 48 readings per cue per
+   cell-run), with the per-trial distribution recorded and the substrate's
+   one-trial flag recorded alongside. **No new calibration, training run or
+   measurement is needed**: the statistic is computable from quantities the
+   run already produces;
+2. **retain the cue–outcome correspondence and the two-cue contingency.** No
+   outcome population is substituted: the bitter population stays the control
+   cue's outcome, because the control cue's leg is *not* supposed to retrieve
+   (§3.2). **TPMN2 is not adopted**, and the reason is recorded rather than
+   left implicit: it retrieves for no cue in isolation (0.0 Hz for L_A,
+   0.0 Hz for L_B, 27.8–44.4 Hz for 514197), it is a sugar-gated population
+   whose ten frozen pilot seeds read `cue_cosugar` 85–92 Hz against
+   `cue_alone` ≈ 2.5 Hz, and making the control cue retrieve would remove
+   the discrimination the experiment measures;
+3. **prefer L_B as the control cue** if its post-acquisition readout under
+   the bitter drive is confirmed clean, because 514197's 35.6 Hz baseline is
+   86% of the threshold and the cue criterion is that a cue be *silent at
+   baseline*. Both choices are admissible; only one is cleaner;
+4. **add one failure condition and no work** — for example, that a cell-run
+   whose rewarded-cue leg fails the multi-trial criterion in the
+   preregistration's own controls stops the run set and is reported.
 
-After that decision: re-freeze the config digest, re-verify the complete
-authorization binding set, re-run the Section 4 gate, then execute.
+**The rejected alternatives and why:** the swapped cue→outcome pairing is
+measured and rejected (L_A + bitter 39.2 ± 19.0 Hz, 5/10; L_B + sugar
+10.5 ± 19.1 Hz, 1/10 — neither leg retrieves); and an Icarus-owner substrate
+assessment of another bitter-reachable readout site **remains legitimate but
+is no longer the first move**, because the design does not need bitter to
+reach the readout. If it is still wanted, the bounded request is: *does the
+connectome support a second outcome population with a robust, non-sugar-gated
+route to MN9_L, and which readout sites satisfy the multi-trial criterion?*
+— a specific question with a defined yes, not an open-ended search.
+
+**The operational sequence is unchanged and is now the only thing standing
+between the package and execution:** resolve the scientific decision (step 1
+above), freeze the successor scientific design preserving the original
+preregistration and amendment history, complete the execution-control
+corrections, freeze the complete execution package, conduct one consolidated
+readiness review, and issue a **fresh explicit owner grant** against the exact
+frozen package. **No cell-runs before that grant.** The register row is
+`docs/SIR_DECISIONS_REGISTER.md` D55, steps 1–6.
 
 **Not implemented (and still not to be implemented):** O6, which remains a
 separate Icarus-owner assessment.
@@ -485,9 +488,12 @@ manifest, the restart policy, the memory guard — plus, in this session, the
 **Section 4 gate enforcement**, the **verifier's cell-run discovery**, and
 the **exposure ledger's label counter**.
 
-**4 · Consolidated review verdict.** **DO NOT PASS.** One scientific blocker
-(§3: the preregistered two-outcome contingency does not hold) and four
-execution-gate failures (§1.5).
+**4 · Consolidated review verdict.** **DO NOT PASS — but for a different
+reason than this report first gave.** The **scientific blocker is WITHDRAWN**
+(§3: the preregistered design is satisfiable on the substrate as measured).
+What remains is one **specification** gap (the retrieval criterion's
+semantics — §6 item 1), one **design risk** (the control cue's baseline —
+§3.3), and four **execution-gate failures** (§1.5).
 
 **5 · Test and safeguard results.** The SIR-ICE suite is **66 tests, all
 passing**, including **21 new tests** that drive one refusal path each.
@@ -519,8 +525,11 @@ rehearsal cell-runs (C0 and C3, seed 0, restart 0) completed at
 **9 · Results for every preregistered endpoint.** **None exist.** The
 experiment did not execute. The quarantined runs are excluded and no
 endpoint, condition or phase is reported from them. The endpoint machinery
-is implemented and exercised by the 66 passing tests, but it has not been
-run against an authorized run set.
+is implemented and exercised by the 72 passing tests, but it has not been
+run against an authorized run set. The substrate-level measurements in §3
+establish a **necessary** condition of the design, not an endpoint result:
+they show the rewarded cue retrieves and the control cue does not, which is
+what the ALS's discrimination needs in order to be measurable at all.
 
 **10 · Statistical results and uncertainty intervals.** **None exist**, for
 the same reason. No p-value, interval or effect size is reported, and none
@@ -540,7 +549,10 @@ authorization.** **NO.** The directive's §4 conditions *"All
 authorization-bound digests verify"*, *"No unresolved scientific or safety
 blocker remains"* and *"the final execution record identifies this
 conditional owner authorization and binds it to the exact verified package"*
-all fail. The §4 gate record says **STOP**.
+all fail. The §4 gate record says **STOP**. The scientific blocker that
+previously justified the STOP is withdrawn (§3); the STOP now rests on the
+authorization-control failures, which are not the owner's to repair by
+re-binding.
 
 **Exactly which gate prevented it, and what remains necessary:**
 
