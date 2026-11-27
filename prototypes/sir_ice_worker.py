@@ -56,7 +56,13 @@ def main() -> int:
         # substrate is restored to its pristine matrix and the ALS is
         # re-initialised, so every cell-run still starts from a pristine
         # substrate and a fresh ALS.
-        icarus = load_real_icarus(run="run-007", trial_duration_ms=20.0, seed=0)
+        # The substrate's DEFAULT trial duration is the GAP duration (the
+        # unstimulated retention trial, G = 15 x 20 ms = 300 ms). Every
+        # acquisition and probe trial passes the CHARACTERISED duration
+        # explicitly, so the substrate's characterised retrieval regime is used
+        # where it matters and the approved retention interval is untouched.
+        icarus = load_real_icarus(run="run-007", seed=0,
+                                  trial_duration_ms=config.gap_trial_duration_ms)
         # The ALS's per-seed BASE checkpoint is the preregistration's required
         # starting state ("the ALS's **base** checkpoint for the seed; the
         # pre-trained `checkpoint_reversed.pt` must never be used"). It is
@@ -72,7 +78,9 @@ def main() -> int:
                             use_base_architecture=True)
         driver = RealSubstrateDriver(icarus, als, num_nodes=8,
                                      feature_dim=ALS_BASE_NODE_FEATURE_DIM,
-                                     seed=args.seed)
+                                     seed=args.seed,
+                                     substrate_trial_duration_ms=config.substrate_trial_duration_ms,
+                                     gap_trial_duration_ms=config.gap_trial_duration_ms)
     else:
         from prototypes.sir_ice_harness import DoubleSubstrateDriver
 

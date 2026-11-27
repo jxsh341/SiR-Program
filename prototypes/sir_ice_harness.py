@@ -102,10 +102,20 @@ class ExperimentConfig:
     learning_arms: Mapping[str, Tuple[bool, bool]] = field(default_factory=lambda: {
         "C0": (False, False), "C1": (True, False),
         "C2": (False, True), "C3": (True, True)})
+    #: the CHARACTERISED acquisition/probe trial duration. The M1/V6 evidence
+    #: retrieved at 84.0 Hz with 1000 ms trials; at the harness's original
+    #: 20 ms the substrate's readout stayed at 0.0 Hz, so the cue-outcome
+    #: association was unmeasurable. The RETENTION GAP is a separate quantity
+    #: (G = 15 unstimulated trials at `gap_trial_duration_ms`, 300 ms total) and
+    #: is NOT affected by this parameter.
+    substrate_trial_duration_ms: float = 1000.0
+    #: the unstimulated GAP trial's duration. G = 15 x 20 ms = 300 ms - the
+    #: approved retention interval, unchanged.
+    gap_trial_duration_ms: float = 20.0
     #: the approved retention interval: 15 unstimulated substrate trials = 300 ms
     retention_gap_trials: int = 15
     retention_gap_ms_substrate: int = 300
-    gap_unit: str = ("one unstimulated Icarus trial at trial_duration_ms=20.0 "
+    gap_unit: str = ("one unstimulated Icarus trial at gap_trial_duration_ms=20.0 "
                      "on the run-007 substrate")
     sequences_per_seed: int = 60
     split: Mapping[str, int] = field(default_factory=lambda: {
@@ -480,6 +490,24 @@ class SubstrateDriver:
         expected = OUTCOMES.index("sugar" if cue == rewarded_cue else "bitter")
         outcome["expected"] = expected
         return outcome
+
+    def _frame_from_retrieval(self, retrieval: Dict[str, Any]):
+        """A frame carrying the retrieval probe's substrate response.
+
+        The substrate's `present_cue` returns its versioned contract, whose
+        `readout_hz` is the MN9_L readout's rate. The ALS observes the
+        substrate's CHANNEL, so the frame is built from the substrate's own
+        observation of that same probe, at the same neuron columns.
+        """
+        obs = getattr(self.icarus, "last_observation", None)
+        if obs is None:
+            import torch
+
+            from src.integration.protocols import IcarusFrame
+            return IcarusFrame(spikes=torch.zeros((1, self.icarus.num_neurons)),
+                               membrane=self.icarus._final_membrane(),
+                               spiking_state=None, step_index=0, trace=None)
+        return self.icarus.frame_from_observation(obs)
 
     def gap_trial(self, seed: int) -> Dict[str, Any]:
         raise NotImplementedError
@@ -1367,13 +1395,24 @@ class RealSubstrateDriver(SubstrateDriver):
     """
 
     def __init__(self, icarus, als, num_nodes: int = 8, feature_dim: int = 6,
-                 learning_rate: float = 1e-3, seed: int = 0):
+                 learning_rate: float = 1e-3, seed: int = 0,
+                 substrate_trial_duration_ms: float = 1000.0,
+                 gap_trial_duration_ms: float = 20.0):
         import torch
 
         from src.integration.als_icarus_adapter import ActivityEncoder
 
         self.icarus = icarus
         self.als = als
+        # the CHARACTERISED acquisition/probe duration (the M1/V6 regime in
+        # which the substrate retrieved at 84.0 Hz) and the SEPARATE gap
+        # duration (G = 15 x 20 ms = 300 ms, the approved retention interval)
+        self.substrate_trial_duration_ms = float(substrate_trial_duration_ms)
+        self.gap_trial_duration_ms = float(gap_trial_duration_ms)
+        # the ALS repository's OWN cue dimension (its `cue_feature_dim`): the
+        # columns the ALS's own cue identity occupies, and the columns past it
+        # that are RESERVED for the substrate's channel.
+        self.cue_feature_dim = 8
         self._num_nodes = num_nodes
         self._feature_dim = feature_dim
         self._seed = seed
@@ -1390,6 +1429,11 @@ class RealSubstrateDriver(SubstrateDriver):
         self._last_graph = None
         self._als_training_report = None
         self.learning = (False, False)
+        # whether the ALS may update its weights on the NEXT item. It starts
+        # permissive (the harness sets it per phase); the attribute existed only
+        # after `set_als_training_allowed` was called, so a driver used
+        # directly raised AttributeError.
+        self.als_training_allowed = True
         self.control: Optional[str] = None
         self._acquisition_trials = 15
         self.erasure_amount = 1.0
@@ -1453,9 +1497,11 @@ class RealSubstrateDriver(SubstrateDriver):
         import torch
 
         drive = torch.zeros((1, self.icarus.num_neurons))
+        # THIS cue's OWN population: the substrate has four distinct
+        # gate-passing cue populations, and the two cues must be physically
+        # different stimuli for the contingency to be learnable.
         cue_columns = [self.icarus.neuron_index[b]
-                       for b in self.icarus.populations.get("cue", ())
-                       if b in self.icarus.neuron_index]
+                       for b in self._cue_bodies(cue)]
         outcome_name = "sugar" if outcome == "sugar" else "bitter"
         outcome_columns = [self.icarus.neuron_index[b]
                            for b in self.icarus.populations.get(outcome_name, ())
@@ -1482,22 +1528,45 @@ class RealSubstrateDriver(SubstrateDriver):
                 drive[0, outcome_columns] = 1.0
         return drive
 
-    def _graph(self, encoded: Any) -> Any:
-        """The ALS's graph: the substrate's channel on the RESERVED columns.
+    def _graph(self, encoded: Any, cue: Optional[str] = None) -> Any:
+        """The ALS's graph: the ALS's OWN cue features + the CHANNEL.
 
-        `encoded` is the adapter's per-node activity encoding `[B, N, F]`. It is
-        placed on the reserved node-feature columns, exactly E0's route: the ALS
-        consumes it through its ordinary `input_proj`, so no ALS change is
-        needed. The ALS's OWN features therefore carry no information about
-        which cue is rewarded - only the substrate's channel does - which is
-        what makes the ALS-alone cell a floor rather than a competitor.
+        This is E0's route, and the harness's first implementation did NOT
+        implement it: it wrote the substrate's channel over EVERY column, so
+        the ALS's own features were never set and the two cues produced the
+        SAME graph. The ALS could therefore not distinguish them at all, which
+        pinned every cell at chance.
+
+        The correct construction has two parts:
+
+        * the ALS's OWN features carry the CUE IDENTITY, one-hot in the first
+          `cue_feature_dim` columns, exactly as the ALS repository's own
+          `CueLearningEnvironment` writes them. The cue identity is AMBIGUOUS
+          on its own: it says which stimulus is present, never which stimulus
+          is rewarded - that is the substrate's contribution to make.
+        * the substrate's CHANNEL is written on the RESERVED columns (the ones
+          past the ALS's cue dimensions), so the ALS consumes it through its
+          ordinary `input_proj` and no ALS change is needed.
+
+        The ALS-alone cell is therefore a floor: with the channel absent, the
+        ALS's own features carry no information about which cue is rewarded.
         """
         import torch
 
         from src.core import GraphData
 
         features = torch.zeros((self._num_nodes, self._feature_dim))
-        features[:, :] = encoded[0, :self._num_nodes, :self._feature_dim]
+        # --- the ALS's own cue features (ambiguous: identity only) ---
+        if cue is not None:
+            cue_index = {"A": 0, "B": 1}.get(str(cue).upper())
+            if cue_index is not None and cue_index < self.cue_feature_dim:
+                features[:, cue_index] = 1.0
+        # --- the substrate's channel, on the RESERVED columns ---
+        if encoded is not None and encoded.numel():
+            reserved = self._feature_dim - self.cue_feature_dim
+            if reserved > 0:
+                features[:, self.cue_feature_dim:] = (
+                    encoded[0, :self._num_nodes, :reserved])
         return GraphData(node_features=features,
                          edge_index=torch.zeros((2, 0), dtype=torch.long),
                          edge_features=None, node_mask=None, batch=None,
@@ -1549,10 +1618,11 @@ class RealSubstrateDriver(SubstrateDriver):
         for item in sequence_items:
             drive = self._drive(item.cue, item.outcome)
             frame, self._icarus_state = self.icarus.icarus_step(
-                drive, self._icarus_state, trial_seed=seed)
+                drive, self._icarus_state, trial_seed=seed,
+                duration_ms=self.substrate_trial_duration_ms)
             self._total_spikes += int(frame.spikes.sum().item())
             self._readout_hz = float(frame.spikes.mean().item()) * 1000.0
-            graph = self._graph(self._encoded(frame))
+            graph = self._graph(self._encoded(frame), cue=item.cue)
             als_frame, _ = self.als.als_step(graph, self._als_state)
             self._als_state = als_frame.continuous_state.detach()
             losses.append(float(torch.nn.functional.cross_entropy(
@@ -1656,10 +1726,11 @@ class RealSubstrateDriver(SubstrateDriver):
 
         drive = self._drive(item.cue, item.outcome)
         frame, self._icarus_state = self.icarus.icarus_step(
-            drive, self._icarus_state, trial_seed=item.seed)
+            drive, self._icarus_state, trial_seed=item.seed,
+            duration_ms=self.substrate_trial_duration_ms)
         self._total_spikes += int(frame.spikes.sum().item())
         self._readout_hz = float(frame.spikes.mean().item()) * 1000.0
-        return self._graph(self._encoded(frame))
+        return self._graph(self._encoded(frame), cue=item.cue)
 
     def _acquire_association(self, item: TaskItem) -> Optional[Dict[str, Any]]:
         """Register the acquired association through the SUBSTRATE'S OWN contract.
@@ -1673,18 +1744,40 @@ class RealSubstrateDriver(SubstrateDriver):
         so the association is learned through the substrate's own protocol and
         the A5 erasure can remove it.
         """
-        cue_bodies = self._cue_bodies()
+        cue_bodies = self._cue_bodies(item.cue)
         drive_bodies = self._drive_bodies(item.outcome)
         if not cue_bodies:
             return None
         return self.icarus.acquire(cue_bodies, drive_bodies,
                                     n_trials=self._acquisition_trials,
-                                    seed_base=3_300_000 + item.seed)
+                                    seed_base=3_300_000 + item.seed,
+                                    duration_ms=self.substrate_trial_duration_ms)
 
-    def _cue_bodies(self) -> List[int]:
-        """The substrate's cue population (its own named population)."""
-        return [int(b) for b in self.icarus.populations.get("cue", ())
-                if b in self.icarus.neuron_index]
+    def _cue_bodies(self, cue: str = "A") -> List[int]:
+        """The substrate's population for THIS cue.
+
+        The substrate has FOUR distinct gate-passing cue populations
+        (GNG521 / GNG491 / GNG557 / GNG610, the `LOCATION_CUES` of the M1
+        location mapping). The experiment's two cues must be PHYSICALLY
+        DIFFERENT stimuli, otherwise the cue-outcome contingency cannot be
+        learned or measured: the harness's first run drove the SAME `cue`
+        population for both cues, which pinned every cell at chance.
+
+        The two cues therefore use two of the substrate's own distinct cue
+        populations, taken from the M1 location mapping (which is the
+        repository's own audited mapping, not an invention here).
+        """
+        bodies = self._cue_population(cue)
+        return [int(b) for b in bodies if b in self.icarus.neuron_index]
+
+    def _cue_population(self, cue: str) -> Tuple[int, ...]:
+        """The M1 location mapping's population for the harness's cue symbol."""
+        from src.m1.location_mapping import LOCATION_CUES
+
+        # the harness's cue symbols map onto two of the substrate's four
+        # distinct cue populations: A -> L_A (GNG521), B -> L_B (GNG491)
+        location = {"A": "L_A", "B": "L_B"}[str(cue).upper()]
+        return tuple(LOCATION_CUES[location][1])
 
     def _drive_bodies(self, outcome: str) -> List[int]:
         """The substrate's outcome population for this drive."""
@@ -1719,9 +1812,15 @@ class RealSubstrateDriver(SubstrateDriver):
             # removes the state while the information flow stays identical
             self.icarus.reset()
         try:
-            drive = self._drive(cue, "sugar")
-            frame, self._icarus_state = self.icarus.icarus_step(
-                drive, self._icarus_state, trial_seed=seed)
+            # the SUBSTRATE'S OWN retrieval contract: the cue ALONE, no drive,
+            # no plasticity, and the characterised trial duration. Driving the
+            # cue through `icarus_step` instead (the harness's first
+            # implementation) delivered the cue WITH the outcome drive, which
+            # is not a retrieval probe at all.
+            retrieval = self.icarus.present_cue(
+                self._cue_bodies(cue), seed=seed,
+                duration_ms=self.substrate_trial_duration_ms)
+            frame = self._frame_from_retrieval(retrieval)
         finally:
             if was_armed:
                 self.icarus.arm_learning()
@@ -1732,22 +1831,29 @@ class RealSubstrateDriver(SubstrateDriver):
             scale = float(encoded.abs().max().item()) if encoded.numel() else 1.0
             encoded = torch.randn(encoded.shape,
                                   generator=self._control_generator()) * scale
-        graph = self._graph(encoded)
+        graph = self._graph(encoded, cue=cue)
         als_frame, _ = self.als.als_step(graph, self._als_state)
         self._als_state = als_frame.continuous_state.detach()
         logits = self.als.last_logits
         decision = int(torch.argmax(logits, dim=-1).item())
         return {"decision": decision,
                 "logits": [float(v) for v in logits[0].tolist()],
-                "readout_hz": float(frame.spikes.mean().item()) * 1000.0}
+                "readout_hz": float(retrieval.get("readout_hz", 0.0)),
+                "retrieved": bool(retrieval.get("retrieved", False)),
+                "associations": list(retrieval.get("associations", [])),
+                "cue": list(retrieval.get("cue", []))}
 
     def gap_trial(self, seed: int) -> Dict[str, Any]:
         """An UNSTIMULATED trial: the substrate runs with no drive at all."""
         import torch
 
         drive = torch.zeros((1, self.icarus.num_neurons))
+        # the GAP trial is the UNSTIMULATED trial of the retention interval:
+        # G = 15 x gap_trial_duration_ms = 300 ms. Its duration is a different
+        # quantity from the acquisition/probe duration and is NOT changed.
         frame, self._icarus_state = self.icarus.icarus_step(
-            drive, self._icarus_state, trial_seed=seed)
+            drive, self._icarus_state, trial_seed=seed,
+            duration_ms=self.gap_trial_duration_ms)
         return {"total_spikes": int(frame.spikes.sum().item())}
 
     def state_identity(self) -> Dict[str, str]:
@@ -1881,7 +1987,8 @@ def _restore_worker(icarus_path: str, als_path: str) -> int:
     from src.integration.als_real import (ALS_BASE_NODE_FEATURE_DIM,
                                          load_real_als)
 
-    icarus = load_real_icarus(run="run-007", trial_duration_ms=20.0, seed=0)
+    icarus = load_real_icarus(run="run-007", seed=0,
+                              trial_duration_ms=20.0)
     icarus.substrate = type(icarus.substrate).load_checkpoint(Path(icarus_path))
     als = load_real_als(node_feature_dim=ALS_BASE_NODE_FEATURE_DIM,
                         seed=0, use_base_architecture=True)

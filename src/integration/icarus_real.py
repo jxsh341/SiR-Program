@@ -110,8 +110,16 @@ class PopulationRateQuantiser:
     def __init__(self, populations: Dict[str, Sequence[int]],
                  neuron_index: Dict[int, int],
                  hz_per_drive: float = 250.0,
-                 max_hz: float = 1000.0):
+                 max_hz: float = 1000.0,
+                 cue_populations: Optional[Dict[str, Sequence[int]]] = None):
         self.populations = {k: list(v) for k, v in populations.items()}
+        #: the substrate's DISTINCT cue populations, reduced separately. The
+        #: substrate has four gate-passing cue populations (the M1 location
+        #: mapping's audited `LOCATION_CUES`); the experiment's two cues drive
+        #: two of them, so the two cues are physically different stimuli.
+        #: Without this the quantiser reduced every cue to the single `cue`
+        #: population, which made the cue-outcome contingency unmeasurable.
+        self.cue_populations = {k: list(v) for k, v in (cue_populations or {}).items()}
         self.neuron_index = neuron_index
         self.hz_per_drive = float(hz_per_drive)
         self.max_hz = float(max_hz)
@@ -153,7 +161,8 @@ class PopulationRateQuantiser:
         row = d[0]
         out: Dict[str, float] = {}
         report: Dict[str, QuantisationReport] = {}
-        for name, body_ids in self.populations.items():
+        for name, body_ids in list(self.populations.items()) + list(
+                self.cue_populations.items()):
             cols = self._columns(body_ids)
             rep = QuantisationReport(neurons_in_population=len(body_ids))
             if not cols:
@@ -228,6 +237,7 @@ class RealIcarusSubstrate:
 
     def __init__(self, substrate, node_ids: Sequence[int],
                  populations: Dict[str, Sequence[int]],
+                 cue_populations: Optional[Dict[str, Sequence[int]]] = None,
                  readout_neuron: int = MN9_L,
                  trial_duration_ms: float = 100.0,
                  dt: float = 1.0,
@@ -247,9 +257,16 @@ class RealIcarusSubstrate:
         self.neuron_index = {b: i for i, b in enumerate(self.node_ids)}
         self.populations = {k: [b for b in v if b in self.neuron_index]
                             for k, v in populations.items()}
+        #: the substrate's FOUR distinct gate-passing cue populations (the M1
+        #: location mapping's audited `LOCATION_CUES`). The harness's two cues
+        #: drive two of them, so the two cues are PHYSICALLY different stimuli.
+        self.cue_populations: Dict[str, List[int]] = {
+            k: [b for b in v if b in self.neuron_index]
+            for k, v in (cue_populations or {}).items()}
         self.quantiser = PopulationRateQuantiser(
             self.populations, self.neuron_index,
-            hz_per_drive=hz_per_drive, max_hz=max_hz)
+            hz_per_drive=hz_per_drive, max_hz=max_hz,
+            cue_populations=self.cue_populations)
 
         self.last_quantisation: Dict[str, QuantisationReport] = {}
         self.last_rates: Dict[str, float] = {}
@@ -287,9 +304,75 @@ class RealIcarusSubstrate:
 
     # -- the protocol -------------------------------------------------------
 
+    def frame_from_observation(self, obs) -> Any:
+        """An `IcarusFrame` carrying an observation's spikes at the neuron columns.
+
+        Used when the substrate's own contract returns an observation rather
+        than a frame (the retrieval probe), so the ALS observes the SAME
+        substrate response the contract measured.
+        """
+        import torch
+
+        from src.integration.protocols import IcarusFrame
+
+        spikes = torch.zeros((1, self.num_neurons))
+        for body_id, count in getattr(obs, "spike_counts", {}).items():
+            j = self.neuron_index.get(body_id)
+            if j is not None:
+                spikes[0, j] = float(count)
+        return IcarusFrame(spikes=spikes,
+                           membrane=self._final_membrane(),
+                           spiking_state=None,
+                           step_index=self._step_index,
+                           trace=None)
+
+    def _has_learned_state(self) -> bool:
+        """Has the substrate learned anything yet?
+
+        The substrate's own state is the authority: an association registered
+        on it, or a weight matrix that differs from the pristine one, means the
+        substrate has learned state that a reset would destroy.
+        """
+        associations = getattr(self.substrate, "associations", None) or {}
+        if associations:
+            return True
+        pristine = getattr(self.substrate, "_pristine", None)
+        matrix = getattr(self.substrate, "matrix", None)
+        if pristine is not None and matrix is not None:
+            try:
+                return (matrix != pristine).nnz > 0
+            except Exception:
+                return True
+        return False
+
+    def _active_cue_bodies(self, drive: Tensor) -> List[int]:
+        """The cue population that THIS drive stimulated.
+
+        The drive carries the per-neuron current; the cue population is the one
+        whose neurons were driven above zero. The substrate's plasticity
+        observes the cue port, so the port must carry the population that was
+        actually stimulated.
+        """
+        row = drive.detach()[0]
+        for name, body_ids in self.cue_populations.items():
+            cols = [self.neuron_index[b] for b in body_ids
+                    if b in self.neuron_index]
+            if cols and float(row[cols].max().item()) > 0.0:
+                return list(body_ids)
+        # the legacy single `cue` population
+        body_ids = [b for b in self.populations.get("cue", ())
+                    if b in self.neuron_index]
+        if body_ids:
+            cols = [self.neuron_index[b] for b in body_ids
+                    if b in self.neuron_index]
+            if cols and float(row[cols].max().item()) > 0.0:
+                return list(body_ids)
+        return []
+
     def icarus_step(self, drive: Tensor,
                      state: Optional[Any] = None,
-                     trial_seed: Optional[int] = None) -> Tuple[IcarusFrame, IcarusTrialState]:
+                     trial_seed: Optional[int] = None,
+                     duration_ms: Optional[float] = None) -> Tuple[IcarusFrame, IcarusTrialState]:
         """Run ONE Icarus trial and report what it did.
 
         `drive` is `[B, M]` per-neuron drive from the adapter's
@@ -306,7 +389,14 @@ class RealIcarusSubstrate:
         from fly.api import InputEvent, StimulusPort
 
         if state is None:
-            self.reset()
+            # Reset ONLY a substrate that has never learned. A reset restores
+            # the PRISTINE matrix, so calling it after an acquisition would
+            # silently DESTROY the learned association (the weight hash fell
+            # back to the pristine one, and the retrieval readout went to
+            # 0.0 Hz). The substrate's own state is the authority: it is reset
+            # when it has no registered associations and no learned edges.
+            if not self._has_learned_state():
+                self.reset()
 
         rates, report = self.quantiser.rates(drive)
         self.last_rates = rates
@@ -314,8 +404,25 @@ class RealIcarusSubstrate:
 
         # slot 1 = cue (plasticity-eligible), slot 2 = sugar, slot 3 = bitter
         ports = []
+        # the CUE port carries the population of the cue that was driven. The
+        # substrate's plasticity observes the cue role's population, so the port
+        # must carry the population that was actually stimulated - not a fixed
+        # one, or the two cues would be the same stimulus.
+        cue_body_ids = self._active_cue_bodies(drive)
+        if cue_body_ids:
+            cols = [self.neuron_index[b] for b in cue_body_ids
+                    if b in self.neuron_index]
+            if cols:
+                vals = drive.detach()[0, cols]
+                cue_rate = max(0.0, min(self.quantiser.max_hz,
+                                         float(vals.mean().item())
+                                         * self.quantiser.hz_per_drive))
+                if cue_rate > 0.0:
+                    ports.append(StimulusPort(name="cue", slot=1, role="cue",
+                                              body_ids=cue_body_ids,
+                                              rate_hz=cue_rate))
         for slot, (name, role) in enumerate(
-                zip(("cue", "sugar", "bitter"), ("cue", "drive", "gate")), start=1):
+                zip(("sugar", "bitter"), ("drive", "gate")), start=2):
             body_ids = [b for b in self.populations.get(name, ())
                         if rates.get(name, 0.0) > 0.0]
             if not body_ids:
@@ -326,7 +433,8 @@ class RealIcarusSubstrate:
         event = InputEvent(
             seed=self.seed + self._step_index if trial_seed is None
             else int(trial_seed),
-            duration_ms=self.trial_duration_ms,
+            duration_ms=(self.trial_duration_ms if duration_ms is None
+                         else float(duration_ms)),
             ports=ports)
         if self.learn:
             obs = self.substrate.run_trial(event)
@@ -516,6 +624,35 @@ def _load_populations(repo: Path) -> Dict[str, List[int]]:
     return {'cue': list(CUE_GRNS), 'sugar': sugar, 'bitter': bitter}
 
 
+def _load_cue_populations(repo: Path) -> Dict[str, List[int]]:
+    """The substrate's FOUR distinct gate-passing cue populations.
+
+    These come from the M1 location mapping - the repository's own audited
+    mapping of four distinct sensory locations onto four distinct gate-passing
+    populations (GNG521 / GNG491 / GNG557 / GNG610). They are read from the
+    repository; the repository is never written.
+
+    They matter because the substrate's `cue` population alone is ONE stimulus:
+    two experimental cues driven through it would be physically identical, and
+    a cue-outcome contingency between identical stimuli cannot be learned or
+    measured.
+    """
+    # the M1 location mapping is part of THIS (SIR) repository - the audited
+    # mapping of four distinct sensory locations onto four distinct
+    # gate-passing populations. It is read, never written, and it is the
+    # mapping the M1/V6 evidence was built on.
+    mapping_path = Path(__file__).resolve().parents[1] / "m1" / "location_mapping.py"
+    if not mapping_path.exists():
+        raise FileNotFoundError(
+            f"the M1 location mapping is missing: {mapping_path}. The "
+            "substrate's distinct cue populations are read from the "
+            "repository's own audited mapping; they are never invented here.")
+    from src.m1.location_mapping import LOCATION_CUES
+    # each entry is (population label, body ids)
+    return {name: [int(b) for b in entry[1]]
+            for name, entry in LOCATION_CUES.items()}
+
+
 def load_real_icarus(repo: Path = ICARUS_REPO,
                      run: str = 'run-007',
                      trial_duration_ms: float = 100.0,
@@ -546,6 +683,7 @@ def load_real_icarus(repo: Path = ICARUS_REPO,
     populations = _load_populations(repo)
     return RealIcarusSubstrate(
         substrate, substrate.node_ids, populations,
+        cue_populations=_load_cue_populations(repo),
         readout_neuron=MN9_L,
         trial_duration_ms=trial_duration_ms, seed=seed, learn=learn,
         hz_per_drive=hz_per_drive, max_hz=max_hz)
