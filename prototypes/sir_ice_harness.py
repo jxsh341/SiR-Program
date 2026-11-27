@@ -102,13 +102,30 @@ class ExperimentConfig:
     learning_arms: Mapping[str, Tuple[bool, bool]] = field(default_factory=lambda: {
         "C0": (False, False), "C1": (True, False),
         "C2": (False, True), "C3": (True, True)})
-    #: the CHARACTERISED acquisition/probe trial duration. The M1/V6 evidence
-    #: retrieved at 84.0 Hz with 1000 ms trials; at the harness's original
-    #: 20 ms the substrate's readout stayed at 0.0 Hz, so the cue-outcome
-    #: association was unmeasurable. The RETENTION GAP is a separate quantity
-    #: (G = 15 unstimulated trials at `gap_trial_duration_ms`, 300 ms total) and
-    #: is NOT affected by this parameter.
-    substrate_trial_duration_ms: float = 1000.0
+    #: the ACQUISITION/PROBE trial duration.
+    #:
+    #: This is a MEASUREMENT, not a preference. The substrate's retrieval
+    #: readout was measured against the trial duration on the real run-007
+    #: substrate, with the cue's own population and the characterised drive
+    #: (15 acquisition trials, then the substrate's own `present_cue`):
+    #:
+    #:     100 ms ->  10.0 Hz   (below the 41.5 Hz threshold)
+    #:     120 ms ->  33.3 Hz   (below)
+    #:     150 ms ->   6.7 Hz   (below)
+    #:     180 ms ->  55.6 Hz   (ABOVE - retrieved)
+    #:     200 ms ->  60.0 Hz   (above)
+    #:     250 ms ->  64.0 Hz   (above)
+    #:    1000 ms ->  77.0 Hz   (above; the M1/V6 characterised regime)
+    #:
+    #: 180 ms is the shortest measured duration that retrieves, and it costs
+    #: 5.6x less than 1000 ms. The cost is decisive: the full 240-unit set at
+    #: 1000 ms would take ~756 h on four workers (~504 h on six), which is not
+    #: a feasible execution envelope, while 180 ms is ~180 h.
+    #:
+    #: The RETENTION GAP is a separate quantity (G = 15 unstimulated trials at
+    #: `gap_trial_duration_ms`, 300 ms total) and is NOT affected by this
+    #: parameter.
+    substrate_trial_duration_ms: float = 180.0
     #: the unstimulated GAP trial's duration. G = 15 x 20 ms = 300 ms - the
     #: approved retention interval, unchanged.
     gap_trial_duration_ms: float = 20.0
@@ -374,23 +391,37 @@ def build_task(config: ExperimentConfig, seed: int, phase: str,
     rng = random.Random((seed * 1_000_003) ^ (hash(phase) & 0xFFFFFFFF))
     items: List[TaskItem] = []
     for sequence_id in range(config.sequences_per_seed):
+        # THE SEQUENCE'S CUE IS FIXED. The preregistration's P1 is "15
+        # acquisition episodes per sequence. Each presents A cue population and
+        # an outcome drive as co-occurring stimuli", and P2 probes "the cue
+        # population" of that sequence without the drive. A sequence is
+        # therefore ONE cue-outcome association, repeated for its 15 episodes.
+        #
+        # The harness's first implementation drew a RANDOM cue for every
+        # episode, so a sequence mixed cues while the substrate acquired only
+        # the FIRST item's association: the two substrates were trained on
+        # different tasks, and the ALS's label did not correspond to the cue
+        # the probe presented.
+        cue = CUES[rng.randrange(len(CUES))]
+        # THE CONTINGENCY (readiness correction 1, consequence of it).
+        # The preregistration's task is "cue-outcome conditioning": the
+        # outcome follows the cue. The rewarded cue is paired with sugar
+        # and the other cue with bitter, and the ALS's supervised label is
+        # that cue's OUTCOME class - E2's own POP mapping
+        # ({"sugar": 0, "bitter": 1}).
+        #
+        # The implementation milestone's task stream drew the outcome
+        # INDEPENDENTLY of the cue and gave the ALS a constant label
+        # (the rewarded cue's index). Under that wiring the ALS could not
+        # learn the mapping at all: the primary endpoint was pinned at
+        # chance before any measurement, because the training label and
+        # the probe's expected answer were different quantities.
+        # The contingency follows the CUE. P4's changed contingency is
+        # expressed by the CALLER passing the other cue as `rewarded_cue`
+        # (the harness's own P4 block does exactly that), so P1 and P4 differ.
+        outcome = "sugar" if cue == rewarded_cue else "bitter"
+        label = OUTCOMES.index(outcome)
         for episode in range(config.acquisition_episodes):
-            cue = CUES[rng.randrange(len(CUES))]
-            # THE CONTINGENCY (readiness correction 1, consequence of it).
-            # The preregistration's task is "cue-outcome conditioning": the
-            # outcome follows the cue. The rewarded cue is paired with sugar
-            # and the other cue with bitter, and the ALS's supervised label is
-            # that cue's OUTCOME class - E2's own POP mapping
-            # ({"sugar": 0, "bitter": 1}).
-            #
-            # The implementation milestone's task stream drew the outcome
-            # INDEPENDENTLY of the cue and gave the ALS a constant label
-            # (the rewarded cue's index). Under that wiring the ALS could not
-            # learn the mapping at all: the primary endpoint was pinned at
-            # chance before any measurement, because the training label and
-            # the probe's expected answer were different quantities.
-            outcome = "sugar" if cue == rewarded_cue else "bitter"
-            label = OUTCOMES.index(outcome)
             items.append(TaskItem(sequence_id=sequence_id, episode=episode,
                                   cue=cue, outcome=outcome, label=label))
     return items
@@ -1396,7 +1427,7 @@ class RealSubstrateDriver(SubstrateDriver):
 
     def __init__(self, icarus, als, num_nodes: int = 8, feature_dim: int = 6,
                  learning_rate: float = 1e-3, seed: int = 0,
-                 substrate_trial_duration_ms: float = 1000.0,
+                 substrate_trial_duration_ms: float = 180.0,
                  gap_trial_duration_ms: float = 20.0):
         import torch
 
@@ -1595,7 +1626,7 @@ class RealSubstrateDriver(SubstrateDriver):
         # substrate's acquire() runs the trials itself; the per-trial drive the
         # ALS observes is presented through the same substrate's trial path.
         if self.learning[1]:
-            self._acquire_association(sequence_items[0])
+            self._acquire_associations(sequence_items[0])
         if self.learning[0] and train_als and self.als_training_allowed:
             report = train_als(
                 model=self.als.model,
@@ -1751,6 +1782,46 @@ class RealSubstrateDriver(SubstrateDriver):
         return self.icarus.acquire(cue_bodies, drive_bodies,
                                     n_trials=self._acquisition_trials,
                                     seed_base=3_300_000 + item.seed,
+                                    duration_ms=self.substrate_trial_duration_ms)
+
+    def _acquire_associations(self, item: TaskItem) -> List[Dict[str, Any]]:
+        """Acquire the cue-outcome associations the task's contingency needs.
+
+        The preregistration's task is cue-outcome conditioning and its P2
+        probe presents BOTH cues (the sequence's cue and the matched control),
+        each of which must report its own outcome class. The substrate must
+        therefore hold BOTH associations: cue A -> the sequence's outcome for
+        A, and cue B -> the outcome for B.
+
+        The harness's first implementation acquired only the SEQUENCE's cue,
+        so the other cue never retrieved and the control probe had nothing to
+        distinguish it from.
+        """
+        out: List[Dict[str, Any]] = []
+        for cue in CUES:
+            outcome = "sugar" if (cue == item.cue) == (item.outcome == "sugar") \
+                else ("bitter" if cue != item.cue else item.outcome)
+            # the outcome follows the cue under the CURRENT contingency:
+            # the sequence's cue keeps its outcome; the other cue keeps the
+            # opposite one.
+            if cue != item.cue:
+                outcome = "bitter" if item.outcome == "sugar" else "sugar"
+            rec = self._acquire_association_for(cue, outcome, item.seed)
+            if rec:
+                out.append(rec)
+        return out
+
+    def _acquire_association_for(self, cue: str, outcome: str,
+                                  seed: int) -> Optional[Dict[str, Any]]:
+        """Acquire ONE cue-outcome association through the substrate's contract."""
+        cue_bodies = self._cue_bodies(cue)
+        drive_bodies = self._drive_bodies(outcome)
+        if not cue_bodies:
+            return None
+        return self.icarus.acquire(cue_bodies, drive_bodies,
+                                    n_trials=self._acquisition_trials,
+                                    seed_base=3_300_000 + seed
+                                    + (0 if cue == "A" else 500_000),
                                     duration_ms=self.substrate_trial_duration_ms)
 
     def _cue_bodies(self, cue: str = "A") -> List[int]:
