@@ -100,7 +100,13 @@
   "why": "it is the substrate's own location cue from the mapping the preregistration names; it is the population the harness's FIRST implementation used, changed to the synthetic body 514197 on a 180 ms-only sweep (the same single-duration error that produced the withdrawn blocker); and it carries no inherited measurement - it is on the frozen G2/G3 E4 'never previously acquired' list, NOT on the E3 'previously measured' list",
   "the_replaced_control_cue": "514197 (DNge032), baseline 35.6 +/- 2.5 Hz - 86% of the 41.5 Hz threshold, so its channel is not empty",
   "co_held_confirmation": "co-held with the rewarded leg and with the A5 erasure control: cue A (L_A) + sugar 91.9 +/- 1.8 Hz, 10/10 probes above 41.5 Hz, RETRIEVES; cue B (L_B) + bitter 0.0 +/- 0.0 Hz, 0/10; after erasure 0.0 +/- 0.0 Hz and 0.0 +/- 0.0 Hz. The two cues are perfectly separable at the substrate level.",
-  "evidence": "results/sir_ice_successor_controlLB.jsonl"
+  "evidence": "results/sir_ice_successor_controlLB.jsonl",
+  "the_A5_erasure_comparison_at_1000ms": {
+   "L_B (GNG491)": "cue A 92.0 -> 0.0 Hz after erasure; cue B 0.0 -> 0.0 Hz. The control cue is exactly zero at baseline, exactly zero after acquisition and exactly zero after erasure, with zero spread on all ten probe trials",
+   "514197 (DNge032)": "cue A 92.0 -> 0.0 Hz after erasure; cue B 35.8 -> 34.6 Hz. The signal does NOT return to baseline - its baseline IS 34.6 Hz - so it is INNATE activity, not a learned association, and the A5 control exposes it as such",
+   "the_decision": "L_B is the successor's control cue. The comparison is on the full channel with a working erasure control",
+   "evidence": "results/sir_ice_channel_control_L_B.jsonl, results/sir_ice_channel_control_514197.jsonl"
+  }
  },
  "the_channel_mechanism": {
   "what_it_is": "the preregistered channel is (cue / sugar / bitter / MN9_L), and every earlier measurement read only MN9_L. Reading all four columns on the real substrate at 200, 500 and 1000 ms:",

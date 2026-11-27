@@ -73,6 +73,23 @@ A 91.9 Hz signal with a standard deviation of 1.8 Hz against a control that is
 **exactly zero with exactly zero spread**, and the erasure removes the
 signal. At the substrate level the two cues are perfectly separable.
 
+**AT 1000 ms / 60 acquisition trials, with the A5 erasure control working
+(the three earlier files with the no-op control are retained, marked
+SUPERSEDED), the two candidate control cues separate cleanly on the channel:**
+
+| pairing (1000 ms, 60 trials, 10 probes) | cue A before → after erasure | cue B before → after erasure |
+|---|---|---|
+| **L_B (GNG491) as the control** | **92.0 → 0.0 Hz** | **0.0 → 0.0 Hz** |
+| 514197 (DNge032) as the control | **92.0 → 0.0 Hz** | **35.8 → 34.6 Hz** |
+
+**This is the cleanest single comparison in the investigation, and it decides
+the control cue.** 514197's 34.6 Hz **does not return to baseline on
+erasure** — its baseline *is* 34.6 Hz — so that signal is **innate**, not
+learned: it is the screened candidate's baseline activity, and the A5 control
+exposes it as such. L_B's is **exactly zero at baseline, exactly zero after
+acquisition, and exactly zero after erasure**, with zero spread on every one
+of the ten probe trials. The successor's control cue is L_B.
+
 **AT THE DESIGN'S FROZEN REGIME (180 ms, 15 acquisition trials) the
 discrimination holds, and the A5 erasure control passes:**
 
