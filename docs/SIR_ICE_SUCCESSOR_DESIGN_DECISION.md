@@ -73,6 +73,32 @@ A 91.9 Hz signal with a standard deviation of 1.8 Hz against a control that is
 **exactly zero with exactly zero spread**, and the erasure removes the
 signal. At the substrate level the two cues are perfectly separable.
 
+**AT THE DESIGN'S FROZEN REGIME (180 ms, 15 acquisition trials) the
+discrimination holds, and the A5 erasure control passes:**
+
+| | before erasure | after erasure |
+|---|---|---|
+| **cue A (L_A) + sugar** | **66.1 Hz** | **0.0 Hz** |
+| cue B (L_B) + bitter | **0.0 Hz** | **0.0 Hz** |
+
+Both associations erased with `f_meas` 1.0, 25 cycles each, and the substrate's
+own erasure contract reports `post_alone_hz` 0.0 for both. So in the regime
+the design is actually frozen at, the rewarded cue's retrieval is **causally
+the learned association**, the control cue is silent, and the two cues are
+perfectly separable. Evidence:
+`results/sir_ice_channel_frozen_180ms.jsonl`.
+
+**A control defect found and fixed while making that measurement.** The
+`acquire()` contract reports its association id under `"id"`. An earlier
+version of the measurement script read `"association_id"`, so the id list came
+back **empty**, the erasure loop did nothing, and the `after_erasure` rows
+were a **second copy of the `before_erasure` rows** — a no-op control
+masquerading as a passing one. Those files are retained, marked **SUPERSEDED**,
+as the record of the defect; the script now **asserts** the erasure and
+records an explicit failure when no ids are present. It is the same class of
+defect as the one-trial retrieval flag: **a control that was never actually
+run.**
+
 The swapped pairing, measured identically, is weaker and is rejected:
 L_A + bitter reads 54.0 ± 18.4 Hz with 8/10 (a signal four times noisier than
 the preregistered pairing's 1.8 Hz sd) and L_B + sugar reads 2.0 ± 3.7 Hz
@@ -481,12 +507,22 @@ cue–outcome correspondence and the two-cue contingency, and amend the
 RETRIEVAL CRITERION's semantics rather than the outcome population.**
 
 **Recommendation: approve §4 as written.** The reasoning: the measurements
-show the substrate supports the design as preregistered (§2.1); the
-constraint that appeared to bind — the second outcome's leg not reaching
-MN9_L — turns out to be a requirement of the design, not a defect (§2.2);
-and the only change with real scientific content is the criterion's
-semantics, which is a measurement-validity correction, not a change of
-scientific aim.
+show the substrate supports the design as preregistered (§2.1) **in the
+design's own frozen regime** (§1.2: 180 ms, 15 acquisition trials — cue A
+66.1 Hz → 0.0 Hz on erasure, cue B 0.0 Hz throughout); the constraint that
+appeared to bind — the second outcome's leg not reaching MN9_L — turns out to
+be a requirement of the design, not a defect, and the substrate's own channel
+explains *why* it is a requirement (§1.4); and the only change with real
+scientific content is the criterion's semantics, which is a measurement
+validity correction, not a change of scientific aim.
+
+**The amendment's two additions beyond the criterion's semantics are
+specifications of what already exists, not new work:** the channel's role
+(§4 item 5 — the probe's cue-specific signal is MN9_L's presence, because the
+outcome columns are structurally dead there) and the reporting rule (§4 item 6
+— the cue identity perfectly predicts the label within a phase, so the
+reported quantity is the preregistered interaction, never a C3 probe accuracy
+on its own).
 
 **Rejected alternatives, and why.**
 
