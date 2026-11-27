@@ -1,0 +1,9 @@
+{"acquisition_trials": 15, "duration_ms": 180.0, "measurement": "SETUP", "retrieval_threshold_hz": 41.5, "sugar_n": 17, "tpmn2_bodies": [38936, 46440, 47261, 48612, 53068, 53338, 65469, 69179, 70482, 180910, 908793], "tpmn2_n": 11}
+{"acquisition_trials": 15, "below_threshold": true, "duration_ms": 180.0, "hz": 5.555555555555555, "measurement": "M1 TPMN2 driven alone", "retrieved": false}
+{"acquisition_trials": 15, "association_ids": ["assoc_382de90a892d"], "duration_ms": 180.0, "edges": 336245, "hz": 0.0, "measurement": "leg L_A + TPMN2 (isolated)", "retrieved": false}
+{"acquisition_trials": 15, "association_ids": ["assoc_21009510be13"], "duration_ms": 180.0, "edges": 336245, "hz": 27.77777777777778, "measurement": "leg 514197 + TPMN2 (isolated)", "retrieved": false}
+{"acquisition_trials": 15, "association_ids": ["assoc_a645f75964a1"], "duration_ms": 180.0, "edges": 336245, "hz": 0.0, "measurement": "leg L_B + TPMN2 (isolated)", "retrieved": false}
+{"acquisition_trials": 15, "both_retrieved": true, "cue_A": {"hz": 72.22222222222223, "retrieved": true}, "cue_B": {"hz": 55.55555555555556, "retrieved": true}, "duration_ms": 180.0, "measurement": "M5 THE CO-HELD CONTINGENCY (A+sugar and B+TPMN2)"}
+{"acquisition_trials": 15, "after": {"hz": 0.0, "retrieved": false}, "association_ids": ["assoc_21009510be13"], "before": {"hz": 44.44444444444444, "retrieved": true}, "duration_ms": 180.0, "erasure": {"assoc_21009510be13": {"cycles": 25, "f_meas": 0.875}}, "measurement": "M6 THE ERASURE CONTROL on the TPMN2 leg", "returned_to_baseline": true}
+{"acquisition_trials": 15, "cue_B": {"hz": 44.44444444444444, "retrieved": true}, "cue_specific": true, "duration_ms": 180.0, "measurement": "M7 CUE SPECIFICITY (an unrelated cue must not retrieve)", "unrelated_cue_L_C": {"hz": 0.0, "retrieved": false}}
+{"acquisition_trials": 15, "duration_ms": 180.0, "measurement": "DONE"}
