@@ -1,0 +1,154 @@
+{
+ "admissibility_reason": null,
+ "admissible": true,
+ "arms": {
+  "A": {
+   "graph_engine": "als_torch",
+   "learning_rule": "local_plasticity"
+  },
+  "B": {
+   "graph_engine": "als_torch",
+   "learning_rule": "gradient_bptt"
+  },
+  "C": {
+   "graph_engine": "pyg",
+   "learning_rule": "gradient_bptt"
+  },
+  "D": {
+   "graph_engine": "pyg",
+   "learning_rule": "local_plasticity"
+  }
+ },
+ "budget": {
+  "epoch_steps": 2000,
+  "epochs_per_seed": 2,
+  "eval_steps_per_trial": 500,
+  "seeds": [
+   11
+  ],
+  "trial_steps": 500
+ },
+ "contract_digest": "9efd30213f76d1b1ff8d4eab77ce19b7b23fd5fa00e9e71a87170ac9860b5ecb",
+ "contract_version": "1.1.0",
+ "gate": "G3",
+ "note": "a smoke run is a code check, not a measurement",
+ "results": [
+  {
+   "accuracy": 0.5,
+   "arm": "A",
+   "chance_level": 0.5,
+   "engine": "als_torch",
+   "fidelity_max_abs_diff_vs_numpy_reference": 4.470348358154297e-08,
+   "gate_value": 1.0,
+   "learning_curve": [
+    {
+     "accuracy": 0.5,
+     "epoch": 0,
+     "gate_mean": 1.0,
+     "gate_std": 1.4717367946559534e-07,
+     "readout_w_norm": 0.8272938132286072
+    },
+    {
+     "accuracy": 0.5,
+     "epoch": 1,
+     "gate_mean": 1.0,
+     "gate_std": 2.943473589311907e-07,
+     "readout_w_norm": 0.8273175358772278
+    }
+   ],
+   "learning_rule": "local_plasticity",
+   "n_correct": 2,
+   "n_trials": 4,
+   "seed": 11,
+   "total_params": 1410,
+   "train_wall_s": 7.571134699974209,
+   "trainable_params": 1410
+  },
+  {
+   "accuracy": 0.5,
+   "arm": "B",
+   "chance_level": 0.5,
+   "engine": "als_torch",
+   "fidelity_max_abs_diff_vs_numpy_reference": 2.9802322387695312e-08,
+   "gate_value": 0.9981394410133362,
+   "learning_curve": [
+    {
+     "accuracy": 0.5,
+     "epoch": 0,
+     "mean_loss": 0.7068721354007721
+    },
+    {
+     "accuracy": 0.5,
+     "epoch": 1,
+     "mean_loss": 0.6972618997097015
+    }
+   ],
+   "learning_rule": "gradient_bptt",
+   "n_correct": 2,
+   "n_trials": 4,
+   "seed": 11,
+   "total_params": 1410,
+   "train_wall_s": 15.682409600005485,
+   "trainable_params": 1410
+  },
+  {
+   "accuracy": 0.5,
+   "arm": "C",
+   "chance_level": 0.5,
+   "engine": "pyg",
+   "fidelity_max_abs_diff_vs_numpy_reference": 2.9802322387695312e-08,
+   "gate_value": 0.9982200860977173,
+   "learning_curve": [
+    {
+     "accuracy": 0.5,
+     "epoch": 0,
+     "mean_loss": 0.7180774211883545
+    },
+    {
+     "accuracy": 0.5,
+     "epoch": 1,
+     "mean_loss": 0.7031556516885757
+    }
+   ],
+   "learning_rule": "gradient_bptt",
+   "n_correct": 2,
+   "n_trials": 4,
+   "seed": 11,
+   "total_params": 1410,
+   "train_wall_s": 15.832541199983098,
+   "trainable_params": 1410
+  },
+  {
+   "accuracy": 0.5,
+   "arm": "D",
+   "chance_level": 0.5,
+   "engine": "pyg",
+   "fidelity_max_abs_diff_vs_numpy_reference": 6.332993507385254e-08,
+   "gate_value": 1.0,
+   "learning_curve": [
+    {
+     "accuracy": 0.5,
+     "epoch": 0,
+     "gate_mean": 1.0,
+     "gate_std": 1.4717367946559534e-07,
+     "readout_w_norm": 0.9375151991844177
+    },
+    {
+     "accuracy": 0.5,
+     "epoch": 1,
+     "gate_mean": 1.0,
+     "gate_std": 2.943473589311907e-07,
+     "readout_w_norm": 0.9375077486038208
+    }
+   ],
+   "learning_rule": "local_plasticity",
+   "n_correct": 2,
+   "n_trials": 4,
+   "seed": 11,
+   "total_params": 1410,
+   "train_wall_s": 9.381421999976737,
+   "trainable_params": 1410
+  }
+ ],
+ "smoke": true
+}

@@ -1,0 +1,29 @@
+{
+ "functional": {
+  "all_finite": true,
+  "dtype": "torch.float32",
+  "n_edges": 256,
+  "n_features": 16,
+  "n_layers": 2,
+  "n_nodes": 64,
+  "n_steps": 5,
+  "output_absmax": 1.0785760879516602,
+  "output_shape": [
+   5,
+   64,
+   2
+  ],
+  "output_sum_checksum": -203.55496544204652,
+  "seed": 7,
+  "torch_version": "2.6.0+cpu",
+  "wall_s": 0.020940699992934242
+ },
+ "gate": "G1",
+ "in_process_repeat_checksum": -203.55496544204652,
+ "in_process_repeat_identical": true,
+ "precision_note": "torch default dtype at run time: torch.float32; the requested/effective/observed dtype triple is recorded for every run",
+ "pyg_version": "2.8.1",
+ "warnings_and_deviations": [
+  "API DEVIATION: PyG conv layers (GCNConv/SAGEConv/GATConv) expose `lin`/`bias` parameters, not `weight`/`bias` like torch.nn.Linear \u2014 direct `m.weight` initialisation raises AttributeError; initialisation must go through named_parameters()."
+ ]
+}

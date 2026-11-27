@@ -1,0 +1,131 @@
+{
+ "admissible": false,
+ "engines": [
+  "numpy_reference (fidelity)",
+  "ALS pure-torch MessagePassingLayer",
+  "PyG 2.8.1 MessagePassing"
+ ],
+ "gate": "G2",
+ "inadmissibility_reason": "a heavy concurrent job was detected (V3 experiment running); timing verdicts are inadmissible",
+ "note": "decision rules fixed before the run; a faster but behaviourally different implementation is not counted as a win",
+ "points": [
+  {
+   "aggregation": "mean",
+   "als_warm_s": 2.1700019715353847e-05,
+   "max_abs_diff_als_vs_ref": 0.0,
+   "max_abs_diff_pyg_vs_ref": 0.0,
+   "n_edges": 0,
+   "n_nodes": 1,
+   "node_state_ordering_agreement_pyg": 1.0,
+   "numpy_warm_s": 7.00005330145359e-07,
+   "peak_rss_mb": NaN,
+   "point": "production",
+   "pyg_warm_s": 0.00020260000019334257,
+   "speedup_pyg_vs_als": 0.1071076983941035
+  },
+  {
+   "aggregation": "sum",
+   "als_warm_s": 2.039998071268201e-05,
+   "max_abs_diff_als_vs_ref": 0.0,
+   "max_abs_diff_pyg_vs_ref": 0.0,
+   "n_edges": 0,
+   "n_nodes": 1,
+   "node_state_ordering_agreement_pyg": 1.0,
+   "numpy_warm_s": 2.6999914553016424e-06,
+   "peak_rss_mb": NaN,
+   "point": "production",
+   "pyg_warm_s": 0.00014069999451749027,
+   "speedup_pyg_vs_als": 0.14498920758768125
+  },
+  {
+   "aggregation": "mean",
+   "als_warm_s": 0.0009380999836139381,
+   "max_abs_diff_als_vs_ref": 1.5894571947505653e-07,
+   "max_abs_diff_pyg_vs_ref": 1.5894571947505653e-07,
+   "n_edges": 360,
+   "n_nodes": 78,
+   "node_state_ordering_agreement_pyg": 1.0,
+   "numpy_warm_s": 0.0001568000006955117,
+   "peak_rss_mb": NaN,
+   "point": "relational",
+   "pyg_warm_s": 0.000963800004683435,
+   "speedup_pyg_vs_als": 0.9733346950149288
+  },
+  {
+   "aggregation": "sum",
+   "als_warm_s": 0.0009342999837826937,
+   "max_abs_diff_als_vs_ref": 7.003545761108398e-07,
+   "max_abs_diff_pyg_vs_ref": 7.003545761108398e-07,
+   "n_edges": 360,
+   "n_nodes": 78,
+   "node_state_ordering_agreement_pyg": 1.0,
+   "numpy_warm_s": 0.0001328999933321029,
+   "peak_rss_mb": NaN,
+   "point": "relational",
+   "pyg_warm_s": 0.0009174000006169081,
+   "speedup_pyg_vs_als": 1.0184216079729902
+  },
+  {
+   "aggregation": "mean",
+   "als_warm_s": 0.0016293000080622733,
+   "max_abs_diff_als_vs_ref": 1.55397823831116e-07,
+   "max_abs_diff_pyg_vs_ref": 1.55397823831116e-07,
+   "n_edges": 7800,
+   "n_nodes": 780,
+   "node_state_ordering_agreement_pyg": 1.0,
+   "numpy_warm_s": 0.002572800003690645,
+   "peak_rss_mb": NaN,
+   "point": "scale780",
+   "pyg_warm_s": 0.0017468000005465,
+   "speedup_pyg_vs_als": 0.9327341467555152
+  },
+  {
+   "aggregation": "sum",
+   "als_warm_s": 0.0014220000011846423,
+   "max_abs_diff_als_vs_ref": 1.7397105693817139e-06,
+   "max_abs_diff_pyg_vs_ref": 1.7397105693817139e-06,
+   "n_edges": 7800,
+   "n_nodes": 780,
+   "node_state_ordering_agreement_pyg": 1.0,
+   "numpy_warm_s": 0.002451500011375174,
+   "peak_rss_mb": NaN,
+   "point": "scale780",
+   "pyg_warm_s": 0.0015394000220112503,
+   "speedup_pyg_vs_als": 0.9237365082837774
+  },
+  {
+   "aggregation": "mean",
+   "als_warm_s": 0.005216099991230294,
+   "max_abs_diff_als_vs_ref": 1.873288835163578e-07,
+   "max_abs_diff_pyg_vs_ref": 1.873288835163578e-07,
+   "n_edges": 78000,
+   "n_nodes": 7800,
+   "node_state_ordering_agreement_pyg": 0.9998237179487179,
+   "numpy_warm_s": 0.02872370000113733,
+   "peak_rss_mb": NaN,
+   "point": "scale7800",
+   "pyg_warm_s": 0.004775500012328848,
+   "speedup_pyg_vs_als": 1.0922625856484043
+  },
+  {
+   "aggregation": "sum",
+   "als_warm_s": 0.010290999984135851,
+   "max_abs_diff_als_vs_ref": 2.2333115339279175e-06,
+   "max_abs_diff_pyg_vs_ref": 2.2333115339279175e-06,
+   "n_edges": 78000,
+   "n_nodes": 7800,
+   "node_state_ordering_agreement_pyg": 0.9998397435897436,
+   "numpy_warm_s": 0.036237599997548386,
+   "peak_rss_mb": NaN,
+   "point": "scale7800",
+   "pyg_warm_s": 0.012440699996659532,
+   "speedup_pyg_vs_als": 0.8272042559421174
+  }
+ ],
+ "preregistered_in": "docs/PYG_RECONNAISSANCE.md \u00a74",
+ "verdicts": {
+  "functional_suitability": "PASS",
+  "numerical_suitability": "FAIL",
+  "practical_value": "INADMISSIBLE"
+ }
+}

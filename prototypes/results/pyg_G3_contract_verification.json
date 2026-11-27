@@ -1,0 +1,9 @@
+{
+ "constant_mismatches": [],
+ "contract_id": "g3-graph-context-delayed-2afc",
+ "contract_version": "1.1.0",
+ "digest": "9efd30213f76d1b1ff8d4eab77ce19b7b23fd5fa00e9e71a87170ac9860b5ecb",
+ "digest_matches": true,
+ "digest_quoted_in_doc": "9efd30213f76d1b1ff8d4eab77ce19b7b23fd5fa00e9e71a87170ac9860b5ecb",
+ "ok": true
+}
