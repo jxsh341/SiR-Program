@@ -1,0 +1,32 @@
+{
+ "schema": "sir-ice-section-4-gate-status-v1",
+ "recorded_at": "2026-11-27",
+ "implementation_head": "bb35b13",
+ "live_config_digest": "e9d51b3543008cca5f75214e38154b22f38da9928c3a29625420814068bd393c",
+ "authorized_config_digest": "a5028ec0b7e62c2b9913c6ec955c9607910f525a51b2f161225369588d9b6eff",
+ "verdict": "STOP - THE SECTION 4 GATE DOES NOT PASS",
+ "gate_conditions_failed": [
+  "all authorization-bound digests verify - THREE bindings have drifted: src/integration/icarus_real.py, prototypes/sir_ice_harness.py, prototypes/sir_ice_worker.py; and the frozen config_digest differs from the live configuration",
+  "the scientific parameters match the approved preregistration and amendment - the preregistration's SECOND OUTCOME (bitter) is unsatisfiable on the real substrate",
+  "no unresolved scientific or safety blocker remains - the bitter outcome cannot reach the MN9_L readout",
+  "the consolidated review passes - the review is complete and its finding is the blocker above"
+ ],
+ "gate_conditions_met": [
+  "all readiness corrections complete",
+  "all required tests pass - 45 SIR-ICE tests pass; the 7 failures in M1-V6 and SLIC-R5-B1 are pre-existing and unrelated (verified identical with the inherited harness at ea75c87)",
+  "the execution manifest holds exactly 240 cell-runs",
+  "all four conditions and all four phases are present",
+  "all exposure and state-isolation requirements pass",
+  "S7 is implemented",
+  "the scheduler passes its resource and memory checks"
+ ],
+ "execution_performed": false,
+ "n_cell_runs_executed_under_this_grant": 0,
+ "prior_attempt_disposition": "the 6 cell-runs from the first launch were produced under a harness that measured an unmeasurable task (the cue-outcome contingency was physically impossible as wired); they are preserved as invalid-first-attempt artefacts and are NOT evidence",
+ "why_the_bindings_drifted": "the first launch pinned every cell at chance in all four conditions, including C3, because the task was not physically implementable. THIRTEEN defects were found by measuring the real run-007 substrate, each verified against the substrate's own contract, and each fixed and committed. Three of the fixes touch authorization-bound artefacts. The drift is therefore the intended consequence of correcting a non-implementable design, and the frozen digests must be re-established under a fresh grant - they cannot be re-bound in place.",
+ "owner_decision_required": "ONE decision, and it is a scientific-design decision rather than an engineering one. The preregistration requires cue-outcome conditioning on the real sugar/bitter populations, but EVERY cue->bitter acquisition retrieves 0.0 Hz: under both registered mechanism arms (LEG1, LEG2), at every acquisition length (15/40/100 trials), for every cue tested (L_A, 514197). The connectome's own signed path-product sums to MN9_L explain it: sugar_R is +1,505,088 at 3 hops (excitatory), bitter_R is -13,921,588 (inhibitory, about nine times stronger); neither has a direct edge to MN9_L. The bitter outcome cannot reach the readout - an anatomical property of the fly connectome, not a plasticity limit and not a harness defect. (1) A SUCCESSOR AMENDMENT replacing the second outcome population with a measured working one - TPMN2 (n=11) is 27.8 Hz when driven alone (below the 41.5 Hz threshold) and carries cue B to 55.6 Hz retrieved True alongside cue A's 55.6 Hz - keeping the two-cue contingency intact; or (2) an ICARUS-OWNER SUBSTRATE ASSESSMENT of whether the connectome can be read out at a second site that bitter can reach, which is an Icarus matter and outside this programme's authorisation.",
+ "after_the_decision": "re-freeze the config digest, re-verify the complete authorization binding set, re-run the Section 4 gate, then execute",
+ "never_true_flags_note": "no unified cognition, no general intelligence and no capability finding is claimed. The single positive result established is that the substrate's retrieval pathway is now correctly reachable from the harness (55.6-94.4 Hz, retrieved True for the cues it learned) - a fix, not a finding",
+ "readiness_report": "docs/SIR_INTEGRATED_COGNITIVE_EXPERIMENT_READINESS_REPORT.md",
+ "readiness_report_sha256": "fe7670fd007700ed40df19d18db5db6c2906b6b69942e7b544ebc19e2f8b2fcd"
+}
