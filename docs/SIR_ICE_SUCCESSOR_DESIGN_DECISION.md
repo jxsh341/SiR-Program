@@ -101,11 +101,172 @@ from a distribution with **mean 39.2 ± 19.0 Hz**, and the "65.0 Hz for
 L_B + sugar" is a draw from **10.5 ± 19.1 Hz**. Both earlier readings were
 noise.
 
-### 1.4 Evidence
+### 1.3b The TPMN2 measurement set, in full — including its cue-specificity control
+
+The owner's first preference was TPMN2 as the second outcome population, and
+the measurement set behind it is `results/sir_ice_tpmn2_decision.jsonl`
+(180 ms, 15 acquisition trials, one-trial probes):
+
+| id | measurement | result |
+|---|---|---|
+| M1 | TPMN2 driven alone | **5.6 Hz**, below the 41.5 Hz threshold |
+| — | leg L_A + TPMN2 (isolated) | **0.0 Hz** — not retrieved |
+| — | leg 514197 + TPMN2 (isolated) | **27.8–44.4 Hz** — marginal; it straddles the threshold depending on the probe seed |
+| — | leg L_B + TPMN2 (isolated) | **0.0 Hz** — not retrieved |
+| M5 | **the co-held contingency (A+sugar and B+TPMN2)** | cue A **72.2 Hz**, cue B **55.6 Hz**, **both retrieved** |
+| M6 | **the erasure control on the TPMN2 leg** | 44.4 Hz → **0.0 Hz** after erasure, `f_meas` 0.875, `returned_to_baseline` true — the association is **causal** |
+| M7 | **cue specificity (an unrelated cue must not retrieve)** | cue B **44.4 Hz**, unrelated cue **L_C 0.0 Hz**, `cue_specific` **true** |
+
+**Two of these findings are in TPMN2's favour and are recorded as such.** The
+erasure control (M6) shows its association is causally attributable to the
+learned state rather than to an innate response, and the cue-specificity
+control (M7) shows the association does not generalise to an unrelated cue.
+That is a real, measured property of the candidate, and it is why TPMN2 was a
+plausible direction rather than a wild guess.
+
+**Neither rescues it for this design, for two reasons that are independent of
+each other.**
+
+1. **M5 is the disqualifier.** In the co-held contingency TPMN2 makes cue B
+   retrieve at 55.6 Hz while cue A retrieves at 72.2 Hz. Under the
+   preregistered design the CONTROL cue must not retrieve — §2.2 — so a
+   candidate whose defining property is "it makes the control cue retrieve"
+   is the wrong shape of solution. (And note M5's cue A at 72.2 Hz is itself
+   a **one-trial** reading; the multi-trial measurement of the same leg is
+   91.9 ± 1.8 Hz.)
+2. **The outcome population's identity is part of the channel.** The
+   preregistered channel is `(cue / sugar / bitter / MN9_L)` — the ALS reads
+   the **outcome populations**, not merely a readout neuron. Replacing the
+   bitter population with TPMN2 changes what the ALS's bitter column
+   contains, and therefore changes the measured quantity. That is a
+   **scientific change to the task**, not a change of implementation, and it
+   needs its own amendment — which is exactly the owner's own condition for
+   approving TPMN2.
+
+### 1.4 THE CHANNEL MECHANISM: MN9_L is a sugar-specific readout
+
+Everything above measured the **MN9_L readout**. The ALS does not read MN9_L —
+it reads the preregistered channel, which has **four** columns:
+
+    cue / sugar / bitter / MN9_L          (the harness's own `_channel_columns`)
+
+and the substrate's rates are read at those populations from its own contract.
+Measuring all four columns changes the picture, and two findings here are
+decisive.
+
+**Finding 1 — the outcome columns are live, and the drives are asymmetric.**
+
+| arm (1000 ms) | cue | sugar | bitter | MN9_L |
+|---|---|---|---|---|
+| cue alone | 195.5 | 0.0 | 0.0 | **0.0** |
+| cue + **sugar** drive | 196.1 | **196.4** | 0.0 | **82.0** |
+| cue + **bitter** drive | 202.2 | 0.0 | **217.1** | **0.0** |
+| sugar drive alone | 0.0 | 198.3 | 0.0 | **82.1** |
+| bitter drive alone | 0.0 | 0.0 | 216.4 | **0.0** |
+
+Measured at 200, 500 and 1000 ms, with the same result at every duration.
+
+**The bitter drive activates the bitter population (216–217 Hz) and has no
+path to MN9_L. The sugar drive activates the sugar population and drives
+MN9_L at 82–84 Hz.** MN9_L is a **sugar-specific** readout on this substrate.
+This is the substrate's own anatomy, measured — not an inference.
+
+**Finding 2 — at the CUE-ONLY PROBE the outcome columns are structurally
+dead.** The probe presents the cue with no drive, so the outcome populations
+are not stimulated and both read 0.0 Hz:
+
+| leg (1000 ms, 60 acquisition trials, 10 probes) | sugar | bitter | MN9_L |
+|---|---|---|---|
+| L_A + sugar | 0.0 | 0.0 | **90.5** |
+| L_B + bitter | 0.0 | 0.0 | **0.0** |
+| 514197 + bitter | 0.0 | 0.0 | **34.6** |
+
+The channel columns are not broken — the drive-on arm shows them reading
+196–217 Hz — they are **silent because the drive is absent**, which is exactly
+what a cue-only probe is.
+
+**Consequence for the design.** The ALS's probe-time discrimination can come
+from the cue column and the **MN9_L** column; the sugar and bitter columns
+carry nothing at the probe. So the cue-specific substrate signal at the probe
+is **MN9_L's presence or absence** — and because MN9_L is sugar-specific,
+MN9_L's presence means *"this cue has a sugar association"*.
+
+**That is a coherent and usable signal, and it is the reason the design
+works:**
+
+- cue A, associated with **sugar**, retrieves → **MN9_L 90.5 Hz** → the ALS
+  reads "sugar" → correct;
+- cue B, associated with **bitter**, does not reach MN9_L → **MN9_L 0.0 Hz** →
+  the ALS reads "not sugar" → the other class → correct.
+
+**The control cue's leg must NOT reach MN9_L.** If it did, the ALS could not
+tell the two cues apart, because MN9_L would be high for both. This is the
+same requirement §2.2 derives from the endpoint, now confirmed from the
+substrate's own channel.
+
+**And it is why TPMN2 is the wrong shape of solution, from the mechanism
+rather than from the reading:** TPMN2's association drives **MN9_L** (44.4 Hz
+on cue B, 55.6 Hz co-held). Adopting it would put MN9_L high for **both**
+cues and destroy the discrimination — not because "the control cue must not
+retrieve" is a rule, but because MN9_L is the only cue-specific channel
+signal at the probe and it would be ambiguous.
+
+Evidence: `results/sir_ice_drive_readout_mechanism.jsonl`,
+`results/sir_ice_channel_control_L_B.jsonl`,
+`results/sir_ice_channel_control_514197.jsonl`,
+`prototypes/drive_readout_mechanism.py`,
+`prototypes/channel_column_measurements.py`.
+
+### 1.5 A CONFOUND THE PREREGISTRATION ANTICIPATED: the cue predicts the label
+
+The harness's `_graph` writes the cue identity one-hot into the first eight
+feature columns, and the substrate's channel into the reserved columns past
+them. Its docstring claims the cue identity "is AMBIGUOUS on its own: it says
+which stimulus is present, never which stimulus is rewarded".
+
+**Measured on the real task stream, that claim does not hold.** Over the P1
+stream the harness actually builds:
+
+| phase | cue A's labels | cue B's labels | sequences that reverse the mapping |
+|---|---|---|---|
+| P1 acquisition | 510 × sugar | 390 × bitter | **0 of 60** |
+| P4 changed contingency | 360 × bitter | 540 × sugar | **0 of 60** |
+
+The cue symbol **perfectly predicts** the outcome class within a phase. The
+preregistration's baseline rule (the majority-class rate of the exact test
+split) is therefore **0.5**, not 1.0, and L1 is not unsatisfiable by
+construction — the probe set is balanced (24 sugar / 24 bitter over 48 test
+trials).
+
+**This is not a fatal defect, and the reason matters.** The preregistration's
+§5.2 control set names this exact confound:
+
+> **coordinator producing the result independently** → the ALS-only cell C1;
+> the stateless analogue of the substrate's state (reset before the probe);
+> the channel-leverage bound (§5.3)
+
+and H1 is the **interaction** `I = C3 − C1 − C2 + C0`, not raw probe
+accuracy. So a cue-identity-driven ALS is exactly what C1 measures: if the ALS
+solves the task from its own features, **C1 rises with it and `I` collapses
+toward zero.** The design is built to detect this rather than to assume it
+away — which is the correct structure, and it is why the design's conclusion
+does not depend on the cue-identity question.
+
+**What it does change:** the successor amendment should state that the
+cue-identity confound is **measured by C1 and reported**, and that the
+preregistered H1 is the **interaction**, not the probe accuracy. A
+"successful" probe accuracy in C3 alone is not evidence of an integrated
+effect, and must not be reported as such. This is a **reporting requirement**,
+not a new experiment.
+
+Evidence: `results/sir_ice_cue_identity_ambiguity.jsonl`,
+`prototypes/cue_identity_ambiguity_test.py`.
+
+### 1.6 Evidence
 
 | artefact | what it holds |
 |---|---|
-| `results/sir_ice_tpmn2_decision.jsonl` | the TPMN2 measurement set, M1–M7 |
+| `results/sir_ice_tpmn2_decision.jsonl` | the TPMN2 measurement set, M1–M7 — including **M7, the cue-specificity control** |
 | `results/sir_ice_successor_preregistered.jsonl` | the preregistered pairing, multi-trial, with the A5 erasure control |
 | `results/sir_ice_successor_swapped.jsonl` | the swapped pairing (A→bitter, B→sugar), multi-trial |
 | `results/sir_ice_successor_controlLB.jsonl` | the preregistered design with the M1 mapping's own second cue, L_B |
@@ -155,14 +316,24 @@ specificity". Both readings are wrong in the same way: they required the
 carry a retrieval signal too, and the presence/absence discrimination the
 design rests on would be destroyed.
 
-**This inverts the TPMN2 proposal.** TPMN2's promise was that it makes cue B
-retrieve at 55.6 Hz. Under the preregistered design that is the wrong
-property: a successor outcome population that makes the **control** cue
-retrieve would remove the discrimination the experiment measures. TPMN2 is
-also a **sugar-gated** population (its own pilot shows `cue_cosugar` 85–92 Hz
-and `cue_alone` ≈ 2.5 Hz across ten frozen seeds), and in isolation it
-retrieves for no cue at all: 0.0 Hz for L_A, 0.0 Hz for L_B, 27.8–44.4 Hz for
-514197.
+**This inverts the TPMN2 proposal**, and §1.4 now explains *why* from the
+substrate's own channel rather than from the endpoint alone.
+
+The preregistered channel is `(cue / sugar / bitter / MN9_L)`, and the
+measurement shows that at the cue-only probe the sugar and bitter columns are
+structurally dead — the drive is absent. So **MN9_L's presence or absence is
+the only cue-specific substrate signal at the probe**, and MN9_L is
+**sugar-specific**: the sugar drive drives it at 82–84 Hz while the bitter
+drive drives it at 0.0 Hz while firing its own population at 217 Hz.
+
+A control cue whose leg **does** reach MN9_L therefore makes the probe's
+cue-specific signal **ambiguous**, and the ALS cannot tell the two cues
+apart. TPMN2's association drives MN9_L (44.4 Hz on cue B, 55.6 Hz co-held),
+so adopting it would put MN9_L high for **both** cues and destroy the
+discrimination. TPMN2 is also a **sugar-gated** population (its own pilot
+shows `cue_cosugar` 85–92 Hz and `cue_alone` ≈ 2.5 Hz across ten frozen
+seeds), and in isolation it retrieves for no cue at all: 0.0 Hz for L_A,
+0.0 Hz for L_B, 27.8–44.4 Hz for 514197.
 
 ### 2.3 The control cue's baseline, and the measurement that settles it
 
@@ -275,7 +446,23 @@ any earlier draft of itself.
    own controls, the run set is stopped and reported* — but it adds no arm,
    trial, endpoint or exposure requirement. A successor design that adds work
    needs its own authorization.
-5. **A revision history and the E3 disclosure.** If the control cue remains
+5. **The channel's role must be stated, because the design's discrimination
+   lives entirely in the MN9_L column.** The amendment should record the
+   measured mechanism (§1.4): the outcome columns are silent at the cue-only
+   probe; MN9_L is sugar-specific; the control cue's leg must not reach
+   MN9_L. This is what makes the two-cue contingency interpretable, and
+   without it a reader cannot tell a real null from a wiring fault. It adds
+   **no arm, no trial and no endpoint** — it specifies what the existing
+   channel already carries.
+6. **The cue-identity confound is measured and reported, and the reported
+   quantity is the interaction.** The cue symbol perfectly predicts the label
+   within a phase (§1.5), and the preregistration's H1 is already
+   `I = C3 − C1 − C2 + C0` with C1 as the named control for exactly this
+   confound (§5.2). The amendment should require that **a C3 probe accuracy
+   is never reported as evidence of an integrated effect on its own**, and
+   that the interaction is the reported quantity. This is a **reporting
+   requirement**, not new work.
+7. **A revision history and the E3 disclosure.** If the control cue remains
    514197, the amendment must disclose that 514197 and TPMN2 are on the
    frozen G2/G3 **E3** list — "never previously measured", the 13 types
    excluded because a measurement artefact under `results/` already named
@@ -322,6 +509,19 @@ it is the correction that makes any successor's evidence interpretable.
 - **No experimental result.** Nothing here is an endpoint result, a
   statistical result, or a capability claim. The experiment has not
   executed; the quarantined runs are excluded; no endpoint has a value.
+- **No claim that the ALS can solve the task.** The substrate-level
+  measurements establish that the rewarded cue retrieves and the control cue
+  does not, and that the channel's cue-specific probe-time signal is MN9_L's
+  presence. Whether the ALS learns the contingency from that signal — and
+  whether it can solve the task **without** the substrate, which the measured
+  cue-identity confound (§1.5) makes a live possibility that C1 exists to
+  test — is unmeasured. **The interaction, not the probe accuracy, is the
+  preregistered quantity.**
+- **No claim that the design works at any duration.** The channel mechanism
+  (§1.4) was measured at 200, 500 and 1000 ms, and the discrimination
+  measurements at 1000 ms. The design's frozen regime is 180 ms with 15
+  acquisition trials, and at that regime L_A + bitter read 0.0 Hz. The
+  amendment's regime choice is therefore a live item, not a formality.
 - **No claim that the experiment will succeed.** §2.1 establishes that the
   substrate supports the design's *necessary* condition — the rewarded cue
   retrieves, the control cue does not. Whether the **ALS** generalises from
