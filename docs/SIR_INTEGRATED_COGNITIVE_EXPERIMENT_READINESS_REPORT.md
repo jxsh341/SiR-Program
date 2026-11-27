@@ -427,6 +427,33 @@ owner act — a changed authorization-bound digest means STOP and needs a
 **fresh grant**, not a re-bind, and the record's own internal contradiction
 is the owner's to resolve. The gate reports both as failures and refuses.
 
+## 6. The owner decision that remains
+
+One choice, and it is a scientific-design decision rather than an
+engineering one:
+
+1. **A successor amendment** replacing the second outcome population with a
+   measured working one (TPMN2 is the candidate: both legs retrieve
+   *simultaneously* at 55.6 Hz), keeping the two-cue contingency intact; or
+2. **An Icarus-owner substrate assessment** of whether the connectome can be
+   read out at a second site that bitter can reach — an Icarus matter, and
+   outside this programme's authorisation.
+
+A third option exists and is *not* recommended but should be named: keep
+`bitter` and the 1000 ms duration, and accept the ~1730 h (72 days) envelope
+with ≥60 acquisition trials per association. That regime makes the bitter leg
+reachable in isolation but not in co-holding (§3.2), so it does not by
+itself make the preregistered contingency measurable — it only makes the
+sugar leg measurable at the frozen duration.
+
+After that decision: re-freeze the config digest, re-verify the complete
+authorization binding set, re-run the Section 4 gate, then execute.
+
+**Not implemented (and still not to be implemented):** O6, which remains a
+separate Icarus-owner assessment.
+
+---
+
 ## 7. THE FINAL REPORT — the directive's Section 8, item by item
 
 **1 · Final implementation commit.** `bd413598572df3cbd9058de3abba9040101ad3ea` (SIR package).
@@ -524,28 +551,3 @@ all fail. The §4 gate record says **STOP**.
 | 3 | the **authorization-record** gate — the record's `location_note` says it grants no authority while its `status` says GRANTED, and the approved preregistration still says *"ungranted; every execution permission false"* | the **owner** re-authors the record so it is unambiguous about what it grants, and the preregistration's sentence is brought into line with it |
 | 4 | the **working-tree** gate — the tree carries this agent's own changes | the package is re-frozen and the complete binding set re-verified, which is part of item 2 |
 | 5 | the **integrity** gate — six real cell-runs were executed outside the authorized scope (§1.5) | nothing further to repair: the gate is now enforced, the runs are quarantined and preserved, and the incident is recorded. The owner is notified rather than asked to approve a repair |
-
-## 6. The owner decision that remains
-
-One choice, and it is a scientific-design decision rather than an
-engineering one:
-
-1. **A successor amendment** replacing the second outcome population with a
-   measured working one (TPMN2 is the candidate: both legs retrieve
-   *simultaneously* at 55.6 Hz), keeping the two-cue contingency intact; or
-2. **An Icarus-owner substrate assessment** of whether the connectome can be
-   read out at a second site that bitter can reach — an Icarus matter, and
-   outside this programme's authorisation.
-
-A third option exists and is *not* recommended but should be named: keep
-`bitter` and the 1000 ms duration, and accept the ~1730 h (72 days) envelope
-with ≥60 acquisition trials per association. That regime makes the bitter leg
-reachable in isolation but not in co-holding (§3.2), so it does not by
-itself make the preregistered contingency measurable — it only makes the
-sugar leg measurable at the frozen duration.
-
-After that decision: re-freeze the config digest, re-verify the complete
-authorization binding set, re-run the Section 4 gate, then execute.
-
-**Not implemented (and still not to be implemented):** O6, which remains a
-separate Icarus-owner assessment.

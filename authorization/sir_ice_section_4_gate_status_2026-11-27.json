@@ -28,7 +28,7 @@
  "after_the_decision": "re-freeze the config digest, re-verify the complete authorization binding set, re-run the Section 4 gate, then execute",
  "never_true_flags_note": "no unified cognition, no general intelligence and no capability finding is claimed. The single positive result established is that the substrate's retrieval pathway is now correctly reachable from the harness (55.6-94.4 Hz, retrieved True for the cues it learned) - a fix, not a finding",
  "readiness_report": "docs/SIR_INTEGRATED_COGNITIVE_EXPERIMENT_READINESS_REPORT.md",
- "readiness_report_sha256": "04b22828a61f76bd63b9354a69553ceb9f958a704ace66870c406418d4d5ec81",
+ "readiness_report_sha256": "b3bc2f4c309670080416dd998aae2762168baabe0937d1de3412b94b8bc2b626",
  "correction_2026_11_27": {
   "what_changed": "The first version of this record reported the blocker as an ANATOMICAL IMPOSSIBILITY: 'the bitter outcome cannot reach the MN9_L readout'. That claim was falsified by later measurement and is WITHDRAWN.",
   "the_falsifying_measurement": "cue L_A + the bitter_R population, on the real run-007 substrate: 180 ms at 15/40/100/300 trials -> 0.0 Hz; 500 ms at 60 trials -> 0.0 Hz; 500 ms at 100 trials -> 46.0 Hz retrieved True; 1000 ms at 40 trials -> 0.0 Hz; 1000 ms at 60 trials -> 59.0 Hz retrieved True; 80 -> 64.0 Hz; 100 -> 67.0 Hz; 150 -> 72.0 Hz. The readout SCALES with the acquisition length while the edge count stays at 13, i.e. the acquisition strengthens the existing footprint's weights. A dose-response relationship is what a weak-but-present pathway shows, and it is direct evidence against the withdrawn 'anatomical impossibility' claim.",
