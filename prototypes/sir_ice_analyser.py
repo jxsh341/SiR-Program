@@ -326,8 +326,61 @@ def analyse(results_root: Path, config: ExperimentConfig = DEFAULT_CONFIG) -> Di
                     "pass": bool(values and
                                  (sum(values) / len(values)) >= config.minimum_effect_absolute)}
 
+    # -- THE REPORTING RULE - AMENDMENT 2, section 5.3 --------------------
+    # A C3 probe accuracy is NEVER, on its own, evidence of an integrated
+    # effect. The interaction I is the PRIMARY REPORTED QUANTITY; the four
+    # cell values are supporting measurements. This exists because the cue
+    # identity PERFECTLY PREDICTS the label within a phase (measured: 510/510
+    # and 390/390, zero reversals), so C1 can rise with C3 and I can collapse
+    # toward zero - and the only way a reader can tell an integrated effect
+    # from a cue-identity shortcut is by reading the interaction.
+    #
+    # The rule is enforced MECHANICALLY here: the report carries an explicit
+    # `the_primary_reported_quantity` field, the four cell values are labelled
+    # `supporting_measurements`, and the analysis refuses to present a C3
+    # accuracy as a headline.
+    i_stat = statistics.get("I", {})
+    reporting_rule = {
+        "the_primary_reported_quantity": "I",
+        "the_rule": ("A C3 probe accuracy is never, on its own, evidence of "
+                     "an integrated effect. Every report states I and its "
+                     "inferential result FIRST, and reports the four cell "
+                     "values as supporting measurements. A report that states "
+                     "only a C3 probe accuracy, or that leads with one, does "
+                     "not satisfy AMENDMENT 2."),
+        "why": ("the cue identity perfectly predicts the label within a phase "
+                "(510/510 and 390/390, zero reversals), so the ALS-alone cell "
+                "C1 can solve the contingency from its own features and I can "
+                "collapse toward zero. The interaction is the only quantity "
+                "that separates an integrated effect from a cue-identity "
+                "shortcut."),
+        "the_interaction": {
+            "definition": "I = (C3 - C1) - (C2 - C0)",
+            "n": i_stat.get("n"),
+            "mean_difference": i_stat.get("mean_difference"),
+            "ci_95": i_stat.get("ci_95"),
+            "wilcoxon_signed_rank_exact": i_stat.get("wilcoxon_signed_rank_exact"),
+            "sign_test": i_stat.get("sign_test"),
+            "holm_adjusted_p": i_stat.get("holm_adjusted_p"),
+            "meets_minimum_effect": i_stat.get("meets_minimum_effect"),
+        },
+        "the_supporting_measurements": {
+            cell: {"mean_probe_accuracy": (
+                (sum(scores[seed][cell] for seed in scores) / len(scores))
+                if scores else None),
+                "seeds_above_baseline": statistics.get(cell, {}).get("seeds_above_baseline"),
+                "baseline": baselines.get(cell, {}).get("majority_class_rate")}
+            for cell in ("C0", "C1", "C2", "C3")
+        },
+        "a_positive_I_is_not_a_mechanistic_claim": (
+            "H2's mechanism is tested by the preregistration's alignment probe; "
+            "a positive I alone does not establish it. Any interaction must be "
+            "interpreted within the experiment's measured conditions and "
+            "limitations."),
+    }
+
     return {
-        "schema": "sir-ice-analysis-v1",
+        "schema": "sir-ice-analysis-v2",
         "results_root": str(results_root),
         "config_digest": config.config_digest(),
         "n_completed_cell_runs": len(results),
@@ -337,6 +390,7 @@ def analyse(results_root: Path, config: ExperimentConfig = DEFAULT_CONFIG) -> Di
         "primary_contrasts": statistics,
         "baseline": baselines,
         "L5_non_learning_control": l5,
+        "the_reporting_rule": reporting_rule,
         "analysis_protocol": {
             "primary_test": "wilcoxon_signed_rank_exact",
             "cross_check": "sign_test",

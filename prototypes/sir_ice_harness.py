@@ -68,6 +68,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import statistics
 import os
 import numpy as np
 import subprocess
@@ -1355,10 +1356,21 @@ class Harness:
             counts = {c: sum(1 for r in rows if r.get("expected") == c)
                       for c in range(len(OUTCOMES))}
             majority = max(counts.values()) / len(rows)
+        # THE RETRIEVAL CRITERION, per cue, over the rows this block already
+        # produced (AMENDMENT 2 section 2). It is an AGGREGATION over existing
+        # rows: no extra trial, no calibration, no new exposure.
+        criteria = retrieval_criteria_by_cue(rows)
         return {"phase": phase, "tag": tag, "rows": rows,
                 "accuracy": (sum(1 for r in rows if r["decision"] == r["correct"])
                               / len(rows)) if rows else None,
-                "majority_class_rate": majority}
+                "majority_class_rate": majority,
+                "retrieval_criteria": criteria,
+                # F1 - the retrieval precondition (AMENDMENT 2 section 6). It
+                # can only STOP a run: the rewarded cue's multi-trial mean must
+                # reach the threshold and the control cue's must not. It is
+                # evaluated on the preregistration's own controls and cannot
+                # cause a run to proceed that would otherwise be refused.
+                "the_F1_precondition": _f1_precondition(criteria, rows)}
 
     def _write_stopped(self, cell: str, seed: int, restart: int,
                        ledger: ExposureLedger, reason: str) -> Dict[str, Any]:
@@ -1486,6 +1498,127 @@ def interaction(scores: Mapping[str, float]) -> Dict[str, float]:
     c0, c1, c2, c3 = (scores["C0"], scores["C1"], scores["C2"], scores["C3"])
     return {"C1-C0": c1 - c0, "C2-C0": c2 - c0, "C3-C1": c3 - c1, "C3-C2": c3 - c2,
             "I": (c3 - c1) - (c2 - c0)}
+
+
+# ---------------------------------------------------------------------------
+# The retrieval criterion - AMENDMENT 2, section 2
+# ---------------------------------------------------------------------------
+
+RETRIEVAL_THRESHOLD_HZ = 41.5
+
+
+def retrieval_criterion(readings_hz: Sequence[float]) -> Dict[str, Any]:
+    """The retrieval criterion: the MULTI-TRIAL MEAN of the MN9_L readout.
+
+    The substrate's own flag is a ONE-TRIAL threshold - `fly/api.py:483`
+    computes `"retrieved": bool(hz >= RETRIEVAL_HZ)` from ONE trial, and M1's
+    own frozen evidence is a single reading. Every "retrieved: True" in this
+    programme was therefore a one-trial determination, and the earlier
+    readings the programme acted on were draws from distributions whose means
+    were 39.2 +/- 19.0 Hz and 10.5 +/- 19.1 Hz.
+
+    AMENDMENT 2 section 2 fixes the criterion's SEMANTICS. The statistic is
+    the arithmetic mean of the cue's probe readings in that phase - the
+    statistic the Icarus repo's own `phase2_wp0_reverify.py` applies the
+    41.5 Hz threshold to - and the population is the 48 readings the run
+    already produces (24 test sequences x 2 probe trials). No extra trial, no
+    calibration, no new exposure.
+
+    THE DISPERSION IS PART OF THE RESULT. A mean within one standard
+    deviation of the threshold is INDETERMINATE, not retrieved and not not
+    retrieved: "a mean with a large sd is not a result". The sample standard
+    deviation (ddof=1), the minimum and the maximum are recorded with the
+    mean so that a mean near the threshold is never reported alone.
+
+    The substrate's own one-trial flag is NOT used as the criterion. It is
+    recorded, unchanged, alongside.
+    """
+    vals = [float(v) for v in (readings_hz or [])]
+    if not vals:
+        return {"n": 0, "mean_hz": None, "sd_hz": None, "min_hz": None,
+                "max_hz": None, "threshold_hz": RETRIEVAL_THRESHOLD_HZ,
+                "retrieved": None, "indeterminate": None,
+                "reason": "no readings"}
+    mean = sum(vals) / len(vals)
+    if len(vals) > 1:
+        var = sum((v - mean) ** 2 for v in vals) / (len(vals) - 1)
+        sd = var ** 0.5
+    else:
+        sd = 0.0
+    retrieved = mean >= RETRIEVAL_THRESHOLD_HZ
+    # A mean within one sd of the threshold is INDETERMINATE. This can only
+    # ever turn a decision into "unknown"; it never manufactures a result.
+    indeterminate = abs(mean - RETRIEVAL_THRESHOLD_HZ) <= sd
+    return {"n": len(vals), "mean_hz": mean, "sd_hz": sd,
+            "min_hz": min(vals), "max_hz": max(vals),
+            "median_hz": statistics.median(vals),
+            "threshold_hz": RETRIEVAL_THRESHOLD_HZ,
+            "retrieved": bool(retrieved),
+            "indeterminate": bool(indeterminate),
+            "reason": ("the mean is within one standard deviation of the "
+                       "threshold" if indeterminate else "")}
+
+
+def _f1_precondition(criteria: Mapping[str, Any],
+                     rows: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
+    """F1 - the retrieval precondition (AMENDMENT 2, section 6).
+
+    It can only STOP a run. The rewarded cue's multi-trial mean must reach the
+    threshold and the control cue's must not. F1 is evaluated on the
+    preregistration's own control arms; it adds no arm, no trial and no
+    endpoint, and it cannot manufacture a positive result.
+
+    A criterion that is INDETERMINATE (its mean within one sd of the
+    threshold) is treated as NOT SATISFIED: an unknown is not a pass.
+    """
+    rewarded = [str(r.get("cue")) for r in (rows or ())
+                if r.get("expected") == 0]
+    if not rewarded:
+        return {"satisfied": None, "reason": "the probe block has no rewarded-cue rows"}
+    rewarded_cue = rewarded[0]
+    control_cues = [c for c in criteria if c != rewarded_cue]
+    if not control_cues:
+        return {"satisfied": None, "reason": "the probe block has no control-cue rows"}
+    rc = criteria.get(rewarded_cue) or {}
+    cc = criteria.get(control_cues[0]) or {}
+    r_mean, c_mean = rc.get("mean_hz"), cc.get("mean_hz")
+    if r_mean is None or c_mean is None:
+        return {"satisfied": False,
+                "reason": "a cue's criterion has no readings"}
+    ok = (r_mean >= RETRIEVAL_THRESHOLD_HZ
+          and c_mean < RETRIEVAL_THRESHOLD_HZ
+          and not rc.get("indeterminate")
+          and not cc.get("indeterminate"))
+    return {"satisfied": bool(ok),
+            "rewarded_cue": rewarded_cue,
+            "rewarded_cue_mean_hz": r_mean,
+            "rewarded_cue_sd_hz": rc.get("sd_hz"),
+            "rewarded_cue_indeterminate": bool(rc.get("indeterminate")),
+            "control_cue": control_cues[0],
+            "control_cue_mean_hz": c_mean,
+            "control_cue_sd_hz": cc.get("sd_hz"),
+            "control_cue_indeterminate": bool(cc.get("indeterminate")),
+            "threshold_hz": RETRIEVAL_THRESHOLD_HZ,
+            "reason": "" if ok else (
+                "the rewarded cue does not retrieve on the multi-trial mean, "
+                "or the control cue does, or a criterion is indeterminate")}
+
+
+def retrieval_criteria_by_cue(rows: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
+    """The criterion for each cue, over a probe block's rows.
+
+    The rows are the ones the run already records. Only the rows whose
+    `readout_hz` is present are used, and the count is reported so a reader
+    can see the population the mean was taken over.
+    """
+    out: Dict[str, Any] = {}
+    for row in rows or ():
+        cue = str(row.get("cue", "?"))
+        hz = row.get("readout_hz")
+        if hz is None:
+            continue
+        out.setdefault(cue, []).append(float(hz))
+    return {cue: retrieval_criterion(vals) for cue, vals in sorted(out.items())}
 
 
 # ---------------------------------------------------------------------------
@@ -1951,40 +2084,58 @@ class RealSubstrateDriver(SubstrateDriver):
         # (results/ica_m1/association.json: 25-edge footprint sha
         # 43313db60de5..., cue-only retrieval 84.0 Hz >= 41.5).
         #
-        # Cue B was NOT L_B. Measured on the real run-007 substrate:
-        #     L_A (GNG521)  baseline  0.0 Hz  -> after acquisition 55.6 Hz  RETRIEVES
-        #     L_B (GNG491)  baseline  0.0 Hz  -> after acquisition 33.3 Hz  below 41.5
-        #     L_C (GNG557)  baseline  0.0 Hz  -> after acquisition  0.0 Hz
-        #     L_D (GNG610)  baseline  0.0 Hz  -> after acquisition  0.0 Hz
-        # so the substrate has ONE reliable location cue, not two, and the
-        # M1 evidence used L_B only as the UNRELATED-CUE CONTROL.
+        # CUE B IS L_B (GNG491) - AMENDMENT 2, section 3.
         #
-        # Cue B is therefore body 514197 (DNge032), found by applying the
-        # Icarus owner's OWN cue-screen criteria read-only
-        # (fly-cognition/scripts/phase2_wp2_cue_screen.py): cholinergic,
-        # <=3-hop path to MN9_L, net-positive multi-hop influence, low
-        # GABA-intermediate fraction among readout-upstream targets, modest
-        # out-degree, non-sensory/motor type. Of the screen's 1647
-        # criterion-passing candidates, 15 of the top 16 are INNATE-ACTIVE at
-        # MN9_L (44-89 Hz before any learning) and so cannot be retrieval
-        # cues; 514197 is the one that is SILENT at baseline (38.9 Hz) and
-        # then RETRIEVES.
+        # The harness's FIRST implementation used L_B. It was changed to the
+        # synthetic body 514197 (DNge032) on the strength of a 180 ms-ONLY
+        # sweep - the SAME single-duration error that produced the withdrawn
+        # scientific blocker. AMENDMENT 2 REVERTS that change, and the reason
+        # is measured, not preferred:
         #
-        # MEASURED on the real substrate, 514197:
-        #     baseline alone        38.9 Hz   (below the 41.5 Hz threshold)
-        #     after cue+sugar       44.4 Hz   RETRIEVED True
-        #     with L_A also learned 55.6 Hz   RETRIEVED True  (both coexist)
-        #     L_A unaffected        55.6-72.2 Hz RETRIEVED True
-        # The frozen artefact (the screen) was NOT modified; its criteria were
-        # applied read-only, and its own validation gate failed on a single
-        # borderline case (lb2a: net +772 where <0 was expected, range
-        # -8693..+9055), which suppressed its entire candidate list.
+        # THE A5 ERASURE CONTROL, 1000 ms, 60 acquisition trials, 10 probes,
+        # with the erasure ASSERTED (the association id must be present and
+        # the erasure must be applied - a no-op erasure is a FAILURE):
+        #
+        #     L_B (GNG491)   baseline 0.0 +/- 0.0 Hz
+        #                    after acquisition with bitter 0.0 +/- 0.0 Hz, 0/10
+        #                    after erasure 0.0 Hz
+        #     514197        baseline 35.6 +/- 2.5 Hz
+        #                    after acquisition with bitter 35.1 +/- 3.5 Hz, 0/10
+        #                    after erasure 35.8 -> 34.6 Hz  DOES NOT RETURN TO
+        #                    BASELINE, so that signal is INNATE activity, not a
+        #                    learned association
+        #
+        # 514197's 34.6 Hz is 86% of the 41.5 Hz threshold, so its channel is
+        # not empty; L_B's is EXACTLY zero, with zero spread on every probe
+        # trial. And at the design's FROZEN regime (180 ms, 15 acquisition
+        # trials) the discrimination holds with a working erasure: cue A
+        # 66.1 -> 0.0 Hz, cue B 0.0 Hz throughout.
+        #
+        # WHY THE CONTROL CUE'S LEG MUST NOT REACH MN9_L. The preregistered
+        # channel is (cue / sugar / bitter / MN9_L), and at the CUE-ONLY PROBE
+        # the outcome columns are STRUCTURALLY DEAD (the drive is absent), so
+        # MN9_L's presence is the ONLY cue-specific substrate signal at the
+        # probe. MN9_L is also SUGAR-SPECIFIC: the sugar drive reaches it at
+        # 82-84 Hz while the bitter drive activates the bitter population at
+        # 214-218 Hz and leaves MN9_L at 0.0 Hz. A control cue whose leg DID
+        # reach MN9_L would make the probe's cue-specific signal ambiguous
+        # between the two cues.
+        #
+        # L_B is the substrate's own second location cue, from the mapping the
+        # preregistration names in its anatomical correspondence. It carries
+        # NO inherited measurement: it is NOT on the frozen G2/G3 E3
+        # "previously measured" list of thirteen types (which includes
+        # TPMN2), and it appears instead in E4 "never previously acquired".
+        # The frozen cue screen (the Icarus owner's own criteria, applied
+        # read-only) was NOT modified; its own validation gate had failed on a
+        # borderline case and suppressed its candidate list, and its criteria
+        # are not needed now.
         symbol = str(cue).upper()
         if symbol == "A":
             return tuple(LOCATION_CUES["L_A"][1])
         if symbol == "B":
-            # cue B: the screened, baseline-silent, retrieving candidate
-            return (514197,)
+            # cue B: the M1 location mapping's OWN second cue (AMENDMENT 2)
+            return tuple(LOCATION_CUES["L_B"][1])
         raise KeyError(f"unknown cue symbol: {cue!r}")
 
     def _drive_bodies(self, outcome: str) -> List[int]:
