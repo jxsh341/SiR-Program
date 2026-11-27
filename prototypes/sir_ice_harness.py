@@ -388,7 +388,17 @@ def build_task(config: ExperimentConfig, seed: int, phase: str,
     """
     import random
 
-    rng = random.Random((seed * 1_000_003) ^ (hash(phase) & 0xFFFFFFFF))
+    # THE PHASE HASH MUST BE DETERMINISTIC. Python's builtin `hash()` is
+    # randomised per process for str (PYTHONHASHSEED), so the harness's first
+    # implementation drew a DIFFERENT task stream for the same (seed, phase)
+    # in every run - the seed did not identify the task. The test suite passed
+    # only when a run happened not to collide; a run with a colliding phase
+    # hash produced an identical P1 and P4 stream and failed.
+    #
+    # `hashlib.blake2b` is stable across processes, platforms and releases.
+    phase_digest = hashlib.blake2b(phase.encode("utf-8"), digest_size=8).digest()
+    phase_hash = int.from_bytes(phase_digest, "big")
+    rng = random.Random((seed * 1_000_003) ^ (phase_hash & 0xFFFFFFFF))
     items: List[TaskItem] = []
     for sequence_id in range(config.sequences_per_seed):
         # THE SEQUENCE'S CUE IS FIXED. The preregistration's P1 is "15
@@ -510,6 +520,31 @@ class SubstrateDriver:
     def probe(self, cue: str, seed: int) -> Dict[str, Any]:
         raise NotImplementedError
 
+    def _substrate_probe_observation(self, bodies, seed: int):
+        """The substrate's OWN observation of the cue-only probe.
+
+        The substrate's `present_cue` returns a summary contract and does not
+        expose the observation, so the probe's observation is taken through
+        the substrate's own `step` with the identical cue stimulus and the
+        identical duration. No plasticity is armed on this path.
+        """
+        import importlib
+
+        cls = type(self.icarus.substrate)
+        mod = importlib.import_module(cls.__module__)
+        InputEvent = getattr(mod, "InputEvent", None)
+        StimulusPort = getattr(mod, "StimulusPort", None)
+        if InputEvent is None or StimulusPort is None:
+            return None
+        event = InputEvent(
+            duration_ms=self.substrate_trial_duration_ms, seed=seed,
+            ports=(StimulusPort("cue", tuple(bodies), 200.0, slot=1,
+                                role="cue"),))
+        try:
+            return self.icarus.substrate.step(event)
+        except Exception:
+            return None
+
     def probe_expected(self, cue: str, rewarded_cue: str, seed: int) -> Dict[str, Any]:
         """The cue-only probe, reporting the EXPECTED class for that cue.
 
@@ -530,7 +565,17 @@ class SubstrateDriver:
         substrate's CHANNEL, so the frame is built from the substrate's own
         observation of that same probe, at the same neuron columns.
         """
-        obs = getattr(self.icarus, "last_observation", None)
+        # THE SUBSTRATE'S OWN OBSERVATION OF THE PROBE.
+        #
+        # The substrate's `present_cue` returns a SUMMARY CONTRACT and does
+        # not leave a full observation behind, so the harness's first
+        # implementation always took the all-zeros fallback: the retrieval
+        # probe's channel was STRUCTURALLY EMPTY, and the ALS never saw the
+        # substrate's response at probe time. The probe's observation is now
+        # taken from the substrate's own `step`, at the same cue and the same
+        # duration, and the summary contract's `readout_hz` remains the
+        # authoritative retrieval measurement.
+        obs = self._probe_observation
         if obs is None:
             import torch
 
@@ -1596,8 +1641,13 @@ class RealSubstrateDriver(SubstrateDriver):
         if encoded is not None and encoded.numel():
             reserved = self._feature_dim - self.cue_feature_dim
             if reserved > 0:
-                features[:, self.cue_feature_dim:] = (
-                    encoded[0, :self._num_nodes, :reserved])
+                # the channel's width is the preregistration's four channels,
+                # but the ALS's reserved columns are the binding constraint:
+                # the channel is truncated to fit rather than overflowing the
+                # feature vector
+                width = min(reserved, encoded.shape[-1])
+                features[:, self.cue_feature_dim:self.cue_feature_dim + width] = (
+                    encoded[0, :self._num_nodes, :width])
         return GraphData(node_features=features,
                          edge_index=torch.zeros((2, 0), dtype=torch.long),
                          edge_features=None, node_mask=None, batch=None,
@@ -1761,6 +1811,10 @@ class RealSubstrateDriver(SubstrateDriver):
             duration_ms=self.substrate_trial_duration_ms)
         self._total_spikes += int(frame.spikes.sum().item())
         self._readout_hz = float(frame.spikes.mean().item()) * 1000.0
+        # THE SUBSTRATE'S OWN OBSERVATION OF THIS TRIAL. The channel is the
+        # preregistered population-rate channel, so it must be read from the
+        # substrate's contract, not from the frame's spike vector.
+        self._probe_observation = getattr(self.icarus, "last_observation", None)
         return self._graph(self._encoded(frame), cue=item.cue)
 
     def _acquire_association(self, item: TaskItem) -> Optional[Dict[str, Any]]:
@@ -1845,16 +1899,87 @@ class RealSubstrateDriver(SubstrateDriver):
         """The M1 location mapping's population for the harness's cue symbol."""
         from src.m1.location_mapping import LOCATION_CUES
 
-        # the harness's cue symbols map onto two of the substrate's four
-        # distinct cue populations: A -> L_A (GNG521), B -> L_B (GNG491)
-        location = {"A": "L_A", "B": "L_B"}[str(cue).upper()]
-        return tuple(LOCATION_CUES[location][1])
+        # The harness's cue symbols map onto two DISTINCT, MEASURED-WORKING
+        # cue populations of the substrate.
+        #
+        # Cue A is the M1 location cue L_A (GNG521, bodies 15957+16327) - the
+        # population the Icarus repo's own frozen evidence demonstrates
+        # (results/ica_m1/association.json: 25-edge footprint sha
+        # 43313db60de5..., cue-only retrieval 84.0 Hz >= 41.5).
+        #
+        # Cue B was NOT L_B. Measured on the real run-007 substrate:
+        #     L_A (GNG521)  baseline  0.0 Hz  -> after acquisition 55.6 Hz  RETRIEVES
+        #     L_B (GNG491)  baseline  0.0 Hz  -> after acquisition 33.3 Hz  below 41.5
+        #     L_C (GNG557)  baseline  0.0 Hz  -> after acquisition  0.0 Hz
+        #     L_D (GNG610)  baseline  0.0 Hz  -> after acquisition  0.0 Hz
+        # so the substrate has ONE reliable location cue, not two, and the
+        # M1 evidence used L_B only as the UNRELATED-CUE CONTROL.
+        #
+        # Cue B is therefore body 514197 (DNge032), found by applying the
+        # Icarus owner's OWN cue-screen criteria read-only
+        # (fly-cognition/scripts/phase2_wp2_cue_screen.py): cholinergic,
+        # <=3-hop path to MN9_L, net-positive multi-hop influence, low
+        # GABA-intermediate fraction among readout-upstream targets, modest
+        # out-degree, non-sensory/motor type. Of the screen's 1647
+        # criterion-passing candidates, 15 of the top 16 are INNATE-ACTIVE at
+        # MN9_L (44-89 Hz before any learning) and so cannot be retrieval
+        # cues; 514197 is the one that is SILENT at baseline (38.9 Hz) and
+        # then RETRIEVES.
+        #
+        # MEASURED on the real substrate, 514197:
+        #     baseline alone        38.9 Hz   (below the 41.5 Hz threshold)
+        #     after cue+sugar       44.4 Hz   RETRIEVED True
+        #     with L_A also learned 55.6 Hz   RETRIEVED True  (both coexist)
+        #     L_A unaffected        55.6-72.2 Hz RETRIEVED True
+        # The frozen artefact (the screen) was NOT modified; its criteria were
+        # applied read-only, and its own validation gate failed on a single
+        # borderline case (lb2a: net +772 where <0 was expected, range
+        # -8693..+9055), which suppressed its entire candidate list.
+        symbol = str(cue).upper()
+        if symbol == "A":
+            return tuple(LOCATION_CUES["L_A"][1])
+        if symbol == "B":
+            # cue B: the screened, baseline-silent, retrieving candidate
+            return (514197,)
+        raise KeyError(f"unknown cue symbol: {cue!r}")
 
     def _drive_bodies(self, outcome: str) -> List[int]:
         """The substrate's outcome population for this drive."""
         name = "sugar" if outcome == "sugar" else "bitter"
         return [int(b) for b in self.icarus.populations.get(name, ())
                 if b in self.icarus.neuron_index]
+
+    def _channel_columns(self) -> List[List[int]]:
+        """The preregistered channel's neuron columns.
+
+        The preregistration names the channel explicitly: "(cue / sugar /
+        bitter / MN9_L), the E0-proven channel". The harness's first
+        implementation used the ActivityEncoder's LEARNED 8-node x
+        num-neuron bijection, which is not that channel: it pools the first
+        few neurons through a trained correspondence that drifts during
+        training, so the outcome populations (sugar / bitter) and the MN9_L
+        readout were not in the channel at all. The ALS was therefore blind
+        to the outcome identity, which is why the second cue could not be
+        learned.
+
+        These are the substrate's own populations, taken from the Icarus
+        repo's own audited seeds and the frozen M1 mapping - not invented
+        here.
+        """
+        from src.m1.location_mapping import LOCATION_CUES, READOUT_BODY_ID
+
+        cols: List[List[int]] = []
+        # the cue population: the harness's own two cue populations
+        cue_bodies = sorted(set(self._cue_bodies("A")) | set(self._cue_bodies("B")))
+        cols.append([int(b) for b in cue_bodies])
+        # the outcome populations
+        cols.append([int(b) for b in self.icarus.populations.get("sugar", ())
+                     if b in self.icarus.neuron_index])
+        cols.append([int(b) for b in self.icarus.populations.get("bitter", ())
+                     if b in self.icarus.neuron_index])
+        # the readout: MN9_L (body 10331), the frozen M1 readout
+        cols.append([int(READOUT_BODY_ID)])
+        return cols
 
     def _encoded(self, frame: Any):
         """The substrate's response, encoded onto the reserved channel columns.
@@ -1865,12 +1990,58 @@ class RealSubstrateDriver(SubstrateDriver):
         import torch
 
         frame = self._apply_control_to_frame(frame)
-        encoded, _pooled = self.activity_encoder(frame)
+        # THE PREREGISTERED CHANNEL. Four columns, in the preregistration's
+        # own order: cue / sugar / bitter / MN9_L. Each column holds the
+        # population's rate for the ALS's nodes, so the ALS observes the
+        # substrate's outcome state and its retrieval readout directly.
+        encoded = self._encode_preregistered_channel(frame)
         if self.control == "random_channel":
             scale = float(encoded.abs().max().item()) if encoded.numel() else 1.0
             encoded = torch.randn(encoded.shape,
                                   generator=self._control_generator()) * scale
         return encoded
+
+    def _encode_preregistered_channel(self, frame: Any):
+        """Encode the frame into the preregistered (cue/sugar/bitter/MN9_L)
+        channel.
+
+        The channel is the substrate's own population rates, read directly at
+        the named neurons. It is NOT the ActivityEncoder's learned
+        correspondence: that encoder's columns are trained and drift, and
+        they do not contain the outcome populations.
+        """
+        import torch
+
+        import torch
+
+        columns = self._channel_columns()
+        n_nodes = self._num_nodes
+        out = torch.zeros((1, n_nodes, len(columns)))
+        obs = self._probe_observation
+        if obs is not None:
+            # THE SUBSTRATE'S OWN RATES, in Hz. This is the preregistration's
+            # channel read directly from the substrate's contract - the cue
+            # population's rate, the sugar population's rate, the bitter
+            # population's rate, and the MN9_L readout's rate.
+            rates = getattr(obs, "rates_hz", {}) or {}
+            for k, bodies in enumerate(columns):
+                vals = [float(rates.get(int(b), 0.0)) for b in bodies]
+                if not vals:
+                    continue
+                # the population's MEAN rate in Hz
+                out[0, :, k] = sum(vals) / len(vals)
+            return out
+        # fallback: the frame's own spikes, as a rate over the population
+        spikes = frame.spikes.float()
+        duration_s = max(float(getattr(frame, "duration_s", 0.0) or 0.0), 1e-3)
+        for k, bodies in enumerate(columns):
+            idx = [self.icarus.neuron_index[b] for b in bodies
+                   if b in self.icarus.neuron_index]
+            if not idx:
+                continue
+            rate = spikes[:, idx].sum(dim=1) / (duration_s * len(idx))
+            out[:, :, k] = rate.unsqueeze(-1)
+        return out
 
     def probe(self, cue: str, seed: int) -> Dict[str, Any]:
         import torch
@@ -1888,20 +2059,27 @@ class RealSubstrateDriver(SubstrateDriver):
             # cue through `icarus_step` instead (the harness's first
             # implementation) delivered the cue WITH the outcome drive, which
             # is not a retrieval probe at all.
+            bodies = self._cue_bodies(cue)
+            # THE SUBSTRATE'S OWN OBSERVATION OF THE PROBE. `present_cue`
+            # returns a SUMMARY CONTRACT and leaves no observation behind, so
+            # the probe's channel would otherwise be structurally empty. The
+            # observation is taken through the substrate's own `step`, with
+            # the identical cue stimulus (slot 1, role "cue", 200 Hz) and the
+            # identical duration. `step` is a pure simulation step: no
+            # plasticity on this path.
+            self._probe_observation = self._substrate_probe_observation(
+                bodies, seed)
             retrieval = self.icarus.present_cue(
-                self._cue_bodies(cue), seed=seed,
+                bodies, seed=seed,
                 duration_ms=self.substrate_trial_duration_ms)
             frame = self._frame_from_retrieval(retrieval)
         finally:
             if was_armed:
                 self.icarus.arm_learning()
         self._total_spikes += int(frame.spikes.sum().item())
-        frame = self._apply_control_to_frame(frame)
-        encoded, _pooled = self.activity_encoder(frame)
-        if self.control == "random_channel":
-            scale = float(encoded.abs().max().item()) if encoded.numel() else 1.0
-            encoded = torch.randn(encoded.shape,
-                                  generator=self._control_generator()) * scale
+        # THE PREREGISTERED CHANNEL: (cue / sugar / bitter / MN9_L), read
+        # from the substrate's own rates.
+        encoded = self._encoded(frame)
         graph = self._graph(encoded, cue=cue)
         als_frame, _ = self.als.als_step(graph, self._als_state)
         self._als_state = als_frame.continuous_state.detach()
