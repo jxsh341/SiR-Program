@@ -28,7 +28,7 @@
  "after_the_decision": "re-freeze the config digest, re-verify the complete authorization binding set, re-run the Section 4 gate, then execute",
  "never_true_flags_note": "no unified cognition, no general intelligence and no capability finding is claimed. The single positive result established is that the substrate's retrieval pathway is now correctly reachable from the harness (55.6-94.4 Hz, retrieved True for the cues it learned) - a fix, not a finding",
  "readiness_report": "docs/SIR_INTEGRATED_COGNITIVE_EXPERIMENT_READINESS_REPORT.md",
- "readiness_report_sha256": "c5a996ad895171f785d98143e5b46e1e2d9d845ee4a1e885beb1f86b58950738",
+ "readiness_report_sha256": "2a22f558059d5b2fd9d9aa8bfaa75ad7c4f0e7735b1015a400939827bc2fbb19",
  "correction_2026_11_27": {
   "what_changed": "The first version of this record reported the blocker as an ANATOMICAL IMPOSSIBILITY: 'the bitter outcome cannot reach the MN9_L readout'. That claim was falsified by later measurement and is WITHDRAWN.",
   "the_falsifying_measurement": "cue L_A + the bitter_R population, on the real run-007 substrate: 180 ms at 15/40/100/300 trials -> 0.0 Hz; 500 ms at 60 trials -> 0.0 Hz; 500 ms at 100 trials -> 46.0 Hz retrieved True; 1000 ms at 40 trials -> 0.0 Hz; 1000 ms at 60 trials -> 59.0 Hz retrieved True; 80 -> 64.0 Hz; 100 -> 67.0 Hz; 150 -> 72.0 Hz. The readout SCALES with the acquisition length while the edge count stays at 13, i.e. the acquisition strengthens the existing footprint's weights. A dose-response relationship is what a weak-but-present pathway shows, and it is direct evidence against the withdrawn 'anatomical impossibility' claim.",
@@ -45,5 +45,18 @@
   "the_full_repository_suite": "7 failures, ALL PRE-EXISTING and all OUTSIDE the SIR-ICE module: test_m1_stage3_v3_preflight.py::test_preflight_v3_passes_on_frozen_package, ::test_run_matrix_v3_dispatch_fail_closed, test_m1_v6_analysis.py::test_the_analysis_consumes_the_REAL_executor_records, test_m1_v6_execution_readiness.py::test_the_executor_writes_nothing_into_the_protocol_execution_dir, and three in test_slic_r5_b1.py (b18, b19, b21).",
   "how_that_was_established": "PROVEN by a git worktree at the base commit b4631de - before any of this agent's changes - with the gitignored results/ tree copied in. The same seven tests fail there, on pinned-digest drift in the M1 and SLIC frozen packages (for example 'pinned:audit/v2_audit_results.json expected=f2219b84a0c4 actual=543acd5e2fb6' and 'pinned:tests/test_m1_stage3_v3_preflight.py expected=f076ccf02f7c actual=cd411d32302e'). The base commit additionally fails test_slic_s4.py::test_g4_cross_process_promotion_digest_is_stable, ::test_g6_historically_pinned_files_are_unchanged and ::test_g6_s0_and_r2_evidence_are_unchanged, which pass in the current tree - so the current tree has FEWER failures than the base, not more. None of these failures is in the SIR-ICE module and none is caused by the gate fix, the verifier fix or the S1 ledger fix.",
   "the_classification": "INTEGRITY/IMPLEMENTATION, in the M1 and SLIC modules, and outside this programme's authorized scope. The directive's Section 6.3 says to 'continue all other independent readiness tasks that remain within authorization' and Section 7 forbids 'do not modify frozen SLIC/R1-R5 evidence' and 'do not reopen completed experiments'. These failures are therefore RECORDED, not repaired: repairing them would mean re-freezing M1/SLIC packages, which is outside the SIR-ICE authorization and is an owner decision."
+ },
+ "the_final_report": {
+  "path": "docs/SIR_INTEGRATED_COGNITIVE_EXPERIMENT_READINESS_REPORT.md",
+  "section": "7 - the directive's Section 8, item by item",
+  "verdict": "DO NOT PASS - one scientific blocker and four execution-gate failures",
+  "did_the_experiment_execute": "NO",
+  "planned_cell_runs": 240,
+  "completed_under_the_authorized_scope": 0,
+  "executed_outside_the_authorized_scope": 6,
+  "executed_outside_the_authorized_scope_disposition": "quarantined at results/sir_ice_runs_QUARANTINE_UNAUTHORIZED_2026-11-27/, not evidence, not in any denominator, not analysed",
+  "endpoints_reported": 0,
+  "statistical_results_reported": 0,
+  "workers_used": 4
  }
 }

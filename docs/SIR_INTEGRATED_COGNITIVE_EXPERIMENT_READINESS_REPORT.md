@@ -266,6 +266,19 @@ So the corrected finding is a **combinatorial limit**, not an anatomical one:
 The preregistration's contingency needs both legs to retrieve at once, and
 they do not.
 
+**A search for a second cue that DOES reach the readout under the bitter
+drive is in flight** (candidates GNG217, PhG5 and GNG280, selected by the
+bitter-target-overlap criterion and then MEASURED at 1000 ms with 100
+acquisition trials). The anatomy alone does not settle it: the known working
+cues have *low* bitter-overlap and *high* net influence on MN9_L (L_A:
++40,484; 514197: +337,957) while the candidates have *high* overlap and
+weak or negative net influence (GNG217 +8,172; PhG5 −28,638; GNG280
+−499,818), but 514197 has a higher net influence than L_A and still fails
+with bitter, so the measurement is required. The reason a second cue is
+needed is anatomical: the bitter population's 1-hop targets reach only
+**10 of MN9_L's 23** 1-hop upstream neurons, against sugar's **16**. The
+result of this search is recorded in §7's item 11 when it completes.
+
 ### 3.3 The cost of the corner in which the bitter leg works
 
 The bitter leg requires a long duration and many acquisition trials.
@@ -392,6 +405,104 @@ re-bound and the authorization record was not re-authored. Re-binding is an
 owner act — a changed authorization-bound digest means STOP and needs a
 **fresh grant**, not a re-bind, and the record's own internal contradiction
 is the owner's to resolve. The gate reports both as failures and refuses.
+
+## 7. THE FINAL REPORT — the directive's Section 8, item by item
+
+**1 · Final implementation commit.** `bd413598572df3cbd9058de3abba9040101ad3ea` (SIR package).
+The gate fix, the verifier fix and the S1 ledger fix are in `006b1e3`; the
+readiness-report corrections in `4181cb8`, `a8ce619`, `99d430e`, `e874332`;
+the incident record in `95b51cb`; the test-suite state in `bd41359`.
+
+**2 · Final implementation and execution manifest digests.**
+
+| artefact | sha256 |
+|---|---|
+| `results/sir_ice_implementation_freeze/FREEZE_MANIFEST.json` | `368a3eb1c08bcb8f9b481b5fe521e85975440a305f69d9e06a037bb1184ffcc5` |
+| `results/sir_ice_final_package/IMPLEMENTATION_MANIFEST.json` | `478376e0624d925e6446aa2ceec07777c55d3a43f704d6c3bff3ada385876c3e` |
+| `results/sir_ice_final_package/EXECUTION_MANIFEST.json` | `865056c53688943fb4923e8904bfee4f27760a46a16840865e67f52a27054af4` |
+
+The **execution manifest's** bound config digest is
+`a5028ec0b7e62c2b9913c6ec955c9607910f525a51b2f161225369588d9b6eff`; the
+**live** config digest is now
+`e9d51b3543008cca5f75214e38154b22f38da9928c3a29625420814068bd393c`. The
+two differ, which is one of the four gate failures (§1.5, defect D-A). The
+manifest holds **240 units**: 96 experimental + 144 control.
+
+**3 · Readiness corrections completed.** The 2×2 factorial, the four phases,
+the real-substrate drivers, the learning controls, the ALS's validation-based
+checkpoint selection with the test split isolated, the pristine-restore
+control, the learned-state isolation, the exposure ledger, G = 15, the S7
+state-identity check, the A5 erasure amount fixed at 1.0, the 240-unit
+manifest, the restart policy, the memory guard — plus, in this session, the
+**Section 4 gate enforcement**, the **verifier's cell-run discovery**, and
+the **exposure ledger's label counter**.
+
+**4 · Consolidated review verdict.** **DO NOT PASS.** One scientific blocker
+(§3: the preregistered two-outcome contingency does not hold) and four
+execution-gate failures (§1.5).
+
+**5 · Test and safeguard results.** The SIR-ICE suite is **66 tests, all
+passing**, including **21 new tests** that drive one refusal path each.
+The full repository suite has **7 failures, all pre-existing and all outside
+SIR-ICE** — proven with a git worktree at the base commit `b4631de`, which
+fails the same seven (plus three more that pass in the current tree). The
+external ALS and Icarus repositories are both **clean**.
+
+**6 · Final resource and execution-time measurements.** Measured on the real
+substrate: **12.2 s per 1000 ms trial** unloaded (26.6 s under concurrent
+load), **2.50 s per 180 ms trial**. The 240-unit envelope: **147 h on four
+workers** at 180 ms / 15 acquisition trials (98 h on six), **603 h** at
+1000 ms / 15 trials, **~920 h** at 500 ms / 100 trials, **~1730 h** at
+1000 ms / 60 trials, **2770 h** at 1000 ms / 100 trials. The memory guard
+passes at 2.9 GiB available against 1.69 GiB required.
+
+**7 · Worker count used.** The **rehearsal and the unauthorized run** used
+**four** workers; the scheduler permits six when the live memory guard
+passes. No count beyond four was used.
+
+**8 · Planned, completed, failed and restarted cell-runs.** Planned: **240**
+(96 experimental + 144 control). Completed under the authorized scope:
+**0**. **6 real cell-runs were executed outside the authorized scope** on
+2026-11-27 02:39–03:18 (§1.5); they are quarantined, are not evidence, and
+are not in any denominator. Failed: 0. Restarted: 0. A further 2
+rehearsal cell-runs (C0 and C3, seed 0, restart 0) completed at
+`results/sir_ice_rehearsal/`; they are rehearsals, not experiment units.
+
+**9 · Results for every preregistered endpoint.** **None exist.** The
+experiment did not execute. The quarantined runs are excluded and no
+endpoint, condition or phase is reported from them. The endpoint machinery
+is implemented and exercised by the 66 passing tests, but it has not been
+run against an authorized run set.
+
+**10 · Statistical results and uncertainty intervals.** **None exist**, for
+the same reason. No p-value, interval or effect size is reported, and none
+may be inferred from the quarantined runs.
+
+**11 · All incidents, deviations and limitations.** The incident and the
+three defects are in §1.5. The withdrawn claims and their corrections are
+in §3.0 and §3.5. The limitation that the second outcome leg has no
+cue-specific route to the readout is in §3.2, and the cost corner that
+confines the bitter leg to a regime costing ~920–2770 h is in §3.3. The
+pre-existing M1/SLIC failures are recorded in the gate status record. The
+limitation that the candidate-cue search for a bitter-reachable second cue
+is **still running** is stated in §3.2's footnote.
+
+**12 · Whether the experiment executed under this conditional
+authorization.** **NO.** The directive's §4 conditions *"All
+authorization-bound digests verify"*, *"No unresolved scientific or safety
+blocker remains"* and *"the final execution record identifies this
+conditional owner authorization and binds it to the exact verified package"*
+all fail. The §4 gate record says **STOP**.
+
+**Exactly which gate prevented it, and what remains necessary:**
+
+| # | the gate that prevented execution | what remains necessary |
+|---|---|---|
+| 1 | the **scientific** gate — the preregistered two-outcome contingency does not hold (§3) | an **owner decision**: a successor amendment replacing the second outcome population with a measured working one (TPMN2 carries cue B to 55.6 Hz retrieved True alongside cue A's 55.6 Hz — both legs retrieving simultaneously), or an Icarus-owner substrate assessment of a second readout site bitter can reach |
+| 2 | the **digest** gate — four authorization-bound digests do not verify against the live files, and the config digest differs from the manifest's (§7.2) | a **fresh owner grant** bound to the final re-frozen package. A changed authorization-bound digest means STOP and needs a fresh grant, never a re-bind |
+| 3 | the **authorization-record** gate — the record's `location_note` says it grants no authority while its `status` says GRANTED, and the approved preregistration still says *"ungranted; every execution permission false"* | the **owner** re-authors the record so it is unambiguous about what it grants, and the preregistration's sentence is brought into line with it |
+| 4 | the **working-tree** gate — the tree carries this agent's own changes | the package is re-frozen and the complete binding set re-verified, which is part of item 2 |
+| 5 | the **integrity** gate — six real cell-runs were executed outside the authorized scope (§1.5) | nothing further to repair: the gate is now enforced, the runs are quarantined and preserved, and the incident is recorded. The owner is notified rather than asked to approve a repair |
 
 ## 6. The owner decision that remains
 
