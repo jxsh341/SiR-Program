@@ -133,6 +133,25 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def _bound_files_commit(resolved: Dict[str, str]) -> str:
+    """The commit that contains the bound files.
+
+    For the files in this repository it is their last commit. The external
+    repositories have their OWN commits, recorded separately under
+    `the_external_repositories`. So this is the SIR-side commit: the last
+    commit that touched any bound file in this repository. It is STABLE under
+    the freeze's own commits, because the freeze modifies only the package and
+    the gate status, and neither is a bound file."""
+    rels = [rel for rel in resolved
+            if not rel.startswith("ALS/") and not rel.startswith("ICARUS/")]
+    if not rels:
+        return ""
+    out = subprocess.run(["git", "-C", str(SIR), "log", "-1", "--format=%H",
+                          "--"] + rels,
+                         capture_output=True, text=True).stdout.strip()
+    return out
+
+
 def git(*args: str, cwd: Path = SIR) -> str:
     return subprocess.run(["git", "-C", str(cwd), *args],
                           capture_output=True, text=True).stdout.strip()
@@ -303,8 +322,23 @@ def build() -> Dict[str, Any]:
 
         "config_digest": config_digest,
         "the_working_tree": {
-            "commit": git("rev-parse", "HEAD"),
+            # THE COMMIT THAT CONTAINS THE BOUND FILES - not the commit that
+            # contains this package. The distinction is what makes the freeze
+            # CONVERGE: the package records a value that the freeze's own
+            # commits cannot change, because the freeze modifies only the
+            # package and the gate status, and neither is a bound file.
+            #
+            # Recording the HEAD at build time instead would never converge:
+            # building the package creates a change, committing it changes the
+            # HEAD, so the next build writes a different commit field and
+            # produces a different package - forever.
+            "the_commit_containing_the_bound_files": _bound_files_commit(resolved),
+            "the_head_at_build_time": git("rev-parse", "HEAD"),
             "clean": not git("status", "--porcelain").strip(),
+            "the_note": ("the commit named here is the commit that contains the "
+                         "BOUND FILES, and it is stable under the freeze's own "
+                         "commits. The HEAD at build time is recorded too, for "
+                         "the record."),
         },
         "the_external_repositories": {
             name: {"path": str(path), "commit": git("rev-parse", "HEAD", cwd=path),

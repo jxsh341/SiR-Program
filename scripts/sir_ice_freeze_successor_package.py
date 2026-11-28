@@ -98,7 +98,7 @@ def main() -> int:
     print(f"the package's sha256:     "
           f"{__import__('hashlib').sha256(PACKAGE.read_bytes()).hexdigest()}")
     print(f"the package's commit:     "
-          f"{json.loads(PACKAGE.read_text(encoding='utf-8'))['the_working_tree']['commit']}")
+          f"{json.loads(PACKAGE.read_text(encoding='utf-8'))['the_working_tree']['the_commit_containing_the_bound_files']}")
     if not (live_pass == stored_pass and tree_clean):
         print("THE FREEZE DID NOT CONVERGE")
         return 1

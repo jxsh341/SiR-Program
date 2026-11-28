@@ -176,7 +176,7 @@ untouched siblings kept their original 2026-11-15/16 mtimes.
 | the bound digests | **42 resolved, 0 unresolved, 0 mismatched** |
 | the package's own sha256 | recorded in the generated gate status, which is produced last and is not itself bound (the package binds this report, so quoting the package's digest here would be stale by construction) |
 | the config digest | `e9d51b3543008cca5f75214e38154b22f38da9928c3a29625420814068bd393c` |
-| the commit | the HEAD the package was built against; the final commit is in the generated gate status |
+| the commit | the commit that CONTAINS the bound files; the final HEAD is in the generated gate status |
 | the design authority | the preregistration, Amendment 1, **Amendment 2**, and the proposal — all bound by digest |
 
 **The grant is effective only when every bound digest still verifies at the
