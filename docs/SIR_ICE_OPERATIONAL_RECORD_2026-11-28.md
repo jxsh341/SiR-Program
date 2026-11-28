@@ -11,9 +11,9 @@
 | Real-substrate execution | **NOT AUTHORIZED.** No valid owner grant exists. |
 | Class | **D — authorization failure.** The owner's absence is not authorization. |
 | The candidate package | `authorization/ungranted/sir_integrated_cognitive_experiment_execution_successor_2026-11-27.json` |
-| Its SHA-256 | `c5c4f4b1a5cac46777368ae32c9df1d74b48fe2252f14f6c8da976fd8d69682a` |
+| Its SHA-256 | `32df699e9afe7a5eec540ab18e0d9ca813e4e43694be576489ced9da7837e03e` |
 | Config SHA-256 | `e9d51b3543008cca5f75214e38154b22f38da9928c3a29625420814068bd393c` (unchanged since the first grant) |
-| Bound-files commit | `ccf6645d728f19f41aead4c0a7bd1ab02fd117e5` |
+| Bound-files commit | `c29f2c7512ef078f46bb9f000435565882e9ccbe` |
 | Bindings | **43** resolved, 0 unresolved, 0 mismatched |
 | Scope consumed | **0 of 240.** No cell-run completed. |
 
@@ -66,6 +66,28 @@ The template at `authorization/templates/sir_integrated_cognitive_experiment_exe
 
 ---
 
+## 4b. The memory constraint — CLASS B, resolved without weakening the guard
+
+**What happened.** The host has **15.71 GiB total**, but only **1.48 GiB available (90% used)** during the period. The 4-worker configuration requires **1.69 GiB**, so G9 correctly refused. The consumers were the **desktop's own applications** — Hermes, ChatGPT Classic, WSL, Creative Cloud, Edge, Roblox — and **no stray worker of mine was running**. The performance assessment measured 2.5 GiB available, so the 4-worker configuration has headroom on this host when the desktop is quieter.
+
+**Two defects this exposed, both fixed:**
+
+1. **The gate's convergence test depended on ambient memory.** G9 reads live RAM, so the test failed on a busy desktop and would have passed on an idle one. A test whose result depends on ambient state is not evidence. **Fixed in the test** — it now pins the memory reading and restores it — **and a new test asserts the guard still refuses a short host**, so the coverage is explicit rather than left to chance.
+
+2. **A transient RAM reading had become a durable authorization state.** The Section 4 status is a **committed artifact**, and G9 recorded the machine's live memory into it — so the same package produced a stored verdict of **15/19, then 14/19, minutes apart**, with nothing changed but the desktop's load. Worse, the **worker's** live check deliberately excluded G9 (one cell-run needs one worker's memory, 0.80 GiB), yet it inherited a **four-worker** memory verdict through G4. So a RAM snapshot decided whether a one-unit pre-flight could start.
+
+**The fix, in three parts, none of which weakens the guard:**
+
+| Part | Change |
+|---|---|
+| G4 | Now asks about the **durable** state. A stored STOP whose **only** failing check is the live resource reading does not veto. G1, G2, G2b, G3, G5–G8 stops still veto — three new tests assert that, and that a mixed stop still vetoes. |
+| The worker | Now checks the memory **at its own count** (1 worker) rather than excluding the check and inheriting the batch's stale reading. |
+| The generator | Records G9 **in full** — value, detail, and whether it passed — under `the_live_resource_reading`, but derives the stored verdict from the **durable** checks. |
+
+**The resource is still guarded, live, at every level that consumes it:** the scheduler checks G9 at the real worker count when it starts the batch; the worker checks it at one worker's count for a single cell-run; neither inherits the other's reading. **Proven:** the stored verdict is now **identical** whether generated with 1.0, 8.0, or 0.3 GiB available — before, it was PASS at 8 GiB and STOP at the other two.
+
+---
+
 ## 5. Evidence preserved
 
 | Artefact | State |
@@ -79,7 +101,7 @@ The template at `authorization/templates/sir_integrated_cognitive_experiment_exe
 
 ## 6. Owner decisions required — listed once
 
-1. **Issue the fresh grant.** Against package SHA-256 `c5c4f4b1a5cac46777368ae32c9df1d74b48fe2252f14f6c8da976fd8d69682a`, config SHA-256 `e9d51b35…393c`, bound-files commit `ccf6645d728f19f41aead4c0a7bd1ab02fd117e5`. The template carries the ten steps; **leave its `location_note` alone** — that one line is the difference between a live grant and an inert one.
+1. **Issue the fresh grant.** Against package SHA-256 `32df699e9afe7a5eec540ab18e0d9ca813e4e43694be576489ced9da7837e03e`, config SHA-256 `e9d51b35…393c`, bound-files commit `c29f2c7512ef078f46bb9f000435565882e9ccbe`. The template carries the ten steps; **leave its `location_note` alone** — that one line is the difference between a live grant and an inert one.
 2. **Nothing else.** No scientific decision is pending. No parameter, threshold, cue, endpoint, population, seed, condition, or arm needs a decision.
 
 **Once the grant is recorded:** regenerate the gate status against it (`scripts/sir_ice_generate_gate_status.py --auth <the grant> --write`) — the verdict must reach `PASS - ALL SECTION 4 CHECKS PASS` — and then one real cell-run (C0, seed 0, restart 0) as the pre-flight.
