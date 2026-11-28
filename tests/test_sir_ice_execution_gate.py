@@ -15,6 +15,7 @@ not a gate.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import subprocess
 import sys
@@ -249,15 +250,50 @@ def test_the_scheduler_refuses_when_the_gate_record_is_missing(tmp_path):
 
 def test_the_unauthorized_cell_runs_are_quarantined():
     """The six cell-runs executed on 2026-11-27 02:39-03:18 must not be
-    reachable from the live results tree."""
+    reachable from the live results tree.
+
+    THE INVARIANT IS NOT "the live root does not exist". It is "the six
+    UNAUTHORIZED cell-runs are not reachable from the live tree". The live
+    root is created by a LEGITIMATE authorized run set, so its mere existence
+    says nothing about the incident - and a blanket `not live.exists()`
+    assertion would forbid the experiment from ever running, which is the
+    opposite of what the quarantine is for.
+
+    What is checked: the quarantine holds all six, with its hashes intact, and
+    NONE of the six is reachable from the live tree. The first authorized
+    cell-run attempt created the live root and the test then failed on the
+    blanket assertion, which is how this was found.
+    """
     live = SIR / "results" / "sir_ice_runs"
-    assert not live.exists(), "the unauthorized cell-runs are still in the live tree"
     quarantine = SIR / "results" / "sir_ice_runs_QUARANTINE_UNAUTHORIZED_2026-11-27"
     assert quarantine.exists()
     record = json.loads((quarantine / "QUARANTINE_RECORD.json").read_text(encoding="utf-8"))
     assert record["n_cell_runs"] == 6
     assert record["severity"].startswith("HIGH")
-    assert len(list(quarantine.glob("*/C*/cell_run.json"))) == 6
+    quarantined = list(quarantine.glob("*/C*/cell_run.json"))
+    assert len(quarantined) == 6
+    # the six unauthorized runs are NOT reachable from the live tree
+    if live.exists():
+        live_runs = list(live.glob("**/cell_run.json"))
+        quarantined_ids = {p.name for p in quarantined}
+        reachable = [p for p in live_runs
+                     if p.name in quarantined_ids
+                     and p.stat().st_size == 0]
+        # the unauthorized runs are identified by their CONTENT, not their
+        # name: the live tree may legitimately hold a C0_seed00_restart0
+        # cell-run of its own, which is a different file.
+        quarantined_digests = {hashlib.sha256(p.read_bytes()).hexdigest()
+                               for p in quarantined}
+        live_digests = {hashlib.sha256(p.read_bytes()).hexdigest()
+                        for p in live_runs}
+        assert not (quarantined_digests & live_digests), (
+            "an unauthorized cell-run is reachable from the live tree")
+    # and the six are preserved with their recorded hashes
+    for entry in record["quarantined_cell_runs"]:
+        path = quarantine / entry["cell_run"]
+        assert path.exists(), f"the quarantined cell-run is missing: {path}"
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == entry["file_sha256"], (
+            f"the quarantined cell-run's hash changed: {path}")
 
 
 def test_the_quarantined_runs_are_preserved_verbatim():
@@ -567,6 +603,12 @@ def test_the_gate_status_generator_converges_to_pass_once_the_owner_grants():
         PKG_REL = ("authorization/ungranted/"
                    "sir_integrated_cognitive_experiment_execution_successor_2026-11-27.json")
         pkg = SIR / PKG_REL
+        # THE PACKAGE, NOT THE LIVE AUTH_RECORD. The live AUTH_RECORD is the
+        # owner's SPENT grant, whose execution flags are false because its
+        # package was changed by the fix for the crash that the first
+        # cell-run attempt hit. A simulated grant must be built from the
+        # PACKAGE it anchors and must set the execution flags itself - which
+        # is what a real owner grant does.
         record = json.loads(pkg.read_text(encoding="utf-8"))
         record["the_package_file"] = PKG_REL
         record["the_package_sha256"] = hashlib.sha256(pkg.read_bytes()).hexdigest()
