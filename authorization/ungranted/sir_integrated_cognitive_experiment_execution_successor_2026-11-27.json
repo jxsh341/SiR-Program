@@ -140,6 +140,6 @@
  "the_owner_is_asked_to_grant": "an explicit grant against THIS package: its authorization id, its bound digests, its config digest and its commit. The grant is effective only when every bound digest still verifies at the moment of execution, and the gate is enforced at the worker boundary.",
  "the_working_tree": {
   "clean": true,
-  "commit": "18ff3f161b8e65ae8aad5d5660f6a149c11b66ea"
+  "commit": "8d41c3ebef72d46af02a9855623e2184a1eb7aa2"
  }
 }
