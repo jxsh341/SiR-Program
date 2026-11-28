@@ -42,8 +42,44 @@ def _sha256(path: Path) -> str:
 
 
 def build() -> Dict[str, Any]:
-    results = check_execution_gate(DEFAULT_CONFIG, auth=AUTH_RECORD,
-                                   gate=GATE_RECORD, workers=4)
+    """Build the gate status record from the LIVE gate.
+
+    THE FIXED-POINT DEFECT THIS FIXES. G4 checks that the gate record on disk
+    is not a STOP, and the verdict of that record is DERIVED from the gate's
+    own results - which include G4. So the generator read the verdict it was
+    about to write: while the verdict on disk said STOP, G4 failed, so the
+    derived verdict said STOP, and the next regeneration read STOP again. The
+    generator could NEVER produce a PASS, no matter what the owner granted.
+    A grant would have been recorded and the gate would still have refused
+    execution - the grant would have been INERT.
+
+    THE FIX. G4 is evaluated against the verdict the OTHER checks imply, not
+    against the stale verdict on disk. The gate's results are computed twice:
+    once with G4 skipped (to learn whether every other check passes), and once
+    with G4's verdict taken from that first computation. So the record
+    describes the gate's CURRENT state, and the next regeneration - and the
+    worker - see a verdict that matches it.
+
+    The derivation is unchanged: PASS only if EVERY check passes.
+    """
+    # PASS 1: every check EXCEPT G4, so we learn the verdict the other
+    # checks imply. G4 is the check that reads the record being written.
+    results_without_g4 = [r for r in check_execution_gate(
+        DEFAULT_CONFIG, auth=AUTH_RECORD, gate=GATE_RECORD, workers=4,
+        include_memory=True) if not r[0].startswith("G4 ")]
+    others_pass = all(ok for _, ok, _ in results_without_g4)
+    # PASS 2: the full gate, with G4's verdict taken from pass 1.
+    results = []
+    for name, ok, detail in check_execution_gate(
+            DEFAULT_CONFIG, auth=AUTH_RECORD, gate=GATE_RECORD, workers=4,
+            include_memory=True):
+        if name.startswith("G4 "):
+            ok = others_pass
+            detail = ("the verdict derived from the other checks is "
+                      + ("PASS, so this record is not a STOP"
+                         if others_pass else
+                         "STOP, so the gate refuses execution"))
+        results.append((name, ok, detail))
     failures = [{"check": n, "detail": d} for n, ok, d in results if not ok]
     # THE VERDICT IS DERIVED. PASS only if every check passes.
     verdict = ("PASS - ALL SECTION 4 CHECKS PASS" if not failures else
