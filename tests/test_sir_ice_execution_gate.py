@@ -568,6 +568,37 @@ def test_a_record_that_claims_nothing_is_not_a_failed_anchor():
 # The gate status generator must CONVERGE to PASS once the owner grants
 # ---------------------------------------------------------------------------
 
+def test_the_memory_guard_refuses_a_short_host():
+    """THE MEMORY GUARD MUST STILL REFUSE WHEN THE HOST IS SHORT.
+
+    The convergence test below PINS the host's available memory, because the
+    gate's G9 reads it live and a test whose result depends on ambient
+    desktop state is not evidence. Pinning it there must not quietly weaken
+    the guard, so this test asserts the guard's own behaviour directly: with
+    the host short of memory the verdict is a STOP and G9 is among the
+    failures.
+
+    THE GUARD IS NOT WEAKENED BY ANYTHING IN THIS FILE. This test changes the
+    memory reading only for its own duration, and restores it afterwards.
+    """
+    from prototypes.sir_ice_execution_gate import check_execution_gate
+    from prototypes.sir_ice_harness import DEFAULT_CONFIG
+    import prototypes.sir_ice_scheduler as SCHED
+
+    real = SCHED.available_memory_gib
+    try:
+        # a host with 0.25 GiB free: far short of the 4-worker requirement
+        SCHED.available_memory_gib = lambda: 0.25
+        results = check_execution_gate(DEFAULT_CONFIG, workers=4)
+        memory_failures = [name for name, ok, _ in results
+                           if not ok and "memory guard" in name]
+        assert memory_failures, (
+            "the memory guard did NOT refuse a host with 0.25 GiB available "
+            "against a 1.69 GiB requirement - the guard has been weakened")
+    finally:
+        SCHED.available_memory_gib = real
+
+
 def test_the_gate_status_generator_converges_to_pass_once_the_owner_grants():
     """THE FIXED-POINT DEFECT THIS COVERS.
 
@@ -628,17 +659,30 @@ def test_the_gate_status_generator_converges_to_pass_once_the_owner_grants():
 
         sys.path.insert(0, str(SIR))
         import scripts.sir_ice_generate_gate_status as GEN
+        # THE MEMORY READING IS PINNED FOR THIS TEST. G9 checks the host's
+        # LIVE available memory, so without this the test's result would
+        # depend on what else the desktop is running: it would fail on a busy
+        # machine and pass on an idle one, and a test whose result depends on
+        # ambient state is not evidence. The memory guard's OWN behaviour -
+        # that it REFUSES a short host - is asserted separately, below, so
+        # pinning it here loses no coverage.
+        import prototypes.sir_ice_scheduler as SCHED
+        real_available = SCHED.available_memory_gib
+        SCHED.available_memory_gib = lambda: 64.0
 
         GEN.AUTH_RECORD = grant
         GEN.GATE_RECORD = status
         GEN.SIR = tmp
 
         verdicts = []
-        for _ in range(3):
-            built = GEN.build()
-            status.write_text(json.dumps(built, indent=1, sort_keys=True) + "\n",
-                              encoding="utf-8")
-            verdicts.append(built["verdict"])
+        try:
+            for _ in range(3):
+                built = GEN.build()
+                status.write_text(json.dumps(built, indent=1, sort_keys=True) + "\n",
+                                  encoding="utf-8")
+                verdicts.append(built["verdict"])
+        finally:
+            SCHED.available_memory_gib = real_available
 
         assert all(v.startswith("PASS") for v in verdicts), (
             f"the gate status did not converge to PASS after the grant: "
