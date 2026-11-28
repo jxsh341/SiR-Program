@@ -1,0 +1,207 @@
+{
+ "approved_at": null,
+ "approved_by": null,
+ "authorisation_flags": {
+  "als_modification_authorized": false,
+  "calibration_probe_authorized": false,
+  "evaluation_answer_key_access_authorized": false,
+  "execution_authorized": true,
+  "experiment_execution_authorized": false,
+  "experimental_execution_authorized": true,
+  "frozen_slic_change_authorized": false,
+  "icarus_modification_authorized": false,
+  "implementation_authorized": true,
+  "inference_semantics_change_authorized": false,
+  "learning_run_authorized": false,
+  "preregistered_endpoint_change_authorized": false,
+  "production_change_authorized": false,
+  "rescoring_authorized": false,
+  "successor_experiment_authorized": false,
+  "task_outcome_label_use_authorized": true,
+  "training_authorized": false
+ },
+ "authorization_id": "SIR-INTEGRATED-COGNITIVE-EXECUTION-SUCCESSOR-01",
+ "authorization_kind": "CONDITIONAL - the owner's explicit grant of 2026-11-28",
+ "binding_completeness": {
+  "n_resolved": 42,
+  "n_unresolved": 0,
+  "statement": "every binding is RESOLVED and its digest is computed from the LIVE file it names. A binding is resolved when its recorded sha256 equals the sha256 of that file as it exists NOW. A missing file, a changed file or a re-generated file is a mismatch, and a mismatch is a refusal - never a rebind, a substitute, or a semantic-equivalence argument."
+ },
+ "bindings_resolved": {
+  "ALS/configs/base.yaml": "b50bb4a144df3478714aea00c8c0e8ca585375f47b10ebfb903dbdc7c55f057c",
+  "ALS/src/artificial_system/environment/base.py": "938780683867507a4d482d86c5f85a2e8ba3ae3e033d2aa323ce5fe6b8e366d9",
+  "ALS/src/artificial_system/models/gnn_ssm.py": "7ede1f61077c8261de357845de3ad1e23c767b3a1090e7155b70aafab26b76ce",
+  "ALS/src/artificial_system/training/losses.py": "bdf2fadafdd1778008c10c7b72c9d64f5cfd43cab2056c26ffc37caacb15d49a",
+  "ALS/src/artificial_system/training/trainer.py": "a1bfa2b0812776dd43800e8161dfe0a54d51efc836022b0be3b5c0243f4dd403",
+  "ALS/src/artificial_system/utils/checkpoints.py": "60619a9893dd4569ecf6bc0e2a2211c55e04c512a954f0bc0e2d25f97569e039",
+  "ICARUS/data/checksums/run-007_raw_sha256.json": "575d299aba5793edf379d2667f707d74d00e95a8e3547979a6a9f92831f38a9f",
+  "ICARUS/fly/api.py": "41d5154a03daa3fa026467af059699fc83df28fbce05714bbac6a7d1cba0281f",
+  "ICARUS/fly/plasticity.py": "191e7c10bfb250b9b3aafb3760f4a4c361c71e34ad2cb6320167747ab6662098",
+  "ICARUS/fly/training.py": "87ff7f82f7675dedd88f45a37a65db9c9627875dbbc1acd0a40881e12848eb95",
+  "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PERFORMANCE_ASSESSMENT.md": "49ba68921f20f778c0f2c7144a2907ed17b5ddd70cfe30cd4b419d4b6c2ca914",
+  "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION.md": "716dfa9f24cb897929798ecd67df0d746ddd6ed862fe6e6256502d260a15fff3",
+  "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION_AMENDMENT_1.md": "ad9e14d9e33463e71ac4a0dbe33bafd7a62669aaf973840e9a4be22d710c4fcc",
+  "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION_AMENDMENT_2.md": "398b19999d3dc74fc90e02c32eeac0d67049b6a84ad5ccc0907cef9b86e238cf",
+  "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PROPOSAL.md": "11da14222af26cbc42827a450bb42a6983ef1e4571b604b1ca63112ab2aacd19",
+  "docs/SIR_DECISIONS_REGISTER.md": "f87b8ab647a320c397ba9742c8d2abc739ee47e616083698a75e0145e93d4912",
+  "docs/SIR_ICE_SUCCESSOR_DESIGN_DECISION.md": "b3db9cd07f0222ee4e895a196a2118bb12351520aba8539ac1d3dfed8943e589",
+  "docs/SIR_ICE_SUCCESSOR_READINESS_MILESTONE.md": "0af639e79d46c21625a5c2b8a7fc7f031b5c2ee4ba87d1409ecd075e3f7edd98",
+  "docs/SIR_INTEGRATED_COGNITIVE_EXPERIMENT_READINESS_REPORT.md": "c4c74f02a62462e5f9484a0214b4c6ad4535bc97970d140680c479c1fe12c4e6",
+  "prototypes/sir_ice_als_base_checkpoints.py": "564be4d9d1843db3e1f1b6839b604f59be242ddb9e11f5b51a4b2625d12516f1",
+  "prototypes/sir_ice_analyser.py": "28561febb1b001ddf24413f246b0c01c9003af24ba222152cd7ebba5874a3e21",
+  "prototypes/sir_ice_cost_model.py": "1fb002ed21b530f485875c74108680559bf7a27c87d841fdd2bdfb542bdb4b64",
+  "prototypes/sir_ice_execution_gate.py": "b9de44cf04f1dd3d0464163aa90c7667ec548914b8c88db8f0ea59df39294866",
+  "prototypes/sir_ice_harness.py": "172fdd4ccca7f565821e5ba6c6fdebd84a81d772647237693d4e94058f786067",
+  "prototypes/sir_ice_learner.py": "1aedbdcf4c54944fd0025091a6090d50c0f9fd09c8ca31900f8dd4c0350a0dd0",
+  "prototypes/sir_ice_optimisation_evidence.py": "f9c659ae11f1455e5c172c8c88c0206d7b7a977e507a0bf5936d2e2f2320e96a",
+  "prototypes/sir_ice_scheduler.py": "ecdb15e1c598ed72b2f980f2ccea785635f167979c9c7cc70cf2a145887d948f",
+  "prototypes/sir_ice_worker.py": "f6a5fbda52678c9dce48461b5c25c2d36e760ca5b4eee52741fec5f2e08ddd76",
+  "prototypes/verify_amendment_2_on_real_substrate.py": "23f28bff6fa1f27c0a7104ce17caed811a8397ce0f4a86e0a320af34b363ef8f",
+  "prototypes/verify_sir_ice.py": "e525400c64d6c198c0adf1df3615272fa8bc11550d7b9c2a3094304921de9976",
+  "scripts/sir_ice_finalize.py": "82742b3881076afab69b3fcbc03949efeb0ac3458fa791b82339c9dab5e31235",
+  "scripts/sir_ice_implementation_freeze_check.py": "82ea01fe27a8919327da51e72560eedb0f954f01d98f9c120bd1f325de0450b8",
+  "scripts/sir_ice_readiness_review.py": "b4e57fade3bdeea15eba4159364b8078689387f94b2586c197ef2737dc82d585",
+  "src/integration/als_icarus_adapter.py": "7d1a404a8b8c021b6ce1489e1d47550f7be306875c070010189af8716f466d7f",
+  "src/integration/als_real.py": "97dedfe5040f72b329c1e32a04bfea56fa6db47279b446715717196954b4d262",
+  "src/integration/icarus_real.py": "016ca469f6d43b130c63684e1673bac8b7f88c18fb935ad4ed6263d1d325fe7a",
+  "src/integration/protocols.py": "46b22775194793d5dfc7eee9ca812de47c0a1ea58716d3d795fa6d15aad6c69d",
+  "tests/test_sir_ice_amendment_2.py": "43d6adc348719cd973c670dabfa22b847e386a1b3d0fd89acefc6dae3b0711fd",
+  "tests/test_sir_ice_harness.py": "a786b36efe576b4ec6c38cd1f37958e459657c195d0877e39f7b82ac6782c8ee",
+  "tests/test_sir_ice_pass_throughs.py": "d3b9a7c37ba4db5cba0bf4c480c9d5dbcff870b2184fccf58c915d12defc1ab7",
+  "tests/test_sir_ice_readiness.py": "609caa95c254622ed45ceca64943eef3c783b2f9151c0871a2f42ac66af374f0",
+  "tests/test_sir_ice_successor_package.py": "30f4e9f27a37be7a1a355265750e288b6d26cc2513bd338fecf28739281d2153"
+ },
+ "bindings_unresolved": {},
+ "config_digest": "e9d51b3543008cca5f75214e38154b22f38da9928c3a29625420814068bd393c",
+ "created": "2026-11-28",
+ "design_authority": {
+  "file": "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PROPOSAL.md",
+  "sha256": "11da14222af26cbc42827a450bb42a6983ef1e4571b604b1ca63112ab2aacd19"
+ },
+ "execution_scope_if_granted": {
+  "n_control_cell_runs": 144,
+  "n_experimental_cell_runs": 96,
+  "n_planned_cell_runs": 240,
+  "the_cells": [
+   "C0",
+   "C1",
+   "C2",
+   "C3"
+  ],
+  "the_config_digest": "e9d51b3543008cca5f75214e38154b22f38da9928c3a29625420814068bd393c",
+  "the_phases": [
+   "P1",
+   "P2",
+   "P3",
+   "P4"
+  ],
+  "the_preflight_unit": "C0_seed00_restart0",
+  "the_source_of_the_number": "the owner's own words: 'the remaining 239 permitted only after successful pre-flight verification'",
+  "the_staged_execution": "the scope is 240 units, but the EXECUTION IS STAGED: the first unit is the pre-flight, and the remaining 239 run only after the pre-flight's evidence passes scripts/sir_ice_verify_cell_run.py. A failed pre-flight means STOP."
+ },
+ "granted_scope": {
+  "the_cells": [
+   "C0",
+   "C1",
+   "C2",
+   "C3"
+  ],
+  "the_exclusions": "all ten never-true flags remain false; no ALS or Icarus modification, no frozen-SLIC or production change, no inference-semantics or endpoint change, no rescoring, no successor experiment, no calibration probe, no evaluation answer-key access",
+  "the_phases": [
+   "P1",
+   "P2",
+   "P3",
+   "P4"
+  ],
+  "the_preflight_acceptance_instrument": "scripts/sir_ice_verify_cell_run.py",
+  "the_preflight_criteria_are_fixed_before_the_run": "the criteria are a script, committed before the run, and the script is PROVEN to reject eight mutations of a known-good cell-run. A criterion decided after seeing the result is not a criterion.",
+  "the_preflight_unit": "C0_seed00_restart0",
+  "the_staged_execution": "STAGED, as the owner directed: ONE real cell-run as a pre-flight, and the remaining 239 permitted ONLY after the pre-flight completes and its evidence passes the required checks. A FAILED pre-flight means STOP - not automatic retry and not continuation.",
+  "the_units": "exactly the frozen 240-unit C0-C3, P1-P4 experiment (96 experimental + 144 control)"
+ },
+ "location_note": "the owner's explicit grant of 2026-11-28 (the SECOND grant), bound exclusively to the package named below. It is filed in authorization/ because it GRANTS authority. The PACKAGE it authorizes remains under authorization/ungranted/ where it was filed, unmodified, as the artifact whose digest the grant names.",
+ "owner_grant_date": "2026-11-28",
+ "owner_grant_verbatim": "I explicitly authorize execution of SIR-INTEGRATED-COGNITIVE-EXECUTION-SUCCESSOR-01 against package SHA-256 `aaa97ee9f1fa07d8e6f031bcf7ff51c53482c221d797876e5e0a14e0fcebdb5a`, with one real cell-run as a pre-flight and the remaining 239 permitted only after successful pre-flight verification.",
+ "preregistration": {
+  "file": "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION.md",
+  "sha256": "716dfa9f24cb897929798ecd67df0d746ddd6ed862fe6e6256502d260a15fff3"
+ },
+ "preregistration_amendment_1": {
+  "path": "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION_AMENDMENT_1.md",
+  "sha256": "ad9e14d9e33463e71ac4a0dbe33bafd7a62669aaf973840e9a4be22d710c4fcc"
+ },
+ "preregistration_amendment_2": {
+  "path": "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION_AMENDMENT_2.md",
+  "sha256": "398b19999d3dc74fc90e02c32eeac0d67049b6a84ad5ccc0907cef9b86e238cf",
+  "status": "PROPOSED - awaiting the owner's explicit approval",
+  "what_it_changes": "four specifications of quantities the existing run already produces: the retrieval criterion's semantics (the multi-trial mean, not a one-trial threshold), the control cue's population (L_B / GNG491), the channel's exact role, and the interaction plus the reporting rule. It adds no arm, no trial, no endpoint, no calibration and no measurement."
+ },
+ "schema": "sir-icarus-integrated-cognitive-experiment-execution-grant-v1",
+ "stage": "INTEGRATED_COGNITIVE_EXPERIMENT_EXECUTION",
+ "status": "GRANTED",
+ "the_bound_files_commit": "1a9b79bfae5fbb8938bf77f9191dd1fdfffaa525",
+ "the_config_sha256": "e9d51b3543008cca5f75214e38154b22f38da9928c3a29625420814068bd393c",
+ "the_digests_that_changed_since_the_2026_11_26_grant": {
+  "added": [
+   "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION_AMENDMENT_2.md",
+   "docs/SIR_DECISIONS_REGISTER.md",
+   "docs/SIR_ICE_SUCCESSOR_DESIGN_DECISION.md",
+   "docs/SIR_ICE_SUCCESSOR_READINESS_MILESTONE.md",
+   "docs/SIR_INTEGRATED_COGNITIVE_EXPERIMENT_READINESS_REPORT.md",
+   "prototypes/sir_ice_execution_gate.py",
+   "prototypes/verify_amendment_2_on_real_substrate.py",
+   "tests/test_sir_ice_amendment_2.py",
+   "tests/test_sir_ice_successor_package.py"
+  ],
+  "changed": [
+   "prototypes/sir_ice_analyser.py",
+   "prototypes/sir_ice_harness.py",
+   "prototypes/sir_ice_scheduler.py",
+   "prototypes/sir_ice_worker.py",
+   "prototypes/verify_sir_ice.py",
+   "src/integration/icarus_real.py",
+   "tests/test_sir_ice_harness.py"
+  ],
+  "removed": [],
+  "why_this_is_a_fresh_grant": "the owner's standing rule: a change to an authorization-bound digest means STOP and needs a fresh grant; semantic equivalence is not authorization equivalence. Six digests changed because AMENDMENT 2 changed the retrieval criterion's semantics, the control cue's population, the failure condition and the reporting rule, and seven files are newly bound. The old grant cannot carry these."
+ },
+ "the_external_repositories": {
+  "ALS": {
+   "clean": true,
+   "commit": "b9c6d3ddab88982078d6e48bee589cb9a0704477",
+   "path": "C:\\Users\\user\\Artificial Learning System\\artificial_cns"
+  },
+  "ICARUS": {
+   "clean": true,
+   "commit": "5a82c8f37f4119c20365cad58fe0b1e37e805479",
+   "path": "C:\\Users\\user\\fly-cognition"
+  }
+ },
+ "the_flags_are_false_because": "the owner's review of 2026-11-27 approved the SCIENTIFIC DIRECTION and directed that a fresh, digest-bound authorization package be produced for the owner's EXPLICIT approval. The scientific direction is settled; the grant against this package is not given. The gate is supposed to refuse execution until it is.",
+ "the_incident_is_preserved_and_not_reinterpreted": {
+  "quarantine": "results/sir_ice_runs_QUARANTINE_UNAUTHORIZED_2026-11-27/",
+  "record": "authorization/sir_ice_unauthorized_execution_incident_2026-11-27.json",
+  "register_row": "docs/SIR_DECISIONS_REGISTER.md, D55",
+  "statement": "the six real cell-runs executed outside the authorized scope on 2026-11-27 02:39-03:18 are preserved with their hashes, excluded from the evidence and from every denominator, and are NOT reinterpreted, re-authorized or rehabilitated by this package."
+ },
+ "the_never_true_flags_are_false": {
+  "als_modification_authorized": false,
+  "calibration_probe_authorized": false,
+  "evaluation_answer_key_access_authorized": false,
+  "frozen_slic_change_authorized": false,
+  "icarus_modification_authorized": false,
+  "inference_semantics_change_authorized": false,
+  "preregistered_endpoint_change_authorized": false,
+  "production_change_authorized": false,
+  "rescoring_authorized": false,
+  "successor_experiment_authorized": false
+ },
+ "the_owner_is_asked_to_grant": "an explicit grant against THIS package: its authorization id, its bound digests, its config digest and its commit. The grant is effective only when every bound digest still verifies at the moment of execution, and the gate is enforced at the worker boundary.",
+ "the_package_file": "authorization/ungranted/sir_integrated_cognitive_experiment_execution_successor_2026-11-27.json",
+ "the_package_sha256": "937902ea634c2db5f99ef519853ee72390a47a184c285edfccf58b04135b9a34",
+ "the_working_tree": {
+  "clean": true,
+  "the_commit_containing_the_bound_files": "1a9b79bfae5fbb8938bf77f9191dd1fdfffaa525",
+  "the_note": "the commit named here is the commit that contains the BOUND FILES, and it is stable under the freeze's own commits, because the freeze modifies only the package and the gate status and NEITHER IS A BOUND FILE. The HEAD at build time is deliberately NOT recorded: it would change with every freeze and make the package non-idempotent. The final HEAD is in the generated gate status."
+ }
+}

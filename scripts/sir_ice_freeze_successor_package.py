@@ -79,6 +79,37 @@ def main() -> int:
     # 5. commit the status
     commit("Regenerate the Section 4 gate status against the clean tree")
 
+    # THE REPRODUCIBILITY ASSERTION - THE DEFECT THIS FIXES.
+    #
+    # The freeze used to REPORT the package's digest without ever checking
+    # that the digest could be reproduced. It could not: the freeze commits
+    # the package, and the commit changes the HEAD, so the NEXT build writes a
+    # different bound-files commit field and produces a different package. So
+    # the digest reported to the owner was the digest of a LIVE package state
+    # that NO COMMIT EVER HELD - it was unreproducible, and an owner who
+    # authorized it could not have been granted what they read.
+    #
+    # THE FIX: the freeze must be IDEMPOTENT at the package level, so the
+    # reported digest is the digest of the committed package AND of every
+    # subsequent freeze. The package's commit field is the commit that
+    # CONTAINS ITS BOUND FILES - and the package itself is NOT a bound file,
+    # so committing it does not change that field. The test is therefore
+    # simple and decisive: after the freeze, the package's digest must equal
+    # the digest of the package AS COMMITTED, and a second freeze must
+    # reproduce it exactly.
+    committed_digest = hashlib.sha256(
+        subprocess.run(["git", "-C", str(SIR), "show",
+                        f"HEAD:{PACKAGE.relative_to(SIR).as_posix()}"],
+                       capture_output=True).stdout).hexdigest()
+    live_digest = hashlib.sha256(PACKAGE.read_bytes()).hexdigest()
+    print(f"the package's sha256:     {live_digest}")
+    print(f"as committed at HEAD:     {committed_digest}")
+    print(f"they agree:               {committed_digest == live_digest}")
+    reproducible = committed_digest == live_digest
+    if not reproducible:
+        print("THE PACKAGE IS NOT REPRODUCIBLE - the reported digest would "
+              "name a state no commit holds")
+
     # THE ASSERTION: the stored verdict must equal the live gate's verdict.
     sys.path.insert(0, str(SIR))
     from prototypes.sir_ice_execution_gate import (  # noqa: E402
@@ -95,11 +126,9 @@ def main() -> int:
     print(f"the stored status:        {stored_pass}/{stored['n_checks']} checks pass")
     print(f"they agree:               {live_pass == stored_pass}")
     print(f"the working tree is clean: {tree_clean}")
-    print(f"the package's sha256:     "
-          f"{__import__('hashlib').sha256(PACKAGE.read_bytes()).hexdigest()}")
     print(f"the package's commit:     "
           f"{json.loads(PACKAGE.read_text(encoding='utf-8'))['the_working_tree']['the_commit_containing_the_bound_files']}")
-    if not (live_pass == stored_pass and tree_clean):
+    if not (live_pass == stored_pass and tree_clean and reproducible):
         print("THE FREEZE DID NOT CONVERGE")
         return 1
     print("THE FREEZE CONVERGED")
