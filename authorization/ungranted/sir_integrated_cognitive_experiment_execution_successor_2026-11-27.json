@@ -51,7 +51,7 @@
   "prototypes/sir_ice_analyser.py": "3664da6b4d23555fbe696d6bdf2814cdda3866cc90161148084cccf2c1c48746",
   "prototypes/sir_ice_cost_model.py": "cea76ef3e3234b4e6cd48efc14df69592cc2646f384bdbf1a2e543d5b0d3188d",
   "prototypes/sir_ice_execution_gate.py": "6c49e87dae053505c5a316a3f3f7b6de54fcd280bd487c7d9cce7714e5730bd8",
-  "prototypes/sir_ice_harness.py": "461620f6d31bca3592317c878a8c71b522030062aa18adc1ab4b1a6e08de8509",
+  "prototypes/sir_ice_harness.py": "cab80842cb65519c657647a372cc5c4a6d7bdbced7bd4883a0bafd9aeac0d00c",
   "prototypes/sir_ice_learner.py": "1aedbdcf4c54944fd0025091a6090d50c0f9fd09c8ca31900f8dd4c0350a0dd0",
   "prototypes/sir_ice_optimisation_evidence.py": "217547a36f00cfc4cbc78e6c1b204565a9a6301a71f7dd20d9dce30b5ddaf8d7",
   "prototypes/sir_ice_scheduler.py": "ecdb15e1c598ed72b2f980f2ccea785635f167979c9c7cc70cf2a145887d948f",
@@ -68,7 +68,7 @@
   "src/integration/protocols.py": "46b22775194793d5dfc7eee9ca812de47c0a1ea58716d3d795fa6d15aad6c69d",
   "tests/test_sir_ice_amendment_2.py": "43d6adc348719cd973c670dabfa22b847e386a1b3d0fd89acefc6dae3b0711fd",
   "tests/test_sir_ice_harness.py": "a786b36efe576b4ec6c38cd1f37958e459657c195d0877e39f7b82ac6782c8ee",
-  "tests/test_sir_ice_pass_throughs.py": "d3b9a7c37ba4db5cba0bf4c480c9d5dbcff870b2184fccf58c915d12defc1ab7",
+  "tests/test_sir_ice_pass_throughs.py": "477d78d09710b5261149e9b24503ab60414c9f86843b4122613ade7e2bdc9dc6",
   "tests/test_sir_ice_readiness.py": "609caa95c254622ed45ceca64943eef3c783b2f9151c0871a2f42ac66af374f0",
   "tests/test_sir_ice_successor_package.py": "30f4e9f27a37be7a1a355265750e288b6d26cc2513bd338fecf28739281d2153"
  },
@@ -121,7 +121,8 @@
    "prototypes/verify_sir_ice.py",
    "scripts/sir_ice_implementation_freeze_check.py",
    "src/integration/icarus_real.py",
-   "tests/test_sir_ice_harness.py"
+   "tests/test_sir_ice_harness.py",
+   "tests/test_sir_ice_pass_throughs.py"
   ],
   "removed": [],
   "why_this_is_a_fresh_grant": "the owner's standing rule: a change to an authorization-bound digest means STOP and needs a fresh grant; semantic equivalence is not authorization equivalence. Six digests changed because AMENDMENT 2 changed the retrieval criterion's semantics, the control cue's population, the failure condition and the reporting rule, and seven files are newly bound. The old grant cannot carry these."
@@ -148,7 +149,7 @@
  "the_owner_is_asked_to_grant": "an explicit grant against THIS package: its authorization id, its bound digests, its config digest and its commit. The grant is effective only when every bound digest still verifies at the moment of execution, and the gate is enforced at the worker boundary.",
  "the_working_tree": {
   "clean": true,
-  "the_commit_containing_the_bound_files": "c29f2c7512ef078f46bb9f000435565882e9ccbe",
+  "the_commit_containing_the_bound_files": "045eb5e7b0ca1243391f222dbeed46ac7c521122",
   "the_note": "the commit named here is the commit that contains the BOUND FILES, and it is stable under the freeze's own commits, because the freeze modifies only the package and the gate status and NEITHER IS A BOUND FILE. The HEAD at build time is deliberately NOT recorded: it would change with every freeze and make the package non-idempotent. The final HEAD is in the generated gate status."
  }
 }
