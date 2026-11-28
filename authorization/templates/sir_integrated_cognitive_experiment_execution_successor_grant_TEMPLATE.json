@@ -97,7 +97,7 @@
  "schema": "sir-icarus-integrated-cognitive-experiment-execution-authorization-v2",
  "stage": "INTEGRATED_COGNITIVE_EXPERIMENT_EXECUTION",
  "status": "AWAITING THE OWNER'S EXPLICIT GRANT - NOT AUTHORIZED",
- "the_bound_files_commit": "9f04c3edac0019d7de1ec567630b1a7fca87230e",
+ "the_bound_files_commit": "d699f8af2bf0be547ee3646361a58d48b2e96beb",
  "the_config_sha256": "e9d51b3543008cca5f75214e38154b22f38da9928c3a29625420814068bd393c",
  "the_digests_that_changed_since_the_2026_11_26_grant": {
   "added": [
@@ -172,7 +172,7 @@
  },
  "the_owner_is_asked_to_grant": "an explicit grant against THIS package: its authorization id, its bound digests, its config digest and its commit. The grant is effective only when every bound digest still verifies at the moment of execution, and the gate is enforced at the worker boundary.",
  "the_package_file": "authorization/ungranted/sir_integrated_cognitive_experiment_execution_successor_2026-11-27.json",
- "the_package_sha256": "2c0f3bf53ed91e4eb9957e1c228d560d9be5af877d8515247e8e54001c8fb874",
+ "the_package_sha256": "7dc0ad61869035bee437bdd7f0ce0b71f3325f876cb561abd33ae19df65a3e45",
  "the_working_tree": {
   "clean": true,
   "the_commit_containing_the_bound_files": "ee0ba39fef7ae3258f694854306c27d34ddc2567",
