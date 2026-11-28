@@ -142,9 +142,13 @@ property and the reporting rule; and 22 for the package's properties.
 the same fact — the owner's grant is absent.** The **worker refuses** against
 the ungranted package, exits non-zero, and creates **no output at all**.
 
-The gate status is generated **against a clean tree** — the status file is
-written to a temp path first and moved into place — so the verdict it records
-is the verdict the live gate gives, and the two agree.
+The gate status is generated **against a clean tree**, and the freeze is
+performed by `scripts/sir_ice_freeze_successor_package.py` in the one order
+that converges: commit the code → build the package → commit the package so
+the tree is clean → generate the status so it sees a clean tree → commit the
+status. The script **asserts** that the stored verdict equals the live gate's
+and that the tree is clean, and exits non-zero if the freeze did not
+converge. **It converged: 14/18 and 14/18 agree.**
 
 ### A provenance defect found and fixed while tracking the audit evidence
 
@@ -170,9 +174,9 @@ untouched siblings kept their original 2026-11-15/16 mtimes.
 | the package | `authorization/ungranted/sir_integrated_cognitive_experiment_execution_successor_2026-11-27.json` |
 | the authorization id | `SIR-INTEGRATED-COGNITIVE-EXECUTION-SUCCESSOR-01` |
 | the bound digests | **42 resolved, 0 unresolved, 0 mismatched** |
-| the package's own sha256 | `9a1c2385a3c3a9c0a22a784e10b5872c71c3672e61b63a86ccfa8ce846b36755` |
+| the package's own sha256 | `2cebdb2353829343302ee5d1a943f33e2721cb6f74c28f1b2ac6b2d36cd03132` |
 | the config digest | `e9d51b3543008cca5f75214e38154b22f38da9928c3a29625420814068bd393c` |
-| the commit | `501b7be9d6d22dc71484c491f1588652581e1fc6` |
+| the commit | `289f9a7ac652c5aa44dce0cd3b38e461418450e5` |
 | the design authority | the preregistration, Amendment 1, **Amendment 2**, and the proposal — all bound by digest |
 
 **The grant is effective only when every bound digest still verifies at the
