@@ -5,12 +5,12 @@
   "als_modification_authorized": false,
   "calibration_probe_authorized": false,
   "evaluation_answer_key_access_authorized": false,
-  "execution_authorized": true,
+  "execution_authorized": false,
   "experiment_execution_authorized": false,
-  "experimental_execution_authorized": true,
+  "experimental_execution_authorized": false,
   "frozen_slic_change_authorized": false,
   "icarus_modification_authorized": false,
-  "implementation_authorized": true,
+  "implementation_authorized": false,
   "inference_semantics_change_authorized": false,
   "learning_run_authorized": false,
   "preregistered_endpoint_change_authorized": false,
@@ -143,7 +143,7 @@
  },
  "schema": "sir-icarus-integrated-cognitive-experiment-execution-grant-v1",
  "stage": "INTEGRATED_COGNITIVE_EXPERIMENT_EXECUTION",
- "status": "GRANTED",
+ "status": "SPENT - the owner's grant of 2026-11-28 does not match the rebuilt package; a fresh explicit grant is required",
  "the_bound_files_commit": "c27220eb0a236a4f647da2e9023aefb5eec2f6ea",
  "the_config_sha256": "e9d51b3543008cca5f75214e38154b22f38da9928c3a29625420814068bd393c",
  "the_digests_that_changed_since_the_2026_11_26_grant": {
@@ -170,6 +170,7 @@
   "why_this_is_a_fresh_grant": "the owner's standing rule: a change to an authorization-bound digest means STOP and needs a fresh grant; semantic equivalence is not authorization equivalence. Six digests changed because AMENDMENT 2 changed the retrieval criterion's semantics, the control cue's population, the failure condition and the reporting rule, and seven files are newly bound. The old grant cannot carry these."
  },
  "the_execution_condition": "run the live Section 4 gate against the exact package and proceed only if it verifies the grant and returns 19/19 PASS. If any binding, digest, safeguard or gate check fails: STOP, preserve the failure, report it, and do not rebind or silently repair the authorization.",
+ "the_execution_flags_are_now_false_because_the_grant_is_spent": true,
  "the_external_repositories": {
   "ALS": {
    "clean": true,
@@ -183,6 +184,15 @@
   }
  },
  "the_flags_are_false_because": "the owner's review of 2026-11-27 approved the SCIENTIFIC DIRECTION and directed that a fresh, digest-bound authorization package be produced for the owner's EXPLICIT approval. The scientific direction is settled; the grant against this package is not given. The gate is supposed to refuse execution until it is.",
+ "the_grant_is_SPENT_and_must_not_be_rebound": {
+  "status": "SPENT - the package it names was changed by the fix for the crash that the first cell-run attempt hit",
+  "the_failure_evidence": "results/sir_ice_runs_FAILED_attempt1_2026-11-28/",
+  "the_package_this_grant_names": "333d42eeeea2d03fda2558e8d7c42251e8ffb38b36f945096fdee7ff19804d0b",
+  "the_replacement_requires": "a fresh explicit owner grant against the rebuilt package",
+  "the_rule_that_was_followed": "the owner's instruction: 'If any binding, digest, safeguard or gate check fails: STOP execution, preserve the failure, and report it. Do not rebind or silently repair authorization.' No rebinding was done. This record's the_package_sha256 is UNCHANGED, so it still names what the owner actually granted, and the gate refuses it for that reason.",
+  "the_scope_consumed": "0 of 240 cell-runs - no cell-run completed",
+  "why_it_is_spent": "the first authorized cell-run attempt (C0_seed00_restart0) passed the gate 19/19 and then died with AttributeError: 'RealSubstrateDriver' object has no attribute '_probe_observation'. The fix changes prototypes/sir_ice_harness.py and tests/test_sir_ice_harness.py, which are BOUND files, so the package's digest changed and this grant no longer matches the package it authorizes. The live gate REFUSES it: 16/19, with G2 (the bound digests verify), G2b (the grant anchors the package's own digest) and G4 failing."
+ },
  "the_incident_is_preserved_and_not_reinterpreted": {
   "quarantine": "results/sir_ice_runs_QUARANTINE_UNAUTHORIZED_2026-11-27/",
   "record": "authorization/sir_ice_unauthorized_execution_incident_2026-11-27.json",
