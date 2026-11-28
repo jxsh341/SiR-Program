@@ -151,9 +151,17 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--auth", default=None,
+                        help="the authorization record to assess. Defaults to "
+                             "the package. The OWNER'S GRANT is a SEPARATE "
+                             "record, so the gate status must be generated "
+                             "against the GRANT for the verdict to describe "
+                             "the granted state.")
     args = parser.parse_args()
     if not (args.write or args.check):
         parser.error("pass --write or --check")
+    if args.auth:
+        globals()["AUTH_RECORD"] = Path(args.auth)
     record = build()
     if args.write:
         # THE STATUS MUST BE GENERATED AGAINST A CLEAN TREE. G3 is one of the
