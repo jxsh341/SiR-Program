@@ -7,7 +7,7 @@
  "the_authorization_record": {
   "authorization_id": "SIR-INTEGRATED-COGNITIVE-EXECUTION-SUCCESSOR-01",
   "path": "authorization/ungranted/sir_integrated_cognitive_experiment_execution_successor_2026-11-27.json",
-  "sha256": "b68186e703269bb748bfd7615550b4998ce4e1e9892ec3eb71c0b4a7009456dd",
+  "sha256": "15ddff6225072d54d55d68c17a17903d251a919c14385509ccc660ff73a53bec",
   "status": "AWAITING THE OWNER'S EXPLICIT GRANT - NOT AUTHORIZED",
   "the_execution_flags_are_true": false
  },
