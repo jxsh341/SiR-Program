@@ -97,6 +97,7 @@
  "schema": "sir-icarus-integrated-cognitive-experiment-execution-authorization-v2",
  "stage": "INTEGRATED_COGNITIVE_EXPERIMENT_EXECUTION",
  "status": "AWAITING THE OWNER'S EXPLICIT GRANT - NOT AUTHORIZED",
+ "the_config_sha256": "e9d51b3543008cca5f75214e38154b22f38da9928c3a29625420814068bd393c",
  "the_digests_that_changed_since_the_2026_11_26_grant": {
   "added": [
    "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION_AMENDMENT_2.md",
