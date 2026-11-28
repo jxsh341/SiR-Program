@@ -120,6 +120,7 @@ BINDINGS: List[str] = [
     "tests/test_sir_ice_pass_throughs.py",
     "tests/test_sir_ice_readiness.py",
     "tests/test_sir_ice_amendment_2.py",
+    "tests/test_sir_ice_successor_package.py",
     # -- the governance documents
     "docs/SIR_DECISIONS_REGISTER.md",
     "docs/SIR_ICE_SUCCESSOR_DESIGN_DECISION.md",
