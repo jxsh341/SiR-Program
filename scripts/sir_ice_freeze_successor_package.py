@@ -42,8 +42,8 @@ def git(*args: str) -> str:
                           capture_output=True, text=True).stdout.strip()
 
 
-def run(script: Path) -> str:
-    proc = subprocess.run([PY, str(script)], capture_output=True, text=True,
+def run(script: Path, *args: str) -> str:
+    proc = subprocess.run([PY, str(script), *args], capture_output=True, text=True,
                           cwd=str(SIR))
     if proc.returncode != 0:
         raise SystemExit(f"{script.name} failed:\n{proc.stdout}\n{proc.stderr}")
@@ -71,11 +71,11 @@ def main() -> int:
                         "Commit the code before freezing the successor package"],
                        capture_output=True)
     # 2. build the package against the live files
-    run(BUILD)
+    run(BUILD, "--write")
     # 3. commit it, so the tree is clean
     commit("Rebuild the successor authorization package")
     # 4. generate the status against the now-clean tree
-    run(GENERATE)
+    run(GENERATE, "--write")
     # 5. commit the status
     commit("Regenerate the Section 4 gate status against the clean tree")
 
