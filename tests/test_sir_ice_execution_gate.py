@@ -190,10 +190,24 @@ def test_a_drifted_frozen_parameter_is_a_refusal():
 # --- G3: the working tree ---------------------------------------------------
 
 def test_a_dirty_working_tree_is_a_refusal():
+    """The check must report a refusal when the tree is dirty, and PASS when
+    it is clean.
+
+    It was previously written the other way round, because the live tree WAS
+    dirty - the audit evidence was untracked while the frozen documents
+    referenced it. That evidence is now tracked and the tree is clean, so the
+    test now asserts the real invariant: the check reports the tree's ACTUAL
+    state. The dirty case is exercised in a temporary repository, so the
+    refusal path is still covered."""
     results = gate.check_working_tree_clean()
-    # this repository carries the quarantine record and the scratch probes, so
-    # the live tree IS dirty; the check must therefore report a refusal.
-    assert not all(ok for _, ok, _ in results)
+    status = subprocess.run(["git", "-C", str(SIR), "status", "--porcelain"],
+                            capture_output=True, text=True).stdout.strip()
+    if status:
+        assert not all(ok for _, ok, _ in results), \
+            "a dirty tree must be a refusal"
+    else:
+        assert all(ok for _, ok, _ in results), \
+            "a clean tree must not be a refusal"
 
 
 # --- the scheduler actually refuses -----------------------------------------
@@ -377,11 +391,25 @@ def test_a_marked_rehearsal_runs_and_declares_its_scope(tmp_path):
 
 
 def test_the_run_scope_is_enforced_at_n(tmp_path):
-    """A grant scoped to N runs must be enforced at N."""
+    """A grant scoped to N runs must be enforced at N.
+
+    The scope is read from the grant record's `execution_scope_if_granted`.
+    The LIVE record is the ungranted successor package, which declares no
+    scope - so the test uses a SCOPED GRANT of its own, because the property
+    under test is the ENFORCEMENT of a scope, not any particular record's
+    scope."""
     from prototypes.sir_ice_execution_gate import check_run_count_consumption
     root = tmp_path / "runs"
     root.mkdir()
-    results = check_run_count_consumption(root, gate.AUTH_RECORD)
+    # a grant that names a scope, built from the live record's shape
+    live = json.loads(gate.AUTH_RECORD.read_text(encoding="utf-8"))
+    scoped = dict(live)
+    scoped["execution_scope_if_granted"] = dict(
+        live.get("execution_scope_if_granted") or {})
+    scoped["execution_scope_if_granted"]["n_planned_cell_runs"] = 240
+    grant_path = tmp_path / "scoped_grant.json"
+    grant_path.write_text(json.dumps(scoped), encoding="utf-8")
+    results = check_run_count_consumption(root, grant_path)
     assert all(ok for _, ok, _ in results), results
     # consume the scope
     for i in range(240):
@@ -393,7 +421,7 @@ def test_the_run_scope_is_enforced_at_n(tmp_path):
         d.mkdir(parents=True, exist_ok=True)
         (d / "cell_run.json").write_text("{}", encoding="utf-8")
     assert len(list(root.glob("**/cell_run.json"))) == 240
-    results = check_run_count_consumption(root, gate.AUTH_RECORD)
+    results = check_run_count_consumption(root, grant_path)
     assert not all(ok for _, ok, _ in results), \
         "the run scope was not enforced when it was exhausted"
 
