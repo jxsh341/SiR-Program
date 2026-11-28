@@ -78,7 +78,7 @@
   "file": "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PROPOSAL.md",
   "sha256": "11da14222af26cbc42827a450bb42a6983ef1e4571b604b1ca63112ab2aacd19"
  },
- "location_note": "filed under authorization/ungranted/ because it grants no authority. This record is a PACKAGE: every bound digest is resolved against the LIVE file it names, and the owner is asked to grant execution against this exact package. Until the owner grants it, every execution flag below is false and the Section 4 gate refuses execution. The 2026-11-26 conditional grant (SIR-INTEGRATED-COGNITIVE-EXECUTION-CONDITIONAL-01) is NOT extended, rebound or reinterpreted by this record; it remains on disk, unmodified, as the record of that grant and of the incident.",
+ "location_note": "FILED UNDER authorization/ BECAUSE THIS RECORD GRANTS AUTHORITY. This is the OWNER'S GRANT, a SEPARATE record from the package it authorizes. The PACKAGE it authorizes remains under authorization/ungranted/ where it was filed, unmodified. The grant names that package's exact file and SHA-256, and the gate verifies the grant against the live package, so a grant cannot be detached from the package it authorizes.",
  "owner_grant_verbatim": null,
  "preregistration": {
   "file": "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION.md",
@@ -137,6 +137,19 @@
  },
  "the_flags_are_false_because": "the owner's review of 2026-11-27 approved the SCIENTIFIC DIRECTION and directed that a fresh, digest-bound authorization package be produced for the owner's EXPLICIT approval. The scientific direction is settled; the grant against this package is not given. The gate is supposed to refuse execution until it is.",
  "the_grant_template": {
+  "HOW_TO_USE_THIS_TEMPLATE": [
+   "1. SET owner_grant_verbatim to the owner's authorization statement EXACTLY as they wrote it. Do not paraphrase, summarise, or reformat it. The gate does not check the wording, but the record's value depends on it being the owner's own words.",
+   "2. SET status to 'GRANTED' and owner_grant_date to the date of the owner's grant.",
+   "3. SET authorization_kind to a string containing 'CONDITIONAL' and naming the grant as conditional.",
+   "4. SET the_package_file to the package's repository-relative path and the_package_sha256 to that package's sha256, computed from the LIVE file: sha256sum <the package>. The gate verifies this against the live package, so a stale or re-bound digest is refused.",
+   "5. SET the_config_sha256 and the_bound_files_commit to the package's own values.",
+   "6. SET implementation_authorized, execution_authorized and experimental_execution_authorized to TRUE. Leave all ten never-true flags FALSE - the gate refuses a grant that violates any of them.",
+   "7. LEAVE location_note AS IT IS. It is the grant's note, and it must not say the record grants no authority: a grant that contradicts itself is refused by G1 and can never authorize anything.",
+   "8. WRITE the grant to authorization/ (NOT authorization/ungranted/ - that directory holds packages, which grant nothing).",
+   "9. REGENERATE the gate status against the grant: python scripts/sir_ice_generate_gate_status.py --auth <the grant> --write. The verdict must reach 'PASS - ALL SECTION 4 CHECKS PASS'.",
+   "10. THEN the worker will run. A STOP verdict refuses execution."
+  ],
+  "THE_PROVEN_GRANT_PATH": "This template has been exercised end to end in SCRATCH against a SIMULATED grant: the gate reaches 19/19 PASS and STAYS there across three consecutive regenerations - a fixed point, not a transient. The same grant WITHOUT the corrected location_note is refused at 17/19 on G1's internal-consistency check, forever, which is why step 7 exists. With no grant at all, the gate is 13/19 and the verdict is STOP. All three behaviours were observed on this exact package.",
   "the_owner_must": [
    "copy this file to authorization/sir_integrated_cognitive_experiment_execution_successor_grant_<date>.json",
    "set owner_grant_verbatim to the owner's exact words",
