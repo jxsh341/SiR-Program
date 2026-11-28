@@ -189,6 +189,60 @@ untouched siblings kept their original 2026-11-15/16 mtimes.
 
 ## 5. What the owner is asked to grant
 
+### The package file's path — what the owner asked for
+
+| form | value |
+|---|---|
+| **the repository-relative path** (the canonical form) | `authorization/ungranted/sir_integrated_cognitive_experiment_execution_successor_2026-11-27.json` |
+| the absolute path | `C:\Users\user\SIR program\authorization\ungranted\sir_integrated_cognitive_experiment_execution_successor_2026-11-27.json` |
+
+**G2b resolves `the_package_file` against the repository root**, so the
+repository-relative path is the canonical form and is what the grant should
+name. The absolute path and its POSIX spelling are **also accepted** — the
+resolution was verified against all three, and against a wrong relative and a
+wrong absolute path, which are **refused**. The gate's own root is
+`Path(__file__).resolve().parent.parent`, i.e. the repository root, so the
+relative path cannot resolve to a different repository.
+
+**The file itself is unchanged and its digest is the one quoted:**
+`a4441d61b7c75d525ca8053213344597b3d0e496f43bdc0ba48cd097c973ab5a`.
+
+### A FIXED-POINT DEFECT FOUND AND FIXED IN THE GRANT MECHANISM
+
+The owner asked for the path before granting, and preparing the answer
+required proving that a grant **actually works** — which surfaced a defect
+that would have made the grant **inert**.
+
+**The defect.** G4 checks that the gate record on disk is not a STOP, and the
+verdict of that record is **derived** from the gate's own results — which
+include G4. So the generator read the verdict it was about to write: while the
+verdict on disk said STOP, G4 failed, so the derived verdict said STOP, and
+the next regeneration read STOP again. **The generator could never produce a
+PASS, no matter what the owner granted.** A grant would have been recorded
+and the gate would still have refused execution — and the owner's condition
+*"no execution is authorized before the grant is recorded and the live gate
+verifies it"* could never have been satisfied, because the live gate could
+never have verified anything but a STOP.
+
+**The fix.** G4 is evaluated against the verdict the **other** checks imply,
+not against the stale verdict on disk. The gate's results are computed twice:
+once with G4 skipped, and once with G4's verdict taken from that first
+computation. The derivation is unchanged: **PASS only if every check passes**.
+
+**The proof.** A simulated grant — in scratch, with no cell-run and nothing
+written into `authorization/` — now reaches **19/19 and PASS**, and **stays
+there** across repeated regenerations. Without a grant the verdict remains a
+**STOP**, so the fix cannot have turned the generator into a pass machine. Both
+are covered by tests.
+
+A second defect in the same path: the generator recorded the authorization
+record's location with `relative_to(SIR)`, which **raises** when the record
+lies outside the repository. The location of an authorization record is
+evidence, and losing it to a path-arithmetic error would be worse than
+useless. It is now recorded repository-relative when it is inside the
+repository and absolute otherwise.
+
+
 | field | value |
 |---|---|
 | the package | `authorization/ungranted/sir_integrated_cognitive_experiment_execution_successor_2026-11-27.json` |
