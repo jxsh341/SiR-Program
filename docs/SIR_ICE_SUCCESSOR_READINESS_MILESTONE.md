@@ -1,6 +1,23 @@
-# SiR-ICE — the successor-amendment and execution-readiness milestone
-
 **Status: COMPLETE, AWAITING THE OWNER'S EXPLICIT GRANT.** The scientific
+direction is settled, the successor amendment is written, the implementation
+carries it, the package is frozen and digest-bound, and the gate refuses
+execution for exactly one reason: **the owner has not granted it.**
+
+> **SUPERSESSION NOTICE — the package SHA-256 the owner quoted on 2026-11-27
+> is STALE and MUST NOT be granted.**
+> The owner quoted `10c9d78562384ef939d4f012bc609a274b8c3e12b9cad79f0a366603332a7f2f`
+> and asked for the control-cue ambiguity in Amendment 2 §3 to be resolved
+> first. **Amendment 2 §3 was never ambiguous** — it says the control cue's
+> population "changes **from** 514197 **to** L_B" and "reverting **to L_B**
+> corrects that error". The ambiguity was in **two of this milestone's own
+> narrative documents** (this report and the D56 register row), which said in
+> the same sentence that the control cue is L_B and that the harness "reverts
+> … **to** the synthetic body 514197". Both are now unambiguous, and two
+> regression tests make that class of defect mechanically impossible to ship.
+> **Two BOUND documents changed, so the package was rebuilt and its SHA-256
+> changed.** The quoted digest above is superseded and must not be granted;
+> the gate now refuses such a grant (check **G2b**), which it did not before.
+> **The config digest `e9d51b35…393c` is unchanged.** See §7.
 direction is settled, the successor amendment is written, the implementation
 carries it, the package is frozen and digest-bound, and the gate refuses
 execution for exactly one reason: **the owner has not granted it.**
@@ -141,7 +158,7 @@ property and the reporting rule; and 22 for the package's properties.
 | **G3** the working tree is dirty | the audit evidence is **tracked** (it was untracked while frozen documents referenced it), and the preserved incident artefacts whose hashes did not verify were **restored**. The tree is **clean**. |
 | **G4** the gate record says STOP | the status is now **GENERATED from the live gate, never hand-written**, with the verdict **DERIVED**: PASS only if every check passes. While the package is ungranted, the verdict correctly remains a STOP. |
 
-**The result: 14 of 18 gate checks pass, and the 4 remaining failures are all
+**The result: 15 of 19 gate checks pass, and the 4 remaining failures are all
 the same fact — the owner's grant is absent.** The **worker refuses** against
 the ungranted package, exits non-zero, and creates **no output at all**.
 
@@ -151,7 +168,7 @@ that converges: commit the code → build the package → commit the package so
 the tree is clean → generate the status so it sees a clean tree → commit the
 status. The script **asserts** that the stored verdict equals the live gate's
 and that the tree is clean, and exits non-zero if the freeze did not
-converge. **It converged: 14/18 and 14/18 agree.**
+converge. **It converged: 15/19 and 15/19 agree.**
 
 ### A provenance defect found and fixed while tracking the audit evidence
 
@@ -201,6 +218,86 @@ semantics, any change to the preregistered endpoints, any rescoring, any
 successor experiment, any calibration probe, or any access to an evaluation
 answer key. **All ten "never-true" flags are false in the package and must
 remain false.**
+
+---
+
+## 7. The control-cue resolution and the package supersession
+
+### The question the owner asked
+
+> "Amendment 2, §3 contains contradictory control-cue wording. It says the
+> control cue is **L_B (GNG491)**, but then says the harness is reverting to
+> synthetic body **514197** … Please confirm which is intended."
+
+### The answer
+
+**L_B (GNG491) is the control cue. 514197 (DNge032) is excluded and is not
+used anywhere in the experiment.**
+
+### Where the contradiction actually was — and was not
+
+| document | state |
+|---|---|
+| **Amendment 2 §3** | **never ambiguous.** §3.1: the control cue's population "changes **from** 514197 (DNge032) **to** L_B (GNG491)". §3.3: "Reverting **to L_B** corrects that error; it does not introduce an invention." §10 lists "keep 514197 as the control cue" among the **rejected** options. |
+| **the harness** | **never ambiguous.** It drives cue B's population **body 14094** (GNG491) and 514197 is in **neither** cue — verified by probing the driver directly. The existing test `assert 514197 not in driver._cue_population("B")` already enforced this. |
+| **this milestone report** | **the defect was here.** It said the control cue is L_B and then said the harness "**reverts** the harness's first implementation **to** the synthetic body 514197" — which reads as the opposite choice. **Fixed.** |
+| **the D56 register row** | **the defect was here too.** The same garbled clause. **Fixed.** |
+
+So the defect was **prose-only**, in the two documents *I* wrote in this
+milestone, and it was **invisible to every existing test** because the
+implementation and the amendment had always agreed. It took the owner's
+reading to surface it.
+
+### What changed, precisely
+
+Nothing scientific. The control cue was always L_B; only two sentences said
+otherwise. Both now read unambiguously: *the control cue **is** L_B; the
+harness's first implementation used L_B and was changed **away from it** to
+514197; Amendment 2 reverts that change; **514197 is not used anywhere in the
+experiment**.*
+
+### The regression tests
+
+Two new tests make this class of defect mechanically impossible to ship:
+
+1. **no bound document may contain the garbled phrasing** (a revert *towards*
+   514197);
+2. **every bound document that discusses the control cue must name L_B/GNG491**,
+   so a document that states a choice cannot be checked against the
+   implementation;
+3. **the implementation must drive L_B and exclude 514197**, so the prose and
+   the code cannot drift apart again.
+
+The test was **verified to fail** on the reintroduced defect (in a scratch
+copy) and to pass once removed — it is not a test that merely passes today.
+A second test records *why* the exclusion is the **erasure control** and not
+514197's smaller amplitude: its 34.6 Hz does not return to baseline on
+erasure, so it is **innate** activity rather than a learned association, while
+L_B is exactly zero everywhere with zero spread. The amendment must state
+that reason, because the reason is the binding one.
+
+### THE PACKAGE SHA-256 IS SUPERSEDED
+
+Two **bound** documents changed, so the package was rebuilt and **its digest
+changed**. The gate now has a **nineteenth** check, **G2b**, that enforces
+the owner's condition mechanically:
+
+> A record that **claims execution** must name the package's file in
+> `the_package_file` and its digest in `the_package_sha256`, and the named
+> digest must equal the sha256 of that file **as it exists now**. A claimed
+> grant that names **no digest** is refused, and so is one whose digest does
+> **not** match the live package.
+
+**Before G2b, this condition was not enforced anywhere.** A probe with the
+superseded digest was **passed by the gate at 15/18** — G2 verifies the digests
+the package *binds*, and the package's *own identity* is precisely what G2
+could not see. The same probe is now **refused**. The gate's failure count
+moved from 18 checks to 19; the ungranted package passes G2b (it claims
+nothing, so it has nothing to anchor and is refused by G1 instead — the gate's
+failure list must not describe a defect that does not exist).
+
+**The digest to grant is the one in §5 and in the generated gate status — not
+the one quoted before the correction.**
 
 ---
 
