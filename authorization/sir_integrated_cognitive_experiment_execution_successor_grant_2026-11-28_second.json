@@ -5,12 +5,12 @@
   "als_modification_authorized": false,
   "calibration_probe_authorized": false,
   "evaluation_answer_key_access_authorized": false,
-  "execution_authorized": true,
+  "execution_authorized": false,
   "experiment_execution_authorized": false,
-  "experimental_execution_authorized": true,
+  "experimental_execution_authorized": false,
   "frozen_slic_change_authorized": false,
   "icarus_modification_authorized": false,
-  "implementation_authorized": true,
+  "implementation_authorized": false,
   "inference_semantics_change_authorized": false,
   "learning_run_authorized": false,
   "preregistered_endpoint_change_authorized": false,
@@ -138,7 +138,7 @@
  },
  "schema": "sir-icarus-integrated-cognitive-experiment-execution-grant-v1",
  "stage": "INTEGRATED_COGNITIVE_EXPERIMENT_EXECUTION",
- "status": "GRANTED",
+ "status": "SPENT - the owner's second grant of 2026-11-28 names a package digest that is not the committed artifact; a fresh explicit grant is required",
  "the_bound_files_commit": "6e12666728a44a847402ec407575b7ac283c2c8e",
  "the_config_sha256": "e9d51b3543008cca5f75214e38154b22f38da9928c3a29625420814068bd393c",
  "the_digests_that_changed_since_the_2026_11_26_grant": {
@@ -178,6 +178,20 @@
   }
  },
  "the_flags_are_false_because": "the owner's review of 2026-11-27 approved the SCIENTIFIC DIRECTION and directed that a fresh, digest-bound authorization package be produced for the owner's EXPLICIT approval. The scientific direction is settled; the grant against this package is not given. The gate is supposed to refuse execution until it is.",
+ "the_grant_is_SPENT_and_must_not_be_rebound": {
+  "status": "SPENT - the package it names was changed by two necessary fixes after the owner read its digest",
+  "the_current_package": "96c9230bed749c8eb69c46585294698aacbf02c52ee4322ea8a689a5e35bf922 - and unlike every digest before it, this one IS the committed artifact, byte-for-byte, and is reproducible by anyone who checks out the commit.",
+  "the_package_this_grant_names": "aaa97ee9f1fa07d8e6f031bcf7ff51c53482c221d797876e5e0a14e0fcebdb5a",
+  "the_preflight_would_have_failed_against_this_package": "the owner's harness does not assign receipts.channel_delivered_rate_hz at all, so the pre-flight's channel-delivery check - which is REQUIRED on a real substrate - would fail, and the owner's own rule would STOP the run with the 239 never starting. The defect is already diagnosed and already fixed.",
+  "the_replacement_requires": "a fresh explicit owner grant against the current package",
+  "the_rule_that_was_followed": "the owner's instruction: 'If any binding, digest, safeguard or gate check fails: STOP execution, preserve the failure, and report it. Do not rebind or silently repair authorization.' The grant was recorded EXACTLY as authorized - verbatim, naming aaa97ee9, carrying the owner's own 42 bound digests - and the live gate arbitrated. It refused at 16/19: G2 (five bound digests changed), G2b (the grant names a superseded package) and G4 (the record is itself a STOP). The grant is NOT rebound to the live package.",
+  "the_scope_consumed": "0 of 240 cell-runs - no cell-run completed",
+  "the_two_fixes_that_landed_after_the_owner_read_the_digest": [
+   "THE CHANNEL-DELIVERY RECEIPT (prototypes/sir_ice_harness.py). The three receipt fields (channel_requested_drive, channel_delivered_rate_hz, channel_discarded_spread) were DECLARED and NEVER WRITTEN on any path - confirmed on the six QUARANTINED REAL cell-runs, whose receipts are empty. The channel WAS delivered to the ALS (the real driver's _present_for_als returns _graph(_encoded(frame))), but nothing RECORDED it, so the evidence could not distinguish a delivered channel from a missing one - and that is precisely the question the participation receipts exist to answer. The fix writes the requested drive in the real driver's anatomical _drive and the delivered rate and discarded spread in _encode_preregistered_channel.",
+   "THE LF NEWLINE FIX (the artifact writers). Every writer used Path.write_text, which on Windows translates \\n to \\r\\n, so the working file was CRLF while the committed blob was LF - 149 bytes apart. The digest an owner read from disk NEVER matched the committed artifact. The fix passes newline=\"\\n\", and the freeze script now ASSERTS that the live package's digest equals the package as committed at HEAD. That assertion is what found the defect, and it is permanent."
+  ],
+  "why_it_is_spent": "THE OWNER'S DIGEST WAS NEVER A COMMITTED ARTIFACT. It was the live working-tree package at the moment the owner read it, rendered with CRLF by Windows' write_text; the committed blob held the LF form. The digest is exactly reproducible - it is the package committed at e572d0c9 rendered as CRLF - but no checkout of any commit produces those bytes. So the digest named a state no commit holds, and the owner could not have been granted what they read."
+ },
  "the_incident_is_preserved_and_not_reinterpreted": {
   "quarantine": "results/sir_ice_runs_QUARANTINE_UNAUTHORIZED_2026-11-27/",
   "record": "authorization/sir_ice_unauthorized_execution_incident_2026-11-27.json",
