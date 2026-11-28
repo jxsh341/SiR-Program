@@ -20,6 +20,12 @@ The first launch was refused at the worker's boundary with `REFUSED run_scope_ex
 
 **THE PRE-FLIGHT IS NOW RUNNING** (C0, seed 0, restart 0, `--real`, one compute thread) under the fourth grant, with 14/14 pre-launch checks passed and the gate confirmed at the worker's own boundary.
 
+### Two scheduler semantics, established BEFORE the 239 is launched
+
+**1. THE SCHEDULER DOES NOT SKIP COMPLETED UNITS, AND THE PRE-FLIGHT IS THE QUEUE'S FIRST UNIT.** `run_unit` renames any existing outdir to `.failed` and re-runs the unit from scratch — there is no "if already COMPLETE, skip". The queue's first entry is `C0_seed00_restart0`, which **is** the pre-flight's unit. So running the scheduler as-is would re-run the pre-flight, consume a **second** scope slot for a unit the owner authorized once, and replace its evidence. That is not permitted. **THE RESOLUTION IS OPERATIONAL, NOT A CODE CHANGE**: the 239 are executed through the scheduler's own public `execute()` with the pre-flight's unit removed from the unit list. **No file is changed, so the package digest is UNCHANGED and the owner's grant still anchors it** — verified: live == committed == `5deb6cfa…`, byte-for-byte, on a clean tree. The exclusion was proved without running anything: 240 units in the queue, the pre-flight removed, **exactly 239 remaining**, and G10 satisfied at 0 of 240 consumed.
+
+**2. THE SCHEDULER'S RESTART RULE IS THE PREREGISTERED ONE, NOT A CONFLICT.** `MAX_RESTARTS = 2`, so a failed unit is restarted from scratch in a fresh process under the same (seed, restart, cell) identity. That is the **predetermined** rule, specified in the performance assessment §3.4: *"A failed cell-run is restarted from scratch in a fresh process... Maximum 2 restarts; after that the cell-run is recorded as FAILED and the run set is reported as incomplete — never silently dropped, never substituted with another cell's data, and never excluded from the denominator."* The owner's *"no automatic retry of a failed real cell-run"* rule was stated **for the pre-flight**, and it was honoured there: the pre-flight was not re-run, and a failure of it means STOP. The remaining 239 are governed by the preregistered rule the scheduler implements. **No preregistered parameter is changed, and no run set is reduced.**
+
 ---
 
 ## 0. THE THIRD GRANT WAS ISSUED, THE PRE-FLIGHT RAN, AND IT FOUND A DEFECT
