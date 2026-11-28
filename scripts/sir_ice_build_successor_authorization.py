@@ -333,12 +333,15 @@ def build() -> Dict[str, Any]:
             # HEAD, so the next build writes a different commit field and
             # produces a different package - forever.
             "the_commit_containing_the_bound_files": _bound_files_commit(resolved),
-            "the_head_at_build_time": git("rev-parse", "HEAD"),
             "clean": not git("status", "--porcelain").strip(),
             "the_note": ("the commit named here is the commit that contains the "
                          "BOUND FILES, and it is stable under the freeze's own "
-                         "commits. The HEAD at build time is recorded too, for "
-                         "the record."),
+                         "commits, because the freeze modifies only the package "
+                         "and the gate status and NEITHER IS A BOUND FILE. The "
+                         "HEAD at build time is deliberately NOT recorded: it "
+                         "would change with every freeze and make the package "
+                         "non-idempotent. The final HEAD is in the generated "
+                         "gate status."),
         },
         "the_external_repositories": {
             name: {"path": str(path), "commit": git("rev-parse", "HEAD", cwd=path),
