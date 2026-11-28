@@ -158,7 +158,7 @@
  },
  "the_owner_is_asked_to_grant": "an explicit grant against THIS package: its authorization id, its bound digests, its config digest and its commit. The grant is effective only when every bound digest still verifies at the moment of execution, and the gate is enforced at the worker boundary.",
  "the_package_file": "authorization/ungranted/sir_integrated_cognitive_experiment_execution_successor_2026-11-27.json",
- "the_package_sha256": "d6fd8e2e6651ebca11eed1106ae5f4cbe67459e3f681e467e7cbb26a684fd159",
+ "the_package_sha256": "aaa97ee9f1fa07d8e6f031bcf7ff51c53482c221d797876e5e0a14e0fcebdb5a",
  "the_working_tree": {
   "clean": true,
   "the_commit_containing_the_bound_files": "ee0ba39fef7ae3258f694854306c27d34ddc2567",
