@@ -32,7 +32,7 @@ SIR = Path("C:/Users/user/SIR program")
 sys.path.insert(0, str(SIR))
 
 from prototypes.sir_ice_execution_gate import (  # noqa: E402
-    AUTH_RECORD, GATE_RECORD, check_execution_gate,
+    AUTH_RECORD, GATE_RECORD, LIVE_RESOURCE_CHECKS, check_execution_gate,
 )
 from prototypes.sir_ice_harness import DEFAULT_CONFIG  # noqa: E402
 
@@ -84,7 +84,31 @@ def build() -> Dict[str, Any]:
     results_without_g4 = [r for r in check_execution_gate(
         DEFAULT_CONFIG, auth=AUTH_RECORD, gate=GATE_RECORD, workers=4,
         include_memory=True) if not r[0].startswith("G4 ")]
-    others_pass = all(ok for _, ok, _ in results_without_g4)
+    # THE DURABLE CHECKS. G9 is the LIVE RESOURCE READING - a snapshot of the
+    # host's available memory at generation time. It is RECORDED in this
+    # record, in full, with its value; but it does not DECIDE the stored
+    # verdict, because this record is a DURABLE, COMMITTED artifact and a
+    # transient RAM reading must not become a durable authorization state.
+    #
+    # WHY IT MATTERS. The same package produced a stored verdict of 15/19,
+    # then 14/19, minutes apart - with nothing changed but the desktop's
+    # load. A committed artifact whose verdict depends on the machine's mood
+    # cannot be cited as the authorization state, and a grant that is
+    # recorded against it could be refused for a reason that has nothing to
+    # do with the grant.
+    #
+    # THE RESOURCE IS STILL GUARDED, LIVE, AT EVERY LEVEL THAT CONSUMES IT:
+    # the scheduler checks G9 at the real worker count when it starts the
+    # batch, and the worker checks it at one worker's count for a single
+    # cell-run. Neither inherits this record's reading. So nothing is
+    # weakened - the reading simply stops being a DURABLE fact.
+    durable_failures = [{"check": n, "detail": d}
+                        for n, ok, d in results_without_g4
+                        if not ok and not n.startswith(LIVE_RESOURCE_CHECKS)]
+    live_resource_failures = [{"check": n, "detail": d}
+                              for n, ok, d in results_without_g4
+                              if not ok and n.startswith(LIVE_RESOURCE_CHECKS)]
+    others_pass = not durable_failures
     # PASS 2: the full gate, with G4's verdict taken from pass 1.
     results = []
     for name, ok, detail in check_execution_gate(
@@ -97,8 +121,10 @@ def build() -> Dict[str, Any]:
                          if others_pass else
                          "STOP, so the gate refuses execution"))
         results.append((name, ok, detail))
-    failures = [{"check": n, "detail": d} for n, ok, d in results if not ok]
-    # THE VERDICT IS DERIVED. PASS only if every check passes.
+    failures = [{"check": n, "detail": d} for n, ok, d in results
+                if not ok and not n.startswith(LIVE_RESOURCE_CHECKS)]
+    # THE VERDICT IS DERIVED. PASS only if every DURABLE check passes. The
+    # live resource reading is recorded beside it, never hidden from it.
     verdict = ("PASS - ALL SECTION 4 CHECKS PASS" if not failures else
                "STOP - THE SECTION 4 GATE DOES NOT PASS "
                f"({len(failures)} check(s) fail: "
@@ -136,6 +162,22 @@ def build() -> Dict[str, Any]:
         "n_checks": len(results),
         "n_failed": len(failures),
         "the_failures": failures,
+        "the_live_resource_reading": {
+            "the_note": (
+                "G9 measures the host's available memory at generation time. "
+                "It is a TRANSIENT reading of the MACHINE, not a property of "
+                "the package or the authorization, so it is RECORDED here in "
+                "full but it does not DECIDE this record's verdict. The "
+                "resource is guarded live at every level that consumes it: "
+                "the scheduler checks it at the real worker count when it "
+                "starts the batch, and the worker checks it at one worker's "
+                "count for a single cell-run. Neither inherits this reading."),
+            "the_checks": [{"check": n, "pass": bool(ok), "detail": d}
+                           for n, ok, d in results
+                           if n.startswith(LIVE_RESOURCE_CHECKS)],
+            "the_failures_at_generation_time": live_resource_failures,
+            "the_resource_is_guarded_live": True,
+        },
         "verdict": verdict,
         "the_why": (
             "the gate refuses execution while any check fails. A STOP here is "
