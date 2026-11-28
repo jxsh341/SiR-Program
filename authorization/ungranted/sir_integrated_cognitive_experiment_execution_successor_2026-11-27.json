@@ -23,7 +23,7 @@
  "authorization_id": "SIR-INTEGRATED-COGNITIVE-EXECUTION-SUCCESSOR-01",
  "authorization_kind": "NOT YET GRANTED - a package awaiting the owner's explicit grant. The owner's 2026-11-26 conditional directive is the only existing grant and it is bound to a DIFFERENT package; the owner's standing rule is that a change to an authorization-bound digest needs a fresh grant.",
  "binding_completeness": {
-  "n_resolved": 41,
+  "n_resolved": 42,
   "n_unresolved": 0,
   "statement": "every binding is RESOLVED and its digest is computed from the LIVE file it names. A binding is resolved when its recorded sha256 equals the sha256 of that file as it exists NOW. A missing file, a changed file or a re-generated file is a mismatch, and a mismatch is a refusal - never a rebind, a substitute, or a semantic-equivalence argument."
  },
@@ -43,8 +43,9 @@
   "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION_AMENDMENT_1.md": "ad9e14d9e33463e71ac4a0dbe33bafd7a62669aaf973840e9a4be22d710c4fcc",
   "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION_AMENDMENT_2.md": "398b19999d3dc74fc90e02c32eeac0d67049b6a84ad5ccc0907cef9b86e238cf",
   "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PROPOSAL.md": "11da14222af26cbc42827a450bb42a6983ef1e4571b604b1ca63112ab2aacd19",
-  "docs/SIR_DECISIONS_REGISTER.md": "4dea5cd6e451b54463867751e26049ea1bffc99fd97dd56c0cbd0a2db2546a81",
+  "docs/SIR_DECISIONS_REGISTER.md": "3c128f4eda8e9b23235d8fa0678f4cdc72edf0793bf66976cd64590e885687e6",
   "docs/SIR_ICE_SUCCESSOR_DESIGN_DECISION.md": "b3db9cd07f0222ee4e895a196a2118bb12351520aba8539ac1d3dfed8943e589",
+  "docs/SIR_ICE_SUCCESSOR_READINESS_MILESTONE.md": "fdfc5accca36d713ff951bbad0be9e4648a067fd52b1375144b1af273321aeac",
   "docs/SIR_INTEGRATED_COGNITIVE_EXPERIMENT_READINESS_REPORT.md": "c4c74f02a62462e5f9484a0214b4c6ad4535bc97970d140680c479c1fe12c4e6",
   "prototypes/sir_ice_als_base_checkpoints.py": "564be4d9d1843db3e1f1b6839b604f59be242ddb9e11f5b51a4b2625d12516f1",
   "prototypes/sir_ice_analyser.py": "28561febb1b001ddf24413f246b0c01c9003af24ba222152cd7ebba5874a3e21",
@@ -101,6 +102,7 @@
    "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION_AMENDMENT_2.md",
    "docs/SIR_DECISIONS_REGISTER.md",
    "docs/SIR_ICE_SUCCESSOR_DESIGN_DECISION.md",
+   "docs/SIR_ICE_SUCCESSOR_READINESS_MILESTONE.md",
    "docs/SIR_INTEGRATED_COGNITIVE_EXPERIMENT_READINESS_REPORT.md",
    "prototypes/sir_ice_execution_gate.py",
    "prototypes/verify_amendment_2_on_real_substrate.py",
@@ -140,6 +142,6 @@
  "the_owner_is_asked_to_grant": "an explicit grant against THIS package: its authorization id, its bound digests, its config digest and its commit. The grant is effective only when every bound digest still verifies at the moment of execution, and the gate is enforced at the worker boundary.",
  "the_working_tree": {
   "clean": true,
-  "commit": "b1206d8f53c7cb22276767a8c8372d4e94aab70e"
+  "commit": "baf4b4ed3b7d320c22c5749860f6c7d8a3c54866"
  }
 }

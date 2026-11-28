@@ -1,0 +1,215 @@
+# SiR-ICE — the successor-amendment and execution-readiness milestone
+
+**Status: COMPLETE, AWAITING THE OWNER'S EXPLICIT GRANT.** The scientific
+direction is settled, the successor amendment is written, the implementation
+carries it, the package is frozen and digest-bound, and the gate refuses
+execution for exactly one reason: **the owner has not granted it.**
+
+**What the owner is asked for:** one act — an explicit grant against the exact
+package below. **No cell-run may occur before that grant.**
+
+---
+
+## 1. What was produced
+
+| # | deliverable | where |
+|---|---|---|
+| 1 | the **successor amendment** | `SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION_AMENDMENT_2.md` |
+| 2 | its **implementation** | `prototypes/sir_ice_harness.py`, `prototypes/sir_ice_analyser.py` |
+| 3 | the **real-substrate verification** | `results/sir_ice_amendment_2_verification.jsonl` |
+| 4 | the **fresh, digest-bound package** | `authorization/ungranted/sir_integrated_cognitive_experiment_execution_successor_2026-11-27.json` |
+| 5 | the **generated gate status** | `authorization/sir_ice_section_4_gate_status_2026-11-27.json` |
+| 6 | the **register row** | `docs/SIR_DECISIONS_REGISTER.md`, **D56** |
+
+---
+
+## 2. The amendment: four changes, no new work
+
+| § | change | adds work? |
+|---|---|---|
+| §2 | the **retrieval criterion's semantics** — the multi-trial mean, not a one-trial threshold | **no** |
+| §3 | the **control cue's population** — L_B (GNG491) | **no** |
+| §4 | the **channel's exact role** | **no** |
+| §5 | the **interaction and the reporting rule** | **no** |
+
+Plus **F1**, a failure condition that can only **stop** a run.
+
+**Nothing else changes:** the four cells, the four phases, the cue–outcome
+correspondence, the real sugar and bitter populations, every frozen parameter
+(60 sequences, the 24/12/24 split, 15 acquisition episodes, 2 probe trials,
+12 seeds, 2 restarts, G = 15, the 0.10 minimum effect, the ≥ 10/12
+requirement, the family of five, α = 0.05), the acquisition and probe regime
+(180 ms, 15 trials), the ALS, the Icarus, the frozen SLIC evidence, and the
+preregistration's endpoints and analysis. **The preregistration and Amendment 1
+are byte-identical and untouched.**
+
+### §2 — the criterion, defined precisely
+
+The substrate's own flag is a **one-trial** threshold (`fly/api.py:483`), and
+M1's own frozen evidence is a single reading — so every "retrieved: True" in
+this programme was a one-trial determination. The criterion is now:
+
+| parameter | value |
+|---|---|
+| the statistic | the arithmetic **mean** of the MN9_L readout (Hz) over the cue's probe trials |
+| the population | **48 readings** per cue per cell-run (24 test sequences × 2 probe trials) — the rows the run already writes |
+| the threshold | **41.5 Hz on the mean** — the Icarus repo's own frozen `THETA`, unchanged |
+| the dispersion | the sample sd (`ddof = 1`), the minimum, the maximum and the median, recorded alongside |
+| the indeterminate band | a mean within **one sd** of the threshold is **unknown**, not retrieved and not not-retrieved |
+| the one-trial flag | recorded, **never used as the criterion** |
+
+**No confidence interval is computed on the within-cell-run readings**, because
+they are not independent (24 sequences sharing one substrate state and one ALS
+state) and the preregistration's §6.2 treats independence as a property of the
+**seed-level** repetition. The inferential unit is the seed-level value, and
+§6.1's statistics are unchanged.
+
+### §3 — the control cue
+
+**L_B (GNG491)**, the M1 location mapping's own second location cue. It
+**reverts** the harness's first implementation to the synthetic body 514197,
+which was changed on the strength of a **180 ms-only** sweep — the same
+single-duration error that produced the withdrawn blocker.
+
+| cue | baseline | after acquisition with bitter | the A5 erasure control |
+|---|---|---|---|
+| **L_B** | **0.0 ± 0.0 Hz** | **0.0 ± 0.0 Hz**, 0/10 | — (already zero) |
+| 514197 | 35.6 ± 2.5 Hz | 35.1 ± 3.5 Hz, 0/10 | **35.8 → 34.6 Hz: does NOT return to baseline** |
+
+514197's 34.6 Hz is **86% of the threshold** and does not return to baseline on
+erasure, so it is **innate activity**, not a learned association — the A5
+control exposes it as exactly that. L_B is exactly zero everywhere, with zero
+spread on every probe trial.
+
+### §4 — the channel's role
+
+At the cue-only probe the outcome columns are **structurally dead** — the
+drive is absent — so **MN9_L's presence is the only cue-specific substrate
+signal at the probe**, and MN9_L is **sugar-specific** (the bitter drive
+activates its population at 216–217 Hz and leaves MN9_L at 0.0 Hz).
+
+### §5 — the interaction and the reporting rule
+
+`I = C3 − C1 − C2 + C0` is the primary reported quantity; §6.1's statistics
+(sign test, Holm over five, ≥ 10/12, the 0.10 minimum effect, the
+majority-class baseline) are unchanged and bound by digest.
+
+> **A C3 probe accuracy is never, on its own, evidence of an integrated
+> effect.** Every report states `I` and its inferential result **first**, and
+> reports the four cell values as supporting measurements.
+
+This exists because the cue identity **perfectly predicts** the label within a
+phase (510/510 and 390/390, zero reversals), so C1 can rise with C3 and `I`
+can collapse toward zero. **A positive `I` is still not a mechanistic claim** —
+H2's mechanism is tested by the alignment probe.
+
+---
+
+## 3. The implementation and its verification
+
+**Implemented:** the harness's cue B is now L_B; `retrieval_criterion` and
+`retrieval_criteria_by_cue` are implemented and wired into the probe block
+with the F1 precondition; the analyser carries the reporting rule
+mechanically, with the schema moved to `sir-ice-analysis-v2` so a
+pre-amendment report cannot be mistaken for one that satisfies it.
+
+**Verified on the real substrate, in the design's frozen regime** (180 ms, 15
+acquisition trials), through the substrate's own contract:
+
+| | baseline | criterion | after erasure |
+|---|---|---|---|
+| cue A (L_A) | 0.0 Hz | **65.6 ± 5.7 Hz, 10/10, RETRIEVES** | **0.0 Hz** (`f_meas` 1.0) |
+| cue B (L_B) | 0.0 Hz | **0.0 ± 0.0 Hz** | 0.0 Hz |
+
+F1 satisfied; the cues perfectly separable; the erasure removes the retrieval.
+
+**116 SIR-ICE tests pass**, including 22 new ones for the criterion's
+statistics, the control cue's population and distinctness, F1's stop-only
+property and the reporting rule; and 22 for the package's properties.
+
+---
+
+## 4. The four gate failures
+
+| failure | how it was resolved |
+|---|---|
+| **G1** the record contradicts itself | an **internally consistent** record that grants nothing. The gate now reports it as **consistent** and refuses for the right reason — the owner's grant is absent. |
+| **G2** five mismatched digests | every digest is bound to the **live** file: **41 resolved, 0 unresolved, 0 mismatched**. |
+| **G3** the working tree is dirty | the audit evidence is **tracked** (it was untracked while frozen documents referenced it), and the preserved incident artefacts whose hashes did not verify were **restored**. The tree is **clean**. |
+| **G4** the gate record says STOP | the status is now **GENERATED from the live gate, never hand-written**, with the verdict **DERIVED**: PASS only if every check passes. While the package is ungranted, the verdict correctly remains a STOP. |
+
+**The result: 14 of 18 gate checks pass, and the 4 remaining failures are all
+the same fact — the owner's grant is absent.** The **worker refuses** against
+the ungranted package, exits non-zero, and creates **no output at all**.
+
+The gate status is generated **against a clean tree** — the status file is
+written to a temp path first and moved into place — so the verdict it records
+is the verdict the live gate gives, and the two agree.
+
+### A provenance defect found and fixed while tracking the audit evidence
+
+Ten of the fifteen preserved incident artefacts **did not verify** against
+their own preservation manifests:
+
+- the **v51 three** by a **CRLF → LF line-ending conversion** during the copy
+  into the audit tree — the content was never altered, and restoring CRLF
+  reproduces the documented hashes **exactly**;
+- the **v4 eight** and the **v5 two** by truncation — restored from the
+  originals their manifests name, which still existed and themselves matched.
+
+**All fifteen now verify; no original was modified.** The defect predates this
+session: the affected files carried 2026-11-27 04:11 mtimes while their
+untouched siblings kept their original 2026-11-15/16 mtimes.
+
+---
+
+## 5. What the owner is asked to grant
+
+| field | value |
+|---|---|
+| the package | `authorization/ungranted/sir_integrated_cognitive_experiment_execution_successor_2026-11-27.json` |
+| the authorization id | `SIR-INTEGRATED-COGNITIVE-EXECUTION-SUCCESSOR-01` |
+| the bound digests | **42 resolved, 0 unresolved, 0 mismatched** |
+| the package's own sha256 | `9a1c2385a3c3a9c0a22a784e10b5872c71c3672e61b63a86ccfa8ce846b36755` |
+| the config digest | `e9d51b3543008cca5f75214e38154b22f38da9928c3a29625420814068bd393c` |
+| the commit | `501b7be9d6d22dc71484c491f1588652581e1fc6` |
+| the design authority | the preregistration, Amendment 1, **Amendment 2**, and the proposal — all bound by digest |
+
+**The grant is effective only when every bound digest still verifies at the
+moment of execution**, and the gate is enforced at the **worker** boundary.
+
+**The 2026-11-26 conditional grant is not extended, rebound or reinterpreted.**
+It stays on disk, unmodified, with its own self-contradiction intact as the
+evidence of why it was refused. Six digests changed and seven files are newly
+bound, so by the owner's standing rule it **cannot** carry this package.
+
+### What the grant would authorize, and what it would not
+
+**Would:** the 240-unit execution manifest (96 experimental + 144 control),
+across C0–C3 and P1–P4, at the frozen parameters, in the frozen regime.
+
+**Would not:** any modification of the ALS or the Icarus, any change to the
+frozen SLIC evidence, any production change, any change to the inference
+semantics, any change to the preregistered endpoints, any rescoring, any
+successor experiment, any calibration probe, or any access to an evaluation
+answer key. **All ten "never-true" flags are false in the package and must
+remain false.**
+
+---
+
+## 6. What this milestone does not establish
+
+- **No experimental result.** Nothing here is an endpoint result, a
+  statistical result, or a capability claim. **No cell-run has executed under
+  this package**, and the six quarantined runs remain excluded and
+  unreinterpreted.
+- **No claim that the ALS can solve the task.** The substrate-level
+  verification establishes that the rewarded cue retrieves and the control cue
+  does not, and that the channel's cue-specific probe-time signal is MN9_L's
+  presence. Whether the ALS learns the contingency from it — and whether it can
+  solve the task **without** the substrate, which the measured cue-identity
+  confound makes a live possibility that C1 exists to test — is **unmeasured**.
+- **No claim that the interaction will be positive.** `I` may be zero, and a
+  zero `I` would be a legitimate result about the cue-identity confound.
+- **The amendment is PROPOSED, not approved.** Its formal text and the frozen
+  package are what the owner is asked to approve.

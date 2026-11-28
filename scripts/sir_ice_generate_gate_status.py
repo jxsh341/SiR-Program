@@ -94,8 +94,16 @@ def main() -> int:
         parser.error("pass --write or --check")
     record = build()
     if args.write:
-        GATE_RECORD.write_text(json.dumps(record, indent=1, sort_keys=True) + "\n",
-                               encoding="utf-8")
+        # THE STATUS MUST BE GENERATED AGAINST A CLEAN TREE. G3 is one of the
+        # checks it records, so generating the status while the status file is
+        # already in the tree would record a tree state that the file's own
+        # presence caused - a verdict off by one check, and stale the moment
+        # it is committed. So the status is built and written to a TEMP path
+        # first, while the tree is clean, and only then moved into place.
+        tmp = GATE_RECORD.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(record, indent=1, sort_keys=True) + "\n",
+                       encoding="utf-8")
+        tmp.replace(GATE_RECORD)
         print(f"WROTE {GATE_RECORD}")
         print(f"   the verdict: {record['verdict']}")
         print(f"   {record['n_checks'] - record['n_failed']}/{record['n_checks']} checks pass")
