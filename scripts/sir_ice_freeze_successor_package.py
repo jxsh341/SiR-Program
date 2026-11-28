@@ -1,0 +1,110 @@
+"""FREEZE the successor package and its generated gate status, in the right order.
+
+    python scripts/sir_ice_freeze_successor_package.py
+
+The order matters, and getting it wrong is what made the stored status say
+13/18 when the live gate said 14/18:
+
+  1. commit the code (the package's `commit` field names the commit that
+     contains the files it binds - the meaningful thing);
+  2. build the package against the LIVE files -> the tree is dirty, because
+     the package is a new or changed file;
+  3. commit the package -> the tree is CLEAN;
+  4. generate the gate status -> it now sees a CLEAN tree, so G3 passes and
+     the stored verdict matches the live one;
+  5. commit the status -> the tree is clean.
+
+The status is NOT among the package's bindings, so step 4 cannot invalidate
+the package. This script performs all five steps in order and asserts the
+final agreement between the stored verdict and the live gate.
+
+IT GRANTS NOTHING. The package it freezes has every execution flag false; the
+owner's grant is what would set them, and the gate refuses until then.
+"""
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+SIR = Path("C:/Users/user/SIR program")
+PY = sys.executable
+BUILD = SIR / "scripts/sir_ice_build_successor_authorization.py"
+GENERATE = SIR / "scripts/sir_ice_generate_gate_status.py"
+PACKAGE = (SIR / "authorization/ungranted/"
+           "sir_integrated_cognitive_experiment_execution_successor_2026-11-27.json")
+STATUS = SIR / "authorization/sir_ice_section_4_gate_status_2026-11-27.json"
+
+
+def git(*args: str) -> str:
+    return subprocess.run(["git", "-C", str(SIR), *args],
+                          capture_output=True, text=True).stdout.strip()
+
+
+def run(script: Path) -> str:
+    proc = subprocess.run([PY, str(script)], capture_output=True, text=True,
+                          cwd=str(SIR))
+    if proc.returncode != 0:
+        raise SystemExit(f"{script.name} failed:\n{proc.stdout}\n{proc.stderr}")
+    return proc.stdout
+
+
+def commit(message: str) -> bool:
+    subprocess.run(["git", "-C", str(SIR), "add", "-f", str(PACKAGE), str(STATUS)],
+                   capture_output=True)
+    dirty = git("status", "--porcelain")
+    if not dirty.strip():
+        return False
+    subprocess.run(["git", "-C", str(SIR), "commit", "-m", message],
+                   capture_output=True)
+    return True
+
+
+def main() -> int:
+    # 1. commit any outstanding code changes, so the package's commit field
+    #    names a commit that CONTAINS the files it binds
+    dirty = git("status", "--porcelain")
+    if dirty.strip():
+        subprocess.run(["git", "-C", str(SIR), "add", "-A"], capture_output=True)
+        subprocess.run(["git", "-C", str(SIR), "commit", "-m",
+                        "Commit the code before freezing the successor package"],
+                       capture_output=True)
+    # 2. build the package against the live files
+    run(BUILD)
+    # 3. commit it, so the tree is clean
+    commit("Rebuild the successor authorization package")
+    # 4. generate the status against the now-clean tree
+    run(GENERATE)
+    # 5. commit the status
+    commit("Regenerate the Section 4 gate status against the clean tree")
+
+    # THE ASSERTION: the stored verdict must equal the live gate's verdict.
+    sys.path.insert(0, str(SIR))
+    from prototypes.sir_ice_execution_gate import (  # noqa: E402
+        AUTH_RECORD, GATE_RECORD, check_execution_gate,
+    )
+    from prototypes.sir_ice_harness import DEFAULT_CONFIG  # noqa: E402
+    live = check_execution_gate(DEFAULT_CONFIG, auth=AUTH_RECORD,
+                                gate=GATE_RECORD, workers=4)
+    live_pass = sum(1 for _, ok, _ in live if ok)
+    stored = json.loads(STATUS.read_text(encoding="utf-8"))
+    stored_pass = stored["n_checks"] - stored["n_failed"]
+    tree_clean = not git("status", "--porcelain").strip()
+    print(f"the live gate:            {live_pass}/{len(live)} checks pass")
+    print(f"the stored status:        {stored_pass}/{stored['n_checks']} checks pass")
+    print(f"they agree:               {live_pass == stored_pass}")
+    print(f"the working tree is clean: {tree_clean}")
+    print(f"the package's sha256:     "
+          f"{__import__('hashlib').sha256(PACKAGE.read_bytes()).hexdigest()}")
+    print(f"the package's commit:     "
+          f"{json.loads(PACKAGE.read_text(encoding='utf-8'))['the_working_tree']['commit']}")
+    if not (live_pass == stored_pass and tree_clean):
+        print("THE FREEZE DID NOT CONVERGE")
+        return 1
+    print("THE FREEZE CONVERGED")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
