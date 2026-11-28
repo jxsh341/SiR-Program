@@ -299,7 +299,7 @@ def main() -> int:
     out.mkdir(parents=True, exist_ok=True)
     path = out / "COST_MODEL.json"
     path.write_text(json.dumps(report, indent=1, sort_keys=True, default=str) + "\n",
-                    encoding="utf-8")
+                    encoding="utf-8", newline="\n")
     totals = report["totals"]
     throughput = report["four_worker_throughput"]
     print("SIR-ICE revised cost model written:", path)

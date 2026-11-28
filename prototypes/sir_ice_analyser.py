@@ -416,7 +416,7 @@ def main() -> int:
     out = Path(args.out or (SIR / "results/sir_ice_analysis/ANALYSIS.json"))
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, indent=1, sort_keys=True, default=str) + "\n",
-                   encoding="utf-8")
+                   encoding="utf-8", newline="\n")
     print(f"SIR-ICE analysis written: {out}")
     print(f"  completed cell-runs: {report['n_completed_cell_runs']}")
     for name, stats in report["primary_contrasts"].items():

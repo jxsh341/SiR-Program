@@ -143,7 +143,7 @@ def main() -> int:
     out.mkdir(parents=True, exist_ok=True)
     path = out / "O1_O2_EQUIVALENCE.json"
     path.write_text(json.dumps(payload, indent=1, sort_keys=True, default=str) + "\n",
-                    encoding="utf-8")
+                    encoding="utf-8", newline="\n")
     print("O1 identical:", payload["o1"]["identical"])
     print("  reused  :", payload["o1"]["reused_worker_second_run"]["icarus_weight_hash"][:32])
     print("  fresh   :", payload["o1"]["fresh_worker_run"]["icarus_weight_hash"][:32])

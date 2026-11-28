@@ -179,7 +179,7 @@ def main() -> int:
         FREEZE_DIR.mkdir(parents=True, exist_ok=True)
         manifest = build()
         MANIFEST.write_text(json.dumps(manifest, indent=1, sort_keys=True, ensure_ascii=False,
-                                       default=str) + "\n", encoding="utf-8")
+                                       default=str) + "\n", encoding="utf-8", newline="\n")
         print(f"SIR-ICE implementation freeze manifest written: {MANIFEST}")
         print(f"  manifest sha256: {sha256(MANIFEST)}")
         print(f"  artefacts frozen: {len(manifest['artefacts'])}")

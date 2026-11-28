@@ -369,7 +369,7 @@ def main() -> int:
     if args.write:
         NEW.parent.mkdir(parents=True, exist_ok=True)
         NEW.write_text(json.dumps(record, indent=1, sort_keys=True) + "\n",
-                       encoding="utf-8")
+                       encoding="utf-8", newline="\n")
         print(f"WROTE {NEW}")
     else:
         if not NEW.exists():
