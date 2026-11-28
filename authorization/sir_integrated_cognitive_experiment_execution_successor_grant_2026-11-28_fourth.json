@@ -79,6 +79,29 @@
   "file": "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PROPOSAL.md",
   "sha256": "11da14222af26cbc42827a450bb42a6983ef1e4571b604b1ca63112ab2aacd19"
  },
+ "execution_scope_if_granted": {
+  "n_control_cell_runs": 144,
+  "n_experimental_cell_runs": 96,
+  "n_planned_cell_runs": 240,
+  "the_cells": [
+   "C0",
+   "C1",
+   "C2",
+   "C3"
+  ],
+  "the_config_digest": "e9d51b3543008cca5f75214e38154b22f38da9928c3a29625420814068bd393c",
+  "the_exclusions": "all ten never-true flags remain false; no ALS or Icarus modification, no frozen-SLIC or production change, no inference-semantics or endpoint change, no rescoring, no successor experiment, no calibration probe, no evaluation answer-key access",
+  "the_phases": [
+   "P1",
+   "P2",
+   "P3",
+   "P4"
+  ],
+  "the_preflight_acceptance_instrument": "scripts/sir_ice_verify_cell_run.py",
+  "the_preflight_criteria_are_fixed_before_the_run": "the criteria are a COMMITTED, AUTHORIZATION-BOUND script, and it is MUTATION-TESTED: twenty-five corruptions of a known-good record, each asserted to be caught by its named check. A criterion decided after seeing the result is not a criterion. The verifier REJECTS the third grant's pre-flight evidence at 21/24, where it passed that evidence at 19/19 before the four receipt defects were fixed - so the gap is demonstrably closed.",
+  "the_preflight_unit": "C0_seed00_restart0",
+  "the_staged_execution": "STAGED, as the owner directed on 2026-11-28: ONE real cell-run as the pre-flight (C0, seed 0, restart 0), and the remaining 239 units permitted ONLY after the pre-flight passes the independent integrity verifier. A FAILED pre-flight means STOP. This is the FOURTH grant, against the corrected package; the THIRD grant's pre-flight ran and its evidence was found defective in four receipts, was preserved and excluded, and the defects were fixed with regression tests proven to fail against reintroduced copies."
+ },
  "location_note": "FILED UNDER authorization/ BECAUSE THIS RECORD GRANTS AUTHORITY. This is the OWNER'S GRANT, a SEPARATE record from the package it authorizes. The PACKAGE it authorizes remains under authorization/ungranted/ where it was filed, unmodified. The grant names that package's exact file and SHA-256, and the gate verifies the grant against the live package, so a grant cannot be detached from the package it authorizes.",
  "owner_grant_date": "2026-11-28",
  "owner_grant_verbatim": "I explicitly authorize execution of SIR-INTEGRATED-COGNITIVE-EXECUTION-SUCCESSOR-01 against the committed package SHA-256 `5deb6cfa41ec6f2a8e5931950df2412b9b3a6acc4ad5dfc7a4a745f93d3307d2`.\n\nAuthorize one real cell-run (C0, seed 0, restart 0) as pre-flight. The remaining 239 units are permitted only after the pre-flight passes the independent integrity verifier.",
