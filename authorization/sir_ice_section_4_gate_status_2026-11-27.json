@@ -7,7 +7,7 @@
  "the_authorization_record": {
   "authorization_id": "SIR-INTEGRATED-COGNITIVE-EXECUTION-SUCCESSOR-01",
   "path": "authorization/ungranted/sir_integrated_cognitive_experiment_execution_successor_2026-11-27.json",
-  "sha256": "2cebdb2353829343302ee5d1a943f33e2721cb6f74c28f1b2ac6b2d36cd03132",
+  "sha256": "df12650c36a176467797f568dd6a70b5b260d0aa4aa287688354e85676c370b4",
   "status": "AWAITING THE OWNER'S EXPLICIT GRANT - NOT AUTHORIZED",
   "the_execution_flags_are_true": false
  },
@@ -64,7 +64,7 @@
   },
   {
    "check": "G4 the Section 4 gate record is not a STOP",
-   "detail": "verdict: 'STOP - THE SECTION 4 GATE DOES NOT PASS (5 check(s) fail: G1 the record grants implementation_authorized; G1 the record grants execution_authorized; G1 the record grants experimental_execution_authorized; G3 the working tree is clean; G4 the Section 4 gate record is not a STOP)'",
+   "detail": "verdict: 'STOP - THE SECTION 4 GATE DOES NOT PASS (4 check(s) fail: G1 the record grants implementation_authorized; G1 the record grants execution_authorized; G1 the record grants experimental_execution_authorized; G4 the Section 4 gate record is not a STOP)'",
    "pass": false
   },
   {
@@ -99,7 +99,7 @@
   },
   {
    "check": "G9 the memory guard passes",
-   "detail": "3.58 GiB available, 1.69 GiB required",
+   "detail": "3.80 GiB available, 1.69 GiB required",
    "pass": true
   }
  ],
@@ -118,7 +118,7 @@
   },
   {
    "check": "G4 the Section 4 gate record is not a STOP",
-   "detail": "verdict: 'STOP - THE SECTION 4 GATE DOES NOT PASS (5 check(s) fail: G1 the record grants implementation_authorized; G1 the record grants execution_authorized; G1 the record grants experimental_execution_authorized; G3 the working tree is clean; G4 the Section 4 gate record is not a STOP)'"
+   "detail": "verdict: 'STOP - THE SECTION 4 GATE DOES NOT PASS (4 check(s) fail: G1 the record grants implementation_authorized; G1 the record grants execution_authorized; G1 the record grants experimental_execution_authorized; G4 the Section 4 gate record is not a STOP)'"
   }
  ],
  "the_incident_is_preserved": true,
