@@ -51,7 +51,7 @@
   "prototypes/sir_ice_analyser.py": "3664da6b4d23555fbe696d6bdf2814cdda3866cc90161148084cccf2c1c48746",
   "prototypes/sir_ice_cost_model.py": "cea76ef3e3234b4e6cd48efc14df69592cc2646f384bdbf1a2e543d5b0d3188d",
   "prototypes/sir_ice_execution_gate.py": "6c49e87dae053505c5a316a3f3f7b6de54fcd280bd487c7d9cce7714e5730bd8",
-  "prototypes/sir_ice_harness.py": "cab80842cb65519c657647a372cc5c4a6d7bdbced7bd4883a0bafd9aeac0d00c",
+  "prototypes/sir_ice_harness.py": "aa62b5e99d4a147e685d60cfda1cc36383a877bc092da20dbdc62017a1ba6d2c",
   "prototypes/sir_ice_learner.py": "1aedbdcf4c54944fd0025091a6090d50c0f9fd09c8ca31900f8dd4c0350a0dd0",
   "prototypes/sir_ice_optimisation_evidence.py": "217547a36f00cfc4cbc78e6c1b204565a9a6301a71f7dd20d9dce30b5ddaf8d7",
   "prototypes/sir_ice_scheduler.py": "ecdb15e1c598ed72b2f980f2ccea785635f167979c9c7cc70cf2a145887d948f",
@@ -68,7 +68,7 @@
   "src/integration/protocols.py": "46b22775194793d5dfc7eee9ca812de47c0a1ea58716d3d795fa6d15aad6c69d",
   "tests/test_sir_ice_amendment_2.py": "43d6adc348719cd973c670dabfa22b847e386a1b3d0fd89acefc6dae3b0711fd",
   "tests/test_sir_ice_harness.py": "a786b36efe576b4ec6c38cd1f37958e459657c195d0877e39f7b82ac6782c8ee",
-  "tests/test_sir_ice_pass_throughs.py": "477d78d09710b5261149e9b24503ab60414c9f86843b4122613ade7e2bdc9dc6",
+  "tests/test_sir_ice_pass_throughs.py": "501d9583489532d4b3e272afea5694454c04c8950a5f917f8e383ea409550105",
   "tests/test_sir_ice_readiness.py": "609caa95c254622ed45ceca64943eef3c783b2f9151c0871a2f42ac66af374f0",
   "tests/test_sir_ice_successor_package.py": "30f4e9f27a37be7a1a355265750e288b6d26cc2513bd338fecf28739281d2153"
  },
@@ -149,7 +149,7 @@
  "the_owner_is_asked_to_grant": "an explicit grant against THIS package: its authorization id, its bound digests, its config digest and its commit. The grant is effective only when every bound digest still verifies at the moment of execution, and the gate is enforced at the worker boundary.",
  "the_working_tree": {
   "clean": true,
-  "the_commit_containing_the_bound_files": "ad214dd4e0bc33a23d115c9abbd5e50e27d852f1",
+  "the_commit_containing_the_bound_files": "4f6f43c72f62eaed177073ca7ad681a70ff98eb7",
   "the_note": "the commit named here is the commit that contains the BOUND FILES, and it is stable under the freeze's own commits, because the freeze modifies only the package and the gate status and NEITHER IS A BOUND FILE. The HEAD at build time is deliberately NOT recorded: it would change with every freeze and make the package non-idempotent. The final HEAD is in the generated gate status."
  }
 }
