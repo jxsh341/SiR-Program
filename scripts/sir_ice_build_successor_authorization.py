@@ -115,6 +115,17 @@ BINDINGS: List[str] = [
     "scripts/sir_ice_finalize.py",
     "scripts/sir_ice_readiness_review.py",
     "scripts/sir_ice_implementation_freeze_check.py",
+    # THE PRE-FLIGHT'S ACCEPTANCE CRITERIA. These MUST be authorization-bound.
+    # The criteria decide whether the pre-flight passes, and therefore whether
+    # the remaining 239 units proceed. If they were merely committed but not
+    # bound, they could be changed AFTER a grant without the gate noticing -
+    # the criteria would then be decided after the result was seen, which is
+    # the exact defect the pre-flight exists to prevent. The verifier is also
+    # deliberately DEPENDENCY-FREE (it does not import the harness, because
+    # importing it drags in numpy and torch, and it died on an ABI conflict
+    # when first exercised - a script that crashes on import reports NOTHING
+    # at all, and a crashed verifier looks like a passing one).
+    "scripts/sir_ice_verify_cell_run.py",
     # -- the tests
     "tests/test_sir_ice_harness.py",
     "tests/test_sir_ice_pass_throughs.py",

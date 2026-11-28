@@ -179,6 +179,7 @@ class ExperimentConfig:
     amendment_sha256: str = (
         "ad9e14d9e33463e71ac4a0dbe33bafd7a62669aaf973840e9a4be22d710c4fcc")
 
+
     def canonical(self) -> Dict[str, Any]:
         payload = asdict(self)
         payload["learning_arms"] = {k: list(v) for k, v in self.learning_arms.items()}
@@ -253,8 +254,16 @@ class ParticipationReceipts:
     icarus_edge_count: int = 0
     icarus_total_spikes: int = 0
     icarus_readout_hz: float = 0.0
-    icarus_cued_population_spikes: int = 0
-    icarus_driven_population_spikes: int = 0
+    #: THE CUED AND DRIVEN POPULATIONS' SPIKE COUNTS. preregistration §8
+    #: requires the receipts to carry "the per-node response for the cued,
+    #: driven and readout populations". These two fields were DECLARED and
+    #: NEVER WRITTEN, so every evidence record carried a constant 0 for
+    #: them - indistinguishable from a MEASURED zero, and therefore evidence
+    #: of nothing. They are now Optional[int] defaulting to None: None means
+    #: "NOT MEASURED", and a measured zero is a real measurement. The
+    #: distinction is the whole point.
+    icarus_cued_population_spikes: Optional[int] = None
+    icarus_driven_population_spikes: Optional[int] = None
     als_parameter_hash: str = ""
     als_optimiser_steps: int = 0
     als_loss: List[float] = field(default_factory=list)
@@ -476,6 +485,38 @@ class SubstrateDriver:
     faithful rehearsal of the real run.
     """
 
+    def _accumulate_spikes(self, frame: Any, cue_columns: List[int],
+                           outcome_columns: List[int]) -> None:
+        """Accumulate the substrate's spike counts, BY POPULATION.
+
+        preregistration §8 requires the receipts to carry "the per-node
+        response for the cued, driven and readout populations". The total
+        spike count and the whole-frame mean rate were recorded, but the
+        CUED and DRIVEN populations' own counts were declared and never
+        written - so every evidence record carried a constant 0 for them,
+        which is indistinguishable from a MEASURED zero.
+
+        The counts come from the substrate's OWN spike vector at the
+        population's columns: the cue population's columns for the cued
+        count, the outcome population's columns for the driven count. A
+        population with no columns contributes 0 rather than an error,
+        because a population that does not exist in this substrate cannot
+        have spiked.
+        """
+        import torch
+
+        spikes = frame.spikes
+        self._total_spikes += int(spikes.sum().item())
+        self._readout_hz = float(spikes.mean().item()) * 1000.0
+        width = int(spikes.shape[-1])
+        for columns, attribute in ((cue_columns, "_cued_population_spikes"),
+                                    (outcome_columns, "_driven_population_spikes")):
+            idx = [int(c) for c in (columns or []) if 0 <= int(c) < width]
+            if not idx:
+                continue
+            count = int(spikes[..., idx].sum().item())
+            setattr(self, attribute, int(getattr(self, attribute)) + count)
+
     def reset(self) -> None:
         raise NotImplementedError
 
@@ -693,6 +734,10 @@ class DoubleSubstrateDriver(SubstrateDriver):
         self._receipts = ParticipationReceipts()
         self._total_spikes = 0
         self._readout_hz = 0.0
+        self._cued_population_spikes = 0
+        self._driven_population_spikes = 0
+        self._last_cue_cols: List[int] = []
+        self._last_outcome_cols: List[int] = []
         self._last_drive = torch.zeros((1, num_neurons))
         self._als_loss: List[float] = []
         self._als_model = None
@@ -722,6 +767,10 @@ class DoubleSubstrateDriver(SubstrateDriver):
         self._icarus_state = None
         self._total_spikes = 0
         self._readout_hz = 0.0
+        self._cued_population_spikes = 0
+        self._driven_population_spikes = 0
+        self._last_cue_cols = []
+        self._last_outcome_cols = []
         self._receipts = ParticipationReceipts()
         self._last_drive = torch.zeros((1, self.icarus.num_neurons))
 
@@ -764,6 +813,12 @@ class DoubleSubstrateDriver(SubstrateDriver):
                              2 * self.icarus.num_neurons // 3)
         drive[0, cue_cols] = 1.0
         drive[0, outcome_cols] = 1.0 if outcome == "sugar" else 0.5
+        # THE CUE AND DRIVEN POPULATION COLUMNS, RECORDED. The doubles have
+        # no anatomy, so their populations are these explicit column ranges -
+        # and the ranges are now RECORDED, so the cued and driven
+        # populations' spike counts are a MEASUREMENT rather than a constant.
+        self._last_cue_cols = list(range(cue_cols.start, cue_cols.stop))
+        self._last_outcome_cols = list(range(outcome_cols.start, outcome_cols.stop))
         self._last_drive = drive
         return drive
 
@@ -816,8 +871,7 @@ class DoubleSubstrateDriver(SubstrateDriver):
 
         drive = self._drive(item.cue, item.outcome)
         frame, self._icarus_state = self.icarus.icarus_step(drive, self._icarus_state)
-        self._total_spikes += int(frame.spikes.sum().item())
-        self._readout_hz = float(frame.spikes.mean().item()) * 1000.0
+        self._accumulate_spikes(frame, self._last_cue_cols, self._last_outcome_cols)
         # the ALS observes an AMBIGUOUS feature set plus the substrate's channel
         return self._graph(torch.zeros((1, self.icarus.num_neurons)))
 
@@ -872,7 +926,7 @@ class DoubleSubstrateDriver(SubstrateDriver):
 
         drive = self._drive(cue, "sugar")
         frame, self._icarus_state = self.icarus.icarus_step(drive, self._icarus_state)
-        self._total_spikes += int(frame.spikes.sum().item())
+        self._accumulate_spikes(frame, self._last_cue_cols, self._last_outcome_cols)
         graph = self._graph(torch.zeros((1, self.icarus.num_neurons)))
         als_frame, _ = self.als.als_step(graph, self._als_state)
         self._als_state = als_frame.continuous_state.detach()
@@ -947,6 +1001,8 @@ class DoubleSubstrateDriver(SubstrateDriver):
         self._receipts.als_parameter_hash = self.state_identity()["als_parameter_hash"]
         self._receipts.icarus_total_spikes = self._total_spikes
         self._receipts.icarus_readout_hz = self._readout_hz
+        self._receipts.icarus_cued_population_spikes = int(self._cued_population_spikes)
+        self._receipts.icarus_driven_population_spikes = int(self._driven_population_spikes)
         self._receipts.als_loss = list(self._als_loss[-50:])
         report = getattr(self, "_als_training_report", None)
         self._receipts.als_training = report.as_dict() if report is not None else {}
@@ -1678,6 +1734,10 @@ class RealSubstrateDriver(SubstrateDriver):
         self._receipts = ParticipationReceipts()
         self._total_spikes = 0
         self._readout_hz = 0.0
+        self._cued_population_spikes = 0
+        self._driven_population_spikes = 0
+        self._last_cue_cols: List[int] = []
+        self._last_outcome_cols: List[int] = []
         self._als_loss: List[float] = []
         self._last_graph = None
         self._als_training_report = None
@@ -1730,6 +1790,10 @@ class RealSubstrateDriver(SubstrateDriver):
         self._icarus_state = None
         self._total_spikes = 0
         self._readout_hz = 0.0
+        self._cued_population_spikes = 0
+        self._driven_population_spikes = 0
+        self._last_cue_cols = []
+        self._last_outcome_cols = []
         self._als_loss = []
         self._last_graph = None
         self._als_training_report = None
@@ -1923,8 +1987,8 @@ class RealSubstrateDriver(SubstrateDriver):
             frame, self._icarus_state = self.icarus.icarus_step(
                 drive, self._icarus_state, trial_seed=seed,
                 duration_ms=self.substrate_trial_duration_ms)
-            self._total_spikes += int(frame.spikes.sum().item())
-            self._readout_hz = float(frame.spikes.mean().item()) * 1000.0
+            self._accumulate_spikes(frame, self._last_cue_cols,
+                                   self._last_outcome_cols)
             graph = self._graph(self._encoded(frame), cue=item.cue)
             als_frame, _ = self.als.als_step(graph, self._als_state)
             self._als_state = als_frame.continuous_state.detach()
@@ -2031,9 +2095,8 @@ class RealSubstrateDriver(SubstrateDriver):
         frame, self._icarus_state = self.icarus.icarus_step(
             drive, self._icarus_state, trial_seed=item.seed,
             duration_ms=self.substrate_trial_duration_ms)
-        self._total_spikes += int(frame.spikes.sum().item())
-        self._readout_hz = float(frame.spikes.mean().item()) * 1000.0
-        # THE SUBSTRATE'S OWN OBSERVATION OF THIS TRIAL. The channel is the
+        self._accumulate_spikes(frame, self._last_cue_cols, self._last_outcome_cols)
+# THE SUBSTRATE'S OWN OBSERVATION OF THIS TRIAL. The channel is the
         # preregistered population-rate channel, so it must be read from the
         # substrate's contract, not from the frame's spike vector.
         self._probe_observation = getattr(self.icarus, "last_observation", None)
@@ -2353,8 +2416,11 @@ class RealSubstrateDriver(SubstrateDriver):
         finally:
             if was_armed:
                 self.icarus.arm_learning()
-        self._total_spikes += int(frame.spikes.sum().item())
-        # THE PREREGISTERED CHANNEL: (cue / sugar / bitter / MN9_L), read
+        # THE PROBE'S CUE POPULATION, and no driven population: the probe
+        # presents the cue ALONE, with no outcome drive, so the driven
+        # population is not driven during a probe. The cued population's
+        # spikes are still counted - the cue IS stimulated.
+        self._accumulate_spikes(frame, self._cue_bodies(cue), [])        # THE PREREGISTERED CHANNEL: (cue / sugar / bitter / MN9_L), read
         # from the substrate's own rates.
         encoded = self._encoded(frame)
         graph = self._graph(encoded, cue=cue)
@@ -2442,6 +2508,8 @@ class RealSubstrateDriver(SubstrateDriver):
         self._receipts.icarus_edge_count = self.icarus.edge_count()
         self._receipts.icarus_total_spikes = self._total_spikes
         self._receipts.icarus_readout_hz = self._readout_hz
+        self._receipts.icarus_cued_population_spikes = int(self._cued_population_spikes)
+        self._receipts.icarus_driven_population_spikes = int(self._driven_population_spikes)
         self._receipts.als_parameter_hash = self.als.parameter_hash()
         self._receipts.als_optimiser_steps = self.als.optimiser_step_count()
         self._receipts.als_loss = list(self._als_loss[-50:])
