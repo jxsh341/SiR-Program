@@ -50,7 +50,7 @@
   "prototypes/sir_ice_als_base_checkpoints.py": "564be4d9d1843db3e1f1b6839b604f59be242ddb9e11f5b51a4b2625d12516f1",
   "prototypes/sir_ice_analyser.py": "28561febb1b001ddf24413f246b0c01c9003af24ba222152cd7ebba5874a3e21",
   "prototypes/sir_ice_cost_model.py": "1fb002ed21b530f485875c74108680559bf7a27c87d841fdd2bdfb542bdb4b64",
-  "prototypes/sir_ice_execution_gate.py": "beafcedfd0b68861fb4a7a711e994ad63c39354756facb9ff4f0a69193e8f95d",
+  "prototypes/sir_ice_execution_gate.py": "b9de44cf04f1dd3d0464163aa90c7667ec548914b8c88db8f0ea59df39294866",
   "prototypes/sir_ice_harness.py": "3a128b445e36e0c9bd8492014a1b0a32d2d44328df11e176dedf438b67795191",
   "prototypes/sir_ice_learner.py": "1aedbdcf4c54944fd0025091a6090d50c0f9fd09c8ca31900f8dd4c0350a0dd0",
   "prototypes/sir_ice_optimisation_evidence.py": "f9c659ae11f1455e5c172c8c88c0206d7b7a977e507a0bf5936d2e2f2320e96a",
@@ -142,7 +142,7 @@
  "the_owner_is_asked_to_grant": "an explicit grant against THIS package: its authorization id, its bound digests, its config digest and its commit. The grant is effective only when every bound digest still verifies at the moment of execution, and the gate is enforced at the worker boundary.",
  "the_working_tree": {
   "clean": true,
-  "the_commit_containing_the_bound_files": "7aa61176cd99cc9790056be62fc52b70ac134494",
+  "the_commit_containing_the_bound_files": "47d8480c759f0911f8c2ca5299c9e8357269b0f8",
   "the_note": "the commit named here is the commit that contains the BOUND FILES, and it is stable under the freeze's own commits, because the freeze modifies only the package and the gate status and NEITHER IS A BOUND FILE. The HEAD at build time is deliberately NOT recorded: it would change with every freeze and make the package non-idempotent. The final HEAD is in the generated gate status."
  }
 }
