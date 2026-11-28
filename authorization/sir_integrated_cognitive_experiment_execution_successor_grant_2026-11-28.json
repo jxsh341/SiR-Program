@@ -78,6 +78,35 @@
   "file": "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PROPOSAL.md",
   "sha256": "11da14222af26cbc42827a450bb42a6983ef1e4571b604b1ca63112ab2aacd19"
  },
+ "execution_scope_if_granted": {
+  "n_control_cell_runs": 144,
+  "n_experimental_cell_runs": 96,
+  "n_planned_cell_runs": 240,
+  "the_cells": [
+   "C0",
+   "C1",
+   "C2",
+   "C3"
+  ],
+  "the_config_digest": "e9d51b3543008cca5f75214e38154b22f38da9928c3a29625420814068bd393c",
+  "the_control_arms": [
+   "C3/ideal_drive",
+   "C3/misaligned_drive",
+   "C3/pristine_restore",
+   "C3/random_channel",
+   "C3/shuffled_response",
+   "C3/stateless_substrate"
+  ],
+  "the_phases": [
+   "P1",
+   "P2",
+   "P3",
+   "P4"
+  ],
+  "the_scope_is_enforced_by": "prototypes/sir_ice_execution_gate.check_run_count_consumption, which counts the cell_run.json files under the results root and refuses when the scope is exhausted. The worker calls it with --results-root at the execution boundary.",
+  "the_scope_is_not_extended_by": "this grant. A further run set requires a further grant.",
+  "the_source_of_the_number": "the owner's own words: 'The grant covers exactly the frozen 240-unit C0-C3, P1-P4 experiment' - and the frozen manifest, which builds to 96 experimental + 144 control = 240"
+ },
  "granted_scope": {
   "the_cells": [
    "C0",
