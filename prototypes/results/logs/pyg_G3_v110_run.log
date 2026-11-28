@@ -1,0 +1,30 @@
+arm A als_torch local_plasticity seed 11: acc=0.50 wall=32.02s fidelity=4.47e-08 curve=[0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+arm A als_torch local_plasticity seed 12: acc=0.50 wall=24.08s fidelity=4.47e-08 curve=[0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+arm A als_torch local_plasticity seed 13: acc=0.50 wall=36.98s fidelity=1.99e-08 curve=[0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+arm A als_torch local_plasticity seed 14: acc=0.50 wall=27.40s fidelity=5.46e-08 curve=[0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+arm A als_torch local_plasticity seed 15: acc=0.50 wall=27.79s fidelity=5.46e-08 curve=[0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+arm B als_torch gradient_bptt    seed 11: acc=0.50 wall=47.15s fidelity=2.98e-08 curve=[0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+arm B als_torch gradient_bptt    seed 12: acc=0.50 wall=37.40s fidelity=3.97e-08 curve=[0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+arm B als_torch gradient_bptt    seed 13: acc=0.50 wall=37.39s fidelity=1.86e-08 curve=[0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+arm B als_torch gradient_bptt    seed 14: acc=0.50 wall=38.86s fidelity=4.97e-08 curve=[0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+arm B als_torch gradient_bptt    seed 15: acc=0.50 wall=37.35s fidelity=4.97e-08 curve=[0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+arm C pyg       gradient_bptt    seed 11: acc=0.50 wall=50.70s fidelity=5.96e-08 curve=[0.0, 0.25, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+arm C pyg       gradient_bptt    seed 12: acc=0.50 wall=52.84s fidelity=3.48e-08 curve=[0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+arm C pyg       gradient_bptt    seed 13: acc=0.50 wall=51.61s fidelity=2.98e-08 curve=[0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+arm C pyg       gradient_bptt    seed 14: acc=0.50 wall=72.95s fidelity=4.47e-08 curve=[0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+arm C pyg       gradient_bptt    seed 15: acc=0.50 wall=58.87s fidelity=8.94e-08 curve=[0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+arm D pyg       local_plasticity seed 11: acc=0.50 wall=29.28s fidelity=7.45e-08 curve=[0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+arm D pyg       local_plasticity seed 12: acc=0.50 wall=29.25s fidelity=4.47e-08 curve=[0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+arm D pyg       local_plasticity seed 13: acc=0.50 wall=30.79s fidelity=3.73e-08 curve=[0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+arm D pyg       local_plasticity seed 14: acc=0.50 wall=30.49s fidelity=5.46e-08 curve=[0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+arm D pyg       local_plasticity seed 15: acc=0.50 wall=29.64s fidelity=5.96e-08 curve=[0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+{
+ "admissible": true,
+ "arms_run": 20,
+ "mean_accuracy_by_arm": {
+  "A": 0.5,
+  "B": 0.5,
+  "C": 0.5,
+  "D": 0.5
+ }
+}

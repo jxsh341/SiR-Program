@@ -1,0 +1,118 @@
+{
+ "ok": true,
+ "stage": "executed",
+ "rc": 0,
+ "authorization": {
+  "ok": true,
+  "checks": [
+   {
+    "name": "path_is_absolute",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "record_exists",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "record_not_a_pinned_file",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "record_outside_frozen_package",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "protocol_id_is_v4",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "rejects_v3_records",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "authorized_true",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "manifest_sha256_bound",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "prereg_sha256_bound",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "seed_manifest_sha256_bound",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "runner_sha256_bound",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "coordinator_sha256_bound",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "scope_outdir_is_v4_execution",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "scope_outdir_matches_arg",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "scope_ten_units_only",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "scope_no_v3_evidence_rewrite",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "scope_known_limitations_acknowledged",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "has_author",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "has_created",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "has_statement",
+    "ok": true,
+    "detail": ""
+   }
+  ]
+ },
+ "provenance": {
+  "protocol_id": "M1-STAGE3-V4",
+  "protocol_sha256": "aa05de4c2747dc4ec07bd5f4d1df6a673e3f22cbb3edc17396f1ac1dddce8ed9",
+  "seed_manifest_sha256": "231cf3833579aea4b4afcd7016688f9263958302e815bd59d114c4096a8202db",
+  "runner_sha256": "b18c73ff52e7f599df2b4be1bb2c3b73777c7adc21bb10503a70e8c1612c7cab"
+ },
+ "runner_sha256": "b18c73ff52e7f599df2b4be1bb2c3b73777c7adc21bb10503a70e8c1612c7cab",
+ "n_units": 10
+}

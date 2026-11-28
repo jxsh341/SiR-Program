@@ -1,0 +1,7 @@
+{
+ "ok": false,
+ "stage": "not_authorized",
+ "rc": 3,
+ "runner_sha256": "78d200cc2743a3186b004d156d31a13a6b8b99556598a898e7e917c9202e5828",
+ "prereg_sha256": "cfa9019ced810708f74e03b2e161ad63874a11ee1b7b8bca94185c9b5d078ae3"
+}

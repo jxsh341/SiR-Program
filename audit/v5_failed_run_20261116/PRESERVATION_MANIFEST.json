@@ -1,0 +1,26 @@
+{
+ "artifacts": {
+  "attempts.jsonl": {
+   "bytes": 60318,
+   "sha256": "c74284fd4735aa4f79e8a477612d0cbae94b7d053df32212f041841b8900007c"
+  },
+  "units.json": {
+   "bytes": 4719873,
+   "sha256": "52a03ac4b9242bb3079ed8bfb05bea7913dc3527e927f6022523ffef4dba693a"
+  },
+  "v5_exec.log": {
+   "bytes": 5951,
+   "sha256": "b094da53dde808d2aead7e3a505ce35a35ef47c079dbd2647c868d51b318db36"
+  }
+ },
+ "classification": "IMPLEMENTATION FAILURE -- the ALS was never loaded, written or read; the arms could not differ on a memory axis. NOT a scientific result.",
+ "created": "2026-11-16",
+ "record": "V5_FAILED_RUN_PRESERVED",
+ "run": "56 units, all md_complete=False, 0/871 read-backs produced a value, 0 encode events",
+ "the_restoration_of_2026_11_27": {
+  "note": "the defect predates this session: the preserved copies carried 2026-11-27 04:11 mtimes while the originals are dated 2026-11-16.",
+  "the_action": "both were restored from the originals this manifest names (results/m1_stage3_v5/execution/), which DID match this manifest exactly; the ORIGINALS were not modified. All three artefacts now verify against this manifest.",
+  "the_verification": "3/3 artefacts match their recorded sha256 and byte count.",
+  "what": "two of the three preserved artefacts did NOT match this manifest's own sha256 values when the audit directory was brought under git tracking on 2026-11-27: attempts.jsonl and units.json. v5_exec.log matched."
+ }
+}

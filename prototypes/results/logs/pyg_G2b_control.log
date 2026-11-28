@@ -1,0 +1,13 @@
+production  mean pyg_vs_als f32=1.000000 f64=1.000000 | als_vs_ref f32=1.000000 f64=1.000000 | pyg_vs_ref f32=1.000000 | rank_gap(pyg,als) f32=0 value_gap f32=0.000e+00
+production  sum  pyg_vs_als f32=1.000000 f64=1.000000 | als_vs_ref f32=1.000000 f64=1.000000 | pyg_vs_ref f32=1.000000 | rank_gap(pyg,als) f32=0 value_gap f32=0.000e+00
+relational  mean pyg_vs_als f32=1.000000 f64=1.000000 | als_vs_ref f32=1.000000 f64=1.000000 | pyg_vs_ref f32=1.000000 | rank_gap(pyg,als) f32=0 value_gap f32=0.000e+00
+relational  sum  pyg_vs_als f32=1.000000 f64=1.000000 | als_vs_ref f32=1.000000 f64=1.000000 | pyg_vs_ref f32=1.000000 | rank_gap(pyg,als) f32=0 value_gap f32=0.000e+00
+scale780    mean pyg_vs_als f32=1.000000 f64=1.000000 | als_vs_ref f32=1.000000 f64=1.000000 | pyg_vs_ref f32=1.000000 | rank_gap(pyg,als) f32=0 value_gap f32=0.000e+00
+scale780    sum  pyg_vs_als f32=1.000000 f64=1.000000 | als_vs_ref f32=1.000000 f64=1.000000 | pyg_vs_ref f32=1.000000 | rank_gap(pyg,als) f32=0 value_gap f32=0.000e+00
+scale7800   mean pyg_vs_als f32=1.000000 f64=1.000000 | als_vs_ref f32=0.999824 f64=1.000000 | pyg_vs_ref f32=0.999824 | rank_gap(pyg,als) f32=0 value_gap f32=0.000e+00
+scale7800   sum  pyg_vs_als f32=1.000000 f64=1.000000 | als_vs_ref f32=0.999840 f64=1.000000 | pyg_vs_ref f32=0.999840 | rank_gap(pyg,als) f32=0 value_gap f32=0.000e+00
+{
+ "pyg_and_als_produce_identical_node_ordering_everywhere": true,
+ "incumbent_shows_the_same_ordering_disagreement_as_pyg": true
+}
+written: C:\Users\user\SIR program\prototypes\results\pyg_G2b_ordering_control.json

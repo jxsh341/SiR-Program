@@ -1,0 +1,107 @@
+{
+ "ok": true,
+ "stage": "executed",
+ "rc": 0,
+ "authorization": {
+  "ok": true,
+  "checks": [
+   {
+    "check": "path_is_absolute",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "check": "record_exists",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "check": "record_not_a_pinned_file",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "check": "record_outside_frozen_package",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "check": "protocol_id_is_v3",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "check": "rejects_v2_records",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "check": "authorized_true",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "check": "manifest_sha256_bound",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "check": "prereg_sha256_bound",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "check": "seed_manifest_sha256_bound",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "check": "runner_sha256_bound",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "check": "coordinator_sha256_bound",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "check": "scope_outdir_is_v3_execution",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "check": "scope_outdir_matches_arg",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "check": "scope_fresh_resume_twin_seed200",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "check": "has_author",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "check": "has_created",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "check": "has_statement",
+    "ok": true,
+    "detail": ""
+   }
+  ]
+ },
+ "provenance": {
+  "protocol_id": "M1-STAGE3-V3",
+  "protocol_sha256": "9397d80cbeb0bfadd1a69b661fc7bea1639bbd081a60867bfeb23d44d0d320e6",
+  "seed_manifest_sha256": "125c5234421d480d426c52996b227057daa2d18f155ff53df2e0b619ec5870f6",
+  "runner_sha256": "6e96f0ee1144c37e5c092a5653125c7d386c6e719bc3fda2f4f48d14dce3d5f2"
+ },
+ "runner_sha256": "6e96f0ee1144c37e5c092a5653125c7d386c6e719bc3fda2f4f48d14dce3d5f2"
+}

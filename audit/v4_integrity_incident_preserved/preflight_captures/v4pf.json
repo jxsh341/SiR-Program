@@ -1,0 +1,231 @@
+{
+ "ok": true,
+ "stage": "preflight_only",
+ "rc": 0,
+ "preflight": {
+  "ok": true,
+  "checks": [
+   {
+    "name": "package_records_parse",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "manifest_is_v4_frozen_record",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "prereg_is_v4_record",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "seeds_is_v4_record",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "protocol_id_is_v4",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "protocol_version_is_4_0_0",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "pinned_files_present",
+    "ok": true,
+    "detail": "n=71"
+   },
+   {
+    "name": "pinned:audit/v2_audit_results.json",
+    "ok": true,
+    "detail": "expected=f2219b84a0c4 actual=f2219b84a0c4"
+   },
+   {
+    "name": "pinned:audit/v2_execution_manifest.json",
+    "ok": true,
+    "detail": "expected=620952d9f625 actual=620952d9f625"
+   },
+   {
+    "name": "pinned:authorization/gate2_authorization_2026-11-12.json",
+    "ok": true,
+    "detail": "expected=354922bc4463 actual=354922bc4463"
+   },
+   {
+    "name": "pinned:authorization/gate2_v2_authorization_2026-11-13.json",
+    "ok": true,
+    "detail": "expected=ebeda227c852 actual=ebeda227c852"
+   },
+   {
+    "name": "pinned:authorization/r1_source_modification_2026-11-14.json",
+    "ok": true,
+    "detail": "expected=24f031446e83 actual=24f031446e83"
+   },
+   {
+    "name": "pinned:authorization/v3_builder_remediation_2026-11-14.json",
+    "ok": true,
+    "detail": "expected=2cee41dd600a actual=2cee41dd600a"
+   },
+   {
+    "name": "pinned:authorization/v3_execution_authorization_2026-11-14.json",
+    "ok": true,
+    "detail": "expected=f9867c8cb501 actual=f9867c8cb501"
+   },
+   {
+    "name": "pinned:authorization/v3_package_freeze_2026-11-14.json",
+    "ok": true,
+    "detail": "expected=9ca784b69e11 actual=9ca784b69e11"
+   },
+   {
+    "name": "pinned:authorization/v3_preflight_source_modification_2026-11-14.json",
+    "ok": true,
+    "detail": "expected=4edc539179e1 actual=4edc539179e1"
+   },
+   {
+    "name": "pinned:authorization/v3_preparation_2026-11-14.json",
+    "ok": true,
+    "detail": "expected=0e338b56caf4 actual=0e338b56caf4"
+   },
+   {
+    "name": "pinned:authorization/v3_r1_restore_remediation_2026-11-14.json",
+    "ok": true,
+    "detail": "expected=7842216d705c actual=7842216d705c"
+   },
+   {
+    "name": "pinned:authorization/v3c1_source_modification_2026-11-14.json",
+    "ok": true,
+    "detail": "expected=8ae189b4ff2f actual=8ae189b4ff2f"
+   },
+   {
+    "name": "pinned:docs/M1_STAGE3_V4_DESIGN.md",
+    "ok": true,
+    "detail": "expected=e145279ac2fa actual=e145279ac2fa"
+   },
+   {
+    "name": "pinned:docs/M1_STAGE3_V4_R2_VERIFICATION_REPORT.md",
+    "ok": true,
+    "detail": "expected=966688b5f847 actual=966688b5f847"
+   },
+   {
+    "name": "pinned:results/m1_stage3/FROZEN_PROTOCOL_MANIFEST.json",
+    "ok": true,
+    "detail": "expected=db5a9ae9e585 actual=db5a9ae9e585"
+   },
+   {
+    "name": "pinned:results/m1_stage3_v2/FROZEN_PROTOCOL_MANIFEST.json",
+    "ok": true,
+    "detail": "expected=3c466a24c038 actual=3c466a24c038"
+   },
+   {
+    "name": "pinned:results/m1_stage3_v3/FROZEN_PROTOCOL_MANIFEST.json",
+    "ok": true,
+    "detail": "expected=fee1013f2a53 actual=fee1013f2a53"
+   },
+   {
+    "name": "pinned:results/m1_stage3_v4/preregistration.json",
+    "ok": true,
+    "detail": "expected=cfa9019ced81 actual=cfa9019ced81"
+   },
+   {
+    "name": "pinned:results/m1_stage3_v4/seed_manifest.json",
+    "ok": true,
+    "detail": "expected=136619d023a6 actual=136619d023a6"
+   },
+   {
+    "name": "pinned:results/m1_stage3_v4/validation_report.json",
+    "ok": true,
+    "detail": "expected=37c1990e562c actual=37c1990e562c"
+   },
+   {
+    "name": "pinned:scripts/stage3_freeze_v4.py",
+    "ok": true,
+    "detail": "expected=1224e5aa6ea1 actual=1224e5aa6ea1"
+   },
+   {
+    "name": "pinned:src/m1/__init__.py",
+    "ok": true,
+    "detail": "expected=25c560f0a058 actual=25c560f0a058"
+   },
+   {
+    "name": "pinned:src/m1/attempt_ledger.py",
+    "ok": true,
+    "detail": "expected=65c8c9d5fa16 actual=65c8c9d5fa16"
+   },
+   {
+    "name": "pinned:src/m1/coordinator.py",
+    "ok": true,
+    "detail": "expected=0b848c28a088 actual=0b848c28a088"
+   },
+   {
+    "name": "pinned:src/m1/environment.py",
+    "ok": true,
+    "detail": "expected=ffe77e5cc1fe actual=ffe77e5cc1fe"
+   },
+   {
+    "name": "pinned:src/m1/evaluation.py",
+    "ok": true,
+    "detail": "expected=9b4b8831cc04 actual=9b4b8831cc04"
+   },
+   {
+    "name": "pinned:src/m1/experiment.py",
+    "ok": true,
+    "detail": "expected=c0ea60879105 actual=c0ea60879105"
+   },
+   {
+    "name": "pinned:src/m1/journal.py",
+    "ok": true,
+    "detail": "expected=de98b15db8b5 actual=de98b15db8b5"
+   },
+   {
+    "name": "pinned:src/m1/location_mapping.py",
+    "ok": true,
+    "detail": "expected=75e57ac59ad5 actual=75e57ac59ad5"
+   },
+   {
+    "name": "pinned:src/m1/persistence.py",
+    "ok": true,
+    "detail": "expected=1ceecd050aa3 actual=1ceecd050aa3"
+   },
+   {
+    "name": "pinned:src/m1/planner.py",
+    "ok": true,
+    "detail": "expected=4327e235d27e actual=4327e235d27e"
+   },
+   {
+    "name": "pinned:src/m1/ports.py",
+    "ok": true,
+    "detail": "expected=25f594872b42 actual=25f594872b42"
+   },
+   {
+    "name": "pinned:src/m1/real_als.py",
+    "ok": true,
+    "detail": "expected=34a729b2ca37 actual=34a729b2ca37"
+   },
+   {
+    "name": "pinned:src/m1/real_icarus.py",
+    "ok": true,
+    "detail": "expected=a312a4437054 actual=a312a4437054"
+   },
+   {
+    "name": "pinned:src/m1/real_probe.py",
+    "ok": true,
+    "detail": "expected=80a92bbe9a3c actual=80a92bbe9a3c"
+   },
+   {
+    "name": "pinned:src/m1/reference.py",
+    "ok": true,
+    "detail": "expected=32ae802389cd actual=32ae802389cd"
+   },
+   {
+    "name": "pinned:src/m1/resume_worker.py",
+    "ok": true,
+    "detail": "expected=5e595f2f27a2 actual=5e595f2f27a2"
+   },
+   {
+    "name": "pinned:src/m1/scenario.py",
+    "ok": true,
+   

@@ -1,0 +1,55 @@
+diff --git a/src/m1/real_icarus.py b/src/m1/real_icarus.py
+index aa6040b..0fe0669 100644
+--- a/src/m1/real_icarus.py
++++ b/src/m1/real_icarus.py
+@@ -246,11 +246,48 @@ class RealIcarusAssociativeMemory:
+         }
+ 
+     def restore(self, handle: Dict[str, Any]) -> None:
++        """Restore a substrate snapshot, respecting the Icarus lifecycle contract.
++
++        ``FlySubstrate.import_state`` restores the phase recorded at export time
++        (fly/api.py:563), so a snapshot taken while the substrate was RUNNING
++        imports as RUNNING. The previous implementation called
++        ``substrate.initialize()`` unconditionally, which the substrate forbids
++        from any phase other than CREATED (fly/api.py:266-268) — it raised
++        ``LifecycleError: initialize() from running`` and failed every
++        Icarus-enabled e2e unit in the V3 execution.
++
++        The restore is therefore PHASE-AWARE: it inspects the imported phase and
++        performs only the transitions that phase legally allows.
++
++        * CREATED    -> initialize(), then resume()
++        * INITIALIZED-> resume()
++        * PAUSED     -> resume()
++        * RUNNING    -> already running; nothing to do
++        * SHUTDOWN   -> refused (import_state maps it to INITIALIZED, so this is
++          defensive only)
++
++        Learning is re-armed only when this adapter is configured with learning
++        enabled, exactly as ``_load`` does, so a restore never leaves plasticity
++        armed on a probe-only adapter.
++        """
+         from fly.api import FlySubstrate  # noqa: E402
+ 
+         substrate = FlySubstrate.import_state(handle["exported_state"])
+-        substrate.initialize()
+-        substrate.resume()
++        phase = getattr(substrate, "phase", None)
++        phase_value = getattr(phase, "value", str(phase))
++        if phase_value == "created":
++            substrate.initialize()
++            phase_value = "initialized"
++        if phase_value == "initialized":
++            substrate.resume()
++        elif phase_value == "paused":
++            substrate.resume()
++        elif phase_value == "running":
++            pass                      # already running; resume() is illegal here
++        else:
++            raise RuntimeError(
++                f"cannot restore a substrate in phase {phase_value!r}: the "
++                "Icarus lifecycle contract offers no legal transition to RUNNING")
+         if self.learning_enabled:
+             substrate.learning.arm()
+         self._substrate = substrate

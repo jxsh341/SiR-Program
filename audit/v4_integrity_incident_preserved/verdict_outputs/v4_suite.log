@@ -1,0 +1,31 @@
+........................................................................ [ 21%]
+........................................................................ [ 43%]
+.....................................s...ss............................. [ 65%]
+......ss................................................................ [ 87%]
+.F.........F.............................                                [100%]
+================================== FAILURES ===================================
+_________________ test_preflight_v3_passes_on_frozen_package __________________
+
+    def test_preflight_v3_passes_on_frozen_package():
+        pf = _pf(expect=_pf()["prereg_sha256"])
+>       assert pf["ok"], [c for c in pf["checks"] if not c["ok"]]
+E       AssertionError: [{'check': 'pinned:src/m1/real_icarus.py', 'ok': False, 'detail': 'expected=1bcec356c247 actual=a312a4437054'}, {'chec...k': 'pinned:tests/test_m1_stage3_v3_preflight.py', 'ok': False, 'detail': 'expected=f076ccf02f7c actual=cd411d32302e'}]
+E       assert False
+
+tests\test_m1_stage3_v3_preflight.py:54: AssertionError
+___________________ test_run_matrix_v3_dispatch_fail_closed ___________________
+
+tmp_path = WindowsPath('C:/Users/user/AppData/Local/Temp/pytest-of-user/pytest-1797/test_run_matrix_v3_dispatch_fa0')
+
+    def test_run_matrix_v3_dispatch_fail_closed(tmp_path):
+        # preflight-only on the v3 package: verifies hashes, never loads substrates
+        r = v2.run_matrix_v2(prereg_path=PREREG, seeds_path=SEEDS, manifest_path=MANIFEST,
+                             outdir=tmp_path, preflight_only=True)
+>       assert r["rc"] == 0 and r["stage"] == "preflight_only"
+E       assert (2 == 0)
+
+tests\test_m1_stage3_v3_preflight.py:147: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_m1_stage3_v3_preflight.py::test_preflight_v3_passes_on_frozen_package
+FAILED tests/test_m1_stage3_v3_preflight.py::test_run_matrix_v3_dispatch_fail_closed
+2 failed, 322 passed, 5 skipped in 58.47s

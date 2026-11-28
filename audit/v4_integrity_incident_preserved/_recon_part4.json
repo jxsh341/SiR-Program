@@ -1,0 +1,61 @@
+{
+ "searched_sources": {
+  "git": "no V4 package file is tracked (results/* gitignored); dangling blobs are unrelated"
+ },
+ "preflight_captures": {
+  "v4pf.json": {
+   "contains_auth_seed": false,
+   "contains_auth_manifest": false,
+   "contains_auth_r3doc": false,
+   "parse": "not valid JSON (truncated by the old CLI's [:6000] slice)"
+  },
+  "v4pf2.json": {
+   "contains_auth_seed": false,
+   "contains_auth_manifest": false,
+   "contains_auth_r3doc": false,
+   "n_pins": 71,
+   "manifest_sha256": "79aedea4b10c5c18f20afcc9b05d53f53f21218b61dd43f6f25cfcdc4b0a58ef",
+   "seeds_sha256": "136619d023a64249fb03d7de4c28f4dd0e7aa2568f75ea3d67a19e0ada5c47ed",
+   "r3doc_pin": null
+  },
+  "v4pf_f.json": {
+   "contains_auth_seed": false,
+   "contains_auth_manifest": false,
+   "contains_auth_r3doc": false,
+   "n_pins": 74,
+   "manifest_sha256": "b494a52562849f9b71ead9aab67c65176a60c39e69308e42363c155674d0b5ee",
+   "seeds_sha256": "7bef3ce9ac6d09b33588c4d9c45a862aca597c34c98706a7eb3749e016260fc5",
+   "r3doc_pin": "c6c5a03158db56948bbb03f130eb48465bb97847df4554bfd611f192a65270a8"
+  },
+  "v4pf_final.json": {
+   "contains_auth_seed": false,
+   "contains_auth_manifest": false,
+   "contains_auth_r3doc": false,
+   "n_pins": 72,
+   "manifest_sha256": "329a51bea00e09a1b25d17272977ce79d178821941da67fc86e452ddeae1127b",
+   "seeds_sha256": "8cca250cf002506e4146120c25cf80af083ddf3af045a5d3f37ac92721d2e33a",
+   "r3doc_pin": "c6c5a03158db56948bbb03f130eb48465bb97847df4554bfd611f192a65270a8"
+  },
+  "v4pf_final2.json": {
+   "contains_auth_seed": false,
+   "contains_auth_manifest": false,
+   "contains_auth_r3doc": true,
+   "n_pins": 74,
+   "manifest_sha256": "9475209dc4d651aae97384525add79f04928d6810c83d8bdc2ee53bbb0ffe0f8",
+   "seeds_sha256": "20286d5b29af67e5261772358bf6d7543295742cfc1a5c8fabc02088aeb30d33",
+   "r3doc_pin": "0a359b6e140811970368e9e8d48e7240143bfa2cceec5856ffc9e9352d168292"
+  },
+  "v4pf_z.json": {
+   "contains_auth_seed": false,
+   "contains_auth_manifest": false,
+   "contains_auth_r3doc": true,
+   "n_pins": 74,
+   "manifest_sha256": "9475209dc4d651aae97384525add79f04928d6810c83d8bdc2ee53bbb0ffe0f8",
+   "seeds_sha256": "20286d5b29af67e5261772358bf6d7543295742cfc1a5c8fabc02088aeb30d33",
+   "r3doc_pin": "0a359b6e140811970368e9e8d48e7240143bfa2cceec5856ffc9e9352d168292"
+  }
+ },
+ "authorized_seed_sha256": "231cf3833579aea4b4afcd7016688f9263958302e815bd59d114c4096a8202db",
+ "authorized_manifest_sha256": "7dfdfa4d19470615924f4cceb4f7b83c353537f72aa520728c926fae396f78be",
+ "authorized_r3doc_sha256": "0a359b6e140811970368e9e8d48e7240143bfa2cceec5856ffc9e9352d168292"
+}

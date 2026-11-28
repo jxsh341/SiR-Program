@@ -1,0 +1,33 @@
+{
+ "effective_decay": 0.9000000357627869,
+ "retention_after_delay": 7.055135177608234e-10,
+ "state_traj": {
+  "context_end": 0.005786042660474777,
+  "delay_mid": 1.5365768035735528e-07,
+  "stimulus_start": 0.001997842453420162,
+  "response_start": 0.0042977845296263695
+ },
+ "context_sensitivity": {
+  "stimulus_0": 2.637505531311035e-05,
+  "stimulus_1": 0.00027358531951904297
+ },
+ "denominator": {
+  "trials_actually_run": 4,
+  "denominator_used_by_harness": 8,
+  "correct": 2,
+  "accuracy_as_reported": 0.25,
+  "accuracy_with_true_denominator": 0.5,
+  "chance_level_true": 0.25
+ },
+ "learnability": {
+  "first_epoch_mean_loss": 0.7137690186500549,
+  "last_epoch_mean_loss": 0.7070743888616562,
+  "loss_decreased": true
+ },
+ "conclusion": {
+  "task_solvable_as_frozen": false,
+  "run1_is_a_valid_mechanism_comparison": false,
+  "primary_cause": "temporal horizon: the SSM's effective decay erases the context before the stimulus arrives"
+ }
+}
+written: C:\Users\user\SIR program\prototypes\results\pyg_G3_run1_validity_probe.json

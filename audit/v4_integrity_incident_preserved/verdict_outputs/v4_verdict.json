@@ -1,0 +1,306 @@
+{
+ "record": "V4_VERDICT_ANALYSIS",
+ "protocol_id": "M1-STAGE3-V4",
+ "protocol_version": "4.0.0",
+ "derivation": "endpoints-block (the unit status is NOT the restore verdict; the frozen e2e gate includes a structurally unsatisfiable endpoint)",
+ "status_counts": {
+  "FAILED": 6,
+  "COMPLETED": 4
+ },
+ "families": {
+  "e2e": {
+   "n": 5,
+   "status_counts": {
+    "FAILED": 5
+   },
+   "units": {
+    "e2e-seed200": {
+     "status": "FAILED",
+     "endpoints": {
+      "acquisition_ok_in_unit": true,
+      "boundary_resumed_complete": false,
+      "complete": false,
+      "journal_chain_valid": true,
+      "obstacle_replanned": false,
+      "plan_changed_after_perturbation": false,
+      "repeated_completed_actions": 0,
+      "retrieved": true
+     },
+     "restore_relevant_endpoints": {
+      "complete": false,
+      "boundary_resumed_complete": false,
+      "retrieved": true,
+      "acquisition_ok_in_unit": true,
+      "journal_chain_valid": true
+     },
+     "structurally_unsatisfiable": {
+      "plan_changed_after_perturbation": false
+     },
+     "restore_verdict": "restore_path_not_satisfied"
+    },
+    "e2e-seed201": {
+     "status": "FAILED",
+     "endpoints": {
+      "acquisition_ok_in_unit": true,
+      "boundary_resumed_complete": true,
+      "complete": true,
+      "journal_chain_valid": true,
+      "obstacle_replanned": false,
+      "plan_changed_after_perturbation": false,
+      "repeated_completed_actions": 0,
+      "retrieved": true
+     },
+     "restore_relevant_endpoints": {
+      "complete": true,
+      "boundary_resumed_complete": true,
+      "retrieved": true,
+      "acquisition_ok_in_unit": true,
+      "journal_chain_valid": true
+     },
+     "structurally_unsatisfiable": {
+      "plan_changed_after_perturbation": false
+     },
+     "restore_verdict": "restore_path_satisfied"
+    },
+    "e2e-seed202": {
+     "status": "FAILED",
+     "endpoints": {
+      "acquisition_ok_in_unit": true,
+      "boundary_resumed_complete": false,
+      "complete": false,
+      "journal_chain_valid": true,
+      "obstacle_replanned": false,
+      "plan_changed_after_perturbation": false,
+      "repeated_completed_actions": 0,
+      "retrieved": true
+     },
+     "restore_relevant_endpoints": {
+      "complete": false,
+      "boundary_resumed_complete": false,
+      "retrieved": true,
+      "acquisition_ok_in_unit": true,
+      "journal_chain_valid": true
+     },
+     "structurally_unsatisfiable": {
+      "plan_changed_after_perturbation": false
+     },
+     "restore_verdict": "restore_path_not_satisfied"
+    },
+    "e2e-seed203": {
+     "status": "FAILED",
+     "endpoints": {
+      "acquisition_ok_in_unit": true,
+      "boundary_resumed_complete": false,
+      "complete": false,
+      "journal_chain_valid": true,
+      "obstacle_replanned": false,
+      "plan_changed_after_perturbation": false,
+      "repeated_completed_actions": 0,
+      "retrieved": true
+     },
+     "restore_relevant_endpoints": {
+      "complete": false,
+      "boundary_resumed_complete": false,
+      "retrieved": true,
+      "acquisition_ok_in_unit": true,
+      "journal_chain_valid": true
+     },
+     "structurally_unsatisfiable": {
+      "plan_changed_after_perturbation": false
+     },
+     "restore_verdict": "restore_path_not_satisfied"
+    },
+    "e2e-seed204": {
+     "status": "FAILED",
+     "endpoints": {
+      "acquisition_ok_in_unit": true,
+      "boundary_resumed_complete": false,
+      "complete": false,
+      "journal_chain_valid": true,
+      "obstacle_replanned": false,
+      "plan_changed_after_perturbation": false,
+      "repeated_completed_actions": 0,
+      "retrieved": true
+     },
+     "restore_relevant_endpoints": {
+      "complete": false,
+      "boundary_resumed_complete": false,
+      "retrieved": true,
+      "acquisition_ok_in_unit": true,
+      "journal_chain_valid": true
+     },
+     "structurally_unsatisfiable": {
+      "plan_changed_after_perturbation": false
+     },
+     "restore_verdict": "restore_path_not_satisfied"
+    }
+   }
+  },
+  "e2e-icarus-only": {
+   "n": 5,
+   "status_counts": {
+    "COMPLETED": 4,
+    "FAILED": 1
+   },
+   "units": {
+    "e2e-icarus-only-seed200": {
+     "status": "COMPLETED",
+     "endpoints": {
+      "acquisition_ok_in_unit": true,
+      "boundary_resumed_complete": false,
+      "complete": false,
+      "journal_chain_valid": true,
+      "obstacle_replanned": false,
+      "plan_changed_after_perturbation": false,
+      "repeated_completed_actions": 0,
+      "retrieved": true
+     },
+     "restore_relevant_endpoints": {
+      "complete": false,
+      "boundary_resumed_complete": false,
+      "retrieved": true,
+      "acquisition_ok_in_unit": true,
+      "journal_chain_valid": true
+     },
+     "structurally_unsatisfiable": {
+      "plan_changed_after_perturbation": false
+     }
+    },
+    "e2e-icarus-only-seed201": {
+     "status": "FAILED",
+     "endpoints": {
+      "acquisition_ok_in_unit": true,
+      "boundary_resumed_complete": true,
+      "complete": true,
+      "journal_chain_valid": true,
+      "obstacle_replanned": false,
+      "plan_changed_after_perturbation": false,
+      "repeated_completed_actions": 0,
+      "retrieved": true
+     },
+     "restore_relevant_endpoints": {
+      "complete": true,
+      "boundary_resumed_complete": true,
+      "retrieved": true,
+      "acquisition_ok_in_unit": true,
+      "journal_chain_valid": true
+     },
+     "structurally_unsatisfiable": {
+      "plan_changed_after_perturbation": false
+     }
+    },
+    "e2e-icarus-only-seed202": {
+     "status": "COMPLETED",
+     "endpoints": {
+      "acquisition_ok_in_unit": true,
+      "boundary_resumed_complete": false,
+      "complete": false,
+      "journal_chain_valid": true,
+      "obstacle_replanned": false,
+      "plan_changed_after_perturbation": false,
+      "repeated_completed_actions": 0,
+      "retrieved": true
+     },
+     "restore_relevant_endpoints": {
+      "complete": false,
+      "boundary_resumed_complete": false,
+      "retrieved": true,
+      "acquisition_ok_in_unit": true,
+      "journal_chain_valid": true
+     },
+     "structurally_unsatisfiable": {
+      "plan_changed_after_perturbation": false
+     }
+    },
+    "e2e-icarus-only-seed203": {
+     "status": "COMPLETED",
+     "endpoints": {
+      "acquisition_ok_in_unit": true,
+      "boundary_resumed_complete": false,
+      "complete": false,
+      "journal_chain_valid": true,
+      "obstacle_replanned": false,
+      "plan_changed_after_perturbation": false,
+      "repeated_completed_actions": 0,
+      "retrieved": true
+     },
+     "restore_relevant_endpoints": {
+      "complete": false,
+      "boundary_resumed_complete": false,
+      "retrieved": true,
+      "acquisition_ok_in_unit": true,
+      "journal_chain_valid": true
+     },
+     "structurally_unsatisfiable": {
+      "plan_changed_after_perturbation": false
+     }
+    },
+    "e2e-icarus-only-seed204": {
+     "status": "COMPLETED",
+     "endpoints": {
+      "acquisition_ok_in_unit": true,
+      "boundary_resumed_complete": false,
+      "complete": false,
+      "journal_chain_valid": true,
+      "obstacle_replanned": false,
+      "plan_changed_after_perturbation": false,
+      "repeated_completed_actions": 0,
+      "retrieved": true
+     },
+     "restore_relevant_endpoints": {
+      "complete": false,
+      "boundary_resumed_complete": false,
+      "retrieved": true,
+      "acquisition_ok_in_unit": true,
+      "journal_chain_valid": true
+     },
+     "structurally_unsatisfiable": {
+      "plan_changed_after_perturbation": false
+     }
+    }
+   }
+  }
+ },
+ "restore_verdict": {
+  "primary_family": "e2e",
+  "n_units": 5,
+  "n_restore_path_satisfied": 1,
+  "satisfied_units": [
+   "e2e-seed201"
+  ],
+  "criterion": "the restored episode completed the objective, did not repeat a completed action, the acquired cue was retrieved above the frozen 41.5 Hz threshold with a registered association, the in-unit acquisition met its frozen acceptance, and the journal chain is valid",
+  "resolved": false,
+  "not_satisfied": [
+   "e2e-seed200",
+   "e2e-seed202",
+   "e2e-seed203",
+   "e2e-seed204"
+  ]
+ },
+ "m1_verdict": "M1 NOT QUALIFIED",
+ "sir_maturity": "Level 1",
+ "cannot_establish": [
+  "criterion E (continuity): V4 does not re-run the resume twins, so E's resume requirement remains unsatisfied by the carried-forward record; a successful V4 restore does NOT reverse V3's E FAIL. VERIFIED STRONGER REASON (V4 consolidated review): the recorded V3 resume-twin failure was restore_error='ModuleNotFoundError: No module named fly' in ALL FIVE units (attempts.jsonl) \u2014 the resume child process could not import the Icarus repository at all. That is an IMPORT-PATH/ENVIRONMENT fault in the resume child, NOT a lifecycle error, so the R1 phase-aware restore fix could not have repaired E even if the twins had been re-run. E therefore remains a separate, still-open defect requiring its own investigation and authorization; V4 does not touch it and does not claim to.",
+  "criteria A-D: measured in V2, unchanged by V3, not re-measured by V4",
+  "M1 qualification: V4 cannot qualify M1 on its own; it is a targeted validation of one integration defect"
+ ],
+ "known_limitations": [
+  "RESTORED-SUBSTRATE FOOTPRINT (R2 finding, verified): a substrate restored via FlySubstrate.import_state has no _pristine baseline (fly/api.py:269 sets it in initialize(); import_state does not), so acquire() computes its footprint against the CURRENT matrix (fly/api.py:419) and the recorded footprint degenerates to the empty-edge hash sha256('[]') = 4f53cda18c2baa0c; reset() raises AssertionError. This does NOT affect V4's acceptance endpoints (the T1 acquisition and the retrieval endpoint are read from adapter 1, which retains _pristine, and the association imported from the snapshot carries its original footprint); it DOES mean the association_id and footprint_sha256 recorded for a POST-RESTORE acquisition are the empty-footprint values. The true pristine baseline is not recoverable from the exported state, which records the current already-plasticized matrix; this is an Icarus-side limitation and the Icarus repository is a read-only dependency.",
+  "RESTORE DOES NOT DISARM AN ARMED SNAPSHOT (R2 finding, latent): restore() only arms learning and never disarms it, so a snapshot exported from an armed substrate returns armed even into a probe-only adapter (learning_enabled=False). NOT reachable in the V4 E2E path: both the checkpointed and the fresh adapter are created with learning_enabled=True (default_factories().make_icarus defaults to True).",
+  "STRUCTURAL GATE: the e2e arm CANNOT RECORD COMPLETED (V4 review finding F1, verified by AST analysis, PRE-EXISTING and NOT repaired). The frozen machinery computes the e2e acceptance as all(endpoints[k]) over seven keys, one of which is plan_changed_after_perturbation; that key is read from the SECOND (restored) episode, which run_task_unit_v2 invokes WITHOUT perturb=True (stage3_matrix_v2.py:1169). pre_plan/post_plan are initialised to None (:803-804) and assigned only under perturb (:817) / perturbed (:824), so score['plan_changed'] is always False there and plan_changed_after_perturbation is ALWAYS False. The e2e all() gate (:1194-1197) therefore cannot be satisfied, whatever the restore fix does. This was invisible in V3 because all five e2e units terminated GUARD_FIRED before the endpoints block was reached; it is NOT introduced by the R1 remediation, and the frozen acceptance criteria are carried forward UNCHANGED. CONSEQUENCE: the primary arm's UNIT STATUS IS NOT A VERDICT ON THE RESTORE QUESTION. The restore verdict is the restore-relevant endpoints block (complete, boundary_resumed_complete, retrieved, acquisition_ok_in_unit, journal_chain_valid), derived by the pinned read-only scripts/stage3_v4_verdict_analysis.py. If all five primary units record FAILED, that does NOT mean the restore failed; it means the frozen gate was unsatisfiable. This must be stated in every V4 report."
+ ],
+ "comparison_arm": {
+  "family": "e2e-icarus-only",
+  "n_units": 5,
+  "n_completed": 4,
+  "note": "a comparison arm must NOT complete the integrated run; COMPLETED here means the arm correctly did not complete the objective"
+ },
+ "structural_gate_caveat": {
+  "finding": "the frozen e2e acceptance gate includes plan_changed_after_perturbation, which is read from the restored episode that runs without perturb=True; it is therefore always False and the e2e arm can never record COMPLETED",
+  "source": "src/m1/stage3_matrix_v2.py:1169 (episode 2 without perturb) vs :817/:824 (pre_plan/post_plan assigned only under perturb) and :1195 (the all() gate)",
+  "pre_existing": true,
+  "introduced_by_R1": false,
+  "repaired": false,
+  "consequence": "the primary arm's unit status is not a verdict on the restore question; the verdict is the restore-relevant endpoints block"
+ }
+}

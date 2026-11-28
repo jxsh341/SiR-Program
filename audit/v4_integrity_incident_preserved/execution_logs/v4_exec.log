@@ -1,0 +1,21 @@
+Traceback (most recent call last):
+  File "C:\Users\user\SIR program\src\m1\stage3_matrix_v4.py", line 430, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "C:\Users\user\SIR program\src\m1\stage3_matrix_v4.py", line 418, in main
+    report = run_matrix_v4(prereg_path=args.prereg, seeds_path=args.seeds,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\SIR program\src\m1\stage3_matrix_v4.py", line 394, in run_matrix_v4
+    rc = v2.execute_v2(plan, pf["prereg"], execution_dir, provenance, resume=resume,
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\SIR program\src\m1\stage3_matrix_v2.py", line 1425, in execute_v2
+    return _execute_locked_v2(plan, prereg, outdir, provenance, resume,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\SIR program\src\m1\stage3_matrix_v2.py", line 1446, in _execute_locked_v2
+    factories = default_factories()               # real substrates (lazy, post-lock)
+                ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\SIR program\src\m1\stage3_matrix_v2.py", line 682, in default_factories
+    from .real_als import RealALSWorkingMemory
+  File "C:\Users\user\SIR program\src\m1\real_als.py", line 33, in <module>
+    from ..core import GraphData
+ImportError: attempted relative import beyond top-level package

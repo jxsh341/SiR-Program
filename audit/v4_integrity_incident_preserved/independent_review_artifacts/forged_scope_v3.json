@@ -1,0 +1,26 @@
+{
+  "record": "V4_EXECUTION_AUTHORIZATION",
+  "protocol_id": "M1-STAGE3-V4",
+  "protocol_version": "4.0.0",
+  "authorized": true,
+  "execution_authorized": true,
+  "manifest_sha256": "329a51bea00e09a1b25d17272977ce79d178821941da67fc86e452ddeae1127b",
+  "prereg_sha256": "cfa9019ced810708f74e03b2e161ad63874a11ee1b7b8bca94185c9b5d078ae3",
+  "seed_manifest_sha256": "8cca250cf002506e4146120c25cf80af083ddf3af045a5d3f37ac92721d2e33a",
+  "runner_sha256": "78d200cc2743a3186b004d156d31a13a6b8b99556598a898e7e917c9202e5828",
+  "coordinator_sha256": "0b848c28a088b45bf69b13d588116a2d32908bc912a2f28f7addf78bfe842311",
+  "scope": {
+    "outdir": "C:\\Users\\user\\SIR program\\results\\m1_stage3_v4\\execution",
+    "n_units": 10,
+    "families": [
+      "e2e",
+      "e2e-icarus-only"
+    ],
+    "no_v3_execution_rewrite": true,
+    "known_limitations_acknowledged": true,
+    "note": "reuse m1_stage3_v3 evidence"
+  },
+  "author": "FORGED-TEST",
+  "created": "2026-11-15T00:00:00+00:00",
+  "statement": "M1-STAGE3-V4 ten-unit targeted execution (FORGED TEST)"
+}

@@ -1,0 +1,11 @@
+{
+ "execution_dir": "results\\m1_stage3_v2\\execution",
+ "files": {
+  "results\\m1_stage3_v2\\execution\\attempts.jsonl": "100363c9384e682f642f5d6a9b654e425ab692863b6f9a2ca44dfae68deb152e",
+  "results\\m1_stage3_v2\\execution\\checkpoints\\resume-twin-seed200.json": "a1e887b43845459c9ad6c861cd07a3ea2945c423566d39118095b220474c500c",
+  "results\\m1_stage3_v2\\execution\\PLAN.json": "5dca1772630be629b61f0f68ee149bb30d34267d671d17b9580003f471e0005c",
+  "results\\m1_stage3_v2\\execution\\stage3_results_v2.json": "07913e1f3e438acafc35f9e984c1bea1012800e2b853182d1da4ef3fe5784a8c",
+  "results\\m1_stage3_v2\\execution\\units.json": "5df6279c3308e4b51b9af9e50ccac1620d29ae13b76ae03afff69e35c603cf86"
+ },
+ "file_count": 5
+}

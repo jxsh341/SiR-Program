@@ -1,0 +1,5 @@
+C:/Users/user/AppData/Local/hermes/cache/scratch/cadence-py313/Scripts/python.exe C:\Users\user\SIR program\third_party\cadence-reversal\benchmarks\reversal\odour_nursery.py --protocol C:\Users\user\SIR program\third_party\cadence-reversal\benchmarks\reversal\protocol.json --out C:\Users\user\SIR program\prototypes\results\cadence_divergence_B_w11.json --arms defaults --seeds 500 501 502 503 504 505 506 507 508 509 --exposures 100 3000 --workers 11
+defaults       100  A: 0.53 (min 0.45) lag    - [0/10] | B: 0.51 (min 0.42) lag    - [0/10] | A again: 0.52 (min 0.45) lag    - [0/10] | stable 0.00 aroused 1.00
+defaults      3000  A: 0.51 (min 0.47) lag    - [0/10] | B: 0.49 (min 0.42) lag    - [0/10] | A again: 0.54 (min 0.45) lag    - [0/10] | stable 0.00 aroused 1.00
+{}
+{"verified": true, "reason": "canonical form, digest, sources, arithmetic agree", "receipt": "C:\\Users\\user\\SIR program\\prototypes\\results\\cadence_divergence_B_w11.json"}

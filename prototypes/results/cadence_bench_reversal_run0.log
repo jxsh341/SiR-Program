@@ -1,0 +1,115 @@
+C:\Users\user\AppData\Local\hermes\hermes-agent\venv\Scripts\python.exe C:\Users\user\SIR program\third_party\cadence-reversal\benchmarks\reversal\odour_nursery.py --protocol C:\Users\user\SIR program\third_party\cadence-reversal\benchmarks\reversal\protocol.json --out C:\Users\user\SIR program\prototypes\results\cadence_bench_reversal_run0.json --seeds 500 501 502 503 504 505 506 507 508 509 --arms live step defaults memory-only graph-only frozen replay reset tabular random --exposures 100 300 1000 3000 10000 --workers 11
+live           100  A: 0.76 (min 0.64) lag   15 [4/10] | B: 0.97 (min 0.71) lag   41 [10/10] | A again: 0.97 (min 0.72) lag   20 [10/10] | stable 1.00 aroused 0.36
+live           300  A: 1.00 (min 1.00) lag   78 [10/10] | B: 1.00 (min 0.99) lag   15 [10/10] | A again: 1.00 (min 0.99) lag   32 [10/10] | stable 1.00 aroused 0.14
+live          1000  A: 1.00 (min 1.00) lag   78 [10/10] | B: 1.00 (min 1.00) lag   24 [10/10] | A again: 1.00 (min 1.00) lag   15 [10/10] | stable 1.00 aroused 0.06
+live          3000  A: 1.00 (min 1.00) lag   78 [10/10] | B: 1.00 (min 1.00) lag   30 [10/10] | A again: 1.00 (min 1.00) lag   24 [10/10] | stable 1.00 aroused 0.04
+live         10000  A: 1.00 (min 0.98) lag   78 [10/10] | B: 0.97 (min 0.67) lag   16 [9/10] | A again: 0.98 (min 0.76) lag   19 [10/10] | stable 1.00 aroused 0.03
+step           100  A: 0.76 (min 0.64) lag   15 [4/10] | B: 0.95 (min 0.86) lag   74 [10/10] | A again: 0.96 (min 0.78) lag   23 [10/10] | stable 1.00 aroused 1.00
+step           300  A: 0.85 (min 0.76) lag  110 [10/10] | B: 0.97 (min 0.91) lag   63 [10/10] | A again: 0.96 (min 0.78) lag   61 [10/10] | stable 0.96 aroused 1.00
+step          1000  A: 0.97 (min 0.90) lag  110 [10/10] | B: 0.95 (min 0.79) lag  139 [10/10] | A again: 0.98 (min 0.96) lag   80 [10/10] | stable 0.75 aroused 1.00
+step          3000  A: 0.93 (min 0.43) lag  110 [10/10] | B: 0.87 (min 0.71) lag  212 [7/10] | A again: 0.84 (min 0.37) lag  353 [7/10] | stable 0.38 aroused 1.00
+step         10000  A: 0.98 (min 0.96) lag  110 [10/10] | B: 0.75 (min 0.47) lag  168 [6/10] | A again: 0.82 (min 0.46) lag  118 [6/10] | stable 0.00 aroused 1.00
+defaults       100  A: 0.53 (min 0.45) lag    - [0/10] | B: 0.51 (min 0.42) lag    - [0/10] | A again: 0.52 (min 0.45) lag    - [0/10] | stable 0.00 aroused 1.00
+defaults       300  A: 0.52 (min 0.46) lag    - [0/10] | B: 0.50 (min 0.42) lag    - [0/10] | A again: 0.49 (min 0.34) lag    - [0/10] | stable 0.00 aroused 1.00
+defaults      1000  A: 0.48 (min 0.43) lag    - [0/10] | B: 0.50 (min 0.39) lag    - [0/10] | A again: 0.51 (min 0.45) lag    - [0/10] | stable 0.00 aroused 1.00
+defaults      3000  A: 0.51 (min 0.47) lag    - [0/10] | B: 0.49 (min 0.42) lag    - [0/10] | A again: 0.54 (min 0.45) lag    - [0/10] | stable 0.00 aroused 1.00
+defaults     10000  A: 0.49 (min 0.41) lag    - [0/10] | B: 0.52 (min 0.47) lag    - [0/10] | A again: 0.52 (min 0.45) lag    - [0/10] | stable 0.00 aroused 1.00
+memory-only    100  A: 0.75 (min 0.63) lag   15 [2/10] | B: 0.97 (min 0.71) lag   33 [10/10] | A again: 0.97 (min 0.72) lag   17 [10/10] | stable 1.00 aroused 0.36
+memory-only    300  A: 1.00 (min 1.00) lag   81 [10/10] | B: 1.00 (min 0.98) lag   14 [10/10] | A again: 1.00 (min 0.99) lag   26 [10/10] | stable 1.00 aroused 0.14
+memory-only   1000  A: 1.00 (min 1.00) lag   81 [10/10] | B: 1.00 (min 1.00) lag   26 [10/10] | A again: 1.00 (min 1.00) lag   19 [10/10] | stable 1.00 aroused 0.06
+memory-only   3000  A: 1.00 (min 1.00) lag   81 [10/10] | B: 0.99 (min 0.95) lag   31 [10/10] | A again: 0.99 (min 0.94) lag   27 [10/10] | stable 1.00 aroused 0.03
+memory-only  10000  A: 1.00 (min 1.00) lag   81 [10/10] | B: 1.00 (min 1.00) lag   21 [10/10] | A again: 1.00 (min 1.00) lag   21 [10/10] | stable 1.00 aroused 0.03
+graph-only     100  A: 0.52 (min 0.46) lag    - [0/10] | B: 0.54 (min 0.39) lag    - [0/10] | A again: 0.61 (min 0.49) lag  353 [1/10] | stable 0.00 aroused 0.39
+graph-only     300  A: 0.60 (min 0.49) lag  128 [1/10] | B: 0.56 (min 0.41) lag  391 [1/10] | A again: 0.59 (min 0.49) lag  204 [2/10] | stable 0.00 aroused 0.21
+graph-only    1000  A: 0.63 (min 0.45) lag  354 [2/10] | B: 0.56 (min 0.46) lag    - [0/10] | A again: 0.54 (min 0.38) lag   28 [1/10] | stable 0.00 aroused 0.13
+graph-only    3000  A: 0.75 (min 0.50) lag 1105 [7/10] | B: 0.58 (min 0.42) lag  387 [1/10] | A again: 0.62 (min 0.45) lag  138 [2/10] | stable 0.00 aroused 0.10
+graph-only   10000  A: 0.80 (min 0.45) lag 1143 [8/10] | B: 0.55 (min 0.49) lag    - [0/10] | A again: 0.68 (min 0.46) lag   35 [3/10] | stable 0.00 aroused 0.12
+frozen         100  A: 0.76 (min 0.64) lag   15 [4/10] | B: 0.49 (min 0.42) lag    - [0/10] | A again: 1.00 (min 1.00) lag    0 [10/10] | stable 1.00 aroused 0.33
+frozen         300  A: 1.00 (min 1.00) lag   78 [10/10] | B: 0.51 (min 0.43) lag    - [0/10] | A again: 1.00 (min 1.00) lag    0 [10/10] | stable 1.00 aroused 0.11
+frozen        1000  A: 1.00 (min 1.00) lag   78 [10/10] | B: 0.50 (min 0.42) lag    - [0/10] | A again: 1.00 (min 1.00) lag    0 [10/10] | stable 1.00 aroused 0.03
+frozen        3000  A: 1.00 (min 1.00) lag   78 [10/10] | B: 0.52 (min 0.46) lag    - [0/10] | A again: 1.00 (min 1.00) lag    0 [10/10] | stable 1.00 aroused 0.01
+frozen       10000  A: 1.00 (min 0.98) lag   78 [10/10] | B: 0.47 (min 0.39) lag    - [0/10] | A again: 1.00 (min 1.00) lag    0 [10/10] | stable 1.00 aroused 0.00
+replay         100  A: 0.76 (min 0.64) lag   15 [4/10] | B: 0.49 (min 0.42) lag    - [0/10] | A again: 1.00 (min 1.00) lag    0 [10/10] | stable 1.00 aroused 0.33
+replay         300  A: 1.00 (min 1.00) lag   78 [10/10] | B: 0.51 (min 0.43) lag    - [0/10] | A again: 1.00 (min 1.00) lag    0 [10/10] | stable 1.00 aroused 0.11
+replay        1000  A: 1.00 (min 1.00) lag   78 [10/10] | B: 0.50 (min 0.42) lag    - [0/10] | A again: 1.00 (min 1.00) lag    0 [10/10] | stable 1.00 aroused 0.03
+replay        3000  A: 1.00 (min 1.00) lag   78 [10/10] | B: 0.52 (min 0.46) lag    - [0/10] | A again: 1.00 (min 1.00) lag    0 [10/10] | stable 1.00 aroused 0.01
+replay       10000  A: 1.00 (min 0.98) lag   78 [10/10] | B: 0.47 (min 0.39) lag    - [0/10] | A again: 1.00 (min 1.00) lag    0 [10/10] | stable 1.00 aroused 0.00
+reset          100  A: 0.76 (min 0.64) lag   15 [4/10] | B: 1.00 (min 1.00) lag   71 [10/10] | A again: 1.00 (min 1.00) lag   82 [10/10] | stable 0.96 aroused 0.45
+reset          300  A: 1.00 (min 1.00) lag   78 [10/10] | B: 1.00 (min 0.97) lag   79 [10/10] | A again: 1.00 (min 0.97) lag   70 [10/10] | stable 0.92 aroused 0.22
+reset         1000  A: 1.00 (min 1.00) lag   78 [10/10] | B: 1.00 (min 1.00) lag   85 [10/10] | A again: 1.00 (min 1.00) lag   78 [10/10] | stable 0.96 aroused 0.15
+reset         3000  A: 1.00 (min 1.00) lag   78 [10/10] | B: 1.00 (min 1.00) lag   75 [10/10] | A again: 1.00 (min 1.00) lag   76 [10/10] | stable 0.96 aroused 0.12
+reset        10000  A: 1.00 (min 0.98) lag   78 [10/10] | B: 1.00 (min 1.00) lag   69 [10/10] | A again: 1.00 (min 1.00) lag   72 [10/10] | stable 0.92 aroused 0.12
+tabular        100  A: 0.64 (min 0.42) lag   25 [3/10] | B: 0.96 (min 0.92) lag  123 [10/10] | A again: 0.96 (min 0.93) lag   51 [10/10] | stable 0.71 aroused 1.00
+tabular        300  A: 0.91 (min 0.68) lag  110 [9/10] | B: 0.95 (min 0.92) lag   57 [10/10] | A again: 0.95 (min 0.93) lag   59 [10/10] | stable 0.12 aroused 1.00
+tabular       1000  A: 0.96 (min 0.92) lag  134 [10/10] | B: 0.94 (min 0.88) lag   92 [10/10] | A again: 0.94 (min 0.92) lag   40 [10/10] | stable 0.81 aroused 1.00
+tabular       3000  A: 0.95 (min 0.92) lag  134 [10/10] | B: 0.95 (min 0.92) lag   53 [10/10] | A again: 0.96 (min 0.91) lag   50 [10/10] | stable 0.94 aroused 1.00
+tabular      10000  A: 0.95 (min 0.92) lag  134 [10/10] | B: 0.95 (min 0.93) lag   39 [10/10] | A again: 0.95 (min 0.93) lag   21 [10/10] | stable 0.98 aroused 1.00
+random         100  A: 0.49 (min 0.40) lag    - [0/10] | B: 0.48 (min 0.38) lag    - [0/10] | A again: 0.50 (min 0.37) lag    - [0/10] | stable 0.00 aroused 1.00
+random         300  A: 0.49 (min 0.43) lag    - [0/10] | B: 0.48 (min 0.40) lag    - [0/10] | A again: 0.52 (min 0.41) lag    - [0/10] | stable 0.00 aroused 1.00
+random        1000  A: 0.49 (min 0.44) lag    - [0/10] | B: 0.51 (min 0.44) lag    - [0/10] | A again: 0.49 (min 0.41) lag    - [0/10] | stable 0.00 aroused 1.00
+random        3000  A: 0.52 (min 0.43) lag    - [0/10] | B: 0.51 (min 0.45) lag    - [0/10] | A again: 0.52 (min 0.45) lag    - [0/10] | stable 0.00 aroused 1.00
+random       10000  A: 0.49 (min 0.42) lag    - [0/10] | B: 0.50 (min 0.41) lag    - [0/10] | A again: 0.49 (min 0.43) lag    - [0/10] | stable 0.00 aroused 1.00
+{
+ "100": {
+  "lives": 10,
+  "crashed": 0,
+  "acquired": 0.0,
+  "reversed": 0.9,
+  "returned": 0.9,
+  "stable_kept": 0.0,
+  "calm": 0.0
+ },
+ "300": {
+  "lives": 10,
+  "crashed": 0,
+  "acquired": 1.0,
+  "reversed": 1.0,
+  "returned": 1.0,
+  "stable_kept": 1.0,
+  "calm": 1.0
+ },
+ "1000": {
+  "lives": 10,
+  "crashed": 0,
+  "acquired": 1.0,
+  "reversed": 1.0,
+  "returned": 1.0,
+  "stable_kept": 1.0,
+  "calm": 1.0
+ },
+ "3000": {
+  "lives": 10,
+  "crashed": 0,
+  "acquired": 1.0,
+  "reversed": 1.0,
+  "returned": 1.0,
+  "stable_kept": 1.0,
+  "calm": 1.0
+ },
+ "10000": {
+  "lives": 10,
+  "crashed": 0,
+  "acquired": 1.0,
+  "reversed": 0.9,
+  "returned": 0.9,
+  "stable_kept": 1.0,
+  "calm": 1.0
+ },
+ "pooled": {
+  "lives": 40,
+  "crashed": 0,
+  "acquired": 1.0,
+  "reversed": 0.975,
+  "returned": 0.975,
+  "stable_kept": 1.0,
+  "calm": 1.0
+ },
+ "reversal_lag": {
+  "300": 15.5,
+  "1000": 24.5,
+  "3000": 30.0,
+  "10000": 17.0
+ },
+ "passed": true
+}
+{"verified": true, "reason": "canonical form, digest, sources, arithmetic agree", "receipt": "C:\\Users\\user\\SIR program\\prototypes\\results\\cadence_bench_reversal_run0.json"}

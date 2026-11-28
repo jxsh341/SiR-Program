@@ -1,0 +1,18 @@
+{
+ "m1_verdict": "M1 NOT QUALIFIED",
+ "status_counts": {
+  "COMPLETED": 15,
+  "GUARD_FIRED": 10,
+  "EXCLUDED": 5
+ },
+ "criteria": {
+  "A": "NOT_EVALUATED",
+  "B": "NOT_EVALUATED",
+  "C": "NOT_EVALUATED",
+  "D": "NOT_EVALUATED",
+  "E": "FAIL",
+  "E2E": "FAIL"
+ },
+ "D1_units": 10,
+ "written": "C:\\Users\\user\\SIR program\\results\\m1_stage3_v3\\v3_verdict_analysis.json"
+}

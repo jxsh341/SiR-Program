@@ -1,0 +1,9 @@
+{
+ "record": "V51_PRESERVED_ARTEFACTS_RESTORED",
+ "created": "2026-11-27",
+ "what": "three of the four artefacts in this directory did not match the sha256 values the frozen documents record for them (docs/M1_STAGE3_V51_EXECUTION_REPORT.md and docs/M1_STAGE3_V51_FINDINGS_RECORD.md): analysis_v51_output.txt, probe_donor.py and probe_intact.py. v51_exec.log matched throughout.",
+ "the_cause": "a CRLF -> LF line-ending conversion, not truncation and not a content change. The size differences were exactly the newline counts (32, 24 and 27 bytes), and restoring CRLF reproduces the documented hashes EXACTLY. The content was never altered.",
+ "the_action": "the CRLF line endings were restored in place. All four artefacts now match the hashes the frozen documents record.",
+ "the_verification": "v51_exec.log 99326780d83bee3c, analysis_v51_output.txt 2e881bc7244484b5, probe_donor.py 84b024d67c7a2111, probe_intact.py 96c5b329a0751d63 - all four match.",
+ "the_defect_predates_this_session": "the affected files carried 2026-11-27 04:11 mtimes while v51_exec.log kept its original 2026-11-16 mtime, so the conversion happened when the directory was copied into the audit tree, before this session began."
+}

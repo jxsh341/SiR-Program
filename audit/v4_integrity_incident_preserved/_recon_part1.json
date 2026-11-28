@@ -1,0 +1,368 @@
+{
+ "authorization": {
+  "record": "V4_EXECUTION_AUTHORIZATION",
+  "protocol_id": "M1-STAGE3-V4",
+  "protocol_version": "4.0.0",
+  "authorized": true,
+  "execution_authorized": true,
+  "created": "2026-11-15",
+  "author": "Hermes Agent (owner-directed: R3 freeze -> V4 consolidated review -> fresh execution authorization -> ten-unit execution -> analysis)",
+  "statement": "M1-STAGE3-V4 execution is authorized for EXACTLY TEN units: the families 'e2e' and 'e2e-icarus-only' at the frozen seeds 200-204, executed against the remediated phase-aware Icarus adapter. This authorizes the re-execution of the ten V3 units whose failure was caused by the Icarus restore defect. It does NOT authorize re-executing the fifteen carried-forward units or the five resume-twin exclusions, and it does NOT authorize any modification of the V1, V2 or V3 packages or of the V3 execution evidence. The frozen acceptance criteria, statistics, guard and threshold are unchanged from V3. Criterion E (continuity) is NOT re-established by this execution, and M1 remains NOT QUALIFIED regardless of the outcome.",
+  "manifest_sha256": "7dfdfa4d19470615924f4cceb4f7b83c353537f72aa520728c926fae396f78be",
+  "prereg_sha256": "aa05de4c2747dc4ec07bd5f4d1df6a673e3f22cbb3edc17396f1ac1dddce8ed9",
+  "seed_manifest_sha256": "231cf3833579aea4b4afcd7016688f9263958302e815bd59d114c4096a8202db",
+  "runner_sha256": "b18c73ff52e7f599df2b4be1bb2c3b73777c7adc21bb10503a70e8c1612c7cab",
+  "coordinator_sha256": "0b848c28a088b45bf69b13d588116a2d32908bc912a2f28f7addf78bfe842311",
+  "scope": {
+   "outdir": "C:\\Users\\user\\SIR program\\results\\m1_stage3_v4\\execution",
+   "n_units": 10,
+   "families": [
+    "e2e",
+    "e2e-icarus-only"
+   ],
+   "env_seeds": [
+    200,
+    201,
+    202,
+    203,
+    204
+   ],
+   "no_v3_execution_rewrite": true,
+   "no_carry_forward_re_execution": true,
+   "no_resume_twin_execution": true,
+   "known_limitations_acknowledged": true,
+   "known_limitations_acknowledged_detail": [
+    "A - restore() does not disarm learning: a snapshot exported from an armed substrate returns armed even into a probe-only adapter. Latent in this execution (both the checkpointed and the fresh adapter are learning_enabled=True).",
+    "B - the restored substrate loses _pristine, so a POST-RESTORE acquisition's recorded footprint degenerates to the empty-edge hash 4f53cda18c2baa0c. Does not affect the acceptance endpoints (those read adapter 1, which retains _pristine).",
+    "F1 - STRUCTURAL GATE: the frozen e2e acceptance includes plan_changed_after_perturbation, which is read from the restored episode that runs without perturb=True; it is therefore always False and the e2e arm can never record COMPLETED. Pre-existing in the frozen V3 machinery, NOT introduced by R1, NOT repaired. The restore verdict must be derived from the endpoints block by the pinned read-only scripts/stage3_v4_verdict_analysis.py. A 'FAILED' unit status does NOT mean the restore failed."
+   ]
+  },
+  "execution_notes": {
+   "fresh_adapter_per_unit": true,
+   "no_substitution_after_authorization": "any change to a pinned file invalidates this authorization and requires a fresh one",
+   "verdict_derivation": "scripts/stage3_v4_verdict_analysis.py (pinned, read-only)",
+   "m1_verdict_unchanged": "M1 remains NOT QUALIFIED; SiR remains Level 1",
+   "supersedes": "two earlier V4 authorization attempts of 2026-11-15, both of which failed BEFORE any unit ran and produced no evidence: (1) the first bound a runner whose package import path was wrong (it imported 'm1' instead of 'src.m1', breaking the relative import in src/m1/real_als.py); (2) the second was written inside the frozen package, whose hash-pinning made the package un-executable the moment the grant was written. Both empty execution directories were removed; no V4 evidence existed."
+  }
+ },
+ "pre_exec_log": {
+  "ok": true,
+  "stage": "executed",
+  "rc": 0,
+  "authorization": {
+   "ok": true,
+   "checks": [
+    {
+     "name": "path_is_absolute",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "record_exists",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "record_not_a_pinned_file",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "record_outside_frozen_package",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "protocol_id_is_v4",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "rejects_v3_records",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "authorized_true",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "manifest_sha256_bound",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "prereg_sha256_bound",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "seed_manifest_sha256_bound",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "runner_sha256_bound",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "coordinator_sha256_bound",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "scope_outdir_is_v4_execution",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "scope_outdir_matches_arg",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "scope_ten_units_only",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "scope_no_v3_evidence_rewrite",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "scope_known_limitations_acknowledged",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "has_author",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "has_created",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "name": "has_statement",
+     "ok": true,
+     "detail": ""
+    }
+   ]
+  },
+  "provenance": {
+   "protocol_id": "M1-STAGE3-V4",
+   "protocol_sha256": "aa05de4c2747dc4ec07bd5f4d1df6a673e3f22cbb3edc17396f1ac1dddce8ed9",
+   "seed_manifest_sha256": "231cf3833579aea4b4afcd7016688f9263958302e815bd59d114c4096a8202db",
+   "runner_sha256": "b18c73ff52e7f599df2b4be1bb2c3b73777c7adc21bb10503a70e8c1612c7cab"
+  },
+  "runner_sha256": "b18c73ff52e7f599df2b4be1bb2c3b73777c7adc21bb10503a70e8c1612c7cab",
+  "n_units": 10
+ },
+ "attempt_begins": [
+  {
+   "adapter_instance_id": "icarus#1@1180836054416",
+   "attempt_id": "e2e-seed200.r0",
+   "attempt_index": 0,
+   "event": "attempt_begin",
+   "kind": "task",
+   "protocol_id": "M1-STAGE3-V4",
+   "protocol_sha256": "aa05de4c2747dc4ec07bd5f4d1df6a673e3f22cbb3edc17396f1ac1dddce8ed9",
+   "resumes_attempt_id": null,
+   "runner_sha256": "b18c73ff52e7f599df2b4be1bb2c3b73777c7adc21bb10503a70e8c1612c7cab",
+   "seed_manifest_sha256": "231cf3833579aea4b4afcd7016688f9263958302e815bd59d114c4096a8202db",
+   "seeds": [
+    200,
+    600000,
+    4100800
+   ],
+   "started_at": "2026-11-15T08:03:07.058345+00:00",
+   "status": "RUNNING",
+   "unit_id": "e2e-seed200"
+  },
+  {
+   "adapter_instance_id": "icarus#2@1180858190480",
+   "attempt_id": "e2e-seed201.r0",
+   "attempt_index": 0,
+   "event": "attempt_begin",
+   "kind": "task",
+   "protocol_id": "M1-STAGE3-V4",
+   "protocol_sha256": "aa05de4c2747dc4ec07bd5f4d1df6a673e3f22cbb3edc17396f1ac1dddce8ed9",
+   "resumes_attempt_id": null,
+   "runner_sha256": "b18c73ff52e7f599df2b4be1bb2c3b73777c7adc21bb10503a70e8c1612c7cab",
+   "seed_manifest_sha256": "231cf3833579aea4b4afcd7016688f9263958302e815bd59d114c4096a8202db",
+   "seeds": [
+    201,
+    600001,
+    4100900
+   ],
+   "started_at": "2026-11-15T08:19:53.608546+00:00",
+   "status": "RUNNING",
+   "unit_id": "e2e-seed201"
+  },
+  {
+   "adapter_instance_id": "icarus#3@1180879531472",
+   "attempt_id": "e2e-seed202.r0",
+   "attempt_index": 0,
+   "event": "attempt_begin",
+   "kind": "task",
+   "protocol_id": "M1-STAGE3-V4",
+   "protocol_sha256": "aa05de4c2747dc4ec07bd5f4d1df6a673e3f22cbb3edc17396f1ac1dddce8ed9",
+   "resumes_attempt_id": null,
+   "runner_sha256": "b18c73ff52e7f599df2b4be1bb2c3b73777c7adc21bb10503a70e8c1612c7cab",
+   "seed_manifest_sha256": "231cf3833579aea4b4afcd7016688f9263958302e815bd59d114c4096a8202db",
+   "seeds": [
+    202,
+    600002,
+    4101000
+   ],
+   "started_at": "2026-11-15T09:02:36.917843+00:00",
+   "status": "RUNNING",
+   "unit_id": "e2e-seed202"
+  },
+  {
+   "adapter_instance_id": "icarus#4@1180889214864",
+   "attempt_id": "e2e-seed203.r0",
+   "attempt_index": 0,
+   "event": "attempt_begin",
+   "kind": "task",
+   "protocol_id": "M1-STAGE3-V4",
+   "protocol_sha256": "aa05de4c2747dc4ec07bd5f4d1df6a673e3f22cbb3edc17396f1ac1dddce8ed9",
+   "resumes_attempt_id": null,
+   "runner_sha256": "b18c73ff52e7f599df2b4be1bb2c3b73777c7adc21bb10503a70e8c1612c7cab",
+   "seed_manifest_sha256": "231cf3833579aea4b4afcd7016688f9263958302e815bd59d114c4096a8202db",
+   "seeds": [
+    203,
+    600003,
+    4101100
+   ],
+   "started_at": "2026-11-15T09:17:36.230346+00:00",
+   "status": "RUNNING",
+   "unit_id": "e2e-seed203"
+  },
+  {
+   "adapter_instance_id": "icarus#5@1180861046672",
+   "attempt_id": "e2e-seed204.r0",
+   "attempt_index": 0,
+   "event": "attempt_begin",
+   "kind": "task",
+   "protocol_id": "M1-STAGE3-V4",
+   "protocol_sha256": "aa05de4c2747dc4ec07bd5f4d1df6a673e3f22cbb3edc17396f1ac1dddce8ed9",
+   "resumes_attempt_id": null,
+   "runner_sha256": "b18c73ff52e7f599df2b4be1bb2c3b73777c7adc21bb10503a70e8c1612c7cab",
+   "seed_manifest_sha256": "231cf3833579aea4b4afcd7016688f9263958302e815bd59d114c4096a8202db",
+   "seeds": [
+    204,
+    600004,
+    4101200
+   ],
+   "started_at": "2026-11-15T09:29:32.391914+00:00",
+   "status": "RUNNING",
+   "unit_id": "e2e-seed204"
+  },
+  {
+   "adapter_instance_id": "icarus#6@1180885320976",
+   "attempt_id": "e2e-icarus-only-seed200.r0",
+   "attempt_index": 0,
+   "event": "attempt_begin",
+   "kind": "task",
+   "protocol_id": "M1-STAGE3-V4",
+   "protocol_sha256": "aa05de4c2747dc4ec07bd5f4d1df6a673e3f22cbb3edc17396f1ac1dddce8ed9",
+   "resumes_attempt_id": null,
+   "runner_sha256": "b18c73ff52e7f599df2b4be1bb2c3b73777c7adc21bb10503a70e8c1612c7cab",
+   "seed_manifest_sha256": "231cf3833579aea4b4afcd7016688f9263958302e815bd59d114c4096a8202db",
+   "seeds": [
+    200,
+    600000,
+    4100800
+   ],
+   "started_at": "2026-11-15T09:44:32.045588+00:00",
+   "status": "RUNNING",
+   "unit_id": "e2e-icarus-only-seed200"
+  },
+  {
+   "adapter_instance_id": "icarus#7@1180916383120",
+   "attempt_id": "e2e-icarus-only-seed201.r0",
+   "attempt_index": 0,
+   "event": "attempt_begin",
+   "kind": "task",
+   "protocol_id": "M1-STAGE3-V4",
+   "protocol_sha256": "aa05de4c2747dc4ec07bd5f4d1df6a673e3f22cbb3edc17396f1ac1dddce8ed9",
+   "resumes_attempt_id": null,
+   "runner_sha256": "b18c73ff52e7f599df2b4be1bb2c3b73777c7adc21bb10503a70e8c1612c7cab",
+   "seed_manifest_sha256": "231cf3833579aea4b4afcd7016688f9263958302e815bd59d114c4096a8202db",
+   "seeds": [
+    201,
+    600001,
+    4100900
+   ],
+   "started_at": "2026-11-15T10:00:56.217156+00:00",
+   "status": "RUNNING",
+   "unit_id": "e2e-icarus-only-seed201"
+  },
+  {
+   "adapter_instance_id": "icarus#8@1180858426640",
+   "attempt_id": "e2e-icarus-only-seed202.r0",
+   "attempt_index": 0,
+   "event": "attempt_begin",
+   "kind": "task",
+   "protocol_id": "M1-STAGE3-V4",
+   "protocol_sha256": "aa05de4c2747dc4ec07bd5f4d1df6a673e3f22cbb3edc17396f1ac1dddce8ed9",
+   "resumes_attempt_id": null,
+   "runner_sha256": "b18c73ff52e7f599df2b4be1bb2c3b73777c7adc21bb10503a70e8c1612c7cab",
+   "seed_manifest_sha256": "231cf3833579aea4b4afcd7016688f9263958302e815bd59d114c4096a8202db",
+   "seeds": [
+    202,
+    600002,
+    4101000
+   ],
+   "started_at": "2026-11-15T10:42:41.270864+00:00",
+   "status": "RUNNING",
+   "unit_id": "e2e-icarus-only-seed202"
+  },
+  {
+   "adapter_instance_id": "icarus#9@1180857221072",
+   "attempt_id": "e2e-icarus-only-seed203.r0",
+   "attempt_index": 0,
+   "event": "attempt_begin",
+   "kind": "task",
+   "protocol_id": "M1-STAGE3-V4",
+   "protocol_sha256": "aa05de4c2747dc4ec07bd5f4d1df6a673e3f22cbb3edc17396f1ac1dddce8ed9",
+   "resumes_attempt_id": null,
+   "runner_sha256": "b18c73ff52e7f599df2b4be1bb2c3b73777c7adc21bb10503a70e8c1612c7cab",
+   "seed_manifest_sha256": "231cf3833579aea4b4afcd7016688f9263958302e815bd59d114c4096a8202db",
+   "seeds": [
+    203,
+    600003,
+    4101100
+   ],
+   "started_at": "2026-11-15T10:57:47.207224+00:00",
+   "status": "RUNNING",
+   "unit_id": "e2e-icarus-only-seed203"
+  },
+  {
+   "adapter_instance_id": "icarus#10@1180879482832",
+   "attempt_id": "e2e-icarus-only-seed204.r0",
+   "attempt_index": 0,
+   "event": "attempt_begin",
+   "kind": "task",
+   "protocol_id": "M1-STAGE3-V4",
+   "protocol_sha256": "aa05de4c2747dc4ec07bd5f4d1df6a673e3f22cbb3edc17396f1ac1dddce8ed9",
+   "resumes_attempt_id": null,
+   "runner_sha256": "b18c73ff52e7f599df2b4be1bb2c3b73777c7adc21bb10503a70e8c1612c7cab",
+   "seed_manifest_sha256": "231cf3833579aea4b4afcd7016688f9263958302e815bd59d114c4096a8202db",
+   "seeds": [
+    204,
+    600004,
+    4101200
+   ],
+   "started_at": "2026-11-15T11:09:52.018122+00:00",
+   "status": "RUNNING",
+   "unit_id": "e2e-icarus-only-seed204"
+  }
+ ]
+}

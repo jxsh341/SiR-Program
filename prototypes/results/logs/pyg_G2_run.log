@@ -1,0 +1,82 @@
+{
+ "admissible": true,
+ "verdicts": {
+  "functional_suitability": "PASS",
+  "numerical_suitability": "FAIL",
+  "practical_value": "FAIL"
+ },
+ "points": [
+  {
+   "point": "production",
+   "aggregation": "mean",
+   "speedup_pyg_vs_als_float32": 0.6925620224325609,
+   "max_abs_diff_pyg_vs_ref_float32": 0.0,
+   "max_abs_diff_pyg_vs_ref_float64": 0.0,
+   "node_state_ordering_agreement_pyg_float32": 1.0,
+   "node_state_ordering_agreement_pyg_float64": 1.0
+  },
+  {
+   "point": "production",
+   "aggregation": "sum",
+   "speedup_pyg_vs_als_float32": 0.13857674636610876,
+   "max_abs_diff_pyg_vs_ref_float32": 0.0,
+   "max_abs_diff_pyg_vs_ref_float64": 0.0,
+   "node_state_ordering_agreement_pyg_float32": 1.0,
+   "node_state_ordering_agreement_pyg_float64": 1.0
+  },
+  {
+   "point": "relational",
+   "aggregation": "mean",
+   "speedup_pyg_vs_als_float32": 1.2014994083274984,
+   "max_abs_diff_pyg_vs_ref_float32": 1.5894571947505653e-07,
+   "max_abs_diff_pyg_vs_ref_float64": 0.0,
+   "node_state_ordering_agreement_pyg_float32": 1.0,
+   "node_state_ordering_agreement_pyg_float64": 1.0
+  },
+  {
+   "point": "relational",
+   "aggregation": "sum",
+   "speedup_pyg_vs_als_float32": 0.8247588267829935,
+   "max_abs_diff_pyg_vs_ref_float32": 7.003545761108398e-07,
+   "max_abs_diff_pyg_vs_ref_float64": 0.0,
+   "node_state_ordering_agreement_pyg_float32": 1.0,
+   "node_state_ordering_agreement_pyg_float64": 1.0
+  },
+  {
+   "point": "scale780",
+   "aggregation": "mean",
+   "speedup_pyg_vs_als_float32": 1.040658553947179,
+   "max_abs_diff_pyg_vs_ref_float32": 1.55397823831116e-07,
+   "max_abs_diff_pyg_vs_ref_float64": 0.0,
+   "node_state_ordering_agreement_pyg_float32": 1.0,
+   "node_state_ordering_agreement_pyg_float64": 1.0
+  },
+  {
+   "point": "scale780",
+   "aggregation": "sum",
+   "speedup_pyg_vs_als_float32": 0.9622704599171418,
+   "max_abs_diff_pyg_vs_ref_float32": 1.7397105693817139e-06,
+   "max_abs_diff_pyg_vs_ref_float64": 0.0,
+   "node_state_ordering_agreement_pyg_float32": 1.0,
+   "node_state_ordering_agreement_pyg_float64": 1.0
+  },
+  {
+   "point": "scale7800",
+   "aggregation": "mean",
+   "speedup_pyg_vs_als_float32": 0.8043165219566588,
+   "max_abs_diff_pyg_vs_ref_float32": 1.873288835163578e-07,
+   "max_abs_diff_pyg_vs_ref_float64": 0.0,
+   "node_state_ordering_agreement_pyg_float32": 0.9998237179487179,
+   "node_state_ordering_agreement_pyg_float64": 1.0
+  },
+  {
+   "point": "scale7800",
+   "aggregation": "sum",
+   "speedup_pyg_vs_als_float32": 1.1091620852312531,
+   "max_abs_diff_pyg_vs_ref_float32": 2.2333115339279175e-06,
+   "max_abs_diff_pyg_vs_ref_float64": 0.0,
+   "node_state_ordering_agreement_pyg_float32": 0.9998397435897436,
+   "node_state_ordering_agreement_pyg_float64": 1.0
+  }
+ ]
+}

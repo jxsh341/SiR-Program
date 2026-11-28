@@ -1,0 +1,32 @@
+====================================================================================================
+V5.1 PREREGISTERED ANALYSIS -- from the RECORDED ENDPOINTS
+====================================================================================================
+
+PER-ARM PRIMARY ENDPOINT (md_complete) AND ITS 95% CI
+   arm                             md_complete       Clopper-Pearson 95% CI
+   A1 intact ALS                      8/8    [0.631, 1.000]
+   A2 ALS off                         0/8    [0.000, 0.369]
+   A3 blanked at retrieval            0/8    [0.000, 0.369]
+   A4 shuffled                        8/8    [0.631, 1.000]
+   A5 no perturbation                 0/8    [0.000, 0.369]
+   A6 Icarus only                     0/8    [0.000, 0.369]
+   A7 stateless                       0/8    [0.000, 0.369]
+
+PAIRWISE PRIMARY CONTRASTS -- McNemar exact, paired by seed, two-sided alpha=0.05
+   contrast                                               b   c          p   sig
+   A1 intact ALS vs A2 ALS off                            8   0  0.0078125   YES
+   A1 intact ALS vs A3 blanked at retrieval               8   0  0.0078125   YES
+   A1 intact ALS vs A4 shuffled                           0   0  1.0000000    no
+   A1 intact ALS vs A5 no perturbation                    8   0  0.0078125   YES
+   A1 intact ALS vs A6 Icarus only                        8   0  0.0078125   YES
+   A1 intact ALS vs A7 stateless                          8   0  0.0078125   YES
+   A2 ALS off vs A7 stateless                             0   0  1.0000000    no
+
+THE MANIPULATION AUDIT -- was each intended manipulation actually applied?
+   A1 intact ALS                  requested=intact     applied={'none': 8}
+   A2 ALS off                     requested=none       applied={'none': 8}
+   A3 blanked at retrieval        requested=blanked    applied={'blanked': 8}
+   A4 shuffled                    requested=shuffled   applied={'none': 8}
+   A5 no perturbation             requested=intact     applied={'none': 8}
+   A6 Icarus only                 requested=none       applied={'none': 8}
+   A7 stateless                   requested=none       applied={'none': 8}

@@ -1,0 +1,14 @@
+arm A als_torch local_plasticity seed 11: acc=0.50 wall=7.57s fidelity=4.47e-08 curve=[0.5, 0.5]
+arm B als_torch gradient_bptt    seed 11: acc=0.50 wall=15.68s fidelity=2.98e-08 curve=[0.5, 0.5]
+arm C pyg       gradient_bptt    seed 11: acc=0.50 wall=15.83s fidelity=2.98e-08 curve=[0.5, 0.5]
+arm D pyg       local_plasticity seed 11: acc=0.50 wall=9.38s fidelity=6.33e-08 curve=[0.5, 0.5]
+{
+ "admissible": true,
+ "arms_run": 4,
+ "mean_accuracy_by_arm": {
+  "A": 0.5,
+  "B": 0.5,
+  "C": 0.5,
+  "D": 0.5
+ }
+}

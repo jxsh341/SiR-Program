@@ -1,0 +1,32 @@
+{
+ "preregistration.json": {
+  "path": "C:\\Users\\user\\SIR program\\results\\m1_stage3_v4\\preregistration.json",
+  "authorized_sha256": "aa05de4c2747dc4ec07bd5f4d1df6a673e3f22cbb3edc17396f1ac1dddce8ed9",
+  "current_sha256": "aa05de4c2747dc4ec07bd5f4d1df6a673e3f22cbb3edc17396f1ac1dddce8ed9",
+  "match": true
+ },
+ "runner  src/m1/stage3_matrix_v4.py": {
+  "path": "C:\\Users\\user\\SIR program\\src\\m1\\stage3_matrix_v4.py",
+  "authorized_sha256": "b18c73ff52e7f599df2b4be1bb2c3b73777c7adc21bb10503a70e8c1612c7cab",
+  "current_sha256": "b18c73ff52e7f599df2b4be1bb2c3b73777c7adc21bb10503a70e8c1612c7cab",
+  "match": true
+ },
+ "coordinator src/m1/coordinator.py": {
+  "path": "C:\\Users\\user\\SIR program\\src\\m1\\coordinator.py",
+  "authorized_sha256": "0b848c28a088b45bf69b13d588116a2d32908bc912a2f28f7addf78bfe842311",
+  "current_sha256": "0b848c28a088b45bf69b13d588116a2d32908bc912a2f28f7addf78bfe842311",
+  "match": true
+ },
+ "seed_manifest.json": {
+  "path": "C:\\Users\\user\\SIR program\\results\\m1_stage3_v4\\seed_manifest.json",
+  "authorized_sha256": "231cf3833579aea4b4afcd7016688f9263958302e815bd59d114c4096a8202db",
+  "current_sha256": "c1ef4be51f345f005ee1e615c8d7551da3f5bae8c6deda068636174d375ae9e4",
+  "match": false
+ },
+ "FROZEN_PROTOCOL_MANIFEST.json": {
+  "path": "C:\\Users\\user\\SIR program\\results\\m1_stage3_v4\\FROZEN_PROTOCOL_MANIFEST.json",
+  "authorized_sha256": "7dfdfa4d19470615924f4cceb4f7b83c353537f72aa520728c926fae396f78be",
+  "current_sha256": "cbfa011d04a45c3df9fe1d69a24bff767206e3e33b088c69db71d4be8f570351",
+  "match": false
+ }
+}

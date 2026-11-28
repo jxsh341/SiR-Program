@@ -1,0 +1,33 @@
+{
+ "effective_decay": 0.9899010062217712,
+ "retention_after_delay": 0.3623903051883621,
+ "state_traj": {
+  "context_end": 0.005656802095472813,
+  "delay_mid": 0.0020479955710470676,
+  "stimulus_start": 0.0020479955710470676,
+  "response_start": 0.019245803356170654
+ },
+ "context_sensitivity": {
+  "stimulus_0": 0.0020998138934373856,
+  "stimulus_1": 0.0006169583648443222
+ },
+ "denominator": {
+  "trials_actually_run": 4,
+  "denominator_used_by_harness": 8,
+  "correct": 2,
+  "accuracy_as_reported": 0.25,
+  "accuracy_with_true_denominator": 0.5,
+  "chance_level_true": 0.25
+ },
+ "learnability": {
+  "first_epoch_mean_loss": 0.7161181271076202,
+  "last_epoch_mean_loss": 0.6997955590486526,
+  "loss_decreased": true
+ },
+ "conclusion": {
+  "task_solvable_as_frozen": true,
+  "run1_is_a_valid_mechanism_comparison": false,
+  "primary_cause": "not established by these probes"
+ }
+}
+written: C:\Users\user\SIR program\prototypes\results\pyg_G3_run1_validity_probe.json

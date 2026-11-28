@@ -1,0 +1,294 @@
+{
+ "checks": [
+  {
+   "check": "ledger_all_lines_parse",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "check": "no_invalid_attempt_end_status",
+   "ok": false,
+   "detail": "1 invalid end(s), e.g. resume-twin-seed200.r0 status='EXCLUDED'"
+  },
+  {
+   "check": "ledger_load_fail_closed",
+   "ok": true,
+   "detail": "load() refused as designed: attempt resume-twin-seed200.r0 ends with invalid status"
+  },
+  {
+   "check": "all_journal_blocks_verify",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "check": "every_begin_has_full_provenance",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "check": "begin_runner_sha_matches_reviewed",
+   "ok": true,
+   "detail": "78b3faa1249e0b9d"
+  },
+  {
+   "check": "begin_protocol_hashes_match_frozen",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "expected_93_units",
+   "ok": true,
+   "detail": "93"
+  },
+  {
+   "check": "all_93_have_status",
+   "ok": false,
+   "detail": "29 never begun"
+  },
+  {
+   "check": "preflight_v2_28_28",
+   "ok": true,
+   "detail": "ok=True n=28"
+  },
+  {
+   "check": "v2_pinned_unchanged",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "v1_package_immutable",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "authorization_record_valid",
+   "ok": true,
+   "detail": "M1-STAGE3-GATE2:2.0.0:stage3-full-matrix"
+  },
+  {
+   "check": "results_header_runner_sha",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "results_header_protocol_hashes",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "results_lock_namespace",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "warnings": [],
+ "invalid_attempt_ends": [
+  [
+   "resume-twin-seed200.r0",
+   "EXCLUDED"
+  ]
+ ],
+ "unit_status_counts": {
+  "COMPLETED": 57,
+  "FAILED": 6,
+  "RUNNING": 1
+ },
+ "units_total": 64,
+ "units_never_begun": [
+  "e2e-als-only-seed200",
+  "e2e-als-only-seed201",
+  "e2e-als-only-seed202",
+  "e2e-als-only-seed203",
+  "e2e-als-only-seed204",
+  "e2e-icarus-only-seed200",
+  "e2e-icarus-only-seed201",
+  "e2e-icarus-only-seed202",
+  "e2e-icarus-only-seed203",
+  "e2e-icarus-only-seed204",
+  "e2e-seed200",
+  "e2e-seed201",
+  "e2e-seed202",
+  "e2e-seed203",
+  "e2e-seed204",
+  "e2e-stateless-seed200",
+  "e2e-stateless-seed201",
+  "e2e-stateless-seed202",
+  "e2e-stateless-seed203",
+  "e2e-stateless-seed204",
+  "restart-from-scratch-seed200",
+  "restart-from-scratch-seed201",
+  "restart-from-scratch-seed202",
+  "restart-from-scratch-seed203",
+  "restart-from-scratch-seed204",
+  "resume-twin-seed201",
+  "resume-twin-seed202",
+  "resume-twin-seed203",
+  "resume-twin-seed204"
+ ],
+ "family_status": {
+  "acq-rep": {
+   "COMPLETED": 8
+  },
+  "t1t2": {
+   "COMPLETED": 5
+  },
+  "t1t2-shuffled-cue": {
+   "COMPLETED": 5
+  },
+  "t1t2-memory-disabled": {
+   "COMPLETED": 5
+  },
+  "t1t2-observation-only": {
+   "COMPLETED": 5
+  },
+  "chain": {
+   "COMPLETED": 5
+  },
+  "perturbation": {
+   "FAILED": 1,
+   "COMPLETED": 4
+  },
+  "obstacle": {
+   "FAILED": 5
+  },
+  "planning-disabled": {
+   "COMPLETED": 5
+  },
+  "random-policy": {
+   "COMPLETED": 5
+  },
+  "learning-disabled": {
+   "COMPLETED": 5
+  },
+  "impossible": {
+   "COMPLETED": 5
+  },
+  "resume-twin": {
+   "RUNNING": 1
+  }
+ },
+ "family_verdicts": {
+  "t1t2": {
+   "t2_ok": 5
+  },
+  "t1t2-shuffled-cue": {
+   "control_ok": 5
+  },
+  "t1t2-memory-disabled": {
+   "control_ok": 5
+  },
+  "t1t2-observation-only": {
+   "control_ok": 5
+  },
+  "chain": {
+   "ok": 5
+  },
+  "perturbation": {
+   "fail": 1,
+   "ok": 4
+  },
+  "obstacle": {
+   "fail": 5
+  },
+  "planning-disabled": {
+   "ok": 5
+  },
+  "random-policy": {
+   "ok": 5
+  },
+  "learning-disabled": {
+   "control_ok": 5
+  },
+  "impossible": {
+   "ok": 5
+  }
+ },
+ "criteria_raw": {
+  "A_acq": {
+   "ok": 8,
+   "n": 8,
+   "ci": [
+    0.6305833524471804,
+    1.0
+   ]
+  },
+  "A_t1t2_ok": {
+   "ok": 5,
+   "n": 5,
+   "ci": [
+    0.4781762498950183,
+    1.0
+   ]
+  },
+  "A_mem_disabled_pass": {
+   "n": 5,
+   "count_objective_complete": 0
+  },
+  "A_shuffled_accepted": {
+   "n": 5,
+   "count_accepted": 0
+  },
+  "B_chain_ok": {
+   "ok": 5,
+   "n": 5,
+   "ci": [
+    0.4781762498950183,
+    1.0
+   ]
+  },
+  "B_perturb_ok": {
+   "ok": 4,
+   "n": 5,
+   "ci": [
+    0.28358206388191054,
+    0.9949492366205319
+   ]
+  },
+  "C_obstacle_ok": {
+   "ok": 0,
+   "n": 5,
+   "ci": [
+    0.0,
+    0.5218237501049814
+   ]
+  },
+  "C_planning_disabled_fail": {
+   "n": 5,
+   "count_failed": 0
+  },
+  "D_learning_disabled_control": {
+   "n": 5,
+   "verdicts": {
+    "control_ok": 5
+   }
+  },
+  "E_resume_twin_ok": {
+   "ok": 0,
+   "n": 5
+  },
+  "E_restart_control_fail": {
+   "n": 5,
+   "verdicts": {}
+  },
+  "E_impossible": {
+   "n": 5,
+   "verdicts": {
+    "ok": 5
+   }
+  },
+  "E2E_e2e_ok": {
+   "ok": 0,
+   "n": 5
+  }
+ },
+ "guard_fired_units": [],
+ "failed_units": [
+  "obstacle-seed200",
+  "obstacle-seed201",
+  "obstacle-seed202",
+  "obstacle-seed203",
+  "obstacle-seed204",
+  "perturbation-seed200"
+ ],
+ "excluded_units": []
+}

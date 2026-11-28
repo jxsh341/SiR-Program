@@ -1,0 +1,1383 @@
+{
+ "ok": true,
+ "stage": "preflight_only",
+ "rc": 0,
+ "preflight": {
+  "ok": true,
+  "checks": [
+   {
+    "name": "package_records_parse",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "manifest_is_v4_frozen_record",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "prereg_is_v4_record",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "seeds_is_v4_record",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "protocol_id_is_v4",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "protocol_version_is_4_0_0",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "pinned_files_present",
+    "ok": true,
+    "detail": "n=74"
+   },
+   {
+    "name": "pinned:audit/v2_audit_results.json",
+    "ok": true,
+    "detail": "expected=f2219b84a0c4 actual=f2219b84a0c4"
+   },
+   {
+    "name": "pinned:audit/v2_execution_manifest.json",
+    "ok": true,
+    "detail": "expected=620952d9f625 actual=620952d9f625"
+   },
+   {
+    "name": "pinned:authorization/gate2_authorization_2026-11-12.json",
+    "ok": true,
+    "detail": "expected=354922bc4463 actual=354922bc4463"
+   },
+   {
+    "name": "pinned:authorization/gate2_v2_authorization_2026-11-13.json",
+    "ok": true,
+    "detail": "expected=ebeda227c852 actual=ebeda227c852"
+   },
+   {
+    "name": "pinned:authorization/r1_source_modification_2026-11-14.json",
+    "ok": true,
+    "detail": "expected=24f031446e83 actual=24f031446e83"
+   },
+   {
+    "name": "pinned:authorization/v3_builder_remediation_2026-11-14.json",
+    "ok": true,
+    "detail": "expected=2cee41dd600a actual=2cee41dd600a"
+   },
+   {
+    "name": "pinned:authorization/v3_execution_authorization_2026-11-14.json",
+    "ok": true,
+    "detail": "expected=f9867c8cb501 actual=f9867c8cb501"
+   },
+   {
+    "name": "pinned:authorization/v3_package_freeze_2026-11-14.json",
+    "ok": true,
+    "detail": "expected=9ca784b69e11 actual=9ca784b69e11"
+   },
+   {
+    "name": "pinned:authorization/v3_preflight_source_modification_2026-11-14.json",
+    "ok": true,
+    "detail": "expected=4edc539179e1 actual=4edc539179e1"
+   },
+   {
+    "name": "pinned:authorization/v3_preparation_2026-11-14.json",
+    "ok": true,
+    "detail": "expected=0e338b56caf4 actual=0e338b56caf4"
+   },
+   {
+    "name": "pinned:authorization/v3_r1_restore_remediation_2026-11-14.json",
+    "ok": true,
+    "detail": "expected=7842216d705c actual=7842216d705c"
+   },
+   {
+    "name": "pinned:authorization/v3c1_source_modification_2026-11-14.json",
+    "ok": true,
+    "detail": "expected=8ae189b4ff2f actual=8ae189b4ff2f"
+   },
+   {
+    "name": "pinned:docs/M1_STAGE3_V4_DESIGN.md",
+    "ok": true,
+    "detail": "expected=c655d9cbf759 actual=c655d9cbf759"
+   },
+   {
+    "name": "pinned:docs/M1_STAGE3_V4_R2_VERIFICATION_REPORT.md",
+    "ok": true,
+    "detail": "expected=0130dca5f7f8 actual=0130dca5f7f8"
+   },
+   {
+    "name": "pinned:docs/M1_STAGE3_V4_R3_FREEZE_REVIEW.md",
+    "ok": true,
+    "detail": "expected=0a359b6e1408 actual=0a359b6e1408"
+   },
+   {
+    "name": "pinned:results/m1_stage3/FROZEN_PROTOCOL_MANIFEST.json",
+    "ok": true,
+    "detail": "expected=db5a9ae9e585 actual=db5a9ae9e585"
+   },
+   {
+    "name": "pinned:results/m1_stage3_v2/FROZEN_PROTOCOL_MANIFEST.json",
+    "ok": true,
+    "detail": "expected=3c466a24c038 actual=3c466a24c038"
+   },
+   {
+    "name": "pinned:results/m1_stage3_v3/FROZEN_PROTOCOL_MANIFEST.json",
+    "ok": true,
+    "detail": "expected=fee1013f2a53 actual=fee1013f2a53"
+   },
+   {
+    "name": "pinned:results/m1_stage3_v4/preregistration.json",
+    "ok": true,
+    "detail": "expected=aa05de4c2747 actual=aa05de4c2747"
+   },
+   {
+    "name": "pinned:results/m1_stage3_v4/seed_manifest.json",
+    "ok": true,
+    "detail": "expected=20286d5b29af actual=20286d5b29af"
+   },
+   {
+    "name": "pinned:results/m1_stage3_v4/validation_report.json",
+    "ok": true,
+    "detail": "expected=1dc420ea61ed actual=1dc420ea61ed"
+   },
+   {
+    "name": "pinned:scripts/stage3_freeze_v4.py",
+    "ok": true,
+    "detail": "expected=c4495a6b2610 actual=c4495a6b2610"
+   },
+   {
+    "name": "pinned:scripts/stage3_v4_verdict_analysis.py",
+    "ok": true,
+    "detail": "expected=d957fa4461ad actual=d957fa4461ad"
+   },
+   {
+    "name": "pinned:src/m1/__init__.py",
+    "ok": true,
+    "detail": "expected=25c560f0a058 actual=25c560f0a058"
+   },
+   {
+    "name": "pinned:src/m1/attempt_ledger.py",
+    "ok": true,
+    "detail": "expected=65c8c9d5fa16 actual=65c8c9d5fa16"
+   },
+   {
+    "name": "pinned:src/m1/coordinator.py",
+    "ok": true,
+    "detail": "expected=0b848c28a088 actual=0b848c28a088"
+   },
+   {
+    "name": "pinned:src/m1/environment.py",
+    "ok": true,
+    "detail": "expected=ffe77e5cc1fe actual=ffe77e5cc1fe"
+   },
+   {
+    "name": "pinned:src/m1/evaluation.py",
+    "ok": true,
+    "detail": "expected=9b4b8831cc04 actual=9b4b8831cc04"
+   },
+   {
+    "name": "pinned:src/m1/experiment.py",
+    "ok": true,
+    "detail": "expected=c0ea60879105 actual=c0ea60879105"
+   },
+   {
+    "name": "pinned:src/m1/journal.py",
+    "ok": true,
+    "detail": "expected=de98b15db8b5 actual=de98b15db8b5"
+   },
+   {
+    "name": "pinned:src/m1/location_mapping.py",
+    "ok": true,
+    "detail": "expected=75e57ac59ad5 actual=75e57ac59ad5"
+   },
+   {
+    "name": "pinned:src/m1/persistence.py",
+    "ok": true,
+    "detail": "expected=1ceecd050aa3 actual=1ceecd050aa3"
+   },
+   {
+    "name": "pinned:src/m1/planner.py",
+    "ok": true,
+    "detail": "expected=4327e235d27e actual=4327e235d27e"
+   },
+   {
+    "name": "pinned:src/m1/ports.py",
+    "ok": true,
+    "detail": "expected=25f594872b42 actual=25f594872b42"
+   },
+   {
+    "name": "pinned:src/m1/real_als.py",
+    "ok": true,
+    "detail": "expected=34a729b2ca37 actual=34a729b2ca37"
+   },
+   {
+    "name": "pinned:src/m1/real_icarus.py",
+    "ok": true,
+    "detail": "expected=a312a4437054 actual=a312a4437054"
+   },
+   {
+    "name": "pinned:src/m1/real_probe.py",
+    "ok": true,
+    "detail": "expected=80a92bbe9a3c actual=80a92bbe9a3c"
+   },
+   {
+    "name": "pinned:src/m1/reference.py",
+    "ok": true,
+    "detail": "expected=32ae802389cd actual=32ae802389cd"
+   },
+   {
+    "name": "pinned:src/m1/resume_worker.py",
+    "ok": true,
+    "detail": "expected=5e595f2f27a2 actual=5e595f2f27a2"
+   },
+   {
+    "name": "pinned:src/m1/scenario.py",
+    "ok": true,
+    "detail": "expected=b210eb4f4547 actual=b210eb4f4547"
+   },
+   {
+    "name": "pinned:src/m1/stage3_lock.py",
+    "ok": true,
+    "detail": "expected=e6be3d393169 actual=e6be3d393169"
+   },
+   {
+    "name": "pinned:src/m1/stage3_matrix.py",
+    "ok": true,
+    "detail": "expected=0cbb32dac6f2 actual=0cbb32dac6f2"
+   },
+   {
+    "name": "pinned:src/m1/stage3_matrix_v2.py",
+    "ok": true,
+    "detail": "expected=6e96f0ee1144 actual=6e96f0ee1144"
+   },
+   {
+    "name": "pinned:src/m1/stage3_matrix_v4.py",
+    "ok": true,
+    "detail": "expected=78d200cc2743 actual=78d200cc2743"
+   },
+   {
+    "name": "pinned:src/m1/stage3_resume_v2.py",
+    "ok": true,
+    "detail": "expected=a3b0b5f6aec2 actual=a3b0b5f6aec2"
+   },
+   {
+    "name": "pinned:src/m1/state.py",
+    "ok": true,
+    "detail": "expected=05d387a6e6ca actual=05d387a6e6ca"
+   },
+   {
+    "name": "pinned:tests/test_ablation_batching_equivalence.py",
+    "ok": true,
+    "detail": "expected=c81f66222f39 actual=c81f66222f39"
+   },
+   {
+    "name": "pinned:tests/test_als_icarus_adapter.py",
+    "ok": true,
+    "detail": "expected=e3b6b9951fcc actual=e3b6b9951fcc"
+   },
+   {
+    "name": "pinned:tests/test_als_real.py",
+    "ok": true,
+    "detail": "expected=4895dfee51d9 actual=4895dfee51d9"
+   },
+   {
+    "name": "pinned:tests/test_framework.py",
+    "ok": true,
+    "detail": "expected=f8516b6f7b4f actual=f8516b6f7b4f"
+   },
+   {
+    "name": "pinned:tests/test_icarus_real.py",
+    "ok": true,
+    "detail": "expected=945290718e3b actual=945290718e3b"
+   },
+   {
+    "name": "pinned:tests/test_identifiability.py",
+    "ok": true,
+    "detail": "expected=69e8b6fe5a22 actual=69e8b6fe5a22"
+   },
+   {
+    "name": "pinned:tests/test_integration_stress.py",
+    "ok": true,
+    "detail": "expected=ef6ddbb28bfd actual=ef6ddbb28bfd"
+   },
+   {
+    "name": "pinned:tests/test_m1_als_inspection.py",
+    "ok": true,
+    "detail": "expected=6cbb0a88c61d actual=6cbb0a88c61d"
+   },
+   {
+    "name": "pinned:tests/test_m1_als_live_inspection.py",
+    "ok": true,
+    "detail": "expected=86be19ac9bb2 actual=86be19ac9bb2"
+   },
+   {
+    "name": "pinned:tests/test_m1_cross_process_resume.py",
+    "ok": true,
+    "detail": "expected=ed6e11046626 actual=ed6e11046626"
+   },
+   {
+    "name": "pinned:tests/test_m1_icarus_restore_lifecycle.py",
+    "ok": true,
+    "detail": "expected=53c66149b382 actual=53c66149b382"
+   },
+   {
+    "name": "pinned:tests/test_m1_impossible_task.py",
+    "ok": true,
+    "detail": "expected=9225f37fe653 actual=9225f37fe653"
+   },
+   {
+    "name": "pinned:tests/test_m1_location_mapping.py",
+    "ok": true,
+    "detail": "expected=2a467b5e51f4 actual=2a467b5e51f4"
+   },
+   {
+    "name": "pinned:tests/test_m1_real_als.py",
+    "ok": true,
+    "detail": "expected=01e96f94ea02 actual=01e96f94ea02"
+   },
+   {
+    "name": "pinned:tests/test_m1_real_icarus.py",
+    "ok": true,
+    "detail": "expected=071e44f48225 actual=071e44f48225"
+   },
+   {
+    "name": "pinned:tests/test_m1_scaffold.py",
+    "ok": true,
+    "detail": "expected=e02ffcc6fad4 actual=e02ffcc6fad4"
+   },
+   {
+    "name": "pinned:tests/test_m1_stage2_integration.py",
+    "ok": true,
+    "detail": "expected=e1fc540fb454 actual=e1fc540fb454"
+   },
+   {
+    "name": "pinned:tests/test_m1_stage3_remediation.py",
+    "ok": true,
+    "detail": "expected=c0730c0bf4bf actual=c0730c0bf4bf"
+   },
+   {
+    "name": "pinned:tests/test_m1_stage3_runner_recovery.py",
+    "ok": true,
+    "detail": "expected=d6f6e8f2132b actual=d6f6e8f2132b"
+   },
+   {
+    "name": "pinned:tests/test_m1_stage3_runner_safety.py",
+    "ok": true,
+    "detail": "expected=2fdd5851fd31 actual=2fdd5851fd31"
+   },
+   {
+    "name": "pinned:tests/test_m1_stage3_v2_remediation.py",
+    "ok": true,
+    "detail": "expected=aa9236325b6d actual=aa9236325b6d"
+   },
+   {
+    "name": "pinned:tests/test_m1_stage3_v3_builder.py",
+    "ok": true,
+    "detail": "expected=77f24d951d2f actual=77f24d951d2f"
+   },
+   {
+    "name": "pinned:tests/test_m1_stage3_v3_instrumentation.py",
+    "ok": true,
+    "detail": "expected=022d1c6a0842 actual=022d1c6a0842"
+   },
+   {
+    "name": "pinned:tests/test_m1_stage3_v3_ledger_integrity.py",
+    "ok": true,
+    "detail": "expected=b6c4a3e45d18 actual=b6c4a3e45d18"
+   },
+   {
+    "name": "pinned:tests/test_m1_stage3_v3_preflight.py",
+    "ok": true,
+    "detail": "expected=cd411d32302e actual=cd411d32302e"
+   },
+   {
+    "name": "pinned:tests/test_m1_stage3_v4_runner.py",
+    "ok": true,
+    "detail": "expected=81b80f46ea9f actual=81b80f46ea9f"
+   },
+   {
+    "name": "pinned:tests/test_m1_stage3_v4_verdict.py",
+    "ok": true,
+    "detail": "expected=d7138c54903a actual=d7138c54903a"
+   },
+   {
+    "name": "pinned:tests/test_reconnaissance.py",
+    "ok": true,
+    "detail": "expected=791cbeb4f96e actual=791cbeb4f96e"
+   },
+   {
+    "name": "prereg_sha_matches_manifest",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "seeds_sha_matches_manifest",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "frozen_authorization_false",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "new_units_count_10",
+    "ok": true,
+    "detail": "n=10"
+   },
+   {
+    "name": "carry_forward_count_15",
+    "ok": true,
+    "detail": "n=15"
+   },
+   {
+    "name": "preserved_exclusions_5",
+    "ok": true,
+    "detail": "n=5"
+   },
+   {
+    "name": "evidence_classes_present",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "known_limitations_carried",
+    "ok": true,
+    "detail": "n=3"
+   },
+   {
+    "name": "v4_units_constructible",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "v4_unit_count_10",
+    "ok": true,
+    "detail": "n=10"
+   },
+   {
+    "name": "constructed_units_equal_preregistered_new_units",
+    "ok": true,
+    "detail": "constructed=['e2e-icarus-only-seed200', 'e2e-icarus-only-seed201', 'e2e-icarus-only-seed202', 'e2e-icarus-only-seed203', 'e2e-icarus-only-seed204', 'e2e-seed200', 'e2e-seed201', 'e2e-seed202', 'e2e-seed203', 'e2e-seed204']"
+   },
+   {
+    "name": "v4_families_exactly_two",
+    "ok": true,
+    "detail": "['e2e', 'e2e-icarus-only']"
+   },
+   {
+    "name": "no_excluded_families_in_v4_plan",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "no_carry_forward_family_re_executed",
+    "ok": true,
+    "detail": "carry-forward families must NOT be re-executed"
+   },
+   {
+    "name": "resume_twin_not_re_executed",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "all_units_are_task_kind",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "v3_evidence_citations_present",
+    "ok": true,
+    "detail": "n=4"
+   },
+   {
+    "name": "v3_citation:results/m1_stage3_v3/execution/PLAN.json",
+    "ok": true,
+    "detail": "expected=e099ef331642 actual=e099ef331642"
+   },
+   {
+    "name": "v3_citation:results/m1_stage3_v3/execution/attempts.jsonl",
+    "ok": true,
+    "detail": "expected=a4812d0760d7 actual=a4812d0760d7"
+   },
+   {
+    "name": "v3_citation:results/m1_stage3_v3/execution/stage3_results_v2.json",
+    "ok": true,
+    "detail": "expected=b262d268fa22 actual=b262d268fa22"
+   },
+   {
+    "name": "v3_citation:results/m1_stage3_v3/execution/units.json",
+    "ok": true,
+    "detail": "expected=14f53f557f76 actual=14f53f557f76"
+   },
+   {
+    "name": "v3_citations_match_known_baseline",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "all_criteria_present",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "criteria_identical_to_frozen_v3",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "statistics_identical_to_frozen_v3",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "end_to_end_identical_to_frozen_v3",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "frozen_threshold_41_5",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "guard_absolute_150k",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "v4_package_dir_present",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "v1_package_immutable",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "v2_package_immutable",
+    "ok": true,
+    "detail": ""
+   },
+   {
+    "name": "v3_execution_evidence_untouched",
+    "ok": true,
+    "detail": "the v3 execution evidence is immutable and cited, never re-written"
+   }
+  ],
+  "prereg_sha256": "aa05de4c2747dc4ec07bd5f4d1df6a673e3f22cbb3edc17396f1ac1dddce8ed9",
+  "seeds_sha256": "20286d5b29af67e5261772358bf6d7543295742cfc1a5c8fabc02088aeb30d33",
+  "manifest_sha256": "9475209dc4d651aae97384525add79f04928d6810c83d8bdc2ee53bbb0ffe0f8",
+  "prereg": {
+   "authorization": {
+    "execution_authorized": false,
+    "note": "package freeze only; execution requires a separate explicit authorization record binding the hashes in FROZEN_PROTOCOL_MANIFEST.json"
+   },
+   "criteria": {
+    "A": {
+     "acceptance": ">=4/5 task seeds satisfy the conjunction AND the memory-disabled control satisfies it in <=1/5 AND the shuffled-cue control in <=1/5 AND >=7/8 independent acquisitions succeed",
+     "claim_boundary": "persistent associative memory only within the characterized regime (GNG521 cue, single readout, one task family); not episodic memory, not general knowledge.",
+     "controls": [
+      "memory_disabled",
+      "shuffled_cue (REPLACE, not append)",
+      "learning_disabled",
+      "observation_only_reconstruction"
+     ],
+     "name": "integrated memory",
+     "primary_endpoint": "T2 correct-location use WITH an Icarus retrieval (registered association AND readout >= 41.5 Hz AND above the cue's innate MN9_L baseline), per seed; plus the acquisition success fraction over 8 reps"
+    },
+    "B": {
+     "acceptance": "5/5 chains complete AND 5/5 perturbation responses change the later action",
+     "claim_boundary": "attribution: coordinator (OD-4a); NOT ALS, NOT Icarus.",
+     "controls": [
+      "planning_disabled_greedy",
+      "random_policy"
+     ],
+     "name": "multi-step reasoning",
+     "primary_endpoint": "dependency-chain completion (env-verified) and perturbed-intermediate response (later action changes)"
+    },
+    "C": {
+     "acceptance": "5/5 succeed despite obstacle AND replan count in [1,3] AND the planning-disabled control fails >=4/5",
+     "controls": [
+      "planning_disabled_greedy",
+      "random_policy"
+     ],
+     "name": "goal-directed planning",
+     "primary_endpoint": "completion despite a controlled obstacle injected on the agent's route after planning; replan count in [1,3]; no repeated failed action"
+    },
+    "D": {
+     "acceptance": ">=4/5 task seeds show a verified change AND the learning-disabled control shows no change in >=4/5 AND >=7/8 acquisitions succeed",
+     "claim_boundary": "ALS in-loop learning = episode-feature port-stepping; the Icarus acquisition claim is n=1-exploratory in its own repo and is replicated here as 8 independent reps of one configuration.",
+     "controls": [
+      "learning_disabled"
+     ],
+     "name": "adaptive learning",
+     "primary_endpoint": "before/after behavioural readout change on the acquired cue, per independent acquisition; weight-hash/footprint change; retention blanks (5 per rep) with unchanged hash and still retrieved; no-port stability; wrong-cue and innate-baseline probes"
+    },
+    "E": {
+     "acceptance": "5/5 resumed runs match their twin AND 0 repeated completed actions AND the restart-from-scratch control fails >=4/5 AND the impossible variant reports GOAL_UNREACHABLE in 5/5",
+     "claim_boundary": "coordinator/environment continuity only; no mid-episode neural-simulation recovery claimed.",
+     "controls": [
+      "restart_from_scratch",
+      "uninterrupted_twin",
+      "reachable_same_seed"
+     ],
+     "name": "continuity and self-regulation",
+     "primary_endpoint": "kill at an action boundary -> checkpoint -> resume in a NEW process; identical final state_hash to the uninterrupted twin; 0 repeated completed actions; staged failure re-planned; impossible variant -> GOAL_UNREACHABLE"
+    }
+   },
+   "end_to_end": {
+    "acceptance": "all five criteria in ONE integrated run per seed; the full system beats ALS-only, Icarus-only and stateless on the composite in >=4/5 seeds",
+    "comparison_arms": [
+     "e2e-als-only",
+     "e2e-icarus-only",
+     "e2e-stateless"
+    ],
+    "name": "E2E \u2014 unified loop",
+    "task": "T1 acquisition of the resource-location association (Icarus, characterized path) -> T2 fresh session with the resource location withheld -> cue-only retrieval -> dependency chain -> obstacle -> replan -> delivery, with the ALS working state and the Icarus association both in the loop"
+   },
+   "environment_fingerprint": {
+    "hybrid_venv_numpy": "2.4.3",
+    "hybrid_venv_scipy": "1.17.1",
+    "hybrid_venv_torch": "2.15.0+cpu",
+    "icarus_venv_numpy": "1.26.4 (the Icarus repo's own venv; the Hybrid runs both substrates in the Hybrid venv because Icarus's venv has no torch \u2014 recorded as an explicit deviation)",
+    "note": "the acquisition was measured in the Hybrid venv to reproduce the characterized footprint assoc_43313db60de5 and an 85.0 Hz readout; the Icarus-repo n=8 protocol review requires the Icarus venv, which is recorded here as a deviation to be closed by the next Icarus-side run",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.15"
+   },
+   "evidence_layers": {
+    "v1": "results/m1_stage3 (immutable, failed)",
+    "v2": "results/m1_stage3_v2 (immutable, crashed at 64/93; B/C FAIL stand)",
+    "v3": "results/m1_stage3_v3 (COMPLETE: 30 units, all final; evidence immutable)",
+    "v4": "results/m1_stage3_v4 (this package: ten targeted units)"
+   },
+   "execution_restrictions": [
+    "The stability guard is absolute and is the substrate's own check; no threshold, stimulus parameter or scoring rule is tuned after observation.",
+    "The cue population stays the 2-body GNG521 population; the whole sugar_R population is never used as a cue (that configuration trips the guard).",
+    "The unrestricted full-drive acquisition path (RealIcarusAssociativeMemory.acquire) and erasure (erase) remain forbidden to the runner.",
+    "One adapter instance per experimental unit; the Icarus adapter is shared only within one T1->T2 unit.",
+    "No condition may be added, replaced or repeated after authorization without a new preregistered version.",
+    "No historical n=8 result is promoted; every claim comes from this package's own execution."
+   ],
+   "failure_taxonomy": [
+    {
+     "code": "GUARD_FIRED",
+     "note": "absolute; overrides any positive metric",
+     "precedence": 1,
+     "verdict": "FAIL"
+    },
+    {
+     "code": "INCOMPLETE_TASK",
+     "note": "no success verdict for incomplete runs",
+     "precedence": 2,
+     "verdict": "FAIL"
+    },
+    {
+     "code": "REPEATED_COMPLETED_ACTION",
+     "note": "resume must not repeat completed actions",
+     "precedence": 3,
+     "verdict": "FAIL"
+    },
+    {
+     "code": "SHUFFLED_CUE_ACCEPTED",
+     "note": "shuffled cue is never correct retrieval",
+     "precedence": 4,
+     "verdict": "FAIL"
+    },
+    {
+     "code": "CONTROL_NOT_DISCRIMINATING",
+     "note": "if a negative control passes, the mechanism is not established",
+     "precedence": 5,
+     "verdict": "INCONCLUSIVE"
+    },
+    {
+     "code": "READOUT_ALONE_CLAIMED",
+     "note": "elevated MN9_L without a registered association is innate activity",
+     "precedence": 6,
+     "verdict": "INVALID"
+    }
+   ],
+   "instrumentation": {
+    "consistency_invariants": [
+     "journal_chain_valid",
+     "plan_entries_cover_replans",
+     "obstacle_injection_recorded",
+     "plan_at_injection_recorded"
+    ],
+    "coordinator_events": [
+     "perception",
+     "state_belief",
+     "retrieval",
+     "icarus_retrieval",
+     "plan",
+     "replan",
+     "action_selected",
+     "action_result",
+     "evaluation",
+     "learning",
+     "stop_and_report",
+     "obstacle_injected",
+     "perturbation",
+     "episode_end"
+    ],
+    "journal_schema": "docs/M1_STAGE3_V3_JOURNAL_SCHEMA.md"
+   },
+   "location_mapping": {
+    "acquired_location": "L_A",
+    "acquisition": {
+     "allowed_entry_points": [
+      "RealIcarusAssociativeMemory.acquire_location",
+      "RealIcarusAssociativeMemory.retrieve_location",
+      "RealIcarusAssociativeMemory.present_cue",
+      "RealIcarusAssociativeMemory.probe"
+     ],
+     "cue": {
+      "body_ids": [
+       15957,
+       16327
+      ],
+      "grn": "GNG521",
+      "location_id": "L_A"
+     },
+     "cue_broadening_rule": "The cue population MUST remain the 2-body GNG521 population. Using the whole sugar_R population as a cue is the configuration that trips the guard and is forbidden (Icarus audit \u00a75).",
+     "drive": {
+      "body_ids_source": "sugar_R (17 bodies)",
+      "name": "sugar",
+      "rate_hz": 200.0
+     },
+     "duration_ms": 1000.0,
+     "forbidden_entry_points": [
+      "any acquire() call outside the guarded_acquire_rule (unrestricted acquisition / full-drive path, e.g. the whole sugar_R population as cue \u2014 Icarus audit \u00a75)",
+      "RealIcarusAssociativeMemory.erase"
+     ],
+     "guard": {
+      "evidence": "per-trial spike counts are recorded for every acquisition; a guard event is recorded with its spike count",
+      "max_spikes_per_trial": 150000,
+      "name": "stability guard",
+      "precedence": "ABSOLUTE \u2014 a guard event fails the condition regardless of any other metric"
+     },
+     "guarded_acquire_rule": "The coordinator's in-episode acquire(cue='resource_location', drive={'kind': 'resource_location', 'value': [x, y]}, n_trials, seed_base) is permitted ONLY through the characterized per-cue path: the runner's guard resolves the cell to its location id (location_id_for_cell) and delegates to acquire_location \u2014 the 2-body GNG521-class cue plus the characterized sugar_R drive, at most n_trials=20, with the substrate's own stability guard absolute. Any other cue, drive or trial count is refused.",
+     "n_trials": 20,
+     "path": "per-cue location acquisition, characterized GNG521-class regime (cue = the 2-body GNG521 population, drive = sugar_R 17 bodies)",
+     "read_only_entry_points": [
+      "RealIcarusAssociativeMemory.present_cue (probe path: cue alone, no drive, no plasticity \u2014 fly/api.py:430-441)",
+      "RealIcarusAssociativeMemory.probe",
+      "RealIcarusAssociativeMemory.retrieve_location"
+     ]
+    },
+    "canonical_cell_rule": "The resource is placed at the canonical cell of the acquired location (L_A), so a cue-retrieved location id resolves to an exact actionable cell; the forward hash mapping and the reverse canonical mapping agree by construction.",
+    "canonical_cells": {
+     "L_A": [
+      3,
+      4
+     ],
+     "L_B": [
+      4,
+      4
+     ],
+     "L_C": [
+      3,
+      5
+     ],
+     "L_D": [
+      1,
+      5
+     ]
+    },
+    "mapping_id": "ICA-M1-1",
+    "mapping_version": "8a757c7",
+    "readout_body_id": 10331,
+    "retrieval_threshold_hz": 41.5
+   },
+   "protocol_date": "2026-11-14",
+   "protocol_id": "M1-STAGE3-V4",
+   "protocol_version": "4.0.0",
+   "record": "PREREGISTRATION_V4",
+   "review_references": [
+    "docs/M1_STAGE3_V3_CONSOLIDATED_INDEPENDENT_REVIEW.md",
+    "docs/M1_STAGE3_V3C1_DISCHARGE_VERIFICATION.md",
+    "docs/M1_STAGE3_V3_PACKAGE_PLAN.md",
+    "docs/M1_STAGE3_V3_R2_INVESTIGATION_FINDINGS.md",
+    "docs/M1_STAGE3_V3_R1_RESTORE_REMEDIATION.md"
+   ],
+   "scope": {
+    "carry_forward_count": 15,
+    "carry_forward_rule": "the fifteen V3 units of the families that completed without touching the restore path are NOT re-executed; they are represented by hash-verified citation of the immutable V3 evidence",
+    "carry_forward_units": [
+     "e2e-als-only-seed200",
+     "e2e-als-only-seed201",
+     "e2e-als-only-seed202",
+     "e2e-als-only-seed203",
+     "e2e-als-only-seed204",
+     "e2e-stateless-seed200",
+     "e2e-stateless-seed201",
+     "e2e-stateless-seed202",
+     "e2e-stateless-seed203",
+     "e2e-stateless-seed204",
+     "restart-from-scratch-seed200",
+     "restart-from-scratch-seed201",
+     "restart-from-scratch-seed202",
+     "restart-from-scratch-seed203",
+     "restart-from-scratch-seed204"
+    ],
+    "evidence_classes": {
+     "carried_forward_v3": "the fifteen completed V3 units cited by hash; no new acquisition, no re-derivation, no re-interpretation",
+     "known_limitations_carried_into_v4": [
+      "RESTORED-SUBSTRATE FOOTPRINT (R2 finding, verified): a substrate restored via FlySubstrate.import_state has no _pristine baseline (fly/api.py:269 sets it in initialize(); import_state does not), so acquire() computes its footprint against the CURRENT matrix (fly/api.py:419) and the recorded footprint degenerates to the empty-edge hash sha256('[]') = 4f53cda18c2baa0c; reset() raises AssertionError. This does NOT affect V4's acceptance endpoints (the T1 acquisition and the retrieval endpoint are read from adapter 1, which retains _pristine, and the association imported from the snapshot carries its original footprint); it DOES mean the association_id and footprint_sha256 recorded for a POST-RESTORE acquisition are the empty-footprint values. The true pristine baseline is not recoverable from the exported state, which records the current already-plasticized matrix; this is an Icarus-side limitation and the Icarus repository is a read-only dependency.",
+      "RESTORE DOES NOT DISARM AN ARMED SNAPSHOT (R2 finding, latent): restore() only arms learning and never disarms it, so a snapshot exported from an armed substrate returns armed even into a probe-only adapter (learning_enabled=False). NOT reachable in the V4 E2E path: both the checkpointed and the fresh adapter are created with learning_enabled=True (default_factories().make_icarus defaults to True).",
+      "STRUCTURAL GATE: the e2e arm CANNOT RECORD COMPLETED (V4 review finding F1, verified by AST analysis, PRE-EXISTING and NOT repaired). The frozen machinery computes the e2e acceptance as all(endpoints[k]) over seven keys, one of which is plan_changed_after_perturbation; that key is read from the SECOND (restored) episode, which run_task_unit_v2 invokes WITHOUT perturb=True (stage3_matrix_v2.py:1169). pre_plan/post_plan are initialised to None (:803-804) and assigned only under perturb (:817) / perturbed (:824), so score['plan_changed'] is always False there and plan_changed_after_perturbation is ALWAYS False. The e2e all() gate (:1194-1197) therefore cannot be satisfied, whatever the restore fix does. This was invisible in V3 because all five e2e units terminated GUARD_FIRED before the endpoints block was reached; it is NOT introduced by the R1 remediation, and the frozen acceptance criteria are carried forward UNCHANGED. CONSEQUENCE: the primary arm's UNIT STATUS IS NOT A VERDICT ON THE RESTORE QUESTION. The restore verdict is the restore-relevant endpoints block (complete, boundary_resumed_complete, retrieved, acquisition_ok_in_unit, journal_chain_valid), derived by the pinned read-only scripts/stage3_v4_verdict_analysis.py. If all five primary units record FAILED, that does NOT mean the restore failed; it means the frozen gate was unsatisfiable. This must be stated in every V4 report."
+     ],
+     "newly_acquired_v4": "the ten re-executed units; the ONLY new experimental evidence produced by V4",
+     "not_established_by_v4": [
+      "criterion E (continuity): V4 does not re-run the resume twins, so E's resume requirement remains unsatisfied by the carried-forward record; a successful V4 restore does NOT reverse V3's E FAIL. VERIFIED STRONGER REASON (V4 consolidated review): the recorded V3 resume-twin failure was restore_error='ModuleNotFoundError: No module named fly' in ALL FIVE units (attempts.jsonl) \u2014 the resume child process could not import the Icarus repository at all. That is an IMPORT-PATH/ENVIRONMENT fault in the resume child, NOT a lifecycle error, so the R1 phase-aware restore fix could not have repaired E even if the twins had been re-run. E therefore remains a separate, still-open defect requiring its own investigation and authorization; V4 does not touch it and does not claim to.",
+      "criteria A-D: measured in V2, unchanged by V3, not re-measured by V4",
+      "M1 qualification: V4 cannot qualify M1 on its own; it is a targeted validation of one integration defect"
+     ],
+     "previously_excluded": "the five V3 resume-twin units, EXCLUDED with the recorded reason recovery_not_established"
+    },
+    "new_unit_count": 10,
+    "new_units": [
+     "e2e-seed200",
+     "e2e-seed201",
+     "e2e-seed202",
+     "e2e-seed203",
+     "e2e-seed204",
+     "e2e-icarus-only-seed200",
+     "e2e-icarus-only-seed201",
+     "e2e-icarus-only-seed202",
+     "e2e-icarus-only-seed203",
+     "e2e-icarus-only-seed204"
+    ],
+    "new_units_rule": "exactly the ten V3 units whose failure was caused by the Icarus restore defect (families e2e and e2e-icarus-only), re-executed at the same frozen seeds with a fresh adapter per unit",
+    "preserved_exclusion_rule": "the five V3 resume-twin dispositions remain EXCLUDED and visible; V4 does not re-run them and does not treat them as a pass",
+    "preserved_exclusions": [
+     "resume-twin-seed200",
+     "resume-twin-seed201",
+     "resume-twin-seed202",
+     "resume-twin-seed203",
+     "resume-twin-seed204"
+    ]
+   },
+   "statistics": {
+    "denominators": {
+     "acquisition_claims": "8 independent substrate acquisitions (repeated retrieval probes are NEVER pooled as independent reps)",
+     "resume_claims": "5 twin pairs",
+     "task_claims": "5 env seeds per condition"
+    },
+    "guard_events": "any guard event => condition FAIL (absolute precedence), reported with spike counts; never overridden",
+    "incomplete_reps": "excluded with a documented reason; no replacement, no additional repetitions",
+    "interval": "Clopper-Pearson exact binomial CI (binomial-CDF bisection, stdlib only)",
+    "missing_data": "missing artefact = failed condition, not imputed",
+    "multiple_comparisons": "criteria are separate pre-registered hypotheses; no pooling; each reported with its own CI",
+    "precision_claim_boundary": "even a perfect n=8 gives a CP lower bound of 0.631 and a perfect n=5 gives 0.478; the sample sizes support the pre-registered threshold verdicts ONLY and cannot establish highly reliable performance"
+   },
+   "substrate_baselines": {
+    "als_checkpoint": "results/base/seed_000/checkpoint.pt (step 3200)",
+    "als_commit": "f901870",
+    "icarus_api_version": "1.1.0",
+    "icarus_commit": "8a757c7",
+    "icarus_pristine_hash": "384406e9278ae0c0"
+   },
+   "supersedes": {
+    "manifest": "results/m1_stage3_v3/FROZEN_PROTOCOL_MANIFEST.json",
+    "note": "V3 is COMPLETE and its execution evidence is IMMUTABLE. V4 is a separate experiment, not a continuation: it re-executes the ten units invalidated by the restore defect and carries the other twenty forward by hash-verified citation.",
+    "protocol_id": "M1-STAGE3-V3",
+    "protocol_version": "3.0.0"
+   },
+   "unit_families": [
+    {
+     "criteria": "E2E",
+     "family": "e2e",
+     "purpose": "re-execution of the primary integrated E2E arm after the restore remediation"
+    },
+    {
+     "criteria": "E2E",
+     "family": "e2e-icarus-only",
+     "purpose": "re-execution of the Icarus-only comparison arm after the restore remediation"
+    }
+   ]
+  },
+  "manifest": {
+   "authorization": {
+    "execution_authorized": false,
+    "freeze_authorization": "owner directive of 2026-11-14 (R3: corrected freeze infrastructure and re-freeze) + R1 remediation authorization",
+    "gate2_execution_authorized": false
+   },
+   "frozen_at": "2026-11-15T07:44:19.136744+00:00",
+   "invalidation_rule": "any change to any pinned file changes its sha256 and fails freeze-check; such a change invalidates any future v4 execution authorization and requires renewed review. No substitutions after authorization.",
+   "n_pinned_files": 74,
+   "pinned_file_sha256": {
+    "audit/v2_audit_results.json": "f2219b84a0c4432ed01cde8af27bd84edcddfb0a70ce1026cc6dcd0a97b969bd",
+    "audit/v2_execution_manifest.json": "620952d9f625ba3c867c04abad0fad57a256d06a865f333d3299ecf40e4e9d50",
+    "authorization/gate2_authorization_2026-11-12.json": "354922bc44637e0a094f3c7341cb8ad45ed117a21f17a456e60e120c4a1d15c4",
+    "authorization/gate2_v2_authorization_2026-11-13.json": "ebeda227c8526bcdaaf0c4eccc08eb56e92be9632a9467237c30ebc936b54320",
+    "authorization/r1_source_modification_2026-11-14.json": "24f031446e8370a974318a02709be1af619e9bd85cab5f6bf1ac7422772221d7",
+    "authorization/v3_builder_remediation_2026-11-14.json": "2cee41dd600a9f3ca2eedf8edcf259a731fbff3a10f15ae3a986dcee1932b2c2",
+    "authorization/v3_execution_authorization_2026-11-14.json": "f9867c8cb501cc68760900860a9bdf08b71b8f0735f0b7b5042ee6cce5ca7633",
+    "authorization/v3_package_freeze_2026-11-14.json": "9ca784b69e117fdafdac862027063b2334b282cd1f482d200696ab58f7d83e6a",
+    "authorization/v3_preflight_source_modification_2026-11-14.json": "4edc539179e16c6751de69adf167354eed7048a8fa83f1dc0b1285ba169ed7ef",
+    "authorization/v3_preparation_2026-11-14.json": "0e338b56caf4dc6c12d98b93569707ce0704c3bdfe613e851e4053088050933f",
+    "authorization/v3_r1_restore_remediation_2026-11-14.json": "7842216d705cf6dd859e136d3ab9cb7d612bd663e8a8d9aa50b49530e2f7241e",
+    "authorization/v3c1_source_modification_2026-11-14.json": "8ae189b4ff2fac13f97584b4ddf63bca969655488d2434063abd9b4d64c5eed4",
+    "docs/M1_STAGE3_V4_DESIGN.md": "c655d9cbf7593a783c6ee5d0bdabbe5c2795cfc902fb39029df5bb7e25528205",
+    "docs/M1_STAGE3_V4_R2_VERIFICATION_REPORT.md": "0130dca5f7f89412d905ceab8f61ec95dd1aff70c792f1af551a763e88bb778f",
+    "docs/M1_STAGE3_V4_R3_FREEZE_REVIEW.md": "0a359b6e140811970368e9e8d48e7240143bfa2cceec5856ffc9e9352d168292",
+    "results/m1_stage3/FROZEN_PROTOCOL_MANIFEST.json": "db5a9ae9e58523cd9018637c09f3e98ea5d971fd0ac0cdd0dcdc0de0ce831072",
+    "results/m1_stage3_v2/FROZEN_PROTOCOL_MANIFEST.json": "3c466a24c0388520efdf07efead9c4771a88e71a292cb9285f05be1c63c42723",
+    "results/m1_stage3_v3/FROZEN_PROTOCOL_MANIFEST.json": "fee1013f2a53773c5474505bee32c3c1bae54f838dd0ab5b617e3d084cbca9c3",
+    "results/m1_stage3_v4/preregistration.json": "aa05de4c2747dc4ec07bd5f4d1df6a673e3f22cbb3edc17396f1ac1dddce8ed9",
+    "results/m1_stage3_v4/seed_manifest.json": "20286d5b29af67e5261772358bf6d7543295742cfc1a5c8fabc02088aeb30d33",
+    "results/m1_stage3_v4/validation_report.json": "1dc420ea61ed830931ab175312890e4dbab9af76b1f43dc29041b2c01ec28639",
+    "scripts/stage3_freeze_v4.py": "c4495a6b26102d90a565e5a7d1b599251d62484926b19413bec0de16ae211c68",
+    "scripts/stage3_v4_verdict_analysis.py": "d957fa4461adaeb43d84d242d23e762b6621daf8bf9c5abb81c469be602289e1",
+    "src/m1/__init__.py": "25c560f0a0582b7ad692c6349b88eb0ed1cac5df03ab032205b5b6e5f136bdb3",
+    "src/m1/attempt_ledger.py": "65c8c9d5fa16d2ddf80729f380feb53c374bd42d16c4ae79073666c7b4c25fe2",
+    "src/m1/coordinator.py": "0b848c28a088b45bf69b13d588116a2d32908bc912a2f28f7addf78bfe842311",
+    "src/m1/environment.py": "ffe77e5cc1fefae6e6d5520b7b4178ff127ceea9d3a567137190dbe9ee4f4b44",
+    "src/m1/evaluation.py": "9b4b8831cc0484c21fc7b63bd00e7855ce2d16e77c56dbf4377dfbdd63023412",
+    "src/m1/experiment.py": "c0ea60879105b426eb486e95fc1c00fa188eb856cd87705fbd0ceecb893c0559",
+    "src/m1/journal.py": "de98b15db8b540282bd51dc429f1ce8537873ef2225f920abc4d9367cd8beba9",
+    "src/m1/location_mapping.py": "75e57ac59ad56bcd3f8eefccccd64f3339a38315f279234a94cddc4af9101d71",
+    "src/m1/persistence.py": "1ceecd050aa3edd802a68af0f39686eab6083f89cc711ef167862eb0cf585360",
+    "src/m1/planner.py": "4327e235d27eacd8f96da29c92850ec34a78a96b5f2d565acf9c46b6cc13683c",
+    "src/m1/ports.py": "25f594872b42d1aa828c7a6095beb6ca45ac6f9e4d5c1360abdd4843c3f4c52e",
+    "src/m1/real_als.py": "34a729b2ca378fb75a99aef55cda4926217c7f67c90b21d3b7a5cc7f3a0549a6",
+    "src/m1/real_icarus.py": "a312a4437054e2cfcd473880bab3d2d2cf87f657841e702b9ef2b93828142a93",
+    "src/m1/real_probe.py": "80a92bbe9a3cad86df71e5d6a95cbd8c6a49e91c89995900d0476cc4181c5161",
+    "src/m1/reference.py": "32ae802389cdbd46b0ccb229214bdce9ba0d7fa1e2d92c27be7715c5998e4f5d",
+    "src/m1/resume_worker.py": "5e595f2f27a253028e5feb4778883d249604ebe109b4a76ca6f32d8f7aa39755",
+    "src/m1/scenario.py": "b210eb4f45475d0f40bfd527a7a1c0124cfaef74c26dd8ea201173d30c33b0fc",
+    "src/m1/stage3_lock.py": "e6be3d393169c518c59059d30d7446f5c6d2b3ce273adfc2156167331d359a31",
+    "src/m1/stage3_matrix.py": "0cbb32dac6f2f5585a8a2037a544f32a58ccee99e8077b95996ee9e3e3689966",
+    "src/m1/stage3_matrix_v2.py": "6e96f0ee1144c37e5c092a5653125c7d386c6e719bc3fda2f4f48d14dce3d5f2",
+    "src/m1/stage3_matrix_v4.py": "78d200cc2743a3186b004d156d31a13a6b8b99556598a898e7e917c9202e5828",
+    "src/m1/stage3_resume_v2.py": "a3b0b5f6aec2164baf2ac4c4e1ece3d2f6d7550d79f7fbb785bdf7611c38e914",
+    "src/m1/state.py": "05d387a6e6cad78941d0f1702b2fa044063e3680fcf75d21be4ea9fa3540cac9",
+    "tests/test_ablation_batching_equivalence.py": "c81f66222f39ff02e3063859e0ed4eff539a617724858435fbb07c4af5a9fe45",
+    "tests/test_als_icarus_adapter.py": "e3b6b9951fcc78886b841241d0e455216706aebfea5af216ccdd3f637b231bdb",
+    "tests/test_als_real.py": "4895dfee51d99ce9a0d5bb5a673c8f70c8febbd571a0cb40f70fd019387b211a",
+    "tests/test_framework.py": "f8516b6f7b4f065ec95c9165cc024064f28fb5476d801b8a321861672dd9ca34",
+    "tests/test_icarus_real.py": "945290718e3bf74d408ce6e09a08c5a85564bdc4645679a471aff3234b5b285c",
+    "tests/test_identifiability.py": "69e8b6fe5a224928185af59e497b0034c3aa63e9a5b573403d811b88fcc9c358",
+    "tests/test_integration_stress.py": "ef6ddbb28bfd31bcf6b064d7a75874ecea32ccf95110646b33d2d4a1d4681638",
+    "tests/test_m1_als_inspection.py": "6cbb0a88c61d86ca312c48f395332c9f1d939c5c42ccc6c1edfd3d760aca0539",
+    "tests/test_m1_als_live_inspection.py": "86be19ac9bb229fdeb1e2bc9764ea583ce31d86b219aa3db25c0219643c5fbae",
+    "tests/test_m1_cross_process_resume.py": "ed6e110466261c301973cd0fc6c6796ae307af819d1ce9539eaa7f59dbfa83d3",
+    "tests/test_m1_icarus_restore_lifecycle.py": "53c66149b382cf66cb5db9e8c68b8ac76b411dfcb91babf286914f67553fc51e",
+    "tests/test_m1_impossible_task.py": "9225f37fe6537afe7659ff991823fcac0e7c620b04f77102b6507e0a8cb49285",
+    "tests/test_m1_location_mapping.py": "2a467b5e51f41e71448d39783929c87c3ebbff73a903fa9ea99620f33726e6cd",
+    "tests/test_m1_real_als.py": "01e96f94ea025a03b6dd3c7dd22962f77540ec965b17cdb5b89cea5cbc86f572",
+    "tests/test_m1_real_icarus.py": "071e44f482259841588e61a3f3ea20c3d43ef25c460df4f2b7ad44c31c243dd5",
+    "tests/test_m1_scaffold.py": "e02ffcc6fad48f9af251ce7719cd8b148f75dfaba7606579f19b0a256f7674fa",
+    "tests/test_m1_stage2_integration.py": "e1fc540fb454035e4644f6c651792174423d68b6882d791c99a2b4fd3965c3e5",
+    "tests/test_m1_stage3_remediation.py": "c0730c0bf4bf25614eda677c1fca635ba827aa33f27bc7b162a3be48456433fc",
+    "tests/test_m1_stage3_runner_recovery.py": "d6f6e8f2132bc204c769da8f01da80abffc641b41f2e1407981ac2d4a5703099",
+    "tests/test_m1_stage3_runner_safety.py": "2fdd5851fd31f7cbece817528e49b573f90a694523dbd867b1aad93354d88232",
+    "tests/test_m1_stage3_v2_remediation.py": "aa9236325b6dc4f4403548e5563474c9e073438d3b4735be21a4182cf5586fa1",
+    "tests/test_m1_stage3_v3_builder.py": "77f24d951d2f60bb27d08d1a26ec86841ae669e8c7aab3cabd5df8547dbfb25a",
+    "tests/test_m1_stage3_v3_instrumentation.py": "022d1c6a08428a166284338ed48d63652219e8564309f7fb30f45fd3081081a7",
+    "tests/test_m1_stage3_v3_ledger_integrity.py": "b6c4a3e45d18a0227f06cc02fa9254a2dbd61e92aae8d660f49b8ad4e96ad3b8",
+    "tests/test_m1_stage3_v3_preflight.py": "cd411d32302e524242a4ca72f4c570c799c1b87ab41c9942240a10e48128ec28",
+    "tests/test_m1_stage3_v4_runner.py": "81b80f46ea9fcc046e504d19d480ff74190d529340f6885a5f4ca22f8a98fc29",
+    "tests/test_m1_stage3_v4_verdict.py": "d7138c54903a7372a58359d45172c25d6633f74fb086ab212db48521a26a4972",
+    "tests/test_reconnaissance.py": "791cbeb4f96e7addf73251fb8996b1dc1c8f224df2a6e5fb3b90fd6a1be26b01"
+   },
+   "protocol_id": "M1-STAGE3-V4",
+   "protocol_version": "4.0.0",
+   "record": "FROZEN_PROTOCOL_MANIFEST_V4",
+   "review_references": [
+    "docs/M1_STAGE3_V3_CONSOLIDATED_INDEPENDENT_REVIEW.md",
+    "docs/M1_STAGE3_V3C1_DISCHARGE_VERIFICATION.md",
+    "docs/M1_STAGE3_V3_PACKAGE_PLAN.md",
+    "docs/M1_STAGE3_V3_R2_INVESTIGATION_FINDINGS.md",
+    "docs/M1_STAGE3_V3_R1_RESTORE_REMEDIATION.md"
+   ],
+   "runner_note": "src/m1/stage3_matrix_v2.py is hash-pinned here; the V4 execution authorization must bind these hashes and the V4-specific scope.",
+   "scope_note": "V4 executes exactly ten units. The other twenty V3 units are cited by hash and are never re-acquired.",
+   "supersedes": "results/m1_stage3_v3/FROZEN_PROTOCOL_MANIFEST.json (v3, COMPLETE, execution evidence immutable)",
+   "v3_evidence_citations": {
+    "results/m1_stage3_v3/execution/PLAN.json": "e099ef331642cdfc99e77ffd3ba8afc5e4cfaa9c4f9e9310c084582d5dee3a8e",
+    "results/m1_stage3_v3/execution/attempts.jsonl": "a4812d0760d728ad3697dbb7822b1b6a4b07eda507ccee2d4afa2fa216721d02",
+    "results/m1_stage3_v3/execution/stage3_results_v2.json": "b262d268fa22bc7e4ec26621843218906023d8959b71fda4989b7f224ee3b8cd",
+    "results/m1_stage3_v3/execution/units.json": "14f53f557f76142ee6457f9bf3c489755c6bca17dc0ebfd382b7969d2d738bda"
+   },
+   "v3_pinned_change_authorization": {
+    "authorization_record": "authorization/v3_r1_restore_remediation_2026-11-14.json",
+    "authorized_changed_files": [
+     "src/m1/real_icarus.py",
+     "src/m1/stage3_matrix.py",
+     "tests/test_m1_stage3_v3_preflight.py"
+    ],
+    "observed_changed_files": [
+     "src/m1/real_icarus.py",
+     "src/m1/stage3_matrix.py",
+     "tests/test_m1_stage3_v3_preflight.py"
+    ],
+    "unauthorized_changes": []
+   }
+  },
+  "seeds": {
+   "allocation_schema": {
+    "note": "identical to the frozen v3 allocation schema; no allocation is added, removed or re-drawn",
+    "required_by_v4": [
+     "env_seeds",
+     "t2_env_seeds",
+     "als_torch_seeds",
+     "retrieval_probe_seeds",
+     "wrongcue_probe_seeds",
+     "task_unit_acquisition_bases",
+     "task_unit_blanks"
+    ]
+   },
+   "carry_forward_units": [
+    "e2e-als-only-seed200",
+    "e2e-als-only-seed201",
+    "e2e-als-only-seed202",
+    "e2e-als-only-seed203",
+    "e2e-als-only-seed204",
+    "e2e-stateless-seed200",
+    "e2e-stateless-seed201",
+    "e2e-stateless-seed202",
+    "e2e-stateless-seed203",
+    "e2e-stateless-seed204",
+    "restart-from-scratch-seed200",
+    "restart-from-scratch-seed201",
+    "restart-from-scratch-seed202",
+    "restart-from-scratch-seed203",
+    "restart-from-scratch-seed204"
+   ],
+   "generated": "2026-11-15T07:43:16.113545+00:00",
+   "historical_allocations": {
+    "hybrid_stage1_probe_acquisition": {
+     "n_trials": 20,
+     "range": [
+      3300000,
+      3300019
+     ]
+    },
+    "hybrid_stage1_probe_blanks": {
+     "range": [
+      3400000,
+      3400004
+     ]
+    },
+    "icarus_ica_m1_1": {
+     "acquisition_seed_base": "3_300_000 + k*10_000 (Icarus n=8 protocol, reviewed, not executed)",
+     "probe_space": "3_400_000 + k*10_000"
+    },
+    "stage2_real_test_acquisition": {
+     "n_trials": 20,
+     "range": [
+      3500000,
+      3500019
+     ]
+    },
+    "stage2_real_test_blanks": {
+     "range": [
+      3600000,
+      3600004
+     ]
+    },
+    "v1_gate2_execution_2026_11_12": {
+     "als_torch_seeds": [
+      500000,
+      500001,
+      500002,
+      500003,
+      500004
+     ],
+     "env_seeds": [
+      100,
+      101,
+      102,
+      103,
+      104
+     ],
+     "icarus_acquisition_range": [
+      4000000,
+      4000799
+     ],
+     "note": "consumed by the authorised v1 execution; never re-run, never reused",
+     "retrieval_probe_range": [
+      4200000,
+      4200004
+     ],
+     "wrongcue_probe_range": [
+      4300000,
+      4300004
+     ]
+    }
+   },
+   "independence_rules": [
+    "FRESH INSTANCE PER EXPERIMENTAL UNIT: every acquisition rep and every T1 session constructs a NEW RealIcarusAssociativeMemory (fresh pristine substrate) and a NEW RealALSWorkingMemory(seed=<unit record seed>).",
+    "Within one T1->T2 unit the Icarus adapter IS shared on purpose: the association acquired in T1 is the memory under test in T2.",
+    "Repeated retrieval probes of one acquired association are NOT independent acquisition repetitions.",
+    "Acquisition seeds, probe seeds, wrong-cue seeds and blank-trial seeds are disjoint streams and must never overlap.",
+    "Env seeds, ALS torch seeds and Icarus seeds are independent streams.",
+    "The v1 seed streams (env 100-104, ALS 500000-500004, acquisition 4_000_000+, probe 4_200_000+, wrong-cue 4_300_000+) are CONSUMED by the 2026-11-12 v1 execution and are never reused."
+   ],
+   "new_unit_count": 10,
+   "new_units": [
+    "e2e-seed200",
+    "e2e-seed201",
+    "e2e-seed202",
+    "e2e-seed203",
+    "e2e-seed204",
+    "e2e-icarus-only-seed200",
+    "e2e-icarus-only-seed201",
+    "e2e-icarus-only-seed202",
+    "e2e-icarus-only-seed203",
+    "e2e-icarus-only-seed204"
+   ],
+   "preserved_exclusions": [
+    "resume-twin-seed200",
+    "resume-twin-seed201",
+    "resume-twin-seed202",
+    "resume-twin-seed203",
+    "resume-twin-seed204"
+   ],
+   "protocol_id": "M1-STAGE3-V4",
+   "protocol_version": "4.0.0",
+   "record": "SEED_MANIFEST_V4",
+   "seed_reuse_rule": "the V4 units reuse the FROZEN V3 seed allocations verbatim (env_seeds 200-204 and their paired t2/als/probe/wrongcue/base/blank allocations). Seeds are not re-drawn: V4 varies the SOFTWARE FIX, not the experimental conditions.",
+   "stage3_allocations": {
+    "als_torch_seeds": [
+     600000,
+     600001,
+     600002,
+     600003,
+     600004
+    ],
+    "env_seeds": [
+     200,
+     201,
+     202,
+     203,
+     204
+    ],
+    "retrieval_probe_seeds": [
+     4400000,
+     4400001,
+     4400002,
+     4400003,
+     4400004
+    ],
+    "t2_env_seeds": [
+     300,
+     301,
+     302,
+     303,
+     304
+    ],
+    "task_unit_acquisition_bases": [
+     {
+      "env_seed": 200,
+      "seed_base": 4100800,
+      "trial_seeds": [
+       4100800,
+       4100801,
+       4100802,
+       4100803,
+       4100804,
+       4100805,
+       4100806,
+       4100807,
+       4100808,
+       4100809,
+       4100810,
+       4100811,
+       4100812,
+       4100813,
+       4100814,
+       4100815,
+       4100816,
+       4100817,
+       4100818,
+       4100819
+      ]
+     },
+     {
+      "env_seed": 201,
+      "seed_base": 4100900,
+      "trial_seeds": [
+       4100900,
+       4100901,
+       4100902,
+       4100903,
+       4100904,
+       4100905,
+       4100906,
+       4100907,
+       4100908,
+       4100909,
+       4100910,
+       4100911,
+       4100912,
+       4100913,
+       4100914,
+       4100915,
+       4100916,
+       4100917,
+       4100918,
+       4100919
+      ]
+     },
+     {
+      "env_seed": 202,
+      "seed_base": 4101000,
+      "trial_seeds": [
+       4101000,
+       4101001,
+       4101002,
+       4101003,
+       4101004,
+       4101005,
+       4101006,
+       4101007,
+       4101008,
+       4101009,
+       4101010,
+       4101011,
+       4101012,
+       4101013,
+       4101014,
+       4101015,
+       4101016,
+       4101017,
+       4101018,
+       4101019
+      ]
+     },
+     {
+      "env_seed": 203,
+      "seed_base": 4101100,
+      "trial_seeds": [
+       4101100,
+       4101101,
+       4101102,
+       4101103,
+       4101104,
+       4101105,
+       4101106,
+       4101107,
+       4101108,
+       4101109,
+       4101110,
+       4101111,
+       4101112,
+       4101113,
+       4101114,
+       4101115,
+       4101116,
+       4101117,
+       4101118,
+       4101119
+      ]
+     },
+     {
+      "env_seed": 204,
+      "seed_base": 4101200,
+      "trial_seeds": [
+       4101200,
+       4101201,
+       4101202,
+       4101203,
+       4101204,
+       4101205,
+       4101206,
+       4101207,
+       4101208,
+       4101209,
+       4101210,
+       4101211,
+       4101212,
+       4101213,
+       4101214,
+       4101215,
+       4101216,
+       4101217,
+       4101218,
+       4101219
+      ]
+     }
+    ],
+    "task_unit_blanks": [
+     {
+      "env_seed": 200,
+      "seeds": [
+       4700000,
+       4700001,
+       4700002,
+       4700003,
+       4700004
+      ]
+     },
+     {
+      "env_seed": 201,
+      "seeds": [
+       4700100,
+       4700101,
+       4700102,
+       4700103,
+       4700104
+      ]
+     },
+     {
+      "env_seed": 202,
+      "seeds": [
+       4700200,
+       4700201,
+       4700202,
+       4700203,
+       4700204
+      ]
+     },
+     {
+      "env_seed": 203,
+      "seeds": [
+       4700300,
+       4700301,
+       4700302,
+       4700303,
+       4700304
+      ]
+     },
+     {
+      "env_seed": 204,
+      "seeds": [
+       4700400,
+       4700401,
+       4700402,
+       4700403,
+       4700404
+      ]
+     }
+    ],
+    "wrongcue_probe_seeds": [
+     4500000,
+     4500001,
+     4500002,
+     4500003,
+     4500004
+    ]
+   },
+   "v3_evidence_citations": {
+    "files": {
+     "results/m1_stage3_v3/execution/PLAN.json": "e099ef331642cdfc99e77ffd3ba8afc5e4cfaa9c4f9e9310c084582d5dee3a8e",
+     "results/m1_stage3_v3/execution/attempts.jsonl": "a4812d0760d728ad3697dbb7822b1b6a4b07eda507ccee2d4afa2fa216721d02",
+     "results/m1_stage3_v3/execution/stage3_results_v2.json": "b262d268fa22bc7e4ec26621843218906023d8959b71fda4989b7f224ee3b8cd",
+     "results/m1_stage3_v3/execution/units.json": "14f53f557f76142ee6457f9bf3c489755c6bca17dc0ebfd382b7969d2d738bda"
+    },
+    "note": "the carried-forward and excluded V3 units are cited by the immutable hash of the V3 execution evidence files that contain them"
+   }
+  }
+ },
+ "prereg_sha256": "aa05de4c2747dc4ec07bd5f4d1df6a673e3f22cbb3edc17396f1ac1dddce8ed9",
+ "runner_sha256": "78d200cc2743a3186b004d156d31a13a6b8b99556598a898e7e917c9202e5828"
+}

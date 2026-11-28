@@ -1,0 +1,43 @@
+{
+ "P1_denominator": {
+  "accuracy_as_reported": 0.25,
+  "accuracy_with_true_denominator": 0.5,
+  "chance_level_true": 0.25,
+  "correct": 2,
+  "denominator_used_by_harness": 8,
+  "trials_actually_run": 4
+ },
+ "P2_decay": {
+  "delay_window_steps": 200,
+  "effective_decay_per_step_mean": 0.9000000357627869,
+  "retention_after_delay_mean": 7.055135177608234e-10
+ },
+ "P2_state_trajectory_seed11": {
+  "context_end": 0.005786042660474777,
+  "delay_mid": 1.5365768035735528e-07,
+  "response_start": 0.0042977845296263695,
+  "stimulus_start": 0.001997842453420162
+ },
+ "P3_context_sensitivity_seed11": {
+  "stimulus_0": {
+   "max_abs_readout_difference_between_contexts": 2.637505531311035e-05
+  },
+  "stimulus_1": {
+   "max_abs_readout_difference_between_contexts": 0.00027358531951904297
+  }
+ },
+ "P3_learnability_probe": {
+  "first_epoch_mean_loss": 0.7137690186500549,
+  "last_epoch_mean_loss": 0.7070743888616562,
+  "loss_decreased": true
+ },
+ "conclusion": {
+  "primary_cause": "temporal horizon: the SSM effective decay erases the context before the stimulus arrives",
+  "run1_is_a_valid_mechanism_comparison": false,
+  "task_solvable_as_frozen": false
+ },
+ "contract_digest_at_probe_time": "915aee58219e74928bad732cd2a4001ff0bc4246d8bd838126623e993d79b8ed",
+ "contract_version_at_probe_time": "1.0.1",
+ "probe": "G3 run-1 validity (task solvability, not a mechanism comparison)",
+ "status": "RUN 1 \u2014 INVALID (retained as evidence; NOT a mechanism result)"
+}

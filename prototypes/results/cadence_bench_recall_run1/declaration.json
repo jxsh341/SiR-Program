@@ -1,0 +1,24 @@
+{
+  "schema": "finite-recall/1",
+  "protocol_sha256": "a91ddb6755ed476b1408ecc1c07c362fb9b8d8969ac5df3d665bad4d885237bb",
+  "frozen_protocol": false,
+  "repeats": null,
+  "seeds": [
+    304,
+    305,
+    306
+  ],
+  "python": "3.11.15 (main, Jun 23 2026, 15:20:37) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "cadence_version": "0.77.0",
+  "cadence_import": "C:\\Users\\user\\SIR program\\third_party\\cadence-repro\\src\\cadence\\__init__.py",
+  "numpy": "2.4.3",
+  "float64_eps": 2.220446049250313e-16,
+  "longdouble_eps": 2.220446049250313e-16,
+  "threads": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1"
+  }
+}

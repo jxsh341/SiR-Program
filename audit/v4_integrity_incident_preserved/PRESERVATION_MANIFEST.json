@@ -1,0 +1,438 @@
+{
+ "background_process_logs": [
+  {
+   "command": "python .../run_recover.py",
+   "exit_code": 0,
+   "output": "(empty - the inner search wrote its log to scratch/seed_recover.log)",
+   "proc_id": "proc_df2e962bb915",
+   "status": "COMPLETED - no artifact produced"
+  },
+  {
+   "command": "python .../recover_seed_fast.py .../seed_params.json",
+   "exit_code": 2,
+   "output_tail": "NOT FOUND after 75000000 candidates",
+   "proc_id": "proc_9d3789eb50e9",
+   "status": "FAILED - search found no match; no artifact written"
+  },
+  {
+   "bytes": 11,
+   "mtime_local": "2026-11-15T17:40:37.427575",
+   "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\background_process_logs\\seed_recover.log",
+   "sha256": "9cc7ba3167b954e647abf268ba6b4e4e6d23a4a5e7b5efa84cdffef431fea053"
+  }
+ ],
+ "created_local": "2026-11-15T18:25:55.078753",
+ "groups": {
+  "execution_logs": [
+   {
+    "bytes": 1453,
+    "mtime_local": "2026-11-15T09:49:04.453392",
+    "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\execution_logs\\v4_exec.log",
+    "sha256": "dd68c359972ec8e31362644f80f72373e62083342cf48fbe9e04be297b40f360",
+    "source": "C:\\Users\\user\\AppData\\Local\\Temp\\v4_exec.log"
+   },
+   {
+    "bytes": 2257,
+    "mtime_local": "2026-11-15T13:24:48.418728",
+    "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\execution_logs\\v4_exec2.log",
+    "sha256": "2463efd9079558740fbff31a61d6e54347e028f1ac46c231e4c34b24d8714ef0",
+    "source": "C:\\Users\\user\\AppData\\Local\\Temp\\v4_exec2.log"
+   }
+  ],
+  "preflight_captures": [
+   {
+    "bytes": 6232,
+    "mtime_local": "2026-11-15T07:12:20.254583",
+    "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\preflight_captures\\v4pf.json",
+    "sha256": "3f5a4062c0ead0f3db2d1a7a7bc087fe845a41e7e736361863058a74188786ab",
+    "source": "C:\\Users\\user\\AppData\\Local\\Temp\\v4pf.json"
+   },
+   {
+    "bytes": 50313,
+    "mtime_local": "2026-11-15T07:13:02.111957",
+    "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\preflight_captures\\v4pf2.json",
+    "sha256": "c50d7e36820a766f6b4b80dcd1f2353983cdebae91d675a8fd5f6ec915675fc9",
+    "source": "C:\\Users\\user\\AppData\\Local\\Temp\\v4pf2.json"
+   },
+   {
+    "bytes": 52695,
+    "mtime_local": "2026-11-15T09:40:54.755243",
+    "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\preflight_captures\\v4pf_f.json",
+    "sha256": "47fc1a3df7e7c6271d04c175d860e4aa1cc7f88d21eda8a6935ed63ae1a486c6",
+    "source": "C:\\Users\\user\\AppData\\Local\\Temp\\v4pf_f.json"
+   },
+   {
+    "bytes": 50753,
+    "mtime_local": "2026-11-15T07:23:54.480501",
+    "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\preflight_captures\\v4pf_final.json",
+    "sha256": "0a780faec7cf30cad528c85791409262ac7149abb32c5d7db935567301351313",
+    "source": "C:\\Users\\user\\AppData\\Local\\Temp\\v4pf_final.json"
+   },
+   {
+    "bytes": 53283,
+    "mtime_local": "2026-11-15T09:48:35.599305",
+    "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\preflight_captures\\v4pf_final2.json",
+    "sha256": "db62170e4764eef325c9590e0eaddcf8090daa6cbe15344739aadd6122539d65",
+    "source": "C:\\Users\\user\\AppData\\Local\\Temp\\v4pf_final2.json"
+   },
+   {
+    "bytes": 53283,
+    "mtime_local": "2026-11-15T09:44:54.642764",
+    "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\preflight_captures\\v4pf_z.json",
+    "sha256": "db62170e4764eef325c9590e0eaddcf8090daa6cbe15344739aadd6122539d65",
+    "source": "C:\\Users\\user\\AppData\\Local\\Temp\\v4pf_z.json"
+   }
+  ],
+  "search_logs": [
+   {
+    "bytes": 701,
+    "mtime_local": "2026-11-15T07:11:04.627838",
+    "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\search_logs\\freeze_real.log",
+    "sha256": "39fd78929f251ff7b17c1cf9c53759473e5276acbc2f683f51549a4daea552a0",
+    "source": "C:\\Users\\user\\AppData\\Local\\Temp\\freeze_real.log"
+   }
+  ],
+  "verdict_outputs": [
+   {
+    "bytes": 13129,
+    "mtime_local": "2026-11-15T13:27:30.728704",
+    "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\verdict_outputs\\v4_verdict.json",
+    "sha256": "da74b873b9c7e002bb05670d7960f9393f7b38c3f8e255a0e1abba4e6cc1716d",
+    "source": "C:\\Users\\user\\AppData\\Local\\Temp\\v4_verdict.json"
+   },
+   {
+    "bytes": 13129,
+    "mtime_local": "2026-11-15T13:40:05.308784",
+    "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\verdict_outputs\\v4_final_verdict.json",
+    "sha256": "da74b873b9c7e002bb05670d7960f9393f7b38c3f8e255a0e1abba4e6cc1716d",
+    "source": "C:\\Users\\user\\AppData\\Local\\Temp\\v4_final_verdict.json"
+   },
+   {
+    "bytes": 2044,
+    "mtime_local": "2026-11-15T13:41:06.529541",
+    "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\verdict_outputs\\v4_suite.log",
+    "sha256": "7a4ade8207977ca0811fb7dc568de40bc1fa2224c974fd39968294cf0fba86bc",
+    "source": "C:\\Users\\user\\AppData\\Local\\Temp\\v4_suite.log"
+   }
+  ]
+ },
+ "independent_review_artifacts": [
+  {
+   "bytes": 1036,
+   "mtime_local": "2026-11-15T07:37:33.450748",
+   "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\independent_review_artifacts\\forged_30_units.json",
+   "sha256": "bf7f375235039c5a7888ab89903b713e200afe979cbb94f041f9a937a8c000b3",
+   "source": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\v4review\\forged_30_units.json"
+  },
+  {
+   "bytes": 1059,
+   "mtime_local": "2026-11-15T07:37:33.450748",
+   "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\independent_review_artifacts\\forged_extra_family.json",
+   "sha256": "a2c16d1cbfe086dff08869aa9aaee24fea3442051d6cfb1b90db431bad8b8860",
+   "source": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\v4review\\forged_extra_family.json"
+  },
+  {
+   "bytes": 1075,
+   "mtime_local": "2026-11-15T07:37:33.452763",
+   "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\independent_review_artifacts\\forged_gate2_flag.json",
+   "sha256": "f3ecc8dc9be64a367de1a97771ac409ca60c8b02e684bb90943b9a6768b5c3ac",
+   "source": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\v4review\\forged_gate2_flag.json"
+  },
+  {
+   "bytes": 15,
+   "mtime_local": "2026-11-15T07:38:40.626684",
+   "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\independent_review_artifacts\\forged_malformed.json",
+   "sha256": "af4d4da9f58a003dd856fb633b9210fd3f6071091b6e1b27da0f5a5b95c2c5fe",
+   "source": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\v4review\\forged_malformed.json"
+  },
+  {
+   "bytes": 1008,
+   "mtime_local": "2026-11-15T07:37:33.452255",
+   "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\independent_review_artifacts\\forged_no_author.json",
+   "sha256": "128e5c93550dd7d9ba84d128ebe4383909cd478ea87c7907d911c4c2e764df6c",
+   "source": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\v4review\\forged_no_author.json"
+  },
+  {
+   "bytes": 994,
+   "mtime_local": "2026-11-15T07:37:33.452763",
+   "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\independent_review_artifacts\\forged_no_statement.json",
+   "sha256": "242e15c5917858748dfbb0ebad8ef63dbdc6a9786ae842111f7167c11ab117ce",
+   "source": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\v4review\\forged_no_statement.json"
+  },
+  {
+   "bytes": 1038,
+   "mtime_local": "2026-11-15T07:37:33.451745",
+   "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\independent_review_artifacts\\forged_not_authorized.json",
+   "sha256": "411bba9800e2b3097ee1dfe434825621a747d1183899b0a36492b73ed62a6b8b",
+   "source": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\v4review\\forged_not_authorized.json"
+  },
+  {
+   "bytes": 1080,
+   "mtime_local": "2026-11-15T07:37:33.452763",
+   "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\independent_review_artifacts\\forged_scope_v3.json",
+   "sha256": "75ce2b5dd5a1cd55666cf6fb98b3c8051e19cdd28364e7c085fedbc2baa1750c",
+   "source": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\v4review\\forged_scope_v3.json"
+  },
+  {
+   "bytes": 1037,
+   "mtime_local": "2026-11-15T07:37:33.450748",
+   "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\independent_review_artifacts\\forged_unack_limit.json",
+   "sha256": "5b46a7abf746dc10ca7a7179600c8b741da9ae0390ba936222813c50a773d07d",
+   "source": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\v4review\\forged_unack_limit.json"
+  },
+  {
+   "bytes": 1036,
+   "mtime_local": "2026-11-15T07:37:33.451745",
+   "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\independent_review_artifacts\\forged_v3_record.json",
+   "sha256": "368c70f780d099172f5bab22c29b97c0361d9f3aad868d30ab73e9f13c5050ca",
+   "source": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\v4review\\forged_v3_record.json"
+  },
+  {
+   "bytes": 1036,
+   "mtime_local": "2026-11-15T07:37:33.449744",
+   "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\independent_review_artifacts\\forged_wrong_coord_hash.json",
+   "sha256": "d8e4c93a58bd14f86bef17439c1ebde0fbb480173ff3e1176fea326eee9b8759",
+   "source": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\v4review\\forged_wrong_coord_hash.json"
+  },
+  {
+   "bytes": 1036,
+   "mtime_local": "2026-11-15T07:37:33.447736",
+   "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\independent_review_artifacts\\forged_wrong_manifest_hash.json",
+   "sha256": "8b8a30490596c2138f14f9551b99c8b3785ecf574be8759d3a23ec2aa4fa26fb",
+   "source": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\v4review\\forged_wrong_manifest_hash.json"
+  },
+  {
+   "bytes": 1036,
+   "mtime_local": "2026-11-15T07:37:33.449744",
+   "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\independent_review_artifacts\\forged_wrong_outdir.json",
+   "sha256": "8b41acef32544e758b1a9ca9193080700b280cabc68046cc529e56861b8d5520",
+   "source": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\v4review\\forged_wrong_outdir.json"
+  },
+  {
+   "bytes": 1036,
+   "mtime_local": "2026-11-15T07:37:33.448747",
+   "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\independent_review_artifacts\\forged_wrong_prereg_hash.json",
+   "sha256": "996ecad38f3212aa0a34acf9122bc5008bb1f6392a3859752ad42a538f70d5f2",
+   "source": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\v4review\\forged_wrong_prereg_hash.json"
+  },
+  {
+   "bytes": 1036,
+   "mtime_local": "2026-11-15T07:37:33.449744",
+   "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\independent_review_artifacts\\forged_wrong_runner_hash.json",
+   "sha256": "65b517f31160cfa23055be9aa7b3809cb188efa14daa05d7f5f633de8338c35a",
+   "source": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\v4review\\forged_wrong_runner_hash.json"
+  },
+  {
+   "bytes": 1036,
+   "mtime_local": "2026-11-15T07:37:33.448747",
+   "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\independent_review_artifacts\\forged_wrong_seed_hash.json",
+   "sha256": "cd1bc6517ae52d5aef0015917204c43f23476ebd69e8173057ff6bf51ea077db",
+   "source": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\v4review\\forged_wrong_seed_hash.json"
+  },
+  {
+   "bytes": 3752,
+   "mtime_local": "2026-11-15T07:37:25.084965",
+   "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\independent_review_artifacts\\make_forged.py",
+   "sha256": "28e1274bc52958364f06175b3c4752929188fce563fb4e01bc1c80443b079fb4",
+   "source": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\v4review\\make_forged.py"
+  },
+  {
+   "bytes": 234,
+   "mtime_local": "2026-11-15T07:36:38.273925",
+   "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\independent_review_artifacts\\noauth.json",
+   "sha256": "630417e6e54bb6ceee2c4bc5e433ad1d0f1b58e1215d31535514ce68a3c63d18",
+   "source": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\v4review\\noauth.json"
+  },
+  {
+   "bytes": 50753,
+   "mtime_local": "2026-11-15T07:36:14.557030",
+   "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\independent_review_artifacts\\preflight.json",
+   "sha256": "0a780faec7cf30cad528c85791409262ac7149abb32c5d7db935567301351313",
+   "source": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\v4review\\preflight.json"
+  },
+  {
+   "bytes": 50753,
+   "mtime_local": "2026-11-15T09:21:13.692412",
+   "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\independent_review_artifacts\\preflight_final.json",
+   "sha256": "0a780faec7cf30cad528c85791409262ac7149abb32c5d7db935567301351313",
+   "source": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\v4review\\preflight_final.json"
+  },
+  {
+   "bytes": 4393,
+   "mtime_local": "2026-11-15T09:17:04.227191",
+   "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\independent_review_artifacts\\rev\\full.patch",
+   "sha256": "cfb8d0ab5dc938bfac4cc06897e7a2acf1219dcc612a187fcef59a86846f1acf",
+   "source": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\v4review\\rev\\full.patch"
+  },
+  {
+   "bytes": 2527,
+   "mtime_local": "2026-11-15T09:18:02.192257",
+   "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\independent_review_artifacts\\rev\\work_hunk1_restore\\p.patch",
+   "sha256": "741913f1e2edcced1e7fda526d4c9365dd32470366a6197326be609514200797",
+   "source": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\v4review\\rev\\work_hunk1_restore\\p.patch"
+  },
+  {
+   "bytes": 22329,
+   "mtime_local": "2026-11-15T09:18:02.191255",
+   "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\independent_review_artifacts\\rev\\work_hunk1_restore\\src\\m1\\real_icarus.py",
+   "sha256": "a312a4437054e2cfcd473880bab3d2d2cf87f657841e702b9ef2b93828142a93",
+   "source": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\v4review\\rev\\work_hunk1_restore\\src\\m1\\real_icarus.py"
+  },
+  {
+   "bytes": 3722,
+   "mtime_local": "2026-11-15T07:38:15.684663",
+   "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\independent_review_artifacts\\run_forged.py",
+   "sha256": "cdc44fc8aea2c1a733e224eab4eb5a0ac647a549c4da2f26569c218cfb9ccace",
+   "source": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\v4review\\run_forged.py"
+  },
+  {
+   "bytes": 3629,
+   "mtime_local": "2026-11-15T07:28:21.119646",
+   "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\independent_review_artifacts\\verify1.py",
+   "sha256": "65f76889475da2299c5edb7bb259bc776976b92a7b1cb20c9785c0e864c77758",
+   "source": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\v4review\\verify1.py"
+  },
+  {
+   "bytes": 2997,
+   "mtime_local": "2026-11-15T08:50:46.489177",
+   "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\independent_review_artifacts\\verify10.py",
+   "sha256": "6db74886ec1b6beb0adbb6da2b0d89751de8cb9fb905299ae86998b0dbac77a2",
+   "source": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\v4review\\verify10.py"
+  },
+  {
+   "bytes": 2303,
+   "mtime_local": "2026-11-15T08:51:41.565139",
+   "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\independent_review_artifacts\\verify11.py",
+   "sha256": "64fcaefad184b49cf98b4e69e34175d5672941fa464e3ae586a71df5902f1cfb",
+   "source": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\v4review\\verify11.py"
+  },
+  {
+   "bytes": 4618,
+   "mtime_local": "2026-11-15T08:53:09.423099",
+   "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\independent_review_artifacts\\verify12.py",
+   "sha256": "d9b4ac5c6d7c91f21410490773eda4894dbd9247d07e6ed6ded67f3d94c2b549",
+   "source": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\v4review\\verify12.py"
+  },
+  {
+   "bytes": 5121,
+   "mtime_local": "2026-11-15T09:02:32.989136",
+   "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\independent_review_artifacts\\verify13.py",
+   "sha256": "ee0ea6f01b10e96c68ab438bc34c2903fc9165dd85abb2232195bad0ce75d3ce",
+   "source": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\v4review\\verify13.py"
+  },
+  {
+   "bytes": 4832,
+   "mtime_local": "2026-11-15T09:04:35.882212",
+   "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\independent_review_artifacts\\verify14.py",
+   "sha256": "cd697f1d112b82d78109b182451d1f610828686b5b190273974d62f21e8e41b0",
+   "source": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\v4review\\verify14.py"
+  },
+  {
+   "bytes": 6433,
+   "mtime_local": "2026-11-15T09:11:02.279913",
+   "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\independent_review_artifacts\\verify15.py",
+   "sha256": "96527a5ed1324e1691f1940f6d5d8810b61c14e43f1fd82e2f4987cdca0c933f",
+   "source": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\v4review\\verify15.py"
+  },
+  {
+   "bytes": 5219,
+   "mtime_local": "2026-11-15T09:13:06.470964",
+   "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\independent_review_artifacts\\verify16.py",
+   "sha256": "ee2d497cee9e6f1688dc53c13a3538b5187c695df33346ad3e36e89af1a99cf6",
+   "source": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\v4review\\verify16.py"
+  },
+  {
+   "bytes": 3360,
+   "mtime_local": "2026-11-15T09:16:44.816862",
+   "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\independent_review_artifacts\\verify17.py",
+   "sha256": "48c8244108b4f5dc8df116d52ab45fd87f4fa24727519849830873d5d9147633",
+   "source": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\v4review\\verify17.py"
+  },
+  {
+   "bytes": 2189,
+   "mtime_local": "2026-11-15T09:17:50.445927",
+   "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\independent_review_artifacts\\verify18.py",
+   "sha256": "b42681f005ab2e18cf41fc0580a14408493c16848ffd685f8bd4f9dc3444da69",
+   "source": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\v4review\\verify18.py"
+  },
+  {
+   "bytes": 3116,
+   "mtime_local": "2026-11-15T09:18:48.753056",
+   "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\independent_review_artifacts\\verify19.py",
+   "sha256": "a18a7d73c8bd3480edfeca733d17fca8cd0f78230d12b374d3f0e2e9335121f8",
+   "source": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\v4review\\verify19.py"
+  },
+  {
+   "bytes": 4605,
+   "mtime_local": "2026-11-15T07:29:53.522682",
+   "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\independent_review_artifacts\\verify2.py",
+   "sha256": "4eaf122215eebc4098e2b8150f4fd51dbf506d2895b5c78b2471d70eb3f8b060",
+   "source": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\v4review\\verify2.py"
+  },
+  {
+   "bytes": 2388,
+   "mtime_local": "2026-11-15T09:20:11.811547",
+   "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\independent_review_artifacts\\verify20.py",
+   "sha256": "b8789f4c2dd1756611c3ee8a4247f953c6b8d34167dd4c93a4ecace1ef2a7334",
+   "source": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\v4review\\verify20.py"
+  },
+  {
+   "bytes": 4286,
+   "mtime_local": "2026-11-15T07:31:36.206926",
+   "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\independent_review_artifacts\\verify3.py",
+   "sha256": "f4bb8993976aa34a9811fde04ddd2c1e4a19ae86fad3349abafa9928cc70f0d6",
+   "source": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\v4review\\verify3.py"
+  },
+  {
+   "bytes": 4091,
+   "mtime_local": "2026-11-15T07:40:29.648549",
+   "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\independent_review_artifacts\\verify4.py",
+   "sha256": "9538772e30179392f3949d40f64de86b62c06f4336696ae2190c9aa2a78ed212",
+   "source": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\v4review\\verify4.py"
+  },
+  {
+   "bytes": 3298,
+   "mtime_local": "2026-11-15T07:58:35.338906",
+   "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\independent_review_artifacts\\verify5.py",
+   "sha256": "d12e3e1d1f9b762e450459a170642608bafcd0c56e2623878bfd8835b9277ac2",
+   "source": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\v4review\\verify5.py"
+  },
+  {
+   "bytes": 2232,
+   "mtime_local": "2026-11-15T08:01:41.833917",
+   "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\independent_review_artifacts\\verify6.py",
+   "sha256": "f90f5e94c948d2139ed5807fb240220ea1878dd4926cc280b22397c1b602e713",
+   "source": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\v4review\\verify6.py"
+  },
+  {
+   "bytes": 2641,
+   "mtime_local": "2026-11-15T08:12:28.772647",
+   "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\independent_review_artifacts\\verify7.py",
+   "sha256": "db02a83bf4a72067671607146f264265f9f28a548d8be5e8d3238379afdb2ee9",
+   "source": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\v4review\\verify7.py"
+  },
+  {
+   "bytes": 3456,
+   "mtime_local": "2026-11-15T08:26:30.797822",
+   "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\independent_review_artifacts\\verify8.py",
+   "sha256": "6a146f2820961c56215169886ac1c9781be8705b3e884927e675d3d7beb21d61",
+   "source": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\v4review\\verify8.py"
+  },
+  {
+   "bytes": 5264,
+   "mtime_local": "2026-11-15T08:35:47.753616",
+   "preserved_as": "C:\\Users\\user\\SIR program\\audit\\v4_integrity_incident_preserved\\independent_review_artifacts\\verify9.py",
+   "sha256": "edabec77f6ae356d762fd036ae339188442c2f5e6e658efd0b375319f81858d2",
+   "source": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\v4review\\verify9.py"
+  }
+ ],
+ "note": "Read-only preservation copy. Originals left in place unmodified.",
+ "record": "V4_INTEGRITY_INCIDENT_PRESERVED_ARTIFACTS",
+ "the_restoration_of_2026_11_27": {
+  "note": "the defect predates this session: the preserved copies carried 2026-11-27 04:11 mtimes while the originals are dated 2026-11-15/16, and the incident's own recon file describes the truncation.",
+  "the_action": "each artefact was restored from the 'source' path this manifest records, which still existed; the ORIGINALS were not modified. All twelve artefacts now verify against this manifest.",
+  "the_cause": "the captures were written through the old CLI's [:6000] slice, as this incident's own _recon_part4.json records ('not valid JSON (truncated by the old CLI's [:6000] slice)').",
+  "the_verification": "12/12 artefacts match their recorded sha256 and byte count.",
+  "what": "eight of the twelve preserved artefacts did NOT match this manifest's own sha256 values when the audit directory was brought under git tracking on 2026-11-27. Every artefact whose source was a JSON capture was truncated; every artefact whose source was a plain log matched."
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "C1_no_delay_ctxdep_grad": {
+  "loss_first": 0.7270890325307846,
+  "loss_last": 0.7074400931596756,
+  "acc_first": 0.5,
+  "acc_last": 0.5,
+  "readout_weight_delta_norm": 0.021047433838248253
+ },
+ "C2_no_delay_ctxindep_grad": {
+  "loss_first": 0.7100385576486588,
+  "loss_last": 0.6928928196430206,
+  "acc_first": 0.5,
+  "acc_last": 0.5,
+  "readout_weight_delta_norm": 0.010529953055083752
+ },
+ "C3_delayed_highlr_grad": {
+  "loss_first": 0.780328705906868,
+  "loss_last": 0.6968821287155151,
+  "acc_first": 0.5,
+  "acc_last": 0.5,
+  "readout_weight_delta_norm": 0.2958492636680603
+ },
+ "C4_delayed_local": {
+  "acc_first": 0.5,
+  "acc_last": 0.5,
+  "readout_weight_delta_norm": 0.00028884861967526376,
+  "gate_delta_norm": 6.555427262355806e-06
+ },
+ "C5_no_delay_local": {
+  "acc_first": 0.5,
+  "acc_last": 0.5,
+  "readout_weight_delta_norm": 0.0009202467044815421
+ },
+ "attribution": {
+  "architecture_can_learn_a_two_alternative_mapping": true,
+  "architecture_can_learn_the_CONTEXT_DEPENDENT_mapping_without_a_delay": false,
+  "frozen_budget_is_insufficient_for_the_delayed_task": false,
+  "interpretation": "if the no-delay context-dependent variant also fails, run 2's null is NOT about the delay, the SSM horizon, PyG or local plasticity: the harness/architecture cannot learn the mapping at all, and run 2 must be reported as INVALID for a second, independent reason."
+ }
+}
+written: C:\Users\user\SIR program\prototypes\results\pyg_G3_learnability_ceiling_v1_1_0.json

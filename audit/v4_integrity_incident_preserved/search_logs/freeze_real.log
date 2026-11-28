@@ -1,0 +1,19 @@
+{
+ "frozen": "C:\\Users\\user\\SIR program\\results\\m1_stage3_v4",
+ "n_pinned_files": 71,
+ "freeze_check": "OK",
+ "execution_authorized": false,
+ "tests": "304 passed, 5 skipped",
+ "new_units": 10,
+ "carry_forward": 15,
+ "preserved_exclusions": 5,
+ "v3_evidence_intact": true,
+ "v3_pinned_changes_authorized": [
+  "src/m1/real_icarus.py",
+  "src/m1/stage3_matrix.py",
+  "tests/test_m1_stage3_v3_preflight.py"
+ ],
+ "prereg_sha256": "cfa9019ced810708f74e03b2e161ad63874a11ee1b7b8bca94185c9b5d078ae3",
+ "seed_manifest_sha256": "136619d023a64249fb03d7de4c28f4dd0e7aa2568f75ea3d67a19e0ada5c47ed",
+ "manifest_sha256": "79aedea4b10c5c18f20afcc9b05d53f53f21218b61dd43f6f25cfcdc4b0a58ef"
+}

@@ -1,0 +1,65 @@
+{
+ "C1_no_delay_context_dependent_gradient": {
+  "acc_first": 0.5,
+  "acc_last": 0.5,
+  "epochs": 6,
+  "loss_decreased": true,
+  "loss_first": 0.7270890325307846,
+  "loss_last": 0.7074400931596756,
+  "lr": 0.001,
+  "mode": "no_delay",
+  "readout_weight_delta_norm": 0.021047433838248253,
+  "readout_weight_norm": 0.8573258519172668
+ },
+ "C2_no_delay_context_independent_gradient": {
+  "acc_first": 0.5,
+  "acc_last": 0.5,
+  "epochs": 6,
+  "loss_decreased": true,
+  "loss_first": 0.7100385576486588,
+  "loss_last": 0.6928928196430206,
+  "lr": 0.001,
+  "mode": "no_delay",
+  "readout_weight_delta_norm": 0.010529953055083752,
+  "readout_weight_norm": 0.9511053562164307
+ },
+ "C3_delayed_context_dependent_gradient_high_lr_longer": {
+  "acc_first": 0.5,
+  "acc_last": 0.5,
+  "epochs": 20,
+  "loss_decreased": true,
+  "loss_first": 0.780328705906868,
+  "loss_last": 0.6968821287155151,
+  "lr": 0.01,
+  "mode": "delayed",
+  "readout_weight_delta_norm": 0.2958492636680603,
+  "readout_weight_norm": 0.6030482649803162
+ },
+ "C4_delayed_context_dependent_local": {
+  "acc_first": 0.5,
+  "acc_last": 0.5,
+  "epochs": 8,
+  "gate_delta_norm": 6.555427262355806e-06,
+  "mode": "delayed",
+  "readout_weight_delta_norm": 0.00028884861967526376,
+  "readout_weight_norm": 0.8512061834335327
+ },
+ "C5_no_delay_context_dependent_local": {
+  "acc_first": 0.5,
+  "acc_last": 0.5,
+  "epochs": 8,
+  "gate_delta_norm": 6.661869065283099e-06,
+  "mode": "no_delay",
+  "readout_weight_delta_norm": 0.0009202467044815421,
+  "readout_weight_norm": 0.7976446151733398
+ },
+ "attribution": {
+  "architecture_can_learn_a_two_alternative_mapping": true,
+  "architecture_can_learn_the_CONTEXT_DEPENDENT_mapping_without_a_delay": false,
+  "frozen_budget_is_insufficient_for_the_delayed_task": false,
+  "interpretation": "if the no-delay context-dependent variant also fails, run 2's null is NOT about the delay, the SSM horizon, PyG or local plasticity: the harness/architecture cannot learn the mapping at all, and run 2 must be reported as INVALID for a second, independent reason."
+ },
+ "chance_level": 0.5,
+ "contract_digest": "9efd30213f76d1b1ff8d4eab77ce19b7b23fd5fa00e9e71a87170ac9860b5ecb",
+ "probe": "G3 run-2 learnability ceiling (diagnostic; NOT a preregistered run)"
+}
