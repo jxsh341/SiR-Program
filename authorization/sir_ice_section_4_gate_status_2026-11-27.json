@@ -2,12 +2,12 @@
  "generated": "2026-11-28",
  "generated_by": "scripts/sir_ice_generate_gate_status.py",
  "n_checks": 18,
- "n_failed": 5,
+ "n_failed": 4,
  "schema": "sir-ice-section-4-gate-status-v2",
  "the_authorization_record": {
   "authorization_id": "SIR-INTEGRATED-COGNITIVE-EXECUTION-SUCCESSOR-01",
   "path": "authorization/ungranted/sir_integrated_cognitive_experiment_execution_successor_2026-11-27.json",
-  "sha256": "f0a00f1cae9a7fe20d6e5d670f5e4bfba612d0f6817ec7292be090afe0259947",
+  "sha256": "2cebdb2353829343302ee5d1a943f33e2721cb6f74c28f1b2ac6b2d36cd03132",
   "status": "AWAITING THE OWNER'S EXPLICIT GRANT - NOT AUTHORIZED",
   "the_execution_flags_are_true": false
  },
@@ -59,8 +59,8 @@
   },
   {
    "check": "G3 the working tree is clean",
-   "detail": "1 dirty entries: ['M authorization/ungranted/sir_integrated_cognitive_experiment_execution_successor_2026-11-27.json']",
-   "pass": false
+   "detail": "clean",
+   "pass": true
   },
   {
    "check": "G4 the Section 4 gate record is not a STOP",
@@ -99,7 +99,7 @@
   },
   {
    "check": "G9 the memory guard passes",
-   "detail": "3.60 GiB available, 1.69 GiB required",
+   "detail": "3.58 GiB available, 1.69 GiB required",
    "pass": true
   }
  ],
@@ -117,10 +117,6 @@
    "detail": "experimental_execution_authorized = False"
   },
   {
-   "check": "G3 the working tree is clean",
-   "detail": "1 dirty entries: ['M authorization/ungranted/sir_integrated_cognitive_experiment_execution_successor_2026-11-27.json']"
-  },
-  {
    "check": "G4 the Section 4 gate record is not a STOP",
    "detail": "verdict: 'STOP - THE SECTION 4 GATE DOES NOT PASS (5 check(s) fail: G1 the record grants implementation_authorized; G1 the record grants execution_authorized; G1 the record grants experimental_execution_authorized; G3 the working tree is clean; G4 the Section 4 gate record is not a STOP)'"
   }
@@ -130,5 +126,5 @@
  "the_scientific_blocker_is_withdrawn": true,
  "the_verdict_is_generated": "this record is written by running the LIVE gate; the verdict is PASS only if every check passes. It was never hand-written.",
  "the_why": "the gate refuses execution while any check fails. A STOP here is the safeguard working, not a defect: the package's execution flags are false until the owner grants them.",
- "verdict": "STOP - THE SECTION 4 GATE DOES NOT PASS (5 check(s) fail: G1 the record grants implementation_authorized; G1 the record grants execution_authorized; G1 the record grants experimental_execution_authorized; G3 the working tree is clean; G4 the Section 4 gate record is not a STOP)"
+ "verdict": "STOP - THE SECTION 4 GATE DOES NOT PASS (4 check(s) fail: G1 the record grants implementation_authorized; G1 the record grants execution_authorized; G1 the record grants experimental_execution_authorized; G4 the Section 4 gate record is not a STOP)"
 }
