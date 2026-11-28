@@ -23,7 +23,7 @@
  "authorization_id": "SIR-INTEGRATED-COGNITIVE-EXECUTION-SUCCESSOR-01",
  "authorization_kind": "NOT YET GRANTED - a package awaiting the owner's explicit grant. The owner's 2026-11-26 conditional directive is the only existing grant and it is bound to a DIFFERENT package; the owner's standing rule is that a change to an authorization-bound digest needs a fresh grant.",
  "binding_completeness": {
-  "n_resolved": 40,
+  "n_resolved": 41,
   "n_unresolved": 0,
   "statement": "every binding is RESOLVED and its digest is computed from the LIVE file it names. A binding is resolved when its recorded sha256 equals the sha256 of that file as it exists NOW. A missing file, a changed file or a re-generated file is a mismatch, and a mismatch is a refusal - never a rebind, a substitute, or a semantic-equivalence argument."
  },
@@ -67,7 +67,8 @@
   "tests/test_sir_ice_amendment_2.py": "a54419b0d04e641dcc77769e42fcbcc095c5d02a67c2119ac66ca265847081fe",
   "tests/test_sir_ice_harness.py": "b55f968d79eb7637fcb175e883faf1acab6ba39d84af4867e4fc04a25fcb3dce",
   "tests/test_sir_ice_pass_throughs.py": "d3b9a7c37ba4db5cba0bf4c480c9d5dbcff870b2184fccf58c915d12defc1ab7",
-  "tests/test_sir_ice_readiness.py": "609caa95c254622ed45ceca64943eef3c783b2f9151c0871a2f42ac66af374f0"
+  "tests/test_sir_ice_readiness.py": "609caa95c254622ed45ceca64943eef3c783b2f9151c0871a2f42ac66af374f0",
+  "tests/test_sir_ice_successor_package.py": "30f4e9f27a37be7a1a355265750e288b6d26cc2513bd338fecf28739281d2153"
  },
  "bindings_unresolved": {},
  "config_digest": "e9d51b3543008cca5f75214e38154b22f38da9928c3a29625420814068bd393c",
@@ -103,7 +104,8 @@
    "docs/SIR_INTEGRATED_COGNITIVE_EXPERIMENT_READINESS_REPORT.md",
    "prototypes/sir_ice_execution_gate.py",
    "prototypes/verify_amendment_2_on_real_substrate.py",
-   "tests/test_sir_ice_amendment_2.py"
+   "tests/test_sir_ice_amendment_2.py",
+   "tests/test_sir_ice_successor_package.py"
   ],
   "changed": [
    "prototypes/sir_ice_analyser.py",
@@ -138,6 +140,6 @@
  "the_owner_is_asked_to_grant": "an explicit grant against THIS package: its authorization id, its bound digests, its config digest and its commit. The grant is effective only when every bound digest still verifies at the moment of execution, and the gate is enforced at the worker boundary.",
  "the_working_tree": {
   "clean": true,
-  "commit": "abdd6e0eb42046ee8bd0301b085b0d680093f280"
+  "commit": "18ff3f161b8e65ae8aad5d5660f6a149c11b66ea"
  }
 }
