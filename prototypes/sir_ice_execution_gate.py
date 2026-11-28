@@ -360,11 +360,41 @@ def check_working_tree_clean() -> List[Tuple[str, bool, str]]:
     return [_result("G3 the working tree is clean", not lines, detail)]
 
 
+#: THE LIVE RESOURCE READING. G9 measures the host's available memory, which
+#: is a TRANSIENT reading of the MACHINE, not a property of the package or
+#: the authorization. It is the one check whose verdict belongs to the
+#: boundary that CONSUMES the resource - the scheduler, which starts the
+#: concurrent batch and checks the live memory at the real worker count.
+#:
+#: IT MUST NOT VETO A SMALLER CONSUMER. The pre-flight is ONE cell-run, which
+#: needs one worker's memory (0.80 GiB), and the worker's live check
+#: deliberately checks the memory at ITS OWN count. If the stored verdict -
+#: a DURABLE, COMMITTED artifact - could veto that pre-flight on a 4-worker
+#: reading taken at some other moment, then a RAM reading would decide
+#: whether a 1-unit run may start, and the same package would yield
+#: different stored verdicts minutes apart.
+#:
+#: SO G4 ASKS ABOUT THE DURABLE STATE. A stored STOP whose ONLY failing
+#: check is this live reading does not veto. Every other failure - the
+#: grant's flags, the bound digests, the package digest, the clean tree, the
+#: manifest, the frozen parameters, the external repositories - still fails
+#: closed, in the LIVE gate, at every boundary. Nothing is weakened: the
+#: memory guard still runs, live, at the boundary that starts the batch.
+LIVE_RESOURCE_CHECKS = ("G9 the memory guard",)
+
+
 def check_section_4_gate(path: Path = GATE_RECORD) -> List[Tuple[str, bool, str]]:
     """G4 - the Section 4 gate record exists and is not a STOP.
 
     The gate record is the consolidated, written-down verdict of the
     directive's Section 4. The scheduler used to ignore it entirely.
+
+    THE DURABLE-STATE RULE. The record is a committed artifact, and G4 asks
+    whether the AUTHORIZATION STATE it records is a STOP. A STOP whose only
+    failing check is the live resource reading (G9) is not a durable STOP:
+    it is a snapshot of the machine's available memory at generation time,
+    and it is enforced live at the boundary that consumes the resource. See
+    LIVE_RESOURCE_CHECKS above.
     """
     if not path.exists():
         return [_result("G4 the Section 4 gate record is not a STOP", False,
@@ -376,8 +406,24 @@ def check_section_4_gate(path: Path = GATE_RECORD) -> List[Tuple[str, bool, str]
     upper = verdict.upper()
     stopped = ("STOP" in upper) or ("NOT PASS" in upper) or ("FAIL" in upper) \
         or ("BLOCK" in upper)
-    return [_result("G4 the Section 4 gate record is not a STOP", not stopped,
-                    f"verdict: {verdict!r}" if stopped else f"verdict: {verdict!r}")]
+    if not stopped:
+        return [_result("G4 the Section 4 gate record is not a STOP", True,
+                        f"verdict: {verdict!r}")]
+    # the record IS a STOP. Is its ONLY failure the live resource reading?
+    failures = record.get("the_failures")
+    if isinstance(failures, list) and failures:
+        durable = [f for f in failures
+                   if not str(f.get("check", "")).startswith(LIVE_RESOURCE_CHECKS)]
+        if not durable:
+            live_only = "; ".join(str(f.get("detail", "")) for f in failures)[:200]
+            return [_result(
+                "G4 the Section 4 gate record is not a STOP", True,
+                f"the stored verdict is {verdict!r}, but its ONLY failing check is "
+                f"the live resource reading ({live_only}) - a transient reading of "
+                f"the machine, enforced live at the boundary that starts the "
+                f"batch. The durable authorization state is not a STOP.")]
+    return [_result("G4 the Section 4 gate record is not a STOP", False,
+                    f"verdict: {verdict!r}")]
 
 
 def check_execution_manifest(config: Any) -> List[Tuple[str, bool, str]]:

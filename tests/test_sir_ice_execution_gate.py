@@ -568,6 +568,98 @@ def test_a_record_that_claims_nothing_is_not_a_failed_anchor():
 # The gate status generator must CONVERGE to PASS once the owner grants
 # ---------------------------------------------------------------------------
 
+def test_the_memory_guard_is_enforced_at_every_level_that_consumes_it():
+    """THE RESOURCE MUST BE GUARDED AT EVERY BOUNDARY THAT CONSUMES IT.
+
+    The single pre-flight cell-run needs ONE worker's memory; the batch needs
+    FOUR workers'. Each boundary must check the memory against ITS OWN
+    requirement, live - and neither may inherit the other's reading, or a RAM
+    snapshot taken at one level decides whether the other may run.
+    """
+    from prototypes.sir_ice_execution_gate import check_execution_gate
+    from prototypes.sir_ice_harness import DEFAULT_CONFIG
+    import prototypes.sir_ice_scheduler as SCHED
+
+    real = SCHED.available_memory_gib
+    try:
+        # a host with 1.0 GiB free: enough for ONE worker (0.80 GiB), not for
+        # FOUR (1.69 GiB)
+        SCHED.available_memory_gib = lambda: 1.0
+        one = check_execution_gate(DEFAULT_CONFIG, workers=1)
+        four = check_execution_gate(DEFAULT_CONFIG, workers=4)
+        one_memory = [n for n, ok, _ in one if not ok and "memory guard" in n]
+        four_memory = [n for n, ok, _ in four if not ok and "memory guard" in n]
+        assert not one_memory, (
+            "the 1-worker check REFUSED a host with 1.0 GiB free against a "
+            "0.80 GiB requirement - the guard is too strict at the pre-flight")
+        assert four_memory, (
+            "the 4-worker check PASSED a host with 1.0 GiB free against a "
+            "1.69 GiB requirement - the guard is too lax at the batch")
+    finally:
+        SCHED.available_memory_gib = real
+
+
+def test_a_stored_stop_on_the_memory_guard_alone_does_not_veto():
+    """A TRANSIENT RESOURCE READING MUST NOT BE A DURABLE AUTHORIZATION STATE.
+
+    The stored Section 4 status is a COMMITTED artifact. G9 measures the
+    machine's available memory, which is a snapshot of the host at generation
+    time - and the same package then yields different stored verdicts minutes
+    apart. So a stored STOP whose ONLY failing check is the live resource
+    reading must not veto a smaller consumer, or a RAM reading would decide
+    whether a one-unit pre-flight may start.
+
+    And every OTHER failure must still veto - this must not become a way for
+    any real failure to be excused.
+    """
+    import json
+    import tempfile
+    from pathlib import Path
+
+    from prototypes.sir_ice_execution_gate import check_section_4_gate
+
+    tmp = Path(tempfile.mkdtemp(prefix="sir_g4_"))
+
+    memory_only = {
+        "verdict": "STOP - THE SECTION 4 GATE DOES NOT PASS (1 check(s) fail: G9)",
+        "the_failures": [{"check": "G9 the memory guard passes",
+                          "detail": "1.26 GiB available, 1.69 GiB required"}],
+    }
+    path = tmp / "memory_only.json"
+    path.write_text(json.dumps(memory_only), encoding="utf-8")
+    results = check_section_4_gate(path)
+    assert results[0][1] is True, (
+        f"a stored STOP on the memory guard alone vetoed a caller: {results[0][2]}")
+
+    for name in ("G1 the record grants execution_authorized",
+                 "G2 the authorization-bound digests verify",
+                 "G2b the grant anchors the package's own digest"):
+        durable_only = {
+            "verdict": f"STOP - THE SECTION 4 GATE DOES NOT PASS (1 check(s) fail: {name})",
+            "the_failures": [{"check": name, "detail": "a real failure"}],
+        }
+        path = tmp / "durable.json"
+        path.write_text(json.dumps(durable_only), encoding="utf-8")
+        results = check_section_4_gate(path)
+        assert results[0][1] is False, (
+            f"a stored STOP on {name!r} was EXCUSED - the durable-state rule "
+            f"must only excuse the live resource reading")
+
+    # a memory failure alongside a durable one still vetoes
+    mixed = {
+        "verdict": "STOP - THE SECTION 4 GATE DOES NOT PASS (2 check(s) fail)",
+        "the_failures": [{"check": "G9 the memory guard passes", "detail": "short"},
+                         {"check": "G2 the authorization-bound digests verify",
+                          "detail": "a real failure"}],
+    }
+    path = tmp / "mixed.json"
+    path.write_text(json.dumps(mixed), encoding="utf-8")
+    results = check_section_4_gate(path)
+    assert results[0][1] is False, (
+        "a stored STOP with BOTH a memory failure and a durable failure was "
+        "excused - the durable-state rule must excuse ONLY the live reading")
+
+
 def test_the_memory_guard_refuses_a_short_host():
     """THE MEMORY GUARD MUST STILL REFUSE WHEN THE HOST IS SHORT.
 

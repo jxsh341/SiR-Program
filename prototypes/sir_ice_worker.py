@@ -90,9 +90,16 @@ def main() -> int:
             print(f"REFUSED no_grant: the execution authorization record "
                   f"{grant_path} does not exist")
             return 2
+        # THE MEMORY GUARD IS CHECKED AT THIS WORKER'S OWN COUNT. A single
+        # cell-run needs one worker's memory (0.80 GiB), so it is checked
+        # against ONE worker's requirement - not the batch's four. The
+        # scheduler checks the batch's requirement at the real worker count,
+        # live, when it starts the batch. So the resource is guarded at
+        # every level that consumes it, and neither inherits the other's
+        # reading.
         gate_results = check_execution_gate(
             config, auth=grant_path, gate=gate_path,
-            include_memory=False, workers=1)
+            include_memory=True, workers=1)
         failures = gate_failures(gate_results)
         if failures:
             print("REFUSED execution_gate: the Section 4 execution gate failed; "
