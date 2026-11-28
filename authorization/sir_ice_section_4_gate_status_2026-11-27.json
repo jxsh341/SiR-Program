@@ -105,7 +105,7 @@
   },
   {
    "check": "G9 the memory guard passes",
-   "detail": "2.03 GiB available, 1.69 GiB required",
+   "detail": "2.05 GiB available, 1.69 GiB required",
    "pass": true
   }
  ],
