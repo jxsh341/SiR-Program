@@ -23,6 +23,10 @@
 
 **The record is written LAST** (after the evidence), so a running unit shows no `cell_run.json` yet — and the scope counter therefore still reads 0 of 240 consumed, which is correct: the unit is not complete until its record and its COMPLETED marker exist.
 
+**THE PRE-FLIGHT'S PROCESS:** `pid 28872`, ~94% of one core, 0.33 GiB RSS, one compute thread (the performance assessment's O2), stable across every check. The run is CPU-bound on the real substrate's own trials, not stalled: the pristine checkpoint is the real ALS checkpoint (193 KB) and the real Icarus substrate's own manifest, nodes, state and weights (915 KB), written in the substrate's own documented format.
+
+**THE EXPECTED RUNTIME:** the performance assessment measured **13.0 s per cell-seed per unit of G**, and **≈18.6 h of CPU for the 240-unit set at G = 12 on one worker** — so a single cell-run is on the order of minutes to tens of minutes. The `cell_run.json` and the `COMPLETED` marker are written **last** (the marker after the evidence), so an in-flight unit shows no record — and the scope counter correctly still reads 0 of 240 consumed, because a unit is not complete until both exist.
+
 **Any gate failure means STOP. Any pre-flight integrity failure means STOP. No automatic retry.**
 
 ---
