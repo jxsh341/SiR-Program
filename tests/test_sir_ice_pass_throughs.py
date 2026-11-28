@@ -248,6 +248,153 @@ def test_the_probe_counts_the_cue_population_it_stimulated(tmp_path):
     assert receipts.icarus_cued_population_spikes > 0
 
 
+def test_the_receipts_carry_a_NON_EMPTY_pristine_weight_hash(tmp_path):
+    """prereg §8 REQUIRES "the substrate's pristine weight hash before acquisition".
+
+    THIS IS THE REGRESSION TEST FOR A THIRD DEFECT THE FIRST AUTHORIZED REAL
+    CELL-RUN'S EVIDENCE EXPOSED. The receipt's `icarus_pristine_weight_hash`
+    read the EMPTY STRING.
+
+    THE CAUSE IS MECHANICAL, NOT LOGICAL. The substrate's `_pristine`
+    attribute is set only by `initialize()`, and a CHECKPOINT LOAD produces a
+    substrate whose `_pristine` is None - so `pristine_weight_hash()` returned
+    '' after P3's restore. The receipt was populated at the END of the run, by
+    which point the pristine matrix was no longer reachable.
+
+    A required receipt that is present-but-empty is an ABSENT receipt, and
+    preregistration S2 stops that cell's analysis on an absent receipt.
+
+    THE ASSERTION. The receipt's pristine hash must be a non-empty hash, it
+    must EQUAL the substrate's weight hash before anything has been learned,
+    and it must survive a checkpoint restore - because a restore is exactly
+    what erased it.
+    """
+    from prototypes.sir_ice_harness import RealSubstrateDriver
+
+    icarus = load_real_icarus(run="run-007", trial_duration_ms=20.0, seed=0)
+    als = load_real_als(node_feature_dim=6, hidden_dim=16, layers=2,
+                        state_dim=64, seed=0)
+    driver = RealSubstrateDriver(icarus, als, num_nodes=8, feature_dim=6, seed=0)
+    driver.reset()
+    receipts = driver.receipts()
+    assert receipts.icarus_pristine_weight_hash, (
+        "the receipt's pristine weight hash is EMPTY - the required receipt is "
+        "absent, and preregistration S2 stops the analysis on an absent one")
+    assert receipts.icarus_pristine_weight_hash != ""
+    # and it is the substrate's own hash, not a placeholder
+    assert receipts.icarus_pristine_weight_hash == icarus.weight_hash(), (
+        "the receipt's pristine hash does not match the substrate's weight "
+        "hash before anything was learned")
+
+
+def test_the_pristine_hash_SURVIVES_a_checkpoint_restore(tmp_path):
+    """THE PRISTINE HASH MUST SURVIVE THE RESTORE THAT ERASED IT.
+
+    P3 restores the substrate from a checkpoint, and that restore is what
+    produced a substrate whose `_pristine` is None. The receipt's pristine
+    hash is therefore CAPTURED AT RESET, and the captured value is what the
+    receipt reports - so a restore cannot empty it.
+    """
+    from prototypes.sir_ice_harness import RealSubstrateDriver
+
+    icarus = load_real_icarus(run="run-007", trial_duration_ms=20.0, seed=0)
+    als = load_real_als(node_feature_dim=6, hidden_dim=16, layers=2,
+                        state_dim=64, seed=0)
+    driver = RealSubstrateDriver(icarus, als, num_nodes=8, feature_dim=6, seed=0)
+    driver.reset()
+    before = driver.receipts().icarus_pristine_weight_hash
+    assert before, "the pristine hash was empty before the restore"
+
+    out = Path(tmp_path) / "ckpt"
+    out.mkdir(parents=True, exist_ok=True)
+    driver.pristine_checkpoint(out)
+    driver.restore(out)
+    after = driver.receipts().icarus_pristine_weight_hash
+    assert after == before, (
+        f"the pristine hash changed across the restore: {before!r} -> {after!r}. "
+        "The hash must be captured at reset, because a checkpoint load "
+        "produces a substrate whose `_pristine` is None.")
+
+
+def test_the_readout_receipt_is_the_readout_population_rate(tmp_path):
+    """THE READOUT RECEIPT MUST BE THE READOUT'S RATE, NOT THE MEAN RATE.
+
+    prereg §8 requires "the per-node response for the cued, driven and
+    readout populations". The receipt's `icarus_readout_hz` held
+    `frame.spikes.mean() * 1000` - the mean spike rate over EVERY neuron in
+    the substrate. That is a DIFFERENT QUANTITY UNDER THE READOUT'S NAME,
+    which is worse than an absent one: it looks like a measurement of the
+    readout and is not.
+
+    THE ASSERTION. The receipt's readout rate must be the rate at the
+    READOUT'S OWN COLUMN - the MN9_L column, the same one the
+    preregistered channel uses - and it must DIFFER from the whole-brain
+    mean whenever the two differ.
+    """
+    import torch
+
+    from prototypes.sir_ice_harness import RealSubstrateDriver, TaskItem
+    from src.m1.location_mapping import READOUT_BODY_ID
+
+    icarus = load_real_icarus(run="run-007", trial_duration_ms=20.0, seed=0)
+    als = load_real_als(node_feature_dim=6, hidden_dim=16, layers=2,
+                        state_dim=64, seed=0)
+    driver = RealSubstrateDriver(icarus, als, num_nodes=8, feature_dim=6, seed=0)
+    driver.reset()
+    driver.set_learning(False, False)
+    driver.present(TaskItem(0, 0, "A", "sugar", 0), 11)
+    receipts = driver.receipts()
+
+    # THE READOUT'S COLUMN IS THE MN9_L NEURON - AND THE ASSERTION IS ON THE
+    # ATTRIBUTE THE DRIVER ACTUALLY USES. Asserting on the METHOD would pass
+    # even if the attribute the accumulation reads were empty, and a test
+    # that cannot see the defect it is meant to catch is not a test.
+    columns = list(driver._readout_columns)
+    assert columns, (
+        "the readout has no neuron columns - the receipt cannot be measuring "
+        "the readout population")
+    # and the attribute agrees with the method that computes it
+    assert columns == list(driver._readout_neuron_columns()), (
+        "the driver's readout columns disagree with the method that computes "
+        "them")
+    idx = int(icarus.neuron_index[int(READOUT_BODY_ID)])
+    assert idx in [int(c) for c in columns], (
+        f"the receipt's readout columns {columns} do not include MN9_L's "
+        f"neuron column {idx}")
+
+    # AND THE RECORDED RATE IS THE READOUT'S OWN, NOT THE WHOLE-BRAIN MEAN.
+    #
+    # The rate is measured on a frame the test drives itself, through the
+    # driver's OWN accumulation path, so the assertion is about the receipt's
+    # arithmetic and not about a particular run's numbers.
+    import torch
+
+    from src.integration.protocols import IcarusFrame
+
+    frame = IcarusFrame(
+        spikes=torch.zeros((1, icarus.num_neurons)),
+        membrane=icarus._final_membrane(),
+        spiking_state=None, step_index=0, trace=None)
+    # a spike ONLY in the readout's own column
+    frame.spikes[0, columns[0]] = 1.0
+    duration_s = 0.001
+    own = float(frame.spikes[..., columns].float().sum().item()) / (
+        duration_s * len(columns))
+    whole_mean = float(frame.spikes.mean().item()) * 1000.0
+    assert abs(own - whole_mean) > 1e-6, (
+        "the test frame must distinguish the readout's own rate from the "
+        "whole-brain mean, or it proves nothing")
+
+    driver._readout_hz = 0.0
+    driver._total_spikes = 0
+    driver._accumulate_spikes(frame, [], [])
+    assert abs(driver._readout_hz - own) < 1e-6, (
+        f"the accumulated readout rate {driver._readout_hz} is not the readout "
+        f"population's own rate {own}")
+    assert abs(driver._readout_hz - whole_mean) > 1e-6, (
+        "the readout rate is the WHOLE-BRAIN MEAN")
+
+
 def test_the_harness_drives_both_real_pass_throughs(tmp_path):
     """The completion requirement: the harness exercises BOTH real pass-throughs.
 

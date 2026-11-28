@@ -250,9 +250,29 @@ class ParticipationReceipts:
     """
 
     icarus_weight_hash: str = ""
+    #: THE SUBSTRATE'S PRISTINE WEIGHT HASH, CAPTURED AT RESET.
+    #:
+    #: preregistration §8 requires "the substrate's pristine weight hash before
+    #: acquisition". It read EMPTY in the first authorized real cell-run, for
+    #: a MECHANICAL reason: the substrate's `_pristine` attribute is set only
+    #: by `initialize()`, and a CHECKPOINT LOAD produces a substrate whose
+    #: `_pristine` is None - so `pristine_weight_hash()` returned '' after the
+    #: P3 restore. The hash is therefore CAPTURED AT RESET, while `_pristine`
+    #: still exists, and THAT captured value is what the receipt reports. A
+    #: required receipt that is present-but-empty is an ABSENT receipt, and
+    #: preregistration S2 stops the analysis on an absent one.
     icarus_pristine_weight_hash: str = ""
     icarus_edge_count: int = 0
     icarus_total_spikes: int = 0
+    #: THE MN9_L READOUT POPULATION'S RATE, IN Hz.
+    #:
+    #: preregistration §8 requires "the per-node response for the cued, driven
+    #: and readout populations". This field held the WHOLE-BRAIN MEAN SPIKE
+    #: RATE (`frame.spikes.mean() * 1000`), not the readout population's rate
+    #: - a different quantity under the same name, which is worse than an
+    #: absent one: it looks like a measurement of the readout and is not.
+    #: It is now the MN9_L readout's OWN rate, read at the readout
+    #: population's columns.
     icarus_readout_hz: float = 0.0
     #: THE CUED AND DRIVEN POPULATIONS' SPIKE COUNTS. preregistration §8
     #: requires the receipts to carry "the per-node response for the cued,
@@ -485,6 +505,47 @@ class SubstrateDriver:
     faithful rehearsal of the real run.
     """
 
+    def _readout_neuron_columns(self) -> List[int]:
+        """The READOUT population's NEURON columns.
+
+        The readout is MN9_L (body 10331), the frozen M1 readout, and it is
+        the FOURTH column of the preregistered channel. The receipt's readout
+        rate must be measured at the SAME neurons the channel uses, or the
+        receipt and the channel would be describing different things.
+
+        ON THE REAL PATH the readout's column comes from the substrate's own
+        channel definition - the preregistration's (cue / sugar / bitter /
+        MN9_L) - so the receipt and the channel cannot diverge.
+
+        ON THE REHEARSAL PATH there is no MN9_L and no anatomical index. The
+        readout is then the substrate's LAST column: an EXPLICIT, NAMED
+        choice, so the receipt's readout rate is a measurement of a specific
+        neuron and never a silent whole-brain mean.
+        """
+        neuron_index = getattr(self.icarus, "neuron_index", None)
+        if neuron_index:
+            try:
+                columns = self._channel_columns()
+                if len(columns) >= 4:
+                    bodies = [int(b) for b in columns[3]]
+                    idx = [int(neuron_index[b]) for b in bodies
+                           if b in neuron_index]
+                    if idx:
+                        return idx
+            except Exception:
+                pass
+            try:
+                from src.m1.location_mapping import READOUT_BODY_ID
+
+                idx = neuron_index.get(int(READOUT_BODY_ID))
+                if idx is not None:
+                    return [int(idx)]
+            except Exception:
+                pass
+            return []
+        num_neurons = int(getattr(self.icarus, "num_neurons", 0) or 0)
+        return [num_neurons - 1] if num_neurons > 0 else []
+
     def _accumulate_spikes(self, frame: Any, cue_columns: List[int],
                            outcome_columns: List[int]) -> None:
         """Accumulate the substrate's spike counts, BY POPULATION.
@@ -507,7 +568,27 @@ class SubstrateDriver:
 
         spikes = frame.spikes
         self._total_spikes += int(spikes.sum().item())
-        self._readout_hz = float(spikes.mean().item()) * 1000.0
+        # THE READOUT POPULATION'S OWN RATE, IN Hz - NOT THE WHOLE-BRAIN MEAN.
+        #
+        # The receipt's `icarus_readout_hz` used to hold `spikes.mean() * 1000`,
+        # the mean spike rate over EVERY neuron in the substrate. That is a
+        # different quantity under the readout's name, and preregistration §8
+        # asks for "the per-node response for the cued, driven and READOUT
+        # populations" - so the receipt must carry the READOUT POPULATION's
+        # response.
+        #
+        # THE READOUT'S COLUMNS COME FROM THE HARNESS'S OWN CHANNEL DEFINITION,
+        # so the receipt and the channel read the SAME neurons. If the readout
+        # has no columns in this substrate, the rate is left at 0.0 rather than
+        # silently replaced by the whole-brain mean - a readout that does not
+        # exist has no rate, and that is a different fact from a readout at
+        # some average rate.
+        readout_idx = [int(c) for c in (getattr(self, "_readout_columns", None) or [])
+                       if 0 <= int(c) < int(spikes.shape[-1])]
+        if readout_idx:
+            sel = spikes[..., readout_idx].float()
+            duration_s = max(float(getattr(frame, "duration_s", 0.0) or 0.0), 1e-3)
+            self._readout_hz = float(sel.sum().item()) / (duration_s * len(readout_idx))
         width = int(spikes.shape[-1])
         for columns, attribute in ((cue_columns, "_cued_population_spikes"),
                                     (outcome_columns, "_driven_population_spikes")):
@@ -738,6 +819,8 @@ class DoubleSubstrateDriver(SubstrateDriver):
         self._driven_population_spikes = 0
         self._last_cue_cols: List[int] = []
         self._last_outcome_cols: List[int] = []
+        #: the READOUT population's neuron columns. See `_accumulate_spikes`.
+        self._readout_columns: List[int] = []
         self._last_drive = torch.zeros((1, num_neurons))
         self._als_loss: List[float] = []
         self._als_model = None
@@ -771,6 +854,10 @@ class DoubleSubstrateDriver(SubstrateDriver):
         self._driven_population_spikes = 0
         self._last_cue_cols = []
         self._last_outcome_cols = []
+        # THE READOUT POPULATION'S NEURON COLUMNS, so the receipt's readout
+        # rate is the readout's OWN and not the whole-brain mean. See
+        # `_accumulate_spikes`.
+        self._readout_columns = self._readout_neuron_columns()
         self._receipts = ParticipationReceipts()
         self._last_drive = torch.zeros((1, self.icarus.num_neurons))
 
@@ -1713,6 +1800,9 @@ class RealSubstrateDriver(SubstrateDriver):
 
         self.icarus = icarus
         self.als = als
+        #: the substrate's pristine weight hash, captured at reset() while the
+        #: substrate's `_pristine` attribute still exists. See reset().
+        self._pristine_weight_hash_at_init = ""
         # the CHARACTERISED acquisition/probe duration (the M1/V6 regime in
         # which the substrate retrieved at 84.0 Hz) and the SEPARATE gap
         # duration (G = 15 x 20 ms = 300 ms, the approved retention interval)
@@ -1786,6 +1876,17 @@ class RealSubstrateDriver(SubstrateDriver):
 
     def reset(self) -> None:
         self.icarus.reset()
+        # THE PRISTINE HASH, CAPTURED HERE, ONCE.
+        #
+        # The substrate's `_pristine` attribute is set only by `initialize()`,
+        # and a CHECKPOINT LOAD produces a substrate whose `_pristine` is
+        # None. P3 restores from a checkpoint, so re-reading the substrate's
+        # pristine hash at the END of the run returned '' - and preregistration
+        # §8 requires "the substrate's pristine weight hash before
+        # acquisition", so a present-but-empty receipt is an ABSENT receipt.
+        # The hash is captured HERE, while `_pristine` still exists, and THAT
+        # value is what the receipt reports.
+        self._pristine_weight_hash_at_init = self.icarus.pristine_weight_hash()
         self._als_state = None
         self._icarus_state = None
         self._total_spikes = 0
@@ -1799,6 +1900,10 @@ class RealSubstrateDriver(SubstrateDriver):
         self._als_training_report = None
         self._receipts = ParticipationReceipts()
         self.control = None
+        # THE READOUT POPULATION'S NEURON COLUMNS, so the receipt's readout
+        # rate is the readout's OWN and not the whole-brain mean. See
+        # `_accumulate_spikes`.
+        self._readout_columns = self._readout_neuron_columns()
 
     def set_learning(self, als_learning: bool, icarus_learning: bool) -> None:
         # the ALS's learning is the optimiser's business; the Icarus's is the
@@ -2531,7 +2636,13 @@ class RealSubstrateDriver(SubstrateDriver):
 
     def receipts(self) -> ParticipationReceipts:
         self._receipts.icarus_weight_hash = self.icarus.weight_hash()
-        self._receipts.icarus_pristine_weight_hash = self.icarus.pristine_weight_hash()
+        # THE CAPTURED PRISTINE HASH, not a re-read of the substrate's
+        # `_pristine` attribute - which is None after a checkpoint load, and
+        # which made this receipt read EMPTY in the first authorized real
+        # cell-run. See the field's documentation.
+        self._receipts.icarus_pristine_weight_hash = (
+            self._pristine_weight_hash_at_init
+            or self.icarus.pristine_weight_hash())
         self._receipts.icarus_edge_count = self.icarus.edge_count()
         self._receipts.icarus_total_spikes = self._total_spikes
         self._receipts.icarus_readout_hz = self._readout_hz
