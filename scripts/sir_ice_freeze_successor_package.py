@@ -23,6 +23,7 @@ owner's grant is what would set them, and the gate refuses until then.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import subprocess
 import sys
