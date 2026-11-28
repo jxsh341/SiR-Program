@@ -1,13 +1,13 @@
 {
  "generated": "2026-11-28",
  "generated_by": "scripts/sir_ice_generate_gate_status.py",
- "n_checks": 18,
+ "n_checks": 19,
  "n_failed": 4,
  "schema": "sir-ice-section-4-gate-status-v2",
  "the_authorization_record": {
   "authorization_id": "SIR-INTEGRATED-COGNITIVE-EXECUTION-SUCCESSOR-01",
   "path": "authorization/ungranted/sir_integrated_cognitive_experiment_execution_successor_2026-11-27.json",
-  "sha256": "d3488ebc45445d59263344102c5e27088a59b9b00eb84db04a0ea512ab9560ae",
+  "sha256": "1273bcf06b8086cffb61d35740fffcd57fa4da0c984d8690d831c9c307fc38c1",
   "status": "AWAITING THE OWNER'S EXPLICIT GRANT - NOT AUTHORIZED",
   "the_execution_flags_are_true": false
  },
@@ -58,6 +58,11 @@
    "pass": true
   },
   {
+   "check": "G2b the grant anchors the package's own digest",
+   "detail": "the record claims no execution, so it is not a grant and has no package digest to anchor - it is refused by G1 instead",
+   "pass": true
+  },
+  {
    "check": "G3 the working tree is clean",
    "detail": "clean",
    "pass": true
@@ -99,7 +104,7 @@
   },
   {
    "check": "G9 the memory guard passes",
-   "detail": "3.21 GiB available, 1.69 GiB required",
+   "detail": "2.93 GiB available, 1.69 GiB required",
    "pass": true
   }
  ],
