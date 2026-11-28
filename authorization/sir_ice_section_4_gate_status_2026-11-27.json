@@ -2,12 +2,12 @@
  "generated": "2026-11-28",
  "generated_by": "scripts/sir_ice_generate_gate_status.py",
  "n_checks": 19,
- "n_failed": 5,
+ "n_failed": 4,
  "schema": "sir-ice-section-4-gate-status-v2",
  "the_authorization_record": {
   "authorization_id": "SIR-INTEGRATED-COGNITIVE-EXECUTION-SUCCESSOR-01",
   "path": "authorization/ungranted/sir_integrated_cognitive_experiment_execution_successor_2026-11-27.json",
-  "sha256": "c5c4f4b1a5cac46777368ae32c9df1d74b48fe2252f14f6c8da976fd8d69682a",
+  "sha256": "32df699e9afe7a5eec540ab18e0d9ca813e4e43694be576489ced9da7837e03e",
   "status": "AWAITING THE OWNER'S EXPLICIT GRANT - NOT AUTHORIZED",
   "the_execution_flags_are_true": false,
   "the_path_is_relative_to_the_repository": true
@@ -105,8 +105,8 @@
   },
   {
    "check": "G9 the memory guard passes",
-   "detail": "1.26 GiB available, 1.69 GiB required",
-   "pass": false
+   "detail": "2.01 GiB available, 1.69 GiB required",
+   "pass": true
   }
  ],
  "the_failures": [
@@ -125,10 +125,6 @@
   {
    "check": "G4 the Section 4 gate record is not a STOP",
    "detail": "the verdict derived from the other checks is STOP, so the gate refuses execution"
-  },
-  {
-   "check": "G9 the memory guard passes",
-   "detail": "1.26 GiB available, 1.69 GiB required"
   }
  ],
  "the_incident_is_preserved": true,
@@ -136,5 +132,5 @@
  "the_scientific_blocker_is_withdrawn": true,
  "the_verdict_is_generated": "this record is written by running the LIVE gate; the verdict is PASS only if every check passes. It was never hand-written.",
  "the_why": "the gate refuses execution while any check fails. A STOP here is the safeguard working, not a defect: the package's execution flags are false until the owner grants them.",
- "verdict": "STOP - THE SECTION 4 GATE DOES NOT PASS (5 check(s) fail: G1 the record grants implementation_authorized; G1 the record grants execution_authorized; G1 the record grants experimental_execution_authorized; G4 the Section 4 gate record is not a STOP; G9 the memory guard passes)"
+ "verdict": "STOP - THE SECTION 4 GATE DOES NOT PASS (4 check(s) fail: G1 the record grants implementation_authorized; G1 the record grants execution_authorized; G1 the record grants experimental_execution_authorized; G4 the Section 4 gate record is not a STOP)"
 }
