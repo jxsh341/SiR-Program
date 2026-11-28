@@ -444,3 +444,85 @@ def test_an_implementation_only_record_cannot_satisfy_the_gate(tmp_path):
     assert not all(ok for _, ok, _ in results)
     failed = [name for name, ok, _ in results if not ok]
     assert any("execution_authorized" in n for n in failed), failed
+
+
+# ---------------------------------------------------------------------------
+# G2b - a CLAIMED GRANT must anchor the package's own digest
+# ---------------------------------------------------------------------------
+
+def test_a_grant_against_a_superseded_package_digest_is_refused(tmp_path):
+    """THE GAP THIS CLOSES.
+
+    G2 verifies the digests the package BOUNDS - the 42 files it names. It
+    never verified the PACKAGE'S OWN digest. A grant naming a SUPERSEDED
+    package digest therefore passed G2 whenever the bound files it names
+    happened to be the current ones: the package's identity is exactly what
+    G2 could not see. An owner instruction to "bind exclusively to the package
+    SHA-256 X" was not enforced anywhere, and a grant against a stale digest
+    was not detectable by the gate. A probe with the superseded digest
+    confirmed it - the gate passed it at 15/18.
+
+    The check must refuse such a grant, and must refuse a claimed grant that
+    names no digest at all.
+    """
+    import json
+
+    from prototypes.sir_ice_execution_gate import (
+        AUTH_RECORD,
+        check_the_grant_anchors_the_package_digest,
+    )
+
+    live = json.loads(AUTH_RECORD.read_text(encoding="utf-8"))
+    pkg_rel = "authorization/ungranted/sir_integrated_cognitive_experiment_execution_successor_2026-11-27.json"
+
+    # a grant that CLAIMS execution and names a SUPERSEDED digest
+    stale = dict(live)
+    stale["the_package_file"] = pkg_rel
+    stale["the_package_sha256"] = "0" * 64
+    stale["authorisation_flags"] = dict(live["authorisation_flags"])
+    stale["authorisation_flags"]["execution_authorized"] = True
+    stale_path = tmp_path / "stale_grant.json"
+    stale_path.write_text(json.dumps(stale), encoding="utf-8")
+    results = check_the_grant_anchors_the_package_digest(stale_path)
+    assert not all(ok for _, ok, _ in results), (
+        "a grant naming a superseded package digest must be refused")
+
+    # a grant that CLAIMS execution and names NO digest
+    unanchored = dict(live)
+    unanchored.pop("the_package_sha256", None)
+    unanchored["the_package_file"] = pkg_rel
+    unanchored["authorisation_flags"] = dict(live["authorisation_flags"])
+    unanchored["authorisation_flags"]["experimental_execution_authorized"] = True
+    unanchored_path = tmp_path / "unanchored_grant.json"
+    unanchored_path.write_text(json.dumps(unanchored), encoding="utf-8")
+    results = check_the_grant_anchors_the_package_digest(unanchored_path)
+    assert not all(ok for _, ok, _ in results), (
+        "a claimed grant that names no package digest must be refused")
+
+    # a grant that names the LIVE digest and claims execution must PASS
+    import hashlib
+
+    live_pkg = Path(__file__).resolve().parents[1] / pkg_rel
+    good = dict(live)
+    good["the_package_file"] = pkg_rel
+    good["the_package_sha256"] = hashlib.sha256(live_pkg.read_bytes()).hexdigest()
+    good["authorisation_flags"] = dict(live["authorisation_flags"])
+    good["authorisation_flags"]["execution_authorized"] = True
+    good_path = tmp_path / "good_grant.json"
+    good_path.write_text(json.dumps(good), encoding="utf-8")
+    results = check_the_grant_anchors_the_package_digest(good_path)
+    assert all(ok for _, ok, _ in results), results
+
+
+def test_a_record_that_claims_nothing_is_not_a_failed_anchor():
+    """The ungranted package names no digest because it grants nothing, and
+    it is refused by G1 - for the right reason. It must not ALSO fail the
+    anchor check, which would make the gate's failure list describe a defect
+    that does not exist."""
+    from prototypes.sir_ice_execution_gate import (
+        AUTH_RECORD,
+        check_the_grant_anchors_the_package_digest,
+    )
+
+    results = check_the_grant_anchors_the_package_digest(AUTH_RECORD)
+    assert all(ok for _, ok, _ in results), results

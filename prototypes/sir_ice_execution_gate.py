@@ -268,6 +268,84 @@ def check_run_count_consumption(root: Path, auth: Path = AUTH_RECORD) -> List[Tu
     return failures
 
 
+def check_the_grant_anchors_the_package_digest(path: Path = AUTH_RECORD
+                                               ) -> List[Tuple[str, bool, str]]:
+    """G2b - a CLAIMED GRANT names the package's OWN sha256, and it matches the
+    LIVE package.
+
+    THE GAP THIS CLOSES. G2 verifies the digests the package BOUNDS - the 42
+    files it names. It never verified the PACKAGE'S OWN digest. So a grant
+    that named a SUPERSEDED package digest would pass G2 whenever the bound
+    files it names happen to be the current ones: the package's IDENTITY is
+    exactly what G2 could not see. An owner instruction to "bind exclusively
+    to the package SHA-256 X" was therefore not enforced anywhere, and a grant
+    against a stale digest - one whose bound documents have since changed -
+    was not detectable by the gate. A probe with the superseded digest
+    confirmed it: the gate passed it at 15/18.
+
+    THE DESIGN. The PACKAGE and the GRANT are separate records. The package is
+    filed under ``authorization/ungranted/`` because it grants no authority; a
+    file cannot contain its own sha256, so the digest belongs in the grant.
+    The grant names the package's path in ``the_package_file`` and the
+    package's digest in ``the_package_sha256``.
+
+    THE CHECK. If the record CLAIMS execution - any of the three execution
+    flags is true - it MUST name the package file and the package's digest,
+    and the named digest MUST equal the sha256 of that file as it exists now.
+    A record that claims execution and names no digest, or names a digest that
+    does not match the live package, is a REFUSAL.
+
+    A record that claims NOTHING is not a grant and has nothing to anchor, so
+    it passes this check - it is refused by G1 instead, for the right reason.
+    """
+    failures: List[Tuple[str, bool, str]] = []
+    name = "G2b the grant anchors the package's own digest"
+    if not path.exists():
+        return [_result(name, False, "the authorization record is missing")]
+    record = json.loads(path.read_text(encoding="utf-8"))
+    flags = record.get("authorisation_flags") or {}
+    claims_execution = any(flags.get(f) for f in
+                           ("implementation_authorized", "execution_authorized",
+                            "experimental_execution_authorized"))
+    if not claims_execution:
+        failures.append(_result(
+            name, True,
+            "the record claims no execution, so it is not a grant and has no "
+            "package digest to anchor - it is refused by G1 instead"))
+        return failures
+    named = str(record.get("the_package_sha256") or "").strip().lower()
+    pkg_rel = str(record.get("the_package_file") or "").strip()
+    if not named:
+        failures.append(_result(
+            name, False,
+            "the record claims execution but names no package sha256 - an "
+            "unanchored grant is not a digest-bound grant"))
+        return failures
+    if not pkg_rel:
+        failures.append(_result(
+            name, False,
+            "the record claims execution but names no package file, so the "
+            "named digest cannot be checked against anything"))
+        return failures
+    target = SIR / pkg_rel
+    if not target.exists():
+        failures.append(_result(
+            name, False, f"the named package file does not exist: {pkg_rel}"))
+        return failures
+    live = sha256(target)
+    if named != live:
+        failures.append(_result(
+            name, False,
+            f"the grant names {named[:16]}... but the live package is "
+            f"{live[:16]}... - the grant is against a SUPERSEDED package and "
+            f"must be re-issued against the current one"))
+    else:
+        failures.append(_result(
+            name, True,
+            f"the grant names the live package's sha256 ({live[:16]}...)"))
+    return failures
+
+
 def check_working_tree_clean() -> List[Tuple[str, bool, str]]:
     """G3 - the working tree is clean.
 
@@ -375,6 +453,7 @@ def check_execution_gate(config: Any,
     results: List[Tuple[str, bool, str]] = []
     results.extend(check_authorization_record(auth))
     results.extend(check_bound_digests(auth))
+    results.extend(check_the_grant_anchors_the_package_digest(auth))
     results.extend(check_working_tree_clean())
     results.extend(check_section_4_gate(gate))
     results.extend(check_execution_manifest(config))
