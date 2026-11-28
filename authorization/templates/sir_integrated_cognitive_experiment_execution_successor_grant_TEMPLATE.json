@@ -51,7 +51,7 @@
   "prototypes/sir_ice_analyser.py": "28561febb1b001ddf24413f246b0c01c9003af24ba222152cd7ebba5874a3e21",
   "prototypes/sir_ice_cost_model.py": "1fb002ed21b530f485875c74108680559bf7a27c87d841fdd2bdfb542bdb4b64",
   "prototypes/sir_ice_execution_gate.py": "b9de44cf04f1dd3d0464163aa90c7667ec548914b8c88db8f0ea59df39294866",
-  "prototypes/sir_ice_harness.py": "3a128b445e36e0c9bd8492014a1b0a32d2d44328df11e176dedf438b67795191",
+  "prototypes/sir_ice_harness.py": "87d50dce6ffceed626abf0eb45f5c565989e7b2977ed6c4ccf6eb7c7a8b9e7bd",
   "prototypes/sir_ice_learner.py": "1aedbdcf4c54944fd0025091a6090d50c0f9fd09c8ca31900f8dd4c0350a0dd0",
   "prototypes/sir_ice_optimisation_evidence.py": "f9c659ae11f1455e5c172c8c88c0206d7b7a977e507a0bf5936d2e2f2320e96a",
   "prototypes/sir_ice_scheduler.py": "ecdb15e1c598ed72b2f980f2ccea785635f167979c9c7cc70cf2a145887d948f",
@@ -66,7 +66,7 @@
   "src/integration/icarus_real.py": "016ca469f6d43b130c63684e1673bac8b7f88c18fb935ad4ed6263d1d325fe7a",
   "src/integration/protocols.py": "46b22775194793d5dfc7eee9ca812de47c0a1ea58716d3d795fa6d15aad6c69d",
   "tests/test_sir_ice_amendment_2.py": "43d6adc348719cd973c670dabfa22b847e386a1b3d0fd89acefc6dae3b0711fd",
-  "tests/test_sir_ice_harness.py": "b55f968d79eb7637fcb175e883faf1acab6ba39d84af4867e4fc04a25fcb3dce",
+  "tests/test_sir_ice_harness.py": "a786b36efe576b4ec6c38cd1f37958e459657c195d0877e39f7b82ac6782c8ee",
   "tests/test_sir_ice_pass_throughs.py": "d3b9a7c37ba4db5cba0bf4c480c9d5dbcff870b2184fccf58c915d12defc1ab7",
   "tests/test_sir_ice_readiness.py": "609caa95c254622ed45ceca64943eef3c783b2f9151c0871a2f42ac66af374f0",
   "tests/test_sir_ice_successor_package.py": "30f4e9f27a37be7a1a355265750e288b6d26cc2513bd338fecf28739281d2153"
@@ -115,7 +115,8 @@
    "prototypes/sir_ice_scheduler.py",
    "prototypes/sir_ice_worker.py",
    "prototypes/verify_sir_ice.py",
-   "src/integration/icarus_real.py"
+   "src/integration/icarus_real.py",
+   "tests/test_sir_ice_harness.py"
   ],
   "removed": [],
   "why_this_is_a_fresh_grant": "the owner's standing rule: a change to an authorization-bound digest means STOP and needs a fresh grant; semantic equivalence is not authorization equivalence. Six digests changed because AMENDMENT 2 changed the retrieval criterion's semantics, the control cue's population, the failure condition and the reporting rule, and seven files are newly bound. The old grant cannot carry these."
@@ -134,18 +135,19 @@
  },
  "the_flags_are_false_because": "the owner's review of 2026-11-27 approved the SCIENTIFIC DIRECTION and directed that a fresh, digest-bound authorization package be produced for the owner's EXPLICIT approval. The scientific direction is settled; the grant against this package is not given. The gate is supposed to refuse execution until it is.",
  "the_grant_template": {
-  "the_mechanism": "the gate is enforced at the WORKER boundary. The worker refuses against an ungranted package, exits non-zero, and creates NO OUTPUT AT ALL.",
   "the_owner_must": [
    "copy this file to authorization/sir_integrated_cognitive_experiment_execution_successor_grant_<date>.json",
    "set owner_grant_verbatim to the owner's exact words",
    "set the three execution flags to true: implementation_authorized, execution_authorized, experimental_execution_authorized",
-   "set the status to GRANTED and the location_note to a note that does NOT say 'grants no authority' (the gate checks the record does not contradict itself)",
-   "leave all ten never-true flags FALSE: als_modification_authorized, icarus_modification_authorized, frozen_slic_change_authorized, production_change_authorized, inference_semantics_change_authorized, preregistered_endpoint_change_authorized, rescoring_authorized, successor_experiment_authorized, calibration_probe_authorized, evaluation_answer_key_access_authorized",
+   "set the status to GRANTED and the location_note to a note that does NOT say 'grants no authority'",
+   "leave all ten never-true flags FALSE",
    "leave the_package_file and the_package_sha256 EXACTLY as they are - G2b verifies the digest against the live package"
   ],
   "the_scope": "the 240-unit execution manifest (96 experimental + 144 control) across C0-C3 and P1-P4, at the frozen parameters, in the frozen 180 ms / 15-trial regime",
-  "the_verification": "after the grant is recorded, regenerate the Section 4 gate status and require PASS - ALL SECTION 4 CHECKS PASS with 19/19. The generator converges to PASS and stays there; a grant naming a stale digest is refused by G2b.",
-  "what_this_file_is": "A TEMPLATE for the owner's grant. It is NOT a grant: the execution flags are all false, the status says AWAITING THE OWNER'S EXPLICIT GRANT - NOT AUTHORIZED, and owner_grant_verbatim is null. It is filed OUTSIDE authorization/ so no safeguard can mistake it for a grant."
+  "the_scope_consumed_so_far": "0 of 240 - no cell-run completed",
+  "the_verification": "after the grant is recorded, regenerate the Section 4 gate status against the grant and require PASS - ALL SECTION 4 CHECKS PASS with 19/19.",
+  "what_this_file_is": "A TEMPLATE for the owner's SECOND grant. It is NOT a grant: the three execution flags are false, the status says AWAITING THE OWNER'S EXPLICIT GRANT - NOT AUTHORIZED, and owner_grant_verbatim is null. It is filed OUTSIDE authorization/ so no safeguard can mistake it for a grant.",
+  "why_a_second_grant_is_needed": "the owner's FIRST grant (2026-11-28) named the package with sha256 333d42eeeea2d03fda2558e8d7c42251e8ffb38b36f945096fdee7ff19804d0b. The first authorized cell-run attempt passed the gate 19/19 and then died with AttributeError: 'RealSubstrateDriver' object has no attribute '_probe_observation'. The fix changes prototypes/sir_ice_harness.py and tests/test_sir_ice_harness.py, which are BOUND files, so the package's digest changed. The first grant is marked SPENT and is NOT rebound - it still names exactly what the owner granted, and the gate refuses it at 16/19 (G2 the bound digests verify, G2b the grant anchors the package's own digest, G4)."
  },
  "the_incident_is_preserved_and_not_reinterpreted": {
   "quarantine": "results/sir_ice_runs_QUARANTINE_UNAUTHORIZED_2026-11-27/",
@@ -155,10 +157,10 @@
  },
  "the_owner_is_asked_to_grant": "an explicit grant against THIS package: its authorization id, its bound digests, its config digest and its commit. The grant is effective only when every bound digest still verifies at the moment of execution, and the gate is enforced at the worker boundary.",
  "the_package_file": "authorization/ungranted/sir_integrated_cognitive_experiment_execution_successor_2026-11-27.json",
- "the_package_sha256": "333d42eeeea2d03fda2558e8d7c42251e8ffb38b36f945096fdee7ff19804d0b",
+ "the_package_sha256": "d6fd8e2e6651ebca11eed1106ae5f4cbe67459e3f681e467e7cbb26a684fd159",
  "the_working_tree": {
   "clean": true,
-  "the_commit_containing_the_bound_files": "c27220eb0a236a4f647da2e9023aefb5eec2f6ea",
+  "the_commit_containing_the_bound_files": "ee0ba39fef7ae3258f694854306c27d34ddc2567",
   "the_note": "the commit named here is the commit that contains the BOUND FILES, and it is stable under the freeze's own commits, because the freeze modifies only the package and the gate status and NEITHER IS A BOUND FILE. The HEAD at build time is deliberately NOT recorded: it would change with every freeze and make the package non-idempotent. The final HEAD is in the generated gate status."
  }
 }
