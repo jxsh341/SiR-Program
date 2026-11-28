@@ -97,6 +97,7 @@
  "schema": "sir-icarus-integrated-cognitive-experiment-execution-authorization-v2",
  "stage": "INTEGRATED_COGNITIVE_EXPERIMENT_EXECUTION",
  "status": "AWAITING THE OWNER'S EXPLICIT GRANT - NOT AUTHORIZED",
+ "the_bound_files_commit": "60465eca079b20f0f12dc3dea19f3edd1d217171",
  "the_config_sha256": "e9d51b3543008cca5f75214e38154b22f38da9928c3a29625420814068bd393c",
  "the_digests_that_changed_since_the_2026_11_26_grant": {
   "added": [
@@ -148,7 +149,7 @@
   "the_scope_consumed_so_far": "0 of 240 - no cell-run completed",
   "the_verification": "after the grant is recorded, regenerate the Section 4 gate status against the grant and require PASS - ALL SECTION 4 CHECKS PASS with 19/19.",
   "what_this_file_is": "A TEMPLATE for the owner's SECOND grant. It is NOT a grant: the three execution flags are false, the status says AWAITING THE OWNER'S EXPLICIT GRANT - NOT AUTHORIZED, and owner_grant_verbatim is null. It is filed OUTSIDE authorization/ so no safeguard can mistake it for a grant.",
-  "why_a_second_grant_is_needed": "the owner's FIRST grant (2026-11-28) named the package with sha256 333d42eeeea2d03fda2558e8d7c42251e8ffb38b36f945096fdee7ff19804d0b. The first authorized cell-run attempt passed the gate 19/19 and then died with AttributeError: 'RealSubstrateDriver' object has no attribute '_probe_observation'. The fix changes prototypes/sir_ice_harness.py and tests/test_sir_ice_harness.py, which are BOUND files, so the package's digest changed. The first grant is marked SPENT and is NOT rebound - it still names exactly what the owner granted, and the gate refuses it at 16/19 (G2 the bound digests verify, G2b the grant anchors the package's own digest, G4)."
+  "why_a_second_grant_is_needed": "the owner's SECOND grant (2026-11-28) named the package with sha256 aaa97ee9f1fa07d8e6f031bcf7ff51c53482c221d797876e5e0a14e0fcebdb5a. That digest was the LIVE working-tree package rendered with CRLF by Windows' write_text, while the committed blob held the LF form - so it named a state NO COMMIT EVER HELD, and no checkout reproduces it. It IS reproducible as the package committed at e572d0c9 rendered as CRLF. Two necessary fixes then landed in BOUND files: the channel-delivery receipt (the harness - the three receipt fields were declared and never written on any path, confirmed on the six quarantined REAL cell-runs, so the evidence could not distinguish a delivered channel from a missing one) and the LF newline fix (the artifact writers - every writer used Path.write_text, which translates \\n to \\r\\n on Windows, so the working file never matched the committed blob). The second grant was recorded EXACTLY as authorized and the live gate refused it at 16/19 (G2 the five changed bound digests, G2b the grant names a superseded package, G4 the record is itself a STOP). It is marked SPENT and is NOT rebound."
  },
  "the_incident_is_preserved_and_not_reinterpreted": {
   "quarantine": "results/sir_ice_runs_QUARANTINE_UNAUTHORIZED_2026-11-27/",
@@ -158,7 +159,7 @@
  },
  "the_owner_is_asked_to_grant": "an explicit grant against THIS package: its authorization id, its bound digests, its config digest and its commit. The grant is effective only when every bound digest still verifies at the moment of execution, and the gate is enforced at the worker boundary.",
  "the_package_file": "authorization/ungranted/sir_integrated_cognitive_experiment_execution_successor_2026-11-27.json",
- "the_package_sha256": "aaa97ee9f1fa07d8e6f031bcf7ff51c53482c221d797876e5e0a14e0fcebdb5a",
+ "the_package_sha256": "96c9230bed749c8eb69c46585294698aacbf02c52ee4322ea8a689a5e35bf922",
  "the_working_tree": {
   "clean": true,
   "the_commit_containing_the_bound_files": "ee0ba39fef7ae3258f694854306c27d34ddc2567",
