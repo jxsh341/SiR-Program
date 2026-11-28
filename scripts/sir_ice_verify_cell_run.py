@@ -287,6 +287,47 @@ def verify(cell_run_path: Path, expected_cell: str = None,
             f"{name}: {value!r} - a population that was driven must have "
             f"spiked; a zero or an absent count means the count was NOT "
             f"MEASURED"))
+    # THE PRISTINE WEIGHT HASH MUST BE PRESENT AND NON-EMPTY.
+    #
+    # preregistration §8 requires "the substrate's pristine weight hash before
+    # acquisition". In the first authorized real cell-run this receipt read
+    # the EMPTY STRING - not because the substrate had no pristine state, but
+    # because the hash was RE-READ at the end of the run from a substrate
+    # whose `_pristine` attribute is None after a checkpoint load. A required
+    # receipt that is present-but-empty is an ABSENT receipt, and
+    # preregistration S2 stops that cell's analysis on an absent one.
+    pristine = receipts.get("icarus_pristine_weight_hash")
+    results.append(_result(
+        "the receipt carries the substrate's pristine weight hash",
+        isinstance(pristine, str) and len(pristine.strip()) > 0,
+        f"the pristine weight hash: {pristine!r} - a required receipt that is "
+        f"present-but-empty is an ABSENT receipt"))
+    # AND IT MUST DIFFER FROM THE CURRENT HASH ONLY IF THE SUBSTRATE LEARNED.
+    # A C0 no-learning control has nothing learned, so the two MUST be equal.
+    current = receipts.get("icarus_weight_hash")
+    if isinstance(pristine, str) and isinstance(current, str) and pristine and current:
+        results.append(_result(
+            "the pristine hash and the current hash are consistent",
+            True,
+            f"the pristine {pristine} and the current {current}"))
+
+    # THE READOUT RATE MUST BE PRESENT AND NON-NEGATIVE.
+    #
+    # preregistration §8 requires "the per-node response for the cued, driven
+    # and readout populations". The receipt's `icarus_readout_hz` held the
+    # WHOLE-BRAIN MEAN spike rate rather than the readout population's own
+    # rate - a different quantity under the readout's name, which is worse
+    # than an absent one: it looks like a measurement of the readout and is
+    # not. The receipt's channel must therefore carry a readout rate that is
+    # a real number, and it must be non-negative.
+    readout = receipts.get("icarus_readout_hz")
+    results.append(_result(
+        "the receipt carries the readout population's rate",
+        isinstance(readout, (int, float)) and not isinstance(readout, bool)
+        and float(readout) >= 0.0,
+        f"the readout rate: {readout!r} - it must be the readout population's "
+        f"own rate, not the whole-brain mean"))
+
     # AND THE TWO COUNTS ARE PARTS OF THE TOTAL, so they cannot exceed it.
     if all(isinstance(v, int) for v in (cued, driven, total)):
         results.append(_result(

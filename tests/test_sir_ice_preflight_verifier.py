@@ -84,6 +84,11 @@ def _good_record() -> Dict[str, Any]:
         # channel receipt - and a channel receipt that is present and non-empty.
         "receipts": {
             "icarus_weight_hash": "abc123",
+            # THE PRISTINE HASH, non-empty: a required receipt that is
+            # present-but-empty is an ABSENT receipt.
+            "icarus_pristine_weight_hash": "pristine123",
+            # THE READOUT POPULATION'S OWN RATE.
+            "icarus_readout_hz": 41.5,
             "channel_delivered_rate_hz": [0.0, 12.5, 0.0, 84.0],
             # THE POPULATION COUNTS, MEASURED. They must be POSITIVE: a
             # driven population that produced no spikes means the count was
@@ -234,6 +239,12 @@ MUTATIONS = [
     ("the cued population's count is ABSENT - it was not measured",
      _delete_receipt("icarus_cued_population_spikes"),
      "the cued population's spikes were counted"),
+    ("the pristine weight hash is EMPTY - the required receipt is absent",
+     _mutate_nested(["receipts", "icarus_pristine_weight_hash"], ""),
+     "the receipt carries the substrate's pristine weight hash"),
+    ("the readout rate is NEGATIVE - it is not a rate",
+     _mutate_nested(["receipts", "icarus_readout_hz"], -1.0),
+     "the receipt carries the readout population's rate"),
     ("the population counts exceed the total spike count",
      _mutate_nested(["receipts", "icarus_total_spikes"], 10),
      "the population counts are parts of the total spike count"),
