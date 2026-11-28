@@ -171,11 +171,20 @@ def main() -> int:
     harness = Harness(config, driver, outdir)
     result = harness.run_cell_run(args.cell, args.seed, args.restart)
 
+    # THE SUBSTRATE PATH, IN THE EVIDENCE ITSELF. The completion marker
+    # records it too, but the marker is a SEPARATE FILE: it can be absent, and
+    # the evidence must stand on its own. Without this, the pre-flight's
+    # verifier could not establish whether it was assessing the real
+    # substrates or the doubles - and it would have to GUESS, from a receipt
+    # field the doubles populate identically to the real substrate.
+    result["substrates"] = "real" if args.real else "doubles"
+    result["scope"] = "experiment" if args.real else "rehearsal"
+
     # O3: the completion marker is written LAST, after the evidence, so a
     # partially written directory is never mistaken for a complete cell-run.
     (outdir / "cell_run.json").write_text(
         json.dumps(result, indent=1, sort_keys=True, default=str) + "\n",
-        encoding="utf-8")
+        encoding="utf-8", newline="\n")
     (outdir / "COMPLETED").write_text(
         json.dumps({"cell": args.cell, "seed": args.seed, "restart": args.restart,
                     "status": result.get("status"),

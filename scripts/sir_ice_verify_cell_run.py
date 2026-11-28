@@ -54,14 +54,37 @@ from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
 SIR = Path("C:/Users/user/SIR program")
-sys.path.insert(0, str(SIR))
 
-from prototypes.sir_ice_harness import DEFAULT_CONFIG  # noqa: E402
+#: the authorization package, whose config digest is the FROZEN one. The
+#: verifier reads it from HERE rather than importing the harness, because the
+#: harness imports numpy at module level and the harness's OWN environment
+#: raised an ABI conflict when the verifier was first exercised. A script that
+#: crashes on import reports NOTHING at all - and a crashed verifier looks
+#: exactly like a passing one. So the verifier depends on the standard library
+#: ALONE, and the package - which is itself digest-bound and named by the
+#: grant - is the authority for the frozen config digest.
+PACKAGE = (SIR / "authorization" / "ungranted"
+           / "sir_integrated_cognitive_experiment_execution_successor_2026-11-27.json")
 
 #: the four phases' probe records, which a complete cell-run must carry
 PHASES = ("P2", "P3", "P3", "P4")
 PROBE_KEYS = ("probes", "probes_after_interruption",
               "probes_after_pristine_restore", "probes_changed_contingency")
+
+
+def frozen_config_digest() -> str:
+    """The frozen config digest, read from the authorization package.
+
+    THE PACKAGE IS THE AUTHORITY. It is digest-bound, the grant names its
+    digest, and its config_digest is the value every cell-run must carry. If
+    the package cannot be read, the verifier CANNOT establish the frozen
+    digest, and it says so by failing the check - never by assuming.
+    """
+    try:
+        package = json.loads(PACKAGE.read_text(encoding="utf-8"))
+    except Exception as exc:
+        return f"UNREADABLE: {exc}"
+    return str(package.get("config_digest") or "")
 
 
 def _result(name: str, ok: bool, detail: str) -> Dict[str, Any]:
@@ -120,7 +143,7 @@ def verify(cell_run_path: Path, expected_cell: str = None,
         f"the probe phases: {phase_ok}"))
 
     # -- 2. IDENTITY --------------------------------------------------------
-    frozen = DEFAULT_CONFIG.config_digest()
+    frozen = frozen_config_digest()
     results.append(_result(
         "the config digest is the frozen one",
         record.get("config_digest") == frozen,
@@ -175,6 +198,16 @@ def verify(cell_run_path: Path, expected_cell: str = None,
         isinstance(delivered, list)
         and len(delivered) > 0
         and all(isinstance(v, (int, float)) and v == v for v in delivered)
+        # A ZERO-FILLED CHANNEL IS NOT A DELIVERED CHANNEL. A present but
+        # all-zero receipt is what a MISSING substrate observation looks like:
+        # the recorder reads the substrate's rates, and if the observation is
+        # absent every column's rate is 0.0. So a receipt of zeros proves
+        # nothing about delivery, and it must be caught. The rule is
+        # deliberately weak - AT LEAST ONE non-zero entry - because the
+        # sugar and bitter populations are legitimately silent during a
+        # cue-only probe. It catches "nothing was delivered" without
+        # demanding that a specific column be active.
+        and any(float(v) != 0.0 for v in delivered)
     )
     # THE CHANNEL RECEIPT IS A REAL-PATH RECEIPT. The doubles have no
     # anatomy - their `_drive` is a column-range encoding and they have no
@@ -183,11 +216,36 @@ def verify(cell_run_path: Path, expected_cell: str = None,
     # only required where the preregistered channel exists: the real
     # substrate.
     #
-    # HOW THE PATH IS IDENTIFIED. The receipt records the SUBSTRATE's own
-    # identity: the real substrate reports a non-empty `icarus_weight_hash`,
-    # while the doubles have no weights and report an empty one. So the
-    # check is driven by the EVIDENCE, not by a flag in the record.
-    is_real_substrate = bool(receipts.get("icarus_weight_hash"))
+    # HOW THE PATH IS IDENTIFIED. The worker's OWN record says which
+    # substrates ran: `substrates` is "real" or "doubles". That field is the
+    # discriminator.
+    #
+    # THE PREVIOUS DISCRIMINATOR WAS WRONG, AND IT WAS FOUND BY MEASURING
+    # RATHER THAN BY READING. It keyed on `bool(receipts.icarus_weight_hash)`
+    # on the belief that "the doubles have no weights and report an empty
+    # one". That belief is FALSE: the doubles' ToyIcarus reports the SAME
+    # non-empty hash as the real substrate, so the check took the REAL branch
+    # for a doubles rehearsal and demanded a channel receipt the doubles
+    # cannot produce. The verifier was therefore unusable on a rehearsal -
+    # and, worse, a reader of its output could not tell which path it had
+    # actually assessed.
+    substrates = str(record.get("substrates") or "").strip().lower()
+    is_real_substrate = substrates == "real"
+    # THE FIELD MUST BE PRESENT. A record that does not say which substrates
+    # ran is not a record whose path can be established, and an unestablished
+    # path must not be treated as the real one.
+    if substrates not in ("real", "doubles"):
+        results.append(_result(
+            "the record states which substrates ran",
+            False,
+            f"the `substrates` field is {record.get('substrates')!r} - it must be "
+            f"'real' or 'doubles', so the path can be established"))
+        is_real_substrate = False
+    else:
+        results.append(_result(
+            "the record states which substrates ran",
+            True,
+            f"the `substrates` field is {substrates!r}"))
     if is_real_substrate:
         results.append(_result(
             "the channel was DELIVERED to the ALS",
