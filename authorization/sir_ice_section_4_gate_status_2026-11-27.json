@@ -2,7 +2,7 @@
  "generated": "2026-11-28",
  "generated_by": "scripts/sir_ice_generate_gate_status.py",
  "n_checks": 19,
- "n_failed": 4,
+ "n_failed": 5,
  "schema": "sir-ice-section-4-gate-status-v2",
  "the_authorization_record": {
   "authorization_id": "SIR-INTEGRATED-COGNITIVE-EXECUTION-SUCCESSOR-01",
@@ -105,8 +105,8 @@
   },
   {
    "check": "G9 the memory guard passes",
-   "detail": "1.93 GiB available, 1.69 GiB required",
-   "pass": true
+   "detail": "1.26 GiB available, 1.69 GiB required",
+   "pass": false
   }
  ],
  "the_failures": [
@@ -125,6 +125,10 @@
   {
    "check": "G4 the Section 4 gate record is not a STOP",
    "detail": "the verdict derived from the other checks is STOP, so the gate refuses execution"
+  },
+  {
+   "check": "G9 the memory guard passes",
+   "detail": "1.26 GiB available, 1.69 GiB required"
   }
  ],
  "the_incident_is_preserved": true,
@@ -132,5 +136,5 @@
  "the_scientific_blocker_is_withdrawn": true,
  "the_verdict_is_generated": "this record is written by running the LIVE gate; the verdict is PASS only if every check passes. It was never hand-written.",
  "the_why": "the gate refuses execution while any check fails. A STOP here is the safeguard working, not a defect: the package's execution flags are false until the owner grants them.",
- "verdict": "STOP - THE SECTION 4 GATE DOES NOT PASS (4 check(s) fail: G1 the record grants implementation_authorized; G1 the record grants execution_authorized; G1 the record grants experimental_execution_authorized; G4 the Section 4 gate record is not a STOP)"
+ "verdict": "STOP - THE SECTION 4 GATE DOES NOT PASS (5 check(s) fail: G1 the record grants implementation_authorized; G1 the record grants execution_authorized; G1 the record grants experimental_execution_authorized; G4 the Section 4 gate record is not a STOP; G9 the memory guard passes)"
 }
