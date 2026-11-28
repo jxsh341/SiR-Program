@@ -4,7 +4,30 @@
 
 ---
 
-## 1. Authorization status — THE ONE THING THAT IS BLOCKED
+## 0. THE GRANT HAS BEEN ISSUED — THE PRE-FLIGHT IS RUNNING
+
+**The owner's third grant was received and recorded VERBATIM** (981 characters, including the authorized execution sequence and the six binding restrictions; it round-trips byte-for-byte out of the JSON).
+
+| Step | State |
+|---|---|
+| 1. The statement recorded verbatim | ✅ `authorization/…_grant_2026-11-28_third.json`, committed at `0397740` |
+| 2. The gate status regenerated against that grant | ✅ verdict **PASS - ALL SECTION 4 CHECKS PASS**, committed at `eba271c` |
+| 3. 19/19 PASS required | ✅ **19/19 at the WORKER boundary (workers=1)** and **19/19 at the SCHEDULER boundary (workers=4)**, independently verified, on a clean tree |
+| 4. Exactly one real pre-flight | 🔄 **RUNNING** — C0, seed 0, restart 0, `--real`, threads pinned to 1 per the performance assessment's O2 |
+| 5. The independent integrity verifier | ⏳ runs when the pre-flight completes |
+| 6. The remaining 239 | ⏸ **NOT STARTED.** Permitted only after step 5 passes. |
+
+**The granted digest was verified as the COMMITTED ARTIFACT before anything ran:** live `32df699e…` == committed `32df699e…` == the owner's granted digest, byte-for-byte. The tree was clean, the ALS was at `b9c6d3d` and Icarus at `5a82c8f`, both untouched.
+
+**The pre-flight has passed the gate and is executing.** It has written the pristine checkpoint — the real ALS checkpoint (193 KB) and the real Icarus substrate's own manifest, nodes, state and weights (915 KB) — which is the substrate's own documented format, and is the evidence that the REAL substrates were loaded rather than the doubles. It is running at ~94% CPU and 0.33 GiB RSS.
+
+**The record is written LAST** (after the evidence), so a running unit shows no `cell_run.json` yet — and the scope counter therefore still reads 0 of 240 consumed, which is correct: the unit is not complete until its record and its COMPLETED marker exist.
+
+**Any gate failure means STOP. Any pre-flight integrity failure means STOP. No automatic retry.**
+
+---
+
+## 1. Authorization status
 
 | Item | State |
 |---|---|
