@@ -704,6 +704,14 @@ class DoubleSubstrateDriver(SubstrateDriver):
         self._als_updates = 0
         self.control: Optional[str] = None
         self._pre_acquisition_gain = None
+        # THE SUBSTRATE'S LAST OBSERVATION - initialised to None, for the
+        # SAME reason as in RealSubstrateDriver above: the encoder reads it on
+        # every graph the ALS sees, and it is assigned only later. Without
+        # this, the REHEARSAL path raised the same AttributeError the real
+        # path did - which is why the doubles rehearsal could not have caught
+        # the real defect. A rehearsal that shares the defect cannot witness
+        # it.
+        self._probe_observation = None
 
     # -- lifecycle -----------------------------------------------------------
 
@@ -1690,6 +1698,29 @@ class RealSubstrateDriver(SubstrateDriver):
         self.control: Optional[str] = None
         self._acquisition_trials = 15
         self.erasure_amount = 1.0
+        # THE SUBSTRATE'S LAST OBSERVATION. It is READ by
+        # `_encode_preregistered_channel` on EVERY graph the ALS sees, and it
+        # is ASSIGNED only later - in `present_trial` (after the frame is
+        # stepped) and in `probe_cue` (from the substrate's own `step`). The
+        # ALS-TRAINING path reaches the encoder BEFORE either assignment: the
+        # trainer calls `_present_for_als`, which calls `_encoded`, which reads
+        # this attribute. So on the FIRST acquisition sequence the attribute did
+        # not exist and the cell-run died with
+        #     AttributeError: 'RealSubstrateDriver' object has no attribute
+        #     '_probe_observation'
+        # before a single ALS step was taken.
+        #
+        # This is the SAME class of defect as `als_training_allowed` above,
+        # whose fix is recorded in this very constructor: the attribute existed
+        # only after a setter was called, so a driver used directly raised
+        # AttributeError. The fix is the same - initialise it to None here, so
+        # the encoder takes its documented fallback (the frame's own spikes)
+        # until the substrate's observation exists.
+        #
+        # None is the CORRECT initial value: the encoder's contract is
+        # `if obs is not None: ... else: the frame's own spikes`, so None means
+        # "no substrate observation yet", not an error.
+        self._probe_observation = None
 
     # -- lifecycle -----------------------------------------------------------
 

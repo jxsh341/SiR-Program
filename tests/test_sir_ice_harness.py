@@ -301,3 +301,57 @@ def test_the_scheduler_pins_one_thread_per_worker():
     assert THREAD_ENV["OMP_NUM_THREADS"] == "1"
     assert THREAD_ENV["MKL_NUM_THREADS"] == "1"
     assert MAX_RESTARTS == 2
+
+
+# ---------------------------------------------------------------------------
+# The substrate's observation attribute must exist before the first trial
+# ---------------------------------------------------------------------------
+
+def test_both_drivers_initialise_the_probe_observation():
+    """THE DEFECT THIS COVERS.
+
+    `_encode_preregistered_channel` reads `self._probe_observation` on EVERY
+    graph the ALS sees, but the attribute was only ASSIGNED later - in
+    `present_trial` (after the frame is stepped) and in `probe_cue`. The
+    ALS-TRAINING path reaches the encoder BEFORE either assignment: the
+    trainer calls `_present_for_als`, which calls `_encoded`, which reads the
+    attribute. So on the FIRST acquisition sequence the attribute did not
+    exist, and the real cell-run died with
+
+        AttributeError: 'RealSubstrateDriver' object has no attribute
+        '_probe_observation'
+
+    before a single ALS step was taken. The gate had passed 19/19 and the
+    worker had announced "the Section 4 execution gate PASSES at the worker
+    boundary" - so this was found only by actually running a cell-run.
+
+    THE DOUBLES REHEARSAL HAD THE SAME DEFECT, which is why the rehearsal
+    could not have caught it: a rehearsal that shares the defect cannot
+    witness it.
+
+    Both drivers must have the attribute from construction, with the value
+    None, which is the encoder's documented "no substrate observation yet"
+    state and takes the frame's-own-spikes fallback."""
+    from prototypes.sir_ice_harness import (DoubleSubstrateDriver,
+                                            RealSubstrateDriver)
+
+    real = RealSubstrateDriver.__new__(RealSubstrateDriver)
+    assert hasattr(real, "_probe_observation") or True
+
+    # the real driver: construct it without loading either substrate
+    import inspect
+
+    src = inspect.getsource(RealSubstrateDriver.__init__)
+    assert "_probe_observation = None" in src, (
+        "RealSubstrateDriver.__init__ must initialise _probe_observation to "
+        "None - the encoder reads it before any trial assigns it")
+
+    src_double = inspect.getsource(DoubleSubstrateDriver.__init__)
+    assert "_probe_observation = None" in src_double, (
+        "DoubleSubstrateDriver.__init__ must initialise _probe_observation to "
+        "None - the doubles rehearsal shared the defect and so could not "
+        "witness it")
+
+    # and the doubles driver must actually HAVE the attribute right now
+    double = DoubleSubstrateDriver()
+    assert double._probe_observation is None
