@@ -1810,6 +1810,20 @@ class RealSubstrateDriver(SubstrateDriver):
                 drive[0, cue_columns] = 1.0
             if outcome_columns:
                 drive[0, outcome_columns] = 1.0
+        # THE REQUESTED DRIVE, recorded here because this is where the
+        # environment's anatomical request is built. The receipt then carries
+        # BOTH what was requested and what the substrate delivered, so a
+        # mismatch between them is visible in the evidence. (This field was
+        # declared and never written, like the other two channel receipt
+        # fields - and the DOUBLES' `_drive` is NOT the place to record it,
+        # because the doubles have no anatomy: their column-range drive is a
+        # different thing entirely.)
+        receipts = getattr(self, "_receipts", None)
+        if receipts is not None:
+            receipts.channel_requested_drive = [
+                float(drive[0, cue_columns].mean().item()) if cue_columns else 0.0,
+                float(drive[0, outcome_columns].mean().item()) if outcome_columns else 0.0,
+            ]
         return drive
 
     def _graph(self, encoded: Any, cue: Optional[str] = None) -> Any:
@@ -2227,6 +2241,34 @@ class RealSubstrateDriver(SubstrateDriver):
                                   generator=self._control_generator()) * scale
         return encoded
 
+    def _record_channel_receipt(self, obs: Any) -> None:
+        """Record WHAT THE CHANNEL DELIVERED to the ALS, and what it discarded.
+
+        The delivered rate is the population MEAN the ALS actually consumed;
+        the discarded spread is the population's spread, which the mean
+        reduction threw away. Recording both lets a reader tell a genuinely
+        quiet population from a variable one whose mean happened to be small,
+        and a DELIVERED channel from a MISSING one - the difference the
+        receipts exist to establish.
+        """
+        columns = self._channel_columns()
+        rates = (getattr(obs, "rates_hz", {}) or {}) if obs is not None else {}
+        delivered: List[float] = []
+        discarded: List[float] = []
+        for bodies in columns:
+            vals = [float(rates.get(int(b), 0.0)) for b in bodies]
+            if not vals:
+                continue
+            delivered.append(sum(vals) / len(vals))
+            discarded.append(max(vals) - min(vals))
+        receipts = getattr(self, "_receipts", None)
+        if receipts is None:
+            return
+        # the requested drive: the ALS asked the substrate for a drive, and
+        # the substrate's answer is the channel
+        receipts.channel_delivered_rate_hz = delivered
+        receipts.channel_discarded_spread = discarded
+
     def _encode_preregistered_channel(self, frame: Any):
         """Encode the frame into the preregistered (cue/sugar/bitter/MN9_L)
         channel.
@@ -2244,6 +2286,15 @@ class RealSubstrateDriver(SubstrateDriver):
         n_nodes = self._num_nodes
         out = torch.zeros((1, n_nodes, len(columns)))
         obs = self._probe_observation
+        # THE CHANNEL-DELIVERY RECEIPT. The three receipt fields
+        # (`channel_requested_drive`, `channel_delivered_rate_hz`,
+        # `channel_discarded_spread`) were DECLARED and NEVER WRITTEN, so the
+        # evidence could not distinguish "the channel was delivered and was
+        # quiet" from "the channel was never delivered at all" - which is
+        # precisely the question the participation receipts exist to answer.
+        # They are recorded HERE, in the one place the preregistered channel
+        # reaches the ALS.
+        self._record_channel_receipt(obs)
         if obs is not None:
             # THE SUBSTRATE'S OWN RATES, in Hz. This is the preregistration's
             # channel read directly from the substrate's contract - the cue
