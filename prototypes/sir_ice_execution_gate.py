@@ -57,9 +57,26 @@ from typing import Any, Dict, List, Optional, Tuple
 
 SIR = Path(__file__).resolve().parent.parent
 
-#: the authorization record the directive's conditional grant is bound to.
+#: THE AUTHORIZATION RECORD THE GATE IS BOUND TO.
+#:
+#: This is the FRESH, digest-bound successor package, built by
+#: `scripts/sir_ice_build_successor_authorization.py`. It is NOT the 2026-11-26
+#: conditional grant: that grant is bound to a DIFFERENT package, and the
+#: owner's standing rule is that a change to an authorization-bound digest
+#: needs a FRESH grant - semantic equivalence is not authorization equivalence.
+#: Six digests changed when AMENDMENT 2 changed the retrieval criterion's
+#: semantics, the control cue's population, the failure condition and the
+#: reporting rule, and seven files are newly bound.
+#:
+#: The successor package grants NOTHING until the owner grants it: its
+#: execution flags are false and its status says so. The gate therefore
+#: refuses execution for the RIGHT reason - the owner's grant is absent -
+#: rather than for the old record's self-contradiction.
+#:
+#: The 2026-11-26 record stays on disk, unmodified, as the record of that
+#: grant and of the incident.
 AUTH_RECORD = SIR / ("authorization/ungranted/"
-                     "sir_integrated_cognitive_experiment_execution_2026-11-26.json")
+                     "sir_integrated_cognitive_experiment_execution_successor_2026-11-27.json")
 
 #: the Section 4 gate status record. The scheduler REFUSES to execute while
 #: this record says STOP.

@@ -1,0 +1,118 @@
+"""GENERATE the Section 4 gate status record from the LIVE gate.
+
+    python scripts/sir_ice_generate_gate_status.py --write
+    python scripts/sir_ice_generate_gate_status.py --check
+
+THE GATE STATUS IS GENERATED, NEVER HAND-WRITTEN. The status record's whole
+purpose is to be a consolidated, machine-derived verdict of the directive's
+Section 4, and a hand-written verdict is exactly what the scheduler's failure
+to consult it came to depend on. This script runs the LIVE gate, records every
+check's outcome, and derives the verdict from those outcomes.
+
+THE VERDICT IS DERIVED, NOT CHOSEN. It is PASS only if EVERY check passes.
+While the authorization package's execution flags are false - which is the
+state until the owner grants it - the gate fails G1's flag checks, so the
+verdict is a STOP, and the record says exactly why.
+
+This is the record the scheduler and the worker both consult. A STOP here is
+what refuses execution.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import subprocess
+import sys
+from datetime import date
+from pathlib import Path
+from typing import Any, Dict, List
+
+SIR = Path("C:/Users/user/SIR program")
+sys.path.insert(0, str(SIR))
+
+from prototypes.sir_ice_execution_gate import (  # noqa: E402
+    AUTH_RECORD, GATE_RECORD, check_execution_gate,
+)
+from prototypes.sir_ice_harness import DEFAULT_CONFIG  # noqa: E402
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def build() -> Dict[str, Any]:
+    results = check_execution_gate(DEFAULT_CONFIG, auth=AUTH_RECORD,
+                                   gate=GATE_RECORD, workers=4)
+    failures = [{"check": n, "detail": d} for n, ok, d in results if not ok]
+    # THE VERDICT IS DERIVED. PASS only if every check passes.
+    verdict = ("PASS - ALL SECTION 4 CHECKS PASS" if not failures else
+               "STOP - THE SECTION 4 GATE DOES NOT PASS "
+               f"({len(failures)} check(s) fail: "
+               + "; ".join(f["check"].split(" ")[0] + " " +
+                           f["check"].split(" ", 1)[1][:60] for f in failures)
+               + ")")
+    auth = json.loads(AUTH_RECORD.read_text(encoding="utf-8"))
+    flags = auth.get("authorisation_flags") or {}
+    granted = bool(flags.get("execution_authorized"))
+    return {
+        "schema": "sir-ice-section-4-gate-status-v2",
+        "generated": str(date.today()),
+        "generated_by": "scripts/sir_ice_generate_gate_status.py",
+        "the_verdict_is_generated": (
+            "this record is written by running the LIVE gate; the verdict is "
+            "PASS only if every check passes. It was never hand-written."),
+        "the_authorization_record": {
+            "path": str(AUTH_RECORD.relative_to(SIR)).replace("\\", "/"),
+            "authorization_id": auth.get("authorization_id"),
+            "sha256": _sha256(AUTH_RECORD),
+            "status": auth.get("status"),
+            "the_execution_flags_are_true": granted,
+        },
+        "the_checks": [{"check": n, "pass": bool(ok), "detail": d}
+                       for n, ok, d in results],
+        "n_checks": len(results),
+        "n_failed": len(failures),
+        "the_failures": failures,
+        "verdict": verdict,
+        "the_why": (
+            "the gate refuses execution while any check fails. A STOP here is "
+            "the safeguard working, not a defect: the package's execution flags "
+            "are false until the owner grants them."),
+        "the_scientific_blocker_is_withdrawn": True,
+        "the_incident_is_preserved": True,
+        "the_quarantined_runs_are_excluded": True,
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--write", action="store_true")
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    if not (args.write or args.check):
+        parser.error("pass --write or --check")
+    record = build()
+    if args.write:
+        GATE_RECORD.write_text(json.dumps(record, indent=1, sort_keys=True) + "\n",
+                               encoding="utf-8")
+        print(f"WROTE {GATE_RECORD}")
+        print(f"   the verdict: {record['verdict']}")
+        print(f"   {record['n_checks'] - record['n_failed']}/{record['n_checks']} checks pass")
+        for f in record["the_failures"]:
+            print(f"   FAIL {f['check']}: {f['detail'][:120]}")
+        return 0
+    # --check: the live gate must agree with the record on disk
+    if not GATE_RECORD.exists():
+        print(f"MISSING {GATE_RECORD}")
+        return 1
+    on_disk = json.loads(GATE_RECORD.read_text(encoding="utf-8"))
+    same = on_disk.get("verdict") == record["verdict"]
+    print(f"the verdict on disk: {on_disk.get('verdict')}")
+    print(f"the live verdict:     {record['verdict']}")
+    print(f"they agree: {same}")
+    return 0 if same else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
