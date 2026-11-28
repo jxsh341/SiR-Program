@@ -66,10 +66,13 @@ state) and the preregistration's §6.2 treats independence as a property of the
 
 ### §3 — the control cue
 
-**L_B (GNG491)**, the M1 location mapping's own second location cue. It
-**reverts** the harness's first implementation to the synthetic body 514197,
-which was changed on the strength of a **180 ms-only** sweep — the same
-single-duration error that produced the withdrawn blocker.
+**L_B (GNG491)**, the M1 location mapping's own second location cue, is the
+control cue. The harness's first implementation used L_B and was **changed
+away from it** to the synthetic body 514197 on the strength of a **180 ms-only**
+sweep — the same single-duration error that produced the withdrawn blocker.
+**Amendment 2 reverts that change, so the control cue is L_B and 514197 is
+not used anywhere in the experiment.** The harness drives cue B's population
+body 14094 (GNG491) and 514197 is in neither cue.
 
 | cue | baseline | after acquisition with bitter | the A5 erasure control |
 |---|---|---|---|

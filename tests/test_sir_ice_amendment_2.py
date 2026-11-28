@@ -153,6 +153,91 @@ def test_cue_b_is_the_m1_mapping_s_own_second_cue():
     assert 514197 not in driver._cue_population("B")
 
 
+def test_every_document_that_states_the_control_cue_states_it_consistently():
+    """THE CONTROL CUE IS L_B (GNG491). 514197 IS NOT USED.
+
+    A defect this programme actually shipped: the milestone report and the
+    decisions register both said the control cue is L_B and then, in the same
+    sentence, said the harness was "reverting to the synthetic body 514197" -
+    which reads as the opposite choice. Amendment 2 itself was unambiguous
+    throughout ("changes FROM 514197 TO L_B"), so the contradiction was in the
+    NARRATIVE documents, and only the owner's review caught it.
+
+    This test makes that class of defect MECHANICALLY IMPOSSIBLE to ship:
+
+      1. no bound document may contain the garbled phrasing (a revert TOWARDS
+         514197);
+      2. every bound document that names a control cue must name L_B/GNG491;
+      3. the implementation must drive L_B and exclude 514197, so the prose
+         and the code cannot drift apart again.
+    """
+    import re
+    from pathlib import Path
+
+    from prototypes.sir_ice_harness import RealSubstrateDriver
+
+    SIR = Path(__file__).resolve().parents[1]
+    # the documents that make the control-cue choice
+    documents = [
+        "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION_AMENDMENT_2.md",
+        "docs/SIR_ICE_SUCCESSOR_READINESS_MILESTONE.md",
+        "docs/SIR_DECISIONS_REGISTER.md",
+        "docs/SIR_ICE_SUCCESSOR_DESIGN_DECISION.md",
+        "docs/SIR_INTEGRATED_COGNITIVE_EXPERIMENT_READINESS_REPORT.md",
+    ]
+    # 1. the garbled phrasing, in any form
+    garbled = re.compile(
+        r"revert\w*[^.\n]{0,140}?(?:to|→)\s*(?:the\s+synthetic\s+body\s+)?514197",
+        re.IGNORECASE,
+    )
+    for rel in documents:
+        text = (SIR / rel).read_text(encoding="utf-8")
+        match = garbled.search(text)
+        assert match is None, (
+            f"{rel} contains the garbled control-cue phrasing "
+            f"{match.group(0)!r} - it reads as choosing 514197. The control "
+            f"cue is L_B (GNG491); 514197 is not used."
+        )
+    # 2. every document that names the control cue must name L_B/GNG491
+    for rel in documents:
+        text = (SIR / rel).read_text(encoding="utf-8")
+        if "control cue" in text.lower():
+            assert "L_B" in text or "GNG491" in text, (
+                f"{rel} discusses the control cue but never names L_B/GNG491, "
+                f"so the choice it states cannot be checked against the "
+                f"implementation"
+            )
+    # 3. the implementation agrees with the prose
+    driver = RealSubstrateDriver.__new__(RealSubstrateDriver)
+    assert 514197 not in driver._cue_population("B")
+    assert 514197 not in driver._cue_population("A")
+
+
+def test_the_amplitude_of_the_excluded_control_candidate_is_not_the_measure():
+    """The choice of L_B over 514197 rests on the A5 ERASURE CONTROL, not on
+    514197's smaller amplitude.
+
+    514197's residual 34.6 Hz is 86% of the threshold. If the only argument
+    for excluding it were "it is smaller", a future reader could not tell the
+    scientific reason from an arbitrary preference. The reason is measured: it
+    does not return to baseline on erasure, so it is INNATE activity rather
+    than a learned association - and L_B is exactly zero everywhere, with zero
+    spread on every probe trial.
+
+    This test asserts the AMENDMENT states the erasure reason, because the
+    reason is the binding one."""
+    from pathlib import Path
+
+    SIR = Path(__file__).resolve().parents[1]
+    text = (SIR / "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION_AMENDMENT_2.md"
+            ).read_text(encoding="utf-8")
+    assert "does NOT return to baseline" in text, (
+        "the amendment must state the erasure-control reason for excluding "
+        "514197, not merely that it is larger"
+    )
+    assert "innate" in text.lower()
+
+
 def test_the_two_cues_are_physically_distinct():
     """The two cues must be DIFFERENT stimuli or the contingency cannot be
     learned or measured. This is the defect the harness's first run had."""
