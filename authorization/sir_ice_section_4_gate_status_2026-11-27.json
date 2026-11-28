@@ -2,40 +2,40 @@
  "generated": "2026-11-28",
  "generated_by": "scripts/sir_ice_generate_gate_status.py",
  "n_checks": 19,
- "n_failed": 4,
+ "n_failed": 2,
  "schema": "sir-ice-section-4-gate-status-v2",
  "the_authorization_record": {
   "authorization_id": "SIR-INTEGRATED-COGNITIVE-EXECUTION-SUCCESSOR-01",
-  "path": "authorization/ungranted/sir_integrated_cognitive_experiment_execution_successor_2026-11-27.json",
-  "sha256": "5deb6cfa41ec6f2a8e5931950df2412b9b3a6acc4ad5dfc7a4a745f93d3307d2",
-  "status": "AWAITING THE OWNER'S EXPLICIT GRANT - NOT AUTHORIZED",
-  "the_execution_flags_are_true": false,
+  "path": "authorization/sir_integrated_cognitive_experiment_execution_successor_grant_2026-11-28_fourth.json",
+  "sha256": "b43c1cc7f7736c30326291dcb797262e32708bf0f0b32eee65251b88a8285b23",
+  "status": "GRANTED",
+  "the_execution_flags_are_true": true,
   "the_path_is_relative_to_the_repository": true
  },
  "the_checks": [
   {
    "check": "G1 the authorization record exists",
-   "detail": "C:\\Users\\user\\SIR program\\authorization\\ungranted\\sir_integrated_cognitive_experiment_execution_successor_2026-11-27.json",
+   "detail": "C:\\Users\\user\\SIR program\\authorization\\sir_integrated_cognitive_experiment_execution_successor_grant_2026-11-28_fourth.json",
    "pass": true
   },
   {
    "check": "G1 the record grants implementation_authorized",
-   "detail": "implementation_authorized = False",
-   "pass": false
+   "detail": "implementation_authorized = True",
+   "pass": true
   },
   {
    "check": "G1 the record grants execution_authorized",
-   "detail": "execution_authorized = False",
-   "pass": false
+   "detail": "execution_authorized = True",
+   "pass": true
   },
   {
    "check": "G1 the record grants experimental_execution_authorized",
-   "detail": "experimental_execution_authorized = False",
-   "pass": false
+   "detail": "experimental_execution_authorized = True",
+   "pass": true
   },
   {
    "check": "G1 the record identifies a conditional grant",
-   "detail": "NOT YET GRANTED - a package awaiting the owner's explicit grant. The owner's 2026-11-26 conditional directive is the only existing grant and it is bound to a DIFFERENT package; the owner's standing rule is that a change to an authorization-bound digest needs a fresh grant.",
+   "detail": "CONDITIONAL - the owner's explicit grant of 2026-11-28 (the FOURTH grant), bound exclusively to the package named below and staged: one real cell-run as the pre-flight, and the remaining 239 units only after the pre-flight passes the independent integrity verifier.",
    "pass": true
   },
   {
@@ -60,13 +60,13 @@
   },
   {
    "check": "G2b the grant anchors the package's own digest",
-   "detail": "the record claims no execution, so it is not a grant and has no package digest to anchor - it is refused by G1 instead",
+   "detail": "the grant names the live package's sha256 (5deb6cfa41ec6f2a...)",
    "pass": true
   },
   {
    "check": "G3 the working tree is clean",
-   "detail": "clean",
-   "pass": true
+   "detail": "1 dirty entries: ['M authorization/sir_ice_section_4_gate_status_2026-11-27.json']",
+   "pass": false
   },
   {
    "check": "G4 the Section 4 gate record is not a STOP",
@@ -105,22 +105,14 @@
   },
   {
    "check": "G9 the memory guard passes",
-   "detail": "3.37 GiB available, 1.69 GiB required",
+   "detail": "2.16 GiB available, 1.69 GiB required",
    "pass": true
   }
  ],
  "the_failures": [
   {
-   "check": "G1 the record grants implementation_authorized",
-   "detail": "implementation_authorized = False"
-  },
-  {
-   "check": "G1 the record grants execution_authorized",
-   "detail": "execution_authorized = False"
-  },
-  {
-   "check": "G1 the record grants experimental_execution_authorized",
-   "detail": "experimental_execution_authorized = False"
+   "check": "G3 the working tree is clean",
+   "detail": "1 dirty entries: ['M authorization/sir_ice_section_4_gate_status_2026-11-27.json']"
   },
   {
    "check": "G4 the Section 4 gate record is not a STOP",
@@ -132,7 +124,7 @@
   "the_checks": [
    {
     "check": "G9 the memory guard passes",
-    "detail": "3.37 GiB available, 1.69 GiB required",
+    "detail": "2.16 GiB available, 1.69 GiB required",
     "pass": true
    }
   ],
@@ -144,5 +136,5 @@
  "the_scientific_blocker_is_withdrawn": true,
  "the_verdict_is_generated": "this record is written by running the LIVE gate; the verdict is PASS only if every check passes. It was never hand-written.",
  "the_why": "the gate refuses execution while any check fails. A STOP here is the safeguard working, not a defect: the package's execution flags are false until the owner grants them.",
- "verdict": "STOP - THE SECTION 4 GATE DOES NOT PASS (4 check(s) fail: G1 the record grants implementation_authorized; G1 the record grants execution_authorized; G1 the record grants experimental_execution_authorized; G4 the Section 4 gate record is not a STOP)"
+ "verdict": "STOP - THE SECTION 4 GATE DOES NOT PASS (2 check(s) fail: G3 the working tree is clean; G4 the Section 4 gate record is not a STOP)"
 }
