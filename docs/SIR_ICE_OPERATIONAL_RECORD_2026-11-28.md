@@ -4,6 +4,52 @@
 
 ---
 
+## 0. THE THIRD GRANT WAS ISSUED, THE PRE-FLIGHT RAN, AND IT FOUND A DEFECT
+
+**The owner's third grant was received and recorded VERBATIM** (981 characters, including the authorized execution sequence and the six binding restrictions; it round-trips byte-for-byte out of the JSON). The gate status was regenerated against it to `PASS - ALL SECTION 4 CHECKS PASS`, verified independently at **both** the WORKER boundary (workers=1) and the SCHEDULER boundary (workers=4) on a clean tree. The granted digest was verified as the **committed artifact** before anything ran: live == committed == `32df699e…`, byte-for-byte.
+
+**THE PRE-FLIGHT RAN — C0, seed 0, restart 0, `--real`, one compute thread — and COMPLETED on the REAL substrates.**
+
+### What it established (substantial)
+
+| Evidence | Value |
+|---|---|
+| The channel was **DELIVERED** | the cue column at **85.19 Hz** |
+| The substrate's own response | **7,892,790 spikes** |
+| The ALS in the no-learning control | **0 optimiser steps** — the *correct* outcome for C0 |
+| The pristine restore | returned the ALS to its pristine hash |
+| Checkpoint selection | the **validation** split only; the test split never evaluated |
+| The completion marker | agrees with the record |
+| The substrate path | recorded in the evidence itself (`substrates: "real"`) |
+
+**The cell-run pipeline works on the real substrates.**
+
+### What it did not establish — and why the 239 did not run
+
+Its receipts carried a **constant zero** for `icarus_cued_population_spikes` and `icarus_driven_population_spikes`. Two defects caused it:
+
+1. **The real driver's `_drive` discarded the population columns** it had just applied the drive to — so the counters read an empty list.
+2. **The probe passed the cue's BODY ids** (15957, 16327) where the spike vector's **NEURON columns** (3719, 3890) are required; the ids fell outside the vector's width and were silently dropped.
+
+**The deeper finding: the defect was invisible to the verifier as it stood.** A zero is a *valid* receipt value, so every check that read it passed. The verifier asked *"is this field present and plausible?"* where it needed to ask *"is this field a MEASUREMENT?"*
+
+Both defects are **fixed**; two regression tests were written and each was verified to **fail against a copy with its defect reintroduced**; the verifier now checks the two counts **directly** and **rejects this run's evidence at 20/22** where it passed 19/19 before; and the mutation test now carries **23 corruptions**, all caught by their named checks.
+
+### The owner's rules, honoured exactly
+
+| Rule | What was done |
+|---|---|
+| Any gate failure means STOP | The gate never failed — but the receipt defect was an integrity failure. |
+| Any pre-flight integrity failure means STOP | **The remaining 239 units were NOT started.** |
+| No automatic retry of a failed real cell-run | **The pre-flight was NOT re-run** — re-running it needs a fresh grant, and you are unavailable. |
+| No digest rebinding or scope changes | **The grant was NOT rebound.** Its `the_package_sha256` is unchanged at `32df699e…`, so it still names exactly what you authorized. |
+| The six quarantined runs remain excluded | Honoured; their hashes unchanged. |
+| ALS, Icarus and frozen SLIC baselines untouched | ALS `b9c6d3d`, Icarus `5a82c8f`, both clean. |
+
+**The evidence is preserved verbatim and excluded** at `results/sir_ice_runs_QUARANTINE_PREFLIGHT_DEFECTIVE_RECEIPTS_2026-11-28` — a *sibling* of the scope root, exactly as the six unauthorized runs and the failed first attempt are kept, so an excluded run can never be counted against the scope by G10's recursive glob. **The scope consumed by a valid unit is 0 of 240.**
+
+---
+
 ## 0. THE GRANT HAS BEEN ISSUED — THE PRE-FLIGHT IS RUNNING
 
 **The owner's third grant was received and recorded VERBATIM** (981 characters, including the authorized execution sequence and the six binding restrictions; it round-trips byte-for-byte out of the JSON).
