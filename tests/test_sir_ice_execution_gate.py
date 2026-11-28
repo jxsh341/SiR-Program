@@ -526,3 +526,113 @@ def test_a_record_that_claims_nothing_is_not_a_failed_anchor():
 
     results = check_the_grant_anchors_the_package_digest(AUTH_RECORD)
     assert all(ok for _, ok, _ in results), results
+
+
+# ---------------------------------------------------------------------------
+# The gate status generator must CONVERGE to PASS once the owner grants
+# ---------------------------------------------------------------------------
+
+def test_the_gate_status_generator_converges_to_pass_once_the_owner_grants():
+    """THE FIXED-POINT DEFECT THIS COVERS.
+
+    G4 checks that the gate record on disk is not a STOP, and the verdict of
+    that record is DERIVED from the gate's own results - which include G4. So
+    the generator read the verdict it was about to write: while the verdict on
+    disk said STOP, G4 failed, so the derived verdict said STOP, and the next
+    regeneration read STOP again. The generator could NEVER produce a PASS,
+    no matter what the owner granted.
+
+    THE CONSEQUENCE WAS SEVERE: a grant would have been recorded and the gate
+    would still have refused execution - the grant would have been INERT, and
+    the owner's condition "no execution before the grant is recorded and the
+    live gate verifies it" could never have been satisfied.
+
+    The test simulates a granted record and a scratch status, regenerates
+    repeatedly, and requires the verdict to reach PASS AND STAY THERE.
+    """
+    import hashlib
+    import json
+    import shutil
+    import sys
+    import tempfile
+    from pathlib import Path
+
+    from prototypes.sir_ice_execution_gate import AUTH_RECORD
+    from prototypes.sir_ice_harness import DEFAULT_CONFIG
+
+    SIR = Path(__file__).resolve().parents[1]
+
+    tmp = Path(tempfile.mkdtemp(prefix="sir_gate_converge_"))
+    try:
+        PKG_REL = ("authorization/ungranted/"
+                   "sir_integrated_cognitive_experiment_execution_successor_2026-11-27.json")
+        pkg = SIR / PKG_REL
+        record = json.loads(pkg.read_text(encoding="utf-8"))
+        record["the_package_file"] = PKG_REL
+        record["the_package_sha256"] = hashlib.sha256(pkg.read_bytes()).hexdigest()
+        record["owner_grant_verbatim"] = "TEST GRANT"
+        record["status"] = "GRANTED"
+        record["location_note"] = "TEST GRANT RECORD"
+        record["authorization_kind"] = "CONDITIONAL - successor package grant"
+        for flag in ("implementation_authorized", "execution_authorized",
+                     "experimental_execution_authorized"):
+            record["authorisation_flags"][flag] = True
+        grant = tmp / "grant.json"
+        grant.write_text(json.dumps(record, indent=1), encoding="utf-8")
+
+        status = tmp / "gate_status.json"
+        shutil.copy(SIR / "authorization/sir_ice_section_4_gate_status_2026-11-27.json",
+                    status)
+
+        sys.path.insert(0, str(SIR))
+        import scripts.sir_ice_generate_gate_status as GEN
+
+        GEN.AUTH_RECORD = grant
+        GEN.GATE_RECORD = status
+        GEN.SIR = tmp
+
+        verdicts = []
+        for _ in range(3):
+            built = GEN.build()
+            status.write_text(json.dumps(built, indent=1, sort_keys=True) + "\n",
+                              encoding="utf-8")
+            verdicts.append(built["verdict"])
+
+        assert all(v.startswith("PASS") for v in verdicts), (
+            f"the gate status did not converge to PASS after the grant: "
+            f"{verdicts}")
+        # and it must STAY at PASS - a fixed point, not a transient
+        assert verdicts[-1].startswith("PASS"), verdicts[-1]
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_the_gate_status_generator_still_refuses_without_a_grant():
+    """The convergence fix must not have turned the generator into a PASS
+    MACHINE. With no grant, the verdict must remain a STOP."""
+    import json
+    import shutil
+    import sys
+    import tempfile
+    from pathlib import Path
+
+    from prototypes.sir_ice_execution_gate import AUTH_RECORD
+    from prototypes.sir_ice_harness import DEFAULT_CONFIG
+
+    SIR = Path(__file__).resolve().parents[1]
+    tmp = Path(tempfile.mkdtemp(prefix="sir_gate_nogrant_"))
+    try:
+        status = tmp / "gate_status.json"
+        shutil.copy(SIR / "authorization/sir_ice_section_4_gate_status_2026-11-27.json",
+                    status)
+        sys.path.insert(0, str(SIR))
+        import scripts.sir_ice_generate_gate_status as GEN
+
+        GEN.AUTH_RECORD = AUTH_RECORD      # the live UNGRANTED package
+        GEN.GATE_RECORD = status
+        GEN.SIR = tmp
+        built = GEN.build()
+        assert built["verdict"].startswith("STOP"), built["verdict"]
+        assert built["n_failed"] > 0
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)

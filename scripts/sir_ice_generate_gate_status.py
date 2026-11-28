@@ -41,6 +41,23 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def _is_relative_to(path: Path, root: Path) -> bool:
+    try:
+        Path(path).relative_to(root)
+        return True
+    except ValueError:
+        return False
+
+
+def _display_path(path: Path) -> str:
+    """The path as it should be RECORDED: repository-relative when it is
+    inside the repository, absolute otherwise."""
+    path = Path(path)
+    if _is_relative_to(path, SIR):
+        return str(path.relative_to(SIR)).replace("\\", "/")
+    return str(path)
+
+
 def build() -> Dict[str, Any]:
     """Build the gate status record from the LIVE gate.
 
@@ -99,7 +116,16 @@ def build() -> Dict[str, Any]:
             "this record is written by running the LIVE gate; the verdict is "
             "PASS only if every check passes. It was never hand-written."),
         "the_authorization_record": {
-            "path": str(AUTH_RECORD.relative_to(SIR)).replace("\\", "/"),
+            # THE PATH IS RECORDED WHENEVER IT CAN BE, AND AS AN ABSOLUTE
+            # PATH WHEN IT CANNOT. `relative_to` raises when the record lives
+            # outside the repository - which is exactly what a TEST grant does,
+            # and what a grant issued from outside the repository would do. The
+            # record must not CRASH because of where it was filed: the
+            # authorization record's location is evidence, and losing it
+            # because of a path arithmetic error would be worse than useless.
+            "path": _display_path(AUTH_RECORD),
+            "the_path_is_relative_to_the_repository": (
+                _is_relative_to(AUTH_RECORD, SIR)),
             "authorization_id": auth.get("authorization_id"),
             "sha256": _sha256(AUTH_RECORD),
             "status": auth.get("status"),
