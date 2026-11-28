@@ -158,6 +158,96 @@ def test_the_optimizer_is_carried_by_the_checkpoint(als, tmp_path):
 
 @pytest.mark.skipif(not (als_present and icarus_present),
                     reason="both repositories are required")
+def test_the_receipts_count_the_cued_and_driven_populations(tmp_path):
+    """THE POPULATION COUNTS MUST BE MEASUREMENTS, NOT CONSTANT ZEROS.
+
+    THIS IS THE REGRESSION TEST FOR A DEFECT THE FIRST AUTHORIZED REAL
+    CELL-RUN FOUND. The pre-flight passed the gate 19/19, completed, and
+    passed the independent verifier 19/19 - and still reported
+    `icarus_cued_population_spikes: 0` and
+    `icarus_driven_population_spikes: 0`, because TWO defects made the
+    counters read an empty column list:
+
+      1. THE REAL DRIVER'S `_drive` NEVER RECORDED THE COLUMNS. It computed
+         the cue and outcome population's NEURON columns, applied the drive to
+         them, and then discarded them. The counters were therefore reading
+         an empty list - a MEASURED ZERO that was not a measurement at all.
+      2. THE PROBE PASSED BODY IDS WHERE NEURON COLUMNS ARE REQUIRED.
+         `_cue_bodies` returns the substrate's BODY ids (15957, 16327); the
+         spike vector is indexed by NEURON (3719, 3890). The body ids fell
+         outside the spike vector's width and were silently DROPPED.
+
+    NEITHER DEFECT WAS VISIBLE IN THE RECEIPT: a zero is a valid receipt
+    value, so every check that read it passed. The defect was only visible
+    by MEASURING the population's spikes and checking the count is non-zero
+    on a trial where the population was demonstrably driven.
+
+    THE ASSERTION. After a real trial in which the cue and the outcome were
+    driven, the cued and driven counts must be POSITIVE, and they must not
+    exceed the total spike count. A constant zero now fails this test.
+    """
+    from prototypes.sir_ice_harness import RealSubstrateDriver, TaskItem
+
+    icarus = load_real_icarus(run="run-007", trial_duration_ms=20.0, seed=0)
+    als = load_real_als(node_feature_dim=6, hidden_dim=16, layers=2,
+                        state_dim=64, seed=0)
+    driver = RealSubstrateDriver(icarus, als, num_nodes=8, feature_dim=6, seed=0)
+    driver.reset()
+    driver.set_learning(False, False)
+    driver.present(TaskItem(0, 0, "A", "sugar", 0), 11)
+    receipts = driver.receipts()
+
+    # the total spike count is positive - the substrate responded at all
+    assert receipts.icarus_total_spikes > 0, (
+        f"the substrate produced no spikes at all: "
+        f"{receipts.icarus_total_spikes}")
+    # THE CUED POPULATION WAS DRIVEN, SO IT MUST HAVE SPIKED.
+    assert receipts.icarus_cued_population_spikes, (
+        "the cued population's spike count is zero after a trial that drove "
+        "the cue population - the count is not being measured. This is the "
+        "defect the first authorized real cell-run found.")
+    assert receipts.icarus_cued_population_spikes > 0
+    # AND THE DRIVEN POPULATION WAS DRIVEN TOO.
+    assert receipts.icarus_driven_population_spikes, (
+        "the driven population's spike count is zero after a trial that drove "
+        "the outcome population - the count is not being measured.")
+    assert receipts.icarus_driven_population_spikes > 0
+    # the two populations' counts are parts of the total, so they cannot
+    # exceed it
+    assert (receipts.icarus_cued_population_spikes
+            + receipts.icarus_driven_population_spikes
+            <= receipts.icarus_total_spikes), (
+        "the population counts exceed the total spike count - the columns are "
+        "being read from the wrong tensor")
+
+
+def test_the_probe_counts_the_cue_population_it_stimulated(tmp_path):
+    """THE PROBE STIMULATES THE CUE, SO THE PROBE MUST COUNT IT.
+
+    The probe presents the cue ALONE, with no outcome drive. The cued
+    population's spikes must still be counted - the cue IS stimulated - and
+    the driven population must not be, because it was not driven.
+
+    This is the second half of the defect the first authorized real cell-run
+    found: the probe passed the cue's BODY ids where the spike vector's
+    NEURON columns are required, and the ids fell outside the vector's width
+    and were silently dropped.
+    """
+    from prototypes.sir_ice_harness import RealSubstrateDriver
+
+    icarus = load_real_icarus(run="run-007", trial_duration_ms=20.0, seed=0)
+    als = load_real_als(node_feature_dim=6, hidden_dim=16, layers=2,
+                        state_dim=64, seed=0)
+    driver = RealSubstrateDriver(icarus, als, num_nodes=8, feature_dim=6, seed=0)
+    driver.reset()
+    driver.set_learning(False, False)
+    driver.probe("A", 11)
+    receipts = driver.receipts()
+    assert receipts.icarus_cued_population_spikes, (
+        "the probe stimulated the cue population but counted no spikes in it")
+    assert receipts.icarus_cued_population_spikes > 0
+
+
 def test_the_harness_drives_both_real_pass_throughs(tmp_path):
     """The completion requirement: the harness exercises BOTH real pass-throughs.
 

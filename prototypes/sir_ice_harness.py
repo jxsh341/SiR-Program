@@ -1854,6 +1854,17 @@ class RealSubstrateDriver(SubstrateDriver):
         outcome_columns = [self.icarus.neuron_index[b]
                            for b in self.icarus.populations.get(outcome_name, ())
                            if b in self.icarus.neuron_index]
+        # THE CUE AND DRIVEN POPULATION COLUMNS, RECORDED. The receipts must
+        # carry the cued and driven populations' OWN spike counts (§8), and
+        # the substrate's ANATOMY is what defines those populations.
+        #
+        # WITHOUT THIS, BOTH COUNTS ARE ZERO ON THE REAL PATH. The columns
+        # are the NEURON indices the drive was applied to, so they are the
+        # columns the spike vector must be read at. Not recording them left
+        # the counters reading an empty list - a MEASURED ZERO that was not a
+        # measurement at all, on the one path where it matters most.
+        self._last_cue_cols = list(cue_columns)
+        self._last_outcome_cols = list(outcome_columns)
         if cue_columns:
             drive[0, cue_columns] = 1.0
         if outcome_columns:
@@ -2420,7 +2431,23 @@ class RealSubstrateDriver(SubstrateDriver):
         # presents the cue ALONE, with no outcome drive, so the driven
         # population is not driven during a probe. The cued population's
         # spikes are still counted - the cue IS stimulated.
-        self._accumulate_spikes(frame, self._cue_bodies(cue), [])        # THE PREREGISTERED CHANNEL: (cue / sugar / bitter / MN9_L), read
+        # THE PROBE'S CUE POPULATION, and no driven population: the probe
+        # presents the cue ALONE, with no outcome drive, so the driven
+        # population is not driven during a probe. The cued population's
+        # spikes are still counted - the cue IS stimulated.
+        #
+        # THE CUE'S NEURON COLUMNS, NOT ITS BODY IDS. `_cue_bodies` returns
+        # the substrate's BODY ids (15957, 16327); the spike vector is indexed
+        # by NEURON (3719, 3890). Passing the body ids read the WRONG
+        # neurons - and, because the body ids are large, they fell outside the
+        # spike vector's width and were silently DROPPED, so the count was a
+        # constant zero on the real path. The mapping is the same one the
+        # drive itself uses.
+        probe_cue_columns = [self.icarus.neuron_index[b]
+                             for b in self._cue_bodies(cue)
+                             if b in self.icarus.neuron_index]
+        self._accumulate_spikes(frame, probe_cue_columns, [])
+        # THE PREREGISTERED CHANNEL: (cue / sugar / bitter / MN9_L), read
         # from the substrate's own rates.
         encoded = self._encoded(frame)
         graph = self._graph(encoded, cue=cue)
