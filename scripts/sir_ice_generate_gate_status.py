@@ -172,7 +172,7 @@ def main() -> int:
         # first, while the tree is clean, and only then moved into place.
         tmp = GATE_RECORD.with_suffix(".json.tmp")
         tmp.write_text(json.dumps(record, indent=1, sort_keys=True) + "\n",
-                       encoding="utf-8", newline="\n", newline="\n")
+                       encoding="utf-8", newline="\n")
         tmp.replace(GATE_RECORD)
         print(f"WROTE {GATE_RECORD}")
         print(f"   the verdict: {record['verdict']}")
