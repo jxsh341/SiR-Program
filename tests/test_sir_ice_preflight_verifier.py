@@ -85,6 +85,13 @@ def _good_record() -> Dict[str, Any]:
         "receipts": {
             "icarus_weight_hash": "abc123",
             "channel_delivered_rate_hz": [0.0, 12.5, 0.0, 84.0],
+            # THE POPULATION COUNTS, MEASURED. They must be POSITIVE: a
+            # driven population that produced no spikes means the count was
+            # not measured, which is the defect the first authorized real
+            # cell-run exposed.
+            "icarus_total_spikes": 7892790,
+            "icarus_cued_population_spikes": 99,
+            "icarus_driven_population_spikes": 1204,
         },
         "checkpoint": {"als_parameter_hash": "als-hash"},
         "checkpoint_selection": {
@@ -218,6 +225,18 @@ MUTATIONS = [
     ("the channel receipt holds a NaN",
      _corrupt_channel([0.0, float("nan"), 0.0, 84.0]),
      "the channel was DELIVERED to the ALS"),
+    ("the cued population's count is ZERO - it was not measured",
+     _mutate_nested(["receipts", "icarus_cued_population_spikes"], 0),
+     "the cued population's spikes were counted"),
+    ("the driven population's count is ZERO - it was not measured",
+     _mutate_nested(["receipts", "icarus_driven_population_spikes"], 0),
+     "the driven population's spikes were counted"),
+    ("the cued population's count is ABSENT - it was not measured",
+     _delete_receipt("icarus_cued_population_spikes"),
+     "the cued population's spikes were counted"),
+    ("the population counts exceed the total spike count",
+     _mutate_nested(["receipts", "icarus_total_spikes"], 10),
+     "the population counts are parts of the total spike count"),
     ("the ALS learned in the no-learning control",
      _mutate_nested(["ledger"], {"acquisition_trials": 1800, "als_optimiser_steps": 12}),
      "the ALS took no optimiser steps in the no-learning control"),

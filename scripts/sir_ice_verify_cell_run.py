@@ -261,6 +261,39 @@ def verify(cell_run_path: Path, expected_cell: str = None,
             "the doubles have no anatomy and no preregistered channel, so an "
             "empty receipt here is correct - this check does NOT establish "
             "real-substrate channel delivery"))
+    # THE POPULATION COUNTS MUST BE MEASURED, NOT CONSTANT ZEROS.
+    #
+    # THIS IS THE CHECK THE FIRST AUTHORIZED REAL CELL-RUN PROVED WAS
+    # MISSING. That pre-flight passed this verifier 19/19 and still reported
+    # `icarus_cued_population_spikes: 0` - because the counter was reading an
+    # empty column list, and a ZERO IS A VALID RECEIPT VALUE, so every check
+    # that read it passed. The defect was invisible to a verifier that asked
+    # only "is this field present and plausible?"; it was visible only to a
+    # verifier that asked "is this field a MEASUREMENT?".
+    #
+    # THE RULE. The cue population is stimulated in every acquisition and
+    # every probe, and the outcome population is driven in every acquisition.
+    # So on a path where the substrate was driven at all, both counts MUST be
+    # positive. A zero here means the count was not measured - which is a
+    # FAILED measurement, not a quiet population.
+    cued = receipts.get("icarus_cued_population_spikes")
+    driven = receipts.get("icarus_driven_population_spikes")
+    total = receipts.get("icarus_total_spikes")
+    for name, value in (("the cued population's spikes were counted", cued),
+                        ("the driven population's spikes were counted", driven)):
+        results.append(_result(
+            name,
+            isinstance(value, int) and value > 0,
+            f"{name}: {value!r} - a population that was driven must have "
+            f"spiked; a zero or an absent count means the count was NOT "
+            f"MEASURED"))
+    # AND THE TWO COUNTS ARE PARTS OF THE TOTAL, so they cannot exceed it.
+    if all(isinstance(v, int) for v in (cued, driven, total)):
+        results.append(_result(
+            "the population counts are parts of the total spike count",
+            cued + driven <= total,
+            f"the cued {cued} + the driven {driven} = {cued + driven}, "
+            f"against the total {total}"))
     # the ALS's BASE checkpoint, never the pre-trained reversed one
     hash_evidence = json.dumps(record.get("checkpoint"), default=str)
     results.append(_result(
