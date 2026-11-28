@@ -4,6 +4,24 @@
 
 ---
 
+## 0. THE FOURTH GRANT WAS ISSUED, AND THE PRE-FLIGHT IS RUNNING
+
+**The owner's FOURTH grant was received and recorded VERBATIM** (364 characters, including the authorization paragraph and the staging paragraph; it round-trips byte-for-byte out of the JSON). The granted digest `5deb6cfa…` was verified **before** the grant was written to be the **committed artifact** — live == committed == the owner's named digest, byte-for-byte, on a clean tree, and reproducible by consecutive freezes.
+
+**The gate status was regenerated against it to `PASS - ALL SECTION 4 CHECKS PASS`**, verified independently at **both** the WORKER boundary (workers=1) and the SCHEDULER boundary (workers=4) using the gate's own entry point with the real config — not by re-reading the generator's output.
+
+### The first launch was REFUSED, and the refusal was right
+
+The first launch was refused at the worker's boundary with `REFUSED run_scope_exhausted: the cell-run does not run — G10 the run scope is not exhausted: the record names no n_planned_cell_runs`.
+
+**G10 IS CHECKED AT THE WORKER'S BOUNDARY, NOT AT THE GATE-STATUS BOUNDARY.** So the grant reached a 19/19 gate status and was then refused when the worker started. **The root cause is a TEMPLATE DEFECT, not an owner error**: the grant was built from the template, and the template did not carry `execution_scope_if_granted` — a field the third grant had. **A grant that enforces its authorisation by FLAGS but not by a COUNT is an unbounded authorisation in practice**: the flags stay true after the scope is spent. The grant now names the scope — 240 planned cell-runs, 96 experimental and 144 control, the four cells and the four phases — and the template now carries it, with its steps updated to say to check it and the failure mode named.
+
+**NO CELL-RUN OCCURRED.** The refusal happened **before** execution: the outdir was never created, the scope root still held 0 of 240 cell-runs, and no experimental unit was consumed. **This is a safeguard working, not a failed cell-run**, and the owner's "no automatic retry of a failed real cell-run" rule is not engaged by it.
+
+**THE PRE-FLIGHT IS NOW RUNNING** (C0, seed 0, restart 0, `--real`, one compute thread) under the fourth grant, with 14/14 pre-launch checks passed and the gate confirmed at the worker's own boundary.
+
+---
+
 ## 0. THE THIRD GRANT WAS ISSUED, THE PRE-FLIGHT RAN, AND IT FOUND A DEFECT
 
 **The owner's third grant was received and recorded VERBATIM** (981 characters, including the authorized execution sequence and the six binding restrictions; it round-trips byte-for-byte out of the JSON). The gate status was regenerated against it to `PASS - ALL SECTION 4 CHECKS PASS`, verified independently at **both** the WORKER boundary (workers=1) and the SCHEDULER boundary (workers=4) on a clean tree. The granted digest was verified as the **committed artifact** before anything ran: live == committed == `32df699e…`, byte-for-byte.
