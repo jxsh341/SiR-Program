@@ -1,0 +1,87 @@
+# SiR-ICE — Operational Record
+
+**Owner away-mode period beginning 2026-11-28.** One concise record, maintained as the protocol requires. Everything below is backed by tool output from this period.
+
+---
+
+## 1. Authorization status — THE ONE THING THAT IS BLOCKED
+
+| Item | State |
+|---|---|
+| Real-substrate execution | **NOT AUTHORIZED.** No valid owner grant exists. |
+| Class | **D — authorization failure.** The owner's absence is not authorization. |
+| The candidate package | `authorization/ungranted/sir_integrated_cognitive_experiment_execution_successor_2026-11-27.json` |
+| Its SHA-256 | `c5c4f4b1a5cac46777368ae32c9df1d74b48fe2252f14f6c8da976fd8d69682a` |
+| Config SHA-256 | `e9d51b3543008cca5f75214e38154b22f38da9928c3a29625420814068bd393c` (unchanged since the first grant) |
+| Bound-files commit | `ccf6645d728f19f41aead4c0a7bd1ab02fd117e5` |
+| Bindings | **43** resolved, 0 unresolved, 0 mismatched |
+| Scope consumed | **0 of 240.** No cell-run completed. |
+
+**The digest is the committed artifact, byte-for-byte.** Two consecutive freezes reproduce it, and the freeze script now *asserts* live == committed at HEAD. Every digest before this one named a state no commit held.
+
+**Grant path, proven in both directions:**
+
+- A **simulated** grant reaches **19/19 PASS and stays there** across three consecutive regenerations — a fixed point, not a transient.
+- **No grant** → **13/19**, verdict STOP.
+- The grant **without** the corrected `location_note` → refused at **17/19 forever** (this was the defect; it is fixed).
+
+The template at `authorization/templates/sir_integrated_cognitive_experiment_execution_successor_grant_TEMPLATE.json` carries the ten steps and the exact digest.
+
+---
+
+## 2. Work completed
+
+| # | Fix | Class | Evidence |
+|---|---|---|---|
+| 1 | **The grant path was inert.** The template's `location_note` was the *package's* — it said the record "grants no authority". A grant that says that while its status says GRANTED is self-contradictory, and G1 refuses it permanently. **The owner's next grant would have been refused at 17/19 with no indication the grant itself was the problem.** | A | Proven in scratch, both directions, on this package. Fixed; committed. |
+| 2 | **Two receipt fields were declared and never written.** `icarus_cued_population_spikes` and `icarus_driven_population_spikes` were assigned nowhere on any path, so every evidence record carried a constant `0` — indistinguishable from a measured zero — while prereg §8 explicitly requires them. | A | Now `Optional[int]` = `None` (None = not measured; a measured zero is real). Measured from the substrate's own spike vector at the population's columns. **Rehearsal path: cued 20400, driven 20400, total 40800 — they sum to exactly the total.** |
+| 3 | **The pre-flight's criteria were not authorization-bound.** The verifier was committed but not among the package's bindings, so the criteria deciding whether the pre-flight passes could change after a grant without the gate noticing. | A | The package now carries **43** bindings. |
+| 4 | **The verifier had three real holes.** (a) a **zero-filled channel passed** — a present-but-all-zero receipt is exactly what a missing substrate observation looks like; (b) it was **not dependency-free** despite its own documentation — it imported the harness, which imports numpy, the very ABI conflict its design was meant to avoid, and a crashed verifier looks like a passing one; (c) its **path discriminator was wrong** — it keyed on a receipt hash the doubles populate *identically* to the real substrate, so it demanded a channel receipt the doubles cannot produce. | A | Found by a **new mutation test** (19 corruptions, each asserted caught by its named check). All three fixed. **Proven: the verifier imports and verifies with numpy blocked, from outside the repository.** The doubles rehearsal now verifies **19/19** with the path correctly identified as `doubles`. |
+| 5 | **The worker recorded the substrate path only in the COMPLETED marker** — a separate file that can be absent — so the verifier, which reads `cell_run.json`, could never see it. | A | The path is now in the evidence itself, with the scope. |
+| 6 | **The gate's convergence test depended on the host's ambient memory.** G9 reads live available RAM, so the test failed on a busy desktop and would have passed on an idle one. A test whose result depends on ambient state is not evidence. | A | The test now pins the memory reading and restores it. A **new** test asserts the guard still refuses a short host (0.25 GiB against 1.69 GiB required). The guard is unchanged; its coverage is now explicit. |
+
+**Register:** D59 records all of the above.
+
+---
+
+## 3. Failures and root causes
+
+| Failure | Root cause | Classification | Disposition |
+|---|---|---|---|
+| `test_the_gate_status_generator_converges_to_pass_once_the_owner_grants` failed on G9 | The host had 1.48 GiB available (90% used) against the 4-worker configuration's 1.69 GiB requirement. Consumers: the desktop's own applications — Hermes, ChatGPT Classic, WSL, Creative Cloud, Edge, Roblox. **No stray worker of mine was running.** | **B — resource constraint** | The test was made independent of ambient memory (fix 6). The guard was **not** weakened. The constraint later cleared on its own (1.99 GiB, 4 workers passing) as the desktop released memory. |
+| 17 test failures after the receipt patch | The shared `_accumulate_spikes` helper was inserted into `ExperimentConfig` (a dataclass) instead of `SubstrateDriver`. | A — implementation defect | Reverted and re-applied with class-scoped slices. The helper now lives on `SubstrateDriver`, so both drivers share one implementation. |
+| `AttributeError: '_last_cue_cols'` on the real path | The real driver's `__init__` counters landed in an aborted patch cell and were never written. | A | Applied; the real pass-through test passes. |
+
+---
+
+## 4. Verification
+
+- **131 SIR-ICE tests pass** (7 files: readiness, harness, pass-throughs, execution gate, amendment 2, successor package, pre-flight verifier).
+- **39/39 consolidated readiness checks pass.**
+- The freeze **converges**; live digest == committed digest; two consecutive freezes reproduce it.
+- The grant path reaches a stable **19/19 PASS**; no grant → **13/19 STOP**.
+- The doubles rehearsal verifies **19/19** through the standalone verifier.
+- The SIR tree is **clean**; ALS `b9c6d3d` and Icarus `5a82c8f` are **untouched**.
+- The six quarantined runs' hashes are **unchanged** and still excluded; the failed first attempt's evidence is **preserved**.
+
+---
+
+## 5. Evidence preserved
+
+| Artefact | State |
+|---|---|
+| `results/sir_ice_runs_QUARANTINE_UNAUTHORIZED_2026-11-27/` | 6 unauthorized real runs, quarantined, hashes verified unchanged, **not evidence** |
+| `results/sir_ice_runs_FAILED_attempt1_2026-11-28/` | The genuine implementation failure after the gate passed — preserved separately |
+| `authorization/…_successor_grant_2026-11-28_second.json` | The owner's second grant, recorded **verbatim**, marked **SPENT**, `the_package_sha256` left unchanged at `aaa97ee9…` — spent, **not rebound** |
+| `results/sir_ice_runs/` | Empty. 0 of 240 scope consumed. |
+
+---
+
+## 6. Owner decisions required — listed once
+
+1. **Issue the fresh grant.** Against package SHA-256 `c5c4f4b1a5cac46777368ae32c9df1d74b48fe2252f14f6c8da976fd8d69682a`, config SHA-256 `e9d51b35…393c`, bound-files commit `ccf6645d728f19f41aead4c0a7bd1ab02fd117e5`. The template carries the ten steps; **leave its `location_note` alone** — that one line is the difference between a live grant and an inert one.
+2. **Nothing else.** No scientific decision is pending. No parameter, threshold, cue, endpoint, population, seed, condition, or arm needs a decision.
+
+**Once the grant is recorded:** regenerate the gate status against it (`scripts/sir_ice_generate_gate_status.py --auth <the grant> --write`) — the verdict must reach `PASS - ALL SECTION 4 CHECKS PASS` — and then one real cell-run (C0, seed 0, restart 0) as the pre-flight.
+
+**Nothing else is required from the owner, and nothing further will be attempted on the experiment without that grant.**
