@@ -4,6 +4,51 @@
 
 ---
 
+## 0. THE REGISTER/DIGEST LIFECYCLE IS FIXED, AND THE FIFTH GRANT AWAITS THE OWNER
+
+**The owner's assessment of 2026-11-29: the pre-flight ACCEPTED, the remaining 239 NOT YET AUTHORIZED, and the register/digest lifecycle issue to be resolved first.** That issue is now resolved.
+
+### The defect, in one sentence
+
+`docs/SIR_DECISIONS_REGISTER.md` is the project's running register of outcomes **and** one of the 43 authorization-bound files; the package's digest tracks the commit that last touched any bound file; so recording an outcome during an execution moves the package anchor and invalidates the grant authorizing that execution.
+
+### The fix, in three parts — none of which touches a bound file
+
+| | |
+|---|---|
+| **The ledger** | `results/SIR_ICE_EXECUTION_LEDGER.jsonl` — append-only, **hash-chained**, and **deliberately unbound**. Each entry carries the sha256 of the entry before it. |
+| **The guard** | `scripts/sir_ice_register_guard.py` — compares the bound files' digests with the authorizing grant's, and reports a difference as an **AUTHORIZATION VIOLATION**, not a housekeeping mismatch. Also takes a **seal**. |
+| **The launcher** | `scripts/sir_ice_guarded_launcher.py` — **seals → runs → verifies → records**, and never touches the register. The scheduler and worker are bound, so the guard lives outside the bound set and **wraps** the scheduler. |
+
+**The hash chain earns its place on the removal case:** removing a line leaves every remaining line's own hash intact, so a content-only verification would miss it. The *link* catches it. The ledger also **refuses to extend a broken chain** — otherwise the damage would be indistinguishable from a longer history.
+
+**The reconciliation is deferred by design.** The ledger's entries render into register rows as *text*, carrying the entry's hash and the artefact's sha256; the operator appends them to the register **after** the execution, when moving the anchor costs nothing.
+
+### The authorization is not weakened
+
+**The 43 bound files are preserved exactly, and the register REMAINS bound** — it is the *decision* record. Removing it would weaken the authorization rather than protect it. What changed is *where* operational outcomes are written during an execution, not *what* is authorized. Two tests assert this explicitly, because the fix could easily have been implemented by weakening the binding instead.
+
+### Verified
+
+- Writing to the ledger **does not move the package's digest** — `6b58e89e…` before and after, and after a full re-freeze.
+- The guard **detects a simulated mid-execution register edit** and reports it as a violation; clean after the restore.
+- The **duplicate refusal** works against the real scope root: a request including `C0_seed00_restart0` is refused.
+- 19 new tests, each mutation proven by reintroducing it and confirming the check fails. **157 tests pass in total.**
+- The grant path reaches a stable **19/19** across three regenerations.
+
+### The state
+
+| | |
+|---|---|
+| the package | `6b58e89e79a2aef89cec15c673384aecb0bae2c325bbbcf93e430c0f52363ed2` — the committed artifact, reproducible |
+| the bound-files commit | `c9df8d59defab5f4f6829c583bdc19209bcee87b` |
+| the bindings | 43 resolved; 0 unresolved |
+| the valid unit | 1 (C0/seed 0/restart 0) — verifier **25/25**, sha256 verified |
+| the scope | **1 of 240 consumed**, 239 remaining |
+| the fifth grant | **AWAITING THE OWNER** — the template is prepared and carries the owner's five conditions |
+
+---
+
 ## 0. THE FOURTH GRANT WAS ISSUED, AND THE PRE-FLIGHT IS RUNNING
 
 **The owner's FOURTH grant was received and recorded VERBATIM** (364 characters, including the authorization paragraph and the staging paragraph; it round-trips byte-for-byte out of the JSON). The granted digest `5deb6cfa…` was verified **before** the grant was written to be the **committed artifact** — live == committed == the owner's named digest, byte-for-byte, on a clean tree, and reproducible by consecutive freezes.
