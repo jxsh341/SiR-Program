@@ -4,6 +4,59 @@
 
 ---
 
+## 0. THE EXECUTION-CONTROL MECHANISM IS ANCHORED, AND THE FIFTH GRANT AWAITS THE OWNER
+
+**The owner's second integrity question, of 2026-11-29: the guard and the launcher enforce the authorization boundary while sitting outside it — so they could change without the package noticing.** That is now closed.
+
+### The gap
+
+The scientific package binds 43 files. The **register guard**, the **guarded launcher** and the **ledger verifier** enforce the authorization boundary, and they are deliberately *not* among the 43 — the ledger must be writable during an execution. But without an anchor, **the mechanism that says "STOP" would itself be unprotected**: a change to the guard or the launcher would leave the 43-file package byte-identical while the thing enforcing its restrictions changed.
+
+### The fix: a second, separate package
+
+| Artifact | What it binds |
+|---|---|
+| **the scientific package** | the 43 files — the design, the implementation, the config, the verifier, both substrates |
+| **the control package** | the guard, the launcher, the independent ledger verifier |
+| **the grant** | **both** packages' digests |
+
+**The chain is: the owner's grant → the control package's digest → the control files' digests.** A change to the guard or the launcher changes the control package, which changes its digest, which the grant does not name, and the gate refuses.
+
+**The scientific package's 43 bindings are untouched.** The control package is a *separate* artifact with its own digest; the scientific package's digest does not move when the control package is rebuilt. Two tests assert this explicitly, because the fix could easily have been implemented by expanding the binding instead.
+
+### The refusal does not depend on the launcher being honest
+
+**The check is in the BOUND GATE (G2c), not only in the launcher.** The worker — bound — consults the bound gate at its own boundary, so the owner-anchored chain enforces the refusal whatever the launcher does. A compromised launcher that skipped its own check would still be refused by the gate.
+
+The launcher **also verifies itself**, on **both** of its paths. The first version had the check only on the execution path, and the `--seal` path bypassed it — caught by testing, and the proof is in the commit: with the guard modified, the launcher refuses with *"REFUSED: NO EXPERIMENTAL UNIT WILL START"*, and it catches the launcher's **own** modified bytes, because it verifies itself.
+
+### The ledger verifier is genuinely independent
+
+`scripts/sir_ice_ledger_verify.py` re-implements the chain check **from the specification** and does **not** import the writer. A verifier that calls the same `entry_hash()` the writer calls cannot catch a bug *in* that function — the writer would write the wrong hashes and the verifier would recompute the same wrong hashes and agree. The independence is asserted by an **AST check on the imports**, not a substring check (the verifier's docstring names the writer in order to explain why it exists).
+
+**It detects MODIFICATION, DELETION, REORDERING, a BROKEN LINK and a MALFORMED line**, and reports an intact ledger as intact.
+
+### Verified
+
+- The bound gate's G2c **refuses** a grant that claims execution and names no control package, a grant naming a stale control digest, and a control package whose control file has changed; it **passes** a record claiming no execution, for the right reason.
+- The launcher refuses a changed control file before anything runs.
+- **171 tests pass.** The grant path reaches a stable **20/20** across three regenerations.
+
+### The state
+
+| | |
+|---|---|
+| the scientific package | `c77752878fdea4e690748c99fe943c1f8aec30e3a69dbaa2be2efc2e7b4cf6b1` |
+| the control package | `4affb4fa93f5fc1202f4e953eed15a8b6bafd1d85b2fa551454ce7ca41efb59b` |
+| the config | `e9d51b3543008cca5f75214e38154b22f38da9928c3a29625420814068bd393c` — unchanged throughout |
+| the bound-files commit | `c12bc1c5fde5bdb19aefe8fb92a0cd874a816e36` |
+| the bindings | **43** — unchanged |
+| the valid unit | 1 (C0/seed 0/restart 0) — verifier **25/25**, sha256 verified |
+| the scope | **1 of 240 consumed**, 239 remaining |
+| the fifth grant | **AWAITING THE OWNER** — the template names both packages and carries all the accepted conditions |
+
+---
+
 ## 0. THE REGISTER/DIGEST LIFECYCLE IS FIXED, AND THE FIFTH GRANT AWAITS THE OWNER
 
 **The owner's assessment of 2026-11-29: the pre-flight ACCEPTED, the remaining 239 NOT YET AUTHORIZED, and the register/digest lifecycle issue to be resolved first.** That issue is now resolved.
