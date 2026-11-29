@@ -80,6 +80,13 @@ SEAL = SIR / "results" / "SIR_ICE_REGISTER_SEAL.json"
 #: THE SCOPE ROOT, where the `cell_run.json` files live.
 SCOPE_ROOT = SIR / "results" / "sir_ice_runs"
 
+#: THE CONTROL PACKAGE, which binds the execution-control mechanism's digests.
+#: The grant names the control package's digest, so a change to the guard or
+#: the launcher changes the control package, which changes its digest, which
+#: the grant does not name.
+CONTROL_PACKAGE = (SIR / "authorization" / "ungranted" /
+                   "sir_ice_execution_control_package_2026-11-29.json")
+
 
 def _import_ledger():
     sys.path.insert(0, str(SIR))
@@ -91,6 +98,12 @@ def _import_guard():
     sys.path.insert(0, str(SIR))
     from scripts import sir_ice_register_guard as guard
     return guard
+
+
+def _import_control():
+    sys.path.insert(0, str(SIR))
+    from scripts import sir_ice_control_package as control
+    return control
 
 
 def unit_identity(directory: str) -> Optional[str]:
@@ -179,6 +192,35 @@ def check_scope(grant: Dict[str, Any], root: Path = SCOPE_ROOT,
     }
 
 
+def check_control_integrity() -> Dict[str, Any]:
+    """THE CONTROL FILES' INTEGRITY. Called before ANYTHING runs.
+
+    THE LAUNCHER AND THE GUARD ENFORCE THE AUTHORIZATION BOUNDARY, and they
+    are deliberately NOT among the 43 scientific bound files - so without this
+    check, the mechanism that says "STOP" would itself be unprotected. THE
+    CHECK IS BEFORE ANYTHING RUNS, so a mismatch means no experimental unit
+    starts.
+
+    IT IS ALSO IN THE BOUND GATE (G2c), and the worker consults the bound
+    gate at its own boundary. So the refusal does NOT depend on the launcher
+    being honest: a compromised launcher could skip its own check, and the
+    gate would still refuse.
+    """
+    control = _import_control()
+    report = control.verify_control_files(CONTROL_PACKAGE)
+    if not report["the_control_package_exists"]:
+        report["the_verdict"] = ("REFUSED: the control package does not exist, "
+                                 "so the execution-control mechanism is "
+                                 "UNANCHORED.")
+        return report
+    if report["the_violations"]:
+        report["the_verdict"] = ("REFUSED: the execution-control mechanism is "
+                                 "not what the control package bound.")
+        return report
+    report["the_verdict"] = "PASS: the control files are exactly what the control package bound."
+    return report
+
+
 def seal_before(grant_path: Path, seal_path: Path = SEAL) -> Dict[str, Any]:
     """SEAL the bound files, and REFUSE if any already differs."""
     guard = _import_guard()
@@ -259,6 +301,25 @@ def run(scheduler_args: List[str], grant_path: Path, root: Path = SCOPE_ROOT,
         return 1
     print("   the ledger's chain is intact")
 
+    print("\n== THE CONTROL FILES' INTEGRITY ==")
+    report = check_control_integrity()
+    if not report["the_control_package_exists"]:
+        print(f"   {report['the_verdict']}")
+        print("   REFUSED: NO EXPERIMENTAL UNIT WILL START.")
+        return 1
+    print(f"   the control package: {report['n_intact']}/{report['n_control_files']} "
+          f"control files intact")
+    print(f"   the control package's sha256: {report['the_control_package_sha256']}")
+    if report["the_violations"]:
+        print("   CONTROL INTEGRITY VIOLATION:")
+        for v in report["the_violations"]:
+            print(f"      {v['kind']}: {v['file']}")
+            print(f"         the package bound {v['expected']}")
+            print(f"         the disk holds    {v['actual']}")
+        print("   REFUSED: NO EXPERIMENTAL UNIT WILL START.")
+        return 1
+    print(f"   {report['the_verdict']}")
+
     print("\n== THE SEAL ==")
     record = seal_before(grant_path, seal_path=seal_path)
     print(f"   SEALED: {record['n_bound_files']} bound files, at "
@@ -320,6 +381,22 @@ def main(argv: Optional[List[str]] = None) -> int:
     grant_path = Path(args.grant)
 
     if args.seal:
+        # THE CONTROL INTEGRITY CHECK RUNS ON THE SEAL PATH TOO. A check that
+        # only runs on one path can be bypassed by taking the other.
+        print("== THE CONTROL FILES' INTEGRITY ==")
+        report = check_control_integrity()
+        if not report["the_control_package_exists"]:
+            print(f"   {report['the_verdict']}")
+            print("   REFUSED: NO EXPERIMENTAL UNIT WILL START.")
+            return 1
+        if report["the_violations"]:
+            print("   CONTROL INTEGRITY VIOLATION:")
+            for v in report["the_violations"]:
+                print(f"      {v['kind']}: {v['file']}")
+            print(f"   {report['the_verdict']}")
+            print("   REFUSED: NO EXPERIMENTAL UNIT WILL START.")
+            return 1
+        print(f"   {report['the_verdict']}")
         record = seal_before(grant_path, seal_path=Path(args.seal_file))
         print(f"SEALED: {record['n_bound_files']} bound files, intact "
               f"{record['the_seal_is_INTACT_at_seal_time']}")

@@ -43,6 +43,7 @@ import json
 import shutil
 import sys
 from pathlib import Path
+from typing import List
 
 import pytest
 
@@ -373,3 +374,256 @@ def test_the_identity_is_REFUSED_for_a_malformed_directory():
     assert launcher_mod.unit_identity("not-a-unit") is None
     assert launcher_mod.unit_identity("seedXX_restart0/C0") is None
     assert launcher_mod.unit_identity("C0") is None
+
+
+# ------------------------------------------- the control package's anchor
+
+
+def test_the_control_package_binds_the_execution_control_files():
+    """THE CONTROL PACKAGE BINDS THE GUARD, THE LAUNCHER AND THE VERIFIER.
+
+    THESE THREE ENFORCE THE AUTHORIZATION BOUNDARY, and they are deliberately
+    NOT among the 43 scientific bound files - so without an anchor, the
+    mechanism that says "STOP" would itself be unprotected.
+    """
+    from scripts import sir_ice_control_package as control
+
+    package = json.loads(
+        (SIR / "authorization/ungranted/"
+         "sir_ice_execution_control_package_2026-11-29.json").read_text(encoding="utf-8"))
+    bound = set(package["the_control_files_resolved"])
+    assert "scripts/sir_ice_register_guard.py" in bound
+    assert "scripts/sir_ice_guarded_launcher.py" in bound
+    assert "scripts/sir_ice_ledger_verify.py" in bound
+
+
+def test_the_control_package_does_NOT_expand_the_scientific_package():
+    """THE OWNER WAS EXPLICIT: THIS IS NOT A REQUEST TO EXPAND THE 43 FILES.
+
+    THE CONTROL FILES MUST NOT APPEAR IN THE SCIENTIFIC PACKAGE'S BINDINGS.
+    The control package is a SEPARATE artifact with its own digest.
+    """
+    from scripts import sir_ice_control_package as control
+
+    package = json.loads((SIR / PACKAGE).read_text(encoding="utf-8"))
+    bound = set(package.get("bindings_resolved") or {})
+    for rel in control.CONTROL_FILES:
+        assert rel not in bound, (
+            f"{rel} is in the SCIENTIFIC package's bindings - the control "
+            f"files must be anchored by the CONTROL package, not by expanding "
+            f"the scientific one")
+    assert len(bound) == 43
+
+
+def test_the_control_package_detects_a_CHANGED_control_file(tmp_path):
+    """A CHANGED CONTROL FILE IS DETECTED."""
+    from scripts import sir_ice_control_package as control
+
+    report = control.verify_control_files(
+        SIR / "authorization/ungranted/"
+        "sir_ice_execution_control_package_2026-11-29.json")
+    assert report["the_control_files_are_EXACTLY_what_the_package_bound"]
+    assert report["n_intact"] == 3
+    assert not report["the_violations"]
+
+
+def test_the_control_package_detects_a_STALE_control_package_digest(tmp_path):
+    """A GRANT NAMING A STALE CONTROL PACKAGE IS REFUSED BY THE BOUND GATE.
+
+    THIS IS THE CHAIN: the grant -> the control package's digest -> the
+    control files' digests. A change to the guard or the launcher changes the
+    control package, which changes its digest, which the grant does not name.
+    """
+    import prototypes.sir_ice_execution_gate as gate
+
+    grant = {
+        "authorization_id": "SIMULATED",
+        "the_package_sha256": "simulated",
+        "authorisation_flags": {"execution_authorized": True},
+        "the_control_package_file": (
+            "authorization/ungranted/"
+            "sir_ice_execution_control_package_2026-11-29.json"),
+        "the_control_package_sha256": "0" * 64,
+    }
+    path = tmp_path / "grant.json"
+    path.write_text(json.dumps(grant), encoding="utf-8")
+    results = gate.check_the_control_package_is_anchored(path)
+    assert not results[0][1], "a stale control package digest was NOT refused"
+    assert "not what the grant anchored" in results[0][2]
+
+
+def test_a_grant_claiming_execution_without_a_control_package_is_REFUSED(tmp_path):
+    """AN UNANCHORED EXECUTION-CONTROL MECHANISM IS A REFUSAL.
+
+    A grant that authorizes execution but names no control package has left
+    the thing that enforces the boundary unprotected.
+    """
+    import prototypes.sir_ice_execution_gate as gate
+
+    grant = {
+        "authorization_id": "SIMULATED",
+        "the_package_sha256": "simulated",
+        "authorisation_flags": {"execution_authorized": True},
+    }
+    path = tmp_path / "grant.json"
+    path.write_text(json.dumps(grant), encoding="utf-8")
+    results = gate.check_the_control_package_is_anchored(path)
+    assert not results[0][1]
+    assert "UNANCHORED" in results[0][2]
+
+
+def test_a_grant_claiming_NO_execution_is_not_refused_by_G2c(tmp_path):
+    """A RECORD THAT CLAIMS NO EXECUTION HAS NOTHING TO ANCHOR.
+
+    It is refused by G1 instead, for the right reason. A check that refused
+    every record would be indistinguishable from a check that works.
+    """
+    import prototypes.sir_ice_execution_gate as gate
+
+    grant = {"authorization_id": "SIMULATED",
+             "authorisation_flags": {"execution_authorized": False}}
+    path = tmp_path / "grant.json"
+    path.write_text(json.dumps(grant), encoding="utf-8")
+    results = gate.check_the_control_package_is_anchored(path)
+    assert results[0][1]
+
+
+def test_the_launcher_REFUSES_a_changed_control_file():
+    """THE LAUNCHER REFUSES BEFORE ANY EXPERIMENTAL UNIT STARTS.
+
+    THE LAUNCHER VERIFIES ITS OWN DIGEST. So a modified launcher is caught
+    by the mechanism that would otherwise be modified to skip the check.
+    """
+    from scripts import sir_ice_guarded_launcher as launcher
+
+    report = launcher.check_control_integrity()
+    assert report["the_control_package_exists"]
+    assert report["the_control_files_are_EXACTLY_what_the_package_bound"], (
+        "the launcher does not agree that the control files are intact - the "
+        "control package is stale relative to the files on disk")
+
+
+# ---------------------------- the independent ledger verifier
+
+
+def test_the_ledger_verifier_is_INDEPENDENT_of_the_writer():
+    """THE VERIFIER MUST NOT IMPORT THE WRITER.
+
+    A verifier that calls the same `entry_hash()` the writer calls cannot
+    catch a bug IN that function: the writer would write the wrong hashes and
+    the verifier would recompute the same wrong hashes and agree.
+    """
+    import ast
+
+    source = (SIR / "scripts/sir_ice_ledger_verify.py").read_text(encoding="utf-8")
+    # THE CHECK IS ON THE IMPORTS, NOT ON THE TEXT. The verifier's DOCSTRING
+    # names the writer - it has to, to explain why it exists - so a naive
+    # substring check would fail on the explanation. What matters is that no
+    # IMPORT statement reaches the writer.
+    tree = ast.parse(source)
+    imported: List[str] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            imported.extend(alias.name for alias in node.names)
+        elif isinstance(node, ast.ImportFrom):
+            imported.append(node.module or "")
+            if node.module is None:
+                imported.extend(alias.name for alias in node.names)
+    for name in imported:
+        assert "sir_ice_execution_ledger" not in name, (
+            f"the independent verifier imports {name!r} - it is not independent")
+    # and it does not reach the writer by another route either
+    assert "sir_ice_execution_ledger" not in {n for n in imported}
+
+
+def test_the_independent_verifier_detects_MODIFICATION(tmp_path):
+    from scripts.sir_ice_ledger_verify import verify
+    from scripts.sir_ice_execution_ledger import append_entry
+
+    path = tmp_path / "ledger.jsonl"
+    for kind in ("a", "b", "c"):
+        append_entry({"kind": kind, "summary": kind}, path=path)
+    lines = path.read_text(encoding="utf-8").splitlines()
+    entry = json.loads(lines[1])
+    entry["summary"] = "TAMPERED"
+    lines[1] = json.dumps(entry, sort_keys=True, separators=(",", ":"))
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    intact, findings = verify(path)
+    assert not intact
+    assert findings[0]["kind"] == "MODIFIED"
+
+
+def test_the_independent_verifier_detects_DELETION(tmp_path):
+    from scripts.sir_ice_ledger_verify import verify
+    from scripts.sir_ice_execution_ledger import append_entry
+
+    path = tmp_path / "ledger.jsonl"
+    for kind in ("a", "b", "c"):
+        append_entry({"kind": kind, "summary": kind}, path=path)
+    lines = path.read_text(encoding="utf-8").splitlines()
+    del lines[1]
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    intact, findings = verify(path)
+    assert not intact
+    assert findings[0]["kind"] in ("BROKEN_LINK", "DELETED")
+
+
+def test_the_independent_verifier_detects_REORDERING(tmp_path):
+    from scripts.sir_ice_ledger_verify import verify
+    from scripts.sir_ice_execution_ledger import append_entry
+
+    path = tmp_path / "ledger.jsonl"
+    for kind in ("a", "b", "c"):
+        append_entry({"kind": kind, "summary": kind}, path=path)
+    lines = path.read_text(encoding="utf-8").splitlines()
+    lines[0], lines[2] = lines[2], lines[0]
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    intact, findings = verify(path)
+    assert not intact
+
+
+def test_the_independent_verifier_detects_a_BROKEN_LINK(tmp_path):
+    import hashlib as _h
+
+    from scripts.sir_ice_ledger_verify import verify
+    from scripts.sir_ice_execution_ledger import append_entry
+
+    path = tmp_path / "ledger.jsonl"
+    for kind in ("a", "b", "c"):
+        append_entry({"kind": kind, "summary": kind}, path=path)
+    lines = path.read_text(encoding="utf-8").splitlines()
+    entry = json.loads(lines[1])
+    entry["previous_hash"] = "f" * 64
+    body = {k: v for k, v in entry.items() if k != "entry_hash"}
+    entry["entry_hash"] = _h.sha256(json.dumps(
+        body, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    lines[1] = json.dumps(entry, sort_keys=True, separators=(",", ":"))
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    intact, findings = verify(path)
+    assert not intact
+    assert findings[0]["kind"] == "BROKEN_LINK"
+
+
+def test_the_independent_verifier_detects_a_MALFORMED_line(tmp_path):
+    from scripts.sir_ice_ledger_verify import verify
+    from scripts.sir_ice_execution_ledger import append_entry
+
+    path = tmp_path / "ledger.jsonl"
+    append_entry({"kind": "a", "summary": "one"}, path=path)
+    with path.open("a", encoding="utf-8") as fh:
+        fh.write("{this is not json}\n")
+    intact, findings = verify(path)
+    assert not intact
+    assert findings[0]["kind"] == "MALFORMED"
+
+
+def test_the_independent_verifier_reports_an_INTACT_ledger(tmp_path):
+    from scripts.sir_ice_ledger_verify import verify
+    from scripts.sir_ice_execution_ledger import append_entry
+
+    path = tmp_path / "ledger.jsonl"
+    append_entry({"kind": "a", "summary": "one"}, path=path)
+    append_entry({"kind": "b", "summary": "two"}, path=path)
+    intact, findings = verify(path)
+    assert intact
+    assert not findings

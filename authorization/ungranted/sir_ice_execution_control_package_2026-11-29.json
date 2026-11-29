@@ -1,0 +1,22 @@
+{
+ "created": "2026-11-29T06:20:41.592570+00:00",
+ "schema": "sir-ice-execution-control-package-v1",
+ "the_chain_of_trust": "THE OWNER'S GRANT names this package's digest, exactly as it names the scientific package's digest. So: the grant -> this package's digest -> the control files' digests. A change to the guard or the launcher changes this package, which changes its digest, which the grant does not name, and the gate refuses.",
+ "the_control_files_resolved": {
+  "scripts/sir_ice_guarded_launcher.py": "c9904cd81fdb2605edb740b95da3727cba3950ca6af53c7aa14dcee283e096cc",
+  "scripts/sir_ice_ledger_verify.py": "fbe3045adb6cdd57c80927cf1722a57fd58fd4af7498b180b7866773aebb4d90",
+  "scripts/sir_ice_register_guard.py": "768fcd5b68981668312b90d8145e5cc6200956802f3b48da4311415c42c5d2fe"
+ },
+ "the_control_files_unresolved": {},
+ "the_ledger": {
+  "n_entries_at_seal_time": 2,
+  "the_chain_is_intact_at_seal_time": true,
+  "the_head_at_seal_time": "19db5e87291010e24536e39c66b794fe73b41e4873d4dedf57cd69ff7f0a04dc",
+  "the_path": "results/SIR_ICE_EXECUTION_LEDGER.jsonl",
+  "why_the_ledger_is_NOT_hashed_here": "THE LEDGER IS APPEND-ONLY. Hashing it into the control package would make every append a control-package rebuild, which is exactly the problem the UNBOUND ledger was introduced to solve. It is protected instead by its HASH CHAIN, verified by an INDEPENDENT implementation (scripts/sir_ice_ledger_verify.py) that does not import the writer. The head at seal time is recorded so a TRUNCATION - the head going backwards - is detectable."
+ },
+ "the_package_file": "authorization/ungranted/sir_ice_execution_control_package_2026-11-29.json",
+ "the_purpose": "THE EXECUTION-CONTROL MECHANISM'S ANCHOR. The scientific package binds 43 files - the design, the implementation, the config, the verifier and both substrates. The REGISTER GUARD, the GUARDED LAUNCHER and the LEDGER VERIFIER enforce the authorization boundary but are deliberately NOT among the 43, because the ledger must be writable during an execution and writing a bound file moves the scientific package's digest. WITHOUT AN ANCHOR, THE MECHANISM THAT SAYS 'STOP' WOULD ITSELF BE UNPROTECTED: a change to the guard or the launcher would leave the 43-file package byte-identical while the thing enforcing its restrictions changed.",
+ "the_verifier_is_independent": "scripts/sir_ice_ledger_verify.py RE-IMPLEMENTS the chain check from the specification and does NOT import the writer. A verifier that calls the same hash function the writer calls cannot catch a bug in that function.",
+ "this_does_NOT_expand_the_scientific_package": "THE SCIENTIFIC PACKAGE'S 43 BINDINGS ARE UNTOUCHED. This is a SEPARATE artifact with its own digest, and the scientific package's own digest does not move when this one is rebuilt, because the control files are not in its binding list."
+}

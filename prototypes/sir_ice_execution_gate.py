@@ -268,6 +268,105 @@ def check_run_count_consumption(root: Path, auth: Path = AUTH_RECORD) -> List[Tu
     return failures
 
 
+def check_the_control_package_is_anchored(path: Path = AUTH_RECORD
+                                          ) -> List[Tuple[str, bool, str]]:
+    """G2c - the EXECUTION-CONTROL MECHANISM is anchored by the grant.
+
+    THE GAP THIS CLOSES. The scientific package binds 43 files. The REGISTER
+    GUARD, the GUARDED LAUNCHER and the LEDGER VERIFIER are deliberately NOT
+    among them - the ledger must be writable during an execution, and writing
+    a bound file moves the package's digest. But those three enforce the
+    authorization boundary. So WITHOUT AN ANCHOR, THE MECHANISM THAT SAYS
+    "STOP" WOULD ITSELF BE UNPROTECTED: a change to the guard or the
+    launcher would leave the 43-file package byte-identical while the thing
+    enforcing its restrictions changed.
+
+    THE FIX: A SECOND, SEPARATE PACKAGE - the CONTROL PACKAGE - which binds
+    the control files' digests and is itself named by the GRANT. The chain
+    is: the grant -> the control package's digest -> the control files'
+    digests. This check verifies BOTH LINKS.
+
+    THE CHECK IS IN THE BOUND GATE, NOT ONLY IN THE LAUNCHER, AND THAT IS THE
+    POINT. If only the launcher checked, the refusal would depend on the
+    launcher being honest - and a compromised launcher could skip its own
+    check. THE WORKER (bound) consults THIS GATE at its own boundary, so the
+    refusal is enforced by the owner-anchored chain whatever the launcher
+    does.
+
+    A RECORD THAT CLAIMS NO EXECUTION is not a grant and has nothing to
+    anchor, so it passes this check - it is refused by G1 instead, for the
+    right reason.
+    """
+    failures: List[Tuple[str, bool, str]] = []
+    name = "G2c the execution-control mechanism is anchored"
+    if not path.exists():
+        return [_result(name, False, "the authorization record is missing")]
+    record = json.loads(path.read_text(encoding="utf-8"))
+    flags = record.get("authorisation_flags") or {}
+    claims_execution = any(flags.get(f) for f in
+                            ("execution_authorized", "experimental_execution_authorized",
+                             "implementation_authorized"))
+    if not claims_execution:
+        failures.append(_result(name, True,
+                                 "the record claims no execution, so it has no "
+                                 "control mechanism to anchor"))
+        return failures
+
+    control_file = record.get("the_control_package_file")
+    control_digest = record.get("the_control_package_sha256")
+    if not control_file or not control_digest:
+        failures.append(_result(name, False,
+                                 "the record names no control package, so the "
+                                 "execution-control mechanism is UNANCHORED"))
+        return failures
+    target = Path(control_file)
+    if not target.is_absolute():
+        target = SIR / control_file
+    if not target.exists():
+        failures.append(_result(name, False,
+                                 f"the control package {control_file} does not exist"))
+        return failures
+    live = sha256(target)
+    if live != control_digest:
+        failures.append(_result(name, False,
+                                 f"the control package's digest is {live[:12]} but "
+                                 f"the record names {control_digest[:12]} - the "
+                                 f"execution-control mechanism is not what the "
+                                 f"grant anchored"))
+        return failures
+    # THE CONTROL PACKAGE EXISTS AND MATCHES. Now verify that the control
+    # files it binds are the ones on disk.
+    package = json.loads(target.read_text(encoding="utf-8"))
+    bound = package.get("the_control_files_resolved") or {}
+    if not bound:
+        failures.append(_result(name, False,
+                                 "the control package binds no control files"))
+        return failures
+    changed: List[str] = []
+    missing: List[str] = []
+    for rel, expected in sorted(bound.items()):
+        control_target = _resolve_binding_path(rel)
+        if control_target is None or not Path(control_target).exists():
+            missing.append(rel)
+            continue
+        if sha256(Path(control_target)) != expected:
+            changed.append(rel)
+    if missing or changed:
+        detail = ""
+        if missing:
+            detail += f"{len(missing)} missing: {missing[:5]}; "
+        if changed:
+            detail += f"{len(changed)} changed: {changed[:5]}"
+        failures.append(_result(name, False,
+                                 f"the control files are not what the control "
+                                 f"package bound - {detail}"))
+        return failures
+    failures.append(_result(name, True,
+                             f"the control package's digest verifies and its "
+                             f"{len(bound)} control files are intact"))
+    return failures
+
+
 def check_the_grant_anchors_the_package_digest(path: Path = AUTH_RECORD
                                                ) -> List[Tuple[str, bool, str]]:
     """G2b - a CLAIMED GRANT names the package's OWN sha256, and it matches the
@@ -500,6 +599,7 @@ def check_execution_gate(config: Any,
     results.extend(check_authorization_record(auth))
     results.extend(check_bound_digests(auth))
     results.extend(check_the_grant_anchors_the_package_digest(auth))
+    results.extend(check_the_control_package_is_anchored(auth))
     results.extend(check_working_tree_clean())
     results.extend(check_section_4_gate(gate))
     results.extend(check_execution_manifest(config))
