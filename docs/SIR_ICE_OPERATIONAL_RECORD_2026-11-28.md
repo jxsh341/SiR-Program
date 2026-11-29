@@ -18,6 +18,24 @@ The first launch was refused at the worker's boundary with `REFUSED run_scope_ex
 
 **NO CELL-RUN OCCURRED.** The refusal happened **before** execution: the outdir was never created, the scope root still held 0 of 240 cell-runs, and no experimental unit was consumed. **This is a safeguard working, not a failed cell-run**, and the owner's "no automatic retry of a failed real cell-run" rule is not engaged by it.
 
+**THE PRE-FLIGHT COMPLETED** (C0, seed 0, restart 0, `--real`, one compute thread) at 22:51:58, and **THE INDEPENDENT INTEGRITY VERIFIER PASSED IT 25/25.**
+
+| Receipt | The defective run | **This run** |
+|---|---|---|
+| the cued population's spikes | 0 | **138,300** |
+| the driven population's spikes | 0 | **1,179,390** |
+| the pristine weight hash | `''` | **`'384406e9278ae0c0'`** |
+| the readout population's rate | 1.8615 Hz (the whole-brain mean) | **0.0 Hz (MN9_L's own column)** |
+| the verifier | 19/19 (it passed the defect) | **25/25** |
+
+**The readout's 0.0 Hz is a correctly sourced measurement, not a missing one** — proved three times over: it is read at MN9_L's own column, the channel's MN9_L column also reads 0.0 Hz, and the run's own probe criteria report the MN9_L mean over 24 trials at both cues as 0.0 Hz. The probe is cue-only and MN9_L is sugar-specific, so silence is expected there.
+
+**THE SCOPE IS CONSUMED: 1 of 240.** A passing pre-flight is the first of the 240, not a free rehearsal. **The remaining 239 are ELIGIBLE under this grant but NOT started** — the owner's assessment is required before the larger launch.
+
+**THE ACCOUNTING IS THREE-WAY**, in `results/SIR_ICE_EXECUTION_ACCOUNTING_LEDGER.json`: **attempted execution 9** (plus 2 refusals that produced no output), **valid completed units 1**, **scope consumed 1 of 240**. The ledger exists because the scope counter alone is not a history.
+
+---
+
 **THE PRE-FLIGHT IS NOW RUNNING** (C0, seed 0, restart 0, `--real`, one compute thread) under the fourth grant, with 14/14 pre-launch checks passed and the gate confirmed at the worker's own boundary.
 
 ### Two scheduler semantics, established BEFORE the 239 is launched
