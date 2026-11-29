@@ -1,5 +1,5 @@
 {
- "created": "2026-11-29T06:22:47.742559+00:00",
+ "created": "2026-11-29T06:27:04.531738+00:00",
  "schema": "sir-ice-execution-control-package-v1",
  "the_chain_of_trust": "THE OWNER'S GRANT names this package's digest, exactly as it names the scientific package's digest. So: the grant -> this package's digest -> the control files' digests. A change to the guard or the launcher changes this package, which changes its digest, which the grant does not name, and the gate refuses.",
  "the_control_files_resolved": {

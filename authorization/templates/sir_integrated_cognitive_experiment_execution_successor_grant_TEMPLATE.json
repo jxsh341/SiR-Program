@@ -129,7 +129,7 @@
  "the_bound_files_commit": "c12bc1c5fde5bdb19aefe8fb92a0cd874a816e36",
  "the_config_sha256": "e9d51b3543008cca5f75214e38154b22f38da9928c3a29625420814068bd393c",
  "the_control_package_file": "authorization/ungranted/sir_ice_execution_control_package_2026-11-29.json",
- "the_control_package_sha256": "42276c0d2bedf6e66787bce63da47e4fb9efd49f404d034729d7ed12a4272a97",
+ "the_control_package_sha256": "4affb4fa93f5fc1202f4e953eed15a8b6bafd1d85b2fa551454ce7ca41efb59b",
  "the_digests_that_changed_since_the_2026_11_26_grant": {
   "added": [
    "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION_AMENDMENT_2.md",
