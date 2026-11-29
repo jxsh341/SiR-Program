@@ -735,6 +735,19 @@ def test_the_gate_status_generator_converges_to_pass_once_the_owner_grants():
         record = json.loads(pkg.read_text(encoding="utf-8"))
         record["the_package_file"] = PKG_REL
         record["the_package_sha256"] = hashlib.sha256(pkg.read_bytes()).hexdigest()
+        # THE GRANT MUST ALSO NAME THE CONTROL PACKAGE. The scientific package
+        # binds the 43 files; the CONTROL package binds the EXECUTION-CONTROL
+        # mechanism - the register guard, the guarded launcher and the
+        # independent ledger verifier - which enforce the authorization
+        # boundary but are deliberately not among the 43. WITHOUT IT NAMED,
+        # THE BOUND GATE'S G2c REFUSES: an unanchored execution-control
+        # mechanism would leave the thing that says "STOP" unprotected.
+        control_rel = ("authorization/ungranted/"
+                       "sir_ice_execution_control_package_2026-11-29.json")
+        control = SIR / control_rel
+        record["the_control_package_file"] = control_rel
+        record["the_control_package_sha256"] = hashlib.sha256(
+            control.read_bytes()).hexdigest()
         record["owner_grant_verbatim"] = "TEST GRANT"
         record["status"] = "GRANTED"
         record["location_note"] = "TEST GRANT RECORD"
