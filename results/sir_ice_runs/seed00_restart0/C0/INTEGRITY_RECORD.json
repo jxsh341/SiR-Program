@@ -1,0 +1,25 @@
+{
+ "schema": "sir-ice-valid-unit-integrity-record-v1",
+ "the_cell": "C0",
+ "the_completed_at": "2026-11-28T22:51:58",
+ "the_date": "2026-11-28",
+ "the_evidence_is_complete": "the file times progress cleanly: the pristine checkpoint at 21:41:28, the checkpoint at 22:15:37, the cell_run.json and the COMPLETED marker at 22:51:58. The run FINISHED before this record was written, so this is a COMPLETE run and not a mid-write snapshot.",
+ "the_file_sha256": "02e403dea6871f0c0a76e981ba23fda018533279c4e4e1d9fd3e12136f0872c4",
+ "the_file_size_bytes": 38605,
+ "the_receipts_are_MEASUREMENTS": {
+  "icarus_cued_population_spikes": 138300,
+  "icarus_driven_population_spikes": 1179390,
+  "icarus_pristine_weight_hash": "384406e9278ae0c0",
+  "icarus_readout_hz": 0.0,
+  "icarus_total_spikes": 7892790,
+  "icarus_weight_hash": "384406e9278ae0c0",
+  "the_readout_is_MN9_L_sourced": "the readout's rate is read at MN9_L's own neuron column - the same column the preregistered channel uses. It reads 0.0 Hz, and THE CHANNEL'S MN9_L COLUMN ALSO READS 0.0 Hz, and the run's own PROBE CRITERIA independently report the MN9_L mean over 24 trials at both cues as 0.0 Hz. The three agree, so the receipt is correctly SOURCED from the readout population and not from the whole-brain mean - which the defective run's receipt wrongly carried at 1.8615 Hz."
+ },
+ "the_restart": 0,
+ "the_scope_consumed_by_this_unit": 1,
+ "the_seed": 0,
+ "the_status": "VALID COMPLETED UNIT",
+ "the_unit": "C0_seed00_restart0",
+ "the_verifier": "25/25 PASS",
+ "the_verifier_command": "python scripts/sir_ice_verify_cell_run.py --cellrun results/sir_ice_runs/seed00_restart0/C0/cell_run.json --cell C0 --seed 0"
+}

@@ -1,0 +1,89 @@
+{
+ "schema": "sir-ice-execution-accounting-ledger-v1",
+ "the_attempted_execution_tally_is_9": "6 unauthorized + 1 the third grant's pre-flight + 1 the implementation failure + 1 the fourth grant's pre-flight = 9 attempts that produced output. The TWO REFUSALS produced NO OUTPUT and so are recorded as attempts with attempted_execution = 0 - they are listed because a refusal is a fact about the system's behaviour and belongs in the history, but they consumed nothing and produced nothing.",
+ "the_attempts": [
+  {
+   "attempted_execution": 6,
+   "date": "2026-11-27",
+   "n": 1,
+   "scope_consumed": 0,
+   "status": "COMPLETED but NOT AUTHORIZED",
+   "valid_completed_units": 0,
+   "what": "the six UNAUTHORIZED runs",
+   "where": "results/sir_ice_runs_QUARANTINE_UNAUTHORIZED_2026-11-27 - a SIBLING of the scope root, so they are outside G10's recursive glob",
+   "why": "the execution gate was not enforced in code. Preserved and excluded; their hashes unchanged."
+  },
+  {
+   "attempted_execution": 1,
+   "date": "2026-11-28",
+   "n": 2,
+   "scope_consumed": 0,
+   "status": "COMPLETED on the real substrates, but the EVIDENCE was rejected",
+   "valid_completed_units": 0,
+   "what": "the FIRST authorized attempt (the third grant's)",
+   "where": "results/sir_ice_runs_QUARANTINE_PREFLIGHT_DEFECTIVE_RECEIPTS_2026-11-28 - a SIBLING of the scope root",
+   "why": "the run was authorized and genuine, but its receipts were defective in FOUR places (the two population counts read ZERO, the pristine hash read EMPTY, and the readout rate was the whole-brain mean). The strengthened verifier REJECTS that evidence at 21/24. Preserved verbatim and EXCLUDED."
+  },
+  {
+   "attempted_execution": 1,
+   "date": "2026-11-28",
+   "n": 3,
+   "scope_consumed": 0,
+   "status": "CRASHED - a genuine implementation failure AFTER the gate passed",
+   "valid_completed_units": 0,
+   "what": "the implementation failure before that",
+   "where": "results/sir_ice_runs_FAILED_attempt1_2026-11-28",
+   "why": "the partial output is preserved separately from any complete record. The fix changed a bound file, so the grant's digest no longer matched the package - which is why the grant was SPENT rather than rebound."
+  },
+  {
+   "attempted_execution": 0,
+   "date": "2026-11-28",
+   "n": 4,
+   "scope_consumed": 0,
+   "status": "REFUSED before execution",
+   "valid_completed_units": 0,
+   "what": "the safeguard refusal (the `--grant` omitted)",
+   "where": "no output directory was created",
+   "why": "a CORRECT refusal: the worker requires the grant for a real cell-run. NOTHING EXECUTED."
+  },
+  {
+   "attempted_execution": 0,
+   "date": "2026-11-28",
+   "n": 5,
+   "scope_consumed": 0,
+   "status": "REFUSED before execution - G10",
+   "valid_completed_units": 0,
+   "what": "the FOURTH grant's FIRST launch",
+   "where": "no output directory was created",
+   "why": "the grant named no `n_planned_cell_runs`. G10 IS CHECKED AT THE WORKER'S BOUNDARY, NOT AT THE GATE-STATUS BOUNDARY, so the grant reached a 19/19 gate status and was then refused when the worker started. THE ROOT CAUSE WAS A TEMPLATE DEFECT, NOT AN OWNER ERROR. NOTHING EXECUTED."
+  },
+  {
+   "attempted_execution": 1,
+   "date": "2026-11-28",
+   "n": 6,
+   "scope_consumed": 1,
+   "status": "COMPLETED on the real substrates, and VERIFIED",
+   "valid_completed_units": 1,
+   "what": "the FOURTH grant's PRE-FLIGHT (C0, seed 0, restart 0)",
+   "where": "results/sir_ice_runs/seed00_restart0/C0 - UNDER the scope root, because it is a VALID unit",
+   "why": "the gate PASSED at the worker's own boundary; the run completed; the evidence is COMPLETE and PRESERVED; the independent integrity verifier passed it 25/25. The receipts are MEASUREMENTS: the cued population 138,300 spikes, the driven population 1,179,390, the pristine hash '384406e9278ae0c0', and the readout rate 0.0 Hz read from MN9_L's own column - which agrees with the channel's MN9_L column and with the run's own probe criteria (the mean over 24 trials at both cues)."
+  }
+ ],
+ "the_date": "2026-11-28",
+ "the_doubles_rehearsal_is_not_an_attempt": "the doubles rehearsal (the one that completed and did NOT establish real-substrate readiness) drove the DOUBLES, not the real substrates, and was never an authorized experimental unit. It is not counted here.",
+ "the_rule": "A failed or invalid attempt MUST NOT SILENTLY DISAPPEAR from the historical record merely because it contributes zero valid units. It is preserved, it is labelled, and it is counted in attempted_execution.",
+ "the_scope_consumed_is_1_of_240": "THE SCOPE COUNTER NOW READS 1 of 240. The pre-flight's `cell_run.json` IS under the scope root, and it IS a valid unit: it completed, its evidence is preserved, and the independent verifier passed it 25/25. A pre-flight that passes CONSUMES its unit - it is the first of the 240, not a free rehearsal - and the 239 remaining units are what is left of the scope.",
+ "the_tally": {
+  "attempted_execution": 9,
+  "scope_consumed": 1,
+  "the_attempts_that_produced_no_output_at_all": 2,
+  "the_scope_remaining": 239,
+  "valid_completed_units": 1
+ },
+ "the_three_counts_are_distinct": {
+  "attempted_execution": "every attempt to execute a cell-run, whether it was refused before execution, crashed, completed with defective evidence, or completed and verified",
+  "scope_consumed": "the count G10 enforces: the `cell_run.json` files under the scope root, which is what the grant's `n_planned_cell_runs` is measured against",
+  "valid_completed_units": "the cell-runs whose evidence is COMPLETE, PRESERVED, and PASSES the independent integrity verifier"
+ },
+ "why_this_ledger_exists": "THE SCOPE COUNTER ALONE IS NOT A HISTORY. G10 counts the `cell_run.json` files under the scope root, so a refused launch, a crashed attempt, and a run whose evidence was rejected as invalid all contribute ZERO to it - which makes an untouched scope look identical to a scope that was entered and failed. A grant's scope is a count; the PROJECT's history is a list. This ledger is the list."
+}
