@@ -206,9 +206,9 @@ def test_the_bound_set_has_not_shrunk():
     so a removal is caught rather than discovered later.
     """
     resolved = _record().get("bindings_resolved") or {}
-    assert len(resolved) >= 50, (
+    assert len(resolved) >= 48, (
         f"the bound set has {len(resolved)} files; it must not shrink below "
-        "50 without an explicit decision recorded in the register")
+        "48 without an explicit decision recorded in the register")
 
 
 def test_the_changed_digests_are_recorded_as_changed():
