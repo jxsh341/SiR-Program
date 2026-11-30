@@ -141,12 +141,14 @@ def main() -> int:
     live_pass = sum(1 for _, ok, _ in live_durable if ok)
     live_resource = [r for r in live if r[0].startswith(LIVE_RESOURCE_CHECKS)]
     stored = json.loads(STATUS.read_text(encoding="utf-8"))
+    # THE STORED COUNTS ARE NOW OVER THE DURABLE CHECKS TOO, so the two
+    # sides of the comparison are like for like.
     stored_pass = stored["n_checks"] - stored["n_failed"]
     tree_clean = not git("status", "--porcelain").strip()
     print(f"the live gate:            {live_pass}/{len(live_durable)} durable checks pass")
     for name, ok, detail in live_resource:
         print(f"the live resource reading: {name} - {'PASS' if ok else 'FAIL'}: {detail}")
-    print(f"the stored status:        {stored_pass}/{stored['n_checks']} checks pass")
+    print(f"the stored status:        {stored_pass}/{stored['n_checks']} durable checks pass")
     print(f"they agree:               {live_pass == stored_pass}")
     print(f"the working tree is clean: {tree_clean}")
     print(f"the package's commit:     "

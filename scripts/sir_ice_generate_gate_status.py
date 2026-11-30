@@ -159,8 +159,32 @@ def build() -> Dict[str, Any]:
         },
         "the_checks": [{"check": n, "pass": bool(ok), "detail": d}
                        for n, ok, d in results],
-        "n_checks": len(results),
+        # THE COUNTS ARE OVER THE DURABLE CHECKS, and they are HONEST.
+        #
+        # `len(results)` counts EVERY check, including the live resource
+        # reading, while `len(failures)` excludes the live resource's
+        # failure - so the pair produced an arithmetic that could not be
+        # reconciled with the verdict it described. With the memory guard
+        # failing, the record read "20 checks, 4 failed", which reads as
+        # "16 of 20 checks pass" when 15 of the 19 DURABLE checks passed
+        # and the one live check failed. A record whose arithmetic does not
+        # reconcile with its own verdict is a record a reader cannot trust.
+        #
+        # So the counts are over the DURABLE checks - the ones that decide
+        # the verdict - and the live resource reading is counted separately,
+        # in the section that already carries it in full.
+        "n_checks": len([r for r in results
+                         if not r[0].startswith(LIVE_RESOURCE_CHECKS)]),
         "n_failed": len(failures),
+        "the_n_live_resource_checks": len([r for r in results
+                                           if r[0].startswith(LIVE_RESOURCE_CHECKS)]),
+        "the_counts_are_over_the_durable_checks": (
+            "n_checks and n_failed count the DURABLE checks - the ones that "
+            "decide this verdict. The live resource reading (G9) is a "
+            "transient reading of the machine, not a property of the package "
+            "or the authorization; it is recorded in full in "
+            "`the_live_resource_reading`, it does not decide this verdict, and "
+            "it is enforced live at the scheduler and at the worker instead."),
         "the_failures": failures,
         "the_live_resource_reading": {
             "the_note": (
