@@ -114,9 +114,17 @@ def verify(cell_run_path: Path, expected_cell: str = None,
 
     # the full schema
     required = ("endpoints", "ledger", "receipts", "checkpoint",
-                "checkpoint_selection", "pristine_checkpoint", "restored",
-                "state_identity", "arms", "probes", "probes_after_interruption",
-                "probes_after_pristine_restore", "probes_changed_contingency")
+                    "checkpoint_selection", "pristine_checkpoint", "restored",
+                    # THE RESTORED IDENTITIES ARE REQUIRED. `restored_pristine` is
+                    # the evidence the R3 pristine-restore control produces, and
+                    # `restored_in_process` is the in-process restore through the
+                    # shared path. Both were RUN by the harness but NOT RECORDED,
+                    # so no verifier could check them; a required field that is
+                    # absent now FAILS, which is the correct disposition for an
+                    # absent receipt.
+                    "restored_in_process", "restored_pristine",
+                    "state_identity", "arms", "probes", "probes_after_interruption",
+                    "probes_after_pristine_restore", "probes_changed_contingency")
     missing = [k for k in required if k not in record]
     results.append(_result(
         "the evidence carries the full schema",
@@ -170,23 +178,62 @@ def verify(cell_run_path: Path, expected_cell: str = None,
         "the substrate was driven the expected number of trials",
         trials > 0,
         f"{trials} acquisition trials"))
-    # THE ALS'S OPTIMISER STEPS ARE CELL-DEPENDENT. C0 is the NO-LEARNING
-    # CONTROL: the ALS must NOT learn there, so zero optimiser steps is the
-    # CORRECT outcome, and demanding steps in every cell would fail the
-    # control for doing exactly what it is. In every LEARNING cell the ALS
-    # must take steps. The check is therefore on the CONTRACT, not on a
-    # fixed number.
+    # THE LEARNING CONTRACT IS PER-SUBSTRATE AND PER-CELL. The frozen 2x2 is:
+    #
+    #     cell   ALS learning   Icarus learning
+    #     C0     off            off
+    #     C1     ON             off
+    #     C2     off            ON
+    #     C3     ON             ON
+    #
+    # So "a learning cell must learn" is TRUE of the ALS only in C1 and C3,
+    # and TRUE of the Icarus only in C2 and C3. The previous check demanded
+    # ALS optimiser steps in every cell except C0, which is WRONG for C2 -
+    # the Icarus-only cell, where the ALS's learning is OFF and zero steps is
+    # the CORRECT outcome. It failed two otherwise-sound units for doing
+    # exactly what the design says they must do. This is the same class as
+    # the S1 label-counter defect: a check that encodes the wrong contract
+    # and rejects legitimate evidence.
+    #
+    # The check is now stated per substrate, which STRENGTHENS it: a C1 unit
+    # that took no ALS steps still fails, and a C2 unit whose ICARUS failed to
+    # learn now fails too - which the old check could not detect.
     cell = str(record.get("cell") or "")
-    if cell == "C0":
+    als_learns = cell in ("C1", "C3")
+    icarus_learns = cell in ("C2", "C3")
+    if als_learns:
         results.append(_result(
-            "the ALS took no optimiser steps in the no-learning control",
-            steps == 0,
-            f"{steps} optimiser steps in C0 (the control must not learn)"))
+            "the ALS took optimiser steps where its learning is ON",
+            steps > 0,
+            f"{steps} optimiser steps in {cell} (the ALS's learning is ON in {cell})"))
     else:
         results.append(_result(
-            "the ALS took optimiser steps",
-            steps > 0,
-            f"{steps} optimiser steps in {cell} (a learning cell must learn)"))
+            "the ALS took no optimiser steps where its learning is OFF",
+            steps == 0,
+            f"{steps} optimiser steps in {cell} (the ALS's learning is OFF in {cell})"))
+    # THE ICARUS'S STATE IDENTITY, PER CELL. This is a SEPARATE check from
+    # the ALS's, because the Icarus's learned state is its WEIGHT MATRIX and
+    # not an optimiser step count.
+    icarus_current = receipts.get("icarus_weight_hash")
+    icarus_pristine = receipts.get("icarus_pristine_weight_hash")
+    if icarus_learns:
+        icarus_ok = bool(isinstance(icarus_current, str) and isinstance(icarus_pristine, str)
+                         and icarus_current and icarus_pristine
+                         and icarus_current != icarus_pristine)
+        results.append(_result(
+            "the Icarus's weight matrix changed where its learning is ON",
+            icarus_ok,
+            f"the pristine {str(icarus_pristine)[:16]} vs the current {str(icarus_current)[:16]} "
+            f"in {cell} (the Icarus's learning is ON in {cell})"))
+    else:
+        icarus_ok = bool(isinstance(icarus_current, str) and isinstance(icarus_pristine, str)
+                         and icarus_current and icarus_pristine
+                         and icarus_current == icarus_pristine)
+        results.append(_result(
+            "the Icarus's weight matrix is unchanged where its learning is OFF",
+            icarus_ok,
+            f"the pristine {str(icarus_pristine)[:16]} vs the current {str(icarus_current)[:16]} "
+            f"in {cell} (the Icarus's learning is OFF in {cell})"))
     # THE CHANNEL-DELIVERY RECEIPT. The schema's key is
     # `channel_delivered_rate_hz` - a LIST of the rates actually delivered to
     # the ALS. It must be PRESENT and NON-EMPTY, and every entry must be a
@@ -302,14 +349,17 @@ def verify(cell_run_path: Path, expected_cell: str = None,
         isinstance(pristine, str) and len(pristine.strip()) > 0,
         f"the pristine weight hash: {pristine!r} - a required receipt that is "
         f"present-but-empty is an ABSENT receipt"))
-    # AND IT MUST DIFFER FROM THE CURRENT HASH ONLY IF THE SUBSTRATE LEARNED.
-    # A C0 no-learning control has nothing learned, so the two MUST be equal.
-    current = receipts.get("icarus_weight_hash")
-    if isinstance(pristine, str) and isinstance(current, str) and pristine and current:
-        results.append(_result(
-            "the pristine hash and the current hash are consistent",
-            True,
-            f"the pristine {pristine} and the current {current}"))
+    # THE ICARUS'S WEIGHT-MATRIX IDENTITY IS CHECKED PER CELL, ABOVE, in the
+    # per-substrate learning contract. It was previously checked HERE, and the
+    # check was VACUOUS: the pass value was the literal `True`, so it
+    # reported consistency whatever the two hashes were. A check that cannot
+    # fail guards nothing, and this one was covering the very question that
+    # distinguishes "the Icarus learned" from "the Icarus did not". The
+    # per-cell replacement asserts the actual relationship and therefore
+    # FAILS a C2/C3 unit whose weight matrix did not change, and FAILS a
+    # C0/C1 unit whose weight matrix did change under a disarmed controller.
+    # The vacuous check is REMOVED, not weakened: one real check replaces one
+    # impossible one.
 
     # THE READOUT RATE MUST BE PRESENT AND NON-NEGATIVE.
     #
@@ -364,13 +414,49 @@ def verify(cell_run_path: Path, expected_cell: str = None,
         f"the phases that evaluated the test split: {test_evaluated_bad}"
         if test_evaluated_bad else "no phase evaluated the test split"))
 
-    # the pristine restore: the ALS is back at its pristine hash
+    # THE RESTORATIONS. Three separate facts, and the verifier must not
+    # conflate them.
+    #
+    # 1. THE FRESH-PROCESS RESTORE OF THE LEARNED CHECKPOINT must reproduce
+    #    the saved state exactly. This is the preregistration's R1 evidence -
+    #    the restore completed in a process that never held the learned state,
+    #    and the restored identity verifies. It is the fact that answers
+    #    "does restoring a checkpoint restore the relevant state?" for the
+    #    LEARNED state.
+    #
+    # 2. THE PRISTINE-RESTORE CONTROL - the SAME path applied to the
+    #    UNLEARNED checkpoint - must return the ALS to its pristine hash.
+    #    This is a DIFFERENT comparison from (1), and the verifier previously
+    #    made the wrong one: it compared the PRISTINE checkpoint's hash
+    #    against the restore of the LEARNED checkpoint. Those two MUST differ
+    #    in every cell where the ALS learns, so the check failed in exactly
+    #    the cells where the ALS learned (6 of 6) and passed vacuously in the
+    #    cells where it did not (6 of 6). The identity the control actually
+    #    produces is `restored_pristine`, and it is REQUIRED, so a record
+    #    that does not carry it fails rather than passing by absence.
+    #
+    # 3. The in-process restore of the learned checkpoint must agree with the
+    #    fresh-process one, because the preregistration requires ONE restore
+    #    path for the learned and the pristine measurements.
+    saved = (record.get("checkpoint") or {}).get("als_parameter_hash")
+    fresh = (record.get("restored") or {}).get("als_parameter_hash")
+    results.append(_result(
+        "the fresh-process restore reproduced the saved ALS state exactly",
+        bool(saved) and saved == fresh,
+        f"saved {str(saved)[:16]} vs fresh-process restore {str(fresh)[:16]}"))
+
     pristine = (record.get("pristine_checkpoint") or {}).get("als_parameter_hash")
-    restored = (record.get("restored") or {}).get("als_parameter_hash")
+    restored_pristine = (record.get("restored_pristine") or {}).get("als_parameter_hash")
     results.append(_result(
         "the pristine restore returned the ALS to its pristine hash",
-        bool(pristine) and pristine == restored,
-        f"pristine {str(pristine)[:16]} vs restored {str(restored)[:16]}"))
+        bool(pristine) and bool(restored_pristine) and pristine == restored_pristine,
+        f"pristine {str(pristine)[:16]} vs the PRISTINE restore {str(restored_pristine)[:16]}"))
+
+    in_process = (record.get("restored_in_process") or {}).get("als_parameter_hash")
+    results.append(_result(
+        "the in-process restore agrees with the fresh-process restore",
+        bool(saved) and bool(in_process) and saved == in_process,
+        f"saved {str(saved)[:16]} vs in-process restore {str(in_process)[:16]}"))
 
     identity = record.get("state_identity") or {}
     results.append(_result(

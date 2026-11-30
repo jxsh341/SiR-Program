@@ -217,6 +217,60 @@ def test_the_adaptation_endpoint_flags_input_driven_change():
 
 # -- the four-phase protocol --------------------------------------------------
 
+def test_the_restored_identities_are_recorded(tmp_path):
+    """THE RESTORE'S IDENTITY MUST BE IN THE RECORD, not thrown away.
+
+    The pristine-restore control separates "a file came back" from "the
+    function came back". The harness RAN that control - it restored the
+    pristine checkpoint through the shared path and probed it - but it
+    DISCARDED the identity the restore returned, so the record carried no
+    evidence of what the restore actually produced. No verifier could check
+    it, and none did: the check that claimed to cover it compared the
+    pristine hash against the LEARNED checkpoint's restore, so it failed in
+    every cell where the ALS learns and passed vacuously in every cell where
+    it does not.
+
+    So the record must carry all three identities:
+      restored             the fresh-process restore of the LEARNED checkpoint
+      restored_in_process  the in-process restore of the LEARNED checkpoint
+      restored_pristine    the in-process restore of the PRISTINE checkpoint
+    """
+    config = small_config()
+    driver = DoubleSubstrateDriver()
+    harness = Harness(config, driver, tmp_path / "C3")
+    result = harness.run_cell_run("C3", 0, 0)
+    assert result["status"] == "COMPLETE"
+
+    for field in ("restored", "restored_in_process", "restored_pristine"):
+        assert field in result, (
+            f"the record does not carry '{field}' - the restore's identity was "
+            f"not recorded, so the control it belongs to cannot be checked")
+        assert result[field].get("als_parameter_hash"), (
+            f"'{field}' carries no ALS identity")
+
+    # THE FRESH-PROCESS AND IN-PROCESS RESTORES OF THE LEARNED CHECKPOINT
+    # MUST AGREE: the preregistration requires ONE restore path.
+    assert (result["restored"]["als_parameter_hash"]
+            == result["restored_in_process"]["als_parameter_hash"]
+            == result["checkpoint"]["als_parameter_hash"]), (
+        "the in-process and fresh-process restores of the learned checkpoint "
+        "must reproduce the saved state identically")
+
+    # THE PRISTINE-RESTORE CONTROL MUST RETURN THE ALS TO THE PRISTINE
+    # HASH. This is the proposition the acceptance instrument checks, and it
+    # is now observable.
+    assert (result["restored_pristine"]["als_parameter_hash"]
+            == result["pristine_checkpoint"]["als_parameter_hash"]), (
+        "restoring the pristine checkpoint did not return the ALS to its "
+        "pristine hash")
+    # AND THE TWO MUST DIFFER WHERE THE ALS LEARNED - otherwise the control
+    # is vacuous, which is exactly how the defect stayed invisible.
+    assert (result["restored_pristine"]["als_parameter_hash"]
+            != result["checkpoint"]["als_parameter_hash"]), (
+        "in an ALS-learning cell the pristine restore and the learned restore "
+        "must differ; if they do not, the control cannot discriminate")
+
+
 def test_a_cell_run_completes_and_records_the_exposure(tmp_path):
     config = small_config()
     driver = DoubleSubstrateDriver()

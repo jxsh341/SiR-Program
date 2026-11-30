@@ -1330,13 +1330,31 @@ class Harness:
         if stop:
             return self._write_stopped(cell, seed, restart, ledger, stop)
 
-        # the learned restore, through the shared path, then the probe
-        self.driver.restore(self.outdir / "checkpoint")
+        # THE LEARNED RESTORE, through the shared path, then the probe.
+        #
+        # THE RESTORE'S IDENTITY IS NOW RECORDED. It used to be DISCARDED:
+        # `self.driver.restore(...)` returns the restored state identity, and
+        # the return value was thrown away, so the record carried NO evidence
+        # of what the restore actually produced. A control that is RUN but
+        # NOT RECORDED is not a control - it is an unobservable step. The
+        # preregistration's R3 asks whether restoring a checkpoint restores
+        # the relevant FUNCTIONAL state, and that question cannot be answered
+        # from a record that does not carry the restored identity.
+        restored_in_process = self.driver.restore(self.outdir / "checkpoint")
         probes_after = self._probe_block(seed, "P3", rewarded_cue, ledger,
                                          tag="after_interruption")
 
-        # the pristine-restore control, through the SAME path
-        self.driver.restore(self.outdir / "pristine_checkpoint")
+        # THE PRISTINE-RESTORE CONTROL, through the SAME path.
+        #
+        # ITS IDENTITY IS RECORDED TOO, and this is the field the acceptance
+        # instrument checks. `restored_pristine["als_parameter_hash"]` is the
+        # ALS's parameter hash AFTER the pristine checkpoint was restored
+        # through the identical restore path. The pristine-restore control
+        # separates "a file came back" from "the function came back": the
+        # behavioural probe rows below say what the system DID, and this
+        # identity says what the ALS WAS. Without both, R3 cannot be
+        # interpreted.
+        restored_pristine = self.driver.restore(self.outdir / "pristine_checkpoint")
         probes_pristine = self._probe_block(seed, "P3", rewarded_cue, ledger,
                                             tag="after_pristine_restore")
 
@@ -1458,6 +1476,18 @@ class Harness:
                                "end": identity_end},
             "checkpoint": checkpoint,
             "restored": restored,
+            # THE RESTORED IDENTITIES. `restored` is the FRESH-PROCESS restore
+            # of the LEARNED checkpoint (the preregistration's R1 evidence).
+            # `restored_in_process` is the in-process restore of the learned
+            # checkpoint through the shared path, and `restored_pristine` is
+            # the SAME path applied to the PRISTINE checkpoint - the control
+            # that separates "a file came back" from "the function came
+            # back". Both were RUN but NOT RECORDED before; a control whose
+            # result is not in the record cannot be checked by any verifier,
+            # which is exactly how the R3 control went unverified in every
+            # cell of the first authorised execution.
+            "restored_in_process": restored_in_process,
+            "restored_pristine": restored_pristine,
             "config_digest": self.config.config_digest(),
         }
         (self.outdir / "cell_run.json").write_text(

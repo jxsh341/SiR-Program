@@ -53,8 +53,25 @@ def _load_verifier():
 VERIFIER_MODULE = _load_verifier()
 
 
-def _good_record() -> Dict[str, Any]:
-    """A record that satisfies every acceptance criterion."""
+def _good_record(cell: str = "C0") -> Dict[str, Any]:
+    """A record that satisfies every acceptance criterion, for ONE cell.
+
+    THE FIXTURE IS BUILT FROM THE FROZEN 2x2 CONTRACT, so it is coherent for
+    every cell and not only for the control:
+
+        cell   ALS learning   Icarus learning
+        C0     off            off
+        C1     ON             off
+        C2     off            ON
+        C3     ON             ON
+
+    The previous fixture was a C0 record whose Icarus hashes DIFFERED
+    ("abc123" vs "pristine123") - which is wrong for C0, where the Icarus's
+    learning is OFF and the weight matrix MUST be unchanged. The instrument
+    did not catch that, because the check it carried for exactly this
+    question asserted the literal `True` and could not fail. The fixture is
+    now coherent per cell AND the check is real.
+    """
     # the config digest the verifier compares against is the frozen one, and
     # the verifier reads it from the harness's own DEFAULT_CONFIG. The harness
     # is NOT imported here (see the module docstring), so the frozen digest is
@@ -67,9 +84,25 @@ def _good_record() -> Dict[str, Any]:
 
     probes = {phase: {"phase": phase, "accuracy": 0.5}
               for phase in ("P2", "P3", "P3", "P4")}
+    als_learns = cell in ("C1", "C3")
+    icarus_learns = cell in ("C2", "C3")
+    # the ALS's optimiser steps, per the contract
+    als_steps = 48 if als_learns else 0
+    # the Icarus's weight matrix, per the contract
+    icarus_now = "icarus-learned" if icarus_learns else "icarus-pristine"
+    icarus_pristine = "icarus-pristine"
+    # the ALS's three identities. The checkpoint holds the LEARNED state (the
+    # fresh-process restore reproduces it exactly); the pristine checkpoint
+    # holds the UNLEARNED state, and restoring it must return the ALS to
+    # exactly that hash. The two are DIFFERENT in every cell where the ALS
+    # learns, which is why the previous verifier's comparison - pristine
+    # against the LEARNED restore - failed 6 of 6 and passed 6 of 6 for the
+    # wrong reason.
+    learned_hash = "als-learned" if als_learns else "als-pristine"
+    pristine_hash = "als-pristine"
     return {
         "status": "COMPLETE",
-        "cell": "C0",
+        "cell": cell,
         "seed": 0,
         "restart": 0,
         # THE WORKER'S OWN PATH FIELD. The verifier discriminates the real path
@@ -79,14 +112,14 @@ def _good_record() -> Dict[str, Any]:
         "substrates": "real",
         "config_digest": config_digest,
         "endpoints": {"adaptation": {}, "learning": {}, "retention": {}},
-        "ledger": {"acquisition_trials": 1800, "als_optimiser_steps": 0},
+        "ledger": {"acquisition_trials": 1800, "als_optimiser_steps": als_steps},
         # THE REAL PATH: a non-empty weight hash, so the verifier demands the
         # channel receipt - and a channel receipt that is present and non-empty.
         "receipts": {
-            "icarus_weight_hash": "abc123",
+            "icarus_weight_hash": icarus_now,
             # THE PRISTINE HASH, non-empty: a required receipt that is
             # present-but-empty is an ABSENT receipt.
-            "icarus_pristine_weight_hash": "pristine123",
+            "icarus_pristine_weight_hash": icarus_pristine,
             # THE READOUT POPULATION'S OWN RATE.
             "icarus_readout_hz": 41.5,
             "channel_delivered_rate_hz": [0.0, 12.5, 0.0, 84.0],
@@ -98,15 +131,24 @@ def _good_record() -> Dict[str, Any]:
             "icarus_cued_population_spikes": 99,
             "icarus_driven_population_spikes": 1204,
         },
-        "checkpoint": {"als_parameter_hash": "als-hash"},
+        "checkpoint": {"als_parameter_hash": learned_hash},
         "checkpoint_selection": {
             "P2": {"split_used": "validation", "test_evaluated": False},
             "P3": {"split_used": "validation", "test_evaluated": False},
         },
-        "pristine_checkpoint": {"als_parameter_hash": "pristine-hash"},
-        "restored": {"als_parameter_hash": "pristine-hash"},
-        "state_identity": {"icarus_weight_hash": "abc123",
-                           "als_parameter_hash": "als-hash"},
+        "pristine_checkpoint": {"als_parameter_hash": pristine_hash},
+        # THE FRESH-PROCESS RESTORE of the LEARNED checkpoint: it reproduces
+        # the saved state EXACTLY. That is the preregistration's R1 evidence.
+        "restored": {"als_parameter_hash": learned_hash},
+        # THE IN-PROCESS RESTORE of the learned checkpoint, through the shared
+        # path. It must agree with the fresh-process restore.
+        "restored_in_process": {"als_parameter_hash": learned_hash},
+        # THE PRISTINE-RESTORE CONTROL's identity: the ALS after the PRISTINE
+        # checkpoint was restored through the SAME path. It must equal the
+        # pristine checkpoint's hash.
+        "restored_pristine": {"als_parameter_hash": pristine_hash},
+        "state_identity": {"icarus_weight_hash": icarus_now,
+                           "als_parameter_hash": learned_hash},
         "arms": {},
         "probes": probes["P2"],
         "probes_after_interruption": probes["P3"],
@@ -250,7 +292,24 @@ MUTATIONS = [
      "the population counts are parts of the total spike count"),
     ("the ALS learned in the no-learning control",
      _mutate_nested(["ledger"], {"acquisition_trials": 1800, "als_optimiser_steps": 12}),
-     "the ALS took no optimiser steps in the no-learning control"),
+     "the ALS took no optimiser steps where its learning is OFF"),
+    # -- THE PER-SUBSTRATE LEARNING CONTRACT, PER CELL -----------------------
+    # C2 IS THE ICARUS-ONLY CELL: the ALS's learning is OFF there, so zero
+    # optimiser steps is the CORRECT outcome. The previous instrument demanded
+    # ALS steps in every cell except C0 and failed two otherwise-sound C2
+    # units for doing exactly what the frozen design says they must do.
+    #
+    # NOTE: only the corruptions that are DETECTABLE IN THE CONTROL are
+    # listed here. The two that cannot fail in C0 - "C1 took no steps" and
+    # "C2's Icarus did not learn" - are exercised in their OWN cells by
+    # CONTRACT_MUTATIONS below, because a mutation that cannot fail in the
+    # fixture it is applied to would be asserting nothing.
+    ("the ALS took steps in a cell where its learning is OFF",
+     _mutate_nested(["ledger"], {"acquisition_trials": 1800, "als_optimiser_steps": 48}),
+     "the ALS took no optimiser steps where its learning is OFF"),
+    ("the Icarus's weight matrix changed in a cell where its learning is OFF",
+     _mutate_nested(["receipts", "icarus_weight_hash"], "icarus-learned"),
+     "the Icarus's weight matrix is unchanged where its learning is OFF"),
     # -- EVIDENCE INTEGRITY --------------------------------------------------
     ("the checkpoint selection used the TEST split",
      _mutate_nested(["checkpoint_selection", "P2"], {"split_used": "test",
@@ -260,12 +319,99 @@ MUTATIONS = [
      _mutate_nested(["checkpoint_selection", "P3"], {"split_used": "validation",
                                                      "test_evaluated": True}),
      "the checkpoint selection did not evaluate the TEST split"),
-    ("the pristine restore did not restore",
-     _mutate_nested(["restored"], {"als_parameter_hash": "a-different-hash"}),
+    # THE PRISTINE-RESTORE CONTROL. The previous mutation corrupted the
+    # `restored` field, which is the LEARNED checkpoint's fresh-process
+    # restore - so it did not test the pristine-restore control at all. It
+    # tested the wrong field, and the check it exercised compared the
+    # pristine hash against that same field, so the two cancelled.
+    ("the pristine restore did not return the ALS to its pristine hash",
+     _mutate_nested(["restored_pristine"], {"als_parameter_hash": "a-different-hash"}),
      "the pristine restore returned the ALS to its pristine hash"),
+    ("the pristine restore's identity is ABSENT - the control was not recorded",
+     _remove_key("restored_pristine"),
+     "the evidence carries the full schema"),
+    ("the in-process restore's identity is ABSENT",
+     _remove_key("restored_in_process"),
+     "the evidence carries the full schema"),
+    # THE FRESH-PROCESS RESTORE must reproduce the SAVED state exactly. This
+    # is the positive answer to "does restoring a checkpoint restore the
+    # relevant state?", and it must be checked, not assumed.
+    ("the fresh-process restore did not reproduce the saved state",
+     _mutate_nested(["restored"], {"als_parameter_hash": "a-different-hash"}),
+     "the fresh-process restore reproduced the saved ALS state exactly"),
+    ("the in-process restore disagrees with the fresh-process restore",
+     _mutate_nested(["restored_in_process"], {"als_parameter_hash": "a-different-hash"}),
+     "the in-process restore agrees with the fresh-process restore"),
     ("the state identity is absent",
      _mutate_nested(["state_identity"], {}), "the state identity is recorded"),
 ]
+
+#: The mutations that are about the LEARNING CONTRACT must be exercised in
+#: the cell they belong to. Each entry is (name, mutation, expected_check,
+#: cell).
+CONTRACT_MUTATIONS = [
+    ("the ALS took steps in C2, where its learning is OFF",
+     _mutate_nested(["ledger"], {"acquisition_trials": 1800, "als_optimiser_steps": 48}),
+     "the ALS took no optimiser steps where its learning is OFF", "C2"),
+    ("the ALS took no steps in C1, where its learning is ON",
+     _mutate_nested(["ledger"], {"acquisition_trials": 1800, "als_optimiser_steps": 0}),
+     "the ALS took optimiser steps where its learning is ON", "C1"),
+    ("the Icarus did not learn in C2, where its learning is ON",
+     _mutate_nested(["receipts", "icarus_weight_hash"], "icarus-pristine"),
+     "the Icarus's weight matrix changed where its learning is ON", "C2"),
+    ("the Icarus's weight matrix changed in C1, where its learning is OFF",
+     _mutate_nested(["receipts", "icarus_weight_hash"], "icarus-learned"),
+     "the Icarus's weight matrix is unchanged where its learning is OFF", "C1"),
+    ("the pristine restore did not return the ALS to its pristine hash",
+     _mutate_nested(["restored_pristine"], {"als_parameter_hash": "a-different-hash"}),
+     "the pristine restore returned the ALS to its pristine hash", "C1"),
+    ("the fresh-process restore did not reproduce the saved state",
+     _mutate_nested(["restored"], {"als_parameter_hash": "a-different-hash"}),
+     "the fresh-process restore reproduced the saved ALS state exactly", "C1"),
+]
+
+
+def test_every_learning_cell_passes_its_own_contract(tmp_path):
+    """EVERY CELL MUST PASS THE INSTRUMENT, on the frozen 2x2 contract.
+
+    This is the positive case for the per-substrate learning contract. Before
+    the correction, C2 FAILED the instrument for taking zero ALS optimiser
+    steps - which is what the frozen design REQUIRES of C2, the Icarus-only
+    cell. A control that cannot pass is an instrument that cannot be used.
+
+    And the asymmetry that made the defect invisible is asserted here: in C1
+    and C3 the learned and pristine ALS hashes DIFFER, so an instrument that
+    compared the pristine hash against the LEARNED restore would fail those
+    cells and pass C0/C2 - a 6/6 split that looks like a substrate defect and
+    is actually a comparison error.
+    """
+    for cell in ("C0", "C1", "C2", "C3"):
+        record = _good_record(cell)
+        path = _write(tmp_path / cell, record)
+        results = VERIFIER_MODULE.verify(path, cell, 0)
+        failed = _failed_checks(results)
+        assert not failed, (f"the known-good {cell} record must pass every "
+                            f"check, but {len(failed)} failed: {failed}")
+        # the asymmetry that hid the defect
+        if cell in ("C1", "C3"):
+            assert record["checkpoint"]["als_parameter_hash"] != \
+                record["pristine_checkpoint"]["als_parameter_hash"], (
+                "the fixture must distinguish the learned and pristine states "
+                "in the ALS-learning cells, or it cannot witness the defect")
+
+
+def test_every_contract_mutation_is_caught_in_its_own_cell(tmp_path):
+    """Each contract corruption must be caught, by its named check, in its cell."""
+    for name, mutation, expected_check, cell in CONTRACT_MUTATIONS:
+        record = _mutate(_good_record(cell), mutation)
+        path = _write(tmp_path / (cell + "_" + name.replace(" ", "_")), record)
+        results = VERIFIER_MODULE.verify(path, cell, 0)
+        failed = _failed_checks(results)
+        assert failed, (f"the verifier TOLERATED the corruption in {cell}: {name}. "
+                        f"A check that cannot fail is not a check.")
+        assert expected_check in failed, (
+            f"the corruption '{name}' in {cell} was caught, but not by the "
+            f"expected check '{expected_check}'. It was caught by: {failed}")
 
 
 def test_every_mutation_is_caught(tmp_path):

@@ -1,0 +1,1065 @@
+{
+ "created": "2026-11-30T00:15:28.218983+00:00",
+ "n_complete": 12,
+ "n_partial": 4,
+ "n_units": 16,
+ "schema": "sir-ice-quarantine-manifest-v1",
+ "the_consequence": "NONE of these units can be verified under the corrected instrument, so none of them is evidence. They are EXCLUDED from the evidence and from every denominator. They are PRESERVED here with their hashes, not deleted and not reinterpreted.",
+ "the_quarantine_root": "C:\\Users\\user\\SIR program\\results\\sir_ice_runs_QUARANTINE_SUPERSEDED_PRE_CORRECTION_INSTRUMENT_2026-11-30",
+ "the_scope_root_after_the_move": "EMPTY - the corrected run starts from zero",
+ "the_units": [
+  {
+   "bytes": 2903377,
+   "cell": "C0",
+   "n_files": 13,
+   "seed": "seed00_restart0",
+   "state": "COMPLETE",
+   "the_cell_run_json_sha256": "02e403dea6871f0c0a76e981ba23fda018533279c4e4e1d9fd3e12136f0872c4",
+   "the_files": [
+    {
+     "bytes": 38605,
+     "path": "cell_run.json",
+     "sha256": "02e403dea6871f0c0a76e981ba23fda018533279c4e4e1d9fd3e12136f0872c4"
+    },
+    {
+     "bytes": 193557,
+     "path": "checkpoint/als.pt",
+     "sha256": "13ee2dbe1221038ec4cd3cb9bd4beef232bbcf378004b62f6bf71e04ef507343"
+    },
+    {
+     "bytes": 218,
+     "path": "checkpoint/icarus/manifest.json",
+     "sha256": "5c11f5a75590f9a3b2beab748629f2a49f745afefacf4d89b3a999acb092f559"
+    },
+    {
+     "bytes": 322448,
+     "path": "checkpoint/icarus/nodes.npy",
+     "sha256": "71c9ffa5642b386030490470d6110fc2f3753b22801b3c5ce0ff21b19cadcb5b"
+    },
+    {
+     "bytes": 533,
+     "path": "checkpoint/icarus/state.json",
+     "sha256": "6d44e915ab70f3b092cb681795151768d4e65137946252cb60902c68279b4ca4"
+    },
+    {
+     "bytes": 914698,
+     "path": "checkpoint/icarus/weights.npz",
+     "sha256": "339bc76758f970e8ae1e425a89e29e1351b61631cfe7ea500e439c13dafab345"
+    },
+    {
+     "bytes": 193,
+     "path": "COMPLETED",
+     "sha256": "eecce61907084f5c09e544ac264809fec079d146d1985fdf5fa51ea0d558caa9"
+    },
+    {
+     "bytes": 1674,
+     "path": "INTEGRITY_RECORD.json",
+     "sha256": "d2c33cc0c6242fb0134fc8afa84e2348e9b5eb88ef4618ec229a3b1c2e978fe7"
+    },
+    {
+     "bytes": 193557,
+     "path": "pristine_checkpoint/als.pt",
+     "sha256": "e86fcd70069c3cba4d33b3c342e21ffbab807a82bcc3bbdd352f4eefa1c021f0"
+    },
+    {
+     "bytes": 218,
+     "path": "pristine_checkpoint/icarus/manifest.json",
+     "sha256": "645cc7aaa05eb7b0c45e84a0383f844bc78ad3dec5ecaaffa5b9965902fc6786"
+    },
+    {
+     "bytes": 322448,
+     "path": "pristine_checkpoint/icarus/nodes.npy",
+     "sha256": "71c9ffa5642b386030490470d6110fc2f3753b22801b3c5ce0ff21b19cadcb5b"
+    },
+    {
+     "bytes": 530,
+     "path": "pristine_checkpoint/icarus/state.json",
+     "sha256": "1acb0c2cc744f89b90ba5647a3fa195c8f8dbc3852ac6eaf70f64f047cfadcba"
+    },
+    {
+     "bytes": 914698,
+     "path": "pristine_checkpoint/icarus/weights.npz",
+     "sha256": "339bc76758f970e8ae1e425a89e29e1351b61631cfe7ea500e439c13dafab345"
+    }
+   ],
+   "unit": "seed00_restart0/C0"
+  },
+  {
+   "bytes": 3192598,
+   "cell": "C1",
+   "n_files": 12,
+   "seed": "seed00_restart0",
+   "state": "COMPLETE",
+   "the_cell_run_json_sha256": "65999ad3e60825ed4228ae98bc4cc7e2419eae45ccae8eedb3fa31e061ff6483",
+   "the_files": [
+    {
+     "bytes": 38677,
+     "path": "cell_run.json",
+     "sha256": "65999ad3e60825ed4228ae98bc4cc7e2419eae45ccae8eedb3fa31e061ff6483"
+    },
+    {
+     "bytes": 484508,
+     "path": "checkpoint/als.pt",
+     "sha256": "47116752375307359ee18aa63023811b8283e72fe341229c19afaa75f003edf9"
+    },
+    {
+     "bytes": 218,
+     "path": "checkpoint/icarus/manifest.json",
+     "sha256": "a97c502ed97fe18a8fe94fa3b4f8c96cba3eafbd41e2c55a11e29630128303c7"
+    },
+    {
+     "bytes": 322448,
+     "path": "checkpoint/icarus/nodes.npy",
+     "sha256": "71c9ffa5642b386030490470d6110fc2f3753b22801b3c5ce0ff21b19cadcb5b"
+    },
+    {
+     "bytes": 533,
+     "path": "checkpoint/icarus/state.json",
+     "sha256": "6d44e915ab70f3b092cb681795151768d4e65137946252cb60902c68279b4ca4"
+    },
+    {
+     "bytes": 914698,
+     "path": "checkpoint/icarus/weights.npz",
+     "sha256": "339bc76758f970e8ae1e425a89e29e1351b61631cfe7ea500e439c13dafab345"
+    },
+    {
+     "bytes": 193,
+     "path": "COMPLETED",
+     "sha256": "308459f1af7caddcc8170bb554a80638e93179f97cfc6a525f730da61a0f8ff3"
+    },
+    {
+     "bytes": 193429,
+     "path": "pristine_checkpoint/als.pt",
+     "sha256": "941a008862f1315a69c5f4996da520f95f2ac9ae218bc37ec36e30780ed3c54f"
+    },
+    {
+     "bytes": 218,
+     "path": "pristine_checkpoint/icarus/manifest.json",
+     "sha256": "edddf8e5f60d14be8ade22129f774ea7ec2a5756a705bead686dcfcd7fe1844b"
+    },
+    {
+     "bytes": 322448,
+     "path": "pristine_checkpoint/icarus/nodes.npy",
+     "sha256": "71c9ffa5642b386030490470d6110fc2f3753b22801b3c5ce0ff21b19cadcb5b"
+    },
+    {
+     "bytes": 530,
+     "path": "pristine_checkpoint/icarus/state.json",
+     "sha256": "1acb0c2cc744f89b90ba5647a3fa195c8f8dbc3852ac6eaf70f64f047cfadcba"
+    },
+    {
+     "bytes": 914698,
+     "path": "pristine_checkpoint/icarus/weights.npz",
+     "sha256": "339bc76758f970e8ae1e425a89e29e1351b61631cfe7ea500e439c13dafab345"
+    }
+   ],
+   "unit": "seed00_restart0/C1"
+  },
+  {
+   "bytes": 2903377,
+   "cell": "C2",
+   "n_files": 12,
+   "seed": "seed00_restart0",
+   "state": "COMPLETE",
+   "the_cell_run_json_sha256": "d64f5b69a02fb8961cec239b9624e5a8ce76196c8bfe0c8095ee78a5337dee81",
+   "the_files": [
+    {
+     "bytes": 40173,
+     "path": "cell_run.json",
+     "sha256": "d64f5b69a02fb8961cec239b9624e5a8ce76196c8bfe0c8095ee78a5337dee81"
+    },
+    {
+     "bytes": 193493,
+     "path": "checkpoint/als.pt",
+     "sha256": "a804484cb576e0b9c5af7f9a297f48ebc1e55e0504df8b6b8e7323b95d9077bc"
+    },
+    {
+     "bytes": 218,
+     "path": "checkpoint/icarus/manifest.json",
+     "sha256": "08f4ef9f7914dd01759ba1204a841c8e47761dc207a252b60d44183c022b52cb"
+    },
+    {
+     "bytes": 322448,
+     "path": "checkpoint/icarus/nodes.npy",
+     "sha256": "71c9ffa5642b386030490470d6110fc2f3753b22801b3c5ce0ff21b19cadcb5b"
+    },
+    {
+     "bytes": 607,
+     "path": "checkpoint/icarus/state.json",
+     "sha256": "a28569259358f3df79476029bb4c735a7bd2a0930a92f3ee77b1a436a4e571c2"
+    },
+    {
+     "bytes": 914784,
+     "path": "checkpoint/icarus/weights.npz",
+     "sha256": "f742bf8379d108cc532cd9ebadc2884abc74b6889295bba3fc8138beb52469f5"
+    },
+    {
+     "bytes": 193,
+     "path": "COMPLETED",
+     "sha256": "cd56c4e8d7b8f5acc60bc50fb09e4d4833de811f1c7cfdd4f413eee5c02a41ba"
+    },
+    {
+     "bytes": 193493,
+     "path": "pristine_checkpoint/als.pt",
+     "sha256": "5ae312f38a40b0b0755d4647d2fa0234a99ca7a82358e4011dd1283028b2dbbc"
+    },
+    {
+     "bytes": 218,
+     "path": "pristine_checkpoint/icarus/manifest.json",
+     "sha256": "edddf8e5f60d14be8ade22129f774ea7ec2a5756a705bead686dcfcd7fe1844b"
+    },
+    {
+     "bytes": 322448,
+     "path": "pristine_checkpoint/icarus/nodes.npy",
+     "sha256": "71c9ffa5642b386030490470d6110fc2f3753b22801b3c5ce0ff21b19cadcb5b"
+    },
+    {
+     "bytes": 604,
+     "path": "pristine_checkpoint/icarus/state.json",
+     "sha256": "05f201c6162fc422608fca22be7fd712d1ce5f3255687a1dc595c9bc5a095d6a"
+    },
+    {
+     "bytes": 914698,
+     "path": "pristine_checkpoint/icarus/weights.npz",
+     "sha256": "339bc76758f970e8ae1e425a89e29e1351b61631cfe7ea500e439c13dafab345"
+    }
+   ],
+   "unit": "seed00_restart0/C2"
+  },
+  {
+   "bytes": 3194529,
+   "cell": "C3",
+   "n_files": 12,
+   "seed": "seed00_restart0",
+   "state": "COMPLETE",
+   "the_cell_run_json_sha256": "95db5a047c37cb3f2a77b659f6ce7c4527f58da416023d6703c005f29d8b4324",
+   "the_files": [
+    {
+     "bytes": 40246,
+     "path": "cell_run.json",
+     "sha256": "95db5a047c37cb3f2a77b659f6ce7c4527f58da416023d6703c005f29d8b4324"
+    },
+    {
+     "bytes": 484572,
+     "path": "checkpoint/als.pt",
+     "sha256": "b2deecea4f00f9880a3bdbc0d2e272cf6c2a813f8266d19c9bf564af8396ec1f"
+    },
+    {
+     "bytes": 218,
+     "path": "checkpoint/icarus/manifest.json",
+     "sha256": "8cb755a54639973554fe24fc141a6859ba8d38c4a801e9dd2cc4ad9a9f455a3e"
+    },
+    {
+     "bytes": 322448,
+     "path": "checkpoint/icarus/nodes.npy",
+     "sha256": "71c9ffa5642b386030490470d6110fc2f3753b22801b3c5ce0ff21b19cadcb5b"
+    },
+    {
+     "bytes": 607,
+     "path": "checkpoint/icarus/state.json",
+     "sha256": "a28569259358f3df79476029bb4c735a7bd2a0930a92f3ee77b1a436a4e571c2"
+    },
+    {
+     "bytes": 914784,
+     "path": "checkpoint/icarus/weights.npz",
+     "sha256": "f742bf8379d108cc532cd9ebadc2884abc74b6889295bba3fc8138beb52469f5"
+    },
+    {
+     "bytes": 193,
+     "path": "COMPLETED",
+     "sha256": "28ec69c4aecdb5a8f72ddbc5946b046e2806b578ce36f35e776543a2f79d0a9f"
+    },
+    {
+     "bytes": 193493,
+     "path": "pristine_checkpoint/als.pt",
+     "sha256": "b118d2975d4558852c9ead547bd422954b17364e1662d1e7c9ac7fdefb7be1b5"
+    },
+    {
+     "bytes": 218,
+     "path": "pristine_checkpoint/icarus/manifest.json",
+     "sha256": "edddf8e5f60d14be8ade22129f774ea7ec2a5756a705bead686dcfcd7fe1844b"
+    },
+    {
+     "bytes": 322448,
+     "path": "pristine_checkpoint/icarus/nodes.npy",
+     "sha256": "71c9ffa5642b386030490470d6110fc2f3753b22801b3c5ce0ff21b19cadcb5b"
+    },
+    {
+     "bytes": 604,
+     "path": "pristine_checkpoint/icarus/state.json",
+     "sha256": "05f201c6162fc422608fca22be7fd712d1ce5f3255687a1dc595c9bc5a095d6a"
+    },
+    {
+     "bytes": 914698,
+     "path": "pristine_checkpoint/icarus/weights.npz",
+     "sha256": "339bc76758f970e8ae1e425a89e29e1351b61631cfe7ea500e439c13dafab345"
+    }
+   ],
+   "unit": "seed00_restart0/C3"
+  },
+  {
+   "bytes": 2901575,
+   "cell": "C0",
+   "n_files": 12,
+   "seed": "seed00_restart1",
+   "state": "COMPLETE",
+   "the_cell_run_json_sha256": "2baa48a88dd6a84dd5b60ec5a1cb7339b6b165cd375d99eab722ea0839d8cbeb",
+   "the_files": [
+    {
+     "bytes": 38605,
+     "path": "cell_run.json",
+     "sha256": "2baa48a88dd6a84dd5b60ec5a1cb7339b6b165cd375d99eab722ea0839d8cbeb"
+    },
+    {
+     "bytes": 193493,
+     "path": "checkpoint/als.pt",
+     "sha256": "95c81e3acdb7316c2971b7965635037c816e0d5732138df05f8038212c0d2311"
+    },
+    {
+     "bytes": 218,
+     "path": "checkpoint/icarus/manifest.json",
+     "sha256": "330a9206c62cab63c2047342e1afe643c1fb4ed7ccda686837f84c305eec6293"
+    },
+    {
+     "bytes": 322448,
+     "path": "checkpoint/icarus/nodes.npy",
+     "sha256": "71c9ffa5642b386030490470d6110fc2f3753b22801b3c5ce0ff21b19cadcb5b"
+    },
+    {
+     "bytes": 533,
+     "path": "checkpoint/icarus/state.json",
+     "sha256": "6d44e915ab70f3b092cb681795151768d4e65137946252cb60902c68279b4ca4"
+    },
+    {
+     "bytes": 914698,
+     "path": "checkpoint/icarus/weights.npz",
+     "sha256": "339bc76758f970e8ae1e425a89e29e1351b61631cfe7ea500e439c13dafab345"
+    },
+    {
+     "bytes": 193,
+     "path": "COMPLETED",
+     "sha256": "24c4f13cd89796978b0ea65ee61949199fd8fb5a798e3f0538f1c7fbdd655404"
+    },
+    {
+     "bytes": 193493,
+     "path": "pristine_checkpoint/als.pt",
+     "sha256": "54a87c840da62508f63b59f81670260118a9215779b3fe2073a7b929c2683315"
+    },
+    {
+     "bytes": 218,
+     "path": "pristine_checkpoint/icarus/manifest.json",
+     "sha256": "edddf8e5f60d14be8ade22129f774ea7ec2a5756a705bead686dcfcd7fe1844b"
+    },
+    {
+     "bytes": 322448,
+     "path": "pristine_checkpoint/icarus/nodes.npy",
+     "sha256": "71c9ffa5642b386030490470d6110fc2f3753b22801b3c5ce0ff21b19cadcb5b"
+    },
+    {
+     "bytes": 530,
+     "path": "pristine_checkpoint/icarus/state.json",
+     "sha256": "1acb0c2cc744f89b90ba5647a3fa195c8f8dbc3852ac6eaf70f64f047cfadcba"
+    },
+    {
+     "bytes": 914698,
+     "path": "pristine_checkpoint/icarus/weights.npz",
+     "sha256": "339bc76758f970e8ae1e425a89e29e1351b61631cfe7ea500e439c13dafab345"
+    }
+   ],
+   "unit": "seed00_restart1/C0"
+  },
+  {
+   "bytes": 3192790,
+   "cell": "C1",
+   "n_files": 12,
+   "seed": "seed00_restart1",
+   "state": "COMPLETE",
+   "the_cell_run_json_sha256": "d0182490849fb28c09325508d04ac652e34570985476cf9f860b75b7c830b13c",
+   "the_files": [
+    {
+     "bytes": 38677,
+     "path": "cell_run.json",
+     "sha256": "d0182490849fb28c09325508d04ac652e34570985476cf9f860b75b7c830b13c"
+    },
+    {
+     "bytes": 484572,
+     "path": "checkpoint/als.pt",
+     "sha256": "fb2db3bf41c057c35eeaaf753bccfd1b9fe2054df510033498a6f7d0a0acdf88"
+    },
+    {
+     "bytes": 218,
+     "path": "checkpoint/icarus/manifest.json",
+     "sha256": "3ebb86a1b09536e9896265663c66d1eb7f87083d6a0a57a5090c1ff0f5734ba2"
+    },
+    {
+     "bytes": 322448,
+     "path": "checkpoint/icarus/nodes.npy",
+     "sha256": "71c9ffa5642b386030490470d6110fc2f3753b22801b3c5ce0ff21b19cadcb5b"
+    },
+    {
+     "bytes": 533,
+     "path": "checkpoint/icarus/state.json",
+     "sha256": "6d44e915ab70f3b092cb681795151768d4e65137946252cb60902c68279b4ca4"
+    },
+    {
+     "bytes": 914698,
+     "path": "checkpoint/icarus/weights.npz",
+     "sha256": "339bc76758f970e8ae1e425a89e29e1351b61631cfe7ea500e439c13dafab345"
+    },
+    {
+     "bytes": 193,
+     "path": "COMPLETED",
+     "sha256": "7b93617e9540c0a034ef14348a592aaf7cbd52bb1c4356d84eea740f70066434"
+    },
+    {
+     "bytes": 193557,
+     "path": "pristine_checkpoint/als.pt",
+     "sha256": "e42739b7ad1b75f067a19b8408039a2a6a1e962fef547129667decb5a9952873"
+    },
+    {
+     "bytes": 218,
+     "path": "pristine_checkpoint/icarus/manifest.json",
+     "sha256": "cef6b13e6313a4b301a3aebf5e5370cdaa18c07c0b1e0855985f4a0dbd3a650b"
+    },
+    {
+     "bytes": 322448,
+     "path": "pristine_checkpoint/icarus/nodes.npy",
+     "sha256": "71c9ffa5642b386030490470d6110fc2f3753b22801b3c5ce0ff21b19cadcb5b"
+    },
+    {
+     "bytes": 530,
+     "path": "pristine_checkpoint/icarus/state.json",
+     "sha256": "1acb0c2cc744f89b90ba5647a3fa195c8f8dbc3852ac6eaf70f64f047cfadcba"
+    },
+    {
+     "bytes": 914698,
+     "path": "pristine_checkpoint/icarus/weights.npz",
+     "sha256": "339bc76758f970e8ae1e425a89e29e1351b61631cfe7ea500e439c13dafab345"
+    }
+   ],
+   "unit": "seed00_restart1/C1"
+  },
+  {
+   "bytes": 2903377,
+   "cell": "C2",
+   "n_files": 12,
+   "seed": "seed00_restart1",
+   "state": "COMPLETE",
+   "the_cell_run_json_sha256": "1149f1bebd1bca24302cd00f085aae955ab68385d813e7cdf0e8f8d694e0a26a",
+   "the_files": [
+    {
+     "bytes": 40173,
+     "path": "cell_run.json",
+     "sha256": "1149f1bebd1bca24302cd00f085aae955ab68385d813e7cdf0e8f8d694e0a26a"
+    },
+    {
+     "bytes": 193493,
+     "path": "checkpoint/als.pt",
+     "sha256": "4e1f17613f7249dcdf14285ea966dfb3f377e0aeaf0598d398f4067ea52b763c"
+    },
+    {
+     "bytes": 218,
+     "path": "checkpoint/icarus/manifest.json",
+     "sha256": "f5d20f8563f1a928ad3a4bdc3a2a60ab197a2d90d48cba06db8c8f2c4b18dcc0"
+    },
+    {
+     "bytes": 322448,
+     "path": "checkpoint/icarus/nodes.npy",
+     "sha256": "71c9ffa5642b386030490470d6110fc2f3753b22801b3c5ce0ff21b19cadcb5b"
+    },
+    {
+     "bytes": 607,
+     "path": "checkpoint/icarus/state.json",
+     "sha256": "a28569259358f3df79476029bb4c735a7bd2a0930a92f3ee77b1a436a4e571c2"
+    },
+    {
+     "bytes": 914784,
+     "path": "checkpoint/icarus/weights.npz",
+     "sha256": "f742bf8379d108cc532cd9ebadc2884abc74b6889295bba3fc8138beb52469f5"
+    },
+    {
+     "bytes": 193,
+     "path": "COMPLETED",
+     "sha256": "96d33b7112f2e2e9340acaade886b2bfe05fd58e5748f0606633586101c9feb1"
+    },
+    {
+     "bytes": 193493,
+     "path": "pristine_checkpoint/als.pt",
+     "sha256": "bf007fabc1d6b265a5fa7a90e0c96b37576fcf887c21560306025cc5c8f21990"
+    },
+    {
+     "bytes": 218,
+     "path": "pristine_checkpoint/icarus/manifest.json",
+     "sha256": "91eb5e001b9ce0a6211ef9426dd264e67f7663178306ac6ea9159f70f42e255a"
+    },
+    {
+     "bytes": 322448,
+     "path": "pristine_checkpoint/icarus/nodes.npy",
+     "sha256": "71c9ffa5642b386030490470d6110fc2f3753b22801b3c5ce0ff21b19cadcb5b"
+    },
+    {
+     "bytes": 604,
+     "path": "pristine_checkpoint/icarus/state.json",
+     "sha256": "05f201c6162fc422608fca22be7fd712d1ce5f3255687a1dc595c9bc5a095d6a"
+    },
+    {
+     "bytes": 914698,
+     "path": "pristine_checkpoint/icarus/weights.npz",
+     "sha256": "339bc76758f970e8ae1e425a89e29e1351b61631cfe7ea500e439c13dafab345"
+    }
+   ],
+   "unit": "seed00_restart1/C2"
+  },
+  {
+   "bytes": 3194529,
+   "cell": "C3",
+   "n_files": 12,
+   "seed": "seed00_restart1",
+   "state": "COMPLETE",
+   "the_cell_run_json_sha256": "b4c3ee7edbf7060e7e2c045abd55fdcc80035a66e0da78cecd8dae992d526d12",
+   "the_files": [
+    {
+     "bytes": 40246,
+     "path": "cell_run.json",
+     "sha256": "b4c3ee7edbf7060e7e2c045abd55fdcc80035a66e0da78cecd8dae992d526d12"
+    },
+    {
+     "bytes": 484572,
+     "path": "checkpoint/als.pt",
+     "sha256": "5d32ab7e4946953a038462c9928593ff0bbd811810b9791733d2a7180ef80a74"
+    },
+    {
+     "bytes": 218,
+     "path": "checkpoint/icarus/manifest.json",
+     "sha256": "7183dd3cf666281e59de47378f6f75c18d83bfcf7d8ecd931d7a9cc7d6d3e763"
+    },
+    {
+     "bytes": 322448,
+     "path": "checkpoint/icarus/nodes.npy",
+     "sha256": "71c9ffa5642b386030490470d6110fc2f3753b22801b3c5ce0ff21b19cadcb5b"
+    },
+    {
+     "bytes": 607,
+     "path": "checkpoint/icarus/state.json",
+     "sha256": "a28569259358f3df79476029bb4c735a7bd2a0930a92f3ee77b1a436a4e571c2"
+    },
+    {
+     "bytes": 914784,
+     "path": "checkpoint/icarus/weights.npz",
+     "sha256": "f742bf8379d108cc532cd9ebadc2884abc74b6889295bba3fc8138beb52469f5"
+    },
+    {
+     "bytes": 193,
+     "path": "COMPLETED",
+     "sha256": "1b5c29fdea3d7f37357ee5130d3c1dc4294d632666f648dd4f51ab83ab61e1dd"
+    },
+    {
+     "bytes": 193493,
+     "path": "pristine_checkpoint/als.pt",
+     "sha256": "05ae39ee90c5b73eded605fbb450e0ef13b1b46783fdc8b3a8fd6d603aff17ce"
+    },
+    {
+     "bytes": 218,
+     "path": "pristine_checkpoint/icarus/manifest.json",
+     "sha256": "2d46b832ba1873ea56b107380cf11000906e38d97b6d8cc84a56789d95a296d4"
+    },
+    {
+     "bytes": 322448,
+     "path": "pristine_checkpoint/icarus/nodes.npy",
+     "sha256": "71c9ffa5642b386030490470d6110fc2f3753b22801b3c5ce0ff21b19cadcb5b"
+    },
+    {
+     "bytes": 604,
+     "path": "pristine_checkpoint/icarus/state.json",
+     "sha256": "05f201c6162fc422608fca22be7fd712d1ce5f3255687a1dc595c9bc5a095d6a"
+    },
+    {
+     "bytes": 914698,
+     "path": "pristine_checkpoint/icarus/weights.npz",
+     "sha256": "339bc76758f970e8ae1e425a89e29e1351b61631cfe7ea500e439c13dafab345"
+    }
+   ],
+   "unit": "seed00_restart1/C3"
+  },
+  {
+   "bytes": 2901571,
+   "cell": "C0",
+   "n_files": 12,
+   "seed": "seed01_restart0",
+   "state": "COMPLETE",
+   "the_cell_run_json_sha256": "eaf72c6d5ba194310f8399c777d0a4e5db8c1ba0702086174bcd3b32dd2c7838",
+   "the_files": [
+    {
+     "bytes": 38601,
+     "path": "cell_run.json",
+     "sha256": "eaf72c6d5ba194310f8399c777d0a4e5db8c1ba0702086174bcd3b32dd2c7838"
+    },
+    {
+     "bytes": 193493,
+     "path": "checkpoint/als.pt",
+     "sha256": "b329a5a8a00ae38e0a5298772a9d927827777a9232ae46025c178c52de0fc9ca"
+    },
+    {
+     "bytes": 218,
+     "path": "checkpoint/icarus/manifest.json",
+     "sha256": "d10b26f947bb98402243813c401a4fc3cfd25a6c811b1cf73ca05ba604135a5d"
+    },
+    {
+     "bytes": 322448,
+     "path": "checkpoint/icarus/nodes.npy",
+     "sha256": "71c9ffa5642b386030490470d6110fc2f3753b22801b3c5ce0ff21b19cadcb5b"
+    },
+    {
+     "bytes": 533,
+     "path": "checkpoint/icarus/state.json",
+     "sha256": "6d44e915ab70f3b092cb681795151768d4e65137946252cb60902c68279b4ca4"
+    },
+    {
+     "bytes": 914698,
+     "path": "checkpoint/icarus/weights.npz",
+     "sha256": "339bc76758f970e8ae1e425a89e29e1351b61631cfe7ea500e439c13dafab345"
+    },
+    {
+     "bytes": 193,
+     "path": "COMPLETED",
+     "sha256": "911323512ef645d2ea3a53e3add0ed445069c43d043c9cc7c23652d6413fecf4"
+    },
+    {
+     "bytes": 193493,
+     "path": "pristine_checkpoint/als.pt",
+     "sha256": "d548c9cf3ea0e81f04bc309b7f49c8e9df072b7e75a2f97a94e798a5cd7f348c"
+    },
+    {
+     "bytes": 218,
+     "path": "pristine_checkpoint/icarus/manifest.json",
+     "sha256": "80c22f94974aa4863e8b5ee7a6e43692da340318f67ae4b6d88b7289e78b5eb2"
+    },
+    {
+     "bytes": 322448,
+     "path": "pristine_checkpoint/icarus/nodes.npy",
+     "sha256": "71c9ffa5642b386030490470d6110fc2f3753b22801b3c5ce0ff21b19cadcb5b"
+    },
+    {
+     "bytes": 530,
+     "path": "pristine_checkpoint/icarus/state.json",
+     "sha256": "1acb0c2cc744f89b90ba5647a3fa195c8f8dbc3852ac6eaf70f64f047cfadcba"
+    },
+    {
+     "bytes": 914698,
+     "path": "pristine_checkpoint/icarus/weights.npz",
+     "sha256": "339bc76758f970e8ae1e425a89e29e1351b61631cfe7ea500e439c13dafab345"
+    }
+   ],
+   "unit": "seed01_restart0/C0"
+  },
+  {
+   "bytes": 3192713,
+   "cell": "C1",
+   "n_files": 12,
+   "seed": "seed01_restart0",
+   "state": "COMPLETE",
+   "the_cell_run_json_sha256": "98e621ff7d984232297b640a95dd53f3df5d4568324aa264df932990e974c1d3",
+   "the_files": [
+    {
+     "bytes": 38792,
+     "path": "cell_run.json",
+     "sha256": "98e621ff7d984232297b640a95dd53f3df5d4568324aa264df932990e974c1d3"
+    },
+    {
+     "bytes": 484508,
+     "path": "checkpoint/als.pt",
+     "sha256": "49eaf5fae22fb20bd10ce76fa94a01ca977f2d8ad5bc51f63b36f65f2efd37d7"
+    },
+    {
+     "bytes": 218,
+     "path": "checkpoint/icarus/manifest.json",
+     "sha256": "aa89517a72ad2aab3ee6851eedb38d1a5e4e30509b9b4bb5df4e9fb43ce058d6"
+    },
+    {
+     "bytes": 322448,
+     "path": "checkpoint/icarus/nodes.npy",
+     "sha256": "71c9ffa5642b386030490470d6110fc2f3753b22801b3c5ce0ff21b19cadcb5b"
+    },
+    {
+     "bytes": 533,
+     "path": "checkpoint/icarus/state.json",
+     "sha256": "6d44e915ab70f3b092cb681795151768d4e65137946252cb60902c68279b4ca4"
+    },
+    {
+     "bytes": 914698,
+     "path": "checkpoint/icarus/weights.npz",
+     "sha256": "339bc76758f970e8ae1e425a89e29e1351b61631cfe7ea500e439c13dafab345"
+    },
+    {
+     "bytes": 193,
+     "path": "COMPLETED",
+     "sha256": "0c571683c836e6da484f8f3c7327176e1ea0612c0908f9ecf215dbfbd17ce41f"
+    },
+    {
+     "bytes": 193429,
+     "path": "pristine_checkpoint/als.pt",
+     "sha256": "f543ad7b17405575f55b327bfd60156610c423c0e1d9fe76da97b81d25e2ac28"
+    },
+    {
+     "bytes": 218,
+     "path": "pristine_checkpoint/icarus/manifest.json",
+     "sha256": "d750607c600d845c24617ad5fe565668ed8cb9967d43ea55478432da3a3bf33d"
+    },
+    {
+     "bytes": 322448,
+     "path": "pristine_checkpoint/icarus/nodes.npy",
+     "sha256": "71c9ffa5642b386030490470d6110fc2f3753b22801b3c5ce0ff21b19cadcb5b"
+    },
+    {
+     "bytes": 530,
+     "path": "pristine_checkpoint/icarus/state.json",
+     "sha256": "1acb0c2cc744f89b90ba5647a3fa195c8f8dbc3852ac6eaf70f64f047cfadcba"
+    },
+    {
+     "bytes": 914698,
+     "path": "pristine_checkpoint/icarus/weights.npz",
+     "sha256": "339bc76758f970e8ae1e425a89e29e1351b61631cfe7ea500e439c13dafab345"
+    }
+   ],
+   "unit": "seed01_restart0/C1"
+  },
+  {
+   "bytes": 2863107,
+   "cell": "C2",
+   "n_files": 10,
+   "seed": "seed01_restart0",
+   "state": "PARTIAL",
+   "the_cell_run_json_sha256": null,
+   "the_files": [
+    {
+     "bytes": 193557,
+     "path": "checkpoint/als.pt",
+     "sha256": "cb0bc96dc219efc9d12514e3ef43000b686e6acc5912f276af96950cc81002b9"
+    },
+    {
+     "bytes": 218,
+     "path": "checkpoint/icarus/manifest.json",
+     "sha256": "37242c56aefad5acc3b8cd8ab6d9d910d68690592df04e715f4c9446daecf2e0"
+    },
+    {
+     "bytes": 322448,
+     "path": "checkpoint/icarus/nodes.npy",
+     "sha256": "71c9ffa5642b386030490470d6110fc2f3753b22801b3c5ce0ff21b19cadcb5b"
+    },
+    {
+     "bytes": 607,
+     "path": "checkpoint/icarus/state.json",
+     "sha256": "642a5bfa17fe17ac1d42b0dd7581df0baf5b04f207a11cb1ea8e8c1bdbf0a620"
+    },
+    {
+     "bytes": 914752,
+     "path": "checkpoint/icarus/weights.npz",
+     "sha256": "de9c2177fa7a117df9b8ca774f3d816da453763859321c292e4ed6821bc6dcfd"
+    },
+    {
+     "bytes": 193557,
+     "path": "pristine_checkpoint/als.pt",
+     "sha256": "7b3631b0ef5d3f28c55532d56bdf8437a931a41961904bf414e8fd27747ec99a"
+    },
+    {
+     "bytes": 218,
+     "path": "pristine_checkpoint/icarus/manifest.json",
+     "sha256": "89e65dee24532186beff17df9def9bc94dd1c7cece3866b78757da3d1a71882e"
+    },
+    {
+     "bytes": 322448,
+     "path": "pristine_checkpoint/icarus/nodes.npy",
+     "sha256": "71c9ffa5642b386030490470d6110fc2f3753b22801b3c5ce0ff21b19cadcb5b"
+    },
+    {
+     "bytes": 604,
+     "path": "pristine_checkpoint/icarus/state.json",
+     "sha256": "05f201c6162fc422608fca22be7fd712d1ce5f3255687a1dc595c9bc5a095d6a"
+    },
+    {
+     "bytes": 914698,
+     "path": "pristine_checkpoint/icarus/weights.npz",
+     "sha256": "339bc76758f970e8ae1e425a89e29e1351b61631cfe7ea500e439c13dafab345"
+    }
+   ],
+   "unit": "seed01_restart0/C2"
+  },
+  {
+   "bytes": 3154122,
+   "cell": "C3",
+   "n_files": 10,
+   "seed": "seed01_restart0",
+   "state": "PARTIAL",
+   "the_cell_run_json_sha256": null,
+   "the_files": [
+    {
+     "bytes": 484572,
+     "path": "checkpoint/als.pt",
+     "sha256": "492af2a46326bb09b931d718d439a681306f43e66dfd1cf46384c3cb45fb3109"
+    },
+    {
+     "bytes": 218,
+     "path": "checkpoint/icarus/manifest.json",
+     "sha256": "7ffb6a7fdac7cc5ab4865eddd361164dc503cd0b7d3fb375f8b829deba146c58"
+    },
+    {
+     "bytes": 322448,
+     "path": "checkpoint/icarus/nodes.npy",
+     "sha256": "71c9ffa5642b386030490470d6110fc2f3753b22801b3c5ce0ff21b19cadcb5b"
+    },
+    {
+     "bytes": 607,
+     "path": "checkpoint/icarus/state.json",
+     "sha256": "642a5bfa17fe17ac1d42b0dd7581df0baf5b04f207a11cb1ea8e8c1bdbf0a620"
+    },
+    {
+     "bytes": 914752,
+     "path": "checkpoint/icarus/weights.npz",
+     "sha256": "de9c2177fa7a117df9b8ca774f3d816da453763859321c292e4ed6821bc6dcfd"
+    },
+    {
+     "bytes": 193557,
+     "path": "pristine_checkpoint/als.pt",
+     "sha256": "44dee7e6087866b4283880f971fdddf83cd308ffa685e29c2ed8a577933969e5"
+    },
+    {
+     "bytes": 218,
+     "path": "pristine_checkpoint/icarus/manifest.json",
+     "sha256": "cebdcfdb059bb3df59528b5ae7a34c380f9ec3f83d557dae3ed10eef530c9dae"
+    },
+    {
+     "bytes": 322448,
+     "path": "pristine_checkpoint/icarus/nodes.npy",
+     "sha256": "71c9ffa5642b386030490470d6110fc2f3753b22801b3c5ce0ff21b19cadcb5b"
+    },
+    {
+     "bytes": 604,
+     "path": "pristine_checkpoint/icarus/state.json",
+     "sha256": "05f201c6162fc422608fca22be7fd712d1ce5f3255687a1dc595c9bc5a095d6a"
+    },
+    {
+     "bytes": 914698,
+     "path": "pristine_checkpoint/icarus/weights.npz",
+     "sha256": "339bc76758f970e8ae1e425a89e29e1351b61631cfe7ea500e439c13dafab345"
+    }
+   ],
+   "unit": "seed01_restart0/C3"
+  },
+  {
+   "bytes": 2901699,
+   "cell": "C0",
+   "n_files": 12,
+   "seed": "seed01_restart1",
+   "state": "COMPLETE",
+   "the_cell_run_json_sha256": "42b1c8ba395d4b75bd24a1a869a8908bd4f77053a1b5133f3f008e150044bae3",
+   "the_files": [
+    {
+     "bytes": 38601,
+     "path": "cell_run.json",
+     "sha256": "42b1c8ba395d4b75bd24a1a869a8908bd4f77053a1b5133f3f008e150044bae3"
+    },
+    {
+     "bytes": 193557,
+     "path": "checkpoint/als.pt",
+     "sha256": "08ea1001cadf576f548e74ffc5209ac3aceaeb29e2e017c69969e07b348fd282"
+    },
+    {
+     "bytes": 218,
+     "path": "checkpoint/icarus/manifest.json",
+     "sha256": "0533e6ed5127bcb56496910754cece064aaacf9d4c7cdbafcd1f66a673f1f024"
+    },
+    {
+     "bytes": 322448,
+     "path": "checkpoint/icarus/nodes.npy",
+     "sha256": "71c9ffa5642b386030490470d6110fc2f3753b22801b3c5ce0ff21b19cadcb5b"
+    },
+    {
+     "bytes": 533,
+     "path": "checkpoint/icarus/state.json",
+     "sha256": "6d44e915ab70f3b092cb681795151768d4e65137946252cb60902c68279b4ca4"
+    },
+    {
+     "bytes": 914698,
+     "path": "checkpoint/icarus/weights.npz",
+     "sha256": "339bc76758f970e8ae1e425a89e29e1351b61631cfe7ea500e439c13dafab345"
+    },
+    {
+     "bytes": 193,
+     "path": "COMPLETED",
+     "sha256": "e8d0e7716c96cbeb22736881269cc813039d6b994ce7ee31816efe77c78c60c8"
+    },
+    {
+     "bytes": 193557,
+     "path": "pristine_checkpoint/als.pt",
+     "sha256": "983db14d4a7654fa1500e7a212a59aa40d7d48d593bf6787eadf9a560f557566"
+    },
+    {
+     "bytes": 218,
+     "path": "pristine_checkpoint/icarus/manifest.json",
+     "sha256": "5865882e3c8787079bdcfec5bf3868b9ad39a463a1bbf549810d362ff0e18962"
+    },
+    {
+     "bytes": 322448,
+     "path": "pristine_checkpoint/icarus/nodes.npy",
+     "sha256": "71c9ffa5642b386030490470d6110fc2f3753b22801b3c5ce0ff21b19cadcb5b"
+    },
+    {
+     "bytes": 530,
+     "path": "pristine_checkpoint/icarus/state.json",
+     "sha256": "1acb0c2cc744f89b90ba5647a3fa195c8f8dbc3852ac6eaf70f64f047cfadcba"
+    },
+    {
+     "bytes": 914698,
+     "path": "pristine_checkpoint/icarus/weights.npz",
+     "sha256": "339bc76758f970e8ae1e425a89e29e1351b61631cfe7ea500e439c13dafab345"
+    }
+   ],
+   "unit": "seed01_restart1/C0"
+  },
+  {
+   "bytes": 3192841,
+   "cell": "C1",
+   "n_files": 12,
+   "seed": "seed01_restart1",
+   "state": "COMPLETE",
+   "the_cell_run_json_sha256": "a6f417cfbb8cd402e1647f5425d3f5d478e0e5a9d7585d0bd5d891803de88a05",
+   "the_files": [
+    {
+     "bytes": 38792,
+     "path": "cell_run.json",
+     "sha256": "a6f417cfbb8cd402e1647f5425d3f5d478e0e5a9d7585d0bd5d891803de88a05"
+    },
+    {
+     "bytes": 484572,
+     "path": "checkpoint/als.pt",
+     "sha256": "a0c27dfb73fe8106bf0dee088ed3623dcb4f2ebfea8ee78d9d5e75a193aa5a23"
+    },
+    {
+     "bytes": 218,
+     "path": "checkpoint/icarus/manifest.json",
+     "sha256": "6d9af86e20d9625f7f741ae702aa1b89e49598b5bc0b04b89d05d72794083527"
+    },
+    {
+     "bytes": 322448,
+     "path": "checkpoint/icarus/nodes.npy",
+     "sha256": "71c9ffa5642b386030490470d6110fc2f3753b22801b3c5ce0ff21b19cadcb5b"
+    },
+    {
+     "bytes": 533,
+     "path": "checkpoint/icarus/state.json",
+     "sha256": "6d44e915ab70f3b092cb681795151768d4e65137946252cb60902c68279b4ca4"
+    },
+    {
+     "bytes": 914698,
+     "path": "checkpoint/icarus/weights.npz",
+     "sha256": "339bc76758f970e8ae1e425a89e29e1351b61631cfe7ea500e439c13dafab345"
+    },
+    {
+     "bytes": 193,
+     "path": "COMPLETED",
+     "sha256": "e327ade942754e7182ea24ebdc7e2fb840b0e3547efdaf6f88f792d4033d6ccd"
+    },
+    {
+     "bytes": 193493,
+     "path": "pristine_checkpoint/als.pt",
+     "sha256": "5f807ee9d02b9b9467e9cdd668a5fa3ea50f2c9b0c48fccc0e6ef7d4616a969a"
+    },
+    {
+     "bytes": 218,
+     "path": "pristine_checkpoint/icarus/manifest.json",
+     "sha256": "02bb20026935b581f6b69df2acc55bba1e7bada700eb71f8d6ce262b24a5a3ef"
+    },
+    {
+     "bytes": 322448,
+     "path": "pristine_checkpoint/icarus/nodes.npy",
+     "sha256": "71c9ffa5642b386030490470d6110fc2f3753b22801b3c5ce0ff21b19cadcb5b"
+    },
+    {
+     "bytes": 530,
+     "path": "pristine_checkpoint/icarus/state.json",
+     "sha256": "1acb0c2cc744f89b90ba5647a3fa195c8f8dbc3852ac6eaf70f64f047cfadcba"
+    },
+    {
+     "bytes": 914698,
+     "path": "pristine_checkpoint/icarus/weights.npz",
+     "sha256": "339bc76758f970e8ae1e425a89e29e1351b61631cfe7ea500e439c13dafab345"
+    }
+   ],
+   "unit": "seed01_restart1/C1"
+  },
+  {
+   "bytes": 1431461,
+   "cell": "C2",
+   "n_files": 5,
+   "seed": "seed01_restart1",
+   "state": "PARTIAL",
+   "the_cell_run_json_sha256": null,
+   "the_files": [
+    {
+     "bytes": 193493,
+     "path": "pristine_checkpoint/als.pt",
+     "sha256": "f019dbda0e15db8b02dd9ed1877fc2996299d9fd8fa57c508a6341850985bd45"
+    },
+    {
+     "bytes": 218,
+     "path": "pristine_checkpoint/icarus/manifest.json",
+     "sha256": "c712294fb8b0ca6bfbe05176e36b6661ad8ab3f32d5580eb3040c00219a74dc8"
+    },
+    {
+     "bytes": 322448,
+     "path": "pristine_checkpoint/icarus/nodes.npy",
+     "sha256": "71c9ffa5642b386030490470d6110fc2f3753b22801b3c5ce0ff21b19cadcb5b"
+    },
+    {
+     "bytes": 604,
+     "path": "pristine_checkpoint/icarus/state.json",
+     "sha256": "05f201c6162fc422608fca22be7fd712d1ce5f3255687a1dc595c9bc5a095d6a"
+    },
+    {
+     "bytes": 914698,
+     "path": "pristine_checkpoint/icarus/weights.npz",
+     "sha256": "339bc76758f970e8ae1e425a89e29e1351b61631cfe7ea500e439c13dafab345"
+    }
+   ],
+   "unit": "seed01_restart1/C2"
+  },
+  {
+   "bytes": 1431525,
+   "cell": "C3",
+   "n_files": 5,
+   "seed": "seed01_restart1",
+   "state": "PARTIAL",
+   "the_cell_run_json_sha256": null,
+   "the_files": [
+    {
+     "bytes": 193557,
+     "path": "pristine_checkpoint/als.pt",
+     "sha256": "f41f7d05790f13e74dfab540697b47814c7f0916e0719217bad6ff87bf13ecfa"
+    },
+    {
+     "bytes": 218,
+     "path": "pristine_checkpoint/icarus/manifest.json",
+     "sha256": "73f4d1198499a9c37f99427a122ede63f07b1c2ac15b9e384946e019f444fa1c"
+    },
+    {
+     "bytes": 322448,
+     "path": "pristine_checkpoint/icarus/nodes.npy",
+     "sha256": "71c9ffa5642b386030490470d6110fc2f3753b22801b3c5ce0ff21b19cadcb5b"
+    },
+    {
+     "bytes": 604,
+     "path": "pristine_checkpoint/icarus/state.json",
+     "sha256": "05f201c6162fc422608fca22be7fd712d1ce5f3255687a1dc595c9bc5a095d6a"
+    },
+    {
+     "bytes": 914698,
+     "path": "pristine_checkpoint/icarus/weights.npz",
+     "sha256": "339bc76758f970e8ae1e425a89e29e1351b61631cfe7ea500e439c13dafab345"
+    }
+   ],
+   "unit": "seed01_restart1/C3"
+  }
+ ],
+ "what_these_units_DO_establish": "That the execution path works on the real substrates: 12 units completed, and in 12 of 12 the fresh-process restore of the LEARNED checkpoint reproduced the saved ALS parameter hash EXACTLY - including the six trained states. That is positive evidence that restoring a checkpoint restores the ALS's learned state. It is NOT evidence for any hypothesis: the preregistered analysis has not been run and the endpoints are not analysed.",
+ "why": "The acceptance instrument was corrected on 2026-11-30. The corrected instrument REQUIRES `restored_pristine` and `restored_in_process` - the ALS identities produced by the pristine-restore control and by the in-process restore of the learned checkpoint. The harness RAN the pristine-restore control in every cell and DISCARDED its identity, so the records carry no evidence of what that control produced, and the check that claimed to cover it compared the PRISTINE checkpoint's hash against the LEARNED checkpoint's fresh-process restore. Those two MUST differ in every cell where the ALS learns, so the check failed 6 of 6 in the ALS-learning cells and passed 6 of 6 vacuously in the cells where the ALS does not learn."
+}

@@ -1,0 +1,28 @@
+{
+ "date": "2026-11-30",
+ "incident": "SUPERSEDED ACCEPTANCE INSTRUMENT - THE EXECUTED UNITS ARE EXCLUDED",
+ "severity": "HIGH - the acceptance instrument, not the experiment, was defective",
+ "the_authorisation_state": "The fifth grant is SPENT: its package digest no longer matches the live package, because four authorization-bound files changed. A FRESH grant against the new package is required.",
+ "the_disposition": "The executed units are PRESERVED with their hashes, EXCLUDED from the evidence and from every denominator, and NOT reinterpreted. They live at a SIBLING of the scope root so the scope counter does not count them. The scope root is EMPTY afterwards and the corrected run starts from zero.",
+ "the_execution": "SIR-INTEGRATED-COGNITIVE-EXECUTION-SUCCESSOR-01, the owner's fifth grant, launched 2026-11-29T08:00:46Z under the seal, terminated by an external process kill at ~2026-11-30 01:01 local after 15.0 h, with 11 units completed beyond the pre-flight.",
+ "the_manifest": "C:\\Users\\user\\SIR program\\results\\sir_ice_runs_QUARANTINE_SUPERSEDED_PRE_CORRECTION_INSTRUMENT_2026-11-30\\QUARANTINE_MANIFEST.json",
+ "the_manifest_sha256": "160df6cfcee7534a6473d2e418d4a30582d32b65d380ebb8988a69af242b8504",
+ "the_owners_decision": "The remaining units must not execute. Both problems need independent remediation, appropriate verification and fresh authorization before any further execution. The acceptance criteria are not to be weakened to get the experiment moving again.",
+ "the_quarantine_root": "C:\\Users\\user\\SIR program\\results\\sir_ice_runs_QUARANTINE_SUPERSEDED_PRE_CORRECTION_INSTRUMENT_2026-11-30",
+ "the_scope_counter_after": "0 of 240 consumed",
+ "the_two_defects": [
+  {
+   "id": "A",
+   "the_fix": "The harness now records `restored_pristine` and `restored_in_process`; the verifier compares `restored_pristine` against `pristine_checkpoint`, requires both fields, and separately asserts that the fresh-process restore reproduced the saved state exactly.",
+   "the_real_gap": "The harness RAN the pristine-restore control and DISCARDED the identity the restore returned, so the record carried no evidence of what the control produced. The R3 pristine-restore control was therefore NEVER VERIFIED in any cell - not failed, never checked.",
+   "the_underlying_truth": "The ALS's checkpoint restoration was NOT defective. In 12 of 12 units - including all six trained states - the fresh-process restore of the learned checkpoint reproduced the saved ALS parameter hash EXACTLY, and the run's own S3 restoration stopping condition did not fire in any unit.",
+   "what": "THE PRISTINE-RESTORE CHECK COMPARED THE WRONG PAIR OF FIELDS. It compared `pristine_checkpoint.als_parameter_hash` against `restored.als_parameter_hash`, and `restored` is the fresh-process restore of the LEARNED checkpoint. Those two MUST differ in every cell where the ALS learns, so the check failed 6 of 6 in the ALS-learning cells and passed 6 of 6 VACUOUSLY in the cells where the ALS does not learn."
+  },
+  {
+   "id": "B",
+   "the_fix": "The contract is now stated per substrate and per cell: ALS steps > 0 in C1/C3 and == 0 in C0/C2; the Icarus's weight matrix CHANGED in C2/C3 and is UNCHANGED in C0/C1. The vacuous check is replaced by the real one, which is strictly stronger: it now fails a C2/C3 unit whose Icarus did not learn and a C0/C1 unit whose Icarus did.",
+   "the_underlying_truth": "C2 behaved correctly: the ALS's parameter hash was IDENTICAL to the pristine hash and the Icarus's weight hash CHANGED. A third defect sat beside it: the check that the Icarus's pristine and current hashes were 'consistent' asserted the literal `True` and could not fail.",
+   "what": "THE LEARNING CONTRACT WAS NOT PER-SUBSTRATE. The verifier demanded ALS optimiser steps in every cell except C0. C2 is the ICARUS-ONLY cell, where the ALS's learning is OFF and zero steps is the CORRECT outcome, so two otherwise-sound units failed for doing exactly what the frozen design requires."
+  }
+ ]
+}
