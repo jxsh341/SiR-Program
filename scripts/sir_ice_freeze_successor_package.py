@@ -114,16 +114,38 @@ def main() -> int:
     # THE ASSERTION: the stored verdict must equal the live gate's verdict.
     sys.path.insert(0, str(SIR))
     from prototypes.sir_ice_execution_gate import (  # noqa: E402
-        AUTH_RECORD, GATE_RECORD, check_execution_gate,
+        AUTH_RECORD, GATE_RECORD, LIVE_RESOURCE_CHECKS, check_execution_gate,
     )
     from prototypes.sir_ice_harness import DEFAULT_CONFIG  # noqa: E402
     live = check_execution_gate(DEFAULT_CONFIG, auth=AUTH_RECORD,
                                 gate=GATE_RECORD, workers=4)
-    live_pass = sum(1 for _, ok, _ in live if ok)
+    # THE COMPARISON MUST BE LIKE FOR LIKE.
+    #
+    # The GENERATOR derives the stored verdict from the DURABLE checks: G9,
+    # the live memory reading, is RECORDED in the status but does not DECIDE
+    # it, because a transient RAM reading must not become a durable
+    # authorisation state - the resource is guarded live at the scheduler and
+    # at the worker instead. So the stored count is a DURABLE count.
+    #
+    # This assertion was comparing that DURABLE count against a RAW live
+    # count, which made the freeze hostage to the host's momentary memory: a
+    # committed artefact whose convergence depended on the machine's mood. That
+    # is the SAME defect class the two-pass logic fixed in the generator - a
+    # derived verdict compared against a raw one - and it is fixed here the
+    # same way: the comparison is made on the SAME basis on both sides.
+    #
+    # NOTHING IS WEAKENED. The live resource reading is still recorded in the
+    # stored status, and it is still enforced live at the scheduler and at
+    # the worker. It simply stops deciding whether the PACKAGE can be frozen.
+    live_durable = [r for r in live if not r[0].startswith(LIVE_RESOURCE_CHECKS)]
+    live_pass = sum(1 for _, ok, _ in live_durable if ok)
+    live_resource = [r for r in live if r[0].startswith(LIVE_RESOURCE_CHECKS)]
     stored = json.loads(STATUS.read_text(encoding="utf-8"))
     stored_pass = stored["n_checks"] - stored["n_failed"]
     tree_clean = not git("status", "--porcelain").strip()
-    print(f"the live gate:            {live_pass}/{len(live)} checks pass")
+    print(f"the live gate:            {live_pass}/{len(live_durable)} durable checks pass")
+    for name, ok, detail in live_resource:
+        print(f"the live resource reading: {name} - {'PASS' if ok else 'FAIL'}: {detail}")
     print(f"the stored status:        {stored_pass}/{stored['n_checks']} checks pass")
     print(f"they agree:               {live_pass == stored_pass}")
     print(f"the working tree is clean: {tree_clean}")
