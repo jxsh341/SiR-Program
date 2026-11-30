@@ -239,8 +239,31 @@ def check_the_authorization_state(record: Dict[str, Any]) -> List[Tuple[str, boo
                   str(record.get("status"))))
     if GATE_STATUS.exists():
         status = json.loads(GATE_STATUS.read_text(encoding="utf-8"))
-        out.append(ok("G the gate status is a STOP", "STOP" in str(status.get("verdict", "")),
-                      str(status.get("verdict"))[:110]))
+        verdict = str(status.get("verdict", ""))
+        # THE PROPERTY, NOT A STATE. This check used to assert that the gate
+        # status is a STOP, which was true while no grant existed and became
+        # FALSE the moment the owner granted - and a check that encodes a
+        # state stops checking anything the moment the state changes
+        # legitimately. The property is: THE STATUS MUST BE HONEST ABOUT THE
+        # AUTHORISATION. A PASS must be backed by a grant that names the live
+        # package; a STOP must be the state when there is no such grant.
+        live = sha256(PACKAGE)
+        granted = False
+        for candidate in sorted((SIR / "authorization").glob("*grant*.json")):
+            try:
+                rec = json.loads(candidate.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            if rec.get("the_package_sha256") == live:
+                granted = True
+        if granted:
+            out.append(ok("G the gate status agrees with the authorisation",
+                          "STOP" not in verdict.upper(),
+                          f"a grant names the live package, so the gate status "
+                          f"must not be a STOP: {verdict[:100]}"))
+        else:
+            out.append(ok("G the gate status is a STOP while ungranted",
+                          "STOP" in verdict.upper(), verdict[:110]))
     return out
 
 
