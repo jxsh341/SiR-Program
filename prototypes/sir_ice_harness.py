@@ -112,9 +112,36 @@ class PhaseTelemetry:
     #: THE STAGES. Named here so that a typo cannot silently create an
     #: unlabelled stage, and so the specification and the code agree.
     STAGES = ("input_preparation", "substrate_trial", "als_forward",
-              "als_backward", "checkpoint_serialise", "checkpoint_restore",
-              "coordination", "probe", "gap", "acquisition", "verification",
-              "storage")
+              "als_backward", "substrate_acquisition", "checkpoint_serialise",
+              "checkpoint_restore", "coordination", "probe", "gap",
+              "acquisition", "verification", "storage")
+
+    #: THE NESTING RELATION, DECLARED IN ONE PLACE. A stage's INCLUSIVE
+    #: duration CONTAINS its children's INCLUSIVE durations, so the stages
+    #: CANNOT BE SUMMED AS INDEPENDENT WORK. `acquisition` wraps
+    #: `present_sequence`, which runs the substrate's trials, the input
+    #: preparation, the ALS's forward and backward passes, AND the
+    #: substrate's own acquisition protocol.
+    #:
+    #: IT WAS OMITTED, AND THE COST WAS A FACTOR OF 1.94: the reported total
+    #: was 198.7 minutes where the true timed work was 102.6. The stages'
+    #: SUM DOUBLE-COUNTS the nested stages.
+    NESTING = {
+        "acquisition": ("substrate_trial", "input_preparation", "als_forward",
+                        "als_backward", "substrate_acquisition"),
+        "substrate_acquisition": (),
+        "substrate_trial": (),
+        "input_preparation": (),
+        "als_forward": (),
+        "als_backward": (),
+        "checkpoint_serialise": (),
+        "checkpoint_restore": (),
+        "coordination": (),
+        "probe": (),
+        "gap": (),
+        "verification": (),
+        "storage": (),
+    }
 
     def __init__(self, enabled: bool = True):
         self.enabled = bool(enabled)
@@ -188,17 +215,37 @@ class PhaseTelemetry:
 
     # -- the output ---------------------------------------------------------
 
+    #: THE TOP-LEVEL STAGES: THOSE THAT ARE NOT A CHILD OF ANY STAGE. NOT
+    #: "those with no children" - the leaves have no children and are still
+    #: nested inside their parent. (An early version of the corrected
+    #: analyser made exactly that mistake, and the independent clock caught
+    #: it: C2's timed work came out at 120.0 min against the clock's 239.1.)
+    @classmethod
+    def _the_top_level_stages(cls) -> Tuple[str, ...]:
+        children = set()
+        for kids in cls.NESTING.values():
+            children.update(kids)
+        return tuple(s for s in cls.STAGES if s not in children)
+
     def as_dict(self) -> Dict[str, Any]:
+        _TOP_LEVEL = self._the_top_level_stages()
         stages = {}
         for name in self.STAGES:
             if not self._calls[name]:
                 continue
             wall = self._wall[name]
             cpu = self._cpu[name]
+            children = self.NESTING.get(name, ())
+            exclusive_wall = wall - sum(self._wall[c] for c in children)
             stages[name] = {
                 "n_calls": self._calls[name],
                 "wall_s": round(wall, 6),
                 "cpu_s": round(cpu, 6),
+                # THE INCLUSIVE duration is `wall_s`; the EXCLUSIVE duration
+                # is this stage's own work, with its children's time removed.
+                "the_inclusive_s": round(wall, 6),
+                "the_exclusive_s": round(exclusive_wall, 6),
+                "the_children": list(children),
                 "the_mean_wall_s": round(wall / self._calls[name], 6),
                 "the_mean_cpu_s": round(cpu / self._calls[name], 6),
                 "bytes_written": self._bytes[name],
@@ -224,11 +271,51 @@ class PhaseTelemetry:
             "the_run": self._run,
             "the_stages": stages,
             "the_resource_samples": self._samples,
-            "the_totals": {"wall_s": round(sum(self._wall.values()), 6),
-                           "cpu_s": round(sum(self._cpu.values()), 6)},
-            "the_provenance": ("MEASURED - every value in this file was observed "
-                               "in this run. There are no estimates and no "
-                               "projections in this file."),
+            # THE CELL'S TIMED WORK: THE TOP-LEVEL STAGES' INCLUSIVE SUM.
+            # NOT THE SUM OF EVERY STAGE - the stages nest, and that sum
+            # double-counts. The top-level stages are those that are not a
+            # child of any other stage.
+            "the_totals": {
+                "wall_s": round(sum(self._wall[s] for s in _TOP_LEVEL), 6),
+                "cpu_s": round(sum(self._cpu[s] for s in _TOP_LEVEL), 6),
+                "the_calculation": (
+                    "the sum of the TOP-LEVEL stages' inclusive wall_s, where "
+                    "the top-level stages are those that are not a child of "
+                    "any other stage. THIS IS THE CELL'S TIMED WORK. It is "
+                    "NOT the sum of every stage: the stages nest, and that "
+                    "sum double-counts the nested ones."),
+            },
+            # THE OLD SUM, PRESERVED AND LABELLED. It is kept so that a
+            # reader can see the defect rather than have it disappear.
+            "the_sum_of_every_stage_wall_s": round(sum(self._wall.values()), 6),
+            "the_sum_of_every_stage_wall_s_is_NOT_the_cell_cost": (
+                "THIS DOUBLE-COUNTS. The stages nest: `acquisition` contains "
+                "the substrate's trials, the input preparation, the ALS's "
+                "forward and backward passes and the substrate's acquisition "
+                "protocol. Kept only so the correction is auditable."),
+            "the_provenance": {
+                "the_observed": (
+                    "DIRECTLY OBSERVED IN THIS RUN: every stage's wall_s, "
+                    "cpu_s and n_calls (the collector's clock), every "
+                    "resource sample's wall_s, cpu_s, rss_bytes and io "
+                    "counters (the phase clock), and the run's identity."),
+                "the_calculated": (
+                    "CALCULATED FROM THE OBSERVED VALUES, NOT OBSERVED: each "
+                    "stage's the_exclusive_s (the inclusive duration minus "
+                    "its children's inclusive durations), the_totals (the "
+                    "top-level stages' inclusive sum), the CPU/wall ratio, "
+                    "and the_sum_of_every_stage_wall_s."),
+                "the_calculation_of_the_exclusive_duration": (
+                    "the_exclusive_s[stage] = wall_s[stage] - "
+                    "sum(wall_s[child] for child in NESTING[stage])"),
+                "the_calculation_of_the_totals": (
+                    "the_totals.wall_s = sum(wall_s[s] for s in the top-level "
+                    "stages), where a top-level stage is one that is not a "
+                    "child of any other stage"),
+                "there_are_no_estimates_and_no_projections_in_this_file": (
+                    "Every value is either observed or calculated from "
+                    "observed values by the arithmetic stated above."),
+            },
         }
 
     def write(self, path: Path) -> Optional[Path]:
@@ -2406,7 +2493,14 @@ class RealSubstrateDriver(SubstrateDriver):
         # substrate's acquire() runs the trials itself; the per-trial drive the
         # ALS observes is presented through the same substrate's trial path.
         if self.learning[1] and self._substrate_acquisition_allowed:
-            self._acquire_associations(sequence_items[0])
+            # THE SUBSTRATE'S OWN ACQUISITION PROTOCOL, TIMED. It runs 15
+            # extra trials per sequence - 1800 in a cell - and it was 111
+            # MINUTES of the Icarus-learning cell: 48% of the most expensive
+            # cell, and INVISIBLE, because the call sat inside the
+            # `acquisition` stage with no stage of its own. A protocol is
+            # not measured by timing its invocation.
+            with self._telemetry_stage("substrate_acquisition"):
+                self._acquire_associations(sequence_items[0])
         if self.learning[0] and train_als and self.als_training_allowed:
             # THE ALS'S TRAINING EPISODE - the forward pass, the backward
             # pass and the optimiser step, in the ALS's own Trainer. It is
