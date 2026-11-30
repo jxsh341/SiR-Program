@@ -132,6 +132,49 @@ BINDINGS: List[str] = [
     "tests/test_sir_ice_readiness.py",
     "tests/test_sir_ice_amendment_2.py",
     "tests/test_sir_ice_successor_package.py",
+    # THE ACCEPTANCE INSTRUMENT'S OWN MUTATION TEST. It was UNBOUND, and
+    # D65 recorded that it was "anchored by neither" - an open governance gap
+    # of exactly the class the owner raised about the guard and the launcher.
+    #
+    # WHY IT MUST BE BOUND. The verifier decides whether the evidence passes,
+    # and therefore whether the remaining units proceed. Its own mutation test
+    # is the proof that the verifier can FAIL - a test that cannot fail is not
+    # a test, and an instrument whose failure behaviour is unbound is an
+    # instrument whose failure behaviour can be changed after a grant without
+    # the gate noticing. The criteria must be fixed BEFORE the result is seen.
+    "tests/test_sir_ice_preflight_verifier.py",
+    # THE TELEMETRY'S ACCEPTANCE TEST, for the same reason and the same
+    # class: it is the proof that the collector does not change the evidence.
+    "tests/test_sir_ice_telemetry.py",
+    # THE EXECUTION MACHINERY. These were UNBOUND, and the launcher is the
+    # thing that EXECUTES and RECORDS. A launcher that is not bound is a
+    # launcher whose digest can change without moving the package's digest -
+    # so a modified launcher could seal differently, run differently, or record
+    # differently, all under a grant that names a package the modification
+    # never touched.
+    #
+    # WHY BINDING THEM CREATES NO CIRCULARITY. The guarded launcher was
+    # deliberately kept OUT of the bound set so that the GUARD could wrap the
+    # scheduler without the scheduler having to call it - a bound scheduler
+    # that called the guard would move the package's digest mid-run and
+    # invalidate the very grant the guard exists to protect. BINDING THE
+    # LAUNCHER AS A FILE IS A DIFFERENT THING: the launcher still wraps the
+    # scheduler, it still does not get called BY the scheduler, and its digest
+    # does not change during a run. So the seal (which covers the bound
+    # files) includes it without any mid-run mutation, and G2 - which is
+    # itself bound, and which the worker consults at its own boundary - now
+    # refuses a TAMPERED LAUNCHER at the worker's boundary. The refusal does
+    # not depend on the launcher being honest, which is the property that
+    # matters.
+    "scripts/sir_ice_guarded_launcher.py",
+    "scripts/sir_ice_register_guard.py",
+    # THE TELEMETRY'S SPECIFICATION. The collector runs inside the harness
+    # (bound), but the SPECIFICATION is what fixes what the collector is
+    # allowed to do. A specification that can be rewritten after a grant is a
+    # description of the implementation rather than a constraint on it - and
+    # the whole reason the telemetry is admissible is that its constraints
+    # were fixed in advance.
+    "docs/SIR_ICE_PHASE_TELEMETRY_SPECIFICATION.md",
     # -- the governance documents
     "docs/SIR_DECISIONS_REGISTER.md",
     "docs/SIR_ICE_SUCCESSOR_DESIGN_DECISION.md",

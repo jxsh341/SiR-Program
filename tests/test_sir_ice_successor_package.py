@@ -153,6 +153,64 @@ def test_the_amendment_and_the_implementation_are_bound():
         assert rel in resolved, f"{rel} must be bound"
 
 
+def test_the_execution_machinery_and_the_instruments_own_tests_are_bound():
+    """THE DECISIVE FILES MUST BE BOUND. This is a regression guard.
+
+    Each of these could previously change WITHOUT moving the package's digest,
+    which meant the change would not require a fresh grant - and that is the
+    whole point of the binding. They are asserted here so the gap cannot
+    reopen silently, which is the only way a gap like this stays closed.
+
+      * THE GUARDED LAUNCHER - it EXECUTES and RECORDS. A launcher that is
+        not bound is a launcher whose digest can change without moving the
+        package's digest, so a modified launcher could seal differently, run
+        differently, or record differently, all under a grant that names a
+        package the modification never touched. It is bound NOW, so G2 - which
+        is itself bound, and which the worker consults at its own boundary -
+        refuses a tampered launcher at the worker's boundary. The refusal does
+        not depend on the launcher being honest.
+
+      * THE REGISTER GUARD - it takes the seal.
+
+      * THE ACCEPTANCE INSTRUMENT'S OWN MUTATION TEST - it is the proof that
+        the verifier can FAIL. An instrument whose failure behaviour is
+        unbound is an instrument whose failure behaviour can be changed after
+        a grant without the gate noticing. D65 recorded this gap explicitly
+        and left it open.
+
+      * THE TELEMETRY'S ACCEPTANCE TEST - the proof that the collector does
+        not change the evidence.
+
+      * THE TELEMETRY'S SPECIFICATION - a specification that can be rewritten
+        after a grant is a description of the implementation rather than a
+        constraint on it.
+    """
+    resolved = _record().get("bindings_resolved") or {}
+    for rel in ("scripts/sir_ice_guarded_launcher.py",
+                "scripts/sir_ice_register_guard.py",
+                "scripts/sir_ice_verify_cell_run.py",
+                "tests/test_sir_ice_preflight_verifier.py",
+                "tests/test_sir_ice_telemetry.py",
+                "docs/SIR_ICE_PHASE_TELEMETRY_SPECIFICATION.md"):
+        assert rel in resolved, (
+            f"{rel} must be bound - it can otherwise change without moving "
+            "the package's digest, and therefore without requiring a fresh "
+            "grant")
+
+
+def test_the_bound_set_has_not_shrunk():
+    """THE BOUND SET MAY GROW, BUT IT MUST NOT SHRINK.
+
+    A binding that is quietly removed is a hole opened without a decision
+    being recorded. The count is asserted with a floor at the current size,
+    so a removal is caught rather than discovered later.
+    """
+    resolved = _record().get("bindings_resolved") or {}
+    assert len(resolved) >= 50, (
+        f"the bound set has {len(resolved)} files; it must not shrink below "
+        "50 without an explicit decision recorded in the register")
+
+
 def test_the_changed_digests_are_recorded_as_changed():
     """The owner's standing rule: a changed authorization-bound digest means
     STOP and needs a FRESH grant. The package must SAY which digests

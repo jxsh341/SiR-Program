@@ -205,6 +205,22 @@ class PhaseTelemetry:
             }
         return {
             "schema": "sir-ice-phase-telemetry-v1",
+            # WHAT KIND OF EVIDENCE THIS IS, DECLARED IN THE FILE ITSELF. The
+            # engineering evidence and the scientific evidence are different
+            # kinds of thing and must never be conflated: this file is about
+            # where the computational resources went, and it is evidence about
+            # NOTHING in the experiment's hypotheses. No value here may enter
+            # an endpoint, an analysis, or a claim about what the experiment
+            # demonstrated.
+            "the_kind_of_evidence": "ENGINEERING EVIDENCE - NOT SCIENTIFIC EVIDENCE",
+            "the_separation_from_the_scientific_evidence": (
+                "`cell_run.json` is the SCIENTIFIC EVIDENCE: the preregistered "
+                "endpoints, the ledger, the receipts and the probes. THIS FILE "
+                "is the ENGINEERING EVIDENCE: where the computational "
+                "resources went. The two are never conflated - no value in "
+                "this file may enter an endpoint, an analysis, or a claim "
+                "about what the experiment demonstrated. A cost profile is not "
+                "a finding about cognition."),
             "the_run": self._run,
             "the_stages": stages,
             "the_resource_samples": self._samples,

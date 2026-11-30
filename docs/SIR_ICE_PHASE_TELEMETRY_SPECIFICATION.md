@@ -103,6 +103,21 @@ The specification is satisfied only when this passes:
 
 **A test that cannot fail is not a test**, so the acceptance test itself must be mutation-tested: with the telemetry's write suppressed, and with a stage's timer removed, the test must fail.
 
+## 5a. THE TWO OUTPUTS, AND THEY MUST NEVER BE CONFLATED
+
+A cell-run produces **two distinct artefacts**, and they are different kinds of thing:
+
+| artefact | kind | what it is evidence about |
+|---|---|---|
+| `cell_run.json` | **SCIENTIFIC EVIDENCE** | the preregistered hypotheses: the endpoints, the ledger, the receipts, the probes |
+| `telemetry.json` | **ENGINEERING EVIDENCE** | the programme: where the computational resources went |
+
+**No telemetry value may enter an endpoint, an analysis, or a claim about what the experiment demonstrated.** A cost profile is not a finding about cognition.
+
+This is not a formality. The failure mode is specific and foreseeable: a timing value makes a *story* — "the learning cells are slow because of X" — that a fact about the experiment does not. The separation is kept at the level of the **file**, so the engineering evidence can be collected, versioned and quoted without ever entering the scientific record, and so the scientific evidence's format and hashes are untouched.
+
+The telemetry artefact declares its own kind in its own header, so that a file found on disk months later cannot be mistaken for experimental evidence.
+
 ## 6. What the telemetry must NOT do
 
 - it must not touch the substrate's inputs, seeds, RNG state, or parameters;

@@ -206,6 +206,28 @@ def test_the_telemetry_records_stages_with_their_call_counts(tmp_path):
         "estimates")
 
 
+def test_the_telemetry_declares_itself_engineering_not_scientific_evidence(tmp_path):
+    """THE TWO OUTPUTS MUST NEVER BE CONFLATED.
+
+    `cell_run.json` is the scientific evidence. `telemetry.json` is the
+    engineering evidence. The separation has to survive being read on its own,
+    months later, by someone who has forgotten the distinction - so the
+    artefact declares its own kind in its own header.
+    """
+    out = tmp_path / "on"
+    _run(out, PhaseTelemetry(enabled=True))
+    data = json.loads((out / "telemetry.json").read_text(encoding="utf-8"))
+    assert data["the_kind_of_evidence"] == (
+        "ENGINEERING EVIDENCE - NOT SCIENTIFIC EVIDENCE")
+    assert "cell_run.json" in data["the_separation_from_the_scientific_evidence"]
+    # AND THE SCIENTIFIC EVIDENCE MUST NOT MENTION THE ENGINEERING EVIDENCE.
+    scientific = (out / "cell_run.json").read_text(encoding="utf-8")
+    for token in ("the_stages", "wall_s", "cpu_s", "the_resource_samples"):
+        assert token not in scientific, (
+            f"the scientific evidence carries the engineering evidence's "
+            f"token {token!r} - the two have been conflated")
+
+
 def test_the_telemetry_samples_the_resources_at_phase_boundaries(tmp_path):
     """RESOURCE SAMPLING MUST HAPPEN, AND NOT INSIDE THE HOT LOOP."""
     out = tmp_path / "on"
