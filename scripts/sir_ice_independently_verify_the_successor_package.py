@@ -201,8 +201,35 @@ def check_the_acceptance_instrument_fixes() -> List[Tuple[str, bool, str]]:
 def check_the_evidence_boundaries() -> List[Tuple[str, bool, str]]:
     out = []
     consumed = list(SCOPE_ROOT.rglob("cell_run.json")) if SCOPE_ROOT.exists() else []
-    out.append(ok("F the scope root is EMPTY - the corrected run starts at zero",
-                  not consumed, f"{len(consumed)} cell-runs under the scope root"))
+    # THE PROPERTY, NOT A STATE. This check asserted that the scope root is
+    # EMPTY, because the corrected run had not started. It is now FALSE: the
+    # milestone group's four units completed, were independently accepted
+    # 27/27 each, and they ARE evidence under the scope root. A check that
+    # encodes a state stops checking anything the moment the state changes
+    # legitimately.
+    #
+    # THE PROPERTY IS: EVERY cell-run under the scope root must be COMPLETE,
+    # it must carry its completion marker, and the number consumed must be
+    # within the authorised scope. An incomplete or unmarked unit under the
+    # scope root is a FAILURE - that is what this check is for.
+    incomplete = []
+    for cr in consumed:
+        try:
+            rec = json.loads(cr.read_text(encoding="utf-8"))
+        except Exception:
+            incomplete.append(f"{cr} (unreadable)")
+            continue
+        if str(rec.get("status", "")).upper() != "COMPLETE":
+            incomplete.append(f"{cr} (status {rec.get('status')!r})")
+        elif not (cr.parent / "COMPLETED").exists():
+            incomplete.append(f"{cr} (no completion marker)")
+    out.append(ok("F every cell-run under the scope root is COMPLETE and marked",
+                  not incomplete,
+                  f"{len(consumed)} cell-runs, all complete"
+                  if not incomplete else f"INCOMPLETE: {incomplete}"))
+    out.append(ok("F the scope is not exhausted",
+                  len(consumed) < 240,
+                  f"{len(consumed)} of the 240 authorised units consumed"))
     manifest = QUARANTINE / "QUARANTINE_MANIFEST.json"
     out.append(ok("F the quarantine is preserved", manifest.exists(),
                   str(manifest)))
