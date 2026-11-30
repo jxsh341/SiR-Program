@@ -23,7 +23,7 @@
  "authorization_id": "SIR-INTEGRATED-COGNITIVE-EXECUTION-SUCCESSOR-01",
  "authorization_kind": "NOT YET GRANTED - a package awaiting the owner's explicit grant. The owner's 2026-11-26 conditional directive is the only existing grant and it is bound to a DIFFERENT package; the owner's standing rule is that a change to an authorization-bound digest needs a fresh grant.",
  "binding_completeness": {
-  "n_resolved": 48,
+  "n_resolved": 49,
   "n_unresolved": 0,
   "statement": "every binding is RESOLVED and its digest is computed from the LIVE file it names. A binding is resolved when its recorded sha256 equals the sha256 of that file as it exists NOW. A missing file, a changed file or a re-generated file is a mismatch, and a mismatch is a refusal - never a rebind, a substitute, or a semantic-equivalence argument."
  },
@@ -59,6 +59,7 @@
   "prototypes/sir_ice_worker.py": "92cf423e5cccebaec154987003101aefab1862cbb1dfb80d5d1e955e33082fb0",
   "prototypes/verify_amendment_2_on_real_substrate.py": "23f28bff6fa1f27c0a7104ce17caed811a8397ce0f4a86e0a320af34b363ef8f",
   "prototypes/verify_sir_ice.py": "e525400c64d6c198c0adf1df3615272fa8bc11550d7b9c2a3094304921de9976",
+  "scripts/sir_ice_execution_ledger.py": "73567e916982e858358c828711cbbdf2cdc80526d6e2afa20f3e5e927704504e",
   "scripts/sir_ice_finalize.py": "82742b3881076afab69b3fcbc03949efeb0ac3458fa791b82339c9dab5e31235",
   "scripts/sir_ice_guarded_launcher.py": "c9904cd81fdb2605edb740b95da3727cba3950ca6af53c7aa14dcee283e096cc",
   "scripts/sir_ice_implementation_freeze_check.py": "f46d7e338f6ec6feafa5f8972ab90ebb32d75f1c4bad1f5fce1f2bc8aa5144d6",
@@ -74,7 +75,7 @@
   "tests/test_sir_ice_pass_throughs.py": "501d9583489532d4b3e272afea5694454c04c8950a5f917f8e383ea409550105",
   "tests/test_sir_ice_preflight_verifier.py": "15ec8a25d423cc9fb61b1e01674f2ea4d3fade09ee0ac08a5764a850dca65735",
   "tests/test_sir_ice_readiness.py": "609caa95c254622ed45ceca64943eef3c783b2f9151c0871a2f42ac66af374f0",
-  "tests/test_sir_ice_successor_package.py": "9299f7cb0bcfa61cd9bbeb67593f11ceea434aee9b342aedde78a5334d1aeb8c",
+  "tests/test_sir_ice_successor_package.py": "0ffa1e9eca53519d5127d2663400529e2d8a2d719a7ca512b4ef6b65fb0ba9ac",
   "tests/test_sir_ice_telemetry.py": "482f065163668d1a5a9d62306bff6183400ed6521aeb248cee2cf2a7f591bee8"
  },
  "bindings_unresolved": {},
@@ -113,6 +114,7 @@
    "docs/SIR_INTEGRATED_COGNITIVE_EXPERIMENT_READINESS_REPORT.md",
    "prototypes/sir_ice_execution_gate.py",
    "prototypes/verify_amendment_2_on_real_substrate.py",
+   "scripts/sir_ice_execution_ledger.py",
    "scripts/sir_ice_guarded_launcher.py",
    "scripts/sir_ice_register_guard.py",
    "scripts/sir_ice_verify_cell_run.py",
@@ -159,7 +161,7 @@
  "the_owner_is_asked_to_grant": "an explicit grant against THIS package: its authorization id, its bound digests, its config digest and its commit. The grant is effective only when every bound digest still verifies at the moment of execution, and the gate is enforced at the worker boundary.",
  "the_working_tree": {
   "clean": true,
-  "the_commit_containing_the_bound_files": "0818a17f8f98f644f4de452ff7a5f5b142aef96a",
+  "the_commit_containing_the_bound_files": "ca7e455f4a8b66f2b0167fb16cc4f0dd7af46bd2",
   "the_note": "the commit named here is the commit that contains the BOUND FILES, and it is stable under the freeze's own commits, because the freeze modifies only the package and the gate status and NEITHER IS A BOUND FILE. The HEAD at build time is deliberately NOT recorded: it would change with every freeze and make the package non-idempotent. The final HEAD is in the generated gate status."
  }
 }
