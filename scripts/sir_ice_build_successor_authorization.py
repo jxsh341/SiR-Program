@@ -168,6 +168,12 @@ BINDINGS: List[str] = [
     # matters.
     "scripts/sir_ice_guarded_launcher.py",
     "scripts/sir_ice_register_guard.py",
+    # THE LEDGER'S MODULE. It is NOT written during a run - only the ledger
+    # FILE it writes is - so binding it is safe, and it is decisive: it is
+    # the code that decides what the authoritative record of the execution
+    # says. An unbound ledger module is a module whose hash-chaining could be
+    # changed after a grant without the gate noticing.
+    "scripts/sir_ice_execution_ledger.py",
     # THE TELEMETRY'S SPECIFICATION. The collector runs inside the harness
     # (bound), but the SPECIFICATION is what fixes what the collector is
     # allowed to do. A specification that can be rewritten after a grant is a

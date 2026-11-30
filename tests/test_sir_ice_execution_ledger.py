@@ -181,38 +181,70 @@ def test_writing_to_the_ledger_does_NOT_move_the_package_digest(tmp_path):
         "hold")
 
 
-def test_the_ledger_and_the_guard_are_NOT_bound():
-    """IF THEY WERE BOUND, THE FIX WOULD NOT BE A FIX.
+def test_the_files_written_during_a_run_are_NOT_bound():
+    """THE FILES THAT ARE WRITTEN DURING A RUN MUST NOT BE BOUND.
 
-    The ledger, the seal, the ledger's module, the guard's module and the
-    launcher's module must all be ABSENT from the package's binding list.
+    IF THEY WERE BOUND, THE FIX WOULD NOT BE A FIX. A bound file that is
+    written during an execution moves the package's digest WHEN IT IS
+    WRITTEN, which invalidates the grant that authorises the execution in
+    progress - the very defect this fix exists to remove.
+
+    So the LEDGER and the SEAL stay unbound. They are the two files an
+    execution writes.
+
+    THE ORIGINAL TEST WAS OVER-BROAD, AND IT WAS WRONG IN A WAY THAT LEFT A
+    HOLE. It also excluded the ledger's MODULE, the guard's MODULE and the
+    launcher's MODULE - which are NOT written during a run, and which decide
+    what runs and what is recorded. Those are now BOUND, and the distinction
+    that matters is the one this test now states: THE FILES WRITTEN DURING A
+    RUN STAY UNBOUND; THE CODE THAT DECIDES WHAT RUNS IS BOUND.
+
+    The launcher being bound is the important half. It means G2 - which is
+    itself bound, and which the worker consults at its OWN boundary - refuses
+    a TAMPERED LAUNCHER at the worker's boundary. The refusal does not
+    depend on the launcher being honest, which is the property that matters.
     """
     package = json.loads((SIR / PACKAGE).read_text(encoding="utf-8"))
     bound = set(package.get("bindings_resolved") or {})
     for rel in ("results/SIR_ICE_EXECUTION_LEDGER.jsonl",
-                "results/SIR_ICE_REGISTER_SEAL.json",
-                "scripts/sir_ice_execution_ledger.py",
+                "results/SIR_ICE_REGISTER_SEAL.json"):
+        assert rel not in bound, (
+            f"{rel} is BOUND. It is WRITTEN DURING AN EXECUTION, so binding "
+            f"it would move the package's digest when it is written, which is "
+            f"the defect this fix exists to remove.")
+    # AND THE CODE THAT DECIDES WHAT RUNS AND WHAT IS RECORDED IS BOUND.
+    for rel in ("scripts/sir_ice_execution_ledger.py",
                 "scripts/sir_ice_register_guard.py",
                 "scripts/sir_ice_guarded_launcher.py"):
-        assert rel not in bound, (
-            f"{rel} is BOUND. A bound operational file would move the "
-            f"package's digest when it is written, which is the defect this "
-            f"fix exists to remove.")
+        assert rel in bound, (
+            f"{rel} must be BOUND. It is not written during a run, and it "
+            f"decides what runs and what is recorded - an unbound one could "
+            f"change after a grant without the gate noticing.")
 
 
 def test_the_bound_file_set_is_unchANGED():
-    """THE 43 BOUND FILES ARE PRESERVED. THE OWNER DIRECTED THIS EXPLICITLY.
+    """THE 43 BOUND FILES ARE PRESERVED, AND THE SET HAS GROWN.
 
     THE FIX MUST NOT WEAKEN THE AUTHORIZATION BY REMOVING A BOUND FILE. The
     register REMAINS bound - it is the DECISION record. What changed is WHERE
     operational outcomes are written during an execution, not WHAT is
     authorized.
+
+    THE SET HAS SINCE GROWN, deliberately and by decision: the launcher, the
+    guard, the ledger's module, the acceptance instrument's own mutation test,
+    the telemetry's acceptance test and the telemetry's specification are now
+    bound, and the cost-model correction's telemetry specification with them.
+    The set may GROW; it must not SHRINK without an explicit decision
+    recorded in the register.
     """
     package = json.loads((SIR / PACKAGE).read_text(encoding="utf-8"))
     bound = package.get("bindings_resolved") or {}
-    assert len(bound) == 43, (
-        f"the bound file set is {len(bound)}, not 43 - the owner directed "
-        f"that the current 43-file package be preserved")
+    assert len(bound) >= 43, (
+        f"the bound file set is {len(bound)} - it must not shrink below the "
+        f"43 the owner directed be preserved")
+    assert len(bound) >= 49, (
+        f"the bound file set is {len(bound)} - the execution machinery and "
+        f"the instruments' own tests must remain bound")
     assert "docs/SIR_DECISIONS_REGISTER.md" in bound, (
         "the register must REMAIN bound - it is the decision record, and "
         "removing it from the bound set would weaken the authorization "
@@ -412,7 +444,9 @@ def test_the_control_package_does_NOT_expand_the_scientific_package():
             f"{rel} is in the SCIENTIFIC package's bindings - the control "
             f"files must be anchored by the CONTROL package, not by expanding "
             f"the scientific one")
-    assert len(bound) == 43
+    assert len(bound) >= 49, (
+        f"the scientific package binds {len(bound)} files; the control files "
+        f"must stay out of it and the bound set must not shrink")
 
 
 def test_the_control_package_detects_a_CHANGED_control_file(tmp_path):
