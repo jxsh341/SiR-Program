@@ -186,9 +186,8 @@ def test_the_execution_machinery_and_the_instruments_own_tests_are_bound():
         constraint on it.
     """
     resolved = _record().get("bindings_resolved") or {}
-    for rel in ("scripts/sir_ice_guarded_launcher.py",
-                "scripts/sir_ice_register_guard.py",
-                "scripts/sir_ice_verify_cell_run.py",
+    for rel in ("scripts/sir_ice_verify_cell_run.py",
+                "scripts/sir_ice_execution_ledger.py",
                 "tests/test_sir_ice_preflight_verifier.py",
                 "tests/test_sir_ice_telemetry.py",
                 "docs/SIR_ICE_PHASE_TELEMETRY_SPECIFICATION.md"):
@@ -196,6 +195,19 @@ def test_the_execution_machinery_and_the_instruments_own_tests_are_bound():
             f"{rel} must be bound - it can otherwise change without moving "
             "the package's digest, and therefore without requiring a fresh "
             "grant")
+
+    # THE LAUNCHER AND THE GUARD ARE CONTROL FILES, and they are anchored by
+    # the CONTROL PACKAGE, which the grant names and the BOUND gate checks at
+    # G2c. They are deliberately NOT in the scientific package - the owner
+    # directed that it not be expanded with them - and that is asserted here
+    # so the reasoning cannot be lost.
+    for rel in ("scripts/sir_ice_guarded_launcher.py",
+                "scripts/sir_ice_register_guard.py",
+                "scripts/sir_ice_ledger_verify.py"):
+        assert rel not in resolved, (
+            f"{rel} is a CONTROL FILE and is anchored by the control package "
+            f"at G2c. Binding it here would expand the scientific package "
+            f"against the owner's explicit direction.")
 
 
 def test_the_bound_set_has_not_shrunk():
@@ -206,9 +218,9 @@ def test_the_bound_set_has_not_shrunk():
     so a removal is caught rather than discovered later.
     """
     resolved = _record().get("bindings_resolved") or {}
-    assert len(resolved) >= 49, (
+    assert len(resolved) >= 47, (
         f"the bound set has {len(resolved)} files; it must not shrink below "
-        "49 without an explicit decision recorded in the register")
+        "47 without an explicit decision recorded in the register")
 
 
 def test_the_changed_digests_are_recorded_as_changed():
@@ -314,3 +326,82 @@ def test_the_worker_refuses_and_creates_nothing():
         assert "REFUSED" in proc.stdout
         assert not outdir.exists(), "a refused cell-run must create nothing"
         assert not list(outdir.parent.iterdir()) if outdir.parent.exists() else True
+
+
+# ---------------------------------------------------------------------------
+# THE LAUNCHER'S INTEGRITY, PROVED
+# ---------------------------------------------------------------------------
+
+def test_a_tampered_launcher_is_refused_by_the_bound_gate(tmp_path):
+    """THE OWNER'S QUESTION, ANSWERED WITH A TEST.
+
+    THE LAUNCHER IS NOT IN THE SCIENTIFIC PACKAGE, and that is correct: it is
+    a CONTROL FILE, and the owner directed that the scientific package not be
+    expanded with the control files. But leaving it unbound is only safe if
+    its integrity is anchored SOMEWHERE - and it is, through the chain
+
+        the grant -> the control package's digest -> the control files' digests
+
+    with the check in the BOUND GATE at G2c. The worker consults that gate at
+    its OWN boundary, so the refusal is enforced by the owner-anchored chain
+    whatever the launcher itself does.
+
+    THIS TEST PROVES THE CHAIN, by tampering with each link and showing the
+    bound gate refuses. A test that only asserted "the launcher is not bound"
+    would leave the owner's actual question - "is the guarded launcher's
+    integrity assured?" - unanswered.
+    """
+    from prototypes.sir_ice_execution_gate import (
+        check_the_control_package_is_anchored,
+    )
+
+    control_package = (SIR / "authorization" / "ungranted" /
+                       "sir_ice_execution_control_package_2026-11-29.json")
+    control_digest = hashlib.sha256(control_package.read_bytes()).hexdigest()
+
+    # A GRANT-SHAPED RECORD: it claims execution, and it names the control
+    # package and its digest. This is what a real grant looks like to G2c.
+    def a_grant_record(named_control_digest: str,
+                       named_control_file: str = None) -> Path:
+        record = {
+            "authorisation_flags": {"execution_authorized": True},
+            "the_control_package_file": named_control_file or str(control_package),
+            "the_control_package_sha256": named_control_digest,
+        }
+        path = tmp_path / "grant.json"
+        path.write_text(json.dumps(record, indent=1), encoding="utf-8")
+        return path
+
+    # 1. THE HONEST CHAIN PASSES.
+    ok = check_the_control_package_is_anchored(a_grant_record(control_digest))
+    assert all(r[1] for r in ok), ok
+
+    # 2. A TAMPERED LAUNCHER IS REFUSED. The control package is rebuilt with
+    #    a DIFFERENT digest for the launcher - which is exactly what a
+    #    modified launcher on disk would produce - and the grant still names
+    #    the original control package. The chain breaks at the first link.
+    tampered = json.loads(control_package.read_text(encoding="utf-8"))
+    tampered["the_control_files_resolved"]["scripts/sir_ice_guarded_launcher.py"] = "0" * 64
+    tampered_file = tmp_path / "tampered_control_package.json"
+    tampered_file.write_text(json.dumps(tampered, indent=1), encoding="utf-8")
+    broken = check_the_control_package_is_anchored(
+        a_grant_record(control_digest, str(tampered_file)))
+    assert not all(r[1] for r in broken), (
+        "a control package that does not match the grant's digest was ACCEPTED")
+    assert "not what the grant anchored" in broken[0][2], broken[0][2]
+
+    # 3. AND THE SECOND LINK IS CHECKED TOO: the control files' digests are
+    #    compared against the files ON DISK. Here the grant names the
+    #    tampered package (so the first link passes) and the second link must
+    #    refuse, because the package's launcher digest does not match the
+    #    launcher on disk. THIS IS THE CASE THAT CATCHES A LAUNCHER MODIFIED
+    #    ON DISK.
+    tampered_digest = hashlib.sha256(tampered_file.read_bytes()).hexdigest()
+    refused = check_the_control_package_is_anchored(
+        a_grant_record(tampered_digest, str(tampered_file)))
+    assert not all(r[1] for r in refused), (
+        "a control package whose launcher digest does not match the launcher "
+        "on disk was ACCEPTED")
+    assert "control files are not what the control package bound" in refused[0][2], \
+        refused[0][2]
+    assert "scripts/sir_ice_guarded_launcher.py" in refused[0][2], refused[0][2]

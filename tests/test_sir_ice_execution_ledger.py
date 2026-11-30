@@ -212,14 +212,25 @@ def test_the_files_written_during_a_run_are_NOT_bound():
             f"{rel} is BOUND. It is WRITTEN DURING AN EXECUTION, so binding "
             f"it would move the package's digest when it is written, which is "
             f"the defect this fix exists to remove.")
-    # AND THE CODE THAT DECIDES WHAT RUNS AND WHAT IS RECORDED IS BOUND.
-    for rel in ("scripts/sir_ice_execution_ledger.py",
-                "scripts/sir_ice_register_guard.py",
-                "scripts/sir_ice_guarded_launcher.py"):
-        assert rel in bound, (
-            f"{rel} must be BOUND. It is not written during a run, and it "
-            f"decides what runs and what is recorded - an unbound one could "
-            f"change after a grant without the gate noticing.")
+    # THE LEDGER'S WRITER IS BOUND. It is not written during a run, and it
+    # decides what the authoritative record says. The control package binds
+    # the LEDGER VERIFIER - which proves the chain is intact - and nothing
+    # bound the WRITER, which produces the chain. Both links matter.
+    assert "scripts/sir_ice_execution_ledger.py" in bound, (
+        "the ledger's writer must be BOUND - it decides what the "
+        "authoritative record of the execution says")
+    # AND THE LAUNCHER AND THE GUARD ARE NOT IN THIS LIST BECAUSE THEY ARE
+    # CONTROL FILES, anchored by the CONTROL PACKAGE and checked at G2c in
+    # the BOUND gate - which refuses a tampered launcher at the worker's own
+    # boundary. They are asserted absent here so that nobody "fixes" this by
+    # expanding the scientific package, which the owner directed against.
+    for rel in ("scripts/sir_ice_register_guard.py",
+                "scripts/sir_ice_guarded_launcher.py",
+                "scripts/sir_ice_ledger_verify.py"):
+        assert rel not in bound, (
+            f"{rel} is a CONTROL FILE. It is anchored by the control "
+            f"package, and the owner directed that the scientific package "
+            f"not be expanded with the control files.")
 
 
 def test_the_bound_file_set_is_unchANGED():
@@ -242,9 +253,10 @@ def test_the_bound_file_set_is_unchANGED():
     assert len(bound) >= 43, (
         f"the bound file set is {len(bound)} - it must not shrink below the "
         f"43 the owner directed be preserved")
-    assert len(bound) >= 49, (
-        f"the bound file set is {len(bound)} - the execution machinery and "
-        f"the instruments' own tests must remain bound")
+    assert len(bound) >= 47, (
+        f"the bound file set is {len(bound)} - the instruments' own tests, "
+        f"the telemetry's specification and the ledger's writer must remain "
+        f"bound")
     assert "docs/SIR_DECISIONS_REGISTER.md" in bound, (
         "the register must REMAIN bound - it is the decision record, and "
         "removing it from the bound set would weaken the authorization "
@@ -444,7 +456,7 @@ def test_the_control_package_does_NOT_expand_the_scientific_package():
             f"{rel} is in the SCIENTIFIC package's bindings - the control "
             f"files must be anchored by the CONTROL package, not by expanding "
             f"the scientific one")
-    assert len(bound) >= 49, (
+    assert len(bound) >= 47, (
         f"the scientific package binds {len(bound)} files; the control files "
         f"must stay out of it and the bound set must not shrink")
 

@@ -146,33 +146,31 @@ BINDINGS: List[str] = [
     # THE TELEMETRY'S ACCEPTANCE TEST, for the same reason and the same
     # class: it is the proof that the collector does not change the evidence.
     "tests/test_sir_ice_telemetry.py",
-    # THE EXECUTION MACHINERY. These were UNBOUND, and the launcher is the
-    # thing that EXECUTES and RECORDS. A launcher that is not bound is a
-    # launcher whose digest can change without moving the package's digest -
-    # so a modified launcher could seal differently, run differently, or record
-    # differently, all under a grant that names a package the modification
-    # never touched.
+    # THE LAUNCHER AND THE REGISTER GUARD ARE DELIBERATELY **NOT** IN THIS
+    # LIST, AND THE REASON MATTERS.
     #
-    # WHY BINDING THEM CREATES NO CIRCULARITY. The guarded launcher was
-    # deliberately kept OUT of the bound set so that the GUARD could wrap the
-    # scheduler without the scheduler having to call it - a bound scheduler
-    # that called the guard would move the package's digest mid-run and
-    # invalidate the very grant the guard exists to protect. BINDING THE
-    # LAUNCHER AS A FILE IS A DIFFERENT THING: the launcher still wraps the
-    # scheduler, it still does not get called BY the scheduler, and its digest
-    # does not change during a run. So the seal (which covers the bound
-    # files) includes it without any mid-run mutation, and G2 - which is
-    # itself bound, and which the worker consults at its own boundary - now
-    # refuses a TAMPERED LAUNCHER at the worker's boundary. The refusal does
-    # not depend on the launcher being honest, which is the property that
-    # matters.
-    "scripts/sir_ice_guarded_launcher.py",
-    "scripts/sir_ice_register_guard.py",
-    # THE LEDGER'S MODULE. It is NOT written during a run - only the ledger
-    # FILE it writes is - so binding it is safe, and it is decisive: it is
-    # the code that decides what the authoritative record of the execution
-    # says. An unbound ledger module is a module whose hash-chaining could be
-    # changed after a grant without the gate noticing.
+    # THEY ARE CONTROL FILES. The owner was explicit that the scientific
+    # package is not to be expanded with them, and that they are anchored by
+    # the CONTROL PACKAGE instead: the chain is the grant -> the control
+    # package's digest -> the control files' digests, and the check is in the
+    # BOUND GATE at G2c. So the mechanism that says STOP is already
+    # protected, and it is protected at the WORKER'S OWN BOUNDARY - which
+    # means a tampered launcher is refused by the bound gate whatever the
+    # launcher itself does. The refusal does not depend on the launcher being
+    # honest, which is the property that matters.
+    #
+    # BINDING THEM HERE WOULD HAVE BEEN BOTH REDUNDANT AND WRONG: redundant,
+    # because G2c already refuses them; and wrong, because it would expand
+    # the scientific package against a direction the owner gave explicitly.
+    # An earlier draft of this file DID bind them. That was a self-caught
+    # error, and it was reverted.
+    #
+    # THE LEDGER'S MODULE, HOWEVER, IS NOT A CONTROL FILE, and it IS bound:
+    # it is not written during a run - only the ledger FILE it writes is - and
+    # it is the code that decides what the authoritative record of the
+    # execution says. The control package binds the LEDGER VERIFIER, which
+    # proves the chain is intact; nothing bound the WRITER, which produces
+    # the chain. Both links matter.
     "scripts/sir_ice_execution_ledger.py",
     # THE TELEMETRY'S SPECIFICATION. The collector runs inside the harness
     # (bound), but the SPECIFICATION is what fixes what the collector is
