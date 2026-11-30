@@ -22,7 +22,7 @@
  "authorization_id": "SIR-INTEGRATED-COGNITIVE-EXECUTION-SUCCESSOR-01",
  "authorization_kind": "CONDITIONAL - the owner's SIXTH grant, for the FULL 240-unit scope",
  "binding_completeness": {
-  "n_resolved": 43,
+  "n_resolved": 48,
   "n_unresolved": 0,
   "statement": "every binding is RESOLVED and its digest is computed from the LIVE file it names. A binding is resolved when its recorded sha256 equals the sha256 of that file as it exists NOW. A missing file, a changed file or a re-generated file is a mismatch, and a mismatch is a refusal - never a rebind, a substitute, or a semantic-equivalence argument."
  },
@@ -43,6 +43,7 @@
   "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION_AMENDMENT_2.md": "398b19999d3dc74fc90e02c32eeac0d67049b6a84ad5ccc0907cef9b86e238cf",
   "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PROPOSAL.md": "11da14222af26cbc42827a450bb42a6983ef1e4571b604b1ca63112ab2aacd19",
   "docs/SIR_DECISIONS_REGISTER.md": "45b6fae2575e7688c2ab23b2f2dec8b6a36de581929d984ff2ec743d88d9a49b",
+  "docs/SIR_ICE_PHASE_TELEMETRY_SPECIFICATION.md": "6635edd9ec34ef708750bf94e1bf5bbd5907f42c8d51aca77a5e0eec43d7ae4c",
   "docs/SIR_ICE_SUCCESSOR_DESIGN_DECISION.md": "b3db9cd07f0222ee4e895a196a2118bb12351520aba8539ac1d3dfed8943e589",
   "docs/SIR_ICE_SUCCESSOR_READINESS_MILESTONE.md": "0af639e79d46c21625a5c2b8a7fc7f031b5c2ee4ba87d1409ecd075e3f7edd98",
   "docs/SIR_INTEGRATED_COGNITIVE_EXPERIMENT_READINESS_REPORT.md": "c4c74f02a62462e5f9484a0214b4c6ad4535bc97970d140680c479c1fe12c4e6",
@@ -50,7 +51,7 @@
   "prototypes/sir_ice_analyser.py": "3664da6b4d23555fbe696d6bdf2814cdda3866cc90161148084cccf2c1c48746",
   "prototypes/sir_ice_cost_model.py": "cea76ef3e3234b4e6cd48efc14df69592cc2646f384bdbf1a2e543d5b0d3188d",
   "prototypes/sir_ice_execution_gate.py": "80ba88f777fca482c6deb704ec3646c18887dbc68e21b18f2587ec4c224ce40f",
-  "prototypes/sir_ice_harness.py": "9fc333e59a73f27ce3c96c7c5ea164ce3de67d4e8b1de7433c633d2154228193",
+  "prototypes/sir_ice_harness.py": "98481f3e140adb210bf448d92cd9d7eccbf42c6956bf168467c8a71186dc93f0",
   "prototypes/sir_ice_learner.py": "1aedbdcf4c54944fd0025091a6090d50c0f9fd09c8ca31900f8dd4c0350a0dd0",
   "prototypes/sir_ice_optimisation_evidence.py": "217547a36f00cfc4cbc78e6c1b204565a9a6301a71f7dd20d9dce30b5ddaf8d7",
   "prototypes/sir_ice_scheduler.py": "ecdb15e1c598ed72b2f980f2ccea785635f167979c9c7cc70cf2a145887d948f",
@@ -58,8 +59,10 @@
   "prototypes/verify_amendment_2_on_real_substrate.py": "23f28bff6fa1f27c0a7104ce17caed811a8397ce0f4a86e0a320af34b363ef8f",
   "prototypes/verify_sir_ice.py": "e525400c64d6c198c0adf1df3615272fa8bc11550d7b9c2a3094304921de9976",
   "scripts/sir_ice_finalize.py": "82742b3881076afab69b3fcbc03949efeb0ac3458fa791b82339c9dab5e31235",
+  "scripts/sir_ice_guarded_launcher.py": "c9904cd81fdb2605edb740b95da3727cba3950ca6af53c7aa14dcee283e096cc",
   "scripts/sir_ice_implementation_freeze_check.py": "f46d7e338f6ec6feafa5f8972ab90ebb32d75f1c4bad1f5fce1f2bc8aa5144d6",
   "scripts/sir_ice_readiness_review.py": "b4e57fade3bdeea15eba4159364b8078689387f94b2586c197ef2737dc82d585",
+  "scripts/sir_ice_register_guard.py": "768fcd5b68981668312b90d8145e5cc6200956802f3b48da4311415c42c5d2fe",
   "scripts/sir_ice_verify_cell_run.py": "40d6dc8df8e18950539d3964e0db68a23b46a5bc454271523af074076eb48e3d",
   "src/integration/als_icarus_adapter.py": "7d1a404a8b8c021b6ce1489e1d47550f7be306875c070010189af8716f466d7f",
   "src/integration/als_real.py": "97dedfe5040f72b329c1e32a04bfea56fa6db47279b446715717196954b4d262",
@@ -68,8 +71,10 @@
   "tests/test_sir_ice_amendment_2.py": "43d6adc348719cd973c670dabfa22b847e386a1b3d0fd89acefc6dae3b0711fd",
   "tests/test_sir_ice_harness.py": "2c1e2633d5494ad887a12980fab197c0a7bc6841dc963f548427eb406d765631",
   "tests/test_sir_ice_pass_throughs.py": "501d9583489532d4b3e272afea5694454c04c8950a5f917f8e383ea409550105",
+  "tests/test_sir_ice_preflight_verifier.py": "15ec8a25d423cc9fb61b1e01674f2ea4d3fade09ee0ac08a5764a850dca65735",
   "tests/test_sir_ice_readiness.py": "609caa95c254622ed45ceca64943eef3c783b2f9151c0871a2f42ac66af374f0",
-  "tests/test_sir_ice_successor_package.py": "30f4e9f27a37be7a1a355265750e288b6d26cc2513bd338fecf28739281d2153"
+  "tests/test_sir_ice_successor_package.py": "8a8c8ffdbdfa9eef79a3263dbc2a39416c056d847b2b3a2117af31160cac2e84",
+  "tests/test_sir_ice_telemetry.py": "482f065163668d1a5a9d62306bff6183400ed6521aeb248cee2cf2a7f591bee8"
  },
  "bindings_unresolved": {},
  "created": "2026-11-30",
@@ -121,7 +126,7 @@
  },
  "schema": "sir-icarus-integrated-cognitive-experiment-execution-grant-v1",
  "status": "AWAITING THE OWNER'S EXPLICIT GRANT - NOT AUTHORIZED",
- "the_bound_files_commit": "73c2cf04548f2ac867ab5374e8480071f3d0a5a4",
+ "the_bound_files_commit": "55f8408826870ac59ce42f2e5aa5a3e2b1a4e385",
  "the_config_digest": "e9d51b3543008cca5f75214e38154b22f38da9928c3a29625420814068bd393c",
  "the_config_sha256": "e9d51b3543008cca5f75214e38154b22f38da9928c3a29625420814068bd393c",
  "the_control_package_file": "authorization/ungranted/sir_ice_execution_control_package_2026-11-29.json",
@@ -168,7 +173,7 @@
   "leave the_package_sha256, the_control_package_sha256, the_config_sha256 and the bindings EXACTLY as they are - G2 verifies the digests against the live files and G2b verifies the package's own digest"
  ],
  "the_package_file": "authorization/ungranted/sir_integrated_cognitive_experiment_execution_successor_2026-11-27.json",
- "the_package_sha256": "a703957b0a71a067e4e6da8f419a4c77472620b61b915d0d50b46b764770974d",
+ "the_package_sha256": "050c087ab6481edaa2e25ad2cabe9bf6017dcf68048b310b44af01a8e50488af",
  "what_this_file_is": "A TEMPLATE for the owner's SIXTH grant. It is NOT a grant: the three execution flags are false, the status says AWAITING THE OWNER'S EXPLICIT GRANT - NOT AUTHORIZED, and owner_grant_verbatim is null. It is filed under authorization/templates/ so no safeguard can mistake it for a grant.",
  "why_a_sixth_grant_is_needed": "THE FIFTH GRANT IS SPENT, NOT REBOUND. It authorized the remaining 239 units against the package `c7775287\u2026`. The execution was launched on 2026-11-29 and terminated by an external process kill at ~2026-11-30 01:01 local, ~15.0 h in, with 11 units completed beyond the pre-flight. The owner's review found that the ACCEPTANCE INSTRUMENT - not the experiment - was defective, and that the criteria must be corrected and NOT weakened. The corrections changed three authorization-bound files (`prototypes/sir_ice_harness.py`, `scripts/sir_ice_verify_cell_run.py`, `tests/test_sir_ice_harness.py`), and the register row D65 recording the decision changed a fourth (`docs/SIR_DECISIONS_REGISTER.md`). THE OWNER'S STANDING RULE APPLIES: a change to an authorization-bound digest means STOP and needs a FRESH GRANT; semantic equivalence is not authorization equivalence. So the package was rebuilt at `9f50ee02\u2026` and this is a fresh grant against it."
 }
