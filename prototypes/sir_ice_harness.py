@@ -77,6 +77,199 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
+
+# ---------------------------------------------------------------------------
+# PHASE-LEVEL TELEMETRY - OBSERVATION ONLY.
+#
+# The specification is `docs/SIR_ICE_PHASE_TELEMETRY_SPECIFICATION.md`, and it
+# was frozen BEFORE this code existed, because a telemetry specification
+# written after the implementation is a description, not a specification.
+#
+# THE GOVERNING CONSTRAINT: telemetry must not change scientific behaviour.
+# So this collector:
+#   * only READS the clock and the process's own resource counters;
+#   * never touches the substrates, the seeds, the RNG, the parameters, or the
+#     order of any operation;
+#   * writes to its OWN file, never into `cell_run.json`, so the cell-run's
+#     evidence stays byte-identical with and without it;
+#   * samples resources only at PHASE BOUNDARIES, never inside the hot loop,
+#     because sampling inside the loop would distort the thing being measured.
+#
+# AND THE DECISIVE TEST is the acceptance test in the specification: the
+# cell-run's artefacts must be byte-identical with and without this
+# collector. That test is in `tests/test_sir_ice_telemetry.py`.
+# ---------------------------------------------------------------------------
+
+class PhaseTelemetry:
+    """PER-PHASE TIMING AND RESOURCE ACCOUNTING. OBSERVATION ONLY.
+
+    Every value it records is MEASURED, and every stage entry carries its
+    call count - a stage measured once and a stage measured 2,175 times are
+    not comparable, and a profile that does not say which it is will mislead
+    exactly as the frozen cost model did.
+    """
+
+    #: THE STAGES. Named here so that a typo cannot silently create an
+    #: unlabelled stage, and so the specification and the code agree.
+    STAGES = ("input_preparation", "substrate_trial", "als_forward",
+              "als_backward", "checkpoint_serialise", "checkpoint_restore",
+              "coordination", "probe", "gap", "acquisition", "verification",
+              "storage")
+
+    def __init__(self, enabled: bool = True):
+        self.enabled = bool(enabled)
+        self._wall: Dict[str, float] = {s: 0.0 for s in self.STAGES}
+        self._cpu: Dict[str, float] = {s: 0.0 for s in self.STAGES}
+        self._calls: Dict[str, int] = {s: 0 for s in self.STAGES}
+        self._bytes: Dict[str, int] = {s: 0 for s in self.STAGES}
+        self._samples: List[Dict[str, Any]] = []
+        self._run: Dict[str, Any] = {}
+
+    # -- the timer ----------------------------------------------------------
+
+    def stage(self, name: str):
+        """A context manager timing ONE stage. Returns immediately if off."""
+        import time
+
+        if not self.enabled:
+            return _NullStage()
+        if name not in self._wall:
+            raise KeyError(f"unknown telemetry stage {name!r}; the stages are "
+                           f"{sorted(self.STAGES)}")
+        return _TimedStage(self, name, time.perf_counter, time.process_time)
+
+    def _record(self, name: str, wall: float, cpu: float) -> None:
+        self._wall[name] += wall
+        self._cpu[name] += cpu
+        self._calls[name] += 1
+
+    def add_bytes(self, name: str, n: int) -> None:
+        """Count bytes written in a stage. It does not write anything."""
+        if self.enabled and name in self._bytes:
+            self._bytes[name] += int(n)
+
+    # -- the resource samples ----------------------------------------------
+
+    def sample(self, at: str) -> None:
+        """Sample the process's resources at a PHASE BOUNDARY.
+
+        Not inside the hot loop: `psutil`'s RSS read costs microseconds and
+        the disk counters cost more, and either would distort the stage it
+        was measuring.
+        """
+        if not self.enabled:
+            return
+        import os
+        import time
+        record: Dict[str, Any] = {"at": at}
+        try:
+            import psutil
+            proc = psutil.Process(os.getpid())
+            with proc.oneshot():
+                mem = proc.memory_info()
+                record["rss_bytes"] = int(mem.rss)
+                record["rss_peak_bytes"] = int(proc.memory_info().peak_wset
+                                               if hasattr(proc.memory_info(), "peak_wset")
+                                               else mem.rss)
+                record["cpu_s"] = float(sum(proc.cpu_times()[:2]))
+                io = proc.io_counters()
+                record["read_bytes"] = int(getattr(io, "read_bytes", 0) or 0)
+                record["write_bytes"] = int(getattr(io, "write_bytes", 0) or 0)
+        except Exception:
+            # THE TELEMETRY MUST NEVER BREAK THE RUN. If the resource
+            # counters are unavailable, the stage timings still stand.
+            record["rss_bytes"] = None
+        record["wall_s"] = time.perf_counter()
+        self._samples.append(record)
+
+    def set_run(self, **fields: Any) -> None:
+        """Record the run's identity, for provenance."""
+        self._run.update(fields)
+
+    # -- the output ---------------------------------------------------------
+
+    def as_dict(self) -> Dict[str, Any]:
+        stages = {}
+        for name in self.STAGES:
+            if not self._calls[name]:
+                continue
+            wall = self._wall[name]
+            cpu = self._cpu[name]
+            stages[name] = {
+                "n_calls": self._calls[name],
+                "wall_s": round(wall, 6),
+                "cpu_s": round(cpu, 6),
+                "the_mean_wall_s": round(wall / self._calls[name], 6),
+                "the_mean_cpu_s": round(cpu / self._calls[name], 6),
+                "bytes_written": self._bytes[name],
+            }
+        return {
+            "schema": "sir-ice-phase-telemetry-v1",
+            "the_run": self._run,
+            "the_stages": stages,
+            "the_resource_samples": self._samples,
+            "the_totals": {"wall_s": round(sum(self._wall.values()), 6),
+                           "cpu_s": round(sum(self._cpu.values()), 6)},
+            "the_provenance": ("MEASURED - every value in this file was observed "
+                               "in this run. There are no estimates and no "
+                               "projections in this file."),
+        }
+
+    def write(self, path: Path) -> Optional[Path]:
+        """Write the telemetry to its OWN file. Never into `cell_run.json`."""
+        if not self.enabled:
+            return None
+        path = Path(path)
+        path.write_text(json.dumps(self.as_dict(), indent=1, sort_keys=True) + "\n",
+                        encoding="utf-8", newline="\n")
+        return path
+
+
+def _telemetry_stage(self, name: str):
+    """The driver's telemetry stage, or a no-op when there is none.
+
+    The DRIVER owns the hot path, so the driver needs the collector. The
+    driver holds it as `self.telemetry`; when that is None - a driver used on
+    its own - the stage costs nothing.
+    """
+    tel = getattr(self, "telemetry", None)
+    if tel is None:
+        return _NullStage()
+    return tel.stage(name)
+
+
+class _NullStage:
+    """The no-op context manager used when telemetry is disabled."""
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
+class _TimedStage:
+    """Times ONE stage with both clocks."""
+
+    def __init__(self, telemetry: "PhaseTelemetry", name: str, wall_clock, cpu_clock):
+        self._telemetry = telemetry
+        self._name = name
+        self._wall_clock = wall_clock
+        self._cpu_clock = cpu_clock
+        self._w0 = 0.0
+        self._c0 = 0.0
+
+    def __enter__(self):
+        self._w0 = self._wall_clock()
+        self._c0 = self._cpu_clock()
+        return self
+
+    def __exit__(self, *exc):
+        self._telemetry._record(self._name,
+                                 self._wall_clock() - self._w0,
+                                 self._cpu_clock() - self._c0)
+        return False
+
 SIR = Path(__file__).resolve().parent.parent
 if str(SIR) not in sys.path:
     sys.path.insert(0, str(SIR))
@@ -840,6 +1033,11 @@ class DoubleSubstrateDriver(SubstrateDriver):
         # the real defect. A rehearsal that shares the defect cannot witness
         # it.
         self._probe_observation = None
+        # THE TELEMETRY HANDLE. It is DISABLED by default here and ENABLED by
+        # the harness that owns the run, because the driver must be usable on
+        # its own without instrumentation. It is observation-only: it reads the
+        # clock and the process's own counters, and it writes nothing.
+        self.telemetry: Optional["PhaseTelemetry"] = None
 
     # -- lifecycle -----------------------------------------------------------
 
@@ -956,11 +1154,26 @@ class DoubleSubstrateDriver(SubstrateDriver):
         """Present one item to the substrate and return the ALS's observation."""
         import torch
 
-        drive = self._drive(item.cue, item.outcome)
-        frame, self._icarus_state = self.icarus.icarus_step(drive, self._icarus_state)
-        self._accumulate_spikes(frame, self._last_cue_cols, self._last_outcome_cols)
+        tel = self.telemetry
+        if tel is None:
+            drive = self._drive(item.cue, item.outcome)
+            frame, self._icarus_state = self.icarus.icarus_step(drive, self._icarus_state)
+            self._accumulate_spikes(frame, self._last_cue_cols, self._last_outcome_cols)
+            # the ALS observes an AMBIGUOUS feature set plus the substrate's channel
+            return self._graph(torch.zeros((1, self.icarus.num_neurons)))
+        # THE INSTRUMENTED PATH. It performs EXACTLY the same operations in
+        # EXACTLY the same order as the path above; the only difference is
+        # that each block is timed. The `if tel is None` branch above exists
+        # so that the uninstrumented path costs literally nothing.
+        with tel.stage("input_preparation"):
+            drive = self._drive(item.cue, item.outcome)
+        with tel.stage("substrate_trial"):
+            frame, self._icarus_state = self.icarus.icarus_step(drive, self._icarus_state)
+        with tel.stage("input_preparation"):
+            self._accumulate_spikes(frame, self._last_cue_cols, self._last_outcome_cols)
         # the ALS observes an AMBIGUOUS feature set plus the substrate's channel
-        return self._graph(torch.zeros((1, self.icarus.num_neurons)))
+        with tel.stage("input_preparation"):
+            return self._graph(torch.zeros((1, self.icarus.num_neurons)))
 
     def _batch_graphs(self, graphs: List[Any]):
         """Stack per-item observations into the double's batched graph."""
@@ -1228,11 +1441,23 @@ class Harness:
     """
 
     def __init__(self, config: ExperimentConfig, driver: SubstrateDriver,
-                 outdir: Path):
+                 outdir: Path, telemetry: Optional[PhaseTelemetry] = None):
         self.config = config
         self.driver = driver
         self.outdir = Path(outdir)
         self.outdir.mkdir(parents=True, exist_ok=True)
+        # THE TELEMETRY IS ON BY DEFAULT, and it is an EXPLICIT constructor
+        # argument rather than an environment variable, because the executed
+        # path's behaviour must not depend on ambient state. The acceptance
+        # test passes `PhaseTelemetry(enabled=False)` to prove the cell-run's
+        # artefacts are byte-identical with and without it.
+        self.telemetry = telemetry if telemetry is not None else PhaseTelemetry()
+        # The driver gets the SAME collector, so the hot path is timed in the
+        # place where the hot path actually is.
+        try:
+            self.driver.telemetry = self.telemetry
+        except AttributeError:
+            pass
 
     def run_cell_run(self, cell: str, seed: int, restart: int,
                      rewarded_cue: str = "A",
@@ -1251,8 +1476,10 @@ class Harness:
         # captured here, at the start of the cell-run, through the SAME
         # checkpoint writer the learned state uses.
         self.driver.set_erasure_amount(self.config.erasure_amount)
-        pristine_checkpoint = self.driver.pristine_checkpoint(
-            self.outdir / "pristine_checkpoint")
+        with self.telemetry.stage("checkpoint_serialise"):
+            pristine_checkpoint = self.driver.pristine_checkpoint(
+                self.outdir / "pristine_checkpoint")
+        self.telemetry.sample("after_pristine_checkpoint")
         ledger.icarus_weight_hash_at_start = identity_start.get("icarus_weight_hash", "")
         ledger.als_parameter_hash_at_start = identity_start.get("als_parameter_hash", "")
 
@@ -1271,6 +1498,8 @@ class Harness:
         # preregistration's §3.2 requires.
         for sequence_id, sequence_items in group_by_sequence(
                 build_task(self.config, seed, "P1_acquisition", rewarded_cue)):
+            # the acquisition stage is timed around the SEQUENCE, which is the
+            # unit the ALS's own Trainer works in
             # the ALS's WEIGHTS may only be updated on the TRAIN split: the
             # preregistration's held-out protocol (§6.1) requires that the test
             # split is never used for training or model selection, and the
@@ -1278,7 +1507,8 @@ class Harness:
             # DELIVERED in every cell, so the information access is identical.
             train_split = sequence_split(self.config, sequence_id) == "train"
             self.driver.set_als_training_allowed(train_split)
-            self.driver.present_sequence(sequence_items, seed, train_als=train_split)
+            with self.telemetry.stage("acquisition"):
+                self.driver.present_sequence(sequence_items, seed, train_als=train_split)
             ledger.episodes_presented += len(sequence_items)
             # The label is SUPPLIED in every cell: the ALS's forward pass runs
             # and its loss is computed against the label whether or not the
@@ -1303,16 +1533,18 @@ class Harness:
         # ---- the retention gap: G unstimulated trials ------------------------
         # The gap contains NO stimulus. The learned state must survive it
         # bit-identically (S7).
-        for _ in range(self.config.retention_gap_trials):
-            self.driver.gap_trial(seed)
-            ledger.gap_trials += 1
+        with self.telemetry.stage("gap"):
+            for _ in range(self.config.retention_gap_trials):
+                self.driver.gap_trial(seed)
+                ledger.gap_trials += 1
         weight_hash_after_gap = self.driver.state_identity().get("icarus_weight_hash", "")
         stop = check_state_survived_gap(weight_hash_after_acquisition, weight_hash_after_gap)
         if stop:
             return self._write_stopped(cell, seed, restart, ledger, stop)
 
         # ---- P2 cue-only probe ----------------------------------------------
-        probes = self._probe_block(seed, "P2", rewarded_cue, ledger)
+        with self.telemetry.stage("probe"):
+            probes = self._probe_block(seed, "P2", rewarded_cue, ledger)
 
         # ---- P3 interruption -------------------------------------------------
         # TWO restorations, ONE path. The learned checkpoint and the pristine
@@ -1324,8 +1556,15 @@ class Harness:
         # The fresh-process restore is the preregistration's R1 evidence: the
         # restore completes in a process that never held the learned state and
         # the restored identity verifies.
-        checkpoint = self.driver.checkpoint(self.outdir / "checkpoint")
-        restored = self.driver.restore_in_fresh_process(self.outdir / "checkpoint")
+        with self.telemetry.stage("checkpoint_serialise"):
+            checkpoint = self.driver.checkpoint(self.outdir / "checkpoint")
+        # THE COORDINATION OVERHEAD IS SEPARATED FROM THE RESTORATION. The
+        # fresh-process restore is a SUBPROCESS: its spawn, its interpreter
+        # start-up and its serialisation are the coordination cost, and they
+        # are not the same thing as the restoration itself.
+        with self.telemetry.stage("coordination"):
+            restored = self.driver.restore_in_fresh_process(self.outdir / "checkpoint")
+        self.telemetry.sample("after_interruption")
         stop = check_restoration(checkpoint, restored)
         if stop:
             return self._write_stopped(cell, seed, restart, ledger, stop)
@@ -1340,9 +1579,11 @@ class Harness:
         # preregistration's R3 asks whether restoring a checkpoint restores
         # the relevant FUNCTIONAL state, and that question cannot be answered
         # from a record that does not carry the restored identity.
-        restored_in_process = self.driver.restore(self.outdir / "checkpoint")
-        probes_after = self._probe_block(seed, "P3", rewarded_cue, ledger,
-                                         tag="after_interruption")
+        with self.telemetry.stage("checkpoint_restore"):
+            restored_in_process = self.driver.restore(self.outdir / "checkpoint")
+        with self.telemetry.stage("probe"):
+            probes_after = self._probe_block(seed, "P3", rewarded_cue, ledger,
+                                             tag="after_interruption")
 
         # THE PRISTINE-RESTORE CONTROL, through the SAME path.
         #
@@ -1354,9 +1595,11 @@ class Harness:
         # behavioural probe rows below say what the system DID, and this
         # identity says what the ALS WAS. Without both, R3 cannot be
         # interpreted.
-        restored_pristine = self.driver.restore(self.outdir / "pristine_checkpoint")
-        probes_pristine = self._probe_block(seed, "P3", rewarded_cue, ledger,
-                                            tag="after_pristine_restore")
+        with self.telemetry.stage("checkpoint_restore"):
+            restored_pristine = self.driver.restore(self.outdir / "pristine_checkpoint")
+        with self.telemetry.stage("probe"):
+            probes_pristine = self._probe_block(seed, "P3", rewarded_cue, ledger,
+                                                tag="after_pristine_restore")
 
         # restore the learned state again, so P4 continues from the
         # post-interruption state rather than from the pristine one
@@ -1376,7 +1619,8 @@ class Harness:
                 build_task(self.config, seed, "P4_changed_contingency", flipped)):
             train_split = sequence_split(self.config, sequence_id) == "train"
             self.driver.set_als_training_allowed(train_split)
-            self.driver.present_sequence(sequence_items, seed, train_als=train_split)
+            with self.telemetry.stage("acquisition"):
+                self.driver.present_sequence(sequence_items, seed, train_als=train_split)
             ledger.episodes_presented += len(sequence_items)
             # The label is SUPPLIED in every cell: the ALS's forward pass runs
             # and its loss is computed against the label whether or not the
@@ -1410,8 +1654,9 @@ class Harness:
         after_rows = probes_after.get("rows", [])
         changed_rows = probes_changed.get("rows", [])
         pristine_rows = probes_pristine.get("rows", [])
-        receipts = self.driver.receipts()
-        receipts.als_optimiser_steps = self.driver.optimiser_steps()
+        with self.telemetry.stage("verification"):
+            receipts = self.driver.receipts()
+            receipts.als_optimiser_steps = self.driver.optimiser_steps()
         identity_end = self.driver.state_identity()
         ledger.icarus_weight_hash_at_end = identity_end.get("icarus_weight_hash", "")
         ledger.als_parameter_hash_at_end = identity_end.get("als_parameter_hash", "")
@@ -1490,9 +1735,16 @@ class Harness:
             "restored_pristine": restored_pristine,
             "config_digest": self.config.config_digest(),
         }
-        (self.outdir / "cell_run.json").write_text(
-            json.dumps(result, indent=1, sort_keys=True, default=str) + "\n",
-            encoding="utf-8")
+        payload = json.dumps(result, indent=1, sort_keys=True, default=str) + "\n"
+        with self.telemetry.stage("storage"):
+            (self.outdir / "cell_run.json").write_text(payload, encoding="utf-8")
+            self.telemetry.add_bytes("storage", len(payload.encode("utf-8")))
+        # THE TELEMETRY IS WRITTEN TO ITS OWN FILE, NEVER INTO `cell_run.json`.
+        # That is what keeps the cell-run's evidence byte-identical with and
+        # without the collector - the acceptance test in the specification.
+        self.telemetry.set_run(cell=cell, seed=seed, restart=restart)
+        self.telemetry.sample("end")
+        self.telemetry.write(self.outdir / "telemetry.json")
         return result
 
     def _probe_block(self, seed: int, phase: str, rewarded_cue: str,
@@ -2110,16 +2362,22 @@ class RealSubstrateDriver(SubstrateDriver):
         if self.learning[1] and self._substrate_acquisition_allowed:
             self._acquire_associations(sequence_items[0])
         if self.learning[0] and train_als and self.als_training_allowed:
-            report = train_als(
-                model=self.als.model,
-                optimiser=self.optimizer,
-                items=sequence_items,
-                presenter=self._present_for_als,
-                batcher=self._batch_graphs,
-                episodes=1,
-                batch_size=1,
-                sequence_length=len(sequence_items),
-            )
+            # THE ALS'S TRAINING EPISODE - the forward pass, the backward
+            # pass and the optimiser step, in the ALS's own Trainer. It is
+            # timed as ONE stage because the Trainer's internals are the
+            # ALS's own and are not ours to instrument; the per-item
+            # presentation inside it IS timed, by `_present_for_als`.
+            with self._telemetry_stage("als_backward"):
+                report = train_als(
+                    model=self.als.model,
+                    optimiser=self.optimizer,
+                    items=sequence_items,
+                    presenter=self._present_for_als,
+                    batcher=self._batch_graphs,
+                    episodes=1,
+                    batch_size=1,
+                    sequence_length=len(sequence_items),
+                )
             self._als_training_report = report
             loss_value = float(report.episode_losses[-1]) if report.episode_losses else 0.0
             self._als_loss.append(loss_value)
@@ -2129,14 +2387,31 @@ class RealSubstrateDriver(SubstrateDriver):
         # exposure is identical in every cell
         losses = []
         for item in sequence_items:
-            drive = self._drive(item.cue, item.outcome)
-            frame, self._icarus_state = self.icarus.icarus_step(
-                drive, self._icarus_state, trial_seed=seed,
-                duration_ms=self.substrate_trial_duration_ms)
-            self._accumulate_spikes(frame, self._last_cue_cols,
-                                   self._last_outcome_cols)
-            graph = self._graph(self._encoded(frame), cue=item.cue)
-            als_frame, _ = self.als.als_step(graph, self._als_state)
+            tel = self.telemetry
+            if tel is None:
+                drive = self._drive(item.cue, item.outcome)
+                frame, self._icarus_state = self.icarus.icarus_step(
+                    drive, self._icarus_state, trial_seed=seed,
+                    duration_ms=self.substrate_trial_duration_ms)
+                self._accumulate_spikes(frame, self._last_cue_cols,
+                                       self._last_outcome_cols)
+                graph = self._graph(self._encoded(frame), cue=item.cue)
+                als_frame, _ = self.als.als_step(graph, self._als_state)
+            else:
+                # THE INSTRUMENTED PATH - the same operations, the same order.
+                with tel.stage("input_preparation"):
+                    drive = self._drive(item.cue, item.outcome)
+                with tel.stage("substrate_trial"):
+                    frame, self._icarus_state = self.icarus.icarus_step(
+                        drive, self._icarus_state, trial_seed=seed,
+                        duration_ms=self.substrate_trial_duration_ms)
+                with tel.stage("input_preparation"):
+                    self._accumulate_spikes(frame, self._last_cue_cols,
+                                           self._last_outcome_cols)
+                with tel.stage("input_preparation"):
+                    graph = self._graph(self._encoded(frame), cue=item.cue)
+                with tel.stage("als_forward"):
+                    als_frame, _ = self.als.als_step(graph, self._als_state)
             self._als_state = als_frame.continuous_state.detach()
             losses.append(float(torch.nn.functional.cross_entropy(
                 self.als.last_logits, torch.tensor([item.label])).item()))
