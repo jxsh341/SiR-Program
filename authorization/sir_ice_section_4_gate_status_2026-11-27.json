@@ -7,7 +7,7 @@
  "the_authorization_record": {
   "authorization_id": "SIR-INTEGRATED-COGNITIVE-EXECUTION-SUCCESSOR-01",
   "path": "authorization/ungranted/sir_integrated_cognitive_experiment_execution_successor_2026-11-27.json",
-  "sha256": "9f50ee0268a548ea61e049ff2aa4ca6bb0e5391edf7dbbac6e783f3340ada561",
+  "sha256": "a703957b0a71a067e4e6da8f419a4c77472620b61b915d0d50b46b764770974d",
   "status": "AWAITING THE OWNER'S EXPLICIT GRANT - NOT AUTHORIZED",
   "the_execution_flags_are_true": false,
   "the_path_is_relative_to_the_repository": true
@@ -110,8 +110,8 @@
   },
   {
    "check": "G9 the memory guard passes",
-   "detail": "1.78 GiB available, 1.69 GiB required",
-   "pass": true
+   "detail": "1.49 GiB available, 1.69 GiB required",
+   "pass": false
   }
  ],
  "the_failures": [
@@ -137,11 +137,16 @@
   "the_checks": [
    {
     "check": "G9 the memory guard passes",
-    "detail": "1.78 GiB available, 1.69 GiB required",
-    "pass": true
+    "detail": "1.49 GiB available, 1.69 GiB required",
+    "pass": false
    }
   ],
-  "the_failures_at_generation_time": [],
+  "the_failures_at_generation_time": [
+   {
+    "check": "G9 the memory guard passes",
+    "detail": "1.49 GiB available, 1.69 GiB required"
+   }
+  ],
   "the_note": "G9 measures the host's available memory at generation time. It is a TRANSIENT reading of the MACHINE, not a property of the package or the authorization, so it is RECORDED here in full but it does not DECIDE this record's verdict. The resource is guarded live at every level that consumes it: the scheduler checks it at the real worker count when it starts the batch, and the worker checks it at one worker's count for a single cell-run. Neither inherits this reading.",
   "the_resource_is_guarded_live": true
  },
