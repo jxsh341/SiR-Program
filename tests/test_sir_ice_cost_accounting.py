@@ -78,9 +78,14 @@ def test_the_exclusive_duration_excludes_the_children():
     sub = out["the_stages"]["substrate_trial"]
     assert acq["the_inclusive_s"] >= acq["the_exclusive_s"], (
         "the exclusive duration cannot exceed the inclusive one")
-    assert acq["the_exclusive_s"] == round(
-        acq["the_inclusive_s"] - sub["the_inclusive_s"], 6), (
-        "the exclusive duration is the inclusive minus the children's inclusive")
+    # THE TOLERANCE MUST EXCEED THE COLLECTOR'S ROUNDING. The exclusive
+    # duration is computed from the children's RAW wall values and then
+    # rounded; the assertion compares it against the children's ROUNDED
+    # inclusive values. The two can differ by a microsecond or so.
+    assert abs(acq["the_exclusive_s"] - (acq["the_inclusive_s"]
+                                         - sub["the_inclusive_s"])) < 1e-3, (
+        "the exclusive duration is the inclusive minus the children's "
+        "inclusive")
 
 
 def test_the_provenance_distinguishes_observed_from_calculated():
