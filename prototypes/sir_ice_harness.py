@@ -241,19 +241,6 @@ class PhaseTelemetry:
         return path
 
 
-def _telemetry_stage(self, name: str):
-    """The driver's telemetry stage, or a no-op when there is none.
-
-    The DRIVER owns the hot path, so the driver needs the collector. The
-    driver holds it as `self.telemetry`; when that is None - a driver used on
-    its own - the stage costs nothing.
-    """
-    tel = getattr(self, "telemetry", None)
-    if tel is None:
-        return _NullStage()
-    return tel.stage(name)
-
-
 class _NullStage:
     """The no-op context manager used when telemetry is disabled."""
 
@@ -714,6 +701,29 @@ class SubstrateDriver:
     faithful rehearsal of the real run.
     """
 
+    def _telemetry_stage(self, name: str):
+        """THE DRIVER'S TELEMETRY STAGE, or a no-op when there is none.
+
+        The DRIVER owns the hot path, so the driver needs the collector. The
+        driver holds it as `self.telemetry` - the HARNESS sets it on the
+        driver it holds - and when that is None, a driver used on its own,
+        the stage costs nothing.
+
+        IT IS A METHOD OF THIS BASE CLASS, AND IT MUST BE. It was a
+        MODULE-LEVEL FUNCTION until the first instrumented real execution
+        found it: the real driver called `self._telemetry_stage("als_backward")`
+        and raised `AttributeError: 'RealSubstrateDriver' object has no
+        attribute '_telemetry_stage'`. Because the failing call was inside
+        the ALS-LEARNING branch, the defect was INVISIBLE in the cells that
+        do not learn and FATAL in the cells that do - C1 and C3 failed while
+        C0 and C2 ran. It is here, on the BASE class, so that BOTH drivers
+        inherit it and the defect cannot recur in one of them.
+        """
+        tel = getattr(self, "telemetry", None)
+        if tel is None:
+            return _NullStage()
+        return tel.stage(name)
+
     def _readout_neuron_columns(self) -> List[int]:
         """The READOUT population's NEURON columns.
 
@@ -1125,11 +1135,31 @@ class DoubleSubstrateDriver(SubstrateDriver):
 
     def present_sequence(self, items: Sequence[TaskItem], seed: int,
                          train_als: bool = True) -> Dict[str, Any]:
-        """Present a sequence's items, training the ALS on them in ONE episode."""
+        """Present a sequence's items, training the ALS on them in ONE episode.
+
+        THE ALS-LEARNING WORK IS TIMED, EXACTLY AS THE REAL DRIVER TIMES IT.
+        This was NOT the case until the first instrumented real execution
+        found the defect: the doubles' ALS path was not wrapped in the
+        telemetry stage, so the acceptance test - which runs the doubles -
+        COULD NOT REACH the code that failed on the real substrate. A test
+        that cannot reach the failing path cannot find the failure.
+
+        So the doubles now take the SAME WRAPPER on the SAME BRANCH as the
+        real driver: the ALS-learning stage is timed when the ALS's learning
+        is armed, the training split allows it, and the ALS is allowed to
+        train. The stage's NAME is the same, so the telemetry's schema is
+        the same for both drivers.
+        """
         losses = []
-        for item in items:
-            outcome = self.present(item, seed, train_als=train_als)
-            losses.append(outcome.get("loss", 0.0))
+        if self.learning[0] and train_als and self.als_training_allowed:
+            with self._telemetry_stage("als_backward"):
+                for item in items:
+                    outcome = self.present(item, seed, train_als=train_als)
+                    losses.append(outcome.get("loss", 0.0))
+        else:
+            for item in items:
+                outcome = self.present(item, seed, train_als=train_als)
+                losses.append(outcome.get("loss", 0.0))
         return {"loss": (sum(losses) / len(losses)) if losses else 0.0,
                 "readout_hz": self._readout_hz,
                 "total_spikes": self._total_spikes,

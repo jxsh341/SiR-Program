@@ -1,0 +1,15 @@
+{
+ "date": "2026-11-30",
+ "incident": "THE FIRST INSTRUMENTED EXECUTION UNDER THE SIXTH GRANT FAILED WITH AN IMPLEMENTATION DEFECT IN THE BOUND HARNESS",
+ "severity": "HIGH - a defect in an authorization-bound file that only TWO of the four cells reached, and that the acceptance test could not reach",
+ "the_authorisation_state": "The sixth grant was issued against the exact frozen digest e7bcdbdbf51cfe51dd32e373e29b829d76e723ad72293fab0c18346a56c98c36, and the Section 4 gate passed 20/20 against it. The grant is now SPENT, because the bound harness changed.",
+ "the_consequence": "NO EVIDENCE EXISTS. No unit completed, no scope was consumed, and the twelve previously quarantined units remain excluded. The package is rebuilt and the grant re-issued against the new digest.",
+ "the_defect": "`_telemetry_stage` was implemented as a MODULE-LEVEL FUNCTION, and the real driver called it as a METHOD: `self._telemetry_stage(\"als_backward\")` raised `AttributeError: 'RealSubstrateDriver' object has no attribute '_telemetry_stage'`. THE CALL IS INSIDE THE ALS-LEARNING BRANCH, so the cells that do not train the ALS never reach it and the cells that do fail immediately. The defect was introduced by the telemetry implementation in this same session, and it is recorded as such.",
+ "the_execution": "The milestone group - the frozen queue's first four units, C0, C1, C2 and C3 at seed 00 restart 0 - launched through the guarded launcher with three workers, under the seal of 47 bound files. C1 FAILED at 1.1 minutes and C3 at 8.5 minutes; C0 and C2 were still running and were stopped deliberately, because a harness fix makes their evidence a superseded package's.",
+ "the_fixes": "THREE. (1) The helper is now a METHOD OF THE BASE CLASS, so both drivers inherit it. (2) THE DOUBLES NOW TAKE THE SAME WRAPPER ON THE SAME BRANCH AS THE REAL DRIVER, so the acceptance test reaches the path. (3) TWO NEW TESTS GUARD THE CLASS OF DEFECT: the helper's existence is asserted on the base class and the real driver, and a STATIC AUDIT parses the harness and asserts that EVERY telemetry call site is in a class that HAS the helper, by inheritance. The static audit is proved against the pre-fix source: it DETECTS the defect there and is clean on the fixed one.",
+ "the_manifest": "C:\\Users\\user\\SIR program\\results\\sir_ice_runs_QUARANTINE_IMPLEMENTATION_DEFECT_2026-11-30\\QUARANTINE_MANIFEST.json",
+ "the_manifest_sha256": "baad660e62b88face3df3b861543e3940327b7b4c7bf428e5115e22924b74607",
+ "the_quarantine_root": "C:\\Users\\user\\SIR program\\results\\sir_ice_runs_QUARANTINE_IMPLEMENTATION_DEFECT_2026-11-30",
+ "the_scope_counter_after": "0 of 240 consumed - no unit completed",
+ "why_the_acceptance_test_did_not_catch_it": "THE ACCEPTANCE TEST RUNS THE TEST DOUBLES, AND THE DOUBLES' ALS-LEARNING PATH WAS NOT WRAPPED IN THE TELEMETRY STAGE. So the test could not REACH the code that failed on the real substrate. A TEST THAT CANNOT REACH THE FAILING PATH CANNOT FIND THE FAILING - and this was a test that could not fail for the right reason."
+}

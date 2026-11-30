@@ -315,3 +315,130 @@ def test_the_acceptance_test_fails_if_a_stage_is_not_timed(tmp_path, monkeypatch
         "the stage was expected to vanish, so the detection is not working")
     with pytest.raises(AssertionError):
         assert data["the_stages"].get("substrate_trial", {}).get("n_calls", 0) > 0
+
+
+# ---------------------------------------------------------------------------
+# THE TESTS THAT WOULD HAVE CAUGHT THE REAL-SUBSTRATE DEFECT
+# ---------------------------------------------------------------------------
+
+def test_the_drivers_that_time_the_als_path_have_the_timing_helper():
+    """THE TEST THAT WOULD HAVE CAUGHT IT.
+
+    The first instrumented REAL execution failed with
+    `AttributeError: 'RealSubstrateDriver' object has no attribute
+    '_telemetry_stage'`, because the helper was a module-level function and
+    the real driver called it as a method. Because the failing call was
+    INSIDE THE ALS-LEARNING BRANCH, the defect was invisible in the cells
+    that do not learn and fatal in the cells that do.
+
+    So the helper's existence is asserted on the BASE CLASS and on the REAL
+    driver - the two classes that can call it.
+    """
+    from prototypes.sir_ice_harness import (RealSubstrateDriver,
+                                            SubstrateDriver)
+    assert hasattr(SubstrateDriver, "_telemetry_stage"), (
+        "the timing helper must be a method of the BASE class, so that BOTH "
+        "drivers inherit it and the defect cannot recur in one of them")
+    assert hasattr(RealSubstrateDriver, "_telemetry_stage"), (
+        "the real driver must have the timing helper - the first "
+        "instrumented real execution failed without it")
+
+
+def test_every_telemetry_call_site_is_reachable_in_its_class():
+    """A STATIC GUARD AGAINST THE WHOLE CLASS OF DEFECT.
+
+    Every `self._telemetry_stage(...)` call site is parsed, its enclosing
+    class is found, and that class is checked for the helper - by
+    inheritance, not just by definition. A call site in a class that lacks
+    the helper is an AttributeError waiting for the one cell that reaches
+    it.
+
+    This is the general form of the lesson: the failing path was reached by
+    TWO of the four cells, so a test that exercises the other two cannot
+    find it. A STATIC check reaches all of them at once.
+    """
+    import ast
+
+    from prototypes import sir_ice_harness as module
+
+    source = Path(module.__file__).read_text(encoding="utf-8")
+    tree = ast.parse(source)
+    classes = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ClassDef):
+            methods = set()
+            assigns = set()
+            for sub in ast.walk(node):
+                if isinstance(sub, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    methods.add(sub.name)
+                if isinstance(sub, ast.Attribute) and isinstance(sub.ctx, ast.Store):
+                    if isinstance(sub.value, ast.Name) and sub.value.id == "self":
+                        assigns.add(sub.attr)
+            classes[node.name] = {"methods": methods, "assigns": assigns,
+                                  "bases": [ast.unparse(b) for b in node.bases]}
+
+    def has_attr(name, attr, seen=None):
+        seen = seen if seen is not None else set()
+        if name in seen or name not in classes:
+            return False
+        seen.add(name)
+        info = classes[name]
+        if attr in info["methods"] or attr in info["assigns"]:
+            return True
+        return any(has_attr(b, attr, seen) for b in info["bases"])
+
+    def enclosing(node):
+        best = None
+        for cn in ast.walk(tree):
+            if isinstance(cn, ast.ClassDef) and cn.lineno <= node.lineno <= (cn.end_lineno or cn.lineno):
+                if best is None or cn.lineno > best.lineno:
+                    best = cn
+        return best.name if best else None
+
+    broken = []
+    for node in ast.walk(tree):
+        if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                and node.func.attr == "_telemetry_stage"
+                and isinstance(node.func.value, ast.Name)
+                and node.func.value.id == "self"):
+            cls = enclosing(node)
+            if not (cls and has_attr(cls, "_telemetry_stage")):
+                broken.append((node.lineno, cls))
+        if (isinstance(node, ast.Attribute) and isinstance(node.value, ast.Attribute)
+                and node.value.attr == "telemetry"
+                and isinstance(node.value.value, ast.Name)
+                and node.value.value.id == "self"):
+            cls = enclosing(node)
+            if not (cls and has_attr(cls, "telemetry")):
+                broken.append((node.lineno, cls))
+    assert not broken, (
+        "these telemetry call sites are in a class that does not have the "
+        f"helper, so they raise AttributeError when reached: {broken}")
+
+
+def test_the_als_learning_path_is_timed_in_the_doubles(tmp_path):
+    """THE DOUBLES MUST REACH THE PATH THAT FAILED.
+
+    The acceptance test runs the doubles. If the doubles' ALS-learning path
+    is not wrapped in the telemetry stage, the acceptance test CANNOT REACH
+    the code that failed on the real substrate - and a test that cannot
+    reach the failing path cannot find the failure.
+
+    So a cell-run with the ALS's learning ARMED must record the ALS stage.
+    """
+    from prototypes.sir_ice_harness import DoubleSubstrateDriver, Harness
+
+    config = small_config()
+    driver = DoubleSubstrateDriver()
+    harness = Harness(config, driver, tmp_path / "on",
+                      telemetry=PhaseTelemetry(enabled=True))
+    # C1 IS THE ALS-LEARNING CELL: the ALS learns and the Icarus does not.
+    result = harness.run_cell_run("C1", 0, 0)
+    assert result["status"] == "COMPLETE"
+    data = json.loads((tmp_path / "on" / "telemetry.json").read_text(encoding="utf-8"))
+    assert "als_backward" in data["the_stages"], (
+        "the doubles' ALS-learning path is NOT timed, so the acceptance test "
+        "cannot reach the code that failed on the real substrate: "
+        f"{list(data['the_stages'])}")
+    assert data["the_stages"]["als_backward"]["n_calls"] > 0, (
+        "the ALS stage was entered but not counted")

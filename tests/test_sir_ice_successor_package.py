@@ -276,18 +276,80 @@ def test_the_gate_status_verdict_is_derived_from_the_checks():
         assert "STOP" not in verdict
 
 
-def test_the_gate_status_stops_while_the_package_is_ungranted():
-    """The decisive end-to-end property: the ungranted package means the
-    gate refuses."""
+def _the_current_authorisation_record():
+    """THE GRANT IF THERE IS ONE THAT NAMES THE LIVE PACKAGE, ELSE THE PACKAGE.
+
+    The gate's verdict depends on WHICH record it is asked about, and the
+    owner's grant is a SEPARATE record from the package it authorises. So a
+    test that describes the gate's state must ask about the RIGHT record -
+    and it must not encode a state that has legitimately changed.
+    """
+    package = SIR / ("authorization/ungranted/"
+                     "sir_integrated_cognitive_experiment_execution_successor_2026-11-27.json")
+    live = hashlib.sha256(package.read_bytes()).hexdigest()
+    for grant in sorted((SIR / "authorization").glob("*grant*.json")):
+        try:
+            record = json.loads(grant.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        if record.get("the_package_sha256") == live:
+            return grant
+    return package
+
+
+def test_the_gate_status_agrees_with_the_live_gate():
+    """THE DECISIVE END-TO-end PROPERTY, IN WHATEVER STATE THE
+    AUTHORISATION IS IN.
+
+    This test used to assert that the status is a STOP, because no grant
+    existed. When the owner grants, that assertion becomes FALSE - and a
+    test that encodes a state rather than a property stops testing anything
+    the moment the state changes legitimately.
+
+    THE PROPERTY IS THE RIGHT ONE: THE STORED STATUS MUST AGREE WITH THE
+    LIVE GATE, asked about the CURRENT authorisation record. A stored
+    verdict that disagrees with the live gate is a record that describes
+    something that is no longer true - and the freeze's convergence
+    assertion exists for exactly that.
+    """
+    from prototypes.sir_ice_execution_gate import check_execution_gate
+    from prototypes.sir_ice_harness import DEFAULT_CONFIG
+
     status = json.loads(GATE_RECORD.read_text(encoding="utf-8"))
-    assert "STOP" in status["verdict"].upper()
+    record = _the_current_authorisation_record()
+    live = check_execution_gate(DEFAULT_CONFIG, auth=record, gate=GATE_RECORD)
+    live_failed = [n for n, ok, _ in live if not ok]
+    stored_failed = [c["check"] for c in status["the_checks"] if not c["pass"]]
+    assert sorted(live_failed) == sorted(stored_failed), (
+        f"the stored status and the live gate disagree. the live gate's "
+        f"failures: {live_failed}; the stored ones: {stored_failed}. The "
+        f"record asked about: {record.name}")
 
 
-def test_the_gate_status_names_the_missing_grant():
+def test_the_gate_status_names_the_grant_absence_or_the_grant_presence():
+    """A STOP MUST NAME WHY IT STOPS. A PASS MUST BE BACKED BY A GRANT.
+
+    The test used to assert that the failures name the missing grant, which
+    was true while no grant existed and became FALSE the moment the owner
+    granted. The property is the right one: WHATEVER the state, the status
+    must be honest about it - a STOP names the grant's absence, and a PASS
+    is backed by a grant that names the live package.
+    """
     status = json.loads(GATE_RECORD.read_text(encoding="utf-8"))
     failures = " ".join(f["check"] + " " + f["detail"]
                         for f in status["the_failures"])
-    assert "execution_authorized" in failures
+    if status["the_failures"]:
+        assert "STOP" in status["verdict"].upper()
+        assert "execution_authorized" in failures, (
+            "a STOP must name the grant's absence, so a reader knows what to "
+            f"do about it. the failures: {status['the_failures']}")
+    else:
+        assert "PASS" in status["verdict"].upper()
+        record = _the_current_authorisation_record()
+        assert record.name != ("sir_integrated_cognitive_experiment_execution_"
+                               "successor_2026-11-27.json"), (
+            "the gate PASSES but the record it was asked about is the "
+            "ungranted PACKAGE - a PASS with no grant behind it")
 
 
 # ---------------------------------------------------------------------------
