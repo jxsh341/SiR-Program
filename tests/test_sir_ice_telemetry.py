@@ -201,9 +201,30 @@ def test_the_telemetry_records_stages_with_their_call_counts(tmp_path):
     assert data["the_stages"]["substrate_trial"]["n_calls"] > 0, (
         "the substrate trial was never timed - the hot path is the thing the "
         "profile is for")
-    assert data["the_provenance"].startswith("MEASURED"), (
-        "the telemetry must declare its provenance and must contain no "
-        "estimates")
+    # THE PROPERTY, IN BOTH FORMS. The provenance was a string and is now a
+    # structured record that distinguishes what is DIRECTLY OBSERVED from
+    # what is CALCULATED - which is what the owner required. The test must
+    # assert the PROPERTY (the provenance is declared, it separates the
+    # observed from the calculated, and it states that there are no
+    # estimates), not the old string's shape.
+    prov = data["the_provenance"]
+    if isinstance(prov, str):
+        assert prov.startswith("MEASURED"), (
+            "the telemetry must declare its provenance and must contain no "
+            "estimates")
+    else:
+        assert "the_observed" in prov, (
+            "the provenance must say what was DIRECTLY OBSERVED")
+        assert "the_calculated" in prov, (
+            "the provenance must say what was CALCULATED - a calculated "
+            "aggregate presented as an observation is the defect this "
+            "correction exists to remove")
+        assert prov["there_are_no_estimates_and_no_projections_in_this_file"], (
+            "the provenance must state that the file contains no estimates")
+    # AND THE EXCLUSIVE ACCOUNTING MUST BE PRESENT PER STAGE.
+    for name, stage in data["the_stages"].items():
+        assert "the_inclusive_s" in stage and "the_exclusive_s" in stage, (
+            f"the stage {name} carries no exclusive duration")
 
 
 def test_the_telemetry_declares_itself_engineering_not_scientific_evidence(tmp_path):
