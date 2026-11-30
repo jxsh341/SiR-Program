@@ -144,17 +144,26 @@ def check_the_telemetry_integration() -> List[Tuple[str, bool, str]]:
     out = []
     out.append(ok("D the collector lives in the harness", "class PhaseTelemetry" in src,
                   "prototypes/sir_ice_harness.py"))
-    # THE COLLECTOR'S WRITE TARGET, read out of the method itself rather
-    # than asserted about the file as a whole: the harness mentions
-    # `cell_run.json` in many places, and only the write() matters here.
+    # THE COLLECTOR'S WRITE TARGET. Two things are checked, and the second is
+    # the one that matters: the CALL SITE names telemetry.json, and the
+    # write() method's CODE never names cell_run.json. The docstring DOES
+    # name cell_run.json - to say it never goes there - so the method is
+    # stripped of its docstring before the check, because a check that
+    # matched a comment would be a check that could not fail for the right
+    # reason. The check's logic is proved against a MUTATED source: a check
+    # that cannot fail is not a check.
     write_method = ""
     if "def write(self, path" in src:
         write_method = src.split("def write(self, path", 1)[1][:600]
+    write_code = re.sub(r'""".*?"""', "", write_method, count=1, flags=re.S)
+    call_sites = re.findall(r"telemetry\.write\([^)]*\)", src)
     out.append(ok("D the collector writes to its OWN file",
                   bool(write_method)
-                  and "telemetry.json" in src
-                  and "cell_run.json" not in write_method,
-                  "the write() targets telemetry.json and never the evidence"))
+                  and bool(call_sites)
+                  and all("telemetry.json" in c for c in call_sites)
+                  and "cell_run.json" not in write_code,
+                  f"the call site(s) {call_sites} name telemetry.json, and "
+                  f"the write() code never names cell_run.json"))
     out.append(ok("D the restored identities are RECORDED",
                   '"restored_pristine"' in src and '"restored_in_process"' in src,
                   "restored_pristine and restored_in_process are written into "
