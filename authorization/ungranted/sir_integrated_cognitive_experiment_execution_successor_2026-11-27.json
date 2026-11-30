@@ -43,7 +43,7 @@
   "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION_AMENDMENT_1.md": "ad9e14d9e33463e71ac4a0dbe33bafd7a62669aaf973840e9a4be22d710c4fcc",
   "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION_AMENDMENT_2.md": "398b19999d3dc74fc90e02c32eeac0d67049b6a84ad5ccc0907cef9b86e238cf",
   "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PROPOSAL.md": "11da14222af26cbc42827a450bb42a6983ef1e4571b604b1ca63112ab2aacd19",
-  "docs/SIR_DECISIONS_REGISTER.md": "45b6fae2575e7688c2ab23b2f2dec8b6a36de581929d984ff2ec743d88d9a49b",
+  "docs/SIR_DECISIONS_REGISTER.md": "af5fcccf6d2f282bab75d22265e00964538c66e8d4144222fdbb51c77e01915d",
   "docs/SIR_ICE_PHASE_TELEMETRY_SPECIFICATION.md": "6635edd9ec34ef708750bf94e1bf5bbd5907f42c8d51aca77a5e0eec43d7ae4c",
   "docs/SIR_ICE_SUCCESSOR_DESIGN_DECISION.md": "b3db9cd07f0222ee4e895a196a2118bb12351520aba8539ac1d3dfed8943e589",
   "docs/SIR_ICE_SUCCESSOR_READINESS_MILESTONE.md": "0af639e79d46c21625a5c2b8a7fc7f031b5c2ee4ba87d1409ecd075e3f7edd98",
@@ -157,7 +157,7 @@
  "the_owner_is_asked_to_grant": "an explicit grant against THIS package: its authorization id, its bound digests, its config digest and its commit. The grant is effective only when every bound digest still verifies at the moment of execution, and the gate is enforced at the worker boundary.",
  "the_working_tree": {
   "clean": true,
-  "the_commit_containing_the_bound_files": "2255f64f54917463ee2ed8f3c9b702ea92a4b2dd",
+  "the_commit_containing_the_bound_files": "2ff98706454877ec33c3e68e668427c299ed2960",
   "the_note": "the commit named here is the commit that contains the BOUND FILES, and it is stable under the freeze's own commits, because the freeze modifies only the package and the gate status and NEITHER IS A BOUND FILE. The HEAD at build time is deliberately NOT recorded: it would change with every freeze and make the package non-idempotent. The final HEAD is in the generated gate status."
  }
 }
