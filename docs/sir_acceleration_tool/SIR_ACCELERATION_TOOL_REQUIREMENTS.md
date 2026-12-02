@@ -132,10 +132,21 @@ dynamics, rather than something to be argued about.
 
 | component | per timestep | per trial (1,800 steps) | share |
 |---|---|---|---|
-| the sparse matvec | 0.513 ms | 0.924 s | **28.9%** |
 | the elementwise LIF update | 0.856 ms | 1.542 s | **48.1%** |
-| the remainder (the Python dispatch, the RNG, the scatter-add, the stimulus handling) | — | 0.736 s | **23.0%** |
+| **the per-spike densification** (`getrow` + `nonzero` + `toarray` + select, 0.221 ms per spike) | — | ~0.74 s | **23.0%** |
+| the remainder (the Python dispatch, the RNG, the scatter-add, the ring) | — | included above | ~23% |
 | **the trial** | — | **3.202 s** | 100% |
+
+> **CORRECTION (2026-12-02, §4.5).** This table originally attributed 28.9%
+> of the trial to a per-timestep sparse matvec. **THAT WAS WRONG.** There is
+> **no matvec inside the timestep loop**: `fly/dynamics/lif.py` propagates
+> through delayed, event-driven kicks, and the matrix is read **once per
+> spike**, not once per timestep. The 0.221 ms per spike measured below is the
+> real matrix cost, and it is dominated by **densifying a 315 KiB dense row**
+> (`row.toarray()`) to select a few thousand nonzeros. **The consequence for
+> the plan is larger than the correction itself: there is no large matrix
+> product in this workload for a GPU to accelerate, so the GPU is not the
+> lever here — the compiled CPU path is the whole answer.**
 
 ### 4.3 The bandwidth ceiling
 
@@ -202,6 +213,23 @@ compared against the reference.
    unexplained 43% outlier group (B10), and it means **the bottleneck's
    share is a function of the host's state**, not a fixed property of the
    workload.
+
+### 4.6 THE PER-SPIKE PATH, AND THE BIGGEST SINGLE WIN (2026-12-02)
+
+The matrix is touched only when a neuron spikes: `getrow(i)`, `nonzero()`,
+`toarray()` — a **315 KiB dense materialisation** — and then a selection of
+the few thousand nonzeros actually needed.
+
+| the per-spike path | the cost | the values |
+|---|---|---|
+| the reference (`getrow` + `nonzero` + `toarray` + select) | **0.2211 ms** | reads 315 KiB |
+| the compiled row read (the CSR row's nonzeros, directly) | **0.0014 ms** | reads 43 KiB |
+| **the speedup** | **158.5×** | |
+
+**AND IT IS BITWISE IDENTICAL: every one of the real matrix's 40,290 rows**
+— the counts, the targets and the values — matches the reference's
+densified selection **byte for byte**. This is the equivalence check at its
+strongest: not a tolerance, not a tolerance band, the same bytes.
 
 **THE CORRECTED PROJECTION.** The earlier 4–5× was arithmetic from the
 component measurements and it was too optimistic: with the matvec unchanged
@@ -326,9 +354,19 @@ remain comparable**, because under E1 the outputs are identical; the register
 must record that the earlier units ran under the previous package *and* that
 the outputs are identical, which the dossier proves.
 
-### Phase 2 — the GPU, conditionally
+### Phase 2 — the GPU — **WITHDRAWN** (§4.5, §4.6)
 
-**Only if** Phase 1's measured profile still shows a bandwidth-bound matvec.
+**There is no large matrix product in this workload.** The simulation is
+event-driven: the matrix is read once per spike, in small slices, and the
+dominant costs are an elementwise state update (which a CPU compiler
+accelerates 4.81×) and a dense row materialisation (which the compiled row
+read removes at 158.5×). A GPU would contribute nothing that the CPU path
+does not already deliver, at the cost of a fused order-preserving kernel,
+WDDM launch-latency caveats and a separate 3 GB CUDA environment.
+
+**The historical version of this section** proposed a GPU backend conditional
+on a bandwidth-bound matvec. **The measurement that killed it is §4.5: there
+is no matvec in the loop.** It is withdrawn, not deferred.
 A **custom fused kernel with an explicit per-row reduction order** is
 required for bitwise identity — cuSPARSE alone does not provide it. The
 environment is a **separate venv** with a CUDA-enabled torch, so the
