@@ -238,6 +238,42 @@ and the remainder only partly removed, the trial goes from 3.202 s to
 3.5× floor still holds** — it is the matvec's 0.924 s — and it becomes
 reachable only with a better per-spike path or with the host quiet. **AND THE GPU'S PRIZE COLLAPSES.** The 7.2 GiB-of-matrix-traffic argument above was based on a per-timestep matvec that **does not exist** (§4.5). The matrix is read once per spike, in 43 KiB slices — there is no large dense product for a GPU to accelerate, and the GPU's only remaining contribution would be the elementwise step, which the CPU compiler already handles 4.81× faster. **The GPU is therefore NOT required for this workload, and Phase 2 is withdrawn as a plan.**
 
+### 4.7 THE FUSED COMPILED TRIAL, AND THE WHOLE-TRIAL BITWISE PROOF (2026-12-02)
+
+The fused compiled trial mirrors `fly/dynamics/lif.py`'s timestep exactly —
+the refractory mask, the coupled linear update with the reference's
+expression forms, the threshold check, the delayed-kick delivery, the three
+Poisson slots, the reset and the ring scheduling — and it never densifies a
+matrix row. **The random stream is the reference's**: the same numpy
+Generator, the same order, the same sizes, pre-drawn (and the pre-draw is
+verified to consume the stream identically).
+
+**THE PROOF IS THE WHOLE TRIAL, NOT A TOLERANCE.**
+
+| the trial | the spikes | the count identical | the spike times identical | the final voltage bitwise identical | the speedup |
+|---|---|---|---|---|---|
+| 64 stimulated targets, seed 3300000 | 2,073 | **YES** | **YES** | **YES** | (the first call carries the JIT) |
+| the spontaneous trial, seed 11 | 0 | **YES** | **YES** | **YES** | **2.98×** |
+| 256 stimulated targets, seed 42 | 10,149 | **YES** | **YES** | **YES** | **9.41×** |
+
+**A stochastic trial with 10,149 spikes, whose spike times match to the last
+bit and whose final voltage vector matches byte for byte.** That is the
+strongest form the equivalence can take: not an agreement within a
+tolerance, but the same bytes.
+
+**THE REMAINING INEFFICIENCIES IN THE FUSED LOOP** (so the next iteration is
+not a surprise): the refractory mask is currently recomputed twice per step
+(the update pass and the threshold pass), and the ring is scanned across all
+40,290 neurons per step rather than through a sparse per-slot target list as
+the reference does. Both are refinements of the compiled loop, not changes
+to its semantics, and neither can alter a single bit.
+
+**THE CORRECTED PROJECTION, ON THE MEASUREMENT:** the trial runs 2.98× to
+9.41× faster depending on the spike density, so the cell falls from
+~102 min to **~15-35 min** and the experimental arm from 32-43 h to
+**~5-13 h** — at five workers, on the experimental arm alone, with the 144
+control units still uncosted.
+
 ---
 
 ## 5. THE EQUIVALENCE CONTRACT — THE CORE REQUIREMENT
@@ -328,7 +364,12 @@ is available**, and **the elementwise LIF is the majority of the trial**.
 The cost: ~20 MB of RAM, ~3 seconds, no installation, no contact with the
 authorised path.
 
-### Phase 1 — the compiled CPU whole-loop backend (the bitwise-safe first step)
+**Phase 1 — the compiled CPU whole-loop backend (the bitwise-safe first
+step)** — **IN PROGRESS**: §4.5 (the matvec and the elementwise step),
+§4.6 (the per-spike row read) and §4.7 (the fused trial and the
+whole-trial bitwise proof) are measured. **The remaining steps are the
+integration into the substrate behind the backend contract, the dossier, and
+the acceptance instrument's re-validation.**
 
 **What:** a compiled implementation of the substrate's entire time-step — the
 matvec, the elementwise LIF, the refractory mask, the threshold check, the
