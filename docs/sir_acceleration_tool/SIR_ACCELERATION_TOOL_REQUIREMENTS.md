@@ -166,14 +166,52 @@ consequences follow, and they are the plan:
 2. **A GPU would need a fused whole-loop kernel** (not a cuSPARSE matvec
    call), with an explicit per-row reduction order to preserve bitwise
    identity. cuSPARSE's order is not guaranteed, and this is a laptop GPU
-   under WDDM, where launch latency is less predictable.
-
-**The floor for any CPU backend is the matvec alone: 0.924 s per trial, a
+   under WDDM, where launch latency is less predictable.**The floor for any CPU backend is the matvec alone: 0.924 s per trial, a
 3.5× ceiling** before threading is considered.
 
----
+### 4.5 PHASE 1'S FIRST TWO STEPS, MEASURED (2026-12-02)
 
-## 5. THE EQUIVALENCE CONTRACT — THE CORE REQUIREMENT
+The compiled backend's first two components were built in a **separate tool
+prefix** (the authorised venv untouched: numpy 2.4.3, scipy 1.17.1) and
+compared against the reference.
+
+| the component | bitwise identical to the reference? | the speedup |
+|---|---|---|
+| the matvec (numba, `fastmath=False`, sequential) | **YES** | **0.83× — SLOWER than SciPy** |
+| the matvec, row-parallel at 1/2/4/8 threads | **YES at every thread count** | 0.39–0.62× (measured under the live run's load) |
+| the elementwise LIF step | **YES** | **4.81×** |
+
+**Three findings, and they reshape Phase 1:**
+
+1. **The central premise is now verified on real code, not on the matrix
+   alone.** The compiled matvec reproduces SciPy bit for bit, *and* it does
+   so at 1, 2, 4 and 8 threads — **thread-count independence holds**,
+   because the rows are independent and each row's dot product stays
+   sequential.
+2. **The prize is exactly where the probe said it was: the elementwise step
+   (48.1% of the trial) runs 4.81× faster** — while the matvec does
+   not speed up at all against SciPy's mature C kernel. **A naive compiled
+   matvec is the wrong target; a fused whole-loop backend is the right one.**
+3. **THE HOST'S LOAD CHANGES THE MEASURED COSTS BY 3.4×, AND THE
+   MEASURED SPARV IS THE PART THAT MOVES.** The same SciPy matvec measured
+   0.513 ms in the Phase 0 probe and **1.763 ms** under the live run's five
+   workers, while the elementwise step (L2-resident, 322 KB) moved only
+   10%. **The matvec streams the 4 MiB matrix from RAM 1,800 times per trial
+   — 7.2 GiB through the memory bus — so it is bandwidth-bound, while
+   the elementwise work is not.** This is the mechanism behind the
+   unexplained 43% outlier group (B10), and it means **the bottleneck's
+   share is a function of the host's state**, not a fixed property of the
+   workload.
+
+**THE CORRECTED PROJECTION.** The earlier 4–5× was arithmetic from the
+component measurements and it was too optimistic: with the matvec unchanged
+and the remainder only partly removed, the trial goes from 3.202 s to
+**~1.55 s, a 2.1× speedup**, and the cell from ~102 min to ~55 min. **The
+3.5× floor still holds** — it is the matvec's 0.924 s — and it becomes
+reachable only with a better matvec (blocking or a fused kernel that streams
+the matrix once) or with the host quiet. **The GPU's advantage is larger
+than the CPU's here, not smaller: the trial's 7.2 GiB of matrix traffic at
+the GPU's ~192 GB/s is ~38 ms.**ALENCE CONTRACT — THE CORE REQUIREMENT
 
 Two levels, because the two substrates are different kinds of arithmetic.
 
