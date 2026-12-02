@@ -5,8 +5,10 @@
 SPECIFICATION. Nothing in this document is a finding about cognition. No
 value here may enter an endpoint, an analysis, or a claim about what any
 experiment demonstrated.
-**The status:** Phase 0 is COMPLETE (its results are §4). Phase 1 has not
-started. No authorised package has been touched.
+**The status:** Phase 0 is COMPLETE (§4). **Phase 1 has STARTED**: its first
+two critical-path steps are measured (§4.5). No authorised package has been
+touched; the compiled work so far is in a separate tool prefix and touches
+no bound file.
 **The scope of the claim:** one host, one network snapshot (`run-007`), one
 substrate configuration, and the measured profile of the authorised SiR-ICE
 execution. **THIS IS NOT A SCALING LAW.** Nothing here licenses a projection
@@ -319,7 +321,7 @@ an **unbound** writer and it closes a real gap in the operational record.
 | the RNG's stream changes | open | the RNG stays in numpy; the compiled backend consumes the same stream |
 | the scatter-add's duplicate order changes | open | preserve the index order; a targeted test with duplicate targets |
 | the authorisation gets tangled | open | the backend is bound; a re-issue is required; the register records both packages and the dossier proves the outputs are identical |
-| the disk blocks the build | **live** | the Phase 1 build must be JIT-based until the host's disk is freed; no wheels may be downloaded while the margin is 0.2 GiB |
+| the disk blocks the build | **RESOLVED** — the owner freed 4 GB; the free space is 4.45 GiB (the requirement 1.172 GiB, the margin +3.28 GiB) and numba 0.68.1 + llvmlite are installed in a **separate 206 MiB prefix**, with the authorised venv untouched and the prefix's numpy pinned to the authorised 2.4.3 |
 | the tool becomes a research project | **the owner's standing directive** | the hard scope: one contract, one equivalence harness, one dossier, and no touching the science |
 | the GPU is a laptop part under WDDM | open | launch latency is less predictable; a fused kernel and captured graphs are required; Phase 2 is conditional on Phase 1's profile |
 | the ALS's GPU path is a distraction | open | Phase 3 is explicitly a research project, out of scope here |
