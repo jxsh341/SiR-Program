@@ -1,0 +1,47 @@
+THE PHASE 0 PROBE - the real connectome, the real numbers
+
+== 0. THE MATRIX ==
+   the shape: (40290, 40290) | the nnz: 336245 | the dtype: float64 | the CSR bytes: 4.00 MiB
+   the timesteps per trial: 1800 (180 ms at dt = 0.1 ms)
+
+== A. THE BITWISE QUESTION: does SciPy sum each row in index order? ==
+   the rows compared: 40290
+   the BITWISE IDENTICAL: True
+   the rows that differ at all: 0
+   VERDICT: SciPy sums each row sequentially in index order - a hand-written kernel can reproduce it BITWISE.
+
+== B. THE TRIAL BUDGET: the elementwise LIF update, measured ==
+   the elementwise LIF step: 0.936 ms | per trial (1,800 steps): 1.7 s
+
+== B2. THE PYTHON-CALL OVERHEAD ==
+   an empty Python loop iteration: 0.016 us
+   the numpy calls per timestep in the real loop: roughly 20-30 (the frozen mask, two np.where, the threshold compare, flatnonzero, the RNG draw, the scatter-add, the SpMV)
+   at ~1-3 us of dispatch overhead each, that is roughly 30-90 us per timestep, or 0.05-0.16 s per trial
+
+== C. THE BANDWIDTH CEILING: what can ANY CPU backend win? ==
+   the SpMV (scipy, single-threaded): 0.489 ms | the effective bandwidth 8.6 GB/s
+   the single-core copy bandwidth: 15.8 GB/s
+   the 2-thread copy bandwidth: 4.9 GB/s
+   the 4-thread copy bandwidth: 12.2 GB/s
+   the 8-thread copy bandwidth: 28.3 GB/s
+
+== D. THE TRIAL BUDGET, ASSEMBLED FROM THE RUN'S OWN TELEMETRY ==
+   the substrate_trial stage: 96.1 min over 1800 trials = 3.202 s per trial
+   the SpMV:             0.879 s per trial  (27.5%)
+   the elementwise LIF:  1.685 s per trial  (52.6%)
+   the remainder:        0.638 s per trial  (19.9%)  (the Python dispatch, the RNG, the scatter-add, the stimulus handling)
+
+   THE CEILING FOR A COMPILED CPU BACKEND (the SpMV stays as it is):
+      the floor is the SpMV alone: 0.879 s per trial = a 3.6x speedup
+   THE CEILING FOR A MULTI-THREADED SpMV (if the bandwidth allows):
+      at the measured copy bandwidth, the SpMV could fall several-fold, and the
+      compiled whole-loop backend also removes the elementwise cost AND the
+      Python dispatch - so the two together are the real prize.
+
+== THE SUMMARY ==
+   the bitwise identity is available: True
+   the SpMV is 27.5% of the trial; the elementwise LIF is 52.6%; the remainder is 19.9%
+   the implication: a GPU that accelerates ONLY the SpMV cannot deliver the
+   speedup that a GPU-fused whole-loop kernel could - and a COMPILED CPU
+   whole-loop backend captures the elementwise majority AND is the cheaper,
+   bitwise-safe first step.

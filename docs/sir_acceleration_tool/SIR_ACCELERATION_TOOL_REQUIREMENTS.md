@@ -1,0 +1,365 @@
+# SiR: THE EXECUTION-ACCELERATION TOOL — REQUIREMENTS AND PLAN
+
+**Date:** 2026-12-02
+**The kind of evidence this is:** ENGINEERING EVIDENCE AND A REQUIREMENTS
+SPECIFICATION. Nothing in this document is a finding about cognition. No
+value here may enter an endpoint, an analysis, or a claim about what any
+experiment demonstrated.
+**The status:** Phase 0 is COMPLETE (its results are §4). Phase 1 has not
+started. No authorised package has been touched.
+**The scope of the claim:** one host, one network snapshot (`run-007`), one
+substrate configuration, and the measured profile of the authorised SiR-ICE
+execution. **THIS IS NOT A SCALING LAW.** Nothing here licenses a projection
+to another network, seed, host, experimental design or backend.
+
+---
+
+## 1. WHAT THIS TOOL IS, AND WHAT IT IS NOT
+
+**It is not an accelerator.** There is no off-the-shelf accelerated substrate
+to adopt: SiR's two substrates use different toolchains (the ALS is PyTorch,
+the Icarus substrate is SciPy), so the acceleration software that exists for
+machine learning does not apply to a SciPy time-stepped spiking simulation.
+Any acceleration must therefore be **built**.
+
+**It IS an invariance contract with an accelerator attached.** The purpose is
+not speed; it is to make speed *safe*. The entire job of the tool is to make
+one question cheap enough to ask every time:
+
+> **Is this artefact the same artefact?**
+
+Everything else in the tool exists to make that answer possible, checkable and
+cheap. A speedup that cannot answer that question is not an optimisation — it
+is a change of experiment.
+
+**The tool's scope is deliberately narrow.** It is NOT a general acceleration
+framework, NOT a GPU abstraction layer, and NOT a scheduler (the run already
+has one, and it works).
+
+---
+
+## 2. WHY WE NEED IT
+
+### 2.1 The measured case
+
+The authorised execution's own telemetry says where the time goes.
+
+| measurement | value | source |
+|---|---|---|
+| the acquisition stage's share of a cell | **93.8% (C0) – 96.2% (C2)** | the milestone's `telemetry.json`, top-level stages |
+| `substrate_trial` inside C0 | **96.1 of 102.6 min** | the same |
+| the cost of one trial | **3.202 s** (1,800 trials, 96.1 min) | the same |
+| the timesteps per trial | **1,800** (`duration_ms` 180.0 at `dt_ms` 0.1) | `prototypes/sir_ice_harness.py`, `fly/dynamics/lif.py` |
+| the connectome actually used | **run-007: 40,290², 336,245 nonzeros, float64, 4.00 MiB CSR** | `fly/api.py` (`BASE`) |
+| the measured SpMV | **0.513 ms** (8.2 GB/s effective) | the Phase 0 probe |
+
+**The substrate's time-stepped simulation is effectively the entire
+experiment.** Any improvement to it is worth far more than any improvement to
+anything else in the pipeline.
+
+### 2.2 The cost of not doing it
+
+- **The remaining experimental arm is projected at 32.4–37.8 h at five
+  workers** (36.9–42.8 h under the +15% concurrency band), from the dispatch
+  simulation validated against the measured 315.3 min milestone group.
+  **The 144 control units remain uncosted** and are not in that figure.
+- **The host's memory, not the worker count, is the binding constraint on
+  throughput.** The available memory has ranged 0.45–4.03 GiB today; the
+  storage margin (1.172 GiB, requirement-derived) was briefly unmet; the page
+  file grew and consumed disk.
+- **The run's cost model was measured on a memory-starved host**, so its
+  figures are 14–18% conservative — good for honesty, but stale for planning.
+
+### 2.3 The constraint that shapes everything
+
+**The substrate's code is part of the authorised scientific path.** It is
+inside the bound package (the seal covers `ICARUS/fly/api.py` among its 47
+files). Therefore **any change to how it executes moves the package digest
+and spends the grant.** Optimisation is not a free engineering action in this
+programme; it is a re-authorisation. The tool must be built so that this cost
+is paid once, deliberately, and never accidentally.
+
+---
+
+## 3. THE APPLICABLE BOTTLENECKS
+
+Each row states the bottleneck, the measurement, and its provenance.
+
+| # | the bottleneck | the measurement | the provenance |
+|---|---|---|---|
+| **B1** | the substrate's timestep loop is the experiment | 93.8–96.2% of a cell | the milestone telemetry |
+| **B2** | **the elementwise LIF update is the majority of a trial, not the matrix multiply** | **48.1% vs 28.9%** | the Phase 0 probe |
+| **B3** | the remainder is Python dispatch, the RNG, the scatter-add, the stimulus handling | **23.0%** | the Phase 0 probe |
+| **B4** | the host's memory caps the concurrency | the five-worker requirement is 2.90 GiB; the host ranges 0.45–4.03 GiB | the live measurements of 2026-12-02 |
+| **B5** | the bound memory guard's per-worker figure is stale | the guard says 305 MiB; the measured peak is **419–429 MiB** | the milestone's resource samples |
+| **B6** | the acquisition protocol multiplies the substrate's cost | 48% of the expensive cell; 15 extra trials per sequence | the milestone telemetry |
+| **B7** | the chunked dispatch has a barrier cost | 55.6 h chunked vs 45.4 h continuous at four workers (**22%**) | the dispatch simulation |
+| **B8** | the ALS's cost is framework overhead, not arithmetic | **48.7 s per optimiser step** on a **1-node, 0-edge** GNN (39.0 min per cell) | the milestone telemetry; `src/m1/real_als.py` |
+| **B9** | the disk is at its margin and the page file grows with memory pressure | the free space fell to 0.45 GiB (the requirement 1.172 GiB), then recovered to ~3.1 GiB | the live measurements of 2026-12-02 |
+| **B10** | the per-cell cost model is measured under a host state that no longer holds | the same cells run **14–18% faster** once the host's memory is freed | the phase-by-phase telemetry comparison |
+
+**B2 is the finding that changes the plan.** It is the reason the Phase 0
+probe was run before any build.
+
+---
+
+## 4. PHASE 0: THE PROBE — WHAT IT MEASURED AND WHAT IT SETTLED
+
+**The probe ran on the real connectome (`run-007`), with no installation, no
+substrate instantiation and no contact with the authorised path.** Its raw
+output is preserved beside this document:
+`docs/sir_acceleration_tool/PHASE0_PROBE_OUTPUT_2026-12-02.txt`.
+
+### 4.1 The decisive question: is bitwise identity available?
+
+> Does SciPy's CSR matvec sum each row **sequentially in index order**?
+
+**ANSWER: YES.** Every one of the **40,290 rows** is **bitwise identical**
+to a plain left-to-right sum of the row's products in the stored index
+order. Zero rows differ.
+
+**This is the single most important result in this document.** It means a
+hand-written CSR kernel — with reassociation forbidden — can reproduce
+SciPy's arithmetic *exactly*, so an accelerated backend can be made to
+produce **the same bits**, not merely a close number. The programme's
+existing standard ("the cell-run artefacts must be BYTE-IDENTICAL with and
+without the change") is therefore **achievable** for the substrate's
+dynamics, rather than something to be argued about.
+
+### 4.2 The trial's budget, measured
+
+| component | per timestep | per trial (1,800 steps) | share |
+|---|---|---|---|
+| the sparse matvec | 0.513 ms | 0.924 s | **28.9%** |
+| the elementwise LIF update | 0.856 ms | 1.542 s | **48.1%** |
+| the remainder (the Python dispatch, the RNG, the scatter-add, the stimulus handling) | — | 0.736 s | **23.0%** |
+| **the trial** | — | **3.202 s** | 100% |
+
+### 4.3 The bandwidth ceiling
+
+| measurement | value |
+|---|---|
+| the SpMV's effective bandwidth (single-threaded SciPy) | 8.2 GB/s |
+| the single-core copy bandwidth | 17.3 GB/s |
+| the 8-thread copy bandwidth | 28.8 GB/s |
+
+So the SpMV reaches about half of the single-core copy bandwidth, and the
+machine's multi-threaded ceiling is roughly **3.5×** the single-core one.
+
+### 4.4 The correction this forces
+
+**The earlier estimate — that a GPU's matrix-multiply advantage would cut a
+cell from ~102 min to ~20 min — was wrong, and the probe is why we know.**
+
+The matvec is **28.9%** of the trial, not the bulk of it. A backend that
+accelerates **only** the matvec yields at most ~1.4× on a cell, not ~5×.
+
+**The prize is in the whole time-step, not in the matrix multiply.** Two
+consequences follow, and they are the plan:
+
+1. **A compiled CPU whole-loop backend captures the majority (the 48.1%
+   elementwise work) AND removes the Python dispatch (part of the 23.0%)**
+   — and it can be **bitwise-identical** by construction. It is the cheaper,
+   safer first step.
+2. **A GPU would need a fused whole-loop kernel** (not a cuSPARSE matvec
+   call), with an explicit per-row reduction order to preserve bitwise
+   identity. cuSPARSE's order is not guaranteed, and this is a laptop GPU
+   under WDDM, where launch latency is less predictable.
+
+**The floor for any CPU backend is the matvec alone: 0.924 s per trial, a
+3.5× ceiling** before threading is considered.
+
+---
+
+## 5. THE EQUIVALENCE CONTRACT — THE CORE REQUIREMENT
+
+Two levels, because the two substrates are different kinds of arithmetic.
+
+### E1 — EXACT (bitwise): the substrate's dynamics
+
+- **The requirement:** the accelerated path's output must be **bitwise
+  identical** to the reference path's.
+- **What makes it possible (measured):** SciPy's per-row sequential index
+  order (§4.1).
+- **The constraints a backend must honour:**
+  - no reassociation of the per-row reduction; no fast-math; no FMA
+    contraction that changes the rounding;
+  - **the random stream stays in numpy** (numba's generator is a different
+    stream, and the Poisson kick's randomness is part of the science);
+  - the scatter-add's **index order is preserved** for duplicate targets
+    (the kick's accumulation order changes the floating-point result);
+  - the elementwise arithmetic keeps the reference's operation order.
+- **The comparison must cover a FULL PROTOCOL, not a trial.** The Hebbian
+  plasticity is stateful: a one-ULP difference in trial 1 compounds through
+  the weights. A single-trial comparison proves nothing.
+- **The comparison must be paired and pre-registered:** the same protocol on
+  both paths, the tolerance declared *before* the comparison.
+
+### E2 — BEHAVIOURAL: the ALS's optimiser
+
+- **Why not exact:** stock cuBLAS's reduction order is not reproducible
+  across architectures, so equality with the CPU path cannot be bitwise.
+- **The requirement:** equality is defined on the **endpoints** — the probe
+  accuracy, the channel's delivered rate, the behavioural adaptation — with a
+  **pre-registered tolerance**.
+- **And the parameter hash is recorded per path.** A differing hash is a fact
+  to record, not a defect to hide. The ALS's parameter hash is evidence, and
+  the tool must make its provenance explicit.
+
+### The fallback, the provenance, the dossier
+
+- **Automatic, recorded fallback:** an equivalence failure re-runs the unit on
+  the reference path and records the divergence — modelled on the
+  resource-boundary refusal, which already behaves correctly.
+- **Provenance on every artefact:** which backend produced it, and which
+  equivalence dossier authorised that backend.
+- **The promotion dossier:** a backend may be used for **throughput**
+  immediately (sweeps, the cost model, exploration) and becomes
+  **authoritative** only when the dossier exists — the equivalence results,
+  the cost profile, and the acceptance instrument re-validated *including its
+  own mutation proof*, because an instrument that cannot fail is not an
+  instrument.
+
+---
+
+## 6. THE REQUIREMENTS
+
+Each requirement states what must be true and how it would be checked.
+
+| # | the requirement | how it is checked |
+|---|---|---|
+| **R1** | **One contract, many backends.** The ALS (PyTorch), the Icarus substrate (SciPy), a compiled CPU kernel and a GPU kernel all sit behind one interface, each declaring its numerics (dtype, reduction order, determinism, thread-count independence). | the backend registry; each backend's declaration is asserted at load |
+| **R2** | **Equivalence is automatic, pre-registered and recorded.** The tolerance is declared before the comparison; the check runs inside the experiment. | the dossier's pre-registration record precedes its results by construction |
+| **R3** | **Automatic, recorded fallback.** A mismatch re-runs on the reference path and is recorded. | a deliberate mismatch in the harness produces a recorded fallback, not a silent substitution |
+| **R4** | **Provenance on every artefact.** Which backend, and which dossier. | every record carries the fields; the acceptance checks assert their presence |
+| **R5** | **A promotion dossier gates authority.** | the acceptance instrument refuses a backend with no dossier |
+| **R6** | **Measurement cannot change what it measures.** The profiler is observation-only. | the byte-identical requirement applies to the profiler; a paired run with and without it |
+| **R7** | **Resource control is computed from measurement, never from constants.** The per-backend footprint is measured; the requirement is computed in code; the requirement margin and the 10× policy margin are reported separately and never mixed. | the guard's arithmetic is replaced by the measured figure; the two margins are printed separately |
+| **R8** | **The authorisation chain is preserved.** The accelerated code is **bound** (a new digest, a re-issue); the run-time records are **unbound** (the ledger, the seal). | the seal covers the backend's code; the ledger and seal remain unbound |
+| **R9** | **Bounded blast radius.** The accelerated path is opt-in per experiment; the reference path always remains available. | a run with no opt-in executes the reference path |
+| **R10** | **Determinism is declared, not assumed.** The reduction order, the thread-count independence, the seed handling. | each backend's declaration is tested, and a mutation proof shows the test can fail |
+| **R11** | **The cost model is derived, never hand-maintained.** | the projection is regenerated from the measured profiles; no figure in it is typed by hand |
+| **R12** | **The operational record is complete.** Every unit's outcome is appended to the hash-chained ledger with its artefact digest. | the ledger's entry count equals the number of consumed units (today: 5 entries against 50 completed units — **an open gap**) |
+| **R13** | **The tool changes no science.** | the acceptance instrument and the preregistered analysis are untouched; the endpoints are byte-identical under E1 |
+
+### What the tool must never do
+
+Change the science; fall back silently; make the provenance ambiguous;
+require the operational record to be written by hand; or be built while an
+experiment is running.
+
+---
+
+## 7. THE PLAN
+
+### Phase 0 — the probe — **COMPLETE** (§4)
+
+The two questions that gate everything else are answered: **bitwise identity
+is available**, and **the elementwise LIF is the majority of the trial**.
+The cost: ~20 MB of RAM, ~3 seconds, no installation, no contact with the
+authorised path.
+
+### Phase 1 — the compiled CPU whole-loop backend (the bitwise-safe first step)
+
+**What:** a compiled implementation of the substrate's entire time-step — the
+matvec, the elementwise LIF, the refractory mask, the threshold check, the
+scatter-add and the stimulus handling — with the RNG left in numpy and the
+reference's arithmetic order preserved.
+
+**Why first:** it captures the 48.1% elementwise majority and the Python
+dispatch (part of the 23.0%), it is the cheaper build, and **it can be
+bitwise-identical**, so the evidence is not at risk.
+
+**The acceptance criteria:** a paired full-protocol comparison producing
+**bitwise-identical artefacts**, across every cell type, with the cost
+profile before and after computed with the same definitions.
+
+**The estimate (an estimate, not a commitment):** 2–3 weeks of focused work
+including the harness, the dossier and the profiler integration. **No
+installations are possible while the disk's margin is 0.2 GiB** — the
+build must be pure-Python (a numba-style JIT) until the host's disk is
+freed.
+
+**The consequence for the authorisation:** the backend's code is bound, so
+the package digest moves and a re-issue is required. **The completed units
+remain comparable**, because under E1 the outputs are identical; the register
+must record that the earlier units ran under the previous package *and* that
+the outputs are identical, which the dossier proves.
+
+### Phase 2 — the GPU, conditionally
+
+**Only if** Phase 1's measured profile still shows a bandwidth-bound matvec.
+A **custom fused kernel with an explicit per-row reduction order** is
+required for bitwise identity — cuSPARSE alone does not provide it. The
+environment is a **separate venv** with a CUDA-enabled torch, so the
+authorised CPU environment stays byte-identical. The practical caveats are
+recorded in §8.
+
+### Phase 3 — the ALS, separately scoped
+
+The current ALS's cost is **framework overhead on a 1-node, 0-edge graph**
+(B8), so a GPU would make it *slower*, not faster. A GPU ALS is a **research
+project on a real dataset**, not an engineering task, and it is out of scope
+for this document's phases.
+
+### In parallel, and independent of the phases
+
+**R12 — the ledger's per-unit outcomes.** The ledger currently records the
+run's lifecycle (five entries against fifty completed units). The tool should
+append each unit's outcome with its artefact digest. This is a small change to
+an **unbound** writer and it closes a real gap in the operational record.
+
+---
+
+## 8. THE CONSTRAINTS AND THE RISKS
+
+| the risk | the status | the mitigation |
+|---|---|---|
+| bitwise identity does not generalise beyond the matvec | **the matvec is measured; the elementwise path's arithmetic order is not yet verified in a compiled form** | verify each operation's order against the reference before any promotion; E1 is asserted per operation, not assumed globally |
+| the RNG's stream changes | open | the RNG stays in numpy; the compiled backend consumes the same stream |
+| the scatter-add's duplicate order changes | open | preserve the index order; a targeted test with duplicate targets |
+| the authorisation gets tangled | open | the backend is bound; a re-issue is required; the register records both packages and the dossier proves the outputs are identical |
+| the disk blocks the build | **live** | the Phase 1 build must be JIT-based until the host's disk is freed; no wheels may be downloaded while the margin is 0.2 GiB |
+| the tool becomes a research project | **the owner's standing directive** | the hard scope: one contract, one equivalence harness, one dossier, and no touching the science |
+| the GPU is a laptop part under WDDM | open | launch latency is less predictable; a fused kernel and captured graphs are required; Phase 2 is conditional on Phase 1's profile |
+| the ALS's GPU path is a distraction | open | Phase 3 is explicitly a research project, out of scope here |
+
+---
+
+## 9. THE CONSTRAINTS ON THE AUTHORISED EXECUTION
+
+- **The tool's code is bound**; the run-time records are unbound. The
+  distinction is the same one the programme already applies: the files
+  written during a run stay unbound, and the code that decides what runs is
+  bound.
+- **The working tree must be clean for the gate (G3), untracked files
+  included.** This document and the probe's output are therefore **committed**,
+  not merely written — an untracked file would fail the next launch's gate.
+- **No backend work may touch a live execution.** The Phase 0 probe read the
+  connectome and the configuration and wrote only to the scratch and to this
+  folder; the authorised run advanced from 46 to 50 completed units during it,
+  with no interruption.
+- **The measurement discipline holds here too:** the cost profile's figures
+  are from one host, one snapshot, one configuration — and they are labelled
+  as such, because a cost model is a hypothesis about where time goes, not a
+  measurement of where time goes.
+
+---
+
+## 10. THE PROVENANCE OF EVERY NUMBER IN THIS DOCUMENT
+
+| the number | where it came from | how it was obtained |
+|---|---|---|
+| 102.6 min (C0), 96.1 min of `substrate_trial`, 1,800 trials, 3.202 s/trial | the milestone's `telemetry.json` | read directly; the cell's cost is the **top-level** stage sum (the file's own `the_totals` double-counts by 1.94×) |
+| 1,800 timesteps; `duration_ms` 180.0; `dt_ms` 0.1 | `prototypes/sir_ice_harness.py`, `fly/dynamics/lif.py` | read |
+| run-007: 40,290², 336,245 nonzeros, 4.00 MiB | `fly/api.py` (`BASE`), `connectivity_matrix_signed.npz` | loaded and measured |
+| the bitwise result (40,290/40,290 rows identical) | `PHASE0_PROBE_OUTPUT_2026-12-02.txt` | the probe's own output, beside this document |
+| 0.513 ms, 8.2 GB/s, 17.3 GB/s, 28.8 GB/s, 0.856 ms | the same | the same |
+| 48.1% / 28.9% / 23.0% | the same | the same, assembled with §4.2's arithmetic |
+| the worker peak RSS 419–429 MiB; the guard's 305 MiB | the milestone's resource samples; the bound gate's own arithmetic | read |
+| 32.4–37.8 h; 55.6 h vs 45.4 h | the dispatch simulation | validated against the measured 315.3 min milestone group |
+| the 2.90 GiB five-worker requirement; the host's range; the storage margin | the live measurements of 2026-12-02 | the health checks, in the session record |
+| the RTX 3050 Laptop's 6 GB, cc 8.6; torch 2.15.0+cpu | `nvidia-smi`; the project venv | read |
+
+**Every estimate is labelled as an estimate.** The measured values and the
+projections are never mixed in the same claim.
