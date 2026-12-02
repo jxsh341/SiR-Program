@@ -236,10 +236,7 @@ component measurements and it was too optimistic: with the matvec unchanged
 and the remainder only partly removed, the trial goes from 3.202 s to
 **~1.55 s, a 2.1× speedup**, and the cell from ~102 min to ~55 min. **The
 3.5× floor still holds** — it is the matvec's 0.924 s — and it becomes
-reachable only with a better matvec (blocking or a fused kernel that streams
-the matrix once) or with the host quiet. **The GPU's advantage is larger
-than the CPU's here, not smaller: the trial's 7.2 GiB of matrix traffic at
-the GPU's ~192 GB/s is ~38 ms.**ALENCE CONTRACT — THE CORE REQUIREMENT
+reachable only with a better per-spike path or with the host quiet. **AND THE GPU'S PRIZE COLLAPSES.** The 7.2 GiB-of-matrix-traffic argument above was based on a per-timestep matvec that **does not exist** (§4.5). The matrix is read once per spike, in 43 KiB slices — there is no large dense product for a GPU to accelerate, and the GPU's only remaining contribution would be the elementwise step, which the CPU compiler already handles 4.81× faster. **The GPU is therefore NOT required for this workload, and Phase 2 is withdrawn as a plan.**ALENCE CONTRACT — THE CORE REQUIREMENT
 
 Two levels, because the two substrates are different kinds of arithmetic.
 
