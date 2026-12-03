@@ -88,7 +88,9 @@ This is the section the owner asked for. Every row states the measurement, not a
 | the per-trial saving | | **1.84 s per trial** | |
 | the per-trial time (interpolated) | 2.32 s | 0.48 s | **4.84×** |
 
-**The trial's budget, measured on the real state (three trials):**
+**THOSE ARE THE PROOF'S OWN FIGURES, AND THEY ARE A DIFFERENT TRIAL FROM THE TELEMETRY'S.** The telemetry's `substrate_trial` costs **3.202 s** per trial (§10); the proof's reference trial costs **2.32 s**. They differ because they were measured under different host states (§5.5) — and **the ratio, not the absolute, is what transfers.** A reader who divided the compiled trial (0.48 s) by the telemetry's reference trial (3.202 s) would claim **6.67×**, and that number is **FALSE**. See §4.6.
+
+**The trial's budget, measured on the real state (three trials) — a THIRD measurement context, and the one that fixes the simulation's share:**
 
 | the piece | the cost | the share |
 |---|---|---|
@@ -96,6 +98,8 @@ This is the section the owner asked for. Every row states the measurement, not a
 | the weight hash | 0.011 s | 0.7% |
 | the eligibility walk | 0.001 s | 0.06% |
 | **the `apply` (the index-map rebuild)** | **0.000 s** | **0.0%** |
+
+**The simulation's 1.567 s is THIS context's figure, and it must not be read as a share of the proof's 2.32 s trial** — the two were measured under different host states, and the host's state moves the bandwidth-bound parts more than the L2-resident ones (§5.5). The share is used only as a proportion in the derivation at §4.3, never as an absolute.
 
 ### 4.2 The components, individually
 
@@ -122,6 +126,10 @@ Derived from the measured per-cell costs and the measured trial share, with the 
 
 **The derivation, so it can be checked:** the trial's compiled factor is `0.986 / 4.84 + 0.014 = 0.2177`, i.e. **4.59× on the whole trial** once the 1.4% that is not simulation is carried through unchanged. A cell is its acquisition stage multiplied by that factor, plus its non-acquisition time unchanged. C0: `96.1 × 0.2177 + 6.5 = 27.4 min`.
 
+**AND THE ASSUMPTION THIS MAKES, STATED PLAINLY.** The derivation composes **three** measurements made in three different contexts: the simulation's **share** (0.986) from the plasticity profiling, the **ratio** (4.84×) from the interleaved learning-path proof, and the **cost base** (the telemetry's per-trial and per-cell figures). The share and the ratio were measured under different host states, and the ratio is **spike-density dependent** — the same backend measured **2.98×** on a spontaneous trial (0 spikes), **4.84×** on the learning-path trial (264–307 spikes) and **9.41×** at 10,149 spikes. So the derived cell and programme figures carry that uncertainty.
+
+**The evidence that the composition holds well enough is the coherence check at §4.4**: the derived C0 of 27.4 min falls inside the requirements document's independently-derived 15–35 min range, and the derived arm of 12.9 h falls inside its 5–13 h range. **A second, independent route lands in the same place.** It is not a proof, and it is not offered as one.
+
 ### 4.4 The programme — the 240 units
 
 **The manifest holds 240 units: 96 experimental (24 each of C0, C1, C2, C3) and 144 control (every one a C3 variant).**
@@ -141,7 +149,23 @@ Derived from the measured per-cell costs and the measured trial share, with the 
 
 **The coherence check:** the requirements document independently projected a cell of **15–35 min** and an experimental arm of **5–13 h** from the component measurements. The derived figures — **27.4 min** and **12.9 h** — fall inside those ranges. Two independent routes to the same place.
 
-### 4.5 What the acceleration does **not** touch
+### 4.5 THE CORRECTION: WHICH BASIS THE FIGURES REST ON
+
+**A SUPERSEDED FIGURE IS RECORDED HERE, NAMED, AND NOT USED.** The discipline is that a superseded assumption must not survive silently in reader-facing material — it must be superseded explicitly, with the measurement that overtook it.
+
+**THE SUPERSEDED BASIS.** An earlier framing took the telemetry's trial cost (**3.202 s**) and subtracted a per-trial saving of **2.505 s** derived from the component-level measurements, giving a compiled trial of **0.697 s**. That arithmetic **combined figures from different measurement contexts** and so produced a number that looked precise and was not anchored to any single measurement.
+
+**THE BASIS ACTUALLY USED.** The **4.84× whole-trial ratio measured in one context** — the interleaved learning-path proof, where both arms ran alternately under the same conditions (§3.4) — carried through as the factor `0.986 / 4.84 + 0.014 = 0.2177` (§4.3). The telemetry's 3.202 s then appears only as the **cost base** the ratio is applied to, never as a comparator.
+
+**THE HAZARD THIS CORRECTION REMOVES.** Three per-trial figures appear in this document, from three contexts: **3.202 s** (the telemetry's `substrate_trial`), **2.32 s** (the proof's reference trial) and **1.589 s** (the plasticity profiling's whole trial). They are not interchangeable, and **the document now says so at each point of use.** Specifically:
+
+- **WRONG:** 3.202 s ÷ 0.48 s = **6.67×**. This compares the compiled trial from one context with the reference trial from another, and **overstates the speedup by 38%.** It is not a measured figure and it is not used.
+- **RIGHT:** 2.32 s ÷ 0.48 s = **4.84×** — both arms from the same interleaved measurement.
+- **THE 158.5× PER-SPIKE FIGURE IS NOT THE TRIAL'S SPEEDUP** and is never multiplied into the trial's arithmetic. It is the speedup of **one path** (the matrix read on a spike), reported because it is the largest single win; the trial's ratio is measured end to end.
+
+**WHAT DID NOT CHANGE:** the compiled backend's output is bitwise identical, and the learning-path proof's verdict is unaffected — it is a comparison within one context and never depended on the superseded arithmetic.
+
+### 4.6 What the acceleration does **not** touch
 
 - **The host's memory ceiling.** The binding constraint on concurrency is the available memory, not the CPU. A 4× faster simulation does not let more workers run. **If the host is memory-starved, the acceleration delivers nothing** — the workers simply finish sooner and wait for memory.
 - **The interruptions.** The stops are an infrastructure and hosting failure — the application killing its own children, an app update, a memory-pressure reaping. **The compiled path does not prevent an interruption.**
@@ -270,7 +294,9 @@ Two levels, because the two substrates are different kinds of arithmetic.
 | the acquisition shares 93.7–96.2% | the same | the top-level stages |
 | 1,800 trials; 3.202 s per trial | the same | 96.1 min ÷ 1,800 |
 | 240 units: 96 experimental (24 each of C0–C3) + 144 control (C3 variants) | `results/sir_ice_final_package/EXECUTION_MANIFEST.json` | read from the manifest |
-| the 3.202 s → 0.697 s; 102.6 → 27.4 min; 50.9 → 12.9 h; 147.5 → 36.8 h | **DERIVED** | the arithmetic is shown in §4.3 and §4.4; the trial factor is `0.986/4.84 + 0.014` |
+| the 3.202 s → 0.697 s; 102.6 → 27.4 min; 50.9 → 12.9 h; 147.5 → 36.8 h | **DERIVED** | the arithmetic is shown in §4.3 and §4.4; the trial factor is `0.986/4.84 + 0.014`. **The 3.202 s is the COST BASE the measured ratio is applied to — it is never a comparator against the compiled trial** (§4.5) |
+| the superseded 2.505 s per-trial saving and the 0.697 s compiled trial that followed from it | **SUPERSEDED** | recorded and not used; the basis is the single-context 4.84× ratio (§4.5) |
+| the simulation's 98.6% share (1.567 s of a 1.589 s trial) | the plasticity profiling, three trials | a **third** measurement context; used only as a proportion, never as an absolute (§4.1, §4.3) |
 | the control arm's per-unit cost | **ASSUMED** | equal to C3's measured cost, because every control is a C3 variant — **NOT MEASURED** |
 | 18 tests pass | `tools/sir_acceleration/tests/test_sir_acceleration.py` | run directly |
 | the 0.513 ms vs 1.763 ms matvec; the 14–18% host effect | the phase-by-phase telemetry comparison | the same cells under different host memory states |
