@@ -9,7 +9,7 @@
 
 ## 1. THE ONE-PARAGRAPH SUMMARY
 
-We have built a **compiled CPU backend for the Icarus substrate's time-stepped simulation that produces bitwise-identical output to the SciPy reference**, proven across a stateful, plasticity-coupled learning sequence — the weight hash, the spike count and every spike count match after **every** trial, and the final weight matrices match as sparse arrays byte for byte. On the whole trial it is **4.84× faster** (13.93 s → 2.88 s over six interleaved trials). Applied to the measured cell costs, that is **3.7–4.0× on a cell** and **~4× on the full 240-unit programme** — from ~147.5 h to ~36.8 h at five workers, a saving of **~110 hours**, *if and only if* the backend is integrated and adopted. **The GPU is not needed and has been withdrawn.** The integration into the substrate is a bound change and therefore waits for the current execution to finish.
+We have built a **compiled CPU backend for the Icarus substrate's time-stepped simulation that produces bitwise-identical output to the SciPy reference**, proven across a stateful, plasticity-coupled learning sequence — the weight hash, the spike count and every spike count match after **every** trial, and the final weight matrices match as sparse arrays byte for byte. On the whole trial it is **4.84× faster** (13.93 s → 2.88 s over six interleaved trials). Applied to the measured cell costs, that is **2.5–4.0× on a cell** and **~2.6× on the full 240-unit programme** — from ~189.7 h to ~72.8 h at five workers, a saving of **~117 hours**, *if and only if* the backend is integrated and adopted. **The cell-level figures were corrected after the cost model was regenerated from the live run's telemetry: the ALS's backward pass is 37% of the C1 cell and is not accelerated (§4.7).** **The GPU is not needed and has been withdrawn.** The integration into the substrate is a bound change and therefore waits for the current execution to finish.
 
 ---
 
@@ -124,6 +124,8 @@ Derived from the measured per-cell costs and the measured trial share, with the 
 | **C2** (the Icarus learns) | 231.0 min | 96.2% | **57.2 min** | **4.04×** |
 | **C3** (both learn) | 201.2 min | 96.2% | **49.8 min** | **4.04×** |
 
+> **CORRECTED BY THE REGENERATED COST MODEL — SEE §4.7. THE FIGURES IN THIS TABLE ARE THE PRE-CORRECTION ONES. The measured substrate's share is lower than the acquisition's share in the two cells where the ALS learns, so the corrected factors are C0 3.71×, C1 1.78×, C2 3.97×, C3 2.50×.**
+
 **The derivation, so it can be checked:** the trial's compiled factor is `0.986 / 4.84 + 0.014 = 0.2177`, i.e. **4.59× on the whole trial** once the 1.4% that is not simulation is carried through unchanged. A cell is its acquisition stage multiplied by that factor, plus its non-acquisition time unchanged. C0: `96.1 × 0.2177 + 6.5 = 27.4 min`.
 
 **AND THE ASSUMPTION THIS MAKES, STATED PLAINLY.** The derivation composes **three** measurements made in three different contexts: the simulation's **share** (0.986) from the plasticity profiling, the **ratio** (4.84×) from the interleaved learning-path proof, and the **cost base** (the telemetry's per-trial and per-cell figures). The share and the ratio were measured under different host states, and the ratio is **spike-density dependent** — the same backend measured **2.98×** on a spontaneous trial (0 spikes), **4.84×** on the learning-path trial (264–307 spikes) and **9.41×** at 10,149 spikes. So the derived cell and programme figures carry that uncertainty.
@@ -141,6 +143,8 @@ Derived from the measured per-cell costs and the measured trial share, with the 
 | **the whole 240-unit programme** | **147.5 h** | **36.8 h** | **4.01×** |
 
 **A saving of ~110 hours**, at the same worker count, with **bitwise-identical outputs**.
+
+> **CORRECTED BY THE REGENERATED COST MODEL — SEE §4.7. THE FIGURES IN THIS TABLE ARE THE PRE-CORRECTION ONES. On the live run's measured cell costs the corrected figures are 189.7 h → 72.8 h (2.61×), a saving of ~117 h.**
 
 **Two honesty conditions on that table, and they matter:**
 
@@ -165,7 +169,36 @@ Derived from the measured per-cell costs and the measured trial share, with the 
 
 **WHAT DID NOT CHANGE:** the compiled backend's output is bitwise identical, and the learning-path proof's verdict is unaffected — it is a comparison within one context and never depended on the superseded arithmetic.
 
-### 4.6 What the acceleration does **not** touch
+### 4.7 A LATER CORRECTION: THE ALS'S BACKWARD PASS IS NOT ACCELERATED
+
+**This section was added after the cost model was regenerated from the live run's own telemetry. It corrects §4.3 and §4.4, and the corrected figures are the ones to use.**
+
+**THE DEFECT.** §4.3 applied the trial's compiled factor to the cell's whole **acquisition** stage. But the acquisition stage contains the **ALS's backward pass** — and the compiled backend does not touch it. The live run's measured decomposition of each cell:
+
+| the cell | **the substrate's share** | the ALS's backward share |
+|---|---|---|
+| C0 | **93.4%** | 0.0% |
+| C1 | **56.2%** | **37.1%** |
+| C2 | **95.6%** | 0.0% |
+| C3 | **76.8%** | **18.8%** |
+
+**The corrected factors** (the substrate's time multiplied by `0.2177`, everything else unchanged): **C0 3.71×, C1 1.78×, C2 3.97×, C3 2.50×.**
+
+**THE PROGRAMME-LEVEL CONSEQUENCE, on the live run's measured cell costs:**
+
+| the scope | at five workers, now | with the compiled backend | the ratio |
+|---|---|---|---|
+| the experimental arm (96 units) | 60.8 h | **21.4 h** | 2.85× |
+| the control arm (144 units) | 128.8 h | **51.4 h** | 2.50× |
+| **the whole 240-unit programme** | **189.7 h** | **72.8 h** | **2.61×** |
+
+**WHAT CHANGED AND WHAT DID NOT.** The programme's **ratio falls from 4.01× to 2.61×**. The **absolute saving barely moves: 116.9 h against the 110.7 h claimed** — because the measured cell costs are ~19% higher than the milestone's (the per-cell cost has drifted up ~30% over the run), which inflates the "now" column by about as much as the ALS correction reduces the gain.
+
+**THE HONEST POSITION: the acceleration is still worth roughly the same number of hours, but it delivers them at 2.6× rather than 4.0×, and it cannot help the C1 cells' ALS backward pass at all.** The ALS's 48.7 s per optimiser step is the same problem §6.2 scopes out — and in C1 it is 37% of the cell.
+
+**The source:** `docs/sir_acceleration_tool/SIR_ICE_REGENERATED_COST_MODEL.md` §4, and `results/sir_ice_cost_model/COST_MODEL_REGENERATED.json`.
+
+### 4.8 What the acceleration does **not** touch
 
 - **The host's memory ceiling.** The binding constraint on concurrency is the available memory, not the CPU. A 4× faster simulation does not let more workers run. **If the host is memory-starved, the acceleration delivers nothing** — the workers simply finish sooner and wait for memory.
 - **The interruptions.** The stops are an infrastructure and hosting failure — the application killing its own children, an app update, a memory-pressure reaping. **The compiled path does not prevent an interruption.**
@@ -308,5 +341,5 @@ Two levels, because the two substrates are different kinds of arithmetic.
 ## 11. THE THREE THINGS TO REMEMBER
 
 1. **The tool is exact.** Not "within tolerance" — **the same bytes**, proven across a stateful learning sequence, with an instrument whose own mutation proof is in the suite. This is what makes adopting it safe rather than a change of experiment.
-2. **The tool is worth ~4×** — ~147.5 h to ~36.8 h on the 240-unit programme at five workers, a saving of ~110 hours — **and it is not yet usable**, because the integration is a bound change that waits for the current execution to finish.
+2. **The tool is worth ~2.6×** — ~189.7 h to ~72.8 h on the 240-unit programme at five workers, a saving of ~117 hours (the ratio was corrected from 4.0× when the cost model was regenerated: the ALS's backward pass, 37% of the C1 cell, is not accelerated) — **and it is not yet usable**, because the integration is a bound change that waits for the current execution to finish.
 3. **The GPU is not needed**, and the biggest single win was not the matrix multiply at all — it was removing a 315 KiB dense materialisation from the per-spike path, which is **158.5×** on its own and would have been invisible without a probe that ran first.
