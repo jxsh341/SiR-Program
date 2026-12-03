@@ -1,0 +1,145 @@
+{
+  "schema": "sir-ice-acceptance-revalidation-v1",
+  "the_date": "2026-12-03",
+  "the_instrument": "C:\\Users\\user\\SIR program\\scripts\\sir_ice_verify_cell_run.py",
+  "the_instrument_is_bound": true,
+  "the_principle": "a check that cannot fail is not a check",
+  "the_control": {
+    "the_records_checked": 62,
+    "the_checks_applied": 1674,
+    "the_records_with_a_failure": 0,
+    "the_failures": []
+  },
+  "the_mutation_proofs": [
+    {
+      "the_mutation": "the_completion_status",
+      "the_what": "the record's status is set to FAILED",
+      "the_expected_check": "the cell-run reports COMPLETE",
+      "the_detected": true,
+      "the_caught_by_the_expected_check": true,
+      "the_checks_that_failed": [
+        "the cell-run reports COMPLETE"
+      ],
+      "the_status": "DETECTED"
+    },
+    {
+      "the_mutation": "the_endpoint_group",
+      "the_what": "the endpoint group 'adaptation' is removed",
+      "the_expected_check": "the endpoints carry all three groups",
+      "the_detected": true,
+      "the_caught_by_the_expected_check": true,
+      "the_checks_that_failed": [
+        "the endpoints carry all three groups"
+      ],
+      "the_status": "DETECTED"
+    },
+    {
+      "the_mutation": "the_probe_phase",
+      "the_what": "the probe block 'probes_after_interruption' is removed",
+      "the_expected_check": "the probes cover all four phases",
+      "the_detected": true,
+      "the_caught_by_the_expected_check": true,
+      "the_checks_that_failed": [
+        "the evidence carries the full schema",
+        "the probes cover all four phases"
+      ],
+      "the_status": "DETECTED"
+    },
+    {
+      "the_mutation": "the_config_digest",
+      "the_what": "the config digest is replaced with zeros",
+      "the_expected_check": "the config digest is the frozen one",
+      "the_detected": true,
+      "the_caught_by_the_expected_check": true,
+      "the_checks_that_failed": [
+        "the config digest is the frozen one"
+      ],
+      "the_status": "DETECTED"
+    },
+    {
+      "the_mutation": "the_identity",
+      "the_what": "the record's cell is changed",
+      "the_expected_check": "the cell is the one that was run",
+      "the_detected": true,
+      "the_caught_by_the_expected_check": true,
+      "the_checks_that_failed": [
+        "the cell is the one that was run",
+        "the ALS took no optimiser steps where its learning is OFF",
+        "the Icarus's weight matrix is unchanged where its learning is OFF",
+        "the completion marker agrees with the record"
+      ],
+      "the_status": "DETECTED"
+    },
+    {
+      "the_mutation": "the_trial_count",
+      "the_what": "the ledger's acquisition_trials is set to zero",
+      "the_expected_check": "the substrate was driven the expected number of trials",
+      "the_detected": true,
+      "the_caught_by_the_expected_check": true,
+      "the_checks_that_failed": [
+        "the substrate was driven the expected number of trials"
+      ],
+      "the_status": "DETECTED"
+    },
+    {
+      "the_mutation": "the_weight_change",
+      "the_what": "the pristine weight hash is set equal to the current one",
+      "the_expected_check": "the Icarus's weight matrix changed where its learning is ON",
+      "the_detected": true,
+      "the_caught_by_the_expected_check": true,
+      "the_checks_that_failed": [
+        "the Icarus's weight matrix changed where its learning is ON"
+      ],
+      "the_status": "DETECTED"
+    },
+    {
+      "the_mutation": "the_als_steps",
+      "the_what": "the ledger's als_optimiser_steps is set to zero",
+      "the_expected_check": "the ALS took optimiser steps where its learning is ON",
+      "the_detected": true,
+      "the_caught_by_the_expected_check": true,
+      "the_checks_that_failed": [
+        "the ALS took optimiser steps where its learning is ON"
+      ],
+      "the_status": "DETECTED"
+    },
+    {
+      "the_mutation": "the_state_identity",
+      "the_what": "the state_identity block is removed",
+      "the_expected_check": "the state identity is recorded",
+      "the_detected": true,
+      "the_caught_by_the_expected_check": true,
+      "the_checks_that_failed": [
+        "the evidence carries the full schema",
+        "the state identity is recorded"
+      ],
+      "the_status": "DETECTED"
+    },
+    {
+      "the_mutation": "the_test_split",
+      "the_what": "the phase 'p1' claims the TEST split was evaluated",
+      "the_expected_check": "the checkpoint selection did not evaluate the TEST split",
+      "the_detected": true,
+      "the_caught_by_the_expected_check": true,
+      "the_checks_that_failed": [
+        "the checkpoint selection did not evaluate the TEST split"
+      ],
+      "the_status": "DETECTED"
+    },
+    {
+      "the_mutation": "the_selection_split",
+      "the_what": "the phase 'p1' claims the TEST split was used for selection",
+      "the_expected_check": "the checkpoint selection used the VALIDATION split only",
+      "the_detected": true,
+      "the_caught_by_the_expected_check": true,
+      "the_checks_that_failed": [
+        "the checkpoint selection used the VALIDATION split only"
+      ],
+      "the_status": "DETECTED"
+    }
+  ],
+  "the_undetected": [],
+  "the_caught_by_the_wrong_check": [],
+  "the_verdict": "THE INSTRUMENT IS RE-VALIDATED",
+  "the_failures": []
+}
