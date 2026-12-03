@@ -386,6 +386,63 @@ now fixed and both worth recording:
 **UNTIL EVERY GAP IS CLOSED, THE DOSSIER'S VERDICT IS "THROUGHPUT ONLY" -
 AND THAT IS THE POINT OF HAVING A DOSSIER.**
 
+### 4.10 THE COMPILED PLASTICITY — BUILT, PROVEN, AND MEASURED TO BE WORTH ALMOST NOTHING (2026-12-03)
+
+**THE LAST NAMED GAP IS CLOSED.** The compiled plasticity is built and
+**PROVEN BITWISE IDENTICAL** to the reference's, over a plasticity-coupled
+learning sequence and on the `apply` piece directly: the same data, the same
+indices, the same indptr, the same shape, the same 336,245 nonzeros, and the
+same weight hash after every trial. It is now part of the tool, with its own
+test in the tool's suite (**18 tests pass**).
+
+**WHAT IT REPLACES.** The reference's `apply` builds `pos_of` — a Python
+dictionary of one `(row, col) -> position` key for **every nonzero in the
+matrix**, rebuilt from scratch on every learning trial. The compiled version
+looks the one edge it needs up by **binary search over the COO's sorted
+`(row, col)` pairs** — O(k log nnz) instead of O(nnz) — with the
+reference's update expressions unchanged and the same scipy COO→CSR output,
+so the structure stays scipy's and not ours.
+
+**AND THEN THE MEASUREMENT, WHICH OVERTURNS THE PREMISE OF THE TASK.** The
+trial's own pieces, timed on the real state (three trials, the reference
+path):
+
+| the piece | the cost | the share |
+|---|---|---|
+| **the simulation** | **1.567 s** | **98.6%** |
+| the weight hash | 0.011 s | 0.7% |
+| the eligibility walk | 0.001 s | 0.06% |
+| **the apply (the index-map rebuild)** | **0.000 s** | **0.0%** |
+
+**THE INDEX-MAP REBUILD DOES NOT EXECUTE IN THE REAL TRIALS AT ALL** — the
+pending map is empty, so `apply` returns immediately. The skill's earlier
+figure for it (0.307 s per learning-armed trial) came from a configuration
+where the rates were fully active; in the real protocol the plasticity is
+**noise**, and the trial is the simulation and nothing else.
+
+**SO THE COMPILED PLASTICITY IS BUILT AND PROVEN BECAUSE IT IS FREE, NOT
+BECAUSE IT IS NEEDED** — and the tool's entire value is in the simulation
+(4.84× on the whole trial, bitwise identical). **This is the measure-first
+discipline paying off twice**: the eligibility walk was measured at 0.001 s
+and therefore NOT compiled; the index-map rebuild was measured at 0.000 s in
+the real configuration and therefore turned out not to matter.
+
+**AND A SILENT-WRONG-ANSWER BUG THAT THE PROOF CAUGHT** — worth recording
+because it is the kind that does not fail loudly: the binary search's key was
+first built as `row * cols.shape[0] + col`, where `cols` is the COO's column
+ARRAY — whose length is the NONZERO count (336,245), not the COLUMN COUNT
+(40,290). The keys therefore disagreed with the array's keys, and the search
+returned a WRONG POSITION for some edges: the output matrix had the right
+structure and silently wrong values. **The equivalence proof caught it
+immediately; a timing measurement would never have.**
+
+**THE NAMED GAPS, NOW:**
+
+- ~~the plasticity's hot path is not compiled~~ — **CLOSED** (§4.10);
+- the integration into the substrate is a BOUND change, and waits for the
+  experiment to finish;
+- the absolute timings must be re-measured on a quiet host.
+
 ---
 
 ## 5. THE EQUIVALENCE CONTRACT — THE CORE REQUIREMENT

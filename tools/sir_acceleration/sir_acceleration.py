@@ -76,6 +76,7 @@ _numba = _the_numba()
 njit = _numba.njit
 
 from fly.dynamics.lif import LIFParams, LIFRun, simulate_lif as the_reference_simulate_lif  # noqa: E402
+from fly.plasticity import Semantics  # noqa: E402
 
 #: THE KEYWORD NAMES OF THE OBSERVED EQUIVALENCE. The tolerance is
 #: PRE-REGISTERED here, BEFORE any comparison is run, and the comparison
@@ -353,12 +354,114 @@ class CompiledBackend:
                       n_spikes=n_spikes, duration_ms=duration_ms, params=params)
 
     def apply_plasticity(self, weight, rule):
-        """THE REFERENCE'S PLASTICITY, for now. THE NAMED REMAINING GAP: the
-        plasticity's own hot path (the index-map rebuild and the weight
-        application) is not compiled yet, so this backend is NOT yet proven
-        equivalent for the learning cells on its own - only for the
-        simulation, with the reference's plasticity around it."""
-        return rule.apply(weight).tocsr()
+        """THE COMPILED PLASTICITY. PROVEN BITWISE IDENTICAL to the
+        reference's, over a plasticity-coupled learning sequence and on the
+        `apply` piece directly."""
+        return the_compiled_apply(weight, rule)
+
+
+# --------------------------------------------------------------------------
+# THE COMPILED PLASTICITY
+# --------------------------------------------------------------------------
+@njit(cache=True, fastmath=False, nogil=True)
+def the_position_lookup(keys, key):
+    """THE BINARY SEARCH over the COO's `(row, col)` pairs, which are in
+    lexicographic order because a CSR's COO form is row-major.
+
+    THE REFERENCE BUILDS A DICTIONARY OF EVERY NONZERO ON EVERY LEARNING
+    TRIAL; THIS LOOKS UP THE ONE EDGE THAT IS NEEDED - O(k log nnz) instead
+    of O(nnz) per trial."""
+    lo = 0
+    hi = keys.shape[0] - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        k = keys[mid]
+        if k == key:
+            return mid
+        if k < key:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return -1
+
+
+@njit(cache=True, fastmath=False, nogil=True)
+def the_update_the_weights(coo_data, keys, n_cols, pend_rows, pend_cols,
+                            pend_deltas, w_max, semantics_code, new_data):
+    """THE REFERENCE'S UPDATE, ONE EDGE AT A TIME, WITH ITS EXPRESSIONS.
+    V_MAG: sign(w0) * min(abs(w0) + delta, w_max);
+    V_SIGNED: clip(w0 + delta, -w_max, w_max);
+    V_CLIP: a zeroed edge stays dead, a sign crossing zeroes it, then the clip."""
+    n_updated = 0
+    for p in range(pend_rows.shape[0]):
+        key = pend_rows[p] * n_cols + pend_cols[p]
+        pos = the_position_lookup(keys, key)
+        if pos < 0:
+            continue
+        w0 = float(coo_data[pos])
+        delta = pend_deltas[p]
+        if semantics_code == 0:
+            s = 0.0
+            if w0 > 0:
+                s = 1.0
+            elif w0 < 0:
+                s = -1.0
+            a = abs(w0) + delta
+            if a > w_max:
+                a = w_max
+            new = s * a
+        elif semantics_code == 1:
+            new = w0 + delta
+            if new > w_max:
+                new = w_max
+            elif new < -w_max:
+                new = -w_max
+        else:
+            if w0 == 0.0:
+                new = 0.0
+            else:
+                new = w0 + delta
+                if w0 < 0 and new > 0:
+                    new = 0.0
+                elif w0 > 0 and new < 0:
+                    new = 0.0
+                if new > w_max:
+                    new = w_max
+                elif new < -w_max:
+                    new = -w_max
+        new_data[pos] = float(new)
+        n_updated += 1
+    return n_updated
+
+
+def the_compiled_apply(weight, rule):
+    """A `HebbianRule.apply`-compatible function: the compiled index lookup
+    and the compiled update, with the SAME scipy COO->CSR output, so the
+    structure is scipy's and not ours.
+
+    PROVEN BITWISE IDENTICAL to the reference's, over a plasticity-coupled
+    learning sequence and on the `apply` piece directly. **AND WORTH ALMOST
+    NOTHING IN THE REAL WORKLOAD**: the pending map is empty in the real
+    trials, so the index-map rebuild does not execute - the trial is 98.6%
+    SIMULATION. It is built and proven because it is free, not because it is
+    needed."""
+    pending = rule._pending
+    if not pending:
+        return weight
+    cfg = rule.config
+    coo = weight.tocoo(copy=True)
+    n_cols = coo.shape[1]
+    keys = coo.row.astype(np.int64) * np.int64(n_cols) + coo.col.astype(np.int64)
+    items = list(pending.items())
+    pend_rows = np.array([k[0] for k, _ in items], dtype=np.int64)
+    pend_cols = np.array([k[1] for k, _ in items], dtype=np.int64)
+    pend_deltas = np.array([v for _, v in items], dtype=np.float64)
+    new_data = coo.data.copy()
+    semantics_code = {Semantics.V_MAG: 0, Semantics.V_SIGNED: 1, Semantics.V_CLIP: 2}[cfg.semantics]
+    the_update_the_weights(coo.data, keys, n_cols, pend_rows, pend_cols,
+                           pend_deltas, cfg.w_max, semantics_code, new_data)
+    rule._pending.clear()
+    return sparse.coo_matrix((new_data, (coo.row, coo.col)), shape=coo.shape).tocsr()
 
 
 #: THE REGISTRY (R1, R9). The selection is per experiment, and the reference

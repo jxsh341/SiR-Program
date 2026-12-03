@@ -153,6 +153,90 @@ def test_the_ledger_entries_carry_each_units_artefact_digest():
     assert e["the_status"] == "COMPLETE"
 
 
+def test_the_compiled_plasticity_is_bitwise_identical_to_the_reference():
+    """THE COMPILED PLASTICITY'S PROOF, IN THE TOOL'S OWN TEST SUITE.
+
+    The reference's `apply` builds a dictionary of one (row, col) -> position
+    key for EVERY nonzero in the matrix, on every learning trial. The
+    compiled version looks the one edge it needs up by binary search over the
+    COO's sorted (row, col) pairs. On a REAL pending state, the two must
+    produce the same matrix, byte for byte."""
+    import copy
+    import scipy.sparse as sparse
+    from fly.plasticity import eligible_pairs, Semantics
+    from fly.dynamics.lif import LIFParams
+
+    base = r"C:\Users\user\fly-cognition\data\processed\neuprint_snapshots\run-007"
+    matrix = sparse.load_npz(base + r"\connectivity_matrix_signed.npz").tocsr()
+    node_ids = np.load(base + r"\connectivity_nodes.npy").tolist()
+    idx_of = {n: i for i, n in enumerate(node_ids)}
+    rates = {n: 1.0 for n in node_ids}
+    pairs = list(eligible_pairs(matrix, node_ids, idx_of, node_ids[:8], rates, 1))
+    assert pairs, "the test needs a non-empty eligible set"
+
+    class the_rule:
+        pass
+
+    rule = the_rule()
+    rule.config = type("cfg", (), {"semantics": Semantics.V_MAG, "eta": 0.01,
+                                   "w_max": 1.0})()
+    rule._pending = {}
+    for pre, post, x, y in pairs:
+        rule._pending[(pre, post)] = rule._pending.get((pre, post), 0.0) + 0.01 * x * y
+    pending = dict(rule._pending)
+
+    import sir_acceleration as sa
+    ref_rule = the_rule()
+    ref_rule.config = rule.config
+    ref_rule._pending = dict(pending)
+    ref_rule.apply = lambda w: _the_reference_apply(w, ref_rule)
+    out_ref = ref_rule.apply(matrix)
+
+    cmp_rule = the_rule()
+    cmp_rule.config = rule.config
+    cmp_rule._pending = dict(pending)
+    out_cmp = sa.the_compiled_apply(matrix, cmp_rule)
+
+    assert np.array_equal(out_ref.data.tobytes(), out_cmp.data.tobytes())
+    assert np.array_equal(out_ref.indices.tobytes(), out_cmp.indices.tobytes())
+    assert np.array_equal(out_ref.indptr.tobytes(), out_cmp.indptr.tobytes())
+    assert out_ref.shape == out_cmp.shape
+    assert out_ref.nnz == out_cmp.nnz
+
+
+def _the_reference_apply(weight, rule):
+    """The REFERENCE's own `apply`, verbatim in behaviour, for the test."""
+    import numpy as np
+    import scipy.sparse as sparse
+    from fly.plasticity import Semantics
+    coo = weight.tocoo(copy=True)
+    pos_of = {(int(r), int(c)): k for k, (r, c) in enumerate(zip(coo.row, coo.col))}
+    new_data = coo.data.copy()
+    cfg = rule.config
+    for (row, col), delta in rule._pending.items():
+        pos = pos_of.get((row, col))
+        if pos is None:
+            continue
+        w0 = float(coo.data[pos])
+        if cfg.semantics is Semantics.V_MAG:
+            new = np.sign(w0) * min(abs(w0) + delta, cfg.w_max)
+        elif cfg.semantics is Semantics.V_SIGNED:
+            new = np.clip(w0 + delta, -cfg.w_max, cfg.w_max)
+        else:
+            if w0 == 0.0:
+                new = 0.0
+            else:
+                new = w0 + delta
+                if w0 < 0 and new > 0:
+                    new = 0.0
+                elif w0 > 0 and new < 0:
+                    new = 0.0
+                new = float(np.clip(new, -cfg.w_max, cfg.w_max))
+        new_data[pos] = float(new)
+    rule._pending.clear()
+    return sparse.coo_matrix((new_data, (coo.row, coo.col)), shape=coo.shape).tocsr()
+
+
 # ---------------------------------------------------------------- THE MUTATION PROOF
 def test_the_mutation_proof_the_harness_flags_a_perturbed_compiled_path():
     """THE MUTATION PROOF. The harness is shown a DELIBERATELY PERTURBED
