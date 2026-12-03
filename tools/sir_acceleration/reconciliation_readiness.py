@@ -53,9 +53,13 @@ def main():
     seal = json.loads(SEAL_PATH.read_text(encoding="utf-8"))
     bound = seal.get("the_bound_files_digests_at_seal_time", {})
     missing, changed = [], []
+    # The bound paths are repo-relative and may point into EXTERNAL
+    # repositories (ALS/, ICARUS/), so resolve them exactly as the gate does.
+    sys.path.insert(0, str(SIR / "prototypes"))
+    import sir_ice_execution_gate as the_gate
     for rel, digest in bound.items():
-        p = SIR / rel
-        if not p.exists():
+        p = the_gate._resolve_binding_path(rel)
+        if p is None or not p.exists():
             missing.append(rel)
         elif sha256(p) != digest:
             changed.append(rel)
