@@ -328,6 +328,64 @@ the weight application), which is a separable piece of work; and the
 integration into the substrate behind the backend contract, which is a
 BOUND change and therefore waits for the experiment to finish.
 
+### 4.9 THE TOOL ITSELF: BUILT, TESTED, AND STILL OFFLINE (2026-12-03)
+
+**`tools/sir_acceleration/sir_acceleration.py`** (and its tests) is the tool.
+It is OFFLINE code: nothing in the authorised package imports it, it touches
+no bound file, and it becomes bound only when the integration is adopted.
+
+**THE FOUR PARTS, ALL BUILT:**
+
+| the part | what it does | the requirement |
+|---|---|---|
+| the backend contract | one interface; the reference (SciPy) and the compiled (numba) behind it; each declares its NUMERICS (the dtype, the reduction order, the thread-count independence, the determinism, the random stream); a registry; the reference is always available | R1, R9 |
+| the paired equivalence harness | the same protocol on both paths, INTERLEAVED, with the tolerance PRE-REGISTERED, the mismatch CLASSIFIED (behavioural / boundary-amplified / benign), and an automatic, RECORDED fallback | R2, R3 |
+| the cost-profile comparison | before and after with the SAME definitions - the cell's cost is the TOP-LEVEL stage sum, and the raw sum is reported beside it so the ~1.94x double-counting stays visible | R6, R11 |
+| the promotion dossier | throughput at once; AUTHORITY only when the equivalence holds, the acceptance instrument is re-validated, AND its own mutation proof passes | R5 |
+
+Plus **the ledger's per-unit outcomes** (R12): each unit's completion with its
+artefact digest, for the hash-chained operational record - the writer is
+UNBOUND, because a file written during a run must not move the package's
+digest.
+
+**THE TOOL'S OWN TESTS: 17 PASS.** Including the two mutation proofs and the
+control:
+
+- **The mutation proof (benign).** The compiled path's final voltage is
+  perturbed by the next representable float64; the harness DETECTS it,
+  classifies it BENIGN, and does not report it as identical.
+- **The mutation proof (behavioural).** The spike counts are perturbed; the
+  harness reports NOT EQUIVALENT, classifies it BOUNDARY-AMPLIFIED, and
+  records the fallback.
+- **The control.** The same harness, unperturbed, PASSES - otherwise the
+  mutation proof would pass for the wrong reason.
+
+**TWO DEFECTS THE MUTATION PROOF CAUGHT IN THE INSTRUMENT ITSELF,** both
+now fixed and both worth recording:
+
+1. **A perturbation that cannot move the figure is not a mutation.** The
+   first attempt added `1e-15` to a voltage of -52.0 - whose float64 ULP is
+   **7.1e-15** - so the addition vanished in the rounding and nothing was
+   perturbed at all. The proof now asserts that the value actually changed.
+2. **The instrument was not comparing the observable it was meant to
+   compare.** The final voltage is not in the substrate's observation, so it
+   had to be captured at the substitution point where the harness sees the
+   `LIFRun`. It is now hashed per trial - and the verdict logic checks the
+   benign case FIRST, so a DETECTED difference is never reported as
+   "identical" and never grants authority.
+
+**THE NAMED GAPS, WHICH THE DOSSIER REFUSES TO PAPER OVER:**
+
+- the PLASTICITY's own hot path (the index-map rebuild, the weight
+  application) is not compiled - the compiled backend currently uses the
+  reference's plasticity around it;
+- the integration into the substrate is a BOUND change, and waits for the
+  experiment to finish;
+- the absolute timings must be re-measured on a quiet host.
+
+**UNTIL EVERY GAP IS CLOSED, THE DOSSIER'S VERDICT IS "THROUGHPUT ONLY" -
+AND THAT IS THE POINT OF HAVING A DOSSIER.**
+
 ---
 
 ## 5. THE EQUIVALENCE CONTRACT — THE CORE REQUIREMENT
