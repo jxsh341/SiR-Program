@@ -29,13 +29,13 @@
 | **the requirement-derived margin** | **+7.86 GiB — MET** |
 | **the 10× policy margin** (12.18 GiB required) | **NOT MET** |
 
-**THE TWO MARGINS ARE SEPARATE AND STAY SEPARATE.** The 1.218 GiB requirement is derived from the actual execution scope — the remaining units, a worst-case rerun, and the overhead. The 10× figure is a separate infrastructure resilience target. **Reclaiming 5.87 GiB of safe caches would take the free space to ~15.4 GiB and bring the 10× policy margin within reach** — the requirement-derived margin is not the binding constraint and never was.
+**THE TWO MARGINS ARE SEPARATE AND STAY SEPARATE.** The 1.218 GiB requirement is derived from the actual execution scope — the remaining units, a worst-case rerun, and the overhead. The 10× figure is a separate infrastructure resilience target. **Reclaiming 12.43 GiB of safe caches takes the free space to ~21.9 GiB and brings the 10× policy margin into COMPLIANCE** — the requirement-derived margin is not the binding constraint and never was.
 
 ---
 
 ## 3. THE RECLAIMABLE CANDIDATES, MEASURED
 
-### 3.1 SAFE — no decision needed beyond the owner's nod (5.87 GiB)
+### 3.1 SAFE — no decision needed beyond the owner's nod (12.43 GiB)
 
 | the item | the size | what it is |
 |---|---|---|
@@ -106,7 +106,7 @@ vssadmin list shadows
 
 **STEP 1 — the safe reclaim, now (12.43 GiB).** The NVIDIA DXCache, the pip and uv caches, the **incomplete HuggingFace downloads**, the Ollama updates cache, the crash dumps and the stale temp files. This takes the free space from **9.46 GiB to ~21.9 GiB** and **brings the 10× policy margin into compliance on its own** — which is the whole requirement, and it needs no decision about anything else.
 
-**STEP 2 — answer the restore-point question (potentially ~350 GiB).** One elevated command answers it. If the answer is yes, the owner's decision is about how much rollback safety to keep — a far better trade than deleting a Kali image.
+**STEP 2 — answer the restore-point question (potentially ~161 GiB).** One elevated command answers it. If the answer is yes, the owner's decision is about how much rollback safety to keep — a far better trade than deleting a Kali image. **Note that step 1 already satisfies the margin, so step 2 is headroom, not necessity.**
 
 **STEP 3 — the Kali install image (29.57 GiB).** If Kali is not in use, this is a download rather than an environment, and it is the largest single item under the user's control.
 
@@ -139,5 +139,5 @@ rm -rf "/c/Users/user/AppData/Local/CrashDumps/"*
 ## 6. WHAT THIS PLAN DOES NOT DO
 
 - **It does not reclaim anything.** Every action is proposed. **The reclaim is the owner's to authorise.**
-- **It does not attribute the ~350 GiB.** It identifies where the answer is (the System Volume Information) and the exact command that returns it, and it says plainly that the measurement requires elevation.
+- **It does not attribute the ~161 GiB.** It identifies where the answer is (the System Volume Information) and the exact command that returns it, and it says plainly that the measurement requires elevation — five separate routes were tried and all five were denied.
 - **It does not change the run's requirement.** The requirement-derived margin is met and is unaffected by anything here — the run needs 0.78 GiB in total, and the disk's fullness is a host condition, not a run condition.
