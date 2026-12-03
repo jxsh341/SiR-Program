@@ -1,0 +1,28 @@
+THE LEARNING-PATH EQUIVALENCE PROOF
+THE WARM-UP: the compiled path is compiled and exercised once, outside the measurement.
+   the warm-up is done.
+
+   the trial 0: the reference 2.329 s | the compiled 0.440 s | the difference -1.890 s
+   the trial 1: the reference 2.362 s | the compiled 0.444 s | the difference -1.918 s
+   the trial 2: the reference 2.385 s | the compiled 0.532 s | the difference -1.853 s
+   the trial 3: the reference 2.215 s | the compiled 0.573 s | the difference -1.642 s
+   the trial 4: the reference 2.324 s | the compiled 0.450 s | the difference -1.874 s
+   the trial 5: the reference 2.312 s | the compiled 0.440 s | the difference -1.872 s
+
+== THE TWO ARMS, TRIAL BY TRIAL ==
+   the trial   the weight hash identical  the spikes    the counts identical
+           0                        True         264                    True
+           1                        True         294                    True
+           2                        True         286                    True
+           3                        True         298                    True
+           4                        True         254                    True
+           5                        True         307                    True
+
+   the final weight matrices identical (the sparse arrays, not densified): True
+   the nonzero count: the reference 336245, the compiled 336245
+   the INTERLEAVED timing: the reference 13.93 s for 6 trials | the compiled 2.88 s | the speedup: 4.84x
+   (the plasticity's work is IDENTICAL in both arms, so the DIFFERENCE is the
+    simulation's saving: 11.05 s over 6 trials = 1.842 s per trial.
+
+== THE VERDICT ==
+   THE COMPILED PATH IS BITWISE IDENTICAL TO THE REFERENCE ACROSS A STATEFUL, PLASTICITY-COUPLED LEARNING SEQUENCE: the weight hash, the spike count and every spike count match after EVERY trial.

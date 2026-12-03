@@ -274,6 +274,60 @@ to its semantics, and neither can alter a single bit.
 **~5-13 h** — at five workers, on the experimental arm alone, with the 144
 control units still uncosted.
 
+### 4.8 THE LEARNING-PATH PROOF: THE DECISIVE ONE (2026-12-03)
+
+Everything above proves the PURE SIMULATION. **This proves the learning
+path**, and it is the proof that mattered: the Hebbian plasticity is
+STATEFUL, so a one-ULP difference in trial 1 compounds through the weights,
+and a whole-trial proof on a non-learning cell does not establish that the
+compiled path stays identical across a learning sequence.
+
+**THE METHOD.** The REAL substrate (`FlySubstrate`) is driven through its own
+`run_trial` with the learning armed exactly as SiR-ICE arms it, so the real
+plasticity path runs (`eligible_pairs` -> `observe_rate_pair` -> `apply`). The
+ONLY difference between the two arms is which implementation of the
+simulation is called: the original `simulate_lif`, or the fused compiled
+trial returning the same `LIFRun`. The compiled arm is installed by
+substituting the module-level name in `fly.api`, so **the substrate's own
+call site is untouched and the real code path is exercised, not a
+reconstruction of it.**
+
+| the trial | the weight hash identical | the spikes | every spike count identical |
+|---|---|---|---|
+| 0 | **YES** | 264 | **YES** |
+| 1 | **YES** | 294 | **YES** |
+| 2 | **YES** | 286 | **YES** |
+| 3 | **YES** | 298 | **YES** |
+| 4 | **YES** | 254 | **YES** |
+| 5 | **YES** | 307 | **YES** |
+
+**The final weight matrices are identical** - compared as sparse arrays, not
+densified - with the same 336,245 nonzeros.
+
+**AND THE SPEEDUP, MEASURED CORRECTLY.** The first measurement of this
+comparison was **invalid and was discarded**: the two arms ran sequentially
+and the reference arm's own time doubled between runs, because the live
+experiment's load changed underneath the measurement. **The arms are now
+interleaved - one trial each, alternately - so both are measured under the
+same conditions.**
+
+| | the reference | the compiled |
+|---|---|---|
+| 6 trials, interleaved | **13.93 s** | **2.88 s** |
+| **the speedup on the whole trial** | | **4.84×** |
+| the per-trial difference (the plasticity's work is identical in both arms, so this IS the simulation's saving) | | **1.84 s per trial** |
+
+**THE TWO REFINEMENTS ARE IN** and were re-verified by this proof: the
+refractory mask is computed once per step, and the ring is swept through a
+sparse per-slot target list as the reference does. Neither can change a bit,
+and the proof says so.
+
+**THE REMAINING GAP IS NOW NARROW AND NAMED.** What is still unproven is the
+compiled version of the PLASTICITY's own hot path (the index-map rebuild and
+the weight application), which is a separable piece of work; and the
+integration into the substrate behind the backend contract, which is a
+BOUND change and therefore waits for the experiment to finish.
+
 ---
 
 ## 5. THE EQUIVALENCE CONTRACT — THE CORE REQUIREMENT
