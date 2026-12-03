@@ -93,21 +93,38 @@ def main():
     except Exception:
         pass
 
-    print("== THE RUN'S HEALTH ==")
-    print(f"   the driver: {'ALIVE ' + str(driver) if driver else 'NOT RUNNING'}")
-    print(f"   the watchdog: {'ALIVE ' + str(watchdog) if watchdog else 'NOT RUNNING'}")
-    print(f"   the workers: {len(workers)} in flight")
-    print(f"   the scope: {len(done)} of 240")
-    if done:
-        print(f"   the most recent completion: {done[-1][0]}, {(now - done[-1][1]) / 60:.0f} min ago")
-    if vm_free is not None:
-        print(f"   the RAM: {vm_free:.2f} GiB available")
-    print(f"   the free disk: {free / 2**30:.2f} GiB")
-    print("\n== THE STORAGE MARGIN, IN CODE ==")
-    print(f"   the requirement-derived requirement: {requirement / 2**30:.3f} GiB")
-    print(f"   the requirement margin: {(free - requirement) / 2**30:+.3f} GiB -> {'MET' if free >= requirement else 'NOT MET'}")
-    print(f"   the 10x policy margin: {policy / 2**30:.3f} GiB required against {free / 2**30:.3f} GiB free -> "
-          f"{'MET' if free >= policy else 'NOT MET (a separate infrastructure decision)'}")
+    healthy = bool(driver) and bool(watchdog)
+    if healthy:
+        # A COMPACT HEARTBEAT. The scheduled job delivers this verbatim, so a
+        # healthy run must be one legible line, not a wall of text.
+        age = (now - done[-1][1]) / 60 if done else -1
+        print(f"SiR-ICE: ALIVE | the driver {driver[0][0]} and the watchdog {watchdog[0][0]} | "
+              f"{len(workers)} workers | {len(done)} of 240 | the last completion {age:.0f} min ago | "
+              f"the RAM {vm_free:.2f} GiB | the disk {free / 2**30:.2f} GiB | "
+              f"the storage requirement margin {(free - requirement) / 2**30:+.2f} GiB MET"
+              if vm_free is not None else
+              f"SiR-ICE: ALIVE | the driver {driver[0][0]} and the watchdog {watchdog[0][0]} | "
+              f"{len(workers)} workers | {len(done)} of 240 | the disk {free / 2**30:.2f} GiB | "
+              f"the storage requirement margin {(free - requirement) / 2**30:+.2f} GiB MET")
+    else:
+        # A DEGRADED RUN: the full report, and a non-zero exit, so the
+        # scheduler raises an error alert rather than delivering a routine line.
+        print("SiR-ICE: DEGRADED - THE RUN NEEDS ATTENTION")
+        print("== THE RUN'S HEALTH ==")
+        print(f"   the driver: {'ALIVE ' + str(driver) if driver else 'NOT RUNNING'}")
+        print(f"   the watchdog: {'ALIVE ' + str(watchdog) if watchdog else 'NOT RUNNING'}")
+        print(f"   the workers: {len(workers)} in flight")
+        print(f"   the scope: {len(done)} of 240")
+        if done:
+            print(f"   the most recent completion: {done[-1][0]}, {(now - done[-1][1]) / 60:.0f} min ago")
+        if vm_free is not None:
+            print(f"   the RAM: {vm_free:.2f} GiB available")
+        print(f"   the free disk: {free / 2**30:.2f} GiB")
+        print("\n== THE STORAGE MARGIN, IN CODE ==")
+        print(f"   the requirement-derived requirement: {requirement / 2**30:.3f} GiB")
+        print(f"   the requirement margin: {(free - requirement) / 2**30:+.3f} GiB -> {'MET' if free >= requirement else 'NOT MET'}")
+        print(f"   the 10x policy margin: {policy / 2**30:.3f} GiB required against {free / 2**30:.3f} GiB free -> "
+              f"{'MET' if free >= policy else 'NOT MET (a separate infrastructure decision)'}")
 
     log = SCRATCH / "sir_ice_health_probe.log"
     with log.open("a", encoding="utf-8") as fh:
