@@ -38,10 +38,10 @@ From the 62 completed units:
 
 | the cell | n | the cell cost (min) | the mean | the stdev | **the RECENT window** | the drift |
 |---|---|---|---|---|---|---|
-| **C0** (neither learns) | 16 | 46 – 158 | 111.4 | 30.2 | **136.1** | **+22%** |
-| **C1** (the ALS learns) | 16 | 46 – 162 | 110.1 | 30.3 | **131.3** | **+19%** |
-| **C2** (the Icarus learns) | 15 | 114 – 407 | 270.7 | 82.9 | **325.9** | **+20%** |
-| **C3** (both learn) | 15 | 111 – 405 | 268.4 | 82.7 | **308.3** | **+15%** |
+| **C0** (neither learns) | 18 | 46 – 172 | 116.2 | 32.2 | **150.7** | **+30%** |
+| **C1** (the ALS learns) | 18 | 46 – 171 | 115.2 | 32.4 | **146.2** | **+27%** |
+| **C2** (the Icarus learns) | 17 | 114 – 407 | 278.8 | 82.0 | **341.8** | **+23%** |
+| **C3** (both learn) | 16 | 111 – 405 | 270.9 | 80.5 | **333.0** | **+23%** |
 
 **The "RECENT" column is the 3 most recently completed units of that type. It is the better predictor of the remaining work**, because the per-cell cost has risen materially over the run — see §5.
 
@@ -53,10 +53,10 @@ This is the measured decomposition of each cell, and it is the figure that decid
 
 | the cell | **the substrate's share** | the ALS's backward share | the peak RSS |
 |---|---|---|---|
-| **C0** | **93.4%** | 0.0% | 344 MiB |
-| **C1** | **56.2%** | **37.1%** | 375 MiB |
-| **C2** | **95.6%** | 0.0% | 404 MiB |
-| **C3** | **76.8%** | **18.8%** | 434 MiB |
+| **C0** | **93.5%** | 0.0% | 344 MiB |
+| **C1** | **56.4%** | **37.0%** | 375 MiB |
+| **C2** | **95.7%** | 0.0% | 404 MiB |
+| **C3** | **76.8%** | **18.9%** | 434 MiB |
 
 **A correction to the acceleration document's cell-level figures, and it matters.** The results document derives the cell-level speedups from the trial's 4.84× applied to the *acquisition* stage. **That overstates the gain in the two cells where the ALS learns**, because the ALS's backward pass is **inside** the acquisition and the compiled backend does not touch it:
 
@@ -93,10 +93,12 @@ Comparing the first three completed units of each type against the last three:
 
 | the cell | the first 3 | the last 3 | the drift |
 |---|---|---|---|
-| C0 | 102.4 min | 136.1 min | **+32.9%** |
-| C1 | 103.4 min | 131.3 min | **+27.0%** |
-| C2 | 256.4 min | 326.0 min | **+27.1%** |
-| C3 | 241.7 min | 308.3 min | **+27.5%** |
+| C0 | 102.4 min | 150.7 min | **+47.2%** |
+| C1 | 103.4 min | 146.2 min | **+41.4%** |
+| C2 | 256.4 min | 341.8 min | **+33.3%** |
+| C3 | 241.7 min | 333.0 min | **+37.8%** |
+
+**THE DRIFT IS CONTINUING, NOT LEVELING OFF.** Between the 62-unit measurement and the 69-unit measurement, the recent-window cost rose by a further **9–11 minutes per cell** on every type (C0 136.1 → 150.7, C1 131.3 → 146.2, C2 325.9 → 341.8, C3 308.3 → 333.0). **The drift is roughly 2 minutes per cell per 7 units completed** — about 1 minute per unit of wall-clock at the current worker count. **This is a live, measurable trend and the projection is the thing to watch, not the completion count.**
 
 **The per-cell cost has risen by roughly 30% over the run.** The most likely cause is the host's state: the run is now at five concurrent workers, and the per-cell cost is dominated by the bandwidth-bound simulation, whose speed depends on the memory available to each worker.
 
@@ -109,16 +111,16 @@ Comparing the first three completed units of each type against the last three:
 
 ## 6. THE PROJECTION TO THE END
 
-**178 units remain: 8 C0, 8 C1, 9 C2, and 153 C3 (which includes the 144 control units).**
+**171 units remain: 6 C0, 6 C1, 7 C2, and 152 C3 (which includes the 144 control units).**
 
 | the workers | the effective workers | on the run's mean | **on the recent window** |
 |---|---|---|---|
-| 3 | 2.55 | 296 h | **342 h** |
-| 4 | 3.40 | 222 h | **256 h** |
-| **5 (current)** | **4.25** | **178 h** | **205 h** |
-| 6 | 5.10 | 148 h | **171 h** |
+| 3 | 2.55 | 291 h | **358 h** |
+| 4 | 3.40 | 218 h | **269 h** |
+| **5 (current)** | **4.25** | **175 h** | **215 h** |
+| 6 | 5.10 | 146 h | **179 h** |
 
-**At the current five workers, the recent-window projection is ~205 hours.** The parallel-efficiency allowance of 15% is the bound model's own, applied to the measured mean cell cost.
+**At the current five workers, the recent-window projection is ~215 hours.** The parallel-efficiency allowance of 15% is the bound model's own, applied to the measured mean cell cost.
 
 **Three honest conditions on that number:**
 

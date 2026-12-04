@@ -1,13 +1,13 @@
 {
   "schema": "sir-ice-cost-model-regenerated-v3",
-  "the_date": "2026-12-03",
+  "the_date": "2026-12-04",
   "the_basis": "EVERY figure is measured from the telemetry of a COMPLETED unit of the live execution, or derived from those measurements by arithmetic shown in the report. NO input is carried over from the 2026-11-26 performance assessment, which was taken on a memory-starved host.",
   "the_summation_rule": "the cell's cost is the TOP-LEVEL stage sum (acquisition + probe + the small stages); the nested stages are contributions, never added again. VALIDATED: applied to the milestone's own first four units this rule reproduces its figures EXACTLY - C0 102.6, C1 102.1, C2 231.0, C3 201.2 minutes.",
   "the_substrate_share_rule": "substrate_trial + (substrate_acquisition if instrumented, else the acquisition's remainder), so the share is consistent across every unit",
   "the_scope": {
     "the_total_units": 240,
-    "the_completed": 62,
-    "the_remaining": 178,
+    "the_completed": 69,
+    "the_remaining": 171,
     "the_by_cell_total": {
       "C0": 24,
       "C1": 24,
@@ -15,29 +15,29 @@
       "C3": 168
     },
     "the_by_cell_remaining": {
-      "C2": 9,
-      "C3": 153,
-      "C0": 8,
-      "C1": 8
+      "C3": 152,
+      "C2": 7,
+      "C0": 6,
+      "C1": 6
     }
   },
   "the_per_cell_profile": {
     "C0": {
-      "the_measured_units": 16,
+      "the_measured_units": 18,
       "the_cell_wall_min": {
         "the_min": 46.28,
-        "the_median": 113.04,
-        "the_mean": 111.36,
-        "the_max": 157.5,
-        "the_stdev": 30.21
+        "the_median": 121.39,
+        "the_mean": 116.23,
+        "the_max": 171.64,
+        "the_stdev": 32.21
       },
       "the_recent_window": {
         "the_window": "the 3 most recently completed units",
-        "the_mean_min": 136.06,
-        "the_drift_vs_the_run_mean": 0.2218
+        "the_mean_min": 150.67,
+        "the_drift_vs_the_run_mean": 0.2963
       },
       "the_substrate_share": {
-        "the_mean": 0.9344,
+        "the_mean": 0.9346,
         "the_min": 0.8366,
         "the_max": 0.9497
       },
@@ -49,55 +49,55 @@
         "the_max": 343.6
       },
       "the_write_bytes": {
-        "the_mean": 2904808.5
+        "the_mean": 2904799.9
       }
     },
     "C1": {
-      "the_measured_units": 16,
+      "the_measured_units": 18,
       "the_cell_wall_min": {
         "the_min": 45.89,
-        "the_median": 112.74,
-        "the_mean": 110.11,
-        "the_max": 161.98,
-        "the_stdev": 30.26
+        "the_median": 121.35,
+        "the_mean": 115.17,
+        "the_max": 170.86,
+        "the_stdev": 32.43
       },
       "the_recent_window": {
         "the_window": "the 3 most recently completed units",
-        "the_mean_min": 131.29,
-        "the_drift_vs_the_run_mean": 0.1923
+        "the_mean_min": 146.22,
+        "the_drift_vs_the_run_mean": 0.2696
       },
       "the_substrate_share": {
-        "the_mean": 0.5625,
+        "the_mean": 0.5636,
         "the_min": 0.5068,
         "the_max": 0.6013
       },
       "the_als_backward_share": {
-        "the_mean": 0.371
+        "the_mean": 0.3705
       },
       "the_peak_rss_mib": {
-        "the_mean": 373.7,
+        "the_mean": 373.8,
         "the_max": 374.8
       },
       "the_write_bytes": {
-        "the_mean": 3195998.9
+        "the_mean": 3195977.8
       }
     },
     "C2": {
-      "the_measured_units": 15,
+      "the_measured_units": 17,
       "the_cell_wall_min": {
         "the_min": 113.63,
-        "the_median": 272.29,
-        "the_mean": 270.67,
+        "the_median": 274.05,
+        "the_mean": 278.79,
         "the_max": 407.27,
-        "the_stdev": 82.9
+        "the_stdev": 82.05
       },
       "the_recent_window": {
         "the_window": "the 3 most recently completed units",
-        "the_mean_min": 325.95,
-        "the_drift_vs_the_run_mean": 0.2042
+        "the_mean_min": 341.79,
+        "the_drift_vs_the_run_mean": 0.226
       },
       "the_substrate_share": {
-        "the_mean": 0.9559,
+        "the_mean": 0.9569,
         "the_min": 0.9467,
         "the_max": 0.9692
       },
@@ -105,41 +105,41 @@
         "the_mean": 0.0
       },
       "the_peak_rss_mib": {
-        "the_mean": 402.3,
+        "the_mean": 402.4,
         "the_max": 403.8
       },
       "the_write_bytes": {
-        "the_mean": 2906245.1
+        "the_mean": 2906228.0
       }
     },
     "C3": {
-      "the_measured_units": 15,
+      "the_measured_units": 16,
       "the_cell_wall_min": {
         "the_min": 111.17,
-        "the_median": 265.55,
-        "the_mean": 268.4,
+        "the_median": 268.28,
+        "the_mean": 270.89,
         "the_max": 404.67,
-        "the_stdev": 82.71
+        "the_stdev": 80.53
       },
       "the_recent_window": {
         "the_window": "the 3 most recently completed units",
-        "the_mean_min": 308.31,
-        "the_drift_vs_the_run_mean": 0.1487
+        "the_mean_min": 332.98,
+        "the_drift_vs_the_run_mean": 0.2292
       },
       "the_substrate_share": {
-        "the_mean": 0.7678,
+        "the_mean": 0.7684,
         "the_min": 0.7471,
         "the_max": 0.7862
       },
       "the_als_backward_share": {
-        "the_mean": 0.1884
+        "the_mean": 0.1886
       },
       "the_peak_rss_mib": {
-        "the_mean": 432.4,
+        "the_mean": 432.5,
         "the_max": 433.8
       },
       "the_write_bytes": {
-        "the_mean": 3197440.6
+        "the_mean": 3197429.0
       }
     }
   },
@@ -148,29 +148,29 @@
       "the_workers": 3,
       "the_parallel_efficiency_allowance": 0.15,
       "the_effective_workers": 2.55,
-      "the_remaining_wall_h_on_the_run_mean": 295.9,
-      "the_remaining_wall_h_on_the_recent_window": 341.5
+      "the_remaining_wall_h_on_the_run_mean": 290.9,
+      "the_remaining_wall_h_on_the_recent_window": 358.1
     },
     "the_4_workers": {
       "the_workers": 4,
       "the_parallel_efficiency_allowance": 0.15,
       "the_effective_workers": 3.4,
-      "the_remaining_wall_h_on_the_run_mean": 221.9,
-      "the_remaining_wall_h_on_the_recent_window": 256.1
+      "the_remaining_wall_h_on_the_run_mean": 218.2,
+      "the_remaining_wall_h_on_the_recent_window": 268.6
     },
     "the_5_workers": {
       "the_workers": 5,
       "the_parallel_efficiency_allowance": 0.15,
       "the_effective_workers": 4.25,
-      "the_remaining_wall_h_on_the_run_mean": 177.5,
-      "the_remaining_wall_h_on_the_recent_window": 204.9
+      "the_remaining_wall_h_on_the_run_mean": 174.6,
+      "the_remaining_wall_h_on_the_recent_window": 214.9
     },
     "the_6_workers": {
       "the_workers": 6,
       "the_parallel_efficiency_allowance": 0.15,
       "the_effective_workers": 5.1,
-      "the_remaining_wall_h_on_the_run_mean": 148.0,
-      "the_remaining_wall_h_on_the_recent_window": 170.7
+      "the_remaining_wall_h_on_the_run_mean": 145.5,
+      "the_remaining_wall_h_on_the_recent_window": 179.0
     }
   },
   "the_measured_units": [
@@ -420,6 +420,34 @@
     },
     {
       "the_identity": "C1_seed07_restart1",
+      "the_cell": "C1"
+    },
+    {
+      "the_identity": "C2_seed07_restart1",
+      "the_cell": "C2"
+    },
+    {
+      "the_identity": "C3_seed07_restart1",
+      "the_cell": "C3"
+    },
+    {
+      "the_identity": "C0_seed08_restart0",
+      "the_cell": "C0"
+    },
+    {
+      "the_identity": "C1_seed08_restart0",
+      "the_cell": "C1"
+    },
+    {
+      "the_identity": "C2_seed08_restart0",
+      "the_cell": "C2"
+    },
+    {
+      "the_identity": "C0_seed08_restart1",
+      "the_cell": "C0"
+    },
+    {
+      "the_identity": "C1_seed08_restart1",
       "the_cell": "C1"
     }
   ]

@@ -1,12 +1,12 @@
 {
   "schema": "sir-ice-acceptance-revalidation-v1",
-  "the_date": "2026-12-03",
+  "the_date": "2026-12-04",
   "the_instrument": "C:\\Users\\user\\SIR program\\scripts\\sir_ice_verify_cell_run.py",
   "the_instrument_is_bound": true,
   "the_principle": "a check that cannot fail is not a check",
   "the_control": {
-    "the_records_checked": 62,
-    "the_checks_applied": 1674,
+    "the_records_checked": 69,
+    "the_checks_applied": 1863,
     "the_records_with_a_failure": 0,
     "the_failures": []
   },

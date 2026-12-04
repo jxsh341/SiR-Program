@@ -124,7 +124,7 @@ Derived from the measured per-cell costs and the measured trial share, with the 
 | **C2** (the Icarus learns) | 231.0 min | 96.2% | **57.2 min** | **4.04×** |
 | **C3** (both learn) | 201.2 min | 96.2% | **49.8 min** | **4.04×** |
 
-> **CORRECTED BY THE REGENERATED COST MODEL — SEE §4.7. THE FIGURES IN THIS TABLE ARE THE PRE-CORRECTION ONES. The measured substrate's share is lower than the acquisition's share in the two cells where the ALS learns, so the corrected factors are C0 3.71×, C1 1.78×, C2 3.97×, C3 2.50×.**
+> **CORRECTED BY THE REGENERATED COST MODEL — SEE §4.7. THE FIGURES IN THIS TABLE ARE THE PRE-CORRECTION ONES. The measured substrate's share is lower than the acquisition's share in the two cells where the ALS learns, so the corrected factors are C0 3.72×, C1 1.79×, C2 3.98×, C3 2.50×.**
 
 **The derivation, so it can be checked:** the trial's compiled factor is `0.986 / 4.84 + 0.014 = 0.2177`, i.e. **4.59× on the whole trial** once the 1.4% that is not simulation is carried through unchanged. A cell is its acquisition stage multiplied by that factor, plus its non-acquisition time unchanged. C0: `96.1 × 0.2177 + 6.5 = 27.4 min`.
 
@@ -144,7 +144,7 @@ Derived from the measured per-cell costs and the measured trial share, with the 
 
 **A saving of ~110 hours**, at the same worker count, with **bitwise-identical outputs**.
 
-> **CORRECTED BY THE REGENERATED COST MODEL — SEE §4.7. THE FIGURES IN THIS TABLE ARE THE PRE-CORRECTION ONES. On the live run's measured cell costs the corrected figures are 189.7 h → 72.8 h (2.61×), a saving of ~117 h.**
+> **CORRECTED BY THE REGENERATED COST MODEL — SEE §4.7. THE FIGURES IN THIS TABLE ARE THE PRE-CORRECTION ONES. On the live run's measured cell costs the corrected figures are 192.5 h → 73.8 h (2.61×), a saving of ~119 h.**
 
 **Two honesty conditions on that table, and they matter:**
 
@@ -177,20 +177,20 @@ Derived from the measured per-cell costs and the measured trial share, with the 
 
 | the cell | **the substrate's share** | the ALS's backward share |
 |---|---|---|
-| C0 | **93.4%** | 0.0% |
-| C1 | **56.2%** | **37.1%** |
-| C2 | **95.6%** | 0.0% |
-| C3 | **76.8%** | **18.8%** |
+| C0 | **93.5%** | 0.0% |
+| C1 | **56.4%** | **37.0%** |
+| C2 | **95.7%** | 0.0% |
+| C3 | **76.8%** | **18.9%** |
 
-**The corrected factors** (the substrate's time multiplied by `0.2177`, everything else unchanged): **C0 3.71×, C1 1.78×, C2 3.97×, C3 2.50×.**
+**The corrected factors** (the substrate's time multiplied by `0.2177`, everything else unchanged): **C0 3.72×, C1 1.79×, C2 3.98×, C3 2.50×.** These are stable across re-measurement — the decomposition has moved by at most 0.2 percentage points since the 62-unit measurement.
 
-**THE PROGRAMME-LEVEL CONSEQUENCE, on the live run's measured cell costs:**
+**THE PROGRAMME-LEVEL CONSEQUENCE, on the live run's measured cell costs (69 units):**
 
 | the scope | at five workers, now | with the compiled backend | the ratio |
 |---|---|---|---|
-| the experimental arm (96 units) | 60.8 h | **21.4 h** | 2.85× |
-| the control arm (144 units) | 128.8 h | **51.4 h** | 2.50× |
-| **the whole 240-unit programme** | **189.7 h** | **72.8 h** | **2.61×** |
+| the experimental arm (96 units) | 62.5 h | **21.9 h** | 2.85× |
+| the control arm (144 units) | 130.0 h | **51.9 h** | 2.50× |
+| **the whole 240-unit programme** | **192.5 h** | **73.8 h** | **2.61×** |
 
 **WHAT CHANGED AND WHAT DID NOT.** The programme's **ratio falls from 4.01× to 2.61×**. The **absolute saving barely moves: 116.9 h against the 110.7 h claimed** — because the measured cell costs are ~19% higher than the milestone's (the per-cell cost has drifted up ~30% over the run), which inflates the "now" column by about as much as the ALS correction reduces the gain.
 
