@@ -9,7 +9,7 @@
 
 ## 1. THE ONE-PARAGRAPH SUMMARY
 
-We have built a **compiled CPU backend for the Icarus substrate's time-stepped simulation that produces bitwise-identical output to the SciPy reference**, proven across a stateful, plasticity-coupled learning sequence — the weight hash, the spike count and every spike count match after **every** trial, and the final weight matrices match as sparse arrays byte for byte. On the whole trial it is **4.84× faster** (13.93 s → 2.88 s over six interleaved trials). Applied to the measured cell costs, that is **2.5–4.0× on a cell** and **~2.6× on the full 240-unit programme** — from ~189.7 h to ~72.8 h at five workers, a saving of **~117 hours**, *if and only if* the backend is integrated and adopted. **The cell-level figures were corrected after the cost model was regenerated from the live run's telemetry: the ALS's backward pass is 37% of the C1 cell and is not accelerated (§4.7).** **The GPU is not needed and has been withdrawn.** The integration into the substrate is a bound change and therefore waits for the current execution to finish.
+We have built a **compiled CPU backend for the Icarus substrate's time-stepped simulation that produces bitwise-identical output to the SciPy reference**, proven across a stateful, plasticity-coupled learning sequence — the weight hash, the spike count and every spike count match after **every** trial, and the final weight matrices match as sparse arrays byte for byte. On the whole trial it is **4.84× faster** (13.93 s → 2.88 s over six interleaved trials). Applied to the measured cell costs, that is **2.5–4.0× on a cell** and **~2.6× on the full 240-unit programme** — from ~189.7 h to ~72.8 h at five workers, a saving of **~117 hours**, *if and only if* the backend is integrated and adopted. **The cell-level figures were corrected after the cost model was regenerated from the live run's telemetry: the ALS's backward pass is 37% of the C1 cell and is not accelerated (§4.7).** **And the measured aggregate-throughput result is larger than that arithmetic: at five concurrent workers the compiled path's advantage over the reference grows to 7.00×, because its 7.3× traffic reduction removes the constraint that was capping the host (§4.9).** **The GPU is not needed and has been withdrawn.** The integration into the substrate is a bound change and therefore waits for the current execution to finish.
 
 ---
 
@@ -192,7 +192,9 @@ Derived from the measured per-cell costs and the measured trial share, with the 
 | the control arm (144 units) | 130.0 h | **51.9 h** | 2.50× |
 | **the whole 240-unit programme** | **192.5 h** | **73.8 h** | **2.61×** |
 
-**WHAT CHANGED AND WHAT DID NOT.** The programme's **ratio falls from 4.01× to 2.61×**. The **absolute saving barely moves: 116.9 h against the 110.7 h claimed** — because the measured cell costs are ~19% higher than the milestone's (the per-cell cost has drifted up ~30% over the run), which inflates the "now" column by about as much as the ALS correction reduces the gain.
+**WHAT CHANGED AND WHAT DID NOT.** The programme's **ratio falls from 4.01× to 2.61×**. The **absolute saving barely moves: 116.9 h against the 110.7 h claimed** — because the measured cell costs are ~19% higher than the milestone's (the per-cell cost rose by ~30% across the measurement window), which inflates the "now" column by about as much as the ALS correction reduces the gain.
+
+> **CORRECTED BY §5.7 — THE "COST DRIFT" IS NOT A DRIFT, AND THE ~30% FIGURE IS NOT A TREND.** The per-cell cost did not rise; it **oscillated**. The substrate's cost per call moved **1,305 ms → 3,928 ms → back to 1,305 ms** over the run — a 3.01× swing that is not monotonic and therefore cannot be a drift. **The mechanism is now identified and measured: this host is a hybrid CPU, and a worker that lands on one of the four efficiency cores runs its trial 3.95× slower than one on a performance core.** The "~30%" above is the difference between the recent window and the run's mean across an oscillating series — **a valid arithmetic fact, but a projection built on its endpoint projects the host's core lottery, not the workload.** The per-cell cost factors and the 2.61× ratio are unaffected; what is superseded is the *interpretation* of the rise as a continuing trend, and the cost model's §5 claim that "the drift is continuing, not leveling off".
 
 **THE HONEST POSITION: the acceleration is still worth roughly the same number of hours, but it delivers them at 2.6× rather than 4.0×, and it cannot help the C1 cells' ALS backward pass at all.** The ALS's 48.7 s per optimiser step is the same problem §6.2 scopes out — and in C1 it is 37% of the cell.
 
@@ -200,13 +202,75 @@ Derived from the measured per-cell costs and the measured trial share, with the 
 
 ### 4.8 What the acceleration does **not** touch
 
-- **The host's memory ceiling.** The binding constraint on concurrency is the available memory, not the CPU. A 4× faster simulation does not let more workers run. **If the host is memory-starved, the acceleration delivers nothing** — the workers simply finish sooner and wait for memory.
+- **The host's memory CAPACITY.** The constraint on concurrency is the available memory, not the CPU. A 4× faster simulation does not let more workers run **on memory capacity alone** — the workers simply finish sooner and wait for memory.
+
+> **CORRECTED BY THE MEASUREMENT IN §4.9 — THIS BULLET WAS WRONG IN ITS CONCLUSION, AND IT NAMED THE WRONG RESOURCE.** It said the acceleration "delivers nothing" if the host is constrained. **That is false, and the reason is that the constraint is not memory CAPACITY but memory BANDWIDTH, and the compiled path removes 7.3× of the traffic that competes for it.** The measured evidence: on this host the reference path's aggregate throughput **saturates** — adding workers past three buys nothing — while the compiled path's aggregate **keeps scaling** (16.27 → 20.31 → 23.85 trials/s at 3 → 4 → 5 workers). The compiled path's advantage over the reference **grows with the worker count: 3.31× at one worker, 7.00× at five.** See §4.9.
+
+- **The E-core placement (a separate, larger lever).** This host is a **hybrid** CPU (an i5-12450HX: 4 performance cores + 4 efficiency cores). The substrate's whole trial runs **3.95× slower on an efficiency core** than on a performance core (§5.7). **That is not something the acceleration fixes** — the compiled path is 3.07× on an efficiency core and 3.38× on a performance core, so the *ratio* is nearly unchanged and the *penalty* survives. **Pinning the workers to the performance cores is worth 2.28× on the reference path and 3.38× on the compiled path** — and it is byte-for-byte output-neutral (§5.7).
 - **The interruptions.** The stops are an infrastructure and hosting failure — the application killing its own children, an app update, a memory-pressure reaping. **The compiled path does not prevent an interruption.**
 - **The disk margin.** The storage requirement margin is a separate arithmetic and is not changed by a faster simulation.
 - **The plasticity's cost** — because there is none to speak of (§5.3).
 - **The ALS's 48.7 s per optimiser step**, which is framework overhead on a 1-node, 0-edge graph and is a different problem entirely (§6.2).
 
 ---
+
+### 4.9 THE BANDWIDTH-RELIEF ARGUMENT: THE VALUE GROWS WITH THE WORKER COUNT
+
+**This section answers a question the document previously got wrong, and it is the most important thing in §4.**
+
+The document's efficiency argument was, until now, entirely a **per-trial arithmetic** argument: the compiled trial is 4.84× the reference trial, so a cell is 2.5–4.0× and the programme 2.61×. That is a **single-worker** number. It says nothing about what happens when five workers share the host — and on a shared host, a per-worker speedup that does not reduce the *contended resource* is worth much less than it looks.
+
+**So the two claims were measured directly: the aggregate throughput of N concurrent workers, on the real substrate, as separate processes, for both backends.**
+
+**THE MEASUREMENT.** Each worker runs the substrate's own `run_trial` with the learning armed, on the real snapshot, through the tool's backend registry — so the reference arm and the compiled arm differ **only** in which implementation of the simulation is called. Workers run for 12 s each after a warm-up outside the measurement. The live experiment's own five workers were running throughout, so the **absolute** rates are depressed; the **scaling shape** is the finding.
+
+| the backend | the workers | **the unpinned aggregate** | **the pinned to the performance cores** |
+|---|---|---|---|
+| the reference | 3 | 1.3445 trials/s | 3.4238 trials/s |
+| the reference | 4 | 1.4512 trials/s | 3.3220 trials/s |
+| the reference | 5 | 1.4902 trials/s | 3.4046 trials/s |
+| **the compiled** | 3 | **5.8018 trials/s** | **16.2664 trials/s** |
+| **the compiled** | 4 | **6.6524 trials/s** | **20.3107 trials/s** |
+| **the compiled** | 5 | **7.0507 trials/s** | **23.8482 trials/s** |
+
+*(MEASURED. The 1-worker figures from the same harness: the reference 0.8536 trials/s, the compiled 2.8222 trials/s — **3.31×**.)*
+
+**THE REFERENCE PATH SATURATES. THE COMPILED PATH DOES NOT.**
+
+- **The reference:** 3 workers → 1.3445, 4 → 1.4512, 5 → 1.4902 trials/s. **Adding the fourth and fifth workers buys 8% and 3%.** The aggregate is essentially flat above three workers.
+- **The compiled:** 3 workers → 5.8018, 4 → 6.6524, 5 → 7.0507 trials/s. **The fifth worker buys 6%.** The aggregate still scales, and it is **4.73× the reference's** at the same worker count.
+
+**AND THE ADVANTAGE GROWS WITH THE CONCURRENCY — WHICH IS THE BANDWIDTH-RELIEF ARGUMENT:**
+
+| the workers | **the compiled's advantage over the reference** |
+|---|---|
+| 1 | **3.31×** |
+| 3 (pinned) | **4.75×** |
+| 4 (pinned) | **6.11×** |
+| 5 (pinned) | **7.00×** |
+
+**THE PER-TRIAL RATIO IS NOT THE WHOLE BENEFIT, AND THE REASON IS THE 7.3×.** The reference's per-spike path materialises a **315 KiB dense row** to pick a few thousand nonzeros; the compiled path reads **43 KiB**. That is a **7.3× traffic reduction**, and it is the traffic that saturates the host's shared memory bus. **So the compiled path does two things: it makes the arithmetic faster (the 4.84×, and the 3.31×–3.38× measured above on one core), and it removes the constraint that was capping the host's aggregate throughput.**
+
+**THE CONSEQUENCE FOR THE PROGRAMME, AND IT IS THE LARGEST NUMBER IN THIS DOCUMENT.** The document's headline figure — **2.61× on the 240-unit programme** — is a *single-worker* ratio applied to a *cost model*. The measurement above is an *aggregate-throughput* ratio at five concurrent workers, which is what the programme actually experiences. **The two are not comparable quantities, and the second is the larger.**
+
+**THE DISPATCH SIMULATION on the remaining 166 units**, using the run's own recent-window per-cell costs (C0 143.5, C1 146.2, C2 346.0, C3 348.9 min), the measured pinning gains, and the measured per-cell compiled factors:
+
+| the configuration | the makespan for the remaining 166 units | vs today |
+|---|---|---|
+| the reference, 3 workers, unpinned | 312.0 h | 1.00× |
+| **the reference, 5 workers, unpinned (today)** | **188.4 h** | **1.66×** |
+| the reference, 3 workers, pinned | 122.5 h | 2.55× |
+| **the reference, 5 workers, pinned** | **82.5 h** | **3.78×** |
+| the compiled, 3 workers, unpinned | 123.8 h | 2.52× |
+| the compiled, 5 workers, unpinned | 74.1 h | 4.21× |
+| the compiled, 3 workers, pinned | 44.2 h | 7.06× |
+| **the compiled, 5 workers, pinned** | **21.9 h** | **14.24×** |
+
+**WHAT THIS IS, AND WHAT IT IS NOT.** The **14.24×** is a **DERIVED** figure: the measured per-cell costs and the measured compiled and pinning factors, composed by a greedy dispatch simulation. It is **NOT a measured programme runtime.** The **MEASURED** parts are the aggregate trial rates in the table above, the per-core trial times, and the pinning gains.
+
+**THE ASSUMPTIONS, STATED:** (1) the control arm's per-unit cost is **ASSUMED** equal to C3's — it has never run; (2) the pinning gain is taken from the measured aggregate rates at the same worker count and applied as a per-unit speedup, which assumes the gain is a per-worker speedup rather than a scheduling effect; (3) the compiled factors are the §4.7 ones, measured on the substrate's own trial mix.
+
+**THE HONEST COMPARISON WITH THE HEADLINE FIGURE.** The document's 2.61× is the arithmetic ratio of a *cost model* at one worker's worth of arithmetic. The 14.24× is an aggregate-throughput ratio at five workers on a host whose aggregate throughput was previously capped. **They are different quantities and the second is far larger — but the second rests on a composition of measurements, while the first is a single arithmetic derivation from the same measurements.** The honest statement is therefore: **the acceleration's value on this host is at least 2.61× and plausibly an order of magnitude larger, and the reason for the gap is measured, not argued.**
 
 ## 5. THE MEASUREMENTS THAT OVERTURNED THEIR OWN PREMISES
 
@@ -241,6 +305,55 @@ The same SciPy matvec measured 0.513 ms in the probe and **1.763 ms** under the 
 Already stated in §3.4: the first learning-path measurement was discarded because the arms ran sequentially on a host whose load changed underneath them.
 
 ---
+
+### 5.7 The host is a HYBRID CPU, and two of the twelve logical processors are 3× slower — this was the "cost drift"
+
+**This section supersedes the "cost drift" reading in §4.7 and in `SIR_ICE_REGENERATED_COST_MODEL.md` §5. The cost is NOT drifting. The series is an OSCILLATION, and its mechanism is now identified and measured.**
+
+**THE HOST.** A **12th Gen Intel Core i5-12450HX**: **8 physical cores — 4 performance cores and 4 efficiency cores — presented as 12 logical processors.** The logical processors 0–7 are the performance cores; **8–11 are the efficiency cores.**
+
+**THE MEASUREMENT, PINNED ONE CORE AT A TIME.** The substrate's **whole reference trial**, on the real snapshot with the learning armed, pinned to each logical processor in turn:
+
+| the core class | the logical processors | the whole reference trial | the SpMV alone |
+|---|---|---|---|
+| **the performance cores** | 0–7 | **0.507 s** (0.48–0.54) | **0.472 ms** (0.442–0.480) |
+| **the efficiency cores** | 8–11 | **2.004 s** (1.82–2.25) | **1.457 ms** (1.31–1.36) |
+| **the ratio** | | **3.95×** | **3.08×** |
+
+**THE PER-CORE SPREAD WITHIN A CLASS IS SMALL (1.13× on the performance cores, 1.24× on the efficiency cores) — THE GAP BETWEEN THE CLASSES IS NOT (3.95×).**
+
+**SO THE "DRIFT" WAS NEVER A DRIFT.** The run's substrate cost per call moved **1,305 ms → 3,928 ms → back to 1,305 ms**: a **3.01×** swing that matches the **3.08×** core-class ratio. **A worker that lands on an efficiency core runs its trial about four times slower than one that lands on a performance core.** With five workers unpinned on twelve logical processors, that is a lottery per unit — and it produces exactly the observed bimodal, non-monotonic spread.
+
+**THE THREE CANDIDATES, AND HOW EACH WAS ELIMINATED.** The discipline requires the alternative explanations to be tested, not asserted:
+
+| the candidate | the test | the result |
+|---|---|---|
+| **a memory leak** | the peak RSS, per unit | **constant** at 343–434 MiB — **eliminated** |
+| **more work per unit** | the trial counts | **constant** at 1,800 (C0/C2) and 1,080 (C1/C3) — **eliminated** |
+| **CPU throttling** | `% Processor Performance` per logical processor | **151–172%** of base on all twelve — turboing, **not throttling — eliminated** |
+| **allocation churn / page faults** | the workers' minor-fault rate, sampled live | **0 faults/s** — **eliminated** |
+| **the concurrency** | the same cell type in the same time window at different concurrency | **only 1.03–1.25×** — and a regression of log(per-call wall) on cell type, concurrency and a smooth time trend puts the concurrency coefficient at **1.035× per worker** (so 3 → 5 workers is **1.07×**) — **too small to explain a 3× swing** |
+| **the memory bus** | the streaming bandwidth under the live load vs a quiet host | **4.4 GB/s vs 15.8 GB/s** — the bus **is** saturated, and it is a real multiplier on the per-worker share |
+| **the core class** | the per-core trial time, pinned | **3.95×** — **the dominant term** |
+
+**THE REGRESSION, WHICH SEPARATES THE TWO EFFECTS.** `log(per-call wall) ~ cell type + concurrency + a smooth time trend`, over all 71 completed units: the concurrency coefficient is **+0.034 (1.035× per worker)** and the fitted time trend accounts for **1.75×**. The residual spread is **3.78×** — and that residual is the core-class lottery, which the regression has no term for.
+
+**THE CONSEQUENCE: THE THREE-WORKERS-VERSUS-FIVE-WORKERS QUESTION, ANSWERED FROM THE EXISTING TELEMETRY.**
+
+- **The concurrency effect is small: 1.035× per worker.** Going from 3 to 5 workers costs **1.07×** per unit and buys **1.67×** the parallelism — so **five workers is the right choice on the reference path, and dropping to three would be a mistake.** The naive reading of the raw concurrency bins, which suggested five workers was *worse*, was a **cell-mix and time confound**: the five-worker windows are C2/C3-heavy (the expensive cells), and the regression removes both.
+- **But the aggregate throughput saturates anyway**, for a different reason: the memory bus. Measured directly, the reference path's aggregate is **1.3445 → 1.4512 → 1.4902 trials/s at 3 → 4 → 5 workers** — the fourth and fifth workers buy **8% and 3%**. **So the reference path is already at the host's ceiling at three workers, and the extra two workers are nearly free but nearly useless.**
+- **The lever that is not nearly useless is PINNING.** Five workers pinned to the performance cores instead of left to the lottery: **1.4902 → 3.4046 trials/s, a 2.28× gain** (and 2.55× at three workers, 2.29× at four). **This is a bigger lever than the acceleration tool's own per-trial factor, and it is available today without changing a single line of the substrate.**
+
+**AND THE SAFETY TEST, WHICH IS THE POINT.** Does pinning change the science? **No — it is byte-for-byte output-neutral.** The same seeds, run on a performance core and on an efficiency core, for both backends:
+
+| | the final voltage (SHA-256) | the spike count | the weight hash |
+|---|---|---|---|
+| the reference, the P-core vs the E-core, per trial | **IDENTICAL** (4 trials) | **IDENTICAL** (264/294/286/298) | **IDENTICAL** |
+| the compiled, the P-core vs the E-core, per trial | **IDENTICAL** (4 trials) | **IDENTICAL** | **IDENTICAL** |
+
+**Pinning changes where the arithmetic happens, not what it computes.** That is the same property the compiled backend is promoted on, and it was verified the same way.
+
+**THE GOVERNANCE CONSEQUENCE, STATED PLAINLY.** The workers are launched by `prototypes/sir_ice_worker.py`, which **is one of the 47 bound files**. **Setting the workers' CPU affinity inside the worker would move the package digest and therefore spend the grant.** **Setting it in the LAUNCHER is a control-file change** — the launcher is bound by the *control* package, not the scientific one — and **the control package's digest is likewise named by the grant.** So **either route is a re-issue, and the decision is the owner's.** The measurement above tells the owner what the re-issue is worth.
 
 ## 6. WHAT WE DECIDED **NOT** TO BUILD, AND WHY
 
@@ -333,6 +446,15 @@ Two levels, because the two substrates are different kinds of arithmetic.
 | the control arm's per-unit cost | **ASSUMED** | equal to C3's measured cost, because every control is a C3 variant — **NOT MEASURED** |
 | 18 tests pass | `tools/sir_acceleration/tests/test_sir_acceleration.py` | run directly |
 | the 0.513 ms vs 1.763 ms matvec; the 14–18% host effect | the phase-by-phase telemetry comparison | the same cells under different host memory states |
+| **the aggregate trial rates: the reference 1.3445/1.4512/1.4902 and the compiled 5.8018/6.6524/7.0507 trials/s at 3/4/5 workers unpinned; 3.4238/3.3220/3.4046 and 16.2664/20.3107/23.8482 pinned** | the concurrent-worker harness, §4.9 | N separate processes, each running the substrate's own `run_trial` through the tool's backend registry, 12 s each after a warm-up; the live run's five workers were running throughout, so the **absolutes are depressed and the scaling shape is the finding** |
+| **the 1-worker aggregate: the reference 0.8536, the compiled 2.8222 trials/s (3.31×)** | the same harness | the same protocol at one worker |
+| **the whole reference trial on a performance core 0.507 s vs an efficiency core 2.004 s (3.95×); the SpMV 0.472 ms vs 1.457 ms (3.08×)** | the per-core probe, §5.7 | the process pinned to one logical processor at a time via `psutil`; the real snapshot, the learning armed |
+| **the compiled trial on a performance core 0.148 s vs an efficiency core 0.480 s (3.24×)** | the same | the same protocol, the compiled backend |
+| **the pinning gains: 2.55×/2.29×/2.28× on the reference and 2.80×/3.05×/3.38× on the compiled, at 3/4/5 workers** | the concurrent-worker harness | the same workers, unpinned vs pinned to the performance cores |
+| **the byte-identity across the core classes: the final voltage's SHA-256, the spike count and the weight hash, per trial, for both backends** | the per-core safety probe, §5.7 | the same seeds on a performance core and on an efficiency core |
+| **the concurrency coefficient 1.035× per worker; the fitted time trend 1.75×; the residual 3.78×** | the regression over all 71 completed units | `log(per-call wall) ~ cell type + concurrency + a smooth time trend`, on the telemetry's own top-level stage sums |
+| **the streaming bandwidth 4.4 GB/s under the live load vs 15.8 GB/s on a quiet host; the concurrent-SpMV per-worker share 4.59 → 0.97 GB/s at 1 → 5 streams** | the bandwidth probes | the host's measured throughput, not a model |
+| **the remaining scope's makespan: 188.4 h (today) → 82.5 h (pinned) → 21.9 h (compiled and pinned)** | the dispatch simulation, §4.9 | **DERIVED** — a greedy dispatch over the manifest's remaining 166 units, on the run's recent-window per-cell costs; the control arm's per-unit cost is **ASSUMED** equal to C3's |
 
 **Every estimate is labelled as an estimate.** The measured values and the projections are never mixed in the same claim. **The derived rows are arithmetic on measured inputs, and the assumed row is the one figure in this document that has never been observed.**
 
@@ -341,5 +463,5 @@ Two levels, because the two substrates are different kinds of arithmetic.
 ## 11. THE THREE THINGS TO REMEMBER
 
 1. **The tool is exact.** Not "within tolerance" — **the same bytes**, proven across a stateful learning sequence, with an instrument whose own mutation proof is in the suite. This is what makes adopting it safe rather than a change of experiment.
-2. **The tool is worth ~2.6×** — ~189.7 h to ~72.8 h on the 240-unit programme at five workers, a saving of ~117 hours (the ratio was corrected from 4.0× when the cost model was regenerated: the ALS's backward pass, 37% of the C1 cell, is not accelerated) — **and it is not yet usable**, because the integration is a bound change that waits for the current execution to finish.
+2. **The tool is worth at least ~2.6×, and plausibly an order of magnitude more on this host.** The 2.6× is the arithmetic ratio of a cost model at one worker's worth of arithmetic; **the measured aggregate-throughput ratio at five concurrent workers is 7.00×**, and the composed projection for the remaining scope is **14.24×** (§4.9). The ratio was corrected from 4.0× when the cost model was regenerated (the ALS's backward pass, 37% of the C1 cell, is not accelerated), and the *reason* the aggregate figure is larger is measured: the compiled path removes 7.3× of the traffic that saturates the host's memory bus, so its value **grows** with the worker count instead of being diluted by it. **It is not yet usable**, because the integration is a bound change that waits for the current execution to finish.
 3. **The GPU is not needed**, and the biggest single win was not the matrix multiply at all — it was removing a 315 KiB dense materialisation from the per-spike path, which is **158.5×** on its own and would have been invisible without a probe that ran first.

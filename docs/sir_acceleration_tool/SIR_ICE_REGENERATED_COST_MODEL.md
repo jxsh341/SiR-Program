@@ -36,14 +36,14 @@ acquisition + probe + checkpoint_restore + checkpoint_serialise
 
 From the 62 completed units:
 
-| the cell | n | the cell cost (min) | the mean | the stdev | **the RECENT window** | the drift |
+| the cell | n | the cell cost (min) | the mean | the stdev | **the RECENT window** | **the recent vs the mean** |
 |---|---|---|---|---|---|---|
 | **C0** (neither learns) | 18 | 46 – 172 | 116.2 | 32.2 | **150.7** | **+30%** |
 | **C1** (the ALS learns) | 18 | 46 – 171 | 115.2 | 32.4 | **146.2** | **+27%** |
 | **C2** (the Icarus learns) | 17 | 114 – 407 | 278.8 | 82.0 | **341.8** | **+23%** |
 | **C3** (both learn) | 16 | 111 – 405 | 270.9 | 80.5 | **333.0** | **+23%** |
 
-**The "RECENT" column is the 3 most recently completed units of that type. It is the better predictor of the remaining work**, because the per-cell cost has risen materially over the run — see §5.
+**The "RECENT" column is the 3 most recently completed units of that type. It is the better predictor of the remaining work.** The last column is the difference between the recent window and the run's mean — **it is arithmetic, not a trend**: the series oscillates over a 4× range because of the host's core lottery (§5), so the column measures the window's position in an oscillation, not a continuing rise. **See §5, which supersedes this document's earlier reading of that column as a drift.**
 
 ---
 
@@ -87,25 +87,52 @@ This is the measured decomposition of each cell, and it is the figure that decid
 
 ---
 
-## 5. THE COST DRIFT — WHY THE RECENT WINDOW IS THE HONEST BASIS
+## 5. THE COST "DRIFT" — CORRECTED: IT IS AN OSCILLATION, AND THE MECHANISM IS MEASURED
 
-Comparing the first three completed units of each type against the last three:
+> **CORRECTED 2026-12-04. THE SUPERSEDED CLAIM IN THIS SECTION WAS: "THE DRIFT IS CONTINUING, NOT LEVELING OFF... This is a live, measurable trend and the projection is the thing to watch." THAT WAS WRONG, AND IT WAS WRONG IN A WAY THAT WOULD HAVE MISLED EVERY PROJECTION BUILT ON IT.** The measurement that overturned it, and the corrected reading, are below. **The per-cell cost figures, the means, the stdevs and the recent-window values in §3 are UNCHANGED and remain correct — they are measurements. What is superseded is the INTERPRETATION of the difference between the recent window and the run's mean as a continuing upward trend.**
 
-| the cell | the first 3 | the last 3 | the drift |
+**THE ARITHMETIC, WHICH WAS CORRECT AND IS STILL CORRECT.** Comparing the first three completed units of each type against the last three:
+
+| the cell | the first 3 | the last 3 | the difference |
 |---|---|---|---|
 | C0 | 102.4 min | 150.7 min | **+47.2%** |
 | C1 | 103.4 min | 146.2 min | **+41.4%** |
 | C2 | 256.4 min | 341.8 min | **+33.3%** |
 | C3 | 241.7 min | 333.0 min | **+37.8%** |
 
-**THE DRIFT IS CONTINUING, NOT LEVELING OFF.** Between the 62-unit measurement and the 69-unit measurement, the recent-window cost rose by a further **9–11 minutes per cell** on every type (C0 136.1 → 150.7, C1 131.3 → 146.2, C2 325.9 → 341.8, C3 308.3 → 333.0). **The drift is roughly 2 minutes per cell per 7 units completed** — about 1 minute per unit of wall-clock at the current worker count. **This is a live, measurable trend and the projection is the thing to watch, not the completion count.**
+**THE SERIES IS NOT MONOTONIC, AND THAT IS THE WHOLE FINDING.** The substrate's cost per call over the run moved **1,305 ms → 3,928 ms → and back down to 1,305 ms**. The run was **twice as fast at hour 31 as at hour 88**. **A series that goes up and then comes back down cannot be a drift, and a projection built on its endpoint projects the host, not the workload.**
 
-**The per-cell cost has risen by roughly 30% over the run.** The most likely cause is the host's state: the run is now at five concurrent workers, and the per-cell cost is dominated by the bandwidth-bound simulation, whose speed depends on the memory available to each worker.
+**THE MECHANISM, MEASURED: THIS HOST IS A HYBRID CPU, AND THE CORE A WORKER LANDS ON IS WORTH 3.95×.** The host is a **12th Gen Intel Core i5-12450HX — 4 performance cores + 4 efficiency cores, presented as 12 logical processors.** The substrate's **whole reference trial**, pinned one logical processor at a time:
 
-**Two consequences:**
+| the core class | the logical processors | the whole reference trial | the SpMV alone |
+|---|---|---|---|
+| the performance cores | 0–7 | **0.507 s** | **0.472 ms** |
+| the efficiency cores | 8–11 | **2.004 s** | **1.457 ms** |
+| **the ratio** | | **3.95×** | **3.08×** |
 
-1. **Any projection built on the run's average understates the remaining work.** The recent window is the honest basis, and both are reported.
-2. **The milestone's figures (C0 102.6, C2 231.0, C3 201.2) are no longer representative of the current host state** — they remain the *validated* basis for the summation rule, but they are not the current cost.
+**The observed 3.01× swing in the cost per call matches the 3.08× core-class ratio.** With five workers unpinned on twelve logical processors, the placement is a lottery per unit — and that is what produces a bimodal, non-monotonic spread.
+
+**THE ALTERNATIVE EXPLANATIONS WERE MEASURED AND ELIMINATED, NOT ASSUMED AWAY:**
+
+| the candidate | the test | the result |
+|---|---|---|
+| a memory leak | the peak RSS per unit | **constant**, 343–434 MiB — eliminated |
+| more work | the trial counts | **constant**, 1,800 / 1,080 — eliminated |
+| CPU throttling | `% Processor Performance` per logical processor | **151–172%** of base on all twelve — turboing, not throttling — eliminated |
+| allocation churn | the workers' minor-fault rate, live | **0 faults/s** — eliminated |
+| **the worker count** | a regression of log(per-call wall) on cell type, concurrency and a smooth time trend, over all 71 units | the concurrency coefficient is **1.035× per worker** (3 → 5 workers = **1.07×**) — **too small to explain a 3× swing** |
+| the memory bus | the streaming bandwidth under the live load vs a quiet host | **4.4 GB/s vs 15.8 GB/s** — saturated, and a real multiplier |
+| **the core class** | the per-core trial time, pinned | **3.95×** — the dominant term |
+
+**THE SUPERSEDED CAUSE, NAMED.** This section previously attributed the rise to the worker count: *"the run is now at five concurrent workers, and the per-cell cost is dominated by the bandwidth-bound simulation."* **The worker count is the smallest of the effects measured (1.07× for 3 → 5), not the largest (3.95×).**
+
+**THE CONSEQUENCES, REVISED:**
+
+1. **The recent window remains the right basis for the projection — but for a different reason.** It is not because a trend is continuing; it is because **the recent window is more likely to reflect the units still in flight**, and the honest statement is that the per-unit cost is **host-determined over a 4× range**, so any single-window projection carries that uncertainty.
+2. **The milestone's figures (C0 102.6, C2 231.0, C3 201.2) remain the validated basis for the summation rule, and are still not representative of the current host state** — but for a measured reason: the core lottery, not a trend.
+3. **The projection in §6 should be read as a projection onto a HOST STATE, not a workload.** The measured way to remove that uncertainty is to pin the workers to the performance cores, which is worth **2.28×** on the reference path and is **byte-for-byte output-neutral** (the same seeds on a performance core and an efficiency core produce identical final-voltage hashes, spike counts and weight hashes, for both backends).
+
+**THE SOURCE OF THE CORRECTION:** `docs/sir_acceleration_tool/SIR_ACCELERATION_TOOL_RESULTS_AND_EFFICIENCY.md` §5.7, which carries the per-core measurements, the elimination table and the byte-identity safety test.
 
 ---
 
@@ -126,7 +153,7 @@ Comparing the first three completed units of each type against the last three:
 
 1. **It is a projection from the completed units' measured cost**, not a measurement of the remaining work.
 2. **The control arm's per-unit cost is ASSUMED equal to C3's**, because every control is a C3 variant and the controls change the drive, the response, the channel or the restored state — **not the number of trials**. The arm has never run; this is its largest single assumption.
-3. **The cost drift may continue.** If it does, the projection grows; the recent window already carries a +15% to +22% margin over the run's mean, but that margin is a historical observation, not a bound.
+3. **SUPERSEDED BY §5 — THE COST DOES NOT DRIFT; IT OSCILLATES OVER A ~4× RANGE, DRIVEN BY WHICH CORE CLASS A WORKER LANDS ON.** The +15% to +22% margin over the run's mean is **an arithmetic difference between two windows of an oscillating series, not a margin against a trend**, and it is therefore **not a bound in either direction**: a unit landing on an efficiency core costs 3.95× a unit landing on a performance core, for the same work. **The projection in this table is a projection onto a host state.** The measured way to remove that uncertainty is to pin the workers to the performance cores (§5), which is worth 2.28× on the reference path and is byte-for-byte output-neutral.
 
 ---
 
