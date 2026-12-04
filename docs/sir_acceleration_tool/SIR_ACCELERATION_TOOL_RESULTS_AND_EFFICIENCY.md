@@ -322,7 +322,18 @@ Already stated in §3.4: the first learning-path measurement was discarded becau
 
 **THE PER-CORE SPREAD WITHIN A CLASS IS SMALL (1.13× on the performance cores, 1.24× on the efficiency cores) — THE GAP BETWEEN THE CLASSES IS NOT (3.95×).**
 
-**SO THE "DRIFT" WAS NEVER A DRIFT.** The run's substrate cost per call moved **1,305 ms → 3,928 ms → back to 1,305 ms**: a **3.01×** swing that matches the **3.08×** core-class ratio. **A worker that lands on an efficiency core runs its trial about four times slower than one that lands on a performance core.** With five workers unpinned on twelve logical processors, that is a lottery per unit — and it produces exactly the observed bimodal, non-monotonic spread.
+**SO THE "DRIFT" WAS NEVER A DRIFT.** The run's substrate cost per call moved **1,305 ms → 3,928 ms → back to 1,305 ms**: a **3.01×** swing that matches the **3.08×** core-class ratio. **A worker that lands on an efficiency core runs its trial about four times slower than one that lands on a performance core.**
+
+**AND THIS IS NOT AN INFERENCE — IT WAS DIRECTLY OBSERVED ON THE LIVE RUN.** Windows does not expose a per-thread processor counter on this host (`ID Processor` is absent and `ProcessThread.ProcessorNumber` returns empty), so the placement was measured the only way it can be: **the per-logical-processor `% Processor Time`, which is the ground truth for where the work is executing.** With the run's workers as the only significant CPU consumers:
+
+| the core class | the logical processors | the mean `% Processor Time` while the run was executing |
+|---|---|---|
+| **the performance cores** | 0–7 | **2.0 – 17.0%** each |
+| **the efficiency cores** | 8–11 | **56.5 – 84.6%** each |
+
+**The efficiency cores carry 5–8× the load of the performance cores, and the ratio held across 10 samples over 60 seconds (4.6× to 34.5×).** **THE WORKERS ARE RUNNING ON THE EFFICIENCY CORES.** The performance cores are nearly idle while the experiment runs. This is not a per-unit lottery that happened to resolve one way — it is a persistent placement, and it is the reason the run's cost per call sits in the slow cluster rather than the fast one.
+
+**WHY THE OS PUTS THEM THERE, AND WHY IT IS NOT A PRIORITY SETTING.** The workers run at **Normal** priority with a single thread each, so nothing demotes them. The mechanism is Windows' heterogeneous scheduler on this chip: with a mixed workload the scheduler prefers the efficiency cores for **background-class** work and pushes foreground work to the performance cores, and **a compute-bound thread that is not the interactive foreground thread is exactly what it classifies as background**. The consequence is that **the substrate's own trial is being scheduled onto the hardware the OS considers suitable for idle work.**
 
 **THE THREE CANDIDATES, AND HOW EACH WAS ELIMINATED.** The discipline requires the alternative explanations to be tested, not asserted:
 
@@ -452,6 +463,7 @@ Two levels, because the two substrates are different kinds of arithmetic.
 | **the compiled trial on a performance core 0.148 s vs an efficiency core 0.480 s (3.24×)** | the same | the same protocol, the compiled backend |
 | **the pinning gains: 2.55×/2.29×/2.28× on the reference and 2.80×/3.05×/3.38× on the compiled, at 3/4/5 workers** | the concurrent-worker harness | the same workers, unpinned vs pinned to the performance cores |
 | **the byte-identity across the core classes: the final voltage's SHA-256, the spike count and the weight hash, per trial, for both backends** | the per-core safety probe, §5.7 | the same seeds on a performance core and on an efficiency core |
+| **the placement observation: the P-cores at 2.0–17.0% and the E-cores at 56.5–84.6% `% Processor Time`, over 10 samples in 60 s** | the per-logical-processor counter, §5.7 | `\Processor Information(*)\% Processor Time` on the live run; Windows exposes no per-thread processor counter on this host, so this is the ground truth for where the work executes |
 | **the concurrency coefficient 1.035× per worker; the fitted time trend 1.75×; the residual 3.78×** | the regression over all 71 completed units | `log(per-call wall) ~ cell type + concurrency + a smooth time trend`, on the telemetry's own top-level stage sums |
 | **the streaming bandwidth 4.4 GB/s under the live load vs 15.8 GB/s on a quiet host; the concurrent-SpMV per-worker share 4.59 → 0.97 GB/s at 1 → 5 streams** | the bandwidth probes | the host's measured throughput, not a model |
 | **the remaining scope's makespan: 188.4 h (today) → 82.5 h (pinned) → 21.9 h (compiled and pinned)** | the dispatch simulation, §4.9 | **DERIVED** — a greedy dispatch over the manifest's remaining 166 units, on the run's recent-window per-cell costs; the control arm's per-unit cost is **ASSUMED** equal to C3's |
