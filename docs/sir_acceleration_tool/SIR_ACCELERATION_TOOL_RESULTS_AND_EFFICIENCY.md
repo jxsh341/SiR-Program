@@ -1,6 +1,6 @@
 # THE SiR EXECUTION-ACCELERATION TOOL: WHAT WE HAVE, WHAT IT MEASURES, AND WHAT IT IS WORTH
 
-**Date:** 2026-12-03
+**Date:** 2026-12-03, revised 2026-12-04 (§4.9 and §5.7 added; §4.7 and §4.8 corrected)
 **The kind of evidence this is:** ENGINEERING EVIDENCE. Nothing in this document is a finding about cognition. No value here may enter an endpoint, an analysis, or a claim about what any experiment demonstrated.
 **The companion document:** `SIR_ACCELERATION_TOOL_REQUIREMENTS.md` holds the requirements, the bottlenecks and the phase plan. **This document holds the RESULTS** — what exists, what has been measured, how much faster it is than what we do now, and what is still missing.
 **The scope of every claim:** one host, one network snapshot (`run-007`), one substrate configuration, and the measured profile of the authorised SiR-ICE execution. **THIS IS NOT A SCALING LAW.**
@@ -253,7 +253,7 @@ The document's efficiency argument was, until now, entirely a **per-trial arithm
 
 **THE CONSEQUENCE FOR THE PROGRAMME, AND IT IS THE LARGEST NUMBER IN THIS DOCUMENT.** The document's headline figure — **2.61× on the 240-unit programme** — is a *single-worker* ratio applied to a *cost model*. The measurement above is an *aggregate-throughput* ratio at five concurrent workers, which is what the programme actually experiences. **The two are not comparable quantities, and the second is the larger.**
 
-**THE DISPATCH SIMULATION on the remaining 166 units**, using the run's own recent-window per-cell costs (C0 143.5, C1 146.2, C2 346.0, C3 348.9 min), the measured pinning gains, and the measured per-cell compiled factors:
+**THE DISPATCH SIMULATION on the remaining 166 units** (240 in the manifest, 74 completed at the time of measurement, 2026-12-04), using the run's own recent-window per-cell costs (C0 143.5, C1 146.2, C2 346.0, C3 348.9 min), the measured pinning gains, and the measured per-cell compiled factors:
 
 | the configuration | the makespan for the remaining 166 units | vs today |
 |---|---|---|
