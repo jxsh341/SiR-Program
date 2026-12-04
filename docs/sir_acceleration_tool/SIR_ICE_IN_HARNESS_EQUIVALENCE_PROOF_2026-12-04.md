@@ -104,6 +104,10 @@ The standalone proofs (`tools/sir_acceleration/`) compare the two simulation imp
 
 **THE PATCH:** `docs/sir_acceleration_tool/INTEGRATION_PATCH.diff` — **four changes in two files.** The backend travels as the environment variable `SIR_ICE_BACKEND`, so **the bound worker and the bound harness need no change at all.**
 
+**THE COMPILED BACKEND LIVES IN THE HYBRID, AT `tools/sir_acceleration/lif_compiled.py` — NOT IN THE ICARUS REPOSITORY.** Gate **G8** requires the ICARUS repository to be **untouched at its recorded commit**, and a new file there **blocked the current run's launch**. So the module lives in the Hybrid and is imported **lazily, on first use**: the substrate's **reference path does not depend on it at all**, and the substrate's import does not require `numba`. **That is better architecture than the original plan**, which had the module inside the substrate's own repository.
+
+**AND THE PROOF WAS RE-RUN AGAINST THE MODULE IN ITS FINAL HOME**, with the same verdict: all four cell types identical, the path gate green, the mutation caught, exit code 0.
+
 **STILL NEEDED, AND IT IS THE OWNER'S ACT:**
 
 1. **Apply the patch.** The digest moves; **the grant is spent.**

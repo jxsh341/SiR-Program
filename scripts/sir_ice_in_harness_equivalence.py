@@ -251,7 +251,19 @@ def the_run_one_arm(backend: str, cell: str, seed: int, restart: int,
     if the_shadow is not None:
         import fly.api as _the_shadowed_api
         import fly.dynamics.lif as _the_shadowed_lif
-        import fly.dynamics.lif_compiled as _the_shadowed_compiled
+        # THE COMPILED BACKEND IS IN THE **HYBRID**, NOT THE SUBSTRATE'S
+        # REPOSITORY (the Section 4 gate's G8 requires the ICARUS repository
+        # to be untouched at its recorded commit). It is imported LAZILY by
+        # the patched api.py, from the path the caller has already put on
+        # `sys.path` - so the proof must make that path resolve to the
+        # SHADOW's copy, not the live one.
+        import tools.sir_acceleration.lif_compiled as _the_shadowed_compiled
+        the_shadowed_compiled_path = _the_shadowed_compiled.__file__
+        if "shadow" not in the_shadowed_compiled_path:
+            raise RuntimeError(
+                "the compiled backend that was imported is NOT the shadow's "
+                "(%s) - the live one won the import, so this proof would test "
+                "different code from the one the arms run" % the_shadowed_compiled_path)
         the_shadowed_api_path = _the_shadowed_api.__file__
         if "shadow" not in the_shadowed_api_path:
             raise RuntimeError(
@@ -723,15 +735,23 @@ def the_count_the_calls() -> Dict[str, int]:
     the_counts = {"the_compiled_calls": 0, "the_reference_calls": 0}
     import fly.api as FA
 
-    # THE COUNTER MUST REBIND THE **api MODULE'S OWN ATTRIBUTES**, because
-    # `api.py` does `from fly.dynamics.lif import ... simulate_lif` - so the
-    # function that actually RUNS is the one bound in `fly.api`'s namespace,
-    # not the one in the source module. Wrapping only the source modules
-    # counts NOTHING, which is exactly what the path gate caught.
+    # THE COUNTER MUST WRAP **THE FUNCTION THE API ACTUALLY CALLS**, AND THE
+    # COMPILED ONE IS IMPORTED LAZILY. Two things follow, and both were
+    # learned by the path gate catching a count of zero:
+    #
+    #   1. the REFERENCE path is `from fly.dynamics.lif import ... simulate_lif`
+    #      at module level, so the function that RUNS is the one bound in
+    #      `fly.api`'s namespace - the api module's own attribute must be
+    #      wrapped, not just the source module's;
+    #   2. the COMPILED path is imported INSIDE the call site, so the api
+    #      module holds NO reference to it - but the lazy import does
+    #      `from <module> import simulate_lif_compiled`, which READS THE
+    #      ATTRIBUTE at import time. **So wrapping the source module's
+    #      attribute is what makes the lazy import pick up the counter.**
     if not getattr(FA, "_the_equivalence_counter", None):
         import fly.dynamics.lif as L
-        import fly.dynamics.lif_compiled as LC
-        the_original_c = FA.simulate_lif_compiled
+        import tools.sir_acceleration.lif_compiled as LC
+        the_original_c = LC.simulate_lif_compiled
         the_original_r = FA.simulate_lif
 
         def the_counting_c(*a, **k):
@@ -742,8 +762,8 @@ def the_count_the_calls() -> Dict[str, int]:
             the_counts["the_reference_calls"] += 1
             return the_original_r(*a, **k)
 
-        FA.simulate_lif_compiled = the_counting_c
-        FA.simulate_lif = the_counting_r
+        LC.simulate_lif_compiled = the_counting_c   # the lazy import reads THIS
+        FA.simulate_lif = the_counting_r            # the api module calls THIS
         FA._the_equivalence_counter = the_counts
     return FA._the_equivalence_counter
 
