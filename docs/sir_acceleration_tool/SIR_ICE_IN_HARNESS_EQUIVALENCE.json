@@ -1,0 +1,84 @@
+{
+ "the_all_identical": true,
+ "the_cells": [
+  {
+   "the_cell": "C0",
+   "the_compiled_digest": "1ded809542989dd7cf63cca8397ef91d7434965a892d9a76c6e9db3bfd1d7141",
+   "the_differences": [],
+   "the_identical": true,
+   "the_reference_digest": "06700b44f862abde3747d70914de3b8f5e9db24085b8aaff2d7268c81c6c11e6"
+  },
+  {
+   "the_cell": "C1",
+   "the_compiled_digest": "5ff151ea366498f2bfc85e6adcba46c7dd895a7b613de8d70647e662ba8560b2",
+   "the_differences": [],
+   "the_identical": true,
+   "the_reference_digest": "51d82ad1e4ed453da4b284a6ce4e568df74e48a4aa460b2fa16a3472d429c399"
+  },
+  {
+   "the_cell": "C2",
+   "the_compiled_digest": "191333d165406743670b6c44075ba138d607123aec4eb455051ecee27fbc0654",
+   "the_differences": [],
+   "the_identical": true,
+   "the_reference_digest": "5d9bf3160be86998de92c77ed16c048e4499606be0ea073feeeec9fe0efa4cbd"
+  },
+  {
+   "the_cell": "C3",
+   "the_compiled_digest": "f15ccbb5192a04cc99e82ed670808177d07325a2453c064e9e0749cff89dbb2e",
+   "the_differences": [],
+   "the_identical": true,
+   "the_reference_digest": "0d5fd102d9cbb021ad97d2ca7de65536f192318fffe3596cb446bfc5a7f7dfc6"
+  }
+ ],
+ "the_config_digest": "f5a0f7f5b27fa54e36dafd7fbf6efd3cf3a185aa0b1887831ce417f207b9836e",
+ "the_date": "2026-12-04",
+ "the_interleaved": true,
+ "the_kind_of_evidence": "ENGINEERING EVIDENCE - NOT SCIENTIFIC EVIDENCE",
+ "the_mutation_proof": {
+  "the_caught": true,
+  "the_differences": [
+   "the_payload.receipts.icarus_total_spikes: 1608 vs 1606"
+  ],
+  "the_performed": true,
+  "the_perturbation": "if (v[i] > v_thresh * (1.0 - 1e-4)) and not frozen:"
+ },
+ "the_patched_tree": {
+  "the_applied": true,
+  "the_patch": "C:\\Users\\user\\SIR program\\docs\\sir_acceleration_tool\\INTEGRATION_PATCH.diff",
+  "the_repo": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\sir_ih_all\\repo",
+  "the_shadow": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\sir_ih_all\\shadow"
+ },
+ "the_path_gate": {
+  "the_passed": true,
+  "the_what": "each arm's CALL COUNTS to the two implementations",
+  "the_why": "a comparison of two REFERENCE arms is vacuous; the first version of this proof ran against the unpatched tree, so every arm was the reference and the mutation was not caught. The proof REFUSED to pass, which is how the bug was found"
+ },
+ "the_paths_are_normalised": {
+  "the_not_normalised": "every hash, endpoint, ledger entry, receipt and probe row is compared exactly",
+  "the_what": "the arm's own output ROOT, replaced by a fixed token",
+  "the_why": "each arm MUST write to its own directory, so the checkpoint paths differ by construction; a path records WHERE the run happened, not WHAT it computed"
+ },
+ "the_reduction": {
+  "the_acquisition_episodes": 1,
+  "the_preregistered": 15,
+  "the_preregistered_sequences": 60,
+  "the_protocol_path": "IDENTICAL - only the length is reduced",
+  "the_sequences_per_split": 3
+ },
+ "the_schema": "sir-ice-in-harness-equivalence-v1",
+ "the_split": {
+  "the_preregistered": {
+   "test": 24,
+   "train": 24,
+   "validation": 12
+  },
+  "the_used": {
+   "test": 1,
+   "train": 1,
+   "validation": 1
+  },
+  "the_why": "the split is ABSOLUTE, so reducing the sequence count without scaling it leaves the validation split EMPTY, and the C1 cell's checkpoint selection cannot run - the cell then STOPS instead of completing"
+ },
+ "the_timing_is_not_compared": true,
+ "the_verdict": "THE COMPILED BACKEND IS BITWISE IDENTICAL TO THE REFERENCE THROUGH THE REAL HARNESS"
+}

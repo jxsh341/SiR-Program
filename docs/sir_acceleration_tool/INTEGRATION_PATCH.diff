@@ -5,14 +5,27 @@
 # THING LEFT TO DO WHEN THE RUN IS STOPPED.
 #
 # IT IS A TWO-FILE PATCH. THE BACKEND TRAVELS AS THE ENVIRONMENT VARIABLE
-# SIR_ICE_BACKEND, READ BY THE SHIM - SO prototypes/sir_ice_worker.py AND
-# prototypes/sir_ice_harness.py, BOTH BOUND, NEED NO CHANGE AT ALL.
+# SIR_ICE_BACKEND, READ BY THE SHIM AND BY THE CHECKPOINT RESTORE - SO
+# prototypes/sir_ice_worker.py AND prototypes/sir_ice_harness.py, BOTH BOUND,
+# NEED NO CHANGE AT ALL.
 #
 # THE NEW MODULE (ICARUS/fly/dynamics/lif_compiled.py) IS ALREADY IN PLACE
 # AND PROVEN: it imports in the authorised environment and its output is
 # byte-identical to the reference's on the real substrate.
 #
 # THE REFERENCE'S lif.py IS NOT TOUCHED AT ALL.
+#
+# FOUR CHANGES, IN TWO FILES:
+#   1. the compiled module's import;
+#   2. the substrate's `backend` parameter, defaulting to the reference,
+#      with an UNKNOWN VALUE RAISING rather than falling back silently;
+#   3. THE CALL SITE'S DISPATCH on the backend;
+#   4. **THE BACKEND CARRIED THROUGH `load_checkpoint`** - without this the
+#      restored substrate SILENTLY REVERTS TO THE REFERENCE PATH, because
+#      the restore builds the substrate with `cls(...)` and the default is
+#      the reference. The in-harness proof's path gate caught exactly this:
+#      ONE reference call in the compiled arm. THE SELECTION COMES FROM THE
+#      ENVIRONMENT HERE TOO, so the bound harness needs no change.
 #
 # TO SELECT THE COMPILED PATH AT RUN TIME:
 #   the environment SIR_ICE_BACKEND=compiled
@@ -60,6 +73,45 @@
              self.matrix, self.node_ids, params, event.duration_ms,
              stimulated=by_slot[1] or None,
              stimulated2=by_slot[2] or None, r_poisson2_Hz=rate.get(2),
+@@ -535,7 +547,8 @@
+         return path
+ 
+     @classmethod
+-    def load_checkpoint(cls, path: Path | str) -> "FlySubstrate":
++    def load_checkpoint(cls, path: Path | str,
++                       backend: Optional[str] = None) -> "FlySubstrate":
+         path = Path(path)
+         man = json.loads((path / "manifest.json").read_text(encoding="utf-8"))
+         if man.get("schema_version") != SCHEMA_VERSION:
+@@ -550,8 +563,27 @@
+         wh = weight_matrix_hash(m)
+         if wh != man.get("weight_hash") or wh != st.get("weight_hash"):
+             raise SchemaError(f"weight hash mismatch on load: {wh}")
++        # THE BACKEND IS CARRIED THROUGH THE CHECKPOINT RESTORE. **WITHOUT
++        # THIS, THE RESTORED SUBSTRATE SILENTLY REVERTS TO THE REFERENCE
++        # PATH** - the restore builds the substrate with `cls(...)`, whose
++        # default is the reference. The in-process restore is part of the
++        # preregistered R1 evidence, and a restore that changes the
++        # implementation UNDERNEATH the cell is exactly the kind of silent
++        # difference a byte comparison must catch. It was caught by the
++        # in-harness proof's path gate, which counted ONE reference call in
++        # the compiled arm.
++        # THE SELECTION COMES FROM THE ENVIRONMENT, NOT FROM A PARAMETER THE
++        # CALLER MUST PASS - so the bound harness needs NO CHANGE, and the
++        # restore inherits the same selection the cell was running with.
++        if backend is None:
++            import os as _os
++            backend = _os.environ.get("SIR_ICE_BACKEND", "reference")
++        if backend not in ("reference", "compiled"):
++            raise ValueError(
++                "the backend %r is not one of ('reference', 'compiled')" % (backend,))
+         sub = cls(m, nodes, lif_params=LIFParams(**st["lif_params"]),
+-                  readout_body_id=int(st["readout_body_id"]))
++                  readout_body_id=int(st["readout_body_id"]),
++                  backend=backend)
+         sub.learning = LearningController.from_dict(st["learning"])
+         sub.trial_index = int(st["trial_index"])
+         sub.phase = Phase(st["phase"]) if Phase(st["phase"]) != Phase.SHUTDOWN else Phase.INITIALIZED
 --- src/integration/icarus_real.py
 +++ src/integration/icarus_real.py
 @@ -46,6 +46,7 @@
