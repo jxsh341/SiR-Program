@@ -9,14 +9,18 @@
 # prototypes/sir_ice_worker.py AND prototypes/sir_ice_harness.py, BOTH BOUND,
 # NEED NO CHANGE AT ALL.
 #
-# THE NEW MODULE (ICARUS/fly/dynamics/lif_compiled.py) IS ALREADY IN PLACE
-# AND PROVEN: it imports in the authorised environment and its output is
-# byte-identical to the reference's on the real substrate.
-#
-# THE REFERENCE'S lif.py IS NOT TOUCHED AT ALL.
+# THE COMPILED BACKEND LIVES IN THE HYBRID, AT
+# tools/sir_acceleration/lif_compiled.py - **NOT IN THE ICARUS REPOSITORY**,
+# because the Section 4 gate's G8 requires the ICARUS repository to be
+# untouched at its recorded commit, and a new file there BLOCKS THE CURRENT
+# RUN'S LAUNCH. It is imported LAZILY, ON FIRST USE, so the REFERENCE PATH
+# DOES NOT DEPEND ON IT AT ALL - the substrate's reference path is exactly
+# as dependent as it always was, and the substrate's import does not
+# require numba.
 #
 # FOUR CHANGES, IN TWO FILES:
-#   1. the compiled module's import;
+#   1. the LAZY IMPORT of the compiled backend, with the note on why it is
+#      lazy and why the module is not in the substrate's own repository;
 #   2. the substrate's `backend` parameter, defaulting to the reference,
 #      with an UNKNOWN VALUE RAISING rather than falling back silently;
 #   3. THE CALL SITE'S DISPATCH on the backend;
@@ -33,15 +37,28 @@
 
 --- ICARUS/fly/api.py
 +++ ICARUS/fly/api.py
-@@ -28,6 +28,7 @@
+@@ -28,6 +28,20 @@
  from scipy import sparse
  
  from fly.dynamics.lif import LIFParams, LIFRun, simulate_lif
-+from fly.dynamics.lif_compiled import simulate_lif_compiled
++#: THE COMPILED BACKEND IS IMPORTED **LAZILY**, ON FIRST USE, AND FROM
++#: THE HYBRID'S OWN DIRECTORY. Two reasons, and both matter:
++#:   1. the REFERENCE PATH MUST NOT DEPEND ON IT AT ALL. The compiled
++#:      backend lives in the Hybrid (`tools/sir_acceleration/`), which is
++#:      NOT a dependency of the substrate - so a module-level import would
++#:      make the substrate's reference path fail to import whenever the
++#:      Hybrid is absent. **THE REFERENCE PATH MUST BE EXACTLY AS
++#:      DEPENDENT AS IT ALWAYS WAS.**
++#:   2. the compiled backend needs `numba`, which the authorised environment
++#:      does not carry, and which the Hybrid's own environment prefix
++#:      supplies. Importing it eagerly would make the substrate's import
++#:      depend on the Hybrid's environment.
++#: The import is therefore resolved at CALL TIME, from the path the caller
++#: has already put on `sys.path`.
  from fly.embodiment.body_graph import BodyGraph, BodyState, default_body_graph, MN9_L
  from fly.plasticity import (  # noqa: E402
      HebbianRule, PlasticityConfig, PlasticityGuard, Semantics, StabilityThresholds,
-@@ -282,10 +283,20 @@
+@@ -282,10 +296,20 @@
      def __init__(self, matrix: sparse.csr_matrix, node_ids: list[int],
                   lif_params: Optional[LIFParams] = None,
                   body_graph: Optional[BodyGraph] = None,
@@ -63,17 +80,24 @@
          self.body_graph = body_graph
          self.readout_body_id = readout_body_id
          self.learning = LearningController()
-@@ -371,7 +382,8 @@
+@@ -371,7 +395,15 @@
              by_slot[p.slot].extend(p.body_ids)
              rate[p.slot] = p.rate_hz
          params = dataclasses.replace(self.lif_params, r_poisson_Hz=rate.get(1, self.lif_params.r_poisson_Hz))
 -        return simulate_lif(
-+        the_simulate = simulate_lif if self.backend == "reference" else simulate_lif_compiled
++        if self.backend == "reference":
++            the_simulate = simulate_lif
++        else:
++            # THE LAZY IMPORT. See the note at the top of this module: the
++            # reference path must not depend on the compiled backend, and the
++            # compiled backend must not be imported until it is used.
++            from tools.sir_acceleration.lif_compiled import simulate_lif_compiled
++            the_simulate = simulate_lif_compiled
 +        return the_simulate(
              self.matrix, self.node_ids, params, event.duration_ms,
              stimulated=by_slot[1] or None,
              stimulated2=by_slot[2] or None, r_poisson2_Hz=rate.get(2),
-@@ -535,7 +547,8 @@
+@@ -535,7 +567,8 @@
          return path
  
      @classmethod
@@ -83,7 +107,7 @@
          path = Path(path)
          man = json.loads((path / "manifest.json").read_text(encoding="utf-8"))
          if man.get("schema_version") != SCHEMA_VERSION:
-@@ -550,8 +563,27 @@
+@@ -550,8 +583,27 @@
          wh = weight_matrix_hash(m)
          if wh != man.get("weight_hash") or wh != st.get("weight_hash"):
              raise SchemaError(f"weight hash mismatch on load: {wh}")

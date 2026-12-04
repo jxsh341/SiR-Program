@@ -214,7 +214,8 @@ def the_run_one_arm(backend: str, cell: str, seed: int, restart: int,
     # the module-level import of the shim must be re-done for the env var to
     # be read at the right moment, so the import happens INSIDE the arm.
     for mod in [m for m in list(sys.modules) if m.startswith("src.")
-                or m.startswith("fly.") or m.startswith("prototypes.")]:
+                or m.startswith("fly.") or m.startswith("prototypes.")
+                or m.startswith("tools.")]:
         del sys.modules[mod]
     if the_shadow is not None:
         # THE SHADOW FIRST, so the patched `fly` and the patched `src` are the
@@ -612,9 +613,23 @@ def the_build_the_patched_tree(workdir: Path) -> Tuple[Path, Dict[str, Any]]:
     shutil.copytree(Path(r"C:\Users\user\fly-cognition\fly"), the_shadow / "fly",
                     dirs_exist_ok=True)
     shutil.copy(the_repo / "ICARUS" / "fly" / "api.py", the_shadow / "fly" / "api.py")
-    the_compiled = Path(r"C:\Users\user\fly-cognition\fly\dynamics\lif_compiled.py")
+    # THE COMPILED BACKEND LIVES IN THE **HYBRID**, NOT IN THE SUBSTRATE'S
+    # OWN REPOSITORY - because the Section 4 gate's G8 requires the ICARUS
+    # repository to be untouched at its recorded commit, and a new file there
+    # BLOCKS THE CURRENT RUN'S LAUNCH. The shadow carries BOTH: the patched
+    # substrate AND the Hybrid's compiled backend, and the shadow's `tools`
+    # package is what the lazy import resolves.
+    the_compiled = SIR / "tools" / "sir_acceleration" / "lif_compiled.py"
     if the_compiled.exists():
-        shutil.copy(the_compiled, the_shadow / "fly" / "dynamics" / "lif_compiled.py")
+        (the_shadow / "tools" / "sir_acceleration").mkdir(parents=True, exist_ok=True)
+        shutil.copy(the_compiled, the_shadow / "tools" / "sir_acceleration" / "lif_compiled.py")
+        # THE TOOLS PACKAGE'S INIT, so the import resolves.
+        the_tools_init = the_shadow / "tools" / "__init__.py"
+        if not the_tools_init.exists():
+            the_tools_init.write_text("", encoding="utf-8")
+        the_acc_init = the_shadow / "tools" / "sir_acceleration" / "__init__.py"
+        if not the_acc_init.exists():
+            the_acc_init.write_text("", encoding="utf-8")
         # THE SHADOW's COPY MUST CARRY NO PERTURBATION. **THE PROOF ITSELF
         # PERTURBS THIS FILE, AND A PERTURBATION THAT SURVIVES INTO THE NEXT
         # RUN WOULD MAKE THE "UNPERTURBED" ARMS PERTURBED** - and then the
@@ -623,7 +638,7 @@ def the_build_the_patched_tree(workdir: Path) -> Tuple[Path, Dict[str, Any]]:
         # HARD ERROR rather than something to silently clean up: the live
         # module must never be perturbed, so a perturbation there means
         # something went wrong that a reader must know about.
-        the_shadow_module = the_shadow / "fly" / "dynamics" / "lif_compiled.py"
+        the_shadow_module = the_shadow / "tools" / "sir_acceleration" / "lif_compiled.py"
         the_shadow_text = the_shadow_module.read_text(encoding="utf-8")
         if "v_thresh * (1.0 - 1e-4)" in the_shadow_text:
             raise SystemExit(
@@ -883,7 +898,7 @@ def main() -> int:
         # invisible to them. The first version of this proof did exactly that
         # and the mutation was NOT caught, and the proof correctly refused to
         # pass. **THE LIVE MODULE IS NEVER PERTURBED.**
-        the_module = the_shadow / "fly" / "dynamics" / "lif_compiled.py"
+        the_module = the_shadow / "tools" / "sir_acceleration" / "lif_compiled.py"
         if not the_module.exists():
             the_mutation = {"the_performed": False,
                             "the_reason": "the shadow's compiled module is not in place"}
