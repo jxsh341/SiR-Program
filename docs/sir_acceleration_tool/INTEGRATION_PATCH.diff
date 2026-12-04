@@ -4,11 +4,19 @@
 # SPENDS THE GRANT. IT IS PREPARED HERE SO THE OWNER'S RE-ISSUE IS THE ONLY
 # THING LEFT TO DO WHEN THE RUN IS STOPPED.
 #
+# IT IS A TWO-FILE PATCH. THE BACKEND TRAVELS AS THE ENVIRONMENT VARIABLE
+# SIR_ICE_BACKEND, READ BY THE SHIM - SO prototypes/sir_ice_worker.py AND
+# prototypes/sir_ice_harness.py, BOTH BOUND, NEED NO CHANGE AT ALL.
+#
 # THE NEW MODULE (ICARUS/fly/dynamics/lif_compiled.py) IS ALREADY IN PLACE
 # AND PROVEN: it imports in the authorised environment and its output is
 # byte-identical to the reference's on the real substrate.
 #
 # THE REFERENCE'S lif.py IS NOT TOUCHED AT ALL.
+#
+# TO SELECT THE COMPILED PATH AT RUN TIME:
+#   the environment SIR_ICE_BACKEND=compiled
+# (the driver's worker_environment(), or the shell that launches the driver)
 
 --- ICARUS/fly/api.py
 +++ ICARUS/fly/api.py
@@ -54,19 +62,40 @@
              stimulated2=by_slot[2] or None, r_poisson2_Hz=rate.get(2),
 --- src/integration/icarus_real.py
 +++ src/integration/icarus_real.py
-@@ -660,6 +660,7 @@
+@@ -46,6 +46,7 @@
+ from __future__ import annotations
+ 
+ import json
++import os
+ import sys
+ from dataclasses import dataclass, field
+ from pathlib import Path
+@@ -660,6 +661,7 @@
                       learn: bool = False,
                       hz_per_drive: float = 250.0,
                       max_hz: float = 1000.0,
-+                     backend: str = "reference",
++                     backend: Optional[str] = None,
                       ) -> RealIcarusSubstrate:
      """Build the real substrate on a real snapshot.
  
-@@ -679,7 +680,7 @@
+@@ -679,7 +681,20 @@
              f"outside the prototype directory; this loader is the only "
              f"place that reaches into it, and it never writes.")
  
 -    substrate = FlySubstrate.from_snapshot(snap)
++    # THE BACKEND SELECTION. IT TRAVELS AS AN ENVIRONMENT VARIABLE, so
++    # THE WORKER AND THE HARNESS NEED NO CHANGE AT ALL - and they are
++    # bound files, so this is the difference between a TWO-file patch
++    # and a FOUR-file patch. THE DEFAULT IS THE REFERENCE, so a run that
++    # does not set the variable behaves EXACTLY as it always has.
++    # AN UNKNOWN VALUE RAISES - IT NEVER FALLS BACK SILENTLY, because a
++    # silent fallback would make a failed acceleration look like a
++    # successful one.
++    if backend is None:
++        backend = os.environ.get("SIR_ICE_BACKEND", "reference")
++    if backend not in ("reference", "compiled"):
++        raise ValueError(
++            "the backend %r is not one of ('reference', 'compiled')" % (backend,))
 +    substrate = FlySubstrate.from_snapshot(snap, backend=backend)
      populations = _load_populations(repo)
      return RealIcarusSubstrate(
