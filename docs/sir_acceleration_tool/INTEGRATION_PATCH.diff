@@ -1,0 +1,73 @@
+# THE INTEGRATION PATCH, PREPARED AND NOT APPLIED.
+#
+# THIS IS A BOUND CHANGE. APPLYING IT MOVES THE PACKAGE DIGEST AND
+# SPENDS THE GRANT. IT IS PREPARED HERE SO THE OWNER'S RE-ISSUE IS THE ONLY
+# THING LEFT TO DO WHEN THE RUN IS STOPPED.
+#
+# THE NEW MODULE (ICARUS/fly/dynamics/lif_compiled.py) IS ALREADY IN PLACE
+# AND PROVEN: it imports in the authorised environment and its output is
+# byte-identical to the reference's on the real substrate.
+#
+# THE REFERENCE'S lif.py IS NOT TOUCHED AT ALL.
+
+--- ICARUS/fly/api.py
++++ ICARUS/fly/api.py
+@@ -28,6 +28,7 @@
+ from scipy import sparse
+ 
+ from fly.dynamics.lif import LIFParams, LIFRun, simulate_lif
++from fly.dynamics.lif_compiled import simulate_lif_compiled
+ from fly.embodiment.body_graph import BodyGraph, BodyState, default_body_graph, MN9_L
+ from fly.plasticity import (  # noqa: E402
+     HebbianRule, PlasticityConfig, PlasticityGuard, Semantics, StabilityThresholds,
+@@ -282,10 +283,20 @@
+     def __init__(self, matrix: sparse.csr_matrix, node_ids: list[int],
+                  lif_params: Optional[LIFParams] = None,
+                  body_graph: Optional[BodyGraph] = None,
+-                 readout_body_id: int = MN9_L):
++                 readout_body_id: int = MN9_L,
++                 backend: str = "reference"):
+         self.matrix = matrix.tocsr()
+         self.node_ids = list(node_ids)
+         self.lif_params = lif_params or LIFParams()
++        #: THE BACKEND SELECTION. "reference" is the DEFAULT, and the
++        #: reference path is byte-identical to what it has always been.
++        #: "compiled" is the proven-equivalent fused kernel. AN UNKNOWN VALUE
++        #: RAISES - IT NEVER FALLS BACK SILENTLY, because a silent fallback
++        #: would make a failed acceleration look like a successful one.
++        if backend not in ("reference", "compiled"):
++            raise ValueError(
++                "the backend %r is not one of ('reference', 'compiled')" % (backend,))
++        self.backend = backend
+         self.body_graph = body_graph
+         self.readout_body_id = readout_body_id
+         self.learning = LearningController()
+@@ -371,7 +382,8 @@
+             by_slot[p.slot].extend(p.body_ids)
+             rate[p.slot] = p.rate_hz
+         params = dataclasses.replace(self.lif_params, r_poisson_Hz=rate.get(1, self.lif_params.r_poisson_Hz))
+-        return simulate_lif(
++        the_simulate = simulate_lif if self.backend == "reference" else simulate_lif_compiled
++        return the_simulate(
+             self.matrix, self.node_ids, params, event.duration_ms,
+             stimulated=by_slot[1] or None,
+             stimulated2=by_slot[2] or None, r_poisson2_Hz=rate.get(2),
+--- src/integration/icarus_real.py
++++ src/integration/icarus_real.py
+@@ -660,6 +660,7 @@
+                      learn: bool = False,
+                      hz_per_drive: float = 250.0,
+                      max_hz: float = 1000.0,
++                     backend: str = "reference",
+                      ) -> RealIcarusSubstrate:
+     """Build the real substrate on a real snapshot.
+ 
+@@ -679,7 +680,7 @@
+             f"outside the prototype directory; this loader is the only "
+             f"place that reaches into it, and it never writes.")
+ 
+-    substrate = FlySubstrate.from_snapshot(snap)
++    substrate = FlySubstrate.from_snapshot(snap, backend=backend)
+     populations = _load_populations(repo)
+     return RealIcarusSubstrate(
+         substrate, substrate.node_ids, populations,
