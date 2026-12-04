@@ -83,6 +83,21 @@ SIR = Path(__file__).resolve().parent.parent
 if str(SIR) not in sys.path:
     sys.path.insert(0, str(SIR))
 
+#: THE THREAD LIMIT. **THE PROOF MUST NOT STEAL THE EXPERIMENT'S
+#: THROUGHPUT, AND IT MUST MATCH THE EXPERIMENT'S CONFIGURATION.** The
+#: experiment's workers run with these set, so numpy does not fan out across
+#: the host; without them, a single proof process would use every core and
+#: slow the authorised execution. Setting them here - before numpy is
+#: imported, and in the environment the fresh-process restore SUBPROCESS
+#: inherits - means the proof runs on ONE thread, exactly as the experiment's
+#: workers do, and the two do not compete.
+#:
+#: **THIS IS ALSO MORE FAITHFUL, NOT LESS:** the proof then runs under the
+#: same threading regime the science was measured under.
+for _the_var in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS",
+                 "NUMEXPR_NUM_THREADS"):
+    os.environ[_the_var] = "1"
+
 #: THE ENVIRONMENT VARIABLE THE SHIM READS. The patch makes the backend
 #: selectable without touching the bound worker or the bound harness, so this
 #: script selects the arm by the SAME mechanism the run would.
