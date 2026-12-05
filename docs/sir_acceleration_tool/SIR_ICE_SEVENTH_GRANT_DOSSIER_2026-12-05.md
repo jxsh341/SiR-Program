@@ -87,6 +87,40 @@ the package's bound set: 46/47 verify | the MOVED: ['docs/SIR_DECISIONS_REGISTER
 
 ---
 
+## 5b. THE THIRD FINDING: THE ACCEPTANCE INSTRUMENT'S ACCURACY IS WRONG, AND THE REPORTED NULL IS NOT A NULL
+
+**READ THIS BEFORE SIGNING. IT CHANGES WHAT THE GRANT SHOULD COVER.**
+
+**THE INSTRUMENT COMPUTES THE WRONG NUMBER.** `prototypes/sir_ice_harness.py` computed every accuracy as `r["decision"] == r["correct"]` — **comparing the decision against the correctness FLAG instead of the expected CLASS.** On the balanced probe set, **a perfect classifier and a constant classifier both report exactly 0.5** — the majority-class rate. **AND THE REPORTED ACCURACY IS EXACTLY 0.5 IN ALL 96 COMPLETED UNITS, AGAINST A MAJORITY-CLASS RATE OF EXACTLY 0.5.**
+
+**THE NINE OCCURRENCES, IN FIVE FUNCTIONS:** the probe block, and the learning (L1), retention (R3), adaptation (A1/A4) and erasure (A5) endpoints. **39 OF 39 READINESS CHECKS PASSED WITH IT IN PLACE.**
+
+**THE CORRECTED NUMBERS, RECOMPUTED FROM THE RECORDED ROWS — NO RE-RUN NEEDED:**
+
+| the cell | the probe accuracy | the L1 | the A4 | the A5 |
+|---|---|---|---|---|
+| C0 | 0.5000 → **0.5833** | +0.0000 | −0.1667 | +0.0000 |
+| C1 | 0.5000 → **0.4583** | **−0.1198** | −0.0781 | +0.0000 |
+| C2 | 0.5000 → **0.5417** | −0.0365 | −0.1198 | +0.0000 |
+| **C3** | 0.5000 → **0.7083** | **+0.1337** | **−0.2830** | +0.0000 |
+
+**THE PREREGISTERED INTERACTION I = +0.1667, AGAINST A 0.10 MINIMUM EFFECT.** **THE C3 IS THE ONLY CELL WITH A POSITIVE L1 (8 OF 24 UNITS).** **THE A5's ERASURE CONTRAST IS GENUINELY ZERO UNDER BOTH RULES — A REAL NULL, NOT A BUG ARTEFACT.**
+
+**THE FIX IS PREPARED AND VALIDATED: `ACCEPTANCE_INSTRUMENT_ACCURACY_FIX.diff`.** It applies cleanly, its syntax is valid, and **the patched endpoints reproduce the re-derivation exactly on the real recorded rows.** Applying it moves the package digest — **so it belongs in THIS re-issue, not the next one.**
+
+**THE CONSEQUENCE FOR THE GRANT'S SCOPE, AND IT IS THE ONE DECISION THE OWNER MUST MAKE:**
+
+| the option | the scope | the cost | the trade |
+|---|---|---|---|
+| **A — grant the 144 control units now, on the UNFIXED instrument** | 144 units | ~124 h | **the controls and the primary units would be measured by two different instruments. The A5's erasure contrast — the control that tests whether the system learned a contingency — would be computed correctly in one arm and wrongly in the other.** **UNACCEPTABLE.** |
+| **B — apply the fix, then grant the 144 control units against the FIXED instrument** | 144 units | ~124 h | **the 144 units are measured correctly; the 96 primary units' ENDPOINTS ARE RE-DERIVED from their rows (zero cost, zero re-runs), and the whole 240-unit experiment is analysed by one instrument.** **RECOMMENDED.** |
+
+**THE EXPERIMENT DID NOT RUN WRONG. THE MEASUREMENT WAS WRONG. AND THE FIX COSTS NOTHING BUT A RE-DERIVATION.**
+
+**THE DISCLOSURE: `docs/sir_acceleration_tool/SIR_ICE_ACCEPTANCE_INSTRUMENT_ACCURACY_BUG_2026-12-05.md`.**
+
+---
+
 ## 6. WHAT IS **NOT** IN THIS GRANT
 
 **THE COMPILED BACKEND IS NOT IN IT.** The acceleration tool's integration is a **separate, later** change to `ICARUS/fly/api.py` — a bound file — so applying it moves the package digest again and requires its own fresh grant. **The seventh grant's package is the REFERENCE path.**
