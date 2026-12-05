@@ -188,15 +188,25 @@ THE PRIMARY REPORTED QUANTITY: I = (C3 - C1) - (C2 - C0) = +0.2917
 
 ---
 
-## 6. WHAT MUST HAPPEN, IN ORDER
+## 6. WHAT MUST HAPPEN, IN ORDER — AND WHAT HAS HAPPENED
 
-1. **FIX THE THREE COMPARISONS.** `r["correct"]` → `r["expected"]` in `_probe_block`, `learning_endpoint` and `erasure_contrast`. **THIS IS A BOUND FILE** (`prototypes/sir_ice_harness.py` is in the control package's bound set), so **it moves the package digest and requires a fresh grant.**
-2. **RE-DERIVE EVERY ENDPOINT FROM THE ARTEFACTS ALREADY ON DISK** — the probe accuracy, L1, R3, A1, A4, A5 and the interaction `I` are **all** recomputable, because **every row the endpoints need is in the payload.** **NO RE-RUN IS REQUIRED FOR ANY OF IT.**
-3. **EXTEND THE MUTATION SUITE TO COVER THE ACCURACY LINE.** A perturbation that swaps `expected` for `correct` must make the instrument's own checks fail. **AN INSTRUMENT THAT CANNOT FAIL IS NOT AN INSTRUMENT.**
-4. **RE-VALIDATE THE FIX AGAINST THE ARTEFACTS ALREADY ON DISK** — the corrected numbers must match the re-derivation above, which is a **zero-cost, decisive check.**
-5. **RE-RUN ONLY WHAT THE FIX CHANGES.** The 144 control units must run against the fixed instrument, and **the 96 primary units' REPORTED endpoints must be re-derived rather than re-run** — because their rows are complete and the correction is pure arithmetic.
+**THIS SECTION WAS WRITTEN AS A FORWARD-LOOKING CHECKLIST, BEFORE THE OWNER'S INSTRUCTION ARRIVED. IT IS REWRITTEN HERE WITH THE STATUS OF EACH STEP, BECAUSE A CHECKLIST THAT STILL READS AS PENDING AFTER THE WORK IS DONE IS A DOCUMENT THAT WILL BE MISREAD — AND THIS DOCUMENT IS THE DISCLOSURE OF A DEFECT IN THE INSTRUMENT THAT PRODUCED THE RECORD.**
 
-**AND THE CONSEQUENCE FOR THE PROGRAMME: THE REPORTED NULL IS NOT A NULL.** The preregistration says *"a run set is a valid result, including a null"* — **that provision was written on the expectation that the instrument computes the right number. IT DOES NOT. The null in the record is an artefact of the instrument, not a property of the system.** **Whether the corrected result is a positive finding, a partial one, or a different null is a question the analysis must answer — and it cannot be answered from the recorded endpoints, because they are the buggy ones.**
+1. **~~FIX THE COMPARISONS.~~ — DONE (2026-12-05).** `r["correct"]` → `r["expected"]`, in **NINE places across FIVE functions** — the probe block, the learning endpoint (2), the retention endpoint (3), the adaptation endpoint (2) and the erasure contrast (1). **AN EARLIER DRAFT OF THIS SECTION SAID "THE THREE COMPARISONS" AND NAMED THREE FUNCTIONS. THAT WAS WRONG, AND IT WAS WRONG IN THE DIRECTION THAT UNDERSTATES THE DEFECT.** The harness is a bound file, so the fix moved the package's digest — twice, once for the fix and once for the register entry that recorded it.
+2. **~~RE-DERIVE EVERY ENDPOINT FROM THE ARTEFACTS ALREADY ON DISK.~~ — DONE.** The probe accuracy, L1, R3, A1, A4 and A5 are all recomputed, because every row the endpoints need is in the payload. **NO UNIT WAS RE-RUN.** The re-analysis is done by `scripts/sir_ice_reanalyse_the_completed_units.py`, **which is now BOUND** — because without it in the analysis path, the final 240-unit analysis would still read the 96 completed units' defective stored endpoints.
+3. **~~MAKE THE CHECK ABLE TO FAIL.~~ — DONE.** Two new tests assert the **value**: a perfect classifier must score 1.0, and a perfect and a constant classifier must not report the same number. **THEY WERE PROVEN TO FAIL AGAINST THE UNPATCHED HARNESS** — so the check can fail. **AN INSTRUMENT THAT CANNOT FAIL IS NOT AN INSTRUMENT.**
+4. **~~RE-VALIDATE THE FIX AGAINST THE ARTEFACTS ALREADY ON DISK.~~ — DONE.** The corrected endpoints reproduce the re-derivation exactly, and the re-analysis script proves it is not a reimplementation by deriving each cell-run's P2 probe accuracy **three independent ways** — from the L1, from the R3's drop and from the A1's change — and **refusing to write anything if they disagree.**
+5. **~~RE-RUN ONLY WHAT THE FIX CHANGES.~~ — DONE FOR THE 96; THE 144 REMAIN.** The 96 completed units' endpoints were **re-derived, not re-run**; the 144 remaining units must run against the fixed instrument, and they need the seventh grant.
+
+**AND THE CONSEQUENCE FOR THE PROGRAMME, NOW ANSWERED: THE REPORTED NULL WAS NOT A NULL.** The preregistration says *"a run set is a valid result, including a null"* — **that provision was written on the expectation that the instrument computes the right number. IT DID NOT. THE NULL IN THE RECORD WAS AN ARTEFACT OF THE INSTRUMENT.** **THE CORRECTED RESULT IS: the preregistered interaction I = (C3 - C1) - (C2 - C0) = +0.2917, CI 95% [+0.1667, +0.4167], exact Wilcoxon p = 0.015625, Holm-adjusted p = 0.078125, meeting the 0.10 minimum effect, with the L5 non-learning control passing in C3 at +0.1337. THE A5's ERASURE CONTRAST IS +0.0000 UNDER BOTH RULES — A GENUINE NULL.**
+
+### 6.1 WHAT REMAINS — AND IT IS NOT THE FIX
+
+**THE FIX IS APPLIED, VERIFIED, BOUND AND RE-ANALYSED. IT IS NOT ON THIS LIST.**
+
+1. **THE SEVENTH GRANT.** One act: copy the template, set `owner_grant_verbatim` to the owner's words, set the three execution flags, set the status to GRANTED. The gate is a STOP until then, which is the safeguard working.
+2. **THE COMBINED-TREE PROOF** — the harness fixed **and** the integration applied — because a proof of a tree that is not the adopted tree certifies nothing.
+3. **THE 144 CONTROL UNITS**, on the compiled path.
 
 ---
 
