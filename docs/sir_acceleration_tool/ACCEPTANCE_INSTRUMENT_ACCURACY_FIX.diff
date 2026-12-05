@@ -1,0 +1,130 @@
+# THE ACCEPTANCE INSTRUMENT'S ACCURACY FIX, PREPARED AND NOT APPLIED.
+#
+# THIS IS A BOUND CHANGE. APPLYING IT MOVES THE PACKAGE DIGEST AND
+# SPENDS THE GRANT. IT IS PREPARED HERE SO THE OWNER'S RE-ISSUE IS THE ONLY
+# THING LEFT TO DO.
+#
+# THE BUG. `prototypes/sir_ice_harness.py` computed every accuracy as
+#     sum(1 for r in rows if r["decision"] == r["correct"]) / len(rows)
+# `correct` IS A FLAG (1 when the decision was right, 0 when it was wrong),
+# NOT A CLASS. So the expression computed the CLASS BALANCE, not the
+# accuracy: on the balanced probe set, **a perfect classifier and a
+# constant classifier both reported exactly 0.5** - the majority-class rate.
+#
+# **THE SYMPTOM WAS THE TELL: the reported probe accuracy was EXACTLY 0.5 in
+# all 96 completed units, against a majority-class rate of EXACTLY 0.5.**
+#
+# THE FIX. Nine occurrences across five functions, all the same comparison:
+#     r["decision"] == r["correct"]   ->   r["decision"] == r["expected"]
+#   the _probe_block          the recorded probe accuracy
+#   the learning_endpoint     L1        (2 occurrences)
+#   the retention_endpoint    R3        (3 occurrences)
+#   the adaptation_endpoint   A1, A4    (2 occurrences)
+#   the erasure_contrast      A5        (1 occurrence)
+#
+# THE NOTE. A constant, `THE_ACCURACY_COMPARISON`, records WHY, so the next
+# reader does not have to rediscover it from the symptom.
+#
+# **NO RE-RUN IS NEEDED TO VALIDATE THE FIX.** The rows carry `decision`,
+# `expected` AND `correct`, so every corrected endpoint is recomputable from
+# the artefacts already on disk, and the fix's output must match that
+# re-derivation exactly.
+#
+# WHAT THIS FIX DOES **NOT** DO. It does not touch the substrate's dynamics,
+# the ALS's training, the checkpoint selection, the exposure ledger or the
+# acceleration tool. It touches the INSTRUMENT's arithmetic only.
+
+--- a/prototypes/sir_ice_harness.py
++++ b/prototypes/sir_ice_harness.py
+@@ -1927,7 +1927,7 @@
+         # rows: no extra trial, no calibration, no new exposure.
+         criteria = retrieval_criteria_by_cue(rows)
+         return {"phase": phase, "tag": tag, "rows": rows,
+-                "accuracy": (sum(1 for r in rows if r["decision"] == r["correct"])
++                "accuracy": (sum(1 for r in rows if r["decision"] == r["expected"])
+                               / len(rows)) if rows else None,
+                 "majority_class_rate": majority,
+                 "retrieval_criteria": criteria,
+@@ -1954,15 +1954,41 @@
+ # The endpoints
+ # ---------------------------------------------------------------------------
+ 
++#: THE ACCURACY'S COMPARISON. **A ROW'S `correct` IS A FLAG - `1` when the
++#: decision matched the expected class and `0` when it did not - AND IT IS
++#: NOT A CLASS.** The accuracy must therefore compare the decision against
++#: the **EXPECTED CLASS**, and never against the flag.
++#:
++#: **WHY THIS NOTE EXISTS: THE WRONG COMPARISON WAS HERE, IN NINE PLACES
++#: ACROSS FIVE FUNCTIONS, AND IT WAS NOT CAUGHT BY 39 OF 39 READINESS CHECKS.**
++#: `r["decision"] == r["correct"]` computes the CLASS BALANCE, not the
++#: accuracy: with a balanced probe set, **a perfect classifier and a
++#: constant classifier both report exactly 0.5** - the majority-class rate.
++#: **THE SYMPTOM WAS THE TELL: the reported accuracy was EXACTLY 0.5 in all
++#: 96 completed units, against a majority-class rate of EXACTLY 0.5.** A
++#: measurement that lands exactly on its baseline in every single unit has
++#: stopped measuring.
++#:
++#: **THE CORRECTED NUMBERS ARE RECOMPUTABLE FROM THE RECORDED ROWS** - the
++#: rows carry `decision`, `expected` and `correct` - so the fix needs no
++#: re-run to be validated against the existing artefacts.
++THE_ACCURACY_COMPARISON = 'r["decision"] == r["expected"]'
++
++
+ def learning_endpoint(probes_before: Sequence[Mapping[str, Any]],
+                       probes_after: Sequence[Mapping[str, Any]],
+                       receipts: ParticipationReceipts,
+                       arms: Tuple[bool, bool],
+                       config: ExperimentConfig) -> Dict[str, Any]:
+-    """L1-L5. Learning is asserted only when L1, L2/L3, L4 and L5 all hold."""
+-    before = (sum(1 for r in probes_before if r["decision"] == r["correct"])
++    """L1-L5. Learning is asserted only when L1, L2/L3, L4 and L5 all hold.
++
++    **THE ACCURACY IS `THE_ACCURACY_COMPARISON` ABOVE - THE DECISION AGAINST
++    THE EXPECTED CLASS.** See that constant's note: the flag comparison was
++    here, and it made every completed unit report the majority-class rate.
++    """
++    before = (sum(1 for r in probes_before if r["decision"] == r["expected"])
+               / len(probes_before)) if probes_before else 0.0
+-    after = (sum(1 for r in probes_after if r["decision"] == r["correct"])
++    after = (sum(1 for r in probes_after if r["decision"] == r["expected"])
+              / len(probes_after)) if probes_after else 0.0
+     l1 = after - before
+     l2 = receipts.als_optimiser_steps > 0 and bool(receipts.als_parameter_hash)
+@@ -1986,13 +2012,13 @@
+                        config: ExperimentConfig) -> Dict[str, Any]:
+     """R1-R3. R1 is storage and is NEVER evidence of memory; only R3 is the
+     capability."""
+-    before = (sum(1 for r in probes_before if r["decision"] == r["correct"])
++    before = (sum(1 for r in probes_before if r["decision"] == r["expected"])
+               / len(probes_before)) if probes_before else 0.0
+-    after = (sum(1 for r in probes_after if r["decision"] == r["correct"])
++    after = (sum(1 for r in probes_after if r["decision"] == r["expected"])
+               / len(probes_after)) if probes_after else 0.0
+     pristine = None
+     if pristine_restore:
+-        pristine = (sum(1 for r in pristine_restore if r["decision"] == r["correct"])
++        pristine = (sum(1 for r in pristine_restore if r["decision"] == r["expected"])
+                     / len(pristine_restore))
+     drop = before - after
+     return {"R1_state_restoration": bool(restored.get("restored", True)),
+@@ -2014,9 +2040,9 @@
+                         config: ExperimentConfig) -> Dict[str, Any]:
+     """A1-A5. A behavioural change with no state change is INPUT-DRIVEN, not
+     adaptation."""
+-    before = (sum(1 for r in probes_before if r["decision"] == r["correct"])
++    before = (sum(1 for r in probes_before if r["decision"] == r["expected"])
+               / len(probes_before)) if probes_before else 0.0
+-    after = (sum(1 for r in probes_changed if r["decision"] == r["correct"])
++    after = (sum(1 for r in probes_changed if r["decision"] == r["expected"])
+              / len(probes_changed)) if probes_changed else 0.0
+     changed = receipts.als_optimiser_steps > 0 or receipts.substrate_state_changed("icarus")
+     return {"A1_post_change_accuracy": after,
+@@ -2043,7 +2069,7 @@
+     def accuracy(rows: Sequence[Mapping[str, Any]]) -> Optional[float]:
+         if not rows:
+             return None
+-        return sum(1 for r in rows if r["decision"] == r["correct"]) / len(rows)
++        return sum(1 for r in rows if r["decision"] == r["expected"]) / len(rows)
+ 
+     erased_accuracy = accuracy(erased)
+     intact_accuracy = accuracy(intact)
