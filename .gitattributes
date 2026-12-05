@@ -10,3 +10,12 @@
 *.npy binary
 *.nii.gz binary
 *.pt binary
+# THE SiR-ICE SUBSTRATE SHIM IS CHECKED OUT WITH CRLF, AND THE REASON IS THE
+# EVIDENCE CHAIN. **The full-length in-harness equivalence proof proved the tree
+# in which this file's bytes are CRLF, and the seventh grant binds this file's
+# digest.** The repo-wide `*.py text eol=lf` rule would rewrite it on a
+# checkout, which would move the bound digest and make the gate REFUSE - a safe
+# failure, but a fragile grant. The Icarus repository holds the same file's
+# substrate and is uniformly CRLF already, so this makes the two consistent.
+# **A BOUND FILE'S BYTES MUST NOT CHANGE UNDER A CHECKOUT.**
+src/integration/icarus_real.py text eol=crlf
