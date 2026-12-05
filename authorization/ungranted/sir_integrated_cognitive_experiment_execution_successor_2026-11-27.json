@@ -35,7 +35,7 @@
   "ALS/src/artificial_system/training/trainer.py": "a1bfa2b0812776dd43800e8161dfe0a54d51efc836022b0be3b5c0243f4dd403",
   "ALS/src/artificial_system/utils/checkpoints.py": "60619a9893dd4569ecf6bc0e2a2211c55e04c512a954f0bc0e2d25f97569e039",
   "ICARUS/data/checksums/run-007_raw_sha256.json": "575d299aba5793edf379d2667f707d74d00e95a8e3547979a6a9f92831f38a9f",
-  "ICARUS/fly/api.py": "41d5154a03daa3fa026467af059699fc83df28fbce05714bbac6a7d1cba0281f",
+  "ICARUS/fly/api.py": "07cc9aa88069daf314f43c650f719f2c236d8ce47dd51e1566c09c09b8c58ad2",
   "ICARUS/fly/plasticity.py": "191e7c10bfb250b9b3aafb3760f4a4c361c71e34ad2cb6320167747ab6662098",
   "ICARUS/fly/training.py": "87ff7f82f7675dedd88f45a37a65db9c9627875dbbc1acd0a40881e12848eb95",
   "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PERFORMANCE_ASSESSMENT.md": "49ba68921f20f778c0f2c7144a2907ed17b5ddd70cfe30cd4b419d4b6c2ca914",
@@ -67,7 +67,7 @@
   "scripts/sir_ice_verify_cell_run.py": "40d6dc8df8e18950539d3964e0db68a23b46a5bc454271523af074076eb48e3d",
   "src/integration/als_icarus_adapter.py": "7d1a404a8b8c021b6ce1489e1d47550f7be306875c070010189af8716f466d7f",
   "src/integration/als_real.py": "97dedfe5040f72b329c1e32a04bfea56fa6db47279b446715717196954b4d262",
-  "src/integration/icarus_real.py": "016ca469f6d43b130c63684e1673bac8b7f88c18fb935ad4ed6263d1d325fe7a",
+  "src/integration/icarus_real.py": "7fbee4c5914bffdb4599065a023b4d40344f6359b544abd9938fcc824c7dc604",
   "src/integration/protocols.py": "46b22775194793d5dfc7eee9ca812de47c0a1ea58716d3d795fa6d15aad6c69d",
   "tests/test_sir_ice_amendment_2.py": "43d6adc348719cd973c670dabfa22b847e386a1b3d0fd89acefc6dae3b0711fd",
   "tests/test_sir_ice_harness.py": "3bdcc25050215809fce10a52858e6f967094b73ee670ccf2700a73ceb39aa206",
@@ -122,6 +122,7 @@
    "tests/test_sir_ice_telemetry.py"
   ],
   "changed": [
+   "ICARUS/fly/api.py",
    "prototypes/sir_ice_analyser.py",
    "prototypes/sir_ice_cost_model.py",
    "prototypes/sir_ice_harness.py",
@@ -145,7 +146,7 @@
   },
   "ICARUS": {
    "clean": true,
-   "commit": "57efb9c71c451c0628f7c48970fc87ba44d0b8cc",
+   "commit": "4db3e95a42114a37839d8cb917d903eb63fbc40d",
    "path": "C:\\Users\\user\\fly-cognition"
   }
  },
@@ -159,7 +160,7 @@
  "the_owner_is_asked_to_grant": "an explicit grant against THIS package: its authorization id, its bound digests, its config digest and its commit. The grant is effective only when every bound digest still verifies at the moment of execution, and the gate is enforced at the worker boundary.",
  "the_working_tree": {
   "clean": true,
-  "the_commit_containing_the_bound_files": "c840071d7959eb08caf30288d102dfff45808e5a",
+  "the_commit_containing_the_bound_files": "ed989a4e2b42899e3d81d113360f49d8b3f6347e",
   "the_note": "the commit named here is the commit that contains the BOUND FILES, and it is stable under the freeze's own commits, because the freeze modifies only the package and the gate status and NEITHER IS A BOUND FILE. The HEAD at build time is deliberately NOT recorded: it would change with every freeze and make the package non-idempotent. The final HEAD is in the generated gate status."
  }
 }
