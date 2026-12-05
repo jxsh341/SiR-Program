@@ -1927,7 +1927,7 @@ class Harness:
         # rows: no extra trial, no calibration, no new exposure.
         criteria = retrieval_criteria_by_cue(rows)
         return {"phase": phase, "tag": tag, "rows": rows,
-                "accuracy": (sum(1 for r in rows if r["decision"] == r["correct"])
+                "accuracy": (sum(1 for r in rows if r["decision"] == r["expected"])
                               / len(rows)) if rows else None,
                 "majority_class_rate": majority,
                 "retrieval_criteria": criteria,
@@ -1954,15 +1954,50 @@ class Harness:
 # The endpoints
 # ---------------------------------------------------------------------------
 
+#: THE ACCURACY'S COMPARISON. **A ROW'S `correct` IS A FLAG - `1` when the
+#: decision matched the expected class and `0` when it did not - AND IT IS
+#: NOT A CLASS.** The accuracy must therefore compare the decision against
+#: the **EXPECTED CLASS**, and never against the flag.
+#:
+#: **WHY THIS NOTE EXISTS: THE WRONG COMPARISON WAS HERE, IN NINE PLACES
+#: ACROSS FIVE FUNCTIONS, AND IT WAS NOT CAUGHT BY 39 OF 39 READINESS CHECKS
+#: OR BY THE TEST SUITE.** `r["decision"] == r["correct"]` computes the CLASS
+#: BALANCE, not the accuracy: with a balanced probe set, **a perfect
+#: classifier and a constant classifier both report exactly 0.5** - the
+#: majority-class rate. **THE SYMPTOM WAS THE TELL: the reported accuracy
+#: was EXACTLY 0.5 in all 96 completed units, against a majority-class rate
+#: of EXACTLY 0.5.** A measurement that lands exactly on its baseline in
+#: every single unit has stopped measuring.
+#:
+#: **THE TEST SUITE MISSED IT BECAUSE ITS FIXTURES OMITTED `expected`**
+#: entirely - so the correct comparison could not even be written against
+#: them. Worse, the fixtures were **semantically incoherent**: a row of
+#: `{"decision": 0, "correct": 1}` claims "the decision was 0 and it was
+#: correct", which requires `expected == 0`, and a test that asserted a
+#: learning change of +1.0 was asserting an **artefact of the bug**. Every
+#: fixture now carries `expected` and says what it means, and there are tests
+#: that assert the VALUE.
+#:
+#: **THE CORRECTED NUMBERS ARE RECOMPUTABLE FROM THE RECORDED ROWS** - the
+#: rows carry `decision`, `expected` and `correct` - so the fix needs no
+#: re-run to be validated against the existing artefacts.
+THE_ACCURACY_COMPARISON = 'r["decision"] == r["expected"]'
+
+
 def learning_endpoint(probes_before: Sequence[Mapping[str, Any]],
                       probes_after: Sequence[Mapping[str, Any]],
                       receipts: ParticipationReceipts,
                       arms: Tuple[bool, bool],
                       config: ExperimentConfig) -> Dict[str, Any]:
-    """L1-L5. Learning is asserted only when L1, L2/L3, L4 and L5 all hold."""
-    before = (sum(1 for r in probes_before if r["decision"] == r["correct"])
+    """L1-L5. Learning is asserted only when L1, L2/L3, L4 and L5 all hold.
+
+    **THE ACCURACY IS `THE_ACCURACY_COMPARISON` ABOVE - THE DECISION AGAINST
+    THE EXPECTED CLASS.** See that constant's note: the flag comparison was
+    here, and it made every completed unit report the majority-class rate.
+    """
+    before = (sum(1 for r in probes_before if r["decision"] == r["expected"])
               / len(probes_before)) if probes_before else 0.0
-    after = (sum(1 for r in probes_after if r["decision"] == r["correct"])
+    after = (sum(1 for r in probes_after if r["decision"] == r["expected"])
              / len(probes_after)) if probes_after else 0.0
     l1 = after - before
     l2 = receipts.als_optimiser_steps > 0 and bool(receipts.als_parameter_hash)
@@ -1986,13 +2021,13 @@ def retention_endpoint(probes_before: Sequence[Mapping[str, Any]],
                        config: ExperimentConfig) -> Dict[str, Any]:
     """R1-R3. R1 is storage and is NEVER evidence of memory; only R3 is the
     capability."""
-    before = (sum(1 for r in probes_before if r["decision"] == r["correct"])
+    before = (sum(1 for r in probes_before if r["decision"] == r["expected"])
               / len(probes_before)) if probes_before else 0.0
-    after = (sum(1 for r in probes_after if r["decision"] == r["correct"])
+    after = (sum(1 for r in probes_after if r["decision"] == r["expected"])
               / len(probes_after)) if probes_after else 0.0
     pristine = None
     if pristine_restore:
-        pristine = (sum(1 for r in pristine_restore if r["decision"] == r["correct"])
+        pristine = (sum(1 for r in pristine_restore if r["decision"] == r["expected"])
                     / len(pristine_restore))
     drop = before - after
     return {"R1_state_restoration": bool(restored.get("restored", True)),
@@ -2014,9 +2049,9 @@ def adaptation_endpoint(probes_before: Sequence[Mapping[str, Any]],
                         config: ExperimentConfig) -> Dict[str, Any]:
     """A1-A5. A behavioural change with no state change is INPUT-DRIVEN, not
     adaptation."""
-    before = (sum(1 for r in probes_before if r["decision"] == r["correct"])
+    before = (sum(1 for r in probes_before if r["decision"] == r["expected"])
               / len(probes_before)) if probes_before else 0.0
-    after = (sum(1 for r in probes_changed if r["decision"] == r["correct"])
+    after = (sum(1 for r in probes_changed if r["decision"] == r["expected"])
              / len(probes_changed)) if probes_changed else 0.0
     changed = receipts.als_optimiser_steps > 0 or receipts.substrate_state_changed("icarus")
     return {"A1_post_change_accuracy": after,
@@ -2043,7 +2078,7 @@ def erasure_contrast(changed_rows: Sequence[Mapping[str, Any]],
     def accuracy(rows: Sequence[Mapping[str, Any]]) -> Optional[float]:
         if not rows:
             return None
-        return sum(1 for r in rows if r["decision"] == r["correct"]) / len(rows)
+        return sum(1 for r in rows if r["decision"] == r["expected"]) / len(rows)
 
     erased_accuracy = accuracy(erased)
     intact_accuracy = accuracy(intact)

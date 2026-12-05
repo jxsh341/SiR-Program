@@ -173,8 +173,14 @@ def test_the_interaction_is_the_standard_2x2():
 
 def test_the_learning_endpoint_requires_the_state_identifier():
     config = small_config()
-    probes = [{"decision": 0, "correct": 1} for _ in range(10)]
-    improved = [{"decision": 1, "correct": 1} for _ in range(10)]
+    # THE FIXTURE CARRIES `expected`, AND IT SAYS WHAT IT MEANS. **THE OLD
+    # FIXTURE OMITTED `expected` AND WAS INCOHERENT** - a row of
+    # `{"decision": 0, "correct": 1}` claims "the decision was 0 and it was
+    # correct", and the assertion of a +1.0 learning change was an
+    # ARTEFACT OF THE BUG. THE BEFORE IS NOW GENUINELY WRONG AND THE AFTER
+    # GENUINELY RIGHT, WHICH IS WHAT THE TEST MEANT TO SAY.
+    probes = [{"decision": 1, "expected": 0, "correct": 0} for _ in range(10)]
+    improved = [{"decision": 0, "expected": 0, "correct": 1} for _ in range(10)]
     receipts = ParticipationReceipts()
     result = learning_endpoint(probes, improved, receipts, (True, True), config)
     assert result["L1_probe_accuracy_change"] == pytest.approx(1.0)
@@ -191,8 +197,13 @@ def test_the_learning_endpoint_requires_the_state_identifier():
 
 def test_the_retention_endpoint_separates_storage_from_function():
     config = small_config()
-    probes = [{"decision": 1, "correct": 1} for _ in range(10)]
-    poor = [{"decision": 0, "correct": 1} for _ in range(10)]
+    probes = [{"decision": 1, "expected": 1, "correct": 1} for _ in range(10)]
+    # "poor" IS NOW GENUINELY POOR: THE EXPECTED CLASS IS 1 AND THE DECISION
+    # IS 0, SO THE ROW IS WRONG. THE OLD FIXTURE PREDICTED 0 WITH `correct`
+    # SET TO 1 - A PERFECT CLASSIFIER PREDICTING THE OTHER CLASS - WHICH IS
+    # WHY THE RETENTION DROP WAS ZERO AND THE TEST DISAGREED WITH ITS OWN
+    # FIXTURE. **THE BUG WAS WHAT MADE THEM AGREE.**
+    poor = [{"decision": 0, "expected": 1, "correct": 0} for _ in range(10)]
     good = learning_endpoint  # keep the import used
     result = retention_endpoint(probes, poor, None,
                                 {"icarus_weight_hash": "a"}, {"icarus_weight_hash": "a",
@@ -200,7 +211,12 @@ def test_the_retention_endpoint_separates_storage_from_function():
     assert result["R1_state_restoration"] is True
     assert result["R3_pass"] is False
     assert "never evidence of memory" in result["R1_note"]
-    restored = retention_endpoint(probes, probes, [{"decision": 0, "correct": 1}] * 10,
+    # THE PRISTINE-RESTORE BLOCK IS A PRE-LEARNING STATE, SO IT MUST SCORE
+    # ZERO - THE OLD FIXTURE CLAIMED IT WAS "correct" WHILE BEING THE
+    # PRE-LEARNING STATE. R3_pass REQUIRES THE LEARNED STATE TO OUTPERFORM
+    # THE PRISTINE ONE BY AT LEAST THE MINIMUM EFFECT.
+    restored = retention_endpoint(probes, probes,
+                                 [{"decision": 0, "expected": 1, "correct": 0}] * 10,
                                    {"icarus_weight_hash": "a"}, {"icarus_weight_hash": "a",
                                                                 "restored": True}, config)
     assert restored["R3_pass"] is True
@@ -208,8 +224,8 @@ def test_the_retention_endpoint_separates_storage_from_function():
 
 def test_the_adaptation_endpoint_flags_input_driven_change():
     config = small_config()
-    probes = [{"decision": 1, "correct": 1} for _ in range(10)]
-    changed = [{"decision": 0, "correct": 1} for _ in range(10)]
+    probes = [{"decision": 1, "expected": 1, "correct": 1} for _ in range(10)]
+    changed = [{"decision": 0, "expected": 1, "correct": 0} for _ in range(10)]
     result = adaptation_endpoint(probes, changed, ParticipationReceipts(), config)
     assert result["A4_state_changed"] is False
     assert "INPUT-DRIVEN" in result["A4_note"]
@@ -409,3 +425,55 @@ def test_both_drivers_initialise_the_probe_observation():
     # and the doubles driver must actually HAVE the attribute right now
     double = DoubleSubstrateDriver()
     assert double._probe_observation is None
+
+
+def test_the_accuracy_compares_the_decision_against_the_EXPECTED_CLASS():
+    """THE TEST THAT COULD HAVE CAUGHT THE CLASS-BALANCE BUG.
+
+    **A PERFECT CLASSIFIER AND A CONSTANT CLASSIFIER MUST NOT REPORT THE
+    SAME ACCURACY.** Under the wrong comparison - the decision against the
+    correctness FLAG - both reported the class balance, and on a balanced
+    probe set that is exactly 0.5 for either.
+
+    THE FIXTURE IS DELIBERATELY IMBALANCED AND ITS EXPECTED CLASSES ARE
+    SET SO THAT THE TWO COMPARISONS DISAGREE: every row's `expected` is 1
+    and every row's `decision` alternates, so the correct accuracy is 0.5
+    while the flag comparison would report something else entirely.
+    """
+    config = small_config()
+    the_rows = []
+    for i in range(10):
+        the_decision = i % 2
+        the_rows.append({"decision": the_decision, "expected": 1,
+                          "correct": int(the_decision == 1)})
+    the_correct_accuracy = sum(1 for r in the_rows
+                               if r["decision"] == r["expected"]) / len(the_rows)
+    assert the_correct_accuracy == pytest.approx(0.5)
+    the_flag_accuracy = sum(1 for r in the_rows
+                            if r["decision"] == r["correct"]) / len(the_rows)
+    assert the_flag_accuracy != pytest.approx(the_correct_accuracy)
+    receipts = ParticipationReceipts()
+    receipts.als_optimiser_steps = 2
+    receipts.als_parameter_hash = "h"
+    result = learning_endpoint(the_rows, the_rows, receipts, (True, True), config)
+    assert result["L1_probe_accuracy_change"] == pytest.approx(0.0)
+
+
+def test_the_probe_accuracy_of_a_PERFECT_classifier_is_one_not_the_class_balance():
+    """A PERFECT CLASSIFIER MUST SCORE 1.0, NOT THE CLASS BALANCE.
+
+    **THIS IS THE SYMPTOM THE EXECUTION PRODUCED.** With the flag
+    comparison, a perfect classifier over a balanced probe set reported
+    exactly 0.5 - the majority-class rate - in all 96 completed units.
+    """
+    config = small_config()
+    the_rows = [{"decision": i % 2, "expected": i % 2, "correct": 1}
+                for i in range(10)]
+    receipts = ParticipationReceipts()
+    receipts.als_optimiser_steps = 2
+    receipts.als_parameter_hash = "h"
+    the_wrong = [{"decision": 1 - (i % 2), "expected": i % 2, "correct": 0}
+                 for i in range(10)]
+    result = learning_endpoint(the_wrong, the_rows, receipts, (True, True), config)
+    assert result["L1_probe_accuracy_change"] == pytest.approx(1.0)
+    assert result["L1_pass"] is True
