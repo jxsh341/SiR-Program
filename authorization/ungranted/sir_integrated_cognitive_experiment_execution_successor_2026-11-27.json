@@ -52,7 +52,7 @@
   "prototypes/sir_ice_analyser.py": "3664da6b4d23555fbe696d6bdf2814cdda3866cc90161148084cccf2c1c48746",
   "prototypes/sir_ice_cost_model.py": "cea76ef3e3234b4e6cd48efc14df69592cc2646f384bdbf1a2e543d5b0d3188d",
   "prototypes/sir_ice_execution_gate.py": "80ba88f777fca482c6deb704ec3646c18887dbc68e21b18f2587ec4c224ce40f",
-  "prototypes/sir_ice_harness.py": "ce8d3917dfe68be7676c47cb187975ea654a8b7dc96529b8d3c3285aace81d1f",
+  "prototypes/sir_ice_harness.py": "760ffb0008a3c7ccfd741fa045b0dbe8334978c3911dd88d39c51d2e5c25dc21",
   "prototypes/sir_ice_learner.py": "1aedbdcf4c54944fd0025091a6090d50c0f9fd09c8ca31900f8dd4c0350a0dd0",
   "prototypes/sir_ice_optimisation_evidence.py": "217547a36f00cfc4cbc78e6c1b204565a9a6301a71f7dd20d9dce30b5ddaf8d7",
   "prototypes/sir_ice_scheduler.py": "ecdb15e1c598ed72b2f980f2ccea785635f167979c9c7cc70cf2a145887d948f",
@@ -69,7 +69,7 @@
   "src/integration/icarus_real.py": "016ca469f6d43b130c63684e1673bac8b7f88c18fb935ad4ed6263d1d325fe7a",
   "src/integration/protocols.py": "46b22775194793d5dfc7eee9ca812de47c0a1ea58716d3d795fa6d15aad6c69d",
   "tests/test_sir_ice_amendment_2.py": "43d6adc348719cd973c670dabfa22b847e386a1b3d0fd89acefc6dae3b0711fd",
-  "tests/test_sir_ice_harness.py": "2c1e2633d5494ad887a12980fab197c0a7bc6841dc963f548427eb406d765631",
+  "tests/test_sir_ice_harness.py": "3bdcc25050215809fce10a52858e6f967094b73ee670ccf2700a73ceb39aa206",
   "tests/test_sir_ice_pass_throughs.py": "501d9583489532d4b3e272afea5694454c04c8950a5f917f8e383ea409550105",
   "tests/test_sir_ice_preflight_verifier.py": "15ec8a25d423cc9fb61b1e01674f2ea4d3fade09ee0ac08a5764a850dca65735",
   "tests/test_sir_ice_readiness.py": "609caa95c254622ed45ceca64943eef3c783b2f9151c0871a2f42ac66af374f0",
@@ -157,7 +157,7 @@
  "the_owner_is_asked_to_grant": "an explicit grant against THIS package: its authorization id, its bound digests, its config digest and its commit. The grant is effective only when every bound digest still verifies at the moment of execution, and the gate is enforced at the worker boundary.",
  "the_working_tree": {
   "clean": true,
-  "the_commit_containing_the_bound_files": "2b509899e3a744a74253cfa740b036649520ec50",
+  "the_commit_containing_the_bound_files": "47c820d151795fa68c548b1b1074f1537313fdd8",
   "the_note": "the commit named here is the commit that contains the BOUND FILES, and it is stable under the freeze's own commits, because the freeze modifies only the package and the gate status and NEITHER IS A BOUND FILE. The HEAD at build time is deliberately NOT recorded: it would change with every freeze and make the package non-idempotent. The final HEAD is in the generated gate status."
  }
 }
