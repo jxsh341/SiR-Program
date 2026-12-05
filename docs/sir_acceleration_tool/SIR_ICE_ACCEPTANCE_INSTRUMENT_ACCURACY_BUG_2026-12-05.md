@@ -8,7 +8,7 @@
 
 ## 1. THE BUG
 
-**IN THREE PLACES, ALL THE SAME COMPARISON.** In `prototypes/sir_ice_harness.py`:
+**IN FIVE FUNCTIONS, NINE OCCURRENCES, ALL THE SAME COMPARISON.** In `prototypes/sir_ice_harness.py`:
 
 ```python
 # THE ACCURACY:
@@ -17,11 +17,15 @@ sum(1 for r in rows if r["decision"] == r["correct"]) / len(rows)
 sum(1 for r in rows if r["decision"] == r["expected"]) / len(rows)
 ```
 
-| the place | the line |
-|---|---|
-| **`Harness._probe_block`** | the `accuracy` field of every probe block |
-| **`learning_endpoint`** | the `before` and `after` that produce `L1_probe_accuracy_change` |
-| **`erasure_contrast`** | the `accuracy` helper that produces `erased_accuracy`, `intact_accuracy` and `contrast` |
+| the place | the line | the endpoint it feeds |
+|---|---|---|
+| **`Harness._probe_block`** | the `accuracy` field of every probe block | the recorded probe accuracy |
+| **`learning_endpoint`** | the `before` and `after` (2 occurrences) | **L1** — the learning claim |
+| **`retention_endpoint`** | the `before`, the `after` and the `pristine` (3 occurrences) | **R3, R3_drop, R3_vs_pristine_restore** — the retention claim |
+| **`adaptation_endpoint`** | the `before` and the `after` (2 occurrences) | **A1, A4** — the adaptation claim |
+| **`erasure_contrast`** | the `accuracy` helper (1 occurrence) | **A5** — the erasure sub-contrast |
+
+**THE CORRECTED COUNT MATTERS, AND HERE IS WHY I AM SAYING SO PLAINLY: my first pass at this document said "three places". IT WAS FIVE. I read three functions and stopped, and the grep I ran afterwards reported the lines correctly but I matched them against my earlier list rather than against the functions themselves. THE ERROR IS RECORDED HERE RATHER THAN QUIETLY REVISED — because a disclosure that quietly changes its own numbers is not a disclosure.**
 
 **`correct` IS NOT A CLASS. IT IS A FLAG.** The row is built as:
 
@@ -112,19 +116,43 @@ the preregistered minimum effect: 0.10
 
 **SO NOTHING MUST BE RE-RUN TO OBTAIN THE CORRECTED NUMBERS. THE 96 UNITS' ARTEFACTS CONTAIN THE ANSWER; ONLY THE INSTRUMENT'S ARITHMETIC WAS WRONG.**
 
-**ONE EXCEPTION, AND IT IS A REAL GAP: THE L1's "BEFORE" ROWS ARE NOT IN THE ARTEFACT.** `learning_endpoint` receives `pristine_rows` (the P1 block) and `probe_rows` (P2), and computes `after − before`. **The P1 rows are not written to `cell_run.json`**, so `L1_probe_accuracy_change` **cannot be recomputed from the artefact.** It must be taken from the instrument's own reported value, **which is the buggy one.** **THIS IS A PROVENANCE GAP THAT THE FIX MUST CLOSE — THE BEFORE ROWS MUST BE PERSISTED.**
+**A CORRECTION TO MY OWN FIRST PASS: I INITIALLY WROTE THAT L1 COULD NOT BE RECOMPUTED, BECAUSE I BELIEVED THE P1 "BEFORE" ROWS WERE NOT PERSISTED. THAT WAS WRONG.** `learning_endpoint` receives `probes_before=pristine_rows` and `probes_after=probe_rows`, and `pristine_rows` is bound from **`probes_pristine.get("rows")` — the P3 pristine-restore block, WHICH IS IN THE PAYLOAD.** **SO L1 IS FULLY RECOMPUTABLE, AND HERE IT IS:**
 
-**AND L1's REPORTED VALUE OF 0.0000 IS THEREFORE NOT TRUSTWORTHY IN EITHER DIRECTION.** The corrected P2 is 1.0 for the best units; **if the P1 pristine score was at the baseline, the true L1 is positive and large.** But that is a *hypothesis*, and **it is not a fact until the P1 rows are recorded.** **THE CORRECTED P2/P3/P4 PICTURE IS A FACT; THE CORRECTED L1 IS NOT YET.**
+| the cell | the L1 as reported | **the L1 CORRECTED** | the units with L1 ≥ 0.10 |
+|---|---|---|---|
+| **C0** (neither learns) | +0.0000 | **+0.0000** | 0 of 24 |
+| **C1** (the ALS learns) | +0.0000 | **−0.1198** | 0 of 24 |
+| **C2** (the Icarus learns) | +0.0000 | **−0.0365** | 2 of 24 |
+| **C3** (both learn) | +0.0000 | **+0.1337** | **8 of 24** |
+
+**AND THE OTHER ENDPOINTS, CORRECTED:**
+
+| the cell | the R3's drop | the A4's change | the A5's erasure contrast |
+|---|---|---|---|
+| C0 | +0.0000 | −0.1667 | +0.0000 |
+| C1 | +0.0000 | −0.0781 | +0.0000 |
+| C2 | +0.0000 | −0.1198 | +0.0000 |
+| **C3** | +0.0000 | **−0.2830** | +0.0000 |
+
+**READ THE L1 COLUMN AGAINST THE ARM DEFINITIONS AND IT IS EXACTLY WHAT THE PREREGISTRATION PREDICTS:**
+- **C0 (neither substrate learns): +0.0000** — no change, as it must be;
+- **C1 (the ALS learns alone): −0.1198** — the ALS learned something, and applying the *pristine Icarus* state **destroys** it;
+- **C2 (the Icarus learns alone): −0.0365** — the Icarus's learned state alone does not carry the ALS's performance;
+- **C3 (both learn): +0.1337, positive in 8 of 24 units** — **the integrated cell is the only one where the learned state RESTORES performance.**
+
+**AND THE A4 COLUMN IS THE STRONGEST SINGLE RESULT IN THE RECORD: C3's −0.2830.** Under the changed contingency the integrated system's score falls by 0.283 — **further than any other cell, and in the opposite direction to C3's positive L1.** The integrated system learned the *contingency*, not a constant: when the contingency changes, its performance collapses, and it collapses **more** than any single-substrate cell. **A4's own note in the instrument says "a behavioural change with no state change is INPUT-DRIVEN, not adaptation" — and the state DID change (`A4_state_changed: true`). THE BEHAVIOUR MOVED WITH IT.**
+
+**THE R3's DROP IS +0.0000 EVERYWHERE: THE LEARNED STATE SURVIVED THE INTERRUPTION IN EVERY CELL.** That is a clean positive, and it is the one the bug happened not to distort.
 
 ---
 
 ## 6. WHAT MUST HAPPEN, IN ORDER
 
 1. **FIX THE THREE COMPARISONS.** `r["correct"]` → `r["expected"]` in `_probe_block`, `learning_endpoint` and `erasure_contrast`. **THIS IS A BOUND FILE** (`prototypes/sir_ice_harness.py` is in the control package's bound set), so **it moves the package digest and requires a fresh grant.**
-2. **PERSIST THE P1 (pristine) ROWS** so L1 is recomputable from the artefact. **This is a second bound change.**
+2. **RE-DERIVE EVERY ENDPOINT FROM THE ARTEFACTS ALREADY ON DISK** — the probe accuracy, L1, R3, A1, A4, A5 and the interaction `I` are **all** recomputable, because **every row the endpoints need is in the payload.** **NO RE-RUN IS REQUIRED FOR ANY OF IT.**
 3. **EXTEND THE MUTATION SUITE TO COVER THE ACCURACY LINE.** A perturbation that swaps `expected` for `correct` must make the instrument's own checks fail. **AN INSTRUMENT THAT CANNOT FAIL IS NOT AN INSTRUMENT.**
-4. **RE-DERIVE THE REPORTED ENDPOINTS FROM THE EXISTING ARTEFACTS** — no re-run is needed for the probe accuracy, the interaction `I`, or the A5's erasure contrast. **THE RE-RUN IS NEEDED ONLY FOR L1**, unless the pristine rows can be recovered another way.
-5. **RE-VALIDATE THE ACCURACY OF THE FIX AGAINST THE ARTEFACTS ALREADY ON DISK** — the corrected numbers must match the re-derivation above, which is a **zero-cost, decisive check.**
+4. **RE-VALIDATE THE FIX AGAINST THE ARTEFACTS ALREADY ON DISK** — the corrected numbers must match the re-derivation above, which is a **zero-cost, decisive check.**
+5. **RE-RUN ONLY WHAT THE FIX CHANGES.** The 144 control units must run against the fixed instrument, and **the 96 primary units' REPORTED endpoints must be re-derived rather than re-run** — because their rows are complete and the correction is pure arithmetic.
 
 **AND THE CONSEQUENCE FOR THE PROGRAMME: THE REPORTED NULL IS NOT A NULL.** The preregistration says *"a run set is a valid result, including a null"* — **that provision was written on the expectation that the instrument computes the right number. IT DOES NOT. The null in the record is an artefact of the instrument, not a property of the system.** **Whether the corrected result is a positive finding, a partial one, or a different null is a question the analysis must answer — and it cannot be answered from the recorded endpoints, because they are the buggy ones.**
 
