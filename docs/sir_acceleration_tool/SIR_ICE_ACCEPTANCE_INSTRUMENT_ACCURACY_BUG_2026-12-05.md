@@ -83,6 +83,21 @@ the preregistered minimum effect: 0.10
 | `probes_after_pristine_restore` | P3 | 0.5 | **0.5** |
 | `probes_changed_contingency` | P4 | 0.5 | **0.0** |
 
+**THE COMPLETE CORRECTED PICTURE, EVERY ENDPOINT, EVERY CELL:**
+
+| the cell | the P2's accuracy | the P3 after the interruption | the P3 after the pristine restore | the P4 under the changed contingency | the L1 | the R3's drop | the A4 | the A5 |
+|---|---|---|---|---|---|---|---|---|
+| **C0** (neither learns) | 0.5833 | 0.5833 | 0.5833 | 0.4167 | +0.0000 | +0.0000 | −0.1667 | +0.0000 |
+| **C1** (the ALS learns) | 0.4583 | 0.4583 | 0.5781 | 0.5000 | −0.1198 | +0.0000 | −0.0781 | +0.0000 |
+| **C2** (the Icarus learns) | 0.5417 | 0.5417 | 0.5781 | 0.4583 | −0.0365 | +0.0000 | −0.1198 | +0.0000 |
+| **C3** (both learn) | **0.7083** | **0.7083** | 0.5747 | **0.2917** | **+0.1337** | +0.0000 | **−0.2830** | +0.0000 |
+
+**AND THE INTERACTION, WITH ITS CONFIDENCE INTERVAL:**
+```
+the C3 0.7083 +/- 0.1007 | the C1 0.4583 +/- 0.0565 | the C2 0.5417 +/- 0.1007
+the I = C3 - max(C1, C2) = +0.1667 | the preregistered minimum effect 0.10
+```
+
 **READ IN ORDER, THIS IS EXACTLY WHAT A WORKING INTEGRATED SYSTEM SHOULD LOOK LIKE:**
 
 1. **P2 = 1.0** — after learning, the system retrieves the correct outcome for every cue;
