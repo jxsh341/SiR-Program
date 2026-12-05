@@ -88,13 +88,27 @@ THE VERDICT: THE COMPILED PATH IS BYTE-IDENTICAL IN THE AUTHORISED ENVIRONMENT: 
 
 | # | the step | the bound status | can it be done NOW? |
 |---|---|---|---|
-| 1 | write the integration patch (§6) | prepared OFFLINE, not applied | **YES** |
-| 2 | write the in-harness equivalence script | offline | **YES** |
-| 3 | the in-harness equivalence run | offline, against the patched tree | **after 1 and 2** |
-| 4 | re-validate the acceptance instrument, with its mutation proof | bound | after the patch is applied |
-| 5 | build the promotion dossier | offline | after 3 and 4 |
-| 6 | **apply the patch; the digest moves; the grant is spent** | **BOUND** | **NO — the owner's re-issue** |
-| 7 | stop the current execution, reconcile, re-issue, restart on the compiled path | the authorisation | after 6 |
+| 1 | write the integration patch (§6) | prepared OFFLINE, not applied | **YES — DONE** |
+| 2 | write the in-harness equivalence script | offline | **YES — DONE** |
+| 3 | the in-harness equivalence run | offline, against the patched tree | **YES — RUNNING at the preregistered length** |
+| 4 | **FIX THE ACCEPTANCE INSTRUMENT'S ACCURACY** | **BOUND — the patch is prepared and validated, NOT applied** | **the patch is ready; the APPLICATION is the owner's** |
+| 5 | **apply BOTH patches TOGETHER, so the proof and the re-validation run against the COMBINED tree** | **BOUND** | **NO — the owner's re-issue** |
+| 6 | re-validate the acceptance instrument, with its mutation proof | bound | after 5 |
+| 7 | build the promotion dossier | offline | after 3 and 6 |
+| 8 | **re-issue the grant against the combined tree's digests** | the authorisation | after 7 |
+| 9 | run the 144 remaining CONTROL units on the compiled path | the authorisation | after 8 |
+
+### 5.1 THE ORDER WAS CORRECTED ON 2026-12-05, AND THE CORRECTION MATTERS
+
+**THE ORIGINAL TABLE PUT THE INTEGRATION'S APPLICATION AT STEP 6 AND THE INSTRUMENT'S RE-VALIDATION AT STEP 4 — i.e. the instrument was re-validated BEFORE the patch was applied. THAT WAS WRONG, FOR TWO REASONS, AND THE SECOND ONE IS NEW.**
+
+**FIRST: THE INSTRUMENT HAD A BUG, AND IT WAS FOUND AFTER THE EXPERIMENTAL ARM COMPLETED.** `prototypes/sir_ice_harness.py` computed every accuracy by comparing the decision against the correctness FLAG instead of the expected CLASS. **The reported probe accuracy was exactly the majority-class rate in all 96 completed units** — the signature of a metric that has stopped measuring. **A RE-VALIDATION OF A BUGGY INSTRUMENT WOULD HAVE CERTIFIED THE BUG.** The instrument must be FIXED before it is re-validated, and the fix is a bound change like any other.
+
+**SECOND, AND THIS IS THE ONE THE EQUIVALENCE PROOF ITSELF REVEALED: THE PROOF MUST RUN AGAINST THE COMBINED TREE.** The equivalence proof compares the reference and the compiled substrate **through the harness**. **If the harness is fixed after the proof was run, the proof has certified a tree that is not the one that will be adopted.** The corrected order applies **BOTH** patches together and proves equivalence **on that combined tree**.
+
+**THE COMBINED-TREE PROOF IS NOT YET DONE.** The full-length proof now running was executed against the harness **as it stands** — with the accuracy bug still in it, because the fix is prepared and not applied. **SO IT IS A PROOF OF THE SUBSTRATE'S EQUIVALENCE, WHICH THE BUG DOES NOT TOUCH, BUT IT IS NOT A PROOF OF THE TREE THAT WILL BE ADOPTED.** **THE COMBINED-TREE PROOF IS A CONCRETE, BOUNDED PIECE OF WORK THAT FOLLOWS THE RE-ISSUE, AND IT IS THE LAST TECHNICAL GATE.**
+
+**WHAT THIS DOES NOT CHANGE: THE SUBSTRATE'S EQUIVALENCE IS ESTABLISHED**, cell by cell, at the preregistered length, with the path gate green and the mutation caught. **THE ACCURACY BUG IS IN THE MEASUREMENT, NOT IN THE SUBSTRATE, AND THE TWO SUBSTRATES ARE UNAFFECTED BY IT.** The combined-tree proof is a formality — but a formality that a formality-shaped proof does: **it must be RUN, not assumed.**
 
 **THE KEY POINT: STEPS 1–5 CHANGE NO BOUND FILE AND CONSUME NO EXPERIMENT COMPUTE, SO THEY CAN RUN WHILE THE EXPERIMENT CONTINUES.** The plan's own purpose is to make adoption "a SHORT, LOW-RISK step when the current run completes, rather than a 1-3 day project."
 
