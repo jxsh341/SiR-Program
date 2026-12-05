@@ -57,16 +57,24 @@ sum(1 for r in rows if r["decision"] == r["expected"]) / len(rows)
 | **C2** (the Icarus learns) | 0.5000 | **0.5417** |
 | **C3** (both learn) | 0.5000 | **0.7083** |
 
-**AND THE INTERACTION — THE PREREGISTERED H1 — APPEARS:**
+**AND THE INTERACTION — THE PREREGISTERED PRIMARY QUANTITY — APPEARS:**
 
 ```
-the C3: 0.7083 +/- 0.1007 (the 95% CI on the mean)
-the C1: 0.4583 +/- 0.0565
-the C2: 0.5417 +/- 0.1007
-the I = C3 - max(C1, C2) = +0.1667
-the preregistered minimum effect: 0.10
--> THE INTERACTION EXCEEDS THE MINIMUM EFFECT: True
+THE PRIMARY REPORTED QUANTITY: I = (C3 - C1) - (C2 - C0)
+  the mean: +0.2917      the CI 95%: [+0.1667, +0.4167]
+  the exact Wilcoxon signed-rank p: 0.015625
+  the sign test: 7 positive, 0 negative, p = 0.015625
+  the Holm-adjusted p over the family of five: 0.078125
+  the preregistered minimum effect: 0.10
+  -> THE INTERACTION EXCEEDS THE MINIMUM EFFECT: True
+
+the supporting measurements: the C0 0.5833 | the C1 0.4583 | the C2 0.5417 | the C3 0.7083
+  the C1-C0 -0.1250 | the C2-C0 -0.0417 | the C3-C1 +0.2500 | the C3-C2 +0.1667
+
+THE L5 NON-LEARNING CONTROL: the C3 +0.1337 -> PASS | the C1 -0.1198 -> fail | the C2 -0.0365 -> fail
 ```
+
+**A CORRECTION, MADE BY THE RE-ANALYSIS: AN EARLIER READING OF THIS DOCUMENT QUOTED `I = C3 - max(C1, C2) = +0.1667`. THAT IS NOT THE PREREGISTERED INTERACTION — IT IS A MORE CONSERVATIVE QUANTITY COMPUTED BY HAND, AND IT HAPPENS TO EQUAL THE C3-C2 CONTRAST. THE PREREGISTERED DEFINITION IS `I = (C3 - C1) - (C2 - C0)`, AND THE BOUND ANALYSER'S VALUE OVER THE 96 CORRECTED UNITS IS +0.2917.**
 
 **THE A5's ERASURE CONTRAST IS GENUINELY ZERO, UNDER BOTH RULES.** The erased and intact halves score *identically* in every cell (C3: 0.2917 erased vs 0.2917 intact). **So the erasure sub-contrast is a real null, and the bug did not create it.** That is an important negative finding, and it would have been hidden by the bug's uniformity too.
 
@@ -85,17 +93,22 @@ the preregistered minimum effect: 0.10
 
 **THE COMPLETE CORRECTED PICTURE, EVERY ENDPOINT, EVERY CELL:**
 
-| the cell | the P2's accuracy | the P3 after the interruption | the P3 after the pristine restore | the P4 under the changed contingency | the L1 | the R3's drop | the A4 | the A5 |
+| the cell | the P2's accuracy | the P3 after the interruption | the P3 after the pristine restore | the P4 under the changed contingency | the L1 | the R3's drop | the A1's change | the A5 |
 |---|---|---|---|---|---|---|---|---|
 | **C0** (neither learns) | 0.5833 | 0.5833 | 0.5833 | 0.4167 | +0.0000 | +0.0000 | −0.1667 | +0.0000 |
-| **C1** (the ALS learns) | 0.4583 | 0.4583 | 0.5781 | 0.5000 | −0.1198 | +0.0000 | −0.0781 | +0.0000 |
-| **C2** (the Icarus learns) | 0.5417 | 0.5417 | 0.5781 | 0.4583 | −0.0365 | +0.0000 | −0.1198 | +0.0000 |
-| **C3** (both learn) | **0.7083** | **0.7083** | 0.5747 | **0.2917** | **+0.1337** | +0.0000 | **−0.2830** | +0.0000 |
+| **C1** (the ALS learns) | 0.4583 | 0.4583 | 0.5781 | 0.5000 | −0.1198 | +0.0000 | +0.0417 | +0.0000 |
+| **C2** (the Icarus learns) | 0.5417 | 0.5417 | 0.5781 | 0.4583 | −0.0365 | +0.0000 | −0.0833 | +0.0000 |
+| **C3** (both learn) | **0.7083** | **0.7083** | 0.5747 | **0.2917** | **+0.1337** | +0.0000 | **−0.4167** | +0.0000 |
 
-**AND THE INTERACTION, WITH ITS CONFIDENCE INTERVAL:**
+**AND A SECOND CORRECTION: `A4` IS NOT A NUMERIC CHANGE.** The adaptation endpoint's `A4` is **`A4_state_changed` — a BOOLEAN**, whose note says that a behavioural change with no state change is INPUT-DRIVEN, not adaptation. **An earlier draft of this document tabulated an `A4` column; that column was a hand-computed quantity (the P4 accuracy minus the pristine-restore accuracy) and it was NOT an endpoint.** The numeric adaptation endpoint is `A1_change`, tabulated above.
+
+**AND THE INTERACTION, WITH ITS CONFIDENCE INTERVAL AND ITS PREREGISTERED STATISTICS:**
 ```
-the C3 0.7083 +/- 0.1007 | the C1 0.4583 +/- 0.0565 | the C2 0.5417 +/- 0.1007
-the I = C3 - max(C1, C2) = +0.1667 | the preregistered minimum effect 0.10
+THE PRIMARY REPORTED QUANTITY: I = (C3 - C1) - (C2 - C0) = +0.2917
+  the CI 95%: [+0.1667, +0.4167] | the exact Wilcoxon p: 0.015625
+  the sign test: 7 positive, 0 negative, p = 0.015625
+  the Holm-adjusted p over the family of five: 0.078125
+  the preregistered minimum effect 0.10 -> EXCEEDED
 ```
 
 **READ IN ORDER, THIS IS EXACTLY WHAT A WORKING INTEGRATED SYSTEM SHOULD LOOK LIKE:**
@@ -156,12 +169,12 @@ the I = C3 - max(C1, C2) = +0.1667 | the preregistered minimum effect 0.10
 
 **AND THE OTHER ENDPOINTS, CORRECTED:**
 
-| the cell | the R3's drop | the A4's change | the A5's erasure contrast |
+| the cell | the R3's drop | the A1's change | the A5's erasure contrast |
 |---|---|---|---|
 | C0 | +0.0000 | −0.1667 | +0.0000 |
-| C1 | +0.0000 | −0.0781 | +0.0000 |
-| C2 | +0.0000 | −0.1198 | +0.0000 |
-| **C3** | +0.0000 | **−0.2830** | +0.0000 |
+| C1 | +0.0000 | +0.0417 | +0.0000 |
+| C2 | +0.0000 | −0.0833 | +0.0000 |
+| **C3** | +0.0000 | **−0.4167** | +0.0000 |
 
 **READ THE L1 COLUMN AGAINST THE ARM DEFINITIONS AND IT IS EXACTLY WHAT THE PREREGISTRATION PREDICTS:**
 - **C0 (neither substrate learns): +0.0000** — no change, as it must be;
@@ -169,7 +182,7 @@ the I = C3 - max(C1, C2) = +0.1667 | the preregistered minimum effect 0.10
 - **C2 (the Icarus learns alone): −0.0365** — the Icarus's learned state alone does not carry the ALS's performance;
 - **C3 (both learn): +0.1337, positive in 8 of 24 units** — **the integrated cell is the only one where the learned state RESTORES performance.**
 
-**AND THE A4 COLUMN IS THE STRONGEST SINGLE RESULT IN THE RECORD: C3's −0.2830.** Under the changed contingency the integrated system's score falls by 0.283 — **further than any other cell, and in the opposite direction to C3's positive L1.** The integrated system learned the *contingency*, not a constant: when the contingency changes, its performance collapses, and it collapses **more** than any single-substrate cell. **A4's own note in the instrument says "a behavioural change with no state change is INPUT-DRIVEN, not adaptation" — and the state DID change (`A4_state_changed: true`). THE BEHAVIOUR MOVED WITH IT.**
+**AND THE STRONGEST SINGLE RESULT IN THE RECORD IS NOT AN ENDPOINT BUT A COMPARISON OF THE RECORDED BLOCKS: C3's P4 accuracy of 0.2917 against its P2 of 0.7083 — a fall of 0.4167, further than any other cell, and in the opposite direction to C3's positive L1.** The integrated system learned the *contingency*, not a constant: when the contingency changes, its performance collapses, and it collapses **more** than any single-substrate cell. **AND `A4_state_changed` IS `true` IN ALL 24 C3 UNITS — the state DID change, and A4's own note in the instrument says that a behavioural change with no state change would be INPUT-DRIVEN, not adaptation. THE BEHAVIOUR MOVED WITH IT.** **THE NUMERIC ADAPTATION ENDPOINT IS `A1_change`, AND IT IS NEGATIVE EVERYWHERE: C3 −0.4167, C2 −0.0833, C0 −0.1667, C1 +0.0417.** **A NOTE ON NAMING: the column that earlier drafts of this document labelled "A4" was a hand-computed quantity (the P4 accuracy minus the pristine-restore accuracy) and was NOT an endpoint — A4 is the boolean `A4_state_changed`. It is stated here explicitly because a table that mislabels a derived quantity as an endpoint is how a number acquires authority it has not earned.**
 
 **THE R3's DROP IS +0.0000 EVERYWHERE: THE LEARNED STATE SURVIVED THE INTERRUPTION IN EVERY CELL.** That is a clean positive, and it is the one the bug happened not to distort.
 
@@ -216,16 +229,20 @@ the I = C3 - max(C1, C2) = +0.1667 | the preregistered minimum effect 0.10
 
 **AND THE RE-ANALYSIS OF THE 96 COMPLETED UNITS, BY THE CORRECTED INSTRUMENT, REPRODUCES THE RE-DERIVATION EXACTLY — NO UNIT WAS RE-RUN:**
 
-| the cell | the P2's accuracy | the P3 pristine | the P4 changed | the L1 | the R3's drop | the A4 | the A5 |
+| the cell | the P2's accuracy | the P3 pristine | the P4 changed | the L1 | the R3's drop | the A1's change | the A5 |
 |---|---|---|---|---|---|---|---|
 | **C0** (24 units) | 0.5833 | 0.5833 | 0.4167 | +0.0000 | +0.0000 | −0.1667 | +0.0000 |
-| **C1** (24) | 0.4583 | 0.5781 | 0.5000 | −0.1198 | +0.0000 | −0.0781 | +0.0000 |
-| **C2** (24) | 0.5417 | 0.5781 | 0.4583 | −0.0365 | +0.0000 | −0.1198 | +0.0000 |
-| **C3** (24) | **0.7083** | 0.5747 | **0.2917** | **+0.1337** | +0.0000 | **−0.2830** | +0.0000 |
+| **C1** (24) | 0.4583 | 0.5781 | 0.5000 | −0.1198 | +0.0000 | +0.0417 | +0.0000 |
+| **C2** (24) | 0.5417 | 0.5781 | 0.4583 | −0.0365 | +0.0000 | −0.0833 | +0.0000 |
+| **C3** (24) | **0.7083** | 0.5747 | **0.2917** | **+0.1337** | +0.0000 | **−0.4167** | +0.0000 |
 
 ```
-the C3 0.7083 +/- 0.1007 | the C1 0.4583 +/- 0.0565 | the C2 0.5417 +/- 0.1007
-the I = C3 - max(C1, C2) = +0.1667 | the preregistered minimum effect 0.10
+THE PRIMARY REPORTED QUANTITY: I = (C3 - C1) - (C2 - C0) = +0.2917
+  the CI 95%: [+0.1667, +0.4167] | the exact Wilcoxon p: 0.015625
+  the sign test: 7 positive, 0 negative, p = 0.015625
+  the Holm-adjusted p over the family of five: 0.078125
+  the preregistered minimum effect 0.10 -> EXCEEDED
+  the L5 non-learning control: the C3 +0.1337 -> PASS | the C1 -0.1198 -> fail | the C2 -0.0365 -> fail
 ```
 
 **THE A5's ERASURE CONTRAST IS +0.0000 UNDER BOTH RULES — A GENUINE NULL, NOT AN ARTEFACT.** That is the one endpoint the defect did not touch, and it is the honest one.

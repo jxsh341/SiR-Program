@@ -104,6 +104,23 @@ BINDINGS: List[str] = [
     "prototypes/sir_ice_scheduler.py",
     "prototypes/sir_ice_worker.py",
     "prototypes/sir_ice_analyser.py",
+    # THE RE-ANALYSIS SCRIPT. It is the instrument that re-analyses the 96
+    # COMPLETED units with the CORRECTED acceptance instrument, and the same
+    # script must produce the final 240-unit analysis - so it MUST be bound.
+    #
+    # WHY IT MUST BE BOUND. The analyser reads the per-cell endpoints that the
+    # HARNESS stored in each cell-run record. The 96 completed units ran
+    # under the defective harness, so their stored endpoints are the class
+    # balance. **WITHOUT THIS SCRIPT IN THE ANALYSIS PATH, THE FINAL
+    # 240-UNIT ANALYSIS WOULD STILL READ THE 96 UNITS DEFECTIVE STORED
+    # ENDPOINTS, AND THE OWNER INSTRUCTION - THAT ALL 240 UNITS BE ANALYSED
+    # BY ONE INSTRUMENT - WOULD NOT BE SATISFIED.** An instrument that decides
+    # what the authoritative analysis says, and that is not bound, is an
+    # instrument whose behaviour can be changed after a grant without the gate
+    # noticing. It recomputes every endpoint from the RECORDED ROWS and calls
+    # the harness OWN endpoint functions; it never re-runs a unit and never
+    # modifies an artefact.
+    "scripts/sir_ice_reanalyse_the_completed_units.py",
     "prototypes/sir_ice_learner.py",
     "prototypes/sir_ice_cost_model.py",
     "prototypes/sir_ice_execution_gate.py",
