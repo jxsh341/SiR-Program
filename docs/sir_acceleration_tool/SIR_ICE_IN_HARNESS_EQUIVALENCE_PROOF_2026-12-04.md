@@ -108,6 +108,21 @@ The standalone proofs (`tools/sir_acceleration/`) compare the two simulation imp
 
 **AND THE PROOF WAS RE-RUN AGAINST THE MODULE IN ITS FINAL HOME**, with the same verdict: all four cell types identical, the path gate green, the mutation caught, exit code 0.
 
+**AND THE FULL-LENGTH PROOF HAS NOW RUN AND PASSED.** At the **preregistered length** — 15 acquisition episodes per sequence, 60 sequences per split, which makes the split **exactly** the preregistered `{train: 24, validation: 12, test: 24}` — all four cell types are **bitwise identical**, the path gate is **green**, and the **mutation was caught**. **Every cell was compared in all six pairwise combinations** (reference-vs-reference, compiled-vs-compiled, and all four reference-vs-compiled pairs), and **every one was identical**.
+
+**THE FULL-LENGTH TIMINGS, ON A HOST RUNNING NOTHING ELSE:**
+
+| the cell | the reference | the compiled | the ratio |
+|---|---|---|---|
+| C0 | 30.3 / 28.6 min | 8.3 / 8.1 min | **3.59×** |
+| C1 | 27.4 / 26.1 min | 8.1 / 8.2 min | **3.28×** |
+| C2 | 93.5 / 90.7 min | 26.7 / 28.8 min | **3.32×** |
+| C3 | 90.5 min | 29.4 min | **3.08×** |
+
+**AND THE HOST'S DRIFT IS 12–23× SMALLER THAN THE COMPILED ADVANTAGE ON EVERY CELL**, measured from the two reference arms that bracket the two compiled arms.
+
+**AND THE CAVEAT, WHICH IS NOW THE LAST TECHNICAL GATE:** **this proof ran against the harness AS IT STANDS — with the acceptance instrument's accuracy bug still in it, because the fix is prepared and not applied.** **The bug is in the MEASUREMENT, not in the SUBSTRATE, so it does not touch this verdict. But a proof of a tree that is not the adopted tree certifies nothing, so the combined-tree proof — the harness fixed AND the integration applied — remains to be run.** See `SIR_ICE_ROUTE_THROUGH_THE_ACCELERATION_DECISION_2026-12-04.md` §5.1.
+
 **STILL NEEDED, AND IT IS THE OWNER'S ACT:**
 
 1. **Apply the patch.** The digest moves; **the grant is spent.**

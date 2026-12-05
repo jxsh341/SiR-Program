@@ -3,41 +3,41 @@
  "the_cells": [
   {
    "the_cell": "C0",
-   "the_compiled_digest": "cbf7dfa751d3a395bfb77b76a3b34960063f0f903ba2f3b2acd93eb75027fa61",
+   "the_compiled_digest": "c8c7422e414dfb164d88fb20efa4beaee27ed9451002a41780b3e40d6977b685",
    "the_differences": [],
    "the_identical": true,
-   "the_reference_digest": "d71abe38b9a806f5c75086553aa3365585cb9120c4002573c2eb2ede1c2c225d"
+   "the_reference_digest": "190a3bb047a4ebe1b1e10e6f114de654d45bfd004366335908cefda3dbc2efc6"
   },
   {
    "the_cell": "C1",
-   "the_compiled_digest": "d5175be5c92b5fd01788e9d315c7306add9b1e5691ff4fca0b99ffbf8e04efdd",
+   "the_compiled_digest": "d5909f782f0e68ffcd25136702f8832bc4f294b9e2fd6ab1dda147c35d6b39f9",
    "the_differences": [],
    "the_identical": true,
-   "the_reference_digest": "f1efc0e290b8c2279631251cad497aebf427d562a59f3204111ab159857ddd9a"
+   "the_reference_digest": "b101e1fc62e273cea1a180b2f65cf0141dfc04a3bf53b08d220f0bf46415f2ed"
   },
   {
    "the_cell": "C2",
-   "the_compiled_digest": "20060f3224f9f2135e984b390991f71afb1e6da25943b49487204423e1a132dc",
+   "the_compiled_digest": "189da19804f83b49d64194d4d491566837f20762206f1e6347b5bba17d7a984d",
    "the_differences": [],
    "the_identical": true,
-   "the_reference_digest": "7451d4ce07ca4f109b88c2711bbc032374a1c05f801961fe4589fff75bbd48bf"
+   "the_reference_digest": "b37acfd60534e81e4f4f406481ff6b1f1074d3ded0aae5375ad6ea6c4b40aae9"
   },
   {
    "the_cell": "C3",
-   "the_compiled_digest": "479c4562bfc63f85e05db75a9bef63b5e1b8af5e16de527275efe796544ba02a",
+   "the_compiled_digest": "9e387b0f7abf7b200c790bc077746f4665b0e91775999694a53aabe6d46e9ba5",
    "the_differences": [],
    "the_identical": true,
-   "the_reference_digest": "476646dba5e1bc2754c33da96645b375dd7fa7d779229ec86c946ed8a87dbecb"
+   "the_reference_digest": "65b8087cd32e3cd6c453a20f8b87d819a94cf7e9b6fa5b84b37e6647c9d9e005"
   }
  ],
- "the_config_digest": "f5a0f7f5b27fa54e36dafd7fbf6efd3cf3a185aa0b1887831ce417f207b9836e",
- "the_date": "2026-12-04",
+ "the_config_digest": "e9d51b3543008cca5f75214e38154b22f38da9928c3a29625420814068bd393c",
+ "the_date": "2026-12-05",
  "the_interleaved": true,
  "the_kind_of_evidence": "ENGINEERING EVIDENCE - NOT SCIENTIFIC EVIDENCE",
  "the_mutation_proof": {
   "the_caught": true,
   "the_differences": [
-   "the_payload.receipts.icarus_total_spikes: 1608 vs 1606"
+   "the_payload.receipts.icarus_total_spikes: 205710 vs 204840"
   ],
   "the_performed": true,
   "the_perturbation": "if (v[i] > v_thresh * (1.0 - 1e-4)) and not frozen:"
@@ -45,8 +45,8 @@
  "the_patched_tree": {
   "the_applied": true,
   "the_patch": "C:\\Users\\user\\SIR program\\docs\\sir_acceleration_tool\\INTEGRATION_PATCH.diff",
-  "the_repo": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\sir_ih_f4\\repo",
-  "the_shadow": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\sir_ih_f4\\shadow"
+  "the_repo": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\sir_ih_full\\repo",
+  "the_shadow": "C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\sir_ih_full\\shadow"
  },
  "the_path_gate": {
   "the_passed": true,
@@ -59,11 +59,11 @@
   "the_why": "each arm MUST write to its own directory, so the checkpoint paths differ by construction; a path records WHERE the run happened, not WHAT it computed"
  },
  "the_reduction": {
-  "the_acquisition_episodes": 1,
+  "the_acquisition_episodes": 15,
   "the_preregistered": 15,
   "the_preregistered_sequences": 60,
   "the_protocol_path": "IDENTICAL - only the length is reduced",
-  "the_sequences_per_split": 3
+  "the_sequences_per_split": 60
  },
  "the_schema": "sir-ice-in-harness-equivalence-v1",
  "the_split": {
@@ -73,9 +73,9 @@
    "validation": 12
   },
   "the_used": {
-   "test": 1,
-   "train": 1,
-   "validation": 1
+   "test": 24,
+   "train": 24,
+   "validation": 12
   },
   "the_why": "the split is ABSOLUTE, so reducing the sequence count without scaling it leaves the validation split EMPTY, and the C1 cell's checkpoint selection cannot run - the cell then STOPS instead of completing"
  },
