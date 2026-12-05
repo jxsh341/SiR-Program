@@ -198,3 +198,36 @@ the I = C3 - max(C1, C2) = +0.1667 | the preregistered minimum effect 0.10
 **THE PATTERN: THE THINGS THAT LOOK TOO CLEAN ARE THE THINGS TO CHECK.** An accuracy of exactly 0.5 in all 96 units, against a majority-class rate of exactly 0.5, is the most perfect-looking number in the whole record. **IT IS ALSO THE SIGNATURE OF A METRIC THAT HAS STOPPED MEASURING.**
 
 **THE ARTEFACTS REMAIN THE GROUND TRUTH. THAT IS THE POINT OF RECORDING THE ROWS.**
+
+
+## THE FIX IS APPLIED, AND THE PROOF IS A RUNTIME ONE
+
+**APPLIED ON THE OWNER'S INSTRUCTION OF 2026-12-05, BEFORE THE RE-ISSUE, SO THAT ALL 240 UNITS ARE ANALYSED BY ONE INSTRUMENT.** The 96 completed units are therefore **re-analysed** by the corrected instrument, and the 144 remaining units run against the same one.
+
+**THE STRONGEST VERIFICATION IS A RUNTIME ONE, AND IT IS THIS: THE INSTRUMENT'S OUTPUT NO LONGER DEPENDS ON THE CORRECTNESS FLAG AT ALL.** Take a set of probe rows, flip every row's `correct` flag, and the endpoints' output is **bit-identical**:
+
+| the row set | the L1 | the output with every flag flipped |
+|---|---|---|
+| the perfect classifier | 0.0 | **IDENTICAL** |
+| the constant wrong classifier | 0.0 | **IDENTICAL** |
+| the wrong-before / right-after | **1.0**, `L1_pass` True | **IDENTICAL** |
+
+**THE THIRD ROW IS THE BUG'S SIGNATURE INVERTED: under the defect the L1 was 0.0 and `L1_pass` was False; now it is 1.0 and True.** A metric that cannot see the correctness flag is a metric that measures the class.
+
+**AND THE RE-ANALYSIS OF THE 96 COMPLETED UNITS, BY THE CORRECTED INSTRUMENT, REPRODUCES THE RE-DERIVATION EXACTLY — NO UNIT WAS RE-RUN:**
+
+| the cell | the P2's accuracy | the P3 pristine | the P4 changed | the L1 | the R3's drop | the A4 | the A5 |
+|---|---|---|---|---|---|---|---|
+| **C0** (24 units) | 0.5833 | 0.5833 | 0.4167 | +0.0000 | +0.0000 | −0.1667 | +0.0000 |
+| **C1** (24) | 0.4583 | 0.5781 | 0.5000 | −0.1198 | +0.0000 | −0.0781 | +0.0000 |
+| **C2** (24) | 0.5417 | 0.5781 | 0.4583 | −0.0365 | +0.0000 | −0.1198 | +0.0000 |
+| **C3** (24) | **0.7083** | 0.5747 | **0.2917** | **+0.1337** | +0.0000 | **−0.2830** | +0.0000 |
+
+```
+the C3 0.7083 +/- 0.1007 | the C1 0.4583 +/- 0.0565 | the C2 0.5417 +/- 0.1007
+the I = C3 - max(C1, C2) = +0.1667 | the preregistered minimum effect 0.10
+```
+
+**THE A5's ERASURE CONTRAST IS +0.0000 UNDER BOTH RULES — A GENUINE NULL, NOT AN ARTEFACT.** That is the one endpoint the defect did not touch, and it is the honest one.
+
+**THE SEAL OF 2026-12-05T05:44:56Z IS NOT RE-SEALED, AND MUST NOT BE.** It is the record of what the 96 units actually ran against. It now shows three bound files as violations against the sixth grant — **the bound code moved after that grant authorised the experimental arm — and that is the truth.** A new seal is taken when the seventh grant's execution begins.
