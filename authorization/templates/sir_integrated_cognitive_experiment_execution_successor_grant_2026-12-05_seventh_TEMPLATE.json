@@ -20,7 +20,7 @@
     "training_authorized": false
   },
   "authorization_id": "SIR-INTEGRATED-COGNITIVE-EXECUTION-SUCCESSOR-01",
-  "authorization_kind": "CONDITIONAL - the owner's SEVENTH grant, for the REMAINING 144-unit confirmatory scope. The sixth grant authorised the 96-unit EXPERIMENTAL ARM, which COMPLETED on 2026-12-05 with zero failures. The remaining 144 units are the CONFIRMATORY arm and require their own authorisation.",
+  "authorization_kind": "CONDITIONAL - the owner's SEVENTH grant, for the REMAINING 144-unit confirmatory scope. The sixth grant authorised the 96-unit EXPERIMENTAL ARM, which COMPLETED on 2026-12-05 with zero failures. The remaining 144 units are the CONFIRMATORY arm and require their own authorisation. **THE GRANT ALSO CARRIES THE RE-ANALYSIS OF THE 96 COMPLETED UNITS BY THE CORRECTED INSTRUMENT, ON THE OWNER'S INSTRUCTION - ONE INSTRUMENT FOR ALL 240.**",
   "binding_completeness": {
     "n_resolved": 47,
     "n_unresolved": 0,
@@ -51,7 +51,7 @@
     "prototypes/sir_ice_analyser.py": "3664da6b4d23555fbe696d6bdf2814cdda3866cc90161148084cccf2c1c48746",
     "prototypes/sir_ice_cost_model.py": "cea76ef3e3234b4e6cd48efc14df69592cc2646f384bdbf1a2e543d5b0d3188d",
     "prototypes/sir_ice_execution_gate.py": "80ba88f777fca482c6deb704ec3646c18887dbc68e21b18f2587ec4c224ce40f",
-    "prototypes/sir_ice_harness.py": "ce8d3917dfe68be7676c47cb187975ea654a8b7dc96529b8d3c3285aace81d1f",
+    "prototypes/sir_ice_harness.py": "760ffb0008a3c7ccfd741fa045b0dbe8334978c3911dd88d39c51d2e5c25dc21",
     "prototypes/sir_ice_learner.py": "1aedbdcf4c54944fd0025091a6090d50c0f9fd09c8ca31900f8dd4c0350a0dd0",
     "prototypes/sir_ice_optimisation_evidence.py": "217547a36f00cfc4cbc78e6c1b204565a9a6301a71f7dd20d9dce30b5ddaf8d7",
     "prototypes/sir_ice_scheduler.py": "ecdb15e1c598ed72b2f980f2ccea785635f167979c9c7cc70cf2a145887d948f",
@@ -68,7 +68,7 @@
     "src/integration/icarus_real.py": "016ca469f6d43b130c63684e1673bac8b7f88c18fb935ad4ed6263d1d325fe7a",
     "src/integration/protocols.py": "46b22775194793d5dfc7eee9ca812de47c0a1ea58716d3d795fa6d15aad6c69d",
     "tests/test_sir_ice_amendment_2.py": "43d6adc348719cd973c670dabfa22b847e386a1b3d0fd89acefc6dae3b0711fd",
-    "tests/test_sir_ice_harness.py": "2c1e2633d5494ad887a12980fab197c0a7bc6841dc963f548427eb406d765631",
+    "tests/test_sir_ice_harness.py": "3bdcc25050215809fce10a52858e6f967094b73ee670ccf2700a73ceb39aa206",
     "tests/test_sir_ice_pass_throughs.py": "501d9583489532d4b3e272afea5694454c04c8950a5f917f8e383ea409550105",
     "tests/test_sir_ice_preflight_verifier.py": "15ec8a25d423cc9fb61b1e01674f2ea4d3fade09ee0ac08a5764a850dca65735",
     "tests/test_sir_ice_readiness.py": "609caa95c254622ed45ceca64943eef3c783b2f9151c0871a2f42ac66af374f0",
@@ -130,7 +130,7 @@
   },
   "schema": "sir-icarus-integrated-cognitive-experiment-execution-grant-v1",
   "status": "AWAITING THE OWNER'S EXPLICIT GRANT - NOT AUTHORIZED",
-  "the_bound_files_commit": "f28667adbb028a4916d3564089dc6df93ec8e3ab",
+  "the_bound_files_commit": "60b737e3f6406b8d81610c0a5da58102298a5a28",
   "the_config_digest": "e9d51b3543008cca5f75214e38154b22f38da9928c3a29625420814068bd393c",
   "the_config_sha256": "e9d51b3543008cca5f75214e38154b22f38da9928c3a29625420814068bd393c",
   "the_control_package_file": "authorization/ungranted/sir_ice_execution_control_package_2026-11-29.json",
@@ -138,8 +138,9 @@
   "the_corrections_that_moved_the_digest": {
     "the_register_reconciliation": "THE LEDGER'S 100 ENTRIES WERE RECONCILED INTO THE BOUND DECISIONS REGISTER. THIS IS THE STEP THE LEDGER MODULE DEFERS BY DESIGN: THE REGISTER IS BOUND, SO IT COULD NOT BE APPENDED TO WHILE THE EXECUTION WAS IN FLIGHT - DOING SO WOULD HAVE MOVED THE PACKAGE'S DIGEST AND INVALIDATED THE VERY GRANT THAT AUTHORISED THE EXECUTION. THE EXECUTION COMPLETED, AND THE RECONCILIATION WAS THEN PERFORMED.",
     "the_two_ledger_defects": "TWO DEFECTS IN THE LEDGER WERE FOUND AND REPAIRED: A SEQUENCE GAP LEFT BY A DEDUPLICATION, AND A GENESIS LINK IN A FORM THE BOUND VERIFIER REJECTED; AND THE V2 DRIVER BYPASSING THE LAUNCHER, SO 38 OF THE 96 COMPLETED UNITS WERE IN NO LEDGER ENTRY. BOTH ARE DISCLOSED. THE REPAIR USED THE LAUNCHER'S OWN CODE PATH.",
-    "the_register_is_the_only_bound_file_that_moved": "THE REGISTER IS THE ONLY ONE OF THE 47 BOUND FILES WHOSE DIGEST CHANGED. THE SEAL RECORDS EXACTLY THAT ONE VIOLATION, PENDING THE RE-FREEZE THAT THIS GRANT ACCOMPANIES.",
-    "why_this_is_not_a_reinterpretation": "NOTHING ABOUT THE SCIENCE CHANGED. THE 96 COMPLETED UNITS RAN UNDER THE SAME BOUND CODE AND PRODUCED THE SAME ARTEFACTS; THE COMPILED BACKEND WAS NEVER APPLIED TO ANY EXECUTED UNIT. THE REGISTER NOW RECORDS WHAT THE EXECUTION DID - IT DID NOT BEFORE."
+    "why_this_is_not_a_reinterpretation": "NOTHING ABOUT THE SCIENCE CHANGED. THE 96 COMPLETED UNITS RAN UNDER THE SAME BOUND CODE AND PRODUCED THE SAME ARTEFACTS; THE COMPILED BACKEND WAS NEVER APPLIED TO ANY EXECUTED UNIT. THE REGISTER NOW RECORDS WHAT THE EXECUTION DID - IT DID NOT BEFORE.",
+    "the_acceptance_instrument_accuracy_fix": "THE ACCEPTANCE INSTRUMENT HAD AN ARITHMETIC DEFECT, AND IT WAS FOUND AFTER THE 96-UNIT EXPERIMENTAL ARM COMPLETED. `prototypes/sir_ice_harness.py` computed every accuracy by COMPARING THE DECISION AGAINST THE CORRECTNESS FLAG instead of the expected CLASS. **THE REPORTED PROBE ACCURACY WAS THEREFORE EXACTLY THE MAJORITY-CLASS RATE - 0.5 - IN ALL 96 COMPLETED UNITS AND ALL 13,824 PROBE ROWS.** THE MEASUREMENT HAD STOPPED MEASURING: a perfect classifier and a constant classifier reported the same number, and 39 of 39 readiness checks passed with the defect in place. THE FIX COMPARES THE DECISION AGAINST THE EXPECTED CLASS, IN NINE PLACES ACROSS FIVE FUNCTIONS, AND THE FIXTURES WERE REPAIRED TOO: they carried no `expected` key at all, so the correct comparison could not even be written against them, and they were semantically incoherent - a row claiming `correct: 1` while representing the pre-learning or wrong-answer state. **THE L1 = +1.0 ASSERTION WAS AN ARTEFACT OF THE DEFECT.** TWO NEW TESTS ASSERT THE VALUE, AND THEY WERE PROVEN TO FAIL AGAINST THE UNPATCHED HARNESS. THE CORRECTED PICTURE IS RECOMPUTABLE FROM THE RECORDED ROWS WITHOUT RE-RUNNING ANYTHING: the interaction I = +0.1667 against a 0.10 minimum effect, with the pristine-restore and changed-contingency controls destroying the performance exactly as controls should. **THE OWNER INSTRUCTED THAT THE FIX BE APPLIED BEFORE THIS RE-ISSUE, SO THAT ALL 240 UNITS ARE ANALYSED BY ONE INSTRUMENT - THE 96 COMPLETED UNITS ARE RE-ANALYSED WITH THE CORRECTED INSTRUMENT, AND THE 144 REMAINING UNITS RUN AGAINST THE SAME ONE.**",
+    "the_three_bound_files_that_moved": "THREE OF THE 47 BOUND FILES' DIGESTS CHANGED: `docs/SIR_DECISIONS_REGISTER.md` (the ledger's reconciliation), `prototypes/sir_ice_harness.py` and `tests/test_sir_ice_harness.py` (the accuracy fix). **THE SEAL OF 2026-12-05T05:44:56Z IS NOT RE-SEALED AND MUST NOT BE: it is the RECORD OF WHAT THE 96 COMPLETED UNITS ACTUALLY RAN AGAINST, and overwriting it would destroy that record. It now shows these three as violations against the SIXTH grant, and that is the truth: the bound code moved after the sixth grant authorised the experimental arm. **A NEW SEAL IS TAKEN WHEN THE SEVENTH GRANT'S EXECUTION BEGINS, AND IT IS THE PROOF THAT THE 144 REMAINING UNITS RUN AGAINST EXACTLY WHAT THIS GRANT BOUND.**"
   },
   "the_external_repositories": {
     "ALS": {
@@ -168,7 +169,7 @@
       "statement": "the sixteen units of the first authorised execution are preserved with their hashes and excluded from the evidence and from every denominator, because the acceptance instrument that judged them was defective. They are NOT evidence for any hypothesis."
     }
   },
-  "the_owner_is_asked_to_grant": "ONE act: an explicit grant naming this package's digest, this control package's digest, this config digest, and the 240-unit scope. The owner's exact words are recorded verbatim in `owner_grant_verbatim`. The grant is effective only when every bound digest still verifies at the moment of execution, and the gate is enforced at the worker's boundary.",
+  "the_owner_is_asked_to_grant": "ONE act: an explicit grant naming this package's digest, this control package's digest, this config digest, and the 240-unit scope. The owner's exact words are recorded verbatim in `owner_grant_verbatim`. The grant is effective only when every bound digest still verifies at the moment of execution, and the gate is enforced at the worker's boundary. **THE GRANT MUST ALSO COVER THE RE-ANALYSIS OF THE 96 COMPLETED UNITS BY THE CORRECTED INSTRUMENT - THE OWNER HAS INSTRUCTED IT, AND IT IS THE REASON THE FIX WAS APPLIED BEFORE THE RE-ISSUE RATHER THAN AFTER IT.**",
   "the_owner_must": [
     "copy this file to authorization/sir_integrated_cognitive_experiment_execution_successor_grant_<date>.json",
     "set owner_grant_verbatim to the owner's exact words",
@@ -178,8 +179,8 @@
     "leave the_package_sha256, the_control_package_sha256, the_config_sha256 and the bindings EXACTLY as they are - G2 verifies the digests against the live files and G2b verifies the package's own digest"
   ],
   "the_package_file": "authorization/ungranted/sir_integrated_cognitive_experiment_execution_successor_2026-11-27.json",
-  "the_package_sha256": "a96e7b4ee76af65bb5fb52b540bf24e0e6cbaa8bae8661dc73e0f04fc99733f6",
+  "the_package_sha256": "cf0a6ad060fc4e55d3a1f858598517ba7d0408e2624f8d41362de73c3e76f1ad",
   "what_this_file_is": "A TEMPLATE for the owner's SEVENTH grant. It is NOT a grant: the three execution flags are false, the status says AWAITING THE OWNER'S EXPLICIT GRANT - NOT AUTHORIZED, and it is filed under authorization/templates/ because it grants nothing. The owner's grant is a SEPARATE record, written by the owner, naming this package's digest.",
   "why_a_sixth_grant_is_needed": "THE FIFTH GRANT IS SPENT, NOT REBOUND. It authorized the remaining 239 units against the package `c7775287…`. The execution was launched on 2026-11-29 and terminated by an external process kill at ~2026-11-30 01:01 local, ~15.0 h in, with 11 units completed beyond the pre-flight. The owner's review found that the ACCEPTANCE INSTRUMENT - not the experiment - was defective, and that the criteria must be corrected and NOT weakened. The corrections changed three authorization-bound files (`prototypes/sir_ice_harness.py`, `scripts/sir_ice_verify_cell_run.py`, `tests/test_sir_ice_harness.py`), and the register row D65 recording the decision changed a fourth (`docs/SIR_DECISIONS_REGISTER.md`). THE OWNER'S STANDING RULE APPLIES: a change to an authorization-bound digest means STOP and needs a FRESH GRANT; semantic equivalence is not authorization equivalence. So the package was rebuilt at `9f50ee02…` and this is a fresh grant against it.",
-  "why_a_seventh_grant_is_needed": "THE SIXTH GRANT IS SPENT, NOT REBOUND. It authorised the 96-unit experimental arm against the package `b6fcf009…`. That arm COMPLETED on 2026-12-05: 96 of 96 units, zero failures, the seal intact at its close. THE RECONCILIATION INTO THE BOUND DECISIONS REGISTER - the step the ledger module defers by design until the execution completes - then moved the register's digest, and with it the package's. **THE OWNER'S STANDING RULE APPLIES: A CHANGE TO AN AUTHORIZATION-BOUND DIGEST MEANS STOP AND NEEDS A FRESH GRANT.** The remaining 144 units - the CONFIRMATORY arm - therefore require a fresh explicit grant against THIS package's digest."
+  "why_a_seventh_grant_is_needed": "THE SIXTH GRANT IS SPENT, NOT REBOUND. It authorised the 96-unit experimental arm against the package `b6fcf009…`. That arm COMPLETED on 2026-12-05: 96 of 96 units, zero failures, the seal intact at its close. THE RECONCILIATION INTO THE BOUND DECISIONS REGISTER - the step the ledger module defers by design until the execution completes - then moved the register's digest, and with it the package's. **THE OWNER'S STANDING RULE APPLIES: A CHANGE TO AN AUTHORIZATION-BOUND DIGEST MEANS STOP AND NEEDS A FRESH GRANT.** The remaining 144 units - the CONFIRMATORY arm - therefore require a fresh explicit grant against THIS package's digest **AND THERE IS A SECOND CAUSE, WHICH IS NEWER AND MORE IMPORTANT: THE ACCEPTANCE INSTRUMENT HAD AN ARITHMETIC DEFECT, FOUND AFTER THE EXPERIMENTAL ARM COMPLETED. IT REPORTED THE CLASS BALANCE INSTEAD OF THE ACCURACY, AND THE REPORTED VALUE WAS EXACTLY 0.5 IN ALL 96 COMPLETED UNITS - A MEASUREMENT THAT HAD STOPPED MEASURING. THE OWNER INSTRUCTED THAT THE FIX BE APPLIED BEFORE THE RE-ISSUE, SO THAT ALL 240 UNITS ARE ANALYSED BY ONE INSTRUMENT: THE 96 COMPLETED UNITS ARE RE-ANALYSED WITH THE CORRECTED INSTRUMENT, AND THE 144 REMAINING UNITS RUN AGAINST THE SAME ONE. THE FIX MOVED TWO MORE BOUND FILES - THE HARNESS AND ITS TESTS - SO THE PACKAGE'S DIGEST MOVED TWICE OVER. THE CORRECTED INTERACTION IS +0.1667 AGAINST A 0.10 MINIMUM EFFECT, RECOMPUTABLE FROM THE RECORDED ROWS WITHOUT RE-RUNNING A SINGLE UNIT.**"
 }
