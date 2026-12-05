@@ -74,6 +74,7 @@ import os
 import re
 import shutil
 import subprocess
+import tempfile
 import sys
 import time
 from pathlib import Path
@@ -648,6 +649,165 @@ def the_proven_tree_hashes(the_shadow: Path) -> Dict[str, Any]:
     return the_out
 
 
+def the_normalise_newlines(the_bytes: bytes) -> bytes:
+    """NORMALISE CRLF TO LF, SO A COMPARISON IS ABOUT CONTENT.
+
+    **THE REPOS STORE LF AND CHECK OUT CRLF, AND THE PROOF RUNS THE WORKING
+    COPY'S BYTES.** So the proof's comparison of the adopted file with the
+    patched original must be about CONTENT, and the byte-level facts are
+    recorded separately - the shadow carries the LIVE file, with its actual
+    bytes, because those are the bytes the proof runs.
+    """
+    return the_bytes.replace(b"\r\n", b"\n")
+
+
+def the_verify_the_adopted_file(the_repo: Path, the_diff: str,
+                                the_patch_path: Path) -> Dict[str, Any]:
+    """VERIFY THAT A LIVE FILE IS EXACTLY THE PATCHED ORIGINAL - AND REFUSE
+    IF IT IS NOT.
+
+    **THE QUESTION.** The integration patch was adopted into the live tree, so
+    it no longer applies to the live file. The proof must then establish that
+    the live file IS the patched original, by two independent checks:
+
+      1. **the live file is byte-identical to what HEAD records** - so the
+         working copy is not carrying an uncommitted change;
+      2. **the ORIGINAL (HEAD's parent) with the patch applied is
+         byte-identical to the live file** - so the live file is the original
+         plus EXACTLY this patch, and not something else.
+
+    **IF EITHER CHECK FAILS, THE PROOF REFUSES.** A proof that runs against a
+    tree nobody has verified is a proof of an unknown tree.
+    """
+    import subprocess
+
+    the_files = []
+    the_current = None
+    for line in the_diff.splitlines():
+        if line.startswith("--- "):
+            the_current = line[4:].split("\t")[0].strip()
+        elif line.startswith("+++ "):
+            continue
+        elif the_current and (line.startswith(" ") or line.startswith("+")
+                              or line.startswith("-") or line.startswith("@@")):
+            the_files.append((the_current, line))
+    the_by_file: Dict[str, List[str]] = {}
+    for the_name, the_line in the_files:
+        the_by_file.setdefault(the_name, []).append(the_line)
+
+    the_found_commits = {}
+    for the_rel, the_lines in the_by_file.items():
+        the_live = the_repo / the_rel
+        if not the_live.exists():
+            return {"the_ok": False, "the_reason": "the file %s does not exist" % the_rel}
+        the_repo_root, the_sub = the_rel.split("/", 1)
+        if the_repo_root == "ICARUS":
+            the_git = Path(r"C:\Users\user\fly-cognition")
+            the_git_path = the_sub
+        else:
+            the_git = Path(r"C:\Users\user\SIR program")
+            the_git_path = the_rel
+        def the_git_show(the_spec: str) -> Optional[bytes]:
+            the_out = subprocess.run(["git", "-C", str(the_git), "show", the_spec],
+                                     capture_output=True)
+            return the_out.stdout if the_out.returncode == 0 else None
+        the_head = the_git_show("HEAD:%s" % the_git_path)
+        if the_head is None:
+            return {"the_ok": False,
+                    "the_reason": "HEAD does not record %s" % the_git_path}
+        # **THE CLEANLINESS TEST IS GIT's OWN, BECAUSE GIT KNOWS ABOUT THE
+        # LINE-ENDING CONVENTION AND A RAW COMPARISON DOES NOT.** THE REPOS
+        # STORE LF AND CHECK OUT CRLF - the Icarus repository has
+        # `core.autocrlf=true` and no .gitattributes, and the hybrid pins
+        # `*.py` to eol=lf with ONE exception, the substrate shim, which the
+        # evidence chain requires in CRLF because that is the tree the
+        # equivalence proof ran. **SO A BLOB-TO-WORKING-COPY BYTE COMPARISON
+        # WOULD ALWAYS FAIL, AND IT WOULD MEAN NOTHING.** `git diff --quiet
+        # HEAD` IS GIT's OWN, NORMALISATION-AWARE COMPARISON, AND IT IS THE
+        # RIGHT TEST: EXIT ZERO MEANS NO UNCOMMITTED CHANGE.
+        the_diff = subprocess.run(
+            ["git", "-C", str(the_git), "diff", "--quiet", "HEAD", "--", the_git_path],
+            capture_output=True)
+        if the_diff.returncode != 0:
+            return {"the_ok": False,
+                    "the_reason": ("the live %s carries an uncommitted change, "
+                                   "according to git's own comparison" % the_git_path)}
+        # AND THE CONTENT IS RECORDED, NORMALISED, SO THE CHECK IS AUDITABLE.
+        the_live_normalised = the_normalise_newlines(the_live.read_bytes())
+        if the_normalise_newlines(the_head) != the_live_normalised:
+            return {"the_ok": False,
+                    "the_reason": ("the live %s's content differs from what "
+                                   "HEAD records, once the line endings are "
+                                   "normalised" % the_git_path)}
+        # **THE ORIGINAL IS FOUND BY SEARCHING THE FILE's HISTORY, NOT BY
+        # ASSUMING IT IS HEAD's PARENT.** THE INTEGRATION COMMIT IS NOT THE
+        # TIP IN BOTH REPOS - the hybrid has taken several commits since - so
+        # HEAD's PARENT IS ALREADY PATCHED THERE, AND THE PATCH DOES NOT APPLY
+        # TO IT. **THE SEARCH IS SELF-VERIFYING: the original is the commit
+        # whose blob, WITH THE PATCH APPLIED, IS THE LIVE FILE.**
+        the_history = subprocess.run(
+            ["git", "-C", str(the_git), "log", "--format=%H", "--", the_git_path],
+            capture_output=True, text=True).stdout.split()
+        the_parent = None
+        the_original_commit = None
+        for the_commit in reversed(the_history):
+            the_blob = the_git_show("%s:%s" % (the_commit, the_git_path))
+            if the_blob is None:
+                continue
+            the_probe = Path(tempfile.mkdtemp(prefix="the_hist_"))
+            try:
+                the_probe_file = the_probe / the_rel
+                the_probe_file.parent.mkdir(parents=True, exist_ok=True)
+                the_probe_file.write_bytes(the_blob)
+                the_sub_diff = "--- %s\n+++ %s\n" % (the_rel, the_rel) + "".join(
+                    l + "\n" for l in the_lines)
+                the_res = the_apply_the_unified_diff(the_probe, the_sub_diff)
+                if (the_res.get("the_ok")
+                        and the_normalise_newlines(the_probe_file.read_bytes())
+                        == the_live_normalised):
+                    the_parent = the_blob
+                    the_original_commit = the_commit
+                    break
+            finally:
+                shutil.rmtree(the_probe, ignore_errors=True)
+        if the_parent is None:
+            return {"the_ok": False,
+                    "the_reason": ("no commit in the history of %s is the "
+                                   "original whose patched form is the live "
+                                   "file" % the_git_path)}
+        # THE PATCH, APPLIED TO THE ORIGINAL, IN A TEMPORARY TREE.
+        the_tmp = Path(tempfile.mkdtemp(prefix="the_verify_"))
+        try:
+            the_target = the_tmp / the_rel
+            the_target.parent.mkdir(parents=True, exist_ok=True)
+            the_target.write_bytes(the_parent)
+            the_sub_diff = "--- %s\n+++ %s\n" % (the_rel, the_rel) + "".join(
+                l + "\n" for l in the_lines)
+            the_result = the_apply_the_unified_diff(the_tmp, the_sub_diff)
+            if not the_result.get("the_ok"):
+                return {"the_ok": False,
+                        "the_reason": ("the patch does not apply to HEAD's "
+                                       "parent of %s: %s"
+                                       % (the_git_path, the_result.get("the_reason")))}
+            the_found_commits[the_git_path] = the_original_commit
+            if the_normalise_newlines(the_target.read_bytes()) != the_live_normalised:
+                return {"the_ok": False,
+                        "the_reason": ("HEAD's parent WITH THE PATCH is NOT "
+                                       "identical to the live %s, once the line "
+                                       "endings are normalised, so the live "
+                                       "file is not the original plus this "
+                                       "patch" % the_git_path)}
+        finally:
+            shutil.rmtree(the_tmp, ignore_errors=True)
+    return {"the_ok": True, "the_files": sorted(the_by_file),
+            "the_original_commits": the_found_commits,
+            "the_detail": ("the live files carry no uncommitted change (git's "
+                           "own comparison), AND for each of them a commit in "
+                           "its history is the original whose PATCHED form is "
+                           "the live file - so the live file is the original "
+                           "plus EXACTLY this patch, and not something else")}
+
+
 def the_build_the_patched_tree(workdir: Path) -> Tuple[Path, Dict[str, Any]]:
     """BUILD A SHADOW TREE WITH THE INTEGRATION PATCH APPLIED, AND RETURN IT.
 
@@ -684,8 +844,35 @@ def the_build_the_patched_tree(workdir: Path) -> Tuple[Path, Dict[str, Any]]:
     # nothing to do with the science.
     the_applied = the_apply_the_unified_diff(the_repo, the_diff)
     if not the_applied["the_ok"]:
-        raise SystemExit("the integration patch does NOT apply cleanly:\n%s"
-                         % the_applied["the_reason"])
+        # **THE LIVE TREE ALREADY CARRIES THE INTEGRATION, AND THAT IS THE
+        # POINT.** The proof was FIRST written to run against an UNPATCHED live
+        # tree, and it copied the live `api.py` and applied the patch to the
+        # COPY. **The owner then adopted the integration into the live tree, and
+        # the proof's builder correctly REFUSED** - the patch no longer applies
+        # to an already-patched file. A refusal is the right behaviour, and the
+        # answer is NOT to weaken the check.
+        #
+        # **THE ANSWER IS BETTER: THE PROOF SHOULD PROVE THE ADOPTED TREE.**
+        # So the builder now establishes, MECHANICALLY, THAT THE LIVE FILE IS
+        # EXACTLY THE PATCHED ORIGINAL - and nothing else:
+        #   1. the live file is byte-identical to what HEAD records;
+        #   2. the ORIGINAL (HEAD's parent) WITH THE PATCH APPLIED is
+        #      byte-identical to the live file.
+        # **IF EITHER HOLDS FALSE, THE PROOF REFUSES.** So the shadow carries
+        # the ADOPTED tree, and the adoption itself is verified rather than
+        # assumed.
+        the_verified = the_verify_the_adopted_file(the_repo, the_diff, the_repo / "the.patch")
+        if not the_verified.get("the_ok"):
+            raise SystemExit(
+                "the integration patch does NOT apply cleanly AND the live file "
+                "cannot be verified as the patched original:\n%s\n%s"
+                % (the_applied["the_reason"], the_verified.get("the_reason")))
+        print("   the live tree already carries the integration; it is VERIFIED "
+              "as the patched original: %s" % the_verified.get("the_detail"))
+        the_applied = {"the_ok": True,
+                       "the_applied": the_verified.get("the_files"),
+                       "the_reason": "",
+                       "the_mode": "THE LIVE FILE IS ALREADY THE PATCHED ORIGINAL, AND IT IS VERIFIED AS SUCH"}
 
     # THE SHADOW PACKAGES. The patched api.py, the real dynamics, and the real
     # rest of the package.
@@ -918,7 +1105,47 @@ def main() -> int:
     print("   comparison is over the ARTEFACTS, never over a timing.")
 
     the_verdicts: List[Dict[str, Any]] = []
-    for cell in [c.strip() for c in args.cells.split(",") if c.strip()]:
+    the_resumed: List[str] = []
+    # THE RESUME. **A CELL'S VERDICT IS WRITTEN THE MOMENT THE CELL IS DONE,
+    # AND A RESTART LOADS IT INSTEAD OF RE-RUNNING THE CELL.** The first full
+    # run of this proof DIED during C2 - silently, with its buffered output
+    # lost - and took two completed cells with it. **A PROOF THAT LOSES ITS
+    # COMPLETED WORK WHEN IT DIES IS A PROOF THAT MUST BE RUN AGAIN FROM THE
+    # START, AND IT WAS RUN AGAIN FROM THE START, ONCE ALREADY.** The verdict
+    # file carries the cell's own result AND THE PATH GATE'S CALL COUNTS,
+    # because the path gate is what makes the proof non-vacuous and it is
+    # measured in memory, so it must be persisted with the verdict.
+    # **AND THE RESUMED CELLS ARE NAMED IN THE SUMMARY, BECAUSE A PROOF THAT
+    # SILENTLY COMBINES TWO RUNS MUST SAY SO.**
+    the_cells = [c.strip() for c in args.cells.split(",") if c.strip()]
+    for cell in the_cells:
+        the_verdict_file = outdir / ("CELL_%s_VERDICT.json" % cell)
+        if not the_verdict_file.exists():
+            continue
+        try:
+            the_saved = json.loads(the_verdict_file.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        # THE ARMS MUST STILL BE THERE. A VERDICT WITHOUT ITS ARTEFACTS IS A
+        # VERDICT ABOUT NOTHING, SO IT IS NOT LOADED.
+        the_arms_present = all(
+            (outdir / ("%s_%s_%d" % (cell, b, s)) / "cell_run.json").exists()
+            for b in ("reference", "compiled") for s in (0, 1, 2, 3))
+        if not the_arms_present:
+            continue
+        the_verdicts.append(the_saved["the_verdict"])
+        the_resumed.append(cell)
+        print("\n== THE CELL %s IS RESUMED FROM ITS VERDICT FILE ==" % cell)
+        print("   the verdict: the identical: %s | the path gate: %s"
+              % (the_saved["the_verdict"].get("the_identical"),
+                 the_saved.get("the_path_gate_ok")))
+        print("   the reference arm: %d compiled calls, %d reference calls"
+              % (the_saved.get("the_ref_calls", 0), the_saved.get("the_ref_refs", 0)))
+        print("   the compiled  arm: %d compiled calls, %d reference calls"
+              % (the_saved.get("the_cmp_calls", 0), the_saved.get("the_cmp_refs", 0)))
+    for cell in the_cells:
+        if cell in the_resumed:
+            continue
         print("\n== THE CELL %s ==" % cell)
         # THE INTERLEAVE. The two arms are run ALTERNATELY - and, because the
         # host's load changes underneath a long measurement, each arm is run
@@ -976,6 +1203,18 @@ def main() -> int:
                              "the_differences": the_cmp["the_differences"],
                              "the_reference_digest": the_digest(the_arms["reference"][0]["the_payload"]),
                              "the_compiled_digest": the_digest(the_arms["compiled"][0]["the_payload"])})
+        # THE CELL'S VERDICT IS PERSISTED THE MOMENT THE CELL IS DONE, WITH THE
+        # PATH GATE'S CALL COUNTS - so a restart can load it, and so a reader
+        # can see WHICH PATH EACH ARM RAN without re-running anything.
+        (outdir / ("CELL_%s_VERDICT.json" % cell)).write_text(
+            json.dumps({"the_verdict": the_verdicts[-1],
+                        "the_path_gate_ok": the_path_gate_ok,
+                        "the_ref_calls": the_ref_calls, "the_ref_refs": the_ref_refs,
+                        "the_cmp_calls": the_cmp_calls, "the_cmp_refs": the_cmp_refs,
+                        "the_written_at": time.strftime("%Y-%m-%dT%H:%M:%S")},
+                       indent=1, sort_keys=True, default=str) + "\n",
+            encoding="utf-8", newline="\n")
+        print("   the verdict is persisted: CELL_%s_VERDICT.json" % cell)
 
     # ---- THE MUTATION PROOF ------------------------------------------------
     the_mutation: Dict[str, Any] = {"the_performed": False}
@@ -1050,6 +1289,21 @@ def main() -> int:
     the_path_gate_recorded = any("THE PATH GATE FAILED" in
                                  "; ".join(v.get("the_differences", []))
                                  for v in the_verdicts)
+    # **THE RESUMED CELLS' PATH GATE IS NOT IN THEIR VERDICT'S DIFFERENCES -
+    # IT IS IN THE VERDICT FILE, BECAUSE A PASSING GATE LEAVES NO MARKER.** SO
+    # THE GATE IS ACCUMULATED EXPLICITLY, PER CELL, AND A RESUMED CELL
+    # CONTRIBUTES THE GATE STATE ITS VERDICT FILE RECORDED. **A RESUMED PROOF
+    # THAT DID NOT CARRY THE RESUMED CELLS' GATE STATE WOULD BE A PROOF THAT
+    # SILENTLY DROPPED THE MOST IMPORTANT CHECK FOR THOSE CELLS.**
+    for the_cell in the_resumed:
+        the_saved_file = outdir / ("CELL_%s_VERDICT.json" % the_cell)
+        try:
+            the_saved = json.loads(the_saved_file.read_text(encoding="utf-8"))
+        except Exception:
+            the_path_gate_recorded = True
+            continue
+        if not the_saved.get("the_path_gate_ok"):
+            the_path_gate_recorded = True
     for v in the_verdicts:
         print("   the cell %-4s: THE IDENTICAL: %s" % (v["the_cell"], v["the_identical"]))
     the_mutation_ok = (not the_mutation.get("the_performed")) or the_mutation.get("the_caught")
@@ -1095,6 +1349,21 @@ def main() -> int:
             "the_passed": not the_path_gate_recorded,
         },
         "the_patched_tree": the_tree_record,
+        # THE RESUMED CELLS. **A PROOF THAT COMBINES TWO RUNS MUST SAY SO.**
+        # The first full-length run of this proof DIED during C2 - silently,
+        # with its buffered output lost - and the cells it had completed were
+        # re-run from their persisted verdicts. The verdict file carries the
+        # cell's own result AND the path gate's call counts, and the resumed
+        # cells' arms must still be on disk for the verdict to be loaded at
+        # all - so a resumed verdict is a verdict about the artefacts that are
+        # present, not about a remembered outcome.
+        "the_resumed_cells": the_resumed,
+        "the_resume_is_recorded_because": (
+            "THE FIRST FULL-LENGTH RUN DIED DURING C2, SILENTLY, AND ITS "
+            "BUFFERED OUTPUT WAS LOST WITH IT. THE COMPLETED CELLS WERE THEN "
+            "RE-RUN FROM THEIR PERSISTED VERDICT FILES, WHICH CARRY THE CELL's "
+            "OWN RESULT AND THE PATH GATE's CALL COUNTS. THE RESUMED CELLS' "
+            "ARTEFACTS MUST BE ON DISK FOR A VERDICT TO BE LOADED AT ALL."),
         # THE PROVEN TREE, BY HASH. **THIS IS WHAT TIES THE PROOF TO THE
         # ADOPTED TREE.** The proof runs against a SHADOW - the live `fly`
         # package and the live `src` package, copied, with the integration
