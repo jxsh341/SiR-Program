@@ -7,7 +7,7 @@
  "the_authorization_record": {
   "authorization_id": "SIR-INTEGRATED-COGNITIVE-EXECUTION-SUCCESSOR-01",
   "path": "authorization/ungranted/sir_integrated_cognitive_experiment_execution_successor_2026-11-27.json",
-  "sha256": "cf0a6ad060fc4e55d3a1f858598517ba7d0408e2624f8d41362de73c3e76f1ad",
+  "sha256": "88c1f41d1f07843c39a378cbbd1e291898dbdec3151410901dfcd6ee2405222a",
   "status": "AWAITING THE OWNER'S EXPLICIT GRANT - NOT AUTHORIZED",
   "the_execution_flags_are_true": false,
   "the_path_is_relative_to_the_repository": true
@@ -110,7 +110,7 @@
   },
   {
    "check": "G9 the memory guard passes",
-   "detail": "4.57 GiB available, 1.69 GiB required",
+   "detail": "4.63 GiB available, 1.69 GiB required",
    "pass": true
   }
  ],
@@ -138,7 +138,7 @@
   "the_checks": [
    {
     "check": "G9 the memory guard passes",
-    "detail": "4.57 GiB available, 1.69 GiB required",
+    "detail": "4.63 GiB available, 1.69 GiB required",
     "pass": true
    }
   ],
