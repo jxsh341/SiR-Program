@@ -400,6 +400,33 @@ The application order is recorded in `INTEGRATION_PATCH_PLAN.md`: reconcile the 
 
 Every speedup in this document was measured **under the live run's load** (§5.5) or on a host whose state was not quiet. The **ratios** are sound — they are interleaved and paired. The **absolute** figures are not yet authoritative.
 
+#### 7.2.1 THE FULL-LENGTH MEASUREMENT, ON THE HOST THE EXPERIMENT HAD JUST LEFT
+
+**THE EXPERIMENTAL ARM COMPLETED ON 2026-12-05** — 96 of 96 units, zero failures. **The host was then, for the first time since the acceleration work began, running ONE thing only: the proof.** The full-length in-harness equivalence proof therefore ran **at the preregistered length** — 15 acquisition episodes per sequence, 60 sequences per split — with the host otherwise quiet, and **its timings are the first absolute figures in this document that were not measured under the live run's load.**
+
+**THE MEASURED FULL-LENGTH CELL COSTS, PER ARM:**
+
+| the cell | the reference | the compiled | the ratio |
+|---|---|---|---|
+| **C0** (neither learns) | 30.3 / 28.6 min | 8.3 / 8.1 min | **3.59×** |
+| **C1** (the ALS learns) | 27.4 / 26.1 min | 8.1 / 8.2 min | **3.28×** |
+| **C2** (the Icarus learns) | 93.5 / 90.7 min | 26.7 / 28.8 min | **3.32×** |
+| **C3** (both learn) | 90.5 min | 29.4 min | **3.08×** |
+
+**EACH CELL'S TWO ARMS BRACKET THE OTHER'S — THE INTERLEAVING IS WHAT MAKES THESE RATIOS TRUSTWORTHY.** The design runs the arms as **reference, compiled, compiled, reference**, so the host's drift falls on the *between-arm* comparison rather than being mistaken for it. **AND THE DRIFT IS MEASURABLE AND SMALL:**
+
+| the cell | the reference arms' spread | the between-arm gap | the drift is this much smaller |
+|---|---|---|---|
+| C0 | 1.8 min | 21.3 min | **12.0×** |
+| C1 | 1.3 min | 18.6 min | **14.8×** |
+| C2 | 2.8 min | 64.3 min | **22.6×** |
+
+**THE HOST'S DRIFT IS 12–23× SMALLER THAN THE COMPILED PATH'S ADVANTAGE, ON EVERY CELL.** That is the statement that makes the ratio a property of the code and not of the host.
+
+**AND THE ABSOLUTE FIGURES ARE NOW THE RUN'S OWN.** **THE EXPERIMENT'S OWN MEDIAN PER-UNIT COST** — 24 units per cell, measured under the live run's load, with the P-core pinning active for the later part of the run — was **113.0 min (C0), 121.3 min (C1), 264.7 min (C2), 258.8 min (C3).** The proof's single arms cost **30.3, 27.4, 93.5 and 90.5 min** on the quiet host. **THE RATIO BETWEEN THEM IS THE PINNING AND THE SHARING, NOT THE CODE** — the proof ran one arm at a time with the whole host, and the experiment ran five units concurrently. **THE FULL-LENGTH PROOF'S FIGURES ARE NOT A PROMISE OF WHAT FIVE CONCURRENT WORKERS WILL DO; THEY ARE THE PER-UNIT COST WITH THE HOST TO ITSELF.**
+
+**WHAT THIS CHANGES.** §4.4's programme-level projection used the run's measured per-cell costs and a 4.0×-then-2.6× advantage; the figures here are **3.1–3.6× at the preregistered length, measured without the live run's load.** **THE PROJECTION MUST BE REDONE ON THESE FIGURES, AND THE CONCURRENT WORKER CASE MUST BE RE-MEASURED ON THE REAL SWITCH** — because five concurrent workers share the memory bandwidth, and §4.9's argument says the compiled path's advantage *grows* with the worker count, while the absolute per-unit cost rises. **THOSE ARE OPPOSITE EFFECTS, AND ONLY A MEASUREMENT UNDER THE REAL CONCURRENCY RESOLVES THEM.**
+
 ---
 
 ## 8. THE CONTRACT THE TOOL ENFORCES
