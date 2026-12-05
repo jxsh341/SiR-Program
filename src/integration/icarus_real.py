@@ -46,6 +46,7 @@ pooling failure this programme has already measured.
 from __future__ import annotations
 
 import json
+import os
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -660,6 +661,7 @@ def load_real_icarus(repo: Path = ICARUS_REPO,
                      learn: bool = False,
                      hz_per_drive: float = 250.0,
                      max_hz: float = 1000.0,
+                     backend: Optional[str] = None,
                      ) -> RealIcarusSubstrate:
     """Build the real substrate on a real snapshot.
 
@@ -679,7 +681,20 @@ def load_real_icarus(repo: Path = ICARUS_REPO,
             f"outside the prototype directory; this loader is the only "
             f"place that reaches into it, and it never writes.")
 
-    substrate = FlySubstrate.from_snapshot(snap)
+    # THE BACKEND SELECTION. IT TRAVELS AS AN ENVIRONMENT VARIABLE, so
+    # THE WORKER AND THE HARNESS NEED NO CHANGE AT ALL - and they are
+    # bound files, so this is the difference between a TWO-file patch
+    # and a FOUR-file patch. THE DEFAULT IS THE REFERENCE, so a run that
+    # does not set the variable behaves EXACTLY as it always has.
+    # AN UNKNOWN VALUE RAISES - IT NEVER FALLS BACK SILENTLY, because a
+    # silent fallback would make a failed acceleration look like a
+    # successful one.
+    if backend is None:
+        backend = os.environ.get("SIR_ICE_BACKEND", "reference")
+    if backend not in ("reference", "compiled"):
+        raise ValueError(
+            "the backend %r is not one of ('reference', 'compiled')" % (backend,))
+    substrate = FlySubstrate.from_snapshot(snap, backend=backend)
     populations = _load_populations(repo)
     return RealIcarusSubstrate(
         substrate, substrate.node_ids, populations,
