@@ -594,6 +594,60 @@ def the_apply_the_unified_diff(the_repo: Path, the_diff: str) -> Dict[str, Any]:
     return {"the_ok": True, "the_applied": the_applied, "the_reason": ""}
 
 
+def the_proven_tree_hashes(the_shadow: Path) -> Dict[str, Any]:
+    """THE HASHES OF THE TREE THIS PROOF ACTUALLY PROVED.
+
+    **THE SHADOW IS DISPOSABLE, SO ITS HASHES MUST LIVE IN THE ARTEFACT.**
+    The shadow's `fly/api.py` is the live one WITH THE INTEGRATION PATCH
+    applied; the shadow's `src/integration/icarus_real.py` is the live shim
+    with the patch applied and its `ICARUS_REPO` repointed at the shadow;
+    the shadow's `prototypes` is the live one; and the shadow's compiled
+    backend is the live one.
+
+    **THE ONE PERMITTED DIFFERENCE IS THE `ICARUS_REPO` LITERAL**, which
+    names a directory rather than a behaviour, so the shim is hashed both
+    ways: as it ran, and with the literal normalised back to the live
+    repository's path. **THE NORMALISED HASH IS THE ONE THAT MUST MATCH THE
+    ADOPTED TREE'S.**
+    """
+    import hashlib
+
+    def the_sha(path: Path) -> str:
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+
+    the_out: Dict[str, Any] = {}
+    the_pairs = {
+        "fly/api.py": the_shadow / "fly" / "api.py",
+        "src/integration/icarus_real.py": the_shadow / "src" / "integration" / "icarus_real.py",
+        "tools/sir_acceleration/lif_compiled.py": the_shadow / "tools" / "sir_acceleration" / "lif_compiled.py",
+    }
+    for the_name, the_path in the_pairs.items():
+        if not the_path.exists():
+            the_out[the_name] = {"the_sha256": None, "the_present": False}
+            continue
+        the_raw = the_path.read_bytes()
+        the_entry = {"the_sha256": hashlib.sha256(the_raw).hexdigest(),
+                     "the_present": True, "the_bytes": len(the_raw)}
+        # THE NORMALISED FORM, FOR THE SHIM ONLY.
+        if the_name.endswith("icarus_real.py"):
+            the_text = the_raw.decode("utf-8")
+            the_normalised = the_text.replace(
+                'ICARUS_REPO = Path(r"%s")' % the_shadow,
+                'ICARUS_REPO = Path(r"C:\\Users\\user\\fly-cognition")')
+            the_entry["the_sha256_with_the_repository_literal_normalised"] = (
+                hashlib.sha256(the_normalised.encode("utf-8")).hexdigest())
+            the_entry["the_normalisation_is_the_only_difference"] = (
+                the_normalised != the_text)
+        the_out[the_name] = the_entry
+    # THE PROTOTYPES: THE HARNESS THE PROOF RAN, BY HASH. **THE HARNESS IS
+    # THE INSTRUMENT, SO ITS HASH IS THE PROOF'S SUBJECT.**
+    the_prototypes = {}
+    for the_path in sorted((the_shadow / "prototypes").glob("*.py")):
+        the_prototypes[the_path.name] = the_sha(the_path)
+    the_out["prototypes"] = the_prototypes
+    return the_out
+
+
 def the_build_the_patched_tree(workdir: Path) -> Tuple[Path, Dict[str, Any]]:
     """BUILD A SHADOW TREE WITH THE INTEGRATION PATCH APPLIED, AND RETURN IT.
 
@@ -1041,6 +1095,15 @@ def main() -> int:
             "the_passed": not the_path_gate_recorded,
         },
         "the_patched_tree": the_tree_record,
+        # THE PROVEN TREE, BY HASH. **THIS IS WHAT TIES THE PROOF TO THE
+        # ADOPTED TREE.** The proof runs against a SHADOW - the live `fly`
+        # package and the live `src` package, copied, with the integration
+        # patch applied to the copies - and the shadow is disposable. So the
+        # proof's own ARTEFACT must carry the hashes of the tree it actually
+        # proved, or the proof cannot be tied to the tree that is later
+        # adopted. **A PROOF OF A TREE THAT CANNOT BE NAMED AFTERWARDS IS A
+        # PROOF OF A TREE NOBODY CAN CHECK.**
+        "the_proven_tree_hashes": the_proven_tree_hashes(the_shadow),
         "the_paths_are_normalised": {
             "the_what": "the arm's own output ROOT, replaced by a fixed token",
             "the_why": "each arm MUST write to its own directory, so the "
