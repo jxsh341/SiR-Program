@@ -428,6 +428,20 @@ gap by removing an entry from a copy and watching it fail.
 | a cell-run completed | **a cell-run completed**; recorded 2026-12-05T05:08:40.952067+00:00; seed11_restart1/C2; the verdict: **COMPLETE**; the unit seed11_restart1/C2; the status COMPLETE; the attempts None; the artefact's sha256: `b79667859a774a24242b4a3b9a4c1344e632614ec65c506208f9c1351152bdea`; the ledger entry's hash: `835a7612037c1b9b60f706f192dedbc5307512886a295dc5801da2655bd7726e` |
 
 
+### D8.1 THE EXPERIMENTAL ARM's SEAL IS PRESERVED, AND IT IS NOT RE-SEALED
+
+**THE SEAL OF `2026-12-05T05:44:56Z` IS THE RECORD OF WHAT THE 96 COMPLETED UNITS ACTUALLY RAN AGAINST.** The launcher takes a new seal at the start of an execution, and it writes to the same path — **so the new seal under the seventh grant WOULD have overwritten the experimental arm's record.** It is therefore **PRESERVED**, verbatim, at:
+
+```
+results/SIR_ICE_REGISTER_SEAL_EXPERIMENTAL_ARM_2026-12-05.json
+its sha256: 40268a437c30ffed16be9847c47b45d13e79278b7b8cbccf7c5b746702c6b634
+its sealed_at: 2026-12-05T05:44:56.680477+00:00
+its grant: authorization/sir_integrated_cognitive_experiment_execution_successor_grant_2026-11-30_sixth.json
+the package it bound: b6fcf00975ac3573b9ac121e5be94248641a222dd56cbef065a6f874eeefb562
+```
+
+**AND THE NEW SEAL, UNDER THE SEVENTH GRANT, RECORDS A DIFFERENT TREE — AND THAT IS THE POINT.** The old seal says "these 47 files, at these digests, are what the experimental arm ran against". The new one says "these 48 files, at these digests, are what the confirmatory arm will run against". **TWO SEALS, TWO SCOPES, TWO GRANTS — NOT ONE SEAL REWRITTEN.** The old seal's own violations (the register and, now, the two accuracy-fix files and the two integration files) are the TRUTH about what moved after the sixth grant authorised the experimental arm, and they must not be tidied away.
+
 ## D8 — the acceptance instrument's accuracy, and the owner's decision to fix it before the re-issue
 
 **Question.** The experimental arm completed 96 of 96 units with zero failures. **The
