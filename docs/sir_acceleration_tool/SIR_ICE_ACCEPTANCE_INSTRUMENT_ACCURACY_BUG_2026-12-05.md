@@ -98,9 +98,23 @@ the preregistered minimum effect: 0.10
 
 **THE READINESS REVIEW PASSES 39 OF 39, AND IT CHECKS THE ENDPOINTS.** But every one of its checks is about *whether the endpoint is computed*, *which split it uses*, and *whether the thresholds are frozen* — **not about whether the accuracy computes the right quantity.** The review asserts that `learning_endpoint` is called; **it never asserts what the function returns.**
 
-**AND THE MUTATION PROOF IS THE INSTRUMENT THAT SHOULD HAVE CAUGHT IT — AND IT IS STILL RUNNING.** The acceptance instrument's own mutation check perturbs the code and requires the check to fail. **A perturbation that changes `r["expected"]` to `r["correct"]` in the accuracy line would have been invisible to it if the mutation suite does not cover that line.**
+**AND THE TEST SUITE COULD NOT HAVE CAUGHT IT EITHER — AND THE REASON IS THE MOST IMPORTANT PART OF THIS DOCUMENT.**
 
-**THE LESSON IS SPECIFIC AND IT IS THE SAME ONE THE ACCELERATION PROOF TAUGHT:** **a check that verifies a function is *called* is not a check that verifies it computes the right thing.** The path gate — which counted which backend each arm ran — was the check that made the acceleration proof non-vacuous. **The equivalent here is an assertion about the *value*, not the *call*.**
+**THE SEVEN FIXTURE ROWS IN `tests/test_sir_ice_harness.py` OMITTED `expected` ENTIRELY.** They read `{"decision": 0, "correct": 1}`. **SO THE CORRECT COMPARISON COULD NOT EVEN BE WRITTEN AGAINST THEM** — there was nothing to compare the decision to.
+
+**AND THEY WERE SEMANTICALLY INCOHERENT.** A row of `{"decision": 0, "correct": 1}` claims *"the decision was 0 and it was correct"* — which requires `expected == 0`. But the tests used those rows as **the pre-learning state** and **the wrong-answer state**, and asserted:
+- `L1_probe_accuracy_change == 1.0` — **which was an ARTEFACT OF THE BUG.** Under the correct rule, a "before" block of perfect class-0 predictions and an "after" block of perfect class-1 predictions are **both 1.0**, so the change is **0.0**, not 1.0.
+- `R3_pass is False` for a block named **`poor`** — but under the correct rule that block was **a perfect classifier predicting the other class**, scoring 1.0, so the retention drop was **zero** and the test *disagreed with its own fixture*.
+
+**THE BUG WAS WHAT MADE THE TESTS AND THEIR FIXTURES AGREE. FIXING THE BUG SURFACED THE DISAGREEMENT, AND THE FIXTURES HAD TO BE MADE TO SAY WHAT THEY MEANT.**
+
+**THE FIX THEREFORE TOUCHES TWO FILES, AND BOTH ARE BOUND:**
+1. `prototypes/sir_ice_harness.py` — the nine comparisons and the note;
+2. `tests/test_sir_ice_harness.py` — the fixtures, plus **two new tests that assert the VALUE**: a perfect classifier must score **1.0**, not the class balance; and a perfect and a constant classifier **must not report the same number**.
+
+**AND THE NEW TESTS WERE PROVEN TO FAIL ON THE UNPATCHED HARNESS** — `0.0 == 1.0` — **so the check can fail.** The whole patch applies cleanly to a clone, 78 tests pass, and 39 of 39 readiness checks pass on the patched tree.
+
+**THE LESSON IS SPECIFIC AND IT IS THE SAME ONE THE ACCELERATION PROOF TAUGHT:** **a check that verifies a function is *called* is not a check that verifies it computes the right thing.** The path gate — which counted which backend each arm ran — was the check that made the acceleration proof non-vacuous. **The equivalent here is an assertion about the *value*, not the *call*.** And there is a second, harder lesson: **a fixture that omits the field the code should read is not a neutral fixture — it is a fixture that makes the code's error invisible, and it will pass against the wrong implementation for as long as it stands.**
 
 ---
 
