@@ -51,7 +51,7 @@ SIR = Path(__file__).resolve().parent.parent
 if str(SIR) not in sys.path:
     sys.path.insert(0, str(SIR))
 
-from prototypes.sir_ice_harness import DEFAULT_CONFIG, ExperimentConfig  # noqa: E402
+from prototypes.sir_ice_harness import CONTROL_ARMS, DEFAULT_CONFIG, ExperimentConfig  # noqa: E402
 from prototypes.sir_ice_execution_gate import (  # noqa: E402
     AUTH_RECORD,
     GATE_RECORD,
@@ -67,8 +67,7 @@ MAX_RESTARTS = 2
 #: they cannot be probe blocks inside a cell-run. Their cost is NOT in the
 #: preregistered 96-cell-run envelope and must be restated before an execution
 #: grant (an open item in the implementation report).
-CONTROL_ARMS = ("shuffled_response", "random_channel", "stateless_substrate",
-                "pristine_restore", "ideal_drive", "misaligned_drive")
+
 #: one thread per worker: the substrate's numpy/scipy calls and the ALS's torch
 #: calls would otherwise each try to use the whole host, and 4-8 workers would
 #: oversubscribe rather than scale.

@@ -77,6 +77,22 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
+#: THE SIX PREREGISTERED CONTROL ARMS. **THIS IS THE SINGLE DEFINITION, AND
+#: THE SCHEDULER IMPORTS IT FROM HERE** - so the execution manifest, the queue
+#: and the harness cannot disagree about what a control arm is.
+#:
+#: **THE HARNESS's DRIVER IMPLEMENTS ALL SIX** (`set_control` and the six
+#: branches behind it), **BUT NOTHING EVER PASSED A CONTROL TO `run_cell_run`**:
+#: the worker called `run_cell_run(args.cell, args.seed, args.restart)` with no
+#: control, and the scheduler names a control unit by the COMPOUND cell string
+#: `C3/<arm>`, which `config.arm()` then refused with a KeyError. **THE 144
+#: CONTROL ARMS WERE THEREFORE NEVER EXECUTABLE.** The KeyError is the SAFE
+#: failure - nothing ran, and nothing could be miscounted - but it means the
+#: control arm was never wired, and that was found only because the execution
+#: was about to start.
+CONTROL_ARMS = ("shuffled_response", "random_channel", "stateless_substrate",
+                "pristine_restore", "ideal_drive", "misaligned_drive")
+
 
 # ---------------------------------------------------------------------------
 # PHASE-LEVEL TELEMETRY - OBSERVATION ONLY.
@@ -1595,12 +1611,31 @@ class Harness:
     def run_cell_run(self, cell: str, seed: int, restart: int,
                      rewarded_cue: str = "A",
                      control: Optional[str] = None) -> Dict[str, Any]:
+        # **THE COMPOUND CELL STRING IS HOW THE EXECUTION MANIFEST AND THE
+        # SCHEDULER NAME A CONTROL UNIT: `C3/<arm>`. IT IS PARSED HERE, IN THE
+        # ONE PLACE THAT OWNS THE CELL, AND THE ARM IS VALIDATED AGAINST THE
+        # REGISTERED SIX - SO AN UNKNOWN ARM IS REFUSED RATHER THAN SILENTLY
+        # RUNNING AS A PLAIN C3.** A control unit that ran as a plain C3 would
+        # be a control arm that measured nothing, and it would be counted.
+        the_unit = cell
+        the_control = control
+        if "/" in cell:
+            the_cell, the_arm = cell.split("/", 1)
+            if the_arm not in CONTROL_ARMS:
+                raise ValueError(
+                    "the control arm %r is not one of the registered six: %s"
+                    % (the_arm, list(CONTROL_ARMS)))
+            cell = the_cell
+            the_control = the_arm
         arms = self.config.arm(cell)
         self.driver.reset()
         self.driver.set_learning(*arms)
-        self.driver.set_control(control)
+        self.driver.set_control(the_control)
 
-        ledger = ExposureLedger(cell=cell, seed=seed, restart=restart,
+        # **THE LEDGER AND THE ARTEFACT RECORD THE UNIT's COMPOUND IDENTITY**,
+        # so a control unit is distinguishable from the plain C3 unit it
+        # shadows - in the ledger, in the artefact and in the analysis.
+        ledger = ExposureLedger(cell=the_unit, seed=seed, restart=restart,
                                  split=dict(self.config.split))
         identity_start = self.driver.state_identity()
 
@@ -1831,9 +1866,9 @@ class Harness:
         endpoints["adaptation"]["A5_erasure_amount"] = self.config.erasure_amount
 
         result = {
-            "cell": cell, "seed": seed, "restart": restart,
+            "cell": the_unit, "seed": seed, "restart": restart,
             "arms": {"als_learning": arms[0], "icarus_learning": arms[1]},
-            "control": control,
+            "control": the_control,
             "status": "COMPLETE",
             "endpoints": endpoints,
             "ledger": ledger.as_dict(),
