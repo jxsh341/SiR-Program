@@ -2,12 +2,12 @@
  "generated": "2026-12-06",
  "generated_by": "scripts/sir_ice_generate_gate_status.py",
  "n_checks": 20,
- "n_failed": 4,
+ "n_failed": 2,
  "schema": "sir-ice-section-4-gate-status-v2",
  "the_authorization_record": {
   "authorization_id": "SIR-INTEGRATED-COGNITIVE-EXECUTION-SUCCESSOR-01",
-  "path": "authorization/sir_integrated_cognitive_experiment_execution_successor_grant_2026-12-06_eighth.json",
-  "sha256": "603eba2c5779eaa1ede0531ccd8bd7cd6dc0831183cc12f267d61ac495f57f6e",
+  "path": "authorization/sir_integrated_cognitive_experiment_execution_successor_grant_2026-12-06_ninth.json",
+  "sha256": "6475d903d8c8556f988f4596397adffe19bb8315a34664af3fde79a91f9e2e52",
   "status": "GRANTED",
   "the_execution_flags_are_true": true,
   "the_path_is_relative_to_the_repository": true
@@ -15,7 +15,7 @@
  "the_checks": [
   {
    "check": "G1 the authorization record exists",
-   "detail": "C:\\Users\\user\\SIR program\\authorization\\sir_integrated_cognitive_experiment_execution_successor_grant_2026-12-06_eighth.json",
+   "detail": "C:\\Users\\user\\SIR program\\authorization\\sir_integrated_cognitive_experiment_execution_successor_grant_2026-12-06_ninth.json",
    "pass": true
   },
   {
@@ -35,7 +35,7 @@
   },
   {
    "check": "G1 the record identifies a conditional grant",
-   "detail": "CONDITIONAL - the owner's EIGHTH grant, for the REMAINING 144-unit confirmatory scope. The sixth grant authorised the 96-unit EXPERIMENTAL ARM, which COMPLETED on 2026-12-05 with zero failures. The seventh grant authorised the same remaining 144 units and became SPENT when its bound decisions register moved by one true entry. **THE EIGHTH GRANT NAMES THE REBUILT PACKAGE, THE REGISTER's CURRENT CONTENT AND THE ICARUS REPOSITORY's CURRENT COMMIT, AND THE FULL-LENGTH IN-HARNESS EQUIVALENCE PROOF HAS PASSED - THE VERDICT: THE COMPILED BACKEND IS BITWISE IDENTICAL TO THE REFERENCE THROUGH THE REAL HARNESS, WITH THE PATH GATE PASS AND THE MUTATION CAUGHT.**",
+   "detail": "CONDITIONAL - the owner's NINTH grant, for the REMAINING 144-unit confirmatory scope, against the package with the control arms wired. **THE SIXTH GRANT AUTHORISED THE 96-UNIT EXPERIMENTAL ARM, WHICH COMPLETED ON 2026-12-05 WITH ZERO FAILURES. THE SEVENTH GRANT BECAME SPENT WHEN ITS BOUND DECISIONS REGISTER MOVED BY ONE TRUE ENTRY. THE EIGHTH GRANT BECAME SPENT WHEN THE CONTROL-ARM FIX MOVED TWO BOUND FILES.**",
    "pass": true
   },
   {
@@ -55,13 +55,13 @@
   },
   {
    "check": "G2 the authorization-bound digests verify",
-   "detail": "2 mismatched: ['prototypes/sir_ice_harness.py (live 18e5626ccae3 != bound 760ffb0008a3)', 'prototypes/sir_ice_scheduler.py (live 0e2daecdb1cc != bound ecdb15e1c598)']",
-   "pass": false
+   "detail": "all 48 bindings verify against the live files",
+   "pass": true
   },
   {
    "check": "G2b the grant anchors the package's own digest",
-   "detail": "the grant names 8d3002ce4b917d9d... but the live package is 2b783ed058ecd955... - the grant is against a SUPERSEDED package and must be re-issued against the current one",
-   "pass": false
+   "detail": "the grant names the live package's sha256 (2b783ed058ecd955...)",
+   "pass": true
   },
   {
    "check": "G2c the execution-control mechanism is anchored",
@@ -70,7 +70,7 @@
   },
   {
    "check": "G3 the working tree is clean",
-   "detail": "1 dirty entries: ['M authorization/ungranted/sir_integrated_cognitive_experiment_execution_successor_2026-11-27.json']",
+   "detail": "2 dirty entries: ['D authorization/ungranted/sir_integrated_cognitive_experiment_execution_successor_grant_2026-12-06_ninth_TEMPLATE.json', '?? authorization/sir_integrated_cognitive_experiment_execution_successor_grant_2026-12-06_ninth.json']",
    "pass": false
   },
   {
@@ -110,22 +110,14 @@
   },
   {
    "check": "G9 the memory guard passes",
-   "detail": "5.58 GiB available, 1.69 GiB required",
+   "detail": "4.71 GiB available, 1.69 GiB required",
    "pass": true
   }
  ],
  "the_failures": [
   {
-   "check": "G2 the authorization-bound digests verify",
-   "detail": "2 mismatched: ['prototypes/sir_ice_harness.py (live 18e5626ccae3 != bound 760ffb0008a3)', 'prototypes/sir_ice_scheduler.py (live 0e2daecdb1cc != bound ecdb15e1c598)']"
-  },
-  {
-   "check": "G2b the grant anchors the package's own digest",
-   "detail": "the grant names 8d3002ce4b917d9d... but the live package is 2b783ed058ecd955... - the grant is against a SUPERSEDED package and must be re-issued against the current one"
-  },
-  {
    "check": "G3 the working tree is clean",
-   "detail": "1 dirty entries: ['M authorization/ungranted/sir_integrated_cognitive_experiment_execution_successor_2026-11-27.json']"
+   "detail": "2 dirty entries: ['D authorization/ungranted/sir_integrated_cognitive_experiment_execution_successor_grant_2026-12-06_ninth_TEMPLATE.json', '?? authorization/sir_integrated_cognitive_experiment_execution_successor_grant_2026-12-06_ninth.json']"
   },
   {
    "check": "G4 the Section 4 gate record is not a STOP",
@@ -138,7 +130,7 @@
   "the_checks": [
    {
     "check": "G9 the memory guard passes",
-    "detail": "5.58 GiB available, 1.69 GiB required",
+    "detail": "4.71 GiB available, 1.69 GiB required",
     "pass": true
    }
   ],
@@ -147,10 +139,10 @@
   "the_resource_is_guarded_live": true
  },
  "the_n_durable_checks": 19,
- "the_n_durable_passed": 15,
+ "the_n_durable_passed": 17,
  "the_quarantined_runs_are_excluded": true,
  "the_scientific_blocker_is_withdrawn": true,
  "the_verdict_is_generated": "this record is written by running the LIVE gate; the verdict is PASS only if every check passes. It was never hand-written.",
  "the_why": "the gate refuses execution while any check fails. A STOP here is the safeguard working, not a defect: the package's execution flags are false until the owner grants them.",
- "verdict": "STOP - THE SECTION 4 GATE DOES NOT PASS (4 check(s) fail: G2 the authorization-bound digests verify; G2b the grant anchors the package's own digest; G3 the working tree is clean; G4 the Section 4 gate record is not a STOP)"
+ "verdict": "STOP - THE SECTION 4 GATE DOES NOT PASS (2 check(s) fail: G3 the working tree is clean; G4 the Section 4 gate record is not a STOP)"
 }
