@@ -201,6 +201,21 @@ def the_spike_digest(spike_times: Dict[int, List[float]]) -> str:
 # ---------------------------------------------------------------------------
 # THE ARMS
 # ---------------------------------------------------------------------------
+#: THE INTERLEAVE ORDER. **THE TWO ARMS ARE RUN ALTERNATELY - AND, BECAUSE THE
+#: HOST's LOAD CHANGES UNDERNEATH A LONG MEASUREMENT, EACH ARM IS RUN TWICE
+#: (A B B A) SO THAT A HOST DRIFT SHOWS UP AS A DIFFERENCE WITHIN AN ARM
+#: RATHER THAN BEING MISTAKEN FOR A DIFFERENCE BETWEEN THE ARMS.**
+#:
+#: **THIS IS A SHARED CONSTANT AND NOT A LOCAL LIST, BECAUSE THE RESUME's
+#: ARM-PRESENCE CHECK HAS TO ASK THE SAME QUESTION THE RUN LOOP ANSWERS.**
+#: THE FIRST VERSION OF THE RESUME CHECKED FOR ALL EIGHT backend x step
+#: COMBINATIONS, WHILE THE RUN LOOP PRODUCES ONLY FOUR DIRECTORIES PER CELL -
+#: `{cell}_reference_0`, `{cell}_compiled_1`, `{cell}_compiled_2` and
+#: `{cell}_reference_3` - **SO THE RESUME REFUSED EVERY CELL AND RE-RAN THE
+#: COMPLETED ONES. THE BUG WAS THE DUPLICATION, AND THE CONSTANT REMOVES IT.**
+THE_INTERLEAVE = ("reference", "compiled", "compiled", "reference")
+
+
 def the_run_one_arm(backend: str, cell: str, seed: int, restart: int,
                     outdir: Path, the_config: Any,
                     the_seed: Optional[int] = None,
@@ -1129,8 +1144,9 @@ def main() -> int:
         # THE ARMS MUST STILL BE THERE. A VERDICT WITHOUT ITS ARTEFACTS IS A
         # VERDICT ABOUT NOTHING, SO IT IS NOT LOADED.
         the_arms_present = all(
-            (outdir / ("%s_%s_%d" % (cell, b, s)) / "cell_run.json").exists()
-            for b in ("reference", "compiled") for s in (0, 1, 2, 3))
+            (outdir / ("%s_%s_%d" % (cell, the_backend, the_step))
+             / "cell_run.json").exists()
+            for the_step, the_backend in enumerate(THE_INTERLEAVE))
         if not the_arms_present:
             continue
         the_verdicts.append(the_saved["the_verdict"])
@@ -1152,7 +1168,7 @@ def main() -> int:
         # TWICE (A B B A) so that a host drift shows up as a difference
         # WITHIN an arm rather than being mistaken for a difference BETWEEN
         # the arms.
-        the_order = ["reference", "compiled", "compiled", "reference"]
+        the_order = list(THE_INTERLEAVE)
         the_arms: Dict[str, List[Dict[str, Any]]] = {"reference": [], "compiled": []}
         for step, backend in enumerate(the_order):
             the_dir = outdir / ("%s_%s_%d" % (cell, backend, step))
