@@ -146,7 +146,7 @@
   },
   "ICARUS": {
    "clean": true,
-   "commit": "a457534f409a6aebe8900c24bee4ed2474e42c6b",
+   "commit": "d403a39d430c2b3eede459d2b0c2596ef72b5e30",
    "path": "C:\\Users\\user\\fly-cognition"
   }
  },
@@ -159,7 +159,7 @@
  },
  "the_owner_is_asked_to_grant": "an explicit grant against THIS package: its authorization id, its bound digests, its config digest and its commit. The grant is effective only when every bound digest still verifies at the moment of execution, and the gate is enforced at the worker boundary.",
  "the_working_tree": {
-  "clean": true,
+  "clean": false,
   "the_commit_containing_the_bound_files": "62811b91e10466419ddebba810537ab26d134965",
   "the_note": "the commit named here is the commit that contains the BOUND FILES, and it is stable under the freeze's own commits, because the freeze modifies only the package and the gate status and NEITHER IS A BOUND FILE. The HEAD at build time is deliberately NOT recorded: it would change with every freeze and make the package non-idempotent. The final HEAD is in the generated gate status."
  }
