@@ -132,7 +132,7 @@
   "sha256": "398b19999d3dc74fc90e02c32eeac0d67049b6a84ad5ccc0907cef9b86e238cf"
  },
  "schema": "sir-icarus-integrated-cognitive-experiment-execution-grant-v1",
- "status": "GRANTED",
+ "status": "SPENT - the eighth grant's PACKAGE was SUPERSEDED when the control arms were wired, and the control arms were the reason the execution could not have started at all. **THE GRANT IS NOT REBOUND. A FRESH EXPLICIT GRANT IS REQUIRED FOR THE REMAINING 144 UNITS, AND THE NINTH GRANT's TEMPLATE IS FILED FOR THE OWNER's SIGNATURE.**",
  "the_authorisation_flags": {
   "als_modification_authorized": false,
   "calibration_probe_authorized": false,
@@ -177,6 +177,7 @@
   }
  },
  "the_flags_are_false_because": "the owner's standing evidence discipline: the scientific direction is settled and the instrument is now corrected, but the grant against THIS package has not been given. The gate is supposed to refuse execution until it is.",
+ "the_grant_is_spent_and_why": "THE OWNER GRANTED IT, AND IT WAS FILED AND ITS GATE PASSED 20 OF 20 - **AND THEN THE CONTROL ARMS WERE FOUND NEVER TO HAVE BEEN EXECUTABLE.** The harness's driver implements all six and `run_cell_run` has always accepted a `control` argument, **but nothing ever passed one**, and the scheduler's compound cell string `C3/<arm>` was refused by `config.arm()` with a KeyError. **SO THE 144 CONTROL ARMS COULD NOT HAVE BEEN RUN - THE GRANT'S OWN SCOPE WAS NOT EXECUTABLE UNDER IT.** The fix is in two BOUND files, so the package's digest moved and this grant names a superseded package. **THE PRECONDITION - THE FULL-LENGTH IN-HARNESS EQUIVALENCE PROOF - REMAINS MET AND IS NOT RE-SPENT.**",
  "the_grant_path_is_proved": "BEFORE THE OWNER IS ASKED, THE PATH IS PROVED IN SCRATCH: against a SIMULATED grant naming this package's digest, the live gate reaches 20/20 PASS across THREE CONSECUTIVE RUNS - a fixed point, not a transient - while with no grant it correctly remains a STOP at 16/20 with exactly the four grant-absence failures. The simulated record lives in the scratch directory; the repository's own grant file and gate status are untouched.",
  "the_incident_is_preserved_and_not_reinterpreted": {
   "the_six_unauthorized_runs": {
