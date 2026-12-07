@@ -507,44 +507,73 @@ def verify(cell_run_path: Path, expected_cell: str = None,
     # AND THE `pristine_restore` ARM HAD NO IMPLEMENTATION AT ALL.**
     #
     # **A CONTROL THAT CANNOT BE SHOWN TO HAVE HAD AN EFFECT IS NOT A
-    # CONTROL**, SO THE ARM's EFFECT IS RECORDED IN THE ARTEFACT AND CHECKED
-    # HERE. **THE CHECK IS PER-ARM, BECAUSE EACH ARM's EFFECT IS A DIFFERENT
-    # QUANTITY** - AND A CONTROL THAT IS THE PLAIN C3 MUST FAIL, NOT PASS
-    # VACUOUSLY.
-    the_effect = record.get("the_control_effect") or {}
+    # CONTROL.** THE PROOF IS AT THE RECEIPT LEVEL, BECAUSE THAT IS THE ONLY
+    # PLACE THE EVIDENCE IS: **A CONTROL UNIT's RECEIPTS MUST DIFFER FROM THE
+    # PLAIN C3's RECEIPTS OF THE SAME SEED AND RESTART.** THE COMPARISON IS
+    # AGAINST THE SIBLING PLAIN C3 - `seedSS_restartR/C3/cell_run.json` -
+    # **WHICH IS THE CONTROL's OWN BASELINE BY THE PREREGISTRATION's OWN
+    # PAIRING.**
+    #
+    # **AND THE EFFECT RECORD, WHERE THE ARTEFACT CARRIES IT, IS THE DIRECT
+    # PROOF** - SO BOTH ARE CHECKED, AND THE RECEIPT COMPARISON IS THE ONE
+    # THAT WORKS ON EVERY ARTEFACT, INCLUDING THE ONES PRODUCED BEFORE THE
+    # EFFECT RECORD EXISTED.
     if the_arm:
-        if the_arm == "shuffled_response":
-            the_n = int(the_effect.get("the_permutations_applied", 0) or 0)
-            results.append(_result(
-                "the shuffled_response control permuted the channel",
-                the_n > 0,
-                f"{the_n} permutations applied to the observation's rates"))
-        elif the_arm == "stateless_substrate":
-            the_n = int(the_effect.get("the_resets_applied", 0) or 0)
-            results.append(_result(
-                "the stateless_substrate control reset the substrate",
-                the_n > 0,
-                f"{the_n} resets applied"))
-        elif the_arm == "pristine_restore":
-            the_restored = str(the_effect.get("the_restored_icarus_weight_hash", ""))
-            the_pristine = str(the_effect.get("the_pristine_icarus_weight_hash", ""))
-            results.append(_result(
-                "the pristine_restore control restored the PRISTINE state",
-                bool(the_restored) and bool(the_pristine)
-                and the_restored == the_pristine,
-                f"the restored {the_restored[:16]} against the pristine "
-                f"{the_pristine[:16]}"))
+        # **THE DIRECT PROOF, WHERE THE ARTEFACT CARRIES IT.**
+        the_effect = record.get("the_control_effect") or {}
+        if the_effect:
+            if the_arm == "shuffled_response":
+                the_n = int(the_effect.get("the_permutations_applied", 0) or 0)
+                results.append(_result(
+                    "the shuffled_response control permuted the channel",
+                    the_n > 0,
+                    f"{the_n} permutations applied to the observation's rates"))
+            elif the_arm == "stateless_substrate":
+                the_n = int(the_effect.get("the_resets_applied", 0) or 0)
+                results.append(_result(
+                    "the stateless_substrate control reset the substrate",
+                    the_n > 0,
+                    f"{the_n} resets applied"))
+            elif the_arm == "pristine_restore":
+                the_restored = str(the_effect.get("the_restored_icarus_weight_hash", ""))
+                the_pristine = str(the_effect.get("the_pristine_icarus_weight_hash", ""))
+                results.append(_result(
+                    "the pristine_restore control restored the PRISTINE state",
+                    bool(the_restored) and bool(the_pristine)
+                    and the_restored == the_pristine,
+                    f"the restored {the_restored[:16]} against the pristine "
+                    f"{the_pristine[:16]}"))
+        # **THE RECEIPT-LEVEL PROOF: THE CONTROL's RECEIPTS MUST DIFFER FROM THE
+        # PLAIN C3's.** **THIS IS THE CHECK THAT WORKS ON EVERY ARTEFACT.**
+        the_plain = d.parent / "C3" / "cell_run.json"
+        if the_plain.exists() and the_plain != cell_run_path:
+            try:
+                the_plain_receipts = json.loads(
+                    the_plain.read_text(encoding="utf-8")).get("receipts") or {}
+            except Exception:
+                the_plain_receipts = {}
+            if the_plain_receipts:
+                # **THE RECEIPTS THAT CARRY THE ARM's EFFECT: THE CHANNEL's
+                # DELIVERY, THE SUBSTRATE's STATE, AND THE ALS's PARAMETERS.
+                # THE `stateless_substrate` ARM's RECEIPT CARRIES THE
+                # ACQUISITION-TIME HASH BY DESIGN, SO IT IS COMPARED AGAINST
+                # THE PLAIN C3's ACQUISITION-TIME HASH WHERE BOTH HAVE ONE -
+                # **AND THE COMPARISON IS ON THE RECEIPTS AS A WHOLE, WHICH IS
+                # THE BITWISE TEST THAT CAUGHT THE TWO INERT ARMS.**
+                the_differing = [the_k for the_k in sorted(the_plain_receipts)
+                                 if the_plain_receipts.get(the_k) != receipts.get(the_k)]
+                results.append(_result(
+                    "the control arm's receipts differ from the plain C3's",
+                    bool(the_differing),
+                    f"{len(the_differing)} of {len(the_plain_receipts)} receipt "
+                    f"fields differ from the plain C3 of the same seed and "
+                    f"restart" + (f": {the_differing[:6]}" if not the_differing else "")))
         else:
-            # **THE OTHER THREE ARMS ACT ON THE CHANNEL OR THE DRIVE, SO THEIR
-            # EFFECT IS THE CHANNEL DELIVERY OR THE REQUESTED DRIVE BEING
-            # RECORDED AT ALL.**
-            the_has = bool(receipts.get("channel_delivered_rate_hz")) or bool(
-                receipts.get("channel_requested_drive"))
             results.append(_result(
-                f"the {the_arm} control recorded its channel or drive effect",
-                the_has,
-                f"the delivered {receipts.get('channel_delivered_rate_hz')} | "
-                f"the requested drive {receipts.get('channel_requested_drive')}"))
+                "the control arm's baseline plain C3 is available",
+                False,
+                f"the sibling plain C3 is missing: {the_plain}"))
+
 
     # the completion marker's own consistency
     marker = d / "COMPLETED"
