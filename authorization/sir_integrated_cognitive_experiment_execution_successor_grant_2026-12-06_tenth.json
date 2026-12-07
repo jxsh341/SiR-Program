@@ -9,7 +9,7 @@
   "experimental_execution_authorized": true,
   "frozen_slic_change_authorized": false,
   "icarus_modification_authorized": false,
-  "implementation_authorized": false,
+  "implementation_authorized": true,
   "inference_semantics_change_authorized": false,
   "learning_run_authorized": false,
   "preregistered_endpoint_change_authorized": false,
@@ -143,7 +143,7 @@
   "experimental_execution_authorized": true,
   "frozen_slic_change_authorized": false,
   "icarus_modification_authorized": false,
-  "implementation_authorized": false,
+  "implementation_authorized": true,
   "inference_semantics_change_authorized": false,
   "learning_run_authorized": false,
   "preregistered_endpoint_change_authorized": false,
@@ -172,6 +172,7 @@
   "the_stateless_substrate_arm_stopped_itself_on_the_condition_it_creates": "THE ARM HAD **TWO INDEPENDENT BLOCKERS**, AND THE SECOND WAS FOUND ONLY BECAUSE THE FIRST WAS FIXED AND THE ARM WAS THEN RUN FOR REAL. **THE ARM RESETS THE SUBSTRATE BEFORE EVERY READ - INCLUDING THE LAST ONE - SO THE LIVE WEIGHT HASH AT THE END IS THE **PRISTINE** HASH. AND `substrate_state_changed(\"icarus\")` COMPARES THE LIVE HASH AGAINST THE PRISTINE HASH - SO S2 FIRED, AND THE ARM STOPPED ITSELF ON THE VERY CONDITION IT IS DESIGNED TO CREATE.** THE QUESTION S2 ASKS IS \"DID THE SUBSTRATE's LEARNED STATE CHANGE?\", AND THAT QUESTION IS ABOUT THE ACQUISITION, NOT ABOUT WHAT THE ARM DID TO IT AFTERWARDS - **SO THE RECEIPT NOW RECORDS THE SUBSTRATE's STATE AS IT WAS AT THE END OF ITS ACQUISITION, WHICH IS ALREADY MEASURED AS `weight_hash_after_acquisition`. THE OTHER FIVE ARMS ARE UNAFFECTED: THEY DO NOT RESET.** **AND A STOPPED UNIT NOW RECORDS ITS COMPOUND IDENTITY - A STOPPED CONTROL UNIT RECORDED AS A PLAIN `C3` WOULD BE MISFILED BY THE SCOPE's IDENTITY MAPPING AND WOULD LOOK LIKE A PRIMARY C3 UNIT.**",
   "the_stateless_substrate_arm_was_never_executable": "THE ADAPTER (`src/integration/icarus_real.py`) NOW CAPTURES THE PRISTINE MATRIX ONCE, AT CONSTRUCTION, WHILE `_pristine` EXISTS - THE ONLY POINT AT WHICH IT IS GUARANTEED TO EXIST - AND RE-INSTITUTES IT ON THE LOADED SUBSTRATE INSIDE `_ensure_running()`. **THE RESET LANDS ON THE PRISTINE WEIGHT HASH, SO IT RESTORES THE UNLEARNED STATE AND NOT SOMETHING ELSE** - A RESET THAT SUCCEEDED BUT RESTORED THE LEARNED MATRIX WOULD BE A WORSE DEFECT, MEASURING NOTHING SILENTLY. **THE MUTATION PROOF: THE NEW TEST FAILS WITH THE FIX NEUTERED AND PASSES WITH IT RESTORED.**"
  },
+ "the_execution_flags": "{\"execution_authorized\": true, \"experimental_execution_authorized\": true, \"implementation_authorized\": true}",
  "the_execution_scope_if_granted": {
   "n_control_cell_runs": 144,
   "n_experimental_cell_runs": 96,
