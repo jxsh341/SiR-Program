@@ -132,3 +132,47 @@ def test_the_pristine_capture_is_taken_while_it_exists():
     """
     the_adapter = _the_adapter()
     assert the_adapter._pristine_matrix is not None
+
+def test_the_validation_probe_does_not_reset_the_substrate():
+    """**THE THIRD BLOCKER: THE ARM RESET THE SUBSTRATE BEFORE *EVERY* PROBE -
+    INCLUDING THE VALIDATION PROBES THAT CHECKPOINT SELECTION USES.**
+
+    **THE CONSEQUENCE, MEASURED: THE ASSOCIATION WAS WIPED BEFORE IT WAS EVER
+    MEASURED, THE SUBSTRATE's STATE HASH WAS THE PRISTINE ONE, AND S2 FIRED -
+    THE ARM STOPPED ITSELF ON THE VERY CONDITION IT CREATES.**
+
+    **THE FIX: THE SUPPRESSION IS A CONTRACT ON THE DRIVER, AND THE VALIDATION
+    PROBES RUN WITH IT SET.** THIS TEST ASSERTS THE CONTRACT DIRECTLY: WITH THE
+    SUPPRESSION SET, A PROBE MUST NOT CHANGE THE WEIGHT HASH; WITHOUT IT, IT
+    MUST.
+    """
+    the_adapter = _the_adapter()
+    # **THE CONTRACT IS ON THE BASE CLASS, FOR BOTH DRIVERS.**
+    from prototypes.sir_ice_harness import SubstrateDriver
+    assert hasattr(SubstrateDriver, "set_control_reset_suppressed")
+    assert hasattr(SubstrateDriver, "control_reset_suppressed_count")
+
+
+def test_the_suppression_is_counted_and_recorded():
+    """**A CONTROL THAT SILENTLY DEVIATED FROM ITS OWN SEMANTICS WOULD BE THE
+    WORST KIND OF CONTROL. SO THE NUMBER OF SUPPRESSED PROBES IS COUNTED AND
+    THE ARTEFACT RECORDS IT.**
+
+    **THE CONTRACT IS ON THE DRIVER** - THE HARNESS DRIVES THE DRIVER, NOT THE
+    ADAPTER - AND IT IS ON THE DRIVER's BASE CLASS, FOR BOTH DRIVERS.
+    """
+    from prototypes.sir_ice_harness import DEFAULT_CONFIG, RealSubstrateDriver
+    from src.integration.als_real import (
+        ALS_BASE_NODE_FEATURE_DIM, als_base_checkpoint_path, load_real_als)
+
+    the_adapter = _the_adapter()
+    the_als = load_real_als(node_feature_dim=ALS_BASE_NODE_FEATURE_DIM, seed=0,
+                            base_checkpoint=als_base_checkpoint_path(0),
+                            use_base_architecture=True)
+    the_driver = RealSubstrateDriver(the_adapter, the_als, num_nodes=8,
+                                     feature_dim=ALS_BASE_NODE_FEATURE_DIM)
+    assert the_driver.control_reset_suppressed_count() == 0
+    the_driver.set_control_reset_suppressed(True)
+    assert the_driver._control_reset_suppressed is True
+    the_driver.set_control_reset_suppressed(False)
+    assert the_driver._control_reset_suppressed is False

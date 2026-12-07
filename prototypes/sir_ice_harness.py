@@ -804,8 +804,42 @@ class SubstrateDriver:
     faithful rehearsal of the real run.
     """
 
+    #: **THE `stateless_substrate` ARM's RESET IS SUPPRESSED FOR THE VALIDATION
+    #: PROBES** (found 2026-12-06). **THE DEFECT: THE ARM RESETS THE SUBSTRATE
+    #: BEFORE *EVERY* PROBE - INCLUDING THE VALIDATION PROBES THAT CHECKPOINT
+    #: SELECTION USES. SO THE ASSOCIATION WAS WIPED BEFORE IT WAS EVER
+    #: MEASURED, THE SUBSTRATE's STATE HASH WAS THE PRISTINE ONE, AND S2 FIRED:
+    #: THE ARM STOPPED ITSELF ON THE VERY CONDITION IT CREATES.**
+    #:
+    #: **THE PREREGISTRATION's §5.2 READS: "the substrate's state RESET before
+    #: THE READ - the same information flow, no temporal continuity". THE READS
+    #: ARE THE FOUR PREREGISTERED PROBE BLOCKS. THE VALIDATION PROBES ARE NOT
+    #: READS - THEY ARE CHECKPOINT SELECTION, AND THEIR OWN CONTRACT SAYS THEY
+    #: MEASURE "the substrate's CURRENT state".** SO THE ARM's SEMANTICS APPLY
+    #: TO THE MEASUREMENT BLOCKS AND NOT TO THE SELECTION.
+    #:
+    #: **IT IS ON THE BASE CLASS, FOR THE SAME REASON `_telemetry_stage` IS: SO
+    #: THAT BOTH DRIVERS INHERIT IT AND THE DEFECT CANNOT RECUR IN ONE OF
+    #: THEM.** AND THE NUMBER OF SUPPRESSED PROBES IS COUNTED, SO THE ARTEFACT
+    #: SAYS HOW MANY VALIDATION PROBES RAN WITHOUT THE ARM's RESET - A CONTROL
+    #: THAT SILENTLY DEVIED FROM ITS OWN SEMANTICS WOULD BE THE WORST KIND OF
+    #: CONTROL.
+    _control_reset_suppressed: bool = False
+    _control_reset_suppressed_count: int = 0
+
+    def set_control_reset_suppressed(self, suppressed: bool) -> None:
+        """Suppress the control arm's reset for one measurement.
+
+        **USED ONLY BY THE HARNESS, AROUND THE CHECKPOINT-SELECTION CALLS.**
+        """
+        self._control_reset_suppressed = bool(suppressed)
+
+    def control_reset_suppressed_count(self) -> int:
+        """How many probes ran with the arm's reset suppressed."""
+        return int(self._control_reset_suppressed_count)
+
     def _telemetry_stage(self, name: str):
-        """THE DRIVER'S TELEMETRY STAGE, or a no-op when there is none.
+        """THE DRIVER's TELEMETRY STAGE, or a no-op when there is none.
 
         The DRIVER owns the hot path, so the driver needs the collector. The
         driver holds it as `self.telemetry` - the HARNESS sets it on the
@@ -1694,7 +1728,24 @@ class Harness:
         # acquisition phase: one selection point per phase, on the acquired
         # substrate, using the VALIDATION split only. The TEST split is never
         # consulted for selection.
-        selection.observe(self.driver, seed, rewarded_cue, ledger)
+        # **THE `stateless_substrate` ARM's RESET IS SUPPRESSED FOR THE
+        # VALIDATION PROBES** (found 2026-12-06). **THE DEFECT: THE ARM RESETS
+        # THE SUBSTRATE BEFORE *EVERY* PROBE - INCLUDING THESE - SO THE
+        # ASSOCIATION WAS WIPED BEFORE IT WAS EVER MEASURED, THE SUBSTRATE's
+        # STATE HASH WAS THE PRISTINE ONE, AND S2 FIRED: THE ARM STOPPED ITSELF
+        # ON THE VERY CONDITION IT CREATES.**
+        #
+        # **THE SELECTION MUST MEASURE THE ACQUIRED STATE - ITS OWN CONTRACT
+        # SAYS IT MEASURES "the substrate's CURRENT state" - AND THE ARM's
+        # SEMANTICS (RESET BEFORE THE READ) APPLY TO THE FOUR PREREGISTERED
+        # READS, NOT TO CHECKPOINT SELECTION.** THE SUPPRESSION IS COUNTED AND
+        # RECORDED, SO THE ARTEFACT SAYS EXACTLY HOW MANY PROBES RAN WITHOUT
+        # THE ARM's RESET.
+        self.driver.set_control_reset_suppressed(the_control == "stateless_substrate")
+        try:
+            selection.observe(self.driver, seed, rewarded_cue, ledger)
+        finally:
+            self.driver.set_control_reset_suppressed(False)
         selection.finalise(self.driver)
         weight_hash_after_acquisition = self.driver.state_identity().get("icarus_weight_hash", "")
 
@@ -1811,7 +1862,13 @@ class Harness:
         # ALS relearns under the new contingency, so the checkpoint that
         # carries the adaptation is selected the same way.
         p4_selection = AlsCheckpointSelection(self.config)
-        p4_selection.observe(self.driver, seed, flipped, ledger)
+        # **THE SAME SUPPRESSION FOR P4's SELECTION** - IT IS CHECKPOINT
+        # SELECTION TOO, AND IT MUST MEASURE THE CURRENT STATE.
+        self.driver.set_control_reset_suppressed(the_control == "stateless_substrate")
+        try:
+            p4_selection.observe(self.driver, seed, flipped, ledger)
+        finally:
+            self.driver.set_control_reset_suppressed(False)
         p4_selection.finalise(self.driver)
 
         probes_changed = self._probe_block(seed, "P4", flipped, ledger, tag="changed",
@@ -1893,6 +1950,21 @@ class Harness:
             "cell": the_unit, "seed": seed, "restart": restart,
             "arms": {"als_learning": arms[0], "icarus_learning": arms[1]},
             "control": the_control,
+            # **THE NUMBER OF VALIDATION PROBES THAT RAN WITHOUT THE ARM's
+            # RESET** - SO A CONTROL THAT DEVIATED FROM ITS OWN SEMANTICS IS
+            # VISIBLE IN ITS OWN ARTEFACT.
+            "the_control_reset_suppressed_probes": (
+                self.driver.control_reset_suppressed_count()
+                if hasattr(self.driver, "control_reset_suppressed_count") else 0),
+            # **FOR THE `stateless_substrate` ARM, TWO DIFFERENT HASHES ARE BOTH
+            # TRUE AND THEY ARE DIFFERENT QUANTITIES, SO BOTH ARE NAMED HERE:**
+            # the receipt's `icarus_weight_hash` IS THE **ACQUISITION-TIME** HASH
+            # (WHICH IS WHAT S2's QUESTION IS ABOUT), WHILE THE LEDGER's
+            # `icarus_weight_hash_at_end` IS THE **LIVE** HASH (WHICH IS THE
+            # PRISTINE ONE, BY THE ARM's DESIGN). **A READER WHO SAW ONLY ONE
+            # OF THEM WOULD CONCLUDE THE ARM HAD DONE NOTHING.**
+            "the_receipts_icarus_hash_is_the_acquisition_time_hash": (
+                the_control == "stateless_substrate"),
             "status": "COMPLETE",
             "endpoints": endpoints,
             "ledger": ledger.as_dict(),
@@ -3045,9 +3117,14 @@ class RealSubstrateDriver(SubstrateDriver):
         was_armed = self.icarus.learning_enabled
         self.icarus.disarm_learning()
         if self.control == "stateless_substrate":
-            # the learned state IS the weights for this substrate: resetting it
-            # removes the state while the information flow stays identical
-            self.icarus.reset()
+            if self._control_reset_suppressed:
+                # **THE VALIDATION PROBE: NO RESET.** THE SELECTION MUST
+                # MEASURE THE ACQUIRED STATE, NOT A RESET ONE.
+                self._control_reset_suppressed_count += 1
+            else:
+                # the learned state IS the weights for this substrate: resetting
+                # it removes the state while the information flow stays identical
+                self.icarus.reset()
         try:
             # the SUBSTRATE'S OWN retrieval contract: the cue ALONE, no drive,
             # no plasticity, and the characterised trial duration. Driving the
