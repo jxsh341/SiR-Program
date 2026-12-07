@@ -60,7 +60,7 @@ from prototypes.sir_ice_harness import DEFAULT_CONFIG  # noqa: E402
 from prototypes.sir_ice_scheduler import (  # noqa: E402
     build_control_queue, execute, worker_environment)
 from scripts.sir_ice_guarded_launcher import (  # noqa: E402
-    SCOPE_ROOT, SEAL, check_scope, seal_before, verify_after)
+    SCOPE_ROOT, SEAL, check_scope, completed_units, seal_before, verify_after)
 
 
 def main() -> int:
@@ -81,10 +81,28 @@ def main() -> int:
     the_root = Path(args.results_root or SCOPE_ROOT)
     the_root.mkdir(parents=True, exist_ok=True)
 
-    # **THE 144 CONTROLS, AND ONLY THE 144.**
-    the_units = build_control_queue(the_config)
+    # **THE CONTROLS, AND ONLY THE CONTROLS - AND ONLY THE ONES THAT STILL
+    # NEED RUNNING.**
+    #
+    # **THE RESUME (found 2026-12-06).** The driver builds ALL 144 control
+    # units unconditionally, so on a RESUME it would request units that already
+    # have evidence - and the scope check REFUSES a request that repeats a unit
+    # with evidence, and refuses a request that would exceed the scope. **Both
+    # refusals are correct behaviour** - a unit with evidence must never be
+    # re-run, because the arm's whole claim is that each unit ran ONCE under
+    # ONE instrument.
+    #
+    # **SO THE ALREADY-COMPLETED UNITS ARE FILTERED OUT HERE, FROM THE FILES
+    # ON DISK** - the same `completed_units` the scope check uses, so the
+    # driver's queue and the scope's accounting cannot disagree about what is
+    # done. **THE SCOPE CHECK STILL RUNS, AND STILL REFUSES ANYTHING THAT
+    # REPEATS A COMPLETED UNIT** - so this filter cannot launder a duplicate.
+    the_all_controls = build_control_queue(the_config)
+    the_already = set(completed_units(the_root))
+    the_units = [u for u in the_all_controls if u.identity not in the_already]
     print("== THE CONTROL-ONLY DRIVER ==")
-    print(f"   the units: {len(the_units)} control cell-runs")
+    print(f"   the units: {len(the_units)} control cell-runs "
+          f"({len(the_all_controls)} planned, {len(the_already)} already with evidence)")
     print(f"   the arms: {sorted({u.cell for u in the_units})}")
     print(f"   the workers: {args.workers}")
     print(f"   the results root: {the_root}")

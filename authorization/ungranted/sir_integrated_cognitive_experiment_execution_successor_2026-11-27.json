@@ -58,16 +58,16 @@
   "prototypes/sir_ice_scheduler.py": "0e2daecdb1cceaa75e3bb0a57af5fbdf4525e2f61ca5608793445985b727f5af",
   "prototypes/sir_ice_worker.py": "92cf423e5cccebaec154987003101aefab1862cbb1dfb80d5d1e955e33082fb0",
   "prototypes/verify_amendment_2_on_real_substrate.py": "23f28bff6fa1f27c0a7104ce17caed811a8397ce0f4a86e0a320af34b363ef8f",
-  "prototypes/verify_sir_ice.py": "e525400c64d6c198c0adf1df3615272fa8bc11550d7b9c2a3094304921de9976",
+  "prototypes/verify_sir_ice.py": "5342f553b94439aec43e7d6fbc48d2f70202c1d4b60f2242a195c9366ac2a9ea",
   "scripts/sir_ice_execution_ledger.py": "73567e916982e858358c828711cbbdf2cdc80526d6e2afa20f3e5e927704504e",
   "scripts/sir_ice_finalize.py": "82742b3881076afab69b3fcbc03949efeb0ac3458fa791b82339c9dab5e31235",
   "scripts/sir_ice_implementation_freeze_check.py": "f46d7e338f6ec6feafa5f8972ab90ebb32d75f1c4bad1f5fce1f2bc8aa5144d6",
   "scripts/sir_ice_readiness_review.py": "b4e57fade3bdeea15eba4159364b8078689387f94b2586c197ef2737dc82d585",
   "scripts/sir_ice_reanalyse_the_completed_units.py": "e3930afff944626e9ece593fae72ebae86d8b32100f25c4a1fe6c06b15cf0bcb",
-  "scripts/sir_ice_verify_cell_run.py": "40d6dc8df8e18950539d3964e0db68a23b46a5bc454271523af074076eb48e3d",
+  "scripts/sir_ice_verify_cell_run.py": "bf2717a4b406b078d2f629c0231a844de56467a9809e3d178cc216a049dd7e5c",
   "src/integration/als_icarus_adapter.py": "7d1a404a8b8c021b6ce1489e1d47550f7be306875c070010189af8716f466d7f",
   "src/integration/als_real.py": "97dedfe5040f72b329c1e32a04bfea56fa6db47279b446715717196954b4d262",
-  "src/integration/icarus_real.py": "7fbee4c5914bffdb4599065a023b4d40344f6359b544abd9938fcc824c7dc604",
+  "src/integration/icarus_real.py": "b46da30b6baaf44ef96eeda89bac1c57ac09d190e00904c66c1c7b8be0e2db25",
   "src/integration/protocols.py": "46b22775194793d5dfc7eee9ca812de47c0a1ea58716d3d795fa6d15aad6c69d",
   "tests/test_sir_ice_amendment_2.py": "43d6adc348719cd973c670dabfa22b847e386a1b3d0fd89acefc6dae3b0711fd",
   "tests/test_sir_ice_harness.py": "3bdcc25050215809fce10a52858e6f967094b73ee670ccf2700a73ceb39aa206",
@@ -79,7 +79,7 @@
  },
  "bindings_unresolved": {},
  "config_digest": "e9d51b3543008cca5f75214e38154b22f38da9928c3a29625420814068bd393c",
- "created": "2026-12-06",
+ "created": "2026-12-07",
  "design_authority": {
   "file": "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PROPOSAL.md",
   "sha256": "11da14222af26cbc42827a450bb42a6983ef1e4571b604b1ca63112ab2aacd19"
@@ -160,7 +160,7 @@
  "the_owner_is_asked_to_grant": "an explicit grant against THIS package: its authorization id, its bound digests, its config digest and its commit. The grant is effective only when every bound digest still verifies at the moment of execution, and the gate is enforced at the worker boundary.",
  "the_working_tree": {
   "clean": true,
-  "the_commit_containing_the_bound_files": "07fa0180f69f639590bdcc0a13b83c25f3c71788",
+  "the_commit_containing_the_bound_files": "529d07d1c87efd9ab7e2d38529e3bc8ddce53de5",
   "the_note": "the commit named here is the commit that contains the BOUND FILES, and it is stable under the freeze's own commits, because the freeze modifies only the package and the gate status and NEITHER IS A BOUND FILE. The HEAD at build time is deliberately NOT recorded: it would change with every freeze and make the package non-idempotent. The final HEAD is in the generated gate status."
  }
 }
