@@ -258,13 +258,16 @@ def test_the_verifier_refuses_a_control_arm_with_no_effect():
     # **THE RECORD IS WRITTEN TO A TEMPORARY DIRECTORY, OUTSIDE THE REPOSITORY.**
     import tempfile
     with tempfile.TemporaryDirectory() as the_tmp:
-        the_dir = Path(the_tmp) / "seed00_restart0" / "C3__shuffled_response"
+        the_seed = Path(the_tmp) / "seed00_restart0"
+        the_dir = the_seed / "C3__shuffled_response"
         the_dir.mkdir(parents=True)
+        the_receipts = {"icarus_weight_hash": "h", "als_parameter_hash": "a",
+                        "channel_delivered_rate_hz": [1.0, 2.0]}
         the_record = {
             "cell": "C3/shuffled_response", "seed": 0, "restart": 0,
             "status": "COMPLETE", "control": "shuffled_response",
             "config_digest": "x", "substrates": "real",
-            "endpoints": {}, "ledger": {}, "receipts": {},
+            "endpoints": {}, "ledger": {}, "receipts": the_receipts,
             "checkpoint": {}, "pristine_checkpoint": {},
             "probes": {}, "probes_after_interruption": {},
             "probes_after_pristine_restore": {}, "probes_changed_contingency": {},
@@ -273,8 +276,32 @@ def test_the_verifier_refuses_a_control_arm_with_no_effect():
         }
         (the_dir / "cell_run.json").write_text(
             json.dumps(the_record, indent=1), encoding="utf-8")
+        # **THE SIBLING PLAIN C3 - THE CONTROL's OWN BASELINE.** WITH THE SAME
+        # RECEIPTS, **THE CONTROL IS THE PLAIN C3 AND MUST BE REFUSED.**
+        the_plain_dir = the_seed / "C3"
+        the_plain_dir.mkdir(parents=True)
+        the_plain_record = dict(the_record)
+        the_plain_record["cell"] = "C3"
+        the_plain_record["control"] = None
+        (the_plain_dir / "cell_run.json").write_text(
+            json.dumps(the_plain_record, indent=1), encoding="utf-8")
         the_results = verify(the_dir / "cell_run.json")
         the_names = [the_r["check"] for the_r in the_results if not the_r["pass"]]
-        assert any("shuffled_response control permuted" in the_n for the_n in the_names), (
+        assert any("differ from the plain C3" in the_n for the_n in the_names), (
             f"THE VERIFIER DID NOT REFUSE THE INERT CONTROL: {the_names}")
+        # **AND WITH A DIFFERENT RECEIPT, THE SAME CONTROL PASSES** - SO THE
+        # CHECK IS NOT VACUOUS.
+        the_changed = dict(the_receipts)
+        the_changed["icarus_weight_hash"] = "DIFFERENT"
+        the_plain_record["receipts"] = the_receipts
+        (the_plain_dir / "cell_run.json").write_text(
+            json.dumps(the_plain_record, indent=1), encoding="utf-8")
+        the_control_record = dict(the_record)
+        the_control_record["receipts"] = the_changed
+        (the_dir / "cell_run.json").write_text(
+            json.dumps(the_control_record, indent=1), encoding="utf-8")
+        the_results2 = verify(the_dir / "cell_run.json")
+        the_names2 = [the_r["check"] for the_r in the_results2 if not the_r["pass"]]
+        assert not any("differ from the plain C3" in the_n for the_n in the_names2), (
+            f"THE VERIFIER REFUSED A CONTROL THAT DID DIFFER: {the_names2}")
 
