@@ -2,12 +2,12 @@
  "generated": "2026-12-07",
  "generated_by": "scripts/sir_ice_generate_gate_status.py",
  "n_checks": 20,
- "n_failed": 2,
+ "n_failed": 0,
  "schema": "sir-ice-section-4-gate-status-v2",
  "the_authorization_record": {
   "authorization_id": "SIR-INTEGRATED-COGNITIVE-EXECUTION-SUCCESSOR-01",
   "path": "authorization/sir_integrated_cognitive_experiment_execution_successor_grant_2026-12-06_tenth.json",
-  "sha256": "49879511af794f0f647f25e98fa61104fcb26c5dfcb9ac422981ffbf5ab1e900",
+  "sha256": "b6862a0f4358ded38b4ee08156adecd1f9f73c530e5d07a4a4362dbefe0b6c0b",
   "status": "GRANTED",
   "the_execution_flags_are_true": true,
   "the_path_is_relative_to_the_repository": true
@@ -20,8 +20,8 @@
   },
   {
    "check": "G1 the record grants implementation_authorized",
-   "detail": "implementation_authorized = False",
-   "pass": false
+   "detail": "implementation_authorized = True",
+   "pass": true
   },
   {
    "check": "G1 the record grants execution_authorized",
@@ -75,8 +75,8 @@
   },
   {
    "check": "G4 the Section 4 gate record is not a STOP",
-   "detail": "the verdict derived from the other checks is STOP, so the gate refuses execution",
-   "pass": false
+   "detail": "the verdict derived from the other checks is PASS, so this record is not a STOP",
+   "pass": true
   },
   {
    "check": "G5 the execution manifest contains exactly 240 cell-runs",
@@ -110,27 +110,18 @@
   },
   {
    "check": "G9 the memory guard passes",
-   "detail": "4.86 GiB available, 1.69 GiB required",
+   "detail": "4.76 GiB available, 1.69 GiB required",
    "pass": true
   }
  ],
- "the_failures": [
-  {
-   "check": "G1 the record grants implementation_authorized",
-   "detail": "implementation_authorized = False"
-  },
-  {
-   "check": "G4 the Section 4 gate record is not a STOP",
-   "detail": "the verdict derived from the other checks is STOP, so the gate refuses execution"
-  }
- ],
+ "the_failures": [],
  "the_failures_are_the_durable_ones": "`the_failures` lists the DURABLE failures - the ones that decide this verdict. The live resource reading (G9) is a transient reading of the machine, not a property of the package or the authorization; it is recorded in full in `the_live_resource_reading`, it does not decide this verdict, and it is enforced live at the scheduler and at the worker instead. `n_checks` and `n_failed` count EVERY check performed, so they reconcile with `the_checks` and with each other.",
  "the_incident_is_preserved": true,
  "the_live_resource_reading": {
   "the_checks": [
    {
     "check": "G9 the memory guard passes",
-    "detail": "4.86 GiB available, 1.69 GiB required",
+    "detail": "4.76 GiB available, 1.69 GiB required",
     "pass": true
    }
   ],
@@ -139,10 +130,10 @@
   "the_resource_is_guarded_live": true
  },
  "the_n_durable_checks": 19,
- "the_n_durable_passed": 17,
+ "the_n_durable_passed": 19,
  "the_quarantined_runs_are_excluded": true,
  "the_scientific_blocker_is_withdrawn": true,
  "the_verdict_is_generated": "this record is written by running the LIVE gate; the verdict is PASS only if every check passes. It was never hand-written.",
  "the_why": "the gate refuses execution while any check fails. A STOP here is the safeguard working, not a defect: the package's execution flags are false until the owner grants them.",
- "verdict": "STOP - THE SECTION 4 GATE DOES NOT PASS (2 check(s) fail: G1 the record grants implementation_authorized; G4 the Section 4 gate record is not a STOP)"
+ "verdict": "PASS - ALL SECTION 4 CHECKS PASS"
 }
