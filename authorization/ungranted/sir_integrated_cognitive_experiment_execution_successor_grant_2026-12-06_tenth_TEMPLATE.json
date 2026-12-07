@@ -153,7 +153,7 @@
   "task_outcome_label_use_authorized": false,
   "training_authorized": false
  },
- "the_bound_files_commit": "066dfe9b53618491a621654934fa949cfdc21ad6",
+ "the_bound_files_commit": "4837ce9d2976b713da72ad586064842689d0ab51",
  "the_config_digest": "e9d51b3543008cca5f75214e38154b22f38da9928c3a29625420814068bd393c",
  "the_config_sha256": "e9d51b3543008cca5f75214e38154b22f38da9928c3a29625420814068bd393c",
  "the_control_package_file": "authorization/ungranted/sir_ice_execution_control_package_2026-11-29.json",
@@ -202,7 +202,7 @@
   }
  },
  "the_owner_grant_was_given_in_response_to": null,
- "the_owner_is_asked_to_grant": "ONE act: an explicit grant naming this package's digest (d12879eab62606bd2b35762b7fd18478bad6e76a2094137ae4f6a20696b15cc3), this control package's digest (4affb4fa93f5fc1202f4e953eed15a8b6bafd1d85b2fa551454ce7ca41efb59b), this config digest (e9d51b3543008cca5f75214e38154b22f38da9928c3a29625420814068bd393c), and the 103 REMAINING units - which INCLUDE all 24 `stateless_substrate` units that the ninth grant could not execute.",
+ "the_owner_is_asked_to_grant": "ONE act: an explicit grant naming this package's digest (659e2bb861dc535782cb48dd6635bfd7a982a6bb5437378997747b58d1505ef6), this control package's digest (4affb4fa93f5fc1202f4e953eed15a8b6bafd1d85b2fa551454ce7ca41efb59b), this config digest (e9d51b3543008cca5f75214e38154b22f38da9928c3a29625420814068bd393c), and the 103 REMAINING units - which INCLUDE all 24 `stateless_substrate` units that the ninth grant could not execute.",
  "the_owner_must": "THE OWNER MUST SAY GO AHEAD. **THE AGENT CANNOT SELF-GRANT, AND THE GRANT IS NOT REBINDABLE.**",
  "the_package_file": "authorization/ungranted/sir_integrated_cognitive_experiment_execution_successor_2026-11-27.json",
  "the_package_sha256": "659e2bb861dc535782cb48dd6635bfd7a982a6bb5437378997747b58d1505ef6",
