@@ -1825,6 +1825,25 @@ class Harness:
         with self.telemetry.stage("verification"):
             receipts = self.driver.receipts()
             receipts.als_optimiser_steps = self.driver.optimiser_steps()
+        # **THE `stateless_substrate` ARM's RECEIPT (found 2026-12-06).**
+        #
+        # **THE ARM RESETS THE SUBSTRATE BEFORE EVERY READ - INCLUDING THE LAST
+        # ONE - SO THE LIVE WEIGHT HASH AT THE END IS THE **PRISTINE** HASH.
+        # AND `substrate_state_changed("icarus")` COMPARES THE LIVE HASH
+        # AGAINST THE PRISTINE HASH - SO S2 FIRED, AND **THE ARM STOPPED ITSELF
+        # ON THE VERY CONDITION IT IS DESIGNED TO CREATE.** THAT IS A CONTROL
+        # THAT CANNOT BE RUN, FOR THE SECOND AND DEEPER REASON.**
+        #
+        # **THE FIX: THE RECEIPT RECORDS THE SUBSTRATE's STATE AS IT WAS AT THE
+        # END OF ITS ACQUISITION - THE STATE THE ARM IS SUPPOSED TO ERASE -
+        # WHICH IS ALREADY MEASURED, AS `weight_hash_after_acquisition`.** THE
+        # QUESTION S2 ASKS IS "DID THE SUBSTRATE's LEARNED STATE CHANGE?", AND
+        # THAT QUESTION IS ABOUT THE ACQUISITION, NOT ABOUT WHAT THE ARM DID
+        # TO IT AFTERWARDS. **THE OTHER FIVE ARMS ARE UNAFFECTED: THEY DO NOT
+        # RESET, SO THE LIVE HASH AND THE ACQUISITION-TIME HASH ARE BOTH
+        # RECORDED, AND THE LIVE ONE IS STILL WHAT THE ARTEFACT CARRIES.**
+        if the_control == "stateless_substrate":
+            receipts.icarus_weight_hash = weight_hash_after_acquisition
         identity_end = self.driver.state_identity()
         ledger.icarus_weight_hash_at_end = identity_end.get("icarus_weight_hash", "")
         ledger.als_parameter_hash_at_end = identity_end.get("als_parameter_hash", "")
@@ -1832,7 +1851,12 @@ class Harness:
 
         stop = check_missing_contribution(receipts, arms)
         if stop:
-            return self._write_stopped(cell, seed, restart, ledger, stop)
+            # **THE UNIT's COMPOUND IDENTITY IS RECORDED EVEN WHEN IT STOPS.**
+            # **A STOPPED CONTROL UNIT RECORDED AS A PLAIN `C3` WOULD BE
+            # MISFILED BY THE SCOPE's IDENTITY MAPPING - IT WOULD LOOK LIKE A
+            # PRIMARY C3 UNIT - AND THE STOP's REASON WOULD BE ATTACHED TO THE
+            # WRONG CELL.**
+            return self._write_stopped(the_unit, seed, restart, ledger, stop)
 
         # ---- the preregistered endpoints, COMPUTED (not merely defined) ----
         # L1-L5 (learning), R1-R3 (retention), A1-A5 (adaptation). The L5
