@@ -142,10 +142,27 @@ def _identity_from_path(path: Path) -> Optional[Tuple[int, int, str]]:
         seed = int(match.group(1))
         restart = int(match.group(2))
         if directory.startswith("seed"):
-            cell = path.parent.parent.name
+            # **THE SEED DIRECTORY MATCHED, SO THE CELL IS ITS SIBLING -
+            # `path.parent.name` - AND NOT `path.parent.parent.name`, WHICH IS
+            # THE SEED DIRECTORY ITSELF.**
+            #
+            # **THE BUG THIS FIXES (found 2026-12-06): THE OLD LINE READ
+            # `path.parent.parent.name` HERE, SO THE PARSER RETURNED THE SEED
+            # DIRECTORY's NAME AS THE CELL. IT THEN COMPARED THAT AGAINST THE
+            # RECORDED CELL AND REPORTED A MISMATCH FOR **EVERY UNIT** -
+            # 103 FAILURES AGAINST 103 VALID UNITS, INCLUDING ALL 96 COMPLETED
+            # PRIMARY ONES. IT ONLY EVER WORKED ON THE REHEARSAL's LAYOUT
+            # (`{cell}_seed{SS}_restart{R}/`), NEVER ON THE SCHEDULER's
+            # (`seed{SS}_restart{R}/{cell}/`) - THE ONE THE REAL EXECUTION
+            # USES.**
+            cell = path.parent.name
         else:
             cell = directory.split("_seed")[0]
-        return (seed, restart, cell)
+        # **THE CONTROL ARM's `__` IS DECODED BACK TO `/`**, SO A CONTROL UNIT's
+        # DIRECTORY (`C3__shuffled_response`) YIELDS THE CELL ITS RECORD
+        # CARRIES (`C3/shuffled_response`) - THE SAME ENCODING THE SCHEDULER's
+        # `Unit.directory` AND THE LAUNCHER's `unit_identity` AGREE ON.
+        return (seed, restart, cell.replace("__", "/"))
     return None
 
 
@@ -183,8 +200,15 @@ def check_results(results_root: Path, config: ExperimentConfig) -> List[str]:
             failures.append(f"{path}: the directory name carries no "
                             f"(seed, restart, cell) identity")
         else:
+            # **THE RECORDED CELL IS COMPARED IN FULL - THE COMPOUND FORM AND
+            # ALL. THE OLD LINE STRIPPED IT AT THE SLASH (`split("/")[0]`), SO A
+            # CONTROL UNIT's RECORDED CELL BECAME `C3` WHILE ITS DIRECTORY
+            # SAID `C3/shuffled_response` - AND THE COMPARISON FAILED FOR EVERY
+            # CONTROL UNIT, FOR THE WRONG REASON. **THE STRIPPING WAS THERE
+            # ONLY BECAUSE THE IDENTITY PARSER WAS BROKEN; NOW THAT IT RETURNS
+            # THE CELL IN FULL, THE COMPARISON MUST TOO.**
             recorded = (payload.get("seed"), payload.get("restart"),
-                        str(payload.get("cell", "")).split("/")[0])
+                        str(payload.get("cell", "")))
             if identity != recorded:
                 failures.append(f"{path}: the directory identity {identity} does not "
                                 f"match the recorded identity {recorded}")

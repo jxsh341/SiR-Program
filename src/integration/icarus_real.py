@@ -274,6 +274,37 @@ class RealIcarusSubstrate:
         self.last_observation = None
         self._step_index = 0
         self._ensure_running()
+        # **THE PRISTINE MATRIX IS CAPTURED HERE, ONCE, WHILE `_pristine` STILL
+        # EXISTS - BECAUSE A CHECKPOINT LOAD DOES NOT RESTORE IT.**
+        #
+        # **THE DEFECT THIS CLOSES (found 2026-12-06, during the control arm).**
+        # `FlySubstrate.load_checkpoint` calls `initialize()` ONLY IF THE
+        # SUBSTRATE's PHASE IS `created` - AND A SAVED CHECKPOINT's PHASE IS
+        # `running` - SO `initialize()` NEVER RUNS ON A LOAD AND `_pristine`
+        # STAYS `None`. BUT `FlySubstrate.reset()` DOES
+        # `assert self._pristine is not None`.
+        #
+        # **SO `reset()` RAISES `AssertionError` ON ANY CHECKPOINT-RESTORED
+        # SUBSTRATE.** THAT IS EXACTLY WHAT THE `stateless_substrate` CONTROL
+        # ARM DOES: IT RESETS THE SUBSTRATE BEFORE EVERY READ, AND THE READS
+        # INCLUDE THE ONES AFTER P3's RESTORE - WHERE THE ADAPTER REPLACES
+        # `self.substrate` WITH A LOADED ONE. **THE ARM FAILED 8 TIMES OUT OF 8,
+        # AT ~55 MINUTES OF COMPUTE EACH, AND IT WOULD HAVE FAILED 24 TIMES OUT
+        # OF 24.**
+        #
+        # **THE CAPTURE IS THE MINIMAL FIX AND IT IS HERE BECAUSE THIS IS THE
+        # ONLY POINT AT WHICH `_pristine` IS GUARANTEED TO EXIST.** IT IS ALSO
+        # WHERE THE HARNESS's OWN `_pristine_weight_hash_at_init` CAPTURE
+        # SITS - **THE SAME PROBLEM, THE SAME REMEDY, ONE LEVEL UP.**
+        self._pristine_matrix = getattr(self.substrate, "_pristine", None)
+        if self._pristine_matrix is not None:
+            self._pristine_matrix = self._pristine_matrix.copy()
+        else:
+            # **NO CAPTURE: THE SUBSTRATE WAS ALREADY LOADED FROM A CHECKPOINT,
+            # SO `_pristine` DID NOT EXIST AND `reset()` CANNOT RESTORE THE
+            # UNLEARNED STATE. `_ensure_running()` RE-INSTATES IT WHEN ONE IS
+            # AVAILABLE, AND REFUSES CLEARLY WHEN NONE IS.**
+            self._pristine_matrix = None
         # The substrate's own learning controller is DISARMED by default and the
         # shim's `learn` flag is kept in step with it, so the probe path can never
         # learn. `learn=True` arms the substrate's OWN rule, window and clip -
@@ -295,6 +326,27 @@ class RealIcarusSubstrate:
             self.substrate.resume()
         elif name == 'paused':
             self.substrate.resume()
+        # **THE PRISTINE REFERENCE IS RE-INSTALLED HERE, BECAUSE THIS IS THE
+        # SEAM THAT ALREADY REPAIRS THE SUBSTRATE's STATE AFTER A LOAD.**
+        #
+        # **AFTER A CHECKPOINT RESTORE, `self.substrate` IS A DIFFERENT OBJECT
+        # WHOSE `_pristine` IS `None` - AND `reset()` ASSERTS IT IS NOT.** SO
+        # THE CAPTURED MATRIX IS PUT BACK, AND THE LOADED SUBSTRATE CAN BE
+        # RESET. **WITHOUT THIS, THE `stateless_substrate` ARM - WHICH RESETS
+        # THE SUBSTRATE BEFORE EVERY READ - CANNOT RUN AT ALL PAST P3.**
+        #
+        # **THE MATRIX IS THE SAME ONE THE SUBSTRATE WOULD HAVE HAD: THE
+        # PRISTINE MATRIX IS THE INITIALISED-AND-UNLEARNED MATRIX, AND A
+        # CHECKPOINT'S `weights.npz` HOLDS THE LEARNED ONE. SO RE-INSTATING
+        # THE CAPTURED PRISTINE MATRIX MAKES `reset()` DO EXACTLY WHAT IT
+        # DOES ON A FRESH SUBSTRATE: RESTORE THE PRISTINE MATRIX.**
+        if getattr(self.substrate, "_pristine", None) is None:
+            the_captured = getattr(self, "_pristine_matrix", None)
+            if the_captured is None:
+                raise RuntimeError(
+                    "the substrate has no pristine reference and none was "
+                    "captured: the reset cannot restore the unlearned state")
+            self.substrate._pristine = the_captured.copy()
 
     def reset(self) -> None:
         """Start fresh: restore the pristine weight matrix and re-arm."""

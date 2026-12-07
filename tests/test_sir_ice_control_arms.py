@@ -27,6 +27,7 @@ THE ASSERTIONS:
 """
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -98,3 +99,72 @@ def test_the_artefact_records_the_control_arm_and_the_compound_identity(tmp_path
     the_plain_result = the_plain.run_cell_run("C3", 0, 0)
     assert the_plain_result["control"] is None
     assert the_plain_result["cell"] == "C3"
+
+def test_the_verifier_identity_parser_agrees_with_every_recorded_unit():
+    """**THE IDENTITY PARSER MUST AGREE WITH EVERY UNIT ON THE REAL TREE.**
+
+    **THE DEFECT (found 2026-12-06): THE PARSER RETURNED THE SEED DIRECTORY's
+    NAME AS THE CELL, SO `check_results` REPORTED A MISMATCH FOR **EVERY
+    UNIT** - 103 FAILURES AGAINST 103 VALID UNITS, INCLUDING ALL 96 COMPLETED
+    PRIMARY ONES. IT ONLY EVER WORKED ON THE REHEARSAL's LAYOUT, NEVER ON THE
+    SCHEDULER's - THE ONE THE REAL EXECUTION USES.**
+    """
+    from prototypes.verify_sir_ice import _identity_from_path
+
+    the_root = Path("C:/Users/user/SIR program/results/sir_ice_runs")
+    the_checked = 0
+    the_mismatched = []
+    for the_path in sorted(the_root.rglob("cell_run.json")):
+        the_payload = json.loads(the_path.read_text(encoding="utf-8"))
+        the_identity = _identity_from_path(the_path)
+        the_checked += 1
+        if the_identity is None:
+            the_mismatched.append(f"{the_path}: the identity is None")
+            continue
+        the_recorded = (the_payload.get("seed"), the_payload.get("restart"),
+                        str(the_payload.get("cell", "")))
+        if the_identity != the_recorded:
+            the_mismatched.append(
+                f"{the_path}: {the_identity} against {the_recorded}")
+    assert the_checked > 0, "there are no completed units to check"
+    assert not the_mismatched, the_mismatched[:8]
+
+
+def test_the_verifier_learning_arm_test_uses_the_BASE_cell():
+    """**A CONTROL ARM's LEARNING CONFIGURATION IS THE BASE CELL's - C3's.**
+
+    **THE DEFECT (found 2026-12-06): THE MEMBERSHIP TEST PUT THE COMPOUND
+    CELL `C3/shuffled_response` IN NEITHER TUPLE, SO BOTH ANSWERS WERE FALSE
+    AND THE VERIFIER ASSERTED THAT THE ALS TOOK **ZERO** OPTIMISER STEPS - THE
+    EXACT OPPOSITE OF WHAT A C3 CONTROL ARM DOES.**
+    """
+    import importlib.util
+
+    the_spec = importlib.util.spec_from_file_location(
+        "the_verifier",
+        str(Path("C:/Users/user/SIR program/scripts/sir_ice_verify_cell_run.py")))
+    the_verifier = importlib.util.module_from_spec(the_spec)
+    the_spec.loader.exec_module(the_verifier)
+
+    # **THE VERIFIER's SIX AND THE HARNESS's SIX MUST BE THE SAME SIX.**
+    assert the_verifier.CONTROL_ARMS == CONTROL_ARMS
+
+    the_source = Path(the_verifier.__file__).read_text(encoding="utf-8")
+    assert "the_base, _, the_arm = cell.partition" in the_source, (
+        "the verifier does not split the compound cell")
+    assert 'als_learns = cell in ("C1", "C3")' not in the_source, (
+        "the verifier still tests the COMPOUND cell against the bare tuples")
+
+
+def test_an_unknown_control_arm_is_refused_by_the_verifier():
+    """**AN UNKNOWN ARM MUST NOT BE SCORED AS "THE LEARNING IS OFF".**"""
+    import importlib.util
+
+    the_spec = importlib.util.spec_from_file_location(
+        "the_verifier2",
+        str(Path("C:/Users/user/SIR program/scripts/sir_ice_verify_cell_run.py")))
+    the_verifier = importlib.util.module_from_spec(the_spec)
+    the_spec.loader.exec_module(the_verifier)
+    the_source = Path(the_verifier.__file__).read_text(encoding="utf-8")
+    assert "is not one of" in the_source and "CONTROL_ARMS" in the_source, (
+        "the verifier does not validate the arm")

@@ -71,6 +71,20 @@ PHASES = ("P2", "P3", "P3", "P4")
 PROBE_KEYS = ("probes", "probes_after_interruption",
               "probes_after_pristine_restore", "probes_changed_contingency")
 
+#: THE SIX REGISTERED CONTROL ARMS. **DECLARED HERE, NOT IMPORTED, BECAUSE THIS
+#: VERIFIER DEPENDS ON THE STANDARD LIBRARY ALONE - BY DESIGN: IT READS THE
+#: FROZEN CONFIG DIGEST FROM THE DIGEST-BOUND PACKAGE RATHER THAN IMPORTING
+#: THE HARNESS, BECAUSE THE HARNESS IMPORTS NUMPY AT MODULE LEVEL AND ITS OWN
+#: ENVIRONMENT RAISED AN ABI CONFLICT. A SCRIPT THAT CRASHES ON IMPORT REPORTS
+#: NOTHING AT ALL, AND A CRASHED VERIFIER LOOKS EXACTLY LIKE A PASSING ONE.**
+#:
+#: **THE SIX MUST MATCH THE HARNESS's SIX EXACTLY** - AND THEY ARE CHECKED
+#: MECHANICALLY BY `tests/test_sir_ice_control_arms.py`, WHICH IMPORTS BOTH.
+#: AN UNKNOWN ARM IS REFUSED HERE, SO A TYPO CANNOT BE SCORED AS "THE LEARNING
+#: IS OFF" - WHICH IS WHAT AN UNCHECKED MEMBERSHIP TEST DID.
+CONTROL_ARMS = ("shuffled_response", "random_channel", "stateless_substrate",
+                "pristine_restore", "ideal_drive", "misaligned_drive")
+
 
 def frozen_config_digest() -> str:
     """The frozen config digest, read from the authorization package.
@@ -199,8 +213,28 @@ def verify(cell_run_path: Path, expected_cell: str = None,
     # that took no ALS steps still fails, and a C2 unit whose ICARUS failed to
     # learn now fails too - which the old check could not detect.
     cell = str(record.get("cell") or "")
-    als_learns = cell in ("C1", "C3")
-    icarus_learns = cell in ("C2", "C3")
+    # **THE COMPOUND CELL IS SPLIT, AND THE **BASE** CELL DECIDES THE LEARNING
+    # CONFIGURATION.**
+    #
+    # **THE BUG THIS FIXES (found 2026-12-06): A CONTROL UNIT's RECORDED CELL
+    # IS `C3/shuffled_response` - A COMPOUND STRING - AND THE OLD MEMBERSHIP
+    # TEST PUT IT IN NEITHER TUPLE, SO BOTH ANSWERS WERE FALSE. THE VERIFIER
+    # THEN ASSERTED THAT THE ALS TOOK **ZERO** OPTIMISER STEPS AND THAT THE
+    # ICARUS's WEIGHT MATRIX WAS UNCHANGED - **THE EXACT OPPOSITE OF WHAT A C3
+    # CONTROL ARM DOES.** EVERY ONE OF THE 144 CONTROL UNITS WOULD HAVE FAILED
+    # THIS VERIFIER, AND FOR THE WRONG REASON: IT WOULD HAVE REPORTED THAT
+    # THE ALS DID NOT LEARN, WHEN THE ALS LEARNED IN EVERY SINGLE ONE.**
+    #
+    # **A CONTROL ARM CHANGES THE CHANNEL OR THE RESPONSE, NOT WHICH LEARNING
+    # MECHANISMS MAY ACT** - SO THE BASE CELL IS THE RIGHT QUESTION.
+    the_base, _, the_arm = cell.partition("/")
+    if the_arm and the_arm not in CONTROL_ARMS:
+        results.append(_result(
+            "the control arm is one of the registered six",
+            False,
+            f"{the_arm!r} is not one of {list(CONTROL_ARMS)}"))
+    als_learns = the_base in ("C1", "C3")
+    icarus_learns = the_base in ("C2", "C3")
     if als_learns:
         results.append(_result(
             "the ALS took optimiser steps where its learning is ON",
