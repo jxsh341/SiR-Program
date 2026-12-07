@@ -32,6 +32,7 @@ import sys
 from pathlib import Path
 
 import pytest
+import torch
 
 SIR = Path(__file__).resolve().parents[1]
 if str(SIR) not in sys.path:
@@ -168,3 +169,112 @@ def test_an_unknown_control_arm_is_refused_by_the_verifier():
     the_source = Path(the_verifier.__file__).read_text(encoding="utf-8")
     assert "is not one of" in the_source and "CONTROL_ARMS" in the_source, (
         "the verifier does not validate the arm")
+
+
+def test_the_shuffled_response_arm_changes_the_channel():
+    """**THE ARM WAS INERT (found 2026-12-07).** THE PERMUTATION WAS APPLIED TO
+    `frame.spikes`, BUT THE CHANNEL RETURNS EARLY FROM THE OBSERVATION's
+    `rates_hz` AND NEVER READS `frame.spikes` - SO THE PERMUTATION WAS
+    DISCARDED AND EVERY RECEIPT WAS BITWISE IDENTICAL TO THE PLAIN C3's.
+
+    **THE FIX: THE PERMUTATION IS OVER THE CHANNEL's COLUMNS - THE QUANTITIES
+    THE ALS READS - BECAUSE THE CHANNEL READS EACH POPULATION's MEAN RATE, AND
+    A PERMUTATION *WITHIN* A POPULATION DOES NOT CHANGE ITS MEAN.**
+
+    **THE PROOF IS AT THE CHANNEL: THE CONTROLLED CHANNEL MUST DIFFER FROM THE
+    PLAIN C3's. THIS TEST USES THE **REAL** DRIVER, BECAUSE THE DOUBLES HAVE NO
+    ANATOMY AND NO PREREGISTERED CHANNEL AT ALL - SO A DOUBLES-BASED TEST
+    WOULD PASS VACUOUSLY, WHICH IS EXACTLY THE DEFECT THIS GUARDS.**
+    """
+    from prototypes.sir_ice_harness import RealSubstrateDriver
+    from src.integration.als_real import (
+        ALS_BASE_NODE_FEATURE_DIM, als_base_checkpoint_path, load_real_als)
+    from src.integration.icarus_real import load_real_icarus
+
+    the_config = DEFAULT_CONFIG
+    the_adapter = load_real_icarus(
+        run="run-007", seed=0,
+        trial_duration_ms=the_config.gap_trial_duration_ms)
+    the_als = load_real_als(node_feature_dim=ALS_BASE_NODE_FEATURE_DIM, seed=0,
+                            base_checkpoint=als_base_checkpoint_path(0),
+                            use_base_architecture=True)
+    the_driver = RealSubstrateDriver(the_adapter, the_als, num_nodes=8,
+                                     feature_dim=ALS_BASE_NODE_FEATURE_DIM)
+    the_driver.reset()
+    the_driver.set_learning(True, True)
+
+    def the_channel(the_arm):
+        the_driver.set_control(the_arm)
+        the_seen = []
+        the_original = the_driver._encoded
+        def the_capture(the_frame):
+            the_out = the_original(the_frame)
+            the_seen.append(the_out.detach().clone())
+            return the_out
+        the_driver._encoded = the_capture
+        the_driver.probe("A", 7)
+        the_driver._encoded = the_original
+        return the_seen[-1]
+
+    the_plain = the_channel(None)
+    the_shuffled = the_channel("shuffled_response")
+    assert not torch.equal(the_plain, the_shuffled), (
+        "THE `shuffled_response` ARM DID NOT CHANGE THE CHANNEL - IT IS INERT")
+    assert the_driver.control_effect()["the_permutations_applied"] > 0
+
+
+def test_the_pristine_restore_arm_has_an_implementation():
+    """**THE ARM HAD **NO IMPLEMENTATION AT ALL** (found 2026-12-07). THERE WAS
+    NO `if self.control == "pristine_restore"` ANYWHERE IN THE DRIVER, SO IT
+    WAS THE PLAIN C3 WITH A DIFFERENT LABEL - AND ALL 8 OF ITS UNITS WERE
+    BITWISE IDENTICAL TO THE PLAIN C3's AT THE RECEIPT LEVEL.
+
+    **THE FIX: THE ARM RESTORES THE PRISTINE CHECKPOINT, AND THE HARNESS's S3
+    IS EVALUATED AGAINST THE PRISTINE STATE FOR THIS ARM.**
+    """
+    # **THE CONTRACT IS ON THE BASE CLASS, FOR BOTH DRIVERS.**
+    from prototypes.sir_ice_harness import SubstrateDriver
+    assert hasattr(SubstrateDriver, "record_control_restore")
+    assert hasattr(SubstrateDriver, "control_effect")
+    # **THE RESTORE's EFFECT IS RECORDED, SO THE VERIFIER CAN REFUSE AN INERT
+    # ARM.**
+    the_driver = DoubleSubstrateDriver()
+    the_driver.record_control_restore(
+        {"icarus_weight_hash": "pristine-hash"}, "pristine-hash")
+    the_effect = the_driver.control_effect()
+    assert the_effect["the_restored_icarus_weight_hash"] == "pristine-hash"
+    assert the_effect["the_pristine_icarus_weight_hash"] == "pristine-hash"
+
+
+def test_the_verifier_refuses_a_control_arm_with_no_effect():
+    """**A CONTROL THAT CANNOT BE SHOWN TO HAVE HAD AN EFFECT IS NOT A
+    CONTROL** (found 2026-12-07). **THE VERIFIER MUST REFUSE IT.**
+
+    **THE PROOF IS THE OLD ARTEFACT: A `shuffled_response` UNIT PRODUCED BEFORE
+    THE FIX HAS NO `the_control_effect`, AND THE VERIFIER MUST FAIL IT.**
+    """
+    from scripts.sir_ice_verify_cell_run import verify
+
+    # **THE RECORD IS WRITTEN TO A TEMPORARY DIRECTORY, OUTSIDE THE REPOSITORY.**
+    import tempfile
+    with tempfile.TemporaryDirectory() as the_tmp:
+        the_dir = Path(the_tmp) / "seed00_restart0" / "C3__shuffled_response"
+        the_dir.mkdir(parents=True)
+        the_record = {
+            "cell": "C3/shuffled_response", "seed": 0, "restart": 0,
+            "status": "COMPLETE", "control": "shuffled_response",
+            "config_digest": "x", "substrates": "real",
+            "endpoints": {}, "ledger": {}, "receipts": {},
+            "checkpoint": {}, "pristine_checkpoint": {},
+            "probes": {}, "probes_after_interruption": {},
+            "probes_after_pristine_restore": {}, "probes_changed_contingency": {},
+            "checkpoint_selection": {}, "state_identity": {},
+            "arms": {"als_learning": True, "icarus_learning": True},
+        }
+        (the_dir / "cell_run.json").write_text(
+            json.dumps(the_record, indent=1), encoding="utf-8")
+        the_results = verify(the_dir / "cell_run.json")
+        the_names = [the_r["check"] for the_r in the_results if not the_r["pass"]]
+        assert any("shuffled_response control permuted" in the_n for the_n in the_names), (
+            f"THE VERIFIER DID NOT REFUSE THE INERT CONTROL: {the_names}")
+

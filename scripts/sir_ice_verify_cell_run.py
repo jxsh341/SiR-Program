@@ -498,6 +498,54 @@ def verify(cell_run_path: Path, expected_cell: str = None,
         bool(identity),
         f"the recorded identity keys: {sorted(identity.keys())}"))
 
+    # **THE CONTROL ARM MUST HAVE HAD AN EFFECT** (found 2026-12-07).
+    # **TWO OF THE SIX PREREGISTERED CONTROL ARMS RAN, COMPLETED, WROTE A FULL
+    # ARTEFACT, AND WERE BITWISE IDENTICAL TO THE PLAIN C3 THEY ARE SUPPOSED
+    # TO CONTROL** - 9 OF 9 `shuffled_response` AND 8 OF 8 `pristine_restore`,
+    # WHILE ALL FOUR OTHER ARMS DIFFERED IN EVERY UNIT. **THE
+    # `shuffled_response` ARM PERMUTED A SPIKE TENSOR THE CHANNEL NEVER READ,
+    # AND THE `pristine_restore` ARM HAD NO IMPLEMENTATION AT ALL.**
+    #
+    # **A CONTROL THAT CANNOT BE SHOWN TO HAVE HAD AN EFFECT IS NOT A
+    # CONTROL**, SO THE ARM's EFFECT IS RECORDED IN THE ARTEFACT AND CHECKED
+    # HERE. **THE CHECK IS PER-ARM, BECAUSE EACH ARM's EFFECT IS A DIFFERENT
+    # QUANTITY** - AND A CONTROL THAT IS THE PLAIN C3 MUST FAIL, NOT PASS
+    # VACUOUSLY.
+    the_effect = record.get("the_control_effect") or {}
+    if the_arm:
+        if the_arm == "shuffled_response":
+            the_n = int(the_effect.get("the_permutations_applied", 0) or 0)
+            results.append(_result(
+                "the shuffled_response control permuted the channel",
+                the_n > 0,
+                f"{the_n} permutations applied to the observation's rates"))
+        elif the_arm == "stateless_substrate":
+            the_n = int(the_effect.get("the_resets_applied", 0) or 0)
+            results.append(_result(
+                "the stateless_substrate control reset the substrate",
+                the_n > 0,
+                f"{the_n} resets applied"))
+        elif the_arm == "pristine_restore":
+            the_restored = str(the_effect.get("the_restored_icarus_weight_hash", ""))
+            the_pristine = str(the_effect.get("the_pristine_icarus_weight_hash", ""))
+            results.append(_result(
+                "the pristine_restore control restored the PRISTINE state",
+                bool(the_restored) and bool(the_pristine)
+                and the_restored == the_pristine,
+                f"the restored {the_restored[:16]} against the pristine "
+                f"{the_pristine[:16]}"))
+        else:
+            # **THE OTHER THREE ARMS ACT ON THE CHANNEL OR THE DRIVE, SO THEIR
+            # EFFECT IS THE CHANNEL DELIVERY OR THE REQUESTED DRIVE BEING
+            # RECORDED AT ALL.**
+            the_has = bool(receipts.get("channel_delivered_rate_hz")) or bool(
+                receipts.get("channel_requested_drive"))
+            results.append(_result(
+                f"the {the_arm} control recorded its channel or drive effect",
+                the_has,
+                f"the delivered {receipts.get('channel_delivered_rate_hz')} | "
+                f"the requested drive {receipts.get('channel_requested_drive')}"))
+
     # the completion marker's own consistency
     marker = d / "COMPLETED"
     if marker.exists():

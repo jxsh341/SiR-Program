@@ -838,6 +838,54 @@ class SubstrateDriver:
         """How many probes ran with the arm's reset suppressed."""
         return int(self._control_reset_suppressed_count)
 
+    def record_control_restore(self, restored: Mapping[str, Any],
+                               pristine_hash: str) -> None:
+        """**THE `pristine_restore` ARM's EFFECT, RECORDED** (found 2026-12-07).
+
+        **ON THE BASE CLASS, FOR THE SAME REASON `_telemetry_stage` IS: SO BOTH
+        DRIVERS INHERIT IT AND NO ARM CAN SILENTLY BECOME INERT.** THE DEFAULT
+        RECORDS NOTHING, WHICH IS CORRECT FOR AN ARM THAT DOES NOT RESTORE.
+        """
+        self._control_restored_icarus_weight_hash = str(
+            restored.get("icarus_weight_hash", ""))
+        self._control_pristine_icarus_weight_hash = str(pristine_hash)
+
+    def control_effect(self) -> Dict[str, Any]:
+        """WHAT THE CONTROL ARM ACTUALLY DID - SO AN INERT ONE IS REFUSED.
+
+        (found 2026-12-07) **TWO OF THE SIX ARMS RAN, COMPLETED, WROTE A FULL
+        ARTEFACT, AND WERE BITWISE IDENTICAL TO THE PLAIN C3 THEY ARE SUPPOSED
+        TO CONTROL.** THE `shuffled_response` ARM PERMUTED A SPIKE TENSOR THE
+        CHANNEL NEVER READ, AND THE `pristine_restore` ARM HAD **NO
+        IMPLEMENTATION AT ALL** - THERE WAS NO `if self.control ==
+        "pristine_restore"` ANYWHERE IN THE DRIVER.
+
+        **SO THE EFFECT IS RECORDED, PER ARM, IN TERMS THE VERIFIER CAN CHECK:**
+        - `shuffled_response`: THE NUMBER OF PERMUTATIONS APPLIED TO THE
+          OBSERVATION - **WHICH MUST BE NON-ZERO, BECAUSE THE PERMUTATION IS
+          WHAT THE ARM IS**;
+        - `pristine_restore`: THE RESTORED STATE'S HASH, WHICH MUST BE THE
+          **PRISTINE** ONE - **BECAUSE RESTORING THE LEARNED STATE IS THE
+          PLAIN C3**;
+        - `stateless_substrate`: THE NUMBER OF RESETS - **WHICH MUST BE
+          NON-ZERO**;
+        - `random_channel`, `ideal_drive`, `misaligned_drive`: THE CHANNEL
+          DELIVERY AND THE REQUESTED DRIVE, WHICH MUST DIFFER FROM THE PLAIN
+          C3's.
+
+        **IT IS ON THE BASE CLASS, FOR THE SAME REASON `_telemetry_stage` IS:
+        SO BOTH DRIVERS INHERIT IT AND NO ARM CAN SILENTLY BECOME INERT.**
+        """
+        return {"the_control": getattr(self, "control", None),
+                "the_permutations_applied": int(
+                    getattr(self, "_control_permutations_applied", 0)),
+                "the_resets_applied": int(
+                    getattr(self, "_control_resets_applied", 0)),
+                "the_restored_icarus_weight_hash": str(
+                    getattr(self, "_control_restored_icarus_weight_hash", "")),
+                "the_pristine_icarus_weight_hash": str(
+                    getattr(self, "_control_pristine_icarus_weight_hash", ""))}
+
     def _telemetry_stage(self, name: str):
         """THE DRIVER's TELEMETRY STAGE, or a no-op when there is none.
 
@@ -1782,9 +1830,51 @@ class Harness:
         # start-up and its serialisation are the coordination cost, and they
         # are not the same thing as the restoration itself.
         with self.telemetry.stage("coordination"):
-            restored = self.driver.restore_in_fresh_process(self.outdir / "checkpoint")
+            # **THE `pristine_restore` ARM RESTORES THE PRISTINE CHECKPOINT**
+            # (the arm was INERT - found 2026-12-07). **THERE WAS NO
+            # `if self.control == "pristine_restore"` ANYWHERE IN THE DRIVER,
+            # SO THE ARM WAS THE PLAIN C3 WITH A DIFFERENT LABEL: EVERY ONE OF
+            # ITS 8 UNITS WAS BITWISE IDENTICAL TO THE PLAIN C3's AT THE
+            # RECEIPT LEVEL.** THE PREREGISTRATION's MEANING IS "the same
+            # restore path against an UNLEARNED state", SO THE ARM MUST USE THE
+            # SAME PATH WITH THE UNLEARNED FILE - **AT THE INTERRUPTION's
+            # RESTORE, WHICH IS THE INTERRUPTION THE PREREGISTRATION NAMES.**
+            the_restore_target = (self.outdir / "pristine_checkpoint"
+                                   if the_control == "pristine_restore"
+                                   else self.outdir / "checkpoint")
+            restored = self.driver.restore_in_fresh_process(the_restore_target)
+        # **THE ARM's EFFECT IS RECORDED, SO THE VERIFIER CAN REFUSE AN INERT
+        # CONTROL** (found 2026-12-07). **THE RESTORED STATE'S HASH MUST BE THE
+        # PRISTINE ONE FOR THE `pristine_restore` ARM, BECAUSE RESTORING THE
+        # LEARNED STATE IS THE PLAIN C3.**
+        if hasattr(self.driver, "record_control_restore"):
+            self.driver.record_control_restore(
+                restored, pristine_checkpoint.get("icarus_weight_hash", ""))
         self.telemetry.sample("after_interruption")
-        stop = check_restoration(checkpoint, restored)
+        if the_control == "pristine_restore":
+            # **THE ARM's S3: THE RESTORE MUST HAVE RETURNED THE **PRISTINE**
+            # STATE - NOT THE LEARNED ONE.** THE PLAIN C3's S3 IS "THE RESTORE
+            # RETURNED THE SAVED LEARNED STATE"; THE CONTROL's QUESTION IS "DOES
+            # THE RESTORE PATH BRING BACK THE FUNCTION OR JUST THE FILE?", AND
+            # FOR THE CONTROL THE FILE IS SUPPOSED TO BE THE UNLEARNED ONE.
+            # **AND THE THIRD CLAUSE IS THE ARM's OWN PROOF: IF THE RESTORE
+            # RETURNED THE LEARNED STATE, THE ARM IS THE PLAIN C3 AND IT MUST
+            # STOP RATHER THAN PASS AS A CONTROL.**
+            the_pristine_hash = pristine_checkpoint.get("icarus_weight_hash", "")
+            the_learned_hash = checkpoint.get("icarus_weight_hash", "")
+            stop = None
+            if not restored.get("restored"):
+                stop = ("S3_failed_restoration: the pristine-restore control did not "
+                        "restore: " + str(restored.get("error", ""))[:200])
+            elif restored.get("icarus_weight_hash") != the_pristine_hash:
+                stop = (f"S3_failed_restoration: the pristine-restore control restored "
+                        f"{restored.get('icarus_weight_hash')} instead of the pristine "
+                        f"{the_pristine_hash}")
+            elif the_pristine_hash == the_learned_hash:
+                stop = ("S3_failed_restoration: the pristine-restore control's pristine "
+                        "state IS the learned state, so the arm cannot control anything")
+        else:
+            stop = check_restoration(checkpoint, restored)
         if stop:
             return self._write_stopped(cell, seed, restart, ledger, stop)
 
@@ -1956,6 +2046,15 @@ class Harness:
             "the_control_reset_suppressed_probes": (
                 self.driver.control_reset_suppressed_count()
                 if hasattr(self.driver, "control_reset_suppressed_count") else 0),
+            # **THE CONTROL ARM's OWN EFFECT, RECORDED SO AN INERT CONTROL CAN
+            # BE REFUSED** (found 2026-12-07). **TWO OF THE SIX ARMS RAN,
+            # COMPLETED, WROTE A FULL ARTEFACT, AND WERE BITWISE IDENTICAL TO
+            # THE PLAIN C3 - 9 OF 9 `shuffled_response` AND 8 OF 8
+            # `pristine_restore`, WHILE ALL FOUR OTHER ARMS DIFFERED IN EVERY
+            # UNIT.** **A CONTROL THAT CANNOT BE SHOWN TO HAVE HAD AN EFFECT IS
+            # NOT A CONTROL, SO THE EFFECT IS RECORDED HERE AND THE VERIFIER
+            # REFUSES AN ARM WITH NO EFFECT.**
+            "the_control_effect": self.driver.control_effect(),
             # **FOR THE `stateless_substrate` ARM, TWO DIFFERENT HASHES ARE BOTH
             # TRUE AND THEY ARE DIFFERENT QUANTITIES, SO BOTH ARE NAMED HERE:**
             # the receipt's `icarus_weight_hash` IS THE **ACQUISITION-TIME** HASH
@@ -3076,6 +3175,12 @@ class RealSubstrateDriver(SubstrateDriver):
         n_nodes = self._num_nodes
         out = torch.zeros((1, n_nodes, len(columns)))
         obs = self._probe_observation
+        # **THE CONTROL's PERMUTED OBSERVATION** (the `shuffled_response` arm).
+        # **THE PERMUTATION MUST REACH THE CHANNEL, AND THE CHANNEL IS THE
+        # ONLY CONSUMER OF THE SUBSTRATE's RESPONSE** - so the permutation is
+        # APPLIED TO THE OBSERVATION HERE, WHERE THE CHANNEL IS BUILT, AND NOT
+        # TO A SPIKE TENSOR NOBODY READS (found 2026-12-07).
+        obs = self._apply_control_to_observation(obs)
         # THE CHANNEL-DELIVERY RECEIPT. The three receipt fields
         # (`channel_requested_drive`, `channel_delivered_rate_hz`,
         # `channel_discarded_spread`) were DECLARED and NEVER WRITTEN, so the
@@ -3086,11 +3191,16 @@ class RealSubstrateDriver(SubstrateDriver):
         # reaches the ALS.
         self._record_channel_receipt(obs)
         if obs is not None:
-            # THE SUBSTRATE'S OWN RATES, in Hz. This is the preregistration's
+            # THE SUBSTRATE's OWN RATES, in Hz. This is the preregistration's
             # channel read directly from the substrate's contract - the cue
             # population's rate, the sugar population's rate, the bitter
             # population's rate, and the MN9_L readout's rate.
             rates = getattr(obs, "rates_hz", {}) or {}
+            # **THE PERMUTED RATES, FOR THE PATH WHERE THE OBSERVATION IS NOT A
+            # DATACLASS AND COULD NOT BE REBUILT** (found 2026-12-07).
+            the_permuted = getattr(self, "_control_permuted_rates", None)
+            if the_permuted:
+                rates = {**rates, **the_permuted}
             for k, bodies in enumerate(columns):
                 vals = [float(rates.get(int(b), 0.0)) for b in bodies]
                 if not vals:
@@ -3125,6 +3235,10 @@ class RealSubstrateDriver(SubstrateDriver):
                 # the learned state IS the weights for this substrate: resetting
                 # it removes the state while the information flow stays identical
                 self.icarus.reset()
+                # **THE RESET IS COUNTED, SO THE ARTEFACT PROVES THE ARM DID
+                # SOMETHING** (found 2026-12-07).
+                self._control_resets_applied = int(
+                    getattr(self, "_control_resets_applied", 0)) + 1
         try:
             # the SUBSTRATE'S OWN retrieval contract: the cue ALONE, no drive,
             # no plasticity, and the characterised trial duration. Driving the
@@ -3298,6 +3412,16 @@ class RealSubstrateDriver(SubstrateDriver):
         - stateless_substrate: the substrate's LEARNED STATE is reset before the
           read (for this substrate the learned state IS the weights), so the
           information flow stays identical while the state does not.
+
+        **THE `shuffled_response` ARM WAS INERT HERE (found 2026-12-07).** THE
+        PERMUTATION BELOW **DOES** CHANGE `frame.spikes` - MEASURED: `the spikes
+        changed by the permutation: True` - **BUT `_encode_preregistered_channel`
+        NEVER READS `frame.spikes` ON THE REAL PATH: IT RETURNS EARLY FROM THE
+        OBSERVATION's `rates_hz`, AND THE `frame.spikes` FALLBACK BELOW THAT
+        EARLY RETURN IS DEAD CODE. SO THE PERMUTATION WAS DISCARDED AND EVERY
+        RECEIPT WAS BITWISE IDENTICAL TO THE PLAIN C3's.** **THE PERMUTATION IS
+        NOW APPLIED TO THE OBSERVATION's `rates_hz` - THE THING THE CHANNEL
+        ACTUALLY READS - BY `_apply_control_to_observation`.**
         """
         import torch
 
@@ -3309,6 +3433,101 @@ class RealSubstrateDriver(SubstrateDriver):
                                spiking_state=frame.spiking_state, trace=frame.trace,
                                step_index=frame.step_index)
         return frame
+
+    def _apply_control_to_observation(self, obs: Any) -> Any:
+        """**THE `shuffled_response` ARM, APPLIED TO WHAT THE CHANNEL READS.**
+
+        **THE ARM WAS INERT (found 2026-12-07).** THE PERMUTATION WAS APPLIED
+        TO `frame.spikes`, BUT `_encode_preregistered_channel` **RETURNS EARLY
+        FROM THE OBSERVATION's `rates_hz` AND NEVER READS `frame.spikes`** - THE
+        FALLBACK IS DEAD CODE ON THE REAL PATH. **SO THE PERMUTATION WAS
+        DISCARDED, AND THE PROOF IS THAT EVERY RECEIPT WAS BITWISE IDENTICAL TO
+        THE PLAIN C3's: 9 OF 9 `shuffled_response` UNITS AND 8 OF 8
+        `pristine_restore` UNITS, WHILE ALL FOUR OTHER ARMS DIFFERED IN EVERY
+        UNIT.**
+
+        **THE FIX: THE PERMUTATION IS OVER THE CHANNEL's **COLUMNS** - THE
+        QUANTITIES THE ALS ACTUALLY READS.** **THE FIRST ATTEMPT AT THIS FIX
+        PERMUTED THE *BODIES* WITHIN EACH POPULATION, AND THAT WAS INVISIBLE:
+        THE CHANNEL READS EACH POPULATION's **MEAN** RATE, AND A PERMUTATION
+        WITHIN A SET DOES NOT CHANGE ITS MEAN. MEASURED: THE CHANNELS WERE
+        STILL BITWISE IDENTICAL. SO THE PERMUTATION MUST MOVE A COLUMN's RATE
+        TO A DIFFERENT COLUMN.**
+
+        **WHAT THE ARM DOES, IN THE PREREGISTRATION's OWN TERMS ("the substrate's
+        response shuffled across samples", "the right amount of activity with
+        the wrong content"):** **THE CUE, SUGAR AND BITTER COLUMNS' RATES ARE
+        PERMUTED AMONG THEMSELVES - SO THE CHANNEL CARRIES THE SAME AMOUNT OF
+        ACTIVITY, BUT IN THE WRONG COLUMNS.** **THE READOUT's COLUMN (MN9_L) IS
+        NOT PERMUTED: IT IS THE MEASUREMENT OF THE SUBSTRATE's ANSWER, AND
+        MOVING IT WOULD DESTROY THE MEASUREMENT RATHER THAN SHUFFLE THE
+        RESPONSE.**
+
+        **THE OBSERVATION IS A FROZEN DATACLASS, SO IT IS REBUILT WITH
+        `dataclasses.replace` - AND THE ORIGINAL IS NOT MUTATED, SO THE
+        SUBSTRATE's OWN STATE IS UNTOUCHED BY THE CONTROL.**
+        """
+        # **THE SLOT IS CLEARED FIRST, SO A STALE PERMUTATION CAN NEVER LEAK
+        # INTO A LATER PROBE** (found 2026-12-07).
+        self._control_permuted_rates = None
+        if self.control != "shuffled_response" or obs is None:
+            return obs
+        the_rates = getattr(obs, "rates_hz", None)
+        if not the_rates:
+            return obs
+        import dataclasses
+
+        import torch
+
+        # **THE CHANNEL's OWN COLUMNS: THE POPULATIONS THE ALS READS.**
+        the_columns = self._channel_columns()
+        # **THE CUE AND THE TWO OUTCOME COLUMNS - THE READOUT IS EXCLUDED, FOR
+        # THE REASON IN THE DOCSTRING.**
+        the_content = [the_pop for the_pop in the_columns[:-1]]
+        # **EACH COLUMN's RATE: THE MEAN THE ALS READS FOR THAT COLUMN.**
+        the_column_rates = []
+        for the_pop in the_content:
+            the_vals = [float(the_rates.get(int(the_b), 0.0)) for the_b in the_pop]
+            the_column_rates.append(sum(the_vals) / len(the_vals) if the_vals else 0.0)
+        if len(the_content) < 2:
+            return obs
+        # **A DETERMINISTIC PERMUTATION OF THE **COLUMNS**, FROM THE ARM's OWN
+        # GENERATOR, SO THE ARM IS REPRODUCIBLE.**
+        the_order = torch.randperm(len(the_content),
+                                   generator=self._control_generator()).tolist()
+        # **THE NEW RATES: COLUMN k CARRIES THE RATE THAT COLUMN
+        # `the_order[k]` CARRIED. THE AMOUNT IS PRESERVED; THE CONTENT IS
+        # WRONG.**
+        the_new_rates = dict(the_rates)
+        for the_k, the_pop in enumerate(the_content):
+            the_rate = the_column_rates[the_order[the_k]]
+            # **EVERY BODY IN THE COLUMN CARRIES THE COLUMN's RATE, SO THE
+            # COLUMN's MEAN IS EXACTLY THE PERMUTED RATE.**
+            for the_b in the_pop:
+                the_b = int(the_b)
+                if the_b in the_new_rates:
+                    the_new_rates[the_b] = the_rate
+        # **THE PERMUTATION IS COUNTED, SO THE ARTEFACT PROVES THE ARM DID
+        # SOMETHING** (found 2026-12-07). **THE COUNT IS THE PROOF: A CONTROL
+        # ARM WHOSE EFFECT COUNT IS ZERO IS INERT AND THE VERIFIER REFUSES
+        # IT.**
+        self._control_permutations_applied = int(
+            getattr(self, "_control_permutations_applied", 0)) + 1
+        # **AND THE PERMUTED COLUMN RATES ARE RECORDED, SO THE ARTEFACT SHOWS
+        # THE CONTROL'S EFFECT RATHER THAN MERELY ITS OCCURRENCE.**
+        self._control_permuted_column_rates = {
+            "the_before": list(the_column_rates),
+            "the_after": [the_column_rates[the_order[the_k]]
+                          for the_k in range(len(the_column_rates))]}
+        try:
+            return dataclasses.replace(obs, rates_hz=the_new_rates)
+        except Exception:
+            # **THE OBSERVATION IS NOT A DATACLASS: THE PERMUTED RATES GO
+            # THROUGH THE DRIVER's OWN SLOT INSTEAD, AND THE ENCODING READS THE
+            # SLOT.** SO THE FIX CANNOT SILENTLY BECOME A NO-OP AGAIN.
+            self._control_permuted_rates = the_new_rates
+            return obs
+
 
     def erase_association(self) -> Optional[Dict[str, Any]]:
         """The substrate's OWN erasure contract (rank-targeted decay)."""
