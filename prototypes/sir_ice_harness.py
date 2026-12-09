@@ -1888,8 +1888,20 @@ class Harness:
         # preregistration's R3 asks whether restoring a checkpoint restores
         # the relevant FUNCTIONAL state, and that question cannot be answered
         # from a record that does not carry the restored identity.
+        # **THE ARM's OWN MEASUREMENT MUST READ THE STATE THE ARM's RESTORE
+        # PRODUCED** (found 2026-12-08). **THE INTERRUPTION's RESTORE TARGET IS
+        # `the_restore_target` ABOVE - THE **UNLEARNED** CHECKPOINT FOR THE
+        # `pristine_restore` ARM - BUT THE IN-PROCESS RESTORE THAT SETS UP THE
+        # PROBE WAS HARD-CODED TO THE **LEARNED** CHECKPOINT, **WHICH OVERWROTE
+        # THE ARM's RESTORE BEFORE ANY MEASUREMENT READ IT.** **SO THE ARM's
+        # P3 PROBE READ THE LEARNED STATE AND ITS ARTEFACT WAS BITWISE IDENTICAL
+        # TO THE PLAIN C3's: 24 OF 24 UNITS, EVERY RECEIPT FIELD, EVERY PROBE
+        # ROW.** **THE FIX: THE IN-PROCESS RESTORE USES THE ARM's OWN TARGET.**
+        the_measured_target = (self.outdir / "pristine_checkpoint"
+                               if the_control == "pristine_restore"
+                               else self.outdir / "checkpoint")
         with self.telemetry.stage("checkpoint_restore"):
-            restored_in_process = self.driver.restore(self.outdir / "checkpoint")
+            restored_in_process = self.driver.restore(the_measured_target)
         with self.telemetry.stage("probe"):
             probes_after = self._probe_block(seed, "P3", rewarded_cue, ledger,
                                              tag="after_interruption")
@@ -1910,9 +1922,12 @@ class Harness:
             probes_pristine = self._probe_block(seed, "P3", rewarded_cue, ledger,
                                                 tag="after_pristine_restore")
 
-        # restore the learned state again, so P4 continues from the
-        # post-interruption state rather than from the pristine one
-        self.driver.restore(self.outdir / "checkpoint")
+        # **AND THE SAME FOR P4** (found 2026-12-08). **THE RECEIPTS ARE
+        # CAPTURED AT THE **END** OF THE RUN, **AFTER P4** - SO IF P4 RESTORED
+        # THE LEARNED CHECKPOINT, THE ARM's FINAL STATE WOULD BE THE PLAIN C3's
+        # AGAIN AND ITS RECEIPTS WOULD STILL BE IDENTICAL. **THE ARM's P4 MUST
+        # CONTINUE FROM THE STATE THE ARM's RESTORE PRODUCED.**
+        self.driver.restore(the_measured_target)
 
         # ---- P4 changed contingency -----------------------------------------
         flipped = CUES[1 - CUES.index(rewarded_cue)]

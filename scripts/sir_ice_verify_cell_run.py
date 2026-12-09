@@ -474,10 +474,20 @@ def verify(cell_run_path: Path, expected_cell: str = None,
     #    path for the learned and the pristine measurements.
     saved = (record.get("checkpoint") or {}).get("als_parameter_hash")
     fresh = (record.get("restored") or {}).get("als_parameter_hash")
+    # **THE `pristine_restore` ARM's RESTORE TARGET IS THE **UNLEARNED**
+    # CHECKPOINT (the harness's own `the_restore_target`), SO ITS FRESH-PROCESS
+    # RESTORE MUST REPRODUCE THE **PRISTINE** ALS STATE - **NOT** THE SAVED
+    # (LEARNED) ONE. (found 2026-12-08) **WITHOUT THIS, THE CORRECTED ARM
+    # WAS REFUSED BY THE VERIFIER FOR BEING WHAT IT IS.**
+    the_pristine_als = (record.get("pristine_checkpoint") or {}).get("als_parameter_hash")
+    the_expected_fresh = the_pristine_als if the_arm == "pristine_restore" else saved
+    the_fresh_name = ("the fresh-process restore reproduced the PRISTINE ALS state exactly"
+                      if the_arm == "pristine_restore"
+                      else "the fresh-process restore reproduced the saved ALS state exactly")
     results.append(_result(
-        "the fresh-process restore reproduced the saved ALS state exactly",
-        bool(saved) and saved == fresh,
-        f"saved {str(saved)[:16]} vs fresh-process restore {str(fresh)[:16]}"))
+        the_fresh_name,
+        bool(the_expected_fresh) and the_expected_fresh == fresh,
+        f"expected {str(the_expected_fresh)[:16]} vs fresh-process restore {str(fresh)[:16]}"))
 
     pristine = (record.get("pristine_checkpoint") or {}).get("als_parameter_hash")
     restored_pristine = (record.get("restored_pristine") or {}).get("als_parameter_hash")
@@ -486,11 +496,18 @@ def verify(cell_run_path: Path, expected_cell: str = None,
         bool(pristine) and bool(restored_pristine) and pristine == restored_pristine,
         f"pristine {str(pristine)[:16]} vs the PRISTINE restore {str(restored_pristine)[:16]}"))
 
+    # **THE IN-PROCESS RESTORE MUST AGREE WITH THE FRESH-PROCESS ONE** - THE
+    # PREREGISTRATION REQUIRES **ONE** RESTORE PATH. **THE COMPARISON IS
+    # AGAINST THE FRESH-PROCESS RESTORE (THE ARM's OWN TARGET), NOT AGAINST
+    # THE SAVED CHECKPOINT: FOR THE `pristine_restore` ARM THE TARGET IS THE
+    # **UNLEARNED** CHECKPOINT, AND FOR EVERY OTHER ARM THE FRESH-PROCESS
+    # RESTORE OF THE LEARNED CHECKPOINT IS THE SAVED ONE - SO THE CHECK IS
+    # UNCHANGED FOR THEM. (found 2026-12-08)
     in_process = (record.get("restored_in_process") or {}).get("als_parameter_hash")
     results.append(_result(
         "the in-process restore agrees with the fresh-process restore",
-        bool(saved) and bool(in_process) and saved == in_process,
-        f"saved {str(saved)[:16]} vs in-process restore {str(in_process)[:16]}"))
+        bool(fresh) and bool(in_process) and fresh == in_process,
+        f"fresh-process restore {str(fresh)[:16]} vs in-process restore {str(in_process)[:16]}"))
 
     identity = record.get("state_identity") or {}
     results.append(_result(

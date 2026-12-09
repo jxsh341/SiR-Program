@@ -305,3 +305,66 @@ def test_the_verifier_refuses_a_control_arm_with_no_effect():
         assert not any("differ from the plain C3" in the_n for the_n in the_names2), (
             f"THE VERIFIER REFUSED A CONTROL THAT DID DIFFER: {the_names2}")
 
+
+def test_the_pristine_restore_arm_measures_the_state_its_own_restore_produced(tmp_path):
+    """**THE ARM's OWN MEASUREMENT MUST READ THE STATE THE ARM's RESTORE
+    PRODUCED** (found 2026-12-08).
+
+    **THE ELEVENTH GRANT's FIX MADE THE ARM's INTERRUPTION RESTORE RETURN THE
+    **UNLEARNED** CHECKPOINT - AND IT DID: 24 OF 24 UNITS RESTORED THE PRISTINE
+    HASH. **BUT THE IN-PROCESS RESTORE THAT SET UP THE P3 PROBE WAS HARD-CODED
+    TO THE **LEARNED** CHECKPOINT, **WHICH OVERWROTE THE ARM's RESTORE BEFORE
+    ANY MEASUREMENT READ IT.** **SO THE ARM's P3 PROBE READ THE LEARNED STATE,
+    ITS RECEIPTS WERE IDENTICAL TO THE PLAIN C3's IN 24 OF 24 UNITS, AND ITS
+    CONTRAST WAS EXACTLY +0.0000 - A CONTROL THAT MEASURES NOTHING.**
+
+    **THE FIX MAKES BOTH IN-PROCESS RESTORES - THE ONE BEFORE THE P3 PROBE AND
+    THE ONE BEFORE P4 (THE RECEIPTS ARE CAPTURED AT THE **END** OF THE RUN) -
+    USE THE ARM's OWN TARGET. **THIS TEST PROVES THE ARM NOW DIFFERS.**
+    """
+    from prototypes.sir_ice_harness import Harness
+    from test_sir_ice_harness import small_config
+
+    the_results = {}
+    for the_cell in ("C3", "C3/pristine_restore"):
+        the_driver = DoubleSubstrateDriver()
+        the_harness = Harness(small_config(), the_driver,
+                              tmp_path / the_cell.replace("/", "__"))
+        the_record = the_harness.run_cell_run(the_cell, 0, 0)
+        assert the_record["status"] == "COMPLETE"
+        the_results[the_cell] = the_record
+
+    the_plain = the_results["C3"]
+    the_arm = the_results["C3/pristine_restore"]
+    the_pristine = the_plain["pristine_checkpoint"]["icarus_weight_hash"]
+    the_learned = the_plain["checkpoint"]["icarus_weight_hash"]
+
+    # **THE ARM's IN-PROCESS RESTORE MUST BE THE **UNLEARNED** ONE - THAT IS
+    # THE STATE ITS P3 PROBE READS.**
+    assert (the_arm["restored_in_process"]["icarus_weight_hash"]
+            == the_pristine), (
+        "the pristine_restore arm's in-process restore did not install the "
+        "pristine state, so the arm's P3 probe read the LEARNED state and the "
+        "arm measured nothing")
+    # **AND IT MUST NOT BE THE LEARNED ONE - OTHERWISE THE ARM IS THE PLAIN C3.**
+    assert (the_arm["restored_in_process"]["icarus_weight_hash"]
+            != the_learned), (
+        "the pristine_restore arm's in-process restore installed the LEARNED "
+        "state, so the arm is the plain C3 with a different label")
+
+    # **THE RECEIPTS MUST NOW DIFFER FROM THE PLAIN C3's - THE ACCEPTANCE
+    # INSTRUMENT'S OWN CHECK, AND THE PROOF THAT THE ARM IS NOT INERT.**
+    the_differing = [the_k for the_k in sorted(the_plain["receipts"])
+                     if the_plain["receipts"].get(the_k)
+                     != the_arm["receipts"].get(the_k)]
+    assert the_differing, (
+        "the pristine_restore arm's receipts are identical to the plain C3's, "
+        "so the arm measured nothing")
+
+    # **AND THE P3 PROBE BLOCK - THE ONE THE ARM's INTERVENTION REACHES -
+    # MUST DIFFER FROM THE PLAIN C3's.**
+    assert ((the_plain["probes_after_interruption"].get("rows") or [])
+            != (the_arm["probes_after_interruption"].get("rows") or [])), (
+        "the pristine_restore arm's after-interruption probe rows are identical "
+        "to the plain C3's, so the arm's intervention did not reach the "
+        "measurement")
