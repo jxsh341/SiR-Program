@@ -1,0 +1,270 @@
+{
+ "approved_at": "2026-12-09",
+ "approved_by": "the project owner, in session",
+ "authorisation_flags": {
+  "als_modification_authorized": false,
+  "calibration_probe_authorized": false,
+  "evaluation_answer_key_access_authorized": false,
+  "execution_authorized": true,
+  "experimental_execution_authorized": true,
+  "frozen_slic_change_authorized": false,
+  "icarus_modification_authorized": false,
+  "implementation_authorized": true,
+  "inference_semantics_change_authorized": false,
+  "learning_run_authorized": false,
+  "preregistered_endpoint_change_authorized": false,
+  "production_change_authorized": false,
+  "rescoring_authorized": false,
+  "successor_experiment_authorized": false,
+  "task_outcome_label_use_authorized": false,
+  "training_authorized": false
+ },
+ "authorization_id": "SIR-INTEGRATED-COGNITIVE-EXECUTION-SUCCESSOR-01",
+ "authorization_kind": "CONDITIONAL - the owner's TWELFTH grant, to REPEAT the 24 `pristine_restore` CONTROL units under the CORRECTED package, in which the arm's own measurement reads the state the arm's restore produced. **THE ELEVENTH GRANT's SCOPE IS SPENT AND IS NOT RE-OPENED BY THIS ONE.**",
+ "binding_completeness": {
+  "n_resolved": 48,
+  "n_unresolved": 0,
+  "statement": "every binding is RESOLVED and its digest is computed from the LIVE file it names. A binding is resolved when its recorded sha256 equals the sha256 of that file as it exists NOW. A missing file, a changed file or a re-generated file is a mismatch, and a mismatch is a refusal - never a rebind, a substitute, or a semantic-equivalence argument."
+ },
+ "bindings_resolved": {
+  "ALS/configs/base.yaml": "b50bb4a144df3478714aea00c8c0e8ca585375f47b10ebfb903dbdc7c55f057c",
+  "ALS/src/artificial_system/environment/base.py": "938780683867507a4d482d86c5f85a2e8ba3ae3e033d2aa323ce5fe6b8e366d9",
+  "ALS/src/artificial_system/models/gnn_ssm.py": "7ede1f61077c8261de357845de3ad1e23c767b3a1090e7155b70aafab26b76ce",
+  "ALS/src/artificial_system/training/losses.py": "bdf2fadafdd1778008c10c7b72c9d64f5cfd43cab2056c26ffc37caacb15d49a",
+  "ALS/src/artificial_system/training/trainer.py": "a1bfa2b0812776dd43800e8161dfe0a54d51efc836022b0be3b5c0243f4dd403",
+  "ALS/src/artificial_system/utils/checkpoints.py": "60619a9893dd4569ecf6bc0e2a2211c55e04c512a954f0bc0e2d25f97569e039",
+  "ICARUS/data/checksums/run-007_raw_sha256.json": "575d299aba5793edf379d2667f707d74d00e95a8e3547979a6a9f92831f38a9f",
+  "ICARUS/fly/api.py": "07cc9aa88069daf314f43c650f719f2c236d8ce47dd51e1566c09c09b8c58ad2",
+  "ICARUS/fly/plasticity.py": "191e7c10bfb250b9b3aafb3760f4a4c361c71e34ad2cb6320167747ab6662098",
+  "ICARUS/fly/training.py": "87ff7f82f7675dedd88f45a37a65db9c9627875dbbc1acd0a40881e12848eb95",
+  "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PERFORMANCE_ASSESSMENT.md": "49ba68921f20f778c0f2c7144a2907ed17b5ddd70cfe30cd4b419d4b6c2ca914",
+  "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION.md": "716dfa9f24cb897929798ecd67df0d746ddd6ed862fe6e6256502d260a15fff3",
+  "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION_AMENDMENT_1.md": "ad9e14d9e33463e71ac4a0dbe33bafd7a62669aaf973840e9a4be22d710c4fcc",
+  "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION_AMENDMENT_2.md": "398b19999d3dc74fc90e02c32eeac0d67049b6a84ad5ccc0907cef9b86e238cf",
+  "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PROPOSAL.md": "11da14222af26cbc42827a450bb42a6983ef1e4571b604b1ca63112ab2aacd19",
+  "docs/SIR_DECISIONS_REGISTER.md": "8e17c6ad32966ada9a2861dc4901de955b2984dba2862709685aafd990fdfdcc",
+  "docs/SIR_ICE_PHASE_TELEMETRY_SPECIFICATION.md": "6635edd9ec34ef708750bf94e1bf5bbd5907f42c8d51aca77a5e0eec43d7ae4c",
+  "docs/SIR_ICE_SUCCESSOR_DESIGN_DECISION.md": "b3db9cd07f0222ee4e895a196a2118bb12351520aba8539ac1d3dfed8943e589",
+  "docs/SIR_ICE_SUCCESSOR_READINESS_MILESTONE.md": "0af639e79d46c21625a5c2b8a7fc7f031b5c2ee4ba87d1409ecd075e3f7edd98",
+  "docs/SIR_INTEGRATED_COGNITIVE_EXPERIMENT_READINESS_REPORT.md": "c4c74f02a62462e5f9484a0214b4c6ad4535bc97970d140680c479c1fe12c4e6",
+  "prototypes/sir_ice_als_base_checkpoints.py": "564be4d9d1843db3e1f1b6839b604f59be242ddb9e11f5b51a4b2625d12516f1",
+  "prototypes/sir_ice_analyser.py": "3664da6b4d23555fbe696d6bdf2814cdda3866cc90161148084cccf2c1c48746",
+  "prototypes/sir_ice_cost_model.py": "cea76ef3e3234b4e6cd48efc14df69592cc2646f384bdbf1a2e543d5b0d3188d",
+  "prototypes/sir_ice_execution_gate.py": "80ba88f777fca482c6deb704ec3646c18887dbc68e21b18f2587ec4c224ce40f",
+  "prototypes/sir_ice_harness.py": "ab46a6fb8db458c9ced2fad9df5fd32d1d401cb43a476324ca6799667b2706fe",
+  "prototypes/sir_ice_learner.py": "1aedbdcf4c54944fd0025091a6090d50c0f9fd09c8ca31900f8dd4c0350a0dd0",
+  "prototypes/sir_ice_optimisation_evidence.py": "217547a36f00cfc4cbc78e6c1b204565a9a6301a71f7dd20d9dce30b5ddaf8d7",
+  "prototypes/sir_ice_scheduler.py": "0e2daecdb1cceaa75e3bb0a57af5fbdf4525e2f61ca5608793445985b727f5af",
+  "prototypes/sir_ice_worker.py": "92cf423e5cccebaec154987003101aefab1862cbb1dfb80d5d1e955e33082fb0",
+  "prototypes/verify_amendment_2_on_real_substrate.py": "23f28bff6fa1f27c0a7104ce17caed811a8397ce0f4a86e0a320af34b363ef8f",
+  "prototypes/verify_sir_ice.py": "5342f553b94439aec43e7d6fbc48d2f70202c1d4b60f2242a195c9366ac2a9ea",
+  "scripts/sir_ice_execution_ledger.py": "73567e916982e858358c828711cbbdf2cdc80526d6e2afa20f3e5e927704504e",
+  "scripts/sir_ice_finalize.py": "82742b3881076afab69b3fcbc03949efeb0ac3458fa791b82339c9dab5e31235",
+  "scripts/sir_ice_implementation_freeze_check.py": "f46d7e338f6ec6feafa5f8972ab90ebb32d75f1c4bad1f5fce1f2bc8aa5144d6",
+  "scripts/sir_ice_readiness_review.py": "b4e57fade3bdeea15eba4159364b8078689387f94b2586c197ef2737dc82d585",
+  "scripts/sir_ice_reanalyse_the_completed_units.py": "e3930afff944626e9ece593fae72ebae86d8b32100f25c4a1fe6c06b15cf0bcb",
+  "scripts/sir_ice_verify_cell_run.py": "77213c521b9fb49e9a29c9fc9192ab7caaee67a5943db2d77ebed3ed8a2b9fa6",
+  "src/integration/als_icarus_adapter.py": "7d1a404a8b8c021b6ce1489e1d47550f7be306875c070010189af8716f466d7f",
+  "src/integration/als_real.py": "97dedfe5040f72b329c1e32a04bfea56fa6db47279b446715717196954b4d262",
+  "src/integration/icarus_real.py": "b46da30b6baaf44ef96eeda89bac1c57ac09d190e00904c66c1c7b8be0e2db25",
+  "src/integration/protocols.py": "46b22775194793d5dfc7eee9ca812de47c0a1ea58716d3d795fa6d15aad6c69d",
+  "tests/test_sir_ice_amendment_2.py": "43d6adc348719cd973c670dabfa22b847e386a1b3d0fd89acefc6dae3b0711fd",
+  "tests/test_sir_ice_harness.py": "3bdcc25050215809fce10a52858e6f967094b73ee670ccf2700a73ceb39aa206",
+  "tests/test_sir_ice_pass_throughs.py": "501d9583489532d4b3e272afea5694454c04c8950a5f917f8e383ea409550105",
+  "tests/test_sir_ice_preflight_verifier.py": "15ec8a25d423cc9fb61b1e01674f2ea4d3fade09ee0ac08a5764a850dca65735",
+  "tests/test_sir_ice_readiness.py": "609caa95c254622ed45ceca64943eef3c783b2f9151c0871a2f42ac66af374f0",
+  "tests/test_sir_ice_successor_package.py": "95a557320cd7c006565641fdcca1c57238aa87e19c671a2186d7c21a0686b2a9",
+  "tests/test_sir_ice_telemetry.py": "361da126a00b5c13f0ec7a67fb449f1038bcfbef3425b9cdae256a59bcbc2e31"
+ },
+ "bindings_unresolved": {},
+ "created": "2026-12-09",
+ "design_authority": {
+  "file": "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PROPOSAL.md",
+  "sha256": "11da14222af26cbc42827a450bb42a6983ef1e4571b604b1ca63112ab2aacd19"
+ },
+ "execution_scope_if_granted": {
+  "n_control_cell_runs": 144,
+  "n_experimental_cell_runs": 96,
+  "n_planned_cell_runs": 240,
+  "the_24_repeat_units": "**THE 24 `pristine_restore` CONTROL UNITS - C3/pristine_restore AT SEEDS 00-11, RESTARTS 0 AND 1 - AND NOTHING ELSE.** **THE OTHER 120 CONTROL UNITS AND THE 96 PRIMARY UNITS ARE UNTOUCHED AND MUST NOT BE RE-RUN.**",
+  "the_24_units_this_grant_may_run": 24,
+  "the_authorized_units_are_the_24": "**THE GRANT AUTHORIZES **24** CELL-RUNS - THE `pristine_restore` ARM's 24 UNITS - UNDER THE CORRECTED PACKAGE `c98b5dde...`, AT THE FROZEN PARAMETERS. **NOTHING ELSE. **THE 240-UNIT SCOPE IS CLOSED.**",
+  "the_cells": [
+   "C3"
+  ],
+  "the_config_digest": "e9d51b3543008cca5f75214e38154b22f38da9928c3a29625420814068bd393c",
+  "the_exclusions": "all twelve never-true flags remain false; no ALS or Icarus modification, no frozen-SLIC or production change, no inference-semantics or endpoint change, no rescoring, no successor experiment, no calibration probe, no evaluation answer-key access",
+  "the_guarded_launcher": "The execution runs under scripts/sir_ice_guarded_launcher.py, which SEALS the bound files' digests before the run, runs the scheduler, VERIFIES the bound files against the seal afterwards, and records every unit's outcome in the ledger. The scheduler and the worker are BOUND, so the guard lives outside the bound set and WRAPS the scheduler.",
+  "the_n_planned_cell_runs_is_the_CUMULATIVE_CEILING_not_this_grant's_count": "**THIS FIELD IS THE **CUMULATIVE** CEILING OF THE SCOPE ROOT, NOT THE NUMBER OF UNITS THIS GRANT MAY RUN - AND THAT IS MECHANICAL, NOT A CHOICE. **G10 COUNTS EVERY `cell_run.json` UNDER THE SCOPE ROOT AND REFUSES WHEN `consumed >= allowed`; THE GUARDED LAUNCHER REFUSES WHEN `consumed + len(requested) > allowed`. **THE TENTH AND THE ELEVENTH BOTH NAMED 240 FOR EXACTLY THIS REASON, AND BOTH ALSO NAMED THEIR OWN SMALLER COUNTS IN THE `the_units_remaining` FIELD.** **AT THE MOMENT THIS GRANT IS FILED, THE SCOPE ROOT HOLDS **216** VALID ARTEFACTS, SO 216 + 24 = 240 = THE CEILING: **THE 24 REPEAT UNITS FIT EXACTLY, AND THE 25TH WOULD BE REFUSED.** **THE COUNT OF UNITS THIS GRANT MAY RUN IS **24**, AND IT IS STATED AS `the_24_units_this_grant_may_run` AND ENFORCED BY THE LAUNCHER's REQUESTED SET - **NOT** BY THIS NUMBER.**",
+  "the_operational_outcomes_go_to_the_APPEND_ONLY_LEDGER": "DURING THIS EXECUTION, the operational outcomes are recorded in results/SIR_ICE_EXECUTION_LEDGER.jsonl, an APPEND-ONLY, HASH-CHAINED ledger that is DELIBERATELY NOT BOUND. The authorization-bound decisions register is left UNTOUCHED for the duration of the execution, so recording a result CANNOT move the package's digest and invalidate this grant.",
+  "the_phases": [
+   "P1",
+   "P2",
+   "P3",
+   "P4"
+  ],
+  "the_preflight_acceptance_instrument": "scripts/sir_ice_verify_cell_run.py",
+  "the_preflight_criteria_are_fixed_before_the_run": "the criteria are a COMMITTED, AUTHORIZATION-BOUND script, and it is MUTATION-TESTED: each corruption of a known-good record is asserted to be caught by its named check. A criterion decided after seeing the result is not a criterion.",
+  "the_preflight_is_not_repeated": "**THE PRE-FLIGHT IS NOT REPEATED. **NO PRIMARY UNIT AND NO OTHER CONTROL UNIT IS RE-RUN: THE 216 UNITS WITH VALID EVIDENCE ARE LEFT EXACTLY WHERE THEY ARE, AND THE 24 REPEAT UNITS' FIRST ARTEFACTS ARE PRESERVED OUTSIDE THE SCOPE ROOT.**",
+  "the_preflight_unit": "**NONE. **THE SCOPE IS THE 24 REPEAT UNITS AND NOTHING ELSE.**",
+  "the_primary_units_already_consumed": 96,
+  "the_remaining_units_are": "**THE 24 `pristine_restore` UNITS ONLY. **THE 96 PRIMARY UNITS AND THE 120 OTHER CONTROL UNITS ARE ALREADY CONSUMED AND MUST NOT BE REPEATED.**",
+  "the_repeat_of_24_is_NOT_the_remaining_original_scope": "**THE OWNER's INSTRUCTION, HONOURED EXACTLY: THE ORIGINAL 240-UNIT SCOPE IS CLOSED, AND THESE 24 UNITS ARE **NOT** TREATED AS REMAINING ORIGINAL SCOPE.** **THEY ARE A SECOND EXECUTION OF 24 IDENTITIES THAT HAVE ALREADY BEEN EXECUTED ONCE UNDER THE ELEVENTH GRANT's PACKAGE - **AND THAT FIRST EXECUTION IS NOT EVIDENCE, BECAUSE THE ARM MEASURED THE WRONG CONDITION** (it read the LEARNED state, so it was bitwise identical to the plain C3 in 24 of 24 units - **0 of 14 receipt fields and 0 of 4 probe blocks differ**). **THE 24 FIRST ARTEFACTS ARE **PRESERVED, NOT DELETED**: THEY ARE MOVED TO A SIBLING OF THE SCOPE ROOT, EXACTLY AS THE ELEVENTH QUARANTINED THE 17 INERT-ARM ARTEFACTS, **SO THE SCOPE COUNTER READS 216 OF 240 AND THE 24 REPEAT UNITS ARE NOT COUNTED TWICE.** **THE TWELFTH GRANT's OWN COUNT IS **24** (`the_24_units_this_grant_may_run`), SO NO READER CAN MISTAKES THESE FOR THE ORIGINAL SCOPE's REMAINDER.**",
+  "the_requested_set_is_the_24": "**THE LAUNCHER's REQUESTED SET IS EXACTLY THE 24 `pristine_restore` UNIT IDENTITIES - SEED00-11 x RESTART0-1 AT C3/pristine_restore - AND NOTHING ELSE. **THE LAUNCHER REFUSES ANY REQUESTED SET THAT REPEATS A UNIT THAT ALREADY HAS EVIDENCE, SO THE 216 VALID UNITS CANNOT BE RE-RUN EVEN IF THE REQUESTED SET NAMED THEM.**",
+  "the_resume": "**THIS GRANT DOES NOT RESUME - IT REPEATS.** **THE ELEVENTH GRANT's RUN COMPLETED ITS SCOPE (240 OF 240 CELL-RUNS, 216 WITH VALID EVIDENCE, 0 FAILURES). **THE 24 UNITS THIS GRANT RE-RUNS HAVE ARTEFACTS, AND THE SCHEDULER FILTERS THE ALREADY-COMPLETED UNITS OUT FROM THE FILES ON DISK - **SO THE 24 MUST BE QUARANTINED OUT OF THE SCOPE ROOT FIRST, EXACTLY AS THE 17 INERT-ARM ARTEFACTS WERE.** **THE SCOPE CHECK STILL REFUSES ANY REQUEST THAT REPEATS A UNIT WITH EVIDENCE, SO THE FILTER CANNOT LAUNDER ONE.**",
+  "the_retry_policy": "THE PREREGISTERED ONE, WHICH THE SCHEDULER IMPLEMENTS: MAX_RESTARTS = 2, so a failed unit is restarted FROM SCRATCH in a FRESH process under the same (seed, restart, cell) identity, and after that the unit is recorded FAILED and the run set is reported as incomplete - never silently dropped, never substituted with another cell's data, and never excluded from the denominator.",
+  "the_scope_is_not_the_full_240": "**THE 240-UNIT SCOPE IS CLOSED. **IT WAS AUTHORISED BY THE SIXTH, ELEVENTH AND TWELFTH GRANTS IN SUCCESSION, AND IT IS FULLY CONSUMED: 240 OF 240 CELL-RUNS HAVE ARTEFACTS, 216 OF THEM WITH VALID EVIDENCE. **THIS GRANT's SCOPE IS **24** UNITS - AND IT IS A **REPEAT**, NOT A CONTINUATION.**",
+  "the_scope_note": "**THE ORIGINAL 240-UNIT SCOPE IS CLOSED AND THIS GRANT DOES NOT RE-OPEN IT. **THE 240 CELL-RUNS ALREADY ON DISK ARE THE ELEVENTH GRANT's EXECUTION, AND 216 OF THEM CARRY VALID EVIDENCE. **THE 24 `pristine_restore` UNITS ARE THE ONES THIS GRANT REPEATS, AND THEIR PROVENANCE IS SEPARATE AND EXPLICIT - SEE `the_repeat_of_24_is_NOT_the_remaining_original_scope` BELOW.**",
+  "the_stop_conditions": "Any authorization, integrity, ledger-chain or safety violation requires STOP. No changes to the scientific design, experimental scope, ALS, Icarus or frozen SLIC baselines are authorized.",
+  "the_units_already_with_evidence": 216,
+  "the_units_remaining": 24,
+  "the_units_remaining_are": "**THE 24 `pristine_restore` UNITS ONLY, AS A REPEAT. **THE 96 PRIMARY UNITS AND THE 120 OTHER CONTROL UNITS ARE ALREADY CONSUMED, CARRY VALID EVIDENCE, AND MUST NOT BE REPEATED.**"
+ },
+ "location_note": "FILED UNDER authorization/ BECAUSE THIS RECORD GRANTS AUTHORITY. IT IS THE OWNER's TWELFTH GRANT, AGAINST THE CORRECTED PACKAGE DIGEST NAMED BELOW. **THE PACKAGE IT NAMES WAS REBUILT ON 2026-12-09 (COMMIT 507054b) AND THE ELEVENTH GRANT's PACKAGE (82e79100...) IS THEREFORE SUPERSEDED - WHICH IS WHY THE ELEVENTH GRANT's PACKAGE CANNOT AUTHORISE THE REPEAT.**",
+ "owner_grant_date": "2026-12-09",
+ "owner_grant_verbatim": "Go ahead. I authorize the twelfth grant and the narrowly scoped 24-unit pristine_restore repeat.\n\nI agree with your treatment of the scope arithmetic. Keep n_planned_cell_runs = 240 as the cumulative G10 ceiling, and use the_24_units_this_grant_may_run = 24 to express the actual authorization granted here.\n\nDo not change G10. There is no justification for changing a bound authorization mechanism when its existing arithmetic correctly represents cumulative scope.\n\nMy authorization is limited to:\n- Package: c98b5dde\u2026\n- Control package: 4affb4fa\u2026\n- Configuration: e9d51b35\u2026\n- Execution: exactly 24 pristine_restore units.\n- Coverage: all 12 seeds \u00d7 2 restarts.\n- Previously completed work: preserve and exclude the 24 defective first-execution artefacts; do not rerun the other 120 controls or 96 primary units.\n- Scope: 216 existing valid units + 24 authorized repeat units = 240 cumulative units.\n- No additional execution or package changes under this authorization.\nThis authorization is conditional on the filed grant binding those exact full digests and the regenerated gate passing. If any digest differs, STOP and obtain fresh authorization.",
+ "preregistration": {
+  "file": "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION.md",
+  "sha256": "716dfa9f24cb897929798ecd67df0d746ddd6ed862fe6e6256502d260a15fff3"
+ },
+ "preregistration_amendment_1": {
+  "path": "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION_AMENDMENT_1.md",
+  "sha256": "ad9e14d9e33463e71ac4a0dbe33bafd7a62669aaf973840e9a4be22d710c4fcc"
+ },
+ "preregistration_amendment_2": {
+  "path": "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PREREGISTRATION_AMENDMENT_2.md",
+  "sha256": "398b19999d3dc74fc90e02c32eeac0d67049b6a84ad5ccc0907cef9b86e238cf"
+ },
+ "schema": "sir-icarus-integrated-cognitive-experiment-execution-grant-v1",
+ "status": "GRANTED",
+ "the_216_valid_units_are_safe_and_untouched": "**THE 216 UNITS WITH VALID EVIDENCE ARE NOT TOUCHED. **THE SCOPE ROOT HOLDS 216 `cell_run.json` ARTEFACTS: 96 PRIMARY AND 120 CONTROL. **THE 24 REPEAT UNITS' FIRST EXECUTION IS QUARANTINED OUTSIDE THE SCOPE ROOT, PRESERVED, WITH A RECORD OF THE DEFECT AT `results/sir_ice_quarantine/pristine_restore_measurement_defect_2026-12-09/THE_QUARANTINE.json`.**",
+ "the_authorisation_flags": {
+  "als_modification_authorized": false,
+  "calibration_probe_authorized": false,
+  "evaluation_answer_key_access_authorized": false,
+  "execution_authorized": true,
+  "experimental_execution_authorized": true,
+  "frozen_slic_change_authorized": false,
+  "icarus_modification_authorized": false,
+  "implementation_authorized": true,
+  "inference_semantics_change_authorized": false,
+  "learning_run_authorized": false,
+  "preregistered_endpoint_change_authorized": false,
+  "production_change_authorized": false,
+  "rescoring_authorized": false,
+  "successor_experiment_authorized": false,
+  "task_outcome_label_use_authorized": false,
+  "training_authorized": false
+ },
+ "the_authorization_is_limited_to": "**EXACTLY 24 `pristine_restore` UNITS - ALL 12 SEEDS x 2 RESTARTS - AGAINST THE PACKAGE `c98b5dde...`, THE CONTROL PACKAGE `4affb4fa...` AND THE CONFIG `e9d51b35...`. **THE 24 DEFECTIVE FIRST-EXECUTION ARTEFACTS ARE PRESERVED AND EXCLUDED; THE OTHER 120 CONTROLS AND THE 96 PRIMARY UNITS ARE NOT RE-RUN. **216 VALID UNITS + 24 AUTHORIZED REPEAT UNITS = 240 CUMULATIVE UNITS. **NO ADDITIONAL EXECUTION OR PACKAGE CHANGES ARE AUTHORIZED.**",
+ "the_bound_files_commit": "507054be2d4d8a936c00afdd9044bf433bf60b2f",
+ "the_config_digest": "e9d51b3543008cca5f75214e38154b22f38da9928c3a29625420814068bd393c",
+ "the_config_sha256": "e9d51b3543008cca5f75214e38154b22f38da9928c3a29625420814068bd393c",
+ "the_control_package_file": "authorization/ungranted/sir_ice_execution_control_package_2026-11-29.json",
+ "the_control_package_sha256": "4affb4fa93f5fc1202f4e953eed15a8b6bafd1d85b2fa551454ce7ca41efb59b",
+ "the_correction_that_moved_the_digest": {
+  "and_the_twelve_failures_are_all_pre_existing": "THE FULL TEST SUITE HAS **12 FAILURES**, AND **ALL 12 FAIL IDENTICALLY ON THE COMMITTED TREE WITH MY EDITS REVERTED** - **THEY ARE NOT MINE. **THE CONTROL-ARM AND HARNESS TESTS PASS: 37 PASSED, INCLUDING THE NEW REGRESSION TEST.**",
+  "the_fix_is_two_bound_files_and_one_regression_test": "`prototypes/sir_ice_harness.py` (THE TWO IN-PROCESS RESTORES) AND `scripts/sir_ice_verify_cell_run.py` (THE TWO RESTORE-IDENTITY CHECKS). **THE REGRESSION TEST `tests/test_sir_ice_control_arms.py::test_the_pristine_restore_arm_measures_the_state_its_own_restore_produced` PROVES ON THE DOUBLES THAT THE CORRECTED ARM's IN-PROCESS RESTORE IS THE **UNLEARNED** ONE, THAT ITS RECEIPTS DIFFER FROM THE PLAIN C3's, AND THAT ITS AFTER-INTERRUPTION PROBE ROWS DIFFER FROM THE PLAIN C3's.**",
+  "the_package_was_rebuilt_and_the_gate_regenerated": "COMMIT `507054b` (THE CODE), THEN THE PACKAGE REBUILD, THEN THE SECTION 4 GATE STATUS AGAINST THE CLEAN TREE - **THE ORDER IS COMMIT, BUILD, COMMIT, GENERATE, COMMIT, AND ONLY THEN IS THE STORED VERDICT THE LIVE VERDICT.** **THE PACKAGE IS NOW `c98b5dde0ccc5379952f35cc23cf7c23f8c06aa8317c9422bbb308a72f21c2d5` AND THE TREE IS CLEAN.**",
+  "the_pristine_restore_arm_measured_the_wrong_condition": "**THE ARM's INTERRUPTION RESTORE TARGETED THE **UNLEARNED** CHECKPOINT CORRECTLY - 24 OF 24 UNITS RESTORED THE PRISTINE HASH - **BUT THE IN-PROCESS RESTORE THAT SET UP THE P3 PROBE WAS HARD-CODED TO THE **LEARNED** CHECKPOINT, AND THE RECEIPTS ARE CAPTURED AT THE **END** OF THE RUN, AFTER A P4 THAT ALSO RESTORED THE LEARNED CHECKPOINT. **SO THE ARM's OWN MEASUREMENT NEVER READ THE STATE THE ARM's RESTORE PRODUCED.** **THE FIX: BOTH IN-PROCESS RESTORES USE THE ARM's OWN TARGET. **THE VERIFIER's TWO RESTORE-IDENTITY CHECKS ARE MADE ARM-AWARE FOR THE SAME REASON - THE ARM's TARGET IS THE **UNLEARNED** ONE, SO ITS FRESH-PROCESS AND IN-PROCESS RESTORES MUST REPRODUCE THE **PRISTINE** ALS STATE AND MUST AGREE WITH **EACH OTHER** - **WITHOUT THIS, THE CORRECTED ARM WAS REFUSED BY THE VERIFIER FOR BEING WHAT IT IS.**",
+  "the_proof_on_the_doubles_measured": "THE CORRECTED ARM's IN-PROCESS RESTORE IS THE PRISTINE ONE: **True**. THE RECEIPTS DIFFER IN **4** FIELDS (`als_loss`, `als_parameter_hash`, `als_training`, `icarus_weight_hash`). THE PROBE BLOCKS THAT DIFFER: **`probes_after_interruption` AND `probes_changed_contingency`** - **THE TWO THE ARM's INTERVENTION REACHES.**"
+ },
+ "the_digests_the_owner_named_and_the_full_ones_bound": {
+  "the_configuration": {
+   "the_full_digest_bound": "e9d51b3543008cca5f75214e38154b22f38da9928c3a29625420814068bd393c",
+   "the_owner_named": "e9d51b35\u2026",
+   "the_prefix_matches": true
+  },
+  "the_control_package": {
+   "the_full_digest_bound": "4affb4fa93f5fc1202f4e953eed15a8b6bafd1d85b2fa551454ce7ca41efb59b",
+   "the_owner_named": "4affb4fa\u2026",
+   "the_prefix_matches": true
+  },
+  "the_owner_condition": "**THE OWNER's CONDITION IS SATISFIED: ALL THREE NAMED PREFIXES MATCH THE FULL DIGESTS THIS GRANT BINDS. **THE GRANT BINDS THE **FULL** DIGESTS, NOT THE ABBREVIATIONS.**",
+  "the_package": {
+   "the_full_digest_bound": "c98b5dde0ccc5379952f35cc23cf7c23f8c06aa8317c9422bbb308a72f21c2d5",
+   "the_owner_named": "c98b5dde\u2026",
+   "the_prefix_matches": true
+  }
+ },
+ "the_execution_flags": "{\"execution_authorized\": true, \"experimental_execution_authorized\": true, \"implementation_authorized\": true}",
+ "the_execution_scope_if_granted": {
+  "n_control_cell_runs": 144,
+  "n_experimental_cell_runs": 96,
+  "n_planned_cell_runs": 240,
+  "the_24_repeat_units": "**THE 24 `pristine_restore` CONTROL UNITS - C3/pristine_restore AT SEEDS 00-11, RESTARTS 0 AND 1 - AND NOTHING ELSE.** **THE OTHER 120 CONTROL UNITS AND THE 96 PRIMARY UNITS ARE UNTOUCHED AND MUST NOT BE RE-RUN.**",
+  "the_24_units_this_grant_may_run": 24,
+  "the_authorized_units_are_the_24": "**THE GRANT AUTHORIZES **24** CELL-RUNS - THE `pristine_restore` ARM's 24 UNITS - UNDER THE CORRECTED PACKAGE `c98b5dde...`, AT THE FROZEN PARAMETERS. **NOTHING ELSE. **THE 240-UNIT SCOPE IS CLOSED.**",
+  "the_cells": [
+   "C3"
+  ],
+  "the_config_digest": "e9d51b3543008cca5f75214e38154b22f38da9928c3a29625420814068bd393c",
+  "the_exclusions": "all twelve never-true flags remain false; no ALS or Icarus modification, no frozen-SLIC or production change, no inference-semantics or endpoint change, no rescoring, no successor experiment, no calibration probe, no evaluation answer-key access",
+  "the_guarded_launcher": "The execution runs under scripts/sir_ice_guarded_launcher.py, which SEALS the bound files' digests before the run, runs the scheduler, VERIFIES the bound files against the seal afterwards, and records every unit's outcome in the ledger. The scheduler and the worker are BOUND, so the guard lives outside the bound set and WRAPS the scheduler.",
+  "the_n_planned_cell_runs_is_the_CUMULATIVE_CEILING_not_this_grant's_count": "**THIS FIELD IS THE **CUMULATIVE** CEILING OF THE SCOPE ROOT, NOT THE NUMBER OF UNITS THIS GRANT MAY RUN - AND THAT IS MECHANICAL, NOT A CHOICE. **G10 COUNTS EVERY `cell_run.json` UNDER THE SCOPE ROOT AND REFUSES WHEN `consumed >= allowed`; THE GUARDED LAUNCHER REFUSES WHEN `consumed + len(requested) > allowed`. **THE TENTH AND THE ELEVENTH BOTH NAMED 240 FOR EXACTLY THIS REASON, AND BOTH ALSO NAMED THEIR OWN SMALLER COUNTS IN THE `the_units_remaining` FIELD.** **AT THE MOMENT THIS GRANT IS FILED, THE SCOPE ROOT HOLDS **216** VALID ARTEFACTS, SO 216 + 24 = 240 = THE CEILING: **THE 24 REPEAT UNITS FIT EXACTLY, AND THE 25TH WOULD BE REFUSED.** **THE COUNT OF UNITS THIS GRANT MAY RUN IS **24**, AND IT IS STATED AS `the_24_units_this_grant_may_run` AND ENFORCED BY THE LAUNCHER's REQUESTED SET - **NOT** BY THIS NUMBER.**",
+  "the_operational_outcomes_go_to_the_APPEND_ONLY_LEDGER": "DURING THIS EXECUTION, the operational outcomes are recorded in results/SIR_ICE_EXECUTION_LEDGER.jsonl, an APPEND-ONLY, HASH-CHAINED ledger that is DELIBERATELY NOT BOUND. The authorization-bound decisions register is left UNTOUCHED for the duration of the execution, so recording a result CANNOT move the package's digest and invalidate this grant.",
+  "the_phases": [
+   "P1",
+   "P2",
+   "P3",
+   "P4"
+  ],
+  "the_preflight_acceptance_instrument": "scripts/sir_ice_verify_cell_run.py",
+  "the_preflight_criteria_are_fixed_before_the_run": "the criteria are a COMMITTED, AUTHORIZATION-BOUND script, and it is MUTATION-TESTED: each corruption of a known-good record is asserted to be caught by its named check. A criterion decided after seeing the result is not a criterion.",
+  "the_preflight_is_not_repeated": "**THE PRE-FLIGHT IS NOT REPEATED. **NO PRIMARY UNIT AND NO OTHER CONTROL UNIT IS RE-RUN: THE 216 UNITS WITH VALID EVIDENCE ARE LEFT EXACTLY WHERE THEY ARE, AND THE 24 REPEAT UNITS' FIRST ARTEFACTS ARE PRESERVED OUTSIDE THE SCOPE ROOT.**",
+  "the_preflight_unit": "**NONE. **THE SCOPE IS THE 24 REPEAT UNITS AND NOTHING ELSE.**",
+  "the_primary_units_already_consumed": 96,
+  "the_remaining_units_are": "**THE 24 `pristine_restore` UNITS ONLY. **THE 96 PRIMARY UNITS AND THE 120 OTHER CONTROL UNITS ARE ALREADY CONSUMED AND MUST NOT BE REPEATED.**",
+  "the_repeat_of_24_is_NOT_the_remaining_original_scope": "**THE OWNER's INSTRUCTION, HONOURED EXACTLY: THE ORIGINAL 240-UNIT SCOPE IS CLOSED, AND THESE 24 UNITS ARE **NOT** TREATED AS REMAINING ORIGINAL SCOPE.** **THEY ARE A SECOND EXECUTION OF 24 IDENTITIES THAT HAVE ALREADY BEEN EXECUTED ONCE UNDER THE ELEVENTH GRANT's PACKAGE - **AND THAT FIRST EXECUTION IS NOT EVIDENCE, BECAUSE THE ARM MEASURED THE WRONG CONDITION** (it read the LEARNED state, so it was bitwise identical to the plain C3 in 24 of 24 units - **0 of 14 receipt fields and 0 of 4 probe blocks differ**). **THE 24 FIRST ARTEFACTS ARE **PRESERVED, NOT DELETED**: THEY ARE MOVED TO A SIBLING OF THE SCOPE ROOT, EXACTLY AS THE ELEVENTH QUARANTINED THE 17 INERT-ARM ARTEFACTS, **SO THE SCOPE COUNTER READS 216 OF 240 AND THE 24 REPEAT UNITS ARE NOT COUNTED TWICE.** **THE TWELFTH GRANT's OWN COUNT IS **24** (`the_24_units_this_grant_may_run`), SO NO READER CAN MISTAKES THESE FOR THE ORIGINAL SCOPE's REMAINDER.**",
+  "the_requested_set_is_the_24": "**THE LAUNCHER's REQUESTED SET IS EXACTLY THE 24 `pristine_restore` UNIT IDENTITIES - SEED00-11 x RESTART0-1 AT C3/pristine_restore - AND NOTHING ELSE. **THE LAUNCHER REFUSES ANY REQUESTED SET THAT REPEATS A UNIT THAT ALREADY HAS EVIDENCE, SO THE 216 VALID UNITS CANNOT BE RE-RUN EVEN IF THE REQUESTED SET NAMED THEM.**",
+  "the_resume": "**THIS GRANT DOES NOT RESUME - IT REPEATS.** **THE ELEVENTH GRANT's RUN COMPLETED ITS SCOPE (240 OF 240 CELL-RUNS, 216 WITH VALID EVIDENCE, 0 FAILURES). **THE 24 UNITS THIS GRANT RE-RUNS HAVE ARTEFACTS, AND THE SCHEDULER FILTERS THE ALREADY-COMPLETED UNITS OUT FROM THE FILES ON DISK - **SO THE 24 MUST BE QUARANTINED OUT OF THE SCOPE ROOT FIRST, EXACTLY AS THE 17 INERT-ARM ARTEFACTS WERE.** **THE SCOPE CHECK STILL REFUSES ANY REQUEST THAT REPEATS A UNIT WITH EVIDENCE, SO THE FILTER CANNOT LAUNDER ONE.**",
+  "the_retry_policy": "THE PREREGISTERED ONE, WHICH THE SCHEDULER IMPLEMENTS: MAX_RESTARTS = 2, so a failed unit is restarted FROM SCRATCH in a FRESH process under the same (seed, restart, cell) identity, and after that the unit is recorded FAILED and the run set is reported as incomplete - never silently dropped, never substituted with another cell's data, and never excluded from the denominator.",
+  "the_scope_is_not_the_full_240": "**THE 240-UNIT SCOPE IS CLOSED. **IT WAS AUTHORISED BY THE SIXTH, ELEVENTH AND TWELFTH GRANTS IN SUCCESSION, AND IT IS FULLY CONSUMED: 240 OF 240 CELL-RUNS HAVE ARTEFACTS, 216 OF THEM WITH VALID EVIDENCE. **THIS GRANT's SCOPE IS **24** UNITS - AND IT IS A **REPEAT**, NOT A CONTINUATION.**",
+  "the_scope_note": "**THE ORIGINAL 240-UNIT SCOPE IS CLOSED AND THIS GRANT DOES NOT RE-OPEN IT. **THE 240 CELL-RUNS ALREADY ON DISK ARE THE ELEVENTH GRANT's EXECUTION, AND 216 OF THEM CARRY VALID EVIDENCE. **THE 24 `pristine_restore` UNITS ARE THE ONES THIS GRANT REPEATS, AND THEIR PROVENANCE IS SEPARATE AND EXPLICIT - SEE `the_repeat_of_24_is_NOT_the_remaining_original_scope` BELOW.**",
+  "the_stop_conditions": "Any authorization, integrity, ledger-chain or safety violation requires STOP. No changes to the scientific design, experimental scope, ALS, Icarus or frozen SLIC baselines are authorized.",
+  "the_units_already_with_evidence": 216,
+  "the_units_remaining": 24,
+  "the_units_remaining_are": "**THE 24 `pristine_restore` UNITS ONLY, AS A REPEAT. **THE 96 PRIMARY UNITS AND THE 120 OTHER CONTROL UNITS ARE ALREADY CONSUMED, CARRY VALID EVIDENCE, AND MUST NOT BE REPEATED.**"
+ },
+ "the_external_repositories": {
+  "ALS": {
+   "commit": "1f2a403590bdd19ead1f4ac42494b92a18c73c7c",
+   "path": "C:\\Users\\user\\Artificial Learning System\\artificial_cns"
+  },
+  "ICARUS": {
+   "clean": true,
+   "commit": "d403a39d430c2b3eede459d2b0c2596ef72b5e30",
+   "path": "C:\\Users\\user\\fly-cognition",
+   "the_commit_moved": "THE ICARUS REPOSITORY's COMMIT IS NOW c924d443c7b669ecda4248ecd2643232cda545e7, AFTER FIVE COMMITS, NONE OF WHICH TOUCHES THE SUBSTRATE's CODE: FOUR DOCUMENTATION COMMITS (THE PRIOR-ART MEMO's DATED ADDENDUM; THE REGION x REGION CONDUCTION MAP; THE DYNAMIC PROBE's PREREGISTRATION; THE PROBE's AMENDMENT 1) AND THE PROBE's RUN AND REPORT. **THE BOUND FILE `fly/api.py` IS UNCHANGED, AND EVERY BOUND FILE's DIGEST IS RECORDED LIVE IN THIS GRANT, SO THE COMMIT's MOVEMENT IS NOT A SUBSTITUTE FOR THE FILE-LEVEL BINDING - IT IS THE FILE-LEVEL BINDING THAT DECIDES.**"
+  }
+ },
+ "the_flags_are_false_because": "the owner's standing evidence discipline: the scientific direction is settled and the instrument is now corrected, but the grant against THIS package has not been given. The gate is supposed to refuse execution until it is.",
+ "the_grant_path_is_proved": "**THE GRANT PATH IS PROVED IN SCRATCH, END TO END, WITHOUT TOUCHING THE LIVE TREE: (1) THE LIVE GATE AGAINST A SIMULATED GRANT OF THIS RECORD: **19 OF 20 PASS** - THE ONE FAILURE IS G4, WHICH READS THE **STORED** GATE RECORD, AND THAT RECORD IS WHAT THE REGENERATION REPLACES; (2) THE REGENERATION OF THE GATE RECORD AGAINST THE SIMULATED GRANT: **THE VERDICT IS `PASS - ALL SECTION 4 CHECKS PASS`**; (3) THE LIVE GATE, RE-READ AGAINST THE REGENERATED RECORD: **20 OF 20 PASS**; (4) THE WORKER's G10 AGAINST THE SIMULATED GRANT: **PASS - `216 of 240 cell-runs consumed`**; (5) THE LAUNCHER's SCOPE CHECK AGAINST THE 24 REQUESTED IDENTITIES: **216 CONSUMED + 24 REQUESTED = 240 ALLOWED, 0 DUPLICATES REFUSED, 0 VIOLATIONS, SCOPE SATISFIED**; (6) THE REFUSALS BITE: REQUESTING THE 24 PLUS ONE VALID UNIT IS **REFUSED** (`216 consumed + 25 requested > 240 allowed`), **SO THE 216 CANNOT BE LAUNDERED INTO A RE-RUN.** **THE REMAINING STEPS ARE MECHANICAL AND ARE THE ELEVENTH's PROVED ORDER: FILE THE GRANT WITH THE OWNER's VERBATIM, COMMIT, REGENERATE THE GATE STATUS AGAINST THE FILED GRANT, COMMIT, AND ONLY THEN LAUNCH.**",
+ "the_incident_is_preserved_and_not_reinterpreted": {
+  "the_six_unauthorized_runs": {
+   "quarantine": "results/sir_ice_runs_QUARANTINE_UNAUTHORIZED_2026-11-27/",
+   "record": "authorization/sir_ice_unauthorized_execution_incident_2026-11-27.json",
+   "register_row": "docs/SIR_DECISIONS_REGISTER.md, D55",
+   "statement": "the six real cell-runs executed outside the authorized scope on 2026-11-27 02:39-03:18 are preserved with their hashes, excluded from the evidence and from every denominator, and are NOT reinterpreted, re-authorised or rehabilitated."
+  },
+  "the_sixteen_superseded_units": {
+   "manifest": "results/sir_ice_runs_QUARANTINE_SUPERSEDED_PRE_CORRECTION_INSTRUMENT_2026-11-30/QUARANTINE_MANIFEST.json",
+   "quarantine": "results/sir_ice_runs_QUARANTINE_SUPERSEDED_PRE_CORRECTION_INSTRUMENT_2026-11-30/",
+   "record": "authorization/sir_ice_superseded_instrument_incident_2026-11-30.json",
+   "register_row": "docs/SIR_DECISIONS_REGISTER.md, D65",
+   "statement": "the sixteen units of the first authorised execution are preserved with their hashes and excluded from the evidence and from every denominator, because the acceptance instrument that judged them was defective. They are NOT evidence for any hypothesis."
+  }
+ },
+ "the_owner_expressly_refused_a_change_to_G10": "**THE OWNER EXPRESSLY REFUSED A CHANGE TO G10: \"Do not change G10. There is no justification for changing a bound authorization mechanism when its existing arithmetic correctly represents cumulative scope.\" **G10 IS **NOT** CHANGED. **`n_planned_cell_runs` IS **240**, THE CUMULATIVE CEILING, AND THE ACTUAL AUTHORIZATION IS EXPRESSED IN `the_24_units_this_grant_may_run` = **24**.**",
+ "the_owner_grant_verbatim": "Go ahead. I authorize the twelfth grant and the narrowly scoped 24-unit pristine_restore repeat.\n\nI agree with your treatment of the scope arithmetic. Keep n_planned_cell_runs = 240 as the cumulative G10 ceiling, and use the_24_units_this_grant_may_run = 24 to express the actual authorization granted here.\n\nDo not change G10. There is no justification for changing a bound authorization mechanism when its existing arithmetic correctly represents cumulative scope.\n\nMy authorization is limited to:\n- Package: c98b5dde\u2026\n- Control package: 4affb4fa\u2026\n- Configuration: e9d51b35\u2026\n- Execution: exactly 24 pristine_restore units.\n- Coverage: all 12 seeds \u00d7 2 restarts.\n- Previously completed work: preserve and exclude the 24 defective first-execution artefacts; do not rerun the other 120 controls or 96 primary units.\n- Scope: 216 existing valid units + 24 authorized repeat units = 240 cumulative units.\n- No additional execution or package changes under this authorization.\nThis authorization is conditional on the filed grant binding those exact full digests and the regenerated gate passing. If any digest differs, STOP and obtain fresh authorization.",
+ "the_owner_is_asked_to_grant": "**THE OWNER IS ASKED TO GRANT **24** CELL-RUNS - THE `pristine_restore` ARM'S 24 UNITS - AGAINST THE CORRECTED PACKAGE `c98b5dde0ccc5379952f35cc23cf7c23f8c06aa8317c9422bbb308a72f21c2d5`, THE SAME CONTROL PACKAGE `4affb4fa...`, THE SAME CONFIG DIGEST `e9d51b35...`, AND **THE SAME INTENT AS THE ELEVENTH: A VALID `pristine_restore` CONTROL.** **THE ONE NUMBER THAT CHANGED IS THE UNIT COUNT, AND IT CHANGED FOR A REASON THE OWNER NEEDS TO SEE: THE 240-UNIT SCOPE IS CLOSED, AND THESE 24 ARE A **REPEAT** OF A CONDITION THAT WAS NEVER MEASURED - NOT A CONTINUATION OF REMAINING SCOPE.**",
+ "the_owner_must": "THE OWNER MUST SAY GO AHEAD. **THE AGENT CANNOT SELF-GRANT, AND THE GRANT IS NOT REBINDABLE.**",
+ "the_owner_note_verbatim": "One important correction to our interpretation\nThe eleventh grant's restoration fix worked. The defect was the subsequent in-process restore targeting the learned checkpoint, which overwrote the intended pristine intervention before measurement.\n\nYour correction addresses the actual defect, and the double-based proof demonstrates that the intended intervention now reaches the relevant measurements. Avoiding a 14-hour repeat that would have measured the wrong condition is a meaningful engineering improvement.\n\nThe identical-receipt detection principle is also worth retaining: a control must demonstrate that its measurement differs from the condition it is designed to challenge.\n\nProceed with recording my authorization verbatim, regenerating the gate, committing, and launching the 24-unit repeat under the monitor.",
+ "the_package_file": "authorization/ungranted/sir_integrated_cognitive_experiment_execution_successor_2026-11-27.json",
+ "the_package_sha256": "c98b5dde0ccc5379952f35cc23cf7c23f8c06aa8317c9422bbb308a72f21c2d5",
+ "the_precondition_that_is_now_met": "**THE ELEVENTH GRANT's PRECONDITION REMAINS MET AND IS NOT RE-SPENT: THE FULL-LENGTH IN-HARNESS EQUIVALENCE PROOF IS UNCHANGED, AND THE 216 UNITS WITH VALID EVIDENCE ARE SAFE AND ARE NOT RE-RUN.** **THE 24 REPEAT UNITS ARE NOT 'RE-RUNNING GOOD EVIDENCE' - THEY ARE RE-RUNNING A CONDITION THAT WAS NEVER MEASURED.**",
+ "the_the_correction_is_in_two_bound_files": "`prototypes/sir_ice_harness.py` AND `scripts/sir_ice_verify_cell_run.py`, AT COMMIT `507054b`. **THE REGRESSION TEST IS IN `tests/test_sir_ice_control_arms.py`, WHICH IS NOT A BOUND FILE, SO IT DOES NOT MOVE THE DIGEST.**",
+ "what_this_file_is": "THE OWNER's TWELFTH GRANT. **IT AUTHORIZES A NARROWLY SCOPED REPEAT OF THE 24 `pristine_restore` CONTROL UNITS UNDER THE CORRECTED PACKAGE `c98b5dde...`, AND NOTHING ELSE.** **IT IS FILED UNDER authorization/ BECAUSE THIS RECORD GRANTS AUTHORITY.**",
+ "why_a_twelfth_grant_is_needed": "**BECAUSE THE ELEVENTH GRANT's PACKAGE IS SUPERSEDED, AND BECAUSE THE ARM IT AUTHORIZED IS NOT A VALID CONTROL.** **THE ELEVENTH GRANT's SCOPE IS NOW FULLY CONSUMED (240 OF 240 CELL-RUNS ON DISK) AND THE GATE REFUSES IT AGAINST THE LIVE TREE, EXACTLY AS IT REFUSED THE TENTH: THE PACKAGE IT NAMES, `82e79100...`, IS NO LONGER THE PACKAGE ON DISK - THE CORRECTION REBUILT IT TO `c98b5dde...`.** **AND THE ARM'S FIRST EXECUTION UNDER THAT GRANT IS NOT EVIDENCE, BECAUSE IT MEASURED THE WRONG CONDITION.** **THE ELEVENTH'S OWN FIX MADE THE ARM's INTERRUPTION RESTORE RETURN THE **UNLEARNED** CHECKPOINT - AND IT DID: 24 OF 24 UNITS RESTORED THE PRISTINE HASH, AND THE S3 CROSS-UNIT INVALIDITY CRITERION IS SATISFIED. **BUT THE IN-PROCESS RESTORE THAT SET UP THE P3 PROBE WAS HARD-CODED TO THE **LEARNED** CHECKPOINT, **WHICH OVERWROTE THE ARM's RESTORE BEFORE ANY MEASUREMENT READ IT** - AND THE RECEIPTS ARE CAPTURED AT THE **END** OF THE RUN, **AFTER P4**, WHICH RESTORED THE LEARNED CHECKPOINT AGAIN. **SO THE ARM's P3 PROBE READ THE LEARNED STATE; ITS RECEIPTS WERE IDENTICAL TO THE PLAIN C3's IN 24 OF 24 UNITS, EVERY RECEIPT FIELD AND EVERY PROBE ROW; AND ITS CONTRAST WAS EXACTLY +0.0000 - A CONTROL THAT MEASURES NOTHING.**",
+ "why_an_eleventh_grant_is_needed": "**THE TENTH GRANT's SCOPE WAS EXECUTED, AND IT REVEALED THAT TWO OF THE SIX PREREGISTERED CONTROL ARMS ARE INERT. THE FIX IS IN TWO BOUND FILES - THE HARNESS (WHICH OWNS THE ARMS) AND THE BOUND VERIFIER - SO THE PACKAGE's DIGEST MOVES AND THE TENTH GRANT IS SPENT AGAINST THE SUPERSEDED PACKAGE.** **THE 17 UNITS OF THE TWO INERT ARMS ARE NOT EVIDENCE - THEY ARE THE PLAIN C3 WITH A DIFFERENT LABEL - AND THEY WERE QUARANTINED OUT OF THE SCOPE ROOT, PRESERVED WITH THEIR REASON RECORDED, SO THAT THE SCOPE DOES NOT COUNT THEM AND THE UNITS CAN RUN AGAIN UNDER THE FIXED PACKAGE. THE OTHER 33 CONTROL UNITS - `ideal_drive` (8), `misaligned_drive` (8), `random_channel` (9) AND `stateless_substrate` (8) - ARE UNAFFECTED AND REMAIN GOOD EVIDENCE, AND ARE NOT RE-RUN.** **THE 111 REMAINING UNITS ARE THE 94 THAT NEVER STARTED PLUS THE 17 QUARANTINED INERT UNITS, AND THEY INCLUDE ALL 24 `pristine_restore` AND ALL 24 `shuffled_response` UNITS.**"
+}
