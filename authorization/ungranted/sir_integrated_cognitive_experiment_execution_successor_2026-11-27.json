@@ -78,7 +78,7 @@
   "tests/test_sir_ice_telemetry.py": "361da126a00b5c13f0ec7a67fb449f1038bcfbef3425b9cdae256a59bcbc2e31"
  },
  "bindings_unresolved": {},
- "config_digest": null,
+ "config_digest": "e9d51b3543008cca5f75214e38154b22f38da9928c3a29625420814068bd393c",
  "created": "2026-12-09",
  "design_authority": {
   "file": "SIR_INTEGRATED_COGNITIVE_EXPERIMENT_PROPOSAL.md",
