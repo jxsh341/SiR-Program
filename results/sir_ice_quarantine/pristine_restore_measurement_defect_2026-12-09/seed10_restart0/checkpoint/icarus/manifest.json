@@ -1,0 +1,12 @@
+{
+ "api_version": "1.1.0",
+ "schema_version": 1,
+ "created_utc": "2026-12-08T06:30:09Z",
+ "weight_hash": "3ba794623993bce7",
+ "n_nodes": 40290,
+ "files": [
+  "weights.npz",
+  "nodes.npy",
+  "state.json"
+ ]
+}

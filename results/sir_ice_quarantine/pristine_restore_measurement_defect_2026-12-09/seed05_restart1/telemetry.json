@@ -1,0 +1,204 @@
+{
+ "schema": "sir-ice-phase-telemetry-v1",
+ "the_kind_of_evidence": "ENGINEERING EVIDENCE - NOT SCIENTIFIC EVIDENCE",
+ "the_provenance": {
+  "the_calculated": "CALCULATED FROM THE OBSERVED VALUES, NOT OBSERVED: each stage's the_exclusive_s (the inclusive duration minus its children's inclusive durations), the_totals (the top-level stages' inclusive sum), the CPU/wall ratio, and the_sum_of_every_stage_wall_s.",
+  "the_calculation_of_the_exclusive_duration": "the_exclusive_s[stage] = wall_s[stage] - sum(wall_s[child] for child in NESTING[stage])",
+  "the_calculation_of_the_totals": "the_totals.wall_s = sum(wall_s[s] for s in the top-level stages), where a top-level stage is one that is not a child of any other stage",
+  "the_observed": "DIRECTLY OBSERVED IN THIS RUN: every stage's wall_s, cpu_s and n_calls (the collector's clock), every resource sample's wall_s, cpu_s, rss_bytes and io counters (the phase clock), and the run's identity.",
+  "there_are_no_estimates_and_no_projections_in_this_file": "Every value is either observed or calculated from observed values by the arithmetic stated above."
+ },
+ "the_resource_samples": [
+  {
+   "at": "after_pristine_checkpoint",
+   "cpu_s": 5.375,
+   "read_bytes": 67704785,
+   "rss_bytes": 336928768,
+   "rss_peak_bytes": 339714048,
+   "wall_s": 1142295.0744754,
+   "write_bytes": 1431759
+  },
+  {
+   "at": "after_interruption",
+   "cpu_s": 816.65625,
+   "read_bytes": 86012872,
+   "rss_bytes": 348516352,
+   "rss_peak_bytes": 521326592,
+   "wall_s": 1143118.7953155,
+   "write_bytes": 3154668
+  },
+  {
+   "at": "end",
+   "cpu_s": 1145.75,
+   "read_bytes": 91073465,
+   "rss_bytes": 347824128,
+   "rss_peak_bytes": 521326592,
+   "wall_s": 1143451.3834563,
+   "write_bytes": 3197097
+  }
+ ],
+ "the_run": {
+  "cell": "C3",
+  "restart": 1,
+  "seed": 5
+ },
+ "the_separation_from_the_scientific_evidence": "`cell_run.json` is the SCIENTIFIC EVIDENCE: the preregistered endpoints, the ledger, the receipts and the probes. THIS FILE is the ENGINEERING EVIDENCE: where the computational resources went. The two are never conflated - no value in this file may enter an endpoint, an analysis, or a claim about what the experiment demonstrated. A cost profile is not a finding about cognition.",
+ "the_stages": {
+  "acquisition": {
+   "bytes_written": 0,
+   "cpu_s": 1065.890625,
+   "n_calls": 120,
+   "the_children": [
+    "substrate_trial",
+    "input_preparation",
+    "als_forward",
+    "als_backward",
+    "substrate_acquisition"
+   ],
+   "the_exclusive_s": 0.122697,
+   "the_inclusive_s": 1076.508119,
+   "the_mean_cpu_s": 8.882422,
+   "the_mean_wall_s": 8.970901,
+   "wall_s": 1076.508119
+  },
+  "als_backward": {
+   "bytes_written": 0,
+   "cpu_s": 216.515625,
+   "n_calls": 48,
+   "the_children": [],
+   "the_exclusive_s": 218.679928,
+   "the_inclusive_s": 218.679928,
+   "the_mean_cpu_s": 4.510742,
+   "the_mean_wall_s": 4.555832,
+   "wall_s": 218.679928
+  },
+  "als_forward": {
+   "bytes_written": 0,
+   "cpu_s": 0.890625,
+   "n_calls": 1080,
+   "the_children": [],
+   "the_exclusive_s": 0.838148,
+   "the_inclusive_s": 0.838148,
+   "the_mean_cpu_s": 0.000825,
+   "the_mean_wall_s": 0.000776,
+   "wall_s": 0.838148
+  },
+  "checkpoint_restore": {
+   "bytes_written": 0,
+   "cpu_s": 0.078125,
+   "n_calls": 2,
+   "the_children": [],
+   "the_exclusive_s": 0.086059,
+   "the_inclusive_s": 0.086059,
+   "the_mean_cpu_s": 0.039062,
+   "the_mean_wall_s": 0.043029,
+   "wall_s": 0.086059
+  },
+  "checkpoint_serialise": {
+   "bytes_written": 0,
+   "cpu_s": 0.453125,
+   "n_calls": 2,
+   "the_children": [],
+   "the_exclusive_s": 0.604343,
+   "the_inclusive_s": 0.604343,
+   "the_mean_cpu_s": 0.226562,
+   "the_mean_wall_s": 0.302171,
+   "wall_s": 0.604343
+  },
+  "coordination": {
+   "bytes_written": 0,
+   "cpu_s": 0.0,
+   "n_calls": 1,
+   "the_children": [],
+   "the_exclusive_s": 4.368433,
+   "the_inclusive_s": 4.368433,
+   "the_mean_cpu_s": 0.0,
+   "the_mean_wall_s": 4.368433,
+   "wall_s": 4.368433
+  },
+  "gap": {
+   "bytes_written": 0,
+   "cpu_s": 0.40625,
+   "n_calls": 1,
+   "the_children": [],
+   "the_exclusive_s": 0.402561,
+   "the_inclusive_s": 0.402561,
+   "the_mean_cpu_s": 0.40625,
+   "the_mean_wall_s": 0.402561,
+   "wall_s": 0.402561
+  },
+  "input_preparation": {
+   "bytes_written": 0,
+   "cpu_s": 0.46875,
+   "n_calls": 3240,
+   "the_children": [],
+   "the_exclusive_s": 0.566832,
+   "the_inclusive_s": 0.566832,
+   "the_mean_cpu_s": 0.000145,
+   "the_mean_wall_s": 0.000175,
+   "wall_s": 0.566832
+  },
+  "probe": {
+   "bytes_written": 0,
+   "cpu_s": 41.796875,
+   "n_calls": 3,
+   "the_children": [],
+   "the_exclusive_s": 42.299325,
+   "the_inclusive_s": 42.299325,
+   "the_mean_cpu_s": 13.932292,
+   "the_mean_wall_s": 14.099775,
+   "wall_s": 42.299325
+  },
+  "storage": {
+   "bytes_written": 40243,
+   "cpu_s": 0.0,
+   "n_calls": 1,
+   "the_children": [],
+   "the_exclusive_s": 0.001054,
+   "the_inclusive_s": 0.001054,
+   "the_mean_cpu_s": 0.0,
+   "the_mean_wall_s": 0.001054,
+   "wall_s": 0.001054
+  },
+  "substrate_acquisition": {
+   "bytes_written": 0,
+   "cpu_s": 522.578125,
+   "n_calls": 60,
+   "the_children": [],
+   "the_exclusive_s": 527.763928,
+   "the_inclusive_s": 527.763928,
+   "the_mean_cpu_s": 8.709635,
+   "the_mean_wall_s": 8.796065,
+   "wall_s": 527.763928
+  },
+  "substrate_trial": {
+   "bytes_written": 0,
+   "cpu_s": 325.234375,
+   "n_calls": 1080,
+   "the_children": [],
+   "the_exclusive_s": 328.536586,
+   "the_inclusive_s": 328.536586,
+   "the_mean_cpu_s": 0.301143,
+   "the_mean_wall_s": 0.304201,
+   "wall_s": 328.536586
+  },
+  "verification": {
+   "bytes_written": 0,
+   "cpu_s": 0.0,
+   "n_calls": 1,
+   "the_children": [],
+   "the_exclusive_s": 0.004205,
+   "the_inclusive_s": 0.004205,
+   "the_mean_cpu_s": 0.0,
+   "the_mean_wall_s": 0.004205,
+   "wall_s": 0.004205
+  }
+ },
+ "the_sum_of_every_stage_wall_s": 2200.65952,
+ "the_sum_of_every_stage_wall_s_is_NOT_the_cell_cost": "THIS DOUBLE-COUNTS. The stages nest: `acquisition` contains the substrate's trials, the input preparation, the ALS's forward and backward passes and the substrate's acquisition protocol. Kept only so the correction is auditable.",
+ "the_totals": {
+  "cpu_s": 1108.625,
+  "the_calculation": "the sum of the TOP-LEVEL stages' inclusive wall_s, where the top-level stages are those that are not a child of any other stage. THIS IS THE CELL'S TIMED WORK. It is NOT the sum of every stage: the stages nest, and that sum double-counts the nested ones.",
+  "wall_s": 1124.274099
+ }
+}
