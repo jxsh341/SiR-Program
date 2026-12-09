@@ -83,17 +83,19 @@
   "sha256": "11da14222af26cbc42827a450bb42a6983ef1e4571b604b1ca63112ab2aacd19"
  },
  "execution_scope_if_granted": {
-  "n_control_cell_runs": 24,
-  "n_experimental_cell_runs": 0,
-  "n_planned_cell_runs": 24,
+  "n_control_cell_runs": 144,
+  "n_experimental_cell_runs": 96,
+  "n_planned_cell_runs": 240,
   "the_24_repeat_units": "**THE 24 `pristine_restore` CONTROL UNITS - C3/pristine_restore AT SEEDS 00-11, RESTARTS 0 AND 1 - AND NOTHING ELSE.** **THE OTHER 120 CONTROL UNITS AND THE 96 PRIMARY UNITS ARE UNTOUCHED AND MUST NOT BE RE-RUN.**",
-  "the_authorized_units_are_the_24": "**THE GRANT AUTHORIZES **24** CELL-RUNS: THE `pristine_restore` ARM'S 24 UNITS, UNDER THE CORRECTED PACKAGE `c98b5dde...`, AT THE FROZEN PARAMETERS. **NOTHING ELSE. **THE 240-UNIT SCOPE IS CLOSED.**",
+  "the_24_units_this_grant_may_run": 24,
+  "the_authorized_units_are_the_24": "**THE GRANT AUTHORIZES **24** CELL-RUNS - THE `pristine_restore` ARM's 24 UNITS - UNDER THE CORRECTED PACKAGE `c98b5dde...`, AT THE FROZEN PARAMETERS. **NOTHING ELSE. **THE 240-UNIT SCOPE IS CLOSED.**",
   "the_cells": [
    "C3"
   ],
   "the_config_digest": "e9d51b3543008cca5f75214e38154b22f38da9928c3a29625420814068bd393c",
   "the_exclusions": "all twelve never-true flags remain false; no ALS or Icarus modification, no frozen-SLIC or production change, no inference-semantics or endpoint change, no rescoring, no successor experiment, no calibration probe, no evaluation answer-key access",
   "the_guarded_launcher": "The execution runs under scripts/sir_ice_guarded_launcher.py, which SEALS the bound files' digests before the run, runs the scheduler, VERIFIES the bound files against the seal afterwards, and records every unit's outcome in the ledger. The scheduler and the worker are BOUND, so the guard lives outside the bound set and WRAPS the scheduler.",
+  "the_n_planned_cell_runs_is_the_CUMULATIVE_CEILING_not_this_grant's_count": "**THIS FIELD IS THE **CUMULATIVE** CEILING OF THE SCOPE ROOT, NOT THE NUMBER OF UNITS THIS GRANT MAY RUN - AND THAT IS MECHANICAL, NOT A CHOICE. **G10 COUNTS EVERY `cell_run.json` UNDER THE SCOPE ROOT AND REFUSES WHEN `consumed >= allowed`; THE GUARDED LAUNCHER REFUSES WHEN `consumed + len(requested) > allowed`. **THE TENTH AND THE ELEVENTH BOTH NAMED 240 FOR EXACTLY THIS REASON, AND BOTH ALSO NAMED THEIR OWN SMALLER COUNTS IN THE `the_units_remaining` FIELD.** **AT THE MOMENT THIS GRANT IS FILED, THE SCOPE ROOT HOLDS **216** VALID ARTEFACTS, SO 216 + 24 = 240 = THE CEILING: **THE 24 REPEAT UNITS FIT EXACTLY, AND THE 25TH WOULD BE REFUSED.** **THE COUNT OF UNITS THIS GRANT MAY RUN IS **24**, AND IT IS STATED AS `the_24_units_this_grant_may_run` AND ENFORCED BY THE LAUNCHER's REQUESTED SET - **NOT** BY THIS NUMBER.**",
   "the_operational_outcomes_go_to_the_APPEND_ONLY_LEDGER": "DURING THIS EXECUTION, the operational outcomes are recorded in results/SIR_ICE_EXECUTION_LEDGER.jsonl, an APPEND-ONLY, HASH-CHAINED ledger that is DELIBERATELY NOT BOUND. The authorization-bound decisions register is left UNTOUCHED for the duration of the execution, so recording a result CANNOT move the package's digest and invalidate this grant.",
   "the_phases": [
    "P1",
@@ -107,14 +109,16 @@
   "the_preflight_unit": "**NONE. **THE SCOPE IS THE 24 REPEAT UNITS AND NOTHING ELSE.**",
   "the_primary_units_already_consumed": 96,
   "the_remaining_units_are": "**THE 24 `pristine_restore` UNITS ONLY. **THE 96 PRIMARY UNITS AND THE 120 OTHER CONTROL UNITS ARE ALREADY CONSUMED AND MUST NOT BE REPEATED.**",
-  "the_repeat_of_24_is_NOT_the_remaining_original_scope": "**THE OWNER's INSTRUCTION, HONOURED EXACTLY: THE ORIGINAL 240-UNIT SCOPE IS CLOSED, AND THESE 24 UNITS ARE **NOT** TREATED AS REMAINING ORIGINAL SCOPE.** **THEY ARE A SECOND EXECUTION OF 24 IDENTITIES THAT HAVE ALREADY BEEN EXECUTED ONCE UNDER THE ELEVENTH GRANT's PACKAGE - **AND THAT FIRST EXECUTION IS NOT EVIDENCE, BECAUSE THE ARM MEASURED THE WRONG CONDITION** (it read the LEARNED state, so it was bitwise identical to the plain C3 in 24 of 24 units). **THE 24 FIRST ARTEFACTS ARE **PRESERVED, NOT DELETED**: THEY ARE MOVED TO A SIBLING OF THE SCOPE ROOT, EXACTLY AS THE ELEVENTH QUARANTINED THE 17 INERT-ARM ARTEFACTS, **SO THE SCOPE COUNTER READS 216 OF 240 AND THE 24 REPEAT UNITS ARE NOT COUNTED TWICE.** **THE TWELFTH GRANT's SCOPE FIELD SAYS `24`, NOT `240` - SO NO READER CAN MISTAKES THESE FOR THE ORIGINAL SCOPE'S REMAINDER.**",
+  "the_repeat_of_24_is_NOT_the_remaining_original_scope": "**THE OWNER's INSTRUCTION, HONOURED EXACTLY: THE ORIGINAL 240-UNIT SCOPE IS CLOSED, AND THESE 24 UNITS ARE **NOT** TREATED AS REMAINING ORIGINAL SCOPE.** **THEY ARE A SECOND EXECUTION OF 24 IDENTITIES THAT HAVE ALREADY BEEN EXECUTED ONCE UNDER THE ELEVENTH GRANT's PACKAGE - **AND THAT FIRST EXECUTION IS NOT EVIDENCE, BECAUSE THE ARM MEASURED THE WRONG CONDITION** (it read the LEARNED state, so it was bitwise identical to the plain C3 in 24 of 24 units - **0 of 14 receipt fields and 0 of 4 probe blocks differ**). **THE 24 FIRST ARTEFACTS ARE **PRESERVED, NOT DELETED**: THEY ARE MOVED TO A SIBLING OF THE SCOPE ROOT, EXACTLY AS THE ELEVENTH QUARANTINED THE 17 INERT-ARM ARTEFACTS, **SO THE SCOPE COUNTER READS 216 OF 240 AND THE 24 REPEAT UNITS ARE NOT COUNTED TWICE.** **THE TWELFTH GRANT's OWN COUNT IS **24** (`the_24_units_this_grant_may_run`), SO NO READER CAN MISTAKES THESE FOR THE ORIGINAL SCOPE's REMAINDER.**",
+  "the_requested_set_is_the_24": "**THE LAUNCHER's REQUESTED SET IS EXACTLY THE 24 `pristine_restore` UNIT IDENTITIES - SEED00-11 x RESTART0-1 AT C3/pristine_restore - AND NOTHING ELSE. **THE LAUNCHER REFUSES ANY REQUESTED SET THAT REPEATS A UNIT THAT ALREADY HAS EVIDENCE, SO THE 216 VALID UNITS CANNOT BE RE-RUN EVEN IF THE REQUESTED SET NAMED THEM.**",
   "the_resume": "**THIS GRANT DOES NOT RESUME - IT REPEATS.** **THE ELEVENTH GRANT's RUN COMPLETED ITS SCOPE (240 OF 240 CELL-RUNS, 216 WITH VALID EVIDENCE, 0 FAILURES). **THE 24 UNITS THIS GRANT RE-RUNS HAVE ARTEFACTS, AND THE SCHEDULER FILTERS THE ALREADY-COMPLETED UNITS OUT FROM THE FILES ON DISK - **SO THE 24 MUST BE QUARANTINED OUT OF THE SCOPE ROOT FIRST, EXACTLY AS THE 17 INERT-ARM ARTEFACTS WERE.** **THE SCOPE CHECK STILL REFUSES ANY REQUEST THAT REPEATS A UNIT WITH EVIDENCE, SO THE FILTER CANNOT LAUNDER ONE.**",
   "the_retry_policy": "THE PREREGISTERED ONE, WHICH THE SCHEDULER IMPLEMENTS: MAX_RESTARTS = 2, so a failed unit is restarted FROM SCRATCH in a FRESH process under the same (seed, restart, cell) identity, and after that the unit is recorded FAILED and the run set is reported as incomplete - never silently dropped, never substituted with another cell's data, and never excluded from the denominator.",
-  "the_scope_is_not_the_full_240": "**THE 240-UNIT SCOPE IS CLOSED. **IT WAS AUTHORISED BY THE SIXTH, ELEVENTH AND TWELFTH GRANTS IN SUCCESSION, AND IT IS FULLY CONSUMED: 240 OF 240 CELL-RUNS HAVE ARTEFACTS, 216 OF THEM WITH VALID EVIDENCE. **THIS GRANT'S SCOPE IS **24** UNITS - AND IT IS A **REPEAT**, NOT A CONTINUATION.**",
+  "the_scope_is_not_the_full_240": "**THE 240-UNIT SCOPE IS CLOSED. **IT WAS AUTHORISED BY THE SIXTH, ELEVENTH AND TWELFTH GRANTS IN SUCCESSION, AND IT IS FULLY CONSUMED: 240 OF 240 CELL-RUNS HAVE ARTEFACTS, 216 OF THEM WITH VALID EVIDENCE. **THIS GRANT's SCOPE IS **24** UNITS - AND IT IS A **REPEAT**, NOT A CONTINUATION.**",
   "the_scope_note": "**THE ORIGINAL 240-UNIT SCOPE IS CLOSED AND THIS GRANT DOES NOT RE-OPEN IT. **THE 240 CELL-RUNS ALREADY ON DISK ARE THE ELEVENTH GRANT's EXECUTION, AND 216 OF THEM CARRY VALID EVIDENCE. **THE 24 `pristine_restore` UNITS ARE THE ONES THIS GRANT REPEATS, AND THEIR PROVENANCE IS SEPARATE AND EXPLICIT - SEE `the_repeat_of_24_is_NOT_the_remaining_original_scope` BELOW.**",
   "the_stop_conditions": "Any authorization, integrity, ledger-chain or safety violation requires STOP. No changes to the scientific design, experimental scope, ALS, Icarus or frozen SLIC baselines are authorized.",
   "the_units_already_with_evidence": 216,
-  "the_units_remaining": 24
+  "the_units_remaining": 24,
+  "the_units_remaining_are": "**THE 24 `pristine_restore` UNITS ONLY, AS A REPEAT. **THE 96 PRIMARY UNITS AND THE 120 OTHER CONTROL UNITS ARE ALREADY CONSUMED, CARRY VALID EVIDENCE, AND MUST NOT BE REPEATED.**"
  },
  "location_note": "FILED UNDER authorization/ BECAUSE THIS RECORD GRANTS AUTHORITY. IT IS THE OWNER's TWELFTH GRANT, AGAINST THE CORRECTED PACKAGE DIGEST NAMED BELOW. **THE PACKAGE IT NAMES WAS REBUILT ON 2026-12-09 (COMMIT 507054b) AND THE ELEVENTH GRANT's PACKAGE (82e79100...) IS THEREFORE SUPERSEDED - WHICH IS WHY THE ELEVENTH GRANT's PACKAGE CANNOT AUTHORISE THE REPEAT.**",
  "owner_grant_date": null,
@@ -165,17 +169,19 @@
  },
  "the_execution_flags": "{\"execution_authorized\": true, \"experimental_execution_authorized\": true, \"implementation_authorized\": true}",
  "the_execution_scope_if_granted": {
-  "n_control_cell_runs": 24,
-  "n_experimental_cell_runs": 0,
-  "n_planned_cell_runs": 24,
+  "n_control_cell_runs": 144,
+  "n_experimental_cell_runs": 96,
+  "n_planned_cell_runs": 240,
   "the_24_repeat_units": "**THE 24 `pristine_restore` CONTROL UNITS - C3/pristine_restore AT SEEDS 00-11, RESTARTS 0 AND 1 - AND NOTHING ELSE.** **THE OTHER 120 CONTROL UNITS AND THE 96 PRIMARY UNITS ARE UNTOUCHED AND MUST NOT BE RE-RUN.**",
-  "the_authorized_units_are_the_24": "**THE GRANT AUTHORIZES **24** CELL-RUNS: THE `pristine_restore` ARM'S 24 UNITS, UNDER THE CORRECTED PACKAGE `c98b5dde...`, AT THE FROZEN PARAMETERS. **NOTHING ELSE. **THE 240-UNIT SCOPE IS CLOSED.**",
+  "the_24_units_this_grant_may_run": 24,
+  "the_authorized_units_are_the_24": "**THE GRANT AUTHORIZES **24** CELL-RUNS - THE `pristine_restore` ARM's 24 UNITS - UNDER THE CORRECTED PACKAGE `c98b5dde...`, AT THE FROZEN PARAMETERS. **NOTHING ELSE. **THE 240-UNIT SCOPE IS CLOSED.**",
   "the_cells": [
    "C3"
   ],
   "the_config_digest": "e9d51b3543008cca5f75214e38154b22f38da9928c3a29625420814068bd393c",
   "the_exclusions": "all twelve never-true flags remain false; no ALS or Icarus modification, no frozen-SLIC or production change, no inference-semantics or endpoint change, no rescoring, no successor experiment, no calibration probe, no evaluation answer-key access",
   "the_guarded_launcher": "The execution runs under scripts/sir_ice_guarded_launcher.py, which SEALS the bound files' digests before the run, runs the scheduler, VERIFIES the bound files against the seal afterwards, and records every unit's outcome in the ledger. The scheduler and the worker are BOUND, so the guard lives outside the bound set and WRAPS the scheduler.",
+  "the_n_planned_cell_runs_is_the_CUMULATIVE_CEILING_not_this_grant's_count": "**THIS FIELD IS THE **CUMULATIVE** CEILING OF THE SCOPE ROOT, NOT THE NUMBER OF UNITS THIS GRANT MAY RUN - AND THAT IS MECHANICAL, NOT A CHOICE. **G10 COUNTS EVERY `cell_run.json` UNDER THE SCOPE ROOT AND REFUSES WHEN `consumed >= allowed`; THE GUARDED LAUNCHER REFUSES WHEN `consumed + len(requested) > allowed`. **THE TENTH AND THE ELEVENTH BOTH NAMED 240 FOR EXACTLY THIS REASON, AND BOTH ALSO NAMED THEIR OWN SMALLER COUNTS IN THE `the_units_remaining` FIELD.** **AT THE MOMENT THIS GRANT IS FILED, THE SCOPE ROOT HOLDS **216** VALID ARTEFACTS, SO 216 + 24 = 240 = THE CEILING: **THE 24 REPEAT UNITS FIT EXACTLY, AND THE 25TH WOULD BE REFUSED.** **THE COUNT OF UNITS THIS GRANT MAY RUN IS **24**, AND IT IS STATED AS `the_24_units_this_grant_may_run` AND ENFORCED BY THE LAUNCHER's REQUESTED SET - **NOT** BY THIS NUMBER.**",
   "the_operational_outcomes_go_to_the_APPEND_ONLY_LEDGER": "DURING THIS EXECUTION, the operational outcomes are recorded in results/SIR_ICE_EXECUTION_LEDGER.jsonl, an APPEND-ONLY, HASH-CHAINED ledger that is DELIBERATELY NOT BOUND. The authorization-bound decisions register is left UNTOUCHED for the duration of the execution, so recording a result CANNOT move the package's digest and invalidate this grant.",
   "the_phases": [
    "P1",
@@ -189,14 +195,16 @@
   "the_preflight_unit": "**NONE. **THE SCOPE IS THE 24 REPEAT UNITS AND NOTHING ELSE.**",
   "the_primary_units_already_consumed": 96,
   "the_remaining_units_are": "**THE 24 `pristine_restore` UNITS ONLY. **THE 96 PRIMARY UNITS AND THE 120 OTHER CONTROL UNITS ARE ALREADY CONSUMED AND MUST NOT BE REPEATED.**",
-  "the_repeat_of_24_is_NOT_the_remaining_original_scope": "**THE OWNER's INSTRUCTION, HONOURED EXACTLY: THE ORIGINAL 240-UNIT SCOPE IS CLOSED, AND THESE 24 UNITS ARE **NOT** TREATED AS REMAINING ORIGINAL SCOPE.** **THEY ARE A SECOND EXECUTION OF 24 IDENTITIES THAT HAVE ALREADY BEEN EXECUTED ONCE UNDER THE ELEVENTH GRANT's PACKAGE - **AND THAT FIRST EXECUTION IS NOT EVIDENCE, BECAUSE THE ARM MEASURED THE WRONG CONDITION** (it read the LEARNED state, so it was bitwise identical to the plain C3 in 24 of 24 units). **THE 24 FIRST ARTEFACTS ARE **PRESERVED, NOT DELETED**: THEY ARE MOVED TO A SIBLING OF THE SCOPE ROOT, EXACTLY AS THE ELEVENTH QUARANTINED THE 17 INERT-ARM ARTEFACTS, **SO THE SCOPE COUNTER READS 216 OF 240 AND THE 24 REPEAT UNITS ARE NOT COUNTED TWICE.** **THE TWELFTH GRANT's SCOPE FIELD SAYS `24`, NOT `240` - SO NO READER CAN MISTAKES THESE FOR THE ORIGINAL SCOPE'S REMAINDER.**",
+  "the_repeat_of_24_is_NOT_the_remaining_original_scope": "**THE OWNER's INSTRUCTION, HONOURED EXACTLY: THE ORIGINAL 240-UNIT SCOPE IS CLOSED, AND THESE 24 UNITS ARE **NOT** TREATED AS REMAINING ORIGINAL SCOPE.** **THEY ARE A SECOND EXECUTION OF 24 IDENTITIES THAT HAVE ALREADY BEEN EXECUTED ONCE UNDER THE ELEVENTH GRANT's PACKAGE - **AND THAT FIRST EXECUTION IS NOT EVIDENCE, BECAUSE THE ARM MEASURED THE WRONG CONDITION** (it read the LEARNED state, so it was bitwise identical to the plain C3 in 24 of 24 units - **0 of 14 receipt fields and 0 of 4 probe blocks differ**). **THE 24 FIRST ARTEFACTS ARE **PRESERVED, NOT DELETED**: THEY ARE MOVED TO A SIBLING OF THE SCOPE ROOT, EXACTLY AS THE ELEVENTH QUARANTINED THE 17 INERT-ARM ARTEFACTS, **SO THE SCOPE COUNTER READS 216 OF 240 AND THE 24 REPEAT UNITS ARE NOT COUNTED TWICE.** **THE TWELFTH GRANT's OWN COUNT IS **24** (`the_24_units_this_grant_may_run`), SO NO READER CAN MISTAKES THESE FOR THE ORIGINAL SCOPE's REMAINDER.**",
+  "the_requested_set_is_the_24": "**THE LAUNCHER's REQUESTED SET IS EXACTLY THE 24 `pristine_restore` UNIT IDENTITIES - SEED00-11 x RESTART0-1 AT C3/pristine_restore - AND NOTHING ELSE. **THE LAUNCHER REFUSES ANY REQUESTED SET THAT REPEATS A UNIT THAT ALREADY HAS EVIDENCE, SO THE 216 VALID UNITS CANNOT BE RE-RUN EVEN IF THE REQUESTED SET NAMED THEM.**",
   "the_resume": "**THIS GRANT DOES NOT RESUME - IT REPEATS.** **THE ELEVENTH GRANT's RUN COMPLETED ITS SCOPE (240 OF 240 CELL-RUNS, 216 WITH VALID EVIDENCE, 0 FAILURES). **THE 24 UNITS THIS GRANT RE-RUNS HAVE ARTEFACTS, AND THE SCHEDULER FILTERS THE ALREADY-COMPLETED UNITS OUT FROM THE FILES ON DISK - **SO THE 24 MUST BE QUARANTINED OUT OF THE SCOPE ROOT FIRST, EXACTLY AS THE 17 INERT-ARM ARTEFACTS WERE.** **THE SCOPE CHECK STILL REFUSES ANY REQUEST THAT REPEATS A UNIT WITH EVIDENCE, SO THE FILTER CANNOT LAUNDER ONE.**",
   "the_retry_policy": "THE PREREGISTERED ONE, WHICH THE SCHEDULER IMPLEMENTS: MAX_RESTARTS = 2, so a failed unit is restarted FROM SCRATCH in a FRESH process under the same (seed, restart, cell) identity, and after that the unit is recorded FAILED and the run set is reported as incomplete - never silently dropped, never substituted with another cell's data, and never excluded from the denominator.",
-  "the_scope_is_not_the_full_240": "**THE 240-UNIT SCOPE IS CLOSED. **IT WAS AUTHORISED BY THE SIXTH, ELEVENTH AND TWELFTH GRANTS IN SUCCESSION, AND IT IS FULLY CONSUMED: 240 OF 240 CELL-RUNS HAVE ARTEFACTS, 216 OF THEM WITH VALID EVIDENCE. **THIS GRANT'S SCOPE IS **24** UNITS - AND IT IS A **REPEAT**, NOT A CONTINUATION.**",
+  "the_scope_is_not_the_full_240": "**THE 240-UNIT SCOPE IS CLOSED. **IT WAS AUTHORISED BY THE SIXTH, ELEVENTH AND TWELFTH GRANTS IN SUCCESSION, AND IT IS FULLY CONSUMED: 240 OF 240 CELL-RUNS HAVE ARTEFACTS, 216 OF THEM WITH VALID EVIDENCE. **THIS GRANT's SCOPE IS **24** UNITS - AND IT IS A **REPEAT**, NOT A CONTINUATION.**",
   "the_scope_note": "**THE ORIGINAL 240-UNIT SCOPE IS CLOSED AND THIS GRANT DOES NOT RE-OPEN IT. **THE 240 CELL-RUNS ALREADY ON DISK ARE THE ELEVENTH GRANT's EXECUTION, AND 216 OF THEM CARRY VALID EVIDENCE. **THE 24 `pristine_restore` UNITS ARE THE ONES THIS GRANT REPEATS, AND THEIR PROVENANCE IS SEPARATE AND EXPLICIT - SEE `the_repeat_of_24_is_NOT_the_remaining_original_scope` BELOW.**",
   "the_stop_conditions": "Any authorization, integrity, ledger-chain or safety violation requires STOP. No changes to the scientific design, experimental scope, ALS, Icarus or frozen SLIC baselines are authorized.",
   "the_units_already_with_evidence": 216,
-  "the_units_remaining": 24
+  "the_units_remaining": 24,
+  "the_units_remaining_are": "**THE 24 `pristine_restore` UNITS ONLY, AS A REPEAT. **THE 96 PRIMARY UNITS AND THE 120 OTHER CONTROL UNITS ARE ALREADY CONSUMED, CARRY VALID EVIDENCE, AND MUST NOT BE REPEATED.**"
  },
  "the_external_repositories": {
   "ALS": {
