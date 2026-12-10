@@ -62,7 +62,7 @@ def main() -> int:
                  "identity dissociation", "outcome-blind drive",
                  "the controls sit at baseline", "stopping conditions", "the falsifier",
                  "24", "DESIGN ONLY", "NOT AUTHORIZED", "regression before spend",
-                 "what NEXT-1 cannot establish"):
+                 "F7", "what NEXT-1 cannot establish"):
         check(item.lower() in spec.lower(), f"the NEXT-1 specification is missing: {item}")
     check("not authorized" in spec.lower() or "NOT AUTHORIZED" in spec, "the NEXT-1 authorization boundary is missing")
 
@@ -79,15 +79,27 @@ def main() -> int:
     engineering = texts.get("the_engineering_evidence", "")
     for item in ("ENGINEERING", "40,290", "336,245", "158.5", "4.84", "2.98", "9.41",
                  "3.59", "3.28", "3.32", "3.08", "2.28", "3.95", "7.00", "2.61",
-                 "192.5", "73.8", "113.0", "258.8", "path gate", "mutation",
-                 "What is NOT proven", "Superseded sources", "WITHDRAWN"):
+                 "189.7", "72.8", "113.0", "258.8", "path gate", "mutation",
+                 "What is NOT proven", "Superseded sources", "WITHDRAWN",
+                 "Contract E1", "Contract E2", "4.81", "0.83", "0.2", "18 tests",
+                 "1,863", "11/11", "no substrate backend", "memory bus",
+                 "background-class", "Pinning is output-neutral", "47 of 47"):
         check(item in engineering, f"the engineering dossier is missing: {item}")
 
     # THE FUNDRAISING BASE: the boundary, the prohibitions, the safe language.
     fundraising = texts.get("the_fundraising_evidence_base", "")
     for item in ("Level 1", "must NOT be made", "Holm-adjusted p", "5/12", "0.078125",
-                 "MN9_L", "safe positioning", "diligence gaps", "no external document"):
+                 "MN9_L", "safe positioning", "diligence gaps", "no external document",
+                 "GNN + state-space-model", "GNG521", "run-007", "ADMISSION_UNSAFE", "1,863",
+                 "DESIGN ONLY", "all six categories were demonstrated",
+                 "recourse" if False else "reconciled BEFORE any investor use",
+                 "no substrate backend", "external replication"):
         check(item.lower() in fundraising.lower(), f"the fundraising evidence base is missing: {item}")
+    # **THE ALS MUST NOT BE DESCRIBED AS A SPIKING NETWORK.
+    for wrong in ("a spiking artificial nervous system", "spiking artificial CNS"):
+        check(wrong.lower() not in fundraising.lower(),
+              f"the fundraising base mis-describes the ALS as spiking: {wrong!r}")
+    check("not a spiking network" in fundraising, "the fundraising base does not state the ALS's architecture correctly")
     for prohibited in ("AGI", "human-equivalent", "general or episodic memory", "Level 2 achieved"):
         check(prohibited in fundraising, f"the fundraising base does not name the prohibited claim: {prohibited}")
 
@@ -133,12 +145,18 @@ def main() -> int:
         "docs/SIR_THREE_WORKSTREAM_CHARTER_2026-12-10.md",
         "docs/sir_acceleration_tool/SIR_ACCELERATION_ENGINEERING_EVIDENCE_2026-12-10.md",
         "docs/SIR_FUNDRAISING_EVIDENCE_BASE_2026-12-10.md",
+        "scripts/sir_verify_three_workstream_deliverables.py",
+        "docs/SIR_THREE_WORKSTREAM_CHARTER_2026-12-10.md",
+        "docs/sir_acceleration_tool/SIR_ACCELERATION_ENGINEERING_EVIDENCE_2026-12-10.md",
+        "docs/SIR_FUNDRAISING_EVIDENCE_BASE_2026-12-10.md",
         "scripts/sir_next1_power_analysis.py",
         "results/sir_next1_design/NEXT1_POWER_ANALYSIS.json",
         "scripts/sir_verify_three_workstream_deliverables.py",
     }
     for line in status.splitlines():
-        relative = line[3:].strip().replace("\\", "/")
+        if not line.strip():
+            continue
+        relative = line.split(None, 1)[-1].strip().strip('"').replace("\\", "/")
         check(relative in allowed, f"an unexpected working-tree change exists: {relative}")
 
     if failures:
@@ -147,7 +165,7 @@ def main() -> int:
             print(f" - {failure}")
         return 1
     print("PASS: all three-workstream deliverable checks")
-    print(" - NEXT-1 specification carries F1-F6, every arm, the acceptance and stopping criteria, and the seed count")
+    print(" - NEXT-1 specification carries F1-F7, every arm, the acceptance and stopping criteria, and the seed count")
     print(f" - the power analysis recommends {power['the_recommended_seed_count']} seeds and its fast exact test matches the reference")
     print(" - the charter fixes 82bf570 as the baseline and discloses that the register entry is not applied")
     print(" - the engineering dossier carries the measured facts, the boundaries and the superseded list")

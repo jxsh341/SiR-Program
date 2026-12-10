@@ -59,16 +59,52 @@ Source: proof doc lines 113–120; results doc line 407. **The host's own drift 
 
 | Quantity | Value | Kind | Source |
 |---|---|---|---|
-| Single-worker corrected cell factors | C0 **3.72×**, C1 **1.79×**, C2 **3.98×**, C3 **2.50×** | derived, composed from the measured trial ratio and the measured substrate share; stable to ≤0.2 percentage points across re-measurement | results doc lines 127, 185 |
+| Single-worker corrected cell factors | **C0 3.71×, C1 1.78×, C2 3.97×, C3 2.50×** — the regenerated cost model's own figures | derived, composed from the measured trial ratio and the measured substrate share; stable to ≤0.2 percentage points across re-measurement | `SIR_ICE_REGENERATED_COST_MODEL.md` lines 65–70 |
+| The same factors in the results document | C0 **3.72×**, C1 **1.79×**, C2 **3.98×**, C3 **2.50×** — a **0.01 rounding difference** between the two documents; the cost-model document is the primary source | derived | results doc lines 127, 185 |
 | The composition | trial factor `0.986 / 4.84 + 0.014 = 0.2177` — the substrate's share times the measured ratio, plus the 1.4% that is not simulation | derived, with the assumption stated in the source | results doc lines 129, 131 |
-| 240-unit programme, single-worker model | **192.5 h → 73.8 h (2.61×)**, ≈119 h saved | derived | results doc lines 147, 193 |
+| 240-unit programme, single-worker model | **189.7 h → 72.8 h (2.61×)** on the cost model's 62 completed units; **192.5 h → 73.8 h (2.61×)** in the results document on 69 completed units — **the same model at two different unit counts**, both labelled 2.61× | derived | cost model lines 79–80; results doc lines 147, 193 |
 | Experimental arm / control arm split | 62.5 → 21.9 h (2.85×); 130.0 → 51.9 h (2.50×) | derived | results doc lines 191–192 |
 | Remaining-scope makespan simulation | 188.4 h → 82.5 h (pinned reference) → 21.9 h (compiled and pinned) | **derived**, and the control arm's per-unit cost is **assumed** | results doc line 496 |
 | The run's own median per-unit costs | **C0 113.0 min, C1 121.3 min, C2 264.7 min, C3 258.8 min** (24 units per cell, under the live run's load, with P-core pinning active for the later part) | **measured** | results doc line 426; proof doc line 426 |
 | The apparent cost "drift" | the substrate's cost per call moved 1,305 ms → 3,928 ms → back to 1,305 ms — a 3.01× swing matching the 3.08× core-class ratio, therefore **not** a trend | measured, and explained | results doc lines 197, 325 |
 | The ALS's share | 48.7 s per optimiser step, 39.0 min per cell; in C1 it is **37%** of the cell and is **not accelerated** | measured | results doc lines 199, 377–379 |
 
-### 1.6 Negative results that closed options
+### 1.6 The equivalence contract, and what each component actually contributes
+
+| Element | Detail | Source |
+|---|---|---|
+| **Contract E1 (substrate)** | exact/bitwise: float64; per-row sequential reduction in stored index order; **no reassociation, no fast-math, no FMA**; the random stream stays in numpy, pre-drawn and pre-draw-verified; scatter-add index order preserved; the comparison must cover a **full protocol**, because plasticity is stateful | results doc §8, lines 436–444 |
+| **Contract E2 (ALS)** | behavioural, with a preregistered tolerance and a parameter hash per path | results doc line 438 |
+| Elementwise LIF step | **4.81×**, bitwise | results doc line 109 |
+| The sparse matvec alone | **0.83× — slower** at 1, 2, 4 and 8 threads, with `fastmath=False` | results doc line 111 |
+| The compiled plasticity `apply` | **0.2× — slower** (0.6096 s vs 2.6814 s) and worth nothing in the real protocol | results doc line 112, §5.3 lines 287–293 |
+| The fused whole trial | **4.84×**, bitwise | results doc line 110 |
+| **The speedup is not the matrix multiply.** It is the removal of the 315 KiB dense materialisation from the per-spike path | results doc lines 281, 285 |
+
+### 1.7 The instrument proved it can fail — and caught real defects
+
+| Element | Detail | Source |
+|---|---|---|
+| The acceleration tool's mutation suite | **18 tests pass**, including a benign next-ULP voltage perturbation that was **classified BENIGN and not reported as identical**, and a spike-count perturbation that was **reported NOT EQUIVALENT, BOUNDARY-AMPLIFIED**, with the fallback recorded | results doc §9, lines 448–461 |
+| The acceptance instrument's re-validation | **69 records / 1,863 checks**, with **11/11 mutation proofs DETECTED** | `results/sir_ice_acceptance_revalidation/REVALIDATION.json` |
+| Two instrument defects the mutation proof caught | a 1e-15 addition to −52.0 **vanished in float64 rounding** (ULP 7.1e-15), so the proof now asserts the value changed; and the final voltage is **not in the substrate's observation**, so it is now hashed per trial at the substitution point, with the benign case checked first | results doc lines 456–459 |
+| A **silent wrong-answer bug** the equivalence proof caught | the binary-search key was built as `row * cols.shape[0] + col` using the COO **nonzero count 336,245** instead of the **column count 40,290** — right structure, silently wrong values, and **a timing measurement would never have caught it** | results doc lines 295–297 |
+| The first harness proof was **vacuous** and refused to pass | it ran against the unpatched tree, so every arm was the reference and the mutation was not caught; the gate now refuses unless each arm made **zero** calls to the wrong implementation | proof doc §4, lines 68–74 |
+| Mutation-proof pitfalls that were fixed | a 1e-6 perturbation that was behaviourally inert (raised to the measured 1e-4); numba's `cache=True` serving the stale binary (cache cleared); the perturbation applied to the live module instead of the shadow (invisible); the perturbation persisting into the "unperturbed" arms (now idempotent, and live-module perturbation is a hard error); an absent or ambiguous marker = FAILURE, not a pass | proof doc §5, lines 78–89 |
+| Worker-reuse and thread-count equivalence | a fresh worker run equals a **reused** worker's second run (identical ALS parameter hash, Icarus weight hash, `identical: true`), and default threads equal one thread | `results/sir_ice_optimisations/O1_O2_EQUIVALENCE.json` |
+
+### 1.8 Placement: what was ruled out, and what was actually observed
+
+| Element | Detail | Source |
+|---|---|---|
+| The host | i5-12450HX — 4 performance + 4 efficiency cores, 12 logical processors; E-cores are logical 8–11 | results doc §5.7 line 313; core-placement doc line 27 |
+| **The live run's workers were on the efficiency cores** | P-cores at 2.0–17.0% each, E-cores at 56.5–84.6% each over 10 samples / 60 s, using per-logical-processor `% Processor Time` because no per-thread processor counter exists on this host; the mechanism is that Windows classifies the single-threaded, Normal-priority, compute-bound workers as **background-class** | results doc lines 327–336; core-placement doc lines 37–44 |
+| Alternatives **measured and eliminated** | memory leak (peak RSS constant 343–434 MiB); more work (trial counts constant); throttling (151–172% of base, i.e. turboing); allocation churn (0 minor faults/s); concurrency (regression over all 71 completed units: 1.035× per worker, 3→5 workers = 1.07×; fitted time trend 1.75×; residual 3.78× = the core-class lottery); memory bus (**4.4 GB/s under live load vs 15.8 GB/s quiet** — saturated, and a real multiplier) | results doc lines 340–350 |
+| The dominant term | the **core class, 3.95×** | results doc line 348 |
+| **Pinning is output-neutral** | same seeds on P-core and E-core, both backends, 4 trials: final-voltage SHA-256, spike counts (264/294/286/298) and weight hash all identical, and the ALS backward-pass parameter hash **bitwise identical** — "pinning changes where the arithmetic happens, not what it computes" | results doc lines 358–365; core-placement doc lines 63–67 |
+| How pinning was implemented | the continuation driver sets its own CPU affinity to the P-cores so spawned workers inherit the mask; **no bound file was touched** (the driver and `sir_ice_core_placement.py` live in untracked scratch); **47 of 47** bound digests verified afterwards; the detector benchmarks each logical processor with the real-shape SpMV (40,290 nodes, 336,245 nonzeros, 4.00 MiB), takes the median of 3 repetitions, and classifies P-cores as within 25% of the fastest (measured separation 2.78×); it is a no-op on non-hybrid hosts and has its own mutation proofs | core-placement doc lines 13–19, 75–83, 116–126 |
+
+### 1.9 Negative results that closed options
 
 - **The GPU backend is WITHDRAWN, not deferred.** There is no large matrix product in this workload; the simulation is event-driven and the matrix is read once per spike in small slices (results doc lines 33, 371–375).
 - **The ALS is separately scoped and is not a GPU problem.** Its cost is framework overhead on a 1-node, 0-edge graph; a GPU would make it slower (results doc lines 377–379).
@@ -81,7 +117,8 @@ Source: proof doc lines 113–120; results doc line 407. **The host's own drift 
 3. **The ALS's backward pass is untouched.** In C1 it is 37% of the cell, which is exactly why C1's factor is 1.79× while C2's is 3.98×.
 4. **Equivalence is an implementation property, not a scientific one.** A bitwise-identical faster backend means the same experiment at lower cost. It says nothing about whether the experiment's design is adequate — and SiR-ICE demonstrated at first hand that a correct instrument can still measure the wrong condition.
 5. **The proof ran against the harness as it stood, with the acceptance instrument's accuracy bug present.** The bug was in the measurement, not the substrate, so the equivalence verdict is unaffected; the caveat is recorded in the source (proof doc line 124).
-6. **The `results/sir_ice_in_harness_equivalence/IN_HARNESS_EQUIVALENCE.json` artefact is the reduced-length run** (1 acquisition episode, 3 sequences per split). The full-length verdict is recorded in the proof document (lines 111–120), the grants, and the script's resume logic. **Do not cite the JSON as the full-length proof.**
+6. **The executed artefacts record no substrate backend.** A search of all 240 `cell_run.json` files finds **no** mention of a backend or of the compiled path, so **it cannot be established from the evidence which implementation each unit ran**, and the acceleration's cost benefit on the actual campaign is therefore **not demonstrable from the artefacts**. The compiled path was **integrated into the live tree** in two bound files under the seventh, eighth and ninth grants, with the selection travelling as the `SIR_ICE_BACKEND` environment variable, and the equivalence proof established that the two paths are bitwise identical — **so this does not affect the science, but it does mean no unit can be credited to the faster path.** It is the same class of defect as the `random_channel` receipt: **a measurement that would have answered the question, absent from the record.** NEXT-1 now carries this as correction **F7**.
+7. **The `results/sir_ice_in_harness_equivalence/IN_HARNESS_EQUIVALENCE.json` artefact is the reduced-length run** (1 acquisition episode, 3 sequences per split). The full-length verdict is recorded in the proof document (lines 111–120), the grants, and the script's resume logic. **Do not cite the JSON as the full-length proof.**
 
 ## 3. Superseded sources and figures that must not be cited
 
@@ -93,6 +130,11 @@ Source: proof doc lines 113–120; results doc line 407. **The host's own drift 
 | Any "4.0×" programme claim | by the 2.61× corrected model, with the 7.00× throughput measurement reported separately | results doc lines 199, 505 |
 | The 158.5× per-spike figure as the trial's speedup | it is one path's speedup; the trial's ratio is measured end to end at 4.84× | results doc lines 168, 505–506 |
 | The reduced-length equivalence artefact as the full-length proof | by the proof document's full-length section and the grants | proof doc lines 95, 111 |
+| The first, vacuous harness proof (unpatched tree, all-reference arms, mutation not caught) | it correctly refused to pass and is not evidence | proof doc §4 line 70 |
+| The first **sequential** learning-path measurement | invalid, because the reference arm's own time doubled between two sequential runs on a host whose load changed; it was thrown away and the arms were interleaved instead | results doc lines 73–75 |
+| The 2026-11-30 consolidated cost profile as a projection basis | its 1.5× overhead factor "MUST NOT SURVIVE INTO ANY PROJECTION"; its 84.4 h / 63.3 h projections reflect that host state. Only its measured per-cell costs survive, as the summation-rule validation basis | `SIR_ICE_CONSOLIDATED_COST_PROFILE_2026-11-30.md` lines 36–39, 99–100, 168–183 |
+| The bound milestone cost model `prototypes/sir_ice_cost_model.py` | its inputs were measured on a memory-starved host (2.5 of 15.7 GiB); superseded by the regenerated cost model | cost model lines 10–14 |
+| The superseded grant packages | the seventh grant is spent and the eighth's package `8d3002ce…` is superseded by the ninth's `2b783ed0…` | seventh grant line 134; ninth grant lines 161, 205 |
 
 ## 4. The honest position, in one paragraph
 

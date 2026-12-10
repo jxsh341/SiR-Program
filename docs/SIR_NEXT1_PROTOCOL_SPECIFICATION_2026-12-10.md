@@ -25,8 +25,9 @@ SiR-ICE could not answer this because two of its instruments could not support t
 | **F4** | The delivery receipt recorded substrate rates **before** the channel was replaced, so it could not establish what ALS received | The receipt records the **delivered** values, post-substitution, for every arm, and the receipt is written where the channel is built | `prototypes/sir_ice_harness.py` (`_record_channel_receipt`, `_encode_preregistered_channel`) |
 | **F5** | Cue identity perfectly predicted the label within a phase | An **identity-dissociation** condition in which the ALS-visible cue identity is decorrelated from the true cue, so only the substrate's channel carries cue-specific information | `prototypes/sir_ice_harness.py` (feature assembly) |
 | **F6** | The ALS's own drive could in principle carry label information | An **outcome-blind drive** condition in which the drive is cue-matched but label-blind, so the drive cannot serve as a label proxy | `prototypes/sir_ice_harness.py` (drive assembly) |
+| **F7** | **The executed artefacts record no substrate backend**, so it cannot be established which implementation each unit ran — the same class of defect as the `random_channel` receipt, and it leaves the acceleration's cost benefit on the campaign unverifiable from the evidence | Every unit records **which substrate implementation ran**, as a receipt, alongside the delivered-channel receipt | `prototypes/sir_ice_harness.py` (receipt assembly) |
 
-**F1–F6 touch authorization-bound files, so each moves the package digest.** Under the programme's rule, a bound-file change is a **STOP** until the package is rebuilt, independently reviewed and granted. **None of these changes is made in this document.**
+**F1–F7 touch authorization-bound files, so each moves the package digest.** Under the programme's rule, a bound-file change is a **STOP** until the package is rebuilt, independently reviewed and granted. **None of these changes is made in this document.**
 
 ## 3. Design
 
