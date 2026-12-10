@@ -1,0 +1,271 @@
+{
+ "schema": "sir-next1-power-analysis-v1",
+ "the_fast_exact_wilcoxon_validation": {
+  "the_agrees_exactly": true,
+  "the_consequence": "at n = 24 one final analysis call on the reference enumeration costs hundreds of millions of inner steps, so NEXT-1 must FREEZE which exact implementation is bound, and prove the equivalence on every vector it analyses",
+  "the_max_absolute_difference": 0.0,
+  "the_reference_cost": "2^n inner steps per call",
+  "the_vectors_checked": 300,
+  "the_why": "the reference enumerates 2^n sign assignments, so it is intractable inside a Monte-Carlo loop; the fast implementation counts the same null distribution by dynamic programming and must agree with the reference EXACTLY, which is checked here"
+ },
+ "the_frozen_analysis": {
+  "the_alpha": 0.05,
+  "the_capability_rule": ">= 10/12 seeds above the exact test baseline in C3, scaled by the same ratio if n changes",
+  "the_cross_check": "exact sign test",
+  "the_multiplicity": "Holm over the family of five contrasts",
+  "the_primary": "exact Wilcoxon signed-rank over per-seed L1 differences",
+  "the_statistics_source": "prototypes/sir_ice_analyser.py's own exact functions",
+  "the_two_quantities_are_separate": "the interaction is built from L1 changes; the capability rule is stated on raw P2 accuracy against the exact test baseline. They are different measurements and are modelled separately here."
+ },
+ "the_models": {
+  "M1_capability_target": {
+   "the_by_seed_count": {
+    "12": {
+     "the_mean_interaction": 0.5358666666666667,
+     "the_mean_nonzero_seeds": 10.51145,
+     "the_power_holm_significant": 0.95965,
+     "the_probability_of_meeting_the_capability_rule": 0.889130022255,
+     "the_reps": 20000,
+     "the_seeds_required_for_the_capability_rule": 10
+    },
+    "16": {
+     "the_mean_interaction": 0.5343578125,
+     "the_mean_nonzero_seeds": 13.9833,
+     "the_power_holm_significant": 0.9989,
+     "the_probability_of_meeting_the_capability_rule": 0.7892493396961546,
+     "the_reps": 20000,
+     "the_seeds_required_for_the_capability_rule": 14
+    },
+    "20": {
+     "the_mean_interaction": 0.5357075,
+     "the_mean_nonzero_seeds": 17.49805,
+     "the_power_holm_significant": 0.99995,
+     "the_probability_of_meeting_the_capability_rule": 0.8670466765656649,
+     "the_reps": 20000,
+     "the_seeds_required_for_the_capability_rule": 17
+    },
+    "24": {
+     "the_mean_interaction": 0.5348989583333333,
+     "the_mean_nonzero_seeds": 21.00865,
+     "the_power_holm_significant": 1.0,
+     "the_probability_of_meeting_the_capability_rule": 0.9149251141213293,
+     "the_reps": 20000,
+     "the_seeds_required_for_the_capability_rule": 20
+    },
+    "32": {
+     "the_mean_interaction": 0.534790625,
+     "the_mean_nonzero_seeds": 27.9916,
+     "the_power_holm_significant": 1.0,
+     "the_probability_of_meeting_the_capability_rule": 0.9056013256879147,
+     "the_reps": 20000,
+     "the_seeds_required_for_the_capability_rule": 27
+    }
+   },
+   "the_model": {
+    "c1": [
+     [
+      0.0,
+      0.75
+     ],
+     [
+      -0.5,
+      0.25
+     ]
+    ],
+    "c2": [
+     [
+      0.0,
+      0.92
+     ],
+     [
+      0.5,
+      0.08
+     ]
+    ],
+    "c3": [
+     [
+      0.5,
+      0.9
+     ],
+     [
+      0.0,
+      0.1
+     ]
+    ],
+    "p_above_baseline": 0.9,
+    "the_description": "the capability rule is met: 10 of 12 seeds show the full +0.5 C3 gain"
+   }
+  },
+  "M2_observed_shape": {
+   "the_by_seed_count": {
+    "12": {
+     "the_mean_interaction": 0.4212916666666667,
+     "the_mean_nonzero_seeds": 8.3566,
+     "the_power_holm_significant": 0.54035,
+     "the_probability_of_meeting_the_capability_rule": 0.0043216317287469224,
+     "the_reps": 20000,
+     "the_seeds_required_for_the_capability_rule": 10
+    },
+    "16": {
+     "the_mean_interaction": 0.4212328125,
+     "the_mean_nonzero_seeds": 11.1421,
+     "the_power_holm_significant": 0.8479,
+     "the_probability_of_meeting_the_capability_rule": 0.0002362020489480124,
+     "the_reps": 20000,
+     "the_seeds_required_for_the_capability_rule": 14
+    },
+    "20": {
+     "the_mean_interaction": 0.4217125,
+     "the_mean_nonzero_seeds": 13.92735,
+     "the_power_holm_significant": 0.958,
+     "the_probability_of_meeting_the_capability_rule": 9.898984575149947e-05,
+     "the_reps": 20000,
+     "the_seeds_required_for_the_capability_rule": 17
+    },
+    "24": {
+     "the_mean_interaction": 0.4215833333333333,
+     "the_mean_nonzero_seeds": 16.73755,
+     "the_power_holm_significant": 0.98865,
+     "the_probability_of_meeting_the_capability_rule": 4.042815487569145e-05,
+     "the_reps": 20000,
+     "the_seeds_required_for_the_capability_rule": 20
+    },
+    "32": {
+     "the_mean_interaction": 0.42189296875,
+     "the_mean_nonzero_seeds": 22.32055,
+     "the_power_holm_significant": 0.9997,
+     "the_probability_of_meeting_the_capability_rule": 1.0162557083961666e-06,
+     "the_reps": 20000,
+     "the_seeds_required_for_the_capability_rule": 27
+    }
+   },
+   "the_model": {
+    "c1": [
+     [
+      0.0,
+      0.75
+     ],
+     [
+      -0.5,
+      0.25
+     ]
+    ],
+    "c2": [
+     [
+      0.0,
+      0.83
+     ],
+     [
+      0.5,
+      0.08
+     ],
+     [
+      -0.5,
+      0.09
+     ]
+    ],
+    "c3": [
+     [
+      0.5,
+      0.583
+     ],
+     [
+      0.0,
+      0.417
+     ]
+    ],
+    "p_above_baseline": 0.42,
+    "the_description": "the shape actually observed in SiR-ICE: 7 of 12 seeds positive at +0.5, the rest zero"
+   }
+  },
+  "M3_intermediate": {
+   "the_by_seed_count": {
+    "12": {
+     "the_mean_interaction": 0.42476875,
+     "the_mean_nonzero_seeds": 9.06065,
+     "the_power_holm_significant": 0.70175,
+     "the_probability_of_meeting_the_capability_rule": 0.39067500829696655,
+     "the_reps": 20000,
+     "the_seeds_required_for_the_capability_rule": 10
+    },
+    "16": {
+     "the_mean_interaction": 0.42493125,
+     "the_mean_nonzero_seeds": 12.0793,
+     "the_power_holm_significant": 0.92985,
+     "the_probability_of_meeting_the_capability_rule": 0.19711104989983141,
+     "the_reps": 20000,
+     "the_seeds_required_for_the_capability_rule": 14
+    },
+    "20": {
+     "the_mean_interaction": 0.42535875,
+     "the_mean_nonzero_seeds": 15.109,
+     "the_power_holm_significant": 0.9862,
+     "the_probability_of_meeting_the_capability_rule": 0.22515604766431352,
+     "the_reps": 20000,
+     "the_seeds_required_for_the_capability_rule": 17
+    },
+    "24": {
+     "the_mean_interaction": 0.423965625,
+     "the_mean_nonzero_seeds": 18.0949,
+     "the_power_holm_significant": 0.99755,
+     "the_probability_of_meeting_the_capability_rule": 0.2466484410785732,
+     "the_reps": 20000,
+     "the_seeds_required_for_the_capability_rule": 20
+    },
+    "32": {
+     "the_mean_interaction": 0.42481171875,
+     "the_mean_nonzero_seeds": 24.1582,
+     "the_power_holm_significant": 1.0,
+     "the_probability_of_meeting_the_capability_rule": 0.15300309944443602,
+     "the_reps": 20000,
+     "the_seeds_required_for_the_capability_rule": 27
+    }
+   },
+   "the_model": {
+    "c1": [
+     [
+      0.0,
+      0.8
+     ],
+     [
+      -0.5,
+      0.2
+     ]
+    ],
+    "c2": [
+     [
+      0.0,
+      0.9
+     ],
+     [
+      0.5,
+      0.1
+     ]
+    ],
+    "c3": [
+     [
+      0.5,
+      0.75
+     ],
+     [
+      0.0,
+      0.25
+     ]
+    ],
+    "p_above_baseline": 0.75,
+    "the_description": "a decisive but not overwhelming effect: 9 of 12 seeds positive at +0.5"
+   }
+  }
+ },
+ "the_no_execution": true,
+ "the_purpose": "how many seeds NEXT-1 needs, under the FROZEN analysis plan",
+ "the_reading": "M1 is the regime NEXT-1 must reach: the capability rule is met. M2 is the regime SiR-ICE actually occupied, and it shows why the earlier experiment could not have produced a family-wise significant interaction even if its point estimate had been larger. The seed count is chosen from M1, because a design that cannot detect the effect it is required to detect is not a decisive experiment. The probability of meeting the capability rule is reported separately, because a rule of the form '>=10 of 12' needs more seeds than 12 to be a stable target rather than a coin flip.",
+ "the_recommended_seed_count": 24,
+ "the_sign_test_floor": {
+  "the_floor_at_12_seeds": 0.00048828125,
+  "the_formula": "two-sided exact sign-test p = 2 * 0.5^k for k non-zero differences all pointing one way",
+  "the_minimum_same_direction_seeds_needed": 8,
+  "the_raw_p_that_can_survive_holm": 0.01,
+  "the_reading": "at least 8 non-zero same-direction seeds are required before a contrast can pass the worst-case Holm rank, so an effect whose consistency is only 7 of 12 seeds - the shape SiR-ICE actually showed - CANNOT reach family-wise significance at n = 12 at all"
+ }
+}
