@@ -1,0 +1,2497 @@
+{
+ "analysis_discrepancies_preserved": [
+  {
+   "finding": "ANALYSIS.json computes primary contrasts from raw P2 accuracy (`cell_scores` reads `probes.accuracy`), while Amendment 2 \u00a75.1 defines each C as the L1 change.",
+   "handling": "The report uses the L1-based recomputation above and preserves the raw-P2 analysis for comparison; no result file is rewritten and no unit is re-executed.",
+   "id": "D-PRIMARY-1"
+  },
+  {
+   "finding": "ANALYSIS.json's supporting-measurement block carries null `seeds_above_baseline` values.",
+   "handling": "This artifact recomputes the counts from the corrected per-seed P2 accuracies; C0/C1/C2/C3 = 2/0/2/5 of 12 respectively.",
+   "id": "D-BASELINE-1"
+  },
+  {
+   "finding": "The shuffled-response arm permutes cue/sugar/bitter but leaves MN9_L intact. Amendment 2 \u00a74.3 identifies MN9_L as the only cue-specific signal at the cue-only probe. The arm also OUTPERFORMS C3 by +0.2500 instead of sitting at baseline.",
+   "handling": "The arm is a limited attribution control, not evidence that intact response content is necessary; the preregistered requirement that shuffled/random controls sit at baseline is not met.",
+   "id": "D-CONTROL-1"
+  },
+  {
+   "finding": "random_channel's behavioural result is informative, but its delivery receipt records substrate rates before the channel is replaced and cannot establish what ALS received.",
+   "handling": "The limitation is preserved; no claim about the received noise is made from that receipt.",
+   "id": "D-CONTROL-2"
+  }
+ ],
+ "control_arms_P2": {
+  "ideal_drive": {
+   "the_arm": "ideal_drive",
+   "the_cell": "C3/ideal_drive",
+   "the_ci_95": {
+    "confidence": 0.95,
+    "high": 0.125,
+    "low": -0.125,
+    "mean": 0.0,
+    "method": "percentile bootstrap",
+    "n": 12,
+    "resamples": 10000
+   },
+   "the_differences": [
+    0.0,
+    0.5,
+    0.0,
+    -0.5,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "the_mean_difference": 0.0,
+   "the_meets_minimum_effect": false,
+   "the_n_seeds": 12,
+   "the_per_seed": {
+    "0": {
+     "the_C3": 1.0,
+     "the_control": 1.0,
+     "the_difference": 0.0
+    },
+    "1": {
+     "the_C3": 0.5,
+     "the_control": 1.0,
+     "the_difference": 0.5
+    },
+    "10": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "11": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "2": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "3": {
+     "the_C3": 1.0,
+     "the_control": 0.5,
+     "the_difference": -0.5
+    },
+    "4": {
+     "the_C3": 1.0,
+     "the_control": 1.0,
+     "the_difference": 0.0
+    },
+    "5": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "6": {
+     "the_C3": 1.0,
+     "the_control": 1.0,
+     "the_difference": 0.0
+    },
+    "7": {
+     "the_C3": 1.0,
+     "the_control": 1.0,
+     "the_difference": 0.0
+    },
+    "8": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "9": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    }
+   },
+   "the_per_seed_values_are_reported": true,
+   "the_preregistered_meaning": "the drive that MAXIMISES the substrate's readout - the CHANNEL-LEVERAGE BOUND (\u00a75.3). IF THE IDEAL DRIVE YIELDS LITTLE MORE THAN C3, THE ALS's LEARNING IS ALREADY NEAR-OPTIMAL; IF IT YIELDS MUCH MORE, THE COARSE THREE-RATE CHANNEL IS THE LIMITING FACTOR.",
+   "the_probe_block": "probes",
+   "the_sign_test": {
+    "floor_at_12": 0.000488,
+    "n": 2,
+    "negative": 1,
+    "p_value": 1.0,
+    "positive": 1
+   },
+   "the_status": "EVALUATED",
+   "the_symmetry_check": {
+    "detail": "1 positive, 1 negative, 10 zero",
+    "status": "asymmetry detected - report with the sign test"
+   },
+   "the_wilcoxon_signed_rank_exact": {
+    "exact": true,
+    "n": 2,
+    "p_value": 1.0,
+    "statistic": 1.5,
+    "ties": 10
+   }
+  },
+  "misaligned_drive": {
+   "the_arm": "misaligned_drive",
+   "the_cell": "C3/misaligned_drive",
+   "the_ci_95": {
+    "confidence": 0.95,
+    "high": -0.20833333333333334,
+    "low": -0.5416666666666666,
+    "mean": -0.375,
+    "method": "percentile bootstrap",
+    "n": 12,
+    "resamples": 10000
+   },
+   "the_differences": [
+    -1.0,
+    -0.5,
+    0.0,
+    -0.5,
+    -0.5,
+    0.0,
+    -0.5,
+    -0.5,
+    -0.5,
+    0.0,
+    0.0,
+    -0.5
+   ],
+   "the_mean_difference": -0.375,
+   "the_meets_minimum_effect": true,
+   "the_n_seeds": 12,
+   "the_per_seed": {
+    "0": {
+     "the_C3": 1.0,
+     "the_control": 0.0,
+     "the_difference": -1.0
+    },
+    "1": {
+     "the_C3": 0.5,
+     "the_control": 0.0,
+     "the_difference": -0.5
+    },
+    "10": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "11": {
+     "the_C3": 0.5,
+     "the_control": 0.0,
+     "the_difference": -0.5
+    },
+    "2": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "3": {
+     "the_C3": 1.0,
+     "the_control": 0.5,
+     "the_difference": -0.5
+    },
+    "4": {
+     "the_C3": 1.0,
+     "the_control": 0.5,
+     "the_difference": -0.5
+    },
+    "5": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "6": {
+     "the_C3": 1.0,
+     "the_control": 0.5,
+     "the_difference": -0.5
+    },
+    "7": {
+     "the_C3": 1.0,
+     "the_control": 0.5,
+     "the_difference": -0.5
+    },
+    "8": {
+     "the_C3": 0.5,
+     "the_control": 0.0,
+     "the_difference": -0.5
+    },
+    "9": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    }
+   },
+   "the_per_seed_values_are_reported": true,
+   "the_preregistered_meaning": "the cue's drive routed to the OTHER population, holding the learned state fixed - the ALIGNMENT PROBE (\u00a75.3). UNDER THE MULTIPLICATIVE HEBBIAN RULE THE ALIGNED CONDITION MUST EXCEED THE MISALIGNED ONE.",
+   "the_probe_block": "probes",
+   "the_sign_test": {
+    "floor_at_12": 0.000488,
+    "n": 8,
+    "negative": 8,
+    "p_value": 0.0078125,
+    "positive": 0
+   },
+   "the_status": "EVALUATED",
+   "the_symmetry_check": {
+    "detail": "0 positive, 8 negative, 4 zero",
+    "status": "asymmetry detected - report with the sign test"
+   },
+   "the_wilcoxon_signed_rank_exact": {
+    "exact": true,
+    "n": 8,
+    "p_value": 0.0078125,
+    "statistic": 0.0,
+    "ties": 4
+   }
+  },
+  "pristine_restore": {
+   "the_arm": "pristine_restore",
+   "the_cell": "C3/pristine_restore",
+   "the_ci_95": {
+    "confidence": 0.95,
+    "high": 0.0,
+    "low": 0.0,
+    "mean": 0.0,
+    "method": "percentile bootstrap",
+    "n": 12,
+    "resamples": 10000
+   },
+   "the_differences": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "the_mean_difference": 0.0,
+   "the_meets_minimum_effect": false,
+   "the_n_seeds": 12,
+   "the_per_seed": {
+    "0": {
+     "the_C3": 1.0,
+     "the_control": 1.0,
+     "the_difference": 0.0
+    },
+    "1": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "10": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "11": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "2": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "3": {
+     "the_C3": 1.0,
+     "the_control": 1.0,
+     "the_difference": 0.0
+    },
+    "4": {
+     "the_C3": 1.0,
+     "the_control": 1.0,
+     "the_difference": 0.0
+    },
+    "5": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "6": {
+     "the_C3": 1.0,
+     "the_control": 1.0,
+     "the_difference": 0.0
+    },
+    "7": {
+     "the_C3": 1.0,
+     "the_control": 1.0,
+     "the_difference": 0.0
+    },
+    "8": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "9": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    }
+   },
+   "the_per_seed_values_are_reported": true,
+   "the_preregistered_meaning": "the same restore path against an UNLEARNED state - separates 'a file came back' from 'the function came back'. A C3 result that SURVIVES this arm is not attributable to restoration.",
+   "the_probe_block": "probes",
+   "the_sign_test": {
+    "floor_at_12": 0.000488,
+    "n": 0,
+    "negative": 0,
+    "p_value": 1.0,
+    "positive": 0
+   },
+   "the_status": "EVALUATED",
+   "the_symmetry_check": {
+    "detail": "every difference is identical - a point mass",
+    "status": "degenerate, not failed"
+   },
+   "the_wilcoxon_signed_rank_exact": {
+    "n": 0,
+    "note": "every difference is zero",
+    "p_value": 1.0,
+    "statistic": 0.0
+   }
+  },
+  "random_channel": {
+   "the_arm": "random_channel",
+   "the_cell": "C3/random_channel",
+   "the_ci_95": {
+    "confidence": 0.95,
+    "high": 0.125,
+    "low": -0.25,
+    "mean": -0.08333333333333333,
+    "method": "percentile bootstrap",
+    "n": 12,
+    "resamples": 10000
+   },
+   "the_differences": [
+    -0.5,
+    0.0,
+    0.0,
+    -0.5,
+    -0.5,
+    0.0,
+    0.0,
+    -0.5,
+    0.0,
+    0.5,
+    0.0,
+    0.5
+   ],
+   "the_mean_difference": -0.08333333333333333,
+   "the_meets_minimum_effect": false,
+   "the_n_seeds": 12,
+   "the_per_seed": {
+    "0": {
+     "the_C3": 1.0,
+     "the_control": 0.5,
+     "the_difference": -0.5
+    },
+    "1": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "10": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "11": {
+     "the_C3": 0.5,
+     "the_control": 1.0,
+     "the_difference": 0.5
+    },
+    "2": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "3": {
+     "the_C3": 1.0,
+     "the_control": 0.5,
+     "the_difference": -0.5
+    },
+    "4": {
+     "the_C3": 1.0,
+     "the_control": 0.5,
+     "the_difference": -0.5
+    },
+    "5": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "6": {
+     "the_C3": 1.0,
+     "the_control": 1.0,
+     "the_difference": 0.0
+    },
+    "7": {
+     "the_C3": 1.0,
+     "the_control": 0.5,
+     "the_difference": -0.5
+    },
+    "8": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "9": {
+     "the_C3": 0.5,
+     "the_control": 1.0,
+     "the_difference": 0.5
+    }
+   },
+   "the_per_seed_values_are_reported": true,
+   "the_preregistered_meaning": "the channel replaced by scale-matched noise - the same separation at the channel. A C3 result that SURVIVES this arm is not attributable to the channel carrying anything.",
+   "the_probe_block": "probes",
+   "the_sign_test": {
+    "floor_at_12": 0.000488,
+    "n": 6,
+    "negative": 4,
+    "p_value": 0.6875,
+    "positive": 2
+   },
+   "the_status": "EVALUATED",
+   "the_symmetry_check": {
+    "detail": "2 positive, 4 negative, 6 zero",
+    "status": "asymmetry detected - report with the sign test"
+   },
+   "the_wilcoxon_signed_rank_exact": {
+    "exact": true,
+    "n": 6,
+    "p_value": 0.6875,
+    "statistic": 7.0,
+    "ties": 6
+   }
+  },
+  "shuffled_response": {
+   "the_arm": "shuffled_response",
+   "the_cell": "C3/shuffled_response",
+   "the_ci_95": {
+    "confidence": 0.95,
+    "high": 0.375,
+    "low": 0.125,
+    "mean": 0.25,
+    "method": "percentile bootstrap",
+    "n": 12,
+    "resamples": 10000
+   },
+   "the_differences": [
+    0.0,
+    0.5,
+    0.5,
+    0.0,
+    0.0,
+    0.5,
+    0.0,
+    0.0,
+    0.5,
+    0.5,
+    0.0,
+    0.5
+   ],
+   "the_mean_difference": 0.25,
+   "the_meets_minimum_effect": true,
+   "the_n_seeds": 12,
+   "the_per_seed": {
+    "0": {
+     "the_C3": 1.0,
+     "the_control": 1.0,
+     "the_difference": 0.0
+    },
+    "1": {
+     "the_C3": 0.5,
+     "the_control": 1.0,
+     "the_difference": 0.5
+    },
+    "10": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "11": {
+     "the_C3": 0.5,
+     "the_control": 1.0,
+     "the_difference": 0.5
+    },
+    "2": {
+     "the_C3": 0.5,
+     "the_control": 1.0,
+     "the_difference": 0.5
+    },
+    "3": {
+     "the_C3": 1.0,
+     "the_control": 1.0,
+     "the_difference": 0.0
+    },
+    "4": {
+     "the_C3": 1.0,
+     "the_control": 1.0,
+     "the_difference": 0.0
+    },
+    "5": {
+     "the_C3": 0.5,
+     "the_control": 1.0,
+     "the_difference": 0.5
+    },
+    "6": {
+     "the_C3": 1.0,
+     "the_control": 1.0,
+     "the_difference": 0.0
+    },
+    "7": {
+     "the_C3": 1.0,
+     "the_control": 1.0,
+     "the_difference": 0.0
+    },
+    "8": {
+     "the_C3": 0.5,
+     "the_control": 1.0,
+     "the_difference": 0.5
+    },
+    "9": {
+     "the_C3": 0.5,
+     "the_control": 1.0,
+     "the_difference": 0.5
+    }
+   },
+   "the_per_seed_values_are_reported": true,
+   "the_preregistered_meaning": "the substrate's response shuffled across the neuron axis - separates 'the substrate carries information' from 'an extra channel helps'. A C3 result that SURVIVES this arm is not attributable to the substrate's information.",
+   "the_probe_block": "probes",
+   "the_sign_test": {
+    "floor_at_12": 0.000488,
+    "n": 6,
+    "negative": 0,
+    "p_value": 0.03125,
+    "positive": 6
+   },
+   "the_status": "EVALUATED",
+   "the_symmetry_check": {
+    "detail": "6 positive, 0 negative, 6 zero",
+    "status": "asymmetry detected - report with the sign test"
+   },
+   "the_wilcoxon_signed_rank_exact": {
+    "exact": true,
+    "n": 6,
+    "p_value": 0.03125,
+    "statistic": 0.0,
+    "ties": 6
+   }
+  },
+  "stateless_substrate": {
+   "the_arm": "stateless_substrate",
+   "the_cell": "C3/stateless_substrate",
+   "the_ci_95": {
+    "confidence": 0.95,
+    "high": -0.08333333333333333,
+    "low": -0.3333333333333333,
+    "mean": -0.20833333333333334,
+    "method": "percentile bootstrap",
+    "n": 12,
+    "resamples": 10000
+   },
+   "the_differences": [
+    -0.5,
+    0.0,
+    0.0,
+    -0.5,
+    -0.5,
+    0.0,
+    -0.5,
+    -0.5,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "the_mean_difference": -0.20833333333333334,
+   "the_meets_minimum_effect": true,
+   "the_n_seeds": 12,
+   "the_per_seed": {
+    "0": {
+     "the_C3": 1.0,
+     "the_control": 0.5,
+     "the_difference": -0.5
+    },
+    "1": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "10": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "11": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "2": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "3": {
+     "the_C3": 1.0,
+     "the_control": 0.5,
+     "the_difference": -0.5
+    },
+    "4": {
+     "the_C3": 1.0,
+     "the_control": 0.5,
+     "the_difference": -0.5
+    },
+    "5": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "6": {
+     "the_C3": 1.0,
+     "the_control": 0.5,
+     "the_difference": -0.5
+    },
+    "7": {
+     "the_C3": 1.0,
+     "the_control": 0.5,
+     "the_difference": -0.5
+    },
+    "8": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "9": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    }
+   },
+   "the_per_seed_values_are_reported": true,
+   "the_preregistered_meaning": "the substrate's learned state RESET before the read - the same information flow with no temporal continuity. A C3 result that SURVIVES this arm is not attributable to the substrate's state.",
+   "the_probe_block": "probes",
+   "the_sign_test": {
+    "floor_at_12": 0.000488,
+    "n": 5,
+    "negative": 5,
+    "p_value": 0.0625,
+    "positive": 0
+   },
+   "the_status": "EVALUATED",
+   "the_symmetry_check": {
+    "detail": "0 positive, 5 negative, 7 zero",
+    "status": "asymmetry detected - report with the sign test"
+   },
+   "the_wilcoxon_signed_rank_exact": {
+    "exact": true,
+    "n": 5,
+    "p_value": 0.0625,
+    "statistic": 0.0,
+    "ties": 7
+   }
+  }
+ },
+ "control_arms_reachable_block": {
+  "ideal_drive": {
+   "the_arm": "ideal_drive",
+   "the_cell": "C3/ideal_drive",
+   "the_ci_95": {
+    "confidence": 0.95,
+    "high": 0.125,
+    "low": -0.125,
+    "mean": 0.0,
+    "method": "percentile bootstrap",
+    "n": 12,
+    "resamples": 10000
+   },
+   "the_differences": [
+    0.0,
+    0.5,
+    0.0,
+    -0.5,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "the_mean_difference": 0.0,
+   "the_meets_minimum_effect": false,
+   "the_n_seeds": 12,
+   "the_per_seed": {
+    "0": {
+     "the_C3": 1.0,
+     "the_control": 1.0,
+     "the_difference": 0.0
+    },
+    "1": {
+     "the_C3": 0.5,
+     "the_control": 1.0,
+     "the_difference": 0.5
+    },
+    "10": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "11": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "2": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "3": {
+     "the_C3": 1.0,
+     "the_control": 0.5,
+     "the_difference": -0.5
+    },
+    "4": {
+     "the_C3": 1.0,
+     "the_control": 1.0,
+     "the_difference": 0.0
+    },
+    "5": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "6": {
+     "the_C3": 1.0,
+     "the_control": 1.0,
+     "the_difference": 0.0
+    },
+    "7": {
+     "the_C3": 1.0,
+     "the_control": 1.0,
+     "the_difference": 0.0
+    },
+    "8": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "9": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    }
+   },
+   "the_per_seed_values_are_reported": true,
+   "the_preregistered_meaning": "the drive that MAXIMISES the substrate's readout - the CHANNEL-LEVERAGE BOUND (\u00a75.3). IF THE IDEAL DRIVE YIELDS LITTLE MORE THAN C3, THE ALS's LEARNING IS ALREADY NEAR-OPTIMAL; IF IT YIELDS MUCH MORE, THE COARSE THREE-RATE CHANNEL IS THE LIMITING FACTOR.",
+   "the_probe_block": "probes",
+   "the_sign_test": {
+    "floor_at_12": 0.000488,
+    "n": 2,
+    "negative": 1,
+    "p_value": 1.0,
+    "positive": 1
+   },
+   "the_status": "EVALUATED",
+   "the_symmetry_check": {
+    "detail": "1 positive, 1 negative, 10 zero",
+    "status": "asymmetry detected - report with the sign test"
+   },
+   "the_wilcoxon_signed_rank_exact": {
+    "exact": true,
+    "n": 2,
+    "p_value": 1.0,
+    "statistic": 1.5,
+    "ties": 10
+   }
+  },
+  "misaligned_drive": {
+   "the_arm": "misaligned_drive",
+   "the_cell": "C3/misaligned_drive",
+   "the_ci_95": {
+    "confidence": 0.95,
+    "high": -0.20833333333333334,
+    "low": -0.5416666666666666,
+    "mean": -0.375,
+    "method": "percentile bootstrap",
+    "n": 12,
+    "resamples": 10000
+   },
+   "the_differences": [
+    -1.0,
+    -0.5,
+    0.0,
+    -0.5,
+    -0.5,
+    0.0,
+    -0.5,
+    -0.5,
+    -0.5,
+    0.0,
+    0.0,
+    -0.5
+   ],
+   "the_mean_difference": -0.375,
+   "the_meets_minimum_effect": true,
+   "the_n_seeds": 12,
+   "the_per_seed": {
+    "0": {
+     "the_C3": 1.0,
+     "the_control": 0.0,
+     "the_difference": -1.0
+    },
+    "1": {
+     "the_C3": 0.5,
+     "the_control": 0.0,
+     "the_difference": -0.5
+    },
+    "10": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "11": {
+     "the_C3": 0.5,
+     "the_control": 0.0,
+     "the_difference": -0.5
+    },
+    "2": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "3": {
+     "the_C3": 1.0,
+     "the_control": 0.5,
+     "the_difference": -0.5
+    },
+    "4": {
+     "the_C3": 1.0,
+     "the_control": 0.5,
+     "the_difference": -0.5
+    },
+    "5": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "6": {
+     "the_C3": 1.0,
+     "the_control": 0.5,
+     "the_difference": -0.5
+    },
+    "7": {
+     "the_C3": 1.0,
+     "the_control": 0.5,
+     "the_difference": -0.5
+    },
+    "8": {
+     "the_C3": 0.5,
+     "the_control": 0.0,
+     "the_difference": -0.5
+    },
+    "9": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    }
+   },
+   "the_per_seed_values_are_reported": true,
+   "the_preregistered_meaning": "the cue's drive routed to the OTHER population, holding the learned state fixed - the ALIGNMENT PROBE (\u00a75.3). UNDER THE MULTIPLICATIVE HEBBIAN RULE THE ALIGNED CONDITION MUST EXCEED THE MISALIGNED ONE.",
+   "the_probe_block": "probes",
+   "the_sign_test": {
+    "floor_at_12": 0.000488,
+    "n": 8,
+    "negative": 8,
+    "p_value": 0.0078125,
+    "positive": 0
+   },
+   "the_status": "EVALUATED",
+   "the_symmetry_check": {
+    "detail": "0 positive, 8 negative, 4 zero",
+    "status": "asymmetry detected - report with the sign test"
+   },
+   "the_wilcoxon_signed_rank_exact": {
+    "exact": true,
+    "n": 8,
+    "p_value": 0.0078125,
+    "statistic": 0.0,
+    "ties": 4
+   }
+  },
+  "pristine_restore": {
+   "the_arm": "pristine_restore",
+   "the_cell": "C3/pristine_restore",
+   "the_ci_95": {
+    "confidence": 0.95,
+    "high": 0.024305555555555563,
+    "low": -0.2916666666666667,
+    "mean": -0.13368055555555555,
+    "method": "percentile bootstrap",
+    "n": 12,
+    "resamples": 10000
+   },
+   "the_differences": [
+    -0.5,
+    0.0,
+    0.0,
+    -0.5,
+    0.0,
+    0.0,
+    -0.5,
+    -0.5,
+    0.0,
+    0.0,
+    0.39583333333333337,
+    0.0
+   ],
+   "the_mean_difference": -0.13368055555555555,
+   "the_meets_minimum_effect": true,
+   "the_n_seeds": 12,
+   "the_per_seed": {
+    "0": {
+     "the_C3": 1.0,
+     "the_control": 0.5,
+     "the_difference": -0.5
+    },
+    "1": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "10": {
+     "the_C3": 0.5,
+     "the_control": 0.8958333333333334,
+     "the_difference": 0.39583333333333337
+    },
+    "11": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "2": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "3": {
+     "the_C3": 1.0,
+     "the_control": 0.5,
+     "the_difference": -0.5
+    },
+    "4": {
+     "the_C3": 1.0,
+     "the_control": 1.0,
+     "the_difference": 0.0
+    },
+    "5": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "6": {
+     "the_C3": 1.0,
+     "the_control": 0.5,
+     "the_difference": -0.5
+    },
+    "7": {
+     "the_C3": 1.0,
+     "the_control": 0.5,
+     "the_difference": -0.5
+    },
+    "8": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "9": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    }
+   },
+   "the_per_seed_values_are_reported": true,
+   "the_preregistered_meaning": "the same restore path against an UNLEARNED state - separates 'a file came back' from 'the function came back'. A C3 result that SURVIVES this arm is not attributable to restoration.",
+   "the_probe_block": "probes_after_interruption",
+   "the_sign_test": {
+    "floor_at_12": 0.000488,
+    "n": 5,
+    "negative": 4,
+    "p_value": 0.375,
+    "positive": 1
+   },
+   "the_status": "EVALUATED",
+   "the_symmetry_check": {
+    "detail": "1 positive, 4 negative, 7 zero",
+    "status": "asymmetry detected - report with the sign test"
+   },
+   "the_wilcoxon_signed_rank_exact": {
+    "exact": true,
+    "n": 5,
+    "p_value": 0.125,
+    "statistic": 1.0,
+    "ties": 7
+   }
+  },
+  "random_channel": {
+   "the_arm": "random_channel",
+   "the_cell": "C3/random_channel",
+   "the_ci_95": {
+    "confidence": 0.95,
+    "high": 0.125,
+    "low": -0.25,
+    "mean": -0.08333333333333333,
+    "method": "percentile bootstrap",
+    "n": 12,
+    "resamples": 10000
+   },
+   "the_differences": [
+    -0.5,
+    0.0,
+    0.0,
+    -0.5,
+    -0.5,
+    0.0,
+    0.0,
+    -0.5,
+    0.0,
+    0.5,
+    0.0,
+    0.5
+   ],
+   "the_mean_difference": -0.08333333333333333,
+   "the_meets_minimum_effect": false,
+   "the_n_seeds": 12,
+   "the_per_seed": {
+    "0": {
+     "the_C3": 1.0,
+     "the_control": 0.5,
+     "the_difference": -0.5
+    },
+    "1": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "10": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "11": {
+     "the_C3": 0.5,
+     "the_control": 1.0,
+     "the_difference": 0.5
+    },
+    "2": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "3": {
+     "the_C3": 1.0,
+     "the_control": 0.5,
+     "the_difference": -0.5
+    },
+    "4": {
+     "the_C3": 1.0,
+     "the_control": 0.5,
+     "the_difference": -0.5
+    },
+    "5": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "6": {
+     "the_C3": 1.0,
+     "the_control": 1.0,
+     "the_difference": 0.0
+    },
+    "7": {
+     "the_C3": 1.0,
+     "the_control": 0.5,
+     "the_difference": -0.5
+    },
+    "8": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "9": {
+     "the_C3": 0.5,
+     "the_control": 1.0,
+     "the_difference": 0.5
+    }
+   },
+   "the_per_seed_values_are_reported": true,
+   "the_preregistered_meaning": "the channel replaced by scale-matched noise - the same separation at the channel. A C3 result that SURVIVES this arm is not attributable to the channel carrying anything.",
+   "the_probe_block": "probes",
+   "the_sign_test": {
+    "floor_at_12": 0.000488,
+    "n": 6,
+    "negative": 4,
+    "p_value": 0.6875,
+    "positive": 2
+   },
+   "the_status": "EVALUATED",
+   "the_symmetry_check": {
+    "detail": "2 positive, 4 negative, 6 zero",
+    "status": "asymmetry detected - report with the sign test"
+   },
+   "the_wilcoxon_signed_rank_exact": {
+    "exact": true,
+    "n": 6,
+    "p_value": 0.6875,
+    "statistic": 7.0,
+    "ties": 6
+   }
+  },
+  "shuffled_response": {
+   "the_arm": "shuffled_response",
+   "the_cell": "C3/shuffled_response",
+   "the_ci_95": {
+    "confidence": 0.95,
+    "high": 0.375,
+    "low": 0.125,
+    "mean": 0.25,
+    "method": "percentile bootstrap",
+    "n": 12,
+    "resamples": 10000
+   },
+   "the_differences": [
+    0.0,
+    0.5,
+    0.5,
+    0.0,
+    0.0,
+    0.5,
+    0.0,
+    0.0,
+    0.5,
+    0.5,
+    0.0,
+    0.5
+   ],
+   "the_mean_difference": 0.25,
+   "the_meets_minimum_effect": true,
+   "the_n_seeds": 12,
+   "the_per_seed": {
+    "0": {
+     "the_C3": 1.0,
+     "the_control": 1.0,
+     "the_difference": 0.0
+    },
+    "1": {
+     "the_C3": 0.5,
+     "the_control": 1.0,
+     "the_difference": 0.5
+    },
+    "10": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "11": {
+     "the_C3": 0.5,
+     "the_control": 1.0,
+     "the_difference": 0.5
+    },
+    "2": {
+     "the_C3": 0.5,
+     "the_control": 1.0,
+     "the_difference": 0.5
+    },
+    "3": {
+     "the_C3": 1.0,
+     "the_control": 1.0,
+     "the_difference": 0.0
+    },
+    "4": {
+     "the_C3": 1.0,
+     "the_control": 1.0,
+     "the_difference": 0.0
+    },
+    "5": {
+     "the_C3": 0.5,
+     "the_control": 1.0,
+     "the_difference": 0.5
+    },
+    "6": {
+     "the_C3": 1.0,
+     "the_control": 1.0,
+     "the_difference": 0.0
+    },
+    "7": {
+     "the_C3": 1.0,
+     "the_control": 1.0,
+     "the_difference": 0.0
+    },
+    "8": {
+     "the_C3": 0.5,
+     "the_control": 1.0,
+     "the_difference": 0.5
+    },
+    "9": {
+     "the_C3": 0.5,
+     "the_control": 1.0,
+     "the_difference": 0.5
+    }
+   },
+   "the_per_seed_values_are_reported": true,
+   "the_preregistered_meaning": "the substrate's response shuffled across the neuron axis - separates 'the substrate carries information' from 'an extra channel helps'. A C3 result that SURVIVES this arm is not attributable to the substrate's information.",
+   "the_probe_block": "probes",
+   "the_sign_test": {
+    "floor_at_12": 0.000488,
+    "n": 6,
+    "negative": 0,
+    "p_value": 0.03125,
+    "positive": 6
+   },
+   "the_status": "EVALUATED",
+   "the_symmetry_check": {
+    "detail": "6 positive, 0 negative, 6 zero",
+    "status": "asymmetry detected - report with the sign test"
+   },
+   "the_wilcoxon_signed_rank_exact": {
+    "exact": true,
+    "n": 6,
+    "p_value": 0.03125,
+    "statistic": 0.0,
+    "ties": 6
+   }
+  },
+  "stateless_substrate": {
+   "the_arm": "stateless_substrate",
+   "the_cell": "C3/stateless_substrate",
+   "the_ci_95": {
+    "confidence": 0.95,
+    "high": -0.08333333333333333,
+    "low": -0.3333333333333333,
+    "mean": -0.20833333333333334,
+    "method": "percentile bootstrap",
+    "n": 12,
+    "resamples": 10000
+   },
+   "the_differences": [
+    -0.5,
+    0.0,
+    0.0,
+    -0.5,
+    -0.5,
+    0.0,
+    -0.5,
+    -0.5,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "the_mean_difference": -0.20833333333333334,
+   "the_meets_minimum_effect": true,
+   "the_n_seeds": 12,
+   "the_per_seed": {
+    "0": {
+     "the_C3": 1.0,
+     "the_control": 0.5,
+     "the_difference": -0.5
+    },
+    "1": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "10": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "11": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "2": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "3": {
+     "the_C3": 1.0,
+     "the_control": 0.5,
+     "the_difference": -0.5
+    },
+    "4": {
+     "the_C3": 1.0,
+     "the_control": 0.5,
+     "the_difference": -0.5
+    },
+    "5": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "6": {
+     "the_C3": 1.0,
+     "the_control": 0.5,
+     "the_difference": -0.5
+    },
+    "7": {
+     "the_C3": 1.0,
+     "the_control": 0.5,
+     "the_difference": -0.5
+    },
+    "8": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "9": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    }
+   },
+   "the_per_seed_values_are_reported": true,
+   "the_preregistered_meaning": "the substrate's learned state RESET before the read - the same information flow with no temporal continuity. A C3 result that SURVIVES this arm is not attributable to the substrate's state.",
+   "the_probe_block": "probes",
+   "the_sign_test": {
+    "floor_at_12": 0.000488,
+    "n": 5,
+    "negative": 5,
+    "p_value": 0.0625,
+    "positive": 0
+   },
+   "the_status": "EVALUATED",
+   "the_symmetry_check": {
+    "detail": "0 positive, 5 negative, 7 zero",
+    "status": "asymmetry detected - report with the sign test"
+   },
+   "the_wilcoxon_signed_rank_exact": {
+    "exact": true,
+    "n": 5,
+    "p_value": 0.0625,
+    "statistic": 0.0,
+    "ties": 7
+   }
+  }
+ },
+ "corrective_repeat": {
+  "R3_gap": {
+   "the_arm_mean": -0.008680555555555552,
+   "the_arm_n_ge_0.10": 0,
+   "the_plain_mean": 0.13368055555555555,
+   "the_plain_n_ge_0.10": 8
+  },
+  "bound_verifier": "648/648 CHECKS PASS, 0 UNITS WITH A FAILURE",
+  "probe_blocks": {
+   "probes": {
+    "the_arm_mean": 0.7083333333333334,
+    "the_mean_delta": 0.0,
+    "the_n_units_where_they_differ": 0,
+    "the_plain_mean": 0.7083333333333334
+   },
+   "probes_after_interruption": {
+    "the_arm_mean": 0.5746527777777778,
+    "the_mean_delta": -0.13368055555555555,
+    "the_n_units_where_they_differ": 10,
+    "the_plain_mean": 0.7083333333333334
+   },
+   "probes_after_pristine_restore": {
+    "the_arm_mean": 0.5833333333333334,
+    "the_mean_delta": 0.008680555555555552,
+    "the_n_units_where_they_differ": 2,
+    "the_plain_mean": 0.5746527777777778
+   },
+   "probes_changed_contingency": {
+    "the_arm_mean": 0.4166666666666667,
+    "the_mean_delta": 0.125,
+    "the_n_units_where_they_differ": 14,
+    "the_plain_mean": 0.2916666666666667
+   }
+  }
+ },
+ "endpoint_summary_by_cell": {
+  "C0": {
+   "A1_mean": -0.16666666666666666,
+   "A1_pass_n": 0,
+   "A4_state_changed_n": 0,
+   "A5_contrast_mean": 0.0,
+   "A5_pass_n": 0,
+   "L1_mean": 0.0,
+   "L1_pass_n": 0,
+   "L2_als_state_identifier_n": 0,
+   "L3_icarus_state_identifier_n": 0,
+   "R1_state_restoration_n": 24,
+   "R2_memory_available_n": 24,
+   "R3_drop_mean": 0.0,
+   "R3_pass_n": 0,
+   "R3_vs_pristine_mean": 0.0,
+   "learned_flag_n": 0,
+   "n_units": 24
+  },
+  "C1": {
+   "A1_mean": 0.041666666666666664,
+   "A1_pass_n": 2,
+   "A4_state_changed_n": 24,
+   "A5_contrast_mean": 0.0,
+   "A5_pass_n": 0,
+   "L1_mean": -0.11979166666666667,
+   "L1_pass_n": 0,
+   "L2_als_state_identifier_n": 24,
+   "L3_icarus_state_identifier_n": 0,
+   "R1_state_restoration_n": 24,
+   "R2_memory_available_n": 24,
+   "R3_drop_mean": 0.0,
+   "R3_pass_n": 0,
+   "R3_vs_pristine_mean": -0.11979166666666667,
+   "learned_flag_n": 0,
+   "n_units": 24
+  },
+  "C2": {
+   "A1_mean": -0.08333333333333333,
+   "A1_pass_n": 2,
+   "A4_state_changed_n": 24,
+   "A5_contrast_mean": 0.0,
+   "A5_pass_n": 0,
+   "L1_mean": -0.036458333333333336,
+   "L1_pass_n": 2,
+   "L2_als_state_identifier_n": 0,
+   "L3_icarus_state_identifier_n": 24,
+   "R1_state_restoration_n": 24,
+   "R2_memory_available_n": 24,
+   "R3_drop_mean": 0.0,
+   "R3_pass_n": 2,
+   "R3_vs_pristine_mean": -0.036458333333333336,
+   "learned_flag_n": 2,
+   "n_units": 24
+  },
+  "C3": {
+   "A1_mean": -0.4166666666666667,
+   "A1_pass_n": 0,
+   "A4_state_changed_n": 24,
+   "A5_contrast_mean": 0.0,
+   "A5_pass_n": 0,
+   "L1_mean": 0.13368055555555555,
+   "L1_pass_n": 8,
+   "L2_als_state_identifier_n": 24,
+   "L3_icarus_state_identifier_n": 24,
+   "R1_state_restoration_n": 24,
+   "R2_memory_available_n": 24,
+   "R3_drop_mean": 0.0,
+   "R3_pass_n": 8,
+   "R3_vs_pristine_mean": 0.13368055555555555,
+   "learned_flag_n": 8,
+   "n_units": 24
+  }
+ },
+ "evidence_scope": {
+  "control_units_in_analysis": 240,
+  "corrective_repeat_units": 24,
+  "no_execution": true,
+  "no_experimental_artefact_modified": true,
+  "primary_units": 96,
+  "valid_units_total": 240
+ },
+ "existing_ANALYSIS_raw_P2_primary_contrasts": {
+  "C1-C0": {
+   "ci_95": {
+    "confidence": 0.95,
+    "high": 0.0,
+    "low": -0.25,
+    "mean": -0.125,
+    "method": "percentile bootstrap",
+    "n": 12,
+    "resamples": 10000
+   },
+   "holm_adjusted_p": 0.5,
+   "mean_difference": -0.125,
+   "meets_minimum_effect": true,
+   "n": 12,
+   "per_seed_differences": [
+    0.0,
+    -0.5,
+    0.0,
+    0.0,
+    -0.5,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.5,
+    0.0
+   ],
+   "seeds_above_baseline": null,
+   "sign_test": {
+    "floor_at_12": 0.000488,
+    "n": 3,
+    "negative": 3,
+    "p_value": 0.25,
+    "positive": 0
+   },
+   "symmetry_check": {
+    "detail": "0 positive, 3 negative, 9 zero",
+    "status": "asymmetry detected - report with the sign test"
+   },
+   "wilcoxon_signed_rank_exact": {
+    "exact": true,
+    "n": 3,
+    "p_value": 0.25,
+    "statistic": 0.0,
+    "ties": 9
+   }
+  },
+  "C2-C0": {
+   "ci_95": {
+    "confidence": 0.95,
+    "high": 0.08333333333333333,
+    "low": -0.16666666666666666,
+    "mean": -0.041666666666666664,
+    "method": "percentile bootstrap",
+    "n": 12,
+    "resamples": 10000
+   },
+   "holm_adjusted_p": 1.0,
+   "mean_difference": -0.041666666666666664,
+   "meets_minimum_effect": false,
+   "n": 12,
+   "per_seed_differences": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.5,
+    -0.5,
+    0.0,
+    -0.5,
+    0.0
+   ],
+   "seeds_above_baseline": null,
+   "sign_test": {
+    "floor_at_12": 0.000488,
+    "n": 3,
+    "negative": 2,
+    "p_value": 1.0,
+    "positive": 1
+   },
+   "symmetry_check": {
+    "detail": "1 positive, 2 negative, 9 zero",
+    "status": "asymmetry detected - report with the sign test"
+   },
+   "wilcoxon_signed_rank_exact": {
+    "exact": true,
+    "n": 3,
+    "p_value": 1.0,
+    "statistic": 2.0,
+    "ties": 9
+   }
+  },
+  "C3-C1": {
+   "ci_95": {
+    "confidence": 0.95,
+    "high": 0.375,
+    "low": 0.125,
+    "mean": 0.25,
+    "method": "percentile bootstrap",
+    "n": 12,
+    "resamples": 10000
+   },
+   "holm_adjusted_p": 0.125,
+   "mean_difference": 0.25,
+   "meets_minimum_effect": true,
+   "n": 12,
+   "per_seed_differences": [
+    0.5,
+    0.5,
+    0.0,
+    0.5,
+    0.5,
+    0.0,
+    0.5,
+    0.5,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "seeds_above_baseline": null,
+   "sign_test": {
+    "floor_at_12": 0.000488,
+    "n": 6,
+    "negative": 0,
+    "p_value": 0.03125,
+    "positive": 6
+   },
+   "symmetry_check": {
+    "detail": "6 positive, 0 negative, 6 zero",
+    "status": "asymmetry detected - report with the sign test"
+   },
+   "wilcoxon_signed_rank_exact": {
+    "exact": true,
+    "n": 6,
+    "p_value": 0.03125,
+    "statistic": 0.0,
+    "ties": 6
+   }
+  },
+  "C3-C2": {
+   "ci_95": {
+    "confidence": 0.95,
+    "high": 0.2916666666666667,
+    "low": 0.041666666666666664,
+    "mean": 0.16666666666666666,
+    "method": "percentile bootstrap",
+    "n": 12,
+    "resamples": 10000
+   },
+   "holm_adjusted_p": 0.375,
+   "mean_difference": 0.16666666666666666,
+   "meets_minimum_effect": true,
+   "n": 12,
+   "per_seed_differences": [
+    0.5,
+    0.0,
+    0.0,
+    0.5,
+    0.0,
+    0.0,
+    0.5,
+    0.0,
+    0.5,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "seeds_above_baseline": null,
+   "sign_test": {
+    "floor_at_12": 0.000488,
+    "n": 4,
+    "negative": 0,
+    "p_value": 0.125,
+    "positive": 4
+   },
+   "symmetry_check": {
+    "detail": "4 positive, 0 negative, 8 zero",
+    "status": "asymmetry detected - report with the sign test"
+   },
+   "wilcoxon_signed_rank_exact": {
+    "exact": true,
+    "n": 4,
+    "p_value": 0.125,
+    "statistic": 0.0,
+    "ties": 8
+   }
+  },
+  "I": {
+   "ci_95": {
+    "confidence": 0.95,
+    "high": 0.4166666666666667,
+    "low": 0.16666666666666666,
+    "mean": 0.2916666666666667,
+    "method": "percentile bootstrap",
+    "n": 12,
+    "resamples": 10000
+   },
+   "holm_adjusted_p": 0.078125,
+   "mean_difference": 0.2916666666666667,
+   "meets_minimum_effect": true,
+   "n": 12,
+   "per_seed_differences": [
+    0.5,
+    0.5,
+    0.0,
+    0.5,
+    0.5,
+    0.0,
+    0.5,
+    0.0,
+    0.5,
+    0.0,
+    0.5,
+    0.0
+   ],
+   "seeds_above_baseline": null,
+   "sign_test": {
+    "floor_at_12": 0.000488,
+    "n": 7,
+    "negative": 0,
+    "p_value": 0.015625,
+    "positive": 7
+   },
+   "symmetry_check": {
+    "detail": "7 positive, 0 negative, 5 zero",
+    "status": "asymmetry detected - report with the sign test"
+   },
+   "wilcoxon_signed_rank_exact": {
+    "exact": true,
+    "n": 7,
+    "p_value": 0.015625,
+    "statistic": 0.0,
+    "ties": 5
+   }
+  }
+ },
+ "method": {
+  "baseline_rule": "majority-class rate of the exact test split; 0.5 in all four cells",
+  "minimum_effect": 0.1,
+  "primary_basis": "Amendment 2 \u00a75.1: each C is the L1 after-minus-before probe accuracy change",
+  "required_seeds_above_baseline": 10,
+  "sign_test_floor_at_12_seeds": 0.000488,
+  "statistics": "the bound analyser's own exact Wilcoxon, sign test, Holm, bootstrap CI and symmetry functions"
+ },
+ "not_established": [
+  "family-wise significance of the interaction (Holm-adjusted p = 0.078125 > 0.05)",
+  "the >=10/12 seeds-above-baseline capability requirement in every cell (C0/C1/C2/C3 = 2/0/2/5)",
+  "adaptation under the changed contingency",
+  "general reasoning, general/episodic memory, or SiR Level 2"
+ ],
+ "per_seed_on_L1": [
+  {
+   "L1_scores": {
+    "C0": 0.0,
+    "C1": 0.0,
+    "C2": 0.0,
+    "C3": 0.5
+   },
+   "contrasts": {
+    "C1-C0": 0.0,
+    "C2-C0": 0.0,
+    "C3-C1": 0.5,
+    "C3-C2": 0.5,
+    "I": 0.5
+   },
+   "seed": 0
+  },
+  {
+   "L1_scores": {
+    "C0": 0.0,
+    "C1": -0.5,
+    "C2": 0.0,
+    "C3": 0.0
+   },
+   "contrasts": {
+    "C1-C0": -0.5,
+    "C2-C0": 0.0,
+    "C3-C1": 0.5,
+    "C3-C2": 0.0,
+    "I": 0.5
+   },
+   "seed": 1
+  },
+  {
+   "L1_scores": {
+    "C0": 0.0,
+    "C1": 0.0,
+    "C2": 0.0,
+    "C3": 0.0
+   },
+   "contrasts": {
+    "C1-C0": 0.0,
+    "C2-C0": 0.0,
+    "C3-C1": 0.0,
+    "C3-C2": 0.0,
+    "I": 0.0
+   },
+   "seed": 2
+  },
+  {
+   "L1_scores": {
+    "C0": 0.0,
+    "C1": 0.0,
+    "C2": 0.0,
+    "C3": 0.5
+   },
+   "contrasts": {
+    "C1-C0": 0.0,
+    "C2-C0": 0.0,
+    "C3-C1": 0.5,
+    "C3-C2": 0.5,
+    "I": 0.5
+   },
+   "seed": 3
+  },
+  {
+   "L1_scores": {
+    "C0": 0.0,
+    "C1": -0.5,
+    "C2": 0.0,
+    "C3": 0.0
+   },
+   "contrasts": {
+    "C1-C0": -0.5,
+    "C2-C0": 0.0,
+    "C3-C1": 0.5,
+    "C3-C2": 0.0,
+    "I": 0.5
+   },
+   "seed": 4
+  },
+  {
+   "L1_scores": {
+    "C0": 0.0,
+    "C1": 0.0,
+    "C2": 0.0,
+    "C3": 0.0
+   },
+   "contrasts": {
+    "C1-C0": 0.0,
+    "C2-C0": 0.0,
+    "C3-C1": 0.0,
+    "C3-C2": 0.0,
+    "I": 0.0
+   },
+   "seed": 5
+  },
+  {
+   "L1_scores": {
+    "C0": 0.0,
+    "C1": 0.0,
+    "C2": 0.0,
+    "C3": 0.5
+   },
+   "contrasts": {
+    "C1-C0": 0.0,
+    "C2-C0": 0.0,
+    "C3-C1": 0.5,
+    "C3-C2": 0.5,
+    "I": 0.5
+   },
+   "seed": 6
+  },
+  {
+   "L1_scores": {
+    "C0": 0.0,
+    "C1": 0.0,
+    "C2": 0.5,
+    "C3": 0.5
+   },
+   "contrasts": {
+    "C1-C0": 0.0,
+    "C2-C0": 0.5,
+    "C3-C1": 0.5,
+    "C3-C2": 0.0,
+    "I": 0.0
+   },
+   "seed": 7
+  },
+  {
+   "L1_scores": {
+    "C0": 0.0,
+    "C1": 0.0,
+    "C2": -0.5,
+    "C3": 0.0
+   },
+   "contrasts": {
+    "C1-C0": 0.0,
+    "C2-C0": -0.5,
+    "C3-C1": 0.0,
+    "C3-C2": 0.5,
+    "I": 0.5
+   },
+   "seed": 8
+  },
+  {
+   "L1_scores": {
+    "C0": 0.0,
+    "C1": 0.0,
+    "C2": 0.0,
+    "C3": 0.0
+   },
+   "contrasts": {
+    "C1-C0": 0.0,
+    "C2-C0": 0.0,
+    "C3-C1": 0.0,
+    "C3-C2": 0.0,
+    "I": 0.0
+   },
+   "seed": 9
+  },
+  {
+   "L1_scores": {
+    "C0": 0.0,
+    "C1": -0.4375,
+    "C2": -0.4375,
+    "C3": -0.39583333333333337
+   },
+   "contrasts": {
+    "C1-C0": -0.4375,
+    "C2-C0": -0.4375,
+    "C3-C1": 0.04166666666666663,
+    "C3-C2": 0.04166666666666663,
+    "I": 0.47916666666666663
+   },
+   "seed": 10
+  },
+  {
+   "L1_scores": {
+    "C0": 0.0,
+    "C1": 0.0,
+    "C2": 0.0,
+    "C3": 0.0
+   },
+   "contrasts": {
+    "C1-C0": 0.0,
+    "C2-C0": 0.0,
+    "C3-C1": 0.0,
+    "C3-C2": 0.0,
+    "I": 0.0
+   },
+   "seed": 11
+  }
+ ],
+ "per_seed_retention_and_adaptation": [
+  {
+   "A1_change": {
+    "C0": 0.0,
+    "C1": 0.0,
+    "C2": 0.0,
+    "C3": -1.0
+   },
+   "R3_vs_pristine": {
+    "C0": 0.0,
+    "C1": 0.0,
+    "C2": 0.0,
+    "C3": 0.5
+   },
+   "seed": 0
+  },
+  {
+   "A1_change": {
+    "C0": 0.0,
+    "C1": 1.0,
+    "C2": 0.0,
+    "C3": 0.0
+   },
+   "R3_vs_pristine": {
+    "C0": 0.0,
+    "C1": -0.5,
+    "C2": 0.0,
+    "C3": 0.0
+   },
+   "seed": 1
+  },
+  {
+   "A1_change": {
+    "C0": 0.0,
+    "C1": 0.0,
+    "C2": 0.0,
+    "C3": 0.0
+   },
+   "R3_vs_pristine": {
+    "C0": 0.0,
+    "C1": 0.0,
+    "C2": 0.0,
+    "C3": 0.0
+   },
+   "seed": 2
+  },
+  {
+   "A1_change": {
+    "C0": 0.0,
+    "C1": 0.0,
+    "C2": 0.0,
+    "C3": -1.0
+   },
+   "R3_vs_pristine": {
+    "C0": 0.0,
+    "C1": 0.0,
+    "C2": 0.0,
+    "C3": 0.5
+   },
+   "seed": 3
+  },
+  {
+   "A1_change": {
+    "C0": -1.0,
+    "C1": -0.5,
+    "C2": -1.0,
+    "C3": -1.0
+   },
+   "R3_vs_pristine": {
+    "C0": 0.0,
+    "C1": -0.5,
+    "C2": 0.0,
+    "C3": 0.0
+   },
+   "seed": 4
+  },
+  {
+   "A1_change": {
+    "C0": 0.0,
+    "C1": 0.0,
+    "C2": 0.0,
+    "C3": 0.0
+   },
+   "R3_vs_pristine": {
+    "C0": 0.0,
+    "C1": 0.0,
+    "C2": 0.0,
+    "C3": 0.0
+   },
+   "seed": 5
+  },
+  {
+   "A1_change": {
+    "C0": 0.0,
+    "C1": 0.0,
+    "C2": 0.0,
+    "C3": -1.0
+   },
+   "R3_vs_pristine": {
+    "C0": 0.0,
+    "C1": 0.0,
+    "C2": 0.0,
+    "C3": 0.5
+   },
+   "seed": 6
+  },
+  {
+   "A1_change": {
+    "C0": 0.0,
+    "C1": 0.0,
+    "C2": -1.0,
+    "C3": -1.0
+   },
+   "R3_vs_pristine": {
+    "C0": 0.0,
+    "C1": 0.0,
+    "C2": 0.5,
+    "C3": 0.5
+   },
+   "seed": 7
+  },
+  {
+   "A1_change": {
+    "C0": 0.0,
+    "C1": 0.0,
+    "C2": 1.0,
+    "C3": 0.0
+   },
+   "R3_vs_pristine": {
+    "C0": 0.0,
+    "C1": 0.0,
+    "C2": -0.5,
+    "C3": 0.0
+   },
+   "seed": 8
+  },
+  {
+   "A1_change": {
+    "C0": 0.0,
+    "C1": 0.0,
+    "C2": 0.0,
+    "C3": 0.0
+   },
+   "R3_vs_pristine": {
+    "C0": 0.0,
+    "C1": 0.0,
+    "C2": 0.0,
+    "C3": 0.0
+   },
+   "seed": 9
+  },
+  {
+   "A1_change": {
+    "C0": -1.0,
+    "C1": 0.0,
+    "C2": 0.0,
+    "C3": 0.0
+   },
+   "R3_vs_pristine": {
+    "C0": 0.0,
+    "C1": -0.4375,
+    "C2": -0.4375,
+    "C3": -0.39583333333333337
+   },
+   "seed": 10
+  },
+  {
+   "A1_change": {
+    "C0": 0.0,
+    "C1": 0.0,
+    "C2": 0.0,
+    "C3": 0.0
+   },
+   "R3_vs_pristine": {
+    "C0": 0.0,
+    "C1": 0.0,
+    "C2": 0.0,
+    "C3": 0.0
+   },
+   "seed": 11
+  }
+ ],
+ "primary_contrasts_on_L1": {
+  "C1-C0": {
+   "ci_95": {
+    "confidence": 0.95,
+    "high": 0.0,
+    "low": -0.24479166666666666,
+    "mean": -0.11979166666666667,
+    "method": "percentile bootstrap",
+    "n": 12,
+    "resamples": 10000
+   },
+   "holm_adjusted_p": 0.5,
+   "mean_difference": -0.11979166666666667,
+   "meets_minimum_effect": true,
+   "n": 12,
+   "per_seed_differences": [
+    0.0,
+    -0.5,
+    0.0,
+    0.0,
+    -0.5,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.4375,
+    0.0
+   ],
+   "sign_test": {
+    "floor_at_12": 0.000488,
+    "n": 3,
+    "negative": 3,
+    "p_value": 0.25,
+    "positive": 0
+   },
+   "symmetry_check": {
+    "detail": "0 positive, 3 negative, 9 zero",
+    "status": "asymmetry detected - report with the sign test"
+   },
+   "wilcoxon_signed_rank_exact": {
+    "exact": true,
+    "n": 3,
+    "p_value": 0.25,
+    "statistic": 0.0,
+    "ties": 9
+   }
+  },
+  "C2-C0": {
+   "ci_95": {
+    "confidence": 0.95,
+    "high": 0.08854166666666667,
+    "low": -0.16145833333333334,
+    "mean": -0.036458333333333336,
+    "method": "percentile bootstrap",
+    "n": 12,
+    "resamples": 10000
+   },
+   "holm_adjusted_p": 1.0,
+   "mean_difference": -0.036458333333333336,
+   "meets_minimum_effect": false,
+   "n": 12,
+   "per_seed_differences": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.5,
+    -0.5,
+    0.0,
+    -0.4375,
+    0.0
+   ],
+   "sign_test": {
+    "floor_at_12": 0.000488,
+    "n": 3,
+    "negative": 2,
+    "p_value": 1.0,
+    "positive": 1
+   },
+   "symmetry_check": {
+    "detail": "1 positive, 2 negative, 9 zero",
+    "status": "asymmetry detected - report with the sign test"
+   },
+   "wilcoxon_signed_rank_exact": {
+    "exact": true,
+    "n": 3,
+    "p_value": 1.0,
+    "statistic": 2.5,
+    "ties": 9
+   }
+  },
+  "C3-C1": {
+   "ci_95": {
+    "confidence": 0.95,
+    "high": 0.37847222222222227,
+    "low": 0.125,
+    "mean": 0.2534722222222222,
+    "method": "percentile bootstrap",
+    "n": 12,
+    "resamples": 10000
+   },
+   "holm_adjusted_p": 0.078125,
+   "mean_difference": 0.2534722222222222,
+   "meets_minimum_effect": true,
+   "n": 12,
+   "per_seed_differences": [
+    0.5,
+    0.5,
+    0.0,
+    0.5,
+    0.5,
+    0.0,
+    0.5,
+    0.5,
+    0.0,
+    0.0,
+    0.04166666666666663,
+    0.0
+   ],
+   "sign_test": {
+    "floor_at_12": 0.000488,
+    "n": 7,
+    "negative": 0,
+    "p_value": 0.015625,
+    "positive": 7
+   },
+   "symmetry_check": {
+    "detail": "7 positive, 0 negative, 5 zero",
+    "status": "asymmetry detected - report with the sign test"
+   },
+   "wilcoxon_signed_rank_exact": {
+    "exact": true,
+    "n": 7,
+    "p_value": 0.015625,
+    "statistic": 0.0,
+    "ties": 5
+   }
+  },
+  "C3-C2": {
+   "ci_95": {
+    "confidence": 0.95,
+    "high": 0.2951388888888889,
+    "low": 0.04513888888888889,
+    "mean": 0.17013888888888887,
+    "method": "percentile bootstrap",
+    "n": 12,
+    "resamples": 10000
+   },
+   "holm_adjusted_p": 0.1875,
+   "mean_difference": 0.1701388888888889,
+   "meets_minimum_effect": true,
+   "n": 12,
+   "per_seed_differences": [
+    0.5,
+    0.0,
+    0.0,
+    0.5,
+    0.0,
+    0.0,
+    0.5,
+    0.0,
+    0.5,
+    0.0,
+    0.04166666666666663,
+    0.0
+   ],
+   "sign_test": {
+    "floor_at_12": 0.000488,
+    "n": 5,
+    "negative": 0,
+    "p_value": 0.0625,
+    "positive": 5
+   },
+   "symmetry_check": {
+    "detail": "5 positive, 0 negative, 7 zero",
+    "status": "asymmetry detected - report with the sign test"
+   },
+   "wilcoxon_signed_rank_exact": {
+    "exact": true,
+    "n": 5,
+    "p_value": 0.0625,
+    "statistic": 0.0,
+    "ties": 7
+   }
+  },
+  "I": {
+   "ci_95": {
+    "confidence": 0.95,
+    "high": 0.4149305555555556,
+    "low": 0.16319444444444445,
+    "mean": 0.2899305555555555,
+    "method": "percentile bootstrap",
+    "n": 12,
+    "resamples": 10000
+   },
+   "holm_adjusted_p": 0.078125,
+   "mean_difference": 0.2899305555555556,
+   "meets_minimum_effect": true,
+   "n": 12,
+   "per_seed_differences": [
+    0.5,
+    0.5,
+    0.0,
+    0.5,
+    0.5,
+    0.0,
+    0.5,
+    0.0,
+    0.5,
+    0.0,
+    0.47916666666666663,
+    0.0
+   ],
+   "sign_test": {
+    "floor_at_12": 0.000488,
+    "n": 7,
+    "negative": 0,
+    "p_value": 0.015625,
+    "positive": 7
+   },
+   "symmetry_check": {
+    "detail": "7 positive, 0 negative, 5 zero",
+    "status": "asymmetry detected - report with the sign test"
+   },
+   "wilcoxon_signed_rank_exact": {
+    "exact": true,
+    "n": 7,
+    "p_value": 0.015625,
+    "statistic": 0.0,
+    "ties": 5
+   }
+  }
+ },
+ "raw_P2_supporting_measurements": {
+  "C0": {
+   "baseline": 0.5,
+   "per_seed_mean_probe_accuracy": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    1.0,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    1.0,
+    0.5
+   ],
+   "required": 10,
+   "seeds_above_exact_test_baseline": 2,
+   "seeds_counted": 12,
+   "unit_mean_probe_accuracy": 0.5833333333333334
+  },
+  "C1": {
+   "baseline": 0.5,
+   "per_seed_mean_probe_accuracy": [
+    0.5,
+    0.0,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ],
+   "required": 10,
+   "seeds_above_exact_test_baseline": 0,
+   "seeds_counted": 12,
+   "unit_mean_probe_accuracy": 0.4583333333333333
+  },
+  "C2": {
+   "baseline": 0.5,
+   "per_seed_mean_probe_accuracy": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    1.0,
+    0.5,
+    0.5,
+    1.0,
+    0.0,
+    0.5,
+    0.5,
+    0.5
+   ],
+   "required": 10,
+   "seeds_above_exact_test_baseline": 2,
+   "seeds_counted": 12,
+   "unit_mean_probe_accuracy": 0.5416666666666666
+  },
+  "C3": {
+   "baseline": 0.5,
+   "per_seed_mean_probe_accuracy": [
+    1.0,
+    0.5,
+    0.5,
+    1.0,
+    1.0,
+    0.5,
+    1.0,
+    1.0,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ],
+   "required": 10,
+   "seeds_above_exact_test_baseline": 5,
+   "seeds_counted": 12,
+   "unit_mean_probe_accuracy": 0.7083333333333334
+  }
+ },
+ "restoration_check": {
+  "the_check": "the harness's own check_restoration, called with **TWO** arguments as the harness calls it, and the pristine_restore arm's own clause for that arm - plus the preregistration's CROSS-UNIT invalidity criterion: the pristine-restore control must NOT behave like the learned restore",
+  "the_cross_unit_violations": [],
+  "the_pass": true,
+  "the_units_checked": 144,
+  "the_violations": []
+ },
+ "schema": "sir-ice-consolidated-derived-metrics-v1",
+ "source_artifacts": {
+  "ANALYSIS.json": {
+   "path": "results/sir_ice_analysis/ANALYSIS.json",
+   "sha256": "1ae9bbd3956aeba73591dbd445f74ccbd209a9ab4ae24762042b867309e7b4a9"
+  },
+  "CONTROL_ARM_ANALYSIS.json": {
+   "path": "results/sir_ice_analysis/CONTROL_ARM_ANALYSIS.json",
+   "sha256": "82d527e8473e35ac530ce7e2d1e9ec29e6e63517278d067183bae05972affc8c"
+  },
+  "REANALYSIS_OF_THE_COMPLETED_UNITS.json": {
+   "path": "results/sir_ice_analysis/REANALYSIS_OF_THE_COMPLETED_UNITS.json",
+   "sha256": "96841cf118c3221079288b24dfb67409dc0a92595468831c5f860761b2b6fe89"
+  },
+  "SIX_ARM_CONSOLIDATION.json": {
+   "path": "results/sir_ice_analysis/SIX_ARM_CONSOLIDATION.json",
+   "sha256": "e85192513de5df00f8d43f011834c298f55fb0afb47378c18900a17ef919d5d9"
+  },
+  "TWELFTH_PRISTINE_RESTORE_REPEAT.json": {
+   "path": "results/sir_ice_analysis/TWELFTH_PRISTINE_RESTORE_REPEAT.json",
+   "sha256": "79df867d650ab94b5024920d3aa78aa270a06f9e6f17849dd321f92c8ef19a7c"
+  }
+ }
+}
