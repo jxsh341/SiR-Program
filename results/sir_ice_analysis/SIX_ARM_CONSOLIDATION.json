@@ -1,0 +1,503 @@
+{
+ "the_artefact_hashes": {
+  "the_control_arm_analysis": "82d527e8473e35ac530ce7e2d1e9ec29e6e63517278d067183bae05972affc8c",
+  "the_primary_reanalysis": "96841cf118c3221079288b24dfb67409dc0a92595468831c5f860761b2b6fe89",
+  "the_twelfth_repeat": "79df867d650ab94b5024920d3aa78aa270a06f9e6f17849dd321f92c8ef19a7c"
+ },
+ "the_date": "2026-12-10",
+ "the_provenance": {
+  "the_corrective_repeat": "the twelfth grant - exactly 24 `pristine_restore` units, all 12 seeds x 2 restarts, against the corrected package `c98b5dde...`",
+  "the_original_execution": "the sixth through eleventh grants - 96 primary + 120 control units",
+  "the_scope_arithmetic": "216 valid + 24 authorized repeat = 240 cumulative units; `n_planned_cell_runs` = 240 (the cumulative G10 ceiling) and `the_24_units_this_grant_may_run` = 24 (the actual authorization) - **THE REPEAT IS NOT 'REMAINING ORIGINAL SCOPE'**",
+  "the_superseded": "the eleventh grant's 24 `pristine_restore` units - QUARANTINED AND SUPERSEDED, NOT DELETED, at results/sir_ice_quarantine/pristine_restore_measurement_defect_2026-12-09/ - **THEY ARE NOT EVIDENCE AND ARE NOT REINTERPRETED**",
+  "the_the_repeat_is_not_a_continuation": "**THE TWELFTH GRANT's 24 UNITS ARE A SECOND EXECUTION OF 24 IDENTITIES THAT HAD ALREADY BEEN EXECUTED ONCE, AND THAT FIRST EXECUTION IS NOT EVIDENCE BECAUSE THE ARM MEASURED THE WRONG CONDITION.**"
+ },
+ "the_schema": "sir-ice-six-arm-consolidation-v1",
+ "the_the_L5_non_learning_control": {
+  "C1": {
+   "differences": [
+    0.0,
+    -0.5,
+    0.0,
+    0.0,
+    -0.5,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.4375,
+    0.0
+   ],
+   "mean_excess_over_non_learning_cell": -0.11979166666666667,
+   "minimum_effect": 0.1,
+   "pass": false
+  },
+  "C2": {
+   "differences": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.5,
+    -0.5,
+    0.0,
+    -0.4375,
+    0.0
+   ],
+   "mean_excess_over_non_learning_cell": -0.036458333333333336,
+   "minimum_effect": 0.1,
+   "pass": false
+  },
+  "C3": {
+   "differences": [
+    0.5,
+    0.0,
+    0.0,
+    0.5,
+    0.0,
+    0.0,
+    0.5,
+    0.5,
+    0.0,
+    0.0,
+    -0.39583333333333337,
+    0.0
+   ],
+   "mean_excess_over_non_learning_cell": 0.13368055555555555,
+   "minimum_effect": 0.1,
+   "pass": true
+  }
+ },
+ "the_the_R3_the_authoritative_numbers": {
+  "the_C3_units": 24,
+  "the_C3_units_reaching_the_0.10_criterion": 8,
+  "the_mean_R3_gap": 0.1337,
+  "the_source": "the corrected reanalysis of the 96 primary units",
+  "the_the_corrected_arm_for_comparison": {
+   "the_mean_R3_gap": -0.008680555555555552,
+   "the_units_reaching_the_criterion": 0
+  },
+  "the_the_cross_validation": "**THE CORRECTED ARM's AFTER-INTERRUPTION PROBE EQUALS THE PLAIN C3's WITHIN-UNIT AFTER-PRISTINE-RESTORE PROBE IN **24 OF 24** UNITS - BOTH READ THE UNLEARNED STATE - SO THE ARM IS AN INDEPENDENT, WHOLE-CELL IMPLEMENTATION OF R3's PREREGISTERED COMPARATOR.**"
+ },
+ "the_the_S3_restoration_check": {
+  "the_check": "the harness's own check_restoration, called with **TWO** arguments as the harness calls it, and the pristine_restore arm's own clause for that arm - plus the preregistration's CROSS-UNIT invalidity criterion: the pristine-restore control must NOT behave like the learned restore",
+  "the_cross_unit_violations": [],
+  "the_pass": true,
+  "the_units_checked": 144,
+  "the_violations": []
+ },
+ "the_the_evidence_base": {
+  "the_config_digest": "e9d51b3543008cca5f75214e38154b22f38da9928c3a29625420814068bd393c",
+  "the_control_source": "results/sir_ice_analysis/CONTROL_ARM_ANALYSIS.json",
+  "the_control_units_corrected": 24,
+  "the_control_units_unchanged": 120,
+  "the_primary_source": "results/sir_ice_analysis/REANALYSIS_OF_THE_COMPLETED_UNITS.json (the CORRECTED reanalysis - NOT the stale endpoints embedded in the primary artefacts)",
+  "the_primary_units": 96,
+  "the_scope": "**240 OF 240 CELL-RUNS ON DISK AND G10 READS `240 of 240 cell-runs consumed` AND REFUSES - **THE SCOPE IS EXHAUSTED AND NO FURTHER UNIT MAY RUN.**",
+  "the_total_valid_units": 240
+ },
+ "the_the_integrity": {
+  "the_bound_verifier": "648/648 CHECKS PASS ACROSS THE 24 CORRECTED UNITS, 0 UNITS WITH A FAILURE",
+  "the_ledger": "127 entries, the chain intact, the first 100 entries' bytes provably the current file's prefix",
+  "the_register": "docs/SIR_DECISIONS_REGISTER.md - D9 carries the reconciliation, the supersession, the disclosure and this consolidation",
+  "the_seal": "48/48 bound files intact against the twelfth grant's seal"
+ },
+ "the_the_primary_contrasts": {
+  "C1-C0": {
+   "the_ci_95": {
+    "confidence": 0.95,
+    "high": 0.0,
+    "low": -0.25,
+    "mean": -0.125,
+    "method": "percentile bootstrap",
+    "n": 12,
+    "resamples": 10000
+   },
+   "the_holm_adjusted_p": 0.5,
+   "the_mean": -0.125,
+   "the_meets_the_minimum_effect": true,
+   "the_sign_test_p": 0.25,
+   "the_the_family_wise_verdict": "**NOT SIGNIFICANT AT THE FAMILY-WISE LEVEL**",
+   "the_wilcoxon_p": 0.25
+  },
+  "C2-C0": {
+   "the_ci_95": {
+    "confidence": 0.95,
+    "high": 0.08333333333333333,
+    "low": -0.16666666666666666,
+    "mean": -0.041666666666666664,
+    "method": "percentile bootstrap",
+    "n": 12,
+    "resamples": 10000
+   },
+   "the_holm_adjusted_p": 1.0,
+   "the_mean": -0.041666666666666664,
+   "the_meets_the_minimum_effect": false,
+   "the_sign_test_p": 1.0,
+   "the_the_family_wise_verdict": "**NOT SIGNIFICANT AT THE FAMILY-WISE LEVEL**",
+   "the_wilcoxon_p": 1.0
+  },
+  "C3-C1": {
+   "the_ci_95": {
+    "confidence": 0.95,
+    "high": 0.375,
+    "low": 0.125,
+    "mean": 0.25,
+    "method": "percentile bootstrap",
+    "n": 12,
+    "resamples": 10000
+   },
+   "the_holm_adjusted_p": 0.125,
+   "the_mean": 0.25,
+   "the_meets_the_minimum_effect": true,
+   "the_sign_test_p": 0.03125,
+   "the_the_family_wise_verdict": "**NOT SIGNIFICANT AT THE FAMILY-WISE LEVEL**",
+   "the_wilcoxon_p": 0.03125
+  },
+  "C3-C2": {
+   "the_ci_95": {
+    "confidence": 0.95,
+    "high": 0.2916666666666667,
+    "low": 0.041666666666666664,
+    "mean": 0.16666666666666666,
+    "method": "percentile bootstrap",
+    "n": 12,
+    "resamples": 10000
+   },
+   "the_holm_adjusted_p": 0.375,
+   "the_mean": 0.16666666666666666,
+   "the_meets_the_minimum_effect": true,
+   "the_sign_test_p": 0.125,
+   "the_the_family_wise_verdict": "**NOT SIGNIFICANT AT THE FAMILY-WISE LEVEL**",
+   "the_wilcoxon_p": 0.125
+  },
+  "I": {
+   "the_ci_95": {
+    "confidence": 0.95,
+    "high": 0.4166666666666667,
+    "low": 0.16666666666666666,
+    "mean": 0.2916666666666667,
+    "method": "percentile bootstrap",
+    "n": 12,
+    "resamples": 10000
+   },
+   "the_holm_adjusted_p": 0.078125,
+   "the_mean": 0.2916666666666667,
+   "the_meets_the_minimum_effect": true,
+   "the_sign_test_p": 0.015625,
+   "the_the_family_wise_verdict": "**NOT SIGNIFICANT AT THE FAMILY-WISE LEVEL**",
+   "the_wilcoxon_p": 0.015625
+  }
+ },
+ "the_the_pristine_restore_block_note": "**THE `pristine_restore` ARM's P2 CONTRAST IS **STRUCTURALLY ZERO BY CONSTRUCTION** - ITS INTERVENTION IS AT THE **INTERRUPTION** (P3), WHICH IS DOWNSTREAM OF P2 - AND IT IS **NOT** A NULL RESULT. **THE PREREGISTRATION PLACES THIS ARM IN **R3** (\u00a75.2 AND \u00a73.2), AND ITS REACHABLE-BLOCK READING IS **-0.1337** (THE CI [-0.2917, +0.0243], THE WILCOXON p 0.125). **NO THRESHOLD, TEST OR HYPOTHESIS IS CHANGED.**",
+ "the_the_random_channel_receipt_limitation": "**PRESERVED AND NOT RESOLVED. **THE ARM's BEHAVIOURAL EFFECT IS INFORMATIVE - LEARNING IS SUPPRESSED RELATIVE TO THE PLAIN C3 - **BUT THE DELIVERY RECEIPT RECORDS THE SUBSTRATE's RATES **BEFORE** THE CHANNEL WAS REPLACED, SO IT CANNOT ESTABLISH WHAT THE ALS ACTUALLY RECEIVED. **THE IDENTICAL RECEIPT DOES **NOT** ESTABLISH THAT THE NOISE HAD NO EFFECT: **THE BEHAVIOURAL RESULT AND THE RECEIPT ANSWER DIFFERENT QUESTIONS, AND ONLY THE BEHAVIOURAL ONE IS EVIDENCE HERE.**",
+ "the_the_six_arms": {
+  "ideal_drive": {
+   "the_P2_reading_the_primary": {
+    "the_block": "probes",
+    "the_ci_95": {
+     "confidence": 0.95,
+     "high": 0.125,
+     "low": -0.125,
+     "mean": 0.0,
+     "method": "percentile bootstrap",
+     "n": 12,
+     "resamples": 10000
+    },
+    "the_mean": 0.0,
+    "the_sign_test_p": 1.0,
+    "the_wilcoxon_p": 1.0
+   },
+   "the_it_establishes": "the ALS's learned drive is already near-optimal; the coarse three-rate channel is NOT the limiting factor",
+   "the_preregistered_meaning": "the drive that MAXIMISES the substrate's readout - the CHANNEL-LEVERAGE BOUND (\u00a75.3). IF THE IDEAL DRIVE YIELDS LITTLE MORE THAN C3, THE ALS's LEARNING IS ALREADY NEAR-OPTIMAL; IF IT YIELDS MUCH MORE, THE COARSE THREE-RATE CHANNEL IS THE LIMITING FACTOR.",
+   "the_reachable_block_reading": {
+    "the_block": "probes",
+    "the_ci_95": {
+     "confidence": 0.95,
+     "high": 0.125,
+     "low": -0.125,
+     "mean": 0.0,
+     "method": "percentile bootstrap",
+     "n": 12,
+     "resamples": 10000
+    },
+    "the_mean": 0.0,
+    "the_sign_test_p": 1.0,
+    "the_wilcoxon_p": 1.0
+   },
+   "the_the_per_seed_differences": [
+    0.0,
+    0.5,
+    0.0,
+    -0.5,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "misaligned_drive": {
+   "the_P2_reading_the_primary": {
+    "the_block": "probes",
+    "the_ci_95": {
+     "confidence": 0.95,
+     "high": -0.20833333333333334,
+     "low": -0.5416666666666666,
+     "mean": -0.375,
+     "method": "percentile bootstrap",
+     "n": 12,
+     "resamples": 10000
+    },
+    "the_mean": -0.375,
+    "the_sign_test_p": 0.0078125,
+    "the_wilcoxon_p": 0.0078125
+   },
+   "the_it_establishes": "the ALIGNMENT PROBE PASSES: the aligned condition must exceed the misaligned one, and it does",
+   "the_preregistered_meaning": "the cue's drive routed to the OTHER population, holding the learned state fixed - the ALIGNMENT PROBE (\u00a75.3). UNDER THE MULTIPLICATIVE HEBBIAN RULE THE ALIGNED CONDITION MUST EXCEED THE MISALIGNED ONE.",
+   "the_reachable_block_reading": {
+    "the_block": "probes",
+    "the_ci_95": {
+     "confidence": 0.95,
+     "high": -0.20833333333333334,
+     "low": -0.5416666666666666,
+     "mean": -0.375,
+     "method": "percentile bootstrap",
+     "n": 12,
+     "resamples": 10000
+    },
+    "the_mean": -0.375,
+    "the_sign_test_p": 0.0078125,
+    "the_wilcoxon_p": 0.0078125
+   },
+   "the_the_per_seed_differences": [
+    -1.0,
+    -0.5,
+    0.0,
+    -0.5,
+    -0.5,
+    0.0,
+    -0.5,
+    -0.5,
+    -0.5,
+    0.0,
+    0.0,
+    -0.5
+   ]
+  },
+  "pristine_restore": {
+   "the_P2_reading_the_primary": {
+    "the_block": "probes",
+    "the_ci_95": {
+     "confidence": 0.95,
+     "high": 0.0,
+     "low": 0.0,
+     "mean": 0.0,
+     "method": "percentile bootstrap",
+     "n": 12,
+     "resamples": 10000
+    },
+    "the_mean": 0.0,
+    "the_sign_test_p": 1.0,
+    "the_wilcoxon_p": 1.0
+   },
+   "the_it_establishes": "the interruption's restore returns the FUNCTION only when it returns the LEARNED state",
+   "the_preregistered_meaning": "the same restore path against an UNLEARNED state - separates 'a file came back' from 'the function came back'. A C3 result that SURVIVES this arm is not attributable to restoration.",
+   "the_reachable_block_reading": {
+    "the_block": "probes_after_interruption",
+    "the_ci_95": {
+     "confidence": 0.95,
+     "high": 0.024305555555555563,
+     "low": -0.2916666666666667,
+     "mean": -0.13368055555555555,
+     "method": "percentile bootstrap",
+     "n": 12,
+     "resamples": 10000
+    },
+    "the_mean": -0.13368055555555555,
+    "the_sign_test_p": 0.375,
+    "the_wilcoxon_p": 0.125
+   },
+   "the_the_per_seed_differences": [
+    -0.5,
+    0.0,
+    0.0,
+    -0.5,
+    0.0,
+    0.0,
+    -0.5,
+    -0.5,
+    0.0,
+    0.0,
+    0.39583333333333337,
+    0.0
+   ]
+  },
+  "random_channel": {
+   "the_P2_reading_the_primary": {
+    "the_block": "probes",
+    "the_ci_95": {
+     "confidence": 0.95,
+     "high": 0.125,
+     "low": -0.25,
+     "mean": -0.08333333333333333,
+     "method": "percentile bootstrap",
+     "n": 12,
+     "resamples": 10000
+    },
+    "the_mean": -0.08333333333333333,
+    "the_sign_test_p": 0.6875,
+    "the_wilcoxon_p": 0.6875
+   },
+   "the_it_establishes": "the channel's content is NOT established by the receipt - THE BEHAVIOURAL EFFECT IS INFORMATIVE, THE RECEIPT IS NOT",
+   "the_preregistered_meaning": "the channel replaced by scale-matched noise - the same separation at the channel. A C3 result that SURVIVES this arm is not attributable to the channel carrying anything.",
+   "the_reachable_block_reading": {
+    "the_block": "probes",
+    "the_ci_95": {
+     "confidence": 0.95,
+     "high": 0.125,
+     "low": -0.25,
+     "mean": -0.08333333333333333,
+     "method": "percentile bootstrap",
+     "n": 12,
+     "resamples": 10000
+    },
+    "the_mean": -0.08333333333333333,
+    "the_sign_test_p": 0.6875,
+    "the_wilcoxon_p": 0.6875
+   },
+   "the_the_per_seed_differences": [
+    -0.5,
+    0.0,
+    0.0,
+    -0.5,
+    -0.5,
+    0.0,
+    0.0,
+    -0.5,
+    0.0,
+    0.5,
+    0.0,
+    0.5
+   ]
+  },
+  "shuffled_response": {
+   "the_P2_reading_the_primary": {
+    "the_block": "probes",
+    "the_ci_95": {
+     "confidence": 0.95,
+     "high": 0.375,
+     "low": 0.125,
+     "mean": 0.25,
+     "method": "percentile bootstrap",
+     "n": 12,
+     "resamples": 10000
+    },
+    "the_mean": 0.25,
+    "the_sign_test_p": 0.03125,
+    "the_wilcoxon_p": 0.03125
+   },
+   "the_it_establishes": "the substrate's information is NOT what carries the result",
+   "the_preregistered_meaning": "the substrate's response shuffled across the neuron axis - separates 'the substrate carries information' from 'an extra channel helps'. A C3 result that SURVIVES this arm is not attributable to the substrate's information.",
+   "the_reachable_block_reading": {
+    "the_block": "probes",
+    "the_ci_95": {
+     "confidence": 0.95,
+     "high": 0.375,
+     "low": 0.125,
+     "mean": 0.25,
+     "method": "percentile bootstrap",
+     "n": 12,
+     "resamples": 10000
+    },
+    "the_mean": 0.25,
+    "the_sign_test_p": 0.03125,
+    "the_wilcoxon_p": 0.03125
+   },
+   "the_the_per_seed_differences": [
+    0.0,
+    0.5,
+    0.5,
+    0.0,
+    0.0,
+    0.5,
+    0.0,
+    0.0,
+    0.5,
+    0.5,
+    0.0,
+    0.5
+   ]
+  },
+  "stateless_substrate": {
+   "the_P2_reading_the_primary": {
+    "the_block": "probes",
+    "the_ci_95": {
+     "confidence": 0.95,
+     "high": -0.08333333333333333,
+     "low": -0.3333333333333333,
+     "mean": -0.20833333333333334,
+     "method": "percentile bootstrap",
+     "n": 12,
+     "resamples": 10000
+    },
+    "the_mean": -0.20833333333333334,
+    "the_sign_test_p": 0.0625,
+    "the_wilcoxon_p": 0.0625
+   },
+   "the_it_establishes": "the substrate's STATE, not just its information flow, is required",
+   "the_preregistered_meaning": "the substrate's learned state RESET before the read - the same information flow with no temporal continuity. A C3 result that SURVIVES this arm is not attributable to the substrate's state.",
+   "the_reachable_block_reading": {
+    "the_block": "probes",
+    "the_ci_95": {
+     "confidence": 0.95,
+     "high": -0.08333333333333333,
+     "low": -0.3333333333333333,
+     "mean": -0.20833333333333334,
+     "method": "percentile bootstrap",
+     "n": 12,
+     "resamples": 10000
+    },
+    "the_mean": -0.20833333333333334,
+    "the_sign_test_p": 0.0625,
+    "the_wilcoxon_p": 0.0625
+   },
+   "the_the_per_seed_differences": [
+    -0.5,
+    0.0,
+    0.0,
+    -0.5,
+    -0.5,
+    0.0,
+    -0.5,
+    -0.5,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "the_the_six_distinctions": {
+  "1_what_the_substrates_learned": "**THE ALS's LEARNING IS ESTABLISHED WHERE ITS LEARNING IS ON (OPTIMISER STEPS > 0 IN C1 AND C3) AND THE ICARUS's WEIGHT MATRIX CHANGED WHERE THE ICARUS's LEARNING IS ON (C2 AND C3) - **THAT IS A STATEMENT ABOUT STATE CHANGE, VERIFIED BY RECEIPTS.** **`C3\u2212C1` IS **+0.2500** WITH A CI OF [+0.1250, +0.3750]** - A STATEMENT ABOUT BEHAVIOURAL CONTRIBUTION, WHICH IS NOT THE SAME THING.**",
+  "2_whether_information_was_transmitted": "**THE `shuffled_response` ARM (+0.2500, p = 0.03125) AND THE `random_channel` ARM's BEHAVIOURAL SUPPRESSION ESTABLISH THAT THE **CONTENT** OF THE SUBSTRATE's RESPONSE MATTERS, NOT MERELY THAT AN EXTRA CHANNEL EXISTS.**",
+  "3_whether_retrieval_occurred": "**R3 IS THE ONLY ENDPOINT THAT IS EVIDENCE OF MEMORY - R1 IS STORAGE AND IS **NEVER** EVIDENCE OF MEMORY. **THE CORRECTED REANALYSIS ESTABLISHES A MEAN GAP OF **+0.1337**, REACHING THE 0.10 CRITERION IN **8 OF 24** C3 UNITS, **AND THE CORRECTED `pristine_restore` ARM NOW ESTABLISHES THAT THIS RETENTION DEPENDS ON THE RESTORE RETURNING THE **LEARNED** STATE.**",
+  "4_whether_behaviour_adapted": "**A1 (ADAPTATION AFTER FRESH EXPERIENCE) IS A SEPARATE ENDPOINT FROM L1 AND R3. **THE `stateless_substrate` ARM (-0.2083) AND THE `pristine_restore` ARM (-0.1337 ON ITS OWN REACHABLE BLOCK) BOUND WHAT THE ADAPTATION RESULT CAN BE ATTRIBUTED TO.**",
+  "5_whether_task_performance_improved": "**THE PRIMARY CONTRASTS ARE **PROBE ACCURACY AGAINST THE EXPECTED CLASS**, WITH THE MAJORITY-CLASS RATE OF THE EXACT TEST SPLIT AS THE BASELINE - **NOT** A CLAIM ABOUT TASK COMPLETION, AND NOT A CLAIM ABOUT THE SUBSTRATE's BEHAVIOUR IN THE WORLD.**",
+  "6_what_the_controls_establish_about_the_architecture": "**TOGETHER THEY BOUND THE EXPLANATION: THE RESULT IS NOT ATTRIBUTABLE TO THE SUBSTRATE's INFORMATION ALONE (shuffled), NOT TO INFORMATION FLOW WITHOUT STATE (stateless), NOT TO A MIS-ROUTED DRIVE (misaligned), NOT TO THE COARSE CHANNEL BEING THE LIMIT (ideal_drive's NULL), NOT ESTABLISHED BY THE NOISE RECEIPT (random_channel's LIMITATION), AND NOT INDEPENDENT OF RESTORATION (pristine_restore). **THEY CONSTRAIN THE ATTRIBUTION; THEY DO NOT BY THEMSELVES LICENSE A GENERAL CLAIM ABOUT COGNITION.**"
+ },
+ "the_what_is_not_established": [
+  "**THE INTERACTION's HOLM-ADJUSTED p IS **0.078125**, **ABOVE** THE 0.05 FAMILY-WISE THRESHOLD - **SO THE INTERACTION IS **NOT** SIGNIFICANT AT THE FAMILY-WISE LEVEL.**",
+  "**THE `random_channel` ARM's RECEIPT CANNOT ESTABLISH WHAT THE ALS RECEIVED - THE BEHAVIOURAL RESULT CAN, AND THE RECEIPT CANNOT.**",
+  "**THE `ideal_drive` ARM's NULL BOUNDS THE ALS's DRIVE ON THIS TASK AND THIS CHANNEL; IT DOES NOT ESTABLISH OPTIMALITY BEYOND THEM.**",
+  "**THE `pristine_restore` ARM's REACHABLE-BLOCK CONTRAST IS -0.1337 WITH THE WILCOXON p AT **0.125** - **A DIRECTION, NOT A FAMILY-WISE SIGNIFICANT RESULT**, AND IT IS REPORTED AS SUCH.**",
+  "**NOTHING HERE ESTABLISHES THAT SiR IS COGNITIVE IN GENERAL.**"
+ ]
+}

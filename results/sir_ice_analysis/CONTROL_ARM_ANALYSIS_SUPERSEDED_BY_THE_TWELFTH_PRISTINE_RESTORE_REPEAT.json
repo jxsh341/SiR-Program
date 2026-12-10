@@ -1,0 +1,3172 @@
+{
+ "the_S3_restoration_check": {
+  "the_check": "the harness's own check_restoration, called with **TWO** arguments as the harness calls it, and the pristine_restore arm's own clause for that arm - plus the preregistration's CROSS-UNIT invalidity criterion: the pristine-restore control must NOT behave like the learned restore",
+  "the_cross_unit_violations": [],
+  "the_pass": true,
+  "the_units_checked": 144,
+  "the_violations": []
+ },
+ "the_accuracy_audit": {
+  "the_consequence": "EVERY ACCURACY IN THIS REPORT IS RE-DERIVED FROM THE ROWS, so the two sets of units are compared by ONE instrument",
+  "the_disagreements": [
+   "C3_seed00_restart0 probes: the stored 0.5 against the recomputed 1.0",
+   "C3_seed00_restart0 probes_after_interruption: the stored 0.5 against the recomputed 1.0",
+   "C3_seed00_restart0 probes_changed_contingency: the stored 0.5 against the recomputed 0.0",
+   "C3_seed00_restart1 probes: the stored 0.5 against the recomputed 1.0",
+   "C3_seed00_restart1 probes_after_interruption: the stored 0.5 against the recomputed 1.0",
+   "C3_seed00_restart1 probes_changed_contingency: the stored 0.5 against the recomputed 0.0",
+   "C1_seed01_restart0 probes: the stored 0.5 against the recomputed 0.0",
+   "C1_seed01_restart0 probes_after_interruption: the stored 0.5 against the recomputed 0.0",
+   "C1_seed01_restart0 probes_changed_contingency: the stored 0.5 against the recomputed 1.0",
+   "C1_seed01_restart1 probes: the stored 0.5 against the recomputed 0.0",
+   "C1_seed01_restart1 probes_after_interruption: the stored 0.5 against the recomputed 0.0",
+   "C1_seed01_restart1 probes_changed_contingency: the stored 0.5 against the recomputed 1.0",
+   "C3_seed03_restart0 probes: the stored 0.5 against the recomputed 1.0",
+   "C3_seed03_restart0 probes_after_interruption: the stored 0.5 against the recomputed 1.0",
+   "C3_seed03_restart0 probes_changed_contingency: the stored 0.5 against the recomputed 0.0",
+   "C3_seed03_restart1 probes: the stored 0.5 against the recomputed 1.0",
+   "C3_seed03_restart1 probes_after_interruption: the stored 0.5 against the recomputed 1.0",
+   "C3_seed03_restart1 probes_changed_contingency: the stored 0.5 against the recomputed 0.0",
+   "C0_seed04_restart0 probes: the stored 0.5 against the recomputed 1.0",
+   "C0_seed04_restart0 probes_after_interruption: the stored 0.5 against the recomputed 1.0",
+   "C0_seed04_restart0 probes_after_pristine_restore: the stored 0.5 against the recomputed 1.0",
+   "C0_seed04_restart0 probes_changed_contingency: the stored 0.5 against the recomputed 0.0",
+   "C1_seed04_restart0 probes_after_pristine_restore: the stored 0.5 against the recomputed 1.0",
+   "C1_seed04_restart0 probes_changed_contingency: the stored 0.5 against the recomputed 0.0",
+   "C2_seed04_restart0 probes: the stored 0.5 against the recomputed 1.0",
+   "C2_seed04_restart0 probes_after_interruption: the stored 0.5 against the recomputed 1.0",
+   "C2_seed04_restart0 probes_after_pristine_restore: the stored 0.5 against the recomputed 1.0",
+   "C2_seed04_restart0 probes_changed_contingency: the stored 0.5 against the recomputed 0.0",
+   "C3_seed04_restart0 probes: the stored 0.5 against the recomputed 1.0",
+   "C3_seed04_restart0 probes_after_interruption: the stored 0.5 against the recomputed 1.0",
+   "C3_seed04_restart0 probes_after_pristine_restore: the stored 0.5 against the recomputed 1.0",
+   "C3_seed04_restart0 probes_changed_contingency: the stored 0.5 against the recomputed 0.0",
+   "C0_seed04_restart1 probes: the stored 0.5 against the recomputed 1.0",
+   "C0_seed04_restart1 probes_after_interruption: the stored 0.5 against the recomputed 1.0",
+   "C0_seed04_restart1 probes_after_pristine_restore: the stored 0.5 against the recomputed 1.0",
+   "C0_seed04_restart1 probes_changed_contingency: the stored 0.5 against the recomputed 0.0",
+   "C1_seed04_restart1 probes_after_pristine_restore: the stored 0.5 against the recomputed 1.0",
+   "C1_seed04_restart1 probes_changed_contingency: the stored 0.5 against the recomputed 0.0",
+   "C2_seed04_restart1 probes: the stored 0.5 against the recomputed 1.0",
+   "C2_seed04_restart1 probes_after_interruption: the stored 0.5 against the recomputed 1.0",
+   "C2_seed04_restart1 probes_after_pristine_restore: the stored 0.5 against the recomputed 1.0",
+   "C2_seed04_restart1 probes_changed_contingency: the stored 0.5 against the recomputed 0.0",
+   "C3_seed04_restart1 probes: the stored 0.5 against the recomputed 1.0",
+   "C3_seed04_restart1 probes_after_interruption: the stored 0.5 against the recomputed 1.0",
+   "C3_seed04_restart1 probes_after_pristine_restore: the stored 0.5 against the recomputed 1.0",
+   "C3_seed04_restart1 probes_changed_contingency: the stored 0.5 against the recomputed 0.0",
+   "C3_seed06_restart0 probes: the stored 0.5 against the recomputed 1.0",
+   "C3_seed06_restart0 probes_after_interruption: the stored 0.5 against the recomputed 1.0",
+   "C3_seed06_restart0 probes_changed_contingency: the stored 0.5 against the recomputed 0.0",
+   "C3_seed06_restart1 probes: the stored 0.5 against the recomputed 1.0",
+   "C3_seed06_restart1 probes_after_interruption: the stored 0.5 against the recomputed 1.0",
+   "C3_seed06_restart1 probes_changed_contingency: the stored 0.5 against the recomputed 0.0",
+   "C2_seed07_restart0 probes: the stored 0.5 against the recomputed 1.0",
+   "C2_seed07_restart0 probes_after_interruption: the stored 0.5 against the recomputed 1.0",
+   "C2_seed07_restart0 probes_changed_contingency: the stored 0.5 against the recomputed 0.0",
+   "C3_seed07_restart0 probes: the stored 0.5 against the recomputed 1.0",
+   "C3_seed07_restart0 probes_after_interruption: the stored 0.5 against the recomputed 1.0",
+   "C3_seed07_restart0 probes_changed_contingency: the stored 0.5 against the recomputed 0.0",
+   "C2_seed07_restart1 probes: the stored 0.5 against the recomputed 1.0",
+   "C2_seed07_restart1 probes_after_interruption: the stored 0.5 against the recomputed 1.0",
+   "C2_seed07_restart1 probes_changed_contingency: the stored 0.5 against the recomputed 0.0",
+   "C3_seed07_restart1 probes: the stored 0.5 against the recomputed 1.0",
+   "C3_seed07_restart1 probes_after_interruption: the stored 0.5 against the recomputed 1.0",
+   "C3_seed07_restart1 probes_changed_contingency: the stored 0.5 against the recomputed 0.0",
+   "C2_seed08_restart0 probes: the stored 0.5 against the recomputed 0.0",
+   "C2_seed08_restart0 probes_after_interruption: the stored 0.5 against the recomputed 0.0",
+   "C2_seed08_restart0 probes_changed_contingency: the stored 0.5 against the recomputed 1.0",
+   "C2_seed08_restart1 probes: the stored 0.5 against the recomputed 0.0",
+   "C2_seed08_restart1 probes_after_interruption: the stored 0.5 against the recomputed 0.0",
+   "C2_seed08_restart1 probes_changed_contingency: the stored 0.5 against the recomputed 1.0",
+   "C0_seed10_restart0 probes: the stored 0.5 against the recomputed 1.0",
+   "C0_seed10_restart0 probes_after_interruption: the stored 0.5 against the recomputed 1.0",
+   "C0_seed10_restart0 probes_after_pristine_restore: the stored 0.5 against the recomputed 1.0",
+   "C0_seed10_restart0 probes_changed_contingency: the stored 0.5 against the recomputed 0.0",
+   "C1_seed10_restart0 probes_after_pristine_restore: the stored 0.5 against the recomputed 0.9375",
+   "C2_seed10_restart0 probes_after_pristine_restore: the stored 0.5 against the recomputed 0.9375",
+   "C3_seed10_restart0 probes_after_pristine_restore: the stored 0.5 against the recomputed 0.8958333333333334",
+   "C0_seed10_restart1 probes: the stored 0.5 against the recomputed 1.0",
+   "C0_seed10_restart1 probes_after_interruption: the stored 0.5 against the recomputed 1.0",
+   "C0_seed10_restart1 probes_after_pristine_restore: the stored 0.5 against the recomputed 1.0",
+   "C0_seed10_restart1 probes_changed_contingency: the stored 0.5 against the recomputed 0.0",
+   "C1_seed10_restart1 probes_after_pristine_restore: the stored 0.5 against the recomputed 0.9375",
+   "C2_seed10_restart1 probes_after_pristine_restore: the stored 0.5 against the recomputed 0.9375",
+   "C3_seed10_restart1 probes_after_pristine_restore: the stored 0.5 against the recomputed 0.8958333333333334"
+  ],
+  "the_units_whose_stored_accuracy_disagrees_with_their_rows": 84,
+  "the_why": "the 96 primary units were executed by a defective instrument that compared the decision against the CORRECTNESS FLAG instead of the EXPECTED CLASS, so their stored accuracies are exactly 0.5 and disagree with their own rows; the control units are being executed by the CORRECTED instrument"
+ },
+ "the_alignment_probe": {
+  "the_aligned_condition": "C3 - the same drive, the same learned state, the same exposure",
+  "the_aligned_exceeds_the_misaligned": true,
+  "the_ci_95": {
+   "confidence": 0.95,
+   "high": 0.5416666666666666,
+   "low": 0.20833333333333334,
+   "mean": 0.375,
+   "method": "percentile bootstrap",
+   "n": 12,
+   "resamples": 10000
+  },
+  "the_differences": [
+   1.0,
+   0.5,
+   0.0,
+   0.5,
+   0.5,
+   0.0,
+   0.5,
+   0.5,
+   0.5,
+   0.0,
+   0.0,
+   0.5
+  ],
+  "the_mean_difference": 0.375,
+  "the_misaligned_condition": "C3/misaligned_drive - the cue's drive routed to the other population",
+  "the_n_seeds": 12,
+  "the_per_seed": {
+   "0": {
+    "the_aligned_C3": 1.0,
+    "the_difference": 1.0,
+    "the_misaligned": 0.0
+   },
+   "1": {
+    "the_aligned_C3": 0.5,
+    "the_difference": 0.5,
+    "the_misaligned": 0.0
+   },
+   "2": {
+    "the_aligned_C3": 0.5,
+    "the_difference": 0.0,
+    "the_misaligned": 0.5
+   },
+   "3": {
+    "the_aligned_C3": 1.0,
+    "the_difference": 0.5,
+    "the_misaligned": 0.5
+   },
+   "4": {
+    "the_aligned_C3": 1.0,
+    "the_difference": 0.5,
+    "the_misaligned": 0.5
+   },
+   "5": {
+    "the_aligned_C3": 0.5,
+    "the_difference": 0.0,
+    "the_misaligned": 0.5
+   },
+   "6": {
+    "the_aligned_C3": 1.0,
+    "the_difference": 0.5,
+    "the_misaligned": 0.5
+   },
+   "7": {
+    "the_aligned_C3": 1.0,
+    "the_difference": 0.5,
+    "the_misaligned": 0.5
+   },
+   "8": {
+    "the_aligned_C3": 0.5,
+    "the_difference": 0.5,
+    "the_misaligned": 0.0
+   },
+   "9": {
+    "the_aligned_C3": 0.5,
+    "the_difference": 0.0,
+    "the_misaligned": 0.5
+   },
+   "10": {
+    "the_aligned_C3": 0.5,
+    "the_difference": 0.0,
+    "the_misaligned": 0.5
+   },
+   "11": {
+    "the_aligned_C3": 0.5,
+    "the_difference": 0.5,
+    "the_misaligned": 0.0
+   }
+  },
+  "the_preregistered_claim": "UNDER THE MULTIPLICATIVE HEBBIAN RULE THE ALIGNED CONDITION MUST EXCEED THE MISALIGNED ONE.",
+  "the_sign_test": {
+   "floor_at_12": 0.000488,
+   "n": 8,
+   "negative": 0,
+   "p_value": 0.0078125,
+   "positive": 8
+  },
+  "the_status": "EVALUATED",
+  "the_wilcoxon_signed_rank_exact": {
+   "exact": true,
+   "n": 8,
+   "p_value": 0.0078125,
+   "statistic": 0.0,
+   "ties": 4
+  }
+ },
+ "the_channel_leverage_bound": {
+  "the_arm": "ideal_drive",
+  "the_cell": "C3/ideal_drive",
+  "the_ci_95": {
+   "confidence": 0.95,
+   "high": 0.125,
+   "low": -0.125,
+   "mean": 0.0,
+   "method": "percentile bootstrap",
+   "n": 12,
+   "resamples": 10000
+  },
+  "the_differences": [
+   0.0,
+   0.5,
+   0.0,
+   -0.5,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "the_mean_difference": 0.0,
+  "the_meets_minimum_effect": false,
+  "the_n_seeds": 12,
+  "the_per_seed": {
+   "0": {
+    "the_C3": 1.0,
+    "the_control": 1.0,
+    "the_difference": 0.0
+   },
+   "1": {
+    "the_C3": 0.5,
+    "the_control": 1.0,
+    "the_difference": 0.5
+   },
+   "2": {
+    "the_C3": 0.5,
+    "the_control": 0.5,
+    "the_difference": 0.0
+   },
+   "3": {
+    "the_C3": 1.0,
+    "the_control": 0.5,
+    "the_difference": -0.5
+   },
+   "4": {
+    "the_C3": 1.0,
+    "the_control": 1.0,
+    "the_difference": 0.0
+   },
+   "5": {
+    "the_C3": 0.5,
+    "the_control": 0.5,
+    "the_difference": 0.0
+   },
+   "6": {
+    "the_C3": 1.0,
+    "the_control": 1.0,
+    "the_difference": 0.0
+   },
+   "7": {
+    "the_C3": 1.0,
+    "the_control": 1.0,
+    "the_difference": 0.0
+   },
+   "8": {
+    "the_C3": 0.5,
+    "the_control": 0.5,
+    "the_difference": 0.0
+   },
+   "9": {
+    "the_C3": 0.5,
+    "the_control": 0.5,
+    "the_difference": 0.0
+   },
+   "10": {
+    "the_C3": 0.5,
+    "the_control": 0.5,
+    "the_difference": 0.0
+   },
+   "11": {
+    "the_C3": 0.5,
+    "the_control": 0.5,
+    "the_difference": 0.0
+   }
+  },
+  "the_per_seed_values_are_reported": true,
+  "the_preregistered_meaning": "the drive that MAXIMISES the substrate's readout - the CHANNEL-LEVERAGE BOUND (\u00a75.3). IF THE IDEAL DRIVE YIELDS LITTLE MORE THAN C3, THE ALS's LEARNING IS ALREADY NEAR-OPTIMAL; IF IT YIELDS MUCH MORE, THE COARSE THREE-RATE CHANNEL IS THE LIMITING FACTOR.",
+  "the_sign_test": {
+   "floor_at_12": 0.000488,
+   "n": 2,
+   "negative": 1,
+   "p_value": 1.0,
+   "positive": 1
+  },
+  "the_status": "EVALUATED",
+  "the_symmetry_check": {
+   "detail": "1 positive, 1 negative, 10 zero",
+   "status": "asymmetry detected - report with the sign test"
+  },
+  "the_wilcoxon_signed_rank_exact": {
+   "exact": true,
+   "n": 2,
+   "p_value": 1.0,
+   "statistic": 1.5,
+   "ties": 10
+  }
+ },
+ "the_config_digest": "e9d51b3543008cca5f75214e38154b22f38da9928c3a29625420814068bd393c",
+ "the_control_arms": {
+  "ideal_drive": {
+   "the_arm": "ideal_drive",
+   "the_cell": "C3/ideal_drive",
+   "the_ci_95": {
+    "confidence": 0.95,
+    "high": 0.125,
+    "low": -0.125,
+    "mean": 0.0,
+    "method": "percentile bootstrap",
+    "n": 12,
+    "resamples": 10000
+   },
+   "the_differences": [
+    0.0,
+    0.5,
+    0.0,
+    -0.5,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "the_mean_difference": 0.0,
+   "the_meets_minimum_effect": false,
+   "the_n_seeds": 12,
+   "the_per_seed": {
+    "0": {
+     "the_C3": 1.0,
+     "the_control": 1.0,
+     "the_difference": 0.0
+    },
+    "1": {
+     "the_C3": 0.5,
+     "the_control": 1.0,
+     "the_difference": 0.5
+    },
+    "2": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "3": {
+     "the_C3": 1.0,
+     "the_control": 0.5,
+     "the_difference": -0.5
+    },
+    "4": {
+     "the_C3": 1.0,
+     "the_control": 1.0,
+     "the_difference": 0.0
+    },
+    "5": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "6": {
+     "the_C3": 1.0,
+     "the_control": 1.0,
+     "the_difference": 0.0
+    },
+    "7": {
+     "the_C3": 1.0,
+     "the_control": 1.0,
+     "the_difference": 0.0
+    },
+    "8": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "9": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "10": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "11": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    }
+   },
+   "the_per_seed_values_are_reported": true,
+   "the_preregistered_meaning": "the drive that MAXIMISES the substrate's readout - the CHANNEL-LEVERAGE BOUND (\u00a75.3). IF THE IDEAL DRIVE YIELDS LITTLE MORE THAN C3, THE ALS's LEARNING IS ALREADY NEAR-OPTIMAL; IF IT YIELDS MUCH MORE, THE COARSE THREE-RATE CHANNEL IS THE LIMITING FACTOR.",
+   "the_sign_test": {
+    "floor_at_12": 0.000488,
+    "n": 2,
+    "negative": 1,
+    "p_value": 1.0,
+    "positive": 1
+   },
+   "the_status": "EVALUATED",
+   "the_symmetry_check": {
+    "detail": "1 positive, 1 negative, 10 zero",
+    "status": "asymmetry detected - report with the sign test"
+   },
+   "the_wilcoxon_signed_rank_exact": {
+    "exact": true,
+    "n": 2,
+    "p_value": 1.0,
+    "statistic": 1.5,
+    "ties": 10
+   }
+  },
+  "misaligned_drive": {
+   "the_arm": "misaligned_drive",
+   "the_cell": "C3/misaligned_drive",
+   "the_ci_95": {
+    "confidence": 0.95,
+    "high": -0.20833333333333334,
+    "low": -0.5416666666666666,
+    "mean": -0.375,
+    "method": "percentile bootstrap",
+    "n": 12,
+    "resamples": 10000
+   },
+   "the_differences": [
+    -1.0,
+    -0.5,
+    0.0,
+    -0.5,
+    -0.5,
+    0.0,
+    -0.5,
+    -0.5,
+    -0.5,
+    0.0,
+    0.0,
+    -0.5
+   ],
+   "the_mean_difference": -0.375,
+   "the_meets_minimum_effect": true,
+   "the_n_seeds": 12,
+   "the_per_seed": {
+    "0": {
+     "the_C3": 1.0,
+     "the_control": 0.0,
+     "the_difference": -1.0
+    },
+    "1": {
+     "the_C3": 0.5,
+     "the_control": 0.0,
+     "the_difference": -0.5
+    },
+    "2": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "3": {
+     "the_C3": 1.0,
+     "the_control": 0.5,
+     "the_difference": -0.5
+    },
+    "4": {
+     "the_C3": 1.0,
+     "the_control": 0.5,
+     "the_difference": -0.5
+    },
+    "5": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "6": {
+     "the_C3": 1.0,
+     "the_control": 0.5,
+     "the_difference": -0.5
+    },
+    "7": {
+     "the_C3": 1.0,
+     "the_control": 0.5,
+     "the_difference": -0.5
+    },
+    "8": {
+     "the_C3": 0.5,
+     "the_control": 0.0,
+     "the_difference": -0.5
+    },
+    "9": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "10": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "11": {
+     "the_C3": 0.5,
+     "the_control": 0.0,
+     "the_difference": -0.5
+    }
+   },
+   "the_per_seed_values_are_reported": true,
+   "the_preregistered_meaning": "the cue's drive routed to the OTHER population, holding the learned state fixed - the ALIGNMENT PROBE (\u00a75.3). UNDER THE MULTIPLICATIVE HEBBIAN RULE THE ALIGNED CONDITION MUST EXCEED THE MISALIGNED ONE.",
+   "the_sign_test": {
+    "floor_at_12": 0.000488,
+    "n": 8,
+    "negative": 8,
+    "p_value": 0.0078125,
+    "positive": 0
+   },
+   "the_status": "EVALUATED",
+   "the_symmetry_check": {
+    "detail": "0 positive, 8 negative, 4 zero",
+    "status": "asymmetry detected - report with the sign test"
+   },
+   "the_wilcoxon_signed_rank_exact": {
+    "exact": true,
+    "n": 8,
+    "p_value": 0.0078125,
+    "statistic": 0.0,
+    "ties": 4
+   }
+  },
+  "pristine_restore": {
+   "the_arm": "pristine_restore",
+   "the_cell": "C3/pristine_restore",
+   "the_ci_95": {
+    "confidence": 0.95,
+    "high": 0.0,
+    "low": 0.0,
+    "mean": 0.0,
+    "method": "percentile bootstrap",
+    "n": 12,
+    "resamples": 10000
+   },
+   "the_differences": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "the_mean_difference": 0.0,
+   "the_meets_minimum_effect": false,
+   "the_n_seeds": 12,
+   "the_per_seed": {
+    "0": {
+     "the_C3": 1.0,
+     "the_control": 1.0,
+     "the_difference": 0.0
+    },
+    "1": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "2": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "3": {
+     "the_C3": 1.0,
+     "the_control": 1.0,
+     "the_difference": 0.0
+    },
+    "4": {
+     "the_C3": 1.0,
+     "the_control": 1.0,
+     "the_difference": 0.0
+    },
+    "5": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "6": {
+     "the_C3": 1.0,
+     "the_control": 1.0,
+     "the_difference": 0.0
+    },
+    "7": {
+     "the_C3": 1.0,
+     "the_control": 1.0,
+     "the_difference": 0.0
+    },
+    "8": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "9": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "10": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "11": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    }
+   },
+   "the_per_seed_values_are_reported": true,
+   "the_preregistered_meaning": "the same restore path against an UNLEARNED state - separates 'a file came back' from 'the function came back'. A C3 result that SURVIVES this arm is not attributable to restoration.",
+   "the_sign_test": {
+    "floor_at_12": 0.000488,
+    "n": 0,
+    "negative": 0,
+    "p_value": 1.0,
+    "positive": 0
+   },
+   "the_status": "EVALUATED",
+   "the_symmetry_check": {
+    "detail": "every difference is identical - a point mass",
+    "status": "degenerate, not failed"
+   },
+   "the_wilcoxon_signed_rank_exact": {
+    "n": 0,
+    "note": "every difference is zero",
+    "p_value": 1.0,
+    "statistic": 0.0
+   }
+  },
+  "random_channel": {
+   "the_arm": "random_channel",
+   "the_cell": "C3/random_channel",
+   "the_ci_95": {
+    "confidence": 0.95,
+    "high": 0.125,
+    "low": -0.25,
+    "mean": -0.08333333333333333,
+    "method": "percentile bootstrap",
+    "n": 12,
+    "resamples": 10000
+   },
+   "the_differences": [
+    -0.5,
+    0.0,
+    0.0,
+    -0.5,
+    -0.5,
+    0.0,
+    0.0,
+    -0.5,
+    0.0,
+    0.5,
+    0.0,
+    0.5
+   ],
+   "the_mean_difference": -0.08333333333333333,
+   "the_meets_minimum_effect": false,
+   "the_n_seeds": 12,
+   "the_per_seed": {
+    "0": {
+     "the_C3": 1.0,
+     "the_control": 0.5,
+     "the_difference": -0.5
+    },
+    "1": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "2": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "3": {
+     "the_C3": 1.0,
+     "the_control": 0.5,
+     "the_difference": -0.5
+    },
+    "4": {
+     "the_C3": 1.0,
+     "the_control": 0.5,
+     "the_difference": -0.5
+    },
+    "5": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "6": {
+     "the_C3": 1.0,
+     "the_control": 1.0,
+     "the_difference": 0.0
+    },
+    "7": {
+     "the_C3": 1.0,
+     "the_control": 0.5,
+     "the_difference": -0.5
+    },
+    "8": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "9": {
+     "the_C3": 0.5,
+     "the_control": 1.0,
+     "the_difference": 0.5
+    },
+    "10": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "11": {
+     "the_C3": 0.5,
+     "the_control": 1.0,
+     "the_difference": 0.5
+    }
+   },
+   "the_per_seed_values_are_reported": true,
+   "the_preregistered_meaning": "the channel replaced by scale-matched noise - the same separation at the channel. A C3 result that SURVIVES this arm is not attributable to the channel carrying anything.",
+   "the_sign_test": {
+    "floor_at_12": 0.000488,
+    "n": 6,
+    "negative": 4,
+    "p_value": 0.6875,
+    "positive": 2
+   },
+   "the_status": "EVALUATED",
+   "the_symmetry_check": {
+    "detail": "2 positive, 4 negative, 6 zero",
+    "status": "asymmetry detected - report with the sign test"
+   },
+   "the_wilcoxon_signed_rank_exact": {
+    "exact": true,
+    "n": 6,
+    "p_value": 0.6875,
+    "statistic": 7.0,
+    "ties": 6
+   }
+  },
+  "shuffled_response": {
+   "the_arm": "shuffled_response",
+   "the_cell": "C3/shuffled_response",
+   "the_ci_95": {
+    "confidence": 0.95,
+    "high": 0.375,
+    "low": 0.125,
+    "mean": 0.25,
+    "method": "percentile bootstrap",
+    "n": 12,
+    "resamples": 10000
+   },
+   "the_differences": [
+    0.0,
+    0.5,
+    0.5,
+    0.0,
+    0.0,
+    0.5,
+    0.0,
+    0.0,
+    0.5,
+    0.5,
+    0.0,
+    0.5
+   ],
+   "the_mean_difference": 0.25,
+   "the_meets_minimum_effect": true,
+   "the_n_seeds": 12,
+   "the_per_seed": {
+    "0": {
+     "the_C3": 1.0,
+     "the_control": 1.0,
+     "the_difference": 0.0
+    },
+    "1": {
+     "the_C3": 0.5,
+     "the_control": 1.0,
+     "the_difference": 0.5
+    },
+    "2": {
+     "the_C3": 0.5,
+     "the_control": 1.0,
+     "the_difference": 0.5
+    },
+    "3": {
+     "the_C3": 1.0,
+     "the_control": 1.0,
+     "the_difference": 0.0
+    },
+    "4": {
+     "the_C3": 1.0,
+     "the_control": 1.0,
+     "the_difference": 0.0
+    },
+    "5": {
+     "the_C3": 0.5,
+     "the_control": 1.0,
+     "the_difference": 0.5
+    },
+    "6": {
+     "the_C3": 1.0,
+     "the_control": 1.0,
+     "the_difference": 0.0
+    },
+    "7": {
+     "the_C3": 1.0,
+     "the_control": 1.0,
+     "the_difference": 0.0
+    },
+    "8": {
+     "the_C3": 0.5,
+     "the_control": 1.0,
+     "the_difference": 0.5
+    },
+    "9": {
+     "the_C3": 0.5,
+     "the_control": 1.0,
+     "the_difference": 0.5
+    },
+    "10": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "11": {
+     "the_C3": 0.5,
+     "the_control": 1.0,
+     "the_difference": 0.5
+    }
+   },
+   "the_per_seed_values_are_reported": true,
+   "the_preregistered_meaning": "the substrate's response shuffled across the neuron axis - separates 'the substrate carries information' from 'an extra channel helps'. A C3 result that SURVIVES this arm is not attributable to the substrate's information.",
+   "the_sign_test": {
+    "floor_at_12": 0.000488,
+    "n": 6,
+    "negative": 0,
+    "p_value": 0.03125,
+    "positive": 6
+   },
+   "the_status": "EVALUATED",
+   "the_symmetry_check": {
+    "detail": "6 positive, 0 negative, 6 zero",
+    "status": "asymmetry detected - report with the sign test"
+   },
+   "the_wilcoxon_signed_rank_exact": {
+    "exact": true,
+    "n": 6,
+    "p_value": 0.03125,
+    "statistic": 0.0,
+    "ties": 6
+   }
+  },
+  "stateless_substrate": {
+   "the_arm": "stateless_substrate",
+   "the_cell": "C3/stateless_substrate",
+   "the_ci_95": {
+    "confidence": 0.95,
+    "high": -0.08333333333333333,
+    "low": -0.3333333333333333,
+    "mean": -0.20833333333333334,
+    "method": "percentile bootstrap",
+    "n": 12,
+    "resamples": 10000
+   },
+   "the_differences": [
+    -0.5,
+    0.0,
+    0.0,
+    -0.5,
+    -0.5,
+    0.0,
+    -0.5,
+    -0.5,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "the_mean_difference": -0.20833333333333334,
+   "the_meets_minimum_effect": true,
+   "the_n_seeds": 12,
+   "the_per_seed": {
+    "0": {
+     "the_C3": 1.0,
+     "the_control": 0.5,
+     "the_difference": -0.5
+    },
+    "1": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "2": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "3": {
+     "the_C3": 1.0,
+     "the_control": 0.5,
+     "the_difference": -0.5
+    },
+    "4": {
+     "the_C3": 1.0,
+     "the_control": 0.5,
+     "the_difference": -0.5
+    },
+    "5": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "6": {
+     "the_C3": 1.0,
+     "the_control": 0.5,
+     "the_difference": -0.5
+    },
+    "7": {
+     "the_C3": 1.0,
+     "the_control": 0.5,
+     "the_difference": -0.5
+    },
+    "8": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "9": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "10": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    },
+    "11": {
+     "the_C3": 0.5,
+     "the_control": 0.5,
+     "the_difference": 0.0
+    }
+   },
+   "the_per_seed_values_are_reported": true,
+   "the_preregistered_meaning": "the substrate's learned state RESET before the read - the same information flow with no temporal continuity. A C3 result that SURVIVES this arm is not attributable to the substrate's state.",
+   "the_sign_test": {
+    "floor_at_12": 0.000488,
+    "n": 5,
+    "negative": 5,
+    "p_value": 0.0625,
+    "positive": 0
+   },
+   "the_status": "EVALUATED",
+   "the_symmetry_check": {
+    "detail": "0 positive, 5 negative, 7 zero",
+    "status": "asymmetry detected - report with the sign test"
+   },
+   "the_wilcoxon_signed_rank_exact": {
+    "exact": true,
+    "n": 5,
+    "p_value": 0.0625,
+    "statistic": 0.0,
+    "ties": 7
+   }
+  }
+ },
+ "the_instrument": {
+  "the_accuracy": "re-derived from the ROWS, against the EXPECTED CLASS, for every unit - so the control arm and the primary arm are compared by ONE instrument",
+  "the_pairing": "each control arm against the C3 unit of the SAME SEED AND RESTART, averaged over the restarts, exactly as the primary contrasts are paired",
+  "the_per_cell_run_endpoints": "prototypes.sir_ice_harness's own functions, called the way scripts/sir_ice_reanalyse_the_completed_units.py calls them",
+  "the_statistics": "prototypes.sir_ice_analyser's own functions - the exact Wilcoxon signed-rank test, the sign test, Holm's correction, the percentile bootstrap CI and the symmetry check - imported and called, never reimplemented"
+ },
+ "the_n_units": 240,
+ "the_results_root": "C:\\Users\\user\\SIR program\\results\\sir_ice_runs",
+ "the_schema": "sir-ice-control-arm-analysis-v1",
+ "the_units": [
+  {
+   "the_cell": "C0",
+   "the_control": null,
+   "the_identity": "C0_seed00_restart0",
+   "the_restart": 0,
+   "the_seed": 0,
+   "the_source_record": "results/sir_ice_runs/seed00_restart0/C0/cell_run.json",
+   "the_source_record_sha256": "3c36f1e5479df5a67b5e3d2afa26859c453826eb91c739bee62133908cd8cc8a"
+  },
+  {
+   "the_cell": "C1",
+   "the_control": null,
+   "the_identity": "C1_seed00_restart0",
+   "the_restart": 0,
+   "the_seed": 0,
+   "the_source_record": "results/sir_ice_runs/seed00_restart0/C1/cell_run.json",
+   "the_source_record_sha256": "3fac482b644bed3db799d64f8f851d3da3e8563fe2ce4b23c0d07116412be899"
+  },
+  {
+   "the_cell": "C2",
+   "the_control": null,
+   "the_identity": "C2_seed00_restart0",
+   "the_restart": 0,
+   "the_seed": 0,
+   "the_source_record": "results/sir_ice_runs/seed00_restart0/C2/cell_run.json",
+   "the_source_record_sha256": "04297fa11146d832b240ff934e8818d8e53a80cf768c9be1090b55f267e01314"
+  },
+  {
+   "the_cell": "C3",
+   "the_control": null,
+   "the_identity": "C3_seed00_restart0",
+   "the_restart": 0,
+   "the_seed": 0,
+   "the_source_record": "results/sir_ice_runs/seed00_restart0/C3/cell_run.json",
+   "the_source_record_sha256": "bf7fff8aaf5ab45c5379bad872f03dea195f6c8ac690354d83fe35d0243f8347"
+  },
+  {
+   "the_cell": "C3/ideal_drive",
+   "the_control": "ideal_drive",
+   "the_identity": "C3/ideal_drive_seed00_restart0",
+   "the_restart": 0,
+   "the_seed": 0,
+   "the_source_record": "results/sir_ice_runs/seed00_restart0/C3__ideal_drive/cell_run.json",
+   "the_source_record_sha256": "5cbe45ad9d2de420454c9e17fc86580f5be0e009274f22b2d2a785b8038b3010"
+  },
+  {
+   "the_cell": "C3/misaligned_drive",
+   "the_control": "misaligned_drive",
+   "the_identity": "C3/misaligned_drive_seed00_restart0",
+   "the_restart": 0,
+   "the_seed": 0,
+   "the_source_record": "results/sir_ice_runs/seed00_restart0/C3__misaligned_drive/cell_run.json",
+   "the_source_record_sha256": "917088ec37cfb3c511c5ba595f5c7ef041dca384b253155ea5019c6e6c9a1d9e"
+  },
+  {
+   "the_cell": "C3/pristine_restore",
+   "the_control": "pristine_restore",
+   "the_identity": "C3/pristine_restore_seed00_restart0",
+   "the_restart": 0,
+   "the_seed": 0,
+   "the_source_record": "results/sir_ice_runs/seed00_restart0/C3__pristine_restore/cell_run.json",
+   "the_source_record_sha256": "2064170f36afda558580ff7e02745841c0e4b68fdd441319074e67c9e282c73f"
+  },
+  {
+   "the_cell": "C3/random_channel",
+   "the_control": "random_channel",
+   "the_identity": "C3/random_channel_seed00_restart0",
+   "the_restart": 0,
+   "the_seed": 0,
+   "the_source_record": "results/sir_ice_runs/seed00_restart0/C3__random_channel/cell_run.json",
+   "the_source_record_sha256": "32c768c0630374d5f66304b531ae2adb109ae2a851d8544e740511bd1a44e35f"
+  },
+  {
+   "the_cell": "C3/shuffled_response",
+   "the_control": "shuffled_response",
+   "the_identity": "C3/shuffled_response_seed00_restart0",
+   "the_restart": 0,
+   "the_seed": 0,
+   "the_source_record": "results/sir_ice_runs/seed00_restart0/C3__shuffled_response/cell_run.json",
+   "the_source_record_sha256": "41a9671bc4b5ab8770bcc88b414eec8f65e65475ae2c0c1c121045e79a7d03ef"
+  },
+  {
+   "the_cell": "C3/stateless_substrate",
+   "the_control": "stateless_substrate",
+   "the_identity": "C3/stateless_substrate_seed00_restart0",
+   "the_restart": 0,
+   "the_seed": 0,
+   "the_source_record": "results/sir_ice_runs/seed00_restart0/C3__stateless_substrate/cell_run.json",
+   "the_source_record_sha256": "bf55d8e9a46a190127e87921d469e8cbc0ebb22f37c8576e0c5fecbbc7f0c028"
+  },
+  {
+   "the_cell": "C0",
+   "the_control": null,
+   "the_identity": "C0_seed00_restart1",
+   "the_restart": 1,
+   "the_seed": 0,
+   "the_source_record": "results/sir_ice_runs/seed00_restart1/C0/cell_run.json",
+   "the_source_record_sha256": "4a7e461024da67fe54f12bbfb938d551788a7f531091d0ea2c9327afa46f1b0c"
+  },
+  {
+   "the_cell": "C1",
+   "the_control": null,
+   "the_identity": "C1_seed00_restart1",
+   "the_restart": 1,
+   "the_seed": 0,
+   "the_source_record": "results/sir_ice_runs/seed00_restart1/C1/cell_run.json",
+   "the_source_record_sha256": "57606905c6f6970a8977e4f43d23720998021d77f0b460fe8f0c89dca579a6c9"
+  },
+  {
+   "the_cell": "C2",
+   "the_control": null,
+   "the_identity": "C2_seed00_restart1",
+   "the_restart": 1,
+   "the_seed": 0,
+   "the_source_record": "results/sir_ice_runs/seed00_restart1/C2/cell_run.json",
+   "the_source_record_sha256": "c2f369bbc93851c0f4dd9014f7bbe82d93594006f4ad6f87d987f71b79e2b9d5"
+  },
+  {
+   "the_cell": "C3",
+   "the_control": null,
+   "the_identity": "C3_seed00_restart1",
+   "the_restart": 1,
+   "the_seed": 0,
+   "the_source_record": "results/sir_ice_runs/seed00_restart1/C3/cell_run.json",
+   "the_source_record_sha256": "35caecf9a0f98f15e9620d24e641e12280054324c61c6d64071d8b1a86dd0110"
+  },
+  {
+   "the_cell": "C3/ideal_drive",
+   "the_control": "ideal_drive",
+   "the_identity": "C3/ideal_drive_seed00_restart1",
+   "the_restart": 1,
+   "the_seed": 0,
+   "the_source_record": "results/sir_ice_runs/seed00_restart1/C3__ideal_drive/cell_run.json",
+   "the_source_record_sha256": "e07a92359a691fc1569860c196bd48fa8f3f8bf3cc0dcfd2932f4b7b0e24428d"
+  },
+  {
+   "the_cell": "C3/misaligned_drive",
+   "the_control": "misaligned_drive",
+   "the_identity": "C3/misaligned_drive_seed00_restart1",
+   "the_restart": 1,
+   "the_seed": 0,
+   "the_source_record": "results/sir_ice_runs/seed00_restart1/C3__misaligned_drive/cell_run.json",
+   "the_source_record_sha256": "a3472e1d6984b4533f2fcd094a3fc2919ef76944dc5ed5de0d8bfc44634fe2e1"
+  },
+  {
+   "the_cell": "C3/pristine_restore",
+   "the_control": "pristine_restore",
+   "the_identity": "C3/pristine_restore_seed00_restart1",
+   "the_restart": 1,
+   "the_seed": 0,
+   "the_source_record": "results/sir_ice_runs/seed00_restart1/C3__pristine_restore/cell_run.json",
+   "the_source_record_sha256": "0c6f83d1c85c3697b692d012f4b25bc74594e2cba639fd11953f7a90f3e6f688"
+  },
+  {
+   "the_cell": "C3/random_channel",
+   "the_control": "random_channel",
+   "the_identity": "C3/random_channel_seed00_restart1",
+   "the_restart": 1,
+   "the_seed": 0,
+   "the_source_record": "results/sir_ice_runs/seed00_restart1/C3__random_channel/cell_run.json",
+   "the_source_record_sha256": "2da2f17fd94af9f91b58cf2b52b8457390e508b13496ecea0ca913266a6a54ad"
+  },
+  {
+   "the_cell": "C3/shuffled_response",
+   "the_control": "shuffled_response",
+   "the_identity": "C3/shuffled_response_seed00_restart1",
+   "the_restart": 1,
+   "the_seed": 0,
+   "the_source_record": "results/sir_ice_runs/seed00_restart1/C3__shuffled_response/cell_run.json",
+   "the_source_record_sha256": "97243edb8700d747ccf232ca09aa45fc16327461d34e6c4804ff9dda22f44756"
+  },
+  {
+   "the_cell": "C3/stateless_substrate",
+   "the_control": "stateless_substrate",
+   "the_identity": "C3/stateless_substrate_seed00_restart1",
+   "the_restart": 1,
+   "the_seed": 0,
+   "the_source_record": "results/sir_ice_runs/seed00_restart1/C3__stateless_substrate/cell_run.json",
+   "the_source_record_sha256": "a14da89bef911071ddc9f2d0fb6c158c9ad8ef922a1a377af14265e7c6f25e56"
+  },
+  {
+   "the_cell": "C0",
+   "the_control": null,
+   "the_identity": "C0_seed01_restart0",
+   "the_restart": 0,
+   "the_seed": 1,
+   "the_source_record": "results/sir_ice_runs/seed01_restart0/C0/cell_run.json",
+   "the_source_record_sha256": "b719b44fc1ffe8ef3eef877ac4c96cb8484757aa69196e806b7c3fa605847337"
+  },
+  {
+   "the_cell": "C1",
+   "the_control": null,
+   "the_identity": "C1_seed01_restart0",
+   "the_restart": 0,
+   "the_seed": 1,
+   "the_source_record": "results/sir_ice_runs/seed01_restart0/C1/cell_run.json",
+   "the_source_record_sha256": "b663d236174e126d349256fa9d81312e00cc196a46c641bcb5c33364caab517f"
+  },
+  {
+   "the_cell": "C2",
+   "the_control": null,
+   "the_identity": "C2_seed01_restart0",
+   "the_restart": 0,
+   "the_seed": 1,
+   "the_source_record": "results/sir_ice_runs/seed01_restart0/C2/cell_run.json",
+   "the_source_record_sha256": "f58790ed60ad5b865fbc0757c343a0a67e3ae4b0cf5c5a4e269c7ff97a27278b"
+  },
+  {
+   "the_cell": "C3",
+   "the_control": null,
+   "the_identity": "C3_seed01_restart0",
+   "the_restart": 0,
+   "the_seed": 1,
+   "the_source_record": "results/sir_ice_runs/seed01_restart0/C3/cell_run.json",
+   "the_source_record_sha256": "5efe52f6393e6d4b52e76529f52559b5e4bef436c29d463556da1b468748a753"
+  },
+  {
+   "the_cell": "C3/ideal_drive",
+   "the_control": "ideal_drive",
+   "the_identity": "C3/ideal_drive_seed01_restart0",
+   "the_restart": 0,
+   "the_seed": 1,
+   "the_source_record": "results/sir_ice_runs/seed01_restart0/C3__ideal_drive/cell_run.json",
+   "the_source_record_sha256": "a44a3b81fa5171aeea2f9a80703f1fb32498bfd9753f846f85e30744ca802d8a"
+  },
+  {
+   "the_cell": "C3/misaligned_drive",
+   "the_control": "misaligned_drive",
+   "the_identity": "C3/misaligned_drive_seed01_restart0",
+   "the_restart": 0,
+   "the_seed": 1,
+   "the_source_record": "results/sir_ice_runs/seed01_restart0/C3__misaligned_drive/cell_run.json",
+   "the_source_record_sha256": "2fe0c84d9a511aa18c87ff0a05bd22d1794ff0f16d42e2ff6d2bc6a2e594c800"
+  },
+  {
+   "the_cell": "C3/pristine_restore",
+   "the_control": "pristine_restore",
+   "the_identity": "C3/pristine_restore_seed01_restart0",
+   "the_restart": 0,
+   "the_seed": 1,
+   "the_source_record": "results/sir_ice_runs/seed01_restart0/C3__pristine_restore/cell_run.json",
+   "the_source_record_sha256": "7be71eb020b32ae4302b689653f8d0e2561d8a922c02b5b0042df9120758323a"
+  },
+  {
+   "the_cell": "C3/random_channel",
+   "the_control": "random_channel",
+   "the_identity": "C3/random_channel_seed01_restart0",
+   "the_restart": 0,
+   "the_seed": 1,
+   "the_source_record": "results/sir_ice_runs/seed01_restart0/C3__random_channel/cell_run.json",
+   "the_source_record_sha256": "3d3729977a2a477aae0223975d437cb8476c55252121b1ab54e251b7b50dede5"
+  },
+  {
+   "the_cell": "C3/shuffled_response",
+   "the_control": "shuffled_response",
+   "the_identity": "C3/shuffled_response_seed01_restart0",
+   "the_restart": 0,
+   "the_seed": 1,
+   "the_source_record": "results/sir_ice_runs/seed01_restart0/C3__shuffled_response/cell_run.json",
+   "the_source_record_sha256": "bec4da0f0d558cf8886b4af2f274369273b6a2415b636d3dc4ec488f05179053"
+  },
+  {
+   "the_cell": "C3/stateless_substrate",
+   "the_control": "stateless_substrate",
+   "the_identity": "C3/stateless_substrate_seed01_restart0",
+   "the_restart": 0,
+   "the_seed": 1,
+   "the_source_record": "results/sir_ice_runs/seed01_restart0/C3__stateless_substrate/cell_run.json",
+   "the_source_record_sha256": "1e26ccbc5be83cd84e07a770996714e821d7d4db1c2cc7c298d7ce85fcf61afb"
+  },
+  {
+   "the_cell": "C0",
+   "the_control": null,
+   "the_identity": "C0_seed01_restart1",
+   "the_restart": 1,
+   "the_seed": 1,
+   "the_source_record": "results/sir_ice_runs/seed01_restart1/C0/cell_run.json",
+   "the_source_record_sha256": "041d288c63f02825bdae1b079649a309dfd6b2f7ecba500fd88c4c3042931d64"
+  },
+  {
+   "the_cell": "C1",
+   "the_control": null,
+   "the_identity": "C1_seed01_restart1",
+   "the_restart": 1,
+   "the_seed": 1,
+   "the_source_record": "results/sir_ice_runs/seed01_restart1/C1/cell_run.json",
+   "the_source_record_sha256": "393ed8669fe41ce5a755702f7de3e1e5173b2c19515c32f6a967a47945139080"
+  },
+  {
+   "the_cell": "C2",
+   "the_control": null,
+   "the_identity": "C2_seed01_restart1",
+   "the_restart": 1,
+   "the_seed": 1,
+   "the_source_record": "results/sir_ice_runs/seed01_restart1/C2/cell_run.json",
+   "the_source_record_sha256": "9ea9ac45fbfc24208421d6b91aa718c50c8c8277921e4a12c7e2b34e6ab5f2dc"
+  },
+  {
+   "the_cell": "C3",
+   "the_control": null,
+   "the_identity": "C3_seed01_restart1",
+   "the_restart": 1,
+   "the_seed": 1,
+   "the_source_record": "results/sir_ice_runs/seed01_restart1/C3/cell_run.json",
+   "the_source_record_sha256": "fc270e5fa5ea65f3c70da0cdb22f85330d41c8dea6432d6bad35195f27415792"
+  },
+  {
+   "the_cell": "C3/ideal_drive",
+   "the_control": "ideal_drive",
+   "the_identity": "C3/ideal_drive_seed01_restart1",
+   "the_restart": 1,
+   "the_seed": 1,
+   "the_source_record": "results/sir_ice_runs/seed01_restart1/C3__ideal_drive/cell_run.json",
+   "the_source_record_sha256": "5cf5a85bf791c090207984903955e10dbfbf8639eaa004645a2594b97597f4ad"
+  },
+  {
+   "the_cell": "C3/misaligned_drive",
+   "the_control": "misaligned_drive",
+   "the_identity": "C3/misaligned_drive_seed01_restart1",
+   "the_restart": 1,
+   "the_seed": 1,
+   "the_source_record": "results/sir_ice_runs/seed01_restart1/C3__misaligned_drive/cell_run.json",
+   "the_source_record_sha256": "dd91a852de7b83208cdbaa35bd42d7ff60c86a17e27119c27ba965bcd482f87d"
+  },
+  {
+   "the_cell": "C3/pristine_restore",
+   "the_control": "pristine_restore",
+   "the_identity": "C3/pristine_restore_seed01_restart1",
+   "the_restart": 1,
+   "the_seed": 1,
+   "the_source_record": "results/sir_ice_runs/seed01_restart1/C3__pristine_restore/cell_run.json",
+   "the_source_record_sha256": "6d08e916245a9c55999a4b2d96ce336c835e69f7611c1ae6acfddf1118e19994"
+  },
+  {
+   "the_cell": "C3/random_channel",
+   "the_control": "random_channel",
+   "the_identity": "C3/random_channel_seed01_restart1",
+   "the_restart": 1,
+   "the_seed": 1,
+   "the_source_record": "results/sir_ice_runs/seed01_restart1/C3__random_channel/cell_run.json",
+   "the_source_record_sha256": "9dc700ba2cb74f90edef4c8fcb84bf673fcdfa26a26fd336cddd1a6f148dc621"
+  },
+  {
+   "the_cell": "C3/shuffled_response",
+   "the_control": "shuffled_response",
+   "the_identity": "C3/shuffled_response_seed01_restart1",
+   "the_restart": 1,
+   "the_seed": 1,
+   "the_source_record": "results/sir_ice_runs/seed01_restart1/C3__shuffled_response/cell_run.json",
+   "the_source_record_sha256": "40b4ef10825a0825fce45a6fd2ec7fad194c9aab4a1f4b6e8838acd4d840afb7"
+  },
+  {
+   "the_cell": "C3/stateless_substrate",
+   "the_control": "stateless_substrate",
+   "the_identity": "C3/stateless_substrate_seed01_restart1",
+   "the_restart": 1,
+   "the_seed": 1,
+   "the_source_record": "results/sir_ice_runs/seed01_restart1/C3__stateless_substrate/cell_run.json",
+   "the_source_record_sha256": "c87227842d37e20e5472b50349d3b0ee21c1714376e5ba93106b4864659ed861"
+  },
+  {
+   "the_cell": "C0",
+   "the_control": null,
+   "the_identity": "C0_seed02_restart0",
+   "the_restart": 0,
+   "the_seed": 2,
+   "the_source_record": "results/sir_ice_runs/seed02_restart0/C0/cell_run.json",
+   "the_source_record_sha256": "c0480e14f14b1952eed424d51434de80a77ae8f3bec706f229327f4e0412f95b"
+  },
+  {
+   "the_cell": "C1",
+   "the_control": null,
+   "the_identity": "C1_seed02_restart0",
+   "the_restart": 0,
+   "the_seed": 2,
+   "the_source_record": "results/sir_ice_runs/seed02_restart0/C1/cell_run.json",
+   "the_source_record_sha256": "78e7cb56830c01147e60e368c479e4b08b39dfc404eee9c73f9c6a359dba2201"
+  },
+  {
+   "the_cell": "C2",
+   "the_control": null,
+   "the_identity": "C2_seed02_restart0",
+   "the_restart": 0,
+   "the_seed": 2,
+   "the_source_record": "results/sir_ice_runs/seed02_restart0/C2/cell_run.json",
+   "the_source_record_sha256": "1942146df125b7163b6609d941b7145cd4e2fffc01b0e03e6f4baa78bac9e919"
+  },
+  {
+   "the_cell": "C3",
+   "the_control": null,
+   "the_identity": "C3_seed02_restart0",
+   "the_restart": 0,
+   "the_seed": 2,
+   "the_source_record": "results/sir_ice_runs/seed02_restart0/C3/cell_run.json",
+   "the_source_record_sha256": "6ee74080f7c84cedd05592b837d433d1733b07882cae3eade02e94a290e8dcfb"
+  },
+  {
+   "the_cell": "C3/ideal_drive",
+   "the_control": "ideal_drive",
+   "the_identity": "C3/ideal_drive_seed02_restart0",
+   "the_restart": 0,
+   "the_seed": 2,
+   "the_source_record": "results/sir_ice_runs/seed02_restart0/C3__ideal_drive/cell_run.json",
+   "the_source_record_sha256": "8b4dc896ef0de11db648e015fba52e27ef8aa7b1ef282ca01cdae59aeddcc766"
+  },
+  {
+   "the_cell": "C3/misaligned_drive",
+   "the_control": "misaligned_drive",
+   "the_identity": "C3/misaligned_drive_seed02_restart0",
+   "the_restart": 0,
+   "the_seed": 2,
+   "the_source_record": "results/sir_ice_runs/seed02_restart0/C3__misaligned_drive/cell_run.json",
+   "the_source_record_sha256": "da2f6d5d58ac8a9517a07d2ac12305aaccfc3d49149c500f1c33362fd1145a46"
+  },
+  {
+   "the_cell": "C3/pristine_restore",
+   "the_control": "pristine_restore",
+   "the_identity": "C3/pristine_restore_seed02_restart0",
+   "the_restart": 0,
+   "the_seed": 2,
+   "the_source_record": "results/sir_ice_runs/seed02_restart0/C3__pristine_restore/cell_run.json",
+   "the_source_record_sha256": "c61abe1693de860904b5fdb3833e959981fae359c0595af9866f0a07d42f1983"
+  },
+  {
+   "the_cell": "C3/random_channel",
+   "the_control": "random_channel",
+   "the_identity": "C3/random_channel_seed02_restart0",
+   "the_restart": 0,
+   "the_seed": 2,
+   "the_source_record": "results/sir_ice_runs/seed02_restart0/C3__random_channel/cell_run.json",
+   "the_source_record_sha256": "597d1c2e3b789081d190fb0cc1fac2c0c7a5dbe0b0e106e4080243439eb8d4b8"
+  },
+  {
+   "the_cell": "C3/shuffled_response",
+   "the_control": "shuffled_response",
+   "the_identity": "C3/shuffled_response_seed02_restart0",
+   "the_restart": 0,
+   "the_seed": 2,
+   "the_source_record": "results/sir_ice_runs/seed02_restart0/C3__shuffled_response/cell_run.json",
+   "the_source_record_sha256": "c23d70245f1b15e87cc813147b5ac303bec7dfc7dc91d3062735c9f8888d9949"
+  },
+  {
+   "the_cell": "C3/stateless_substrate",
+   "the_control": "stateless_substrate",
+   "the_identity": "C3/stateless_substrate_seed02_restart0",
+   "the_restart": 0,
+   "the_seed": 2,
+   "the_source_record": "results/sir_ice_runs/seed02_restart0/C3__stateless_substrate/cell_run.json",
+   "the_source_record_sha256": "a0122ca4be325ffb1eded4b5ceecec811337bccba66acf4118d8f108a122dc6c"
+  },
+  {
+   "the_cell": "C0",
+   "the_control": null,
+   "the_identity": "C0_seed02_restart1",
+   "the_restart": 1,
+   "the_seed": 2,
+   "the_source_record": "results/sir_ice_runs/seed02_restart1/C0/cell_run.json",
+   "the_source_record_sha256": "9a32ccfa4c844f11e8c6429339fb5ce75fa9ef4a369ea28f6f1868a4d6897123"
+  },
+  {
+   "the_cell": "C1",
+   "the_control": null,
+   "the_identity": "C1_seed02_restart1",
+   "the_restart": 1,
+   "the_seed": 2,
+   "the_source_record": "results/sir_ice_runs/seed02_restart1/C1/cell_run.json",
+   "the_source_record_sha256": "b01140626baaa167f30b2e85b547d127a46d70d3fbb033f56348f7321f618770"
+  },
+  {
+   "the_cell": "C2",
+   "the_control": null,
+   "the_identity": "C2_seed02_restart1",
+   "the_restart": 1,
+   "the_seed": 2,
+   "the_source_record": "results/sir_ice_runs/seed02_restart1/C2/cell_run.json",
+   "the_source_record_sha256": "5ef05e6abc9dd95b2335700b4b78daa6650343ec36008e8833ab6ac8c6564666"
+  },
+  {
+   "the_cell": "C3",
+   "the_control": null,
+   "the_identity": "C3_seed02_restart1",
+   "the_restart": 1,
+   "the_seed": 2,
+   "the_source_record": "results/sir_ice_runs/seed02_restart1/C3/cell_run.json",
+   "the_source_record_sha256": "7101c2e536c059baa6e0b07472f331b498d865208e654990f36c58afa92cb0d4"
+  },
+  {
+   "the_cell": "C3/ideal_drive",
+   "the_control": "ideal_drive",
+   "the_identity": "C3/ideal_drive_seed02_restart1",
+   "the_restart": 1,
+   "the_seed": 2,
+   "the_source_record": "results/sir_ice_runs/seed02_restart1/C3__ideal_drive/cell_run.json",
+   "the_source_record_sha256": "6c9446828b819a3e18f067740a771f35ec9242c11bd1729155c50faecabe3836"
+  },
+  {
+   "the_cell": "C3/misaligned_drive",
+   "the_control": "misaligned_drive",
+   "the_identity": "C3/misaligned_drive_seed02_restart1",
+   "the_restart": 1,
+   "the_seed": 2,
+   "the_source_record": "results/sir_ice_runs/seed02_restart1/C3__misaligned_drive/cell_run.json",
+   "the_source_record_sha256": "540230838b23d225011565760a3aef2068ed4c6d614b511b3fcabdd96b544125"
+  },
+  {
+   "the_cell": "C3/pristine_restore",
+   "the_control": "pristine_restore",
+   "the_identity": "C3/pristine_restore_seed02_restart1",
+   "the_restart": 1,
+   "the_seed": 2,
+   "the_source_record": "results/sir_ice_runs/seed02_restart1/C3__pristine_restore/cell_run.json",
+   "the_source_record_sha256": "a38d424fdabedc2206b2f25d7d22282504d02e4e1dcab0d1ac8ea115efba8f16"
+  },
+  {
+   "the_cell": "C3/random_channel",
+   "the_control": "random_channel",
+   "the_identity": "C3/random_channel_seed02_restart1",
+   "the_restart": 1,
+   "the_seed": 2,
+   "the_source_record": "results/sir_ice_runs/seed02_restart1/C3__random_channel/cell_run.json",
+   "the_source_record_sha256": "635c3c9d92032d70e1bb17266cb4e707836e47d59eb545f9bb8de333f6d5789b"
+  },
+  {
+   "the_cell": "C3/shuffled_response",
+   "the_control": "shuffled_response",
+   "the_identity": "C3/shuffled_response_seed02_restart1",
+   "the_restart": 1,
+   "the_seed": 2,
+   "the_source_record": "results/sir_ice_runs/seed02_restart1/C3__shuffled_response/cell_run.json",
+   "the_source_record_sha256": "f9b4286e82975ec8272c0c70b96edb8cbdb431796f8ebda42ef0034ec7318cfc"
+  },
+  {
+   "the_cell": "C3/stateless_substrate",
+   "the_control": "stateless_substrate",
+   "the_identity": "C3/stateless_substrate_seed02_restart1",
+   "the_restart": 1,
+   "the_seed": 2,
+   "the_source_record": "results/sir_ice_runs/seed02_restart1/C3__stateless_substrate/cell_run.json",
+   "the_source_record_sha256": "373f753d33f4bd363e18589761d255e9da71bf1c8efa76cbb084664a708c451c"
+  },
+  {
+   "the_cell": "C0",
+   "the_control": null,
+   "the_identity": "C0_seed03_restart0",
+   "the_restart": 0,
+   "the_seed": 3,
+   "the_source_record": "results/sir_ice_runs/seed03_restart0/C0/cell_run.json",
+   "the_source_record_sha256": "b3585e7a3cc4018ac655cc134d1c77688e576a4db3eb959968791d8dae1921ed"
+  },
+  {
+   "the_cell": "C1",
+   "the_control": null,
+   "the_identity": "C1_seed03_restart0",
+   "the_restart": 0,
+   "the_seed": 3,
+   "the_source_record": "results/sir_ice_runs/seed03_restart0/C1/cell_run.json",
+   "the_source_record_sha256": "fce6c3e1c04d07fc643b65342613c96eb4958d87bbd72351b7f48ba998648d51"
+  },
+  {
+   "the_cell": "C2",
+   "the_control": null,
+   "the_identity": "C2_seed03_restart0",
+   "the_restart": 0,
+   "the_seed": 3,
+   "the_source_record": "results/sir_ice_runs/seed03_restart0/C2/cell_run.json",
+   "the_source_record_sha256": "c9867883101a34da763057b6e2b9f115cb9ddc9c18e5c04641e4dd6807d06150"
+  },
+  {
+   "the_cell": "C3",
+   "the_control": null,
+   "the_identity": "C3_seed03_restart0",
+   "the_restart": 0,
+   "the_seed": 3,
+   "the_source_record": "results/sir_ice_runs/seed03_restart0/C3/cell_run.json",
+   "the_source_record_sha256": "28ee88b32659cfe4aa6b034b6e68bcd1474d63a19c1bc4ad3e54833c0e4024fb"
+  },
+  {
+   "the_cell": "C3/ideal_drive",
+   "the_control": "ideal_drive",
+   "the_identity": "C3/ideal_drive_seed03_restart0",
+   "the_restart": 0,
+   "the_seed": 3,
+   "the_source_record": "results/sir_ice_runs/seed03_restart0/C3__ideal_drive/cell_run.json",
+   "the_source_record_sha256": "33c469a2f42a76c1d3193f0c9acf4ee66a170d07a08032b5044fa07f9f40a174"
+  },
+  {
+   "the_cell": "C3/misaligned_drive",
+   "the_control": "misaligned_drive",
+   "the_identity": "C3/misaligned_drive_seed03_restart0",
+   "the_restart": 0,
+   "the_seed": 3,
+   "the_source_record": "results/sir_ice_runs/seed03_restart0/C3__misaligned_drive/cell_run.json",
+   "the_source_record_sha256": "dbceb5744ba5833120adc54c91ee13f2761b1888c17a297eaa49462f2d57736b"
+  },
+  {
+   "the_cell": "C3/pristine_restore",
+   "the_control": "pristine_restore",
+   "the_identity": "C3/pristine_restore_seed03_restart0",
+   "the_restart": 0,
+   "the_seed": 3,
+   "the_source_record": "results/sir_ice_runs/seed03_restart0/C3__pristine_restore/cell_run.json",
+   "the_source_record_sha256": "fe6c63cf86a7920a55441b30246c2d79025d28a7b802468bc4b436c3403c1204"
+  },
+  {
+   "the_cell": "C3/random_channel",
+   "the_control": "random_channel",
+   "the_identity": "C3/random_channel_seed03_restart0",
+   "the_restart": 0,
+   "the_seed": 3,
+   "the_source_record": "results/sir_ice_runs/seed03_restart0/C3__random_channel/cell_run.json",
+   "the_source_record_sha256": "24c1e6c30bfd717cc4c112eafdfc3350ee22cc57cccf58a74c044eb647e7bb87"
+  },
+  {
+   "the_cell": "C3/shuffled_response",
+   "the_control": "shuffled_response",
+   "the_identity": "C3/shuffled_response_seed03_restart0",
+   "the_restart": 0,
+   "the_seed": 3,
+   "the_source_record": "results/sir_ice_runs/seed03_restart0/C3__shuffled_response/cell_run.json",
+   "the_source_record_sha256": "43052a0c7d0be6c10d21e2bda0177c22e791764682a30102314b55d846d599a7"
+  },
+  {
+   "the_cell": "C3/stateless_substrate",
+   "the_control": "stateless_substrate",
+   "the_identity": "C3/stateless_substrate_seed03_restart0",
+   "the_restart": 0,
+   "the_seed": 3,
+   "the_source_record": "results/sir_ice_runs/seed03_restart0/C3__stateless_substrate/cell_run.json",
+   "the_source_record_sha256": "7d930dbb4abbb78dcd0a54faadd1e73288e3f0d25f36e9411dff6650c4cf4954"
+  },
+  {
+   "the_cell": "C0",
+   "the_control": null,
+   "the_identity": "C0_seed03_restart1",
+   "the_restart": 1,
+   "the_seed": 3,
+   "the_source_record": "results/sir_ice_runs/seed03_restart1/C0/cell_run.json",
+   "the_source_record_sha256": "44d2aca54949ae331550d2a76c97a844f70e93f013e056e79ed8208ba22e2f45"
+  },
+  {
+   "the_cell": "C1",
+   "the_control": null,
+   "the_identity": "C1_seed03_restart1",
+   "the_restart": 1,
+   "the_seed": 3,
+   "the_source_record": "results/sir_ice_runs/seed03_restart1/C1/cell_run.json",
+   "the_source_record_sha256": "3f957be95ca4065f86a0954c8ff5032b42e90e68e69ebe55d8d3404d05effcf9"
+  },
+  {
+   "the_cell": "C2",
+   "the_control": null,
+   "the_identity": "C2_seed03_restart1",
+   "the_restart": 1,
+   "the_seed": 3,
+   "the_source_record": "results/sir_ice_runs/seed03_restart1/C2/cell_run.json",
+   "the_source_record_sha256": "fa522a8dc3af8704aac863cd34de01ac18620a683dc6278a01464cbe5da7c332"
+  },
+  {
+   "the_cell": "C3",
+   "the_control": null,
+   "the_identity": "C3_seed03_restart1",
+   "the_restart": 1,
+   "the_seed": 3,
+   "the_source_record": "results/sir_ice_runs/seed03_restart1/C3/cell_run.json",
+   "the_source_record_sha256": "5cf32d21b5218db7e5b0cb8af36af2d627d1ed51f9e5b03049ee6db646be246c"
+  },
+  {
+   "the_cell": "C3/ideal_drive",
+   "the_control": "ideal_drive",
+   "the_identity": "C3/ideal_drive_seed03_restart1",
+   "the_restart": 1,
+   "the_seed": 3,
+   "the_source_record": "results/sir_ice_runs/seed03_restart1/C3__ideal_drive/cell_run.json",
+   "the_source_record_sha256": "0679ecec0502d8462899540981e7e58aaff3bd7a05b1a93b3dc40e889a701bee"
+  },
+  {
+   "the_cell": "C3/misaligned_drive",
+   "the_control": "misaligned_drive",
+   "the_identity": "C3/misaligned_drive_seed03_restart1",
+   "the_restart": 1,
+   "the_seed": 3,
+   "the_source_record": "results/sir_ice_runs/seed03_restart1/C3__misaligned_drive/cell_run.json",
+   "the_source_record_sha256": "acef925a0b11028e6bca8763932affdeed7f0f521fe8030857e5652aaa73f980"
+  },
+  {
+   "the_cell": "C3/pristine_restore",
+   "the_control": "pristine_restore",
+   "the_identity": "C3/pristine_restore_seed03_restart1",
+   "the_restart": 1,
+   "the_seed": 3,
+   "the_source_record": "results/sir_ice_runs/seed03_restart1/C3__pristine_restore/cell_run.json",
+   "the_source_record_sha256": "f0b3f4cba78c79611c2347d2079c2e88439a9c5cedbe460ff326047393899d4d"
+  },
+  {
+   "the_cell": "C3/random_channel",
+   "the_control": "random_channel",
+   "the_identity": "C3/random_channel_seed03_restart1",
+   "the_restart": 1,
+   "the_seed": 3,
+   "the_source_record": "results/sir_ice_runs/seed03_restart1/C3__random_channel/cell_run.json",
+   "the_source_record_sha256": "d4cdaaa54d828a804578fe07bc24d44b4e9bbaf6c6be56ece502c1a23c1b319a"
+  },
+  {
+   "the_cell": "C3/shuffled_response",
+   "the_control": "shuffled_response",
+   "the_identity": "C3/shuffled_response_seed03_restart1",
+   "the_restart": 1,
+   "the_seed": 3,
+   "the_source_record": "results/sir_ice_runs/seed03_restart1/C3__shuffled_response/cell_run.json",
+   "the_source_record_sha256": "bcf78936bdb77068dd91d2edc42b611463a8b079c43603e9b77d82cb1376dc71"
+  },
+  {
+   "the_cell": "C3/stateless_substrate",
+   "the_control": "stateless_substrate",
+   "the_identity": "C3/stateless_substrate_seed03_restart1",
+   "the_restart": 1,
+   "the_seed": 3,
+   "the_source_record": "results/sir_ice_runs/seed03_restart1/C3__stateless_substrate/cell_run.json",
+   "the_source_record_sha256": "ff1db75d703acea1a19b1aef2992397e7fbb75c984fa92ab48153c1039e7b277"
+  },
+  {
+   "the_cell": "C0",
+   "the_control": null,
+   "the_identity": "C0_seed04_restart0",
+   "the_restart": 0,
+   "the_seed": 4,
+   "the_source_record": "results/sir_ice_runs/seed04_restart0/C0/cell_run.json",
+   "the_source_record_sha256": "8f274529344fad8fd92694a1f7154e7b7573202e996dcdc139871b5bb3aebae5"
+  },
+  {
+   "the_cell": "C1",
+   "the_control": null,
+   "the_identity": "C1_seed04_restart0",
+   "the_restart": 0,
+   "the_seed": 4,
+   "the_source_record": "results/sir_ice_runs/seed04_restart0/C1/cell_run.json",
+   "the_source_record_sha256": "93f23fd947400936b7e7c9d6f8659daf098e2681d655a360a51f7a92d82d70a4"
+  },
+  {
+   "the_cell": "C2",
+   "the_control": null,
+   "the_identity": "C2_seed04_restart0",
+   "the_restart": 0,
+   "the_seed": 4,
+   "the_source_record": "results/sir_ice_runs/seed04_restart0/C2/cell_run.json",
+   "the_source_record_sha256": "4f02ab16415c5b5334ce609780b57469acee1b4734086ef501294efbc113cc7d"
+  },
+  {
+   "the_cell": "C3",
+   "the_control": null,
+   "the_identity": "C3_seed04_restart0",
+   "the_restart": 0,
+   "the_seed": 4,
+   "the_source_record": "results/sir_ice_runs/seed04_restart0/C3/cell_run.json",
+   "the_source_record_sha256": "ee8f63c33c3cd6af004e6202c7de0d02fae69404c4a427e5555f8fe101b1abf3"
+  },
+  {
+   "the_cell": "C3/ideal_drive",
+   "the_control": "ideal_drive",
+   "the_identity": "C3/ideal_drive_seed04_restart0",
+   "the_restart": 0,
+   "the_seed": 4,
+   "the_source_record": "results/sir_ice_runs/seed04_restart0/C3__ideal_drive/cell_run.json",
+   "the_source_record_sha256": "1b74161c73130e81ae5d1a0e1a4e321f30fc301799e8c438e846d1231bcd3431"
+  },
+  {
+   "the_cell": "C3/misaligned_drive",
+   "the_control": "misaligned_drive",
+   "the_identity": "C3/misaligned_drive_seed04_restart0",
+   "the_restart": 0,
+   "the_seed": 4,
+   "the_source_record": "results/sir_ice_runs/seed04_restart0/C3__misaligned_drive/cell_run.json",
+   "the_source_record_sha256": "a3b4d46ada3909d1b7b1cfaa695e9410d3e12e07f310bb901fe6eaa00e07a5c5"
+  },
+  {
+   "the_cell": "C3/pristine_restore",
+   "the_control": "pristine_restore",
+   "the_identity": "C3/pristine_restore_seed04_restart0",
+   "the_restart": 0,
+   "the_seed": 4,
+   "the_source_record": "results/sir_ice_runs/seed04_restart0/C3__pristine_restore/cell_run.json",
+   "the_source_record_sha256": "bf3034b6002927e1d2a57808877f81aae303c12614f2261f829f1398a139a3f6"
+  },
+  {
+   "the_cell": "C3/random_channel",
+   "the_control": "random_channel",
+   "the_identity": "C3/random_channel_seed04_restart0",
+   "the_restart": 0,
+   "the_seed": 4,
+   "the_source_record": "results/sir_ice_runs/seed04_restart0/C3__random_channel/cell_run.json",
+   "the_source_record_sha256": "214df1a5c6ab3685151908ceca092c19c9a094b423270c9ad0646263178e9849"
+  },
+  {
+   "the_cell": "C3/shuffled_response",
+   "the_control": "shuffled_response",
+   "the_identity": "C3/shuffled_response_seed04_restart0",
+   "the_restart": 0,
+   "the_seed": 4,
+   "the_source_record": "results/sir_ice_runs/seed04_restart0/C3__shuffled_response/cell_run.json",
+   "the_source_record_sha256": "3149480db92746a5bcdfea6a5faa98b405283a2fb0df729e1600bcef70ece4ab"
+  },
+  {
+   "the_cell": "C3/stateless_substrate",
+   "the_control": "stateless_substrate",
+   "the_identity": "C3/stateless_substrate_seed04_restart0",
+   "the_restart": 0,
+   "the_seed": 4,
+   "the_source_record": "results/sir_ice_runs/seed04_restart0/C3__stateless_substrate/cell_run.json",
+   "the_source_record_sha256": "7d191d849b80d27c8165cb453283aec6fe6c2daee81ddde1e8fb4056eb3efb35"
+  },
+  {
+   "the_cell": "C0",
+   "the_control": null,
+   "the_identity": "C0_seed04_restart1",
+   "the_restart": 1,
+   "the_seed": 4,
+   "the_source_record": "results/sir_ice_runs/seed04_restart1/C0/cell_run.json",
+   "the_source_record_sha256": "8960d578c6806fe9f8346971f5a786e876d0d60efacaacfef7321b4a68023276"
+  },
+  {
+   "the_cell": "C1",
+   "the_control": null,
+   "the_identity": "C1_seed04_restart1",
+   "the_restart": 1,
+   "the_seed": 4,
+   "the_source_record": "results/sir_ice_runs/seed04_restart1/C1/cell_run.json",
+   "the_source_record_sha256": "7ef4e566259cf0f684055224b8e9c59801c0594d33e07bdc5f98420c1b25c96c"
+  },
+  {
+   "the_cell": "C2",
+   "the_control": null,
+   "the_identity": "C2_seed04_restart1",
+   "the_restart": 1,
+   "the_seed": 4,
+   "the_source_record": "results/sir_ice_runs/seed04_restart1/C2/cell_run.json",
+   "the_source_record_sha256": "620dc2e4006565e92011a9141deb7e5f9109439652570b160e799d3a84e755fa"
+  },
+  {
+   "the_cell": "C3",
+   "the_control": null,
+   "the_identity": "C3_seed04_restart1",
+   "the_restart": 1,
+   "the_seed": 4,
+   "the_source_record": "results/sir_ice_runs/seed04_restart1/C3/cell_run.json",
+   "the_source_record_sha256": "41766dc60e5bb6af3085d0dfc6275f028495c6d34388a3d30a5201a75742fe3b"
+  },
+  {
+   "the_cell": "C3/ideal_drive",
+   "the_control": "ideal_drive",
+   "the_identity": "C3/ideal_drive_seed04_restart1",
+   "the_restart": 1,
+   "the_seed": 4,
+   "the_source_record": "results/sir_ice_runs/seed04_restart1/C3__ideal_drive/cell_run.json",
+   "the_source_record_sha256": "4641f8faef1f9145e95a7fd9f130d2ec53b4ae5ec01f9d4e6ed30f953261ecac"
+  },
+  {
+   "the_cell": "C3/misaligned_drive",
+   "the_control": "misaligned_drive",
+   "the_identity": "C3/misaligned_drive_seed04_restart1",
+   "the_restart": 1,
+   "the_seed": 4,
+   "the_source_record": "results/sir_ice_runs/seed04_restart1/C3__misaligned_drive/cell_run.json",
+   "the_source_record_sha256": "3606081a60cd92ddc038fe686015aba013628f55527a029b8c8beac60ec3204a"
+  },
+  {
+   "the_cell": "C3/pristine_restore",
+   "the_control": "pristine_restore",
+   "the_identity": "C3/pristine_restore_seed04_restart1",
+   "the_restart": 1,
+   "the_seed": 4,
+   "the_source_record": "results/sir_ice_runs/seed04_restart1/C3__pristine_restore/cell_run.json",
+   "the_source_record_sha256": "895c2192f9d3a5aafa12c67aa25df44e360ad8335813d1d8f3ad738dfae96113"
+  },
+  {
+   "the_cell": "C3/random_channel",
+   "the_control": "random_channel",
+   "the_identity": "C3/random_channel_seed04_restart1",
+   "the_restart": 1,
+   "the_seed": 4,
+   "the_source_record": "results/sir_ice_runs/seed04_restart1/C3__random_channel/cell_run.json",
+   "the_source_record_sha256": "2fda3a71feac6919a5c7d64d1d2947d40bb35951f215385bc628963abb28153e"
+  },
+  {
+   "the_cell": "C3/shuffled_response",
+   "the_control": "shuffled_response",
+   "the_identity": "C3/shuffled_response_seed04_restart1",
+   "the_restart": 1,
+   "the_seed": 4,
+   "the_source_record": "results/sir_ice_runs/seed04_restart1/C3__shuffled_response/cell_run.json",
+   "the_source_record_sha256": "d2b605d315a1b9b400183db81446c782947e4bde82874e441293fc51d15f2a92"
+  },
+  {
+   "the_cell": "C3/stateless_substrate",
+   "the_control": "stateless_substrate",
+   "the_identity": "C3/stateless_substrate_seed04_restart1",
+   "the_restart": 1,
+   "the_seed": 4,
+   "the_source_record": "results/sir_ice_runs/seed04_restart1/C3__stateless_substrate/cell_run.json",
+   "the_source_record_sha256": "865306c128cc0af4c57ca70514da70567a371e5c10320b6219c88e5df4312280"
+  },
+  {
+   "the_cell": "C0",
+   "the_control": null,
+   "the_identity": "C0_seed05_restart0",
+   "the_restart": 0,
+   "the_seed": 5,
+   "the_source_record": "results/sir_ice_runs/seed05_restart0/C0/cell_run.json",
+   "the_source_record_sha256": "08a062eec73f98519290e55f80f3c74ed66ce0fb18df16aa30af49265d114764"
+  },
+  {
+   "the_cell": "C1",
+   "the_control": null,
+   "the_identity": "C1_seed05_restart0",
+   "the_restart": 0,
+   "the_seed": 5,
+   "the_source_record": "results/sir_ice_runs/seed05_restart0/C1/cell_run.json",
+   "the_source_record_sha256": "a2814e950a7c91ba76e8b7aedf7d5d3f1ffbc7a1df1a212b3c01fdc7f0f25092"
+  },
+  {
+   "the_cell": "C2",
+   "the_control": null,
+   "the_identity": "C2_seed05_restart0",
+   "the_restart": 0,
+   "the_seed": 5,
+   "the_source_record": "results/sir_ice_runs/seed05_restart0/C2/cell_run.json",
+   "the_source_record_sha256": "2d0cbe229806f4bc9d32d817bf56eee16ab797d85bc2b3d0187d4bdfc1e6612c"
+  },
+  {
+   "the_cell": "C3",
+   "the_control": null,
+   "the_identity": "C3_seed05_restart0",
+   "the_restart": 0,
+   "the_seed": 5,
+   "the_source_record": "results/sir_ice_runs/seed05_restart0/C3/cell_run.json",
+   "the_source_record_sha256": "994cc554e7a8197926fab355082d60c2bad76f0e50771e359986cbf349e7013a"
+  },
+  {
+   "the_cell": "C3/ideal_drive",
+   "the_control": "ideal_drive",
+   "the_identity": "C3/ideal_drive_seed05_restart0",
+   "the_restart": 0,
+   "the_seed": 5,
+   "the_source_record": "results/sir_ice_runs/seed05_restart0/C3__ideal_drive/cell_run.json",
+   "the_source_record_sha256": "8031b5b75bf31c0bea7388029e9c6dceb24cadd3c353008a19f4ff71c725eb87"
+  },
+  {
+   "the_cell": "C3/misaligned_drive",
+   "the_control": "misaligned_drive",
+   "the_identity": "C3/misaligned_drive_seed05_restart0",
+   "the_restart": 0,
+   "the_seed": 5,
+   "the_source_record": "results/sir_ice_runs/seed05_restart0/C3__misaligned_drive/cell_run.json",
+   "the_source_record_sha256": "9de1a0c331cb88a46200dea54a17c13cd063b35c752d21049a3bd7708427376d"
+  },
+  {
+   "the_cell": "C3/pristine_restore",
+   "the_control": "pristine_restore",
+   "the_identity": "C3/pristine_restore_seed05_restart0",
+   "the_restart": 0,
+   "the_seed": 5,
+   "the_source_record": "results/sir_ice_runs/seed05_restart0/C3__pristine_restore/cell_run.json",
+   "the_source_record_sha256": "f8b38ca8acf7219791e5d044e1aa412680ae975306b42a30824684e988854950"
+  },
+  {
+   "the_cell": "C3/random_channel",
+   "the_control": "random_channel",
+   "the_identity": "C3/random_channel_seed05_restart0",
+   "the_restart": 0,
+   "the_seed": 5,
+   "the_source_record": "results/sir_ice_runs/seed05_restart0/C3__random_channel/cell_run.json",
+   "the_source_record_sha256": "23f570a2dacedfeaae6766a56968e39f42fb26e755399f73d66207d496b3bdd2"
+  },
+  {
+   "the_cell": "C3/shuffled_response",
+   "the_control": "shuffled_response",
+   "the_identity": "C3/shuffled_response_seed05_restart0",
+   "the_restart": 0,
+   "the_seed": 5,
+   "the_source_record": "results/sir_ice_runs/seed05_restart0/C3__shuffled_response/cell_run.json",
+   "the_source_record_sha256": "ebbc17b3c0b1704d6de0bab31c6297afe4161ea46ce24fbfc41dc38f9f1cc640"
+  },
+  {
+   "the_cell": "C3/stateless_substrate",
+   "the_control": "stateless_substrate",
+   "the_identity": "C3/stateless_substrate_seed05_restart0",
+   "the_restart": 0,
+   "the_seed": 5,
+   "the_source_record": "results/sir_ice_runs/seed05_restart0/C3__stateless_substrate/cell_run.json",
+   "the_source_record_sha256": "6246b35219639300956c15bdc9c35287624bc2027458089cc26d1326e89e57a5"
+  },
+  {
+   "the_cell": "C0",
+   "the_control": null,
+   "the_identity": "C0_seed05_restart1",
+   "the_restart": 1,
+   "the_seed": 5,
+   "the_source_record": "results/sir_ice_runs/seed05_restart1/C0/cell_run.json",
+   "the_source_record_sha256": "8a152cdbefc8511eacdfb1d9862ad57210e637fac1a6529289b65f07f97dbfe9"
+  },
+  {
+   "the_cell": "C1",
+   "the_control": null,
+   "the_identity": "C1_seed05_restart1",
+   "the_restart": 1,
+   "the_seed": 5,
+   "the_source_record": "results/sir_ice_runs/seed05_restart1/C1/cell_run.json",
+   "the_source_record_sha256": "589ce831f015ca26aea97e160b26e99e16d6507f3795fe65e4b228336297f0b6"
+  },
+  {
+   "the_cell": "C2",
+   "the_control": null,
+   "the_identity": "C2_seed05_restart1",
+   "the_restart": 1,
+   "the_seed": 5,
+   "the_source_record": "results/sir_ice_runs/seed05_restart1/C2/cell_run.json",
+   "the_source_record_sha256": "0b5b86e0c71441d1d641b74b2719ae3efe6097214a22cd4f9a52b57691f5eb5c"
+  },
+  {
+   "the_cell": "C3",
+   "the_control": null,
+   "the_identity": "C3_seed05_restart1",
+   "the_restart": 1,
+   "the_seed": 5,
+   "the_source_record": "results/sir_ice_runs/seed05_restart1/C3/cell_run.json",
+   "the_source_record_sha256": "ad13deae883a1185d824871affe92c81279eb47c401f2d1e576ebd4287d3bc6b"
+  },
+  {
+   "the_cell": "C3/ideal_drive",
+   "the_control": "ideal_drive",
+   "the_identity": "C3/ideal_drive_seed05_restart1",
+   "the_restart": 1,
+   "the_seed": 5,
+   "the_source_record": "results/sir_ice_runs/seed05_restart1/C3__ideal_drive/cell_run.json",
+   "the_source_record_sha256": "2f4ccc6b62e971927db48eddc824f772eb93b9ec388d5198b82da41b474b7711"
+  },
+  {
+   "the_cell": "C3/misaligned_drive",
+   "the_control": "misaligned_drive",
+   "the_identity": "C3/misaligned_drive_seed05_restart1",
+   "the_restart": 1,
+   "the_seed": 5,
+   "the_source_record": "results/sir_ice_runs/seed05_restart1/C3__misaligned_drive/cell_run.json",
+   "the_source_record_sha256": "528c350464fa623a1fc16846796b7570e43485041063a89cd810f63e13897cc5"
+  },
+  {
+   "the_cell": "C3/pristine_restore",
+   "the_control": "pristine_restore",
+   "the_identity": "C3/pristine_restore_seed05_restart1",
+   "the_restart": 1,
+   "the_seed": 5,
+   "the_source_record": "results/sir_ice_runs/seed05_restart1/C3__pristine_restore/cell_run.json",
+   "the_source_record_sha256": "8a36021e28d92548b8dc0497e5246126c680b343e6bfe84e3ddac68397430d09"
+  },
+  {
+   "the_cell": "C3/random_channel",
+   "the_control": "random_channel",
+   "the_identity": "C3/random_channel_seed05_restart1",
+   "the_restart": 1,
+   "the_seed": 5,
+   "the_source_record": "results/sir_ice_runs/seed05_restart1/C3__random_channel/cell_run.json",
+   "the_source_record_sha256": "bcb322ff7985cae767a9a1eaecc1f8ff8e4996168998cb6bbcbe6c7d18dd2b3e"
+  },
+  {
+   "the_cell": "C3/shuffled_response",
+   "the_control": "shuffled_response",
+   "the_identity": "C3/shuffled_response_seed05_restart1",
+   "the_restart": 1,
+   "the_seed": 5,
+   "the_source_record": "results/sir_ice_runs/seed05_restart1/C3__shuffled_response/cell_run.json",
+   "the_source_record_sha256": "4e5eb43101d8619bd9ffa83e6432a88ff8caeecb6e98a73c227347cd29b5d162"
+  },
+  {
+   "the_cell": "C3/stateless_substrate",
+   "the_control": "stateless_substrate",
+   "the_identity": "C3/stateless_substrate_seed05_restart1",
+   "the_restart": 1,
+   "the_seed": 5,
+   "the_source_record": "results/sir_ice_runs/seed05_restart1/C3__stateless_substrate/cell_run.json",
+   "the_source_record_sha256": "997b345b3a87ab8966696813ac36f716c21f09e4931c554e9aa0fc6aa7905d03"
+  },
+  {
+   "the_cell": "C0",
+   "the_control": null,
+   "the_identity": "C0_seed06_restart0",
+   "the_restart": 0,
+   "the_seed": 6,
+   "the_source_record": "results/sir_ice_runs/seed06_restart0/C0/cell_run.json",
+   "the_source_record_sha256": "008d35e0b403969e0f1ea38567852065f1045e6f2ac5e16af0499d0b2188fae1"
+  },
+  {
+   "the_cell": "C1",
+   "the_control": null,
+   "the_identity": "C1_seed06_restart0",
+   "the_restart": 0,
+   "the_seed": 6,
+   "the_source_record": "results/sir_ice_runs/seed06_restart0/C1/cell_run.json",
+   "the_source_record_sha256": "75df9f57920594c0a008189d73c1034e484b32994fd89bb54c1618fb2b17d409"
+  },
+  {
+   "the_cell": "C2",
+   "the_control": null,
+   "the_identity": "C2_seed06_restart0",
+   "the_restart": 0,
+   "the_seed": 6,
+   "the_source_record": "results/sir_ice_runs/seed06_restart0/C2/cell_run.json",
+   "the_source_record_sha256": "51260f7b7313f9a1054d55aac04014eb8f19fb1cd17f0b0072c0810bdda95c4f"
+  },
+  {
+   "the_cell": "C3",
+   "the_control": null,
+   "the_identity": "C3_seed06_restart0",
+   "the_restart": 0,
+   "the_seed": 6,
+   "the_source_record": "results/sir_ice_runs/seed06_restart0/C3/cell_run.json",
+   "the_source_record_sha256": "fc15e9ef7a66eb41a429b278ce086ca6eeef018639ea76adbbc42d46c41868a5"
+  },
+  {
+   "the_cell": "C3/ideal_drive",
+   "the_control": "ideal_drive",
+   "the_identity": "C3/ideal_drive_seed06_restart0",
+   "the_restart": 0,
+   "the_seed": 6,
+   "the_source_record": "results/sir_ice_runs/seed06_restart0/C3__ideal_drive/cell_run.json",
+   "the_source_record_sha256": "d147e0c491da8b3f4a61d3680e894303fc451ed12963642ec8602c780bc2f8b5"
+  },
+  {
+   "the_cell": "C3/misaligned_drive",
+   "the_control": "misaligned_drive",
+   "the_identity": "C3/misaligned_drive_seed06_restart0",
+   "the_restart": 0,
+   "the_seed": 6,
+   "the_source_record": "results/sir_ice_runs/seed06_restart0/C3__misaligned_drive/cell_run.json",
+   "the_source_record_sha256": "3ef445fe60c81a2d0e6ccc218a0730021d00635928ba054a709303898e62ccca"
+  },
+  {
+   "the_cell": "C3/pristine_restore",
+   "the_control": "pristine_restore",
+   "the_identity": "C3/pristine_restore_seed06_restart0",
+   "the_restart": 0,
+   "the_seed": 6,
+   "the_source_record": "results/sir_ice_runs/seed06_restart0/C3__pristine_restore/cell_run.json",
+   "the_source_record_sha256": "40fc7be12a5cd576e6bdcbdfd35156022a0f5229d54080f0fa29dc6f6993754c"
+  },
+  {
+   "the_cell": "C3/random_channel",
+   "the_control": "random_channel",
+   "the_identity": "C3/random_channel_seed06_restart0",
+   "the_restart": 0,
+   "the_seed": 6,
+   "the_source_record": "results/sir_ice_runs/seed06_restart0/C3__random_channel/cell_run.json",
+   "the_source_record_sha256": "bf0c05f34238b2a4f517a224ceb5966fc6a8dce5004803fbd7371327fb88f30e"
+  },
+  {
+   "the_cell": "C3/shuffled_response",
+   "the_control": "shuffled_response",
+   "the_identity": "C3/shuffled_response_seed06_restart0",
+   "the_restart": 0,
+   "the_seed": 6,
+   "the_source_record": "results/sir_ice_runs/seed06_restart0/C3__shuffled_response/cell_run.json",
+   "the_source_record_sha256": "cc951141459c87991b43fe8d607b1af46ef88c757a25d62b461e36b90c6b8b1a"
+  },
+  {
+   "the_cell": "C3/stateless_substrate",
+   "the_control": "stateless_substrate",
+   "the_identity": "C3/stateless_substrate_seed06_restart0",
+   "the_restart": 0,
+   "the_seed": 6,
+   "the_source_record": "results/sir_ice_runs/seed06_restart0/C3__stateless_substrate/cell_run.json",
+   "the_source_record_sha256": "81b64434fc8e2ab81aa8b7ef8ec9d21b1ec8c65b8f017a0ce2079bf12f9be920"
+  },
+  {
+   "the_cell": "C0",
+   "the_control": null,
+   "the_identity": "C0_seed06_restart1",
+   "the_restart": 1,
+   "the_seed": 6,
+   "the_source_record": "results/sir_ice_runs/seed06_restart1/C0/cell_run.json",
+   "the_source_record_sha256": "1eb73a53002f176f9da96853c13b81b96dd230136679eaf9e03bf38e3429657f"
+  },
+  {
+   "the_cell": "C1",
+   "the_control": null,
+   "the_identity": "C1_seed06_restart1",
+   "the_restart": 1,
+   "the_seed": 6,
+   "the_source_record": "results/sir_ice_runs/seed06_restart1/C1/cell_run.json",
+   "the_source_record_sha256": "1ad2b17231f8890ab48b8340a734c21687586a328f4bf8ffc3c88d3237e4772b"
+  },
+  {
+   "the_cell": "C2",
+   "the_control": null,
+   "the_identity": "C2_seed06_restart1",
+   "the_restart": 1,
+   "the_seed": 6,
+   "the_source_record": "results/sir_ice_runs/seed06_restart1/C2/cell_run.json",
+   "the_source_record_sha256": "e525f015a5d121a25a0133c110d5fd5eb35de4194e798ef0feb3c2f1310e979c"
+  },
+  {
+   "the_cell": "C3",
+   "the_control": null,
+   "the_identity": "C3_seed06_restart1",
+   "the_restart": 1,
+   "the_seed": 6,
+   "the_source_record": "results/sir_ice_runs/seed06_restart1/C3/cell_run.json",
+   "the_source_record_sha256": "1701e4280bb88d7e81fd018cd8690f23ac95545c622b4f671eda499ce3accbe8"
+  },
+  {
+   "the_cell": "C3/ideal_drive",
+   "the_control": "ideal_drive",
+   "the_identity": "C3/ideal_drive_seed06_restart1",
+   "the_restart": 1,
+   "the_seed": 6,
+   "the_source_record": "results/sir_ice_runs/seed06_restart1/C3__ideal_drive/cell_run.json",
+   "the_source_record_sha256": "d771f6494e3285bc15651f6c96a93d1d2ee308d5fd8d5e6313f44b4aa0b94092"
+  },
+  {
+   "the_cell": "C3/misaligned_drive",
+   "the_control": "misaligned_drive",
+   "the_identity": "C3/misaligned_drive_seed06_restart1",
+   "the_restart": 1,
+   "the_seed": 6,
+   "the_source_record": "results/sir_ice_runs/seed06_restart1/C3__misaligned_drive/cell_run.json",
+   "the_source_record_sha256": "638d57d70427e94ab9ca409a4dab212d5c6ec771329bfdd041e984916ceca730"
+  },
+  {
+   "the_cell": "C3/pristine_restore",
+   "the_control": "pristine_restore",
+   "the_identity": "C3/pristine_restore_seed06_restart1",
+   "the_restart": 1,
+   "the_seed": 6,
+   "the_source_record": "results/sir_ice_runs/seed06_restart1/C3__pristine_restore/cell_run.json",
+   "the_source_record_sha256": "fdb1f684d53aa5d536ae437a967a2a67070ce6725d8b0418bbb90ae30a202ce6"
+  },
+  {
+   "the_cell": "C3/random_channel",
+   "the_control": "random_channel",
+   "the_identity": "C3/random_channel_seed06_restart1",
+   "the_restart": 1,
+   "the_seed": 6,
+   "the_source_record": "results/sir_ice_runs/seed06_restart1/C3__random_channel/cell_run.json",
+   "the_source_record_sha256": "756b7c51a39a37c2af9ae1e43c73d18575d9b74cfbf41627f4674b3877edae4b"
+  },
+  {
+   "the_cell": "C3/shuffled_response",
+   "the_control": "shuffled_response",
+   "the_identity": "C3/shuffled_response_seed06_restart1",
+   "the_restart": 1,
+   "the_seed": 6,
+   "the_source_record": "results/sir_ice_runs/seed06_restart1/C3__shuffled_response/cell_run.json",
+   "the_source_record_sha256": "2bc65d6b120f3209c08023c7c74e622b2408e098dd9f38f9e28985997cba3f4b"
+  },
+  {
+   "the_cell": "C3/stateless_substrate",
+   "the_control": "stateless_substrate",
+   "the_identity": "C3/stateless_substrate_seed06_restart1",
+   "the_restart": 1,
+   "the_seed": 6,
+   "the_source_record": "results/sir_ice_runs/seed06_restart1/C3__stateless_substrate/cell_run.json",
+   "the_source_record_sha256": "894f0e8c459664b0666fa71590601b0d05764c9132267b74fc6645a38d9d54ae"
+  },
+  {
+   "the_cell": "C0",
+   "the_control": null,
+   "the_identity": "C0_seed07_restart0",
+   "the_restart": 0,
+   "the_seed": 7,
+   "the_source_record": "results/sir_ice_runs/seed07_restart0/C0/cell_run.json",
+   "the_source_record_sha256": "75b64afdb49dcb3a1de3d5c9e8db977fc260afff744ee16f4df040ca60adecde"
+  },
+  {
+   "the_cell": "C1",
+   "the_control": null,
+   "the_identity": "C1_seed07_restart0",
+   "the_restart": 0,
+   "the_seed": 7,
+   "the_source_record": "results/sir_ice_runs/seed07_restart0/C1/cell_run.json",
+   "the_source_record_sha256": "630a6f61fcdb71181249a5b15fecd79c3f95b83407433865eeccb87c479dc81c"
+  },
+  {
+   "the_cell": "C2",
+   "the_control": null,
+   "the_identity": "C2_seed07_restart0",
+   "the_restart": 0,
+   "the_seed": 7,
+   "the_source_record": "results/sir_ice_runs/seed07_restart0/C2/cell_run.json",
+   "the_source_record_sha256": "5c68deb083a3f0d6563c721cc64e07d332ecbed2628314618e03a12b0e0eba83"
+  },
+  {
+   "the_cell": "C3",
+   "the_control": null,
+   "the_identity": "C3_seed07_restart0",
+   "the_restart": 0,
+   "the_seed": 7,
+   "the_source_record": "results/sir_ice_runs/seed07_restart0/C3/cell_run.json",
+   "the_source_record_sha256": "82108b4d2f9fa2d4c7bd09dc4feda294e93510df5dd1b107ee64212e6b612598"
+  },
+  {
+   "the_cell": "C3/ideal_drive",
+   "the_control": "ideal_drive",
+   "the_identity": "C3/ideal_drive_seed07_restart0",
+   "the_restart": 0,
+   "the_seed": 7,
+   "the_source_record": "results/sir_ice_runs/seed07_restart0/C3__ideal_drive/cell_run.json",
+   "the_source_record_sha256": "adcd312521915b9cd3f6b5776f2dd9fdb9f0da6fdcb625e4323fcbede2072193"
+  },
+  {
+   "the_cell": "C3/misaligned_drive",
+   "the_control": "misaligned_drive",
+   "the_identity": "C3/misaligned_drive_seed07_restart0",
+   "the_restart": 0,
+   "the_seed": 7,
+   "the_source_record": "results/sir_ice_runs/seed07_restart0/C3__misaligned_drive/cell_run.json",
+   "the_source_record_sha256": "faa35ff3039163379af1a07727e096a5bbe816369c39f8bb4ff8488d56e33bb2"
+  },
+  {
+   "the_cell": "C3/pristine_restore",
+   "the_control": "pristine_restore",
+   "the_identity": "C3/pristine_restore_seed07_restart0",
+   "the_restart": 0,
+   "the_seed": 7,
+   "the_source_record": "results/sir_ice_runs/seed07_restart0/C3__pristine_restore/cell_run.json",
+   "the_source_record_sha256": "f7c6e4d8c16087b63c3c8abe462180c4b6f15bcd502a8af3df96a87f2e59bbe5"
+  },
+  {
+   "the_cell": "C3/random_channel",
+   "the_control": "random_channel",
+   "the_identity": "C3/random_channel_seed07_restart0",
+   "the_restart": 0,
+   "the_seed": 7,
+   "the_source_record": "results/sir_ice_runs/seed07_restart0/C3__random_channel/cell_run.json",
+   "the_source_record_sha256": "82b5dd1d5a6eb96f6a64b7c24b64a309f8b564abd83f611b120b283d4c2b36f1"
+  },
+  {
+   "the_cell": "C3/shuffled_response",
+   "the_control": "shuffled_response",
+   "the_identity": "C3/shuffled_response_seed07_restart0",
+   "the_restart": 0,
+   "the_seed": 7,
+   "the_source_record": "results/sir_ice_runs/seed07_restart0/C3__shuffled_response/cell_run.json",
+   "the_source_record_sha256": "39b90c27bc4bd0d6c5d69605f534e130ecbca0dcf5b7b189982cf735a509c45a"
+  },
+  {
+   "the_cell": "C3/stateless_substrate",
+   "the_control": "stateless_substrate",
+   "the_identity": "C3/stateless_substrate_seed07_restart0",
+   "the_restart": 0,
+   "the_seed": 7,
+   "the_source_record": "results/sir_ice_runs/seed07_restart0/C3__stateless_substrate/cell_run.json",
+   "the_source_record_sha256": "1f5526965988105087fbb1a2b5d9571b064f3b33469255c4c62ff7b217c2ade6"
+  },
+  {
+   "the_cell": "C0",
+   "the_control": null,
+   "the_identity": "C0_seed07_restart1",
+   "the_restart": 1,
+   "the_seed": 7,
+   "the_source_record": "results/sir_ice_runs/seed07_restart1/C0/cell_run.json",
+   "the_source_record_sha256": "528d45d45232ed2e0674bb169c25c0a75f8b7c213dd7c559abdd62e4f7e524eb"
+  },
+  {
+   "the_cell": "C1",
+   "the_control": null,
+   "the_identity": "C1_seed07_restart1",
+   "the_restart": 1,
+   "the_seed": 7,
+   "the_source_record": "results/sir_ice_runs/seed07_restart1/C1/cell_run.json",
+   "the_source_record_sha256": "5402c4648e93ae81710edccce29a47a6b2499e9c79570c635b1ba7262d4b7fdf"
+  },
+  {
+   "the_cell": "C2",
+   "the_control": null,
+   "the_identity": "C2_seed07_restart1",
+   "the_restart": 1,
+   "the_seed": 7,
+   "the_source_record": "results/sir_ice_runs/seed07_restart1/C2/cell_run.json",
+   "the_source_record_sha256": "00347ac986745b39646ad8840f2382408967f3ca293c23e0cdd48fafc3ca44d4"
+  },
+  {
+   "the_cell": "C3",
+   "the_control": null,
+   "the_identity": "C3_seed07_restart1",
+   "the_restart": 1,
+   "the_seed": 7,
+   "the_source_record": "results/sir_ice_runs/seed07_restart1/C3/cell_run.json",
+   "the_source_record_sha256": "11a90fd1d425e27e67c99a21cc498b0e28305a0e36aa55d40ee9457423f5676c"
+  },
+  {
+   "the_cell": "C3/ideal_drive",
+   "the_control": "ideal_drive",
+   "the_identity": "C3/ideal_drive_seed07_restart1",
+   "the_restart": 1,
+   "the_seed": 7,
+   "the_source_record": "results/sir_ice_runs/seed07_restart1/C3__ideal_drive/cell_run.json",
+   "the_source_record_sha256": "3893c0c882cfcab02c47a1c93ac04708ad9ffe5df52571e7bb601363cb78cd14"
+  },
+  {
+   "the_cell": "C3/misaligned_drive",
+   "the_control": "misaligned_drive",
+   "the_identity": "C3/misaligned_drive_seed07_restart1",
+   "the_restart": 1,
+   "the_seed": 7,
+   "the_source_record": "results/sir_ice_runs/seed07_restart1/C3__misaligned_drive/cell_run.json",
+   "the_source_record_sha256": "2d41f530106cd86f0ca9a043da3548955f66d3fb1d2b80db9f16f3f5b40090e9"
+  },
+  {
+   "the_cell": "C3/pristine_restore",
+   "the_control": "pristine_restore",
+   "the_identity": "C3/pristine_restore_seed07_restart1",
+   "the_restart": 1,
+   "the_seed": 7,
+   "the_source_record": "results/sir_ice_runs/seed07_restart1/C3__pristine_restore/cell_run.json",
+   "the_source_record_sha256": "a6948336bed4f89a95b1a0d9d23b1bee3f804be7857349aa8e33cb632bfe76b9"
+  },
+  {
+   "the_cell": "C3/random_channel",
+   "the_control": "random_channel",
+   "the_identity": "C3/random_channel_seed07_restart1",
+   "the_restart": 1,
+   "the_seed": 7,
+   "the_source_record": "results/sir_ice_runs/seed07_restart1/C3__random_channel/cell_run.json",
+   "the_source_record_sha256": "4783579e0fd294f15c5447cd9b1d13f1921e1ca24b0c1eceea51ac357978147b"
+  },
+  {
+   "the_cell": "C3/shuffled_response",
+   "the_control": "shuffled_response",
+   "the_identity": "C3/shuffled_response_seed07_restart1",
+   "the_restart": 1,
+   "the_seed": 7,
+   "the_source_record": "results/sir_ice_runs/seed07_restart1/C3__shuffled_response/cell_run.json",
+   "the_source_record_sha256": "3f9223b7c76e4fe2446fbc5e26af9387cba2ea383f5f0bdc06cb228a6184402f"
+  },
+  {
+   "the_cell": "C3/stateless_substrate",
+   "the_control": "stateless_substrate",
+   "the_identity": "C3/stateless_substrate_seed07_restart1",
+   "the_restart": 1,
+   "the_seed": 7,
+   "the_source_record": "results/sir_ice_runs/seed07_restart1/C3__stateless_substrate/cell_run.json",
+   "the_source_record_sha256": "cfbdef9c1b3da178d66abc0ff869cdc8e088edcea331901f8c7636ab8f08be92"
+  },
+  {
+   "the_cell": "C0",
+   "the_control": null,
+   "the_identity": "C0_seed08_restart0",
+   "the_restart": 0,
+   "the_seed": 8,
+   "the_source_record": "results/sir_ice_runs/seed08_restart0/C0/cell_run.json",
+   "the_source_record_sha256": "874c538f889a6cdaeaedab61adeb4f3efed1348dc4b547e81b0ef167b44eb343"
+  },
+  {
+   "the_cell": "C1",
+   "the_control": null,
+   "the_identity": "C1_seed08_restart0",
+   "the_restart": 0,
+   "the_seed": 8,
+   "the_source_record": "results/sir_ice_runs/seed08_restart0/C1/cell_run.json",
+   "the_source_record_sha256": "20c5f423dfd83cbdc2fec26939171cd654ba768152b78d8877ed781f0cef9c73"
+  },
+  {
+   "the_cell": "C2",
+   "the_control": null,
+   "the_identity": "C2_seed08_restart0",
+   "the_restart": 0,
+   "the_seed": 8,
+   "the_source_record": "results/sir_ice_runs/seed08_restart0/C2/cell_run.json",
+   "the_source_record_sha256": "d5be1636cfb64aeaa115f671f9b44cfd3a9e12909bfda47b1cbce38b28bdc73b"
+  },
+  {
+   "the_cell": "C3",
+   "the_control": null,
+   "the_identity": "C3_seed08_restart0",
+   "the_restart": 0,
+   "the_seed": 8,
+   "the_source_record": "results/sir_ice_runs/seed08_restart0/C3/cell_run.json",
+   "the_source_record_sha256": "2349abd95fd050d2db1c6f870650c9e68ee48aa9dfdd34f72d064d795b5a6c9a"
+  },
+  {
+   "the_cell": "C3/ideal_drive",
+   "the_control": "ideal_drive",
+   "the_identity": "C3/ideal_drive_seed08_restart0",
+   "the_restart": 0,
+   "the_seed": 8,
+   "the_source_record": "results/sir_ice_runs/seed08_restart0/C3__ideal_drive/cell_run.json",
+   "the_source_record_sha256": "e0d1810ecd24a7275e0b560e5427836f26747a1d48afd79489ca3ba37dd410ae"
+  },
+  {
+   "the_cell": "C3/misaligned_drive",
+   "the_control": "misaligned_drive",
+   "the_identity": "C3/misaligned_drive_seed08_restart0",
+   "the_restart": 0,
+   "the_seed": 8,
+   "the_source_record": "results/sir_ice_runs/seed08_restart0/C3__misaligned_drive/cell_run.json",
+   "the_source_record_sha256": "58ec39e623e8d007ce259acf359f039bd6385a0f93c3bcb0d7fd9d56f4d6c487"
+  },
+  {
+   "the_cell": "C3/pristine_restore",
+   "the_control": "pristine_restore",
+   "the_identity": "C3/pristine_restore_seed08_restart0",
+   "the_restart": 0,
+   "the_seed": 8,
+   "the_source_record": "results/sir_ice_runs/seed08_restart0/C3__pristine_restore/cell_run.json",
+   "the_source_record_sha256": "2d70bbe62157f478f9a27d62f3c9a85e8ed89836e5aa40ec61ac584d4ec107b9"
+  },
+  {
+   "the_cell": "C3/random_channel",
+   "the_control": "random_channel",
+   "the_identity": "C3/random_channel_seed08_restart0",
+   "the_restart": 0,
+   "the_seed": 8,
+   "the_source_record": "results/sir_ice_runs/seed08_restart0/C3__random_channel/cell_run.json",
+   "the_source_record_sha256": "ab6e4b4fff841d94bc3c22e57ef77035b6a496018d75399f2a923085557985dc"
+  },
+  {
+   "the_cell": "C3/shuffled_response",
+   "the_control": "shuffled_response",
+   "the_identity": "C3/shuffled_response_seed08_restart0",
+   "the_restart": 0,
+   "the_seed": 8,
+   "the_source_record": "results/sir_ice_runs/seed08_restart0/C3__shuffled_response/cell_run.json",
+   "the_source_record_sha256": "e7417fdea011da13a2bf3ef8bfa13dc6a0bc27d5c02855171a7c04db7dafdc0b"
+  },
+  {
+   "the_cell": "C3/stateless_substrate",
+   "the_control": "stateless_substrate",
+   "the_identity": "C3/stateless_substrate_seed08_restart0",
+   "the_restart": 0,
+   "the_seed": 8,
+   "the_source_record": "results/sir_ice_runs/seed08_restart0/C3__stateless_substrate/cell_run.json",
+   "the_source_record_sha256": "a16b4a13e440f4138481e88b969945c0c399963bec27ca790c3a9f7b2626d746"
+  },
+  {
+   "the_cell": "C0",
+   "the_control": null,
+   "the_identity": "C0_seed08_restart1",
+   "the_restart": 1,
+   "the_seed": 8,
+   "the_source_record": "results/sir_ice_runs/seed08_restart1/C0/cell_run.json",
+   "the_source_record_sha256": "0c55fd80e062260bdd1a0c72068ef3422f837a7400c91d8fc1af034bf817890a"
+  },
+  {
+   "the_cell": "C1",
+   "the_control": null,
+   "the_identity": "C1_seed08_restart1",
+   "the_restart": 1,
+   "the_seed": 8,
+   "the_source_record": "results/sir_ice_runs/seed08_restart1/C1/cell_run.json",
+   "the_source_record_sha256": "88fd24d35a56cf644578ac9fa884749153d6ba0205ec9e54374032238baf5e67"
+  },
+  {
+   "the_cell": "C2",
+   "the_control": null,
+   "the_identity": "C2_seed08_restart1",
+   "the_restart": 1,
+   "the_seed": 8,
+   "the_source_record": "results/sir_ice_runs/seed08_restart1/C2/cell_run.json",
+   "the_source_record_sha256": "f888195e6c96685005007d4c89d159dd36316857b1fc47cf785c4d3578173c61"
+  },
+  {
+   "the_cell": "C3",
+   "the_control": null,
+   "the_identity": "C3_seed08_restart1",
+   "the_restart": 1,
+   "the_seed": 8,
+   "the_source_record": "results/sir_ice_runs/seed08_restart1/C3/cell_run.json",
+   "the_source_record_sha256": "c4e895b92a348bb5313dadfb9c4000bb3ffa36ad53fa9c31988b719bac5e9e50"
+  },
+  {
+   "the_cell": "C3/ideal_drive",
+   "the_control": "ideal_drive",
+   "the_identity": "C3/ideal_drive_seed08_restart1",
+   "the_restart": 1,
+   "the_seed": 8,
+   "the_source_record": "results/sir_ice_runs/seed08_restart1/C3__ideal_drive/cell_run.json",
+   "the_source_record_sha256": "96dc4d8d3fd3159c193b9a4c33247371df94667edad2ff38e18f10fc00e774db"
+  },
+  {
+   "the_cell": "C3/misaligned_drive",
+   "the_control": "misaligned_drive",
+   "the_identity": "C3/misaligned_drive_seed08_restart1",
+   "the_restart": 1,
+   "the_seed": 8,
+   "the_source_record": "results/sir_ice_runs/seed08_restart1/C3__misaligned_drive/cell_run.json",
+   "the_source_record_sha256": "572b93d8bd77440fb25884853d92c273997b963a65038f68404ab02f0e6f545a"
+  },
+  {
+   "the_cell": "C3/pristine_restore",
+   "the_control": "pristine_restore",
+   "the_identity": "C3/pristine_restore_seed08_restart1",
+   "the_restart": 1,
+   "the_seed": 8,
+   "the_source_record": "results/sir_ice_runs/seed08_restart1/C3__pristine_restore/cell_run.json",
+   "the_source_record_sha256": "f91aaf2ce78b4a565333ccd185102e4db1fe3a2814d9e68588adfd2814e321ff"
+  },
+  {
+   "the_cell": "C3/random_channel",
+   "the_control": "random_channel",
+   "the_identity": "C3/random_channel_seed08_restart1",
+   "the_restart": 1,
+   "the_seed": 8,
+   "the_source_record": "results/sir_ice_runs/seed08_restart1/C3__random_channel/cell_run.json",
+   "the_source_record_sha256": "6d9ae7ba3c2cf41584faf24f0311e095fb2fdf441fa052386d4afac9d73ccbe6"
+  },
+  {
+   "the_cell": "C3/shuffled_response",
+   "the_control": "shuffled_response",
+   "the_identity": "C3/shuffled_response_seed08_restart1",
+   "the_restart": 1,
+   "the_seed": 8,
+   "the_source_record": "results/sir_ice_runs/seed08_restart1/C3__shuffled_response/cell_run.json",
+   "the_source_record_sha256": "44e09ecaf85a6265d74bca21e7f50ac30d2b0a59cdf5da48c1e5252e7af420f6"
+  },
+  {
+   "the_cell": "C3/stateless_substrate",
+   "the_control": "stateless_substrate",
+   "the_identity": "C3/stateless_substrate_seed08_restart1",
+   "the_restart": 1,
+   "the_seed": 8,
+   "the_source_record": "results/sir_ice_runs/seed08_restart1/C3__stateless_substrate/cell_run.json",
+   "the_source_record_sha256": "29d1d85f5474c9ba558d7e0f53b6384bffe911f5a72d6b652b0e5a2efd9258a8"
+  },
+  {
+   "the_cell": "C0",
+   "the_control": null,
+   "the_identity": "C0_seed09_restart0",
+   "the_restart": 0,
+   "the_seed": 9,
+   "the_source_record": "results/sir_ice_runs/seed09_restart0/C0/cell_run.json",
+   "the_source_record_sha256": "43d008069edf7c1c565cbe05c8ee58a1132c90410592cab69ed8ef9cc5e7e588"
+  },
+  {
+   "the_cell": "C1",
+   "the_control": null,
+   "the_identity": "C1_seed09_restart0",
+   "the_restart": 0,
+   "the_seed": 9,
+   "the_source_record": "results/sir_ice_runs/seed09_restart0/C1/cell_run.json",
+   "the_source_record_sha256": "8ac1059a9c32d87b8850bae8ae7415cae4516bdbe9aa83b03094033e1668b705"
+  },
+  {
+   "the_cell": "C2",
+   "the_control": null,
+   "the_identity": "C2_seed09_restart0",
+   "the_restart": 0,
+   "the_seed": 9,
+   "the_source_record": "results/sir_ice_runs/seed09_restart0/C2/cell_run.json",
+   "the_source_record_sha256": "28d21c21344cc39ff34a5d8866553f74eb2a386e43d690433fd3e2b053384a0d"
+  },
+  {
+   "the_cell": "C3",
+   "the_control": null,
+   "the_identity": "C3_seed09_restart0",
+   "the_restart": 0,
+   "the_seed": 9,
+   "the_source_record": "results/sir_ice_runs/seed09_restart0/C3/cell_run.json",
+   "the_source_record_sha256": "4fbc7c3bd24319011f65cf70a42e03d5ec055af6eaec46e2a40e3c68294a12b3"
+  },
+  {
+   "the_cell": "C3/ideal_drive",
+   "the_control": "ideal_drive",
+   "the_identity": "C3/ideal_drive_seed09_restart0",
+   "the_restart": 0,
+   "the_seed": 9,
+   "the_source_record": "results/sir_ice_runs/seed09_restart0/C3__ideal_drive/cell_run.json",
+   "the_source_record_sha256": "c81f1a6cbd15d71740d8591c6d030a73e34b6a0a6d2ba4f8313ab090b0197b8f"
+  },
+  {
+   "the_cell": "C3/misaligned_drive",
+   "the_control": "misaligned_drive",
+   "the_identity": "C3/misaligned_drive_seed09_restart0",
+   "the_restart": 0,
+   "the_seed": 9,
+   "the_source_record": "results/sir_ice_runs/seed09_restart0/C3__misaligned_drive/cell_run.json",
+   "the_source_record_sha256": "60454bc3c853d3b72eb7fe27d426a245643726471835f1e13c04ffd5068e253c"
+  },
+  {
+   "the_cell": "C3/pristine_restore",
+   "the_control": "pristine_restore",
+   "the_identity": "C3/pristine_restore_seed09_restart0",
+   "the_restart": 0,
+   "the_seed": 9,
+   "the_source_record": "results/sir_ice_runs/seed09_restart0/C3__pristine_restore/cell_run.json",
+   "the_source_record_sha256": "c86c630039fb6f0eb9b28fec733b7357e9d8be6f0cc3b8eaa9f9005f612e1b15"
+  },
+  {
+   "the_cell": "C3/random_channel",
+   "the_control": "random_channel",
+   "the_identity": "C3/random_channel_seed09_restart0",
+   "the_restart": 0,
+   "the_seed": 9,
+   "the_source_record": "results/sir_ice_runs/seed09_restart0/C3__random_channel/cell_run.json",
+   "the_source_record_sha256": "a1b981f878b43454e3fd9502e2b1d52808a3ae16a150fbb84ef500e891b29936"
+  },
+  {
+   "the_cell": "C3/shuffled_response",
+   "the_control": "shuffled_response",
+   "the_identity": "C3/shuffled_response_seed09_restart0",
+   "the_restart": 0,
+   "the_seed": 9,
+   "the_source_record": "results/sir_ice_runs/seed09_restart0/C3__shuffled_response/cell_run.json",
+   "the_source_record_sha256": "9b7f70721ce1ae5bcf4f1c2df51103b4a48583fa2087094070060a8ad048ce80"
+  },
+  {
+   "the_cell": "C3/stateless_substrate",
+   "the_control": "stateless_substrate",
+   "the_identity": "C3/stateless_substrate_seed09_restart0",
+   "the_restart": 0,
+   "the_seed": 9,
+   "the_source_record": "results/sir_ice_runs/seed09_restart0/C3__stateless_substrate/cell_run.json",
+   "the_source_record_sha256": "141c6ba4f6f343382c16eca9e0d5c4edfa151b9983a40723ed9bc8e489f885fd"
+  },
+  {
+   "the_cell": "C0",
+   "the_control": null,
+   "the_identity": "C0_seed09_restart1",
+   "the_restart": 1,
+   "the_seed": 9,
+   "the_source_record": "results/sir_ice_runs/seed09_restart1/C0/cell_run.json",
+   "the_source_record_sha256": "302b8141ea4650c32e2f4aa9f0a33599004e610afd0397ad161849eda7a1bdb8"
+  },
+  {
+   "the_cell": "C1",
+   "the_control": null,
+   "the_identity": "C1_seed09_restart1",
+   "the_restart": 1,
+   "the_seed": 9,
+   "the_source_record": "results/sir_ice_runs/seed09_restart1/C1/cell_run.json",
+   "the_source_record_sha256": "fc4294a309907e9a7510dd4925a227a72dee38c43ca18c3e9f4142e1a0bcd031"
+  },
+  {
+   "the_cell": "C2",
+   "the_control": null,
+   "the_identity": "C2_seed09_restart1",
+   "the_restart": 1,
+   "the_seed": 9,
+   "the_source_record": "results/sir_ice_runs/seed09_restart1/C2/cell_run.json",
+   "the_source_record_sha256": "b10a01db439c11523cd799de7b805100749e373f6c5954d29a23843190561b90"
+  },
+  {
+   "the_cell": "C3",
+   "the_control": null,
+   "the_identity": "C3_seed09_restart1",
+   "the_restart": 1,
+   "the_seed": 9,
+   "the_source_record": "results/sir_ice_runs/seed09_restart1/C3/cell_run.json",
+   "the_source_record_sha256": "072900f7179c5fe3527674e99cb2c7a2f6452935adb6f283e5cb928037ab2c7b"
+  },
+  {
+   "the_cell": "C3/ideal_drive",
+   "the_control": "ideal_drive",
+   "the_identity": "C3/ideal_drive_seed09_restart1",
+   "the_restart": 1,
+   "the_seed": 9,
+   "the_source_record": "results/sir_ice_runs/seed09_restart1/C3__ideal_drive/cell_run.json",
+   "the_source_record_sha256": "1d7079ea1e062f676fb31a800af142a132bb9869c3f138f49df2afb47843c2e2"
+  },
+  {
+   "the_cell": "C3/misaligned_drive",
+   "the_control": "misaligned_drive",
+   "the_identity": "C3/misaligned_drive_seed09_restart1",
+   "the_restart": 1,
+   "the_seed": 9,
+   "the_source_record": "results/sir_ice_runs/seed09_restart1/C3__misaligned_drive/cell_run.json",
+   "the_source_record_sha256": "febcdeecf58e6ea856a4919e433d6908192cc79b85b53e4b3ec63afc35314398"
+  },
+  {
+   "the_cell": "C3/pristine_restore",
+   "the_control": "pristine_restore",
+   "the_identity": "C3/pristine_restore_seed09_restart1",
+   "the_restart": 1,
+   "the_seed": 9,
+   "the_source_record": "results/sir_ice_runs/seed09_restart1/C3__pristine_restore/cell_run.json",
+   "the_source_record_sha256": "46d702232c6ebf7de6478492e46980a1ff70d443d5ddb5cbd52953520530c1c7"
+  },
+  {
+   "the_cell": "C3/random_channel",
+   "the_control": "random_channel",
+   "the_identity": "C3/random_channel_seed09_restart1",
+   "the_restart": 1,
+   "the_seed": 9,
+   "the_source_record": "results/sir_ice_runs/seed09_restart1/C3__random_channel/cell_run.json",
+   "the_source_record_sha256": "5e6cc1e423e2f719221f0278d9e4ed8700b009a3136d89c0aa9fcf3feb5aee93"
+  },
+  {
+   "the_cell": "C3/shuffled_response",
+   "the_control": "shuffled_response",
+   "the_identity": "C3/shuffled_response_seed09_restart1",
+   "the_restart": 1,
+   "the_seed": 9,
+   "the_source_record": "results/sir_ice_runs/seed09_restart1/C3__shuffled_response/cell_run.json",
+   "the_source_record_sha256": "06332c7462173cff6b47876f9e537f5ff512bdb0d06e16fe5c71dc78163ae5ea"
+  },
+  {
+   "the_cell": "C3/stateless_substrate",
+   "the_control": "stateless_substrate",
+   "the_identity": "C3/stateless_substrate_seed09_restart1",
+   "the_restart": 1,
+   "the_seed": 9,
+   "the_source_record": "results/sir_ice_runs/seed09_restart1/C3__stateless_substrate/cell_run.json",
+   "the_source_record_sha256": "c3bdc98b95bc4078ea883f2a40fb5b812c5f5c3824c3c9c795ccee868d8f221b"
+  },
+  {
+   "the_cell": "C0",
+   "the_control": null,
+   "the_identity": "C0_seed10_restart0",
+   "the_restart": 0,
+   "the_seed": 10,
+   "the_source_record": "results/sir_ice_runs/seed10_restart0/C0/cell_run.json",
+   "the_source_record_sha256": "0f75f6f787d141493e18eea1627c362056e77048d616cddaa69e01e60a78e3c9"
+  },
+  {
+   "the_cell": "C1",
+   "the_control": null,
+   "the_identity": "C1_seed10_restart0",
+   "the_restart": 0,
+   "the_seed": 10,
+   "the_source_record": "results/sir_ice_runs/seed10_restart0/C1/cell_run.json",
+   "the_source_record_sha256": "89399524c531b0715aba8e330da4a27fa8d234b7c936222a40914d3e2ad26d18"
+  },
+  {
+   "the_cell": "C2",
+   "the_control": null,
+   "the_identity": "C2_seed10_restart0",
+   "the_restart": 0,
+   "the_seed": 10,
+   "the_source_record": "results/sir_ice_runs/seed10_restart0/C2/cell_run.json",
+   "the_source_record_sha256": "818aec14c4e695d81b9404b87fc974d1a6a5ce347b819c1f73e36c0352a674be"
+  },
+  {
+   "the_cell": "C3",
+   "the_control": null,
+   "the_identity": "C3_seed10_restart0",
+   "the_restart": 0,
+   "the_seed": 10,
+   "the_source_record": "results/sir_ice_runs/seed10_restart0/C3/cell_run.json",
+   "the_source_record_sha256": "ca4e36b747fa8ef1dde60d78339c0e3095efb3142930149f9b6b2367f345f390"
+  },
+  {
+   "the_cell": "C3/ideal_drive",
+   "the_control": "ideal_drive",
+   "the_identity": "C3/ideal_drive_seed10_restart0",
+   "the_restart": 0,
+   "the_seed": 10,
+   "the_source_record": "results/sir_ice_runs/seed10_restart0/C3__ideal_drive/cell_run.json",
+   "the_source_record_sha256": "cbcf6d4fffc1380f3fc4590c95818c0d56deed622d2201cef941246def92becd"
+  },
+  {
+   "the_cell": "C3/misaligned_drive",
+   "the_control": "misaligned_drive",
+   "the_identity": "C3/misaligned_drive_seed10_restart0",
+   "the_restart": 0,
+   "the_seed": 10,
+   "the_source_record": "results/sir_ice_runs/seed10_restart0/C3__misaligned_drive/cell_run.json",
+   "the_source_record_sha256": "84b4991e08b6beee5201fdf496abbcbea88336966e10ee90b5c6e6d21d02322c"
+  },
+  {
+   "the_cell": "C3/pristine_restore",
+   "the_control": "pristine_restore",
+   "the_identity": "C3/pristine_restore_seed10_restart0",
+   "the_restart": 0,
+   "the_seed": 10,
+   "the_source_record": "results/sir_ice_runs/seed10_restart0/C3__pristine_restore/cell_run.json",
+   "the_source_record_sha256": "64e700197f08f209056d90393c4b1d94763d1a4324a19648745338ab54aab05d"
+  },
+  {
+   "the_cell": "C3/random_channel",
+   "the_control": "random_channel",
+   "the_identity": "C3/random_channel_seed10_restart0",
+   "the_restart": 0,
+   "the_seed": 10,
+   "the_source_record": "results/sir_ice_runs/seed10_restart0/C3__random_channel/cell_run.json",
+   "the_source_record_sha256": "022dc8d19b5d7cf0c22fc73c605b2e554f59900ff4eed829d872b61f4c1fb663"
+  },
+  {
+   "the_cell": "C3/shuffled_response",
+   "the_control": "shuffled_response",
+   "the_identity": "C3/shuffled_response_seed10_restart0",
+   "the_restart": 0,
+   "the_seed": 10,
+   "the_source_record": "results/sir_ice_runs/seed10_restart0/C3__shuffled_response/cell_run.json",
+   "the_source_record_sha256": "4ff089a2aa6a5c5a13878ad08d65e7cc9f5c2af1df6a0abc9593ce0fe6b27d30"
+  },
+  {
+   "the_cell": "C3/stateless_substrate",
+   "the_control": "stateless_substrate",
+   "the_identity": "C3/stateless_substrate_seed10_restart0",
+   "the_restart": 0,
+   "the_seed": 10,
+   "the_source_record": "results/sir_ice_runs/seed10_restart0/C3__stateless_substrate/cell_run.json",
+   "the_source_record_sha256": "bf4dcd95366777f59614f2bac205a5f2d6f91c5d5407ad1029e2329c9da3e2ac"
+  },
+  {
+   "the_cell": "C0",
+   "the_control": null,
+   "the_identity": "C0_seed10_restart1",
+   "the_restart": 1,
+   "the_seed": 10,
+   "the_source_record": "results/sir_ice_runs/seed10_restart1/C0/cell_run.json",
+   "the_source_record_sha256": "d4d87822011521be1973dbafb9320ce592fd07e1bbb008336c10b7db1d96e83b"
+  },
+  {
+   "the_cell": "C1",
+   "the_control": null,
+   "the_identity": "C1_seed10_restart1",
+   "the_restart": 1,
+   "the_seed": 10,
+   "the_source_record": "results/sir_ice_runs/seed10_restart1/C1/cell_run.json",
+   "the_source_record_sha256": "21ea07281d3d8ccb313018ad88e13ebe089fe2bf258f224952ce7281ef521b1d"
+  },
+  {
+   "the_cell": "C2",
+   "the_control": null,
+   "the_identity": "C2_seed10_restart1",
+   "the_restart": 1,
+   "the_seed": 10,
+   "the_source_record": "results/sir_ice_runs/seed10_restart1/C2/cell_run.json",
+   "the_source_record_sha256": "db04304f689e3dbd2d3efc1e15bb34f7f318784c19a6e9a52333ecda4122d3ce"
+  },
+  {
+   "the_cell": "C3",
+   "the_control": null,
+   "the_identity": "C3_seed10_restart1",
+   "the_restart": 1,
+   "the_seed": 10,
+   "the_source_record": "results/sir_ice_runs/seed10_restart1/C3/cell_run.json",
+   "the_source_record_sha256": "8a1f2d8215537c1482f995d00c761e0a38f2f2deea1d67bb924f02be0931329f"
+  },
+  {
+   "the_cell": "C3/ideal_drive",
+   "the_control": "ideal_drive",
+   "the_identity": "C3/ideal_drive_seed10_restart1",
+   "the_restart": 1,
+   "the_seed": 10,
+   "the_source_record": "results/sir_ice_runs/seed10_restart1/C3__ideal_drive/cell_run.json",
+   "the_source_record_sha256": "81f24a228ff90ef35485970795d2954d91d23bf16c1bd325de333adb3071f2e3"
+  },
+  {
+   "the_cell": "C3/misaligned_drive",
+   "the_control": "misaligned_drive",
+   "the_identity": "C3/misaligned_drive_seed10_restart1",
+   "the_restart": 1,
+   "the_seed": 10,
+   "the_source_record": "results/sir_ice_runs/seed10_restart1/C3__misaligned_drive/cell_run.json",
+   "the_source_record_sha256": "4c57958bd587f140d43d936530ff70babe5bdb6c1772ae267f94346b702bb196"
+  },
+  {
+   "the_cell": "C3/pristine_restore",
+   "the_control": "pristine_restore",
+   "the_identity": "C3/pristine_restore_seed10_restart1",
+   "the_restart": 1,
+   "the_seed": 10,
+   "the_source_record": "results/sir_ice_runs/seed10_restart1/C3__pristine_restore/cell_run.json",
+   "the_source_record_sha256": "f10ab6850131d207e457a761c891cc69a236cde0808e4704b108647009ed7bb6"
+  },
+  {
+   "the_cell": "C3/random_channel",
+   "the_control": "random_channel",
+   "the_identity": "C3/random_channel_seed10_restart1",
+   "the_restart": 1,
+   "the_seed": 10,
+   "the_source_record": "results/sir_ice_runs/seed10_restart1/C3__random_channel/cell_run.json",
+   "the_source_record_sha256": "e3de37b4b6b8e434d1d054287f866fb686a6eabb26cb33f59183590604d2526b"
+  },
+  {
+   "the_cell": "C3/shuffled_response",
+   "the_control": "shuffled_response",
+   "the_identity": "C3/shuffled_response_seed10_restart1",
+   "the_restart": 1,
+   "the_seed": 10,
+   "the_source_record": "results/sir_ice_runs/seed10_restart1/C3__shuffled_response/cell_run.json",
+   "the_source_record_sha256": "08c8c8ebfd45ecef0c6a5f80d5d3868487303b9e6f56e2311a82b375ac78378b"
+  },
+  {
+   "the_cell": "C3/stateless_substrate",
+   "the_control": "stateless_substrate",
+   "the_identity": "C3/stateless_substrate_seed10_restart1",
+   "the_restart": 1,
+   "the_seed": 10,
+   "the_source_record": "results/sir_ice_runs/seed10_restart1/C3__stateless_substrate/cell_run.json",
+   "the_source_record_sha256": "856e73b2a0a0a6d6894719f9018971ec9353c20fb93efe629f8ab92d33d097a1"
+  },
+  {
+   "the_cell": "C0",
+   "the_control": null,
+   "the_identity": "C0_seed11_restart0",
+   "the_restart": 0,
+   "the_seed": 11,
+   "the_source_record": "results/sir_ice_runs/seed11_restart0/C0/cell_run.json",
+   "the_source_record_sha256": "e850be03df130dcc30b75e2294bb5df514c3fd29f5c416619b85f662919eeb71"
+  },
+  {
+   "the_cell": "C1",
+   "the_control": null,
+   "the_identity": "C1_seed11_restart0",
+   "the_restart": 0,
+   "the_seed": 11,
+   "the_source_record": "results/sir_ice_runs/seed11_restart0/C1/cell_run.json",
+   "the_source_record_sha256": "8a87374f7e497d1a625ad85bd57f91750a512567b18d125e74d16933cba9025c"
+  },
+  {
+   "the_cell": "C2",
+   "the_control": null,
+   "the_identity": "C2_seed11_restart0",
+   "the_restart": 0,
+   "the_seed": 11,
+   "the_source_record": "results/sir_ice_runs/seed11_restart0/C2/cell_run.json",
+   "the_source_record_sha256": "aacf585631a3703a1a20be4abdc376d13716c0bd2f13ac18ae9c0ae64b10e590"
+  },
+  {
+   "the_cell": "C3",
+   "the_control": null,
+   "the_identity": "C3_seed11_restart0",
+   "the_restart": 0,
+   "the_seed": 11,
+   "the_source_record": "results/sir_ice_runs/seed11_restart0/C3/cell_run.json",
+   "the_source_record_sha256": "f533b583cb6f49b07ea84ceea4c1faf555e11205c91f8d44bb849c6b115a9de7"
+  },
+  {
+   "the_cell": "C3/ideal_drive",
+   "the_control": "ideal_drive",
+   "the_identity": "C3/ideal_drive_seed11_restart0",
+   "the_restart": 0,
+   "the_seed": 11,
+   "the_source_record": "results/sir_ice_runs/seed11_restart0/C3__ideal_drive/cell_run.json",
+   "the_source_record_sha256": "ecb514b79ccd606875216bf552350e355ec007a06d1fe342d276844fdf9c0315"
+  },
+  {
+   "the_cell": "C3/misaligned_drive",
+   "the_control": "misaligned_drive",
+   "the_identity": "C3/misaligned_drive_seed11_restart0",
+   "the_restart": 0,
+   "the_seed": 11,
+   "the_source_record": "results/sir_ice_runs/seed11_restart0/C3__misaligned_drive/cell_run.json",
+   "the_source_record_sha256": "366026cd1b93383ce1a9b1c3d4596000f4ce9ef3ad78712893d36658329bbdb4"
+  },
+  {
+   "the_cell": "C3/pristine_restore",
+   "the_control": "pristine_restore",
+   "the_identity": "C3/pristine_restore_seed11_restart0",
+   "the_restart": 0,
+   "the_seed": 11,
+   "the_source_record": "results/sir_ice_runs/seed11_restart0/C3__pristine_restore/cell_run.json",
+   "the_source_record_sha256": "acca33b710437d09441b8ef7a028c6c546246fc54102f0254c1e3faa96b02c98"
+  },
+  {
+   "the_cell": "C3/random_channel",
+   "the_control": "random_channel",
+   "the_identity": "C3/random_channel_seed11_restart0",
+   "the_restart": 0,
+   "the_seed": 11,
+   "the_source_record": "results/sir_ice_runs/seed11_restart0/C3__random_channel/cell_run.json",
+   "the_source_record_sha256": "57392b71d9ee56480b3d6fa0ebaba53f58ceb7efca6d5c0ea71853fb740a5b9c"
+  },
+  {
+   "the_cell": "C3/shuffled_response",
+   "the_control": "shuffled_response",
+   "the_identity": "C3/shuffled_response_seed11_restart0",
+   "the_restart": 0,
+   "the_seed": 11,
+   "the_source_record": "results/sir_ice_runs/seed11_restart0/C3__shuffled_response/cell_run.json",
+   "the_source_record_sha256": "dab40f2d75b19894b033dc2760e093af5805d1c1382207d13d02610e23b7f0c9"
+  },
+  {
+   "the_cell": "C3/stateless_substrate",
+   "the_control": "stateless_substrate",
+   "the_identity": "C3/stateless_substrate_seed11_restart0",
+   "the_restart": 0,
+   "the_seed": 11,
+   "the_source_record": "results/sir_ice_runs/seed11_restart0/C3__stateless_substrate/cell_run.json",
+   "the_source_record_sha256": "1a0515a2cb8115f401ee146b8f6132dfd4c9b1c29a63114717561ce9bc6a515c"
+  },
+  {
+   "the_cell": "C0",
+   "the_control": null,
+   "the_identity": "C0_seed11_restart1",
+   "the_restart": 1,
+   "the_seed": 11,
+   "the_source_record": "results/sir_ice_runs/seed11_restart1/C0/cell_run.json",
+   "the_source_record_sha256": "2a955fefc4fdea5d669c009945f0d7c7b801ad24c1bb7d34c45ebcb7ee86ee1e"
+  },
+  {
+   "the_cell": "C1",
+   "the_control": null,
+   "the_identity": "C1_seed11_restart1",
+   "the_restart": 1,
+   "the_seed": 11,
+   "the_source_record": "results/sir_ice_runs/seed11_restart1/C1/cell_run.json",
+   "the_source_record_sha256": "73255c3fc929e0fb2f16bfb9188ac21523935c3ed9e05839ab4ba7ac0c0bb435"
+  },
+  {
+   "the_cell": "C2",
+   "the_control": null,
+   "the_identity": "C2_seed11_restart1",
+   "the_restart": 1,
+   "the_seed": 11,
+   "the_source_record": "results/sir_ice_runs/seed11_restart1/C2/cell_run.json",
+   "the_source_record_sha256": "b79667859a774a24242b4a3b9a4c1344e632614ec65c506208f9c1351152bdea"
+  },
+  {
+   "the_cell": "C3",
+   "the_control": null,
+   "the_identity": "C3_seed11_restart1",
+   "the_restart": 1,
+   "the_seed": 11,
+   "the_source_record": "results/sir_ice_runs/seed11_restart1/C3/cell_run.json",
+   "the_source_record_sha256": "3fb515ffebc1f6fe892e49735f79ea9fdffe74946294873e2ddbb4ae3acb1fee"
+  },
+  {
+   "the_cell": "C3/ideal_drive",
+   "the_control": "ideal_drive",
+   "the_identity": "C3/ideal_drive_seed11_restart1",
+   "the_restart": 1,
+   "the_seed": 11,
+   "the_source_record": "results/sir_ice_runs/seed11_restart1/C3__ideal_drive/cell_run.json",
+   "the_source_record_sha256": "4cb866a8409c5eee7de537987a9857f234df8a725e8aeaa459eb66d9b75233d8"
+  },
+  {
+   "the_cell": "C3/misaligned_drive",
+   "the_control": "misaligned_drive",
+   "the_identity": "C3/misaligned_drive_seed11_restart1",
+   "the_restart": 1,
+   "the_seed": 11,
+   "the_source_record": "results/sir_ice_runs/seed11_restart1/C3__misaligned_drive/cell_run.json",
+   "the_source_record_sha256": "46c06fdca1e84334558493d491ce7f326c0c4506db4926758c3accdebc3c8e1d"
+  },
+  {
+   "the_cell": "C3/pristine_restore",
+   "the_control": "pristine_restore",
+   "the_identity": "C3/pristine_restore_seed11_restart1",
+   "the_restart": 1,
+   "the_seed": 11,
+   "the_source_record": "results/sir_ice_runs/seed11_restart1/C3__pristine_restore/cell_run.json",
+   "the_source_record_sha256": "b58e070d112738f51e3959037a6513cb39cb7d70b45df2c3c1a9be12370497be"
+  },
+  {
+   "the_cell": "C3/random_channel",
+   "the_control": "random_channel",
+   "the_identity": "C3/random_channel_seed11_restart1",
+   "the_restart": 1,
+   "the_seed": 11,
+   "the_source_record": "results/sir_ice_runs/seed11_restart1/C3__random_channel/cell_run.json",
+   "the_source_record_sha256": "5169723eda253aaf81dc21a180f333f7c8a70d03cca8a0738786a3c9fed034e3"
+  },
+  {
+   "the_cell": "C3/shuffled_response",
+   "the_control": "shuffled_response",
+   "the_identity": "C3/shuffled_response_seed11_restart1",
+   "the_restart": 1,
+   "the_seed": 11,
+   "the_source_record": "results/sir_ice_runs/seed11_restart1/C3__shuffled_response/cell_run.json",
+   "the_source_record_sha256": "a03ce60381eb801cf657330ed456697ae86fe28cea195c1940cf97e69c93a07a"
+  },
+  {
+   "the_cell": "C3/stateless_substrate",
+   "the_control": "stateless_substrate",
+   "the_identity": "C3/stateless_substrate_seed11_restart1",
+   "the_restart": 1,
+   "the_seed": 11,
+   "the_source_record": "results/sir_ice_runs/seed11_restart1/C3__stateless_substrate/cell_run.json",
+   "the_source_record_sha256": "420fa49b0e1b0c1bdbe7586c767bc00dd217381ce7b1dd3a27113ab7ab378a5a"
+  }
+ ]
+}
