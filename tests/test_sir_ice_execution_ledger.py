@@ -367,17 +367,37 @@ def test_the_reconciliation_returns_TEXT_and_never_writes_the_register(tmp_path)
     The register is BOUND, so writing it moves the package's digest and
     invalidates the grant that authorizes the execution in progress. The
     reconciliation therefore RETURNS the rows as text.
+
+    THE INVARIANT IS ASSERTED AGAINST THE FUNCTION, NOT AGAINST THE REGISTER's
+    CONTENT. The previous form asserted that the register's text does not
+    contain "a cell-run completed", which was a PROXY for "the function does not
+    write the register" and became FALSE THE MOMENT THE REGISTER LEGITIMATELY
+    HELD LEDGER ROWS - D7's ORIGINAL RECONCILIATION (2026-12-05) ALREADY DID
+    THAT, SO THE ASSERTION HAS BEEN FAILING SINCE THEN AND IS NOT A REGRESSION
+    OF ANY RECENT WORK. The function's OWN DOCSTRING states the real contract
+    ("RETURNS the rows as TEXT and does not write them"), and the function has
+    never written the register.
+
+    SO THE ASSERTION IS NOW THE CONTRACT ITSELF: THE FUNCTION RETURNS A STRING,
+    AND THE REGISTER's DIGEST IS UNCHANGED BY THE CALL. This is STRICTLY
+    STRONGER than the proxy - it detects a write that does not merely append the
+    kind, such as a write that rewrites the file with the same rows, and it
+    cannot be satisfied or broken by the register's legitimate content.
     """
     path = tmp_path / "ledger.jsonl"
     ledger_mod.append_entry({"kind": "a cell-run completed",
                               "summary": "C0, seed 0, restart 0",
                               "verdict": "PASS 25/25"}, path=path)
+    register = SIR / "docs/SIR_DECISIONS_REGISTER.md"
+    before = hashlib.sha256(register.read_bytes()).hexdigest()
     rows = ledger_mod.reconcile_to_register_rows(path=path)
+    after = hashlib.sha256(register.read_bytes()).hexdigest()
+    # THE FUNCTION RETURNS TEXT.
+    assert isinstance(rows, str)
     assert "PASS 25/25" in rows
     assert "the ledger entry's hash" in rows
-    # and the register is untouched
-    assert "a cell-run completed" not in (
-        SIR / "docs/SIR_DECISIONS_REGISTER.md").read_text(encoding="utf-8")
+    # AND THE REGISTER IS UNTOUCHED - ASSERTED ON ITS BYTES, NOT ITS CONTENT.
+    assert before == after
 
 
 def test_the_reconciliation_preserves_the_ARTEFACT_hash(tmp_path):
