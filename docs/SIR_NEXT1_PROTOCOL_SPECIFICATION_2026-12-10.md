@@ -1,5 +1,15 @@
 # NEXT-1 — Channel-Attribution Protocol Specification
 
+> **SUPERSEDED AS THE AUTHORITATIVE TEXT BY
+> `docs/SIR_NEXT1_EXPERIMENTAL_PREREGISTRATION.md` (2026-12-11), WHICH IS THE
+> EXECUTION-READY PREREGISTRATION. THIS SPECIFICATION IS RETAINED UNCHANGED AS
+> THE DESIGN RECORD IT WAS: ITS REQUIREMENTS **F1–F7** ARE CARRIED FORWARD INTO
+> THE PREREGISTRATION WITH THEIR INTENT PRESERVED AND THEIR ACCEPTANCE CRITERIA
+> MADE EXPLICIT, AND ITS ACCEPTANCE CRITERIA, STATISTICAL PLAN AND EVIDENCE
+> DISCIPLINE ARE THE PREREGISTRATION'S. **WHERE THE TWO DIFFER, THE
+> PREREGISTRATION GOVERNS.** THE PROGRAMME STATUS IS
+> `docs/SIR_PROGRAMME_STATUS_2026-12-11.md`.
+
 **Status: DESIGN ONLY. NOT AUTHORIZED. NOT EXECUTED.** This document specifies the experiment that SiR-ICE could not answer. It creates no authorization, moves no bound digest, and changes no frozen artefact. Execution requires a new preregistration, a rebuilt package, independent review, a separate owner grant and a green audit checklist — the same chain SiR-ICE itself followed.
 
 **Parent evidence:** `docs/SIR_ICE_CONSOLIDATED_SCIENTIFIC_INTERPRETATION_2026-12-10.md` and `docs/SIR_BRANCH5_LEVEL2_EVIDENCE_GAP_ASSESSMENT_2026-12-10.md` (NEXT-1), both built on `results/sir_ice_analysis/SIR_ICE_CONSOLIDATED_DERIVED_METRICS.json`. The parent experiment's position, for reference: the interaction was **I = +0.2899**, 95% CI **[+0.1632, +0.4149]**, exact Wilcoxon and sign-test p **0.015625**, **Holm-adjusted p 0.078125** (not family-wise significant); the corrected R3 gap was **+0.1337** with **8/24** C3 units passing; and C3 exceeded the exact test baseline in **5/12** seeds against a required **10/12**.

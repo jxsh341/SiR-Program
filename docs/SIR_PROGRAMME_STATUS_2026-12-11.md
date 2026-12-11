@@ -1,0 +1,79 @@
+# SiR Programme Status — 2026-12-11
+
+**Authoritative scientific baseline:** `82bf570` (SiR-ICE consolidated interpretation, Branch 5 Level 2 evidence-gap assessment, shared derived metrics, independent verifier). **Audit reconciliation:** `636f35d`. **NEXT-1 preregistration package:** this document's companion artefacts, listed in §4.
+
+**Position: SiR is at Level 1 — Experimental Integration. No Branch 5 / Level 2 requirement is satisfied.**
+
+---
+
+## 1. What is established
+
+| Component | Status |
+|---|---|
+| **SiR-ICE experimental scope** | **240/240 closed**; G10 exhausted and refusing |
+| **Valid evidence** | **240 units** = 96 primary + 120 unaffected controls + 24 corrected controls; the original 24 defective units are quarantined and excluded, not erased |
+| **Ledger** | **127 entries, chain intact**; the first 100 entries' bytes provably the prefix of the final file |
+| **Register** | unchanged since the D9 reconciliation; 48/48 bound files verify; package digest `c3aef3b8…` |
+| **External substrate bindings** | **exactly reproducible** by a clean worktree at the pinned Icarus commit `d403a39d` under the recorded line-ending policy. **The live Icarus tree has advanced to the ICARUS-ARC programme, so the live files no longer match the frozen bindings — and the binding form is platform-dependent (CRLF working-tree bytes, not blob bytes). The pinning form for NEXT-1 is decision **D8** |
+| **Authorization** | exhausted; the package carries **no execution authority** |
+| **Consolidated reporting** | two authoritative reports on one shared, independently verified numerical source (`scripts/sir_ice_verify_consolidated_reports.py`: PASS) |
+| **Leadger reconciliation test** | fixed in isolation (`0484786`), with a mutation proof that the new assertion catches a write |
+| **Suite** | **7 pre-existing failures**, unchanged and unrelated to the SiR-ICE closure |
+
+## 2. What the science says, at its true strength
+
+| Result | Value | Qualification that must travel with it |
+|---|---|---|
+| Interaction `I` (L1 basis) | **+0.2899**, 95% CI [+0.1632, +0.4149] | exact Wilcoxon and sign-test p **0.015625**; **Holm-adjusted p 0.078125 — not family-wise significant** |
+| Seeds above the exact test baseline | **C0/C1/C2/C3 = 2/0/2/5 of 12**, required **10/12** | **no cell meets the capability requirement** |
+| Learning-state changes | ALS **24/24** wherever enabled; Icarus **24/24** wherever enabled | behavioural learning is seed-variable: C3 mean L1 **+0.1337**, **8/24** passing |
+| Retention | corrected R3 gap **+0.1337**, **8/24**; R1/R2 **96/96** | learned-weight retention across a **300 ms process-boundary** interruption; **R1 is storage and is never evidence of memory** |
+| Alignment probe | **+0.3750** (p 0.0078125); ideal-drive null | the alignment prediction holds; the mechanism is **not** established |
+| Adaptation | C3 mean A1 **−0.4167**, 0/24; A5 erasure contrast 0.0000 | **not demonstrated** |
+| Content attribution | **unresolved** | the `shuffled_response` arm left **MN9_L** intact and **outperformed C3 by +0.2500**; the `random_channel` receipt recorded **pre-replacement** rates |
+
+## 3. What remains unknown
+
+1. **Whether the substrate's learned state causes the measured behavioural effect** once the information pathway is genuinely ablated, the cue-identity shortcut is removed, and the ALS's drive cannot act as a label proxy. **This is NEXT-1's question.**
+2. **Which backend any of the 240 SiR-ICE units ran.** The artefacts record none; the compiled path is proven bitwise identical, so the science is unaffected, but **the campaign-wide acceleration benefit is not demonstrable from the evidence**.
+3. Whether any Level 2 requirement can be met: general reasoning, general/episodic memory beyond the journal, replicated acquisition beyond the characterised configuration, real-substrate A–E outside the bounded regimes, integrated evidence beyond GridFetch/GNG521, a validated trust policy, and full mid-episode state recovery.
+4. Whether **any** external party has reproduced any SiR result. **It has not**; the verifiers are independent in code but in-repo.
+
+## 4. The three workstreams, and where each stands
+
+| Workstream | Objective | Status | Next action |
+|---|---|---|---|
+| **Scientific** | Design and execute NEXT-1 | **Preregistration complete; awaiting independent review.** Specification, protocol, F1–F7 with acceptance criteria, the F7 instrumentation (implemented and tested), the evidence schemas, the power analysis, the review checklist, and the package manifest all exist | Independent review (§14.2 of the preregistration), then the owner's decisions on **D1–D8** |
+| **Engineering** | Preserve and extend the acceleration infrastructure | Evidence consolidated in `docs/sir_acceleration_tool/SIR_ACCELERATION_ENGINEERING_EVIDENCE_2026-12-10.md`, with its six explicit non-proofs and the superseded figures that must not be cited | Preserve; **re-run the full-length combined-tree equivalence proof against the NEXT-1 instrument before any NEXT-1 unit runs** |
+| **Commercial** | Prepare the fundraising case | Evidence base with every defensible claim sourced, every prohibited claim with its reason, and the stale external artefacts flagged | **Two documents in `Downloads/` still need the owner's correction** — the website overview's "all six categories" claim and the investment case's stale execution state. **They are the owner's artefacts and were not altered** |
+
+## 5. What is required before NEXT-1 can execute
+
+1. **Independent review** of the preregistration and the instrumentation design, by someone other than the author, with the findings recorded in the package manifest.
+2. **The owner's decisions on D1–D7**, in particular **D1 (the 624-unit scope and its cost)** and **D2 (the control-compliance CI bound)**.
+3. **The instrument implementation** of F1–F7 — six of the seven touch bound files, so **the package must be rebuilt, reviewed and granted**.
+4. **The combined-tree full-length equivalence re-proof** against the corrected instrument.
+4. **A separate execution authorization** naming the package digest, the protocol digest and the unit count, with the scope ceiling recomputed. **The exhausted SiR-ICE scope is not reopened by the preregistration.**
+5. **A substrate pinning decision (D8).** NEXT-1's package must bind the substrate in a **reconstructible, platform-independent** form — the pinned commit, the per-file blob digests at that commit, the line-ending policy and a reconstruction proof — because the closed package's binding form is reproducible only by a checkout under the recorded policy, and the Icarus repository has moved on.
+
+**None of these is satisfied by the preregistration's existence, by its approval, or by the completion of the instrumentation.**
+
+## 6. The register entry
+
+**The NEXT-1 charter decision is prepared but not applied**, because the register is one of the 48 bound files and a bound-file change is a STOP until the package is rebuilt, independently reviewed and granted. **The recommendation is to fold the entry into the NEXT-1 package rebuild** (decision **D7**).
+
+## 7. The records that govern this programme
+
+| Record | Purpose |
+|---|---|
+| `docs/SIR_DECISIONS_REGISTER.md` | the running decision record; **D9** carries the SiR-ICE closure |
+| `docs/SIR_ICE_CONSOLIDATED_SCIENTIFIC_INTERPRETATION_2026-12-10.md` | the authoritative interpretation of the experiment |
+| `docs/SIR_BRANCH5_LEVEL2_EVIDENCE_GAP_ASSESSMENT_2026-12-10.md` | the authoritative programme-gap assessment and the experiment sequence |
+| `docs/SIR_THREE_WORKSTREAM_CHARTER_2026-12-10.md` | the workstream separation and the non-interference rules |
+| `docs/SIR_NEXT1_EXPERIMENTAL_PREREGISTRATION.md` | **the authoritative NEXT-1 protocol** |
+| `docs/SIR_NEXT1_PROTOCOL_SPECIFICATION_2026-12-10.md` | the retained design record the protocol was built from |
+| `docs/SIR_NEXT1_INDEPENDENT_REVIEW_CHECKLIST.md` | the reviewer's checklist |
+| `docs/sir_acceleration_tool/SIR_ACCELERATION_ENGINEERING_EVIDENCE_2026-12-10.md` | the engineering evidence, kept separate from the science |
+| `docs/SIR_FUNDRAISING_EVIDENCE_BASE_2026-12-10.md` | the commercial evidence base, kept separate from both |
+| `results/sir_ice_analysis/SIR_ICE_CONSOLIDATED_DERIVED_METRICS.json` | the single numerical source both reports derive from |
+| `authorization/ungranted/sir_next1_preregistration_manifest.json` | the NEXT-1 package manifest — **under `ungranted/`, because it carries no execution authority** |

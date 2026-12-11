@@ -1,0 +1,86 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "sir-next1-execution-identity-v1",
+ "title": "NEXT-1 execution identity record (F7)",
+ "description": "One experimental unit's execution identity, established AT THE EXECUTION BOUNDARY from the implementation itself and bound to the artefact's receipts. A configuration declaration is an intention and is carried only as the_intended_backend_id; the executed backend is the_backend_id, which the implementation reports. There is no 'unknown' form: if identity cannot be established the record is not written at all and the unit is refused.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "the_schema",
+  "the_backend_id",
+  "the_implementation_version",
+  "the_implementation_commit",
+  "the_implementation_digest",
+  "the_probe_source_digest",
+  "the_dispatch_count",
+  "the_last_dispatch_digest",
+  "the_participating_modules",
+  "the_equivalence_contract",
+  "the_config_digest",
+  "the_receipt_digest",
+  "the_intended_backend_id",
+  "the_identity_matches_intent",
+  "the_recorded_at_utc",
+  "the_record_digest"
+ ],
+ "properties": {
+  "the_schema": {"const": "sir-next1-execution-identity-v1"},
+  "the_backend_id": {
+   "type": "string",
+   "minLength": 1,
+   "description": "The backend that ACTUALLY RAN, as reported by the implementation."
+  },
+  "the_implementation_version": {"type": "string", "minLength": 1},
+  "the_implementation_commit": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{40}$",
+   "description": "The source commit of the implementation that ran."
+  },
+  "the_implementation_digest": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$",
+   "description": "The sha256 of the implementation's own source."
+  },
+  "the_probe_source_digest": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$",
+   "description": "The sha256 of the PROBE's source. It must equal the_implementation_digest: a probe lifted from another build is rejected."
+  },
+  "the_dispatch_count": {
+   "type": "integer",
+   "minimum": 1,
+   "description": "How many dispatches the implementation actually served. Zero means it did not participate, and the record is refused."
+  },
+  "the_last_dispatch_digest": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$",
+   "description": "A digest over the data the implementation dispatched on its last call."
+  },
+  "the_participating_modules": {
+   "type": "array",
+   "minItems": 1,
+   "items": {"type": "string", "minLength": 1}
+  },
+  "the_equivalence_contract": {
+   "enum": ["E1_EXACT_BITWISE", "E2_BEHAVIOURAL_AND_PARAMETER_HASH"],
+   "description": "E1 (exact/bitwise) is the Icarus substrate's contract. E2 (behavioural plus parameter hash) is the ALS's. They are different contracts and must not be conflated."
+  },
+  "the_config_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+  "the_receipt_digest": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$",
+   "description": "The sha256 over the artefact's receipts. This is the binding between the identity and the artefact it describes."
+  },
+  "the_intended_backend_id": {
+   "type": ["string", "null"],
+   "description": "What the configuration intended. Recorded for comparison only; it is never evidence of what ran."
+  },
+  "the_identity_matches_intent": {"type": "boolean"},
+  "the_recorded_at_utc": {"type": "string", "minLength": 1},
+  "the_record_digest": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$",
+   "description": "The sha256 over the record's own body, excluding this field. It detects a post-hoc edit."
+  }
+ }
+}

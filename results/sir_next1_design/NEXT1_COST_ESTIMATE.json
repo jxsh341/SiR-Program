@@ -1,0 +1,146 @@
+{
+ "the_basis": {
+  "the_compiled_factors": {
+   "C0": 3.71,
+   "C1": 1.78,
+   "C2": 3.97,
+   "C3": 2.5
+  },
+  "the_factor_source": "the regenerated cost model's corrected single-worker factors - the same model appears as 3.72/1.79/3.98/2.50 in the results document at a later unit count, and the cost-model document is the primary source",
+  "the_measured_per_unit_min": {
+   "C0": 113.0,
+   "C1": 121.3,
+   "C2": 264.7,
+   "C3": 258.8
+  },
+  "the_measured_source": "the SiR-ICE live run's own median per-unit costs (24 units per cell, under the live run's load) - docs/sir_acceleration_tool/SIR_ACCELERATION_ENGINEERING_EVIDENCE_2026-12-10.md section 1.5"
+ },
+ "the_boundaries": [
+  "**THE PER-UNIT AND PER-CELL FIGURES ARE MEASUREMENTS; THE PROGRAMME TOTALS ARE A MODEL.**",
+  "**THE CONCURRENT-WORKER PROGRAMME FIGURE IS NOT MEASURED AT ALL: THE 7.00x IS A PINNED TRIAL-THROUGHPUT MEASUREMENT AND THE 2.28x IS A PLACEMENT MEASUREMENT, NOT A PROGRAMME SPEEDUP.**",
+  "**THIS ESTIMATE EXCLUDES THE COMBINED-TREE EQUIVALENCE RE-PROOF, THE INDEPENDENT REVIEW, THE PACKAGE REBUILD, AND ANY CORRECTIVE REPEAT.**",
+  "**THE OWNER MUST ACCEPT OR REJECT THE SCOPE ON THIS BASIS: DECISION D1 IS OPEN.**"
+ ],
+ "the_by_condition": [
+  {
+   "the_cell": "C0",
+   "the_compiled_single_worker_min": 1462.0,
+   "the_condition": "C0__intact",
+   "the_measured_per_unit_min": 113.0,
+   "the_reference_min": 5424.0,
+   "the_units": 48
+  },
+  {
+   "the_cell": "C1",
+   "the_compiled_single_worker_min": 3271.0,
+   "the_condition": "C1__intact",
+   "the_measured_per_unit_min": 121.3,
+   "the_reference_min": 5822.4,
+   "the_units": 48
+  },
+  {
+   "the_cell": "C2",
+   "the_compiled_single_worker_min": 3200.4,
+   "the_condition": "C2__intact",
+   "the_measured_per_unit_min": 264.7,
+   "the_reference_min": 12705.6,
+   "the_units": 48
+  },
+  {
+   "the_cell": "C3",
+   "the_compiled_single_worker_min": 4969.0,
+   "the_condition": "C3__intact",
+   "the_measured_per_unit_min": 258.8,
+   "the_reference_min": 12422.4,
+   "the_units": 48
+  },
+  {
+   "the_cell": "C3",
+   "the_compiled_single_worker_min": 4969.0,
+   "the_condition": "C3__full_content_shuffle",
+   "the_measured_per_unit_min": 258.8,
+   "the_reference_min": 12422.4,
+   "the_units": 48
+  },
+  {
+   "the_cell": "C3",
+   "the_compiled_single_worker_min": 4969.0,
+   "the_condition": "C3__scale_matched_noise",
+   "the_measured_per_unit_min": 258.8,
+   "the_reference_min": 12422.4,
+   "the_units": 48
+  },
+  {
+   "the_cell": "C3",
+   "the_compiled_single_worker_min": 4969.0,
+   "the_condition": "C3__stateless_substrate",
+   "the_measured_per_unit_min": 258.8,
+   "the_reference_min": 12422.4,
+   "the_units": 48
+  },
+  {
+   "the_cell": "C3",
+   "the_compiled_single_worker_min": 4969.0,
+   "the_condition": "C3__pristine_restore",
+   "the_measured_per_unit_min": 258.8,
+   "the_reference_min": 12422.4,
+   "the_units": 48
+  },
+  {
+   "the_cell": "C3",
+   "the_compiled_single_worker_min": 4969.0,
+   "the_condition": "C3__ideal_drive",
+   "the_measured_per_unit_min": 258.8,
+   "the_reference_min": 12422.4,
+   "the_units": 48
+  },
+  {
+   "the_cell": "C3",
+   "the_compiled_single_worker_min": 4969.0,
+   "the_condition": "C3__misaligned_drive",
+   "the_measured_per_unit_min": 258.8,
+   "the_reference_min": 12422.4,
+   "the_units": 48
+  },
+  {
+   "the_cell": "C3",
+   "the_compiled_single_worker_min": 4969.0,
+   "the_condition": "C3__identity_dissociation",
+   "the_measured_per_unit_min": 258.8,
+   "the_reference_min": 12422.4,
+   "the_units": 48
+  },
+  {
+   "the_cell": "C3",
+   "the_compiled_single_worker_min": 4969.0,
+   "the_condition": "C3__outcome_blind_drive",
+   "the_measured_per_unit_min": 258.8,
+   "the_reference_min": 12422.4,
+   "the_units": 48
+  },
+  {
+   "the_cell": "C1",
+   "the_compiled_single_worker_min": 3271.0,
+   "the_condition": "C1__identity_dissociation",
+   "the_measured_per_unit_min": 121.3,
+   "the_reference_min": 5822.4,
+   "the_units": 48
+  }
+ ],
+ "the_date": "2026-12-11",
+ "the_matrix": {
+  "the_arm_units": 384,
+  "the_core_units": 192,
+  "the_dissociation_floor_units": 48,
+  "the_restarts": 2,
+  "the_seeds": 24,
+  "the_total_units": 624
+ },
+ "the_schema": "sir-next1-cost-estimate-v1",
+ "the_totals": {
+  "the_compiled_single_worker_days": 38.8,
+  "the_compiled_single_worker_h": 932.1,
+  "the_reference_single_worker_days": 98.3,
+  "the_reference_single_worker_h": 2359.6
+ }
+}
