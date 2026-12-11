@@ -14,7 +14,7 @@
 | **Valid evidence** | **240 units** = 96 primary + 120 unaffected controls + 24 corrected controls; the original 24 defective units are quarantined and excluded, not erased |
 | **Ledger** | **127 entries, chain intact**; the first 100 entries' bytes provably the prefix of the final file |
 | **Register** | unchanged since the D9 reconciliation; 48/48 bound files verify; package digest `c3aef3b8…` |
-| **External substrate bindings** | **exactly reproducible** by a clean worktree at the pinned Icarus commit `d403a39d` under the recorded line-ending policy. **The live Icarus tree has advanced to the ICARUS-ARC programme, so the live files no longer match the frozen bindings — and the binding form is platform-dependent (CRLF working-tree bytes, not blob bytes). The pinning form for NEXT-1 is decision **D8** |
+| **External substrate bindings** | **exactly reproducible** at the pinned commits — but **in two different forms**: ALS by **blob bytes**, Icarus by **CRLF checkout bytes**. **The live Icarus tree has advanced to the ICARUS-ARC programme, so its live files no longer match the frozen bindings.** The binding form for NEXT-1 is decision **D8** |
 | **Authorization** | exhausted; the package carries **no execution authority** |
 | **Consolidated reporting** | two authoritative reports on one shared, independently verified numerical source (`scripts/sir_ice_verify_consolidated_reports.py`: PASS) |
 | **Leadger reconciliation test** | fixed in isolation (`0484786`), with a mutation proof that the new assertion catches a write |

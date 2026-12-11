@@ -52,6 +52,10 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
 def git(*args: str) -> str:
     return subprocess.run(["git", "-C", str(SIR), *args], capture_output=True, text=True).stdout.strip()
 
@@ -65,29 +69,30 @@ EXTERNAL_REPOS = {
 def verify_external_bindings_by_reconstruction(package: dict) -> list[str]:
     """Verify the external substrate bindings by **reconstruction**, not by the live tree.
 
-    **THE FINDING THIS ENCODES.** The closed package's external bindings are over
-    the **checked-out working-tree bytes** of a pinned commit, and the Icarus
-    repository's line-ending policy is `core.autocrlf=true`, so the bound bytes
-    are CRLF-normalised. Two consequences follow, and both are real:
+    **THE FINDING THIS ENCODES.** The two external repositories are bound in
+    **different forms**, and the difference matters:
 
-    1. **The live tree is not the binding.** The Icarus repository has advanced
-       to the ICARUS-ARC programme, so its current files differ from the pinned
-       commit's checkout. A binding checked against the live tree therefore
-       reports drift that is not a defect of the frozen evidence.
-    2. **The binding is platform-dependent.** The bound bytes are reproducible by
-       a checkout with the same line-ending policy, and **not** by a fresh clone
-       with `core.autocrlf=false` or on a platform that does not convert.
+    * the **ALS** bindings are over the **blob bytes** at the recorded commit -
+      platform-independent;
+    * the **Icarus** bindings are over the **checked-out (CRLF) bytes** at the
+      recorded commit, because that repository's policy is `core.autocrlf=true` -
+      platform-dependent, and reproducible only by a checkout under the same
+      policy.
 
-    **So the honest check is reconstructibility: does a clean worktree at the
-    pinned commit reproduce every bound digest?** If it does, the substrate
-    state is recoverable and the frozen evidence stands. **A reconstruction
-    failure is a real failure and is reported as one.**
+    And the Icarus repository has since **advanced to the ICARUS-ARC programme**,
+    so its live files no longer match the frozen bindings.
+
+    **So the honest check is reconstructibility: does the pinned commit
+    reproduce every bound digest, in either form?** If it does, the substrate
+    state is recoverable and the frozen evidence stands. **A binding that
+    reproduces in neither form is a real failure and is reported as one.** The
+    mixed binding form is reported as an explicit note, because NEXT-1's package
+    must bind both substrates in one platform-independent form (decision D8).
     """
     the_findings: list[str] = []
     the_commits = {the_name: the_record["commit"]
                    for the_name, the_record in package.get("the_external_repositories", {}).items()}
-    import shutil
-    import tempfile
+    the_forms: dict[str, dict[str, int]] = {}
     for the_prefix, the_repo in EXTERNAL_REPOS.items():
         the_relative = [rel for rel in package["bindings_resolved"] if rel.startswith(f"{the_prefix}/")]
         if not the_relative:
@@ -96,39 +101,41 @@ def verify_external_bindings_by_reconstruction(package: dict) -> list[str]:
         if not the_commit:
             the_findings.append(f"the {the_prefix} bindings have no recorded commit")
             continue
+        the_forms[the_prefix] = {"blob": 0, "checkout": 0}
         the_live_drift = []
         for the_relative_path in the_relative:
             the_file = the_repo / the_relative_path.split("/", 1)[1]
-            if not the_file.exists():
+            if not the_file.exists() or sha256(the_file) != package["bindings_resolved"][the_relative_path]:
                 the_live_drift.append(the_relative_path)
+            the_inner = the_relative_path.split("/", 1)[1]
+            the_blob = subprocess.run(["git", "-C", str(the_repo), "show", f"{the_commit}:{the_inner}"],
+                                      capture_output=True).stdout
+            if not the_blob:
+                the_findings.append(
+                    f"the {the_prefix} bound file is absent at the pinned commit: {the_relative_path}")
                 continue
-            if sha256(the_file) != package["bindings_resolved"][the_relative_path]:
-                the_live_drift.append(the_relative_path)
-        the_temp = Path(tempfile.mkdtemp(prefix="next1_reconstruction_"))
-        the_tree = the_temp / the_prefix.lower()
-        the_added = subprocess.run(
-            ["git", "-C", str(the_repo), "worktree", "add", "--detach", str(the_tree), the_commit],
-            capture_output=True, text=True)
-        if the_added.returncode != 0:
+            if sha256_bytes(the_blob) == package["bindings_resolved"][the_relative_path]:
+                the_forms[the_prefix]["blob"] += 1
+                continue
+            the_checkout = the_blob.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+            if sha256_bytes(the_checkout) == package["bindings_resolved"][the_relative_path]:
+                the_forms[the_prefix]["checkout"] += 1
+                continue
             the_findings.append(
-                f"the {the_prefix} pinned commit {the_commit} could not be checked out: "
-                f"{the_added.stderr.strip()[:120]}")
-        else:
-            for the_relative_path in the_relative:
-                the_file = the_tree / the_relative_path.split("/", 1)[1]
-                if not the_file.exists():
-                    the_findings.append(f"the {the_prefix} bound file is absent at the pinned commit: {the_relative_path}")
-                elif sha256(the_file) != package["bindings_resolved"][the_relative_path]:
-                    the_findings.append(
-                        f"the {the_prefix} bound file does not reproduce at the pinned commit: {the_relative_path}")
-            subprocess.run(["git", "-C", str(the_repo), "worktree", "remove", "--force", str(the_tree)],
-                           capture_output=True)
-        shutil.rmtree(the_temp, ignore_errors=True)
+                f"the {the_prefix} bound file reproduces in NEITHER form at the pinned commit "
+                f"{the_commit}: {the_relative_path}")
         if the_live_drift:
             the_findings.append(
                 f"the {the_prefix} LIVE TREE has drifted from the frozen bindings for "
                 f"{len(the_live_drift)} file(s) ({', '.join(the_live_drift)}) - the repository has moved on since the "
                 "package was frozen; the bindings are satisfied by the pinned commit, not by the live tree")
+    the_forms_summary = ", ".join(
+        f"the {the_prefix}: {the_counts['blob']} by blob bytes and {the_counts['checkout']} by checkout bytes"
+        for the_prefix, the_counts in sorted(the_forms.items()))
+    if len({tuple(sorted(the_counts.items())) for the_counts in the_forms.values()}) > 1:
+        the_findings.append(
+            f"the two external repositories are bound in DIFFERENT FORMS ({the_forms_summary}) - the binding form is "
+            "platform-dependent for at least one of them, and NEXT-1 must bind both in one platform-independent form")
     return the_findings
 
 
