@@ -60,10 +60,123 @@ def git(*args: str) -> str:
     return subprocess.run(["git", "-C", str(SIR), *args], capture_output=True, text=True).stdout.strip()
 
 
+#: **THE EXECUTION PATH**, DEFINED BY THE CODE PATHS THAT ACTUALLY RUN A
+#: NEXT-1 UNIT: the SiR-ICE harness scripts, the NEXT-1 scripts, the
+#: integration layer, and the execution gate. **The compatibility screen's HARD
+#: tier is exactly this set**, because these are the modules whose substrate
+#: symbols the experiment cannot run without.
+EXECUTION_PATH_GLOBS = (
+    "scripts/sir_ice_*.py",
+    "scripts/sir_next1_*.py",
+    "src/integration/*.py",
+    "prototypes/sir_next1_*.py",
+    "prototypes/sir_ice_execution_gate.py",
+)
+
 EXTERNAL_REPOS = {
     "ALS": Path(r"C:\Users\user\Artificial Learning System\artificial_cns"),
     "ICARUS": Path(r"C:\Users\user\fly-cognition"),
 }
+
+
+def collect_fly_requirements(sir_root: Path, only_paths: list[Path] | None = None) -> dict[str, set[str]]:
+    """The symbols the SiR repository's own code imports from the Icarus substrate.
+
+    **This is derived from the code, not written down by hand**, so it cannot
+    drift away from what the repository actually asks of the substrate. The
+    collector is deliberately bounded: it reads the repository's own Python
+    sources and reports every `from fly.<module> import <symbol>`.
+    """
+    import ast
+    the_requirements: dict[str, set[str]] = {}
+    the_candidates = only_paths if only_paths is not None else sorted(sir_root.rglob("*.py"))
+    for the_path in the_candidates:
+        if any(part in {".git", "__pycache__", ".pytest_cache", "results", "SiR_HYBRID_DOSSIER_2026-11-29"}
+               for part in the_path.parts):
+            continue
+        try:
+            the_tree = ast.parse(the_path.read_text(encoding="utf-8", errors="replace"))
+        except (SyntaxError, ValueError):
+            continue
+        for the_node in ast.walk(the_tree):
+            if isinstance(the_node, ast.ImportFrom) and the_node.module and the_node.module.split(".")[0] == "fly":
+                the_requirements.setdefault(the_node.module, set()).update(
+                    the_alias.name for the_alias in the_node.names)
+    return the_requirements
+
+
+def declared_names(source: str) -> set[str]:
+    """The top-level names a Python module declares: assignments, defs, classes,
+    imports and `__all__` entries. **A name that is merely mentioned in a
+    comment or used inside a function body does not count as declared** - so
+    the screen cannot be fooled by a stale reference."""
+    import ast
+    try:
+        the_tree = ast.parse(source)
+    except (SyntaxError, ValueError):
+        return set()
+    the_names: set[str] = set()
+    for the_node in the_tree.body:
+        if isinstance(the_node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            the_names.add(the_node.name)
+        elif isinstance(the_node, ast.Assign):
+            for the_target in the_node.targets:
+                if isinstance(the_target, ast.Name):
+                    the_names.add(the_target.id)
+        elif isinstance(the_node, ast.AnnAssign) and isinstance(the_node.target, ast.Name):
+            the_names.add(the_node.target.id)
+        elif isinstance(the_node, (ast.Import, ast.ImportFrom)):
+            for the_alias in the_node.names:
+                the_names.add(the_alias.asname or the_alias.name.split(".")[0])
+        elif isinstance(the_node, ast.If):
+            for the_sub in the_node.body + the_node.orelse:
+                if isinstance(the_sub, ast.Assign):
+                    for the_target in the_sub.targets:
+                        if isinstance(the_target, ast.Name):
+                            the_names.add(the_target.id)
+    return the_names
+
+
+def screen_substrate_compatibility(requirements: dict[str, set[str]],
+                                    pinned_sources: dict[str, str],
+                                    live_sources: dict[str, str],
+                                    hard_modules: set[str] | None = None) -> tuple[list[str], list[str]]:
+    """Screen the substrate's declared surface against what the SiR code imports.
+
+    **THE SCREEN HAS TWO TIERS, AND THE TIER IS THE WHOLE POINT.**
+
+    * **The hard tier is the execution path** - the harness, the integration
+      layer, the NEXT-1 scripts and the gate. **A symbol the pinned tree does
+      not declare there is a FAILURE**: the pinned tree could not run the
+      experiment, so it is worthless as an execution environment.
+    * **The whole-repository tier is informational.** Some of the SiR
+      repository's modules import substrate symbols that the substrate does not
+      own at all - `fly.dynamics.lif_stateful` is the SiR repository's own
+      **reference** implementation, kept under `requirements/reference/` and
+      copied into a work tree by the prototypes, and it has never existed in
+      the Icarus repository. **So a whole-repository gap is a NOTE, never a
+      failure**, and a gap in the live tree is a note too, because the live tree
+      is what has moved.
+    """
+    the_failures: list[str] = []
+    the_notes: list[str] = []
+    for the_module, the_symbols in sorted(requirements.items()):
+        the_is_hard = hard_modules is None or the_module in hard_modules
+        the_pinned = declared_names(pinned_sources.get(the_module, ""))
+        the_live = declared_names(live_sources.get(the_module, ""))
+        for the_symbol in sorted(the_symbols):
+            if the_symbol not in the_pinned:
+                the_message = (f"the PINNED substrate does not declare {the_symbol}, "
+                               f"which the SiR code imports from {the_module}")
+                if the_is_hard:
+                    the_failures.append(the_message)
+                else:
+                    the_notes.append("NOTE: " + the_message)
+            elif the_symbol not in the_live:
+                the_notes.append(
+                    f"NOTE: the LIVE substrate no longer declares {the_symbol}, "
+                    f"which the SiR code imports from {the_module}")
+    return the_failures, the_notes
 
 
 def verify_external_bindings_by_reconstruction(package: dict) -> list[str]:
@@ -289,6 +402,37 @@ def main() -> int:
         check(the_path.exists(), f"a bound file is missing: {the_relative}")
         if the_path.exists():
             check(sha256(the_path) == the_expected, f"a bound file changed: {the_relative}")
+    # **THE SUBSTRATE COMPATIBILITY SCREEN: **THE PINNED TREE MUST DECLARE
+    # **EVERY SYMBOL THE SiR CODE IMPORTS.
+    the_execution_files: list[Path] = []
+    for the_glob in EXECUTION_PATH_GLOBS:
+        the_execution_files.extend(SIR.glob(the_glob))
+    the_execution_requirements = collect_fly_requirements(SIR, the_execution_files)
+    the_requirements = collect_fly_requirements(SIR)
+    the_icarus = EXTERNAL_REPOS["ICARUS"]
+    the_icarus_commit = the_package.get("the_external_repositories", {}).get("ICARUS", {}).get("commit")
+    if the_icarus_commit:
+        the_pinned_sources: dict[str, str] = {}
+        the_live_sources: dict[str, str] = {}
+        for the_module in the_requirements:
+            the_inner = the_module.replace(".", "/") + ".py"
+            the_blob = subprocess.run(["git", "-C", str(the_icarus), "show", f"{the_icarus_commit}:{the_inner}"],
+                                      capture_output=True).stdout
+            the_pinned_sources[the_module] = the_blob.decode("utf-8", errors="replace")
+            the_live_file = the_icarus / the_inner
+            the_live_sources[the_module] = (the_live_file.read_text(encoding="utf-8", errors="replace")
+                                             if the_live_file.exists() else "")
+        # **THE HARD TIER: **THE EXECUTION PATH.
+        the_compat_failures, _ = screen_substrate_compatibility(
+            the_execution_requirements, the_pinned_sources, the_live_sources,
+            hard_modules=set(the_execution_requirements))
+        for the_failure in the_compat_failures:
+            failures.append(the_failure)
+        # **THE INFORMATIONAL TIER: **THE WHOLE REPOSITORY.
+        _, the_compat_notes = screen_substrate_compatibility(
+            the_requirements, the_pinned_sources, the_live_sources, hard_modules=set())
+        for the_note in the_compat_notes:
+            print(the_note)
     the_external_findings = verify_external_bindings_by_reconstruction(the_package)
     for the_finding in the_external_findings:
         if the_finding.startswith("NOTE:"):

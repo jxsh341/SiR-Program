@@ -49,6 +49,7 @@ INPUTS = (
     "docs/sir_next1/NEXT1_UNIT_ENVELOPE.schema.json",
     "prototypes/sir_next1_execution_identity.py",
     "tests/test_sir_next1_execution_identity.py",
+    "tests/test_sir_next1_substrate_compatibility.py",
     "scripts/sir_next1_build_preregistration_package.py",
     "scripts/sir_next1_verify_preregistration_package.py",
     "results/sir_next1_design/NEXT1_POWER_ANALYSIS.json",
