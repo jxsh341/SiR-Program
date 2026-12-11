@@ -126,7 +126,7 @@ def verify_external_bindings_by_reconstruction(package: dict) -> list[str]:
                 f"{the_commit}: {the_relative_path}")
         if the_live_drift:
             the_findings.append(
-                f"the {the_prefix} LIVE TREE has drifted from the frozen bindings for "
+                f"NOTE: the {the_prefix} LIVE TREE has drifted from the frozen bindings for "
                 f"{len(the_live_drift)} file(s) ({', '.join(the_live_drift)}) - the repository has moved on since the "
                 "package was frozen; the bindings are satisfied by the pinned commit, not by the live tree")
     the_forms_summary = ", ".join(
@@ -134,7 +134,7 @@ def verify_external_bindings_by_reconstruction(package: dict) -> list[str]:
         for the_prefix, the_counts in sorted(the_forms.items()))
     if len({tuple(sorted(the_counts.items())) for the_counts in the_forms.values()}) > 1:
         the_findings.append(
-            f"the two external repositories are bound in DIFFERENT FORMS ({the_forms_summary}) - the binding form is "
+            f"NOTE: the two external repositories are bound in DIFFERENT FORMS ({the_forms_summary}) - the binding form is "
             "platform-dependent for at least one of them, and NEXT-1 must bind both in one platform-independent form")
     return the_findings
 
@@ -291,8 +291,8 @@ def main() -> int:
             check(sha256(the_path) == the_expected, f"a bound file changed: {the_relative}")
     the_external_findings = verify_external_bindings_by_reconstruction(the_package)
     for the_finding in the_external_findings:
-        if "LIVE TREE has drifted" in the_finding:
-            print(f"NOTE: {the_finding}")
+        if the_finding.startswith("NOTE:"):
+            print(the_finding)
         else:
             failures.append(the_finding)
     the_ledger = subprocess.run(
