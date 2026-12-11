@@ -1,6 +1,6 @@
 {
  "the_authorization_kind": "**THIS MANIFEST AUTHORIZES NOTHING.** IT LIVES UNDER `authorization/ungranted/` BECAUSE THE NEXT-1 EXPERIMENT HAS NOT BEEN GRANTED. **NO NEXT-1 EXPERIMENTAL UNIT MAY BE RUN UNDER THIS MANIFEST.**",
- "the_commit_containing_the_inputs": "44ddf20a7a7f37b7e714fb2333d6931d4b3df614",
+ "the_commit_containing_the_inputs": "17c608d74e1d3791d9eb354e393a26ae09ef4d7a",
  "the_cost_estimate": {
   "the_boundaries": [
    "**THE PER-UNIT AND PER-CELL FIGURES ARE MEASUREMENTS; THE PROGRAMME TOTALS ARE A MODEL.**",
@@ -40,7 +40,7 @@
    "the_dispatch_count": 1,
    "the_equivalence_contract": "E1_EXACT_BITWISE",
    "the_identity_matches_intent": true,
-   "the_implementation_commit": "44ddf20a7a7f37b7e714fb2333d6931d4b3df614",
+   "the_implementation_commit": "17c608d74e1d3791d9eb354e393a26ae09ef4d7a",
    "the_implementation_digest": "c902a48019893ba19130b1b90d120851aac474d07c787a9ae1ed4cb47d6247da",
    "the_implementation_version": "1",
    "the_intended_backend_id": "preregistration-package-builder",
@@ -50,8 +50,8 @@
    ],
    "the_probe_source_digest": "c902a48019893ba19130b1b90d120851aac474d07c787a9ae1ed4cb47d6247da",
    "the_receipt_digest": "586e8c6f78c2897459fc62a751fa1ac639cc19af4ae6fc9ed2b41acf20f10edd",
-   "the_record_digest": "524c439bbacab2f6795a9ee8b74448f21272e9247f5d94a6dc08bb30bbc8572b",
-   "the_recorded_at_utc": "2026-12-11T22:17:51Z",
+   "the_record_digest": "3765df893f058932f2bf3865834735622051ae6cb11f1c9b3e626895e53d1356",
+   "the_recorded_at_utc": "2026-12-11T22:18:41Z",
    "the_schema": "sir-next1-execution-identity-v1"
   },
   "the_schema": "docs/sir_next1/NEXT1_EXECUTION_IDENTITY.schema.json"
@@ -94,8 +94,8 @@
    "the_sha256": "42f9460cce373c06974f11a6a188bf8efa5fc445208002387e829fc9e45e79e7"
   },
   "scripts/sir_next1_verify_preregistration_package.py": {
-   "the_bytes": 17490,
-   "the_sha256": "5e85b4336e9f77f1dee57262fbbd928bc2e35770ffb49a7abae8de5317ab31bd"
+   "the_bytes": 17484,
+   "the_sha256": "3f9f0fdab28d9fcf29c65b319810f209fa8d0dc3271bd4329ed665411f1802c0"
   },
   "tests/test_sir_next1_execution_identity.py": {
    "the_bytes": 10195,
