@@ -14,11 +14,12 @@
 | **Valid evidence** | **240 units** = 96 primary + 120 unaffected controls + 24 corrected controls; the original 24 defective units are quarantined and excluded, not erased |
 | **Ledger** | **127 entries, chain intact**; the first 100 entries' bytes provably the prefix of the final file |
 | **Register** | unchanged since the D9 reconciliation; 48/48 bound files verify; package digest `c3aef3b8…` |
+| **Repository-pair consistency** | **THE LIVE ICARUS TREE HAS ADVANCED PAST THE PINNED COMMIT AND IS **NO LONGER COMPATIBLE** WITH THE SiR REPO's M1 CODE: EIGHT TEST MODULES NO LONGER COLLECT AND THIRTEEN FURTHER SUBSTRATE TESTS FAIL AGAINST IT. **THE FROZEN EVIDENCE IS UNAFFECTED (the pinned commit reproduces every bound digest and every artefact), BUT **NO EXPERIMENT MAY RUN AGAINST THE LIVE SUBSTRATE TREE** - **SEE GATE ITEM 9 AND DECISION D8.** |
 | **External substrate bindings** | **exactly reproducible** at the pinned commits — but **in two different forms**: ALS by **blob bytes**, Icarus by **CRLF checkout bytes**. **The live Icarus tree has advanced to the ICARUS-ARC programme, so its live files no longer match the frozen bindings.** The binding form for NEXT-1 is decision **D8** |
 | **Authorization** | exhausted; the package carries **no execution authority** |
 | **Consolidated reporting** | two authoritative reports on one shared, independently verified numerical source (`scripts/sir_ice_verify_consolidated_reports.py`: PASS) |
 | **Leadger reconciliation test** | fixed in isolation (`0484786`), with a mutation proof that the new assertion catches a write |
-| **Suite** | **7 pre-existing failures**, unchanged and unrelated to the SiR-ICE closure |
+| **Suite** | **7 pre-existing failures** before the external substrate advanced; **21 modules are now affected** (8 collection errors + 13 substrate-test failures) **by the Icarus repository's move past the pinned commit** - **not by any SiR-ICE or NEXT-1 work** |
 
 ## 2. What the science says, at its true strength
 
@@ -35,9 +36,10 @@
 ## 3. What remains unknown
 
 1. **Whether the substrate's learned state causes the measured behavioural effect** once the information pathway is genuinely ablated, the cue-identity shortcut is removed, and the ALS's drive cannot act as a label proxy. **This is NEXT-1's question.**
-2. **Which backend any of the 240 SiR-ICE units ran.** The artefacts record none; the compiled path is proven bitwise identical, so the science is unaffected, but **the campaign-wide acceleration benefit is not demonstrable from the evidence**.
-3. Whether any Level 2 requirement can be met: general reasoning, general/episodic memory beyond the journal, replicated acquisition beyond the characterised configuration, real-substrate A–E outside the bounded regimes, integrated evidence beyond GridFetch/GNG521, a validated trust policy, and full mid-episode state recovery.
-4. Whether **any** external party has reproduced any SiR result. **It has not**; the verifiers are independent in code but in-repo.
+2. **Whether the current live substrate tree could reproduce any SiR-ICE result.** **It cannot: the Icarus repository has advanced past the pinned commit, and against the live tree the receipts, the fingerprints, the channel behaviour and the pass-through measurements all differ.** The pinned commit does reproduce the frozen evidence.
+3. **Which backend any of the 240 SiR-ICE units ran.** The artefacts record none; the compiled path is proven bitwise identical, so the science is unaffected, but **the campaign-wide acceleration benefit is not demonstrable from the evidence**.
+4. Whether any Level 2 requirement can be met: general reasoning, general/episodic memory beyond the journal, replicated acquisition beyond the characterised configuration, real-substrate A–E outside the bounded regimes, integrated evidence beyond GridFetch/GNG521, a validated trust policy, and full mid-episode state recovery.
+5. Whether **any** external party has reproduced any SiR result. **It has not**; the verifiers are independent in code but in-repo.
 
 ## 4. The three workstreams, and where each stands
 
@@ -50,7 +52,7 @@
 ## 5. What is required before NEXT-1 can execute
 
 1. **Independent review** of the preregistration and the instrumentation design, by someone other than the author, with the findings recorded in the package manifest.
-2. **The owner's decisions on D1–D7**, in particular **D1 (the 624-unit scope and its cost)** and **D2 (the control-compliance CI bound)**.
+2. **The owner's decisions on D1–D8**, in particular **D1 (the 624-unit scope and its cost)**, **D2 (the control-compliance CI bound)** and **D8 (how the substrate is pinned, and that the execution runs from a worktree at the pinned commit)**.
 3. **The instrument implementation** of F1–F7 — six of the seven touch bound files, so **the package must be rebuilt, reviewed and granted**.
 4. **The combined-tree full-length equivalence re-proof** against the corrected instrument.
 4. **A separate execution authorization** naming the package digest, the protocol digest and the unit count, with the scope ceiling recomputed. **The exhausted SiR-ICE scope is not reopened by the preregistration.**
