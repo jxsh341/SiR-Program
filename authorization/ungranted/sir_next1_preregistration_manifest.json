@@ -1,6 +1,6 @@
 {
  "the_authorization_kind": "**THIS MANIFEST AUTHORIZES NOTHING.** IT LIVES UNDER `authorization/ungranted/` BECAUSE THE NEXT-1 EXPERIMENT HAS NOT BEEN GRANTED. **NO NEXT-1 EXPERIMENTAL UNIT MAY BE RUN UNDER THIS MANIFEST.**",
- "the_commit_containing_the_inputs": "879b1de9f4f06dd0c13daa076e1eafbd0a1eeb83",
+ "the_commit_containing_the_inputs": "4a7d7ca0398f905803443a7927d0e9f4a4f05a3f",
  "the_cost_estimate": {
   "the_boundaries": [
    "**THE PER-UNIT AND PER-CELL FIGURES ARE MEASUREMENTS; THE PROGRAMME TOTALS ARE A MODEL.**",
@@ -40,7 +40,7 @@
    "the_dispatch_count": 1,
    "the_equivalence_contract": "E1_EXACT_BITWISE",
    "the_identity_matches_intent": true,
-   "the_implementation_commit": "879b1de9f4f06dd0c13daa076e1eafbd0a1eeb83",
+   "the_implementation_commit": "4a7d7ca0398f905803443a7927d0e9f4a4f05a3f",
    "the_implementation_digest": "667c1dd19cfce3405785a908ced51953ef2c5ea77cc06386a9c3584af2c1b21f",
    "the_implementation_version": "1",
    "the_intended_backend_id": "preregistration-package-builder",
@@ -49,21 +49,23 @@
     "prototypes/sir_next1_execution_identity.py"
    ],
    "the_pinned_substrate": {
-    "the_commit": "879b1de9f4f06dd0c13daa076e1eafbd0a1eeb83",
+    "the_commit": "4a7d7ca0398f905803443a7927d0e9f4a4f05a3f",
     "the_files": {
-     "docs/SIR_NEXT1_EXPERIMENTAL_PREREGISTRATION.md": "18d787ff6682f1704b74d86faad5bd67f0071de37ecd3c3a5ea40c77d43310ad",
+     "docs/SIR_NEXT1_D9_TOLERANCE_SOURCE_RECORD.md": "5bd1d9a26c4bb3ec321c8c4073da35c32cdcb3c07a4665c5f677ba65ad64a9c7",
+     "docs/SIR_NEXT1_EXPERIMENTAL_PREREGISTRATION.md": "4a36710768e3916dc9488262634359a24f35d4197ebac3d4272500560d562a96",
      "docs/SIR_NEXT1_INDEPENDENT_REVIEW_CHECKLIST.md": "e9001ca879eb185ef8385c6225150b7e17aff469b6549e92266c42baa3618678",
      "docs/SIR_NEXT1_INDEPENDENT_REVIEW_REPORT.md": "8d6e9cb9031623dae23b927686a94d74d89bccd469508856408b9e56f58ffa2c",
      "docs/SIR_NEXT1_PROTOCOL_SPECIFICATION_2026-12-10.md": "8ed4a14e435f349d554d1b433d52530578ef308e14ca17b44839de56953a9a75",
-     "docs/SIR_NEXT1_REVIEWER_HANDOVER.md": "d93da308822423fb5e40d3f441192720b12acc7028bd4de326a2ce3c3d440032",
-     "docs/SIR_PROGRAMME_STATUS_2026-12-11.md": "da924f97021704710ba51514fd694b7e8a7bd72849a2f0391535f4fcd0291f17",
+     "docs/SIR_NEXT1_REVIEWER_HANDOVER.md": "a16d9322c6b77532a2aaf5c08623eaf9eb2cdc609c09ffeb61ae4f9119c041c9",
+     "docs/SIR_NEXT1_REVIEW_SUBMISSION_2026-12-12.md": "5da6102c75598cf6d08b6211cedf26563c1c18346ac2fdef78f546c8549072ed",
+     "docs/SIR_PROGRAMME_STATUS_2026-12-11.md": "87384114fd7fa3cc9f8a41f4f11d2199e9b802c22aa42ec037c13dadf24fcb93",
      "docs/sir_next1/NEXT1_EXECUTION_IDENTITY.schema.json": "ffd1ae048d78b0e1207942745a4461b0c0b647e321c55c14c43942d93202ed68",
      "docs/sir_next1/NEXT1_UNIT_ENVELOPE.schema.json": "5c9cfa654901d886a64b311467cd0ad4794cae3b6fcb779c64ab77536fed8b78",
      "prototypes/sir_next1_execution_identity.py": "667c1dd19cfce3405785a908ced51953ef2c5ea77cc06386a9c3584af2c1b21f",
      "prototypes/sir_next1_substrate_pinning.py": "c7b04eaaa48a3e637f5f479b7becdfe1df6f1fa3fb63b47334b7cfc18b6a4a04",
      "results/sir_next1_design/NEXT1_POWER_ANALYSIS.json": "7936480d3de6adf3a2914d817b0e4b3e051e453c9ad458f0a50480d610479e2e",
      "scripts/m1_repeatability.py": "a2c0b3cba1cc5e6998218fb2ceb2e975dd302af4576979e7de7e0da59d12c8be",
-     "scripts/sir_next1_build_preregistration_package.py": "a93ba2d092154c600b3531039b11d510a4424d5e199e9c8df01a1ce7cf22ec85",
+     "scripts/sir_next1_build_preregistration_package.py": "f34cc0f9003c7864b06d1929e0a7f9707af39441d1772eb85acadcc40c6d106f",
      "scripts/sir_next1_reviewer_handover_check.py": "e38c9bd46de6e4d2fae0bbec9538daff496594d763a4383d536c26e86466ce47",
      "scripts/sir_next1_verify_preregistration_package.py": "fe8fbad7d86fe3ea13e2e3b5ec2835ee754b9ce35f66fce0131020b92866253a",
      "tests/test_sir_next1_execution_identity.py": "3af7b9ccc069da56c0bf552466838e0b30d06642bcdf104afa178da1c1deec99",
@@ -72,26 +74,34 @@
     },
     "the_modules": [],
     "the_name": "SIR_REPOSITORY",
-    "the_record_digest": "bf1faf6943c54aafa18f7c84091a09f0fd6eb7417d6e35099941e2432384cb47",
+    "the_record_digest": "f212f89dc15dd6e3569680357f952a96dc8a49b339346b27d5277a5cea7086bf",
     "the_repository": "C:\\Users\\user\\SIR program",
     "the_root": "C:\\Users\\user\\SIR program",
     "the_schema": "sir-next1-pinned-substrate-v1"
    },
    "the_probe_source_digest": "667c1dd19cfce3405785a908ced51953ef2c5ea77cc06386a9c3584af2c1b21f",
    "the_receipt_digest": "586e8c6f78c2897459fc62a751fa1ac639cc19af4ae6fc9ed2b41acf20f10edd",
-   "the_record_digest": "c78b40b24947f56291ef39222806e05f8ed149a651f93866a077f3e991eff0e9",
-   "the_recorded_at_utc": "2026-12-12T06:52:47Z",
+   "the_record_digest": "24997355edfa8358f589ebe5e582cf9b2be3f578b482dd82eb0e01e514238816",
+   "the_recorded_at_utc": "2026-12-12T07:15:07Z",
    "the_schema": "sir-next1-execution-identity-v1"
   },
   "the_schema": "docs/sir_next1/NEXT1_EXECUTION_IDENTITY.schema.json"
  },
  "the_inputs": {
-  "docs/SIR_NEXT1_EXPERIMENTAL_PREREGISTRATION.md": {
-   "the_blob_bytes": 73903,
-   "the_blob_sha256": "18d787ff6682f1704b74d86faad5bd67f0071de37ecd3c3a5ea40c77d43310ad",
-   "the_bytes": 73903,
+  "docs/SIR_NEXT1_D9_TOLERANCE_SOURCE_RECORD.md": {
+   "the_blob_bytes": 13268,
+   "the_blob_sha256": "5bd1d9a26c4bb3ec321c8c4073da35c32cdcb3c07a4665c5f677ba65ad64a9c7",
+   "the_bytes": 13268,
    "the_digest_form": "the_sha256 is the WORKING-TREE digest as the file stands on disk; the_blob_sha256 is the digest of the BLOB at the inputs commit. They differ when the checkout applies a line-ending policy, and both are recorded so that neither form can be mistaken for the other",
-   "the_sha256": "18d787ff6682f1704b74d86faad5bd67f0071de37ecd3c3a5ea40c77d43310ad",
+   "the_sha256": "5bd1d9a26c4bb3ec321c8c4073da35c32cdcb3c07a4665c5f677ba65ad64a9c7",
+   "the_working_tree_matches_the_blob": true
+  },
+  "docs/SIR_NEXT1_EXPERIMENTAL_PREREGISTRATION.md": {
+   "the_blob_bytes": 76838,
+   "the_blob_sha256": "4a36710768e3916dc9488262634359a24f35d4197ebac3d4272500560d562a96",
+   "the_bytes": 76838,
+   "the_digest_form": "the_sha256 is the WORKING-TREE digest as the file stands on disk; the_blob_sha256 is the digest of the BLOB at the inputs commit. They differ when the checkout applies a line-ending policy, and both are recorded so that neither form can be mistaken for the other",
+   "the_sha256": "4a36710768e3916dc9488262634359a24f35d4197ebac3d4272500560d562a96",
    "the_working_tree_matches_the_blob": true
   },
   "docs/SIR_NEXT1_INDEPENDENT_REVIEW_CHECKLIST.md": {
@@ -119,19 +129,27 @@
    "the_working_tree_matches_the_blob": true
   },
   "docs/SIR_NEXT1_REVIEWER_HANDOVER.md": {
-   "the_blob_bytes": 18421,
-   "the_blob_sha256": "d93da308822423fb5e40d3f441192720b12acc7028bd4de326a2ce3c3d440032",
-   "the_bytes": 18421,
+   "the_blob_bytes": 20354,
+   "the_blob_sha256": "a16d9322c6b77532a2aaf5c08623eaf9eb2cdc609c09ffeb61ae4f9119c041c9",
+   "the_bytes": 20354,
    "the_digest_form": "the_sha256 is the WORKING-TREE digest as the file stands on disk; the_blob_sha256 is the digest of the BLOB at the inputs commit. They differ when the checkout applies a line-ending policy, and both are recorded so that neither form can be mistaken for the other",
-   "the_sha256": "d93da308822423fb5e40d3f441192720b12acc7028bd4de326a2ce3c3d440032",
+   "the_sha256": "a16d9322c6b77532a2aaf5c08623eaf9eb2cdc609c09ffeb61ae4f9119c041c9",
    "the_working_tree_matches_the_blob": true
   },
-  "docs/SIR_PROGRAMME_STATUS_2026-12-11.md": {
-   "the_blob_bytes": 15067,
-   "the_blob_sha256": "da924f97021704710ba51514fd694b7e8a7bd72849a2f0391535f4fcd0291f17",
-   "the_bytes": 15067,
+  "docs/SIR_NEXT1_REVIEW_SUBMISSION_2026-12-12.md": {
+   "the_blob_bytes": 11829,
+   "the_blob_sha256": "8b41488dd5b9571a10f2295cb51769e0885b472199e4ea518e1e0bc45602aeb3",
+   "the_bytes": 14332,
    "the_digest_form": "the_sha256 is the WORKING-TREE digest as the file stands on disk; the_blob_sha256 is the digest of the BLOB at the inputs commit. They differ when the checkout applies a line-ending policy, and both are recorded so that neither form can be mistaken for the other",
-   "the_sha256": "da924f97021704710ba51514fd694b7e8a7bd72849a2f0391535f4fcd0291f17",
+   "the_sha256": "5da6102c75598cf6d08b6211cedf26563c1c18346ac2fdef78f546c8549072ed",
+   "the_working_tree_matches_the_blob": false
+  },
+  "docs/SIR_PROGRAMME_STATUS_2026-12-11.md": {
+   "the_blob_bytes": 16301,
+   "the_blob_sha256": "87384114fd7fa3cc9f8a41f4f11d2199e9b802c22aa42ec037c13dadf24fcb93",
+   "the_bytes": 16301,
+   "the_digest_form": "the_sha256 is the WORKING-TREE digest as the file stands on disk; the_blob_sha256 is the digest of the BLOB at the inputs commit. They differ when the checkout applies a line-ending policy, and both are recorded so that neither form can be mistaken for the other",
+   "the_sha256": "87384114fd7fa3cc9f8a41f4f11d2199e9b802c22aa42ec037c13dadf24fcb93",
    "the_working_tree_matches_the_blob": true
   },
   "docs/sir_next1/NEXT1_EXECUTION_IDENTITY.schema.json": {
@@ -183,11 +201,11 @@
    "the_working_tree_matches_the_blob": false
   },
   "scripts/sir_next1_build_preregistration_package.py": {
-   "the_blob_bytes": 30192,
-   "the_blob_sha256": "a93ba2d092154c600b3531039b11d510a4424d5e199e9c8df01a1ce7cf22ec85",
-   "the_bytes": 30192,
+   "the_blob_bytes": 32797,
+   "the_blob_sha256": "f34cc0f9003c7864b06d1929e0a7f9707af39441d1772eb85acadcc40c6d106f",
+   "the_bytes": 32797,
    "the_digest_form": "the_sha256 is the WORKING-TREE digest as the file stands on disk; the_blob_sha256 is the digest of the BLOB at the inputs commit. They differ when the checkout applies a line-ending policy, and both are recorded so that neither form can be mistaken for the other",
-   "the_sha256": "a93ba2d092154c600b3531039b11d510a4424d5e199e9c8df01a1ce7cf22ec85",
+   "the_sha256": "f34cc0f9003c7864b06d1929e0a7f9707af39441d1772eb85acadcc40c6d106f",
    "the_working_tree_matches_the_blob": true
   },
   "scripts/sir_next1_reviewer_handover_check.py": {
@@ -271,6 +289,7 @@
   "the_D6_the_combined_tree_equivalence_reproof": "OWNER'S SCHEDULING",
   "the_D7_the_register_entry": "OWNER",
   "the_D8_the_substrate_pinning": "OPEN - PENDING INDEPENDENT APPROVAL. THE OWNER SUPPORTS THE IMPLEMENTED APPROACH AND THE CALL-SITE IMPLEMENTATION RATHER THAN THE MODIFICATION OF FROZEN LOADERS, BUT A MECHANICALLY IMPLEMENTED D8 IS NOT AN INDEPENDENTLY APPROVED D8, SO THE DECISION REMAINS OPEN PENDING THE INDEPENDENT REVIEW IN SECTION 14.2. THE IMPLEMENTED FORM: THE MANIFEST PINS BOTH SUBSTRATES BY BLOB DIGEST AT A COMMIT, THE EXECUTION PATH RESOLVES ITS ROOT FROM THE ENVIRONMENT, THE PIN GUARD PURGES ANY ALREADY-IMPORTED SUBSTRATE MODULES AND VERIFIES THE LOADED MODULES' PATHS AND DIGESTS, A MISMATCH FAILS THE UNIT CLOSED, AND THE EIGHT MODULES THE EXTERNAL ADVANCE BROKE ARE COLLECTED AGAINST THE PINNED WORKTREE AS A MECHANICAL CHECK",
+  "the_D9_the_E2_behavioural_tolerance": "OPEN - THE SOURCE AND THE BASIS ARE ESTABLISHED (docs/SIR_NEXT1_D9_TOLERANCE_SOURCE_RECORD.md); THE NUMERIC VALUE IS NOT, IT CANNOT BE DERIVED FROM THE PROGRAMME's ARTEFACTS (NO SECOND ALS PATH, NO MEASURED DIVERGENCE DISTRIBUTION), AND THE AGENT HAS NOT SELECTED ONE. THE OWNER OR THE INDEPENDENT REVIEWER DECLARES IT BEFORE ANY E2 COMPARISON, AND BEFORE D6 IF D6 IS TO COVER THE ALS's OPTIMISER",
   "the_ids": [
    "D1",
    "D2",
@@ -327,7 +346,7 @@
   "the_recommended_seed_count": 24,
   "the_sha256": "7936480d3de6adf3a2914d817b0e4b3e051e453c9ad458f0a50480d610479e2e"
  },
- "the_protocol_digest": "18d787ff6682f1704b74d86faad5bd67f0071de37ecd3c3a5ea40c77d43310ad",
+ "the_protocol_digest": "4a36710768e3916dc9488262634359a24f35d4197ebac3d4272500560d562a96",
  "the_protocol_path": "docs/SIR_NEXT1_EXPERIMENTAL_PREREGISTRATION.md",
  "the_requirements": {
   "the_bound_files_touched": [
@@ -350,11 +369,16 @@
   "the_D1": "SETTLED AT 336 UNITS, WITH THE AUDIT-GATE CONDITION BINDING",
   "the_D2_to_D7": "OPEN",
   "the_D8": "SUPPORTED BUT NOT APPROVED - A MECHANICALLY IMPLEMENTED D8 IS NOT AN INDEPENDENTLY APPROVED D8",
+  "the_D9": "OPEN - THE SOURCE AND THE MEASUREMENT BASIS ARE ESTABLISHED AND RECORDED IN docs/SIR_NEXT1_D9_TOLERANCE_SOURCE_RECORD.md; THE NUMERIC VALUE IS NOT, AND THE AGENT HAS NOT SELECTED ONE. THE OWNER OR THE INDEPENDENT REVIEWER DECLARES IT, ON THE ESTABLISHED BASIS, BEFORE ANY E2 COMPARISON",
   "the_builder_self_review": "docs/SIR_NEXT1_INDEPENDENT_REVIEW_REPORT.md - A CLAIM TO BE CHECKED, NOT EVIDENCE",
+  "the_cold_review_2026_12_12": "A COLD REVIEWER WITH NO PRIOR CONTEXT ON THE BUILD RETURNED THE PACKAGE FOR REVISION, FINDING FOUR MAJOR DEFECTS (THE CELL-CONDITION COUNT AND THE AUDIT'S ARITHMETIC; EVERY D8-BEARING IDENTITY RECORD VIOLATING THE BOUND SCHEMA WHILE THE VERIFIER CHECKED ONLY KEY PRESENCE; THE D8 PIN BEING ONLY PARTIALLY ENFORCED, WITH A DEMONSTRATED PURGE BUG THAT LEFT A CACHED MODULE ABLE TO BYPASS THE PIN; AND THE BOUND CHECKLIST STILL REVIEWING THE SUPERSEDED DESIGN). EVERY FINDING WAS VERIFIED INDEPENDENTLY AND FIXED. THE REVIEW ALSO CONFIRMED THE PACKAGE's SPINE AND FOUND NO BLOCKER ON THE SCIENTIFIC QUESTION",
+  "the_cold_review_is_not_approval": "THE COLD REVIEW'S VERDICT WAS 'RETURNED FOR REVISION'. IT IS **NOT** AN APPROVAL OF THE CORRECTED PACKAGE AND MUST NOT BE TREATED AS ONE: THE CORRECTED PACKAGE IS A DIFFERENT ARTEFACT WITH A DIFFERENT DIGEST, AND IT REQUIRES A FRESH REVIEW AGAINST ITS OWN EXACT IDENTITY",
   "the_execution": "UNAUTHORIZED - NO GRANT EXISTS AND NOTHING IN THE PACKAGE AUTHORIZES A SINGLE UNIT TO RUN",
   "the_independent_review": "REQUIRED, AND NOT YET PERFORMED BY SOMEONE WHO DID NOT BUILD THE PACKAGE",
+  "the_preserved_identity": "THE CORRECTED PACKAGE IS PRESERVED AS AN IMMUTABLE GIT TAG SO THAT THE ARTEFACT REVIEWED CANNOT MOVE UNDER THE REVIEWER. THE TAG AND THE RECOMPUTED DIGEST ARE IN THE SUBMISSION DOCUMENT",
   "the_reviewer_packet": "docs/SIR_NEXT1_REVIEWER_HANDOVER.md",
-  "the_reviewer_packet_check": "scripts/sir_next1_reviewer_handover_check.py"
+  "the_reviewer_packet_check": "scripts/sir_next1_reviewer_handover_check.py",
+  "the_submitted_for_review": "THE CORRECTED PACKAGE IS SUBMITTED FOR INDEPENDENT HUMAN REVIEW. THE REVIEW REQUEST IS docs/SIR_NEXT1_REVIEW_SUBMISSION_2026-12-12.md"
  },
  "the_schema": "sir-next1-preregistration-manifest-v1",
  "the_status": "PREREGISTRATION AND DESIGN ONLY - NO EXECUTION AUTHORITY",
