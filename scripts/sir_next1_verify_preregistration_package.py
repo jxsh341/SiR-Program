@@ -282,8 +282,13 @@ def verify_affected_module_coverage() -> tuple[list[str], list[str]]:
     return the_failures, the_notes
 
 
-def verify_d8_pinning(the_package: dict) -> tuple[list[str], list[str]]:
+def verify_d8_pinning(the_next1_manifest: dict) -> tuple[list[str], list[str]]:
     """Verify the five properties D8 requires.
+
+    **THE PIN IS READ FROM THE **NEXT-1 MANIFEST**, NOT FROM THE CLOSED
+    SiR-ICE PACKAGE.** THE CLOSED PACKAGE IS READ ONLY FOR THE CONSISTENCY
+    COMPARISON - WHETHER NEXT-1 PINS THE SAME COMMITS THE FROZEN EVIDENCE
+    BINDS - AND FOR ITS OWN BINDING VERIFICATION.
 
     1. **The manifest identifies the exact pinned substrate commit.**
     2. **The execution process resolves imports from that pinned worktree.**
@@ -293,7 +298,7 @@ def verify_d8_pinning(the_package: dict) -> tuple[list[str], list[str]]:
     """
     the_failures: list[str] = []
     the_notes: list[str] = []
-    the_pins = the_package.get("the_pinned_substrate")
+    the_pins = the_next1_manifest.get("the_pinned_substrate")
     if not isinstance(the_pins, dict) or not the_pins:
         the_failures.append("the manifest does not pin the substrates (the_pinned_substrate is absent)")
         return the_failures, the_notes
@@ -637,7 +642,7 @@ def main() -> int:
             print(the_note)
     # **D8: THE FIVE PINNING PROPERTIES, PLUS THE COVERAGE OF THE EIGHT
     # **MODULES THE EXTERNAL ADVANCE BROKE.
-    the_d8_failures, the_d8_notes = verify_d8_pinning(the_package)
+    the_d8_failures, the_d8_notes = verify_d8_pinning(the_manifest)
     for the_failure in the_d8_failures:
         failures.append(the_failure)
     for the_note in the_d8_notes:
