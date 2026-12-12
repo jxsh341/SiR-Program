@@ -238,7 +238,95 @@ OUTCOME-CONDITIONED KEY NAMES — **SO **A SOURCE **UNDER **AN **UNEXPECTED **NA
 **APPEAR, **AND **ANY **OTHER **NAME **IS **A VIOLATION.**** **THAT IS **THE
 DIFFERENCE **BETWEEN **A BLACKLIST **AND **A VERIFIED PROVENANCE.**
 
-### 4. 🔴 D5 — the outcome-magnitude proxy, **AND **WHAT THE PROTOTYPE **CANNOT
+### 4. D5 — the two findings, **CORRECTED
+
+**THE REVIEWER (2026-12-12, R2): "**D5 — RETURN FOR REVISION.**"**
+
+#### D5-1 — the generator manufactured its own provenance — **CORRECTED**
+
+> "When `the_source_values` is omitted, the generator […] records the derived
+> magnitude as the cue population amplitude […] and records that same magnitude
+> as the outcome population amplitude. That creates a plausible-looking
+> provenance record without requiring either value to have been captured from
+> the harness's actual applied amplitudes. **That is not the provenance
+> assurance I requested.**"
+
+**THE FIX: **THE APPLIED AMPLITUDES **ARE **NOW **A **REQUIRED **KEYWORD-ONLY
+ARGUMENT**, **AND **THE GENERATOR **RAISES **IF **THEY **ARE **NOT **SUPPLIED **OR
+ARE **INCOMPLETE** — **AND **IT **NEVER **SUPPLIES **THEM **ITSELF.**** **THE
+`setdefault` CALLS **THAT **WROTE **THE DERIVED MAGNITUDE **INTO **BOTH **SOURCE
+FIELDS **ARE **GONE.**** **AND **THE GENERATOR **ALSO **REFUSES **A SOURCE **THAT
+**CONTRADICTS **THE DRIVE**, **SO **A RECORD **CANNOT **CLAIM **A SOURCE **THAT
+**DISAGREES **WITH **WHAT **IT **CLAIMS **TO **HAVE **APPLIED.**
+
+**THE CONSEQUENCE **IS **THE POINT: **THE GENERATOR **CAN NO **LONGER **PRODUCE
+**A **SELF-CONSISTENT **RECORD **WITHOUT **AN **OBSERVATION.** **AND **THE
+MUTANTS **THAT **PROVE **IT **MUST **THEREFORE **BE **HAND-BUILT **RECORDS** —
+**BECAUSE **A **FORGERY **THE **GENERATOR **REFUSES **TO **MAKE **IS **EXACTLY
+**THE **FORGERY **THE **CHECKER **MUST **REJECT.**
+
+#### D5-2 — the outcome amplitude was not mandatory — **CORRECTED**
+
+> "The checker rejects a mismatching outcome amplitude when one is present. But
+> it does not require that value to be present. Since the actual
+> outcome-population amplitude is central to detecting the old proxy, **its
+> absence must fail closed.**"
+
+**THE FIX: **THE CHECKER **NOW **REQUIRES **BOTH **RAW APPLIED AMPLITUDES** — **AND
+**ITS **ABSENCE **FAILS **CLOSED **WITH **A **MESSAGE **THAT **SAYS **WHY** —
+**BECAUSE **THAT AMPLITUDE **IS **THE QUANTITY **WHICH **DETECTS **THE OLD
+PROXY, **AND **AN **ABSENT **ONE **CANNOT **BE **TREATED **AS **ABSENT **RATHER
+**THAN **AS **MISSING.**
+
+#### The callable contract, and **one design consequence
+
+**THE PERMUTATION TEST **CALLS **THE DERIVATION, **AND **THE DERIVATION **NOW
+**REQUIRES **THE OBSERVED AMPLITUDES** — **SO **THE **CALLABLE **CONTRACT **CARRIES
+**THEM: `(cue, magnitudes, outcome, source_values)`.**** **AND **THE **SAME
+OBSERVATIONS **ARE **USED **FOR **BOTH **CALLS** — **BECAUSE **THE **PERMUTATION
+**CHANGES **THE **LABEL **STREAM, **NOT **THE **PHYSICS **OF **THE **DRIVE.****
+**WHEN **THE **CALLER **DOES **NOT **SUPPLY **THEM, **THEY **ARE **TAKEN **FROM
+**THE **RECORDED **TRIALS** — **SO **THE **TEST **RUNS **ON **THE **ACTUAL
+**EVIDENCE**, **NOT **ON **A **STUB.**
+
+**AND **THE **MUTANT's **STUB **DERIVATION **HANDLES **THE **OBSERVED AMPLITUDES
+**CORRECTLY**, **SO **THE **CHECK **CATCHES **EXACTLY **THE **LABEL **READING
+**AND **NOT **AN **ARTEFACT **OF **THE **CALL **CONTRACT.**
+
+### 5. The single pre-dispatch gate — **BUILT**
+
+**THE REVIEWER: "**THE HARNESS MUST INVOKE ALL THREE CHECKS AS A SINGLE
+PRE-DISPATCH GATE: 1. REALISED CONTINGENCY-TABLE BALANCE. 2. REALISED MAPPING
+VERSUS GENERATED MAPPING. 3. ACQUISITION COMPLETENESS.**"****
+
+**SO `prototypes/sir_next1_independence_gate.py` **IS **THAT GATE.**** **IT RUNS
+**THE **THREE **D3 **CHECKS **AND **THE **D5 **CHECKS, **AND **IT **FAILS
+**CLOSED: **IF **ANY **OF **THEM **FAILS, **THE GATE **RAISES **AND **THE UNIT **IS
+**NOT **DISPATCHED.****
+
+**AND **A GATE **THAT **CAN **BE **ENTERED **PART-WAY **IS **A GATE **THAT **CAN
+**BE **FORGOTTEN **HALF-WAY** — **WHICH **IS **EXACTLY **THE **DEFECT **THE
+**HISTORICAL **FAILURES **HAD** — **SO **THE GATE'S **REPORT **NAMES **WHICH
+**GATES **RAN**, **AND **A GATE **INVOKED **WITH **NOTHING **TO **VERIFY **REFUSES
+**THE **UNIT** RATHER **THAN **PASSING **Vacuously.**
+
+### 6. D3's exact coverage — **CORRECTED **IN **THE **CHECK **AND **AT **THE
+### ORCHESTRATION BOUNDARY
+
+**THE REVIEWER: "**IT ITERATES OVER GENERATED MAPPING ENTRIES, BUT DOES NOT
+INDEPENDENTLY REJECT EXTRA REALISED RECORDS OR AN INCOMPLETE GENERATED MAPPING.
+[…] **THE INTEGRATION MUST ALSO ESTABLISH THAT **THE GENERATED MAPPING COVERS
+EXACTLY **THE COMPLETE SET OF TRIAL INDICES.**"****
+
+**THE FIX: **THE GENERATED MAPPING's KEY SET **MUST BE **THE REALISED RECORD's
+**CONTIGUOUS **INDEX SET** — **NO **MISSING **TRIAL, **NO **EXTRA **TRIAL, **AND
+**NO **GAP — **AND **THE **GATE **INHERITS **THE **ACQUISITION **COUNT **CHECK.**
+**THE REVIEWER's ALTERNATIVE WAS "**CORRECTED **OR **ENFORCED **AT **THE
+ORCHESTRATION BOUNDARY**" — **BOTH **HOLD.**
+
+---
+
+## 3d. 🔴 D5 — the outcome-magnitude proxy, **AND **WHAT THE PROTOTYPE **CANNOT
 ### ESTABLISH
 
 **THE REVIEWER: "**THE IMPLEMENTATION MUST NOT TURN THAT DISCLOSURE INTO AN

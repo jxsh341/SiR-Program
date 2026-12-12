@@ -518,8 +518,12 @@ def test_the_drive_is_identical_across_outcome_classes_for_the_same_cue():
     """**THE REVIEWER's D5 DECISION: "**THE SAME CUE MUST PRODUCE BIT-IDENTICAL
     DRIVE VALUES ACROSS OUTCOME CLASSES.**"****"""
     the_magnitudes = {"A": 1.0, "B": 1.0}
-    the_sugar = the_generator.derive_outcome_blind_drive("A", the_magnitudes, "sugar")
-    the_bitter = the_generator.derive_outcome_blind_drive("A", the_magnitudes, "bitter")
+    the_observed = {"the_cue_population_amplitude": 1.0,
+                    "the_outcome_population_amplitude": 1.0}
+    the_sugar = the_generator.derive_outcome_blind_drive(
+        "A", the_magnitudes, "sugar", the_source_values=the_observed)
+    the_bitter = the_generator.derive_outcome_blind_drive(
+        "A", the_magnitudes, "bitter", the_source_values=the_observed)
     assert the_sugar["the_magnitude"] == the_bitter["the_magnitude"]
     assert repr(the_sugar["the_magnitude"]) == repr(the_bitter["the_magnitude"])
     # **AND **THE INPUT SET **CARRIES **NO OUTCOME.****
@@ -532,7 +536,10 @@ def test_the_drive_survives_a_permuted_label_stream():
     CHANGE** WHEN **THE LABELS ARE PERMUTED.**"""
     the_report = the_checker.check_drive_under_a_permuted_label_stream(
         the_generator.derive_outcome_blind_drive,
-        "A", {"A": 1.0}, ["sugar", "bitter", "sugar"])
+        "A", {"A": 1.0}, ["sugar", "bitter", "sugar"],
+        the_permutation=["bitter", "sugar", "sugar"],
+        the_source_values={"the_cue_population_amplitude": 1.0,
+                           "the_outcome_population_amplitude": 1.0})
     assert the_report["the_verdict"] == "PASS"
 
 
@@ -540,14 +547,22 @@ def test_a_label_reading_derivation_is_caught_by_the_permutation_test():
     """**THE MUTANT: **A DERIVATION THAT READS **THE LABEL **IS **CAUGHT** BY
     **THE PERMUTATION TEST, **EVEN **THOUGH **IT **DOES NOT NAME **THE LABEL IN
     **ITS INPUT SET.**"""
-    def the_label_reading(the_cue, the_cue_magnitudes, the_outcome=None):
+    def the_label_reading(the_cue, the_cue_magnitudes, the_outcome=None, *,
+                          the_source_values=None):
+        # **THE MUTANT **READS **THE **LABEL **AND **NOTHING **ELSE** — **AND **IT
+        # **HANDLES **THE **OBSERVED AMPLITUDES **CORRECTLY, **SO **THE **CHECK
+        # **CATCHES **EXACTLY **THE **LABEL **READING **AND **NOT **AN
+        # **ARTEFACT OF **THE **CALL **CONTRACT.**
         return {
             "the_magnitude": 1.0 if the_outcome == "sugar" else 0.5,
             "the_inputs": {"the_cue": the_cue, "the_cue_magnitude": 1.0},
         }
     with pytest.raises(the_checker.IndependenceCheckError) as the_error:
         the_checker.check_drive_under_a_permuted_label_stream(
-            the_label_reading, "A", {"A": 1.0}, ["sugar", "bitter", "sugar"])
+            the_label_reading, "A", {"A": 1.0}, ["sugar", "bitter", "sugar"],
+            the_permutation=["bitter", "sugar", "sugar"],
+            the_source_values={"the_cue_population_amplitude": 1.0,
+                               "the_outcome_population_amplitude": 1.0})
     assert "looked at the label" in str(the_error.value)
 
 
@@ -625,14 +640,19 @@ def test_a_genuine_outcome_blind_record_passes_every_d5_check():
             "the_true_cue": the_cue,
             "the_outcome": the_outcome,
             "the_drive": the_generator.derive_outcome_blind_drive(
-                the_cue, the_magnitudes, the_outcome),
+                the_cue, the_magnitudes, the_outcome,
+                the_source_values={"the_cue_population_amplitude": 1.0,
+                                   "the_outcome_population_amplitude": 1.0}),
         })
     assert the_checker.check_drive_provenance(the_records, the_magnitudes)["the_verdict"] == "PASS"
     assert the_checker.check_realised_drives_across_outcome_classes(
         the_records)["the_verdict"] == "PASS"
     assert the_checker.check_drive_under_a_permuted_label_stream(
         the_generator.derive_outcome_blind_drive, "A", the_magnitudes,
-        ["sugar", "bitter"])["the_verdict"] == "PASS"
+        ["sugar", "bitter"],
+        the_source_values={"the_cue_population_amplitude": 1.0,
+                           "the_outcome_population_amplitude": 1.0},
+        the_records=the_records)["the_verdict"] == "PASS"
 
 
 # ---------------------------------------------------------------------------
@@ -856,6 +876,232 @@ def test_the_k_five_ruling_satisfies_every_seed():
         "within it must be re-checked")
     assert len(the_generator.THE_IDENTITY_TO_ALS_COLUMN) == the_k
     assert max(the_generator.THE_IDENTITY_TO_ALS_COLUMN.values()) < 8
+
+
+# ---------------------------------------------------------------------------
+# 5b. THE REVIEWER's D5-1 AND D5-2, AND **THE D3 COVERAGE REQUIREMENT
+# ---------------------------------------------------------------------------
+
+def test_d5_1_the_generator_refuses_to_invent_the_applied_amplitudes():
+    """**D5-1: "**THE GENERATOR CAN MANUFACTURE ITS OWN PROVENANCE […] WHEN
+    `the_source_values` IS OMITTED, **THE GENERATOR […] RECORDS **THE DERIVED
+    MAGNITUDE AS **THE CUE POPULATION AMPLITUDE […] AND RECORDS THAT SAME
+    MAGNITUDE AS **THE OUTCOME POPULATION AMPLITUDE. […] **THAT CREATES A
+    PLAUSIBLE-LOOKING PROVENANCE RECORD WITHOUT REQUIRING EITHER VALUE TO HAVE
+    BEEN CAPTURED FROM **THE HARNESS's ACTUAL APPLIED AMPLITUDES.**"****
+
+    **SO: **THE AMPLITUDES **ARE **NOW **A **REQUIRED **KEYWORD-ONLY **ARGUMENT**
+    **— **AND **THE CALL **CANNOT **OMIT **THEM — **AND **THE GENERATOR **RAISES
+    **IF **THEY **ARE **NOT **SUPPLIED **OR **IF **THEY **ARE **INCOMPLETE.**"""
+    with pytest.raises(TypeError):
+        # **THE SOURCE VALUES **CANNOT **BE **OMITTED — **THE SIGNATURE **REQUIRES
+        # **THEM.**
+        the_generator.derive_outcome_blind_drive("A", {"A": 1.0}, "sugar")
+    with pytest.raises(ValueError):
+        # **AND **AN **INCOMPLETE **SET **IS **REFUSED — **THE OUTCOME
+        # **POPULATION's AMPLITUDE **CANNOT **BE **OMITTED **AND **ASSUMED.**
+        the_generator.derive_outcome_blind_drive(
+            "A", {"A": 1.0}, "sugar",
+            the_source_values={"the_cue_population_amplitude": 1.0})
+
+
+def test_d5_1_the_generator_refuses_a_source_that_contradicts_the_drive():
+    """**A RECORD **CANNOT **CLAIM **A SOURCE **THAT **CONTRADICTS **THE DRIVE.**"""
+    with pytest.raises(ValueError):
+        the_generator.derive_outcome_blind_drive(
+            "A", {"A": 1.0}, "sugar",
+            the_source_values={"the_cue_population_amplitude": 0.25,
+                               "the_outcome_population_amplitude": 0.25})
+
+
+def test_d5_2_a_missing_outcome_amplitude_is_rejected_by_the_checker():
+    """**D5-2: "**THE CHECKER REJECTS A MISMATCHING OUTCOME AMPLITUDE WHEN ONE IS
+    PRESENT. **BUT IT DOES NOT REQUIRE THAT VALUE TO BE PRESENT. […] ITS
+    ABSENCE MUST FAIL CLOSED.**"****
+
+    **SO: **A RECORD **WITHOUT **THE OUTCOME POPULATION's AMPLITUDE **IS
+    **REJECTED — **AND **THE CHECKER'S OWN MESSAGE **SAYS **WHY.**"""
+    the_records = [{
+        "the_true_cue": "A",
+        "the_outcome": "sugar",
+        "the_drive": {
+            "the_magnitude": 1.0,
+            "the_inputs": {"the_cue": "A", "the_cue_magnitude": 1.0},
+            "the_source_values": {"the_cue_population_amplitude": 1.0},
+            "the_rule": the_checker.THE_OUTCOME_FREE_AMPLITUDE_RULE,
+            "the_provenance": {"the_source": "x", "the_outcome_conditioned": False},
+        },
+    }]
+    with pytest.raises(the_checker.IndependenceCheckError) as the_error:
+        the_checker.check_drive_provenance(the_records, {"A": 1.0})
+    assert "must fail closed" in str(the_error.value)
+
+
+def test_d5_2_a_missing_cue_amplitude_is_rejected_by_the_checker():
+    """**THE CUE POPULATION's AMPLITUDE **IS **ALSO **MANDATORY.**"""
+    # **THE RECORD **IS **BUILT **BY **HAND** — **AND **THAT IS **THE POINT:
+    # **THE **GENERATOR **NO **LONGER **PRODUCES **A **RECORD **WITHOUT **THE
+    # **OBSERVED AMPLITUDES, **SO **A **HAND-BUILT **ONE **IS **EXACTLY **THE
+    # **FORGERY **THE **CHECKER **MUST **REJECT.**
+    the_records = [{
+        "the_true_cue": "A",
+        "the_outcome": "sugar",
+        "the_drive": {
+            "the_magnitude": 1.0,
+            "the_inputs": {"the_cue": "A", "the_cue_magnitude": 1.0},
+            "the_source_values": {"the_outcome_population_amplitude": 1.0},
+            "the_rule": the_checker.THE_OUTCOME_FREE_AMPLITUDE_RULE,
+            "the_provenance": {"the_source": "x", "the_outcome_conditioned": False},
+        },
+    }]
+    with pytest.raises(the_checker.IndependenceCheckError) as the_error:
+        the_checker.check_drive_provenance(the_records, {"A": 1.0})
+    # **THE **RECORD **DECLARES **THE **OUTCOME-FREE **RULE **BUT **RECORDS **NO
+    # **VALUE **UNDER **IT — **AND **THAT IS **THE **MISSING-AMPLITUDE **CASE
+    # **EXACTLY.**** **THE **ASSERTION **IS **ON **THE **SUBSTANCE** — **THAT **THE
+    # **MISSING **OBSERVATION **IS **NAMED** — **AND NOT **ON **ONE **PARTICULAR
+    # **WORDING**, **BECAUSE **THE **CHECKER **HAS **MORE **THAN **ONE **WAY **OF
+    # **SAYING **IT** — **AND **THE **FIRST VERSION OF **THIS ASSERTION **NAMED
+    # **ONLY **ONE **OF **THEM.**
+    the_message = str(the_error.value)
+    assert ("records no value under it" in the_message
+            or "does not reproduce the drive" in the_message), the_message
+    assert "must not be dispatched" in the_message
+
+
+def test_d3_the_generated_mapping_must_cover_exactly_the_complete_trial_set():
+    """**THE REVIEWER's D3 INTEGRATION REQUIREMENT: "**IT ITERATES OVER GENERATED
+    MAPPING ENTRIES, BUT DOES NOT INDEPENDENTLY REJECT EXTRA REALISED RECORDS OR
+    AN INCOMPLETE GENERATED MAPPING. […] **THE INTEGRATION MUST ALSO ESTABLISH
+    THAT **THE GENERATED MAPPING COVERS EXACTLY **THE COMPLETE SET OF TRIAL
+    INDICES.**"****
+
+    **SO: **AN INCOMPLETE **GENERATED MAPPING, **A GENERATED MAPPING **WITH **AN
+    EXTRA **ENTRY, **AND **AN **EXTRA **REALISED RECORD **ARE **EACH
+    **REJECTED.**"""
+    the_records = [{
+        "the_trial_index": the_index,
+        "the_true_cue": "A" if the_index < 30 else "B",
+        "the_visible_identity": ("A" if (the_index % 2 == 0) else "B"),
+    } for the_index in range(60)]
+
+    # **THE COMPLETE, CORRECT **MAPPING **PASSES.**
+    the_good = {"the_mapping": {str(the_record["the_trial_index"]):
+                                 the_record["the_visible_identity"]
+                                 for the_record in the_records}}
+    the_checker.check_realised_equals_generated(the_records, the_good)
+
+    # **AN INCOMPLETE GENERATED MAPPING **IS **REJECTED.**
+    the_short = {"the_mapping": {str(the_record["the_trial_index"]):
+                                  the_record["the_visible_identity"]
+                                  for the_record in the_records[:-1]}}
+    with pytest.raises(the_checker.IndependenceCheckError) as the_error:
+        the_checker.check_realised_equals_generated(the_records, the_short)
+    assert "E7" in str(the_error.value)
+    assert "omits the trial indices" in str(the_error.value)
+
+    # **A GENERATED MAPPING **WITH **AN **EXTRA **ENTRY **IS **REJECTED.**
+    the_long = {"the_mapping": dict(the_good["the_mapping"])}
+    the_long["the_mapping"]["60"] = "A"
+    with pytest.raises(the_checker.IndependenceCheckError) as the_error:
+        the_checker.check_realised_equals_generated(the_records, the_long)
+    assert "E7" in str(the_error.value)
+
+    # **AN **EXTRA **REALISED **RECORD **IS **REJECTED** — **THE **REALISED
+    # **RECORD's **COUNT **IS **NOT **TAKEN **ON **TRUST **FROM **THE
+    # **GENERATED **MAPPING.**
+    the_extra = the_records + [{"the_trial_index": 60, "the_true_cue": "B",
+                                 "the_visible_identity": "A"}]
+    with pytest.raises(the_checker.IndependenceCheckError) as the_error:
+        the_checker.check_realised_equals_generated(the_extra, the_good)
+    assert "E7" in str(the_error.value)
+
+
+# ---------------------------------------------------------------------------
+# 5c. THE SINGLE PRE-DISPATCH GATE
+# ---------------------------------------------------------------------------
+
+def test_the_gate_runs_all_three_d3_checks_and_refuses_on_any_failure():
+    """**THE GATE **IS **ONE **CALL **THAT **EITHER **PASSES **THE WHOLE **GATE
+    **OR **REFUSES **THE UNIT.****"""
+    from prototypes import sir_next1_independence_gate as the_gate
+
+    the_records = [{
+        "the_trial_index": the_index,
+        "the_true_cue": "A" if the_index < 30 else "B",
+        "the_visible_identity": ("A" if (the_index % 2 == 0) else "B"),
+    } for the_index in range(60)]
+    the_generated = {"the_mapping": {str(the_record["the_trial_index"]):
+                                     the_record["the_visible_identity"]
+                                     for the_record in the_records}}
+    the_report = the_gate.the_dissociation_pre_dispatch_gate(
+        the_records, the_generated, ("A", "B"), 60)
+    assert the_report["the_verdict"] == "PASS"
+    assert set(the_report["the_reports"]) == {
+        "the_realised_independence", "the_realised_equals_the_generated",
+        "the_acquisition_completeness"}
+
+    # **AND **IT **REFUSES **ON **A **BREAK, **AND **THE **REFUSAL **NAMES **THE
+    # **GATE.**
+    with pytest.raises(the_gate.PreDispatchGateError) as the_error:
+        the_gate.the_dissociation_pre_dispatch_gate(
+            the_records, the_generated, ("A", "B"), 59)
+    assert "must not be dispatched" in str(the_error.value)
+
+
+def test_the_gate_refuses_a_unit_with_no_verification_to_report():
+    """**A GATE **THAT **VERIFIED **NOTHING **MUST **NOT **PASS — **OR **IT **IS
+    **A GATE **THAT **CAN **BE **ENTERED **AND **FORGOTTEN.**"""
+    from prototypes import sir_next1_independence_gate as the_gate
+    with pytest.raises(the_gate.PreDispatchGateError):
+        the_gate.the_pre_dispatch_gate([], None, ("A", "B"), 0)
+
+
+def test_the_d5_gate_refuses_a_fabricated_provenance():
+    """**THE D5 GATE **REFUSES **A RECORD **WHOSE **PROVENANCE **WAS
+    **MANUFACTURED.****"""
+    from prototypes import sir_next1_independence_gate as the_gate
+    # **THE **RECORDS **ARE **BUILT **BY **HAND, **BECAUSE **THE **TEST's **POINT
+    # **IS **THE **GATE's **REFUSAL **OF **A **RECORD **WHOSE **OBSERVATION **WAS
+    # **REMOVED** — **AND **THE **GENERATOR **NOW **REFUSES **TO **PRODUCE **SUCH
+    # **A **RECORD **AT ALL, **WHICH IS **THE **FIRST **HALF OF **THE **CORRECTION
+    # **AND **THIS **IS **THE **SECOND.**
+    def the_hand_built(the_cue, the_outcome, the_sources):
+        return {
+            "the_magnitude": 1.0,
+            "the_inputs": {"the_cue": the_cue, "the_cue_magnitude": 1.0},
+            "the_source_values": dict(the_sources),
+            "the_rule": the_checker.THE_OUTCOME_FREE_AMPLITUDE_RULE,
+            "the_provenance": {"the_source": "the_cue_population_drive_amplitude",
+                               "the_outcome_conditioned": False},
+        }
+
+    the_observed = {"the_cue_population_amplitude": 1.0,
+                    "the_outcome_population_amplitude": 1.0}
+    the_records = [{
+        "the_trial_index": the_index,
+        "the_true_cue": "A" if the_index % 2 == 0 else "B",
+        "the_outcome": "sugar" if the_index % 2 == 0 else "bitter",
+        "the_drive": the_hand_built("A" if the_index % 2 == 0 else "B",
+                                    "sugar" if the_index % 2 == 0 else "bitter",
+                                    the_observed),
+    } for the_index in range(8)]
+    the_report = the_gate.the_drive_pre_dispatch_gate(
+        the_records, {"A": 1.0, "B": 1.0},
+        the_derive=the_generator.derive_outcome_blind_drive)
+    assert the_report["the_verdict"] == "PASS"
+    # **AND **NOW **THE **OUTCOME AMPLITUDE **IS **REMOVED — **AND **THE GATE
+    # **REFUSES.**
+    the_records[0]["the_drive"]["the_source_values"].pop(
+        "the_outcome_population_amplitude")
+    with pytest.raises(the_gate.PreDispatchGateError) as the_error:
+        the_gate.the_drive_pre_dispatch_gate(
+            the_records, {"A": 1.0, "B": 1.0},
+            the_derive=the_generator.derive_outcome_blind_drive)
+    assert "must not be dispatched" in str(the_error.value)
+    # **AND **THE **REFUSAL **MUST **NAME **THE **CHECK **THAT **FAILED** — **SO
+    # **THE **RECORD **SHOWS **WHICH **OBSERVATION **WAS **MISSING.**
+    assert "drive provenance check failed" in str(the_error.value)
 
 
 # ---------------------------------------------------------------------------

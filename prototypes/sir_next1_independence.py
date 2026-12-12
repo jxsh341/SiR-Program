@@ -247,11 +247,29 @@ def the_true_cue_blocks(the_records: Sequence[Mapping[str, Any]]) -> Dict[str, l
 THE_OUTCOME_FREE_AMPLITUDE_RULE = "the_cue_population_amplitude"
 
 
+def _the_float_key(the_value: Any) -> str:
+    """**A FLOAT's EXACT, BIT-LEVEL KEY.****
+
+    **`repr` OF **A FLOAT IS **THE SHORTEST STRING THAT ROUND-TRIPS**, **SO **TWO
+    BIT-IDENTICAL FLOATS PRODUCE **THE SAME KEY** **AND **TWO DIFFERENT FLOATS
+    PRODUCE **DIFFERENT KEYS.**"""
+    return repr(float(the_value))
+
+
+#: **THE **TWO** RAW AMPLITUDES **THE HARNESS MUST CAPTURE **AT **THE POINT **WHERE
+#: **THE DRIVES ARE APPLIED.**** **BOTH ARE **MANDATORY: **THE OUTCOME
+#: POPULATION's AMPLITUDE IS **THE ONE **THAT DETECTS **THE OLD PROXY, **SO **ITS
+#: **ABSENCE **MUST **FAIL **CLOSED **RATHER **THAN **BE **ASSUMED.**
+THE_REQUIRED_APPLIED_AMPLITUDES = ("the_cue_population_amplitude",
+                                   "the_outcome_population_amplitude")
+
+
 def derive_outcome_blind_drive(
     the_cue: str,
     the_cue_magnitudes: Mapping[str, float],
     the_outcome: str | None = None,
-    the_source_values: Mapping[str, float] | None = None,
+    *,
+    the_source_values: Mapping[str, float],
 ) -> Dict[str, Any]:
     """**THE D5 DERIVATION: **A DRIVE MAGNITUDE THAT **IS NOT **A FUNCTION OF **THE
     OUTCOME.****
@@ -277,9 +295,33 @@ def derive_outcome_blind_drive(
     if the_cue not in the_cue_magnitudes:
         raise KeyError(f"no magnitude is recorded for the cue {the_cue!r}")
     the_magnitude = float(the_cue_magnitudes[the_cue])
-    the_recorded_sources = dict(the_source_values or {})
-    the_recorded_sources.setdefault("the_cue_population_amplitude", the_magnitude)
-    the_recorded_sources.setdefault("the_outcome_population_amplitude", the_magnitude)
+    # **THE APPLIED AMPLITUDES **ARE **MANDATORY **AND **THEY **ARE **NOT
+    # **DEFAULTED.**** **THE REVIEWER's D5-1: "**WHEN `the_source_values` IS
+    # OMITTED, **THE GENERATOR […] RECORDS **THE DERIVED MAGNITUDE AS **THE CUE
+    # POPULATION AMPLITUDE […] AND RECORDS THAT SAME MAGNITUDE AS **THE OUTCOME
+    # POPULATION AMPLITUDE. […] **THAT CREATES A PLAUSIBLE-LOOKING PROVENANCE
+    # RECORD WITHOUT REQUIRING EITHER VALUE TO HAVE BEEN CAPTURED FROM **THE
+    # HARNESS's ACTUAL APPLIED AMPLITUDES. […] **THAT IS NOT **THE PROVENANCE
+    # ASSURANCE I REQUESTED.**"****
+    # **SO **THE GENERATOR **REFUSES **TO **PRODUCE **A RECORD **WITHOUT **THE
+    # OBSERVED AMPLITUDES — **AND **IT **NEVER **SUPPLIES **THEM **ITSELF.**
+    the_recorded_sources = dict(the_source_values)
+    the_missing = [the_name for the_name in THE_REQUIRED_APPLIED_AMPLITUDES
+                   if the_name not in the_recorded_sources]
+    if the_missing:
+        raise ValueError(
+            f"the applied amplitudes {the_missing} were not captured, and the "
+            f"generator will not invent them: they must be observed at the point "
+            f"where the drives are applied, because their absence is exactly what "
+            f"a fabricated provenance would look like")
+    # **AND **THE OBSERVED CUE AMPLITUDE **MUST BE **THE DECLARED MAGNITUDE — **SO
+    # **A RECORD **CANNOT **CLAIM **A SOURCE **THAT **CONTRADICTS **THE DRIVE.**
+    if _the_float_key(the_recorded_sources["the_cue_population_amplitude"]) \
+            != _the_float_key(the_magnitude):
+        raise ValueError(
+            f"the observed cue population amplitude "
+            f"{the_recorded_sources['the_cue_population_amplitude']!r} is not the "
+            f"declared magnitude {the_magnitude!r} for the cue {the_cue!r}")
     return {
         "the_schema": "sir-next1-outcome-blind-drive-v2",
         "the_cue": the_cue,

@@ -278,6 +278,35 @@ def check_realised_equals_generated(
                 f"E5: the trial at index {the_index} has no recorded visible identity")
             continue
         the_realised[str(the_index)] = str(the_identity)
+    # **THE COVERAGE MUST BE **EXACT **IN **BOTH **DIRECTIONS.**** **THE
+    # REVIEWER's D3 INTEGRATION REQUIREMENT: "**IT ITERATES OVER GENERATED
+    # MAPPING ENTRIES, BUT DOES NOT INDEPENDENTLY REJECT EXTRA REALISED RECORDS
+    # OR AN INCOMPLETE GENERATED MAPPING. […] **THE INTEGRATION MUST ALSO
+    # ESTABLISH THAT **THE GENERATED MAPPING COVERS EXACTLY **THE COMPLETE SET OF
+    # TRIAL INDICES.**"****
+    # **SO: **THE GENERATED MAPPING's KEY SET **MUST BE **THE REALISED RECORD's
+    # **CONTIGUOUS** INDEX SET — **NO **MISSING **TRIAL, **NO **EXTRA **TRIAL, **AND
+    # **NO **GAP** — **AND **THE COMPARISON BELOW **IS **THE **PER-TRIAL ONE.**
+    the_generated_indices = set()
+    for the_key in the_expected:
+        try:
+            the_generated_indices.add(int(the_key))
+        except (TypeError, ValueError):
+            the_failures.append(
+                f"E7: the generated mapping's key {the_key!r} is not a trial index")
+    the_realised_indices = set(range(len(the_records)))
+    if the_generated_indices != the_realised_indices:
+        the_missing = sorted(the_realised_indices - the_generated_indices)
+        the_extra = sorted(the_generated_indices - the_realised_indices)
+        the_detail = []
+        if the_missing:
+            the_detail.append(f"the generated mapping omits the trial indices {the_missing}")
+        if the_extra:
+            the_detail.append(f"the generated mapping carries the trial indices {the_extra}, "
+                              f"which the realised record does not have")
+        the_failures.append(
+            "E7: the generated mapping does not cover exactly the complete set of "
+            "trial indices — " + "; ".join(the_detail))
     for the_index in sorted(the_expected, key=lambda the_key: int(the_key)):
         the_wanted = the_expected[the_index]
         the_got = the_realised.get(str(the_index))
@@ -400,9 +429,18 @@ def check_drive_provenance(
             # NUMBER** — **BECAUSE **IF **THE HARNESS **APPLIED **A DIFFERENT
             # AMPLITUDE TO **THE OUTCOME POPULATION**, **THAT AMPLITUDE **IS **THE
             # PROXY, **AND **THE RECORD **WOULD SAY SO.**
+            # **D5-2: **THE OUTCOME POPULATION's AMPLITUDE **IS **MANDATORY, **AND
+            # **ITS **ABSENCE **FAILS **CLOSED.** **IT IS **THE ONE **QUANTITY
+            # **THAT DETECTS **THE OLD PROXY, **SO **AN **ABSENT **ONE **CANNOT
+            # **BE **TREATED **AS **ABSENT **RATHER **THAN **AS **MISSING.**
             the_outcome_amplitude = the_sources.get("the_outcome_population_amplitude")
-            if the_outcome_amplitude is not None and \
-                    _the_float_key(the_outcome_amplitude) != _the_float_key(the_recorded_magnitude):
+            if the_outcome_amplitude is None:
+                the_failures.append(
+                    f"the trial at index {the_index} records no amplitude for the "
+                    f"outcome population, and its absence must fail closed, because "
+                    f"that amplitude is the quantity which detects the old "
+                    f"outcome-conditioned proxy")
+            elif _the_float_key(the_outcome_amplitude) != _the_float_key(the_recorded_magnitude):
                 the_failures.append(
                     f"the trial at index {the_index} applied the amplitude "
                     f"{the_outcome_amplitude!r} to the outcome population and "
@@ -527,6 +565,8 @@ def check_drive_under_a_permuted_label_stream(
     the_cue_magnitudes: Mapping[str, float],
     the_outcomes: Sequence[str],
     the_permutation: Sequence[str] | None = None,
+    the_source_values: Mapping[str, float] | None = None,
+    the_records: Sequence[Mapping[str, Any]] = (),
 ) -> Dict[str, Any]:
     """**THE REVIEWER's "**CHANGE THE WORLD**" TEST, AS **A CHECKER-SIDE
     FUNCTION.****
@@ -560,10 +600,32 @@ def check_drive_under_a_permuted_label_stream(
     the_permuted_magnitudes: list[str] = []
     the_true_digests: list[str] = []
     the_permuted_digests: list[str] = []
+    # **THE CALLABLE **IS **CALLED **WITH **THE OBSERVED AMPLITUDES, **AND **THE
+    # **SAME **OBSERVATIONS **ARE **USED **FOR **BOTH **CALLS** — **BECAUSE **THE
+    # **PERMUTATION **CHANGES **THE **LABEL **STREAM, **NOT **THE **PHYSICS** OF
+    # **THE **DRIVE.**** **THE OBSERVED AMPLITUDES **COME FROM **THE **RECORDED
+    # **TRIALS, **SO **THE TEST **IS **RUN **ON **THE **ACTUAL **EVIDENCE.**
+    the_observed = dict(the_source_values or {})
+    if not the_observed:
+        # **THE OBSERVED AMPLITUDES **ARE **TAKEN **FROM **THE **RECORDED **TRIALS
+        # **WHEN **THE **CALLER **DOES **NOT **SUPPLY **THEM** — **SO **THE TEST
+        # **RUNS **ON **THE **ACTUAL **EVIDENCE **AND **NOT **ON **A **STUB.**
+        for the_trial_record in the_records:
+            the_drive = the_trial_record.get("the_drive")
+            if isinstance(the_drive, Mapping) and \
+                    isinstance(the_drive.get("the_source_values"), Mapping):
+                the_observed = dict(the_drive["the_source_values"])
+                break
+    if not the_observed:
+        raise IndependenceCheckError(
+            "the permuted-label-stream test has no observed amplitudes to derive "
+            "from, so it would verify nothing, and the unit must not be dispatched")
     for the_position, (the_true_outcome, the_permuted_outcome) in enumerate(
             zip(the_stream, the_permuted_stream)):
-        the_true = the_derive(the_cue, the_cue_magnitudes, the_true_outcome)
-        the_permuted = the_derive(the_cue, the_cue_magnitudes, the_permuted_outcome)
+        the_true = the_derive(the_cue, the_cue_magnitudes, the_true_outcome,
+                              the_source_values=the_observed)
+        the_permuted = the_derive(the_cue, the_cue_magnitudes, the_permuted_outcome,
+                                  the_source_values=the_observed)
         the_true_magnitudes.append(_the_float_key(the_true["the_magnitude"]))
         the_permuted_magnitudes.append(_the_float_key(the_permuted["the_magnitude"]))
         the_true_digests.append(hashlib.sha256(
@@ -581,9 +643,11 @@ def check_drive_under_a_permuted_label_stream(
                 f"at position {the_position} the drive's recorded input set differs "
                 f"between the true and the permuted label streams, so the derivation's "
                 f"inputs carry label information")
-    the_true = the_derive(the_cue, the_cue_magnitudes, the_stream[0] if the_stream else None)
+    the_true = the_derive(the_cue, the_cue_magnitudes, the_stream[0] if the_stream else None,
+                          the_source_values=the_observed)
     the_permuted = the_derive(the_cue, the_cue_magnitudes,
-                              the_permuted_stream[0] if the_permuted_stream else None)
+                              the_permuted_stream[0] if the_permuted_stream else None,
+                              the_source_values=the_observed)
     the_same = (not the_failures)
     the_digests_match = (not the_failures)
     the_report = {
