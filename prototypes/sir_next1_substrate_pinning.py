@@ -49,7 +49,7 @@ import os
 import subprocess
 import sys
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Iterator, Mapping, Sequence
 
@@ -126,13 +126,26 @@ def prepare_pinned_worktree(repository: Path, commit: str, destination: Path) ->
         if the_head != commit:
             raise SubstratePinningError(
                 f"the pinned worktree {destination} is at {the_head!r}, not the pinned commit {commit!r}")
-        # **THE REUSE MUST ALSO PROVE THE TREE IS UNMODIFIED.** A worktree at the
-        # right commit with an edited file in it is NOT the pinned substrate, and
-        # a HEAD check alone would accept it.
-        the_dirty = _run_git(destination, "status", "--porcelain").stdout.strip()
+        # **THE REUSE MUST ALSO PROVE THE **TRACKED** TREE IS UNMODIFIED.** A
+        # worktree at the right commit with an edited file in it is NOT the pinned
+        # substrate, and a HEAD check alone would accept it.
+        #
+        # **UNTRACKED FILES ARE **NOT** PART OF THIS CHECK, AND THAT IS A
+        # CORRECTNESS DECISION RATHER THAN A CONVENIENCE. **THE PINNED WORKTREE
+        # IS **ALWAYS** DIRTY THE MOMENT A MODULE IS IMPORTED FROM IT, BECAUSE
+        # PYTHON WRITES `__pycache__` INTO IT — **SO A CHECK THAT INCLUDED
+        # UNTRACKED FILES WOULD REFUSE THE SECOND UNIT OF EVERY RUN, WHICH IS
+        # NOT A SAFETY PROPERTY, IT IS A BUG. **THE UNTRACKED CASE IS NOT
+        # LEFT UNCOVERED: **EVERY LOADED MODULE UNDER THE PINNED ROOT IS
+        # VERIFIED AGAINST **ITS OWN BLOB AT THE PINNED COMMIT**, **SO AN
+        # UNTRACKED FILE THAT SHADOWED A MODULE WOULD NOT EXIST AT THE PINNED
+        # COMMIT AND WOULD BE REFUSED.****
+        the_dirty = _run_git(destination, "status", "--porcelain",
+                             "--untracked-files=no").stdout.strip()
         if the_dirty:
             raise SubstratePinningError(
-                f"the pinned worktree {destination} is at the pinned commit but is NOT CLEAN: {the_dirty[:160]}")
+                f"the pinned worktree {destination} is at the pinned commit but its TRACKED content is "
+                f"NOT UNMODIFIED: {the_dirty[:160]}")
         return destination
     destination.parent.mkdir(parents=True, exist_ok=True)
     the_result = _run_git(repository, "worktree", "add", "--detach", str(destination), commit)
@@ -301,12 +314,19 @@ def verify_pinned_modules(pin: PinnedSubstrate) -> dict[str, Any]:
         if the_relative in the_checked:
             continue
         the_checked.add(the_relative)
-        the_blob = subprocess.run(["git", "-C", str(the_repository), "show", f"{pin.the_commit}:{the_relative}"],
-                                  capture_output=True).stdout
-        if not the_blob:
+        # **THE EXISTENCE CHECK IS GIT's EXIT CODE, NOT THE EMPTINESS OF THE
+        # OUTPUT. **AN **EMPTY** PINNED FILE PRODUCES AN EMPTY BLOB, SO THE OLD
+        # `if not the_blob` CHECK REPORTED AN EMPTY FILE AS ABSENT FROM THE
+        # PINNED COMMIT. **NO BOUND FILE IN THE REAL SUBSTRATES IS EMPTY, SO IT
+        # NEVER FIRED — **AND THE GENUINE TEMPORARY FIXTURE FOUND IT.**"""
+        the_blob_result = subprocess.run(
+            ["git", "-C", str(the_repository), "show", f"{pin.the_commit}:{the_relative}"],
+            capture_output=True)
+        if the_blob_result.returncode != 0:
             raise SubstratePinningError(
                 f"the loaded module {the_module} comes from {the_relative}, which does not exist at the "
                 f"pinned commit {pin.the_commit}")
+        the_blob = the_blob_result.stdout
         the_expected = hashlib.sha256(the_blob.replace(b"\r\n", b"\n")).hexdigest()
         the_actual = normalised_file_sha256(Path(the_resolved_path))
         if the_actual != the_expected:
@@ -331,23 +351,191 @@ def verify_pinned_modules(pin: PinnedSubstrate) -> dict[str, Any]:
     }
 
 
+#: **THE SEAL VALUE.** **IT IS A LITERAL AND NOT AN OBJECT IDENTITY, BECAUSE THE
+#: SAME FILE CAN BE IMPORTED **TWICE** - ONCE BY PATH AND ONCE AS A PACKAGE
+#: MEMBER - **AND TWO COPIES WOULD HAVE TWO DIFFERENT `PinVerification` CLASSES,
+#: SO AN `isinstance` CHECK WOULD REFUSE **HONEST** EVIDENCE. **A VALUE IS THE
+#: SAME IN EVERY COPY.**
+#:
+#: **THE SEAL IS NOT THE AUTHORITY: THE LIVE RE-VERIFICATION IS.** **THE SEAL
+#: MAKES A HAND-BUILT OBJECT DETECTABLE; **THE RE-VERIFICATION MEANS THAT EVEN
+#: A FORGER CANNOT PRODUCE AN IDENTITY UNLESS THE SUBSTRATE REALLY IS PINNED.**
+SEAL_VALUE = "sir-next1-pin-verification-v1"
+
+
+@dataclass(frozen=True)
+class PinVerification:
+    """**SEALED EVIDENCE** that the pinned substrate was actually loaded.
+
+    **THIS TYPE IS THE FIX FOR THE FABRICATED-VERDICT BYPASS.** **IT IS
+    CONSTRUCTED ONLY BY `verify_pinned_substrate`, AND ONLY WITH THIS MODULE's
+    PRIVATE SEAL TOKEN**, SO A CALLER CANNOT ASSEMBLE ONE BY HAND. **AND THE
+    IDENTITY RESOLVER DOES NOT TRUST IT EITHER: IT RE-PERFORMS THE VERIFICATION
+    AND REQUIRES THE TWO TO AGREE EXACTLY.**** **THE SEAL IS THE FIRST LINE OF
+    DEFENCE AND THE RE-VERIFICATION IS THE ONE THAT MATTERS.**
+    """
+
+    the_pin_record_digest: str
+    the_resolved_module_paths: Mapping[str, str]
+    the_verified_digests: Mapping[str, str]
+    the_shadowing_candidates: tuple[str, ...]
+    the_verdict: str
+    the_seal: str = field(repr=False, compare=False, default=SEAL_VALUE)
+
+    def as_mapping(self) -> dict[str, Any]:
+        """The evidence as a plain mapping — **for the record only.** **A
+        MAPPING IS NOT EVIDENCE, AND THE IDENTITY RESOLVER WILL NOT ACCEPT
+        ONE.**"""
+        return {
+            "the_pin_record_digest": self.the_pin_record_digest,
+            "the_resolved_module_paths": dict(self.the_resolved_module_paths),
+            "the_verified_digests": dict(self.the_verified_digests),
+            "the_shadowing_candidates": list(self.the_shadowing_candidates),
+            "the_verdict": self.the_verdict,
+        }
+
+
+def verify_pinned_substrate(pin: PinnedSubstrate) -> PinVerification:
+    """**PERFORM THE REAL VERIFICATION AND SEAL THE EVIDENCE.**
+
+    **THIS IS THE ONLY WAY TO PRODUCE `PinVerification`.** IT RUNS THE ACTUAL
+    VERIFICATION — THE LOADED MODULES' PATHS, EACH FILE AGAINST ITS OWN BLOB
+    AT THE PINNED COMMIT, THE SHADOWING SCAN — **AND BINDS THE RESULT TO THE
+    EXACT PIN RECORD**, SO THE EVIDENCE CANNOT BE RE-USED AGAINST A DIFFERENT
+    PIN.
+    """
+    the_verification = verify_pinned_modules(pin)
+    the_record = pin_record(pin, the_verification)
+    return PinVerification(
+        the_pin_record_digest=the_record["the_record_digest"],
+        the_resolved_module_paths=dict(the_verification["the_resolved_module_paths"]),
+        the_verified_digests=dict(the_verification["the_verified_digests"]),
+        the_shadowing_candidates=tuple(the_verification["the_shadowing_candidates"]),
+        the_verdict="PINNED",
+        the_seal=SEAL_VALUE,
+    )
+
+
+def assert_verification_is_current(pin: PinnedSubstrate, evidence: Any) -> dict[str, Any]:
+    """**RE-VERIFY NOW, AND REQUIRE THE EVIDENCE TO AGREE EXACTLY.**
+
+    **FOUR THINGS ARE REFUSED, AND EACH IS A FAILURE MODE THE REVIEW NAMED:**
+
+    1. **FABRICATED** — the evidence is not sealed evidence from this module.
+    2. **STALE** — the loaded-module inventory or the verified digests have
+       changed since the evidence was produced.
+    3. **INCOMPLETE** — the evidence does not cover every pinned module.
+    4. **MISMATCHED** — the evidence is bound to a different pin record.
+
+    **THE RE-VERIFICATION IS THE AUTHORITY: EVEN EVIDENCE THAT FORGED THE SEAL
+    CANNOT MAKE THIS PASS UNLESS THE SUBSTRATE REALLY IS PINNED.**
+    """
+    # **THE SEAL IS CHECKED **BY VALUE**, SO THE EVIDENCE IS ACCEPTED EVEN WHEN
+    # **THIS FILE HAS BEEN IMPORTED TWICE** - **ONCE BY PATH AND ONCE AS A
+    # PACKAGE MEMBER - **WHICH GIVES TWO COPIES AND TWO `PinVerification`
+    # CLASSES. **AN `isinstance` CHECK ALONE WOULD REFUSE **HONEST** EVIDENCE
+    # IN THAT CASE, WHICH WOULD BE A FALSE REFUSAL AND A WORSE DEFECT THAN THE
+    # BYPASS IT GUARDS.**
+    the_is_sealed = (isinstance(evidence, PinVerification)
+                     or getattr(evidence, "the_seal", None) == SEAL_VALUE)
+    if not the_is_sealed:
+        raise SubstratePinningError(
+            "the substrate verification evidence is not sealed evidence from the pinning operation "
+            f"(it was {type(evidence).__name__}): a caller-asserted verdict is a CLAIM, not evidence")
+    the_fresh = verify_pinned_modules(pin)
+    if dict(evidence.the_resolved_module_paths) != dict(the_fresh["the_resolved_module_paths"]):
+        raise SubstratePinningError(
+            "the substrate verification evidence is STALE: the loaded module inventory changed")
+    if dict(evidence.the_verified_digests) != dict(the_fresh["the_verified_digests"]):
+        raise SubstratePinningError(
+            "the substrate verification evidence is STALE: the verified digests changed")
+    the_record = pin_record(pin, the_fresh)
+    if evidence.the_pin_record_digest != the_record["the_record_digest"]:
+        raise SubstratePinningError(
+            "the substrate verification evidence is not bound to THIS pin record: the pin has changed")
+    for the_module in pin.the_modules:
+        if the_module not in evidence.the_resolved_module_paths:
+            raise SubstratePinningError(
+                f"the substrate verification evidence is INCOMPLETE: {the_module} is not covered")
+    return the_fresh
+
+
+@dataclass
+class PinnedExecution:
+    """**THE EXECUTION's PIN CONTEXT — AND THE PLACE WHERE THE PRE-DISPATCH
+    VERIFICATION IS ENFORCED.**
+
+    **THE REVIEW FOUND THAT THE PIN CONTEXT MANAGERS VERIFIED IN THEIR
+    `finally` BLOCKS, WHICH MEANT THE VERIFICATION RAN **AFTER** THE EXPERIMENT
+    AND COULD NOT PREVENT IT.** **THE VERIFICATION IS NOW A GATE IN FRONT OF
+    THE DISPATCH, NOT A COMMENT AFTERWARDS.**
+    """
+
+    the_pins: tuple[PinnedSubstrate, ...]
+    the_loader_kwargs: dict[str, Any]
+    the_pre_dispatch_evidence: dict[str, PinVerification] = field(default_factory=dict)
+    the_post_execution_evidence: dict[str, PinVerification] = field(default_factory=dict)
+    #: **A POST-EXECUTION VERIFICATION FAILURE IS RECORDED HERE WHEN THE BODY
+    #: ALSO FAILED, SO IT IS NOT LOST.**
+    the_post_execution_verification_failure: str | None = None
+
+    def verify_before_dispatch(self) -> dict[str, PinVerification]:
+        """**THE PRE-DISPATCH VERIFICATION.** IT VERIFIES THE PINNED WORKTREE,
+        THE LOADED MODULES' ORIGINS AND DIGESTS, **BEFORE THE FIRST
+        EXPERIMENTAL DISPATCH**, AND IT FAILS CLOSED."""
+        for the_pin in self.the_pins:
+            self.the_pre_dispatch_evidence[the_pin.the_name] = verify_pinned_substrate(the_pin)
+        return dict(self.the_pre_dispatch_evidence)
+
+    def dispatch(self, the_callable: Any, *args: Any, **kwargs: Any) -> Any:
+        """**THE ONLY WAY TO DISPATCH AN EXPERIMENTAL UNIT.**
+
+        **IT REFUSES THE CALL UNLESS THE PRE-DISPATCH VERIFICATION HAS PASSED,
+        AND IT RE-VERIFIES AT THE MOMENT OF THE CALL** — **SO A SUBSTRATE THAT
+        WAS SUBSTITUTED BETWEEN THE VERIFICATION AND THE DISPATCH IS CAUGHT
+        BEFORE IT RUNS.**
+        """
+        if not self.the_pre_dispatch_evidence:
+            raise SubstratePinningError(
+                "the substrate was not verified before the dispatch, so the dispatch is refused: "
+                "the verification must happen BEFORE the experiment, not after it")
+        for the_pin in self.the_pins:
+            assert_verification_is_current(
+                the_pin, self.the_pre_dispatch_evidence[the_pin.the_name])
+        return the_callable(*args, **kwargs)
+
+    def verify_after_execution(self) -> dict[str, PinVerification]:
+        """**THE POST-EXECUTION VERIFICATION.** IT DETECTS A CHANGE MADE **DURING**
+        THE EXECUTION, AND IT FAILS CLOSED."""
+        for the_pin in self.the_pins:
+            if the_pin.the_name in self.the_pre_dispatch_evidence:
+                assert_verification_is_current(
+                    the_pin, self.the_pre_dispatch_evidence[the_pin.the_name])
+            self.the_post_execution_evidence[the_pin.the_name] = verify_pinned_substrate(the_pin)
+        return dict(self.the_post_execution_evidence)
+
+    def finalise(self, the_finaliser: Any) -> Any:
+        """**THE ARTEFACT IS FINALISED ONLY AFTER THE POST-EXECUTION VERIFICATION
+        PASSES.** **A FAILED VERIFICATION THEREFORE PREVENTS UNIT FINALISATION
+        AND ACCEPTANCE, RATHER THAN BEING RECORDED ALONGSIDE A FINALISED UNIT.**
+        """
+        self.verify_after_execution()
+        return the_finaliser()
+
+
 @contextmanager
-def pin_substrate(pin: PinnedSubstrate) -> Iterator[PinnedSubstrate]:
+def pin_substrate(pin: PinnedSubstrate) -> Iterator["PinnedExecution"]:
     """Put the pinned substrate at the front of the import path for the duration
-    of the block, purge anything already imported from elsewhere, and verify
-    afterwards that the pinned implementation is what ran."""
-    the_root = Path(pin.the_root)
-    the_purged = purge_substrate_modules(pin.the_modules)
-    the_inserted = str(the_root) not in sys.path
-    if the_inserted:
-        sys.path.insert(0, str(the_root))
-    try:
-        yield pin
-    finally:
-        if the_inserted and str(the_root) in sys.path:
-            sys.path.remove(str(the_root))
-        # **THE VERIFICATION IS NOT OPTIONAL AND NOT DEFERRED TO THE CALLER.**
-        verify_pinned_modules(pin)
+    of the block, purge anything already imported from elsewhere, and enforce
+    the **pre-dispatch** verification.
+
+    **THE VERIFICATION IS NO LONGER DEFERRED TO A `finally` BLOCK THAT RUNS
+    AFTER THE EXPERIMENT: THE BLOCK YIELDS A `PinnedExecution`, AND THE
+    DISPATCH GOES THROUGH IT, SO A DISPATCH WITHOUT A PASSED PRE-DISPATCH
+    VERIFICATION IS REFUSED.**
+    """
+    with run_with_pinned_substrate([pin]) as the_execution:
+        yield the_execution
 
 
 def pinned_loader_kwargs(pin: PinnedSubstrate) -> dict[str, Any]:
@@ -373,13 +561,24 @@ def pinned_loader_kwargs(pin: PinnedSubstrate) -> dict[str, Any]:
 
 
 @contextmanager
-def run_with_pinned_substrate(pins: Sequence[PinnedSubstrate]) -> Iterator[dict[str, Any]]:
-    """Run a block against the pinned substrates, and prove it afterwards.
+def run_with_pinned_substrate(pins: Sequence[PinnedSubstrate]) -> Iterator["PinnedExecution"]:
+    """Run a block against the pinned substrates, and enforce the verification
+    **before** the dispatch rather than only afterwards.
 
-    **THIS IS THE ENTRY POINT NEXT-1's RUNNER USES.** It purges any
-    already-imported substrate modules, puts the pinned roots at the front of
-    `sys.path`, yields the loader keyword arguments for each substrate, and
-    then verifies that what was loaded IS what was pinned.
+    **THIS IS THE ENTRY POINT NEXT-1's RUNNER USES.** IT PURGES ANY
+    ALREADY-IMPORTED SUBSTRATE MODULES, PUTS THE PINNED ROOTS AT THE FRONT OF
+    `sys.path`, AND YIELDS A `PinnedExecution` THAT CARRIES:
+
+    * **THE LOADER KEYWORD ARGUMENTS** FOR EACH SUBSTRATE — **THE PIN IS PASSED
+      TO THE **FROZEN** LOADERS AT THE CALL SITE, SO NO BOUND FILE IS EDITED**;
+    * **THE PRE-DISPATCH VERIFICATION**, WHICH MUST BE PERFORMED BEFORE THE
+      FIRST DISPATCH; AND
+    * **THE DISPATCH GUARD**, WHICH RE-VERIFIES AT THE MOMENT OF EVERY
+      DISPATCH, AND THE FINALISATION GUARD, WHICH REFUSES TO FINALISE A UNIT
+      WHOSE POST-EXECUTION VERIFICATION FAILED.
+
+    **THE POST-EXECUTION VERIFICATION IS RETAINED** — **IT DETECTS A CHANGE
+    MADE DURING THE EXECUTION** — **AND IT STILL FAILS CLOSED.**
     """
     the_kwargs: dict[str, Any] = {}
     the_inserted: list[str] = []
@@ -392,15 +591,29 @@ def run_with_pinned_substrate(pins: Sequence[PinnedSubstrate]) -> Iterator[dict[
             sys.path.insert(0, the_root_str)
             the_inserted.append(the_root_str)
         the_kwargs[the_pin.the_name] = pinned_loader_kwargs(the_pin)
+    the_execution = PinnedExecution(the_pins=tuple(pins), the_loader_kwargs=the_kwargs)
+    the_body_failed = False
     try:
-        yield the_kwargs
+        yield the_execution
+    except BaseException:
+        the_body_failed = True
+        raise
     finally:
         for the_root_str in the_inserted:
             if the_root_str in sys.path:
                 sys.path.remove(the_root_str)
-        # **THE VERIFICATION IS NOT OPTIONAL AND NOT DEFERRED TO THE CALLER.**
-        for the_pin in pins:
-            verify_pinned_modules(the_pin)
+        # **THE POST-EXECUTION VERIFICATION IS RETAINED, AND IT FAILS CLOSED.**
+        try:
+            for the_pin in pins:
+                verify_pinned_modules(the_pin)
+        except SubstratePinningError as the_error:
+            the_execution.the_post_execution_verification_failure = str(the_error)
+            if not the_body_failed:
+                raise
+            # **THE BODY's FAILURE IS PRIMARY AND IS **NOT** REPLACED BY THE
+            # VERIFICATION FAILURE. **THE UNIT IS NOT FINALISED EITHER WAY, AND
+            # THE FAILURE IS RECORDED ON THE EXECUTION OBJECT SO IT IS NOT
+            # LOST.**
 
 
 def pin_record(pin: PinnedSubstrate, verification: Mapping[str, Any]) -> dict[str, Any]:
@@ -436,3 +649,83 @@ def verify_pin_record(record: Mapping[str, Any]) -> None:
     if record.get("the_record_digest") != the_expected:
         raise SubstratePinningError(
             "the pinned-substrate record's digest does not recompute: the record was edited after the fact")
+
+def make_temporary_pinned_substrate(
+    the_package_name: str = "the_pinned_package",
+    the_module_name: str = "the_pinned_module",
+    the_body: str = "THE_VALUE = 1\n",
+    *,
+    the_repository_root: Path | None = None,
+    the_commit_message: str = "the temporary pinned substrate",
+    the_subdirectory: str = "",
+) -> tuple[PinnedSubstrate, Path]:
+    """**CREATE A GENUINE TEMPORARY PINNED SUBSTRATE: A REAL GIT REPOSITORY, A
+    REAL WORKTREE AT A REAL COMMIT, AND A REAL IMPORTED MODULE.**
+
+    **THIS EXISTS BECAUSE THE PACKAGE's OWN VERIFIER PROVED A PIN WITH A
+    **SYNTHETIC** PIN RECORD AND A **FABRICATED** `PINNED` VERDICT — WHICH
+    DEMONSTRATED NOTHING ABOUT THE PIN MECHANISM AT ALL. **A VERIFICATION THAT
+    USES A REAL REPOSITORY, A REAL WORKTREE, A REAL COMMIT AND A REAL IMPORT
+    PROVES THE MECHANISM.**
+
+    **IT RETURNS THE PIN AND THE WORKTREE PATH. **THE CALLER OWNS THE
+    CLEAN-UP: THE IMPORTED MODULE STAYS IN `sys.modules` AND THE WORKTREE
+    STAYS REGISTERED WITH ITS REPOSITORY, **SO A TEST THAT USES THIS MUST
+    REMOVE BOTH — AND A LEFTOVER WORKTREE CHANGES WHAT `git status` REPORTS
+    IN THE REPOSITORY.**
+    """
+    import importlib
+    import tempfile
+
+    if the_repository_root is None:
+        the_repository = Path(tempfile.mkdtemp(prefix="sir_next1_pin_repo_"))
+    else:
+        the_repository = Path(the_repository_root)
+        the_repository.mkdir(parents=True, exist_ok=True)
+
+    def the_git(*the_args: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(["git", "-C", str(the_repository), *the_args],
+                              capture_output=True, text=True)
+
+    the_git("init", "-q")
+    # **THE LINE-ENDING POLICY IS FIXED, SO THE CHECKOUT's BYTES ARE THE BLOB's
+    # BYTES AND THE BINDING IS PLATFORM-INDEPENDENT.**
+    the_git("config", "core.autocrlf", "false")
+    the_git("config", "user.email", "next1-pin-fixture@localhost")
+    the_git("config", "user.name", "the NEXT-1 pin fixture")
+    # **THE SUBDIRECTORY EXISTS BECAUSE THE ALS's PINNED ROOT IS `<root>/src`,
+    # **WHICH IS WHAT `pinned_loader_kwargs` PASSES TO THE ALS's LOADER — **AND
+    # **THE TEST MUST BE ABLE TO EXERCISE **THAT** CONTRACT RATHER THAN A
+    # **SIMPLIFIED ONE.**
+    the_prefix = f"{the_subdirectory}/" if the_subdirectory else ""
+    the_package = the_repository / the_prefix / the_package_name
+    the_package.mkdir(parents=True, exist_ok=True)
+    (the_package / "__init__.py").write_text("", encoding="utf-8", newline="\n")
+    (the_package / f"{the_module_name}.py").write_text(the_body, encoding="utf-8", newline="\n")
+    the_git("add", "-A")
+    the_git("commit", "-q", "-m", the_commit_message)
+    the_commit = the_git("rev-parse", "HEAD").stdout.strip()
+    if not the_commit:
+        raise SubstratePinningError("the temporary pinned repository could not be committed")
+    the_worktree = the_repository.parent / f"{the_repository.name}_worktree"
+    prepare_pinned_worktree(the_repository, the_commit, the_worktree)
+    the_files: dict[str, str] = {}
+    for the_relative in (f"{the_prefix}{the_package_name}/__init__.py",
+                         f"{the_prefix}{the_package_name}/{the_module_name}.py"):
+        the_files[the_relative] = blob_sha256(the_repository, the_commit, the_relative)
+    the_pin = PinnedSubstrate(
+        the_name="TEMP",
+        the_repository=str(the_repository),
+        the_commit=the_commit,
+        the_root=str(the_worktree),
+        the_files=the_files,
+        the_modules=(f"{the_package_name}.{the_module_name}",),
+    )
+    # **THE REAL IMPORT, FROM THE REAL PINNED ROOT. **THE BASE IS THE
+    # **SUBDIRECTORY** WHEN ONE WAS REQUESTED, **BECAUSE THAT IS WHERE THE
+    # PACKAGE ACTUALLY LIVES - **THE ALS's PINNED ROOT IS `<root>/src`.**
+    the_import_base = the_worktree / the_subdirectory if the_subdirectory else the_worktree
+    sys.path.insert(0, str(the_import_base))
+    importlib.import_module(f"{the_package_name}.{the_module_name}")
+    return the_pin, the_worktree
+

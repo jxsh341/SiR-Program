@@ -37,11 +37,25 @@ DOCUMENT.**
 THE AUDIT's ARITHMETIC, THE IDENTITY SCHEMA, THE PIN's ENFORCEMENT, AND THE
 REVIEW CHECKLIST. **THE THIRD RESOLVED D9's SOURCE AND ITS MEASUREMENT BASIS,
 AND ADDED THE SCOPING OF E2. **THE FOURTH IS THE FIXES TO THE SECOND COLD
-REVIEW's FINDINGS. **THE 336-UNIT MATRIX, THE DETERMINISM AUDIT AND ITS GATE,
-F1–F7, THE STATISTICAL PLAN AND THE ACCEPTANCE CRITERIA HAVE NOT BEEN
+REVIEW's FINDINGS. **THE FIFTH IS THE RESPONSE TO THE **SOURCE-LEVEL TECHNICAL
+REVIEW** OF 2026-12-12, WHICH RETURNED THE PACKAGE FOR REVISION WITH **THREE
+CRITICAL FINDINGS ABOUT THE PIN** — **THE FABRICATED VERDICT BYPASS, THE
+VERIFICATION RUNNING AFTER THE EXPERIMENT, AND A SCHEMA THAT PERMITTED A NULL
+PIN** — **AND TWO MAJOR IMPLEMENTATION REQUIREMENTS, **I1's EXECUTION-PATH PIN
+WIRING** AND **I2's LEDGER ANCHORING AT CREATION. **THE FIFTH ALSO MAKES D3's
+AND D5's ACCEPTANCE CRITERIA **OPERATIONAL** AND CORRECTS D1's WORDING ABOUT
+WHAT THE AUDIT DOES AND DOES NOT ESTABLISH.
+
+**THE 336-UNIT MATRIX, THE DETERMINISM AUDIT AND ITS GATE, F1–F7, THE
+STATISTICAL PLAN AND THE ACCEPTANCE CRITERIA FOR F1–F4 AND F7 HAVE NOT BEEN
 REDESIGNED. **NO AUTHORIZATION EXISTS, SO NONE IS INVALIDATED; BUT THE RULE
 STANDS, AND THE REVIEWER MUST REVIEW THE DIGEST THE CHECK AND THE MANIFEST
 AGREE ON.**
+
+**THE TWO PRESERVED IDENTITIES — `next1-prereg-18d787ff` AND
+`next1-prereg-submitted` — ARE **UNCHANGED**, AND **THIS PACKAGE IS A **THIRD**
+IDENTITY, WHICH REQUIRES A **FRESH** REVIEW: **THE REVIEW THAT PRODUCED THESE
+FINDINGS **CANNOT** BE THE REVIEW OF THE REVISED PACKAGE.**
 
 ---
 
@@ -92,12 +106,14 @@ INPUT: A DOCUMENT THAT IS BOUND CANNOT CONTAIN THE DIGEST OF THE MANIFEST THAT
 BINDS IT, OR THE TWO WOULD CHASE EACH OTHER. **THE HANDOVER CHECK PRINTS THE
 CURRENT VALUES, AND THE REVIEWER SHOULD READ THEM FROM THERE.**
 
-**THE DIGEST HAS ADVANCED WITH EVERY AMENDMENT IN THE DESIGN PHASE
-(`9ffab223…` → `d9409b85…` → `a4a91d14…` → `2f7b86e2…`). NO AUTHORIZATION
+**THE DIGEST HAS ADVANCED WITH EVERY AMENDMENT IN THE DESIGN PHASE, AND THE
+TWO **PRESERVED** IDENTITIES ARE THE FIXED POINTS: **THE FIRST IS THE TAG
+`next1-prereg-18d787ff`, AND THE SECOND IS THE TAG `next1-prereg-submitted`**
+— **BOTH IMMUTABLE, BOTH QUOTABLE, AND NEITHER MOVED. **NO AUTHORIZATION
 EXISTS, SO NONE IS INVALIDATED — BUT THE RULE IS BINDING: **AN AUTHORIZATION
-MUST NAME THE DIGEST EXACTLY, AND A CHANGED DIGEST REQUIRES A FRESH ONE. THE
-REVIEW IS NOW CONDUCTED AGAINST `2f7b86e2…`, AND THE PACKAGE IS FROZEN FOR THE
-DURATION OF THE REVIEW.**
+MUST NAME THE DIGEST EXACTLY, AND A CHANGED DIGEST REQUIRES A FRESH ONE. **THE
+REVIEW IS CONDUCTED AGAINST **THE DIGEST THE HANDOVER CHECK AND THE MANIFEST
+AGREE ON**, AND THE PACKAGE IS FROZEN FOR THE DURATION OF THE REVIEW.**
 
 ---
 
@@ -302,6 +318,22 @@ LEDGER STILL VERIFIES AT 127 ENTRIES.**
    closed?
 6. **The statistical analysis and multiplicity correction** (§9) — is the frozen
    plan internally consistent with the design, the determinism audit and A8?
+7. **The technical review's three critical pin findings** (§H of the review
+   report) — **is the fabricated-verdict bypass actually closed, is the
+   verification genuinely **in front of** the dispatch, and does the schema
+   genuinely reject a missing or null pin?** **THE REVIEWER SHOULD CONFIRM THE
+   CLOSURE FROM THE CODE AND THE REGRESSION TESTS, NOT FROM THE BUILDER's
+   RESPONSE MATRIX.**
+8. **The two major implementation requirements** — **does the runner really read
+   the pins from the manifest, purge the cached modules, pass the pinned roots
+   to both frozen loaders, verify before dispatch and fail closed; and is the
+   ledger anchor really written **before** the artefact is finalised, so that a
+   coordinated rewrite is detected externally?**
+9. **D3's and D5's operational criteria** — **are they exact, deterministic,
+   pre-execution and fail-closed, and has any numerical threshold been invented?**
+10. **Whether the package is suitable for eventual execution once the remaining
+    implementation requirements are completed** — **and, SEPARATELY, whether it
+    is suitable NOW, WHICH IT IS NOT.**
 
 **AND SPECIFICALLY, RATHER THAN ASSUMED:** does the 336-unit count agree across
 the protocol, the cost model and the manifest; does the manifest's digest equal
@@ -321,8 +353,8 @@ prose elsewhere.
 |---|---|
 | **D1** | **SETTLED — 336 units**, with the audit-gate condition of §7.2b binding |
 | **D9** | **THE E2 BEHAVIOURAL TOLERANCE.** **THE SOURCE IS LOCATED AND THE BASIS IS ESTABLISHED — `docs/sir_acceleration_tool/SIR_ACCELERATION_TOOL_REQUIREMENTS.md` §5, `### E2 — BEHAVIOURAL: the ALS's optimiser`, LINES 472–481, PLUS **R2** — AND THE FULL RECORD IS `docs/SIR_NEXT1_D9_TOLERANCE_SOURCE_RECORD.md`: **THREE NAMED ENDPOINTS (PROBE ACCURACY, THE CHANNEL's DELIVERED RATE, THE BEHAVIOURAL ADAPTATION), THE PARAMETER HASH RECORDED PER PATH, THE THREE-CLASS MISMATCH CLASSIFICATION, THE PAIRED FORM, AND THE RULE THAT THE TOLERANCE IS DECLARED BEFORE THE COMPARISON.** **THE NUMBER IS NOT IN THE SOURCE AND CANNOT BE DERIVED FROM THE PROGRAMME's ARTEFACTS: THERE IS NO GPU ALS PATH, SO THERE IS NO MEASURED DIVERGENCE DISTRIBUTION.** **THE TWO OPERATIVE ALS TOLERANCES THAT EXIST (`atol=1e-6`, `atol=1e-5`) ARE CANDIDATE ANCHORS, NOT A SELECTION.** **THE AGENT HAS NOT SELECTED A VALUE.** **AND NO NEXT-1 UNIT EXERCISES E2 ON THE CURRENT DESIGN — E1 IS THE CONTRACT ON THE CRITICAL PATH** | **OPEN — the owner's or the independent reviewer's declaration** |
-| **D8** | **SUPPORTED BUT NOT APPROVED** — the approach and the call-site implementation are supported; **a mechanically implemented D8 is not an independently approved D8**, so it remains open pending this review |
-| **D2–D7** | **OPEN** — the control-compliance CI bound (D2, reviewer's), the identity-dissociation mapping policy (D3), the published permutation seed (D4), the outcome-blind drive derivation (D5), the combined-tree equivalence re-proof's scheduling (D6), the register entry (D7) |
+| **D8** | **SUPPORTED BUT NOT APPROVED** — the approach and the call-site implementation are supported; **a mechanically implemented D8 is not an independently approved D8**, **AND THE TECHNICAL REVIEW's THREE CRITICAL FINDINGS ARE NOW CLOSED AND I1 IS WIRED — **BUT THE DECISION IS **NOT** MARKED COMPLETE HERE: **IT IS NOT COMPLETE UNTIL THE INDEPENDENT REVIEW ACCEPTS IT** so it remains open pending this review |
+| **D2–D7** | **OPEN** — the control-compliance CI bound (D2, reviewer's), the identity-dissociation mapping policy (D3, **whose acceptance criterion is now operational and whose construction remains the reviewer's choice**), the published permutation seed (D4), the outcome-blind drive derivation (D5), the combined-tree equivalence re-proof's scheduling (D6), the register entry (D7) |
 | **NEXT-1 execution** | **UNAUTHORIZED.** No grant exists; the manifest lives under `authorization/ungranted/`; nothing in this handover authorizes a single unit to run |
 
 **THE REVIEW IS NOT AN AUTHORIZATION. THE REVIEW'S VERDICT IS A VERDICT.**

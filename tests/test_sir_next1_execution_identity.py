@@ -50,6 +50,54 @@ def a_valid_probe(**overrides):
     return the_probe
 
 
+#: **THE GENUINE PIN IS A REAL REPOSITORY, A REAL WORKTREE, A REAL COMMIT AND A
+#: REAL IMPORT - **NOT A PLACEHOLDER.** **THE REVIEW FOUND THAT THE PREVIOUS
+#: VERSION OF THIS FILE SUPPLIED `{"the_verdict": "PINNED"}` AS THE VERIFICATION
+#: EVIDENCE, WHICH PROVED NOTHING ABOUT THE PIN MECHANISM AT ALL - SO THE
+#: FIXTURE IS NOW THE REAL THING.**
+_THE_GENUINE: dict = {}
+
+
+def the_genuine_pin():
+    """**THE GENUINE PINNED SUBSTRATE: A REAL GIT REPOSITORY, A REAL WORKTREE AT
+    A REAL COMMIT, AND A REAL IMPORTED MODULE.**"""
+    if "the_pin" not in _THE_GENUINE:
+        from prototypes import sir_next1_substrate_pinning as pinning
+        the_pin, the_worktree = pinning.make_temporary_pinned_substrate(
+            the_package_name="the_f7_pinned_package",
+            the_module_name="the_f7_module",
+            the_body="THE_VALUE = 1\n")
+        _THE_GENUINE["the_pin"] = the_pin
+        _THE_GENUINE["the_worktree"] = the_worktree
+    return _THE_GENUINE["the_pin"]
+
+
+def the_genuine_evidence():
+    """**THE SEALED VERIFICATION EVIDENCE, PRODUCED BY THE REAL VERIFICATION
+    OPERATION.**"""
+    from prototypes import sir_next1_substrate_pinning as pinning
+    return pinning.verify_pinned_substrate(the_genuine_pin())
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _the_genuine_pin_lifetime():
+    """**THE CLEAN-UP: THE IMPORTED MODULE LEAVES `sys.modules`, THE PATH LEAVES
+    `sys.path`, AND THE WORKTREE IS REMOVED FROM ITS REPOSITORY - **A LEFTOVER
+    WORKTREE CHANGES WHAT `git status` REPORTS IN THE REPOSITORY.**"""
+    yield
+    from prototypes import sir_next1_substrate_pinning as pinning
+    the_worktree = _THE_GENUINE.get("the_worktree")
+    the_pin = _THE_GENUINE.get("the_pin")
+    sys.modules.pop("the_f7_pinned_package.the_f7_module", None)
+    sys.modules.pop("the_f7_pinned_package", None)
+    while the_worktree is not None and str(the_worktree) in sys.path:
+        sys.path.remove(str(the_worktree))
+    if the_worktree is not None and the_pin is not None:
+        import subprocess
+        subprocess.run(["git", "-C", str(the_pin.the_repository), "worktree",
+                        "remove", "--force", str(the_worktree)], capture_output=True)
+
+
 def an_identity(**overrides):
     the_kwargs = dict(
         backend_probe=lambda: a_valid_probe(),
@@ -60,28 +108,23 @@ def an_identity(**overrides):
         recorded_at_utc="2026-12-11T00:00:00Z",
     )
     the_kwargs.update(overrides)
-    # **THE PIN IS MANDATORY**, SO THE HELPER SUPPLIES A VALID ONE UNLESS A TEST
-    # EXPLICITLY OVERRIDES IT. THE PIN RECORD'S OWN DIGEST IS COMPUTED HERE, SO
-    # THE PIN IS A REAL RECORD RATHER THAN A PLACEHOLDER.
+    # **THE PIN IS MANDATORY**, AND THE VERIFICATION EVIDENCE MUST BE **SEALED
+    # EVIDENCE FROM THE PINNING OPERATION** - **A CALLER-ASSERTED VERDICT IS
+    # NOW REFUSED, AND THAT REFUSAL IS TESTED IN
+    # `tests/test_sir_next1_pin_verification.py`.**
     if "the_pin" not in the_kwargs:
         the_kwargs["the_pin"] = a_valid_pin()
     if "the_pin_verification" not in the_kwargs:
-        the_kwargs["the_pin_verification"] = {"the_verdict": "PINNED"}
+        the_kwargs["the_pin_verification"] = the_genuine_evidence()
     return identity_mod.resolve_execution_identity(**the_kwargs)
 
 
 def a_valid_pin() -> dict:
-    """A pinned-substrate record whose own digest recomputes."""
-    import hashlib
-    import json
-    the_body = {
-        "the_schema": "sir-next1-pinned-substrate-v1",
-        "the_name": "ICARUS",
-        "the_commit": "f" * 40,
-    }
-    the_body["the_record_digest"] = hashlib.sha256(
-        json.dumps(the_body, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")).hexdigest()
-    return the_body
+    """**THE PIN RECORD OF THE GENUINE PIN, PRODUCED BY THE REAL VERIFICATION
+    OPERATION** - **SO ITS OWN DIGEST RECOMPUTES AND ITS CONTENTS ARE TRUE.**"""
+    from prototypes import sir_next1_substrate_pinning as pinning
+    the_pin = the_genuine_pin()
+    return pinning.pin_record(the_pin, pinning.verify_pinned_modules(the_pin))
 
 
 def test_an_identity_without_a_pin_is_refused():

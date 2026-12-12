@@ -50,7 +50,7 @@ import re
 from dataclasses import asdict, dataclass, field
 from typing import Any, Callable, Mapping, Sequence
 
-SCHEMA = "sir-next1-execution-identity-v1"
+SCHEMA = "sir-next1-execution-identity-v2"
 
 #: The equivalence contract each substrate is held to. **These are the audit's
 #: two DIFFERENT contracts and they must not be conflated.**
@@ -102,7 +102,9 @@ class ExecutionIdentity:
     the_identity_matches_intent: bool
     the_recorded_at_utc: str
     #: **D8: THE PIN RECORD — WHAT WAS LOADED, NOT WHAT WAS INTENDED.**
-    the_pinned_substrate: Mapping[str, Any] | None = None
+    #: **IT HAS NO DEFAULT: AN IDENTITY WITHOUT A PIN CANNOT EVEN BE
+    #: CONSTRUCTED, WHICH IS STRONGER THAN A RUNTIME CHECK.**
+    the_pinned_substrate: Mapping[str, Any]
     the_record_digest: str = field(default="")
 
     def as_record(self) -> dict[str, Any]:
@@ -220,7 +222,9 @@ def resolve_execution_identity(
             "without a pin is not an identity for NEXT-1 - the pin is MANDATORY, not optional")
     try:
         try:
-            from sir_next1_substrate_pinning import verify_pin_record
+            from sir_next1_substrate_pinning import (
+                PinnedSubstrate, PinVerification, SEAL_VALUE,
+                assert_verification_is_current, verify_pin_record)
         except ImportError:
             # **THE SIBLING MODULE MUST RESOLVE EVEN WHEN THIS FILE IS LOADED BY
             # PATH** (the manifest builder and the verifier both do that), so its
@@ -232,20 +236,46 @@ def resolve_execution_identity(
             _here = str(_P(__file__).resolve().parent)
             if _here not in _sys.path:
                 _sys.path.insert(0, _here)
-            from sir_next1_substrate_pinning import verify_pin_record
+            from sir_next1_substrate_pinning import (
+                PinnedSubstrate, PinVerification, SEAL_VALUE,
+                assert_verification_is_current, verify_pin_record)
+        # **THE PIN RECORD's OWN DIGEST — A POST-HOC EDIT OF THE RECORD IS
+        # DETECTED.**
         verify_pin_record(the_pin)
+        # **THE VERIFICATION EVIDENCE MUST BE **SEALED EVIDENCE PRODUCED BY THE
+        # PINNING OPERATION**. **A CALLER-ASSERTED VERDICT IS A CLAIM, NOT
+        # EVIDENCE, AND IT IS REFUSED HERE. **THIS IS THE CLOSURE OF THE
+        # FABRICATED-VERDICT BYPASS: THE FORMER CODE ACCEPTED ANY MAPPING
+        # WHOSE `the_verdict` SAID `PINNED`, WHICH PROVED NOTHING.**
+        the_is_sealed = (isinstance(the_pin_verification, PinVerification)
+                         or getattr(the_pin_verification, "the_seal", None) == SEAL_VALUE)
+        if not the_is_sealed:
+            raise IdentityEstablishmentError(
+                "the execution identity is not established: the substrate verification evidence is not "
+                "sealed evidence produced by the pinning operation - a caller-asserted verdict is a CLAIM, "
+                "not evidence, and the identity is refused")
+        # **AND THE RESOLVER RE-PERFORMS THE VERIFICATION ITSELF, AGAINST THE
+        # PIN RECORD IT WAS GIVEN. **SO EVEN SEALED EVIDENCE CANNOT MAKE THE
+        # IDENTITY PASS UNLESS THE SUBSTRATE REALLY IS THE PINNED ONE, AND
+        # STALE, INCOMPLETE OR MISMATCHED EVIDENCE IS REFUSED.**
+        the_reconstructed = PinnedSubstrate(
+            the_name=str(the_pin.get("the_name", "")),
+            the_repository=str(the_pin["the_repository"]),
+            the_commit=str(the_pin["the_commit"]),
+            the_root=str(the_pin["the_root"]),
+            the_files={str(k): str(v) for k, v in dict(the_pin["the_files"]).items()},
+            the_modules=tuple(str(m) for m in the_pin["the_modules"]))
+        assert_verification_is_current(the_reconstructed, the_pin_verification)
+    except IdentityEstablishmentError:
+        raise
     except ImportError as the_error:
         raise IdentityEstablishmentError(
             "the execution identity is not established: the pinned-substrate record could not be "
             f"verified ({the_error!r})") from the_error
     except Exception as the_error:  # noqa: BLE001 - contained and explicit
         raise IdentityEstablishmentError(
-            f"the execution identity is not established: the pinned-substrate record is invalid ({the_error!r})"
-        ) from the_error
-    if the_pin_verification.get("the_verdict") != "PINNED":
-        raise IdentityEstablishmentError(
-            "the execution identity is not established: the substrate was not the pinned one "
-            f"(the verdict was {the_pin_verification.get('the_verdict')!r})")
+            "the execution identity is not established: the pinned substrate could not be shown to be "
+            f"the pinned one ({the_error!r})") from the_error
 
     the_body = {
         "the_schema": SCHEMA,
@@ -291,7 +321,7 @@ def verify_execution_identity(
                 "the_last_dispatch_digest", "the_participating_modules",
                 "the_equivalence_contract", "the_config_digest",
                 "the_receipt_digest", "the_identity_matches_intent",
-                "the_record_digest"):
+                "the_pinned_substrate", "the_record_digest"):
         if key not in the_body:
             failures.append(f"the record is missing {key}")
     if failures:
@@ -305,7 +335,10 @@ def verify_execution_identity(
         failures.append("the recorded backend reports no dispatch")
     if the_body["the_probe_source_digest"] != the_body["the_implementation_digest"]:
         failures.append("the probe does not come from the implementation it describes")
-    if not the_body["the_identity_matches_intent"]:
+    if the_body["the_pinned_substrate"] is None:
+        failures.append(
+            "the record carries no pinned substrate, and a NEXT-1 identity without a pin is not an identity")
+    if the_body["the_identity_matches_intent"] is False:
         failures.append(
             f"the executed backend {the_body['the_backend_id']!r} is not the intended backend "
             f"{the_body['the_intended_backend_id']!r}")

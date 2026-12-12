@@ -1,0 +1,379 @@
+"""Tests for **I1 — the runner's execution-path pin wiring — and I2 — the
+ledger anchor at creation.**
+
+WHAT THE TECHNICAL REVIEW REQUIRED
+===================================
+* **I1.** "Wire the actual NEXT-1 runner to: read the substrate pins from the
+  manifest; create or verify the exact pinned worktrees; purge previously
+  imported substrate modules; pass the pinned roots to both parameterisable
+  substrate loaders; verify the actual loaded modules before dispatch; fail
+  closed if a live path, shadow module or mismatched file is detected. **Do not
+  modify frozen SiR-ICE bound files merely to carry the pin.**"
+* **I2.** "Append each unit's identity-record digest and receipt digest to the
+  hash-chained run ledger **before the artefact is finalized**." And: "**The
+  external ledger must detect a coordinated rewrite that the record's own digest
+  cannot detect.**"
+
+**EVERYTHING HERE RUNS ON A TEMPORARY FIXTURE: A REAL GIT REPOSITORY, A REAL
+WORKTREE, A REAL MANIFEST, A REAL LEDGER FILE. **NO SUBSTRATE IS RUN, NO
+EXPERIMENT IS EXECUTED, NOTHING OUTSIDE THE TEMPORARY DIRECTORY IS TOUCHED,
+AND NO NEXT-1 UNIT IS LAUNCHED.**
+"""
+from __future__ import annotations
+
+import copy
+import importlib
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+SIR = Path(__file__).resolve().parents[1]
+if str(SIR) not in sys.path:
+    sys.path.insert(0, str(SIR))
+
+from prototypes import sir_next1_execution_identity as identity_mod  # noqa: E402
+from prototypes import sir_next1_run_ledger as run_ledger  # noqa: E402
+from prototypes import sir_next1_runner as runner_mod  # noqa: E402
+from prototypes import sir_next1_substrate_pinning as pinning  # noqa: E402
+
+THE_ICARUS_PACKAGE = "the_runner_icarus_package"
+THE_ICARUS_MODULE = "the_runner_icarus_module"
+THE_ALS_PACKAGE = "the_runner_als_package"
+THE_ALS_MODULE = "the_runner_als_module"
+
+THE_STATE: dict = {}
+
+
+def the_fixtures(tmp_path):
+    """**THE TWO GENUINE PINS AND THE MANIFEST THAT NAMES THEM.**"""
+    if "the_pins" not in THE_STATE:
+        the_icarus_pin, the_icarus_worktree = pinning.make_temporary_pinned_substrate(
+            the_package_name=THE_ICARUS_PACKAGE,
+            the_module_name=THE_ICARUS_MODULE,
+            the_repository_root=tmp_path / "the_icarus_repository")
+        the_als_pin, the_als_worktree = pinning.make_temporary_pinned_substrate(
+            the_package_name=THE_ALS_PACKAGE,
+            the_module_name=THE_ALS_MODULE,
+            the_repository_root=tmp_path / "the_als_repository",
+            the_subdirectory="src")
+        the_manifest = {
+            "the_pinned_substrate": {
+                "ICARUS": {
+                    "the_repository": the_icarus_pin.the_repository,
+                    "the_commit": the_icarus_pin.the_commit,
+                    "the_root": the_icarus_pin.the_root,
+                    "the_files": dict(the_icarus_pin.the_files),
+                    "the_modules": list(the_icarus_pin.the_modules),
+                },
+                "ALS": {
+                    "the_repository": the_als_pin.the_repository,
+                    "the_commit": the_als_pin.the_commit,
+                    "the_root": the_als_pin.the_root,
+                    "the_files": dict(the_als_pin.the_files),
+                    "the_modules": list(the_als_pin.the_modules),
+                },
+            },
+        }
+        the_manifest_path = tmp_path / "the_manifest.json"
+        the_manifest_path.write_text(json.dumps(the_manifest, indent=1), encoding="utf-8")
+        THE_STATE.update({
+            "the_pins": (the_icarus_pin, the_als_pin),
+            "the_worktrees": (the_icarus_worktree, the_als_worktree),
+            "the_manifest_path": the_manifest_path,
+        })
+    return THE_STATE["the_pins"], THE_STATE["the_manifest_path"]
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _the_lifetime():
+    yield
+    for the_worktree in THE_STATE.get("the_worktrees", ()):
+        for the_pin in THE_STATE.get("the_pins", ()):
+            if the_pin.the_root == str(the_worktree):
+                subprocess.run(["git", "-C", str(the_pin.the_repository), "worktree",
+                                "remove", "--force", str(the_worktree)], capture_output=True)
+    for the_name in (f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}", THE_ICARUS_PACKAGE,
+                     f"{THE_ALS_PACKAGE}.{THE_ALS_MODULE}", THE_ALS_PACKAGE):
+        sys.modules.pop(the_name, None)
+
+
+def the_loader(the_package, the_module, the_seen):
+    """**A LOADER THAT BEHAVES LIKE THE FROZEN ONES: **IT ACCEPTS A `repo`
+    ARGUMENT AND IMPORTS FROM IT.** **THE `repo` IT RECEIVED IS RECORDED, SO
+    THE TEST CAN PROVE THAT THE PINNED ROOT WAS PASSED AT THE CALL SITE.**
+    """
+    def the_load(**the_kwargs):
+        the_repo = Path(the_kwargs["repo"])
+        the_seen.append(the_repo)
+        the_base = the_repo if (the_repo / the_package).exists() else the_repo.parent
+        sys.path.insert(0, str(the_base))
+        try:
+            return importlib.import_module(f"{the_package}.{the_module}")
+        finally:
+            if str(the_base) in sys.path:
+                sys.path.remove(str(the_base))
+    return the_load
+
+
+def a_probe(the_module_name):
+    the_digest = "a" * 64
+    return {
+        "the_backend_id": "the_test_backend",
+        "the_implementation_version": "1.0.0",
+        "the_implementation_commit": "b" * 40,
+        "the_implementation_digest": the_digest,
+        "the_probe_source_digest": the_digest,
+        "the_dispatch_count": 1,
+        "the_last_dispatch_digest": "c" * 64,
+        "the_participating_modules": [the_module_name],
+    }
+
+
+def a_runner(tmp_path, the_ledger_path, the_seen_icarus, the_seen_als):
+    the_pins, the_manifest_path = the_fixtures(tmp_path)
+    the_runner = runner_mod.Next1Runner(
+        the_manifest_path,
+        "the_test_unit",
+        the_loaders={
+            "ICARUS": the_loader(THE_ICARUS_PACKAGE, THE_ICARUS_MODULE, the_seen_icarus),
+            "ALS": the_loader(THE_ALS_PACKAGE, THE_ALS_MODULE, the_seen_als),
+        },
+        the_ledger_path=the_ledger_path)
+    return the_runner, the_pins
+
+
+# =============================================================================
+# I1 — THE EXECUTION-PATH PIN WIRING
+# =============================================================================
+
+
+def test_the_runner_reads_the_pins_from_the_manifest(tmp_path):
+    the_pins, the_manifest_path = the_fixtures(tmp_path)
+    the_runner = runner_mod.Next1Runner(
+        the_manifest_path, "the_unit",
+        the_loaders={}, the_ledger_path=tmp_path / "the_ledger.jsonl")
+    the_prepared = the_runner.prepare()
+    assert [the_pin.the_name for the_pin in the_prepared] == ["ICARUS", "ALS"]
+    for the_pin, the_expected in zip(the_prepared, the_pins):
+        assert the_pin.the_commit == the_expected.the_commit
+        assert the_pin.the_root == the_expected.the_root
+        assert the_pin.the_files == the_expected.the_files
+
+
+def test_the_runner_passes_the_pinned_roots_to_both_loaders(tmp_path):
+    """**I1's "PASS THE PINNED ROOTS TO BOTH PARAMETERISABLE SUBSTRATE
+    LOADERS" — **PROVED AT THE CALL SITE, WHICH IS WHY NO BOUND FILE IS
+    EDITED.****"""
+    the_ledger = tmp_path / "the_ledger.jsonl"
+    the_seen_icarus: list[Path] = []
+    the_seen_als: list[Path] = []
+    the_runner, the_pins = a_runner(tmp_path, the_ledger, the_seen_icarus, the_seen_als)
+    the_runner.run_unit(
+        lambda: None,
+        lambda: a_probe(f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}"),
+        the_receipts={"the_probe_accuracy": 1.0},
+        the_finaliser=lambda the_outcome: the_outcome)
+    assert len(the_seen_icarus) == 1 and len(the_seen_als) == 1
+    assert the_seen_icarus[0] == Path(the_pins[0].the_root)
+    # **THE ALS's LOADER RECEIVES `<root>/src`, WHICH IS THE ALS's CONTRACT.**
+    assert the_seen_als[0] == Path(the_pins[1].the_root) / "src"
+
+
+def test_the_runner_purges_the_previously_imported_modules(tmp_path):
+    """**A CACHED MODULE IS INVISIBLE TO `sys.path` AND WOULD SILENTLY KEEP THE
+    LIVE IMPLEMENTATION — **SO THE PURGE MUST HAPPEN BEFORE THE LOAD.**"""
+    the_ledger = tmp_path / "the_ledger.jsonl"
+    the_seen_icarus: list[Path] = []
+    the_seen_als: list[Path] = []
+    the_runner, the_pins = a_runner(tmp_path, the_ledger, the_seen_icarus, the_seen_als)
+    importlib.import_module(f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}")
+    assert f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}" in sys.modules
+    the_runner.prepare()
+    assert f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}" not in sys.modules
+
+
+def test_the_runner_verifies_the_loaded_modules_before_the_dispatch(tmp_path):
+    """**THE DISPATCH ONLY RUNS AFTER THE PRE-DISPATCH VERIFICATION HAS PASSED,
+    AND THE VERIFICATION IS RE-PERFORMED AT THE MOMENT OF THE CALL.**"""
+    the_ledger = tmp_path / "the_ledger.jsonl"
+    the_seen_icarus: list[Path] = []
+    the_seen_als: list[Path] = []
+    the_runner, the_pins = a_runner(tmp_path, the_ledger, the_seen_icarus, the_seen_als)
+    the_dispatched: list[str] = []
+
+    def the_dispatch():
+        # **AT THE MOMENT OF THE DISPATCH, THE LOADED MODULE MUST BE THE PINNED
+        # ONE — **AND THE RUNNER's GUARD HAS JUST RE-VERIFIED IT.**
+        the_module = sys.modules[f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}"]
+        assert str(Path(the_module.__file__)).startswith(str(the_pins[0].the_root))
+        the_dispatched.append("the experiment ran")
+        return {"the_probe_accuracy": 1.0}
+
+    the_runner.run_unit(
+        the_dispatch,
+        lambda: a_probe(f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}"),
+        the_receipts={"the_probe_accuracy": 1.0},
+        the_finaliser=lambda the_outcome: the_outcome)
+    assert the_dispatched == ["the experiment ran"]
+
+
+def test_a_live_tree_substitution_fails_closed(tmp_path):
+    """**A SUBSTITUTED SUBSTRATE MUST PREVENT THE UNIT, NOT BE RECORDED
+    ALONGSIDE ONE.**"""
+    the_ledger = tmp_path / "the_ledger.jsonl"
+    the_seen_icarus: list[Path] = []
+    the_seen_als: list[Path] = []
+    the_runner, the_pins = a_runner(tmp_path, the_ledger, the_seen_icarus, the_seen_als)
+    the_module_file = Path(the_pins[0].the_root) / THE_ICARUS_PACKAGE / f"{THE_ICARUS_MODULE}.py"
+    the_original = the_module_file.read_bytes()
+    the_finalised: list[str] = []
+    try:
+        the_module_file.write_bytes(the_original + b"\n# substituted before the run\n")
+        with pytest.raises(pinning.SubstratePinningError):
+            the_runner.run_unit(
+                lambda: None,
+                lambda: a_probe(f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}"),
+                the_receipts={"the_probe_accuracy": 1.0},
+                the_finaliser=lambda the_outcome: the_finalised.append("finalised"))
+    finally:
+        the_module_file.write_bytes(the_original)
+    assert the_finalised == [], "the unit was finalised despite the substitution"
+    assert not the_ledger.exists(), "the ledger was written despite the substitution"
+
+
+# =============================================================================
+# I2 — THE LEDGER ANCHOR AT CREATION
+# =============================================================================
+
+
+def test_the_ledger_anchor_is_written_before_the_artefact_is_finalised(tmp_path):
+    """**THE ORDERING IS THE REQUIREMENT: **THE ANCHOR EXISTS **BEFORE** THE
+    ARTEFACT IS FINALISED, **AND THE FINALISER CAN SEE IT.**"""
+    the_ledger = tmp_path / "the_ledger.jsonl"
+    the_seen_icarus: list[Path] = []
+    the_seen_als: list[Path] = []
+    the_runner, the_pins = a_runner(tmp_path, the_ledger, the_seen_icarus, the_seen_als)
+    the_observed: dict = {}
+
+    def the_finaliser(the_outcome):
+        the_observed["the_anchors_at_finalisation"] = len(run_ledger.ledger_entries(the_ledger))
+        the_observed["the_outcome"] = the_outcome
+        return the_outcome
+
+    the_runner.run_unit(
+        lambda: None,
+        lambda: a_probe(f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}"),
+        the_receipts={"the_probe_accuracy": 1.0},
+        the_finaliser=the_finaliser)
+    assert the_observed["the_anchors_at_finalisation"] == 1
+    the_entries = run_ledger.ledger_entries(the_ledger)
+    assert the_entries[0]["the_unit_id"] == "the_test_unit"
+    assert the_entries[0]["the_identity_digest"]
+    assert the_entries[0]["the_receipt_digest"]
+
+
+def test_a_unit_cannot_be_anchored_twice(tmp_path):
+    """**A SECOND ANCHOR FOR THE SAME UNIT WOULD BE A SECOND VERSION OF THE
+    SAME EVIDENCE.**"""
+    the_ledger = tmp_path / "the_ledger.jsonl"
+    run_ledger.anchor_unit("the_unit", "a" * 64, "b" * 64, the_ledger_path=the_ledger)
+    with pytest.raises(ValueError):
+        run_ledger.anchor_unit("the_unit", "c" * 64, "d" * 64, the_ledger_path=the_ledger)
+
+
+def test_a_missing_ledger_entry_is_detected(tmp_path):
+    the_ledger = tmp_path / "the_ledger.jsonl"
+    run_ledger.anchor_unit("the_unit", "a" * 64, "b" * 64, the_ledger_path=the_ledger)
+    the_verdict = run_ledger.verify_anchor("another_unit", "a" * 64, "b" * 64,
+                                           the_ledger_path=the_ledger)
+    assert the_verdict["the_pass"] is False
+    assert any("never anchored" in the_failure for the_failure in the_verdict["the_failures"])
+
+
+def test_reordered_ledger_entries_are_detected(tmp_path):
+    """**THE CHAIN's LINK IS WHAT DETECTS A REORDERING — **A CONTENT-ONLY CHECK
+    WOULD MISS IT, BECAUSE EVERY ENTRY's OWN HASH STAYS VALID.**"""
+    the_ledger = tmp_path / "the_ledger.jsonl"
+    run_ledger.anchor_unit("the_first", "a" * 64, "b" * 64, the_ledger_path=the_ledger)
+    run_ledger.anchor_unit("the_second", "c" * 64, "d" * 64, the_ledger_path=the_ledger)
+    the_lines = the_ledger.read_text(encoding="utf-8").splitlines()
+    the_ledger.write_text("\n".join([the_lines[1], the_lines[0]]) + "\n", encoding="utf-8")
+    the_break = run_ledger.verify_ledger_chain(the_ledger)
+    assert the_break is not None
+    assert "altered, removed or reordered" in the_break["reason"]
+
+
+def test_modified_ledger_entries_are_detected(tmp_path):
+    the_ledger = tmp_path / "the_ledger.jsonl"
+    run_ledger.anchor_unit("the_unit", "a" * 64, "b" * 64, the_ledger_path=the_ledger)
+    the_entry = json.loads(the_ledger.read_text(encoding="utf-8").splitlines()[0])
+    the_entry["the_identity_digest"] = "e" * 64
+    the_ledger.write_text(json.dumps(the_entry, sort_keys=True, separators=(",", ":")) + "\n",
+                          encoding="utf-8")
+    the_break = run_ledger.verify_ledger_chain(the_ledger)
+    assert the_break is not None
+    assert "the entry was altered" in the_break["reason"]
+
+
+def test_mismatched_identity_and_receipt_digests_are_detected(tmp_path):
+    the_ledger = tmp_path / "the_ledger.jsonl"
+    run_ledger.anchor_unit("the_unit", "a" * 64, "b" * 64, the_ledger_path=the_ledger)
+    the_identity_verdict = run_ledger.verify_anchor("the_unit", "e" * 64, "b" * 64,
+                                                     the_ledger_path=the_ledger)
+    assert the_identity_verdict["the_pass"] is False
+    assert any("identity was rewritten" in f for f in the_identity_verdict["the_failures"])
+    the_receipt_verdict = run_ledger.verify_anchor("the_unit", "a" * 64, "f" * 64,
+                                                    the_ledger_path=the_ledger)
+    assert the_receipt_verdict["the_pass"] is False
+    assert any("receipts were rewritten" in f for f in the_receipt_verdict["the_failures"])
+
+
+def test_a_coordinated_post_hoc_rewrite_is_detected_by_the_external_ledger(tmp_path):
+    """**THE REVIEW's CENTRAL LEDGER REQUIREMENT.**
+
+    **A COORDINATED REWRITE — **EDIT THE ARTEFACT, RECOMPUTE THE RECEIPT
+    DIGEST, REWRITE THE IDENTITY RECORD AND RECOMPUTE ITS OWN DIGEST** —
+    LEAVES EVERY INTERNAL DIGEST SELF-CONSISTENT, **SO THE RECORD's OWN DIGEST
+    CANNOT SEE IT. **THE EXTERNAL LEDGER CAN.**
+    """
+    the_ledger = tmp_path / "the_ledger.jsonl"
+    the_seen_icarus: list[Path] = []
+    the_seen_als: list[Path] = []
+    the_runner, the_pins = a_runner(tmp_path, the_ledger, the_seen_icarus, the_seen_als)
+    the_outcome = the_runner.run_unit(
+        lambda: None,
+        lambda: a_probe(f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}"),
+        the_receipts={"the_probe_accuracy": 1.0},
+        the_finaliser=lambda the_outcome: the_outcome)
+    the_record = the_outcome["the_identity"]
+    # **THE COORDINATED REWRITE.**
+    the_rewritten = copy.deepcopy(the_record)
+    the_new_receipts = {"the_probe_accuracy": 0.99}
+    the_rewritten["the_receipt_digest"] = runner_mod.the_receipt_digest_of(the_new_receipts)
+    the_rewritten["the_record_digest"] = identity_mod.compute_record_digest(the_rewritten)
+    # **THE INTERNAL CHECK PASSES: EVERY DIGEST IS SELF-CONSISTENT.**
+    the_internal = identity_mod.verify_execution_identity(the_rewritten)
+    assert the_internal["the_pass"] is True, the_internal["the_failures"]
+    # **AND THE EXTERNAL ANCHOR REFUSES IT.**
+    the_external = run_ledger.verify_anchor(
+        "the_test_unit", the_rewritten["the_record_digest"],
+        the_rewritten["the_receipt_digest"], the_ledger_path=the_ledger)
+    assert the_external["the_pass"] is False
+    assert any("rewritten after the anchor" in the_failure
+               for the_failure in the_external["the_failures"])
+
+
+def test_the_ledger_refuses_to_extend_a_broken_chain(tmp_path):
+    """**APPENDING TO A BROKEN CHAIN WOULD MAKE THE DAMAGE LOOK LIKE A LONGER
+    HISTORY.**"""
+    the_ledger = tmp_path / "the_ledger.jsonl"
+    run_ledger.anchor_unit("the_first", "a" * 64, "b" * 64, the_ledger_path=the_ledger)
+    the_entry = json.loads(the_ledger.read_text(encoding="utf-8").splitlines()[0])
+    the_entry["the_unit_id"] = "the_tampered_unit"
+    the_ledger.write_text(json.dumps(the_entry, sort_keys=True, separators=(",", ":")) + "\n",
+                          encoding="utf-8")
+    with pytest.raises(ValueError):
+        run_ledger.anchor_unit("the_second", "c" * 64, "d" * 64, the_ledger_path=the_ledger)

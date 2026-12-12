@@ -49,9 +49,13 @@ INPUTS = (
     "docs/sir_next1/NEXT1_UNIT_ENVELOPE.schema.json",
     "prototypes/sir_next1_execution_identity.py",
     "prototypes/sir_next1_substrate_pinning.py",
+    "prototypes/sir_next1_run_ledger.py",
+    "prototypes/sir_next1_runner.py",
     "tests/test_sir_next1_execution_identity.py",
     "tests/test_sir_next1_substrate_compatibility.py",
     "tests/test_sir_next1_substrate_pinning.py",
+    "tests/test_sir_next1_pin_verification.py",
+    "tests/test_sir_next1_runner_and_ledger.py",
     "scripts/m1_repeatability.py",
     "docs/SIR_NEXT1_INDEPENDENT_REVIEW_REPORT.md",
     "docs/SIR_NEXT1_D9_TOLERANCE_SOURCE_RECORD.md",
@@ -296,11 +300,37 @@ def the_builder_pin() -> dict:
                 if subprocess.run(["git", "-C", str(SIR), "show", f"{the_commit}:{the_relative}"],
                                   capture_output=True).stdout else sha256(SIR / the_relative))
             for the_relative in INPUTS},
-        "the_modules": [],
+        # **THE BUILDER's PIN NAMES **THE MODULE IT ACTUALLY LOADED**, SO THE
+        # **VERIFICATION IS A REAL ONE: **THE MODULE MUST HAVE BEEN IMPORTED
+        # FROM INSIDE THE PINNED ROOT, AND ITS FILE MUST MATCH ITS OWN BLOB AT
+        # **THE PINNED COMMIT. **AN EMPTY MODULE LIST WOULD MAKE THE PATH CHECK
+        # VACUOUS.
+        "the_modules": ["prototypes.sir_next1_execution_identity"],
     }
     the_body["the_record_digest"] = hashlib.sha256(
         json.dumps(the_body, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")).hexdigest()
     return the_body
+
+
+def the_builder_evidence(the_pin_body: dict):
+    """**THE BUILDER's SEALED VERIFICATION EVIDENCE — **THE **REAL** VERIFICATION
+    OPERATION, NOT A CALLER-ASSERTED VERDICT.
+
+    **THE PREVIOUS VERSION OF THIS BUILDER SUPPLIED
+    `{"the_verdict": "PINNED"}`, WHICH IS THE FABRICATED-VERDICT BYPASS THE
+    TECHNICAL REVIEW NAMED: **IT PROVED NOTHING ABOUT THE PIN MECHANISM, AND
+    THE IDENTITY RESOLVER NOW REFUSES IT.****
+    """
+    from prototypes import sir_next1_substrate_pinning as pinning
+    the_pin = pinning.PinnedSubstrate(
+        the_name=str(the_pin_body["the_name"]),
+        the_repository=str(the_pin_body["the_repository"]),
+        the_commit=str(the_pin_body["the_commit"]),
+        the_root=str(the_pin_body["the_root"]),
+        the_files={str(k): str(v) for k, v in dict(the_pin_body["the_files"]).items()},
+        the_modules=tuple(str(m) for m in the_pin_body["the_modules"]),
+    )
+    return pinning.verify_pinned_substrate(the_pin)
 
 
 def build_manifest(cost: dict) -> dict:
@@ -350,9 +380,7 @@ def build_manifest(cost: dict) -> dict:
         equivalence_contract=identity_mod.E1_EXACT_BITWISE,
         recorded_at_utc=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         the_pin=the_builder_pin(),
-        the_pin_verification={"the_verdict": "PINNED", "the_note": (
-            "the package builder runs inside the SiR repository, not against an external substrate, so the pin it "
-            "records is the SiR repository's own committed state at the inputs commit")},
+        the_pin_verification=the_builder_evidence(the_builder_pin()),
     )
     return {
         "the_schema": "sir-next1-preregistration-manifest-v1",

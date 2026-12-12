@@ -352,22 +352,31 @@ def test_the_identity_refuses_a_pin_with_no_verification():
         )
 
 
-def test_the_identity_accepts_a_valid_pin_and_binds_it_to_the_record():
-    """**THE PASSING CASE: THE PIN IS INSIDE THE ARTEFACT's OWN DIGEST.**"""
-    the_root = Path(__file__).resolve().parent
-    the_body = {"the_schema": "sir-next1-pinned-substrate-v1", "the_commit": "f" * 40}
-    import hashlib
-    import json
-    the_body["the_record_digest"] = hashlib.sha256(
-        json.dumps(the_body, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")).hexdigest()
+def test_the_identity_accepts_a_valid_pin_and_binds_it_to_the_record(tmp_path, monkeypatch):
+    """**THE PASSING CASE: THE PIN IS INSIDE THE ARTEFACT's OWN DIGEST.**
+
+    **AND THE VERIFICATION EVIDENCE IS THE **SEALED** EVIDENCE OF THE REAL
+    VERIFICATION OPERATION — **A REAL PACKAGE, A REAL PIN, A REAL IMPORT AND A
+    REAL VERIFICATION — **NOT A CALLER-ASSERTED VERDICT. **THE PREVIOUS VERSION
+    OF THIS TEST SUPPLIED `{"the_verdict": "PINNED"}` AND THEREFORE PROVED
+    NOTHING ABOUT THE PIN MECHANISM, WHICH IS EXACTLY WHAT THE TECHNICAL REVIEW
+    FOUND.**"""
+    import importlib
+    the_root, the_repo, the_commit = _a_pinned_package(tmp_path, monkeypatch)
+    importlib.import_module("pkg")
+    the_files = {"pkg/__init__.py": pinning.blob_sha256(
+        Path(the_repo), the_commit, "pkg/__init__.py")}
+    the_pin = _a_pin(the_root, the_repo, the_commit, ("pkg",), the_files)
+    the_evidence = pinning.verify_pinned_substrate(the_pin)
+    the_body = pinning.pin_record(the_pin, pinning.verify_pinned_modules(the_pin))
     the_identity = identity.resolve_execution_identity(
         _valid_probe,
         receipt_digest="d" * 64,
         the_pin=the_body,
-        the_pin_verification={"the_verdict": "PINNED"},
+        the_pin_verification=the_evidence,
     )
     the_record = the_identity.as_record()
-    assert the_record["the_pinned_substrate"]["the_commit"] == "f" * 40
+    assert the_record["the_pinned_substrate"]["the_commit"] == the_commit
     assert the_identity.the_record_digest != ""
     identity.verify_execution_identity(the_record)
 

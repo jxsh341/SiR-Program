@@ -123,9 +123,10 @@ criteria column makes explicit what the specification stated in prose.**
 |---|---|
 | **Requirement** | An **identity-dissociation** condition in which the ALS-visible cue identity is decorrelated from the true cue population, with the mapping recorded and balanced; the substrate's cue-specific response is unchanged. |
 | **Implementation target** | `prototypes/sir_ice_harness.py` — feature assembly. **A bound file.** |
-| **Acceptance criterion** | Within the acquisition phase the visible identity is **independent of the true cue** (the contingency table of true cue × visible identity is reported and shows no predictive structure); the substrate's delivered cue population is unchanged relative to the intact condition for the same seed; the mapping is recorded per unit; and the C1 floor under dissociation is measured, because with no substrate learning the dissociated identity must yield chance performance. |
-| **Evidence artefact** | the contingency table, the mapping, and the substrate's own population means for the same seed. |
-| **Fail-closed behaviour** | If the visible identity remains predictive of the label in the dissociated condition, the condition is **not in effect** and the unit is excluded from the dissociation analysis with the reason recorded. |
+| **Acceptance criterion** | **AN EXACT, DETERMINISTIC, PRE-EXECUTION TEST — **NOT A STATISTICAL INFERENCE.**** **THE VISIBLE IDENTITY IS **INDEPENDENT OF THE TRUE CUE BY CONSTRUCTION**, AND THE TEST VERIFIES THAT CONSTRUCTION RATHER THAN ESTIMATING INDEPENDENCE FROM NOISY DATA. **THE CONTINGENCY TABLE IS THE TABLE OF (TRUE CUE) × (VISIBLE IDENTITY) TRIAL COUNTS. **THE INDEPENDENCE CONDITION IS: **WITHIN EACH TRUE CUE, THE VISIBLE IDENTITY IS UNIFORM OVER THE IDENTITY SET**, **SO EACH CELL's COUNT MUST EQUAL THE BALANCED VALUE EXACTLY. **THE STATISTIC IS THE **MAXIMUM ABSOLUTE DEVIATION** OF ANY CELL COUNT FROM ITS BALANCED VALUE, **AND THE PERMITTED DEVIATION IS **ZERO**. **THE BASIS FOR THAT NUMBER IS NOT A CONVENIENCE: **THE BALANCE IS **CONSTRUCTED**, SO A DEVIATION IS NOT SAMPLING NOISE — **IT IS A VIOLATION OF THE CONSTRUCTION**, AND ANY NON-ZERO VALUE IS A DEFECT. **THE MAPPING-GENERATION AND BALANCING RULE IS FIXED BY THE DECISION **D3** AND IS EXECUTED BEFORE THE FIRST DISPATCH: **THE VISIBLE IDENTITY IS ASSIGNED BY A DETERMINISTIC, SEEDED ROTATION OVER THE IDENTITY SET WITHIN EACH CUE BLOCK, **WHOSE SEED IS THE PUBLISHED PERMUTATION SEED (D4). **THE SUBSTRATE's DELIVERED CUE POPULATION IS UNCHANGED RELATIVE TO THE INTACT CONDITION FOR THE SAME SEED; THE MAPPING IS RECORDED PER UNIT; **AND THE C1 FLOOR UNDER DISSOCIATION IS MEASURED, BECAUSE WITH NO SUBSTRATE LEARNING THE DISSOCIATED IDENTITY MUST YIELD CHANCE PERFORMANCE.** |
+| **The pre-execution test** | **THE MAPPING IS GENERATED AND THE CONTINGENCY TABLE IS COMPUTED **BEFORE THE FIRST DISPATCH**, **AND THE TEST IS EXECUTED THEN: **THE MAXIMUM ABSOLUTE DEVIATION MUST BE ZERO, AND THE REALISED MAPPING MUST EQUAL THE GENERATED MAPPING EXACTLY. **THE VERIFICATION IS A RE-COMPUTATION, NOT A REPORT.** |
+| **Evidence artefact** | the contingency table **with its balanced values and the computed maximum absolute deviation**, the generated mapping and its seed, the realised mapping, and the substrate's own population means for the same seed. |
+| **Fail-closed behaviour** | **IF THE MAXIMUM ABSOLUTE DEVIATION IS NOT ZERO, OR THE REALISED MAPPING DIFFERS FROM THE GENERATED MAPPING, **THE UNIT IS **NOT DISPATCHED** AND **NOT PRODUCED** — **THE FAILURE IS AN INCIDENT, THE UNIT IS QUARANTINED, AND THE DISSOCIATION ANALYSIS IS **BLOCKED, NOT DEGRADED**. **THE QUALITATIVE FORM ("SHOWS NO PREDICTIVE STRUCTURE") IS **WITHDRAWN**: **IT NAMED NO TABLE, NO TEST AND NO TOLERANCE, AND A CRITERION THAT CANNOT BE FAILED DETERMINISTICALLY IS NOT A CRITERION.** |
 
 ### F6 — Outcome-blind drive
 
@@ -133,9 +134,10 @@ criteria column makes explicit what the specification stated in prose.**
 |---|---|
 | **Requirement** | An **outcome-blind drive** condition in which the ALS's drive is cue-matched but label-blind, so the drive cannot serve as a label proxy. |
 | **Implementation target** | `prototypes/sir_ice_harness.py` — drive assembly. **A bound file.** |
-| **Acceptance criterion** | The substituted drive is identical in magnitude to the learned drive for the same cue, **carries no information about the cue's reward association**, and its request/response signature is recorded. **A drive is label-blind if the mapping from cue to drive is independent of the cue's label in the acquisition stream** — the contingency is reported, and it must show no predictive structure. |
-| **Evidence artefact** | the drive request and delivery receipts, and the contingency table. |
-| **Fail-closed behaviour** | If the substituted drive remains label-predictive, the condition is **not in effect** and is excluded with the reason recorded. |
+| **Acceptance criterion** | **AN EXACT, DETERMINISTIC, PRE-EXECUTION TEST. **THE DRIVE IS **LABEL-BLIND BY CONSTRUCTION**: **THE DERIVATION FUNCTION's INPUT SET **EXCLUDES THE OUTCOME**, AND THE TEST VERIFIES THAT BY RE-COMPUTATION RATHER THAN BY INFERENCE FROM NOISY DATA. **THE CONTINGENCY TABLE IS THE TABLE OF (CUE) × (OUTCOME CLASS) DRIVE VALUES. **THE INDEPENDENCE CONDITION IS: **FOR A GIVEN CUE, THE DRIVE IS **IDENTICAL** ACROSS THE OUTCOME CLASSES**, **SO THE SET OF DISTINCT DRIVE VALUES WITHIN EACH (CUE, OUTCOME) CELL MUST HAVE SIZE **ONE**, AND THE DRIVES OF THE TWO OUTCOME CLASSES FOR THE SAME CUE MUST BE **BIT-IDENTICAL**. **THE STATISTIC IS THE **NUMBER OF DISTINCT DRIVE VALUES PER (CUE, OUTCOME) CELL** (WHICH MUST BE **1**), **TOGETHER WITH THE **MAXIMUM ABSOLUTE DIFFERENCE** BETWEEN THE DRIVE OF THE TWO OUTCOME CLASSES FOR THE SAME CUE (WHICH MUST BE **ZERO**). **THE PERMITTED DEVIATION IS **ZERO**, **AND ITS BASIS IS F5's: **THE DERIVATION IS A FUNCTION OF THE CUE ALONE, SO A DEVIATION IS A VIOLATION OF THE DERIVATION, NOT SAMPLING NOISE. **THE SUBSTITUTED DRIVE IS ALSO IDENTICAL IN MAGNITUDE TO THE LEARNED DRIVE FOR THE SAME CUE — **CUE-MATCHED — **AND ITS REQUEST/RESPONSE SIGNATURE IS RECORDED. **THE EXACT DERIVATION IS FIXED BY THE DECISION **D5** AND IS: **THE DRIVE IS DERIVED FROM THE CUE IDENTITY AND THE **MAGNITUDE** OF THE LEARNED DRIVE FOR THAT CUE, **WITH THE OUTCOME EXCLUDED FROM THE DERIVATION's INPUTS.** |
+| **The pre-execution test** | **THE DRIVE IS DERIVED AND THE CONTINGENCY TABLE IS COMPUTED **BEFORE THE FIRST DISPATCH**, **AND THE TEST IS EXECUTED THEN: **EVERY (CUE, OUTCOME) CELL MUST HAVE EXACTLY ONE DISTINCT DRIVE VALUE, AND THE DRIVES ACROSS THE OUTCOME CLASSES FOR EACH CUE MUST BE BIT-IDENTICAL. **THE VERIFICATION IS A RE-COMPUTATION, NOT A REPORT.** |
+| **Evidence artefact** | the drive request and delivery receipts, **the contingency table with its distinct-value counts and the computed maximum absolute difference**, and the derivation's own inputs for each cue. |
+| **Fail-closed behaviour** | **IF THE DRIVE IS NOT LABEL-BLIND BY THAT EXACT TEST, **THE UNIT IS **NOT DISPATCHED** AND **NOT PRODUCED** — **THE FAILURE IS AN INCIDENT, THE UNIT IS QUARANTINED, AND THE OUTCOME-BLIND ANALYSIS IS **BLOCKED, NOT DEGRADED**. **THE QUALITATIVE FORM ("CARRIES NO INFORMATION ABOUT THE CUE's REWARD ASSOCIATION") IS **WITHDRAWN**, **FOR THE SAME REASON AS F5's.** |
 
 ### F7 — Execution-backend identity, captured at the execution boundary
 
@@ -143,9 +145,9 @@ criteria column makes explicit what the specification stated in prose.**
 |---|---|
 | **Requirement** | Every experimental unit records the **actual** substrate backend that ran, established **at the execution boundary** from the implementation itself — never from the configuration — and binds that identity to the artefact the execution produced. |
 | **Implementation target** | `prototypes/sir_next1_execution_identity.py` (new, unbound, implemented and tested in this package) wired into the harness's receipt assembly. The harness wiring is **a bound-file change** and is part of the execution gate (§14). |
-| **Acceptance criterion** | For every unit, the identity record carries: the **actual** backend id; the implementation version; the **source commit** (40 hex) and the **implementation digest** (sha256); the **probe source digest**, which must equal the implementation digest; the **dispatch count** (≥ 1) and the **last dispatch digest**, both reported by the implementation; the participating modules; the **equivalence contract** that applied; the config digest; the **receipt digest** that binds the record to the artefact; the **intended** backend id and whether the executed one matched it; and the record's own digest. The verifier recomputes the record digest and the receipt digest and rejects the unit on any mismatch. |
-| **Evidence artefact** | the identity record inside the unit envelope (`docs/sir_next1/NEXT1_UNIT_ENVELOPE.schema.json`), schema `sir-next1-execution-identity-v1` (`docs/sir_next1/NEXT1_EXECUTION_IDENTITY.schema.json`). |
-| **Fail-closed behaviour** | **If identity cannot be established, the unit MUST NOT BE PRODUCED.** `resolve_execution_identity` raises `IdentityEstablishmentError`; there is no "unknown backend" record, because an unknown backend is precisely the historical defect. **A unit whose executed backend differs from the intended backend is rejected from its arm's analysis and recorded as an incident** — the identity is established (we know what ran) but the assignment is void. |
+| **Acceptance criterion** | For every unit, the identity record carries: the **actual** backend id; the implementation version; the **source commit** (40 hex) and the **implementation digest** (sha256); the **probe source digest**, which must equal the implementation digest; the **dispatch count** (≥ 1) and the **last dispatch digest**, both reported by the implementation; the participating modules; the **equivalence contract** that applied; the config digest; the **receipt digest** that binds the record to the artefact; the **intended** backend id and whether the executed one matched it; **the pinned-substrate record, WHOSE PRESENCE IS **MANDATORY**;** and the record's own digest. The verifier recomputes the record digest and the receipt digest and rejects the unit on any mismatch, **AND EVERY PRODUCED RECORD IS VALIDATED AGAINST THE BOUND SCHEMA WITH A REAL VALIDATOR.** |
+| **Evidence artefact** | the identity record inside the unit envelope (`docs/sir_next1/NEXT1_UNIT_ENVELOPE.schema.json`), schema `sir-next1-execution-identity-v2` (`docs/sir_next1/NEXT1_EXECUTION_IDENTITY.schema.json`) — **VERSION 2, IN WHICH `the_pinned_substrate` IS **REQUIRED** AND **NOT NULLABLE**, BECAUSE THE RUNTIME RESOLVER REFUSES AN IDENTITY WITHOUT A PIN AND A SCHEMA THAT PERMITTED A NULL PIN WOULD DESCRIBE A RECORD THE RESOLVER CANNOT PRODUCE.** |
+| **Fail-closed behaviour** | **If identity cannot be established, the unit MUST NOT BE PRODUCED.** `resolve_execution_identity` raises `IdentityEstablishmentError`; there is no "unknown backend" record, because an unknown backend is precisely the historical defect. **A unit whose executed backend differs from the intended backend is rejected from its arm's analysis and recorded as an incident** — the identity is established (we know what ran) but the assignment is void. **AND THE SUBSTRATE IS VERIFIED **BEFORE** THE FIRST DISPATCH, NOT ONLY AFTERWARDS: **THE VERIFICATION EVIDENCE IS **SEALED** — PRODUCED ONLY BY THE PINNING OPERATION, BOUND TO THE EXACT PIN RECORD — **AND THE RESOLVER **RE-PERFORMS THE VERIFICATION ITSELF**, SO A CALLER-ASSERTED VERDICT IS REFUSED AND A FORGED ONE CANNOT PASS (§14.3.2).** |
 | **Historical treatment** | **The historical 240 units are NOT retrofitted with backend identities.** The limitation stands, prospectively addressed, and is reported as a boundary on the campaign-wide acceleration benefit. |
 
 ---
@@ -498,6 +500,23 @@ GATE BECAUSE A GATE CAN STOP AN EXECUTION AND A STATISTICAL TERM CANNOT.**
    ABOUT THE SUBSTRATE**, AND IT IS REPORTED AS SUCH - **a harness that is not
    deterministic makes every preregistered per-seed contrast ill-defined, and
    that is a more serious defect than a failed hypothesis.**
+
+**WHAT THE AUDIT DOES AND DOES NOT ESTABLISH — **THE TECHNICAL REVIEW's
+CORRECTION, AND IT IS A CORRECTION OF THE WORDING RATHER THAN OF THE
+DESIGN.**
+
+1. **THE 24-UNIT AUDIT IS A **SAMPLED INTEGRITY GATE**, **NOT A PROOF OF
+   DETERMINISM FOR EVERY UNAUDITED UNIT.** **THE DETERMINISM RULE IS A
+   **STATED ASSUMPTION** FOR THE UNAUDITED UNITS, **AND THE AUDIT IS THE
+   MECHANISM BY WHICH THE ASSUMPTION IS **CHECKED RATHER THAN ASSUMED**.**
+2. **THE HISTORICAL 120/120 AGREEMENT IS EVIDENCE **ABOUT THE HISTORICAL
+   RECORDED ENDPOINTS AND RECEIPTS**, AND IT IS **NOT** EVIDENCE ABOUT UNITS
+   THAT WERE NEVER RUN. **THE CLAIM IS ABOUT THE RECORDED ENDPOINTS AND THE
+   RECEIPTS, NOT ABOUT THE ARTEFACT FILES BYTE-FOR-BYTE.**
+3. **NO WORD IN THIS DOCUMENT MAY BE READ AS CLAIMING THAT EVERY UNIT WILL
+   REPRODUCE. **THE CLAIM IS THAT THE AUDIT IS A GENUINE GATE, THAT A MISMATCH
+   STOPS THE EXECUTION, AND THAT THE ASSUMPTION IS CHECKED RATHER THAN
+   ASSUMED.**
 
 **WHAT IS NOT GIVEN UP: NO CONDITION, NO ARM, NO F-REQUIREMENT, NO ACCEPTANCE
 CRITERION AND NO STATISTICAL TEST CHANGES.** **THE SEED COUNT STAYS AT 24, AND
@@ -852,6 +871,45 @@ COLLECTS ALL EIGHT MODULES AGAINST IT.** **MEASURED RESULT: ALL EIGHT COLLECT,
 149 TESTS IN TOTAL, WHERE AGAINST THE LIVE TREE NONE OF THEM COLLECTED.**
 10. **The substrate state is reconstructible, not merely digest-matched.** The closed package binds the two external substrates in **different forms**: the **ALS** by **blob bytes** at the recorded commit, and the **Icarus** by **checked-out (CRLF) bytes** at the recorded commit, because that repository's policy is `core.autocrlf=true`. **The Icarus repository has meanwhile advanced to the ICARUS-ARC programme, so its live files no longer match the frozen bindings** — yet a checkout at the pinned commit reproduces every Icarus bound digest exactly. **A binding that cannot be reconstructed is a binding that cannot be honoured, so the reconstruction is proved before execution, and NEXT-1 records the bindings in one platform-independent form: the commit, the per-file blob digests at that commit, the line-ending policy, and a reconstruction proof.**
 
+### 14.3.2 The technical review's three pin findings, and where each is now enforced
+
+**A SOURCE-LEVEL TECHNICAL REVIEW OF THE SUBMITTED PACKAGE RETURNED IT FOR
+REVISION WITH THREE CRITICAL FINDINGS ABOUT THE PIN, **AND EVERY ONE OF THEM IS
+NOW A REGRESSION TEST.** **THE FINDINGS WERE NOT ABOUT THE PIN's ARCHITECTURE
+BUT ABOUT **WHO WAS ALLOWED TO SAY THAT THE PIN HAD BEEN VERIFIED** — **WHICH
+IS THE DIFFERENCE BETWEEN A MECHANISM AND AN ENFORCEMENT.**
+
+| # | The finding | The correction |
+|---|---|---|
+| **1** | **THE FABRICATED PIN-VERDICT BYPASS.** `resolve_execution_identity` accepted a caller-supplied `the_pin_verification` mapping whenever its verdict said `PINNED`; **recomputing the pin record's own digest does not establish that the loaded modules were verified**; **and the package verifier itself supplied a synthetic pin record and a fabricated verdict, which demonstrated nothing about the mechanism** | **CALLER-ASSERTED VERDICTS ARE NO LONGER ACCEPTED.** **THE EVIDENCE IS **SEALED** — PRODUCED ONLY BY THE PINNING OPERATION, **BOUND TO THE EXACT PIN RECORD**, AND **THE RESOLVER RE-PERFORMS THE VERIFICATION ITSELF**, SO EVEN FORGED EVIDENCE CANNOT PASS UNLESS THE SUBSTRATE REALLY IS THE PINNED ONE; **AND STALE, INCOMPLETE OR MISMATCHED EVIDENCE IS REFUSED.** **THE VERIFIER's SUCCESSFUL TEST NOW USES A **GENUINE TEMPORARY GIT REPOSITORY, A REAL PINNED WORKTREE, A REAL IMPORTED MODULE AND THE REAL VERIFICATION OPERATION** |
+| **2** | **THE VERIFICATION RAN AFTER THE EXPERIMENT.** The pin context managers performed their verification in their `finally` blocks, so a failure could not prevent the dispatch | **THE VERIFICATION IS NOW A GATE **IN FRONT OF** THE DISPATCH.** **THE CONTEXT MANAGER YIELDS A `PinnedExecution`; THE DISPATCH GOES THROUGH IT AND IS **REFUSED** UNLESS THE PRE-DISPATCH VERIFICATION PASSED; **THE VERIFICATION IS RE-PERFORMED AT THE MOMENT OF EVERY CALL**; **THE POST-EXECUTION VERIFICATION IS RETAINED** TO DETECT A CHANGE MADE DURING THE EXECUTION; **AND A FAILED POST-EXECUTION VERIFICATION PREVENTS THE ARTEFACT's FINALISATION AND ACCEPTANCE** |
+| **3** | **THE SCHEMA ALLOWED A NULL PIN.** The runtime resolver required a pin while the bound schema permitted `null` and did not require the property | **THE SCHEMA IS VERSION 2: `the_pinned_substrate` IS **REQUIRED** AND **NOT NULLABLE**, THE PIN's OWN SHAPE IS SPECIFIED, **AND EVERY PRODUCED RECORD IS VALIDATED AGAINST THE BOUND SCHEMA WITH A REAL VALIDATOR.** **NO LEGACY SCHEMA IS CARRIED, BECAUSE A v1 RECORD COULD ONLY EXIST IF A NEXT-1 UNIT HAD RUN, **AND NO NEXT-1 UNIT HAS EVER RUN** |
+
+**AND TWO DEFECTS THAT THE **GENUINE** FIXTURE FOUND IN THE EXISTING
+MECHANISM, WHICH THE SYNTHETIC TEST HAD NEVER EXERCISED:**
+
+* **AN EMPTY PINNED FILE WAS REPORTED AS ABSENT FROM THE PINNED COMMIT**, BECAUSE
+THE EXISTENCE CHECK TESTED THE BLOB's EMPTINESS RATHER THAN GIT's EXIT CODE.
+**NO BOUND FILE IN THE REAL SUBSTRATES IS EMPTY, SO IT NEVER FIRED.**
+* **THE PINNED WORKTREE's "CLEAN" CHECK INCLUDED UNTRACKED FILES**, SO **THE
+WORKTREE IS DIRTY THE MOMENT PYTHON WRITES `__pycache__` INTO IT** — **WHICH
+WOULD HAVE REFUSED THE SECOND UNIT OF EVERY RUN. **THE CHECK NOW COVERS **THE
+TRACKED CONTENT**, AND **THE UNTRACKED CASE IS NOT LEFT UNCOVERED: EVERY
+LOADED MODULE UNDER THE PINNED ROOT IS VERIFIED AGAINST ITS OWN BLOB AT THE
+PINNED COMMIT, SO AN UNTRACKED SHADOW WOULD NOT EXIST AT THAT COMMIT AND WOULD
+BE REFUSED.**
+
+**THE IMPLEMENTATION REQUIREMENTS I1 AND I2 ARE NOW IMPLEMENTED AND TESTED:**
+**THE RUNNER (`prototypes/sir_next1_runner.py`) READS THE PINS FROM THE
+MANIFEST, PREPARES OR VERIFIES THE PINNED WORKTREES, PURGES THE PREVIOUSLY
+IMPORTED MODULES, **PASSES THE PINNED ROOTS TO BOTH PARAMETERISABLE FROZEN
+LOADERS AT THE CALL SITE**, VERIFIES THE LOADED MODULES BEFORE THE FIRST
+DISPATCH, **FAILS CLOSED ON A LIVE PATH, A SHADOW MODULE OR A MISMATCHED
+FILE**, **ANCHORS EACH UNIT's IDENTITY AND RECEIPT DIGESTS IN THE HASH-CHAINED
+LEDGER AT CREATION — BEFORE THE ARTEFACT IS FINALISED** — **AND REFUSES TO
+FINALISE A UNIT WHOSE POST-EXECUTION VERIFICATION FAILED. **NO FROZEN SiR-ICE
+BOUND FILE IS EDITED.**
+
 ### 14.4 The unresolved decisions, listed
 
 **AS OF 2026-12-11: D1 IS **SETTLED** AT 336 UNITS WITH THE AUDIT-GATE CONDITION
@@ -867,13 +925,44 @@ UNIT TO RUN.**
 |---|---|---|
 | **D1** | **THE UNIT COUNT AND ITS COST — **SETTLED BY THE OWNER 2026-12-11 AT **336 UNITS**.** **THE OWNER's DECISION: **336 UNITS** (§7.2a), ON THE REVIEWED RECOMMENDATION, **WITH THE BINDING CONDITION THAT THE 24-UNIT AUDIT IS A GENUINE INTEGRITY GATE (§7.2b): A MISMATCH TRIGGERS AN INCIDENT, SUSPENDS THE AFFECTED EXECUTION, AND IS NEVER ABSORBED INTO STATISTICAL VARIATION.** **THE REVIEWED RECOMMENDATION WAS **336 UNITS** (§7.2a): **THE MAIN MATRIX OF 312, WITH THE RESTART DIMENSION REMOVED ON THE MEASURED 120/120 AGREEMENT OF EVERY ENDPOINT AND RECEIPT, PLUS A 24-UNIT STRATIFIED REPRODUCIBILITY AUDIT THAT PRESERVES THE DETERMINISM EVIDENCE AT 8% OF THE REMOVED COST. THE OPTIONS ARE 312 (NO AUDIT), 336 (RECOMMENDED), OR 624 (PER-UNIT DETERMINISM EVIDENCE).** **NO SCIENTIFIC REQUIREMENT, CONDITION, ARM OR ACCEPTANCE CRITERION IS DROPPED IN ANY OF THEM, AND NONE OF THEM ADDS A PROGRAMME-WIDE CLAIM: **THE DESIGN COVERS EXACTLY THE THREE PARTS OF THE CENTRAL QUESTION - WHICH INFORMATION REACHES THE PATHWAY, WHETHER THE INTENDED SIGNAL CAUSES THE EFFECTS, AND WHETHER THE CONTROLS ISOLATE IT - AND NOTHING ELSE.** **THE LEVEL-2 GAP ITEMS ARE EXPLICITLY OUT OF SCOPE.** | 624 units at the modelled reference cost is roughly 2,360 host-hours single-worker (§7.4), which is a large scope. The owner may prefer a reduced variant. **A reduced variant is a different protocol and requires its own preregistration and review; it is not a variation the agent may choose.** | **SETTLED — 336 units, with the audit-gate condition of §7.2b binding** |
 | **D2** | **The control-compliance tolerance.** The magnitude criterion's +0.10 is inherited, but the CI upper bound of +0.25 is **new** and needs sign-off. | **OPEN — reviewer's decision** |
-| **D3** | **Whether the identity-dissociation mapping is regenerated per seed or fixed across the run.** The protocol requires independence of visible identity from true cue and a recorded mapping; the choice of regeneration policy is left to the implementation, provided the contingency is published. | **OPEN — implementation choice, to be recorded before execution** |
+| **D3** | **Whether the identity-dissociation mapping is regenerated per seed or fixed across the run.** The protocol requires independence of visible identity from true cue and a recorded mapping; the choice of regeneration policy is left to the implementation, provided the contingency is published. **THE ACCEPTANCE CRITERION IS NOW **OPERATIONAL** (§2, F5): **THE CONTINGENCY TABLE, THE EXACT INDEPENDENCE CONDITION, THE PERMITTED DEVIATION (ZERO), THE GENERATION AND BALANCING RULES AND THE FAIL-CLOSED BEHAVIOUR ARE ALL SPECIFIED, AND THE TEST IS A **PRE-EXECUTION RE-COMPUTATION** RATHER THAN A REPORT. **WHAT REMAINS FOR THE DECISION IS **THE MAPPING-GENERATION AND BALANCING RULE ITSELF** — **WHICH CONSTRUCTION IS USED** — **AND THAT IS THE OWNER's OR THE REVIEWER's TO FIX; **THE AGENT DOES NOT SELECT IT.** | **OPEN — **THE CRITERION IS OPERATIONAL; **THE CONSTRUCTION IS THE OWNER's OR THE REVIEWER's TO FIX BEFORE EXECUTION** |
 | **D4** | **The published permutation seed** for the block order. The protocol fixes the *method*; the seed value must be published in the manifest before execution. | **OPEN — to be fixed at package build** |
-| **D5** | **The exact derivation of the outcome-blind drive** (F6): cue-matched and label-blind, with the contingency published as the acceptance test. The derivation itself is an implementation choice with the criterion fixed here. | **OPEN — implementation choice, criterion fixed** |
+| **D5** | **The exact derivation of the outcome-blind drive** (F6): cue-matched and label-blind, with the contingency published as the acceptance test. The derivation itself is an implementation choice with the criterion fixed here. **THE ACCEPTANCE CRITERION IS NOW **OPERATIONAL** (§2, F6): **THE CONTINGENCY TABLE, THE EXACT INDEPENDENCE CONDITION, THE PERMITTED DEVIATION (ZERO), THE DERIVATION's INPUT EXCLUSIONS AND THE FAIL-CLOSED BEHAVIOUR ARE ALL SPECIFIED, AND THE TEST IS A **PRE-EXECUTION RE-COMPUTATION**. **WHAT REMAINS FOR THE DECISION IS **THE EXACT DERIVATION** — **AND THAT IS THE OWNER's OR THE REVIEWER's TO FIX; **THE AGENT DOES NOT SELECT IT.** | **OPEN — **THE CRITERION IS OPERATIONAL; **THE DERIVATION IS THE OWNER's OR THE REVIEWER's TO FIX BEFORE EXECUTION** |
 | **D6** | **The cost of re-running the full-length combined-tree equivalence proof** against the corrected instrument, which the owner must schedule before execution. | **OPEN — owner's scheduling decision** |
 | **D7** | **Whether the NEXT-1 register entry is applied now** or folded into the NEXT-1 package rebuild. The recommendation remains to fold it in, since a rebuild is required anyway. | **OPEN — owner's decision** |
 | **D9** | **THE E2 BEHAVIOURAL TOLERANCE AND THE PER-PATH PARAMETER-HASH COMPARISON PROCEDURE.** **THE SOURCE IS LOCATED AND THE MEASUREMENT BASIS IS ESTABLISHED — `docs/sir_acceleration_tool/SIR_ACCELERATION_TOOL_REQUIREMENTS.md` §5, `### E2 — BEHAVIOURAL: the ALS's optimiser`, LINES 472–481, PLUS REQUIREMENT **R2** — AND THE FULL RECORD IS `docs/SIR_NEXT1_D9_TOLERANCE_SOURCE_RECORD.md`: **THREE NAMED ENDPOINTS (PROBE ACCURACY, THE CHANNEL's DELIVERED RATE, THE BEHAVIOURAL ADAPTATION), THE PARAMETER HASH RECORDED PER PATH, THE THREE-CLASS MISMATCH CLASSIFICATION, THE PAIRED FORM, AND THE RULE THAT THE TOLERANCE IS DECLARED **BEFORE** THE COMPARISON.** **THE NUMBER IS NOT IN THE SOURCE AND CANNOT BE DERIVED FROM THE PROGRAMME's ARTEFACTS: **E2 COMPARES THE ALS's GPU PATH AGAINST ITS CPU PATH, AND THERE IS NO GPU ALS PATH, SO THERE IS NO MEASURED DIVERGENCE DISTRIBUTION.** **THE TWO OPERATIVE ALS TOLERANCES THAT EXIST — `atol=1e-6` (EMBEDDINGS) AND `atol=1e-5` (BATCHING-EQUIVALENCE LOGITS), BOTH IN `tests/test_als_real.py` — ARE RECORDED AS **CANDIDATE ANCHORS**, NOT AS A SELECTION.** **THE AGENT HAS NOT SELECTED A VALUE AND WILL NOT.** **NOTE THE SCOPING: **NO NEXT-1 UNIT EXERCISES E2 ON THE CURRENT DESIGN**, BECAUSE THERE IS NO SECOND ALS PATH TO COMPARE; **E1 IS THE CONTRACT ON THE CRITICAL PATH** | **OPEN — the owner's or the independent reviewer's declaration, on the established basis, **BEFORE ANY E2 COMPARISON**; **IF D6's RE-PROOF IS TO COVER THE ALS's OPTIMISER, BEFORE D6** |
 | **D8** | **How the substrate is pinned for NEXT-1, and where the execution runs.** **THE OWNER **SUPPORTS THE IMPLEMENTED APPROACH** - IMMUTABLE COMMITS AND PER-FILE BLOB DIGESTS, CLEARING CACHED MODULES BEFORE RESOLVING IMPORTS, CHECKING THE ACTUAL ORIGIN AND DIGEST OF THE LOADED MODULES, THE RESOLVED PATHS IN THE IDENTITY RECORD, A HARD FAILURE WHEN SUBSTRATE IDENTITY CANNOT BE ESTABLISHED, THE EIGHT AFFECTED MODULES VERIFIED AGAINST THE PINNED WORKTREE, AND THE CLOSED PACKAGE AND ITS BOUND FILES PRESERVED - **AND THE OWNER **SUPPORTS THE CALL-SITE IMPLEMENTATION RATHER THAN THE MODIFICATION OF FROZEN LOADERS.** **BUT THE OWNER's POSITION IS EXPLICIT: **A MECHANICALLY IMPLEMENTED D8 IS NOT AN INDEPENDENTLY APPROVED D8**, SO **THE DECISION REMAINS **OPEN** PENDING THE INDEPENDENT REVIEW IN §14.2.** The closed package binds the two external substrates in **different forms** — ALS by blob bytes, Icarus by CRLF checkout bytes — so at least one binding is platform-dependent. The options are: bind **both** by blob digests at a pinned commit, plus the line-ending policy and a reconstruction proof (the recommendation); or execute against a committed tree with the policy asserted per unit. **The owner chooses the pinning form; the agent does not.** **AND THE EXECUTION MUST RUN FROM A WORKTREE AT THE PINNED COMMIT, NOT FROM THE LIVE REPOSITORY, BECAUSE THE LIVE TREE IS NOW MEASURED TO CHANGE THE EXPERIMENTAL BEHAVIOUR (GATE ITEM 9) — WHETHER THE WORKTREE IS CREATED PER RUN OR ONCE PER CAMPAIGN IS AN OPERATIONAL CHOICE THE OWNER MAY DIRECT.** | **OPEN — owner's decision** |
+
+### 14.4.1 The technical review's dispositions, and what this revision does and does not settle
+
+**A SOURCE-LEVEL TECHNICAL REVIEW OF THE SUBMITTED PACKAGE (`350c40fe…`)
+RETURNED IT FOR REVISION. **THIS REVISION IS THE RESPONSE, AND IT IS A **NEW
+PACKAGE WITH A NEW IDENTITY**: **THE SUBMITTED TAG AND THE EARLIER PRESERVED
+TAG ARE **UNCHANGED**, AND **THIS PACKAGE REQUIRES A FRESH REVIEW — **THE
+REVIEW THAT PRODUCED THESE FINDINGS **CANNOT** BE REUSED AS THE REVIEW OF THE
+REVISED PACKAGE.**
+
+| The review's item | The disposition here |
+|---|---|
+| **D1 — 336 units** | **PRESERVED, UNCHANGED, WITH THE 24-UNIT AUDIT.** **AND THE WORDING IS CORRECTED (§7.2b): **THE AUDIT IS A **SAMPLED INTEGRITY GATE**, **NOT** A PROOF OF DETERMINISM FOR EVERY UNAUDITED UNIT, AND THE HISTORICAL 120/120 AGREEMENT IS EVIDENCE **ABOUT THE RECORDED ENDPOINTS AND RECEIPTS** |
+| **D2 — the control-compliance CI bound** | **KEPT OPEN**, PENDING THE EXPLICIT APPROVAL OF THE NEW +0.25 UPPER CONFIDENCE-BOUND CRITERION |
+| **D3 — the dissociation mapping** | **THE ACCEPTANCE CRITERION IS NOW OPERATIONAL**; **THE CONSTRUCTION REMAINS THE OWNER's OR THE REVIEWER's CHOICE** |
+| **D4 — the permutation seed** | **TO BE PUBLISHED IN THE FINAL MANIFEST BEFORE EXECUTION. **IT IS NOT PUBLISHED HERE, BECAUSE PUBLISHING IT INSIDE A PACKAGE UNDER REVIEW WOULD MAKE THE REVIEW's TARGET MOVE WITH THE SEED |
+| **D5 — the outcome-blind drive** | **THE ACCEPTANCE CRITERION IS NOW OPERATIONAL**; **THE DERIVATION REMAINS THE OWNER's OR THE REVIEWER's CHOICE** |
+| **D6 — the combined-tree equivalence proof** | **TO BE SCHEDULED AND COMPLETED AGAINST THE FINAL ADOPTED IMPLEMENTATION, **COVERING THE ACTUAL CRITICAL-PATH E1 REQUIREMENT**. **NO ALS GPU COMPARISON IS SILENTLY INTRODUCED INTO THAT SCOPE** |
+| **D7 — the register entry** | **TO BE COMPLETED AND INCLUDED IN THE FINAL PACKAGE** |
+| **D8 — the substrate pinning** | **THE ARCHITECTURE IS RETAINED. **THE MECHANISM IS NOW **ENFORCED** RATHER THAN **ASSERTED** (THE THREE CRITICAL FINDINGS ARE CLOSED, §14.3.2) **AND I1 IS WIRED AND TESTED. **D8 IS **NOT** MARKED COMPLETE HERE: **IT IS NOT COMPLETE UNTIL THE INDEPENDENT REVIEW ACCEPTS IT, AND THE REVIEWER MUST CONFIRM THE ENFORCEMENT FROM THE CODE** |
+| **D9 — the ALS E2 tolerance** | **KEPT OPEN. **NO TOLERANCE IS SELECTED — **NEITHER `1e-6` NOR `1e-5` NOR ANY OTHER — AND THE SOURCE RECORD IS PRESERVED. **NO NEXT-1 UNIT EXERCISES E2, NO GPU ALS PATH EXISTS, AND **IF D6 IS RESTRICTED TO THE CURRENT E1 CRITICAL PATH, **E2 NEED NOT BE ARTIFICIALLY INTRODUCED INTO THAT PROOF** |
+
+**AND THE THREE THINGS THAT REMAIN **DISTINCT** AFTER THIS REVISION: **REVIEW
+APPROVAL** (the reviewer's verdict on this new package), **IMPLEMENTATION
+COMPLETION** (I1–I9: **I1 AND I2 ARE NOW IMPLEMENTED AND TESTED; **I4's
+DOUBLE-PROOFS, I6's PUBLISHED SEED, I7's RE-PROOF, I8's REGISTER ENTRY AND
+I9's CHECKOUT-INDEPENDENT VERIFICATION REMAIN OUTSTANDING**), **AND EXECUTION
+AUTHORIZATION** (A SEPARATE GRANT NAMING THE PACKAGE DIGEST, THE PROTOCOL
+DIGEST AND THE UNIT COUNT). **NO EXPERIMENT IS TO BE RUN, NO AUTHORIZATION IS
+TO BE CREATED OR INFERRED, AND NOTHING IN THIS DOCUMENT AUTHORIZES A SINGLE
+UNIT.**
 
 ---
 

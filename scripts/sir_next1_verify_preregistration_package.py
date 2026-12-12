@@ -14,9 +14,15 @@ What it checks:
      acceptance criteria, the decision table, the gate and the open decisions;
   5. the schemas parse and their required properties match the identity module's
      record;
-  6. the identity instrumentation works: a well-attested probe is accepted, a
-     tampered record is rejected, and a probe that cannot establish identity
-     fails closed;
+  6. the identity instrumentation works **against a GENUINE pin** - a real
+     temporary git repository, a real pinned worktree, a real imported module
+     and the real verification operation: a well-attested probe is accepted, a
+     tampered record is rejected, a probe that cannot establish identity fails
+     closed, **a fabricated pin-verification verdict is refused**, and the
+     bound schema rejects a missing or null pin;
+  6b. the execution-path pin wiring (I1), the ledger anchor at creation (I2)
+     and the operational D3/D5 acceptance criteria are present in the code and
+     the protocol they claim to be in;
   7. **NO NEXT-1 UNIT HAS BEEN EXECUTED** - the NEXT-1 result root does not
      exist or is empty, and no NEXT-1 grant exists;
   8. **the historical evidence boundary is preserved** - the 240 SiR-ICE
@@ -31,11 +37,11 @@ Usage: python scripts/sir_next1_verify_preregistration_package.py
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 import json
 import os
 import re
 import subprocess
-import sys
 import sys
 from pathlib import Path
 
@@ -375,22 +381,81 @@ def verify_the_identity_schema(the_failures: list[str]) -> None:
         "the_last_dispatch_digest": "c" * 64,
         "the_participating_modules": ("fly.api",),
     }
-    the_pin_body = {"the_schema": "sir-next1-pinned-substrate-v1", "the_name": "ICARUS", "the_commit": "f" * 40}
-    the_pin_body["the_record_digest"] = hashlib.sha256(
-        json.dumps(the_pin_body, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")).hexdigest()
+    # **THE PIN IS NOW **GENUINE**: **A REAL TEMPORARY GIT REPOSITORY, A REAL
+    # WORKTREE AT A REAL COMMIT, A REAL IMPORTED MODULE AND THE REAL
+    # VERIFICATION OPERATION.** **THE PREVIOUS VERSION OF THIS CHECK BUILT A
+    # **SYNTHETIC** PIN RECORD AND SUPPLIED A **FABRICATED** `PINNED` VERDICT,
+    # WHICH DEMONSTRATED NOTHING ABOUT THE PIN MECHANISM AT ALL — **THAT WAS
+    # ONE OF THE TECHNICAL REVIEW's THREE CRITICAL FINDINGS.**
+    the_pinning_spec = importlib.util.spec_from_file_location(
+        "sir_next1_pinning_for_schema_check", SIR / "prototypes" / "sir_next1_substrate_pinning.py")
+    assert the_pinning_spec is not None and the_pinning_spec.loader is not None
+    the_pinning = importlib.util.module_from_spec(the_pinning_spec)
+    sys.modules[the_pinning_spec.name] = the_pinning
+    the_pinning_spec.loader.exec_module(the_pinning)
+    the_pin = None
+    the_worktree: Path | None = None
     try:
-        the_record = the_module.resolve_execution_identity(
-            lambda: the_probe, receipt_digest="d" * 64,
-            config_digest="d" * 64, recorded_at_utc="2026-12-12T00:00:00Z",
-            the_pin=the_pin_body,
-            the_pin_verification={"the_verdict": "PINNED"}).as_record()
+        the_pin, the_worktree = the_pinning.make_temporary_pinned_substrate(
+            the_package_name="the_verifier_pinned_package",
+            the_module_name="the_verifier_module")
     except Exception as the_error:  # noqa: BLE001
-        the_failures.append(f"a produced identity record could not be created: {the_error!r}")
-        return
-    the_errors = sorted(jsonschema.Draft7Validator(the_schema).iter_errors(the_record), key=lambda e: list(e.path))
-    for the_error in the_errors[:5]:
         the_failures.append(
-            f"a produced identity record violates the bound schema at {list(the_error.path)}: {the_error.message[:160]}")
+            f"a genuine temporary pinned substrate could not be created, so the identity schema cannot be "
+            f"enforced against a real record ({the_error!r})")
+        return
+    try:
+        the_evidence = the_pinning.verify_pinned_substrate(the_pin)
+        the_pin_body = the_pinning.pin_record(the_pin, the_pinning.verify_pinned_modules(the_pin))
+        # **(A) THE FABRICATED VERDICT MUST BE REFUSED. **THIS IS THE BYPASS THE
+        # **TECHNICAL REVIEW NAMED, AND THE VERIFIER MUST **PROVE** THE CLOSURE
+        # **RATHER THAN TRUST IT.**
+        try:
+            the_module.resolve_execution_identity(
+                lambda: the_probe, receipt_digest="d" * 64,
+                config_digest="d" * 64, recorded_at_utc="2026-12-12T00:00:00Z",
+                the_pin=the_pin_body,
+                the_pin_verification={"the_verdict": "PINNED"})
+            the_failures.append(
+                "a FABRICATED pin-verification verdict was ACCEPTED by the identity resolver; the "
+                "fabricated-verdict bypass is open")
+        except Exception:
+            pass
+        try:
+            the_record = the_module.resolve_execution_identity(
+                lambda: the_probe, receipt_digest="d" * 64,
+                config_digest="d" * 64, recorded_at_utc="2026-12-12T00:00:00Z",
+                the_pin=the_pin_body,
+                the_pin_verification=the_evidence).as_record()
+        except Exception as the_error:  # noqa: BLE001
+            the_failures.append(
+                f"a produced identity record could not be created from the GENUINE verification operation "
+                f"({the_error!r})")
+            return
+        the_errors = sorted(jsonschema.Draft7Validator(the_schema).iter_errors(the_record),
+                             key=lambda e: list(e.path))
+        for the_error in the_errors[:5]:
+            the_failures.append(
+                f"a produced identity record violates the bound schema at {list(the_error.path)}: "
+                f"{the_error.message[:160]}")
+        # **(B) THE SCHEMA MUST REJECT A MISSING OR NULL PIN.**
+        for the_mutation, the_label in (("missing", "a record with the pin REMOVED"),
+                                        ("null", "a record with a NULL pin")):
+            the_mutated = dict(the_record)
+            if the_mutation == "missing":
+                del the_mutated["the_pinned_substrate"]
+            else:
+                the_mutated["the_pinned_substrate"] = None
+            the_mutation_errors = list(jsonschema.Draft7Validator(the_schema).iter_errors(the_mutated))
+            if not the_mutation_errors:
+                the_failures.append(f"the bound schema ACCEPTS {the_label}; the pin is not mandatory in the schema")
+    finally:
+        for the_name in ("the_verifier_pinned_package.the_verifier_module",
+                         "the_verifier_pinned_package"):
+            sys.modules.pop(the_name, None)
+        if the_worktree is not None and the_pin is not None:
+            subprocess.run(["git", "-C", str(the_pin.the_repository), "worktree",
+                            "remove", "--force", str(the_worktree)], capture_output=True)
 
 
 def verify_the_owner_decisions_and_the_audit_gate(the_next1_manifest: dict) -> tuple[list[str], list[str]]:
@@ -524,7 +589,10 @@ def verify_d8_pinning(the_next1_manifest: dict) -> tuple[list[str], list[str]]:
         the_text = the_identity.read_text(encoding="utf-8", errors="replace")
         for the_marker, the_message in (
                 ("the_pinned_substrate", "the identity record does not carry the pinned substrate"),
-                ("the substrate was not the pinned one", "the identity does not fail closed on a pin mismatch"),
+                ("the pinned substrate could not be shown to be",
+                 "the identity does not fail closed on a pin mismatch"),
+                ("not sealed evidence produced by the pinning operation",
+                 "the identity does not refuse a caller-asserted pin-verification verdict"),
                 ("the_pin", "the identity resolver does not accept a pin")):
             if the_marker not in the_text:
                 the_failures.append(the_message)
@@ -617,6 +685,100 @@ def verify_external_bindings_by_reconstruction(package: dict) -> list[str]:
             f"NOTE: the two external repositories are bound in DIFFERENT FORMS ({the_forms_summary}) - the binding form is "
             "platform-dependent for at least one of them, and NEXT-1 must bind both in one platform-independent form")
     return the_findings
+
+
+def verify_the_execution_wiring_and_the_operational_criteria(the_failures: list[str]) -> None:
+    """**VERIFY THE TECHNICAL REVIEW's IMPLEMENTATION REQUIREMENTS **AT THE
+    SOURCE LEVEL**, AND THE OPERATIONAL D3/D5 CRITERIA IN THE PROTOCOL.
+
+    **THE FINDING THIS ENFORCES.** **THE REVIEW NAMED THREE CRITICAL DEFECTS
+    AND TWO MAJOR IMPLEMENTATION REQUIREMENTS, AND **A REQUIREMENT THAT IS NOT
+    CHECKED IS A REQUIREMENT THAT CAN SILENTLY UNDO**. **SO THE VERIFIER NOW
+    CHECKS THAT THE CORRECTIONS ARE PRESENT IN THE CODE THEY CLAIM TO BE IN —
+    **NOT THAT A DOCUMENT SAYS THEY ARE.**
+    """
+    # **(A) THE RUNNER EXISTS AND IS WIRED AS THE REVIEW REQUIRED.**
+    the_runner = SIR / "prototypes" / "sir_next1_runner.py"
+    if not the_runner.exists():
+        the_failures.append(
+            "the NEXT-1 runner does not exist, so I1's execution-path pin wiring cannot be enforced")
+        return
+    the_runner_text = the_runner.read_text(encoding="utf-8", errors="replace")
+    for the_marker, the_message in (
+            ("pinned_substrate_from_manifest",
+             "the runner does not read the substrate pins from the manifest"),
+            ("prepare_pinned_worktree",
+             "the runner does not create or verify the exact pinned worktrees"),
+            ("purge_substrate_modules",
+             "the runner does not purge the previously imported substrate modules"),
+            ("pinned_loader_kwargs",
+             "the runner does not pass the pinned roots to the parameterisable substrate loaders"),
+            ("verify_before_dispatch",
+             "the runner does not verify the loaded modules before the dispatch"),
+            ("anchor_unit",
+             "the runner does not anchor the unit in the ledger at creation"),
+            ("finalise",
+             "the runner does not gate the finalisation on the post-execution verification")):
+        if the_marker not in the_runner_text:
+            the_failures.append(f"the NEXT-1 runner: {the_message}")
+    # **(B) THE LEDGER MODULE EXISTS AND ANCHORS THE TWO DIGESTS.**
+    the_ledger_module = SIR / "prototypes" / "sir_next1_run_ledger.py"
+    if not the_ledger_module.exists():
+        the_failures.append(
+            "the NEXT-1 run-ledger module does not exist, so I2's anchoring at creation cannot be enforced")
+    else:
+        the_ledger_text = the_ledger_module.read_text(encoding="utf-8", errors="replace")
+        for the_marker, the_message in (
+                ("the_identity_digest", "the ledger anchor does not carry the identity-record digest"),
+                ("the_receipt_digest", "the ledger anchor does not carry the receipt digest"),
+                ("append_entry", "the ledger anchor does not use the hash-chained append"),
+                ("verify_chain", "the ledger anchor does not verify the chain before appending")):
+            if the_marker not in the_ledger_text:
+                the_failures.append(f"the NEXT-1 run ledger: {the_message}")
+    # **(C) THE IDENTIFIER REFUSES A CALLER-ASSERTED VERDICT, AND THE
+    # **VERIFICATION IS A GATE IN FRONT OF THE DISPATCH.**
+    the_identity_text = (SIR / "prototypes" / "sir_next1_execution_identity.py").read_text(
+        encoding="utf-8", errors="replace")
+    if "the_verdict\") != \"PINNED\"" in the_identity_text:
+        the_failures.append(
+            "the identity resolver no longer reads a caller-asserted verdict, so the fabricated-verdict "
+            "bypass may be open again")
+    if "assert_verification_is_current" not in the_identity_text:
+        the_failures.append(
+            "the identity resolver does not re-perform the pin verification, so forged evidence would pass")
+    the_pinning_text = (SIR / "prototypes" / "sir_next1_substrate_pinning.py").read_text(
+        encoding="utf-8", errors="replace")
+    for the_marker, the_message in (
+            ("def verify_before_dispatch", "the pin has no pre-dispatch verification"),
+            ("def dispatch", "the pin has no dispatch guard"),
+            ("def finalise", "the pin has no finalisation guard"),
+            ("SEAL_VALUE", "the pin's verification evidence is not sealed"),
+            ("make_temporary_pinned_substrate",
+             "the pinning module has no genuine temporary-substrate fixture, so the verifier would have to "
+             "prove the pin with a synthetic one again")):
+        if the_marker not in the_pinning_text:
+            the_failures.append(f"the substrate pinning: {the_message}")
+    # **(D) THE SCHEMA REQUIRES THE PIN AND DOES NOT ALLOW IT TO BE NULL.**
+    the_schema = json.loads(
+        (SIR / "docs" / "sir_next1" / "NEXT1_EXECUTION_IDENTITY.schema.json").read_text(encoding="utf-8"))
+    if "the_pinned_substrate" not in the_schema.get("required", []):
+        the_failures.append("the bound identity schema does not require the pinned substrate")
+    if the_schema["properties"]["the_pinned_substrate"].get("type") != "object":
+        the_failures.append("the bound identity schema still permits a null pinned substrate")
+    # **(E) D3's AND D5's CRITERIA ARE OPERATIONAL, NOT QUALITATIVE.**
+    the_protocol_text = PROTOCOL.read_text(encoding="utf-8")
+    for the_marker, the_message in (
+            ("MAXIMUM ABSOLUTE DEVIATION", "D3's acceptance criterion is not an exact statistic"),
+            ("PERMITTED DEVIATION IS **ZERO**", "D3's permitted deviation is not stated"),
+            ("DISTINCT DRIVE VALUES", "D5's acceptance criterion is not an exact statistic"),
+            ("BEFORE THE FIRST DISPATCH", "D3's and D5's tests are not specified as pre-execution tests"),
+            ("**BLOCKED, NOT DEGRADED**", "D3's and D5's fail-closed behaviour is not specified")):
+        if the_marker not in the_protocol_text:
+            the_failures.append(f"the protocol: {the_message}")
+    if "shows no predictive structure" in the_protocol_text:
+        the_failures.append(
+            "the protocol still contains the qualitative phrase 'shows no predictive structure', which names "
+            "no test, no table and no tolerance")
 
 
 def main() -> int:
@@ -731,19 +893,39 @@ def main() -> int:
         "the_last_dispatch_digest": "c" * 64,
         "the_participating_modules": ["ICARUS/fly/api.py"],
     }
-    the_pin_body = {"the_schema": "sir-next1-pinned-substrate-v1", "the_name": "ICARUS",
-                    "the_commit": "f" * 40}
-    the_pin_body["the_record_digest"] = hashlib.sha256(
-        json.dumps(the_pin_body, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")).hexdigest()
-    the_record = identity_mod.resolve_execution_identity(
-        backend_probe=lambda: the_probe,
-        intended_backend_id="icarus_reference",
-        config_digest="d" * 64,
-        receipt_digest="e" * 64,
-        equivalence_contract=identity_mod.E1_EXACT_BITWISE,
-        recorded_at_utc="2026-12-11T00:00:00Z",
-        the_pin=the_pin_body,
-        the_pin_verification={"the_verdict": "PINNED"})
+    # **THE PIN IS **GENUINE** HERE TOO — **A REAL TEMPORARY GIT REPOSITORY, A
+    # REAL PINNED WORKTREE, A REAL IMPORTED MODULE AND THE REAL VERIFICATION
+    # OPERATION. **THE PREVIOUS VERSION OF THIS CHECK BUILT A **SYNTHETIC** PIN
+    # RECORD AND SUPPLIED A **FABRICATED** `PINNED` VERDICT, **WHICH WAS THE
+    # SECOND PLACE THE FABRICATED-VERDICT BYPASS WAS EXERCISED.**
+    the_pinning_spec = importlib.util.spec_from_file_location(
+        "sir_next1_pinning_for_the_main_check", SIR / "prototypes" / "sir_next1_substrate_pinning.py")
+    assert the_pinning_spec is not None and the_pinning_spec.loader is not None
+    the_pinning = importlib.util.module_from_spec(the_pinning_spec)
+    sys.modules[the_pinning_spec.name] = the_pinning
+    the_pinning_spec.loader.exec_module(the_pinning)
+    the_main_pin, the_main_worktree = the_pinning.make_temporary_pinned_substrate(
+        the_package_name="the_verifier_main_package",
+        the_module_name="the_verifier_main_module")
+    try:
+        the_main_evidence = the_pinning.verify_pinned_substrate(the_main_pin)
+        the_pin_body = the_pinning.pin_record(
+            the_main_pin, the_pinning.verify_pinned_modules(the_main_pin))
+        the_record = identity_mod.resolve_execution_identity(
+            backend_probe=lambda: the_probe,
+            intended_backend_id="icarus_reference",
+            config_digest="d" * 64,
+            receipt_digest="e" * 64,
+            equivalence_contract=identity_mod.E1_EXACT_BITWISE,
+            recorded_at_utc="2026-12-11T00:00:00Z",
+            the_pin=the_pin_body,
+            the_pin_verification=the_main_evidence)
+    finally:
+        for the_name in ("the_verifier_main_package.the_verifier_main_module",
+                         "the_verifier_main_package"):
+            sys.modules.pop(the_name, None)
+        subprocess.run(["git", "-C", str(the_main_pin.the_repository), "worktree",
+                        "remove", "--force", str(the_main_worktree)], capture_output=True)
     the_body = the_record.as_record()
     for the_key in the_identity_schema["required"]:
         check(the_key in the_body, f"the identity record lacks the schema's required key {the_key}")
@@ -835,6 +1017,7 @@ def main() -> int:
     # **D8: THE FIVE PINNING PROPERTIES, PLUS THE COVERAGE OF THE EIGHT
     # **MODULES THE EXTERNAL ADVANCE BROKE.
     verify_the_identity_schema(failures)
+    verify_the_execution_wiring_and_the_operational_criteria(failures)
     the_decision_failures, _ = verify_the_owner_decisions_and_the_audit_gate(the_manifest)
     for the_failure in the_decision_failures:
         failures.append(the_failure)

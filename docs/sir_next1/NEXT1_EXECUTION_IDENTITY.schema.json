@@ -1,8 +1,8 @@
 {
-  "$id": "sir-next1-execution-identity-v1",
+  "$id": "sir-next1-execution-identity-v2",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
-  "description": "One experimental unit's execution identity, established AT THE EXECUTION BOUNDARY from the implementation itself and bound to the artefact's receipts. A configuration declaration is an intention and is carried only as the_intended_backend_id; the executed backend is the_backend_id, which the implementation reports. There is no 'unknown' form: if identity cannot be established the record is not written at all and the unit is refused.",
+  "description": "One experimental unit's execution identity, established AT THE EXECUTION BOUNDARY from the implementation itself and bound to the artefact's receipts. A configuration declaration is an intention and is carried only as the_intended_backend_id; the executed backend is the_backend_id, which the implementation reports. There is no 'unknown' form: if identity cannot be established the record is not written at all and the unit is refused. VERSION 2: the pinned substrate is REQUIRED and is NOT NULLABLE, because the runtime resolver requires a pin and a schema that permits a null pin does not describe the records the resolver can produce. NO LEGACY SCHEMA IS CARRIED: a v1 record could only exist if a NEXT-1 unit had run, and no NEXT-1 unit has ever run, so there is no v1 evidence to keep compatible.",
   "properties": {
     "the_backend_id": {
       "description": "The backend that ACTUALLY RAN, as reported by the implementation.",
@@ -64,11 +64,85 @@
     },
     "the_pinned_substrate": {
       "additionalProperties": true,
-      "description": "THE PIN RECORD: WHAT WAS LOADED, NOT WHAT WAS INTENDED. IT REPORTS THE PINNED ROOT, THE PINNED COMMIT, THE PER-FILE DIGESTS, THE RESOLVED MODULE PATHS AND THE SHADOWING SCAN. IT IS NOT NULLABLE IN PRACTICE - THE IDENTITY RESOLVER REQUIRES A PIN - BUT IT IS NULLABLE IN THE SCHEMA SO THAT A RECORD PRODUCED BEFORE THE PIN EXISTED STILL VALIDATES.",
-      "type": [
-        "object",
-        "null"
-      ]
+      "description": "THE PIN RECORD: WHAT WAS LOADED, NOT WHAT WAS INTENDED. IT REPORTS THE PINNED ROOT, THE PINNED COMMIT, THE PER-FILE DIGESTS, THE RESOLVED MODULE PATHS AND THE SHADOWING SCAN. IT IS REQUIRED AND IS NOT NULLABLE IN VERSION 2: THE RUNTIME RESOLVER REFUSES AN IDENTITY WITHOUT A PIN, AND A SCHEMA THAT PERMITTED A NULL PIN WOULD DESCRIBE A RECORD THE RESOLVER CANNOT PRODUCE.",
+      "properties": {
+        "the_schema": {
+          "const": "sir-next1-pinned-substrate-v1"
+        },
+        "the_name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "the_repository": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "the_commit": {
+          "pattern": "^[0-9a-f]{40}$",
+          "type": "string"
+        },
+        "the_root": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "the_files": {
+          "additionalProperties": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "the_modules": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "the_resolved_module_paths": {
+          "additionalProperties": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "the_verified_digests": {
+          "additionalProperties": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "the_shadowing_candidates": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "the_verdict": {
+          "const": "PINNED"
+        },
+        "the_record_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "the_schema",
+        "the_name",
+        "the_repository",
+        "the_commit",
+        "the_root",
+        "the_files",
+        "the_modules",
+        "the_resolved_module_paths",
+        "the_verified_digests",
+        "the_shadowing_candidates",
+        "the_verdict",
+        "the_record_digest"
+      ],
+      "type": "object"
     },
     "the_probe_source_digest": {
       "description": "The sha256 of the PROBE's source. It must equal the_implementation_digest: a probe lifted from another build is rejected.",
@@ -90,7 +164,7 @@
       "type": "string"
     },
     "the_schema": {
-      "const": "sir-next1-execution-identity-v1"
+      "const": "sir-next1-execution-identity-v2"
     }
   },
   "required": [
@@ -109,8 +183,9 @@
     "the_intended_backend_id",
     "the_identity_matches_intent",
     "the_recorded_at_utc",
+    "the_pinned_substrate",
     "the_record_digest"
   ],
-  "title": "NEXT-1 execution identity record (F7)",
+  "title": "NEXT-1 execution identity record (F7), version 2 - the pinned substrate is required",
   "type": "object"
 }

@@ -1,9 +1,12 @@
 # NEXT-1 — Submission for Independent Review
 
-> **THE CORRECTED PACKAGE IS SUBMITTED FOR REVIEW. THE PREVIOUS REVIEW'S
-> VERDICT WAS **RETURNED FOR REVISION** AND IS **NOT** AN APPROVAL OF THIS
-> PACKAGE.** **THIS PACKAGE HAS A DIFFERENT IDENTITY, AND IT IS THE ARTEFACT
-> UNDER REVIEW — NOT THE ONE THE PREVIOUS REVIEWER SAW.**
+> **THIS PACKAGE IS THE RESPONSE TO THE **SOURCE-LEVEL TECHNICAL REVIEW** OF
+> 2026-12-12, WHICH RETURNED THE PREVIOUSLY SUBMITTED PACKAGE FOR REVISION
+> WITH **THREE CRITICAL DEFECTS AND TWO MAJOR IMPLEMENTATION REQUIREMENTS.**
+> **IT HAS A DIFFERENT IDENTITY, AND IT IS THE ARTEFACT UNDER REVIEW — NOT THE
+> ONE THAT REVIEWER SAW.** **THE REVIEW THAT PRODUCED THESE FINDINGS **CANNOT**
+> BE THE REVIEW OF THIS PACKAGE: **A CORRECTION REQUIRES A NEW IDENTITY AND A
+> NEW REVIEW.** **THE TWO PRESERVED IDENTITIES ARE UNCHANGED.**
 
 **NO EXECUTION IS AUTHORISED BY THIS DOCUMENT. NO GRANT EXISTS. ZERO NEXT-1
 UNITS HAVE BEEN RUN.**
@@ -14,17 +17,20 @@ UNITS HAVE BEEN RUN.**
 
 **THERE ARE TWO IDENTITIES, AND THE REVIEWER MUST REVIEW THE SECOND ONE.**
 
-| | **The preserved package** | **The submitted package** |
-|---|---|---|
-| **Protocol digest** | **`18d787ff6682f1704b74d86faad5bd67f0071de37ecd3c3a5ea40c77d43310ad`** | **`350c40fe66b8f3666ef193724f4dd1fb2383584f5efa9b8412c68f6c8fa95b33`** |
+| | **The preserved package** | **The submitted package** | **The package under review now** |
+|---|---|---|---|
+| **Protocol digest** | **`18d787ff6682f1704b74d86faad5bd67f0071de37ecd3c3a5ea40c77d43310ad`** | **`350c40fe66b8f3666ef193724f4dd1fb2383584f5efa9b8412c68f6c8fa95b33`** | **NOT QUOTED HERE — **IT IS A LIVE DIGEST AND THIS DOCUMENT IS A BOUND INPUT OF THE PACKAGE IT DESCRIBES; **THE REVIEWER RECOMPUTES IT WITH THE HANDOVER CHECK AND COMPARES IT WITH THE MANIFEST** |
 | **What it is** | **THE CORRECTED PACKAGE EXACTLY AS THE OWNER NAMED IT** — THE FOUR MAJOR CORRECTIONS, AND NOTHING ELSE | **THE SAME CORRECTED PACKAGE **PLUS THE D9 RESOLUTION** — THE SOURCE, THE MEASUREMENT BASIS, THE CANDIDATE ANCHORS, THE SCOPING — **PLUS THE FIXES TO THE SECOND COLD REVIEW's FINDINGS** |
-| **Immutable by** | **the git tag `next1-prereg-18d787ff`** | **the git tag `next1-prereg-submitted` (§7)** |
+| **Immutable by** | **the git tag `next1-prereg-18d787ff`** | **the git tag `next1-prereg-submitted`** | **the tag named in §7 — **AND IT IS **NOT** THE TAG OF EITHER PRESERVED IDENTITY** |
 
-**THE SUBMITTED IDENTITY HAS MOVED TWICE SINCE THE OWNER NAMED ONE, AND BOTH
-MOVES WERE REVIEW-DRIVEN: **THE FIRST WAS THE D9 RESOLUTION, AND THE SECOND WAS
-THE SECOND COLD REVIEW's VERDICT OF **RETURN FOR REVISION**. **THE REVIEWER
-RECEIVES THE THIRD IDENTITY, AND THE DIFF AGAINST THE PRESERVED ONE IS THE
-COMPLETE RECORD OF WHAT THE TWO REVIEWS CHANGED.**
+**THE REVIEW IDENTITY HAS MOVED **THREE** TIMES SINCE THE OWNER NAMED ONE, AND
+EVERY MOVE WAS REVIEW-DRIVEN: **THE FIRST WAS THE D9 RESOLUTION, THE SECOND WAS
+THE SECOND COLD REVIEW's VERDICT OF **RETURN FOR REVISION**, **AND THE THIRD IS
+THE **SOURCE-LEVEL TECHNICAL REVIEW's** VERDICT OF **RETURN FOR REVISION** ON
+THE SUBMITTED PACKAGE.** **THE REVIEWER RECEIVES THE **FOURTH** IDENTITY, AND
+THE DIFF AGAINST THE **SUBMITTED** ONE IS THE COMPLETE RECORD OF WHAT THE
+TECHNICAL REVIEW CHANGED. **THE TWO PRESERVED IDENTITIES ARE **UNCHANGED**, AND
+THEIR TAGS STILL RESOLVE TO EXACTLY WHAT THEY RESOLVED TO BEFORE.**
 
 **THE SUBMITTED PACKAGE IS THE ARTEFACT UNDER REVIEW. THE PRESERVED PACKAGE IS
 THE REFERENCE POINT AGAINST WHICH THE D9 RESOLUTION SHOULD BE READ AS A DIFF —
@@ -101,6 +107,47 @@ DID NOT ESTABLISH — WHICH IS, NOT AN APPROVAL.**
 | **2** | **EVERY D8-BEARING IDENTITY RECORD VIOLATED THE BOUND SCHEMA** — the module emitted `the_pinned_substrate`, which the schema's `additionalProperties: false` forbade — **WHILE THE VERIFIER REPORTED PASS, BECAUSE IT ONLY CHECKED KEY PRESENCE.** | **That a REAL produced record now validates against the bound schema, and that the verifier performs a genuine schema validation rather than a key-presence check.** | `docs/sir_next1/NEXT1_EXECUTION_IDENTITY.schema.json`; `scripts/sir_next1_verify_preregistration_package.py` |
 | **3** | **THE D8 PIN WAS ONLY PARTIALLY ENFORCED. A PURGE BUG LEFT `fly.dynamics` CACHED — AND A CACHED MODULE IS INVISIBLE TO `sys.path`, WHICH IS THE EXACT SILENT-OVERRIDE THE PIN EXISTS TO PREVENT.** | **That the purge now deletes the exact dotted names; that **every loaded module** is verified against **its own blob at the pinned commit**, derived from the repository rather than from a pre-enumerated list; that worktree reuse refuses a dirty tree; that both context managers perform the verification their docstrings claim; and that `the_pin=None` is refused.** **AND LOOK FOR NEW GAPS — ESPECIALLY ANY WAY A CACHED OR UNENUMERATED MODULE CAN STILL BYPASS THE PIN.** | `prototypes/sir_next1_substrate_pinning.py`; `prototypes/sir_next1_execution_identity.py`; `tests/test_sir_next1_substrate_pinning.py` |
 | **4** | **THE BOUND REVIEW CHECKLIST STILL REVIEWED THE SUPERSEDED 624-UNIT, RESTART-BEARING, A1–A7, D1–D7 DESIGN, SO A REVIEWER FOLLOWING IT WOULD HAVE CHECKED THE WRONG SCOPE AND NEVER CHECKED A8 OR D8.** | **That the checklist is now consistent with the current protocol — 336 units, no restart dimension, 13 cell-conditions, A1–A8, D1–D9 — and that it asks for nothing the protocol no longer contains and omits nothing the protocol now requires.** | `docs/SIR_NEXT1_INDEPENDENT_REVIEW_CHECKLIST.md` |
+
+---
+
+---
+
+## 3b. The technical review's findings — **what this edition fixes, and what the reviewer must check first**
+
+**A SOURCE-LEVEL TECHNICAL REVIEW OF THE SUBMITTED PACKAGE (`350c40fe…`)
+RETURNED IT FOR REVISION. **ITS VERDICT IS **RETURN FOR REVISION**, AND IT IS
+A VERDICT ON **THE PACKAGE THE REVIEWER NAMED** — **SO THE SUBMITTED PACKAGE
+IS NOT APPROVED EITHER.**
+
+**THE THREE CRITICAL FINDINGS WERE ALL ABOUT **WHO WAS ALLOWED TO SAY THAT THE
+PIN HAD BEEN VERIFIED** — **WHICH IS THE DIFFERENCE BETWEEN A MECHANISM AND AN
+ENFORCEMENT.**
+
+| # | Severity | The finding | What this edition does | What the reviewer must check |
+|---|---|---|---|---|
+| **T1** | **CRITICAL** | **THE FABRICATED PIN-VERDICT BYPASS.** `resolve_execution_identity` accepted a caller-supplied `the_pin_verification` whenever its verdict said `PINNED`; **recomputing the pin record's own digest does not establish that the loaded modules were verified**; **and the package verifier itself supplied a synthetic pin record and a fabricated verdict, which demonstrated nothing about the mechanism** | **CALLER-ASSERTED VERDICTS ARE NO LONGER ACCEPTED. **THE EVIDENCE IS **SEALED** — PRODUCED ONLY BY THE PINNING OPERATION — **BOUND TO THE EXACT PIN RECORD**, AND **THE RESOLVER RE-PERFORMS THE VERIFICATION ITSELF**, SO STALE, INCOMPLETE, MISMATCHED OR FORGED EVIDENCE IS REFUSED. **THE VERIFIER's TWO SUCCESSFUL TESTS NOW USE **A GENUINE TEMPORARY GIT REPOSITORY, A REAL PINNED WORKTREE, A REAL IMPORTED MODULE AND THE REAL VERIFICATION OPERATION** | **That the resolver refuses a plain `{"the_verdict": "PINNED"}`; **that the evidence is sealed and bound to the pin record; **that the resolver re-verifies rather than trusting the evidence; **and that the package's own successful test uses a REAL repository rather than a synthetic pin.** **THE REVIEWER SHOULD TRY TO FORGE AN IDENTITY, BECAUSE THAT IS THE TEST** |
+| **T2** | **CRITICAL** | **THE VERIFICATION RAN AFTER THE EXPERIMENT.** The pin context managers performed their verification in their `finally` blocks, so a failure could not prevent the dispatch | **THE VERIFICATION IS A GATE **IN FRONT OF** THE DISPATCH: **THE CONTEXT MANAGER YIELDS A `PinnedExecution`; **THE DISPATCH IS REFUSED UNLESS THE PRE-DISPATCH VERIFICATION PASSED; **THE VERIFICATION IS RE-PERFORMED AT THE MOMENT OF EVERY CALL**; **THE POST-EXECUTION VERIFICATION IS RETAINED** TO DETECT A CHANGE MADE DURING THE EXECUTION; **AND A FAILED POST-EXECUTION VERIFICATION PREVENTS THE ARTEFACT's FINALISATION AND ACCEPTANCE** | **That a dispatch without a passed pre-dispatch verification is **refused**; **that a substitution between the verification and the call is caught **before** the call; **and that a failed post-execution verification leaves **no artefact** |
+| **T3** | **CRITICAL** | **THE SCHEMA ALLOWED A NULL PIN.** The runtime resolver required a pin while the bound schema permitted `null` and did not require the property | **THE SCHEMA IS VERSION 2: `the_pinned_substrate` IS **REQUIRED** AND **NOT NULLABLE**, THE PIN's OWN SHAPE IS SPECIFIED, **AND EVERY PRODUCED RECORD IS VALIDATED WITH A REAL VALIDATOR.** **NO LEGACY SCHEMA IS CARRIED, BECAUSE NO NEXT-1 UNIT HAS EVER RUN** | **That the schema rejects a record with the pin **removed** **and** one with a **null** pin, **and that the verifier proves both rejections** |
+| **T4** | **MAJOR** | **I1 — THE EXECUTION PATH WAS NOT WIRED TO THE PIN.** The pin was available in the library and not enforced in the execution | **`prototypes/sir_next1_runner.py`: **THE PINS ARE READ FROM THE MANIFEST; THE PINNED WORKTREES ARE CREATED OR VERIFIED; THE PREVIOUSLY IMPORTED MODULES ARE PURGED; **THE PINNED ROOTS ARE PASSED TO BOTH PARAMETERISABLE FROZEN LOADERS AT THE CALL SITE**; THE LOADED MODULES ARE VERIFIED BEFORE THE FIRST DISPATCH; **AND IT FAILS CLOSED ON A LIVE PATH, A SHADOW MODULE OR A MISMATCHED FILE. **NO FROZEN SiR-ICE BOUND FILE IS EDITED** | **That the runner does all six things; **that a live-tree substitution prevents the unit and writes no ledger anchor; **and that the SiR-ICE 48 bound files are untouched** |
+| **T5** | **MAJOR** | **I2 — THE LEDGER ANCHOR WAS NOT WIRED AT CREATION.** The identity record's own digest detects an edit that was not accompanied by a recomputation, **not a coordinated rewrite** | **`prototypes/sir_next1_run_ledger.py`: **EACH UNIT's IDENTITY-RECORD DIGEST AND RECEIPT DIGEST ARE APPENDED TO THE **HASH-CHAINED** LEDGER **BEFORE** THE ARTEFACT IS FINALISED. **THE CHAIN IS **NOT REIMPLEMENTED** — **THE SiR-ICE CAMPAIGN's OWN LEDGER MACHINERY IS IMPORTED AND REUSED** | **That the anchor is written **before** the finalisation; **and that a coordinated rewrite — the artefact edited, the receipt digest recomputed, the identity record rewritten, its own digest recomputed — passes the internal check and is **caught by the external anchor** |
+| **T6** | **REQUIREMENT** | **D3's AND D5's ACCEPTANCE CRITERIA WERE QUALITATIVE** — "shows no predictive structure" named no table, no test and no tolerance | **BOTH ARE NOW EXACT, DETERMINISTIC, PRE-EXECUTION RE-COMPUTATIONS: **THE CONTINGENCY TABLE, THE EXACT INDEPENDENCE CONDITION OR STATISTIC, THE PERMITTED DEVIATION (ZERO), THE GENERATION OR DERIVATION RULES, AND A FAIL-CLOSED BEHAVIOUR THAT PREVENTS THE DISPATCH. **NO NUMERICAL THRESHOLD HAS BEEN INVENTED: **THE ZERO DEVIATION IS THE CONSEQUENCE OF A CONSTRUCTION** | **That the criteria are exact and pre-execution; **that the zero deviation is justified by the construction rather than chosen; **and that **the remaining choice — D3's mapping construction and D5's derivation — is left to the owner or the reviewer** |
+
+**AND TWO DEFECTS THAT THE **GENUINE** FIXTURE FOUND IN THE EXISTING MECHANISM,
+WHICH THE SYNTHETIC TEST HAD NEVER EXERCISED, **AND WHICH WERE NOT IN THE
+REVIEW's LIST:**
+
+* **AN EMPTY PINNED FILE WAS REPORTED AS ABSENT FROM THE PINNED COMMIT**, BECAUSE
+THE EXISTENCE CHECK TESTED THE BLOB's EMPTINESS RATHER THAN GIT's EXIT CODE.
+**NO BOUND FILE IN THE REAL SUBSTRATES IS EMPTY, SO IT NEVER FIRED.**
+* **THE PINNED WORKTREE's "CLEAN" CHECK INCLUDED UNTRACKED FILES**, SO **THE
+WORKTREE IS DIRTY THE MOMENT PYTHON WRITES `__pycache__` INTO IT** — **WHICH
+WOULD HAVE REFUSED THE SECOND UNIT OF EVERY RUN. **THE CHECK NOW COVERS **THE
+TRACKED CONTENT**, AND **THE UNTRACKED CASE IS NOT LEFT UNCOVERED: EVERY
+LOADED MODULE IS STILL VERIFIED AGAINST ITS OWN BLOB AT THE PINNED COMMIT.**
+
+**THE REVIEWER'S VERDICT ON THIS EDITION IS A VERDICT ON **THIS** EDITION.**
+**THE TECHNICAL REVIEW's VERDICT WAS ON THE PREVIOUS ONE, AND **IT CANNOT BE
+REUSED.** **NO EXECUTION IS AUTHORISED BY ANYTHING IN THIS DOCUMENT.**
 
 ---
 
