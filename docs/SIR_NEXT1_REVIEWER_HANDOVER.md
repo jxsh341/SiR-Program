@@ -5,15 +5,19 @@ DID NOT BUILD THE PACKAGE.** **THE PRIORITY IS REVIEW, NOT EXPANSION: THE
 DESIGN IS FROZEN AT 336 UNITS, AND NO NEW EXPERIMENT, ARM, CONDITION OR CLAIM
 IS TO BE PROPOSED OR ADDED UNDER THIS HANDOVER.**
 
-**THE PROTOCOL DIGEST UNDER REVIEW:**
+**THE PROTOCOL DIGEST UNDER REVIEW IS **NOT QUOTED HERE**, AND THAT IS A
+CORRECTION, NOT AN OMISSION: **THIS PACKET WAS PREVIOUSLY STALE ON EXACTLY THIS
+POINT** — IT NAMED A DIGEST THAT WAS NO LONGER THE PROTOCOL's — **WHICH IS WHY
+A BOUND DOCUMENT THAT QUOTES THE DIGEST OF THE ARTEFACT IT DESCRIBES IS A
+TRAP. **THE REVIEWER's FIRST ACT IS TO RUN THE HANDOVER CHECK BELOW, WHICH
+**RECOMPUTES** THE DIGEST, AND TO COMPARE IT WITH THE MANIFEST's.**
 
-```
-2f7b86e2ba46b44aafde0dbc41b026b22ef83c98c71fe2cb42d5f3d078d8b295
-```
-
-**That digest is the sha256 of `docs/SIR_NEXT1_EXPERIMENTAL_PREREGISTRATION.md`.
-A reviewer's first act should be to recompute it, because every authorization
-that names it is void if it changes.**
+**THE DIGEST UNDER REVIEW IS **THE ONE IN THE MANIFEST**
+(`authorization/ungranted/sir_next1_preregistration_manifest.json`), AND IT IS
+ALSO PRINTED BY `scripts/sir_next1_reviewer_handover_check.py`. **THE REVIEW
+SUBMISSION (`docs/SIR_NEXT1_REVIEW_SUBMISSION_2026-12-12.md`) NAMES THE EXACT
+IDENTITY TO REVIEW, AND THE PRESERVED PACKAGE IS AN IMMUTABLE GIT TAG, SO THE
+ARTEFACT CANNOT MOVE UNDER THE REVIEWER.**
 
 **THE DIGEST HISTORY, AND WHY THE OWNER's NAMED DIGEST IS NOT THE CURRENT ONE.**
 **THE OWNER NAMED `a4a91d1418731156e4b33f60d2a511822792446edbd337a918ab7c71cab5d28f`
@@ -55,6 +59,8 @@ reproduce.**
 | The manifest builder | `scripts/sir_next1_build_preregistration_package.py` |
 | The review checklist | `docs/SIR_NEXT1_INDEPENDENT_REVIEW_CHECKLIST.md` |
 | The builder's self-review (**a claim, not evidence**) | `docs/SIR_NEXT1_INDEPENDENT_REVIEW_REPORT.md` |
+| **The review submission** (the exact identity, the four corrections, the D9 record, the preservation tag) | `docs/SIR_NEXT1_REVIEW_SUBMISSION_2026-12-12.md` |
+| **The D9 source record** (the E2 tolerance's source, basis, anchors and scoping) | `docs/SIR_NEXT1_D9_TOLERANCE_SOURCE_RECORD.md` |
 | The cost model | `results/sir_next1_design/NEXT1_COST_ESTIMATE.json` |
 | The power analysis | `results/sir_next1_design/NEXT1_POWER_ANALYSIS.json` |
 | The schemas | `docs/sir_next1/NEXT1_EXECUTION_IDENTITY.schema.json`, `docs/sir_next1/NEXT1_UNIT_ENVELOPE.schema.json` |
@@ -300,6 +306,7 @@ prose elsewhere.
 | | |
 |---|---|
 | **D1** | **SETTLED — 336 units**, with the audit-gate condition of §7.2b binding |
+| **D9** | **THE E2 BEHAVIOURAL TOLERANCE.** **THE SOURCE IS LOCATED AND THE BASIS IS ESTABLISHED — `docs/sir_acceleration_tool/SIR_ACCELERATION_TOOL_REQUIREMENTS.md` §5, `### E2 — BEHAVIOURAL: the ALS's optimiser`, LINES 472–481, PLUS **R2** — AND THE FULL RECORD IS `docs/SIR_NEXT1_D9_TOLERANCE_SOURCE_RECORD.md`: **THREE NAMED ENDPOINTS (PROBE ACCURACY, THE CHANNEL's DELIVERED RATE, THE BEHAVIOURAL ADAPTATION), THE PARAMETER HASH RECORDED PER PATH, THE THREE-CLASS MISMATCH CLASSIFICATION, THE PAIRED FORM, AND THE RULE THAT THE TOLERANCE IS DECLARED BEFORE THE COMPARISON.** **THE NUMBER IS NOT IN THE SOURCE AND CANNOT BE DERIVED FROM THE PROGRAMME's ARTEFACTS: THERE IS NO GPU ALS PATH, SO THERE IS NO MEASURED DIVERGENCE DISTRIBUTION.** **THE TWO OPERATIVE ALS TOLERANCES THAT EXIST (`atol=1e-6`, `atol=1e-5`) ARE CANDIDATE ANCHORS, NOT A SELECTION.** **THE AGENT HAS NOT SELECTED A VALUE.** **AND NO NEXT-1 UNIT EXERCISES E2 ON THE CURRENT DESIGN — E1 IS THE CONTRACT ON THE CRITICAL PATH** | **OPEN — the owner's or the independent reviewer's declaration** |
 | **D8** | **SUPPORTED BUT NOT APPROVED** — the approach and the call-site implementation are supported; **a mechanically implemented D8 is not an independently approved D8**, so it remains open pending this review |
 | **D2–D7** | **OPEN** — the control-compliance CI bound (D2, reviewer's), the identity-dissociation mapping policy (D3), the published permutation seed (D4), the outcome-blind drive derivation (D5), the combined-tree equivalence re-proof's scheduling (D6), the register entry (D7) |
 | **NEXT-1 execution** | **UNAUTHORIZED.** No grant exists; the manifest lives under `authorization/ungranted/`; nothing in this handover authorizes a single unit to run |
