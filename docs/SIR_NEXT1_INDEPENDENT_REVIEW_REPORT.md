@@ -119,6 +119,32 @@ that carries the environment resolution now does; the rest of the repository's
 coupling is recorded as a known condition for the programme, not silently
 patched.
 
+### C.1a A third finding of the review: the line-ending trap
+
+**THE REVIEW NEARLY BROKE THE FROZEN PACKAGE ITSELF, AND THE NEAR-MISS IS
+RECORDED BECAUSE IT IS GENERAL.**
+
+**AN EDIT TO `src/integration/als_real.py` — A BOUND FILE OF THE CLOSED
+SiR-ICE PACKAGE — SILENTLY REWROTE THE FILE'S LINE ENDINGS FROM CRLF TO LF, AND
+THE 48-FILE BINDING BROKE.** **AND `git checkout -- <file>` COULD NOT REPAIR
+IT, BECAUSE GIT NORMALISES LINE ENDINGS WHEN IT COMPARES AND THEREFORE SAW THE
+FILE AS UNCHANGED.** **THE REPAIR WAS TO RECONSTRUCT THE EXACT BOUND BYTES AND
+VERIFY THE DIGEST, WHICH WAS DONE, AND ALL 38 SIR-SIDE BOUND FILES NOW MATCH
+THEIR FROZEN DIGESTS.**
+
+**THE THREE LESSONS:**
+
+1. **Never edit a bound file** — and if one must be touched, **verify its digest
+   immediately, not later.** `git status` will not tell you: the index is `i/lf`
+   and the worktree is `w/crlf`, which git considers clean.
+2. **A revert is not a revert when line endings are involved.** `git ls-files
+   --eol` is the diagnostic; the digest is the proof.
+3. **The closed package's binding for `als_real.py` is over CRLF bytes while the
+   repository's attribute says `eol=lf`, so it is checkout-dependent.** **A
+   FRESH CHECKOUT WOULD NOT REPRODUCE IT.** This is the same class of defect as
+   the mixed external binding form, and it is why the verifier's reconstruction
+   check compares **blobs**.
+
 ### C.2 The eight affected modules — covered mechanically, and the measured result
 
 **THE REVIEW DID NOT DESCRIBE THE COVERAGE; IT EXECUTED IT.** The verifier
