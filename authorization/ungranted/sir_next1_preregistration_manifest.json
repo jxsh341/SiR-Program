@@ -1,6 +1,6 @@
 {
  "the_authorization_kind": "**THIS MANIFEST AUTHORIZES NOTHING.** IT LIVES UNDER `authorization/ungranted/` BECAUSE THE NEXT-1 EXPERIMENT HAS NOT BEEN GRANTED. **NO NEXT-1 EXPERIMENTAL UNIT MAY BE RUN UNDER THIS MANIFEST.**",
- "the_commit_containing_the_inputs": "d7665588bdbd8958440670d68779f71ab470f571",
+ "the_commit_containing_the_inputs": "f6e40b15294a24ec06916b2efefb8712e2aeba2d",
  "the_cost_estimate": {
   "the_boundaries": [
    "**THE PER-UNIT AND PER-CELL FIGURES ARE MEASUREMENTS; THE PROGRAMME TOTALS ARE A MODEL.**",
@@ -40,7 +40,7 @@
    "the_dispatch_count": 1,
    "the_equivalence_contract": "E1_EXACT_BITWISE",
    "the_identity_matches_intent": true,
-   "the_implementation_commit": "d7665588bdbd8958440670d68779f71ab470f571",
+   "the_implementation_commit": "f6e40b15294a24ec06916b2efefb8712e2aeba2d",
    "the_implementation_digest": "a29d89d9e3163509601fda0926275c71e8ada8cc7bbb5166fc91200fb7f4329f",
    "the_implementation_version": "1",
    "the_intended_backend_id": "preregistration-package-builder",
@@ -51,8 +51,8 @@
    "the_pinned_substrate": null,
    "the_probe_source_digest": "a29d89d9e3163509601fda0926275c71e8ada8cc7bbb5166fc91200fb7f4329f",
    "the_receipt_digest": "586e8c6f78c2897459fc62a751fa1ac639cc19af4ae6fc9ed2b41acf20f10edd",
-   "the_record_digest": "4127ef4f07fcee38868498c8b05aaa02ed26ad8f747ab8f24f6f57e09f893044",
-   "the_recorded_at_utc": "2026-12-12T04:44:01Z",
+   "the_record_digest": "59665ea20db35fe92771f460fe5ec5ed9098bd18b3f20ce947f1418b5dc192ee",
+   "the_recorded_at_utc": "2026-12-12T05:00:11Z",
    "the_schema": "sir-next1-execution-identity-v1"
   },
   "the_schema": "docs/sir_next1/NEXT1_EXECUTION_IDENTITY.schema.json"
@@ -67,8 +67,8 @@
    "the_sha256": "8ef11170931dcc95865d1d8f43ab94108a640f60e9a311c61276997bdd5974d0"
   },
   "docs/SIR_NEXT1_INDEPENDENT_REVIEW_REPORT.md": {
-   "the_bytes": 16152,
-   "the_sha256": "3bf8625b49295ad46bd1d103bdd469d5ff3faf8c1adf56e2b0cf709e306e22c1"
+   "the_bytes": 17095,
+   "the_sha256": "fd2da5b72ad47d76dc31f2191d44f388fab62d9e11b1f5097e6803246d7d39e5"
   },
   "docs/SIR_NEXT1_PROTOCOL_SPECIFICATION_2026-12-10.md": {
    "the_bytes": 14944,
