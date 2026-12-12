@@ -156,11 +156,16 @@ def the_verify(the_commit: str) -> int:
         # **THEY **APPEAR** — **SO **THE PEELED LINE's KEY **IS
         # `refs/tags/<tag>^{}` **WITH **THE **BRACES** — **AND **THE LOOKUP **MUST
         # **MATCH **IT **EXACTLY.**
+        # **`ls-remote` PRINTS **THE SHA FIRST **AND **THE REF SECOND**, **SEPARATED
+        # BY **A TAB** — **AND **THE FIRST VERSION OF **THIS PARSE READ **IT **THE
+        # **OTHER **WAY **ROUND**, **WHICH **IS **WHY **EVERY **LOOKUP **RETURNED
+        # `None` **WHILE **THE **PRINTED **LINES **WERE **OBVIOUSLY **CORRECT.**
+        # **THE OUTPUT WAS **RIGHT **AND** **THE PARSER **WAS **WRONG.**
         the_refs = {}
         for the_line in the_remote.splitlines():
             if "\t" not in the_line:
                 continue
-            the_ref, the_sha = the_line.split("\t", 1)
+            the_sha, the_ref = the_line.split("\t", 1)
             the_refs[the_ref] = the_sha
         # **AN ANNOTATED TAG's `ls-remote` LINE IS **THE TAG OBJECT**, **NOT **THE
         # **COMMIT **IT **POINTS **TO** — **AND **THE FIRST VERSION OF **THIS CHECK
