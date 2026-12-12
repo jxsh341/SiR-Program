@@ -128,6 +128,7 @@ def _the_read_only_attribute(the_path: Path) -> bool:
 def prepare_store(the_store_root: Path | str, the_source_root: Path | str, *,
                   the_closure: Iterable[str], the_dataset: str,
                   the_code_commit: str, the_pin_record_digest: str,
+                  the_code_tag: str | None = None,
                   the_read_only: bool = True) -> dict[str, Any]:
     """**COPY **THE OBSERVED CLOSURE** INTO A CONTENT-ADDRESSED STORE, **WRITE
     ITS IDENTITY, **AND **MAKE THE FILES READ-ONLY.**
@@ -159,17 +160,27 @@ def prepare_store(the_store_root: Path | str, the_source_root: Path | str, *,
         }
     the_aggregate = _the_aggregate_digest(the_records)
 
-    # **(2) THE STORE DIRECTORY, **NAMED BY THE AGGREGATE.
+    # **(2) THE STORE DIRECTORY, **NAMED BY THE AGGREGATE — **AND **THE STORE IS
+    # **WRITE-ONCE.****
+    # **THE REVIEWER's CORRECTION (2026-12-12): "**PREPARE_STORE: CREATE A NEW
+    # STORE; REFUSE TO OVERWRITE AN EXISTING DIGEST-ADDRESSED STORE.**" **THE
+    # EARLIER VERSION CLEARED THE READ-ONLY ATTRIBUTE ON EXISTING FILES, COPIED
+    # OVER THEM, **AND REWROTE `identity.json` — **SO **THE PREPARATION ROUTINE
+    # **COULD REPLACE THE CONTENTS OF AN EXISTING STORE. **THE STORE IS NOW
+    # **WRITE-ONCE**, **AND **THE VERIFICATION IS A SEPARATE, READ-ONLY
+    # OPERATION.**
     the_target = the_store / the_dataset / the_aggregate
-    the_target.mkdir(parents=True, exist_ok=True)
+    if the_target.exists():
+        raise StoreError(
+            f"the content-addressed store {the_target} already exists and preparation refuses to overwrite it. "
+            f"VERIFY it instead; if it fails verification, PRESERVE it for investigation and prepare a "
+            f"replacement under a different store root")
+    the_target.mkdir(parents=True, exist_ok=False)
     for the_relative in the_closure:
         the_destination = the_target / the_relative
         the_destination.parent.mkdir(parents=True, exist_ok=True)
-        # **A PREVIOUSLY STORED FILE IS READ-ONLY, **AND **A READ-ONLY FILE
-        # **CANNOT** BE OVERWRITTEN — **SO **THE ATTRIBUTE IS CLEARED FOR THE
-        # COPY **AND **SET AGAIN BELOW.**
         if the_destination.exists():
-            _the_read_only(the_destination, False)
+            raise StoreError(f"the store is write-once and {the_destination} already exists")
         shutil.copy2(the_source / the_relative, the_destination)
         the_actual = raw_sha256(the_destination)
         if the_actual != the_records[the_relative]["the_raw_sha256"]:
@@ -185,7 +196,9 @@ def prepare_store(the_store_root: Path | str, the_source_root: Path | str, *,
         "the_file_count": len(the_records),
         "the_total_bytes": the_total,
         "the_code_commit": the_code_commit,
+        "the_code_tag": the_code_tag,
         "the_pin_record_digest": the_pin_record_digest,
+        "the_store_path": str(the_target),
         "the_read_only": the_read_only,
         "the_notes": {
             "the_store_directory": "the directory is named by the aggregate digest of its contents, so the path "
@@ -193,6 +206,15 @@ def prepare_store(the_store_root: Path | str, the_source_root: Path | str, *,
             "the_layout": "the files are stored at their source-relative paths, so the store directory can be "
                           "passed as the `repo` argument of the integration's data-reading functions while the "
                           "pinned worktree remains on sys.path for the code",
+            "the_binding": (
+                "the store binds the substrate code COMMIT **AND** **THE TAG**, **THE PIN RECORD's "
+                "DIGEST, **AND **THE AGGREGATE DIGEST OF ITS OWN CONTENTS. **THE NEXT PACKAGE MUST "
+                "BIND **THE TAG **AND** THE COMMIT **TOGETHER** — **THE TAG NAME ALONE IS NEVER THE "
+                "IDENTITY**"),
+            "the_write_once": "the store is write-once: preparation refuses to overwrite an existing "
+                              "digest-addressed store, and verification never changes a file, an attribute or a "
+                              "content. A store that fails verification is PRESERVED for investigation and a "
+                              "replacement is prepared elsewhere",
             "the_immutability": "the files carry the filesystem's read-only attribute and the digests are "
                                 "verified independently; a fully immutable LOCATION requires a host on which the "
                                 "directory can be mounted read-only, and the verifier reports which of the two it "
@@ -205,7 +227,7 @@ def prepare_store(the_store_root: Path | str, the_source_root: Path | str, *,
     # STORE — **WHICH THE VERIFICATION SCRIPT DOES EVERY TIME** — FAILS.**
     the_identity_path = the_target / "identity.json"
     if the_identity_path.exists():
-        _the_read_only(the_identity_path, False)
+        raise StoreError(f"the store is write-once and {the_identity_path} already exists")
     the_identity_path.write_text(
         json.dumps(the_identity, indent=1, sort_keys=True) + "\n", encoding="utf-8")
 
@@ -265,9 +287,18 @@ def the_store_verdict(the_target: Path, the_identity: dict[str, Any]) -> dict[st
 
 
 def verify_store(the_target: Path | str, *, the_code_commit: str | None = None,
-                 the_pin_record_digest: str | None = None) -> dict[str, Any]:
-    """**VERIFY THE STORE AGAINST ITS OWN IDENTITY, **AND FAIL CLOSED ON ANY
-    DIFFERENCE.**
+                 the_pin_record_digest: str | None = None,
+                 the_code_tag: str | None = None,
+                 the_aggregate_sha256: str | None = None,
+                 the_execution_identity: dict[str, Any] | None = None) -> dict[str, Any]:
+    """**VERIFY THE STORE, **READ-ONLY. **THIS FUNCTION **NEVER** CHANGES A
+    FILE, **A CONTENT, **AN ATTRIBUTE **OR **A TIMESTAMP.****
+
+    **THE SEPARATION THE REVIEWER ASKED FOR (2026-12-12): "**VERIFY_STORE:
+    READ-ONLY VERIFICATION; NEVER CHANGE ATTRIBUTES OR CONTENTS.**"** **SO **THE
+    STORE's LIFECYCLE IS AUDITABLE: **PREPARATION CREATES, **VERIFICATION ONLY
+    LOOKS, **AND **A STORE THAT FAILS VERIFICATION **IS PRESERVED FOR
+    INVESTIGATION** RATHER THAN REPLACED.**
 
     **THE CHECKS:**
 
@@ -280,6 +311,13 @@ def verify_store(the_target: Path | str, *, the_code_commit: str | None = None,
     5. **THE AGGREGATE, **RECOMPUTED FROM THE INVENTORY, **MATCHES.**
     6. **THE BINDING, **WHEN SUPPLIED.**
     7. **THE LOCATION's VERDICT, **REPORTED — **NOT ASSUMED.**
+    8. **THE EXECUTION IDENTITY, **WHEN SUPPLIED — **AND **THIS IS THE CHECK
+       THE REVIEWER INSISTED ON: "**THE VERIFIER MUST COMPARE THOSE VALUES
+       AGAINST THE EXECUTION IDENTITY, NOT MERELY CHECK THAT THE STORE AGREES
+       WITH ITS OWN `identity.json`.**"** **SO **THE STORE's COMMIT, TAG, PIN
+       RECORD DIGEST AND DATA AGGREGATE ARE COMPARED AGAINST **THE IDENTITY
+       THAT IS RUNNING**, **AND **ANY FIELD THE IDENTITY DOES **NOT** CARRY IS
+       REPORTED AS **MISSING**, **NOT AS PASSED.**
     """
     the_path = Path(the_target)
     the_identity_path = the_path / "identity.json"
@@ -316,7 +354,13 @@ def verify_store(the_target: Path | str, *, the_code_commit: str | None = None,
         raise StoreError(f"the store is bound to the code commit {the_identity['the_code_commit'][:12]} but the "
                          f"execution is using {the_code_commit[:12]}")
     if the_pin_record_digest is not None and the_identity["the_pin_record_digest"] != the_pin_record_digest:
-        raise StoreError("the store is bound to a different pin record than the one in force")
+        raise StoreError(f"the store is bound to a different pin record than the one in force")
+    if the_code_tag is not None and the_identity.get("the_code_tag") != the_code_tag:
+        raise StoreError(f"the store is bound to the code tag {the_identity.get('the_code_tag')!r} but the "
+                         f"execution is using {the_code_tag!r}")
+    if the_aggregate_sha256 is not None and the_identity["the_aggregate_sha256"] != the_aggregate_sha256:
+        raise StoreError(f"the store's aggregate digest does not match the one the execution is bound to")
+    the_binding = _the_binding_report(the_identity, the_execution_identity)
     the_verdict = the_store_verdict(the_path, the_identity)
     return {
         "the_verdict": "STORED",
@@ -325,4 +369,66 @@ def verify_store(the_target: Path | str, *, the_code_commit: str | None = None,
         "the_file_count": the_identity["the_file_count"],
         "the_total_bytes": the_identity["the_total_bytes"],
         "the_location_verdict": the_verdict,
+        "the_binding_report": the_binding,
+        "the_verification_is_read_only": True,
     }
+
+
+def _the_binding_report(the_identity: dict[str, Any],
+                         the_execution_identity: dict[str, Any] | None) -> dict[str, Any]:
+    """**COMPARE THE STORE's BINDING AGAINST **THE EXECUTION IDENTITY**, **AND
+    REPORT EVERY FIELD AS **MATCH**, **MISMATCH** **OR **MISSING** — **NEVER AS
+    A SILENT PASS.****
+
+    **THE REVIEWER's POINT: **THE STORE MUST BE BOUND INTO THE EXECUTION
+    IDENTITY, **AND **UNTIL THE NEXT PACKAGE DOES THAT, **THE BINDING IS
+    **INTERIM** — **SO **THIS REPORT **SAYS SO** RATHER THAN LETTING A READER
+    ASSUME THE BINDING IS COMPLETE.**
+    """
+    the_fields = ("the_code_commit", "the_code_tag", "the_pin_record_digest")
+    if the_execution_identity is None:
+        return {
+            "the_state": "NOT_COMPARED",
+            "the_note": "no execution identity was supplied, so the store's binding was not compared against "
+                        "the identity that is running",
+            "the_fields": {},
+        }
+    the_pin = (the_execution_identity.get("the_pinned_substrate") or {})
+    the_data = (the_execution_identity.get("the_substrate_data") or {})
+    the_expected = {
+        "the_code_commit": the_pin.get("the_commit"),
+        "the_code_tag": the_pin.get("the_tag"),
+        "the_pin_record_digest": the_pin.get("the_record_digest"),
+    }
+    the_report = {}
+    for the_field in the_fields:
+        the_wanted = the_expected.get(the_field)
+        the_have = the_identity.get(the_field)
+        if the_wanted is None:
+            the_report[the_field] = {"the_state": "MISSING",
+                                     "the_note": "the execution identity does not carry this field, so the "
+                                                 "store's value cannot be compared against it"}
+        elif the_wanted == the_have:
+            the_report[the_field] = {"the_state": "MATCH", "the_value": the_have}
+        else:
+            the_report[the_field] = {"the_state": "MISMATCH", "the_store": the_have, "the_identity": the_wanted}
+    # **THE DATA AGGREGATE: **THE EXECUTION IDENTITY MUST CARRY IT, **OR **THE
+    # **CODE/DATA BINDING IS INCOMPLETE** — **WHICH IS **THE STATE TODAY.**
+    the_wanted_aggregate = the_data.get("the_aggregate_sha256")
+    if the_wanted_aggregate is None:
+        the_report["the_data_aggregate_sha256"] = {
+            "the_state": "MISSING",
+            "the_note": "the execution identity carries no substrate-data aggregate digest, so the store is NOT "
+                        "bound into the execution identity: the code/data binding is INCOMPLETE and the next "
+                        "package must carry it"}
+    elif the_wanted_aggregate == the_identity["the_aggregate_sha256"]:
+        the_report["the_data_aggregate_sha256"] = {"the_state": "MATCH",
+                                                   "the_value": the_wanted_aggregate}
+    else:
+        the_report["the_data_aggregate_sha256"] = {"the_state": "MISMATCH",
+                                                    "the_store": the_identity["the_aggregate_sha256"],
+                                                    "the_identity": the_wanted_aggregate}
+    the_states = {the_field: the_report[the_field]["the_state"] for the_field in the_report}
+    the_report["the_state"] = ("COMPLETE" if all(s == "MATCH" for s in the_states.values())
+                               else "INCOMPLETE")
+    return the_report
