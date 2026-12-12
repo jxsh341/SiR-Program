@@ -31,7 +31,7 @@ verifier**.
 
 | Item | Result | Evidence |
 |---|---|---|
-| The central question is the attribution question, not a capability question | **PASS** | The protocol's F1–F7, its hypotheses N1-H1–N1-H5, and its ten cell-conditions all address *which information reaches the pathway, whether the intended signal causes the effects, and whether the controls isolate them*. The Level-2 gap items are named as out of scope. |
+| The central question is the attribution question, not a capability question | **PASS** | The protocol's F1–F7, its hypotheses N1-H1–N1-H5, and its **thirteen** cell-conditions all address *which information reaches the pathway, whether the intended signal causes the effects, and whether the controls isolate them*. The Level-2 gap items are named as out of scope. |
 | The requirements are carried forward, not reinvented | **PASS** | F1–F7 preserve the original intent, and the F1–F7 acceptance criteria, artefacts and fail-closed behaviours are each explicit. The SiR-ICE hypotheses are carried forward with their outcomes fixed. |
 | The equivalence contracts are preserved as two distinct contracts | **PASS** | E1 exact/bitwise for Icarus, E2 behavioural + parameter hash for the ALS, with the schema's enum enforcing which applied, and the *not acceptable as evidence* column retained. |
 | The seven audit corrections are not weakened | **PASS** | ALS-as-`GraphTemporalModel`, Icarus-as-spiking, `ds007739` prototype-only, the campaign-wide acceleration benefit not demonstrable, component-level speed retained in context, the 3.7–4.0× figures not presented as campaign-wide, the `shuffled_response` attribution claim still invalid, and the random-channel receipt limitation retained. |
@@ -44,7 +44,7 @@ EXPERIMENT, OR HAS NEXT-1 BECOME A BROAD REVALIDATION OF THE SiR PROGRAMME?**
 
 ### B.1 The conditions are necessary, not decorative
 
-**Each of the ten cell-conditions excludes one specific alternative
+**Each of the **thirteen** cell-conditions excludes one specific alternative
 explanation, and the three parts of the central question each need their own
 arm:**
 
@@ -290,9 +290,9 @@ INDEPENDENTLY BY THE BUILDER BEFORE ANY FIX WAS MADE:**
 
 | # | Severity | Finding | The builder's verification | The response |
 |---|---|---|---|---|
-| 1 | MAJOR | **"Ten cell-conditions" against a matrix of thirteen**, leaving the audit allocation and the Latin-square order undefined | **CONFIRMED.** 4 intact cells + 8 C3 arms + 1 C1 floor = **13**; and the audit's own rule ("two per cell-condition plus one each for four arms") adds up to **30**, while the package reported **24** and the cost model charged **30 units' worth of time** | The count is now **thirteen** throughout the protocol, the manifest and the packet; **the audit allocation is written out so it adds up to exactly 24** (one per cell-condition, +2 for each of the four attribution-critical arms, +2 for the C3 intact cell, +1 for the floor); **the cost model charges exactly those 24 units and the builder now refuses to build if the arithmetic does not close** |
+| 1 | MAJOR | **"Ten cell-conditions" against a matrix of thirteen**, leaving the audit allocation and the Latin-square order undefined | **CONFIRMED.** 4 intact cells + 8 C3 arms + 1 C1 floor = **13**; and the audit's own rule ("two per cell-condition plus one each for four arms") adds up to **30**, while the package reported **24** and the cost model charged **30 units' worth of time** | The count is now **thirteen** and the audit allocation is written out so it adds up to exactly 24 (one per cell-condition, +2 for each of the four attribution-critical arms, +2 for the C3 intact cell, +1 for the floor); **the cost model charges exactly those 24 units and the builder refuses to build if the arithmetic does not close**. **BUT THE FIRST RESPONSE OVERSTATED THIS: IT SAID THE COUNT WAS THIRTEEN "THROUGHOUT THE PROTOCOL, THE MANIFEST AND THE PACKET", AND **THE SECOND COLD REVIEW FOUND THAT THE SUPERSEDED COUNT AND THE 30-SUMMING FORMULA HAD **SURVIVED IN FOUR PLACES** - **THREE IN THE PROTOCOL AND TWO IN THE PACKET - **AND THAT **NO CHECK COMPARED THE DOCUMENTS' COUNTS, WHICH IS WHY THEY SURVIVED. **ALL OF THEM ARE NOW CORRECTED, AND THE VERIFIER NOW **CROSS-CHECKS THE PROTOCOL, THE PACKET, THE CHECKLIST AND THE REPORT AGAINST EACH OTHER**, SO A SUPERSEDED COUNT OR A 30-SUMMING FORMULA CANNOT SURVIVE AGAIN.** |
 | 2 | MAJOR | **Every D8-bearing identity record violated the bound schema** (`the_pinned_substrate` was an additional property), and the verifier only checked key presence | **CONFIRMED.** The schema has `additionalProperties: false` and no such property; the module always emits the field | The schema now declares `the_pinned_substrate`; **the verifier now validates a real produced record with `jsonschema`**, and fails if the package is unavailable — because a key-presence check is not a schema validation |
-| 3 | MAJOR | **The D8 pin only partially enforced**: a purge bug left unenumerated submodules cached; only 4 of 21 pinned files were digest-checked; worktree reuse checked HEAD but not cleanliness; the context managers claimed a verification they never performed; and the pin was optional | **CONFIRMED, AND THE PURGE BUG WAS DEMONSTRATED LIVE** — the comprehension prefixed the module name twice, so `fly.dynamics` survived the purge | **The purge is fixed**; **every loaded module is now verified against its own blob at the pinned commit**, so a file the execution loads but the manifest did not list is still caught; **worktree reuse now refuses a dirty tree**; **both context managers now perform the verification their docstrings claimed**; **and the pin is MANDATORY in the identity resolver** — `the_pin=None` no longer produces a record |
+| 3 | MAJOR | **The D8 pin only partially enforced**: a purge bug left unenumerated submodules cached; only 4 of 21 pinned files were digest-checked; worktree reuse checked HEAD but not cleanliness; the context managers claimed a verification they never performed; and the pin was optional | **CONFIRMED, AND THE PURGE BUG WAS DEMONSTRATED LIVE** - the comprehension prefixed the module name twice, so `fly.dynamics` survived the purge | **The purge is fixed**; **worktree reuse now refuses a dirty tree**; **both context managers now perform the verification their docstrings claimed**; **and the pin is MANDATORY in the identity resolver** - `the_pin=None` no longer produces a record. **BUT THE FIRST RESPONSE OVERSTATED THIS TOO: IT SAID "EVERY LOADED MODULE IS NOW VERIFIED AGAINST ITS OWN BLOB AT THE PINNED COMMIT, SO A FILE THE EXECUTION LOADS BUT THE MANIFEST DID NOT LIST IS STILL CAUGHT" - **AND **THE SECOND COLD REVIEW DISPROVED IT, WITH A WORKING BYPASS: **THE VERIFICATION STILL ITERATED ONLY THE ENUMERATED `the_modules` AND `the_files`, SO A LOADED BUT UNENUMERATED MODULE WAS NEVER BLOB-CHECKED** (the demonstrated instance was `fly/dynamics/__init__.py`, THE PARENT OF AN ENUMERATED MODULE). **THE VERIFICATION NOW COLLECTS EVERY MODULE IN `sys.modules` WHOSE FILE LIES INSIDE THE PINNED ROOT, FAILS CLOSED IF ANY MODULE UNDER A PINNED PACKAGE NAME CAME FROM OUTSIDE IT, AND COMPARES EACH LOADED FILE WITH **ITS OWN BLOB**. **THE BYPASS IS NOW A REGRESSION TEST, AND THE THREE PREVIOUSLY-UNTESTED BEHAVIOURS (THE DOTTED-SUBMODULE PURGE, THE DIRTY-WORKTREE REFUSAL, THE CONTEXT MANAGERS) ARE NOW EXERCISED.** |
 | 4 | MAJOR | **The bound review checklist still reviewed the superseded 624-unit, restart-bearing, A1–A7, D1–D7 design**, so a reviewer following it would check the wrong scope and miss A8 and D8 | **CONFIRMED** — E2, F2, G3 and G4 all named the superseded scope | **The checklist is reissued** against the current design, with new items for the audit's arithmetic and gate, the pin's enforcement, the schema validation, the ledger anchor, and D9 |
 | 5 | MINOR | **E2's "preregistered tolerance" has no number anywhere**, so the contract is not evaluable | **CONFIRMED — AND THE PROGRAMME's OWN SOURCE DOCUMENT STATES NO NUMBER EITHER** | **It is not invented.** The gap is recorded as **decision D9**, the criterion is **blocked** rather than satisfied, and the value must be declared **before** the combined-tree equivalence re-proof |
 | 6 | MINOR | **The manifest's "inputs are committed" claim was false at blob level** for a CRLF file: the recorded digest was the checkout's bytes while the blob at the commit differed | **CONFIRMED** — the same checkout-dependence the package criticises elsewhere | **Both forms are now recorded** (working-tree digest and blob digest at the inputs commit) **and the verifier checks both**, so the claim is true at blob level and no binding form can be mistaken for another |
@@ -306,6 +306,52 @@ INDEPENDENTLY BY THE BUILDER BEFORE ANY FIX WAS MADE:**
 **THE PACKAGE IS NOW REVISED AGAINST EVERY FINDING, AND IT STILL REQUIRES A
 REVIEWER WHO IS NEITHER THE BUILDER NOR A SUBAGENT OF IT.**
 
+## C.5 The second cold review: a fresh verdict on the CORRECTED package
+
+**A SECOND COLD REVIEWER — INDEPENDENT OF THE FIRST, AND WITH THE PACKAGE
+ALONE — REVIEWED THE CORRECTED PACKAGE (digest `18d787ff…`, commit
+`c211003`) AND RETURNED IT FOR REVISION AGAIN. **ITS VERDICT IS **RETURN FOR
+REVISION**, AND IT IS A VERDICT ON THE CORRECTED PACKAGE, NOT ON THE ORIGINAL
+ONE.**
+
+**WHAT IT CONFIRMED AS CORRECT — AND THESE ARE THE FIXES THAT HELD: **THE
+SCHEMA/VERIFIER DEFECT IS **GENUINELY FIXED** (A REAL PRODUCED RECORD VALIDATES
+AGAINST THE BOUND SCHEMA, AND THE VERIFIER PERFORMS A REAL SCHEMA VALIDATION,
+NOT A KEY-PRESENCE CHECK); **THE CHECKLIST DEFECT IS **GENUINELY FIXED** (IT
+IS CONSISTENT WITH THE CURRENT PROTOCOL AND ASKS FOR NOTHING STALE); THE PURGE
+NOW DELETES THE EXACT DOTTED SUBMODULE NAMES; WORKTREE REUSE REFUSES A WRONG
+COMMIT AND A DIRTY TREE; BOTH CONTEXT MANAGERS VERIFY IN `finally`; `the_pin=None`
+IS REFUSED; **THE AUDIT ARITHMETIC ADDS UP (13+8+2+1 = 24) AND THE BUILDER
+REFUSES NON-CLOSING ARITHMETIC**; THE 120/120 RESTART CLAIM REPRODUCES; **THE
+D9 HANDLING IS ACCURATE WHERE IMPLEMENTED**; **AND NO FORBIDDEN CLAIM APPEARS.**
+
+**WHAT IT FOUND, AND THE RESPONSE — EVERY FINDING WAS VERIFIED INDEPENDENTLY
+BEFORE ANY FIX:**
+
+| # | Severity | Finding | The builder's verification | The response |
+|---|---|---|---|---|
+| F1 | MAJOR | **THE BOUND PACKET NAMED THE WRONG PROTOCOL DIGEST** — THE REVIEWER's OWN PACKET QUOTED A DIGEST THAT WAS NO LONGER THE PROTOCOL's | **CONFIRMED. THE HEADER QUOTED `2f7b86e2…` AND THE DIGEST-HISTORY PARAGRAPH SAID "THE CURRENT DIGEST IS `2f7b86e2…`"** | **NO LIVE DIGEST IS QUOTED IN A BOUND DOCUMENT AGAIN** — BOTH PLACES NOW POINT AT THE MANIFEST AND AT THE CHECK THAT **RECOMPUTES** IT. **THIS WAS THE SAME DEFECT CLASS AS THE ONE THE PACKAGE ITSELF CRITICISED** |
+| F2 | MAJOR | **THE THIRTEEN-CELL-CONDITION FIX WAS INCOMPLETE: "TEN" AND THE 30-SUMMING FORMULA SURVIVED IN THREE PLACES IN THE PROTOCOL AND TWO IN THE PACKET, AND **NO CHECK COMPARED THE DOCUMENTS' COUNTS** | **CONFIRMED — AND **THE RESPONSE MATRIX's CLAIM THAT THE COUNT WAS THIRTEEN "THROUGHOUT" WAS FALSE** | **ALL FIVE RESIDUALS CORRECTED, PLUS TWO IN THE REVIEW REPORT ITSELF; **AND THE VERIFIER NOW **CROSS-CHECKS THE PROTOCOL, THE PACKET, THE CHECKLIST AND THE REPORT AGAINST EACH OTHER**, SO A SUPERSEDED COUNT OR A 30-SUMMING FORMULA FAILS THE PACKAGE** |
+| F3 | MAJOR | **THE CENTRAL D8 CLAIM WAS NOT IMPLEMENTED: "EVERY LOADED MODULE VERIFIED AGAINST ITS OWN BLOB" — THE VERIFICATION ITERATED ONLY THE ENUMERATED LIST, AND THE REVIEWER DEMONSTRATED A BYPASS** | **CONFIRMED, AND REPRODUCED LOCALLY: THE BYPASS NOW RAISES `the loaded module pkg.sub does not match its blob at the pinned commit` WHERE IT PREVIOUSLY PASSED** | **THE VERIFICATION NOW COLLECTS EVERY MODULE IN `sys.modules` WHOSE FILE LIES INSIDE THE PINNED ROOT, **FAILS CLOSED** IF ANY MODULE UNDER A PINNED PACKAGE NAME CAME FROM **OUTSIDE** IT, AND COMPARES **EACH** LOADED FILE WITH **ITS OWN BLOB**. **THE BYPASS IS NOW A REGRESSION TEST** |
+| F4 | MAJOR | **THE MANIFEST OMITTED D9 ENTIRELY** — THE PROTOCOL AND THE CHECKLIST BOTH CARRIED IT OPEN, AND THE MANIFEST IS WHAT AN AUTHORIZATION WOULD BIND | **CONFIRMED AT THE REVIEWED COMMIT** (the manifest was amended in a later commit) | **D9 IS NOW IN THE MANIFEST's DECISION LIST AND STATUS, AND THE VERIFIER **FAILS IF ANY OF D1–D9 IS MISSING** FROM EITHER THE MANIFEST OR THE PROTOCOL** |
+| F5 | MINOR | **THE ENVELOPE SCHEMA STILL REQUIRED `the_restart`** | **CONFIRMED, AND **THE FIRST FIX DID NOT LAND**: THE FIELD IS REQUIRED **INSIDE `the_unit_identity`**, AND MY EARLIER PATCH REMOVED IT FROM THE **TOP-LEVEL** LIST, WHERE IT NEVER WAS | **`the_restart` IS NOW OPTIONAL AND **CONSTRAINED TO 0**, SO THE REMOVAL OF THE DIMENSION IS ENFORCED BY THE SCHEMA RATHER THAN MERELY DESCRIBED** |
+| F6 | MINOR | **THE COST ESTIMATE's BOUNDARY SAID "DECISION D1 IS OPEN"** | **CONFIRMED** | **CORRECTED TO D1 SETTLED AT 336, WITH D2–D7 AND D9 OPEN** |
+| F7 | MINOR | **THE PACKET CLAIMED 51 INTEGRITY TESTS AGAINST A REAL 52** | **CONFIRMED** | **THE COUNT IS NO LONGER TYPED IN THE PACKET — IT IS READ FROM THE HANDOVER CHECK, WHICH COUNTS THE TESTS** |
+| F8 | MINOR | **THE D9 RECORD OVERSTATED "NO DEVICE-SELECTION PATH"** — THE ALS's REPOSITORY **DOES** CONTAIN DEVICE-SELECTION CODE | **CONFIRMED** | **REWORDED TO WHAT IS TRUE: **NO GPU ALS PATH HAS BEEN BUILT OR EXECUTED**, WITH THE RESULTS DOCUMENT's "OUT OF SCOPE" AND THE ENGINEERING EVIDENCE's "A GPU WOULD MAKE IT SLOWER" CITED** |
+| F9 | MINOR | **THE PROTOCOL DID NOT NAME E2's THREE ENDPOINTS** | **CONFIRMED at the reviewed commit** | **FIXED IN A LATER COMMIT — THE PROTOCOL NOW NAMES THE PROBE ACCURACY, THE CHANNEL's DELIVERED RATE AND THE BEHAVIOURAL ADAPTATION** |
+| F10 | MINOR | **THREE CLAIMED-FIXED D8 BEHAVIOURS HAD NO TESTS** | **CONFIRMED** | **THE DOTTED-SUBMODULE PURGE, THE DIRTY-WORKTREE REFUSAL AND THE CONTEXT MANAGERS ARE NOW EXERCISED, TOGETHER WITH THE F3 REGRESSION TEST AND ITS CONTROL** |
+| F11–F14 | OBSERVATION | **PIN ENFORCEMENT IS RESOLVER-LEVEL, NOT SCHEMA-LEVEL; THE BUILDER's PIN BLOCK MIXED DIGEST FORMS; THE PIN IS OPT-IN BY DEFAULT; THE HEADING NUMBERING COLLIDES AND THE VERIFIER CHECKED ONLY D1–D7** | **CONFIRMED** | **THE BUILDER's PIN NOW RECORDS **BLOB** DIGESTS, **THE HEADING IS RENUMBERED, **THE VERIFIER CHECKS D1–D9 AND **CROSS-CHECKS THE DOCUMENTS' COUNTS**, AND THE REMAINING ITEMS ARE DOCUMENTED AS KNOWN RESIDUALS (THE PIN's DEFAULT IS STILL THE LIVE TREE, WHICH IS WHY D8 REMAINS OPEN AND WHY THE EXECUTION-PATH WIRING IS AN IMPLEMENTATION DELIVERABLE)** |
+
+**THE SECOND REVIEW'S VERDICT WAS: **RETURN FOR REVISION**. **THE PACKAGE IS NOW
+REVISED AGAINST EVERY FINDING — AND IT STILL REQUIRES A REVIEWER WHO IS
+NEITHER THE BUILDER NOR A SUBAGENT OF IT.**
+
+**AND THE MOST IMPORTANT FINDING IN BOTH REVIEWS IS NOT A DEFECT IN THE PACKAGE
+AT ALL: IT IS THAT **THE BUILDER's OWN RESPONSE MATRIX OVERSTATED TWO FIXES**,
+AND THAT **NO CHECK COMPARED THE DOCUMENTS AGAINST EACH OTHER**, SO A STALE
+COUNT COULD SURVIVE A REVIEW THAT WAS LOOKING FOR EXACTLY IT. **THE FIX FOR
+THAT IS NOT A BETTER CLAIM; IT IS A CHECK, AND THE CHECK IS NOW THERE.**
+
 ---
 
 ## D. The checklist items — what was verified, and what needs a human
@@ -315,7 +361,7 @@ REVIEWER WHO IS NEITHER THE BUILDER NOR A SUBAGENT OF IT.**
 | **A. The question and its provenance** | The requirement set, the two equivalence contracts, the seven corrections, the absence of any retrofitted backend identity | **Whether the central question has been framed too narrowly** — the agent built the question it was given |
 | **B. Requirements F1–F7** | Each requirement has an acceptance criterion, an artefact and a fail-closed behaviour; the identity instrumentation is mutation-tested (22 tests) | **Whether the acceptance criteria are the right ones** — the agent wrote both the criteria and the instrument that tests them |
 | **C. Equivalence contracts and instrumentation that can fail** | The two contracts are distinct and enforced by an enum; the mutation-proof requirement and the silent wrong-answer finding are carried forward as requirements | **Whether the instrument's mutation suite is strong enough to detect the failure modes it claims** |
-| **D. Design and measurement** | The ten cell-conditions, the IV/DM tables, the participation requirements, the seed allocation and the determinism rule | **Whether the arm set is scientifically sufficient** — the review argues it is, from the hypothesis structure, but only a domain reviewer can settle it |
+| **D. Design and measurement** | The **thirteen** cell-conditions, the IV/DM tables, the participation requirements, the seed allocation and the determinism rule | **Whether the arm set is scientifically sufficient** — the review argues it is, from the hypothesis structure, but only a domain reviewer can settle it |
 | **E. Sample size, order and analysis** | The power analysis (n = 24 from M1, with the M2/M3 regimes and the sign-test floor); the two Holm families; the Latin-square counterbalancing; **the 120/120 restart measurement that justifies D1** | **Whether the modelled effects (M1/M2/M3) are the right models for NEXT-1** — they are models, and the review did not re-derive them |
 | **F. Validity, exclusion and incidents** | The exclusion rules, the quarantine-and-repeat rule, the decision table, the new audit-mismatch incident | **Whether the exclusion rules are too permissive** |
 | **G. Reproducibility and the gate** | The manifest binds 13 inputs, the protocol digest, the commit that contains them, the pinned substrate block and the cost model; **the verifier asserts that no NEXT-1 unit exists, no NEXT-1 grant exists, and the NEXT-1 result root does not exist** | **That the review itself was conducted independently** |

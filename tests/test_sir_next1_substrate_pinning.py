@@ -370,3 +370,127 @@ def test_the_identity_accepts_a_valid_pin_and_binds_it_to_the_record():
     assert the_record["the_pinned_substrate"]["the_commit"] == "f" * 40
     assert the_identity.the_record_digest != ""
     identity.verify_execution_identity(the_record)
+
+# ---------------------------------------------------------------------------
+# THE LOADS THAT WERE NEVER EXERCISED (F10) AND THE BYPASS THAT PROVED IT (F3)
+# ---------------------------------------------------------------------------
+def _a_pinned_package(tmp_path, monkeypatch):
+    """A tiny package in a git repository, pinned at a commit, with ONE
+    enumerated module and one enumerated file - and a SUBMODULE that the
+    manifest does not enumerate."""
+    import subprocess
+    the_root = tmp_path / "the_root"
+    the_repo = tmp_path / "the_repo"
+    (the_repo / "pkg").mkdir(parents=True)
+    (the_repo / "pkg" / "__init__.py").write_text("VALUE = 1\n", encoding="utf-8")
+    (the_repo / "pkg" / "sub.py").write_text("VALUE = 2\n", encoding="utf-8")
+    subprocess.run(["git", "-C", str(the_repo), "init", "-q"], check=True)
+    subprocess.run(["git", "-C", str(the_repo), "config", "user.email", "t@t"], check=True)
+    subprocess.run(["git", "-C", str(the_repo), "config", "user.name", "t"], check=True)
+    subprocess.run(["git", "-C", str(the_repo), "add", "-A"], check=True)
+    subprocess.run(["git", "-C", str(the_repo), "commit", "-qm", "the package"], check=True)
+    the_commit = subprocess.run(["git", "-C", str(the_repo), "rev-parse", "HEAD"],
+                                capture_output=True, text=True, check=True).stdout.strip()
+    (the_root / "pkg").mkdir(parents=True)
+    for the_name in ("__init__.py", "sub.py"):
+        (the_root / "pkg" / the_name).write_bytes((the_repo / "pkg" / the_name).read_bytes())
+    monkeypatch.syspath_prepend(str(the_root))
+    # **THE SYNTHETIC PACKAGE IS PURGED BEFORE IT IS IMPORTED, SO THAT ONE
+    # **TEST's CACHED MODULES CANNOT BECOME THE NEXT TEST's "LIVE TREE".**
+    # **WITHOUT THIS, THE SECOND TEST RESOLVES THE FIRST TEST's MODULES, THE
+    # **VERIFICATION FAILS CLOSED ON THEM - **WHICH IS CORRECT BEHAVIOUR AND A
+    # **BAD TEST ISOLATION.
+    import sys
+    for the_name in [the_name for the_name in list(sys.modules)
+                     if the_name == "pkg" or the_name.startswith("pkg.")]:
+        del sys.modules[the_name]
+    return the_root, the_repo, the_commit
+
+
+def _a_pin(the_root, the_repo, the_commit, the_modules, the_files):
+    return pinning.PinnedSubstrate(
+        the_name="the_test_package",
+        the_repository=str(the_repo),
+        the_commit=the_commit,
+        the_root=str(the_root),
+        the_files=the_files,
+        the_modules=tuple(the_modules),
+    )
+
+
+def test_the_purge_removes_the_dotted_submodules_and_not_only_the_top(tmp_path, monkeypatch):
+    """**THE FIRST BUG: THE PURGE PREFIXED THE MODULE NAME TWICE, SO A
+    SUBMODULE SURVIVED THE CACHE.** **A CACHED MODULE IS INVISIBLE TO
+    `sys.path`, SO A SURVIVING SUBMODULE IS EXACTLY THE SILENT OVERRIDE THE
+    PIN EXISTS TO PREVENT.**"""
+    import sys
+    the_root, the_repo, the_commit = _a_pinned_package(tmp_path, monkeypatch)
+    import importlib
+    importlib.import_module("pkg")
+    importlib.import_module("pkg.sub")
+    assert "pkg.sub" in sys.modules
+    the_purged = pinning.purge_substrate_modules(("pkg",))
+    assert "pkg" in the_purged
+    assert "pkg.sub" in the_purged, "the dotted submodule survived the purge"
+    assert "pkg.sub" not in sys.modules
+
+
+def test_the_verification_catches_an_edit_to_a_module_the_manifest_did_not_enumerate(tmp_path, monkeypatch):
+    """**THE BYPASS THE SECOND COLD REVIEW DEMONSTRATED, NOW AS A REGRESSION
+    TEST.** **THE PIN ENUMERATES ONLY `pkg` AND `pkg/__init__.py`; THE
+    EXECUTION IMPORTS `pkg.sub`; `pkg/sub.py` IS THEN EDITED IN PLACE. THE
+    VERIFICATION MUST FAIL - **A PIN THAT ONLY CHECKS A LIST CANNOT CATCH AN
+    EDIT TO A FILE IT DID NOT THINK TO LIST.**"""
+    the_root, the_repo, the_commit = _a_pinned_package(tmp_path, monkeypatch)
+    import importlib
+    importlib.import_module("pkg")
+    importlib.import_module("pkg.sub")
+    the_pin = _a_pin(the_root, the_repo, the_commit, ["pkg"],
+                     {"pkg/__init__.py": pinning.normalised_file_sha256(the_root / "pkg" / "__init__.py")})
+    # **THE BYPASS: EDIT THE UNENUMERATED, LOADED FILE IN PLACE.**
+    (the_root / "pkg" / "sub.py").write_text("VALUE = 99\n", encoding="utf-8")
+    with pytest.raises(pinning.SubstratePinningError) as the_failure:
+        pinning.verify_pinned_modules(the_pin)
+    # **IT MUST FAIL **BECAUSE OF THE EDITED, UNENUMERATED, LOADED FILE** - **NOT
+    # **FOR SOME UNRELATED REASON, WHICH WOULD MAKE THE TEST VACUOUS.
+    the_message = str(the_failure.value)
+    assert ("pkg/sub.py" in the_message or "pkg.sub" in the_message), \
+        f"the failure was not about the edited module: {the_message}"
+    assert "does not match its blob at the pinned commit" in the_message, the_message
+
+
+def test_the_verification_accepts_the_unedited_package(tmp_path, monkeypatch):
+    """**THE CONTROL FOR THE TEST ABOVE: **AN UNEDITED PACKAGE PASSES, SO THE
+    TEST ABOVE FAILS FOR THE RIGHT REASON.**"""
+    the_root, the_repo, the_commit = _a_pinned_package(tmp_path, monkeypatch)
+    import importlib
+    importlib.import_module("pkg")
+    importlib.import_module("pkg.sub")
+    the_pin = _a_pin(the_root, the_repo, the_commit, ["pkg"],
+                     {"pkg/__init__.py": pinning.normalised_file_sha256(the_root / "pkg" / "__init__.py")})
+    the_result = pinning.verify_pinned_modules(the_pin)
+    assert "pkg/sub.py" in the_result["the_verified_digests"], \
+        "the unenumerated but loaded module was not verified against its own blob"
+
+
+def test_the_worktree_reuse_refuses_a_dirty_tree(tmp_path, monkeypatch):
+    """**A REUSED WORKTREE MUST BE CLEAN: **THE REVIEW BEFORE THIS ONE FOUND
+    THAT THE REUSE CHECK COMPARED ONLY `rev-parse HEAD`, SO AN EDITED FILE
+    INSIDE A REUSED WORKTREE WAS LOADED UNDETECTED.**"""
+    import subprocess
+    the_source = tmp_path / "the_source"
+    the_source.mkdir()
+    (the_source / "a.py").write_text("X = 1\n", encoding="utf-8")
+    subprocess.run(["git", "-C", str(the_source), "init", "-q"], check=True)
+    subprocess.run(["git", "-C", str(the_source), "config", "user.email", "t@t"], check=True)
+    subprocess.run(["git", "-C", str(the_source), "config", "user.name", "t"], check=True)
+    subprocess.run(["git", "-C", str(the_source), "add", "-A"], check=True)
+    subprocess.run(["git", "-C", str(the_source), "commit", "-qm", "one"], check=True)
+    the_worktree = tmp_path / "the_worktree"
+    subprocess.run(["git", "-C", str(the_source), "worktree", "add", "-q", str(the_worktree)], check=True)
+    (the_worktree / "a.py").write_text("X = 2\n", encoding="utf-8")
+    with pytest.raises(Exception):
+        pinning.prepare_pinned_worktree(
+            the_repository=the_source, the_commit="HEAD", the_root=the_worktree,
+            the_files={"a.py": "0" * 64})
+

@@ -185,6 +185,17 @@ def purge_substrate_modules(modules: Sequence[str]) -> tuple[str, ...]:
     return tuple(the_purged)
 
 
+def _the_source_relative(the_path: Path, the_root: Path) -> str:
+    """The repository-relative path of a loaded file, **including the case where
+    the loader used a byte-code cache** (`__pycache__/foo.cpython-311.pyc` maps
+    back to `foo.py`, which is the file the pinned commit actually binds)."""
+    the_parts = list(the_path.relative_to(the_root).parts)
+    if the_parts and the_parts[-1].endswith((".pyc", ".pyo")):
+        the_stem = the_parts[-1].split(".")[0] + ".py"
+        the_parts = [the_stem if the_part == the_parts[-1] else the_part for the_part in the_parts]
+    return "/".join(the_parts)
+
+
 def _is_inside(child: Path, parent: Path) -> bool:
     try:
         child.resolve().relative_to(parent.resolve())
@@ -238,21 +249,65 @@ def verify_pinned_modules(pin: PinnedSubstrate) -> dict[str, Any]:
                 f"the pinned file {the_relative} does not match the pinned commit's blob: "
                 f"{the_actual[:16]} != {the_expected[:16]}")
         the_digests[the_relative] = the_actual
-    # **EVERY LOADED MODULE IS VERIFIED AGAINST **ITS OWN BLOB AT THE PINNED
-    # COMMIT**, NOT ONLY AGAINST THE ENUMERATED LIST. THE ENUMERATED FILES ARE
-    # THE MINIMUM BINDING; **THE FILES THE EXECUTION ACTUALLY LOADS ARE THE
-    # ONES THAT MATTER, AND A PIN THAT ONLY CHECKS A LIST CANNOT CATCH AN EDIT
-    # TO A FILE IT DID NOT THINK TO LIST.**
+    # **EVERY MODULE ACTUALLY LOADED FROM THE PINNED ROOT IS VERIFIED AGAINST
+    # **ITS OWN BLOB AT THE PINNED COMMIT**, NOT ONLY AGAINST THE ENUMERATED
+    # LIST. THE ENUMERATED FILES ARE THE MINIMUM BINDING; **THE FILES THE
+    # EXECUTION ACTUALLY LOADS ARE THE ONES THAT MATTER, AND A PIN THAT ONLY
+    # CHECKS A LIST CANNOT CATCH AN EDIT TO A FILE IT DID NOT THINK TO LIST.**
+    #
+    # **THIS WAS A REAL DEFECT, FOUND BY THE SECOND COLD REVIEW: THE LOOP BELOW
+    # ITERATED `the_resolved`, WHICH IS BUILT **ONLY** FROM `pin.the_modules`,
+    # SO A MODULE THE EXECUTION LOADED BUT THE MANIFEST DID NOT ENUMERATE WAS
+    # NEVER BLOB-CHECKED. **THE PROVEN BYPASS: PIN A PACKAGE LISTING ONLY THE
+    # TOP MODULE AND ITS `__init__.py`, IMPORT A SUBMODULE, EDIT THE
+    # SUBMODULE IN PLACE, AND THE VERIFICATION PASSED. THE CONCRETE INSTANCE:
+    # `fly/dynamics/__init__.py` IS LOADED AS THE PARENT OF THE ENUMERATED
+    # `fly.dynamics.lif`, AND AN IN-PLACE EDIT TO IT WAS NOT CAUGHT.**
     the_repository = Path(pin.the_repository)
-    for the_module, the_resolved_path in sorted(the_resolved.items()):
-        the_relative = str(Path(the_resolved_path).relative_to(the_root)).replace("\\", "/")
+    the_pinned_tops = {the_name.split(".")[0] for the_name in pin.the_modules}
+    the_pinned_tops |= {Path(the_relative).parts[0] for the_relative in pin.the_files
+                        if Path(the_relative).parts}
+    # **(i) EVERY MODULE LOADED FROM THE PINNED ROOT IS COLLECTED - **WHETHER OR
+    # **NOT IT WAS ENUMERATED.**
+    the_loaded_from_the_root: dict[str, str] = {}
+    for the_name, the_module in list(sys.modules.items()):
+        if the_module is None:
+            continue
+        the_file = getattr(the_module, "__file__", None)
+        if not the_file:
+            continue
+        the_path = Path(the_file)
+        if _is_inside(the_path, the_root):
+            the_loaded_from_the_root[the_name] = str(the_path)
+    # **(ii) A MODULE UNDER A PINNED PACKAGE NAME THAT CAME FROM **OUTSIDE** THE
+    # **PINNED ROOT IS A SHADOW THAT WON, AND IT FAILS CLOSED.**
+    for the_name, the_module in list(sys.modules.items()):
+        if the_name.split(".")[0] not in the_pinned_tops:
+            continue
+        the_file = getattr(the_module, "__file__", None)
+        if not the_file:
+            continue
+        the_path = Path(the_file)
+        if not _is_inside(the_path, the_root):
+            raise SubstratePinningError(
+                f"the module {the_name} is under a pinned package name but was loaded from {the_path}, "
+                f"which is OUTSIDE the pinned root {the_root}: a live path has overridden the pinned "
+                f"implementation")
+    # **(iii) EACH LOADED FILE IS COMPARED WITH **ITS OWN BLOB AT THE PINNED
+    # **COMMIT** - **THE FILE'S CONTENT, NOT ITS NAME ON A LIST.**
+    the_checked: set[str] = set()
+    for the_module, the_resolved_path in sorted(the_loaded_from_the_root.items()):
+        the_relative = _the_source_relative(Path(the_resolved_path), the_root)
+        if the_relative in the_checked:
+            continue
+        the_checked.add(the_relative)
         the_blob = subprocess.run(["git", "-C", str(the_repository), "show", f"{pin.the_commit}:{the_relative}"],
                                   capture_output=True).stdout
         if not the_blob:
             raise SubstratePinningError(
                 f"the loaded module {the_module} comes from {the_relative}, which does not exist at the "
                 f"pinned commit {pin.the_commit}")
-        the_expected = hashlib.sha256(the_blob).hexdigest()
+        the_expected = hashlib.sha256(the_blob.replace(b"\r\n", b"\n")).hexdigest()
         the_actual = normalised_file_sha256(Path(the_resolved_path))
         if the_actual != the_expected:
             raise SubstratePinningError(

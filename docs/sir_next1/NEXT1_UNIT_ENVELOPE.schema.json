@@ -1,243 +1,500 @@
 {
- "$schema": "https://json-schema.org/draft/2020-12/schema",
- "$id": "sir-next1-unit-envelope-v1",
- "title": "NEXT-1 experimental unit envelope",
- "description": "One NEXT-1 cell-run's complete record. The envelope binds the execution identity (F7) to the measurements, the exposure ledger entry and the raw evidence, so that a unit can be verified without trusting the process that produced it. SiR-ICE's equivalent artefacts did NOT record the backend; this schema requires it.",
- "type": "object",
- "additionalProperties": false,
- "required": [
-  "the_schema",
-  "the_unit_identity",
-  "the_execution_identity",
-  "the_execution_identity_record_digest",
-  "the_receipts_digest",
-  "the_config_digest",
-  "the_exposure_ledger_entry",
-  "the_measurements",
-  "the_raw_evidence",
-  "the_execution_order",
-  "the_environment",
-  "the_verification"
- ],
- "properties": {
-  "the_schema": {"const": "sir-next1-unit-envelope-v1"},
-  "the_unit_identity": {
-   "type": "object",
-   "additionalProperties": false,
-   "required": ["the_cell", "the_seed", "the_restart", "the_arm", "the_condition_flags"],
-   "properties": {
-    "the_cell": {"enum": ["C0", "C1", "C2", "C3"]},
-    "the_seed": {"type": "integer", "minimum": 0, "maximum": 23},
-    "the_restart": {"type": "integer", "minimum": 0, "maximum": 1},
-    "the_arm": {
-     "enum": [
-      "intact",
-      "full_content_shuffle",
-      "scale_matched_noise",
-      "stateless_substrate",
-      "pristine_restore",
-      "ideal_drive",
-      "misaligned_drive",
-      "identity_dissociation",
-      "outcome_blind_drive"
-     ]
+  "$id": "sir-next1-unit-envelope-v1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "One NEXT-1 cell-run's complete record. The envelope binds the execution identity (F7) to the measurements, the exposure ledger entry and the raw evidence, so that a unit can be verified without trusting the process that produced it. SiR-ICE's equivalent artefacts did NOT record the backend; this schema requires it.",
+  "properties": {
+    "the_config_digest": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
     },
-    "the_condition_flags": {
-     "type": "object",
-     "additionalProperties": false,
-     "required": [
-      "the_als_learning_enabled",
-      "the_icarus_learning_enabled",
-      "the_identity_dissociated",
-      "the_drive_policy",
-      "the_channel_intervention",
-      "the_substrate_state_at_probe"
-     ],
-     "properties": {
-      "the_als_learning_enabled": {"type": "boolean"},
-      "the_icarus_learning_enabled": {"type": "boolean"},
-      "the_identity_dissociated": {"type": "boolean"},
-      "the_drive_policy": {"enum": ["learned", "ideal", "outcome_blind", "misaligned"]},
-      "the_channel_intervention": {"enum": ["none", "full_content_shuffle", "scale_matched_noise"]},
-      "the_substrate_state_at_probe": {"enum": ["learned", "pristine_restored", "stateless_reset"]}
-     }
+    "the_environment": {
+      "additionalProperties": true,
+      "properties": {
+        "the_als_commit": {
+          "pattern": "^[0-9a-f]{40}$",
+          "type": "string"
+        },
+        "the_host": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "the_icarus_commit": {
+          "pattern": "^[0-9a-f]{40}$",
+          "type": "string"
+        },
+        "the_python_version": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "the_sir_commit": {
+          "pattern": "^[0-9a-f]{40}$",
+          "type": "string"
+        },
+        "the_worker_affinity": {
+          "description": "The logical processors the unit's worker was pinned to. The placement is output-neutral, and this records where the arithmetic happened.",
+          "type": "array"
+        }
+      },
+      "required": [
+        "the_host",
+        "the_python_version",
+        "the_sir_commit",
+        "the_icarus_commit",
+        "the_als_commit",
+        "the_worker_affinity"
+      ],
+      "type": "object"
+    },
+    "the_execution_identity": {
+      "$ref": "sir-next1-execution-identity-v1"
+    },
+    "the_execution_identity_record_digest": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "the_execution_order": {
+      "additionalProperties": false,
+      "properties": {
+        "the_block_index": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "the_block_permutation_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "the_position_in_block": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "the_block_index",
+        "the_position_in_block",
+        "the_block_permutation_digest"
+      ],
+      "type": "object"
+    },
+    "the_exposure_ledger_entry": {
+      "additionalProperties": true,
+      "description": "The per-unit exposure record. It is compared for EXACT equality across cells and arms before any result is read; a difference is a stopping condition, not a correction.",
+      "properties": {
+        "the_acquisition_trials": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "the_als_optimiser_steps": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "the_als_weight_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "the_drives_delivered": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "the_episodes_presented": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "the_icarus_weight_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "the_labels_supplied": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "the_probe_trials": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "the_split": {
+          "additionalProperties": false,
+          "properties": {
+            "the_test": {
+              "const": 24
+            },
+            "the_train": {
+              "const": 24
+            },
+            "the_validation": {
+              "const": 12
+            }
+          },
+          "required": [
+            "the_train",
+            "the_validation",
+            "the_test"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "the_episodes_presented",
+        "the_labels_supplied",
+        "the_drives_delivered",
+        "the_acquisition_trials",
+        "the_probe_trials",
+        "the_split",
+        "the_als_weight_hash",
+        "the_icarus_weight_hash",
+        "the_als_optimiser_steps"
+      ],
+      "type": "object"
+    },
+    "the_measurements": {
+      "additionalProperties": true,
+      "description": "The corrected endpoints. The analyser computes the L1-based cell inputs (F1); the raw P2 accuracy is retained separately and is never substituted for L1.",
+      "properties": {
+        "the_adaptation": {
+          "additionalProperties": true,
+          "properties": {
+            "the_A1_change": {
+              "type": "number"
+            },
+            "the_A1_pass": {
+              "type": "boolean"
+            },
+            "the_A4_state_changed": {
+              "type": "boolean"
+            },
+            "the_A5_erasure_contrast": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "the_A1_change",
+            "the_A1_pass",
+            "the_A4_state_changed",
+            "the_A5_erasure_contrast"
+          ],
+          "type": "object"
+        },
+        "the_learning": {
+          "additionalProperties": true,
+          "properties": {
+            "the_L1_pass": {
+              "type": "boolean"
+            },
+            "the_L1_probe_accuracy_change": {
+              "maximum": 1,
+              "minimum": -1,
+              "type": "number"
+            },
+            "the_L2_als_state_identifier": {
+              "type": "boolean"
+            },
+            "the_L3_icarus_state_identifier": {
+              "type": "boolean"
+            },
+            "the_learned": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "the_L1_probe_accuracy_change",
+            "the_L1_pass",
+            "the_L2_als_state_identifier",
+            "the_L3_icarus_state_identifier",
+            "the_learned"
+          ],
+          "type": "object"
+        },
+        "the_probe_accuracy_by_phase": {
+          "additionalProperties": false,
+          "properties": {
+            "the_probes": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "the_probes_after_interruption": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "the_probes_after_pristine_restore": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "the_probes_changed_contingency": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "the_probes",
+            "the_probes_after_interruption",
+            "the_probes_after_pristine_restore",
+            "the_probes_changed_contingency"
+          ],
+          "type": "object"
+        },
+        "the_retention": {
+          "additionalProperties": true,
+          "properties": {
+            "the_R1_state_restoration": {
+              "type": "boolean"
+            },
+            "the_R2_memory_available": {
+              "type": "boolean"
+            },
+            "the_R3_drop": {
+              "type": "number"
+            },
+            "the_R3_pass": {
+              "type": "boolean"
+            },
+            "the_R3_vs_pristine_restore": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "the_R1_state_restoration",
+            "the_R2_memory_available",
+            "the_R3_vs_pristine_restore",
+            "the_R3_pass",
+            "the_R3_drop"
+          ],
+          "type": "object"
+        },
+        "the_seeds_above_baseline": {
+          "description": "Whether this unit's raw P2 accuracy exceeds the exact test split's majority-class baseline. This is the per-unit input to the capability rule, and it is computed from the raw accuracy, NOT from L1.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "the_learning",
+        "the_retention",
+        "the_adaptation",
+        "the_probe_accuracy_by_phase",
+        "the_seeds_above_baseline"
+      ],
+      "type": "object"
+    },
+    "the_raw_evidence": {
+      "additionalProperties": true,
+      "description": "The raw rows behind every derived number. A derived endpoint with no raw rows is not evidence.",
+      "properties": {
+        "the_delivered_channel_receipt": {
+          "additionalProperties": true,
+          "description": "The POST-substitution values the consumer actually received (F4). The pre-substitution substrate rates are recorded separately and are never evidence of delivery.",
+          "properties": {
+            "the_columns": {
+              "minItems": 1,
+              "type": "array"
+            },
+            "the_delivered_rate_hz": {
+              "type": "array"
+            },
+            "the_discarded_spread": {
+              "type": "number"
+            },
+            "the_requested_drive": {
+              "type": "array"
+            },
+            "the_substitution_applied": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "the_columns",
+            "the_delivered_rate_hz",
+            "the_requested_drive",
+            "the_discarded_spread",
+            "the_substitution_applied"
+          ],
+          "type": "object"
+        },
+        "the_participation_receipts": {
+          "additionalProperties": true,
+          "properties": {
+            "the_als_optimiser_steps": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "the_als_parameter_hash": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "the_icarus_edge_count": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "the_icarus_total_spikes": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "the_icarus_weight_hash": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "the_als_optimiser_steps",
+            "the_als_parameter_hash",
+            "the_icarus_weight_hash",
+            "the_icarus_edge_count",
+            "the_icarus_total_spikes"
+          ],
+          "type": "object"
+        },
+        "the_probe_rows": {
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "the_probe_rows",
+        "the_delivered_channel_receipt",
+        "the_participation_receipts"
+      ],
+      "type": "object"
+    },
+    "the_receipts_digest": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "the_schema": {
+      "const": "sir-next1-unit-envelope-v1"
+    },
+    "the_unit_identity": {
+      "additionalProperties": false,
+      "properties": {
+        "the_arm": {
+          "enum": [
+            "intact",
+            "full_content_shuffle",
+            "scale_matched_noise",
+            "stateless_substrate",
+            "pristine_restore",
+            "ideal_drive",
+            "misaligned_drive",
+            "identity_dissociation",
+            "outcome_blind_drive"
+          ]
+        },
+        "the_cell": {
+          "enum": [
+            "C0",
+            "C1",
+            "C2",
+            "C3"
+          ]
+        },
+        "the_condition_flags": {
+          "additionalProperties": false,
+          "properties": {
+            "the_als_learning_enabled": {
+              "type": "boolean"
+            },
+            "the_channel_intervention": {
+              "enum": [
+                "none",
+                "full_content_shuffle",
+                "scale_matched_noise"
+              ]
+            },
+            "the_drive_policy": {
+              "enum": [
+                "learned",
+                "ideal",
+                "outcome_blind",
+                "misaligned"
+              ]
+            },
+            "the_icarus_learning_enabled": {
+              "type": "boolean"
+            },
+            "the_identity_dissociated": {
+              "type": "boolean"
+            },
+            "the_substrate_state_at_probe": {
+              "enum": [
+                "learned",
+                "pristine_restored",
+                "stateless_reset"
+              ]
+            }
+          },
+          "required": [
+            "the_als_learning_enabled",
+            "the_icarus_learning_enabled",
+            "the_identity_dissociated",
+            "the_drive_policy",
+            "the_channel_intervention",
+            "the_substrate_state_at_probe"
+          ],
+          "type": "object"
+        },
+        "the_restart": {
+          "description": "THE RESTART DIMENSION WAS REMOVED FROM THE DESIGN (protocol 7.2a): all 120 historical restart pairs agree on every endpoint and receipt, so a second run contributed no independent information. THE FIELD IS RETAINED, OPTIONAL, AND CONSTRAINED TO 0 - **SO THE REMOVAL IS ENFORCED BY THE SCHEMA RATHER THAN MERELY DESCRIBED IN THE PROTOCOL**.",
+          "maximum": 0,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "the_seed": {
+          "maximum": 23,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "the_cell",
+        "the_seed",
+        "the_arm",
+        "the_condition_flags"
+      ],
+      "type": "object"
+    },
+    "the_verification": {
+      "additionalProperties": true,
+      "properties": {
+        "the_checks": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "the_failures": {
+          "type": "array"
+        },
+        "the_mutation_proofs_detected": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "the_verifier_pass": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "the_verifier_pass",
+        "the_checks",
+        "the_failures",
+        "the_mutation_proofs_detected"
+      ],
+      "type": "object"
     }
-   }
   },
-  "the_execution_identity": {"$ref": "sir-next1-execution-identity-v1"},
-  "the_execution_identity_record_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-  "the_receipts_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-  "the_config_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-  "the_exposure_ledger_entry": {
-   "type": "object",
-   "description": "The per-unit exposure record. It is compared for EXACT equality across cells and arms before any result is read; a difference is a stopping condition, not a correction.",
-   "additionalProperties": true,
-   "required": [
-    "the_episodes_presented",
-    "the_labels_supplied",
-    "the_drives_delivered",
-    "the_acquisition_trials",
-    "the_probe_trials",
-    "the_split",
-    "the_als_weight_hash",
-    "the_icarus_weight_hash",
-    "the_als_optimiser_steps"
-   ],
-   "properties": {
-    "the_episodes_presented": {"type": "integer", "minimum": 0},
-    "the_labels_supplied": {"type": "integer", "minimum": 0},
-    "the_drives_delivered": {"type": "integer", "minimum": 0},
-    "the_acquisition_trials": {"type": "integer", "minimum": 0},
-    "the_probe_trials": {"type": "integer", "minimum": 0},
-    "the_split": {
-     "type": "object",
-     "additionalProperties": false,
-     "required": ["the_train", "the_validation", "the_test"],
-     "properties": {
-      "the_train": {"const": 24},
-      "the_validation": {"const": 12},
-      "the_test": {"const": 24}
-     }
-    },
-    "the_als_weight_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-    "the_icarus_weight_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-    "the_als_optimiser_steps": {"type": "integer", "minimum": 0}
-   }
-  },
-  "the_measurements": {
-   "type": "object",
-   "description": "The corrected endpoints. The analyser computes the L1-based cell inputs (F1); the raw P2 accuracy is retained separately and is never substituted for L1.",
-   "additionalProperties": true,
-   "required": [
-    "the_learning",
-    "the_retention",
-    "the_adaptation",
-    "the_probe_accuracy_by_phase",
-    "the_seeds_above_baseline"
-   ],
-   "properties": {
-    "the_learning": {
-     "type": "object",
-     "additionalProperties": true,
-     "required": ["the_L1_probe_accuracy_change", "the_L1_pass", "the_L2_als_state_identifier", "the_L3_icarus_state_identifier", "the_learned"],
-     "properties": {
-      "the_L1_probe_accuracy_change": {"type": "number", "minimum": -1, "maximum": 1},
-      "the_L1_pass": {"type": "boolean"},
-      "the_L2_als_state_identifier": {"type": "boolean"},
-      "the_L3_icarus_state_identifier": {"type": "boolean"},
-      "the_learned": {"type": "boolean"}
-     }
-    },
-    "the_retention": {
-     "type": "object",
-     "additionalProperties": true,
-     "required": ["the_R1_state_restoration", "the_R2_memory_available", "the_R3_vs_pristine_restore", "the_R3_pass", "the_R3_drop"],
-     "properties": {
-      "the_R1_state_restoration": {"type": "boolean"},
-      "the_R2_memory_available": {"type": "boolean"},
-      "the_R3_vs_pristine_restore": {"type": "number"},
-      "the_R3_pass": {"type": "boolean"},
-      "the_R3_drop": {"type": "number"}
-     }
-    },
-    "the_adaptation": {
-     "type": "object",
-     "additionalProperties": true,
-     "required": ["the_A1_change", "the_A1_pass", "the_A4_state_changed", "the_A5_erasure_contrast"],
-     "properties": {
-      "the_A1_change": {"type": "number"},
-      "the_A1_pass": {"type": "boolean"},
-      "the_A4_state_changed": {"type": "boolean"},
-      "the_A5_erasure_contrast": {"type": "number"}
-     }
-    },
-    "the_probe_accuracy_by_phase": {
-     "type": "object",
-     "additionalProperties": false,
-     "required": ["the_probes", "the_probes_after_interruption", "the_probes_after_pristine_restore", "the_probes_changed_contingency"],
-     "properties": {
-      "the_probes": {"type": "number", "minimum": 0, "maximum": 1},
-      "the_probes_after_interruption": {"type": "number", "minimum": 0, "maximum": 1},
-      "the_probes_after_pristine_restore": {"type": "number", "minimum": 0, "maximum": 1},
-      "the_probes_changed_contingency": {"type": "number", "minimum": 0, "maximum": 1}
-     }
-    },
-    "the_seeds_above_baseline": {
-     "type": "boolean",
-     "description": "Whether this unit's raw P2 accuracy exceeds the exact test split's majority-class baseline. This is the per-unit input to the capability rule, and it is computed from the raw accuracy, NOT from L1."
-    }
-   }
-  },
-  "the_raw_evidence": {
-   "type": "object",
-   "additionalProperties": true,
-   "description": "The raw rows behind every derived number. A derived endpoint with no raw rows is not evidence.",
-   "required": ["the_probe_rows", "the_delivered_channel_receipt", "the_participation_receipts"],
-   "properties": {
-    "the_probe_rows": {"type": "array", "minItems": 1},
-    "the_delivered_channel_receipt": {
-     "type": "object",
-     "additionalProperties": true,
-     "required": ["the_columns", "the_delivered_rate_hz", "the_requested_drive", "the_discarded_spread", "the_substitution_applied"],
-     "description": "The POST-substitution values the consumer actually received (F4). The pre-substitution substrate rates are recorded separately and are never evidence of delivery.",
-     "properties": {
-      "the_columns": {"type": "array", "minItems": 1},
-      "the_delivered_rate_hz": {"type": "array"},
-      "the_requested_drive": {"type": "array"},
-      "the_discarded_spread": {"type": "number"},
-      "the_substitution_applied": {"type": "integer", "minimum": 0}
-     }
-    },
-    "the_participation_receipts": {
-     "type": "object",
-     "additionalProperties": true,
-     "required": ["the_als_optimiser_steps", "the_als_parameter_hash", "the_icarus_weight_hash", "the_icarus_edge_count", "the_icarus_total_spikes"],
-     "properties": {
-      "the_als_optimiser_steps": {"type": "integer", "minimum": 0},
-      "the_als_parameter_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-      "the_icarus_weight_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-      "the_icarus_edge_count": {"type": "integer", "minimum": 0},
-      "the_icarus_total_spikes": {"type": "integer", "minimum": 0}
-     }
-    }
-   }
-  },
-  "the_execution_order": {
-   "type": "object",
-   "additionalProperties": false,
-   "required": ["the_block_index", "the_position_in_block", "the_block_permutation_digest"],
-   "properties": {
-    "the_block_index": {"type": "integer", "minimum": 0},
-    "the_position_in_block": {"type": "integer", "minimum": 0},
-    "the_block_permutation_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
-   }
-  },
-  "the_environment": {
-   "type": "object",
-   "additionalProperties": true,
-   "required": ["the_host", "the_python_version", "the_sir_commit", "the_icarus_commit", "the_als_commit", "the_worker_affinity"],
-   "properties": {
-    "the_host": {"type": "string", "minLength": 1},
-    "the_python_version": {"type": "string", "minLength": 1},
-    "the_sir_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
-    "the_icarus_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
-    "the_als_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
-    "the_worker_affinity": {
-     "type": "array",
-     "description": "The logical processors the unit's worker was pinned to. The placement is output-neutral, and this records where the arithmetic happened."
-    }
-   }
-  },
-  "the_verification": {
-   "type": "object",
-   "additionalProperties": true,
-   "required": ["the_verifier_pass", "the_checks", "the_failures", "the_mutation_proofs_detected"],
-   "properties": {
-    "the_verifier_pass": {"type": "boolean"},
-    "the_checks": {"type": "integer", "minimum": 0},
-    "the_failures": {"type": "array"},
-    "the_mutation_proofs_detected": {"type": "integer", "minimum": 0}
-   }
-  }
- }
+  "required": [
+    "the_schema",
+    "the_unit_identity",
+    "the_execution_identity",
+    "the_execution_identity_record_digest",
+    "the_receipts_digest",
+    "the_config_digest",
+    "the_exposure_ledger_entry",
+    "the_measurements",
+    "the_raw_evidence",
+    "the_execution_order",
+    "the_environment",
+    "the_verification"
+  ],
+  "title": "NEXT-1 experimental unit envelope",
+  "type": "object"
 }

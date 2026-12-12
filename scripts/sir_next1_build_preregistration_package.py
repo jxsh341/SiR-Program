@@ -263,7 +263,7 @@ def build_cost_estimate() -> dict:
             "**THE PER-UNIT AND PER-CELL FIGURES ARE MEASUREMENTS; THE PROGRAMME TOTALS ARE A MODEL.**",
             "**THE CONCURRENT-WORKER PROGRAMME FIGURE IS NOT MEASURED AT ALL: THE 7.00x IS A PINNED TRIAL-THROUGHPUT MEASUREMENT AND THE 2.28x IS A PLACEMENT MEASUREMENT, NOT A PROGRAMME SPEEDUP.**",
             "**THIS ESTIMATE EXCLUDES THE COMBINED-TREE EQUIVALENCE RE-PROOF, THE INDEPENDENT REVIEW, THE PACKAGE REBUILD, AND ANY CORRECTIVE REPEAT.**",
-            "**THE OWNER MUST ACCEPT OR REJECT THE SCOPE ON THIS BASIS: DECISION D1 IS OPEN.**",
+            "**THE OWNER HAS SETTLED D1 AT 336 UNITS ON THIS BASIS, WITH THE AUDIT-GATE CONDITION BINDING; **D2-D7 AND D9 REMAIN OPEN, AND NO EXECUTION IS AUTHORIZED.**",
         ],
     }
 
@@ -283,7 +283,19 @@ def the_builder_pin() -> dict:
         "the_repository": str(SIR),
         "the_commit": the_commit,
         "the_root": str(SIR),
-        "the_files": {the_relative: sha256(SIR / the_relative) for the_relative in INPUTS},
+        "the_files": {
+            # **THE PIN CONTRACT IS **BLOB** DIGESTS, SO THE PIN MUST RECORD
+            # **BLOB** DIGESTS. **THE SECOND COLD REVIEW FOUND THIS BLOCK
+            # RECORDING WORKING-TREE DIGESTS, WHICH MIXED THE TWO FORMS - AND A
+            # PIN THAT RECORDS THE WRONG FORM FAILS ITS OWN VERIFIER, WHICH
+            # IS FAIL-CLOSED BUT WRONG.**
+            the_relative: (
+                hashlib.sha256(subprocess.run(
+                    ["git", "-C", str(SIR), "show", f"{the_commit}:{the_relative}"],
+                    capture_output=True).stdout.replace(b"\r\n", b"\n")).hexdigest()
+                if subprocess.run(["git", "-C", str(SIR), "show", f"{the_commit}:{the_relative}"],
+                                  capture_output=True).stdout else sha256(SIR / the_relative))
+            for the_relative in INPUTS},
         "the_modules": [],
     }
     the_body["the_record_digest"] = hashlib.sha256(
@@ -389,7 +401,7 @@ def build_manifest(cost: dict) -> dict:
             )["the_recommended_seed_count"],
         },
         "the_open_decisions": {
-            "the_ids": ["D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8"],
+            "the_ids": ["D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9"],
             "the_D1_the_unit_count_and_its_cost": (
                 "DECIDED BY THE OWNER 2026-12-11: 336 UNITS - 312 IN THE MAIN MATRIX (THE RESTART DIMENSION REMOVED ON "
                 "THE MEASURED 120/120 BIT-IDENTICAL EVIDENCE) PLUS A 24-UNIT STRATIFIED REPRODUCIBILITY AUDIT - WITH THE "

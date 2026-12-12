@@ -282,6 +282,62 @@ def verify_affected_module_coverage() -> tuple[list[str], list[str]]:
     return the_failures, the_notes
 
 
+def verify_the_counts_agree_across_the_documents(the_failures: list[str]) -> None:
+    """**THE DOCUMENTS MUST AGREE ON THE DESIGN's ARITHMETIC.**
+
+    **THE SECOND COLD REVIEW FOUND RESIDUAL "TEN CELL-CONDITIONS" AND A
+    30-SUMMING AUDIT FORMULA IN THE PROTOCOL AND THE PACKET, WHILE THE
+    MATRIX, THE MANIFEST, THE COST MODEL AND THE CHECKLIST ALL SAID
+    THIRTEEN AND 24 - **AND NOTHING CAUGHT IT, BECAUSE NO CHECK COMPARED THE
+    DOCUMENTS.** **A DESIGN WHOSE COUNT IS STATED IN FIVE PLACES AND CHECKED
+    IN NONE IS A DESIGN WHOSE COUNT WILL DRIFT.**
+    """
+    the_protocol = (SIR / "docs" / "SIR_NEXT1_EXPERIMENTAL_PREREGISTRATION.md").read_text(encoding="utf-8")
+    the_handover = (SIR / "docs" / "SIR_NEXT1_REVIEWER_HANDOVER.md").read_text(encoding="utf-8")
+    the_checklist = (SIR / "docs" / "SIR_NEXT1_INDEPENDENT_REVIEW_CHECKLIST.md").read_text(encoding="utf-8")
+    the_report = (SIR / "docs" / "SIR_NEXT1_INDEPENDENT_REVIEW_REPORT.md").read_text(encoding="utf-8")
+    the_documents = {
+        "the protocol": the_protocol,
+        "the handover": the_handover,
+        "the checklist": the_checklist,
+        "the review report": the_report,
+    }
+    # **(i) THE SUPERSEDED COUNT MUST NOT SURVIVE ANYWHERE — **EXCEPT INSIDE A
+    # **QUOTATION OF THE DEFECT ITSELF. **THE RESPONSE MATRIX MUST BE ABLE TO
+    # **RECORD WHAT THE DEFECT WAS, AND A CHECK THAT FLAGS ITS OWN QUOTATION
+    # **WOULD FORBID THE VERY RECORD THAT PREVENTS THE DEFECT FROM BEING
+    # **HIDDEN. **SO A QUOTED PHRASE IS NOT A STALE COUNT.**
+    for the_name, the_text in the_documents.items():
+        the_unquoted = the_text.replace('"Ten cell-conditions"', "").replace('"ten cell-conditions"', "")
+        for the_stale in ("the ten cell-conditions", "Ten cell-conditions", "ten cell-conditions"):
+            if the_stale in the_unquoted:
+                the_failures.append(
+                    f"{the_name} still states the superseded cell-condition count ('{the_stale}'); the design has "
+                    f"THIRTEEN cell-conditions (4 intact cells + 8 C3 arms + 1 C1 dissociation floor)")
+    # **(ii) THE AUDIT's ALLOCATION MUST SUM TO THE DECLARED NUMBER, AND THE
+    # **SUMMING FORMULA THAT WAS WRONG MUST NOT SURVIVE.**
+    for the_name, the_text in the_documents.items():
+        the_unquoted = the_text.replace('"2 per cell-condition + 1 each for the 4 attribution-critical arms"', "")
+        for the_stale in ("2 per cell-condition + 1 each", "TWO PER CELL-CONDITION, PLUS ONE EACH"):
+            if the_stale in the_unquoted:
+                the_failures.append(
+                    f"{the_name} still states the audit allocation as '{the_stale}', which sums to THIRTY over "
+                    f"thirteen cell-conditions; the allocation that sums to 24 is one per cell-condition (13) + two "
+                    f"extra for each of the four attribution-critical arms (8) + two extra for the C3 intact cell (2) "
+                    f"+ one extra for the C1 floor (1)")
+    # **(iii) THE MANIFEST's MATRIX AND THE COST MODEL MUST AGREE WITH EACH
+    # **OTHER AND WITH THE PROTOCOL's DECLARED TOTAL.**
+    the_manifest = json.loads(
+        (SIR / "authorization" / "ungranted" / "sir_next1_preregistration_manifest.json").read_text(encoding="utf-8"))
+    the_matrix = the_manifest.get("the_matrix", {})
+    if isinstance(the_matrix, dict):
+        the_total = the_matrix.get("the_total_units") or the_matrix.get("the_units")
+        if the_total is not None and int(the_total) != 336:
+            the_failures.append(f"the manifest's matrix does not total 336 units: {the_total}")
+    if "336 UNITS" not in the_protocol and "336 units" not in the_protocol:
+        the_failures.append("the protocol does not state the 336-unit scope")
+
+
 def verify_the_identity_schema(the_failures: list[str]) -> None:
     """Validate a REAL identity record against the BOUND schema.
 
@@ -365,6 +421,20 @@ def verify_the_owner_decisions_and_the_audit_gate(the_next1_manifest: dict) -> t
     the_decisions = the_next1_manifest.get("the_open_decisions", {})
     if "DECIDED" not in str(the_decisions.get("the_D1_the_unit_count_and_its_cost", "")):
         the_failures.append("the manifest does not record D1 as decided")
+    # **EVERY DECISION MUST BE RECORDED IN THE MANIFEST - **D8 AND D9 INCLUDED.
+    # **THE SECOND COLD REVIEW FOUND THE MANIFEST OMITTED D9 ENTIRELY, WHILE
+    # THE PROTOCOL AND THE CHECKLIST BOTH LISTED IT OPEN; THE MANIFEST IS THE
+    # ARTEFACT AN AUTHORIZATION WOULD BIND, SO A DECISION THE PROTOCOL CARRIES
+    # AND THE MANIFEST DOES NOT IS A DECISION THE GATE WOULD NOT SEE.**
+    the_decision_ids = the_decisions.get("the_ids", [])
+    for the_decision in ("D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9"):
+        if the_decision not in the_decision_ids:
+            the_failures.append(
+                f"the manifest's open-decision list does not contain {the_decision}; the protocol and the "
+                f"checklist both carry it, and the manifest is what an authorization would bind")
+    for the_decision in ("D8", "D9"):
+        if not any(the_key.startswith(f"the_{the_decision}") for the_key in the_decisions):
+            the_failures.append(f"the manifest does not record {the_decision}'s status")
     if "OPEN" not in str(the_decisions.get("the_D8_the_substrate_pinning", "")):
         the_failures.append(
             "the manifest does not record D8 as open pending independent approval - a mechanically implemented D8 is "
@@ -567,6 +637,10 @@ def main() -> int:
     check("AUTHORIZES NOTHING" in the_manifest["the_authorization_kind"],
           "the manifest does not state that it authorizes nothing")
 
+    # 1a. THE DOCUMENTS MUST AGREE ON THE ARITHMETIC. **ADDED AFTER THE SECOND
+    # COLD REVIEW FOUND RESIDUAL SUPERSEDED COUNTS THAT NO CHECK CAUGHT.**
+    verify_the_counts_agree_across_the_documents(failures)
+
     # 2. THE INPUT DIGESTS.
     for the_relative, the_record in the_manifest["the_inputs"].items():
         the_path = SIR / the_relative
@@ -617,6 +691,8 @@ def main() -> int:
                      "## 14. The execution gate",
                      "## 15. Source register and traceability"):
         check(the_item in the_protocol, f"the preregistration is missing a required section: {the_item}")
+    for the_decision in ("D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9"):
+        check(the_decision in the_protocol, f"the protocol does not carry decision {the_decision}")
     for the_requirement in ("F1", "F2", "F3", "F4", "F5", "F6", "F7"):
         check(f"### {the_requirement} —" in the_protocol, f"the preregistration is missing requirement {the_requirement}")
         check(the_requirement in the_manifest["the_requirements"]["the_ids"],

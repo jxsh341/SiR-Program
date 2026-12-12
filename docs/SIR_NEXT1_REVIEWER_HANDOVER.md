@@ -21,17 +21,27 @@ ARTEFACT CANNOT MOVE UNDER THE REVIEWER.**
 
 **THE DIGEST HISTORY, AND WHY THE OWNER's NAMED DIGEST IS NOT THE CURRENT ONE.**
 **THE OWNER NAMED `a4a91d1418731156e4b33f60d2a511822792446edbd337a918ab7c71cab5d28f`
-FOR THIS REVIEW. THE PROTOCOL WAS THEN AMENDED ONCE, AND THE CURRENT DIGEST IS
-`2f7b86e2…`. THE AMENDMENT IS **8 LINES ADDED AND 1 LINE CHANGED**, AND IT IS
-**ENTIRELY DECISION-RECORDING**: D1's STATUS CELL CHANGED FROM "OPEN — OWNER's
-DECISION" TO "SETTLED — 336 UNITS, WITH THE AUDIT-GATE CONDITION BINDING", D1's
-ROW HEADING NOW NAMES THE SETTLEMENT, AND §14.4 NOW OPENS WITH THE REVIEW STATE
-(D1 SETTLED, D8 SUPPORTED BUT NOT APPROVED, D2–D7 OPEN, EXECUTION
-UNAUTHORIZED). **NOTHING IN THE DESIGN CHANGED** — THE 336-UNIT MATRIX, THE
-DETERMINISM AUDIT AND ITS GATE, F1–F7, THE TWO EQUIVALENCE CONTRACTS, THE
-STATISTICAL PLAN AND THE D8 IMPLEMENTATION ARE ALL UNTOUCHED. **NO
-AUTHORIZATION EXISTS, SO NONE IS INVALIDATED; BUT THE RULE STANDS, AND THIS
-DIGEST IS THE ONE UNDER REVIEW.**
+FOR THIS REVIEW, AND THE PROTOCOL HAS BEEN AMENDED **FOUR** TIMES SINCE, THE
+LAST TWO OF WHICH WERE **THE FIXES TO THE FIRST COLD REVIEW's FOUR MAJOR
+FINDINGS** AND **THE RESOLUTION OF D9 FROM ITS SOURCE**. **THE DIGEST HISTORY
+IS NOT REPRODUCED HERE, AND THAT IS A CORRECTION RATHER THAN AN OMISSION: THE
+SECOND COLD REVIEW FOUND **THIS PACKET QUOTING A DIGEST THAT WAS NO LONGER THE
+PROTOCOL's** — **THE REVIEWER's OWN PACKET WAS THE PLACE A STALE DIGEST
+SURVIVED — SO NO LIVE DIGEST IS QUOTED IN A BOUND DOCUMENT AGAIN. **THE DIGEST
+UNDER REVIEW IS **THE ONE IN THE MANIFEST** AND **THE ONE THE HANDOVER CHECK
+RECOMPUTES**, AND THE FULL HISTORY IS IN THE REVIEW REPORT AND THE SUBMISSION
+DOCUMENT.**
+
+**WHAT THE AMENDMENTS DID AND DID NOT CHANGE: **THE FIRST WAS DECISION-RECORDING
+(D1 SETTLED AT 336). **THE SECOND CORRECTED THE THIRTEEN-CELL-CONDITION COUNT,
+THE AUDIT's ARITHMETIC, THE IDENTITY SCHEMA, THE PIN's ENFORCEMENT, AND THE
+REVIEW CHECKLIST. **THE THIRD RESOLVED D9's SOURCE AND ITS MEASUREMENT BASIS,
+AND ADDED THE SCOPING OF E2. **THE FOURTH IS THE FIXES TO THE SECOND COLD
+REVIEW's FINDINGS. **THE 336-UNIT MATRIX, THE DETERMINISM AUDIT AND ITS GATE,
+F1–F7, THE STATISTICAL PLAN AND THE ACCEPTANCE CRITERIA HAVE NOT BEEN
+REDESIGNED. **NO AUTHORIZATION EXISTS, SO NONE IS INVALIDATED; BUT THE RULE
+STANDS, AND THE REVIEWER MUST REVIEW THE DIGEST THE CHECK AND THE MANIFEST
+AGREE ON.**
 
 ---
 
@@ -94,7 +104,7 @@ DURATION OF THE REVIEW.**
 ## 2. The 336-unit design and the determinism audit
 
 **THE DESIGN: 96 CORE + 192 ARMS + 24 FLOOR + 24 AUDIT = 336 UNITS**, 24 seeds,
-one run each, ten cell-conditions.
+one run each, **thirteen cell-conditions**.
 
 | Block | Cell-conditions | Units |
 |---|---|---|
@@ -112,9 +122,10 @@ THIRTEEN, AND THE COLD REVIEW CAUGHT IT.**
 TWO EXTRA FOR EACH OF THE FOUR ATTRIBUTION-CRITICAL ARMS (8) + TWO EXTRA FOR THE
 C3 INTACT CELL (2) + ONE EXTRA FOR THE C1 FLOOR (1) = 24.**
 
-**THE AUDIT: 24 RE-RUNS — TWO PER CELL-CONDITION, PLUS ONE EACH FOR THE FOUR
-ATTRIBUTION-CRITICAL ARMS (`full_content_shuffle`, `scale_matched_noise`,
-`identity_dissociation`, `outcome_blind_drive`).** **EACH AUDITED UNIT MUST
+**THE AUDIT: 24 RE-RUNS — **ONE PER CELL-CONDITION (13), PLUS TWO EXTRA FOR
+EACH OF THE FOUR ATTRIBUTION-CRITICAL ARMS (8: `full_content_shuffle`,
+`scale_matched_noise`, `identity_dissociation`, `outcome_blind_drive`), PLUS TWO
+EXTRA FOR THE C3 INTACT CELL (2), PLUS ONE EXTRA FOR THE C1 FLOOR (1) = 24.** **EACH AUDITED UNIT MUST
 REPRODUCE ITS ORIGINAL'S ENDPOINTS AND RECEIPTS BIT-FOR-BIT.**
 
 **THE AUDIT IS AN INTEGRITY GATE, NOT A STATISTICAL TERM** (protocol §7.2b,
@@ -171,13 +182,16 @@ both loaders are **already parameterisable** (`load_real_icarus(repo=…)`, the
 ALS loader's `repo=`), so the pin is passed **at the call site**. A test fails
 if anyone edits a frozen loader to carry the pin.
 
-**THE 51 INTEGRITY TESTS** (all passing; none executes an experiment):
+**THE INTEGRITY TESTS** (all passing; none executes an experiment). **THE COUNT
+IS **NOT WRITTEN HERE**: THE SECOND COLD REVIEW FOUND THIS TABLE CLAIMED 51
+TESTS AGAINST A REAL 52, **SO THE NUMBER IS NOW READ FROM THE HANDOVER CHECK,
+WHICH COUNTS THE TESTS, RATHER THAN TYPED IN A DOCUMENT THAT CAN GO STALE.**
 
 | File | Tests | What they attack |
 |---|---|---|
-| `tests/test_sir_next1_execution_identity.py` | **22** | every F7 rule by mutation: no dispatch, omitted evidence, a raising probe, a probe from another build, a malformed commit, a missing receipt binding, a tampered backend id, a tampered dispatch count, a swapped probe digest, a record bound to another artefact's receipts, a record from another configuration, and the digest's coverage of every field |
-| `tests/test_sir_next1_substrate_pinning.py` | **17** | the CRLF/LF equivalence, a missing file at the pinned commit, a worktree at the wrong commit, a manifest without a pin, **the purge of a cached live module**, a module loaded from outside the pinned root, a file edited in place, the recording of what was loaded, a tampered pin record, a never-imported module, **the frozen loaders not carrying the pin**, and the identity's fail-closed behaviour on a pin mismatch |
-| `tests/test_sir_next1_substrate_compatibility.py` | **12** | the declaration reader (which must **not** count a comment or a function-local assignment as a declaration), the two-tier screen, and the collector's derivation of the requirement set **from the code** |
+| `tests/test_sir_next1_execution_identity.py` | **the count the check prints** | every F7 rule by mutation: no dispatch, omitted evidence, a raising probe, a probe from another build, a malformed commit, a missing receipt binding, a tampered backend id, a tampered dispatch count, a swapped probe digest, a record bound to another artefact's receipts, a record from another configuration, and the digest's coverage of every field |
+| `tests/test_sir_next1_substrate_pinning.py` | **the count the check prints** | the CRLF/LF equivalence, a missing file at the pinned commit, a worktree at the wrong commit, a manifest without a pin, **the purge of a cached live module**, a module loaded from outside the pinned root, a file edited in place, the recording of what was loaded, a tampered pin record, a never-imported module, **the frozen loaders not carrying the pin**, and the identity's fail-closed behaviour on a pin mismatch |
+| `tests/test_sir_next1_substrate_compatibility.py` | **the count the check prints** | the declaration reader (which must **not** count a comment or a function-local assignment as a declaration), the two-tier screen, and the collector's derivation of the requirement set **from the code** |
 
 ---
 
