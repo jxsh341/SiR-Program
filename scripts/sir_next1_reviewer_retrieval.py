@@ -148,15 +148,22 @@ def the_verify(the_commit: str) -> int:
         the_remote = subprocess.run(
             ["git", "-C", str(the_clone), "ls-remote", "origin",
              f"refs/heads/{THE_BRANCH}", f"refs/heads/{THE_R2_BRANCH}",
-             f"refs/tags/{THE_R2_TAG}", "refs/heads/main"],
+             f"refs/tags/{THE_R2_TAG}", f"refs/tags/{THE_R2_TAG}^{{}}", "refs/heads/main"],
             capture_output=True, text=True, timeout=300).stdout.strip()
         for the_line in the_remote.splitlines():
             print(f"    {the_line}")
         the_refs = dict(the_line.split("\t") for the_line in the_remote.splitlines() if "\t" in the_line)
-        if the_refs.get(f"refs/tags/{THE_R2_TAG}") != THE_R2_TAG_COMMIT:
+        # **AN ANNOTATED TAG'S `ls-remote` LINE IS **THE TAG OBJECT**, **NOT **THE
+        # **COMMIT **IT **POINTS **TO** — **AND **THE FIRST VERSION OF **THIS CHECK
+        # **COMPARED **THE TAG OBJECT'S SHA AGAINST **THE COMMIT, **WHICH **FAILED
+        # **ON **A PERFECTLY **CORRECT **TAG.**** **THE `^{}` LINE **IS **THE
+        # **COMMIT**, **AND **THE CHECK **MUST **USE IT.**
+        if the_refs.get(f"refs/tags/{THE_R2_TAG}^{{}}") != THE_R2_TAG_COMMIT:
             the_failures.append("the R2 tag does not resolve to e0f7306…")
         if the_refs.get(f"refs/heads/{THE_R2_BRANCH}") != THE_R2_BRANCH_COMMIT:
             the_failures.append("the R2 review branch does not resolve to cf7e934…")
+        print(f"    the R2 tag's object:  {the_refs.get(f'refs/tags/{THE_R2_TAG}')}")
+        print(f"    the R2 tag's COMMIT:  {the_refs.get(f'refs/tags/{THE_R2_TAG}^{{}}')}")
 
         print()
         if the_failures:
