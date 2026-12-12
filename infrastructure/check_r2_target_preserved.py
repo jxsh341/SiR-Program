@@ -58,15 +58,44 @@ def main() -> int:
     else:
         print("   **THE PROTOCOL DOCUMENT IS UNCHANGED**")
 
-    print("\n== 3. THE PACKAGE's BOUND INPUTS AGAINST THE R2 TAG ==")
-    the_manifest = json.loads(
-        (SIR / "authorization/ungranted/sir_next1_preregistration_manifest.json").read_text(encoding="utf-8"))
-    the_bound = sorted(the_manifest["the_inputs"].keys())
-    the_diff = the_run("diff", R2_TAG, "HEAD", "--stat", "--", *the_bound)
-    print(f"   the bound inputs: {len(the_bound)}")
-    print(f"   the diff against the R2 tag: {the_diff or '(EMPTY)'}")
-    if the_diff:
-        the_failures.append("the package's bound inputs differ from the R2 tag")
+    print("\n== 3. THE R3 INCREMENT CHANGED **THE VERIFICATION MACHINERY** AND **NOTHING ELSE** ==")
+    # **THE FIRST VERSION OF THIS CHECK ASSERTED THAT **THE BOUND INPUTS** WERE
+    # UNMOVED FROM THE R2 TAG — **AND THAT WAS THE WRONG INVARIANT: **THE
+    # VERIFIER AND THE BUILDER **ARE THEMSELVES BOUND INPUTS**, **AND CHANGING
+    # THEM **IS** THE CORRECTION.**** **THE MEANINGFUL INVARIANT IS THAT **THE
+    # SUBSTANCE IS UNTOUCHED: **THE PROTOCOL, **THE EXECUTION PATH, **THE
+    # IDENTITY, **THE PINNING **AND** THE LEDGER **MUST BE **BYTE-IDENTICAL** TO
+    # **THE R2 TARGET — **AND **THE DIFFERENCES MUST BE CONFINED TO **THE FILES
+    # **THE R3 INCREMENT IS SUPPOSED TO TOUCH.**
+    the_substance = [
+        "docs/SIR_NEXT1_EXPERIMENTAL_PREREGISTRATION.md",
+        "prototypes/sir_next1_runner.py",
+        "prototypes/sir_next1_execution_identity.py",
+        "prototypes/sir_next1_substrate_pinning.py",
+        "prototypes/sir_next1_run_ledger.py",
+        "docs/SIR_NEXT1_PROTOCOL_SPECIFICATION_2026-12-10.md",
+        "docs/SIR_NEXT1_INDEPENDENT_REVIEW_CHECKLIST.md",
+    ]
+    the_substance_diff = the_run("diff", R2_TAG, "HEAD", "--stat", "--", *the_substance)
+    print(f"   the protocol and the execution path: {the_substance_diff or '(BYTE-IDENTICAL)'}")
+    if the_substance_diff:
+        the_failures.append("the protocol or the execution path changed in the R3 increment")
+    the_changed = [line for line in the_run("diff", R2_TAG, "HEAD", "--name-only").splitlines() if line]
+    the_allowed = {
+        "scripts/sir_next1_verify_preregistration_package.py",
+        "scripts/sir_next1_build_preregistration_package.py",
+        "authorization/ungranted/sir_next1_preregistration_manifest.json",
+        "inventories/sir_ice_historical_inventory.json",
+    }
+    the_unexpected = sorted(set(the_changed) - the_allowed)
+    print(f"   the files the R3 increment changed: {len(the_changed)}")
+    for the_file in the_changed:
+        print(f"      {the_file}")
+    if the_unexpected:
+        the_failures.append(f"the R3 increment changed files outside its scope: {the_unexpected}")
+    else:
+        print("   **THE CHANGES ARE CONFINED TO **THE VERIFIER, **THE BUILDER, **THE MANIFEST "
+              "AND **THE INVENTORY**")
 
     print("\n== 4. NOTHING HAS BEEN EXECUTED ==")
     the_units = list((SIR / "results/sir_next1_runs").rglob("cell_run.json")) \
