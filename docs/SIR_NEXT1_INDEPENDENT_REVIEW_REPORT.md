@@ -156,7 +156,7 @@ against it.**
 | | Against the live tree | Against the pinned worktree |
 |---|---|---|
 | The eight affected modules | **none collect** | **all eight collect — 149 tests** |
-| **The whole repository suite** | **8 collection errors + 20 failures** | **0 collection errors + 13 failures** |
+| **The whole repository suite** | **8 collection errors + 20 failures** | **0 collection errors + 11 stable failures (+ up to 2 unstable members: 13 observed in two of three runs)** |
 | The module the substrate never owned | `fly.dynamics.lif_stateful` is **the SiR repository's own reference implementation**, kept under `requirements/reference/` and copied into a work tree by the prototypes; it has **never** existed in the Icarus repository, so its absence from the pinned commit is **correct, not a defect** | classified as a **note**, never a failure |
 
 **AND THE WHOLE-REPOSITORY SUITE WAS MEASURED BOTH WAYS, BECAUSE THAT IS THE HONEST
@@ -192,7 +192,7 @@ RECORDED IN THE SESSION'S OWN HISTORY, NOT AN ESTIMATE:**
 
 | Test | The measured failure reason |
 |---|---|
-| `test_reconnaissance::test_external_repositories_are_untouched` | **PASSES IN ISOLATION (exit 0)**; it fails in the suite context, where it inspects the external repositories' state |
+| `test_reconnaissance::test_external_repositories_are_untouched` | **AN UNSTABLE MEMBER: IT FAILED IN RUNS A AND B AND PASSED IN RUN C AND IN ISOLATION (exit 0).** It asserts the external repositories have zero modified or untracked files **at that instant**, and the ICARUS-ARC programme was actively working in the Icarus repository throughout (HEAD `01ec2c4` → `62dffad`). **The most likely cause is that it caught the external repository mid-operation; not conclusively isolated** |
 | `test_sir_ice_execution_gate::test_the_gate_status_generator_converges_to_pass_once_the_owner_grants` | the Section-4 gate does not converge: **G2 (the authorization-bound digests verify)** and G4 fail, because the live Icarus files no longer match the bindings |
 | `test_sir_ice_successor_package::test_every_bound_digest_verifies_against_the_live_file` | "3 mismatched: `ICARUS/fly/api.py`, `fly/plasticity.py`, `fly/training.py`" — **the test's stated purpose is the LIVE file** |
 | `test_sir_ice_successor_package::test_the_gate_status_agrees_with_the_live_gate` | the stored status and the live gate disagree; the live gate's G1/G2 checks fail |
@@ -201,16 +201,45 @@ RECORDED IN THE SESSION'S OWN HISTORY, NOT AN ESTIMATE:**
 
 | Test | The measured behaviour |
 |---|---|
-| `test_slic_s4::test_g4_cross_process_promotion_digest_is_stable` | the promotion digest differs across processes. **IT FAILED IN PINNED RUN B AND IN AN ISOLATED RE-RUN, AND DID NOT FAIL IN PINNED RUN A; AND THE SESSION's OWN HISTORY RECORDS THE SAME INSTABILITY WITH THE LIVE TREE — ONE FAILURE IN FOUR RUNS, AND 6/6 PASSES IN ISOLATION.** **IT IS A GENUINE CROSS-PROCESS FLAKE IN BOTH CONTEXTS, AND A SUBSTRATE INTERACTION CANNOT BE EXCLUDED** |
+| `test_slic_s4::test_g4_cross_process_promotion_digest_is_stable` | the promotion digest differs across processes. **IT FAILED IN PINNED RUN B AND IN AN ISOLATED RE-RUN, AND DID NOT FAIL IN PINNED RUNS A OR C; AND THE SESSION's OWN HISTORY RECORDS THE SAME INSTABILITY WITH THE LIVE TREE — ONE FAILURE IN FOUR RUNS, AND 6/6 PASSES IN ISOLATION.** **IT IS A GENUINE CROSS-PROCESS FLAKE IN BOTH CONTEXTS, AND A SUBSTRATE INTERACTION CANNOT BE EXCLUDED** |
 
 **THE TWO RUNS ARE NOT ONE STABLE SET:**
 
-| | Pinned run A | Pinned run B |
-|---|---|---|
-| `test_sir_ice_successor_package::test_the_working_tree_is_clean` | **FAILED** (the working tree still held the review's in-flight edits) — **it passes in isolation now, exit 0** | absent |
-| `test_slic_s4::test_g4_cross_process_promotion_digest_is_stable` | absent | **FAILED** |
-| the count | 13 | 13 |
-| the shared membership | 12 | 12 |
+| | Pinned run A | Pinned run B | **Pinned run C** |
+|---|---|---|---|
+| `test_sir_ice_successor_package::test_the_working_tree_is_clean` | **FAILED** (the working tree still held the review's in-flight edits) — **it passes in isolation now, exit 0** | absent (the tree was clean) | absent (the tree was clean) |
+| `test_reconnaissance::test_external_repositories_are_untouched` | **FAILED** | **FAILED** | **PASSED** — **and it passes in isolation, exit 0** |
+| `test_slic_s4::test_g4_cross_process_promotion_digest_is_stable` | absent | **FAILED** | absent |
+| the count | 13 | 13 | **11** |
+| the stable membership | 11 | 11 | **11** |
+
+**THE THREE RUNS RECONCILE EXACTLY: **11 STABLE FAILURES PLUS UP TO TWO UNSTABLE
+MEMBERS**, WHICH IS WHY TWO RUNS REPORTED 13 AND THE THIRD REPORTS 11.****
+
+**THE THREE UNSTABLE MEMBERS, AND WHAT EACH IS:**
+
+* **`test_the_working_tree_is_clean`** - **A TREE-STATE ARTEFACT OF THE REVIEW
+  ITSELF.** Run A was taken while the working tree still held the review's
+  in-flight edits. It passes in isolation and in runs B and C.
+* **`test_reconnaissance::test_external_repositories_are_untouched`** - **A
+  LIVE-STATE ASSERTION ABOUT THE EXTERNAL REPOSITORIES.** The test asserts that
+  the ALS and Icarus repositories have zero modified or untracked files **at
+  that instant**, and the ICARUS-ARC programme was actively working in the
+  Icarus repository throughout this session - **its HEAD advanced from
+  `01ec2c4` to `62dffad` while this review was being written.** **The most
+  likely cause is therefore that the test caught the external repository
+  mid-operation; IT IS NOT A DEFECT IN THE SiR REPOSITORY, BUT I DID NOT
+  ISOLATE THE CAUSE CONCLUSIVELY, AND THE TEST IS INHERENTLY SENSITIVE TO
+  CONCURRENT WORK IN AN EXTERNAL REPOSITORY.** It passes in isolation now.
+* **`test_slic_s4::test_g4_cross_process_promotion_digest_is_stable`** - **THE
+  CROSS-PROCESS FLAKE** of category 4. It fired in run B and not in runs A or C.
+
+**AND THE HOUSEKEEPING THAT THIS MEASUREMENT FORCED: ONE WORKTREE LEFT
+REGISTERED IN THE ICARUS REPOSITORY BY A CELL THAT TIMED OUT WAS REMOVED, AND
+THE REPOSITORY IS NOW CLEAN WITH A SINGLE WORKTREE.** **A LEAKED WORKTREE IS
+NOT A COSMETIC DEFECT IN AN EXTERNAL REPOSITORY: IT CHANGES WHAT `git status`
+AND `git worktree list` REPORT, AND IT COULD AFFECT ANOTHER PROGRAMME's OWN
+EVIDENCE CHECKS.**
 
 **A NOTE THAT THE CLASSIFICATION PRODUCED, AND A DEFECT IT FIXED.** **THE TWO
 `test_m1_v6_*` FAILURES WERE NOT FAILING FOR THEIR PRE-EXISTING REASON WHEN THE
