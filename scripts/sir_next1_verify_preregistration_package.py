@@ -1036,7 +1036,15 @@ def main() -> int:
     check(the_inventory_path.exists(),
           "the tracked historical inventory does not exist: inventories/sir_ice_historical_inventory.json")
     if the_inventory_path.exists():
-        check(sha256(the_inventory_path) == the_manifest.get("the_historical_inventory", {}).get("the_sha256"),
+        # **THE INVENTORY's DIGEST IS COMPARED **IN THE NORMALISED FORM** — **THE
+        # THIRD INSTANCE OF **THE SAME DEFECT** (A RAW WORKING-TREE DIGEST AS THE
+        # AUTHORITY), **AND THE INVENTORY IS **A TEXT FILE**, **SO **A CHECKOUT
+        # THAT APPLIED A LINE-ENDING POLICY **MATERIALISED **A DIFFERENT BYTE
+        # FORM.****
+        the_inventory_digest = hashlib.sha256(
+            normalised_bytes(the_inventory_path.read_bytes())).hexdigest()
+        the_bound_inventory = the_manifest.get("the_historical_inventory", {})
+        check(the_inventory_digest == the_bound_inventory.get("the_normalised_sha256"),
               "the tracked historical inventory does not match the digest the manifest binds")
         the_inventory = json.loads(the_inventory_path.read_text(encoding="utf-8"))
         check(the_inventory.get("the_unit_count") == 240,

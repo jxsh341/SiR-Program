@@ -402,6 +402,9 @@ def build_manifest(cost: dict) -> dict:
         "the_historical_inventory": {
             "the_path": "inventories/sir_ice_historical_inventory.json",
             "the_sha256": sha256(SIR / "inventories/sir_ice_historical_inventory.json"),
+            "the_normalised_sha256": hashlib.sha256(
+                (SIR / "inventories/sir_ice_historical_inventory.json").read_bytes()
+                .replace(b"\r\n", b"\n")).hexdigest(),
             "the_unit_count": json.loads(
                 (SIR / "inventories/sir_ice_historical_inventory.json").read_text(encoding="utf-8")
             )["the_unit_count"],
