@@ -353,14 +353,18 @@ def the_checkout_independent(the_fresh: Path) -> list[dict]:
                   f"the verifier exit: {the_result3.returncode}")
 
     # **(vii) THE INTEGRITY TESTS IN THE FRESH CHECKOUT.**
-    the_result4 = the_run([PYTHON, "-m", "pytest",
+    # **THE CONFIG's `addopts` CARRIES AN EXTRA `-q`, WHICH SUPPRESSES PYTEST's
+    # SUMMARY LINE, SO IT IS NEUTRALISED WITH `-o addopts=` — **THE REVIEWER
+    # MUST SEE THE COUNT OF TESTS THAT RAN, NOT ONLY A ROW OF DOTS.**
+    the_result4 = the_run([PYTHON, "-m", "pytest", "-o", "addopts=", "-q",
                            "tests/test_sir_next1_execution_identity.py",
                            "tests/test_sir_next1_substrate_pinning.py",
-                           "tests/test_sir_next1_substrate_compatibility.py", "-q"], the_cwd=the_fresh)
+                           "tests/test_sir_next1_substrate_compatibility.py"], the_cwd=the_fresh)
     the_tail = [l.strip() for l in the_result4.stdout.splitlines() if l.strip()]
+    the_count = [l for l in the_tail if ("passed" in l or "failed" in l or "error" in l)]
     the_check("the three permitted integrity test files pass in the fresh checkout",
               the_result4.returncode == 0,
-              the_tail[-1] if the_tail else f"the exit: {the_result4.returncode}")
+              the_count[-1] if the_count else (the_tail[-1] if the_tail else f"the exit: {the_result4.returncode}"))
     return the_out
 
 
