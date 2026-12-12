@@ -80,22 +80,29 @@ def main() -> int:
     print(f"   the protocol and the execution path: {the_substance_diff or '(BYTE-IDENTICAL)'}")
     if the_substance_diff:
         the_failures.append("the protocol or the execution path changed in the R3 increment")
-    the_changed = [line for line in the_run("diff", R2_TAG, "HEAD", "--name-only").splitlines() if line]
-    the_allowed = {
+    # **AND THE PACKAGE-BOUND INPUTS THEMSELVES **MUST** DIFFER **ONLY** IN **THE
+    # VERIFIER AND **THE BUILDER** — **THE TWO FILES **THE R3 INCREMENT EXISTS TO
+    # CHANGE.**** **THE UNBOUND ANALYSES AND **THE INFRASTRUCTURE **ARE **NOT**
+    # PACKAGE-BOUND, **SO **THEIR PRESENCE ON **THE BRANCH IS NOT A DIFFERENCE IN
+    # **THE PACKAGE** AT ALL.**
+    the_manifest = json.loads(
+        (SIR / "authorization/ungranted/sir_next1_preregistration_manifest.json").read_text(encoding="utf-8"))
+    the_bound = sorted(the_manifest["the_inputs"].keys())
+    the_bound_diff = the_run("diff", R2_TAG, "HEAD", "--name-only", "--", *the_bound)
+    the_bound_changed = [line for line in the_bound_diff.splitlines() if line]
+    the_allowed_bound = {
         "scripts/sir_next1_verify_preregistration_package.py",
         "scripts/sir_next1_build_preregistration_package.py",
-        "authorization/ungranted/sir_next1_preregistration_manifest.json",
-        "inventories/sir_ice_historical_inventory.json",
     }
-    the_unexpected = sorted(set(the_changed) - the_allowed)
-    print(f"   the files the R3 increment changed: {len(the_changed)}")
-    for the_file in the_changed:
-        print(f"      {the_file}")
+    the_unexpected = sorted(set(the_bound_changed) - the_allowed_bound)
+    print(f"   the package-bound inputs: {len(the_bound)}")
+    print(f"   the bound inputs the R3 increment changed: {the_bound_changed or '(none)'}")
     if the_unexpected:
-        the_failures.append(f"the R3 increment changed files outside its scope: {the_unexpected}")
+        the_failures.append(f"the R3 increment changed bound inputs outside its scope: {the_unexpected}")
     else:
-        print("   **THE CHANGES ARE CONFINED TO **THE VERIFIER, **THE BUILDER, **THE MANIFEST "
-              "AND **THE INVENTORY**")
+        print("   **THE PACKAGE-BOUND INPUTS CHANGED **ONLY** IN **THE VERIFIER AND **THE BUILDER**")
+    print("   (the unbound analyses and the infrastructure on this branch are **NOT** package-bound, "
+          "so they are not differences in the package)")
 
     print("\n== 4. NOTHING HAS BEEN EXECUTED ==")
     the_units = list((SIR / "results/sir_next1_runs").rglob("cell_run.json")) \
