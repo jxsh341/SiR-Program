@@ -69,13 +69,222 @@ def test_the_checker_does_not_import_the_generator():
         f"from a generator and a checker that share the same bug")
     # **AND IT DOES NOT NAME IT EVEN **IN **A STRING** — **BECAUSE **A DYNAMIC
     # IMPORT BY NAME **IS **A CALL.**
-    assert "sir_next1_independence\b" not in the_source.replace(
+    #
+    # **THE NAME IS MATCHED **ON **A WORD BOUNDARY **AND **WITH **THE
+    # `_checks` SUFFIX EXCLUDED, **SO **THE CHECKER's OWN MODULE NAME — **WHICH
+    # **CONTAINS **THE GENERATOR's NAME **AS **A PREFIX** — **DOES NOT **TRIP
+    # **THE ASSERTION.** **THE EARLIER VERSION OF **THIS ASSERTION USED **A
+    # NEGATIVE LOOKAHEAD THAT **DID **NOT **HANDLE **THE PREFIX, **AND **THE
+    # TEST FAILED **ON **THE CHECKER's OWN NAME** — **A FALSE POSITIVE, **AND
+    # **THE PROOF **IT **WAS **MEANT **TO **GIVE** WAS **NOT **BEING **GIVEN.**
+    # **THE GENERATOR's NAME **MUST NOT **APPEAR **IN **ANY **EXECUTABLE
+    # **EXPRESSION** — **AND **THE TEST **MUST **LOOK AT **THE CODE, **NOT **THE
+    # **PROSE.**** **THE CHECKER's DOCSTRING NAMES **THE GENERATOR **IN
+    # **ENGLISH** ("**IT MUST NOT IMPORT `sir_next1_independence.py`**"), **AND
+    # **THE FIRST VERSION OF **THIS ASSERTION **SCANNED **THE RAW SOURCE** — **SO
+    # **IT FAILED **ON **THE CHECKER's OWN EXPLANATION OF **THE RULE.** **A
+    # **PROSE MENTION IS NOT **A CALL, **AND **THE TEST **MUST **DISTINGUISH
+    # **THEM.**
+    # **THE DOCSTRINGS ARE EXCLUDED **BY **THE AST ITSELF — **THE SOURCE's OWN
+    # **PARSER** — **NOT **BY **A LINE FILTER, **WHICH **CANNOT **TELL **A
+    # **DOCSTRING **FROM **CODE, **AND **NOT **BY **`ast.dump`, **WHICH
+    # **INCLUDES **THE DOCSTRINGS **AS **CONSTANTS** AND **SO **REPORTS **THE
+    # **CHECKER's OWN EXPLANATION OF **THE RULE** **AS **A VIOLATION.** **THE
+    # **TEST **HAS **NOW **FAILED **ON **THE PROSE **TWICE, **AND **BOTH **TIMES
+    # **THE PROSE **WAS **INNOCENT.**
+    the_docstrings = set()
+    for the_node in ast.walk(the_tree):
+        if isinstance(the_node, (ast.Module, ast.ClassDef, ast.FunctionDef,
+                                 ast.AsyncFunctionDef)):
+            the_body = getattr(the_node, "body", [])
+            if the_body and isinstance(the_body[0], ast.Expr) and \
+                    isinstance(the_body[0].value, ast.Constant) and \
+                    isinstance(the_body[0].value.value, str):
+                the_docstrings.add(id(the_body[0].value))
+    the_executable_names: list[str] = []
+    the_string_constants: list[str] = []
+    for the_node in ast.walk(the_tree):
+        if isinstance(the_node, ast.Constant) and isinstance(the_node.value, str):
+            if id(the_node) in the_docstrings:
+                continue  # **A DOCSTRING IS PROSE, NOT A CALL.**
+            the_string_constants.append(the_node.value)
+        if isinstance(the_node, ast.Name):
+            the_executable_names.append(the_node.id)
+        elif isinstance(the_node, ast.Attribute):
+            the_executable_names.append(the_node.attr)
+    the_executable_text = " ".join(the_executable_names)
+    assert "sir_next1_independence" not in the_executable_text.replace(
         "sir_next1_independence_checks", ""), (
-        "the independent checker names the generator module, and a dynamic import by "
-        "name is a call")
+        "the independent checker names the generator module in executable code, and a "
+        "dynamic import by name is a call")
+    # **AND **THE **STRING **CONSTANTS **ARE **CHECKED **TOO — **BECAUSE **A
+    # **STRING **IS **AN **EXECUTABLE **DYNAMIC IMPORT.**
+    for the_value in the_string_constants:
+        if "sir_next1_independence" in the_value.replace(
+                "sir_next1_independence_checks", ""):
+            raise AssertionError(
+                f"the independent checker holds the string {the_value!r}, and a "
+                f"string naming the generator is a dynamic import waiting to happen")
     # **AND THE GENERATOR IS **NOT **AN ATTRIBUTE OF **THE CHECKER MODULE.****
     assert not hasattr(the_checker, "the_generator"), (
         "the independent checker holds a reference to the generator")
+
+
+def test_the_checker_cannot_reach_the_generator_by_any_indirect_path():
+    """**THE REVIEWER's REQUIREMENT: "**THE AST TEST IS USEFUL, BUT ABSENCE OF
+    THE GENERATOR's NAME IN IMPORTS IS NOT, BY ITSELF, PROOF THAT THE CHECKER
+    CANNOT REACH IT. **THE CHECKER SHOULD BE TESTED AGAINST INDIRECT ACCESS
+    PATHS AS WELL, INCLUDING DYNAMIC IMPORTS AND ALIASES.**"****
+
+    **SO **THIS TEST **ATTACKS **THE CHECKER **THE WAY **AN INDIRECT PATH
+    WOULD** — **AND **IT DOES **SO **AT RUNTIME, **BY **THE CHECKER's OWN
+    MODULE NAMESPACE:****
+
+    - **THE DYNAMIC IMPORT MACHINERY** (`importlib`, `__import__`, `exec`,
+      `eval`, `globals`, `vars`, `getattr` on a module) **MUST NOT BE USED** **IN
+      **A WAY THAT COULD REACH **THE GENERATOR.**
+    - **THE CHECKER's OWN GLOBALS **MUST NOT **CONTAIN **A REFERENCE TO **THE
+      GENERATOR** — **NOR **AN ALIAS OF **ONE** — **WHICH **MEANS **THE TEST
+      **MUST **LOOK AT **THE VALUES, **NOT **JUST **THE NAMES.**
+    - **AND **THE CHECKER **MUST BE **ABLE TO RUN **WITH **THE GENERATOR
+      **NOTHING AT ALL** — **WHICH **IS **THE **DECISIVE **TEST: **THE CHECKER
+      **IS EXECUTED IN **A SUBPROCESS **WHERE **THE GENERATOR MODULE IS
+      **UNIMPORTABLE, **AND **IT MUST **STILL **PASS.**"""
+    import subprocess
+    import sys
+    import textwrap
+
+    the_source = Path(the_checker.__file__).read_text(encoding="utf-8")
+    the_tree = ast.parse(the_source)
+    the_forbidden_calls = {"importlib", "__import__", "exec", "eval", "globals",
+                           "vars", "compile"}
+    for the_node in ast.walk(the_tree):
+        the_name = None
+        if isinstance(the_node, ast.Call):
+            the_func = the_node.func
+            if isinstance(the_func, ast.Name):
+                the_name = the_func.id
+            elif isinstance(the_func, ast.Attribute):
+                the_name = the_func.attr
+        if the_name in the_forbidden_calls:
+            raise AssertionError(
+                f"the independent checker calls {the_name!r}, and a dynamic import or "
+                f"an exec can reach the generator without naming it in an import")
+        if isinstance(the_node, ast.Attribute) and the_node.attr == "import_module":
+            raise AssertionError(
+                "the independent checker uses importlib.import_module, and that is a "
+                "dynamic import by name")
+
+    # **THE CHECKER's OWN GLOBALS **MUST NOT HOLD **THE GENERATOR **OR **AN
+    # ALIAS OF IT** — **AND **THE TEST LOOKS AT **THE VALUES.****
+    the_generator_module = sys.modules.get("prototypes.sir_next1_independence")
+    if the_generator_module is not None:
+        for the_name, the_value in vars(the_checker).items():
+            if the_value is the_generator_module:
+                raise AssertionError(
+                    f"the independent checker's global {the_name!r} IS the generator "
+                    f"module")
+            if the_value is the_generator_module.generate_dissociation_mapping:
+                raise AssertionError(
+                    f"the independent checker's global {the_name!r} IS the generator's "
+                    f"mapping function")
+            if the_value is the_generator_module.derive_outcome_blind_drive:
+                raise AssertionError(
+                    f"the independent checker's global {the_name!r} IS the generator's "
+                    f"drive derivation")
+            if isinstance(the_value, type(sys)) and the_value.__name__ == "module":
+                if the_value.__name__.endswith("sir_next1_independence"):
+                    raise AssertionError(
+                        f"the independent checker's global {the_name!r} IS a module named "
+                        f"{the_value.__name__!r}")
+
+    # **THE DECISIVE TEST: **THE CHECKER **RUNS **WITH **THE GENERATOR
+    # UNIMPORTABLE.****
+    the_script = textwrap.dedent(f"""
+        import sys
+
+        class _TheBlocker:
+            def find_module(self, the_name, the_path=None):
+                return None
+            def find_spec(self, the_name, the_path=None, the_target=None):
+                if the_name.endswith("sir_next1_independence") and \
+                        not the_name.endswith("sir_next1_independence_checks"):
+                    raise ImportError(
+                        "the generator is deliberately unimportable in this test")
+                return None
+
+        sys.meta_path.insert(0, _TheBlocker())
+
+        sys.path.insert(0, {str(_SIR)!r})
+        from prototypes import sir_next1_independence_checks as the_checker
+
+        # **THE GENERATOR **CANNOT **BE **IMPORTED **AT ALL.**
+        try:
+            import prototypes.sir_next1_independence as the_generator
+        except ImportError:
+            the_generator = None
+        assert the_generator is None, "the generator was importable, so the test proves nothing"
+
+        # **AND **THE CHECKER **STILL **DOES **ITS WORK.****
+        # **A GENUINELY DISSOCIATED RECORD: **EACH CUE's BLOCK CARRIES **BOTH**
+        # **IDENTITIES **IN EQUAL NUMBERS.** **THE EARLIER FIXTURE PUT IDENTITY
+        # 'A' **ONLY** IN CUE 'A', **WHICH **IS **NOT **DISSOCIATED **AT ALL** —
+        # **AND **THE CHECKER **CORRECTLY **REJECTED **IT.**
+        the_records = []
+        for the_index in range(60):
+            the_cue = "A" if the_index < 30 else "B"
+            the_position = the_index if the_cue == "A" else the_index - 30
+            the_records.append({{
+                "the_trial_index": the_index,
+                "the_true_cue": the_cue,
+                "the_visible_identity": "A" if the_position % 2 == 0 else "B",
+            }})
+        the_report = the_checker.check_realised_independence(
+            the_records, ("A", "B"), the_expected_trial_count=60)
+        assert the_report["the_verdict"] == "PASS", the_report
+        assert the_report["the_maximum_absolute_deviation"] == 0, the_report
+
+        the_generated = {{"the_mapping": {{str(the_record["the_trial_index"]):
+                                          the_record["the_visible_identity"]
+                                          for the_record in the_records}}}}
+        the_report2 = the_checker.check_realised_equals_generated(the_records, the_generated)
+        assert the_report2["the_verdict"] == "PASS", the_report2
+
+        print("THE CHECKER RAN WITH THE GENERATOR UNIMPORTABLE")
+    """)
+    the_result = subprocess.run([sys.executable, "-c", the_script],
+                                capture_output=True, text=True, timeout=180)
+    assert the_result.returncode == 0, (
+        f"the checker could not run with the generator unimportable, which means it "
+        f"does reach it indirectly:\n{the_result.stdout}\n{the_result.stderr}")
+    assert "THE CHECKER RAN WITH THE GENERATOR UNIMPORTABLE" in the_result.stdout, (
+        f"the subprocess did not report success:\n{the_result.stdout}\n{the_result.stderr}")
+
+
+def test_the_realised_table_reconstruction_is_self_contained():
+    """**THE REVIEWER: "**MORE IMPORTANTLY, ITS REALISED-TABLE RECONSTRUCTION MUST
+    REMAIN SELF-CONTAINED AND OPERATE ONLY ON RAW TRIAL RECORDS AND DECLARED
+    INPUTS.**"****
+
+    **SO **THE RECONSTRUCTION **IS **EXERCISED ON **A RECORD **THAT **CARRIES
+    **ONLY **THE RAW FIELDS** — **NO SCHEMA, **NO GENERATOR OUTPUT, **NO
+    PRE-SEEDED TABLE — **AND **IT **MUST **PRODUCE **THE TABLE **FROM **THEM
+    ALONE.****"""
+    the_records = [
+        {"the_true_cue": "A", "the_visible_identity": "I0"},
+        {"the_true_cue": "A", "the_visible_identity": "I1"},
+        {"the_true_cue": "A", "the_visible_identity": "I0"},
+        {"the_true_cue": "B", "the_visible_identity": "I1"},
+        {"the_true_cue": "B", "the_visible_identity": "I0"},
+    ]
+    the_table = the_checker.the_contingency_table(the_records)
+    assert the_table == {"A": {"I0": 2, "I1": 1}, "B": {"I1": 1, "I0": 1}}, (
+        f"the reconstruction did not build the table from the raw records alone: {the_table}")
+    # **AND **IT **MUST NOT **BE **ABLE TO **BE **FOOLED **BY **A RECORD
+    # **THAT **CARRIES **A PRE-SEEDED TABLE** — **THERE IS **NO SUCH FIELD.**
+    the_have = {the_key for the_record in the_records for the_key in the_record}
+    assert "the_table" not in the_have
+    assert "the_contingency" not in the_have
 
 
 # ---------------------------------------------------------------------------
@@ -424,6 +633,229 @@ def test_a_genuine_outcome_blind_record_passes_every_d5_check():
     assert the_checker.check_drive_under_a_permuted_label_stream(
         the_generator.derive_outcome_blind_drive, "A", the_magnitudes,
         ["sugar", "bitter"])["the_verdict"] == "PASS"
+
+
+# ---------------------------------------------------------------------------
+# 5a. THE CHECKER-SIDE MUTANT COVERAGE — **THE REVIEWER's REQUIREMENT**
+#
+# "E1–E8 and the D5 mutants should each demonstrate that the relevant defect
+#  is detected **by the checker itself**. A test that only detects a defect in
+#  the generator is not evidence that the independent checker would reject a bad
+#  realised record."
+#
+# **SO **EVERY MUTANT BELOW **IS **A **REALISED RECORD** THAT IS **WRONG** — **AND
+# **THE **CHECKER** MUST **REJECT **IT.**** **THE GENERATOR IS **NOT **INVOLVED
+# **IN **ANY **OF **THEM.**
+# ---------------------------------------------------------------------------
+
+def _the_dissociated_records(the_cue_blocks, the_identities):
+    """**A REALISED RECORD **WITH **THE RAW FIELDS ONLY.****"""
+    the_records = []
+    for the_cue, the_count in the_cue_blocks:
+        for the_index in range(the_count):
+            the_records.append({
+                "the_trial_index": the_index,
+                "the_true_cue": the_cue,
+                "the_visible_identity": the_identities[
+                    (the_offset := the_index) % len(the_identities)],
+            })
+    return the_records
+
+
+def test_e1_is_caught_by_the_checker_on_a_realised_record():
+    """**E1: **AN INDIVISIBLE CUE BLOCK, **DETECTED **BY **THE CHECKER **FROM
+    **THE RECORD ITSELF** — **NOT **BY **THE GENERATOR.****"""
+    the_records = _the_dissociated_records([("A", 30), ("B", 31)], ("A", "B"))
+    with pytest.raises(the_checker.IndependenceCheckError) as the_error:
+        the_checker.check_realised_independence(the_records, ("A", "B"),
+                                                the_expected_trial_count=61)
+    assert "E1" in str(the_error.value)
+
+
+def test_e2_is_caught_by_the_checker_on_a_realised_record():
+    """**E2: **AN IDENTITY THAT NEVER APPEARS.****"""
+    the_records = _the_dissociated_records([("A", 30), ("B", 30)], ("A",))
+    with pytest.raises(the_checker.IndependenceCheckError) as the_error:
+        the_checker.check_realised_independence(the_records, ("A", "B"),
+                                                the_expected_trial_count=60)
+    assert "E2" in str(the_error.value)
+
+
+def test_e3_is_caught_by_the_checker_on_a_realised_record():
+    """**E3: **AN IDENTITY APPEARING ONLY WITHIN ONE CUE.****"""
+    the_records = _the_dissociated_records([("A", 30), ("B", 30)], ("A",))
+    the_records[30]["the_visible_identity"] = "B"
+    the_records[31]["the_visible_identity"] = "B"
+    with pytest.raises(the_checker.IndependenceCheckError) as the_error:
+        the_checker.check_realised_independence(the_records, ("A", "B"),
+                                                the_expected_trial_count=60)
+    assert "E3" in str(the_error.value)
+
+
+def test_e4_is_caught_by_the_checker_on_a_realised_record():
+    """**E4: `k = 1` IS VACUOUS **AND **THE CHECKER **REFUSES IT.****"""
+    the_records = _the_dissociated_records([("A", 30)], ("A",))
+    with pytest.raises(the_checker.IndependenceCheckError) as the_error:
+        the_checker.check_realised_independence(the_records, ("A",),
+                                                the_expected_trial_count=30)
+    assert "E4" in str(the_error.value)
+
+
+def test_e5_is_caught_by_the_checker_on_a_realised_record():
+    """**E5: **A TRIAL WITH NO RECORDED IDENTITY.****"""
+    the_records = _the_dissociated_records([("A", 30), ("B", 30)], ("A", "B"))
+    del the_records[3]["the_visible_identity"]
+    with pytest.raises(the_checker.IndependenceCheckError) as the_error:
+        the_checker.check_realised_independence(the_records, ("A", "B"),
+                                                the_expected_trial_count=60)
+    assert "no recorded visible identity" in str(the_error.value)
+
+
+def test_e6_is_caught_by_the_checker_on_a_realised_record():
+    """**E6: **AN IDENTITY OUTSIDE **THE SET.****"""
+    the_records = _the_dissociated_records([("A", 30), ("B", 30)], ("A", "B"))
+    the_records[7]["the_visible_identity"] = "Z"
+    with pytest.raises(the_checker.IndependenceCheckError) as the_error:
+        the_checker.check_realised_independence(the_records, ("A", "B"),
+                                                the_expected_trial_count=60)
+    assert "E6" in str(the_error.value)
+
+
+def test_e7_is_caught_by_the_checker_on_a_realised_record():
+    """**E7: **A TRIAL-COUNT MISMATCH — **A DROPPED TRIAL **CANNOT SHRINK **THE
+    TABLE INTO COMPLIANCE.****"""
+    the_records = _the_dissociated_records([("A", 30), ("B", 30)], ("A", "B"))
+    del the_records[12]
+    with pytest.raises(the_checker.IndependenceCheckError) as the_error:
+        the_checker.check_realised_independence(the_records, ("A", "B"),
+                                                the_expected_trial_count=60)
+    assert "E7" in str(the_error.value)
+
+
+def test_e8_is_caught_by_the_checker_on_a_realised_record():
+    """**E8: **THE REALISED MAPPING **DIFFERS FROM **THE GENERATED ONE.****
+    **AND **THE GENERATED MAPPING **IS **PASSED IN **AS DATA** — **THE
+    GENERATOR IS **NOT **CALLED.****"""
+    the_generated = {"the_mapping": {str(the_index): ("A" if the_index % 2 == 0 else "B")
+                                     for the_index in range(60)}}
+    the_records = _the_dissociated_records([("A", 30), ("B", 30)], ("A", "B"))
+    the_records[3]["the_visible_identity"] = (
+        "B" if the_records[3]["the_visible_identity"] == "A" else "A")
+    with pytest.raises(the_checker.IndependenceCheckError) as the_error:
+        the_checker.check_realised_equals_generated(the_records, the_generated)
+    assert "E8" in str(the_error.value)
+
+
+def test_the_d5_mutants_are_caught_by_the_checker_on_realised_records():
+    """**THE D5 MUTANTS, **EACH **DETECTED **BY **THE CHECKER **ON **A BAD
+    REALISED RECORD.****"""
+    the_magnitudes = {"A": 1.0, "B": 1.0}
+
+    def the_good_records():
+        the_records = []
+        for the_index in range(8):
+            the_cue = "A" if the_index % 2 == 0 else "B"
+            the_outcome = "sugar" if the_cue == "A" else "bitter"
+            the_records.append({
+                "the_trial_index": the_index,
+                "the_true_cue": the_cue,
+                "the_outcome": the_outcome,
+                "the_drive": the_generator.derive_outcome_blind_drive(
+                    the_cue, the_magnitudes, the_outcome,
+                    the_source_values={"the_cue_population_amplitude": 1.0,
+                                       "the_outcome_population_amplitude": 1.0}),
+            })
+        return the_records
+
+    # **THE GOOD RECORD **PASSES — **OR **THE MUTANTS BELOW **PROVE NOTHING.**
+    the_checker.check_drive_provenance(the_good_records(), the_magnitudes)
+
+    # **MUTANT 1: **THE HARNESS **APPLIED **AN OUTCOME-CONDITIONED AMPLITUDE AND
+    # **RECORDED **IT **HONESTLY** — **SO **THE PROVENANCE CHECK **MUST **CATCH
+    # **THE **DISAGREEMENT **BETWEEN **THE RECORDED SOURCE **AND** **THE DRIVE.**
+    the_records = the_good_records()
+    the_records[0]["the_drive"]["the_source_values"]["the_outcome_population_amplitude"] = 0.5
+    with pytest.raises(the_checker.IndependenceCheckError) as the_error:
+        the_checker.check_drive_provenance(the_records, the_magnitudes)
+    assert "outcome population's amplitude disagree" in str(the_error.value)
+
+    # **MUTANT 2: **THE RECORDED SOURCE VALUE **DOES NOT REPRODUCE **THE DRIVE.**
+    the_records = the_good_records()
+    the_records[1]["the_drive"]["the_source_values"]["the_cue_population_amplitude"] = 0.25
+    with pytest.raises(the_checker.IndependenceCheckError) as the_error:
+        the_checker.check_drive_provenance(the_records, the_magnitudes)
+    assert "does not reproduce the drive" in str(the_error.value)
+
+    # **MUTANT 3: **AN OUTCOME-CONDITIONED SOURCE **UNDER **AN UNEXPECTED NAME.**
+    the_records = the_good_records()
+    the_records[2]["the_drive"]["the_source_values"]["the_sugar_specific_gain"] = 1.0
+    with pytest.raises(the_checker.IndependenceCheckError) as the_error:
+        the_checker.check_drive_provenance(the_records, the_magnitudes)
+    # **THE MESSAGE **IS **THE POSITIVE LIST's** — **AND **THAT IS **THE POINT:
+    # **THE SOURCE **IS **REJECTED **BECAUSE **IT **IS NOT **ONE OF **THE
+    # **DECLARED **OUTCOME-FREE **SOURCES**, **NOT **ONLY **BECAUSE **ITS NAME
+    # **LOOKED **SUSPICIOUS.**
+    assert ("not outcome-independent" in str(the_error.value)
+            or "not one of the declared outcome-free sources" in str(the_error.value))
+
+    # **MUTANT 4: **A DECLARED RULE **THAT **IS NOT **THE OUTCOME-FREE ONE.**
+    the_records = the_good_records()
+    the_records[3]["the_drive"]["the_rule"] = "the_outcome_magnitude"
+    with pytest.raises(the_checker.IndependenceCheckError) as the_error:
+        the_checker.check_drive_provenance(the_records, the_magnitudes)
+    assert "the only outcome-free rule" in str(the_error.value)
+
+    # **MUTANT 5: **THE SAME CUE **DRIVEN **TWO **WAYS **ACROSS **THE OUTCOME
+    # CLASSES.**
+    the_records = the_good_records()
+    the_records[1]["the_drive"]["the_magnitude"] = 0.5
+    the_records[1]["the_drive"]["the_inputs"]["the_cue_magnitude"] = 0.5
+    the_records[1]["the_drive"]["the_source_values"]["the_cue_population_amplitude"] = 0.5
+    the_records[1]["the_drive"]["the_source_values"]["the_outcome_population_amplitude"] = 0.5
+    with pytest.raises(the_checker.IndependenceCheckError) as the_error:
+        the_checker.check_realised_drives_across_outcome_classes(the_records)
+    assert "distinct realised drive magnitudes" in str(the_error.value)
+
+    # **MUTANT 6: **THE PROVENANCE **IS **NOT **ATTESTED.**
+    the_records = the_good_records()
+    del the_records[4]["the_drive"]["the_provenance"]
+    with pytest.raises(the_checker.IndependenceCheckError) as the_error:
+        the_checker.check_drive_provenance(the_records, the_magnitudes)
+    assert "unattested provenance" in str(the_error.value)
+
+
+def test_the_k_five_ruling_satisfies_every_seed():
+    """**THE REVIEWER's RULING IS `k = 5`, **AND **THE CLAIM **IT MAKES —
+    "**IT DIVIDES THE 15-SEQUENCE BLOCK, SO THE ZERO-DEVIATION CRITERION REMAINS
+    ATTAINABLE FOR EVERY SEED**" — **MUST BE **TRUE **ON **THE REAL TASK
+    STREAM.****"""
+    import hashlib
+    import random
+
+    the_cues = ("A", "B")
+    the_digest = hashlib.blake2b(b"P1_acquisition", digest_size=8).digest()
+    the_hash = int.from_bytes(the_digest, "big")
+    the_k = the_generator.THE_RULED_IDENTITY_SET_SIZE
+    assert the_k == 5
+    for the_seed in range(24):
+        the_rng = random.Random((the_seed * 1_000_003) ^ (the_hash & 0xFFFFFFFF))
+        the_counts = {"A": 0, "B": 0}
+        for _ in range(60):
+            the_counts[the_cues[the_rng.randrange(2)]] += 1
+        for the_cue in the_cues:
+            the_trials = the_counts[the_cue] * 15
+            assert the_trials % the_k == 0, (
+                f"the seed {the_seed}'s {the_cue} block holds {the_trials} trials, which "
+                f"is not divisible by k={the_k}")
+    # **AND **THE FIVE IDENTITIES **MUST FIT INSIDE **THE ALS's OWN CUE FEATURE
+    # SPACE.** **THE HARNESS's REAL DRIVER DECLARES `cue_feature_dim = 8`.**
+    the_harness = (sir_path := (_SIR / "prototypes" / "sir_ice_harness.py")).read_text(
+        encoding="utf-8", errors="replace")
+    assert "self.cue_feature_dim = 8" in the_harness, (
+        "the ALS's cue feature dimension is no longer 8, so the k=5 ruling's fit "
+        "within it must be re-checked")
+    assert len(the_generator.THE_IDENTITY_TO_ALS_COLUMN) == the_k
+    assert max(the_generator.THE_IDENTITY_TO_ALS_COLUMN.values()) < 8
 
 
 # ---------------------------------------------------------------------------

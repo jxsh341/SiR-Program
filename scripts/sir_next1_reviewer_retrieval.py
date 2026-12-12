@@ -1,0 +1,187 @@
+"""NEXT-1 — **THE REVIEW PACKAGE's **RETRIEVAL AND **VERIFICATION HELPER.****
+
+**THE REVIEWER (2026-12-12, R2): "**I ATTEMPTED TO RETRIEVE **THE NEW FILES FROM
+**THE PUSHED BRANCH, BUT **THE GITHUB CONNECTOR RETURNED A 404. **I THEREFORE
+CANNOT HONESTLY CALL **THE NEW SOURCE INDEPENDENTLY INSPECTED OR **THE TESTS
+INDEPENDENTLY REPRODUCED.**"****
+
+**SO **THIS SCRIPT **IS **THE ANSWER **TO **THAT 404** — **IT PRINTS **EVERY
+**EXACT COMMAND **A REVIEWER **NEEDS, **AND **IT **RUNS **THE VERIFICATION
+**ITSELF **IN **A FRESH CLONE **OF **THE PUSHED BRANCH** — **SO **THE REVIEWER
+**CAN CONFIRM **THE RESULT **WITHOUT TRUSTING **THIS REPORT.****
+
+**USAGE:**
+
+```
+python scripts/sir_next1_reviewer_retrieval.py            # the instructions only
+python scripts/sir_next1_reviewer_retrieval.py --verify   # and VERIFY, in a fresh clone
+```
+
+**AND **THE VERIFICATION **IS **THE **SAME **ONE **THE REVIEWER's OWN REMOTE
+REVIEW MUST BE ABLE TO REPRODUCE: **A CLEAN CLONE **OF **THE PUSHED BRANCH, **THE
+TEST SUITE **RUN **FROM **IT, **AND **THE R2 TARGET's PRESERVATION **CHECKED
+FROM **IT.**"""
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+SIR = Path(__file__).resolve().parents[1]
+THE_REPOSITORY = "https://github.com/jxsh341/SiR-Program.git"
+THE_BRANCH = "next/next1-r3"
+THE_R2_TAG = "next1-prereg-submitted-r2"
+THE_R2_TAG_COMMIT = "e0f7306f4f66fcfeb3a3df86b14dca0584472e6c"
+THE_R2_BRANCH = "review/next1-technical-review-r2"
+THE_R2_BRANCH_COMMIT = "cf7e9346867fe250c4995e7ac6003a088804d6dd"
+
+#: THE FILES **THE REVIEW NEEDS **TO **INSPECT.**** **THE PATH **IS **THE PATH
+#: **ON **THE BRANCH**, **SO **THE REVIEWER **CAN **PASTE **IT **INTO **A
+#: BLOB URL **OR **FETCH **IT **FROM **THE RAW URL** — **AND **BOTH **ARE
+#: PRINTED.**
+THE_REVIEW_FILES = (
+    "prototypes/sir_next1_independence.py",
+    "prototypes/sir_next1_independence_checks.py",
+    "tests/test_sir_next1_independence.py",
+    "docs/SIR_NEXT1_R2_REVIEW_RESPONSE_2026-12-12.md",
+    "docs/SIR_NEXT1_CHANGE_CLASSIFICATION_REGISTER_2026-12-12.md",
+)
+
+
+def the_head() -> str:
+    return subprocess.run(["git", "-C", str(SIR), "rev-parse", "HEAD"],
+                          capture_output=True, text=True).stdout.strip()
+
+
+def print_the_instructions(the_commit: str) -> None:
+    print("=" * 78)
+    print("NEXT-1 — THE REVIEW PACKAGE's RETRIEVAL INSTRUCTIONS")
+    print("=" * 78)
+    print(f"\nTHE REPOSITORY:  {THE_REPOSITORY}")
+    print(f"THE BRANCH:      {THE_BRANCH}")
+    print(f"THE COMMIT:      {the_commit}")
+    print(f"THE R2 TAG:      {THE_R2_TAG} -> {THE_R2_TAG_COMMIT}")
+    print(f"THE R2 BRANCH:   {THE_R2_BRANCH} -> {THE_R2_BRANCH_COMMIT}")
+
+    print("\n--- 1. THE EXACT COMMIT (USE THIS, NOT THE BRANCH NAME) ---")
+    print(f"    git clone {THE_REPOSITORY}")
+    print(f"    cd SiR-Program")
+    print(f"    git checkout {the_commit}")
+    print("\n--- 2. THE FILES TO INSPECT, WITH BOTH URL FORMS ---")
+    for the_file in THE_REVIEW_FILES:
+        print(f"\n    THE FILE: {the_file}")
+        print(f"      the blob: https://github.com/jxsh341/SiR-Program/blob/{the_commit}/{the_file}")
+        print(f"      the raw:  https://raw.githubusercontent.com/jxsh341/SiR-Program/{the_commit}/{the_file}")
+    print("\n--- 3. THE VERIFICATION COMMANDS ---")
+    print("    python -m pytest tests/test_sir_next1_independence.py -q")
+    print("    python infrastructure/check_r2_target_preserved.py")
+    print("\n--- 4. WHAT THE VERIFICATION PROVES ---")
+    print("    the D3/D5 suite includes the checker's runtime independence proof: the")
+    print("    checker is executed in a subprocess where the generator module is")
+    print("    UNIMPORTABLE, and it must still pass. A checker that reached the")
+    print("    generator by any path would fail that test.")
+    print("    the state check proves the R2 target is preserved exactly: the tag")
+    print("    resolves to e0f7306..., the review branch to cf7e934..., the protocol")
+    print("    digest is unchanged, and no unit and no grant exist.")
+    print("\n--- 5. WHAT IS **NOT** CLAIMED ---")
+    print("    the D5 magnitude proxy is STILL IN THE HARNESS, so D5 is at PROTOTYPE")
+    print("    level and the harness stays unwired. No unit is authorised.")
+
+
+def the_verify(the_commit: str) -> int:
+    import tempfile
+    with tempfile.TemporaryDirectory(prefix="the_next1_review_") as the_dir:
+        the_clone = Path(the_dir) / "SiR-Program"
+        print("\n" + "=" * 78)
+        print("THE VERIFICATION, IN A FRESH CLONE OF THE PUSHED BRANCH")
+        print("=" * 78)
+        print(f"\n--- CLONING {THE_REPOSITORY} @ {the_commit} ---")
+        the_clone_result = subprocess.run(
+            ["git", "clone", "--branch", THE_BRANCH, "--single-branch", THE_REPOSITORY,
+             str(the_clone)], capture_output=True, text=True, timeout=900)
+        if the_clone_result.returncode != 0:
+            print(f"    THE CLONE FAILED:\n{the_clone_result.stderr}")
+            return 1
+        the_checkout = subprocess.run(
+            ["git", "-C", str(the_clone), "checkout", "--detach", the_commit],
+            capture_output=True, text=True)
+        the_head_result = subprocess.run(
+            ["git", "-C", str(the_clone), "rev-parse", "HEAD"],
+            capture_output=True, text=True).stdout.strip()
+        print(f"    the clone's HEAD: {the_head_result}")
+        if the_head_result != the_commit:
+            print(f"    THE CLONE IS NOT AT THE COMMIT — it is at {the_head_result}")
+            return 1
+        the_failures = []
+
+        print("\n--- THE FILES ARE PRESENT ---")
+        for the_file in THE_REVIEW_FILES:
+            the_path = the_clone / the_file
+            if the_path.exists():
+                print(f"    OK   {the_file} ({the_path.stat().st_size} bytes)")
+            else:
+                print(f"    MISSING  {the_file}")
+                the_failures.append(f"the file is missing from the clone: {the_file}")
+
+        print("\n--- THE D3/D5 TEST SUITE ---")
+        the_test = subprocess.run(
+            [sys.executable, "-m", "pytest", "tests/test_sir_next1_independence.py", "-q"],
+            cwd=str(the_clone), capture_output=True, text=True, timeout=1800)
+        print("    " + (the_test.stdout.strip().splitlines() or ["(no output)"])[-1])
+        if the_test.returncode != 0:
+            print(the_test.stdout[-3000:])
+            the_failures.append("the D3/D5 test suite failed in the fresh clone")
+
+        print("\n--- THE R2 TARGET's PRESERVATION ---")
+        the_state = subprocess.run(
+            [sys.executable, "infrastructure/check_r2_target_preserved.py"],
+            cwd=str(the_clone), capture_output=True, text=True, timeout=900)
+        for the_line in the_state.stdout.splitlines():
+            if "THE VERDICT" in the_line or "FAIL:" in the_line:
+                print(f"    {the_line.strip()}")
+        if the_state.returncode != 0:
+            the_failures.append("the R2 target's preservation check failed")
+
+        print("\n--- THE REMOTE's REFERENCES ---")
+        the_remote = subprocess.run(
+            ["git", "-C", str(the_clone), "ls-remote", "origin",
+             f"refs/heads/{THE_BRANCH}", f"refs/heads/{THE_R2_BRANCH}",
+             f"refs/tags/{THE_R2_TAG}", "refs/heads/main"],
+            capture_output=True, text=True, timeout=300).stdout.strip()
+        for the_line in the_remote.splitlines():
+            print(f"    {the_line}")
+        the_refs = dict(the_line.split("\t") for the_line in the_remote.splitlines() if "\t" in the_line)
+        if the_refs.get(f"refs/tags/{THE_R2_TAG}") != THE_R2_TAG_COMMIT:
+            the_failures.append("the R2 tag does not resolve to e0f7306…")
+        if the_refs.get(f"refs/heads/{THE_R2_BRANCH}") != THE_R2_BRANCH_COMMIT:
+            the_failures.append("the R2 review branch does not resolve to cf7e934…")
+
+        print()
+        if the_failures:
+            for the_failure in the_failures:
+                print(f"    FAIL: {the_failure}")
+            print("    THE VERDICT: FAIL")
+            return 1
+        print("    THE VERDICT: PASS — the branch carries the review files, the D3/D5")
+        print("    suite passes in a fresh clone, the R2 target is preserved, and the")
+        print("    remote's references are the expected ones")
+        return 0
+
+
+def main() -> int:
+    the_parser = argparse.ArgumentParser(description=__doc__)
+    the_parser.add_argument("--verify", action="store_true",
+                            help="clone the pushed branch and verify it")
+    the_args = the_parser.parse_args()
+    the_commit = the_head()
+    print_the_instructions(the_commit)
+    if the_args.verify:
+        return the_verify(the_commit)
+    print("\n(pass --verify to clone the pushed branch and run the verification yourself)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

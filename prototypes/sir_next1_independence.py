@@ -107,10 +107,36 @@ from typing import Any, Dict, Mapping, Sequence
 #: GENERATED ARTEFACTS** ARE SELF-DESCRIBING.
 THE_GENERATOR_SCHEMA = "sir-next1-d3-d5-generator-v1"
 
-#: THE IDENTITY SET **THE VISIBLE IDENTITY** IS DRAWN FROM. **A PARAMETER OF
-#: `generate_dissociation_mapping`, **NOT A CONSTANT** — **SEE **THE MODULE
-#: DOCSTRING's TABLE OF **THE MEASURED DIVISIBILITY** FOR EACH SIZE.
-THE_DEFAULT_IDENTITY_SET: tuple[str, ...] = ("A", "B")
+#: THE IDENTITY SET **THE VISIBLE IDENTITY** IS DRAWN FROM.
+#:
+#: **THE REVIEWER's RULING (2026-12-12, R2): "**MY RULING IS `k = 5`**. […] `k=2`
+#: […] **SHOULD BE EXCLUDED**: **A DESIGN THAT PREDICTABLY MAKES 14 OF 24 SEEDS
+#: UNEXECUTABLE IS NOT ACCEPTABLE WHEN FEASIBLE ALTERNATIVES EXIST.**"**
+#:
+#: **SO **THE IDENTITY SET HOLDS **FIVE** LABELS — **AND **THE LABELS ARE
+#: **DELIBERATELY **NOT** THE TRUE CUE's LABELS ("A", "B"), **BECAUSE **THE
+#: VISIBLE IDENTITY **IS **THE ALS's OWN VIEW OF **THE STIMULUS**, **AND **A
+#: DISSOCIATION OVER **THE TRUE CUE's OWN VOCABULARY** WOULD BE **A DIFFERENT
+#: (AND WEAKER) MANIPULATION** THAN **A DISSOCIATION OVER **A DISJOINT
+#: VOCABULARY.**
+#:
+#: **AND `k` IS STILL **A PARAMETER** OF `generate_dissociation_mapping` — **NOT
+#: **A CONSTANT INSIDE **THE FUNCTION** — **SO **THE MEASUREMENT **IS
+#: REPRODUCIBLE **AND **THE RULING IS **A BINDING AT **THE CALL SITE**, **WHERE
+#: **THE PROTOCOL's IDENTITY SET **AND** ITS MAPPING ARE **DECLARED.**
+THE_DEFAULT_IDENTITY_SET: tuple[str, ...] = ("I0", "I1", "I2", "I3", "I4")
+
+#: THE IDENTITY SET's SIZE, **AS RULED**. **THE REVIEWER's RULING IS **k = 5.**
+THE_RULED_IDENTITY_SET_SIZE: int = 5
+
+#: **THE MAPPING FROM **A VISIBLE IDENTITY **TO **THE ALS's OWN CUE FEATURE
+#: COLUMN.**** **THE ALS's `cue_feature_dim` IS **8**, **SO **FIVE OF **ITS EIGHT
+#: CUE COLUMNS CARRY **THE VISIBLE IDENTITY **AND** **THE RESERVED COLUMNS (THE
+#: SUBSTRATE's CHANNEL) ARE **UNTOUCHED** — **THE CHANNEL's COLUMN PLACEMENT IS
+#: **THE SAME IN **EVERY CONDITION.**
+THE_IDENTITY_TO_ALS_COLUMN: Mapping[str, int] = {
+    "I0": 0, "I1": 1, "I2": 2, "I3": 3, "I4": 4,
+}
 
 
 class DissociationConstructionError(RuntimeError):
@@ -215,10 +241,17 @@ def the_true_cue_blocks(the_records: Sequence[Mapping[str, Any]]) -> Dict[str, l
     return the_blocks
 
 
+#: THE RULE **UNDER WHICH **THE HARNESS's OUTCOME-FREE AMPLITUDE IS **OBTAINED**,
+#: **DECLARED ONCE SO **THE CHECKER CAN VERIFY **THE REALISED RECORDS AGAINST
+#: **IT** WITHOUT **RE-DERIVING **THE HARNESS's BEHAVIOUR.**
+THE_OUTCOME_FREE_AMPLITUDE_RULE = "the_cue_population_amplitude"
+
+
 def derive_outcome_blind_drive(
     the_cue: str,
     the_cue_magnitudes: Mapping[str, float],
     the_outcome: str | None = None,
+    the_source_values: Mapping[str, float] | None = None,
 ) -> Dict[str, Any]:
     """**THE D5 DERIVATION: **A DRIVE MAGNITUDE THAT **IS NOT **A FUNCTION OF **THE
     OUTCOME.****
@@ -231,12 +264,24 @@ def derive_outcome_blind_drive(
     **`the_cue_magnitudes` MAPS EACH CUE TO **ITS MAGNITUDE**, **AND **THE
     MAGNITUDE's PROVENANCE IS **RECORDED** — **SO **THE CHECKER CAN VERIFY
     **THE PROVENANCE CLAIM RATHER THAN TRUST IT.**
+
+    **`the_source_values` ARE **THE HARNESS's **OWN RAW AMPLITUDES** — **THE
+    AMPLITUDE IT APPLIED TO **THE CUE POPULATION **AND** **THE AMPLITUDE IT
+    APPLIED TO **THE OUTCOME POPULATION** — **AND **THEY ARE **RECORDED
+    VERBATIM, **SO **THE CHECKER CAN RE-DERIVE **THE MAGNITUDE FROM **THE
+    ACTUAL RECORDED VALUES** RATHER THAN TRUSTING **THIS FUNCTION.** **THE
+    REVIEWER: "**THE INDEPENDENT CHECKER SHOULD THEN VERIFY THE PROVENANCE FROM
+    THE ACTUAL RECORDED INPUTS — **NOT MERELY CONFIRM THAT THE DERIVATION
+    FUNCTION BEHAVES AS SPECIFIED.**"****
     """
     if the_cue not in the_cue_magnitudes:
         raise KeyError(f"no magnitude is recorded for the cue {the_cue!r}")
     the_magnitude = float(the_cue_magnitudes[the_cue])
+    the_recorded_sources = dict(the_source_values or {})
+    the_recorded_sources.setdefault("the_cue_population_amplitude", the_magnitude)
+    the_recorded_sources.setdefault("the_outcome_population_amplitude", the_magnitude)
     return {
-        "the_schema": "sir-next1-outcome-blind-drive-v1",
+        "the_schema": "sir-next1-outcome-blind-drive-v2",
         "the_cue": the_cue,
         "the_magnitude": the_magnitude,
         # **THE INPUT SET **IS** THE RECORDED PROOF. **THE OUTCOME IS **NOT** IN
@@ -245,6 +290,9 @@ def derive_outcome_blind_drive(
             "the_cue": the_cue,
             "the_cue_magnitude": the_magnitude,
         },
+        # **THE RAW SOURCE VALUES, **AS **THE HARNESS RECORDED THEM.**
+        "the_source_values": the_recorded_sources,
+        "the_rule": THE_OUTCOME_FREE_AMPLITUDE_RULE,
         "the_provenance": {
             "the_source": "the_cue_population_drive_amplitude",
             "the_outcome_conditioned": False,

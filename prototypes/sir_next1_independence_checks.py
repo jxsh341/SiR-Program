@@ -71,6 +71,24 @@ THE_CHECKER_SCHEMA = "sir-next1-d3-d5-independent-checker-v1"
 #: LABEL **UNDER **AN UNEXPECTED NAME.** **AND **IT IS **BACKED BY **THE
 #: PERMUTATION TEST, **WHICH CATCHES **A DERIVATION THAT READS **A LABEL
 #: WITHOUT NAMING IT.**
+#: **THE ONLY OUTCOME-FREE AMPLITUDE RULE **THE CHECKER ACCEPTS.**** **IT IS
+#: **DECLARED HERE, **IN **THE CHECKER, **SO **THE CHECKER's ACCEPTANCE SET **IS
+#: **THE CHECKER's OWN** — **AND NOT **THE GENERATOR's.**
+THE_OUTCOME_FREE_AMPLITUDE_RULE = "the_cue_population_amplitude"
+
+#: **THE **ONLY** SOURCE NAMES **A DRIVE RECORD **MAY **CARRY.**** **THIS IS **A
+#: **POSITIVE** LIST, **NOT **A BLACKLIST — **AND **THE DISTINCTION MATTERS:
+#: **A BLACKLIST **CATCHES **ONLY **THE NAMES **IT **HAS **HEARD **OF, **AND **A
+#: **SOURCE **UNDER **AN **UNEXPECTED **NAME **SLIPS **THROUGH **IT.** **THE
+#: REVIEWER: "**THE INDEPENDENT CHECKER SHOULD THEN VERIFY THE PROVENANCE FROM
+#: THE ACTUAL RECORDED INPUTS — **NOT MERELY CONFIRM THAT THE DERIVATION FUNCTION
+#: BEHAVES AS SPECIFIED.**"**** **SO **THE CHECKER **ACCEPTS **ONLY **THE
+#: SOURCES **IT **HAS **REASONED **ABOUT, **AND **REJECTS **EVERYTHING **ELSE.**
+THE_ALLOWED_SOURCE_NAMES = frozenset({
+    "the_cue_population_amplitude",
+    "the_outcome_population_amplitude",
+})
+
 THE_OUTCOME_CONDITIONED_KEYS = frozenset({
     "the_outcome", "the_label", "the_outcome_class", "the_outcome_label",
     "outcome", "label", "the_reward", "the_rewarded_cue", "the_class",
@@ -344,6 +362,75 @@ def check_drive_provenance(
                 f"the trial at index {the_index} records the drive magnitude "
                 f"{the_recorded_magnitude!r} but its inputs reconstruct "
                 f"{the_input_magnitude!r}, and they are not bit-identical")
+        # **THE PROVENANCE IS VERIFIED **FROM **THE ACTUAL RECORDED SOURCE
+        # VALUES — **NOT** FROM **THE DERIVATION FUNCTION's BEHAVIOUR.****
+        # **THE REVIEWER: "**THE INDEPENDENT CHECKER SHOULD THEN VERIFY THE
+        # PROVENANCE FROM **THE ACTUAL RECORDED INPUTS — **NOT MERELY CONFIRM THAT
+        # THE DERIVATION FUNCTION BEHAVES AS SPECIFIED.**"**** **SO **THE CHECKER
+        # READS **THE HARNESS's OWN RAW AMPLITUDES** — **THE AMPLITUDE **IT
+        # APPLIED TO **THE CUE POPULATION **AND** **THE AMPLITUDE **IT APPLIED TO
+        # **THE OUTCOME POPULATION** — **AND **RE-DERIVES **THE MAGNITUDE FROM
+        # **THEM** UNDER **THE DECLARED RULE.**** **A FUNCTION THAT BEHAVED
+        # CORRECTLY WHILE RECORDING **A FALSE PROVENANCE **WOULD BE CAUGHT
+        # HERE.**
+        the_sources = the_drive.get("the_source_values")
+        the_rule = the_drive.get("the_rule")
+        if not isinstance(the_sources, Mapping) or not the_sources:
+            the_failures.append(
+                f"the trial at index {the_index} carries no raw source values, so the "
+                f"drive's provenance cannot be verified from the actual recorded inputs")
+        elif the_rule != THE_OUTCOME_FREE_AMPLITUDE_RULE:
+            the_failures.append(
+                f"the trial at index {the_index} declares the amplitude rule "
+                f"{the_rule!r}, and the only outcome-free rule is "
+                f"{THE_OUTCOME_FREE_AMPLITUDE_RULE!r}")
+        else:
+            the_source_value = the_sources.get(THE_OUTCOME_FREE_AMPLITUDE_RULE)
+            if the_source_value is None:
+                the_failures.append(
+                    f"the trial at index {the_index} declares the rule "
+                    f"{THE_OUTCOME_FREE_AMPLITUDE_RULE!r} but records no value under it")
+            elif _the_float_key(the_source_value) != _the_float_key(the_recorded_magnitude):
+                the_failures.append(
+                    f"the trial at index {the_index} records the drive magnitude "
+                    f"{the_recorded_magnitude!r} but its own recorded source value under "
+                    f"the declared rule is {the_source_value!r}, so the recorded "
+                    f"provenance does not reproduce the drive")
+            # **AND **THE OUTCOME POPULATION's OWN AMPLITUDE **MUST BE **THE SAME
+            # NUMBER** — **BECAUSE **IF **THE HARNESS **APPLIED **A DIFFERENT
+            # AMPLITUDE TO **THE OUTCOME POPULATION**, **THAT AMPLITUDE **IS **THE
+            # PROXY, **AND **THE RECORD **WOULD SAY SO.**
+            the_outcome_amplitude = the_sources.get("the_outcome_population_amplitude")
+            if the_outcome_amplitude is not None and \
+                    _the_float_key(the_outcome_amplitude) != _the_float_key(the_recorded_magnitude):
+                the_failures.append(
+                    f"the trial at index {the_index} applied the amplitude "
+                    f"{the_outcome_amplitude!r} to the outcome population and "
+                    f"{the_recorded_magnitude!r} to the drive, so the drive magnitude "
+                    f"and the outcome population's amplitude disagree")
+            # **AND **NO SOURCE VALUE **MAY **BE **AN OUTCOME-CONDITIONED
+            # QUANTITY.** **AND **THE CHECK IS **NOT **A NAME BLACKLIST **ALONE**
+            # — **BECAUSE **A NAME **THE CHECKER **HAS **NEVER **SEEN **WOULD
+            # SLIP THROUGH **A LIST** — **SO **THE CHECK IS **ALSO **A
+            # **STRUCTURAL** ONE: **ONLY **THE DECLARED, OUTCOME-FREE SOURCE
+            # **NAMES **MAY **APPEAR, **AND **ANY **OTHER **NAME **IS **A
+            # **VIOLATION.** **THE REVIEWER's POINT: **THE PROVENANCE MUST BE
+            # **VERIFIED FROM **THE ACTUAL RECORDED INPUTS — **AND **A LIST OF
+            # **TRUSTED NAMES **IS **THE ONLY WAY **TO **VERIFY **THAT **FROM
+            # **THE RECORD ALONE.**
+            for the_key in the_sources:
+                the_normalised = str(the_key).lower()
+                if the_normalised in THE_OUTCOME_CONDITIONED_KEYS:
+                    the_failures.append(
+                        f"the trial at index {the_index} records the outcome-conditioned "
+                        f"source {the_key!r}, so the drive's magnitude is not "
+                        f"outcome-independent")
+                elif the_normalised not in THE_ALLOWED_SOURCE_NAMES:
+                    the_failures.append(
+                        f"the trial at index {the_index} records the source {the_key!r}, "
+                        f"which is not one of the declared outcome-free sources "
+                        f"{sorted(THE_ALLOWED_SOURCE_NAMES)}, so its provenance cannot "
+                        f"be established from the recorded inputs")
         # **THE PROVENANCE'S STRUCTURE.**
         for the_key in the_inputs:
             if str(the_key).lower() in THE_OUTCOME_CONDITIONED_KEYS:
