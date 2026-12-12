@@ -1,6 +1,6 @@
 {
  "the_authorization_kind": "**THIS MANIFEST AUTHORIZES NOTHING.** IT LIVES UNDER `authorization/ungranted/` BECAUSE THE NEXT-1 EXPERIMENT HAS NOT BEEN GRANTED. **NO NEXT-1 EXPERIMENTAL UNIT MAY BE RUN UNDER THIS MANIFEST.**",
- "the_commit_containing_the_inputs": "0f1f75962834eaae35973583df5f1a360976cace",
+ "the_commit_containing_the_inputs": "a43833a6ca07159db1123416810430f15164d93e",
  "the_cost_estimate": {
   "the_boundaries": [
    "**THE PER-UNIT AND PER-CELL FIGURES ARE MEASUREMENTS; THE PROGRAMME TOTALS ARE A MODEL.**",
@@ -40,7 +40,7 @@
    "the_dispatch_count": 1,
    "the_equivalence_contract": "E1_EXACT_BITWISE",
    "the_identity_matches_intent": true,
-   "the_implementation_commit": "0f1f75962834eaae35973583df5f1a360976cace",
+   "the_implementation_commit": "a43833a6ca07159db1123416810430f15164d93e",
    "the_implementation_digest": "9637ac16d79902690c551835f02465ddc3e09ad7e3251dd6f175c98c28d40718",
    "the_implementation_version": "1",
    "the_intended_backend_id": "preregistration-package-builder",
@@ -49,7 +49,7 @@
     "prototypes/sir_next1_execution_identity.py"
    ],
    "the_pinned_substrate": {
-    "the_commit": "0f1f75962834eaae35973583df5f1a360976cace",
+    "the_commit": "a43833a6ca07159db1123416810430f15164d93e",
     "the_files": {
      "docs/SIR_NEXT1_D9_TOLERANCE_SOURCE_RECORD.md": "3ba932902aab30e0000cbc619d500cbefb3a265a533e873ae5e80b8da9a64500",
      "docs/SIR_NEXT1_EXPERIMENTAL_PREREGISTRATION.md": "e4d79d40199ace6309e9f76dd792494626912830ef3f231a28055a81d4227443",
@@ -69,7 +69,7 @@
      "scripts/m1_repeatability.py": "1cfec9d69e9b53950efc0da0d74fb64f4c7278089fe72e71aa0fc9ab6f5dd6f3",
      "scripts/sir_next1_build_preregistration_package.py": "d113b273915341b397b04f2e67cb51090628c9109ae95692f231f5bc4642b6f2",
      "scripts/sir_next1_reviewer_handover_check.py": "e38c9bd46de6e4d2fae0bbec9538daff496594d763a4383d536c26e86466ce47",
-     "scripts/sir_next1_verify_preregistration_package.py": "998c36960a8f98ddc762b87cad9c4d1380469ff95ec523b698fedb7f6b9c4cde",
+     "scripts/sir_next1_verify_preregistration_package.py": "553b8b1d464fcdcfd44f3f5f99ad64c9ac6bcb91055243416b0c738dcacf6713",
      "tests/test_sir_next1_execution_identity.py": "b656d88093cfc2e2be10bb9276d7239ca2d7135bab9307a1bc9415b8b084bcd6",
      "tests/test_sir_next1_pin_verification.py": "3dae55d5866c86d78a63aa038949ef544675ec49f9aa16c942f03f899f35e8b8",
      "tests/test_sir_next1_runner_and_ledger.py": "2435243acc1cae7440cae6bc1ee9180b92cce1a92e0361830dbf7a02473f63b7",
@@ -80,15 +80,15 @@
      "prototypes.sir_next1_execution_identity"
     ],
     "the_name": "SIR_REPOSITORY",
-    "the_record_digest": "0d27524bfd134158531827855af3ec16a7a29470152e7577d12108cdee7fe460",
+    "the_record_digest": "5eeb5d180396e8c64355d3eea6354a0cf810181b979b3fdc2eb16e9c0761b8fd",
     "the_repository": "C:\\Users\\user\\SIR program",
     "the_root": "C:\\Users\\user\\SIR program",
     "the_schema": "sir-next1-pinned-substrate-v1"
    },
    "the_probe_source_digest": "9637ac16d79902690c551835f02465ddc3e09ad7e3251dd6f175c98c28d40718",
    "the_receipt_digest": "586e8c6f78c2897459fc62a751fa1ac639cc19af4ae6fc9ed2b41acf20f10edd",
-   "the_record_digest": "f047bd12b53eacd5fac52bc9bd558bc8f3fa85b0547974161547d0b6a4de4861",
-   "the_recorded_at_utc": "2026-12-12T16:11:26Z",
+   "the_record_digest": "483dc643a607585960896571ce58f6778d7dc8324c35d16ecee22703d9807dfa",
+   "the_recorded_at_utc": "2026-12-12T16:18:15Z",
    "the_schema": "sir-next1-execution-identity-v2"
   },
   "the_schema": "docs/sir_next1/NEXT1_EXECUTION_IDENTITY.schema.json"
@@ -239,11 +239,11 @@
    "the_working_tree_matches_the_blob": true
   },
   "scripts/sir_next1_verify_preregistration_package.py": {
-   "the_blob_bytes": 59960,
-   "the_blob_sha256": "998c36960a8f98ddc762b87cad9c4d1380469ff95ec523b698fedb7f6b9c4cde",
-   "the_bytes": 59960,
+   "the_blob_bytes": 61172,
+   "the_blob_sha256": "553b8b1d464fcdcfd44f3f5f99ad64c9ac6bcb91055243416b0c738dcacf6713",
+   "the_bytes": 61172,
    "the_digest_form": "the_sha256 is the WORKING-TREE digest as the file stands on disk; the_blob_sha256 is the digest of the BLOB at the inputs commit. They differ when the checkout applies a line-ending policy, and both are recorded so that neither form can be mistaken for the other",
-   "the_sha256": "998c36960a8f98ddc762b87cad9c4d1380469ff95ec523b698fedb7f6b9c4cde",
+   "the_sha256": "553b8b1d464fcdcfd44f3f5f99ad64c9ac6bcb91055243416b0c738dcacf6713",
    "the_working_tree_matches_the_blob": true
   },
   "tests/test_sir_next1_execution_identity.py": {
