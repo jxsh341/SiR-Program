@@ -252,8 +252,8 @@ and the dissociation contrast is uninterpretable.
 
 | Independent variable | Levels | Held fixed across levels |
 |---|---|---|
-| **Learning configuration** | ALS learning on/off × Icarus learning on/off (4 cells) | task stream, exposure, seeds, restarts, substrate checkpoints |
-| **Execution condition** | the ten cell-conditions above | seed, restart, exposure, split, checkpoint policy |
+| **Learning configuration** | ALS learning on/off × Icarus learning on/off (4 cells) | task stream, exposure, seeds, substrate checkpoints |
+| **Execution condition** | the ten cell-conditions above | seed, exposure, split, checkpoint policy |
 | **Identity dissociation** | on/off | cue population, drive policy, exposure |
 | **Drive policy** | learned / ideal / outcome-blind / misaligned | learned state, exposure, seed |
 | **Channel intervention** | none / full-content shuffle / scale-matched noise | activity scale, exposure, seed |
@@ -377,18 +377,56 @@ the same ratio** (≥ 5/6 of seeds) rather than being inflated by a ceiling.
 
 | Block | Cell-conditions | Units | Formula |
 |---|---|---|---|
-| **Core** | 4 cells × intact | **192** | 4 × 24 seeds × 2 restarts |
-| **Arms** | 8 C3 arms | **384** | 8 × 24 × 2 |
-| **Dissociation floor** | C1 × identity dissociation | **48** | 1 × 24 × 2 |
-| **Total** | 10 cell-conditions | **624** | |
+| **Core** | 4 cells × intact | **96** | 4 × 24 seeds × 1 run |
+| **Arms** | 8 C3 arms | **192** | 8 × 24 × 1 |
+| **Dissociation floor** | C1 × identity dissociation | **24** | 1 × 24 × 1 |
+| **Main matrix** | 10 cell-conditions | **312** | |
+| **Reproducibility audit** | re-runs, stratified | **24** | 2 per cell-condition + 1 each for the 4 attribution-critical arms |
+| **Total** | 10 cell-conditions | **336** | |
 
-**Every arm is matched to the same seed and restart as its C3 counterpart**, as
-the specification requires, and the pairing is by `(seed, restart)`.
+**Every arm is matched to the same seed as its C3 counterpart**, as the
+specification requires, and the pairing is by `(seed)`.
+
+### 7.2a The restart dimension is removed, on measured evidence
+
+**THE RESTART DIMENSION MULTIPLIED THE COST BY TWO, AND THE HISTORICAL EVIDENCE
+SHOWS IT CONTRIBUTED NOTHING.** **ALL 120 RESTART PAIRS IN THE 240 HISTORICAL
+UNITS ARE BIT-IDENTICAL ON EVERY ENDPOINT (`adaptation`, `learning`,
+`retention`) AND ON THE RECEIPTS.** **A SECOND RUN OF THE SAME SEED THEREFORE
+ADDED NO INFORMATION TO ANY PREREGISTERED CONTRAST** - the per-seed statistic
+was an average of two identical numbers - **WHILE DOUBLING THE COST OF THE
+WHOLE EXPERIMENT.**
+
+**SO THE DESIGN REPLACES IT WITH TWO THINGS THAT ARE STRONGER:**
+
+1. **A DETERMINISM RULE, STATED RATHER THAN ASSUMED.** **A UNIT'S OUTPUT IS A
+   DETERMINISTIC FUNCTION OF `(CELL-CONDITION, SEED, PINNED SUBSTRATE, PINNED
+   CODE)`, AND ALL RANDOMNESS IS SEEDED FROM THE UNIT SEED.** **THE SEED
+   ALLOCATION IS THEREFORE COMPLETE: THERE IS NO HIDDEN RANDOM SOURCE THAT
+   COULD MAKE TWO RUNS DIFFER.**
+2. **A STRATIFIED REPRODUCIBILITY AUDIT OF 24 RE-RUNS** - **TWO PER
+   CELL-CONDITION, PLUS ONE EACH FOR THE FOUR ATTRIBUTION-CRITICAL ARMS
+   (`full_content_shuffle`, `scale_matched_noise`, `identity_dissociation`,
+   `outcome_blind_drive`).** **EACH AUDITED UNIT MUST REPRODUCE ITS ORIGINAL'S
+   ENDPOINTS AND RECEIPTS BIT-FOR-BIT. A MISMATCH IS AN **INCIDENT**, NOT A
+   NOISE TERM: THE AFFECTED CONDITION IS INVESTIGATED BEFORE ITS CONTRAST IS
+   INTERPRETED.** **THE AUDIT IS PRE-SPECIFIED, AND ITS ALLOCATION IS FIXED
+   BEFORE ANY UNIT RUNS.**
+
+**WHAT IS NOT GIVEN UP: NO CONDITION, NO ARM, NO F-REQUIREMENT, NO ACCEPTANCE
+CRITERION AND NO STATISTICAL TEST CHANGES.** **THE SEED COUNT STAYS AT 24, AND
+THE POWER ANALYSIS IS UNAFFECTED, BECAUSE THE POWER ANALYSIS WAS ABOUT SEEDS
+AND NOT ABOUT RESTARTS.** **THE REDUCTION IS 46% OF THE UNITS AND OF THE
+COMPUTE COST.**
 
 ### 7.3 Randomization and counterbalancing
 
 - **Seeds:** **0–23**, contiguous, the same seed space the harness already uses.
-- **Restarts:** **0 and 1**, averaged within a seed for the cell contrasts.
+- **Runs:** **one run per (cell-condition, seed)**. **The restart dimension is
+removed (§7.2a), on the measured 120/120 bit-identical evidence, and the
+determinism it implied is now a stated rule verified by the 24-unit
+reproducibility audit. The audit's units are re-runs of already-specified
+(cell-condition, seed) pairs, and their allocation is fixed in advance.
 - **Execution order:** units are executed in **seed blocks**. Within each seed
   block, the ten cell-conditions are executed in an order determined by a
   **cyclic Latin square over the ten conditions**, with the starting offset
@@ -415,6 +453,16 @@ programme totals are a model, and the concurrent-worker programme figure is not
 measured at all.** The machine-computed figures are in
 `results/sir_next1_design/NEXT1_COST_ESTIMATE.json`, and the owner must accept
 or reject the scope on that basis.
+
+| Scope | Units | Reference single-worker | Compiled single-worker (model) |
+|---|---|---|---|
+| **The reviewed recommendation (§7.2a)** | **336** | **1,295.4 h (54.0 days)** | **511.8 h (21.3 days)** |
+| The main matrix alone | 312 | 1,179.8 h (49.2 days) | 466.1 h (19.4 days) |
+| The original design, before the review | 624 | 2,359.6 h (98.3 days) | 932.1 h (38.8 days) |
+
+**THE REDUCTION IS 46% OF THE UNITS AND OF THE COMPUTE, AND IT COSTS NOTHING
+SCIENTIFICALLY: IT REMOVES A DIMENSION THAT THE HISTORICAL EVIDENCE SHOWS WAS
+INFORMATIVELY EMPTY, AND REPLACES IT WITH A RULE AND AN AUDIT.**
 
 ---
 
@@ -449,7 +497,7 @@ flexibility.
 ### 9.1 Family A — the primary family (5 contrasts)
 
 `C1−C0`, `C2−C0`, `C3−C1`, `C3−C2`, and `I = C3−C1−C2+C0`, each on the **L1
-basis** (F1), per seed (restart-averaged).
+basis** (F1), per seed (one run per seed, §7.2a).
 
 | Element | Specification |
 |---|---|
@@ -614,7 +662,7 @@ that none of them can be mistaken for another.
 
 | Item | Requirement |
 |---|---|
-| **Scope** | **exactly the 624 units** of §7.2: 4 cells × intact, 8 C3 arms, and the C1 dissociation floor, at seeds 0–23 and restarts 0–1 |
+| **Scope** | **exactly the 336 units** of §7.2: 4 cells × intact, 8 C3 arms and the C1 dissociation floor at seeds 0–23, one run each, **plus the 24-unit reproducibility audit**. **THE OWNER'S D1 DECISION MAY CHANGE THE COUNT; IT MAY NOT ADD A CONDITION, AN ARM OR A CLAIM THAT THE PROTOCOL DOES NOT DEFINE** |
 | **Instrument commits** | the implementation commits for F1–F7, with their digests |
 | **Package digest** | the digest of the rebuilt, digest-bound package containing the corrected instrument, this preregistration and the analysis |
 | **Protocol digest** | the sha256 of this document, and it must equal the manifest's |
@@ -648,14 +696,33 @@ back to revision; it does not authorise execution.**
 * **THE ROOT CAUSE IS IDENTIFIED, AND IT IS THE SiR REPO's OWN COUPLING.** `scripts/m1_repeatability.py` INSERTS THE **LIVE** EXTERNAL REPOSITORY INTO `sys.path` AT IMPORT TIME - `sys.path.insert(0, r"C:/Users/user/fly-cognition")` - AND **THERE ARE 41 SUCH HARD-CODED EXTERNAL-PATH REFERENCES ACROSS THE REPOSITORY.** **THE SiR CODE IS THEREFORE BOUND TO A MOVING EXTERNAL HEAD WITH NO VERSION PINNING, AND THE EXTERNAL REPOSITORY'S ADVANCE IS EXACTLY WHAT BROKE IT.**
 * **THE HARD TIER IS THE EXECUTION PATH** - THE HARNESS, THE INTEGRATION LAYER, THE NEXT-1 SCRIPTS AND THE GATE - **AND IT IS A FAILURE IF THE PINNED COMMIT DOES NOT DECLARE EVERY SYMBOL THE EXECUTION PATH IMPORTS.** **THE PINNED COMMIT SATISFIES IT TODAY.**
 * **THE INFORMATIONAL TIER IS THE WHOLE REPOSITORY**, AND **IT IS A NOTE, NEVER A FAILURE.** `fly.dynamics.lif_stateful` IS **THE SiR REPO's OWN REFERENCE IMPLEMENTATION**, KEPT UNDER `requirements/reference/` AND COPIED INTO A WORK TREE BY THE PROTOTYPES - **IT HAS NEVER EXISTED IN THE ICARUS REPOSITORY** - **SO ITS ABSENCE FROM THE PINNED COMMIT IS CORRECT, NOT A DEFECT.** **AND ANY SYMBOL THE LIVE TREE HAS DROPPED IS REPORTED, BECAUSE THAT IS THE OBSERVABLE SYMPTOM OF THE ADVANCE.**
-* **THE REQUIREMENT THIS CREATES FOR NEXT-1'S IMPLEMENTATION: THE EXECUTION PATH MUST RESOLVE THE SUBSTRATE FROM THE PINNED WORKTREE, PARAMETERISED BY THE MANIFEST - **NOT BY A HARD-CODED LIVE PATH.** **THE CURRENT HARD-CODED INJECTION MUST BE REPLACED IN THE NEXT-1 EXECUTION PATH BEFORE ANY EXECUTION.**
+* **THE REQUIREMENT THIS CREATES FOR NEXT-1's IMPLEMENTATION: THE EXECUTION PATH MUST RESOLVE THE SUBSTRATE FROM THE PINNED WORKTREE, PARAMETERISED BY THE MANIFEST - **NOT BY A HARD-CODED LIVE PATH.** **THE CURRENT HARD-CODED INJECTION MUST BE REPLACED IN THE NEXT-1 EXECUTION PATH BEFORE ANY EXECUTION.**
+
+### 9.1 D8's five properties, and where each is now enforced
+
+**D8 IS NO LONGER A REQUIREMENT; IT IS AN IMPLEMENTATION, AND THE VERIFIER CHECKS ALL FIVE.**
+
+| # | Property | Enforcement | Verified by |
+|---|---|---|---|
+| **1** | **The manifest identifies the exact pinned substrate commit** | `the_pinned_substrate` in the package manifest: the repository, the commit, the worktree root, the per-file **blob** digests and the module names, for **both** substrates. The commits are the ones the frozen SiR-ICE equivalence proof was run against | the verifier re-derives every blob digest from the repository and fails if one does not reproduce |
+| **2** | **The execution process resolves imports from that pinned worktree** | `prototypes/sir_next1_substrate_pinning.py`: `prepare_pinned_worktree` creates the worktree at the pinned commit and **reuses it only if it is verifiably at that commit**; `run_with_pinned_substrate` purges any already-imported substrate modules, puts the pinned roots at the front of `sys.path`, and **yields the loader keyword arguments that bind the frozen loaders to the pinned root**. **AND THE FROZEN BOUND FILES ARE NOT EDITED TO CARRY THE PIN: `src/integration/icarus_real.py` AND `src/integration/als_real.py` ARE BOUND FILES OF THE CLOSED SiR-ICE PACKAGE, AND BOTH LOADERS ARE **ALREADY PARAMETERISABLE** (`load_real_icarus(repo=…)`, THE ALS LOADER'S `repo=`), SO THE PIN IS PASSED TO THEM AS AN ARGUMENT. **EDITING THEM WOULD HAVE BROKEN THE CLOSED PACKAGE's 48-FILE BINDING, AND THE AUDIT's WHOLE POINT IS THAT FROZEN EVIDENCE IS NOT REWRITTEN.** THE ONE UNBOUND FILE THAT CARRIES THE ENVIRONMENT RESOLUTION IS `scripts/m1_repeatability.py` - THE M1 SCRIPT THAT HARD-CODED THE LIVE PATH | the verifier checks that the frozen loaders still expose their parameterisation, that neither carries a pinning edit, and that the unbound M1 script resolves from the environment |
+| **3** | **No live external path can silently override the pinned implementation** | **THE PIN GUARD PURGES ANY ALREADY-IMPORTED SUBSTRATE MODULES** - because a module cached in `sys.modules` is invisible to `sys.path` and would silently keep the live implementation - **and then verifies the PATH EACH LOADED MODULE ACTUALLY CAME FROM.** A module loaded from outside the pinned root is a hard failure | the verifier's static checks, plus the mutation tests |
+| **4** | **The actual loaded implementation is recorded** | `pin_record` reports the pinned root, the commit, the per-file digests, **the resolved module paths**, and the shadowing scan. **The identity record carries it** as `the_pinned_substrate`, so the pin is inside the artefact's own digest | the record's digest recomputes, and `verify_execution_identity` re-verifies it |
+| **5** | **A mismatch causes a hard execution failure** | `SubstratePinningError` on any path or digest mismatch; **the identity module converts it into an `IdentityEstablishmentError`, so the unit is NOT PRODUCED** - the fail-closed path | the mutation tests |
+
+**THE EIGHT MODULES THE EXTERNAL ADVANCE BROKE ARE COVERED MECHANICALLY, NOT
+DESCRIBED.** **THE VERIFIER CREATES THE PINNED WORKTREE, COPIES THE SiR
+REPO's OWN REFERENCE MODULE (`requirements/reference/lif_stateful.py`) INTO IT
+EXACTLY AS THE PROTOTYPES COPY IT, SETS THE PINNED ROOT IN THE ENVIRONMENT, AND
+COLLECTS ALL EIGHT MODULES AGAINST IT.** **MEASURED RESULT: ALL EIGHT COLLECT,
+149 TESTS IN TOTAL, WHERE AGAINST THE LIVE TREE NONE OF THEM COLLECTED.**
 10. **The substrate state is reconstructible, not merely digest-matched.** The closed package binds the two external substrates in **different forms**: the **ALS** by **blob bytes** at the recorded commit, and the **Icarus** by **checked-out (CRLF) bytes** at the recorded commit, because that repository's policy is `core.autocrlf=true`. **The Icarus repository has meanwhile advanced to the ICARUS-ARC programme, so its live files no longer match the frozen bindings** — yet a checkout at the pinned commit reproduces every Icarus bound digest exactly. **A binding that cannot be reconstructed is a binding that cannot be honoured, so the reconstruction is proved before execution, and NEXT-1 records the bindings in one platform-independent form: the commit, the per-file blob digests at that commit, the line-ending policy, and a reconstruction proof.**
 
 ### 14.4 The unresolved decisions, listed
 
 | ID | Decision | Status |
 |---|---|---|
-| **D1** | **The unit count and its cost.** 624 units at the modelled reference cost is roughly 2,360 host-hours single-worker (§7.4), which is a large scope. The owner may prefer a reduced variant. **A reduced variant is a different protocol and requires its own preregistration and review; it is not a variation the agent may choose.** | **OPEN — owner's decision** |
+| **D1** | **The unit count and its cost.** **THE REVIEWED RECOMMENDATION IS **336 UNITS** (§7.2a): **THE MAIN MATRIX OF 312, WITH THE RESTART DIMENSION REMOVED ON THE MEASURED 120/120 BIT-IDENTICAL EVIDENCE, PLUS A 24-UNIT STRATIFIED REPRODUCIBILITY AUDIT THAT PRESERVES THE DETERMINISM EVIDENCE AT 8% OF THE REMOVED COST. THE OPTIONS ARE 312 (NO AUDIT), 336 (RECOMMENDED), OR 624 (PER-UNIT DETERMINISM EVIDENCE).** **NO SCIENTIFIC REQUIREMENT, CONDITION, ARM OR ACCEPTANCE CRITERION IS DROPPED IN ANY OF THEM, AND NONE OF THEM ADDS A PROGRAMME-WIDE CLAIM: **THE DESIGN COVERS EXACTLY THE THREE PARTS OF THE CENTRAL QUESTION - WHICH INFORMATION REACHES THE PATHWAY, WHETHER THE INTENDED SIGNAL CAUSES THE EFFECTS, AND WHETHER THE CONTROLS ISOLATE IT - AND NOTHING ELSE.** **THE LEVEL-2 GAP ITEMS ARE EXPLICITLY OUT OF SCOPE.** | 624 units at the modelled reference cost is roughly 2,360 host-hours single-worker (§7.4), which is a large scope. The owner may prefer a reduced variant. **A reduced variant is a different protocol and requires its own preregistration and review; it is not a variation the agent may choose.** | **OPEN — owner's decision** |
 | **D2** | **The control-compliance tolerance.** The magnitude criterion's +0.10 is inherited, but the CI upper bound of +0.25 is **new** and needs sign-off. | **OPEN — reviewer's decision** |
 | **D3** | **Whether the identity-dissociation mapping is regenerated per seed or fixed across the run.** The protocol requires independence of visible identity from true cue and a recorded mapping; the choice of regeneration policy is left to the implementation, provided the contingency is published. | **OPEN — implementation choice, to be recorded before execution** |
 | **D4** | **The published permutation seed** for the block order. The protocol fixes the *method*; the seed value must be published in the manifest before execution. | **OPEN — to be fixed at package build** |

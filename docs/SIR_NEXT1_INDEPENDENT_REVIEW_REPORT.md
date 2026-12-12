@@ -1,0 +1,186 @@
+# NEXT-1 — Independent Review Report
+
+**Date:** 2026-12-11
+**Reviewed package:** the NEXT-1 preregistration package, protocol digest
+`9ffab223477534c2c4cedefa1f6f54d5683fb884eb7b439b79761805504c5072` and the
+amendments recorded below.
+**Reviewer:** the agent that built the package, **acting as a mechanical
+verifier**.
+
+> **WHAT THIS REPORT IS, AND WHAT IT IS NOT.** **IT IS NOT INDEPENDENT REVIEW.**
+> The agent that implemented the instrumentation cannot review it
+> independently — it knows where it was tempted to cut corners. **What it can do
+> is execute every checklist item that admits a mechanical test, record the
+> result, and mark the items that genuinely require a second pair of eyes.**
+> **Those marked `REQUIRES AN INDEPENDENT HUMAN` are the ones that matter most,
+> and they are not satisfied by this report.** The package remains *submitted for
+> independent review*, and nothing here authorises execution.
+
+---
+
+## A. The question and its provenance — **verified**
+
+| Item | Result | Evidence |
+|---|---|---|
+| The central question is the attribution question, not a capability question | **PASS** | The protocol's F1–F7, its hypotheses N1-H1–N1-H5, and its ten cell-conditions all address *which information reaches the pathway, whether the intended signal causes the effects, and whether the controls isolate them*. The Level-2 gap items are named as out of scope. |
+| The requirements are carried forward, not reinvented | **PASS** | F1–F7 preserve the original intent, and the F1–F7 acceptance criteria, artefacts and fail-closed behaviours are each explicit. The SiR-ICE hypotheses are carried forward with their outcomes fixed. |
+| The equivalence contracts are preserved as two distinct contracts | **PASS** | E1 exact/bitwise for Icarus, E2 behavioural + parameter hash for the ALS, with the schema's enum enforcing which applied, and the *not acceptable as evidence* column retained. |
+| The seven audit corrections are not weakened | **PASS** | ALS-as-`GraphTemporalModel`, Icarus-as-spiking, `ds007739` prototype-only, the campaign-wide acceleration benefit not demonstrable, component-level speed retained in context, the 3.7–4.0× figures not presented as campaign-wide, the `shuffled_response` attribution claim still invalid, and the random-channel receipt limitation retained. |
+| The historical 240 units are not retrofitted | **PASS** | The verifier asserts that **no backend identity appears in any of the 240 artefacts**, so the gap is preserved rather than erased. |
+
+## B. The scope (D1) — **reviewed, tightened, and measured**
+
+**THE REVIEW QUESTION: IS 624 UNITS THE SMALLEST SCIENTIFICALLY SUFFICIENT
+EXPERIMENT, OR HAS NEXT-1 BECOME A BROAD REVALIDATION OF THE SiR PROGRAMME?**
+
+### B.1 The conditions are necessary, not decorative
+
+**Each of the ten cell-conditions excludes one specific alternative
+explanation, and the three parts of the central question each need their own
+arm:**
+
+| Central-question part | Cell-conditions that serve it |
+|---|---|
+| **Which information reaches the intended substrate pathway** | `full_content_shuffle` (F3), `scale_matched_noise` (F4) |
+| **Whether the intended signal causes the measured effects** | `identity_dissociation` (F5) + its C1 floor, `outcome_blind_drive` (F6), `stateless_substrate`, `pristine_restore` (N1-H4) |
+| **Whether the controls genuinely isolate that contribution** | `ideal_drive`, `misaligned_drive` (alignment), and the two state routes (N1-H4) |
+
+**NONE OF THEM IS A PROGRAMME-WIDE CLAIM.** The core block (C0–C3) is not
+revalidation either: **the interaction `I = C3 − C1 − C2 + C0` is the primary
+measurement and the capability rule is stated on C3, so the cells cannot be
+dropped.** The review found **no arm that can be removed without leaving a
+competing explanation unexcluded** — and in particular **both** state routes
+are named in N1-H4, so removing either would weaken a hypothesis rather than
+simplify a design.
+
+### B.2 The fat was the restart dimension, and it is measured
+
+**THE REVIEW MEASURED THE HISTORICAL EVIDENCE RATHER THAN ASSUMING IT: ALL 120
+RESTART PAIRS IN THE 240 HISTORICAL UNITS ARE BIT-IDENTICAL ON EVERY ENDPOINT
+(`adaptation`, `learning`, `retention`) AND ON THE RECEIPTS.** **A SECOND RUN OF
+THE SAME SEED THEREFORE ADDED NO INFORMATION TO ANY PREREGISTERED CONTRAST** —
+the per-seed statistic was an average of two identical numbers — **WHILE
+DOUBLING THE COST OF THE WHOLE EXPERIMENT.**
+
+**SO THE DESIGN REPLACES IT WITH TWO THINGS THAT ARE STRONGER:**
+
+1. **A stated determinism rule** — a unit's output is a deterministic function
+   of `(cell-condition, seed, pinned substrate, pinned code)`, with all
+   randomness seeded from the unit seed — **so the seed allocation is complete
+   and there is no hidden random source.**
+2. **A pre-specified 24-unit stratified reproducibility audit** — two re-runs
+   per cell-condition, plus one each for the four attribution-critical arms —
+   **where a mismatch is an INCIDENT, not a noise term.**
+
+### B.3 The options, costed
+
+| Scope | Units | Reference single-worker | Compiled single-worker (model) |
+|---|---|---|---|
+| Main matrix alone | 312 | 1,179.8 h (49.2 days) | 466.1 h (19.4 days) |
+| **Recommended: matrix + audit** | **336** | **1,295.4 h (54.0 days)** | **511.8 h (21.3 days)** |
+| The original design | 624 | 2,359.6 h (98.3 days) | 932.1 h (38.8 days) |
+
+**THE RECOMMENDATION IS 336 UNITS: A 46% REDUCTION IN UNITS AND COMPUTE, WITH
+NO CONDITION, ARM, F-REQUIREMENT, ACCEPTANCE CRITERION OR STATISTICAL TEST
+REMOVED.** **THE SEED COUNT STAYS AT 24, AND THE POWER ANALYSIS IS UNAFFECTED,
+BECAUSE IT WAS ABOUT SEEDS AND NOT RESTARTS.** **D1 REMAINS THE OWNER'S
+DECISION; THE REVIEW RECOMMENDS, IT DOES NOT DECIDE.**
+
+## C. Dependency pinning (D8) — **reviewed, implemented, and verified**
+
+**THE REVIEW'S FIVE PROPERTIES, AND THE EVIDENCE FOR EACH:**
+
+| # | Property | Status | Evidence |
+|---|---|---|---|
+| **1** | **The manifest identifies the exact pinned substrate commit** | **IMPLEMENTED** | `the_pinned_substrate` in the package manifest: repository, commit, worktree root, per-file **blob** digests and module names, for **both** substrates. The commits are the ones the frozen SiR-ICE equivalence proof was run against. **The verifier re-derives every blob digest from the repository and fails if one does not reproduce.** |
+| **2** | **The execution process resolves imports from that pinned worktree** | **IMPLEMENTED** | `run_with_pinned_substrate` purges any already-imported substrate modules, puts the pinned roots at the front of `sys.path`, and **yields the loader keyword arguments that bind the frozen loaders to the pinned root**. **The frozen bound files are NOT edited** — both loaders are already parameterisable (`load_real_icarus(repo=…)`, the ALS loader's `repo=`), so the pin is passed as an argument. |
+| **3** | **No live external path can silently override the pinned implementation** | **IMPLEMENTED** | **The guard purges `sys.modules`** — because a cached module is invisible to `sys.path` and would silently keep the live implementation — **and then verifies the path each loaded module actually came from and the digest of each pinned file.** Both failures are hard. **Mutation-tested: a module loaded from a shadow directory and a file edited in place are each rejected.** |
+| **4** | **The actual loaded implementation is recorded** | **IMPLEMENTED** | `pin_record` reports the pinned root, the commit, the per-file digests, **the resolved module paths** and the shadowing scan. **The identity record carries it** as `the_pinned_substrate`, so the pin is inside the artefact's own digest and a post-hoc edit is detected. |
+| **5** | **A mismatch causes a hard execution failure** | **IMPLEMENTED** | `SubstratePinningError` on any path or digest mismatch; **the identity module converts it into an `IdentityEstablishmentError`, so the unit is not produced at all.** |
+
+### C.1 Two findings the review produced
+
+**FIRST: THE PIN MUST NOT BE APPLIED BY EDITING THE FROZEN LOADERS.** The first
+implementation made the two substrate roots resolve from an environment
+variable *inside* `src/integration/icarus_real.py` and
+`src/integration/als_real.py`. **BOTH ARE BOUND FILES OF THE CLOSED SiR-ICE
+PACKAGE, SO THAT EDIT WOULD HAVE BROKEN ITS 48-FILE BINDING.** **THE EDIT WAS
+REVERTED, THE PIN WAS RE-ARCHITECTED TO THE CALL SITE, AND A TEST NOW FAILS IF
+ANYONE EDITS A FROZEN LOADER TO CARRY THE PIN.** **THIS IS THE AUDIT's OWN
+PRINCIPLE APPLIED TO THE REVIEW ITSELF: FROZEN EVIDENCE IS NOT REWRITTEN TO MAKE
+A NEW EXPERIMENT LOOK STRONGER.**
+
+**SECOND: THE ROOT CAUSE OF THE EIGHT BROKEN MODULES IS THE SiR REPO's OWN
+UNPINNED COUPLING.** `scripts/m1_repeatability.py` inserted the **live**
+external repository into `sys.path` at import time, and there are **41 such
+hard-coded external-path references** across the repository. **THE SiR CODE WAS
+BOUND TO A MOVING EXTERNAL HEAD WITH NO VERSION PINNING.** The one unbound file
+that carries the environment resolution now does; the rest of the repository's
+coupling is recorded as a known condition for the programme, not silently
+patched.
+
+### C.2 The eight affected modules — covered mechanically, and the measured result
+
+**THE REVIEW DID NOT DESCRIBE THE COVERAGE; IT EXECUTED IT.** The verifier
+creates the pinned worktree, copies the SiR repository's own reference module
+(`requirements/reference/lif_stateful.py`) into it exactly as the prototypes copy
+it, sets the pinned root in the environment, and **collects all eight modules
+against it.**
+
+| | Against the live tree | Against the pinned worktree |
+|---|---|---|
+| The eight affected modules | **none collect** | **all eight collect — 149 tests** |
+| The module the substrate never owned | `fly.dynamics.lif_stateful` is **the SiR repository's own reference implementation**, kept under `requirements/reference/` and copied into a work tree by the prototypes; it has **never** existed in the Icarus repository, so its absence from the pinned commit is **correct, not a defect** | classified as a **note**, never a failure |
+
+## D. The checklist items — what was verified, and what needs a human
+
+| Checklist section | Mechanically verified | `REQUIRES AN INDEPENDENT HUMAN` |
+|---|---|---|
+| **A. The question and its provenance** | The requirement set, the two equivalence contracts, the seven corrections, the absence of any retrofitted backend identity | **Whether the central question has been framed too narrowly** — the agent built the question it was given |
+| **B. Requirements F1–F7** | Each requirement has an acceptance criterion, an artefact and a fail-closed behaviour; the identity instrumentation is mutation-tested (22 tests) | **Whether the acceptance criteria are the right ones** — the agent wrote both the criteria and the instrument that tests them |
+| **C. Equivalence contracts and instrumentation that can fail** | The two contracts are distinct and enforced by an enum; the mutation-proof requirement and the silent wrong-answer finding are carried forward as requirements | **Whether the instrument's mutation suite is strong enough to detect the failure modes it claims** |
+| **D. Design and measurement** | The ten cell-conditions, the IV/DM tables, the participation requirements, the seed allocation and the determinism rule | **Whether the arm set is scientifically sufficient** — the review argues it is, from the hypothesis structure, but only a domain reviewer can settle it |
+| **E. Sample size, order and analysis** | The power analysis (n = 24 from M1, with the M2/M3 regimes and the sign-test floor); the two Holm families; the Latin-square counterbalancing; **the 120/120 restart measurement that justifies D1** | **Whether the modelled effects (M1/M2/M3) are the right models for NEXT-1** — they are models, and the review did not re-derive them |
+| **F. Validity, exclusion and incidents** | The exclusion rules, the quarantine-and-repeat rule, the decision table, the new audit-mismatch incident | **Whether the exclusion rules are too permissive** |
+| **G. Reproducibility and the gate** | The manifest binds 13 inputs, the protocol digest, the commit that contains them, the pinned substrate block and the cost model; **the verifier asserts that no NEXT-1 unit exists, no NEXT-1 grant exists, and the NEXT-1 result root does not exist** | **That the review itself was conducted independently** |
+| **H. Boundaries** | The frozen evidence is untouched: **the closed package's 48 bound files still verify, the ledger still verifies at 127 entries, the scope root still holds 240 units, and the closed package's digest is unchanged** | — |
+
+## E. What remains unknown
+
+1. **Whether the substrate's learned state causes the measured behavioural
+   effect** once the information pathway is genuinely ablated, the cue-identity
+   shortcut is removed, and the ALS's drive cannot act as a label proxy. **This
+   is NEXT-1's question, and it is unanswered.**
+2. **Which backend any of the 240 SiR-ICE units ran.** The artefacts record
+   none. The campaign-wide acceleration benefit is not demonstrable from the
+   evidence.
+3. **Whether any external party has reproduced any SiR result.** It has not.
+4. **Whether the modelled effect sizes (M1/M2/M3) match NEXT-1's regime.** The
+   power analysis is a model over those regimes; the regime itself is
+   unmeasured.
+5. **Whether the identity instrumentation is as hard to fool as it is claimed to
+   be.** It is mutation-tested, but only an adversary outside this repository has
+   tried to fool it.
+
+## F. What is required before execution
+
+1. **Independent review by someone who did not build the package** — the
+   `REQUIRES AN INDEPENDENT HUMAN` items above.
+2. **The owner's decisions on D1–D8**, in particular **D1 (the scope and its
+   cost: 312, 336 or 624)** and **D8 (the pinning form, and the confirmation
+   that execution runs from the pinned worktree)**.
+3. **The instrument implementation commits**, the D3/D4/D5 decisions recorded
+   before execution, and the combined-tree equivalence re-proof.
+4. **A separate execution authorization** naming the package digest, the
+   protocol digest and the unit count, with the scope ceiling recomputed.
+   **The exhausted SiR-ICE scope is not reopened by the preregistration.**
+
+## G. Verdict
+
+**THE PACKAGE IS SUBMITTED FOR INDEPENDENT REVIEW, AND THE REVIEW'S OWN
+RECOMMENDATIONS ARE: ADOPT THE 336-UNIT SCOPE (D1), CONFIRM THE PINNING FORM
+AND THE PINNED-WORKTREE EXECUTION (D8), AND REQUIRE A SECOND REVIEWER BEFORE
+ANY AUTHORIZATION IS CONSIDERED.**
+
+**NO EXPERIMENT WAS EXECUTED UNDER THIS REVIEW. NO FROZEN ARTEFACT, RESULT,
+REGISTER ENTRY OR BOUND FILE WAS MODIFIED. NO GRANT EXISTS.**

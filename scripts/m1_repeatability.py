@@ -68,9 +68,16 @@ from src.m1.verifier_contract import (ContractEnforcer, association_handler,
 #: mechanisms, and the harness must not restate them (a second definition
 #: is a second implementation, and the two would drift).
 def _window_constants():
+    import os
     import sys
     from pathlib import Path as _P
-    repo = _P(r"C:/Users/user/fly-cognition")
+    # **D8: THE ROOT IS OVERRIDABLE, WITH THE DEFAULT UNCHANGED.** THE HARD-CODED
+    # LIVE PATH IS WHAT BOUND THIS CODE TO A MOVING EXTERNAL HEAD - AND WHEN THE
+    # ICARUS REPOSITORY ADVANCED, IT DROPPED THE WINDOW CONSTANTS AND EIGHT SiR
+    # TEST MODULES STOPPED COLLECTING. POINTING THIS AT THE PINNED WORKTREE
+    # MAKES THOSE MODULES COLLECT AGAINST THE PINNED SUBSTRATE, WHICH IS THE
+    # COVERAGE D8 REQUIRES.
+    repo = _P(os.environ.get("SIR_NEXT1_PINNED_ICARUS_ROOT", r"C:/Users/user/fly-cognition"))
     if str(repo) not in sys.path:
         sys.path.insert(0, str(repo))
     from fly.plasticity import (WINDOW_HOPS_LEG1, WINDOW_HOPS_LEG2,

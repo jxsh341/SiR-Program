@@ -32,7 +32,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+import re
 import subprocess
+import sys
 import sys
 from pathlib import Path
 
@@ -76,6 +79,14 @@ EXECUTION_PATH_GLOBS = (
 EXTERNAL_REPOS = {
     "ALS": Path(r"C:\Users\user\Artificial Learning System\artificial_cns"),
     "ICARUS": Path(r"C:\Users\user\fly-cognition"),
+}
+
+#: **THE PINNED COMMITS**, as the manifest pins them. **They are the commits the
+#: frozen SiR-ICE equivalence proof was run against**, so NEXT-1's substrate is
+#: the one the existing proof covers.
+PINNED_COMMITS = {
+    "ALS": "1f2a403590bdd19ead1f4ac42494b92a18c73c7c",
+    "ICARUS": "d403a39d430c2b3eede459d2b0c2596ef72b5e30",
 }
 
 
@@ -176,6 +187,197 @@ def screen_substrate_compatibility(requirements: dict[str, set[str]],
                 the_notes.append(
                     f"NOTE: the LIVE substrate no longer declares {the_symbol}, "
                     f"which the SiR code imports from {the_module}")
+    return the_failures, the_notes
+
+
+#: **THE EIGHT MODULES THE EXTERNAL ADVANCE BROKE.** D8 REQUIRES THEM TO BE
+#: COVERED BY THE EXECUTION-PATH COMPATIBILITY VERIFICATION, SO THEY ARE
+#: COLLECTED AGAINST THE PINNED WORKTREE **AS A MECHANICAL CHECK**, NOT
+#: DESCRIBED.
+AFFECTED_MODULES = (
+    "tests/test_m1_coordination_arrangement.py",
+    "tests/test_m1_failure_denominator.py",
+    "tests/test_m1_mechanism_evidence.py",
+    "tests/test_m1_repeatability.py",
+    "tests/test_m1_v6_contract.py",
+    "tests/test_m1_v6_execution_readiness.py",
+    "tests/test_m1_window_grid.py",
+    "tests/test_m1_window_seam.py",
+)
+
+#: **THE FROZEN LOADERS ARE PARAMETERISED AT THE CALL SITE, NOT BY BEING
+#: EDITED.** `src/integration/icarus_real.py` and `src/integration/als_real.py`
+#: ARE **BOUND FILES OF THE CLOSED SiR-ICE PACKAGE**, SO EDITING THEM WOULD
+#: BREAK ITS 48-FILE BINDING. **THE VERIFIER REQUIRES THEM TO STAY UNTOUCHED AND
+#: TO EXPOSE THE PARAMETERISATION NEXT-1's RUNNER USES.**
+D8_FROZEN_LOADERS = (
+    ("src/integration/icarus_real.py", "def load_real_icarus(repo: Path"),
+    ("src/integration/als_real.py", "repo: Path = ALS_SRC"),
+)
+#: **THE ONE FILE THAT IS NOT BOUND AND SO MAY CARRY THE ENVIRONMENT
+#: RESOLUTION**: THE M1 SCRIPT THAT HARD-CODED THE LIVE PATH AND BROKE WHEN THE
+#: EXTERNAL REPOSITORY ADVANCED.
+D8_ENVIRONMENT_RESOLUTION = (
+    ("scripts/m1_repeatability.py", "SIR_NEXT1_PINNED_ICARUS_ROOT"),
+)
+
+
+def verify_affected_module_coverage() -> tuple[list[str], list[str]]:
+    """Collect the eight affected modules **against the pinned worktree**.
+
+    **THIS IS THE COVERAGE D8 REQUIRES, AND IT IS EXECUTED, NOT ASSERTED.**
+    The modules are the ones the external advance broke: against the live tree
+    they cannot even be collected, because the live `fly/plasticity.py` has
+    dropped the window constants. **Against the pinned worktree they collect**,
+    with the SiR repository's own reference module copied in exactly as the
+    prototypes copy it - and that is the proof that the pinned substrate can
+    run the SiR code.
+    """
+    the_failures: list[str] = []
+    the_notes: list[str] = []
+    import shutil
+    import tempfile
+    the_repo = EXTERNAL_REPOS["ICARUS"]
+    the_commit = PINNED_COMMITS.get("ICARUS")
+    if not the_commit:
+        the_failures.append("the pinned Icarus commit is not recorded, so the coverage cannot be proved")
+        return the_failures, the_notes
+    the_temp = Path(tempfile.mkdtemp(prefix="next1_coverage_"))
+    the_tree = the_temp / "icarus"
+    the_added = subprocess.run(
+        ["git", "-C", str(the_repo), "worktree", "add", "--detach", str(the_tree), the_commit],
+        capture_output=True, text=True)
+    if the_added.returncode != 0:
+        the_failures.append(
+            f"the pinned worktree could not be created for the coverage check: {the_added.stderr.strip()[:120]}")
+        shutil.rmtree(the_temp, ignore_errors=True)
+        return the_failures, the_notes
+    try:
+        the_reference = SIR / "requirements" / "reference" / "lif_stateful.py"
+        if the_reference.exists():
+            (the_tree / "fly" / "dynamics").mkdir(parents=True, exist_ok=True)
+            shutil.copy(the_reference, the_tree / "fly" / "dynamics" / "lif_stateful.py")
+        the_env = dict(os.environ)
+        the_env.pop("PYTHONPATH", None)
+        the_env.pop("PYTHONNOUSERSITE", None)
+        the_env["SIR_NEXT1_PINNED_ICARUS_ROOT"] = str(the_tree)
+        the_run = subprocess.run(
+            [sys.executable, "-m", "pytest", "--collect-only", "-q", *AFFECTED_MODULES],
+            cwd=str(SIR), capture_output=True, text=True, timeout=1800, env=the_env)
+        if the_run.returncode != 0:
+            the_failures.append(
+                "the eight modules affected by the external advance do NOT collect against the pinned "
+                f"worktree: {(the_run.stdout or '') + (the_run.stderr or '')[-400:]}")
+        else:
+            the_counts = [line for line in (the_run.stdout or "").splitlines()
+                          if line.startswith("tests/") and ":" in line]
+            the_notes.append(
+                f"NOTE: the {len(AFFECTED_MODULES)} modules affected by the external advance collect against the "
+                f"pinned worktree ({len(the_counts)} module(s) collected), with the SiR repository's own reference "
+                "module copied in as the prototypes copy it")
+    finally:
+        subprocess.run(["git", "-C", str(the_repo), "worktree", "remove", "--force", str(the_tree)],
+                       capture_output=True)
+        shutil.rmtree(the_temp, ignore_errors=True)
+    return the_failures, the_notes
+
+
+def verify_d8_pinning(the_package: dict) -> tuple[list[str], list[str]]:
+    """Verify the five properties D8 requires.
+
+    1. **The manifest identifies the exact pinned substrate commit.**
+    2. **The execution process resolves imports from that pinned worktree.**
+    3. **No live external path can silently override the pinned implementation.**
+    4. **The actual loaded implementation is recorded.**
+    5. **A mismatch causes a hard execution failure.**
+    """
+    the_failures: list[str] = []
+    the_notes: list[str] = []
+    the_pins = the_package.get("the_pinned_substrate")
+    if not isinstance(the_pins, dict) or not the_pins:
+        the_failures.append("the manifest does not pin the substrates (the_pinned_substrate is absent)")
+        return the_failures, the_notes
+    the_closed = json.loads(
+        (SIR / "authorization/ungranted/sir_integrated_cognitive_experiment_execution_successor_2026-11-27.json")
+        .read_text(encoding="utf-8")).get("the_external_repositories", {})
+    for the_name in ("ICARUS", "ALS"):
+        the_block = the_pins.get(the_name)
+        if not isinstance(the_block, dict):
+            the_failures.append(f"the manifest does not pin the {the_name} substrate")
+            continue
+        for the_key in ("the_repository", "the_commit", "the_root", "the_files", "the_modules"):
+            if not the_block.get(the_key):
+                the_failures.append(f"the manifest's {the_name} pin is missing {the_key}")
+        the_commit = str(the_block.get("the_commit", ""))
+        if not re.fullmatch(r"[0-9a-f]{40}", the_commit):
+            the_failures.append(f"the manifest's {the_name} pin does not name a commit: {the_commit!r}")
+            continue
+        the_closed_commit = str(the_closed.get(the_name, {}).get("the_commit", ""))
+        if the_closed_commit and the_closed_commit != the_commit:
+            the_notes.append(
+                f"NOTE: the {the_name} pin ({the_commit[:12]}) differs from the commit the closed package binds "
+                f"({the_closed_commit[:12]}), so the equivalence proof must be re-run against the pinned tree")
+        # **THE BLOB DIGESTS MUST RE-DERIVE FROM THE REPOSITORY.**
+        the_repo = Path(str(the_block.get("the_repository", "")))
+        for the_relative, the_expected in sorted(dict(the_block.get("the_files", {})).items()):
+            the_blob = subprocess.run(["git", "-C", str(the_repo), "show", f"{the_commit}:{the_relative}"],
+                                      capture_output=True).stdout
+            if not the_blob:
+                the_failures.append(
+                    f"the pinned {the_name} file does not exist at the pinned commit: {the_relative}")
+            elif hashlib.sha256(the_blob).hexdigest() != the_expected:
+                the_failures.append(
+                    f"the pinned {the_name} file's blob digest does not re-derive: {the_relative}")
+    # **PROPERTY 2: **THE FROZEN BOUND FILES ARE **NOT EDITED** TO CARRY THE
+    # PIN - **THE RUNNER PASSES THE PINNED ROOT TO THEM**, BECAUSE THEY ARE
+    # ALREADY PARAMETERISABLE.
+    for the_relative, the_marker in D8_FROZEN_LOADERS:
+        the_path = SIR / the_relative
+        if not the_path.exists():
+            the_failures.append(f"the frozen loader is missing: {the_relative}")
+            continue
+        the_text = the_path.read_text(encoding="utf-8", errors="replace")
+        if the_marker not in the_text:
+            the_failures.append(
+                f"the frozen loader no longer exposes the parameterisation the pin is applied through: "
+                f"{the_relative} ({the_marker!r})")
+    # **PROPERTY 2 AND 3: **THE EXECUTION PATH RESOLVES FROM THE ENVIRONMENT.
+    for the_relative, the_variable in D8_ENVIRONMENT_RESOLUTION:
+        the_path = SIR / the_relative
+        if not the_path.exists():
+            the_failures.append(f"the execution-path file is missing: {the_relative}")
+            continue
+        the_text = the_path.read_text(encoding="utf-8", errors="replace")
+        if the_variable not in the_text:
+            the_failures.append(
+                f"the execution path does not resolve its substrate root from {the_variable}: {the_relative}")
+    # **PROPERTY 4 AND 5: **THE IDENTITY RECORDS THE PIN AND FAILS CLOSED.
+    the_identity = (SIR / "prototypes" / "sir_next1_execution_identity.py")
+    if not the_identity.exists():
+        the_failures.append("the execution-identity module is missing, so the pin cannot be bound to the identity")
+    else:
+        the_text = the_identity.read_text(encoding="utf-8", errors="replace")
+        for the_marker, the_message in (
+                ("the_pinned_substrate", "the identity record does not carry the pinned substrate"),
+                ("the substrate was not the pinned one", "the identity does not fail closed on a pin mismatch"),
+                ("the_pin", "the identity resolver does not accept a pin")):
+            if the_marker not in the_text:
+                the_failures.append(the_message)
+    the_pinning = SIR / "prototypes" / "sir_next1_substrate_pinning.py"
+    if not the_pinning.exists():
+        the_failures.append("the pinned-substrate module is missing")
+    else:
+        the_text = the_pinning.read_text(encoding="utf-8", errors="replace")
+        for the_marker, the_message in (
+                ("purge_substrate_modules", "the pin guard does not purge already-imported substrate modules"),
+                ("OUTSIDE the pinned", "the pin guard does not check the loaded module's origin"),
+                ("does not match the pinned commit's blob", "the pin guard does not check the loaded file's digest")):
+            if the_marker not in the_text:
+                the_failures.append(the_message)
+    # **THE COVERAGE D8 REQUIRES: **THE EIGHT AFFECTED MODULES.
+    the_coverage_failures, the_coverage_notes = verify_affected_module_coverage()
+    the_failures.extend(the_coverage_failures)
+    the_notes.extend(the_coverage_notes)
     return the_failures, the_notes
 
 
@@ -433,6 +635,13 @@ def main() -> int:
             the_requirements, the_pinned_sources, the_live_sources, hard_modules=set())
         for the_note in the_compat_notes:
             print(the_note)
+    # **D8: THE FIVE PINNING PROPERTIES, PLUS THE COVERAGE OF THE EIGHT
+    # **MODULES THE EXTERNAL ADVANCE BROKE.
+    the_d8_failures, the_d8_notes = verify_d8_pinning(the_package)
+    for the_failure in the_d8_failures:
+        failures.append(the_failure)
+    for the_note in the_d8_notes:
+        print(the_note)
     the_external_findings = verify_external_bindings_by_reconstruction(the_package)
     for the_finding in the_external_findings:
         if the_finding.startswith("NOTE:"):

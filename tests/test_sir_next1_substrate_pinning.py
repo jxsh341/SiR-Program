@@ -1,0 +1,352 @@
+"""Tests for the D8 pin guard.
+
+**THE FIVE PROPERTIES D8 REQUIRES, AND THE MUTATION THAT DEFEATS EACH ONE:**
+
+1. **The manifest identifies the exact pinned substrate commit.** *Defeated by
+   a manifest that names a commit the repository does not have.* The test makes
+   the worktree point at the wrong commit and requires a hard failure.
+2. **The execution process resolves imports from that pinned worktree.**
+   *Defeated by a cached module.* **A module imported earlier from the live
+   tree stays the live tree no matter what `sys.path` says afterwards.** The
+   test imports a fake live module, then pins, and requires that the purge
+   removed it.
+3. **No live external path can silently override the pinned implementation.**
+   *Defeated by a module loaded from outside the pinned root.* The test loads a
+   module from a shadow directory and requires a hard failure.
+4. **The actual loaded implementation is recorded.** The record must carry the
+   **resolved** module path, not the intended root.
+5. **A mismatch causes a hard execution failure.** A mismatch must raise, and
+   the identity module must convert that into an identity failure - **which
+   means the unit is not produced at all.**
+
+**THE DIGEST COMPARISON IS PLATFORM-INDEPENDENT BY CONSTRUCTION:** the pinned
+digest is the blob's, and the loaded file is compared after its line endings are
+normalised. **A CRLF checkout of an LF blob is the same code**, and the test
+proves it, because the Icarus repository's `core.autocrlf=true` means exactly
+that is the normal case there.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import sys
+from pathlib import Path
+
+import pytest
+
+SIR = Path(__file__).resolve().parents[1]
+PROTOTYPES = SIR / "prototypes"
+if str(PROTOTYPES) not in sys.path:
+    sys.path.insert(0, str(PROTOTYPES))
+
+import sir_next1_substrate_pinning as pinning  # noqa: E402
+
+IDENTITY = PROTOTYPES / "sir_next1_execution_identity.py"
+
+
+def _load_identity():
+    the_spec = importlib.util.spec_from_file_location("sir_next1_identity_under_test", IDENTITY)
+    the_module = importlib.util.module_from_spec(the_spec)
+    assert the_spec.loader is not None
+    sys.modules[the_spec.name] = the_module
+    the_spec.loader.exec_module(the_module)
+    return the_module
+
+
+identity = _load_identity()
+
+
+def _make_package(tmp_path: Path, body: str, digest: str | None = None) -> Path:
+    the_package = tmp_path / "package" / "__init__.py"
+    the_package.parent.mkdir(parents=True, exist_ok=True)
+    the_package.write_text(body, encoding="utf-8")
+    return the_package
+
+
+# 1. THE DIGEST FORMS.
+def test_a_crlf_checkout_of_an_lf_blob_is_the_same_code(tmp_path):
+    """**THE LINE-ENDING NORMALISATION IS WHAT MAKES THE PIN PLATFORM-
+    INDEPENDENT.** The Icarus repository's `core.autocrlf=true` means a
+    checkout's bytes differ from the blob's bytes while the code is identical.
+    A pin that compared raw bytes would fail there for no reason - and a pin
+    that did NOT normalise would be the platform-dependent form the audit
+    found in the closed package."""
+    the_file = tmp_path / "module.py"
+    the_file.write_bytes(b"def f():\r\n    return 1\r\n")
+    the_lf = tmp_path / "module_lf.py"
+    the_lf.write_bytes(b"def f():\n    return 1\n")
+    import hashlib
+    assert pinning.normalised_file_sha256(the_file) == hashlib.sha256(
+        the_lf.read_bytes()).hexdigest()
+
+
+def test_a_missing_file_at_the_pinned_commit_is_a_hard_failure(tmp_path):
+    """**A PIN THAT NAMES A FILE THE COMMIT DOES NOT HAVE IS WORTHLESS.**"""
+    the_repo = tmp_path / "repo"
+    the_repo.mkdir()
+    import subprocess
+    subprocess.run(["git", "-C", str(the_repo), "init", "-q"], capture_output=True)
+    (the_repo / "a.txt").write_text("a\n", encoding="utf-8")
+    subprocess.run(["git", "-C", str(the_repo), "add", "-A"], capture_output=True)
+    subprocess.run(["git", "-C", str(the_repo), "-c", "user.email=t@t", "-c", "user.name=t",
+                    "commit", "-qm", "one"], capture_output=True)
+    the_commit = subprocess.run(["git", "-C", str(the_repo), "rev-parse", "HEAD"],
+                                capture_output=True, text=True).stdout.strip()
+    with pytest.raises(pinning.SubstratePinningError):
+        pinning.blob_sha256(the_repo, the_commit, "missing.txt")
+
+
+# 2. THE WORKTREE.
+def test_a_worktree_at_the_wrong_commit_is_rejected_not_repointed(tmp_path):
+    """**REUSE IS VERIFIED, NOT ASSUMED.** An existing directory at the wrong
+    commit must fail loudly rather than be silently re-pointed, because a
+    silently re-pointed pin is a pin that proved nothing."""
+    the_root = tmp_path / "worktree"
+    the_root.mkdir()
+    with pytest.raises(pinning.SubstratePinningError):
+        pinning.prepare_pinned_worktree(tmp_path, "0" * 40, the_root)
+
+
+# 3. THE MANIFEST.
+def test_a_manifest_without_a_pin_is_rejected(tmp_path):
+    the_manifest = tmp_path / "manifest.json"
+    the_manifest.write_text("{}", encoding="utf-8")
+    with pytest.raises(pinning.SubstratePinningError):
+        pinning.pinned_substrate_from_manifest(the_manifest, "ICARUS")
+
+
+def test_an_incomplete_pin_is_rejected(tmp_path):
+    the_manifest = tmp_path / "manifest.json"
+    the_manifest.write_text(
+        '{"the_pinned_substrate": {"ICARUS": {"the_repository": "x", "the_commit": "y"}}}',
+        encoding="utf-8")
+    with pytest.raises(pinning.SubstratePinningError):
+        pinning.pinned_substrate_from_manifest(the_manifest, "ICARUS")
+
+
+# 4. THE CACHED-MODULE DEFEAT.
+def test_the_purge_removes_an_already_imported_live_module(tmp_path):
+    """**THE SILENT-OVERRIDE DEFECT.** A module imported earlier from the live
+    tree stays the live tree no matter what `sys.path` says afterwards, and
+    `import fly.plasticity` would hand back the cached live module without a
+    word. **The purge is what makes the path check meaningful.**"""
+    the_live = tmp_path / "live"
+    (the_live / "fake_substrate").mkdir(parents=True)
+    (the_live / "fake_substrate" / "__init__.py").write_text("VALUE = 'live'\n", encoding="utf-8")
+    sys.path.insert(0, str(the_live))
+    try:
+        import fake_substrate
+        assert fake_substrate.VALUE == "live"
+        the_purged = pinning.purge_substrate_modules(("fake_substrate",))
+        assert "fake_substrate" in the_purged
+        assert "fake_substrate" not in sys.modules
+    finally:
+        sys.path.remove(str(the_live))
+        sys.modules.pop("fake_substrate", None)
+
+
+# 5. THE PATH AND DIGEST CHECKS.
+def _make_pin(tmp_path: Path, root: Path, body: str = "VALUE = 1\n") -> pinning.PinnedSubstrate:
+    (root / "fake_pinned").mkdir(parents=True, exist_ok=True)
+    (root / "fake_pinned" / "__init__.py").write_text(body, encoding="utf-8")
+    import hashlib
+    the_digest = hashlib.sha256(body.encode("utf-8")).hexdigest()
+    return pinning.PinnedSubstrate(
+        the_name="FAKE",
+        the_repository=str(tmp_path),
+        the_commit="0" * 40,
+        the_root=str(root),
+        the_files={"fake_pinned/__init__.py": the_digest},
+        the_modules=("fake_pinned",),
+    )
+
+
+def test_a_module_loaded_from_outside_the_pinned_root_is_a_hard_failure(tmp_path):
+    """**PROPERTY 3, DEFEATED BY THE SHADOW.** The module is loaded from a
+    directory that is not the pinned root, and the guard must refuse it."""
+    the_root = tmp_path / "pinned"
+    the_pin = _make_pin(tmp_path, the_root)
+    the_shadow = tmp_path / "shadow"
+    (the_shadow / "fake_pinned").mkdir(parents=True)
+    (the_shadow / "fake_pinned" / "__init__.py").write_text("VALUE = 99\n", encoding="utf-8")
+    sys.path.insert(0, str(the_shadow))
+    try:
+        import fake_pinned
+        assert Path(fake_pinned.__file__).parent == the_shadow / "fake_pinned"
+        with pytest.raises(pinning.SubstratePinningError) as the_error:
+            pinning.verify_pinned_modules(the_pin)
+        assert "OUTSIDE the pinned root" in str(the_error.value)
+    finally:
+        sys.path.remove(str(the_shadow))
+        sys.modules.pop("fake_pinned", None)
+
+
+def test_a_file_edited_in_place_under_the_pinned_root_is_a_hard_failure(tmp_path):
+    """**PROPERTY 3, DEFEATED BY AN IN-PLACE EDIT.** The file is in the right
+    directory, so the path check passes - and the digest check must catch it.
+    A pin that only checked paths would accept edited code."""
+    the_root = tmp_path / "pinned"
+    the_pin = _make_pin(tmp_path, the_root)
+    sys.path.insert(0, str(the_root))
+    try:
+        import fake_pinned
+        (the_root / "fake_pinned" / "__init__.py").write_text("VALUE = 2\n", encoding="utf-8")
+        with pytest.raises(pinning.SubstratePinningError) as the_error:
+            pinning.verify_pinned_modules(the_pin)
+        assert "does not match the pinned commit's blob" in str(the_error.value)
+    finally:
+        sys.path.remove(str(the_root))
+        sys.modules.pop("fake_pinned", None)
+
+
+def test_a_matching_pin_verifies_and_records_what_was_loaded(tmp_path):
+    """**PROPERTIES 4 AND 5, IN THE PASSING CASE.** The record must carry the
+    RESOLVED module path, not the intended root."""
+    the_root = tmp_path / "pinned"
+    the_pin = _make_pin(tmp_path, the_root)
+    sys.path.insert(0, str(the_root))
+    try:
+        import fake_pinned
+        the_verification = pinning.verify_pinned_modules(the_pin)
+        the_record = pinning.pin_record(the_pin, the_verification)
+        assert the_record["the_verdict"] == "PINNED"
+        assert the_record["the_resolved_module_paths"]["fake_pinned"] == str(fake_pinned.__file__)
+        assert the_record["the_verified_digests"]["fake_pinned/__init__.py"] == the_pin.the_files[
+            "fake_pinned/__init__.py"]
+        pinning.verify_pin_record(the_record)
+    finally:
+        sys.path.remove(str(the_root))
+        sys.modules.pop("fake_pinned", None)
+
+
+def test_a_tampered_pin_record_is_rejected(tmp_path):
+    """**THE RECORD'S OWN DIGEST IS WHAT DETECTS A POST-HOC EDIT.**"""
+    the_root = tmp_path / "pinned"
+    the_pin = _make_pin(tmp_path, the_root)
+    the_record = pinning.pin_record(the_pin, {
+        "the_resolved_module_paths": {}, "the_verified_digests": {}, "the_shadowing_candidates": []})
+    pinning.verify_pin_record(the_record)  # **THE UNtampered RECORD VERIFIES.**
+    # **THE TAMPER MUST ACTUALLY CHANGE SOMETHING** - the first version of this
+    # test wrote the commit it already held, changed nothing, and passed for the
+    # wrong reason. The test now alters the root, which is what an edit after
+    # the fact would do.
+    the_record["the_root"] = str(tmp_path / "somewhere-else")
+    with pytest.raises(pinning.SubstratePinningError):
+        pinning.verify_pin_record(the_record)
+
+
+def test_a_module_that_was_never_imported_is_a_hard_failure(tmp_path):
+    """**AN UNIMPORTED MODULE CANNOT BE SHOWN TO BE THE PINNED ONE.**"""
+    the_root = tmp_path / "pinned"
+    the_pin = _make_pin(tmp_path, the_root)
+    with pytest.raises(pinning.SubstratePinningError):
+        pinning.verify_pinned_modules(the_pin)
+
+
+# 6. THE FROZEN BOUND FILES MUST NOT BE EDITED.
+def test_the_frozen_bound_loaders_are_not_edited_to_carry_the_pin():
+    """**THE PIN IS APPLIED AT THE CALL SITE, AND THE FROZEN FILES STAY FROZEN.**
+
+    `src/integration/icarus_real.py` and `src/integration/als_real.py` are
+    **bound files of the closed SiR-ICE package**, so editing them to carry the
+    pin would break its 48-file binding - and the audit's whole point is that
+    frozen evidence is not rewritten to make a new experiment look stronger.
+    **Both loaders are already parameterisable, so the pin is passed to them as
+    an argument instead.** This test fails if a future edit adds a pinning
+    lookup to a frozen loader, or removes the parameter that makes the
+    call-site binding possible.
+    """
+    the_icarus = (SIR / "src" / "integration" / "icarus_real.py").read_text(encoding="utf-8")
+    the_als = (SIR / "src" / "integration" / "als_real.py").read_text(encoding="utf-8")
+    assert "SIR_NEXT1_PINNED_ICARUS_ROOT" not in the_icarus, (
+        "the frozen Icarus loader was edited to carry the pin; it is a bound file of the closed package")
+    assert "SIR_NEXT1_PINNED_ALS_SRC" not in the_als, (
+        "the frozen ALS loader was edited to carry the pin; it is a bound file of the closed package")
+    assert "def load_real_icarus(repo: Path" in the_icarus, (
+        "the Icarus loader no longer accepts a repository argument, so the pin cannot be applied "
+        "without editing a frozen file")
+    assert "repo: Path = ALS_SRC" in the_als, (
+        "the ALS loader no longer accepts a repository argument, so the pin cannot be applied "
+        "without editing a frozen file")
+
+
+def test_the_pinned_loader_kwargs_bind_the_frozen_loaders_to_the_pinned_root(tmp_path):
+    """**THE CALL-SITE BINDING, AS THE RUNNER WILL USE IT.**"""
+    the_root = tmp_path / "icarus"
+    the_pin = pinning.PinnedSubstrate(
+        the_name="ICARUS", the_repository=str(tmp_path), the_commit="0" * 40,
+        the_root=str(the_root), the_files={}, the_modules=())
+    the_kwargs = pinning.pinned_loader_kwargs(the_pin)
+    assert the_kwargs == {"repo": the_root}
+    the_als_pin = pinning.PinnedSubstrate(
+        the_name="ALS", the_repository=str(tmp_path), the_commit="0" * 40,
+        the_root=str(the_root), the_files={}, the_modules=())
+    assert pinning.pinned_loader_kwargs(the_als_pin) == {"repo": the_root / "src"}
+
+
+# 7. THE FAIL-CLOSED PATH INTO THE IDENTITY.
+def _valid_probe() -> dict:
+    the_digest = "a" * 64
+    return {
+        "the_backend_id": "reference",
+        "the_implementation_version": "1.0.0",
+        "the_implementation_commit": "b" * 40,
+        "the_implementation_digest": the_digest,
+        "the_probe_source_digest": the_digest,
+        "the_dispatch_count": 1,
+        "the_last_dispatch_digest": "c" * 64,
+        "the_participating_modules": ("fly.api",),
+    }
+
+
+def test_the_identity_refuses_a_pin_mismatch_and_produces_no_unit():
+    """**PROPERTY 5, END TO END.** A pin whose verdict is not PINNED must make
+    the identity fail, and `IdentityEstablishmentError` is the fail-closed
+    path: a caller that catches it and writes a unit anyway has defeated D8."""
+    with pytest.raises(identity.IdentityEstablishmentError):
+        identity.resolve_execution_identity(
+            _valid_probe,
+            receipt_digest="d" * 64,
+            the_pin={"the_schema": "sir-next1-pinned-substrate-v1", "the_record_digest": "e" * 64},
+            the_pin_verification={"the_verdict": "MISMATCHED"},
+        )
+
+
+def test_the_identity_refuses_a_tampered_pin_record():
+    with pytest.raises(identity.IdentityEstablishmentError):
+        identity.resolve_execution_identity(
+            _valid_probe,
+            receipt_digest="d" * 64,
+            the_pin={"the_schema": "sir-next1-pinned-substrate-v1", "the_record_digest": "e" * 64},
+            the_pin_verification={"the_verdict": "PINNED"},
+        )
+
+
+def test_the_identity_refuses_a_pin_with_no_verification():
+    """**A PIN WITHOUT THE VERIFICATION THAT PROVES IT IS NOT A PIN.**"""
+    with pytest.raises(identity.IdentityEstablishmentError):
+        identity.resolve_execution_identity(
+            _valid_probe,
+            receipt_digest="d" * 64,
+            the_pin={"the_schema": "sir-next1-pinned-substrate-v1", "the_record_digest": "e" * 64},
+        )
+
+
+def test_the_identity_accepts_a_valid_pin_and_binds_it_to_the_record():
+    """**THE PASSING CASE: THE PIN IS INSIDE THE ARTEFACT's OWN DIGEST.**"""
+    the_root = Path(__file__).resolve().parent
+    the_body = {"the_schema": "sir-next1-pinned-substrate-v1", "the_commit": "f" * 40}
+    import hashlib
+    import json
+    the_body["the_record_digest"] = hashlib.sha256(
+        json.dumps(the_body, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")).hexdigest()
+    the_identity = identity.resolve_execution_identity(
+        _valid_probe,
+        receipt_digest="d" * 64,
+        the_pin=the_body,
+        the_pin_verification={"the_verdict": "PINNED"},
+    )
+    the_record = the_identity.as_record()
+    assert the_record["the_pinned_substrate"]["the_commit"] == "f" * 40
+    assert the_identity.the_record_digest != ""
+    identity.verify_execution_identity(the_record)

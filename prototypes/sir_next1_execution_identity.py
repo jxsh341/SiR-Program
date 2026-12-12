@@ -101,6 +101,8 @@ class ExecutionIdentity:
     the_intended_backend_id: str | None
     the_identity_matches_intent: bool
     the_recorded_at_utc: str
+    #: **D8: THE PIN RECORD — WHAT WAS LOADED, NOT WHAT WAS INTENDED.**
+    the_pinned_substrate: Mapping[str, Any] | None = None
     the_record_digest: str = field(default="")
 
     def as_record(self) -> dict[str, Any]:
@@ -144,6 +146,8 @@ def resolve_execution_identity(
     receipt_digest: str = "",
     equivalence_contract: str = E1_EXACT_BITWISE,
     recorded_at_utc: str = "",
+    the_pin: Mapping[str, Any] | None = None,
+    the_pin_verification: Mapping[str, Any] | None = None,
 ) -> ExecutionIdentity:
     """Establish the identity of the implementation that actually ran.
 
@@ -206,6 +210,31 @@ def resolve_execution_identity(
             "the execution identity is not established: the record must be bound to the artefact's receipts")
     _require_hex(receipt_digest, _DIGEST, "the receipt digest")
 
+    # **D8: THE PIN IS PART OF THE IDENTITY, AND A PIN MISMATCH IS AN
+    # IDENTITY FAILURE.** IF THE SUBSTRATE COULD NOT BE SHOWN TO BE THE PINNED
+    # ONE, THEN THE IMPLEMENTATION THAT RAN IS NOT ESTABLISHED - AND THE UNIT
+    # IS NOT PRODUCED.
+    if the_pin is not None:
+        try:
+            from sir_next1_substrate_pinning import verify_pin_record
+            verify_pin_record(the_pin)
+        except ImportError as the_error:
+            raise IdentityEstablishmentError(
+                "the execution identity is not established: the pinned-substrate record could not be "
+                f"verified ({the_error!r})") from the_error
+        except Exception as the_error:  # noqa: BLE001 - contained and explicit
+            raise IdentityEstablishmentError(
+                f"the execution identity is not established: the pinned-substrate record is invalid ({the_error!r})"
+            ) from the_error
+        if the_pin_verification is None:
+            raise IdentityEstablishmentError(
+                "the execution identity is not established: a pin was supplied without the verification "
+                "that proves the loaded implementation is the pinned one")
+        if the_pin_verification.get("the_verdict") != "PINNED":
+            raise IdentityEstablishmentError(
+                "the execution identity is not established: the substrate was not the pinned one "
+                f"(the verdict was {the_pin_verification.get('the_verdict')!r})")
+
     the_body = {
         "the_schema": SCHEMA,
         "the_backend_id": backend_id,
@@ -223,6 +252,7 @@ def resolve_execution_identity(
         "the_identity_matches_intent": (
             intended_backend_id is None or intended_backend_id == backend_id),
         "the_recorded_at_utc": recorded_at_utc,
+        "the_pinned_substrate": dict(the_pin) if the_pin is not None else None,
     }
     return ExecutionIdentity(**the_body, the_record_digest=compute_record_digest(the_body))
 

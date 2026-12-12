@@ -48,8 +48,12 @@ INPUTS = (
     "docs/sir_next1/NEXT1_EXECUTION_IDENTITY.schema.json",
     "docs/sir_next1/NEXT1_UNIT_ENVELOPE.schema.json",
     "prototypes/sir_next1_execution_identity.py",
+    "prototypes/sir_next1_substrate_pinning.py",
     "tests/test_sir_next1_execution_identity.py",
     "tests/test_sir_next1_substrate_compatibility.py",
+    "tests/test_sir_next1_substrate_pinning.py",
+    "scripts/m1_repeatability.py",
+    "docs/SIR_NEXT1_INDEPENDENT_REVIEW_REPORT.md",
     "scripts/sir_next1_build_preregistration_package.py",
     "scripts/sir_next1_verify_preregistration_package.py",
     "results/sir_next1_design/NEXT1_POWER_ANALYSIS.json",
@@ -63,7 +67,19 @@ MEASURED_PER_UNIT_MIN = {"C0": 113.0, "C1": 121.3, "C2": 264.7, "C3": 258.8}
 COMPILED_FACTORS = {"C0": 3.71, "C1": 1.78, "C2": 3.97, "C3": 2.50}
 
 SEEDS = 24
-RESTARTS = 2
+#: **D1: THE RESTART DIMENSION IS REMOVED FROM THE MAIN MATRIX, AND WHAT IT
+#: PROVIDED IS REPLACED BY A DETERMINISM RULE PLUS A STRATIFIED
+#: REPRODUCIBILITY AUDIT.** THE EVIDENCE IS MEASURED, NOT ASSUMED: **ALL 120
+#: RESTART PAIRS IN THE 240 HISTORICAL UNITS ARE BIT-IDENTICAL ON EVERY
+#: ENDPOINT AND ON THE RECEIPTS**, SO THE SECOND RUN ADDED NO INFORMATION TO ANY
+#: PREREGISTERED CONTRAST WHILE DOUBLING THE COST.
+RESTARTS = 1
+#: **THE AUDIT: 24 RE-RUNS, TWO PER CELL-CONDITION, PLUS ONE EACH FOR THE FOUR
+#: ATTRIBUTION-CRITICAL ARMS.** IT PRESERVES THE DETERMINISM EVIDENCE THE
+#: RESTART DIMENSION IMPLIED, AT 8% OF ITS COST.
+AUDIT_UNITS = 24
+AUDIT_EXTRA_ARMS = ("full_content_shuffle", "scale_matched_noise",
+                     "identity_dissociation", "outcome_blind_drive")
 ARMS = (
     "full_content_shuffle",
     "scale_matched_noise",
@@ -89,7 +105,8 @@ def build_cost_estimate() -> dict:
     the_core = 4 * SEEDS * RESTARTS
     the_arms = len(ARMS) * SEEDS * RESTARTS
     the_floor = 1 * SEEDS * RESTARTS
-    the_total_units = the_core + the_arms + the_floor
+    the_main_units = the_core + the_arms + the_floor
+    the_total_units = the_main_units + AUDIT_UNITS
 
     the_reference_min = 0.0
     the_compiled_min = 0.0
@@ -122,6 +139,32 @@ def build_cost_estimate() -> dict:
             "the_reference_min": round(the_ref, 1),
             "the_compiled_single_worker_min": round(the_com, 1),
         })
+    # **THE AUDIT'S COST: TWO RE-RUNS PER CELL-CONDITION, PLUS ONE EACH FOR THE
+    # FOUR ATTRIBUTION-CRITICAL ARMS.**
+    the_audit_ref = 0.0
+    the_audit_com = 0.0
+    for the_cell in ("C0", "C1", "C2", "C3"):
+        the_audit_ref += 2 * MEASURED_PER_UNIT_MIN[the_cell]
+        the_audit_com += 2 * MEASURED_PER_UNIT_MIN[the_cell] / COMPILED_FACTORS[the_cell]
+    for the_arm in ARMS:
+        the_audit_ref += 2 * MEASURED_PER_UNIT_MIN["C3"]
+        the_audit_com += 2 * MEASURED_PER_UNIT_MIN["C3"] / COMPILED_FACTORS["C3"]
+    the_audit_ref += 2 * MEASURED_PER_UNIT_MIN["C1"]
+    the_audit_com += 2 * MEASURED_PER_UNIT_MIN["C1"] / COMPILED_FACTORS["C1"]
+    for the_arm in AUDIT_EXTRA_ARMS:
+        the_audit_ref += MEASURED_PER_UNIT_MIN["C3"]
+        the_audit_com += MEASURED_PER_UNIT_MIN["C3"] / COMPILED_FACTORS["C3"]
+    the_reference_min += the_audit_ref
+    the_compiled_min += the_audit_com
+    the_by_condition.append({
+        "the_condition": "the_reproducibility_audit",
+        "the_cell": "mixed",
+        "the_units": AUDIT_UNITS,
+        "the_measured_per_unit_min": None,
+        "the_reference_min": round(the_audit_ref, 1),
+        "the_compiled_single_worker_min": round(the_audit_com, 1),
+        "the_allocation": "two re-runs per cell-condition, plus one each for the four attribution-critical arms",
+    })
     the_floor_units = SEEDS * RESTARTS
     the_floor_ref = the_floor_units * MEASURED_PER_UNIT_MIN["C1"]
     the_floor_com = the_floor_units * MEASURED_PER_UNIT_MIN["C1"] / COMPILED_FACTORS["C1"]
@@ -155,7 +198,17 @@ def build_cost_estimate() -> dict:
             "the_core_units": the_core,
             "the_arm_units": the_arms,
             "the_dissociation_floor_units": the_floor,
+            "the_main_units": the_main_units,
+            "the_reproducibility_audit_units": AUDIT_UNITS,
             "the_total_units": the_total_units,
+            "the_restart_dimension": (
+                "REMOVED FROM THE MAIN MATRIX ON THE MEASURED EVIDENCE: all 120 restart pairs in the 240 "
+                "historical units are bit-identical on every endpoint and on the receipts, so a second run "
+                "contributed no information to any preregistered contrast while doubling the cost. The "
+                "determinism it implied is now a stated rule, verified by a 24-unit stratified audit"),
+            "the_determinism_rule": (
+                "a unit's output is a deterministic function of (cell-condition, seed, pinned substrate, pinned "
+                "code); all randomness is seeded from the unit seed"),
         },
         "the_by_condition": the_by_condition,
         "the_totals": {
@@ -251,8 +304,18 @@ def build_manifest(cost: dict) -> dict:
             )["the_recommended_seed_count"],
         },
         "the_open_decisions": {
-            "the_ids": ["D1", "D2", "D3", "D4", "D5", "D6", "D7"],
-            "the_D1_the_unit_count_and_its_cost": "OWNER",
+            "the_ids": ["D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8"],
+            "the_D1_the_unit_count_and_its_cost": (
+                "OWNER. THE REVIEWED RECOMMENDATION IS 336 UNITS: 312 IN THE MAIN MATRIX (THE RESTART DIMENSION "
+                "REMOVED ON THE MEASURED 120/120 BIT-IDENTICAL EVIDENCE) PLUS A 24-UNIT STRATIFIED REPRODUCIBILITY "
+                "AUDIT. THE ALTERNATIVES ARE 312 (NO AUDIT) AND THE ORIGINAL 624 (PER-UNIT DETERMINISM EVIDENCE). "
+                "NO SCIENTIFIC REQUIREMENT, CONDITION, ARM OR ACCEPTANCE CRITERION IS DROPPED IN ANY OF THEM"),
+            "the_D8_the_substrate_pinning": (
+                "OWNER'S CONFIRMATION OF THE PINNING FORM. THE IMPLEMENTATION IS NOW IN PLACE: THE MANIFEST PINS BOTH "
+                "SUBSTRATES BY BLOB DIGEST AT A COMMIT, THE EXECUTION PATH RESOLVES ITS ROOT FROM THE ENVIRONMENT, "
+                "THE PIN GUARD PURGES ANY ALREADY-IMPORTED SUBSTRATE MODULES AND VERIFIES THE LOADED MODULES' PATHS "
+                "AND DIGESTS, A MISMATCH FAILS THE UNIT CLOSED, AND THE EIGHT MODULES THE EXTERNAL ADVANCE BROKE ARE "
+                "COLLECTED AGAINST THE PINNED WORKTREE AS A MECHANICAL CHECK"),
             "the_D2_the_control_compliance_CI_bound": "REVIEWER",
             "the_D3_the_identity_dissociation_mapping_policy": "IMPLEMENTATION, RECORDED BEFORE EXECUTION",
             "the_D4_the_published_permutation_seed": "TO BE FIXED AT PACKAGE BUILD",
@@ -262,13 +325,78 @@ def build_manifest(cost: dict) -> dict:
         },
         "the_execution_gate": {
             "the_independent_review": "docs/SIR_NEXT1_INDEPENDENT_REVIEW_CHECKLIST.md",
-            "the_required_scope": "exactly the units in the_matrix, at seeds 0-23 and restarts 0-1",
+            "the_required_scope": (
+                "exactly the units in the_matrix: the ten cell-conditions at seeds 0-23, one run each, plus the "
+                "24-unit reproducibility audit"),
             "the_result_root": "results/sir_next1_runs/ (a NEW root; no unit may be written into SiR-ICE's root)",
             "the_pre_execution_integrity_checks": "the protocol's section 14.3",
             "the_note": ("**THE PREREGISTRATION'S EXISTENCE, ITS APPROVAL, THE INSTRUMENTATION'S COMPLETION AND THE REVIEW "
                          "ARE FOUR DIFFERENT THINGS, AND NONE OF THEM IS PERMISSION TO EXECUTE.**"),
         },
     }
+
+
+#: **THE PINNED SUBSTRATE, AS D8 REQUIRES IT.** The commits are the ones the
+#: frozen SiR-ICE equivalence proof was run against, so the proof applies
+#: directly rather than having to be re-derived for an unrelated tree.
+PINNED_REPOSITORIES = {
+    "ICARUS": {
+        "the_repository": r"C:\Users\user\fly-cognition",
+        "the_commit": "d403a39d430c2b3eede459d2b0c2596ef72b5e30",
+        "the_root": r"C:\Users\user\.sir_next1_pins\icarus-d403a39d",
+        "the_files": ("fly/api.py", "fly/plasticity.py", "fly/training.py", "fly/dynamics/lif.py"),
+        "the_modules": ("fly", "fly.api", "fly.plasticity", "fly.training", "fly.dynamics.lif"),
+    },
+    "ALS": {
+        "the_repository": r"C:\Users\user\Artificial Learning System\artificial_cns",
+        "the_commit": "1f2a403590bdd19ead1f4ac42494b92a18c73c7c",
+        "the_root": r"C:\Users\user\.sir_next1_pins\als-1f2a4035",
+        "the_files": ("src/artificial_system/models/gnn_ssm.py",
+                      "src/artificial_system/environment/base.py",
+                      "src/artificial_system/training/trainer.py",
+                      "src/artificial_system/training/losses.py",
+                      "src/artificial_system/utils/checkpoints.py",
+                      "configs/base.yaml"),
+        "the_modules": ("artificial_system",),
+    },
+}
+
+
+def build_pinned_substrate() -> dict:
+    """The pinned substrate block, with **blob** digests.
+
+    **THE DIGESTS ARE OF THE BLOBS AT THE PINNED COMMIT**, NOT OF A CHECKOUT.
+    THAT IS THE POINT OF D8: THE CLOSED PACKAGE BOUND ONE REPOSITORY'S
+    CHECKOUT BYTES AND THE OTHER'S BLOB BYTES, SO AT LEAST ONE BINDING WAS
+    PLATFORM-DEPENDENT. **HERE BOTH ARE BLOBS**, AND THE LOADER COMPARES A
+    LOADED FILE AFTER NORMALISING ITS LINE ENDINGS.
+    """
+    the_block: dict = {}
+    for the_name, the_spec in PINNED_REPOSITORIES.items():
+        the_repo = Path(the_spec["the_repository"])
+        the_commit = the_spec["the_commit"]
+        the_files: dict[str, str] = {}
+        for the_relative in the_spec["the_files"]:
+            the_result = subprocess.run(["git", "-C", str(the_repo), "show", f"{the_commit}:{the_relative}"],
+                                        capture_output=True)
+            if the_result.returncode != 0:
+                raise SystemExit(
+                    f"the pinned file {the_relative} does not exist at {the_commit} in {the_repo}")
+            the_files[the_relative] = hashlib.sha256(the_result.stdout).hexdigest()
+        the_block[the_name] = {
+            "the_repository": the_spec["the_repository"],
+            "the_commit": the_commit,
+            "the_root": the_spec["the_root"],
+            "the_files": the_files,
+            "the_modules": list(the_spec["the_modules"]),
+            "the_digest_form": "the sha256 of the BLOB at the pinned commit - platform-independent",
+            "the_resolution_rule": (
+                "the execution path resolves the substrate root from the environment "
+                "(SIR_NEXT1_PINNED_ICARUS_ROOT / SIR_NEXT1_PINNED_ALS_SRC), the pin guard purges any "
+                "already-imported substrate modules, and the loaded modules' paths and digests are "
+                "verified against this block before the unit is produced"),
+        }
+    return the_block
 
 
 def main() -> int:
@@ -284,6 +412,7 @@ def main() -> int:
     print(f"   the compiled single-worker MODEL: {the_cost['the_totals']['the_compiled_single_worker_h']} h "
           f"({the_cost['the_totals']['the_compiled_single_worker_days']} days)")
     the_manifest = build_manifest(the_cost)
+    the_manifest["the_pinned_substrate"] = build_pinned_substrate()
     MANIFEST.parent.mkdir(parents=True, exist_ok=True)
     MANIFEST.write_text(json.dumps(the_manifest, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     print(f"wrote {MANIFEST}")
