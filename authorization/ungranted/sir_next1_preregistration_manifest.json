@@ -1,6 +1,6 @@
 {
  "the_authorization_kind": "**THIS MANIFEST AUTHORIZES NOTHING.** IT LIVES UNDER `authorization/ungranted/` BECAUSE THE NEXT-1 EXPERIMENT HAS NOT BEEN GRANTED. **NO NEXT-1 EXPERIMENTAL UNIT MAY BE RUN UNDER THIS MANIFEST.**",
- "the_commit_containing_the_inputs": "2d07f800af3c18affd314dd5cbc0f4d7f903de18",
+ "the_commit_containing_the_inputs": "aab0c8133b0b0b070295ef7b3f0bb38da5db164a",
  "the_cost_estimate": {
   "the_boundaries": [
    "**THE PER-UNIT AND PER-CELL FIGURES ARE MEASUREMENTS; THE PROGRAMME TOTALS ARE A MODEL.**",
@@ -40,7 +40,7 @@
    "the_dispatch_count": 1,
    "the_equivalence_contract": "E1_EXACT_BITWISE",
    "the_identity_matches_intent": true,
-   "the_implementation_commit": "2d07f800af3c18affd314dd5cbc0f4d7f903de18",
+   "the_implementation_commit": "aab0c8133b0b0b070295ef7b3f0bb38da5db164a",
    "the_implementation_digest": "a29d89d9e3163509601fda0926275c71e8ada8cc7bbb5166fc91200fb7f4329f",
    "the_implementation_version": "1",
    "the_intended_backend_id": "preregistration-package-builder",
@@ -51,16 +51,16 @@
    "the_pinned_substrate": null,
    "the_probe_source_digest": "a29d89d9e3163509601fda0926275c71e8ada8cc7bbb5166fc91200fb7f4329f",
    "the_receipt_digest": "586e8c6f78c2897459fc62a751fa1ac639cc19af4ae6fc9ed2b41acf20f10edd",
-   "the_record_digest": "3fa706c0f393594824a50ba75f15a56d12616c7e2e991d610a9ac8b5050b6880",
-   "the_recorded_at_utc": "2026-12-12T05:37:51Z",
+   "the_record_digest": "0eb3cf41a5e1e09795857d76d3d84ebac08dad6813590da62450f03d961c6bf4",
+   "the_recorded_at_utc": "2026-12-12T05:47:13Z",
    "the_schema": "sir-next1-execution-identity-v1"
   },
   "the_schema": "docs/sir_next1/NEXT1_EXECUTION_IDENTITY.schema.json"
  },
  "the_inputs": {
   "docs/SIR_NEXT1_EXPERIMENTAL_PREREGISTRATION.md": {
-   "the_bytes": 67535,
-   "the_sha256": "a4a91d1418731156e4b33f60d2a511822792446edbd337a918ab7c71cab5d28f"
+   "the_bytes": 68019,
+   "the_sha256": "2f7b86e2ba46b44aafde0dbc41b026b22ef83c98c71fe2cb42d5f3d078d8b295"
   },
   "docs/SIR_NEXT1_INDEPENDENT_REVIEW_CHECKLIST.md": {
    "the_bytes": 8365,
@@ -74,9 +74,13 @@
    "the_bytes": 14944,
    "the_sha256": "8ed4a14e435f349d554d1b433d52530578ef308e14ca17b44839de56953a9a75"
   },
+  "docs/SIR_NEXT1_REVIEWER_HANDOVER.md": {
+   "the_bytes": 16659,
+   "the_sha256": "6ef7f42f21777a822896189a4841952559e810d9dcf7d1708aabadf26df40d51"
+  },
   "docs/SIR_PROGRAMME_STATUS_2026-12-11.md": {
-   "the_bytes": 12842,
-   "the_sha256": "e869d7d69198bd8f02914cc3bbe3091205a6b4e455dbd55319593629b4cea3ee"
+   "the_bytes": 13452,
+   "the_sha256": "ee89e24fd7e6f9bdb77659639f4ae2815c58e7d50b240277787fe0f716eb0243"
   },
   "docs/sir_next1/NEXT1_EXECUTION_IDENTITY.schema.json": {
    "the_bytes": 3547,
@@ -103,8 +107,12 @@
    "the_sha256": "a2c0b3cba1cc5e6998218fb2ceb2e975dd302af4576979e7de7e0da59d12c8be"
   },
   "scripts/sir_next1_build_preregistration_package.py": {
-   "the_bytes": 23534,
-   "the_sha256": "f8cc0e5f67a21c575ab21832617f015cfbea3a0e60095f5fa827deccdc75782c"
+   "the_bytes": 24434,
+   "the_sha256": "d98acde17deff431c215f1542da06422afe66f90d23224e3c00376e87b6b7de1"
+  },
+  "scripts/sir_next1_reviewer_handover_check.py": {
+   "the_bytes": 11094,
+   "the_sha256": "e38c9bd46de6e4d2fae0bbec9538daff496594d763a4383d536c26e86466ce47"
   },
   "scripts/sir_next1_verify_preregistration_package.py": {
    "the_bytes": 38911,
@@ -201,7 +209,7 @@
   "the_recommended_seed_count": 24,
   "the_sha256": "7936480d3de6adf3a2914d817b0e4b3e051e453c9ad458f0a50480d610479e2e"
  },
- "the_protocol_digest": "a4a91d1418731156e4b33f60d2a511822792446edbd337a918ab7c71cab5d28f",
+ "the_protocol_digest": "2f7b86e2ba46b44aafde0dbc41b026b22ef83c98c71fe2cb42d5f3d078d8b295",
  "the_protocol_path": "docs/SIR_NEXT1_EXPERIMENTAL_PREREGISTRATION.md",
  "the_requirements": {
   "the_bound_files_touched": [
@@ -219,6 +227,16 @@
    "F7"
   ],
   "the_note": "**A CHANGE TO A BOUND FILE MOVES THE PACKAGE DIGEST AND IS A STOP UNTIL THE PACKAGE IS REBUILT, INDEPENDENTLY REVIEWED AND GRANTED. NONE OF THESE CHANGES HAS BEEN MADE.**"
+ },
+ "the_review_state": {
+  "the_D1": "SETTLED AT 336 UNITS, WITH THE AUDIT-GATE CONDITION BINDING",
+  "the_D2_to_D7": "OPEN",
+  "the_D8": "SUPPORTED BUT NOT APPROVED - A MECHANICALLY IMPLEMENTED D8 IS NOT AN INDEPENDENTLY APPROVED D8",
+  "the_builder_self_review": "docs/SIR_NEXT1_INDEPENDENT_REVIEW_REPORT.md - A CLAIM TO BE CHECKED, NOT EVIDENCE",
+  "the_execution": "UNAUTHORIZED - NO GRANT EXISTS AND NOTHING IN THE PACKAGE AUTHORIZES A SINGLE UNIT TO RUN",
+  "the_independent_review": "REQUIRED, AND NOT YET PERFORMED BY SOMEONE WHO DID NOT BUILD THE PACKAGE",
+  "the_reviewer_packet": "docs/SIR_NEXT1_REVIEWER_HANDOVER.md",
+  "the_reviewer_packet_check": "scripts/sir_next1_reviewer_handover_check.py"
  },
  "the_schema": "sir-next1-preregistration-manifest-v1",
  "the_status": "PREREGISTRATION AND DESIGN ONLY - NO EXECUTION AUTHORITY",
