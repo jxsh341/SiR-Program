@@ -1,6 +1,6 @@
 {
  "the_authorization_kind": "**THIS MANIFEST AUTHORIZES NOTHING.** IT LIVES UNDER `authorization/ungranted/` BECAUSE THE NEXT-1 EXPERIMENT HAS NOT BEEN GRANTED. **NO NEXT-1 EXPERIMENTAL UNIT MAY BE RUN UNDER THIS MANIFEST.**",
- "the_commit_containing_the_inputs": "aab0c8133b0b0b070295ef7b3f0bb38da5db164a",
+ "the_commit_containing_the_inputs": "aa485def9fce6be59392acd6a029f1e84d2b220f",
  "the_cost_estimate": {
   "the_boundaries": [
    "**THE PER-UNIT AND PER-CELL FIGURES ARE MEASUREMENTS; THE PROGRAMME TOTALS ARE A MODEL.**",
@@ -40,7 +40,7 @@
    "the_dispatch_count": 1,
    "the_equivalence_contract": "E1_EXACT_BITWISE",
    "the_identity_matches_intent": true,
-   "the_implementation_commit": "aab0c8133b0b0b070295ef7b3f0bb38da5db164a",
+   "the_implementation_commit": "aa485def9fce6be59392acd6a029f1e84d2b220f",
    "the_implementation_digest": "a29d89d9e3163509601fda0926275c71e8ada8cc7bbb5166fc91200fb7f4329f",
    "the_implementation_version": "1",
    "the_intended_backend_id": "preregistration-package-builder",
@@ -51,8 +51,8 @@
    "the_pinned_substrate": null,
    "the_probe_source_digest": "a29d89d9e3163509601fda0926275c71e8ada8cc7bbb5166fc91200fb7f4329f",
    "the_receipt_digest": "586e8c6f78c2897459fc62a751fa1ac639cc19af4ae6fc9ed2b41acf20f10edd",
-   "the_record_digest": "0eb3cf41a5e1e09795857d76d3d84ebac08dad6813590da62450f03d961c6bf4",
-   "the_recorded_at_utc": "2026-12-12T05:47:13Z",
+   "the_record_digest": "ffa69df9d0718b23b83ee8cf2c4e3a820325511fb64f02bace4ec9de02afff8f",
+   "the_recorded_at_utc": "2026-12-12T05:50:31Z",
    "the_schema": "sir-next1-execution-identity-v1"
   },
   "the_schema": "docs/sir_next1/NEXT1_EXECUTION_IDENTITY.schema.json"
@@ -75,8 +75,8 @@
    "the_sha256": "8ed4a14e435f349d554d1b433d52530578ef308e14ca17b44839de56953a9a75"
   },
   "docs/SIR_NEXT1_REVIEWER_HANDOVER.md": {
-   "the_bytes": 16659,
-   "the_sha256": "6ef7f42f21777a822896189a4841952559e810d9dcf7d1708aabadf26df40d51"
+   "the_bytes": 17987,
+   "the_sha256": "616f1b9f8a27f85c5cfd2d3c5a8a924304b535329f17bf0b84a6c9a1edb3d872"
   },
   "docs/SIR_PROGRAMME_STATUS_2026-12-11.md": {
    "the_bytes": 13452,
