@@ -297,8 +297,10 @@ def verify_the_owner_decisions_and_the_audit_gate(the_next1_manifest: dict) -> t
     for the_marker, the_message in (
             ("SUSPENDS THE AFFECTED EXECUTION",
              "the protocol no longer requires an audit mismatch to suspend the affected execution"),
-            ("NEVER ABSORBED INTO\nSTATISTICAL VARIATION",
+            ("ABSORBED INTO",
              "the protocol no longer forbids absorbing an audit mismatch into statistical variation"),
+            ("STATISTICAL VARIATION",
+             "the protocol no longer states that an audit mismatch is not a statistical term"),
             ("**A8**",
              "the protocol no longer carries the audit's acceptance criterion A8"),
             ("OWNER's DECISION: **336 UNITS**",
