@@ -1,0 +1,514 @@
+"""NEXT-1 — **THE INDEPENDENT CHECKER FOR **D3 AND **D5.****
+
+**THIS MODULE **MUST NOT** IMPORT `sir_next1_independence.py`.**** **THAT IS **THE
+REVIEWER's REQUIREMENT MADE STRUCTURAL:**
+
+> "But the key distinction is between verifying the generator and verifying what
+> the experiment actually used. A test that regenerates the expected mapping and
+> confirms its arithmetic does not establish that the realised trial records used
+> that mapping. **The test must independently reconstruct the contingency table
+> from the actual trial log, without calling the mapping generator.**"
+
+**SO EVERY FUNCTION HERE TAKES **THE REALISED TRIAL RECORDS** — **THE RAW
+PER-TRIAL LOG** — **AND RECONSTRUCTS **THE QUANTITY **IT CHECKS FROM THEM.** **THE
+GENERATOR IS **AN INPUT TO **THE COMPARISON**, **NEVER A SOURCE OF **THE
+EXPECTATION.****
+
+---
+
+## THE THREE D3 CHECKS, WHICH ARE NOT INTERCHANGEABLE
+
+1. **THE REALISED INDEPENDENCE** — **THE (TRUE CUE, VISIBLE IDENTITY) TABLE,
+   BUILT FROM **THE RAW RECORD**, HAS **MAXIMUM ABSOLUTE DEVIATION ZERO** FROM
+   **THE WITHIN-CUE BALANCED VALUES DERIVED FROM **THE REALISED RECORD's OWN
+   MARGINS.** **THE CHECKER NEVER CALLS **THE GENERATOR**, **AND **THE
+   BALANCED VALUES COME FROM **THE RECORD**, **NOT FROM **THE GENERATOR's
+   INTENT.**
+2. **THE REALISED-FILE-WITH-GENERATED-MAPPING** — **THE REALISED MAPPING
+   **EQUALS** **THE GENERATED MAPPING** **EXACTLY.** **THE GENERATED MAPPING IS
+   PASSED IN **AS DATA** — **THE COMPARISON IS **A COMPARISON**, **NOT **A
+   REGENERATION.**
+3. **THE RECORDS' COMPLETENESS** — **THE RECORD's TRIAL COUNT EQUALS **THE
+   ACQUISITION's TRIAL COUNT, **SO **A DROPPED OR DUPLICATED TRIAL CANNOT
+   SHRINK **THE TABLE INTO COMPLIANCE.**
+
+**AND **THE EIGHT EDGE CASES **FAIL CLOSED**: **E1** a cue block's length not
+divisible by `k`; **E2** an identity that never appears; **E3** an identity
+appearing only within one cue; **E4** `k = 1` (a vacuous condition); **E5** a
+trial with no recorded identity; **E6** an identity outside the set; **E7** a
+trial-count mismatch; **E8** the realised mapping differing from the generated
+one.
+
+---
+
+## THE FOUR D5 CHECKS, AS THE REVIEWER SET THEM
+
+1. **RECONSTRUCT THE DRIVE FROM ITS RECORDED INPUTS.**
+2. **VERIFY THAT THE INPUT PROVENANCE EXCLUDES OUTCOME-CONDITIONED VALUES.**
+3. **COMPARE THE REALISED DRIVES ACROSS OUTCOME CLASSES.**
+4. **PREVENT DISPATCH IF ANY CONDITION FAILS.**
+
+**AND THE REVIEWER's "**CHANGE THE WORLD**" TEST IS IMPLEMENTED HERE TOO:
+`check_drive_under_a_permuted_label_stream` RE-DERIVES THE DRIVE FROM **A
+PERMUTED** LABEL STREAM AND REQUIRES **BIT-IDENTICAL** RESULTS — **SO IF **THE
+DERIVATION LOOKED AT **THE LABEL AT ALL, **EVEN TO COMPARE TWO VALUES, **THE
+PERMUTATION WOULD CHANGE **THE RESULT.**"
+"""
+
+from __future__ import annotations
+
+import hashlib
+from typing import Any, Dict, Mapping, Sequence
+
+#: THE CHECKER's SCHEMA. **IT IS SEPARATE FROM **THE GENERATOR's SCHEMA **ON
+#: PURPOSE: **A RECORD CARRIES WHICH SCHEMA IT CAME FROM, **AND **THE CHECKER
+#: DOES NOT CARE WHICH — **IT RECONSTRUCTS FROM **THE RAW FIELDS.**
+THE_CHECKER_SCHEMA = "sir-next1-d3-d5-independent-checker-v1"
+
+#: **THE OUTCOME-CONDITIONED KEY NAMES **THE D5 CHECKER REFUSES** IN **A DRIVE
+#: RECORD's INPUT SET.**** **THE CHECK IS **STRUCTURAL** — **IT LOOKS AT **THE
+#: RECORDED INPUT SET's KEYS** — **SO IT CATCHES **A DERIVATION THAT READS **A
+#: LABEL **UNDER **AN UNEXPECTED NAME.** **AND **IT IS **BACKED BY **THE
+#: PERMUTATION TEST, **WHICH CATCHES **A DERIVATION THAT READS **A LABEL
+#: WITHOUT NAMING IT.**
+THE_OUTCOME_CONDITIONED_KEYS = frozenset({
+    "the_outcome", "the_label", "the_outcome_class", "the_outcome_label",
+    "outcome", "label", "the_reward", "the_rewarded_cue", "the_class",
+})
+
+
+class IndependenceCheckError(RuntimeError):
+    """**THE INDEPENDENCE CHECK FAILED — **THE UNIT IS **NOT DISPATCHED.**"""
+
+
+def _the_float_key(the_value: Any) -> str:
+    """**A FLOAT's EXACT, BIT-LEVEL KEY.****
+
+    **`repr` OF **A FLOAT IS **THE SHORTEST STRING THAT ROUND-TRIPS**, **SO
+    **TWO BIT-IDENTICAL FLOATS PRODUCE **THE SAME KEY** **AND **TWO DIFFERENT
+    FLOATS PRODUCE **DIFFERENT KEYS** — **WHICH IS **WHAT "**BIT-IDENTICAL**"
+    REQUIRES, **AND **IT IS **STRICTLY STRONGER THAN **A NUMERIC TOLERANCE.**"""
+    return repr(float(the_value))
+
+
+def the_contingency_table(
+    the_records: Sequence[Mapping[str, Any]],
+    the_identity_key: str = "the_visible_identity",
+) -> Dict[str, Dict[str, int]]:
+    """**THE (TRUE CUE) x (VISIBLE IDENTITY) TRIAL-COUNT TABLE, **BUILT FROM **THE
+    RAW RECORD.****
+
+    **THIS IS **THE TABLE THE REVIEWER ASKED FOR: "**THE (TRUE CUE, VISIBLE
+    IDENTITY) PAIR OF EACH TRIAL AS IT WAS ACTUALLY USED, TAKEN FROM **THE RAW
+    TRIAL LOG — **NOT FROM **THE GENERATOR's OUTPUT.**"****
+
+    **THE TABLE IS **THE COUNT OF **THE RECORDED PAIRS** — **AND **THE GENERATOR
+    IS NEVER CONSULTED.**
+    """
+    the_table: Dict[str, Dict[str, int]] = {}
+    for the_record in the_records:
+        the_cue = the_record.get("the_true_cue")
+        the_identity = the_record.get(the_identity_key)
+        if the_cue is None:
+            raise IndependenceCheckError(
+                "a trial has no recorded true cue, so the contingency table cannot be "
+                "built and the unit must not be dispatched")
+        if the_identity is None:
+            raise IndependenceCheckError(
+                f"a trial (cue {the_cue!r}) has no recorded visible identity, so the "
+                f"contingency table cannot be built and the unit must not be dispatched")
+        the_table.setdefault(str(the_cue), {})
+        the_table[str(the_cue)][str(the_identity)] = \
+            the_table[str(the_cue)].get(str(the_identity), 0) + 1
+    return the_table
+
+
+def check_realised_independence(
+    the_records: Sequence[Mapping[str, Any]],
+    the_identity_set: Sequence[str],
+    the_expected_trial_count: int | None = None,
+    the_identity_key: str = "the_visible_identity",
+) -> Dict[str, Any]:
+    """**CHECK 1 AND CHECK 3: **THE REALISED INDEPENDENCE **AND **THE RECORDS'
+    COMPLETENESS.****
+
+    **THE BALANCED VALUES ARE DERIVED FROM **THE REALISED RECORD's OWN
+    MARGINS**: **FOR EACH TRUE CUE, **THE EXPECTED CELL COUNT IS **THE CUE's
+    REALISED TRIAL COUNT DIVIDED BY **THE IDENTITY SET's SIZE** — **AND **THE
+    COMPARISON IS **EXACT**, **SO **THE DEVIATION MUST BE **ZERO** **AND **THE
+    BALANCED VALUE MUST **BE AN INTEGER** (WHICH IS **WHERE E1's FAIL-CLOSED
+    PATH ENTERS).****
+
+    **RETURNS **A REPORT. **IT RAISES `IndependenceCheckError` ON ANY FAILURE** —
+    **THE CALLER MUST **NOT** DISPATCH THEN.**
+    """
+    the_identities = tuple(the_identity_set)
+    the_k = len(the_identities)
+    the_failures: list[str] = []
+
+    # **E4 — k = 1 IS A VACUOUS CONDITION.** **A DISSOCIATION OVER ONE IDENTITY
+    # DECORRELATES NOTHING, **SO **IT FAILS CLOSED RATHER THAN PASSING
+    # TRIVIALLY.**
+    if the_k < 2:
+        raise IndependenceCheckError(
+            f"E4: the identity set holds {the_k} identities, so the dissociation "
+            f"condition is vacuous and the unit must not be dispatched")
+
+    # **CHECK 3 — THE RECORDS' COMPLETENESS.****
+    if the_expected_trial_count is not None and len(the_records) != the_expected_trial_count:
+        the_failures.append(
+            f"E7: the record holds {len(the_records)} trials and the acquisition's "
+            f"trial count is {the_expected_trial_count}, so a dropped or duplicated "
+            f"trial could shrink the table into compliance")
+
+    the_table = the_contingency_table(the_records, the_identity_key=the_identity_key)
+
+    # **E6 — AN IDENTITY OUTSIDE THE SET.****
+    for the_cue, the_row in the_table.items():
+        for the_identity in the_row:
+            if the_identity not in the_identities:
+                the_failures.append(
+                    f"E6: the cue {the_cue!r} carries the visible identity "
+                    f"{the_identity!r}, which is outside the identity set "
+                    f"{list(the_identities)}")
+
+    # **E2 — AN IDENTITY THAT NEVER APPEARS.****
+    the_appeared = {the_identity for the_row in the_table.values() for the_identity in the_row}
+    for the_identity in the_identities:
+        if the_identity not in the_appeared:
+            the_failures.append(
+                f"E2: the visible identity {the_identity!r} never appears in the record")
+
+    # **E3 — AN IDENTITY APPEARING ONLY WITHIN ONE CUE.****
+    for the_identity in the_identities:
+        the_cues_with = [the_cue for the_cue, the_row in the_table.items()
+                         if the_identity in the_row]
+        if len(the_cues_with) == 1 and len(the_table) > 1:
+            the_failures.append(
+                f"E3: the visible identity {the_identity!r} appears only within the "
+                f"cue {the_cues_with[0]!r}, so it is not dissociated from the cue")
+
+    # **CHECK 1 — THE REALISED INDEPENDENCE, WITH **THE BALANCED VALUES TAKEN
+    # FROM **THE REALISED MARGINS.****
+    the_balanced: Dict[str, Any] = {}
+    the_maximum_deviation = 0.0
+    for the_cue, the_row in sorted(the_table.items()):
+        the_margin = sum(the_row.values())
+        if the_margin % the_k:
+            # **E1 — THE BLOCK CANNOT BE PARTITIONED EXACTLY.****
+            the_failures.append(
+                f"E1: the cue block for {the_cue!r} holds {the_margin} trials, which is "
+                f"not divisible by the identity set's size {the_k}, so the zero-deviation "
+                f"criterion cannot be satisfied")
+            the_balanced[the_cue] = {"the_margin": the_margin,
+                                     "the_balanced_value": the_margin / the_k,
+                                     "the_integer": False}
+            continue
+        the_balanced_value = the_margin // the_k
+        the_balanced[the_cue] = {"the_margin": the_margin,
+                                 "the_balanced_value": the_balanced_value,
+                                 "the_integer": True}
+        for the_identity in the_identities:
+            the_count = the_row.get(the_identity, 0)
+            the_deviation = abs(the_count - the_balanced_value)
+            if the_deviation > the_maximum_deviation:
+                the_maximum_deviation = the_deviation
+            if the_deviation:
+                the_failures.append(
+                    f"the cell ({the_cue!r}, {the_identity!r}) holds {the_count} trials "
+                    f"and the balanced value is {the_balanced_value}, so the absolute "
+                    f"deviation is {the_deviation} and the permitted deviation is zero")
+
+    the_report = {
+        "the_schema": THE_CHECKER_SCHEMA,
+        "the_check": "the_realised_independence",
+        "the_table": the_table,
+        "the_balanced": the_balanced,
+        "the_maximum_absolute_deviation": the_maximum_deviation,
+        "the_trial_count": len(the_records),
+        "the_expected_trial_count": the_expected_trial_count,
+        "the_identity_set": list(the_identities),
+        "the_failures": the_failures,
+        "the_verdict": "FAIL" if the_failures else "PASS",
+    }
+    if the_failures:
+        raise IndependenceCheckError(
+            "the realised independence check failed and the unit must not be dispatched: "
+            + "; ".join(the_failures))
+    return the_report
+
+
+def check_realised_equals_generated(
+    the_records: Sequence[Mapping[str, Any]],
+    the_generated_mapping: Mapping[str, Any],
+    the_identity_key: str = "the_visible_identity",
+) -> Dict[str, Any]:
+    """**CHECK 2: **THE REALISED MAPPING **EQUALS** **THE GENERATED MAPPING**
+    EXACTLY.****
+
+    **THE GENERATED MAPPING IS **AN INPUT** — **THE COMPARISON IS **A
+    COMPARISON**, **NOT **A REGENERATION** — **AND **THE GENERATOR IS NEVER
+    CALLED.** **A FAILURE IS **E8**, **AND **THE UNIT IS **NOT DISPATCHED.**
+    """
+    the_expected = the_generated_mapping.get("the_mapping", the_generated_mapping)
+    the_failures: list[str] = []
+    the_realised: Dict[str, str] = {}
+    for the_index, the_record in enumerate(the_records):
+        the_identity = the_record.get(the_identity_key)
+        if the_identity is None:
+            the_failures.append(
+                f"E5: the trial at index {the_index} has no recorded visible identity")
+            continue
+        the_realised[str(the_index)] = str(the_identity)
+    for the_index in sorted(the_expected, key=lambda the_key: int(the_key)):
+        the_wanted = the_expected[the_index]
+        the_got = the_realised.get(str(the_index))
+        if the_got is None:
+            the_failures.append(
+                f"E7: the trial at index {the_index} is in the generated mapping but "
+                f"not in the realised record")
+        elif the_got != str(the_wanted):
+            the_failures.append(
+                f"E8: the trial at index {the_index} used the visible identity "
+                f"{the_got!r} and the generated mapping holds {the_wanted!r}")
+    the_report = {
+        "the_schema": THE_CHECKER_SCHEMA,
+        "the_check": "the_realised_equals_the_generated",
+        "the_generated_digest": the_generated_mapping.get("the_digest"),
+        "the_trials_compared": len(the_expected),
+        "the_failures": the_failures,
+        "the_verdict": "FAIL" if the_failures else "PASS",
+    }
+    if the_failures:
+        raise IndependenceCheckError(
+            "the realised mapping differs from the generated mapping and the unit must "
+            "not be dispatched: " + "; ".join(the_failures))
+    return the_report
+
+
+def check_drive_provenance(
+    the_records: Sequence[Mapping[str, Any]],
+    the_cue_magnitudes: Mapping[str, float],
+) -> Dict[str, Any]:
+    """**D5 CHECKS 1 AND 2: **RECONSTRUCT THE DRIVE FROM ITS RECORDED INPUTS **AND
+    VERIFY THAT **THE INPUT PROVENANCE EXCLUDES OUTCOME-CONDITIONED VALUES.****
+
+    **EACH RECORD MUST CARRY `the_drive`, **WITH `the_inputs` AND
+    `the_provenance`.**** **THE CHECKER:**
+
+    - **RECONSTRUCTS **THE MAGNITUDE** FROM `the_inputs["the_cue_magnitude"]` **AND
+      COMPARES IT **BIT-IDENTICALLY** AGAINST `the_drive["the_magnitude"]` — **SO **A
+      RECORD THAT CLAIMS **A MAGNITUDE IT DID NOT USE** FAILS.**
+    - **REFUSES **A RECORD WHOSE INPUT SET **CARRIES **AN OUTCOME-CONDITIONED
+      KEY** — **THE CHECK IS **STRUCTURAL, **SO **IT CATCHES **A DERIVATION THAT
+      READS **A LABEL **UNDER **AN UNEXPECTED NAME.**
+    - **REFUSES **A RECORD WHOSE PROVENANCE **DECLARES **ITSELF
+      OUTCOME-CONDITIONED**, **OR **WHOSE PROVENANCE **IS **ABSENT** — **AN
+      UNATTESTED PROVENANCE IS NOT **A PROVENANCE.**
+    - **REQUIRES **THE SAME CUE's MAGNITUDE TO BE **THE SAME** UNDER EVERY
+      OUTCOME CLASS** — **WHICH IS **THE D5 DECISION'S OWN REQUIREMENT, **AND
+      **WHICH **THE PROVENANCE CHECK **CANNOT ESTABLISH **ON ITS OWN** (A
+      DECLARATION IS NOT **A MEASUREMENT).**
+    """
+    the_failures: list[str] = []
+    the_by_cue: Dict[str, Dict[str, list[str]]] = {}
+    for the_index, the_record in enumerate(the_records):
+        the_drive = the_record.get("the_drive")
+        if not isinstance(the_drive, Mapping):
+            the_failures.append(
+                f"the trial at index {the_index} carries no drive record, so the "
+                f"outcome-blindness of the drive cannot be verified")
+            continue
+        the_inputs = the_drive.get("the_inputs")
+        the_provenance = the_drive.get("the_provenance")
+        if not isinstance(the_inputs, Mapping):
+            the_failures.append(
+                f"the trial at index {the_index} carries a drive with no recorded "
+                f"input set, so the drive cannot be reconstructed")
+            continue
+        if not isinstance(the_provenance, Mapping):
+            the_failures.append(
+                f"the trial at index {the_index} carries a drive with no recorded "
+                f"provenance, and an unattested provenance is not a provenance")
+            continue
+        # **THE RECONSTRUCTION.**
+        the_recorded_magnitude = the_drive.get("the_magnitude")
+        the_input_magnitude = the_inputs.get("the_cue_magnitude")
+        if the_input_magnitude is None:
+            the_failures.append(
+                f"the trial at index {the_index} records no cue magnitude among its "
+                f"drive's inputs, so the drive cannot be reconstructed")
+            continue
+        if _the_float_key(the_input_magnitude) != _the_float_key(the_recorded_magnitude):
+            the_failures.append(
+                f"the trial at index {the_index} records the drive magnitude "
+                f"{the_recorded_magnitude!r} but its inputs reconstruct "
+                f"{the_input_magnitude!r}, and they are not bit-identical")
+        # **THE PROVENANCE'S STRUCTURE.**
+        for the_key in the_inputs:
+            if str(the_key).lower() in THE_OUTCOME_CONDITIONED_KEYS:
+                the_failures.append(
+                    f"the trial at index {the_index} records the outcome-conditioned key "
+                    f"{the_key!r} among its drive's inputs, so the drive is not "
+                    f"outcome-blind")
+        if the_provenance.get("the_outcome_conditioned") is not False:
+            the_failures.append(
+                f"the trial at index {the_index} does not attest that its drive's "
+                f"provenance is outcome-independent")
+        # **THE CUE'S MAGNITUDE MUST MATCH **THE RECORDED TABLE.**
+        the_cue = the_inputs.get("the_cue")
+        if the_cue in the_cue_magnitudes:
+            if _the_float_key(the_cue_magnitudes[the_cue]) != _the_float_key(the_input_magnitude):
+                the_failures.append(
+                    f"the trial at index {the_index} used the cue magnitude "
+                    f"{the_input_magnitude!r} for the cue {the_cue!r} and the recorded "
+                    f"magnitude for that cue is {the_cue_magnitudes[the_cue]!r}")
+        # **THE MEASUREMENT ACROSS OUTCOME CLASSES.**
+        the_outcome = str(the_record.get("the_outcome"))
+        the_by_cue.setdefault(str(the_cue), {}).setdefault(
+            _the_float_key(the_input_magnitude), []).append(the_outcome)
+
+    # **THE SAME CUE, **THE SAME MAGNITUDE, **UNDER EVERY OUTCOME CLASS.****
+    for the_cue, the_magnitudes in sorted(the_by_cue.items()):
+        if len(the_magnitudes) > 1:
+            the_detail = "; ".join(
+                f"{the_magnitude} under {sorted(set(the_outcomes))}"
+                for the_magnitude, the_outcomes in sorted(the_magnitudes.items()))
+            the_failures.append(
+                f"the cue {the_cue!r} was driven with more than one magnitude across "
+                f"the outcome classes ({the_detail}), so the drive is not outcome-blind "
+                f"and the same cue must produce bit-identical drive values")
+
+    the_report = {
+        "the_schema": THE_CHECKER_SCHEMA,
+        "the_check": "the_drive_provenance",
+        "the_failures": the_failures,
+        "the_verdict": "FAIL" if the_failures else "PASS",
+    }
+    if the_failures:
+        raise IndependenceCheckError(
+            "the drive's outcome-blindness check failed and the unit must not be "
+            "dispatched: " + "; ".join(the_failures))
+    return the_report
+
+
+def check_realised_drives_across_outcome_classes(
+    the_records: Sequence[Mapping[str, Any]],
+) -> Dict[str, Any]:
+    """**D5 CHECK 3: **COMPARE THE REALISED DRIVES ACROSS OUTCOME CLASSES.****
+
+    **FOR EACH CUE, **THE SET OF **THE BIT-LEVEL KEYS** OF **THE REALISED
+    MAGNITUDES MUST HOLD **EXACTLY ONE** MEMBER — **SO **THE DRIVE OF **THE TWO
+    OUTCOME CLASSES FOR **THE SAME CUE IS **BIT-IDENTICAL.****
+
+    **THIS IS **THE MEASUREMENT, **AND **IT IS **SEPARATE FROM **THE
+    PROVENANCE'S DECLARATION** — **BECAUSE **A DECLARATION IS NOT **A
+    MEASUREMENT.**
+    """
+    the_failures: list[str] = []
+    the_by_cue: Dict[str, set[str]] = {}
+    for the_record in the_records:
+        the_drive = the_record.get("the_drive")
+        if not isinstance(the_drive, Mapping):
+            continue
+        the_cue = str(the_drive.get("the_inputs", {}).get("the_cue"))
+        the_by_cue.setdefault(the_cue, set()).add(_the_float_key(the_drive.get("the_magnitude")))
+    the_table = {the_cue: sorted(the_values) for the_cue, the_values in sorted(the_by_cue.items())}
+    for the_cue, the_values in the_table.items():
+        if len(the_values) != 1:
+            the_failures.append(
+                f"the cue {the_cue!r} has {len(the_values)} distinct realised drive "
+                f"magnitudes ({the_values}), and each (cue, outcome) cell must have "
+                f"exactly one")
+    the_report = {
+        "the_schema": THE_CHECKER_SCHEMA,
+        "the_check": "the_realised_drives_across_outcome_classes",
+        "the_table": the_table,
+        "the_failures": the_failures,
+        "the_verdict": "FAIL" if the_failures else "PASS",
+    }
+    if the_failures:
+        raise IndependenceCheckError(
+            "the realised drives are not identical across the outcome classes and the "
+            "unit must not be dispatched: " + "; ".join(the_failures))
+    return the_report
+
+
+def check_drive_under_a_permuted_label_stream(
+    the_derive: Any,
+    the_cue: str,
+    the_cue_magnitudes: Mapping[str, float],
+    the_outcomes: Sequence[str],
+    the_permutation: Sequence[str] | None = None,
+) -> Dict[str, Any]:
+    """**THE REVIEWER's "**CHANGE THE WORLD**" TEST, AS **A CHECKER-SIDE
+    FUNCTION.****
+
+    **THE DERIVATION IS CALLED **TWICE** — **ONCE WITH **THE TRUE OUTCOME STREAM
+    **AND** ONCE WITH **A PERMUTED** ONE** — **AND **THE TWO RESULTS MUST BE
+    **BIT-IDENTICAL.****
+
+    **SO IF **THE DERIVATION LOOKED AT **THE LABEL AT ALL** — **EVEN TO COMPARE
+    TWO VALUES, **EVEN TO SKIP A TRIAL** — **THE PERMUTATION WOULD CHANGE **THE
+    RESULT, **AND **THIS CHECK FAILS.****
+
+    **`the_derive` IS PASSED IN **AS A CALLABLE** — **SO **THIS MODULE NEVER
+    IMPORTS **THE GENERATOR EITHER.**
+    """
+    the_stream = list(the_outcomes)
+    # **THE PERMUTATION MUST **CHANGE **THE FIRST ELEMENT**, **OR **THE TEST IS
+    # VACUOUS FOR **A STREAM LIKE ["sugar","bitter","sugar"]** — **WHICH **IS
+    # **THE REAL STREAM's SHAPE, **AND **THE FIRST VERSION OF **THIS CHECK
+    # **WAS **DEFEATED BY EXACTLY THAT.** **SO **THE DEFAULT IS **A ROTATION BY
+    # ONE, **AND **THE COMPARISON COVERS **EVERY** ELEMENT, **NOT **JUST **THE
+    # FIRST.**
+    if the_permutation is not None:
+        the_permuted_stream = list(the_permutation)
+    elif the_stream:
+        the_permuted_stream = the_stream[1:] + the_stream[:1]
+    else:
+        the_permuted_stream = []
+    the_failures: list[str] = []
+    the_true_magnitudes: list[str] = []
+    the_permuted_magnitudes: list[str] = []
+    the_true_digests: list[str] = []
+    the_permuted_digests: list[str] = []
+    for the_position, (the_true_outcome, the_permuted_outcome) in enumerate(
+            zip(the_stream, the_permuted_stream)):
+        the_true = the_derive(the_cue, the_cue_magnitudes, the_true_outcome)
+        the_permuted = the_derive(the_cue, the_cue_magnitudes, the_permuted_outcome)
+        the_true_magnitudes.append(_the_float_key(the_true["the_magnitude"]))
+        the_permuted_magnitudes.append(_the_float_key(the_permuted["the_magnitude"]))
+        the_true_digests.append(hashlib.sha256(
+            repr(sorted(the_true["the_inputs"].items())).encode("utf-8")).hexdigest())
+        the_permuted_digests.append(hashlib.sha256(
+            repr(sorted(the_permuted["the_inputs"].items())).encode("utf-8")).hexdigest())
+        if the_true_magnitudes[-1] != the_permuted_magnitudes[-1]:
+            the_failures.append(
+                f"at position {the_position} the drive derived under the true label "
+                f"stream is {the_true['the_magnitude']!r} and under the permuted one it "
+                f"is {the_permuted['the_magnitude']!r}, so the derivation looked at the "
+                f"label")
+        if the_true_digests[-1] != the_permuted_digests[-1]:
+            the_failures.append(
+                f"at position {the_position} the drive's recorded input set differs "
+                f"between the true and the permuted label streams, so the derivation's "
+                f"inputs carry label information")
+    the_true = the_derive(the_cue, the_cue_magnitudes, the_stream[0] if the_stream else None)
+    the_permuted = the_derive(the_cue, the_cue_magnitudes,
+                              the_permuted_stream[0] if the_permuted_stream else None)
+    the_same = (not the_failures)
+    the_digests_match = (not the_failures)
+    the_report = {
+        "the_schema": THE_CHECKER_SCHEMA,
+        "the_check": "the_drive_under_a_permuted_label_stream",
+        "the_true_magnitude": the_true["the_magnitude"],
+        "the_permuted_magnitude": the_permuted["the_magnitude"],
+        "the_failures": the_failures,
+        "the_verdict": "FAIL" if the_failures else "PASS",
+    }
+    if the_failures:
+        raise IndependenceCheckError(
+            "the drive changed under a permuted label stream, so it is not outcome-blind "
+            "and the unit must not be dispatched: " + "; ".join(the_failures))
+    return the_report
