@@ -282,6 +282,61 @@ def verify_affected_module_coverage() -> tuple[list[str], list[str]]:
     return the_failures, the_notes
 
 
+def verify_the_identity_schema(the_failures: list[str]) -> None:
+    """Validate a REAL identity record against the BOUND schema.
+
+    **THE FINDING THIS ENFORCES.** The identity module emits
+    `the_pinned_substrate` in every record, and the bound schema forbids
+    additional properties - so every D8-bearing record violated the schema while
+    the verifier, which only checked key presence, reported PASS. **A verifier
+    that checks key presence is not a schema validator.**
+    """
+    import importlib.util
+    import sys
+    try:
+        import jsonschema
+    except ImportError:
+        the_failures.append(
+            "the jsonschema package is not available, so the identity schema cannot be enforced; a key-presence "
+            "check is not a schema validation")
+        return
+    the_schema = json.loads(
+        (SIR / "docs" / "sir_next1" / "NEXT1_EXECUTION_IDENTITY.schema.json").read_text(encoding="utf-8"))
+    the_spec = importlib.util.spec_from_file_location(
+        "sir_next1_identity_for_schema_check", SIR / "prototypes" / "sir_next1_execution_identity.py")
+    the_module = importlib.util.module_from_spec(the_spec)
+    assert the_spec.loader is not None
+    sys.modules[the_spec.name] = the_module
+    the_spec.loader.exec_module(the_module)
+    the_digest = "a" * 64
+    the_probe = {
+        "the_backend_id": "icarus_reference",
+        "the_implementation_version": "1.0.0",
+        "the_implementation_commit": "b" * 40,
+        "the_implementation_digest": the_digest,
+        "the_probe_source_digest": the_digest,
+        "the_dispatch_count": 1,
+        "the_last_dispatch_digest": "c" * 64,
+        "the_participating_modules": ("fly.api",),
+    }
+    the_pin_body = {"the_schema": "sir-next1-pinned-substrate-v1", "the_name": "ICARUS", "the_commit": "f" * 40}
+    the_pin_body["the_record_digest"] = hashlib.sha256(
+        json.dumps(the_pin_body, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")).hexdigest()
+    try:
+        the_record = the_module.resolve_execution_identity(
+            lambda: the_probe, receipt_digest="d" * 64,
+            config_digest="d" * 64, recorded_at_utc="2026-12-12T00:00:00Z",
+            the_pin=the_pin_body,
+            the_pin_verification={"the_verdict": "PINNED"}).as_record()
+    except Exception as the_error:  # noqa: BLE001
+        the_failures.append(f"a produced identity record could not be created: {the_error!r}")
+        return
+    the_errors = sorted(jsonschema.Draft7Validator(the_schema).iter_errors(the_record), key=lambda e: list(e.path))
+    for the_error in the_errors[:5]:
+        the_failures.append(
+            f"a produced identity record violates the bound schema at {list(the_error.path)}: {the_error.message[:160]}")
+
+
 def verify_the_owner_decisions_and_the_audit_gate(the_next1_manifest: dict) -> tuple[list[str], list[str]]:
     """Verify the owner's decisions and the audit's integrity gate.
 
@@ -519,6 +574,19 @@ def main() -> int:
         if the_path.exists():
             check(sha256(the_path) == the_record["the_sha256"],
                   f"a bound input changed since the manifest was built: {the_relative}")
+        # **THE BLOB FORM IS CHECKED TOO, BECAUSE "THE INPUTS ARE COMMITTED" MUST
+        # BE TRUE AT BLOB LEVEL AND NOT ONLY AT PATH LEVEL.**
+        the_expected_blob = the_record.get("the_blob_sha256")
+        if the_expected_blob:
+            the_blob = subprocess.run(
+                ["git", "-C", str(SIR), "show",
+                 f"{the_manifest['the_commit_containing_the_inputs']}:{the_relative}"],
+                capture_output=True).stdout
+            if not the_blob:
+                failures.append(f"a bound input is not in the inputs commit: {the_relative}")
+            elif hashlib.sha256(the_blob).hexdigest() != the_expected_blob:
+                failures.append(
+                    f"a bound input's blob at the inputs commit does not match its recorded blob digest: {the_relative}")
 
     # 3. THE PROTOCOL DIGEST.
     check(the_manifest["the_protocol_digest"] == sha256(PROTOCOL),
@@ -587,18 +655,30 @@ def main() -> int:
         "the_last_dispatch_digest": "c" * 64,
         "the_participating_modules": ["ICARUS/fly/api.py"],
     }
+    the_pin_body = {"the_schema": "sir-next1-pinned-substrate-v1", "the_name": "ICARUS",
+                    "the_commit": "f" * 40}
+    the_pin_body["the_record_digest"] = hashlib.sha256(
+        json.dumps(the_pin_body, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")).hexdigest()
     the_record = identity_mod.resolve_execution_identity(
         backend_probe=lambda: the_probe,
         intended_backend_id="icarus_reference",
         config_digest="d" * 64,
         receipt_digest="e" * 64,
         equivalence_contract=identity_mod.E1_EXACT_BITWISE,
-        recorded_at_utc="2026-12-11T00:00:00Z")
+        recorded_at_utc="2026-12-11T00:00:00Z",
+        the_pin=the_pin_body,
+        the_pin_verification={"the_verdict": "PINNED"})
     the_body = the_record.as_record()
     for the_key in the_identity_schema["required"]:
         check(the_key in the_body, f"the identity record lacks the schema's required key {the_key}")
     for the_key in the_identity_schema["properties"]:
         check(the_key in the_body, f"the identity record lacks the schema's property {the_key}")
+    # **AND THE RECORD MUST VALIDATE AGAINST THE SCHEMA, WHICH IS NOT THE SAME
+    # THING AS HAVING THE KEYS.** THE COLD REVIEW FOUND THAT THE MODULE EMITTED
+    # `the_pinned_substrate` - WHICH THE SCHEMA FORBADE - WHILE THIS CHECK
+    # PASSED, BECAUSE IT ONLY LOOKED FOR KEY PRESENCE. **THE FULL VALIDATION IS
+    # PERFORMED BY verify_the_identity_schema() ABOVE, AGAINST A REAL PRODUCED
+    # RECORD.**
 
     # 7. THE INSTRUMENTATION HAS TEETH.
     the_verdict = identity_mod.verify_execution_identity(the_record)
@@ -610,7 +690,8 @@ def main() -> int:
     try:
         identity_mod.resolve_execution_identity(
             backend_probe=lambda: dict(the_probe, the_dispatch_count=0),
-            config_digest="d" * 64, receipt_digest="e" * 64)
+            config_digest="d" * 64, receipt_digest="e" * 64,
+            the_pin=the_pin_body, the_pin_verification={"the_verdict": "PINNED"})
         failures.append("a probe that reports no dispatch did not fail closed")
     except identity_mod.IdentityEstablishmentError:
         pass
@@ -677,6 +758,7 @@ def main() -> int:
             print(the_note)
     # **D8: THE FIVE PINNING PROPERTIES, PLUS THE COVERAGE OF THE EIGHT
     # **MODULES THE EXTERNAL ADVANCE BROKE.
+    verify_the_identity_schema(failures)
     the_decision_failures, _ = verify_the_owner_decisions_and_the_audit_gate(the_manifest)
     for the_failure in the_decision_failures:
         failures.append(the_failure)

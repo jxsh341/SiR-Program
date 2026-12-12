@@ -179,6 +179,19 @@ an instrument incident rather than a scientific result.
 | **Icarus** (the spiking substrate) | **E1 — exact/bitwise** | float64; per-row sequential reduction in stored index order; **no reassociation, no fast-math, no FMA**; the random stream stays in numpy, pre-drawn and pre-draw-verified; scatter-add index order preserved; the comparison must cover a **full protocol**, because plasticity is stateful | timing similarity, structural similarity, approximate output agreement, or a tolerance-based match |
 | **ALS** (the hybrid GNN + state-space-model substrate) | **E2 — behavioural plus parameter hash** | behaviour within a preregistered tolerance, **plus** the ALS parameter hash compared per path | any substitution of E1 for E2, or E2 for E1 |
 
+**THE NUMERIC E2 TOLERANCE IS NOT YET DECLARED, AND THAT IS A BLOCKING GAP, NOT
+AN OMISSION.** **THE PROGRAMME's OWN SOURCE DOCUMENT
+(`docs/sir_acceleration_tool/SIR_ACCELERATION_TOOL_RESULTS_AND_EFFICIENCY.md`,
+the E2 paragraph) SAYS ONLY "EQUALITY IS DEFINED ON THE **ENDPOINTS** WITH A
+PRE-REGISTERED TOLERANCE" - **IT STATES NO NUMBER** - **SO THE CONTRACT CANNOT
+BE EVALUATED FROM THE PACKAGE AS IT STANDS.** **THE AGENT MUST NOT INVENT A
+TOLERANCE: A BEHAVIOURAL EQUIVALENCE THRESHOLD IS A SCIENTIFIC AND ENGINEERING
+DECISION, AND INVENTING ONE WOULD BE EXACTLY THE KIND OF CRITERION-FABRICATION
+THIS PROGRAMME FORBIDS.** **THE VALUE, AND THE PER-PATH PARAMETER-HASH
+COMPARISON PROCEDURE, MUST BE **DECLARED AND RECORDED BEFORE THE COMBINED-TREE
+EQUIVALENCE RE-PROOF** - **DECISION **D9** - **AND UNTIL IT IS DECLARED, E2's
+ACCEPTANCE CRITERION IS **BLOCKED**, NOT SATISFIED.**
+
 **The two contracts are not interchangeable, and a record carries which one
 applied** (`the_equivalence_contract` in the identity record, enforced by the
 schema's enum and by the verifier).
@@ -244,9 +257,17 @@ exposure ledger, the same task stream.
 | `identity_dissociation` | **C1** | the same dissociation, without substrate learning | **the floor**: with no substrate learning the dissociated identity must yield chance |
 | `outcome_blind_drive` | C3 | cue-matched, label-blind drive (F6) | whether the ALS's drive acts as a label proxy |
 
-**Nine conditions; ten cell-conditions.** The C1 dissociation floor is not
-optional: without it, the dissociation condition has no chance-level reference
-and the dissociation contrast is uninterpretable.
+**Nine execution conditions; **thirteen cell-conditions**.** **THE COUNT IS
+THIRTEEN, NOT TEN: THE `intact` CONDITION SPANS FOUR LEARNING CELLS (C0, C1,
+C2, C3), THE EIGHT C3 ARMS CONTRIBUTE ONE CELL-CONDITION EACH, AND THE C1
+DISSOCIATION FLOOR CONTRIBUTES ONE MORE — 4 + 8 + 1 = 13.** **EVERY COUNT IN THIS
+DOCUMENT IS KEYED TO THIRTEEN: THE MATRIX, THE COUNTERBALANCING ORDER AND THE
+AUDIT'S ALLOCATION.** **THE EARLIER WORDING OF "TEN" WAS WRONG, AND THE COLD
+REVIEW CAUGHT IT.**
+
+**The C1 dissociation floor is not optional: without it, the dissociation
+condition has no chance-level reference and the dissociation contrast is
+uninterpretable.**
 
 ### 5.3 Independent variables
 
@@ -337,7 +358,8 @@ the implementation's probe  ──▶  resolve_execution_identity(...)  ──�
 |---|---|
 | The probe cannot establish identity (missing field, malformed digest, zero dispatches, probe from another build, probe raises) | `IdentityEstablishmentError` → **the unit is not produced** |
 | The executed backend differs from the intended backend | identity **is** established; the unit is **rejected from its arm's analysis** and recorded as an incident |
-| The identity record is edited after the fact | the record's own digest no longer recomputes → the verifier rejects the unit |
+| The identity record is edited after the fact | the record's own digest no longer recomputes → the verifier rejects the unit. **THE PRECISE LIMIT: THIS DETECTS AN EDIT **THAT WAS NOT ACCOMPANIED BY A RECOMPUTATION** - A COORDINATED REWRITE THAT RECOMPUTES THE DIGEST, THE RECEIPT DIGEST AND THE ARTEFACT'S OWN HASHES IS NOT DETECTED BY THE DIGEST ALONE, BECAUSE ALL OF THOSE VALUES ARE PRODUCED BY THE SAME PROCESS.** **THE DEFENCE AGAINST THAT IS AN EXTERNAL ANCHOR - THE UNIT's RECORD AND RECEIPT DIGESTS ARE APPENDED TO THE HASH-CHAINED RUN LEDGER **AT CREATION**, BEFORE THE ARTEFACT IS FINALISED - AND THAT IS AN IMPLEMENTATION REQUIREMENT IN §14.3, NOT A PROPERTY THE CURRENT INSTRUMENT HAS** |
+| The probe lies about both its own digest and the implementation's | the probe's `the_probe_source_digest` and the implementation's `the_implementation_digest` ARE BOTH RETURNED BY THE SAME PROBE CALL, so **comparing them proves only that the probe is internally consistent - it is VACUOUS AGAINST AN IMPLEMENTATION THAT MISREPORTS BOTH.** **THE INDEPENDENT ANCHOR IS THE **D8 PIN**: THE PIN VERIFIES THE LOADED MODULE'S FILE AGAINST **ITS BLOB AT THE PINNED COMMIT**, DERIVED FROM THE REPOSITORY RATHER THAN FROM THE PROBE, SO A LYING PROBE CANNOT ALSO CHANGE THE PINNED FILE** |
 | The identity is bound to a different artefact's receipts | the receipt digest mismatch → the verifier rejects the unit |
 
 ### 6.4 What the historical 240 units get
@@ -380,9 +402,9 @@ the same ratio** (≥ 5/6 of seeds) rather than being inflated by a ceiling.
 | **Core** | 4 cells × intact | **96** | 4 × 24 seeds × 1 run |
 | **Arms** | 8 C3 arms | **192** | 8 × 24 × 1 |
 | **Dissociation floor** | C1 × identity dissociation | **24** | 1 × 24 × 1 |
-| **Main matrix** | 10 cell-conditions | **312** | |
+| **Main matrix** | **13** cell-conditions | **312** | 13 × 24 seeds × 1 run |
 | **Reproducibility audit** | re-runs, stratified | **24** | 2 per cell-condition + 1 each for the 4 attribution-critical arms |
-| **Total** | 10 cell-conditions | **336** | |
+| **Total** | **13** cell-conditions | **336** | |
 
 **Every arm is matched to the same seed as its C3 counterpart**, as the
 specification requires, and the pairing is by `(seed)`.
@@ -391,8 +413,14 @@ specification requires, and the pairing is by `(seed)`.
 
 **THE RESTART DIMENSION MULTIPLIED THE COST BY TWO, AND THE HISTORICAL EVIDENCE
 SHOWS IT CONTRIBUTED NOTHING.** **ALL 120 RESTART PAIRS IN THE 240 HISTORICAL
-UNITS ARE BIT-IDENTICAL ON EVERY ENDPOINT (`adaptation`, `learning`,
-`retention`) AND ON THE RECEIPTS.** **A SECOND RUN OF THE SAME SEED THEREFORE
+UNITS AGREE EXACTLY ON EVERY ENDPOINT (`adaptation`, `learning`, `retention`)
+AND ON THE RECEIPTS** - **THE COLD REVIEW RE-COMPUTED IT FIELD BY FIELD OVER ALL
+240 FILES AND FOUND 120/120.** **THE CLAIM IS DELIBERATELY QUALIFIED: THE PAIRS
+ARE **NOT** BYTE-IDENTICAL AS FILES** - the path and restart metadata differ, and
+one pair (`seed04`, `C3__random_channel`) differs in the `the_control_effect`
+BOOKKEEPING FIELD, WHICH IS NULL IN RESTART 0 AND POPULATED IN RESTART 1 -
+**AND IT IS THE MEASURED QUANTITIES THAT ARE IDENTICAL, WHICH IS WHAT THE
+ANALYSIS CONSUMES.** **A SECOND RUN OF THE SAME SEED THEREFORE
 ADDED NO INFORMATION TO ANY PREREGISTERED CONTRAST** - the per-seed statistic
 was an average of two identical numbers - **WHILE DOUBLING THE COST OF THE
 WHOLE EXPERIMENT.**
@@ -404,10 +432,16 @@ WHOLE EXPERIMENT.**
    CODE)`, AND ALL RANDOMNESS IS SEEDED FROM THE UNIT SEED.** **THE SEED
    ALLOCATION IS THEREFORE COMPLETE: THERE IS NO HIDDEN RANDOM SOURCE THAT
    COULD MAKE TWO RUNS DIFFER.**
-2. **A STRATIFIED REPRODUCIBILITY AUDIT OF 24 RE-RUNS** - **TWO PER
-   CELL-CONDITION, PLUS ONE EACH FOR THE FOUR ATTRIBUTION-CRITICAL ARMS
-   (`full_content_shuffle`, `scale_matched_noise`, `identity_dissociation`,
-   `outcome_blind_drive`).** **EACH AUDITED UNIT MUST REPRODUCE ITS ORIGINAL'S
+2. **A STRATIFIED REPRODUCIBILITY AUDIT OF **EXACTLY 24 RE-RUNS**, ALLOCATED AS
+   **ONE PER CELL-CONDITION (13), PLUS TWO EXTRA FOR EACH OF THE FOUR
+   ATTRIBUTION-CRITICAL ARMS (`full_content_shuffle`, `scale_matched_noise`,
+   `identity_dissociation`, `outcome_blind_drive`) (8), PLUS TWO EXTRA FOR THE
+   C3 INTACT CELL (2) - THE CELL THAT CARRIES THE PRIMARY INTERACTION - PLUS
+   ONE EXTRA FOR THE C1 DISSOCIATION FLOOR (1): 13 + 8 + 2 + 1 = 24.** **THE
+   ALLOCATION IS WRITTEN OUT BECAUSE THE EARLIER PHRASING ("TWO PER
+   CELL-CONDITION PLUS ONE EACH FOR FOUR ARMS") ADDS UP TO **THIRTY** OVER
+   THIRTEEN CELL-CONDITIONS, AND THE COST MODEL WAS CHARGING THIRTY UNITS' WORTH
+   OF TIME FOR A TWENTY-FOUR-UNIT AUDIT. THE COLD REVIEW CAUGHT BOTH.** **EACH AUDITED UNIT MUST REPRODUCE ITS ORIGINAL'S
    ENDPOINTS AND RECEIPTS BIT-FOR-BIT. A MISMATCH IS AN **INCIDENT**, NOT A
    NOISE TERM: THE AFFECTED CONDITION IS INVESTIGATED BEFORE ITS CONTRAST IS
    INTERPRETED.** **THE AUDIT IS PRE-SPECIFIED, AND ITS ALLOCATION IS FIXED
@@ -450,16 +484,15 @@ COMPUTE COST.**
 
 - **Seeds:** **0–23**, contiguous, the same seed space the harness already uses.
 - **Runs:** **one run per (cell-condition, seed)**. **The restart dimension is
-removed (§7.2a), on the measured 120/120 bit-identical evidence, and the
-determinism it implied is now a stated rule verified by the 24-unit
-reproducibility audit. The audit's units are re-runs of already-specified
+removed (§7.2a), on the measured 120/120 agreement of every endpoint and receipt, and the determinism it implied is now a stated rule verified by the 24-unit reproducibility audit. The audit's units are re-runs of already-specified
 (cell-condition, seed) pairs, and their allocation is fixed in advance.
 - **Execution order:** units are executed in **seed blocks**. Within each seed
   block, the ten cell-conditions are executed in an order determined by a
-  **cyclic Latin square over the ten conditions**, with the starting offset
+  **cyclic Latin square over the **thirteen** cell-conditions**, with the starting offset
   advanced by the seed index and the whole permutation generated by a published,
-  seed-fixed PRNG. **Each condition occupies each position exactly once across
-  ten consecutive seeds**, so a position effect cannot align with a condition.
+  seed-fixed PRNG. **Each cell-condition occupies each position exactly once across
+thirteen consecutive seeds**, so a position effect cannot align with a
+condition.
 - **The permutation is published in advance** (its digest is in the package
   manifest) and **every unit records its block index, its position in the block
   and the permutation digest**, so the realised order is checkable after the
@@ -483,13 +516,22 @@ or reject the scope on that basis.
 
 | Scope | Units | Reference single-worker | Compiled single-worker (model) |
 |---|---|---|---|
-| **The reviewed recommendation (§7.2a)** | **336** | **1,295.4 h (54.0 days)** | **511.8 h (21.3 days)** |
+| **The reviewed recommendation (§7.2a)** | **336** | **1,274.1 h (53.1 days)** | **503.8 h (21.0 days)** |
 | The main matrix alone | 312 | 1,179.8 h (49.2 days) | 466.1 h (19.4 days) |
 | The original design, before the review | 624 | 2,359.6 h (98.3 days) | 932.1 h (38.8 days) |
 
 **THE REDUCTION IS 46% OF THE UNITS AND OF THE COMPUTE, AND IT COSTS NOTHING
 SCIENTIFICALLY: IT REMOVES A DIMENSION THAT THE HISTORICAL EVIDENCE SHOWS WAS
 INFORMATIVELY EMPTY, AND REPLACES IT WITH A RULE AND AN AUDIT.**
+
+**THE AUDIT's FIGURE WAS CORRECTED DOWNWARD BY THE COLD REVIEW'S ARITHMETIC
+FINDING: THE ORIGINAL ALLOCATION TEXT ("TWO PER CELL-CONDITION PLUS ONE EACH FOR
+FOUR ARMS") ADDS UP TO **THIRTY** UNITS OVER THIRTEEN CELL-CONDITIONS, AND THE
+COST MODEL WAS CHARGING THIRTY UNITS' WORTH OF TIME FOR A TWENTY-FOUR-UNIT
+AUDIT. THE ALLOCATION IS NOW WRITTEN OUT TO SUM TO EXACTLY 24 (§7.2a), THE COST
+MODEL CHARGES EXACTLY THOSE 24 UNITS, AND THE BUILDER REFUSES TO BUILD IF THE
+ARITHMETIC DOES NOT CLOSE. THE 336-UNIT TOTAL IS UNCHANGED; THE COST IS
+1,274.1 h RATHER THAN 1,295.4 h.**
 
 ---
 
@@ -583,8 +625,9 @@ is not repaired, not imputed, and not silently dropped.**
 
 ### 10.2 Experiment-level acceptance
 
-The attribution claim is made **only if all seven of the following hold**
-(the specification's seven criteria, with their criteria made explicit):
+The attribution claim is made **only if all eight of the following hold**
+(the specification's seven criteria with the audit gate added as A8, and with
+their criteria made explicit):
 
 | # | Criterion |
 |---|---|
@@ -641,7 +684,7 @@ selected after the fact.**
 
 | Outcome | Condition | What may be claimed | What may not be claimed |
 |---|---|---|---|
-| **Attribution supported** | A1–A7 all hold | "Under controls that ablate the information pathway, the substrate's learned state contributed to performance in this task and channel, with the interaction meeting the preregistered criteria." | anything about general reasoning, general memory, or Level 2 |
+| **Attribution supported** | **A1–A8 all hold** (A8 included: the determinism audit must have passed) | "Under controls that ablate the information pathway, the substrate's learned state contributed to performance in this task and channel, with the interaction meeting the preregistered criteria." | anything about general reasoning, general memory, or Level 2 |
 | **Attribution not supported (negative)** | A1, A5, A6, A7 hold; A2 fails | "With the controls at baseline and the receipts verifying, the substrate's learned state did **not** contribute to performance under this task and channel." **This closes the question negatively and is a scientific result.** | that the effect is absent in general; that the substrate is incapable |
 | **Control non-compliance** | A1 fails | "The content-ablation and noise controls did not sit at baseline, so the design could not isolate the information pathway. The attribution question remains open." **No attribution claim, positive or negative.** | any attribution claim whatsoever |
 | **Inconclusive** | A1, A5, A6, A7 hold; A2's CI spans 0 or its Holm p ≥ 0.05 **while** its point estimate is below the 0.10 minimum | "The result is inconclusive: the estimate is positive but does not meet the frozen criteria." | that there is no effect; that there is an effect |
@@ -712,6 +755,18 @@ back to revision; it does not authorise execution.**
 
 ### 14.3 Required pre-execution integrity checks
 
+**AND TWO IMPLEMENTATION REQUIREMENTS THAT THE COLD REVIEW'S FINDINGS MAKE
+EXPLICIT: (i) **EACH UNIT's IDENTITY RECORD AND RECEIPT DIGESTS ARE APPENDED TO
+THE HASH-CHAINED RUN LEDGER **AT CREATION**, BEFORE THE ARTEFACT IS FINALISED**,
+SO THAT A COORDINATED REWRITE IS DETECTED EXTERNALLY; AND (ii) **THE EXECUTION
+PATH IS WIRED TO THE PIN** - THE HARNESS MUST CALL THE PINNED LOADERS WITH THE
+PINNED ROOT AND THE PIN GUARD'S VERIFICATION, SO THAT THE PIN IS **ENFORCED IN
+THE EXECUTION** AND NOT ONLY AVAILABLE IN THE LIBRARY. **BOTH ARE
+IMPLEMENTATION DELIVERABLES THAT MUST BE COMPLETE, AND COMMMITTED, BEFORE ANY
+EXECUTION - THE PROTOCOL'S CLAIM THAT D8 IS "IMPLEMENTED" REFERS TO THE
+MECHANISM AND ITS TESTS, NOT TO A WIRED EXECUTION PATH, AND §9.1's TABLE IS
+CORRECTED TO SAY SO.**
+
 **AND THE AUDIT'S INTEGRITY GATE (§7.2b) IS BOTH A PRE-EXECUTION CONDITION AND
 AN IN-EXECUTION GATE: THE AUDIT's ALLOCATION MUST BE FIXED IN THE PACKAGE BEFORE
 ANY UNIT RUNS, AND ITS OUTCOME MUST BE PASSED BEFORE THE AFFECTED CONTRASTS ARE
@@ -734,7 +789,12 @@ READ.**
 
 ### 9.1 D8's five properties, and where each is now enforced
 
-**D8 IS NO LONGER A REQUIREMENT; IT IS AN IMPLEMENTATION, AND THE VERIFIER CHECKS ALL FIVE.**
+**WHAT IS IMPLEMENTED IS THE **MECHANISM** AND ITS **TESTS**; WHAT IS NOT YET
+IMPLEMENTED IS THE **WIRING INTO THE EXECUTION PATH**, WHICH IS AN
+IMPLEMENTATION DELIVERABLE REQUIRED BEFORE EXECUTION (§14.3) AND IS WHY **D8
+REMAINS OPEN.** **THE VERIFIER CHECKS ALL FIVE PROPERTIES AT THE MECHANISM
+LEVEL, AND THE COLD REVIEW'S FINDINGS ARE WHAT PROVED THAT A MECHANISM-LEVEL
+CHECK IS NOT AN ENFORCEMENT-LEVEL ONE.**
 
 | # | Property | Enforcement | Verified by |
 |---|---|---|---|
@@ -756,20 +816,23 @@ COLLECTS ALL EIGHT MODULES AGAINST IT.** **MEASURED RESULT: ALL EIGHT COLLECT,
 
 **AS OF 2026-12-11: D1 IS **SETTLED** AT 336 UNITS WITH THE AUDIT-GATE CONDITION
 BINDING; D8 IS **SUPPORTED BUT NOT APPROVED** AND REMAINS OPEN PENDING
-INDEPENDENT REVIEW; D2–D7 REMAIN OPEN; AND **NEXT-1 EXECUTION REMAINS
+INDEPENDENT REVIEW; **D2–D7 AND **D9** REMAIN OPEN** (D9 BEING THE E2
+BEHAVIOURAL TOLERANCE, WHICH MUST BE DECLARED BEFORE THE EQUIVALENCE RE-PROOF);
+AND **NEXT-1 EXECUTION REMAINS
 UNAUTHORIZED** - NO GRANT EXISTS, THE PACKAGE MANIFEST LIVES UNDER
 `authorization/ungranted/`, AND NOTHING IN THIS DOCUMENT AUTHORIZES A SINGLE
 UNIT TO RUN.**
 
 | ID | Decision | Status |
 |---|---|---|
-| **D1** | **THE UNIT COUNT AND ITS COST — **SETTLED BY THE OWNER 2026-12-11 AT **336 UNITS**.** **THE OWNER's DECISION: **336 UNITS** (§7.2a), ON THE REVIEWED RECOMMENDATION, **WITH THE BINDING CONDITION THAT THE 24-UNIT AUDIT IS A GENUINE INTEGRITY GATE (§7.2b): A MISMATCH TRIGGERS AN INCIDENT, SUSPENDS THE AFFECTED EXECUTION, AND IS NEVER ABSORBED INTO STATISTICAL VARIATION.** **THE REVIEWED RECOMMENDATION WAS **336 UNITS** (§7.2a): **THE MAIN MATRIX OF 312, WITH THE RESTART DIMENSION REMOVED ON THE MEASURED 120/120 BIT-IDENTICAL EVIDENCE, PLUS A 24-UNIT STRATIFIED REPRODUCIBILITY AUDIT THAT PRESERVES THE DETERMINISM EVIDENCE AT 8% OF THE REMOVED COST. THE OPTIONS ARE 312 (NO AUDIT), 336 (RECOMMENDED), OR 624 (PER-UNIT DETERMINISM EVIDENCE).** **NO SCIENTIFIC REQUIREMENT, CONDITION, ARM OR ACCEPTANCE CRITERION IS DROPPED IN ANY OF THEM, AND NONE OF THEM ADDS A PROGRAMME-WIDE CLAIM: **THE DESIGN COVERS EXACTLY THE THREE PARTS OF THE CENTRAL QUESTION - WHICH INFORMATION REACHES THE PATHWAY, WHETHER THE INTENDED SIGNAL CAUSES THE EFFECTS, AND WHETHER THE CONTROLS ISOLATE IT - AND NOTHING ELSE.** **THE LEVEL-2 GAP ITEMS ARE EXPLICITLY OUT OF SCOPE.** | 624 units at the modelled reference cost is roughly 2,360 host-hours single-worker (§7.4), which is a large scope. The owner may prefer a reduced variant. **A reduced variant is a different protocol and requires its own preregistration and review; it is not a variation the agent may choose.** | **SETTLED — 336 units, with the audit-gate condition of §7.2b binding** |
+| **D1** | **THE UNIT COUNT AND ITS COST — **SETTLED BY THE OWNER 2026-12-11 AT **336 UNITS**.** **THE OWNER's DECISION: **336 UNITS** (§7.2a), ON THE REVIEWED RECOMMENDATION, **WITH THE BINDING CONDITION THAT THE 24-UNIT AUDIT IS A GENUINE INTEGRITY GATE (§7.2b): A MISMATCH TRIGGERS AN INCIDENT, SUSPENDS THE AFFECTED EXECUTION, AND IS NEVER ABSORBED INTO STATISTICAL VARIATION.** **THE REVIEWED RECOMMENDATION WAS **336 UNITS** (§7.2a): **THE MAIN MATRIX OF 312, WITH THE RESTART DIMENSION REMOVED ON THE MEASURED 120/120 AGREEMENT OF EVERY ENDPOINT AND RECEIPT, PLUS A 24-UNIT STRATIFIED REPRODUCIBILITY AUDIT THAT PRESERVES THE DETERMINISM EVIDENCE AT 8% OF THE REMOVED COST. THE OPTIONS ARE 312 (NO AUDIT), 336 (RECOMMENDED), OR 624 (PER-UNIT DETERMINISM EVIDENCE).** **NO SCIENTIFIC REQUIREMENT, CONDITION, ARM OR ACCEPTANCE CRITERION IS DROPPED IN ANY OF THEM, AND NONE OF THEM ADDS A PROGRAMME-WIDE CLAIM: **THE DESIGN COVERS EXACTLY THE THREE PARTS OF THE CENTRAL QUESTION - WHICH INFORMATION REACHES THE PATHWAY, WHETHER THE INTENDED SIGNAL CAUSES THE EFFECTS, AND WHETHER THE CONTROLS ISOLATE IT - AND NOTHING ELSE.** **THE LEVEL-2 GAP ITEMS ARE EXPLICITLY OUT OF SCOPE.** | 624 units at the modelled reference cost is roughly 2,360 host-hours single-worker (§7.4), which is a large scope. The owner may prefer a reduced variant. **A reduced variant is a different protocol and requires its own preregistration and review; it is not a variation the agent may choose.** | **SETTLED — 336 units, with the audit-gate condition of §7.2b binding** |
 | **D2** | **The control-compliance tolerance.** The magnitude criterion's +0.10 is inherited, but the CI upper bound of +0.25 is **new** and needs sign-off. | **OPEN — reviewer's decision** |
 | **D3** | **Whether the identity-dissociation mapping is regenerated per seed or fixed across the run.** The protocol requires independence of visible identity from true cue and a recorded mapping; the choice of regeneration policy is left to the implementation, provided the contingency is published. | **OPEN — implementation choice, to be recorded before execution** |
 | **D4** | **The published permutation seed** for the block order. The protocol fixes the *method*; the seed value must be published in the manifest before execution. | **OPEN — to be fixed at package build** |
 | **D5** | **The exact derivation of the outcome-blind drive** (F6): cue-matched and label-blind, with the contingency published as the acceptance test. The derivation itself is an implementation choice with the criterion fixed here. | **OPEN — implementation choice, criterion fixed** |
 | **D6** | **The cost of re-running the full-length combined-tree equivalence proof** against the corrected instrument, which the owner must schedule before execution. | **OPEN — owner's scheduling decision** |
 | **D7** | **Whether the NEXT-1 register entry is applied now** or folded into the NEXT-1 package rebuild. The recommendation remains to fold it in, since a rebuild is required anyway. | **OPEN — owner's decision** |
+| **D9** | **THE E2 BEHAVIOURAL TOLERANCE AND THE PER-PATH PARAMETER-HASH COMPARISON PROCEDURE.** **THE PROGRAMME's OWN SOURCE DOCUMENT STATES NO NUMBER, SO E2's ACCEPTANCE CRITERION IS **BLOCKED** UNTIL THE VALUE IS DECLARED AND RECORDED - **AND IT MUST BE DECLARED BEFORE THE COMBINED-TREE EQUIVALENCE RE-PROOF (D6), NOT AFTER.** **THE AGENT MUST NOT INVENT IT.** | **OPEN — owner's/reviewer's declaration, before the re-proof** |
 | **D8** | **How the substrate is pinned for NEXT-1, and where the execution runs.** **THE OWNER **SUPPORTS THE IMPLEMENTED APPROACH** - IMMUTABLE COMMITS AND PER-FILE BLOB DIGESTS, CLEARING CACHED MODULES BEFORE RESOLVING IMPORTS, CHECKING THE ACTUAL ORIGIN AND DIGEST OF THE LOADED MODULES, THE RESOLVED PATHS IN THE IDENTITY RECORD, A HARD FAILURE WHEN SUBSTRATE IDENTITY CANNOT BE ESTABLISHED, THE EIGHT AFFECTED MODULES VERIFIED AGAINST THE PINNED WORKTREE, AND THE CLOSED PACKAGE AND ITS BOUND FILES PRESERVED - **AND THE OWNER **SUPPORTS THE CALL-SITE IMPLEMENTATION RATHER THAN THE MODIFICATION OF FROZEN LOADERS.** **BUT THE OWNER's POSITION IS EXPLICIT: **A MECHANICALLY IMPLEMENTED D8 IS NOT AN INDEPENDENTLY APPROVED D8**, SO **THE DECISION REMAINS **OPEN** PENDING THE INDEPENDENT REVIEW IN §14.2.** The closed package binds the two external substrates in **different forms** — ALS by blob bytes, Icarus by CRLF checkout bytes — so at least one binding is platform-dependent. The options are: bind **both** by blob digests at a pinned commit, plus the line-ending policy and a reconstruction proof (the recommendation); or execute against a committed tree with the policy asserted per unit. **The owner chooses the pinning form; the agent does not.** **AND THE EXECUTION MUST RUN FROM A WORKTREE AT THE PINNED COMMIT, NOT FROM THE LIVE REPOSITORY, BECAUSE THE LIVE TREE IS NOW MEASURED TO CHANGE THE EXPERIMENTAL BEHAVIOUR (GATE ITEM 9) — WHETHER THE WORKTREE IS CREATED PER RUN OR ONCE PER CAMPAIGN IS AN OPERATIONAL CHOICE THE OWNER MAY DIRECT.** | **OPEN — owner's decision** |
 
 ---

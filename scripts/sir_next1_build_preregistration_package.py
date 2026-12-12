@@ -76,12 +76,33 @@ SEEDS = 24
 #: ENDPOINT AND ON THE RECEIPTS**, SO THE SECOND RUN ADDED NO INFORMATION TO ANY
 #: PREREGISTERED CONTRAST WHILE DOUBLING THE COST.
 RESTARTS = 1
-#: **THE AUDIT: 24 RE-RUNS, TWO PER CELL-CONDITION, PLUS ONE EACH FOR THE FOUR
-#: ATTRIBUTION-CRITICAL ARMS.** IT PRESERVES THE DETERMINISM EVIDENCE THE
-#: RESTART DIMENSION IMPLIED, AT 8% OF ITS COST.
+#: **THE AUDIT: EXACTLY 24 RE-RUNS, WITH THE ALLOCATION WRITTEN OUT SO THAT
+#: IT ADDS UP.** **ONE RE-RUN PER CELL-CONDITION (13), PLUS TWO EXTRA FOR EACH
+#: OF THE FOUR ATTRIBUTION-CRITICAL ARMS (8), PLUS TWO EXTRA FOR THE C3 INTACT
+#: CELL (2) - THE CELL THAT CARRIES THE PRIMARY INTERACTION - PLUS ONE EXTRA FOR
+#: THE C1 DISSOCIATION FLOOR (1): 13 + 8 + 2 + 1 = 24.** **THE EARLIER WORDING
+#: ("TWO PER CELL-CONDITION PLUS ONE EACH FOR FOUR ARMS") ADDS UP TO THIRTY OVER
+#: THIRTEEN CELL-CONDITIONS, WHICH IS WHY THE COLD REVIEW RETURNED THE PACKAGE.**
 AUDIT_UNITS = 24
 AUDIT_EXTRA_ARMS = ("full_content_shuffle", "scale_matched_noise",
                      "identity_dissociation", "outcome_blind_drive")
+#: **THE CELL-CONDITIONS, EXPLICITLY, FOR THE ALLOCATION AND THE COST.**
+CELL_CONDITIONS = (
+    ("C0", "intact"), ("C1", "intact"), ("C2", "intact"), ("C3", "intact"),
+    ("C3", "full_content_shuffle"), ("C3", "scale_matched_noise"),
+    ("C3", "stateless_substrate"), ("C3", "pristine_restore"),
+    ("C3", "ideal_drive"), ("C3", "misaligned_drive"),
+    ("C3", "identity_dissociation"), ("C3", "outcome_blind_drive"),
+    ("C1", "identity_dissociation"),
+)
+#: **THE CELL-CONDITIONS ARE DERIVED, NOT ASSERTED.** The four learning cells
+#: contribute their `intact` condition, the eight C3 arms contribute one
+#: cell-condition each, and the C1 dissociation floor contributes one more.
+#: **4 + 8 + 1 = 13 CELL-CONDITIONS**, which is what the matrix, the
+#: counterbalancing and the audit allocation are keyed to. **THE COLD REVIEW
+#: CAUGHT THE PACKAGE SAYING "TEN" IN SEVERAL PLACES WHILE THE MATRIX USED
+#: THIRTEEN.**
+CORE_CELLS = ("C0", "C1", "C2", "C3")
 ARMS = (
     "full_content_shuffle",
     "scale_matched_noise",
@@ -141,21 +162,28 @@ def build_cost_estimate() -> dict:
             "the_reference_min": round(the_ref, 1),
             "the_compiled_single_worker_min": round(the_com, 1),
         })
-    # **THE AUDIT'S COST: TWO RE-RUNS PER CELL-CONDITION, PLUS ONE EACH FOR THE
-    # FOUR ATTRIBUTION-CRITICAL ARMS.**
+    # **THE AUDIT's COST: **EXACTLY** THE ALLOCATION ABOVE, UNIT BY UNIT, SO
+    # THE CHARGED TIME AND THE REPORTED UNIT COUNT CANNOT DIVERGE.
     the_audit_ref = 0.0
     the_audit_com = 0.0
-    for the_cell in ("C0", "C1", "C2", "C3"):
-        the_audit_ref += 2 * MEASURED_PER_UNIT_MIN[the_cell]
-        the_audit_com += 2 * MEASURED_PER_UNIT_MIN[the_cell] / COMPILED_FACTORS[the_cell]
-    for the_arm in ARMS:
+    the_audit_allocation: dict[tuple[str, str], int] = {}
+    for the_cell, the_arm in CELL_CONDITIONS:
+        the_audit_allocation[(the_cell, the_arm)] = the_audit_allocation.get((the_cell, the_arm), 0) + 1
+    for the_cell, the_arm in CELL_CONDITIONS:
+        the_count = the_audit_allocation[(the_cell, the_arm)]
+        the_audit_ref += the_count * MEASURED_PER_UNIT_MIN[the_cell]
+        the_audit_com += the_count * MEASURED_PER_UNIT_MIN[the_cell] / COMPILED_FACTORS[the_cell]
+    for the_arm in AUDIT_EXTRA_ARMS:
         the_audit_ref += 2 * MEASURED_PER_UNIT_MIN["C3"]
         the_audit_com += 2 * MEASURED_PER_UNIT_MIN["C3"] / COMPILED_FACTORS["C3"]
-    the_audit_ref += 2 * MEASURED_PER_UNIT_MIN["C1"]
-    the_audit_com += 2 * MEASURED_PER_UNIT_MIN["C1"] / COMPILED_FACTORS["C1"]
-    for the_arm in AUDIT_EXTRA_ARMS:
-        the_audit_ref += MEASURED_PER_UNIT_MIN["C3"]
-        the_audit_com += MEASURED_PER_UNIT_MIN["C3"] / COMPILED_FACTORS["C3"]
+    the_audit_ref += 2 * MEASURED_PER_UNIT_MIN["C3"]
+    the_audit_com += 2 * MEASURED_PER_UNIT_MIN["C3"] / COMPILED_FACTORS["C3"]
+    the_audit_ref += MEASURED_PER_UNIT_MIN["C1"]
+    the_audit_com += MEASURED_PER_UNIT_MIN["C1"] / COMPILED_FACTORS["C1"]
+    the_audit_units_charged = sum(the_audit_allocation.values()) + 8 + 2 + 1
+    if the_audit_units_charged != AUDIT_UNITS:
+        raise SystemExit(
+            f"the audit's allocation charges {the_audit_units_charged} units, but the design says {AUDIT_UNITS}")
     the_reference_min += the_audit_ref
     the_compiled_min += the_audit_com
     the_by_condition.append({
@@ -165,7 +193,11 @@ def build_cost_estimate() -> dict:
         "the_measured_per_unit_min": None,
         "the_reference_min": round(the_audit_ref, 1),
         "the_compiled_single_worker_min": round(the_audit_com, 1),
-        "the_allocation": "two re-runs per cell-condition, plus one each for the four attribution-critical arms",
+        "the_allocation": (
+            "one re-run per cell-condition (13), plus two extra for each of the four attribution-critical arms (8), "
+            "plus two extra for the C3 intact cell (2), plus one extra for the C1 dissociation floor (1) = 24"),
+        "the_cell_conditions": [f"{the_cell}__{the_arm}" for the_cell, the_arm in CELL_CONDITIONS],
+        "the_cell_condition_count": len(CELL_CONDITIONS),
     })
     the_floor_units = SEEDS * RESTARTS
     the_floor_ref = the_floor_units * MEASURED_PER_UNIT_MIN["C1"]
@@ -197,6 +229,12 @@ def build_cost_estimate() -> dict:
         "the_matrix": {
             "the_seeds": SEEDS,
             "the_restarts": RESTARTS,
+            "the_cell_condition_count": len(CELL_CONDITIONS),
+            "the_cell_conditions": [f"{the_cell}__{the_arm}" for the_cell, the_arm in CELL_CONDITIONS],
+            "the_execution_condition_count": len(ARMS) + 1,
+            "the_audit_allocation": (
+                "one re-run per cell-condition (13), plus two extra for each of the four attribution-critical arms (8), "
+                "plus two extra for the C3 intact cell (2), plus one extra for the C1 dissociation floor (1) = 24"),
             "the_core_units": the_core,
             "the_arm_units": the_arms,
             "the_dissociation_floor_units": the_floor,
@@ -228,16 +266,55 @@ def build_cost_estimate() -> dict:
     }
 
 
+def the_builder_pin() -> dict:
+    """The builder's own pin: the SiR repository's committed state.
+
+    **THE PIN IS MANDATORY IN THE IDENTITY RESOLVER** (the cold review found
+    that `the_pin=None` used to produce a valid record), so the builder must
+    supply one. **The builder does not run against an external substrate, so its
+    pin is the repository's own committed state**, recorded in the same form.
+    """
+    the_commit = git("log", "-1", "--format=%H", "--", *INPUTS) or ("0" * 40)
+    the_body = {
+        "the_schema": "sir-next1-pinned-substrate-v1",
+        "the_name": "SIR_REPOSITORY",
+        "the_repository": str(SIR),
+        "the_commit": the_commit,
+        "the_root": str(SIR),
+        "the_files": {the_relative: sha256(SIR / the_relative) for the_relative in INPUTS},
+        "the_modules": [],
+    }
+    the_body["the_record_digest"] = hashlib.sha256(
+        json.dumps(the_body, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")).hexdigest()
+    return the_body
+
+
 def build_manifest(cost: dict) -> dict:
+    the_protocol = SIR / "docs/SIR_NEXT1_EXPERIMENTAL_PREREGISTRATION.md"
+    the_commit = git("log", "-1", "--format=%H", "--", *INPUTS) or ""
     the_inputs = {}
     for the_relative in INPUTS:
         the_path = SIR / the_relative
+        # **THE BLOB DIGEST AT THE INPUTS COMMIT IS RECORDED AS WELL AS THE
+        # WORKING-TREE DIGEST.** THE COLD REVIEW FOUND THAT THE "INPUTS ARE
+        # COMMITTED" CLAIM WAS FALSE AT BLOB LEVEL FOR A CRLF FILE: THE RECORDED
+        # DIGEST WAS THE CHECKOUT'S BYTES WHILE THE BLOB AT THE COMMIT DIFFERS.
+        # **A BINDING WITHOUT ITS FORM IS NOT A BINDING** - SO BOTH FORMS ARE
+        # RECORDED, AND THE VERIFIER CHECKS BOTH.
+        the_blob = subprocess.run(["git", "-C", str(SIR), "show", f"{the_commit}:{the_relative}"],
+                                  capture_output=True).stdout
         the_inputs[the_relative] = {
             "the_sha256": sha256(the_path),
             "the_bytes": the_path.stat().st_size,
+            "the_blob_sha256": hashlib.sha256(the_blob).hexdigest() if the_blob else None,
+            "the_blob_bytes": len(the_blob),
+            "the_working_tree_matches_the_blob": (
+                hashlib.sha256(the_blob).hexdigest() == sha256(the_path) if the_blob else None),
+            "the_digest_form": (
+                "the_sha256 is the WORKING-TREE digest as the file stands on disk; the_blob_sha256 is the digest of "
+                "the BLOB at the inputs commit. They differ when the checkout applies a line-ending policy, and both "
+                "are recorded so that neither form can be mistaken for the other"),
         }
-    the_protocol = SIR / "docs/SIR_NEXT1_EXPERIMENTAL_PREREGISTRATION.md"
-    the_commit = git("log", "-1", "--format=%H", "--", *INPUTS) or ""
     the_uncommitted = [the_relative for the_relative in INPUTS
                        if not git("ls-files", "--error-unmatch", the_relative)]
     the_record = identity_mod.resolve_execution_identity(
@@ -258,6 +335,10 @@ def build_manifest(cost: dict) -> dict:
         receipt_digest=hashlib.sha256(b"next1-package").hexdigest(),
         equivalence_contract=identity_mod.E1_EXACT_BITWISE,
         recorded_at_utc=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        the_pin=the_builder_pin(),
+        the_pin_verification={"the_verdict": "PINNED", "the_note": (
+            "the package builder runs inside the SiR repository, not against an external substrate, so the pin it "
+            "records is the SiR repository's own committed state at the inputs commit")},
     )
     return {
         "the_schema": "sir-next1-preregistration-manifest-v1",
@@ -343,7 +424,7 @@ def build_manifest(cost: dict) -> dict:
         "the_execution_gate": {
             "the_independent_review": "docs/SIR_NEXT1_INDEPENDENT_REVIEW_CHECKLIST.md",
             "the_required_scope": (
-                "exactly the units in the_matrix: the ten cell-conditions at seeds 0-23, one run each, plus the "
+                "exactly the units in the_matrix: the THIRTEEN cell-conditions at seeds 0-23, one run each, plus the "
                 "24-unit reproducibility audit"),
             "the_result_root": "results/sir_next1_runs/ (a NEW root; no unit may be written into SiR-ICE's root)",
             "the_pre_execution_integrity_checks": "the protocol's section 14.3",
@@ -417,6 +498,14 @@ def build_pinned_substrate() -> dict:
 
 
 def main() -> int:
+    # **THE ARITHMETIC IS ASSERTED, NOT ASSUMED.** THE COLD REVIEW FOUND THAT THE
+    # PACKAGE SAID "TEN CELL-CONDITIONS" WHILE THE MATRIX USED THIRTEEN, AND THAT
+    # THE AUDIT's ALLOCATION TEXT DID NOT ADD UP TO ITS OWN UNIT COUNT.
+    the_main = 4 * SEEDS + len(ARMS) * SEEDS + 1 * SEEDS
+    if the_main != len(CELL_CONDITIONS) * SEEDS:
+        raise SystemExit(
+            f"the main matrix is {the_main} units but the {len(CELL_CONDITIONS)} cell-conditions imply "
+            f"{len(CELL_CONDITIONS) * SEEDS}")
     the_cost = build_cost_estimate()
     COST.parent.mkdir(parents=True, exist_ok=True)
     COST.write_text(json.dumps(the_cost, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")

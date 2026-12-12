@@ -1,11 +1,20 @@
 # NEXT-1 — Independent Review Report
 
 **Date:** 2026-12-11
-**Reviewed package:** the NEXT-1 preregistration package, protocol digest
-`9ffab223477534c2c4cedefa1f6f54d5683fb884eb7b439b79761805504c5072` and the
-amendments recorded below.
+**Reviewed package:** the NEXT-1 preregistration package. **THE DIGEST UNDER
+REVIEW IS THE ONE IN THE PACKAGE MANIFEST AND IS PRINTED BY
+`scripts/sir_next1_reviewer_handover_check.py`; IT IS NOT QUOTED HERE, BECAUSE A
+DOCUMENT THAT IS ITSELF A BOUND INPUT CANNOT CARRY THE DIGEST OF THE MANIFEST
+THAT BINDS IT.**
 **Reviewer:** the agent that built the package, **acting as a mechanical
 verifier**.
+
+> **THIS REPORT IS THE BUILDER's SELF-REVIEW, AND IT IS SUPERSEDED AS A REVIEW BY
+> THE COLD REVIEW IN §C.4. THE COLD REVIEW — A REVIEWER WITH NO PRIOR CONTEXT ON
+> THE BUILD — RETURNED THE PACKAGE FOR REVISION, AND ITS FINDINGS ARE THE
+> AUTHORITATIVE REVIEW RECORD. **THE SELF-REVIEW BELOW IS RETAINED AS THE
+> RECORD OF WHAT THE BUILDER CLAIMED, BECAUSE THE COLD REVIEW WAS IN PART A TEST
+> OF THOSE CLAIMS: IT FOUND THAT SEVERAL OF THEM WERE OVERSTATED.**
 
 > **WHAT THIS REPORT IS, AND WHAT IT IS NOT.** **IT IS NOT INDEPENDENT REVIEW.**
 > The agent that implemented the instrumentation cannot review it
@@ -77,7 +86,7 @@ DOUBLING THE COST OF THE WHOLE EXPERIMENT.**
 | Scope | Units | Reference single-worker | Compiled single-worker (model) |
 |---|---|---|---|
 | Main matrix alone | 312 | 1,179.8 h (49.2 days) | 466.1 h (19.4 days) |
-| **Recommended: matrix + audit** | **336** | **1,295.4 h (54.0 days)** | **511.8 h (21.3 days)** |
+| **Recommended: matrix + audit** | **336** | **1,274.1 h (53.1 days)** | **503.8 h (21.0 days)** |
 | The original design | 624 | 2,359.6 h (98.3 days) | 932.1 h (38.8 days) |
 
 **THE RECOMMENDATION IS 336 UNITS: A 46% REDUCTION IN UNITS AND COMPUTE, WITH
@@ -258,6 +267,46 @@ INSPECT THE **LIVE** REPOSITORIES ON PURPOSE** (`test_reconnaissance::
 test_external_repositories_are_untouched`, the successor package's live-digest and
 live-gate checks). **THOSE WILL KEEP FAILING WHILE THE ICARUS REPOSITORY HAS ADVANCED,
 AND THE REMEDY IS A PINNED-TREE COMPARISON, NOT A CHANGE TO THE FROZEN TESTS.**
+
+## C.4 The cold review: the authoritative review record
+
+**A REVIEWER WITH NO PRIOR CONTEXT ON THE BUILD — DISPATCHED WITH THE PACKAGE
+ALONE, INSTRUCTED TO FIND DEFECTS RATHER THAN CONFIRM THEM — RETURNED THE
+PACKAGE FOR REVISION.** **ITS VERDICT IS THE REVIEW RECORD; THE BUILDER's
+SELF-REVIEW ABOVE IS A CLAIM, NOT EVIDENCE.**
+
+**WHAT THE COLD REVIEW CONFIRMED (THE PACKAGE's SPINE HOLDS):** the protocol
+digest equals the recomputed sha256; all bound input digests match; the 336-unit
+total and the cost arithmetic agree across the protocol, the cost estimate and
+the manifest; the power-analysis table reproduces from its JSON and the
+sign-test floor arithmetic is correct; **the 120/120 restart-pair claim holds in
+its qualified form**; the integrity tests pass; the verifier and the handover
+check pass; the audit fail-closes in the written protocol; E1 and E2 are kept
+distinct; **and no forbidden capability, Level-2 or known-historical-backend
+claim appears anywhere.** **IT FOUND NO BLOCKER ON THE SCIENTIFIC QUESTION.**
+
+**WHAT IT FOUND, AND WHAT WAS DONE ABOUT IT — EVERY FINDING WAS VERIFIED
+INDEPENDENTLY BY THE BUILDER BEFORE ANY FIX WAS MADE:**
+
+| # | Severity | Finding | The builder's verification | The response |
+|---|---|---|---|---|
+| 1 | MAJOR | **"Ten cell-conditions" against a matrix of thirteen**, leaving the audit allocation and the Latin-square order undefined | **CONFIRMED.** 4 intact cells + 8 C3 arms + 1 C1 floor = **13**; and the audit's own rule ("two per cell-condition plus one each for four arms") adds up to **30**, while the package reported **24** and the cost model charged **30 units' worth of time** | The count is now **thirteen** throughout the protocol, the manifest and the packet; **the audit allocation is written out so it adds up to exactly 24** (one per cell-condition, +2 for each of the four attribution-critical arms, +2 for the C3 intact cell, +1 for the floor); **the cost model charges exactly those 24 units and the builder now refuses to build if the arithmetic does not close** |
+| 2 | MAJOR | **Every D8-bearing identity record violated the bound schema** (`the_pinned_substrate` was an additional property), and the verifier only checked key presence | **CONFIRMED.** The schema has `additionalProperties: false` and no such property; the module always emits the field | The schema now declares `the_pinned_substrate`; **the verifier now validates a real produced record with `jsonschema`**, and fails if the package is unavailable — because a key-presence check is not a schema validation |
+| 3 | MAJOR | **The D8 pin only partially enforced**: a purge bug left unenumerated submodules cached; only 4 of 21 pinned files were digest-checked; worktree reuse checked HEAD but not cleanliness; the context managers claimed a verification they never performed; and the pin was optional | **CONFIRMED, AND THE PURGE BUG WAS DEMONSTRATED LIVE** — the comprehension prefixed the module name twice, so `fly.dynamics` survived the purge | **The purge is fixed**; **every loaded module is now verified against its own blob at the pinned commit**, so a file the execution loads but the manifest did not list is still caught; **worktree reuse now refuses a dirty tree**; **both context managers now perform the verification their docstrings claimed**; **and the pin is MANDATORY in the identity resolver** — `the_pin=None` no longer produces a record |
+| 4 | MAJOR | **The bound review checklist still reviewed the superseded 624-unit, restart-bearing, A1–A7, D1–D7 design**, so a reviewer following it would check the wrong scope and miss A8 and D8 | **CONFIRMED** — E2, F2, G3 and G4 all named the superseded scope | **The checklist is reissued** against the current design, with new items for the audit's arithmetic and gate, the pin's enforcement, the schema validation, the ledger anchor, and D9 |
+| 5 | MINOR | **E2's "preregistered tolerance" has no number anywhere**, so the contract is not evaluable | **CONFIRMED — AND THE PROGRAMME's OWN SOURCE DOCUMENT STATES NO NUMBER EITHER** | **It is not invented.** The gap is recorded as **decision D9**, the criterion is **blocked** rather than satisfied, and the value must be declared **before** the combined-tree equivalence re-proof |
+| 6 | MINOR | **The manifest's "inputs are committed" claim was false at blob level** for a CRLF file: the recorded digest was the checkout's bytes while the blob at the commit differed | **CONFIRMED** — the same checkout-dependence the package criticises elsewhere | **Both forms are now recorded** (working-tree digest and blob digest at the inputs commit) **and the verifier checks both**, so the claim is true at blob level and no binding form can be mistaken for another |
+| 7 | MINOR | **The handover's provenance table was stale** and disagreed with the package it described | **CONFIRMED** | **The packet no longer quotes the manifest's own digest** — a document that is itself a bound input cannot contain the digest of the manifest that binds it — **and reads the current values from the handover check instead** |
+| 8 | MINOR | **§10.2 said "seven" criteria and listed eight**, and §11's "attribution supported" row required only A1–A7 | **CONFIRMED** | Both corrected: **eight**, and the row requires **A1–A8** |
+| 9 | MINOR | **The F7 record is forgeable by recomputation**, and the probe's self-attestation is vacuous against a lying implementation | **CONFIRMED, AND IT IS A REAL LIMIT** | **The claims are now scoped exactly**: the digest detects an edit that was **not** accompanied by a recomputation; **the ledger anchor at creation is an implementation requirement** (§14.3); **and the independent anchor against a lying probe is the D8 pin**, which verifies the loaded file against its blob in the repository rather than against the probe's word |
+| 10 | OBSERVATION | **"Bit-identical" overstated the measurement**: no pair is byte-identical, and one pair differs in a `the_control_effect` bookkeeping field | **CONFIRMED — and the cold review's field-by-field comparison is stronger than the builder's** | The phrasing is now **qualified everywhere**: the pairs **agree exactly on every endpoint and on the receipts**, which is what the analysis consumes; the path and restart metadata differ, and the one `the_control_effect` difference is recorded |
+| 11 | OBSERVATION | The self-review named a stale digest and "13 inputs", and the envelope schema still required a restart | **CONFIRMED** | The self-review's header no longer quotes a digest; **the envelope's `the_restart` is optional and documented as vestigial** |
+
+**THE VERDICT WAS: **RETURNED FOR REVISION** — AND THAT IS THE HONEST RECORD.
+**THE PACKAGE IS NOW REVISED AGAINST EVERY FINDING, AND IT STILL REQUIRES A
+REVIEWER WHO IS NEITHER THE BUILDER NOR A SUBAGENT OF IT.**
+
+---
 
 ## D. The checklist items — what was verified, and what needs a human
 

@@ -146,8 +146,8 @@ def resolve_execution_identity(
     receipt_digest: str = "",
     equivalence_contract: str = E1_EXACT_BITWISE,
     recorded_at_utc: str = "",
-    the_pin: Mapping[str, Any] | None = None,
-    the_pin_verification: Mapping[str, Any] | None = None,
+    the_pin: Mapping[str, Any],
+    the_pin_verification: Mapping[str, Any],
 ) -> ExecutionIdentity:
     """Establish the identity of the implementation that actually ran.
 
@@ -214,26 +214,38 @@ def resolve_execution_identity(
     # IDENTITY FAILURE.** IF THE SUBSTRATE COULD NOT BE SHOWN TO BE THE PINNED
     # ONE, THEN THE IMPLEMENTATION THAT RAN IS NOT ESTABLISHED - AND THE UNIT
     # IS NOT PRODUCED.
-    if the_pin is not None:
+    if the_pin is None or the_pin_verification is None:
+        raise IdentityEstablishmentError(
+            "the execution identity is not established: the pinned substrate is not established, and an identity "
+            "without a pin is not an identity for NEXT-1 - the pin is MANDATORY, not optional")
+    try:
         try:
             from sir_next1_substrate_pinning import verify_pin_record
-            verify_pin_record(the_pin)
-        except ImportError as the_error:
-            raise IdentityEstablishmentError(
-                "the execution identity is not established: the pinned-substrate record could not be "
-                f"verified ({the_error!r})") from the_error
-        except Exception as the_error:  # noqa: BLE001 - contained and explicit
-            raise IdentityEstablishmentError(
-                f"the execution identity is not established: the pinned-substrate record is invalid ({the_error!r})"
-            ) from the_error
-        if the_pin_verification is None:
-            raise IdentityEstablishmentError(
-                "the execution identity is not established: a pin was supplied without the verification "
-                "that proves the loaded implementation is the pinned one")
-        if the_pin_verification.get("the_verdict") != "PINNED":
-            raise IdentityEstablishmentError(
-                "the execution identity is not established: the substrate was not the pinned one "
-                f"(the verdict was {the_pin_verification.get('the_verdict')!r})")
+        except ImportError:
+            # **THE SIBLING MODULE MUST RESOLVE EVEN WHEN THIS FILE IS LOADED BY
+            # PATH** (the manifest builder and the verifier both do that), so its
+            # own directory is put on the path and the import is retried. **A
+            # GENUINELY MISSING MODULE STILL FAILS CLOSED** - the retry raises,
+            # and the outer handler turns it into an identity failure.
+            import sys as _sys
+            from pathlib import Path as _P
+            _here = str(_P(__file__).resolve().parent)
+            if _here not in _sys.path:
+                _sys.path.insert(0, _here)
+            from sir_next1_substrate_pinning import verify_pin_record
+        verify_pin_record(the_pin)
+    except ImportError as the_error:
+        raise IdentityEstablishmentError(
+            "the execution identity is not established: the pinned-substrate record could not be "
+            f"verified ({the_error!r})") from the_error
+    except Exception as the_error:  # noqa: BLE001 - contained and explicit
+        raise IdentityEstablishmentError(
+            f"the execution identity is not established: the pinned-substrate record is invalid ({the_error!r})"
+        ) from the_error
+    if the_pin_verification.get("the_verdict") != "PINNED":
+        raise IdentityEstablishmentError(
+            "the execution identity is not established: the substrate was not the pinned one "
+            f"(the verdict was {the_pin_verification.get('the_verdict')!r})")
 
     the_body = {
         "the_schema": SCHEMA,

@@ -65,13 +65,16 @@ reproduce.**
 
 | | |
 |---|---|
-| **Digest** | `2f7b86e2ba46b44aafde0dbc41b026b22ef83c98c71fe2cb42d5f3d078d8b295` |
-| **The owner's named digest** | `a4a91d1418731156e4b33f60d2a511822792446edbd337a918ab7c71cab5d28f` — **superseded by one decision-recording amendment (8 lines added, 1 changed, no design change); see the digest history above** |
+| **Digest** | **the value printed by the handover check** — see below |
 | **File** | `docs/SIR_NEXT1_EXPERIMENTAL_PREREGISTRATION.md` |
-| **Manifest digest** | `7f5f34324babb2918d6f262fa61c1aeb09fecf9dcb27c391a9586dde0aa0035c` |
-| **Inputs commit** | `2d07f800af3c18affd314dd5cbc0f4d7f903de18` |
-| **Bound inputs** | 16 |
+| **Inputs commit** | **the value printed by the handover check** |
+| **Bound inputs** | **the value printed by the handover check** |
 | **Branch / tree** | `master`, clean at the handover |
+
+**THE PACKET DOES NOT QUOTE THE MANIFEST's OWN DIGEST, BECAUSE IT IS ITSELF A BOUND
+INPUT: A DOCUMENT THAT IS BOUND CANNOT CONTAIN THE DIGEST OF THE MANIFEST THAT
+BINDS IT, OR THE TWO WOULD CHASE EACH OTHER. **THE HANDOVER CHECK PRINTS THE
+CURRENT VALUES, AND THE REVIEWER SHOULD READ THEM FROM THERE.**
 
 **THE DIGEST HAS ADVANCED WITH EVERY AMENDMENT IN THE DESIGN PHASE
 (`9ffab223…` → `d9409b85…` → `a4a91d14…` → `2f7b86e2…`). NO AUTHORIZATION
@@ -93,7 +96,15 @@ one run each, ten cell-conditions.
 | Arms | 8 C3 arms | 192 |
 | Dissociation floor | C1 × identity dissociation | 24 |
 | **Reproducibility audit** | re-runs, stratified | 24 |
-| **Total** | 10 cell-conditions | **336** |
+| **Total** | **13** cell-conditions | **336** |
+
+**THE COUNT IS **THIRTEEN**, NOT TEN: 4 INTACT CELLS + 8 C3 ARMS + 1 C1 FLOOR.
+THE PACKAGE PREVIOUSLY SAID "TEN" IN SEVERAL PLACES WHILE THE MATRIX USED
+THIRTEEN, AND THE COLD REVIEW CAUGHT IT.**
+
+**THE AUDIT's ALLOCATION, WHICH ADDS UP: ONE RE-RUN PER CELL-CONDITION (13) +
+TWO EXTRA FOR EACH OF THE FOUR ATTRIBUTION-CRITICAL ARMS (8) + TWO EXTRA FOR THE
+C3 INTACT CELL (2) + ONE EXTRA FOR THE C1 FLOOR (1) = 24.**
 
 **THE AUDIT: 24 RE-RUNS — TWO PER CELL-CONDITION, PLUS ONE EACH FOR THE FOUR
 ATTRIBUTION-CRITICAL ARMS (`full_content_shuffle`, `scale_matched_noise`,

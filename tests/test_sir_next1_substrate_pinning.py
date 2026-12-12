@@ -147,14 +147,33 @@ def test_the_purge_removes_an_already_imported_live_module(tmp_path):
 
 # 5. THE PATH AND DIGEST CHECKS.
 def _make_pin(tmp_path: Path, root: Path, body: str = "VALUE = 1\n") -> pinning.PinnedSubstrate:
+    """A pin over a **REAL** repository and a **REAL** commit.
+
+    **THE GUARD COMPARES EACH LOADED MODULE AGAINST ITS BLOB AT THE PINNED
+    COMMIT**, so a fixture with a fabricated commit would test nothing: the
+    guard would refuse it for the wrong reason. **So the fixture commits the
+    module in a throwaway repository and pins that repository's actual commit.**
+    """
+    import hashlib
+    import subprocess
+    the_repo = tmp_path / "repo"
+    (the_repo / "fake_pinned").mkdir(parents=True, exist_ok=True)
+    (the_repo / "fake_pinned" / "__init__.py").write_text(body, encoding="utf-8")
+    subprocess.run(["git", "-C", str(the_repo), "init", "-q"], capture_output=True)
+    subprocess.run(["git", "-C", str(the_repo), "add", "-A"], capture_output=True)
+    subprocess.run(["git", "-C", str(the_repo), "-c", "user.email=t@t", "-c", "user.name=t",
+                    "commit", "-qm", "the pinned module"], capture_output=True)
+    the_commit = subprocess.run(["git", "-C", str(the_repo), "rev-parse", "HEAD"],
+                                capture_output=True, text=True).stdout.strip()
     (root / "fake_pinned").mkdir(parents=True, exist_ok=True)
     (root / "fake_pinned" / "__init__.py").write_text(body, encoding="utf-8")
-    import hashlib
-    the_digest = hashlib.sha256(body.encode("utf-8")).hexdigest()
+    the_blob = subprocess.run(["git", "-C", str(the_repo), "show", f"{the_commit}:fake_pinned/__init__.py"],
+                              capture_output=True).stdout
+    the_digest = hashlib.sha256(the_blob).hexdigest()
     return pinning.PinnedSubstrate(
         the_name="FAKE",
-        the_repository=str(tmp_path),
-        the_commit="0" * 40,
+        the_repository=str(the_repo),
+        the_commit=the_commit,
         the_root=str(root),
         the_files={"fake_pinned/__init__.py": the_digest},
         the_modules=("fake_pinned",),
@@ -329,6 +348,7 @@ def test_the_identity_refuses_a_pin_with_no_verification():
             _valid_probe,
             receipt_digest="d" * 64,
             the_pin={"the_schema": "sir-next1-pinned-substrate-v1", "the_record_digest": "e" * 64},
+            the_pin_verification=None,
         )
 
 

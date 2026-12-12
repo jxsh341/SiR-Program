@@ -60,7 +60,49 @@ def an_identity(**overrides):
         recorded_at_utc="2026-12-11T00:00:00Z",
     )
     the_kwargs.update(overrides)
+    # **THE PIN IS MANDATORY**, SO THE HELPER SUPPLIES A VALID ONE UNLESS A TEST
+    # EXPLICITLY OVERRIDES IT. THE PIN RECORD'S OWN DIGEST IS COMPUTED HERE, SO
+    # THE PIN IS A REAL RECORD RATHER THAN A PLACEHOLDER.
+    if "the_pin" not in the_kwargs:
+        the_kwargs["the_pin"] = a_valid_pin()
+    if "the_pin_verification" not in the_kwargs:
+        the_kwargs["the_pin_verification"] = {"the_verdict": "PINNED"}
     return identity_mod.resolve_execution_identity(**the_kwargs)
+
+
+def a_valid_pin() -> dict:
+    """A pinned-substrate record whose own digest recomputes."""
+    import hashlib
+    import json
+    the_body = {
+        "the_schema": "sir-next1-pinned-substrate-v1",
+        "the_name": "ICARUS",
+        "the_commit": "f" * 40,
+    }
+    the_body["the_record_digest"] = hashlib.sha256(
+        json.dumps(the_body, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")).hexdigest()
+    return the_body
+
+
+def test_an_identity_without_a_pin_is_refused():
+    """**THE PIN IS MANDATORY.** A record with no pin is a record that cannot say
+    which implementation ran, which is the whole point of F7 and D8."""
+    with pytest.raises(identity_mod.IdentityEstablishmentError):
+        identity_mod.resolve_execution_identity(
+            lambda: {
+                "the_backend_id": "icarus_reference",
+                "the_implementation_version": "1.0.0",
+                "the_implementation_commit": "b" * 40,
+                "the_implementation_digest": "a" * 64,
+                "the_probe_source_digest": "a" * 64,
+                "the_dispatch_count": 1,
+                "the_last_dispatch_digest": "c" * 64,
+                "the_participating_modules": ("fly.api",),
+            },
+            receipt_digest=THE_RECEIPT_DIGEST,
+            the_pin=None,
+            the_pin_verification=None,
+        )
 
 
 # --------------------------------------------------------------------- happy path

@@ -126,6 +126,13 @@ def prepare_pinned_worktree(repository: Path, commit: str, destination: Path) ->
         if the_head != commit:
             raise SubstratePinningError(
                 f"the pinned worktree {destination} is at {the_head!r}, not the pinned commit {commit!r}")
+        # **THE REUSE MUST ALSO PROVE THE TREE IS UNMODIFIED.** A worktree at the
+        # right commit with an edited file in it is NOT the pinned substrate, and
+        # a HEAD check alone would accept it.
+        the_dirty = _run_git(destination, "status", "--porcelain").stdout.strip()
+        if the_dirty:
+            raise SubstratePinningError(
+                f"the pinned worktree {destination} is at the pinned commit but is NOT CLEAN: {the_dirty[:160]}")
         return destination
     destination.parent.mkdir(parents=True, exist_ok=True)
     the_result = _run_git(repository, "worktree", "add", "--detach", str(destination), commit)
@@ -170,8 +177,8 @@ def purge_substrate_modules(modules: Sequence[str]) -> tuple[str, ...]:
     """
     the_purged: list[str] = []
     for the_module in modules:
-        for the_name in [the_module] + [f"{the_module}.{the_part}"
-                                         for the_part in list(sys.modules) if the_part.startswith(f"{the_module}.")]:
+        for the_name in [the_module] + [the_part for the_part in list(sys.modules)
+                                         if the_part.startswith(f"{the_module}.")]:
             if the_name in sys.modules:
                 del sys.modules[the_name]
                 the_purged.append(the_name)
@@ -231,6 +238,27 @@ def verify_pinned_modules(pin: PinnedSubstrate) -> dict[str, Any]:
                 f"the pinned file {the_relative} does not match the pinned commit's blob: "
                 f"{the_actual[:16]} != {the_expected[:16]}")
         the_digests[the_relative] = the_actual
+    # **EVERY LOADED MODULE IS VERIFIED AGAINST **ITS OWN BLOB AT THE PINNED
+    # COMMIT**, NOT ONLY AGAINST THE ENUMERATED LIST. THE ENUMERATED FILES ARE
+    # THE MINIMUM BINDING; **THE FILES THE EXECUTION ACTUALLY LOADS ARE THE
+    # ONES THAT MATTER, AND A PIN THAT ONLY CHECKS A LIST CANNOT CATCH AN EDIT
+    # TO A FILE IT DID NOT THINK TO LIST.**
+    the_repository = Path(pin.the_repository)
+    for the_module, the_resolved_path in sorted(the_resolved.items()):
+        the_relative = str(Path(the_resolved_path).relative_to(the_root)).replace("\\", "/")
+        the_blob = subprocess.run(["git", "-C", str(the_repository), "show", f"{pin.the_commit}:{the_relative}"],
+                                  capture_output=True).stdout
+        if not the_blob:
+            raise SubstratePinningError(
+                f"the loaded module {the_module} comes from {the_relative}, which does not exist at the "
+                f"pinned commit {pin.the_commit}")
+        the_expected = hashlib.sha256(the_blob).hexdigest()
+        the_actual = normalised_file_sha256(Path(the_resolved_path))
+        if the_actual != the_expected:
+            raise SubstratePinningError(
+                f"the loaded module {the_module} does not match its blob at the pinned commit: "
+                f"{the_actual[:16]} != {the_expected[:16]}")
+        the_digests[the_relative] = the_actual
     the_shadowing: list[str] = []
     for the_entry in sys.path:
         if not the_entry:
@@ -263,6 +291,8 @@ def pin_substrate(pin: PinnedSubstrate) -> Iterator[PinnedSubstrate]:
     finally:
         if the_inserted and str(the_root) in sys.path:
             sys.path.remove(str(the_root))
+        # **THE VERIFICATION IS NOT OPTIONAL AND NOT DEFERRED TO THE CALLER.**
+        verify_pinned_modules(pin)
 
 
 def pinned_loader_kwargs(pin: PinnedSubstrate) -> dict[str, Any]:
@@ -313,6 +343,9 @@ def run_with_pinned_substrate(pins: Sequence[PinnedSubstrate]) -> Iterator[dict[
         for the_root_str in the_inserted:
             if the_root_str in sys.path:
                 sys.path.remove(the_root_str)
+        # **THE VERIFICATION IS NOT OPTIONAL AND NOT DEFERRED TO THE CALLER.**
+        for the_pin in pins:
+            verify_pinned_modules(the_pin)
 
 
 def pin_record(pin: PinnedSubstrate, verification: Mapping[str, Any]) -> dict[str, Any]:
