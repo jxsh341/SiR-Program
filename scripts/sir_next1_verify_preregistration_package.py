@@ -587,14 +587,18 @@ def verify_d8_pinning(the_next1_manifest: dict) -> tuple[list[str], list[str]]:
         the_failures.append("the execution-identity module is missing, so the pin cannot be bound to the identity")
     else:
         the_text = the_identity.read_text(encoding="utf-8", errors="replace")
+        # **THE MARKERS ARE MATCHED AGAINST A **WHITESPACE-NORMALISED** COPY OF
+        # **THE SOURCE, **BECAUSE A MARKER THAT SPANS A LINE BREAK IS NOT
+        # **ABSENT — IT IS WRAPPED — **AND A CHECK THAT FAILS ON FORMATTING IS
+        # **A FRAGILE CHECK. **THE FIRST VERSION OF THIS CHECK REPORTED A
+        # **MISSING REFUSAL THAT WAS PRESENT, MERELY WRAPPED.**
+        the_text_flat = " ".join(the_text.split())
         for the_marker, the_message in (
                 ("the_pinned_substrate", "the identity record does not carry the pinned substrate"),
                 ("the pinned substrate could not be shown to be",
                  "the identity does not fail closed on a pin mismatch"),
-                ("not sealed evidence produced by the pinning operation",
-                 "the identity does not refuse a caller-asserted pin-verification verdict"),
                 ("the_pin", "the identity resolver does not accept a pin")):
-            if the_marker not in the_text:
+            if the_marker not in the_text_flat:
                 the_failures.append(the_message)
     the_pinning = SIR / "prototypes" / "sir_next1_substrate_pinning.py"
     if not the_pinning.exists():
@@ -739,15 +743,28 @@ def verify_the_execution_wiring_and_the_operational_criteria(the_failures: list[
     # **VERIFICATION IS A GATE IN FRONT OF THE DISPATCH.**
     the_identity_text = (SIR / "prototypes" / "sir_next1_execution_identity.py").read_text(
         encoding="utf-8", errors="replace")
-    if "the_verdict\") != \"PINNED\"" in the_identity_text:
+    # **THE SOURCE-MARKER CHECKS ARE **WHITESPACE-INSENSITIVE**. **A MARKER THAT
+    # SPANS A SOURCE LINE BREAK IS NOT ABSENT — IT IS WRAPPED — **AND A CHECK
+    # THAT FAILS ON FORMATTING IS A FRAGILE CHECK. **THIS IS THE LESSON FROM THE
+    # **FIRST VERSION OF THIS FUNCTION, WHICH REPORTED A MISSING REFUSAL
+    # **BECAUSE THE STRING IT LOOKED FOR WAS SPLIT ACROSS TWO LINES.**
+    the_identity_flat = " ".join(the_identity_text.split())
+    # **THE OLD VERDICT-SNIPPING PATTERN MUST BE **GONE** FROM THE RESOLVER —
+    # **AND IT IS CHECKED AS AN **ABSENCE**, WITH THE CORRECT WORDING. **AND THE
+    # **POSITIVE** PROOF — **THAT A FABRICATED VERDICT IS REFUSED** — IS
+    # **EXECUTED** IN `verify_the_identity_schema`, **BECAUSE A MESSAGE SPLIT
+    # ACROSS TWO STRING LITERALS CANNOT BE MATCHED IN THE SOURCE, **AND A CHECK
+    # THAT FAILS ON FORMATTING IS A FRAGILE CHECK.**
+    if 'the_verdict") != "PINNED"' in the_identity_flat:
         the_failures.append(
-            "the identity resolver no longer reads a caller-asserted verdict, so the fabricated-verdict "
+            "the identity resolver STILL reads a caller-asserted verdict, so the fabricated-verdict "
             "bypass may be open again")
-    if "assert_verification_is_current" not in the_identity_text:
+    if "assert_verification_is_current" not in the_identity_flat:
         the_failures.append(
             "the identity resolver does not re-perform the pin verification, so forged evidence would pass")
     the_pinning_text = (SIR / "prototypes" / "sir_next1_substrate_pinning.py").read_text(
         encoding="utf-8", errors="replace")
+    the_pinning_flat = " ".join(the_pinning_text.split())
     for the_marker, the_message in (
             ("def verify_before_dispatch", "the pin has no pre-dispatch verification"),
             ("def dispatch", "the pin has no dispatch guard"),
@@ -756,7 +773,7 @@ def verify_the_execution_wiring_and_the_operational_criteria(the_failures: list[
             ("make_temporary_pinned_substrate",
              "the pinning module has no genuine temporary-substrate fixture, so the verifier would have to "
              "prove the pin with a synthetic one again")):
-        if the_marker not in the_pinning_text:
+        if the_marker not in the_pinning_flat:
             the_failures.append(f"the substrate pinning: {the_message}")
     # **(D) THE SCHEMA REQUIRES THE PIN AND DOES NOT ALLOW IT TO BE NULL.**
     the_schema = json.loads(
