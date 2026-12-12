@@ -83,7 +83,9 @@ INTRODUCED BY THE CORRECTION CYCLE AND NOT BY THE DESIGN.**
 |---|---:|---|
 | **One `verify_pinned_modules` call** | **0.814 s** (the best of 5; the mean 0.881 s) | against the **real** pinned Icarus substrate |
 | **One `assert_verification_is_current` call** (the re-verification at dispatch) | **0.822 s** (the best of 5) | as above |
+| **THE **COMPLETE** ACCOUNTING OF THE 0.82 s — **PROFILED, 2026-12-12** | **the 9 `git show` subprocesses: **578.4 ms (76.7%)**; **the 476 `_is_inside` path resolutions in the shadow scan: **164.8 ms (21.8%)**; **everything else (the hashing, the dict building, the `sys.modules` walk): **11.4 ms (1.5%)**; **the measured total: **754.7 ms** | **the verification was instrumented at the subprocess and at the `_is_inside` level, and every millisecond is attributed** |
 | **The git calls per verification** | **9** — one `git show` per module loaded from the pinned root | the modules are `fly`, `fly.api`, `fly.dynamics`, `fly.dynamics.lif`, `fly.embodiment`, `fly.embodiment.body_graph`, `fly.embodiment.sensorimotor_loop`, `fly.plasticity`, `fly.training` |
+| **THE SECOND, PREVIOUSLY UNIDENTIFIED COMPONENT** | **THE SHADOW SCAN RESOLVES **476** PATHS PER VERIFICATION — **ONE PER MODULE IN `sys.modules` (447 ENTRIES) × THE PINNED TOP-LEVEL NAMES — **AND **EACH RESOLUTION COSTS **0.35 ms**, **FOR **165 ms PER VERIFICATION** | **the `_is_inside` helper was instrumented directly. **THE SCAN'S PURPOSE IS LEGITIMATE (IT CATCHES A SHADOW THAT WON), **AND IT IS **PURE REPEATED PATH RESOLUTION**, **SO IT IS THE **SECOND** REDUNDANT-WORK TARGET |
 | **The import of the pinned substrate** | **1.464 s** | the real pinned worktree |
 | **The preparation of one pinned worktree** | **0.42 s (ALS) / 0.50 s (Icarus)** | the real repositories at the real pinned commits |
 

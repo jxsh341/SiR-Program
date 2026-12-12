@@ -41,9 +41,13 @@
 | **R2** | **THE INTERFACE AUTHORITY** — recording, explicitly, that the pinned commit's `FlySubstrate` interface is the authoritative one for NEXT-1, and that neither the pinned implementation nor the live tree may be silently substituted | **YES** — **IT IS A STATEMENT ABOUT WHAT THE SUBSTRATE **IS**** | **NO** | **NO** | **B** — **THE DETERMINATION IS DOCUMENTED HERE; **THE BINDING IS C** | **2** |
 | **R3** | **THE SUBSTRATE PIN's DURABILITY** — the pinned commit `d403a39` lives on the Icarus repository's **feature branch** `feature/ica-g2-g3-remediation` and is **on no tag**, so it is not protected against loss or force-push | **YES** — **IF THE PINNED COMMIT MOVES, THE SUBSTRATE MOVES** | **NO** | **YES** — **AN UNPROTECTED COMMIT IS A PIN THAT CAN DISAPPEAR** | **A** (the tag may be created **now** — **it creates nothing in SiR and changes no package**) **+ C** (the manifest must name the tag) | **2** |
 | **R4** | **THE LEDGER's EXTERNAL ANCHOR** — a committed head hash and entry count, at a fixed cadence, with preserved earlier anchors and a defined trust boundary | **YES** — **IT CHANGES WHAT THE EXECUTION's EVIDENCE IS BOUND TO** | **NO** | **YES** — **IT ADDS A REQUIRED VERIFICATION AND **DEFINES THE ATTACKER CLASSES** | **B** — **THE THREAT MODEL AND THE DESIGN ARE SPECIFIED NOW; **THE IMPLEMENTATION IS C** | **1 → 3** |
-| **R5** | **THE VERIFICATION's COST** — caching the immutable blob digests so that the per-dispatch check re-hashes the loaded files instead of re-running `git show` per file | **NO** — **THE SUBSTRATE, THE CONFIGURATION AND THE PARAMETERS ARE UNCHANGED** | **NO** | **YES** — **IT CHANGES **HOW OFTEN** AND **AGAINST WHAT REFERENCE** THE CHECK RUNS** | **B** — **THE MEASUREMENT AND THE DESIGN ARE DONE; **THE IMPLEMENTATION WAITS FOR THE REVIEWER's ASSURANCE REQUIREMENTS, **AND THE PRE-DISPATCH ENFORCEMENT IS NOT WEAKENED** | **3** |
+| **R5** | **THE VERIFICATION's COST** — caching the immutable blob digests so that the per-dispatch check re-hashes the loaded files instead of re-running `git show` per file, **AND caching the shadow scan's path resolutions per module object** | **NO** — **THE SUBSTRATE, THE CONFIGURATION AND THE PARAMETERS ARE UNCHANGED** | **NO** | **YES** — **IT CHANGES **HOW OFTEN** AND **AGAINST WHAT REFERENCE** THE CHECK RUNS** | **B** — **THE MEASUREMENT AND THE DESIGN ARE DONE; **THE IMPLEMENTATION WAITS FOR THE REVIEWER's ASSURANCE REQUIREMENTS (Q-R5), **AND THE PRE-DISPATCH ENFORCEMENT IS NOT WEAKENED** | **3** |
 | **R6** | **THE D3/D5 ACCEPTANCE TESTS** — the realised-record independence test, the eight edge cases, and the label-permutation test | **NO** | **YES** — **THE ACCEPTANCE CRITERIA ARE THE PROTOCOL's** | **YES** | **C** — **AND THE OWNER HAS ALREADY RULED: "**I WOULD NOT SETTLE D3's CONSTRUCTION OR D5's DERIVATION UNTIL THAT REVIEW IS COMPLETE**" | **1** |
-| **R7** | **THE REUSABLE INFRASTRUCTURE** — `infrastructure/` (the data identity, the cost profiler), outside every bound path | **NO** | **NO** | **NO** — **IT ADDS TOOLING, NOT REQUIREMENTS** | **A** — **MAY PROCEED NOW** | **2, 3** |
+| **R7** | **THE REUSABLE INFRASTRUCTURE** — `infrastructure/` (the data identity, the read guard), outside every bound path | **NO** | **NO** | **NO** — **IT ADDS TOOLING, NOT REQUIREMENTS** | **A** — **MAY PROCEED NOW** | **2, 3** |
+| **R10** | **THE DATA IDENTITY's **SCOPE** — **AN IDENTITY BUILT OVER **THE OBSERVED READ CLOSURE** (2 FILES) **RATHER THAN OVER A DIRECTORY LISTING** (1,078 FILES) | **YES** — **THE IDENTITY NOW BINDS **WHAT THE EXECUTION READS**, NOT A DIRECTORY** | **NO** | **YES** — **IT ADDS A REQUIRED VERIFICATION** | **A** (the tooling) **+ C** (the binding) | **2** |
+| **R11** | **THE READ GUARD** — **THE EXECUTION's READS ARE OBSERVED **AT RUN TIME** AND **ANY FILE OUTSIDE THE BOUND IDENTITY IS REFUSED** | **YES** — **IT BINDS THE EXECUTION's ACTUAL INPUTS** | **NO** | **YES** | **A** (the tooling) **+ C** (the enforcement in the execution path) | **2** |
+| **R12** | **THE GRADED LOCATION VERDICT** — **`IMMUTABLE_STORE` / `MUTABLE_WORKING_TREE` / `MUTABLE_ORDINARY_DIRECTORY`, **ESTABLISHED FROM **THE FILESYSTEM's ATTRIBUTES AND THIS PROCESS's ACTUAL WRITE ACCESS** | **NO** | **NO** | **YES** — **IT CHANGES WHAT "IMMUTABLE" MEANS** | **A** — **DONE** | **2** |
+| **R13** | **THE INTERNAL-METADATA VALIDATION** — **THE VERIFIER REFUSES AN IDENTITY WHOSE **SCHEMA, SCOPE, FILE COUNT, TOTAL BYTES OR AGGREGATE DIGEST** DISAGREE WITH EACH OTHER** | **NO** | **NO** | **YES** — **IT ADDS A REQUIRED VERIFICATION** | **A** — **DONE** | **2** |
 | **R8** | **THE 336-UNIT DESIGN** | — | — | — | **UNCHANGED — **THE OWNER HAS RULED: "**DON'T REDUCE THE 336 UNITS**" | — |
 | **R9** | **THE VERIFICATION's STRENGTH** | — | — | — | **UNCHANGED — **THE OWNER HAS RULED: "**DON'T WEAKEN VERIFICATION**"** AND "**WE MUST NOT WEAKEN THE PRE-DISPATCH ENFORCEMENT MERELY TO RECOVER RUNTIME**" | — |
 
@@ -55,9 +59,16 @@
 
 | The component of one verification | The measured cost | The share |
 |---|---:|---:|
-| **The `git show` subprocess, per loaded file (9 files)** | **72.0 ms** | **99.4%** |
-| **The SHA-256 of the file's bytes** | **0.35 ms** | 0.5% |
-| **The `stat`** | **0.066 ms** | 0.1% |
+| **The 9 `git show` subprocesses** | **578.4 ms** | **76.7%** |
+| **The shadow scan's 476 `_is_inside` path resolutions** (447 `sys.modules` entries × the pinned top-level names, at 0.35 ms each) | **164.8 ms** | **21.8%** |
+| **The SHA-256 of the file's bytes, the `stat`, the dictionary building, the `sys.modules` walk** | **11.4 ms** | **1.5%** |
+| **THE MEASURED TOTAL** | **754.7 ms** | **100%** |
+
+**AND THE RECONCILIATION THE REVIEWER ASKED FOR: **THE "**648 ms**" WAS NINE
+`git show` CALLS AT AN EARLIER MEASUREMENT'S **72 ms** PER CALL, **AND THE
+"**820 ms**" WAS THE **WHOLE** VERIFICATION. **THE GAP WAS **NOT** UNEXPLAINED
+WORK: **IT WAS **THE SHADOW SCAN'S **165 ms** OF PATH RESOLUTION, **WHICH WAS
+THE **SECOND** REDUNDANT-WORK TARGET **AND **HAD NOT BEEN IDENTIFIED**.**
 
 **SO THE 0.82 s IS **NOT** THE COST OF PROVING THE PIN — **IT IS THE COST OF
 RE-DERIVING **AN IMMUTABLE FACT** (the blob at a fixed commit) **THROUGH A
