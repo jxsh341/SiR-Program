@@ -1,6 +1,6 @@
 {
  "the_authorization_kind": "**THIS MANIFEST AUTHORIZES NOTHING.** IT LIVES UNDER `authorization/ungranted/` BECAUSE THE NEXT-1 EXPERIMENT HAS NOT BEEN GRANTED. **NO NEXT-1 EXPERIMENTAL UNIT MAY BE RUN UNDER THIS MANIFEST.**",
- "the_commit_containing_the_inputs": "fabd91e808757a036542e3fdfbf6962c36b910b9",
+ "the_commit_containing_the_inputs": "2d07f800af3c18affd314dd5cbc0f4d7f903de18",
  "the_cost_estimate": {
   "the_boundaries": [
    "**THE PER-UNIT AND PER-CELL FIGURES ARE MEASUREMENTS; THE PROGRAMME TOTALS ARE A MODEL.**",
@@ -40,7 +40,7 @@
    "the_dispatch_count": 1,
    "the_equivalence_contract": "E1_EXACT_BITWISE",
    "the_identity_matches_intent": true,
-   "the_implementation_commit": "fabd91e808757a036542e3fdfbf6962c36b910b9",
+   "the_implementation_commit": "2d07f800af3c18affd314dd5cbc0f4d7f903de18",
    "the_implementation_digest": "a29d89d9e3163509601fda0926275c71e8ada8cc7bbb5166fc91200fb7f4329f",
    "the_implementation_version": "1",
    "the_intended_backend_id": "preregistration-package-builder",
@@ -51,8 +51,8 @@
    "the_pinned_substrate": null,
    "the_probe_source_digest": "a29d89d9e3163509601fda0926275c71e8ada8cc7bbb5166fc91200fb7f4329f",
    "the_receipt_digest": "586e8c6f78c2897459fc62a751fa1ac639cc19af4ae6fc9ed2b41acf20f10edd",
-   "the_record_digest": "8ba9d89b076e0134cd1f1bb6358cf565b2f3f6d6d5186374b7ae3b43d7984a68",
-   "the_recorded_at_utc": "2026-12-12T05:27:43Z",
+   "the_record_digest": "3fa706c0f393594824a50ba75f15a56d12616c7e2e991d610a9ac8b5050b6880",
+   "the_recorded_at_utc": "2026-12-12T05:37:51Z",
    "the_schema": "sir-next1-execution-identity-v1"
   },
   "the_schema": "docs/sir_next1/NEXT1_EXECUTION_IDENTITY.schema.json"
@@ -67,16 +67,16 @@
    "the_sha256": "8ef11170931dcc95865d1d8f43ab94108a640f60e9a311c61276997bdd5974d0"
   },
   "docs/SIR_NEXT1_INDEPENDENT_REVIEW_REPORT.md": {
-   "the_bytes": 21940,
-   "the_sha256": "8cd2d7ed2fe95891e9122a753a7e3a9f4617aef40da2932760ac8563cbc66e6b"
+   "the_bytes": 24306,
+   "the_sha256": "d7761ae45581196f757c27cad86a2e4d1eda756a5f60bd93d7fad60a8d867df5"
   },
   "docs/SIR_NEXT1_PROTOCOL_SPECIFICATION_2026-12-10.md": {
    "the_bytes": 14944,
    "the_sha256": "8ed4a14e435f349d554d1b433d52530578ef308e14ca17b44839de56953a9a75"
   },
   "docs/SIR_PROGRAMME_STATUS_2026-12-11.md": {
-   "the_bytes": 12504,
-   "the_sha256": "0e839b1688281007fa50f594beea67b3b013c7b6ad49f2a392e4380266505ef8"
+   "the_bytes": 12842,
+   "the_sha256": "e869d7d69198bd8f02914cc3bbe3091205a6b4e455dbd55319593629b4cea3ee"
   },
   "docs/sir_next1/NEXT1_EXECUTION_IDENTITY.schema.json": {
    "the_bytes": 3547,
