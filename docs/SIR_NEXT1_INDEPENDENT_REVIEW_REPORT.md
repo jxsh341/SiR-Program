@@ -156,7 +156,19 @@ against it.**
 | | Against the live tree | Against the pinned worktree |
 |---|---|---|
 | The eight affected modules | **none collect** | **all eight collect — 149 tests** |
+| **The whole repository suite** | **8 collection errors + 20 failures** | **0 collection errors + 13 failures** |
 | The module the substrate never owned | `fly.dynamics.lif_stateful` is **the SiR repository's own reference implementation**, kept under `requirements/reference/` and copied into a work tree by the prototypes; it has **never** existed in the Icarus repository, so its absence from the pinned commit is **correct, not a defect** | classified as a **note**, never a failure |
+
+**AND THE WHOLE-REPOSITORY SUITE WAS MEASURED BOTH WAYS, BECAUSE THAT IS THE HONEST
+WAY TO QUANTIFY WHAT PINNING BUYS: AGAINST THE LIVE TREE IT IS **8 COLLECTION ERRORS
+PLUS 20 FAILURES**; AGAINST THE PINNED WORKTREE IT IS **0 COLLECTION ERRORS PLUS 13
+FAILURES**. **SO PINNING THE SUBSTRATE FIXES THE EIGHT COLLECTION ERRORS AND SEVEN OF
+THE FAILURES - FIFTEEN OF THE TWENTY-ONE AFFECTED MODULES - AND LEAVES THIRTEEN THAT
+ARE UNRELATED TO THE SUBSTRATE:** the pre-existing failures, **and THE TESTS THAT
+INSPECT THE **LIVE** REPOSITORIES ON PURPOSE** (`test_reconnaissance::
+test_external_repositories_are_untouched`, the successor package's live-digest and
+live-gate checks). **THOSE WILL KEEP FAILING WHILE THE ICARUS REPOSITORY HAS ADVANCED,
+AND THE REMEDY IS A PINNED-TREE COMPARISON, NOT A CHANGE TO THE FROZEN TESTS.**
 
 ## D. The checklist items — what was verified, and what needs a human
 
