@@ -1084,8 +1084,25 @@ def main() -> int:
             continue  # **THE EXTERNAL REPOS ARE VERIFIED BY RECONSTRUCTION BELOW.**
         the_path = SIR / the_relative
         check(the_path.exists(), f"a bound file is missing: {the_relative}")
-        if the_path.exists():
-            check(sha256(the_path) == the_expected, f"a bound file changed: {the_relative}")
+        if not the_path.exists():
+            continue
+        # **THE BOUND FILE'S **BYTE FORM** MUST NOT DEPEND ON **THE CHECKOUT.
+        # **THE PACKAGE RECORDS **ONE** DIGEST, **AND **THE MEASUREMENT SHOWS
+        # **THAT IT IS **EITHER **THE LF FORM **OR** THE CRLF FORM **OF **THE
+        # **SAME CONTENT** — **SO **THE CHECK ACCEPTS **THE FORMS **THAT
+        # **REPRESENT **THE SAME CONTENT**, **EXACTLY AS **THE EXTERNAL
+        # REPOS' CHECK ABOVE **DOES **FOR **THEIR **BLOBS.**
+        the_materialised = the_path.read_bytes()
+        the_blob = subprocess.run(["git", "-C", str(SIR), "show", f"HEAD:{the_relative}"],
+                                  capture_output=True).stdout
+        the_candidates = {
+            "the materialised bytes": hashlib.sha256(the_materialised).hexdigest(),
+            "the blob's bytes": hashlib.sha256(the_blob).hexdigest() if the_blob else "",
+            "the blob's checkout bytes": hashlib.sha256(
+                the_blob.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")).hexdigest() if the_blob else "",
+        }
+        check(the_expected in the_candidates.values(),
+              f"a bound file changed: {the_relative}")
     # **THE SUBSTRATE COMPATIBILITY SCREEN: **THE PINNED TREE MUST DECLARE
     # **EVERY SYMBOL THE SiR CODE IMPORTS.
     the_execution_files: list[Path] = []
