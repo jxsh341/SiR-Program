@@ -259,8 +259,20 @@ def _the_verify_the_store() -> tuple[bool, str]:
 
 
 def _the_verify_the_package() -> tuple[bool, str]:
-    """**THE FROZEN PACKAGE **MUST** BE UNTOUCHED, **AND **ITS VERIFIER **MUST**
-    STILL PASS.**"""
+    """**THE FROZEN PACKAGE **MUST** BE UNTOUCHED, **AND **ITS FAILURES **MUST**
+    BE CLASSIFIED — **NOT COUNTED.
+
+    **THE COLD-CHECKOUT RUN (2026-12-12) CAUGHT **A REAL DEFECT IN THIS
+    SCRIPT**: **IT TREATED THE PACKAGE VERIFIER's NON-ZERO EXIT AS A PACKAGE
+    FAILURE. **BUT **IN A FRESH CHECKOUT **THE VERIFIER REPORTS **THE 28 KNOWN
+    ENVIRONMENT-DEPENDENT FAILURES** — **THE LINE-ENDING AND HISTORICAL-INVENTORY
+    DIFFERENCES **THAT THE REVIEWER's OWN PROCEDURE CLASSIFIES — **SO **A COLD
+    CHECKOUT **ALWAYS** "FAILED" **UNDER **THE OLD RULE, **WHICH **IS **WRONG.
+
+    **SO **THE CHECK IS NOW: **ZERO **GENUINE** PACKAGE DEFECTS**, **AS
+    CLASSIFIED BY **THE REVIEWER's OWN PROCEDURE** — **WHICH IS **THE SAME
+    CLASSIFIER **THE REVIEWER USES, **NOT **A SECOND RULE WRITTEN HERE.**
+    """
     the_manifest = json.loads(
         (_SIR / "authorization/ungranted/sir_next1_preregistration_manifest.json").read_text(encoding="utf-8"))
     the_bound = sorted(the_manifest["the_inputs"].keys())
@@ -270,13 +282,37 @@ def _the_verify_the_package() -> tuple[bool, str]:
     print(f"   the bound inputs: {len(the_bound)}")
     print(f"   the diff against the reviewed tag: {the_diff or '(EMPTY)'}")
     the_untouched = not the_diff
+
     the_result = subprocess.run(
         [sys.executable, "scripts/sir_next1_verify_preregistration_package.py"],
         cwd=str(_SIR), capture_output=True, text=True)
     for the_line in (the_result.stdout or "").splitlines():
         if the_line.startswith("PASS") or the_line.startswith("FAIL") or "protocol digest" in the_line:
             print(f"   {the_line.strip()}")
-    return the_untouched and the_result.returncode == 0, the_result.stdout or ""
+
+    # **THE CLASSIFICATION — **RUN **THE REVIEWER's OWN PROCEDURE, **WHICH
+    # **MATERIALISES **A FRESH WORKTREE **OF **THE SUBMITTED TAG **AND
+    # **CLASSIFIES **EVERY FAILURE.****
+    the_review = subprocess.run(
+        [sys.executable, "scripts/sir_next1_reviewer_verification.py"],
+        cwd=str(_SIR), capture_output=True, text=True)
+    the_genuine = None
+    the_environment = None
+    for the_line in (the_review.stdout or "").splitlines():
+        the_stripped = the_line.strip()
+        if the_stripped.startswith("GENUINE PACKAGE DEFECTS:"):
+            the_genuine = int(the_stripped.split(":")[-1].strip())
+        elif the_stripped.startswith("ENVIRONMENT-DEPENDENT FAILURES:"):
+            the_environment = int(the_stripped.split(":")[-1].strip())
+    if the_genuine is None:
+        print("   **THE CLASSIFICATION COULD NOT BE READ, **AND **THAT IS ITSELF A FINDING: **THE PACKAGE's")
+        print("      STATE **CANNOT** BE ESTABLISHED, **SO **IT IS **NOT** REPORTED AS PASSING.**")
+        return False, the_result.stdout or ""
+    print(f"   the GENUINE package defects: {the_genuine}")
+    print(f"   the environment-dependent failures: {the_environment}")
+    print("   **THE ENVIRONMENT-DEPENDENT FAILURES ARE **NOT WAIVED** — **THEY ARE THE REVIEWER's TO")
+    print("      ACCEPT, **AND **THEY ARE WHY A FRESH CHECKOUT's RAW EXIT CODE **IS NOT** A PACKAGE VERDICT.**")
+    return the_untouched and the_genuine == 0, the_result.stdout or ""
 
 
 def main() -> int:
