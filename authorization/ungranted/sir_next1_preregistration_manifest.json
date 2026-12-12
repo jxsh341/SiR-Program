@@ -1,6 +1,6 @@
 {
  "the_authorization_kind": "**THIS MANIFEST AUTHORIZES NOTHING.** IT LIVES UNDER `authorization/ungranted/` BECAUSE THE NEXT-1 EXPERIMENT HAS NOT BEEN GRANTED. **NO NEXT-1 EXPERIMENTAL UNIT MAY BE RUN UNDER THIS MANIFEST.**",
- "the_commit_containing_the_inputs": "ead56dc9575515a8eedf9ae691fed9006bf2782f",
+ "the_commit_containing_the_inputs": "b657549934bda96375b73fdf97f605b1dd7c23e5",
  "the_cost_estimate": {
   "the_boundaries": [
    "**THE PER-UNIT AND PER-CELL FIGURES ARE MEASUREMENTS; THE PROGRAMME TOTALS ARE A MODEL.**",
@@ -9,20 +9,20 @@
    "**THE OWNER MUST ACCEPT OR REJECT THE SCOPE ON THIS BASIS: DECISION D1 IS OPEN.**"
   ],
   "the_path": "results/sir_next1_design/NEXT1_COST_ESTIMATE.json",
-  "the_sha256": "ae915327c45b3bf8ef5c201f131aaab68ff32dce4c7066709b0872e52d65011e",
+  "the_sha256": "6ae104cc0ba597f0e4e46253aaf14ea43c91342ca98be5ed7d38b833db6daa11",
   "the_totals": {
-   "the_compiled_single_worker_days": 38.8,
-   "the_compiled_single_worker_h": 932.1,
-   "the_reference_single_worker_days": 98.3,
-   "the_reference_single_worker_h": 2359.6
+   "the_compiled_single_worker_days": 21.3,
+   "the_compiled_single_worker_h": 511.8,
+   "the_reference_single_worker_days": 54.0,
+   "the_reference_single_worker_h": 1295.4
   }
  },
- "the_date": "2026-12-11",
+ "the_date": "2026-12-12",
  "the_execution_gate": {
   "the_independent_review": "docs/SIR_NEXT1_INDEPENDENT_REVIEW_CHECKLIST.md",
   "the_note": "**THE PREREGISTRATION'S EXISTENCE, ITS APPROVAL, THE INSTRUMENTATION'S COMPLETION AND THE REVIEW ARE FOUR DIFFERENT THINGS, AND NONE OF THEM IS PERMISSION TO EXECUTE.**",
   "the_pre_execution_integrity_checks": "the protocol's section 14.3",
-  "the_required_scope": "exactly the units in the_matrix, at seeds 0-23 and restarts 0-1",
+  "the_required_scope": "exactly the units in the_matrix: the ten cell-conditions at seeds 0-23, one run each, plus the 24-unit reproducibility audit",
   "the_result_root": "results/sir_next1_runs/ (a NEW root; no unit may be written into SiR-ICE's root)"
  },
  "the_execution_identity_contract": {
@@ -40,38 +40,43 @@
    "the_dispatch_count": 1,
    "the_equivalence_contract": "E1_EXACT_BITWISE",
    "the_identity_matches_intent": true,
-   "the_implementation_commit": "ead56dc9575515a8eedf9ae691fed9006bf2782f",
-   "the_implementation_digest": "c902a48019893ba19130b1b90d120851aac474d07c787a9ae1ed4cb47d6247da",
+   "the_implementation_commit": "b657549934bda96375b73fdf97f605b1dd7c23e5",
+   "the_implementation_digest": "a29d89d9e3163509601fda0926275c71e8ada8cc7bbb5166fc91200fb7f4329f",
    "the_implementation_version": "1",
    "the_intended_backend_id": "preregistration-package-builder",
    "the_last_dispatch_digest": "6ed1b1dd50bda0f78b04b6b805a7a6cf94ff9df63552ed81365cbcdd75c85459",
    "the_participating_modules": [
     "prototypes/sir_next1_execution_identity.py"
    ],
-   "the_probe_source_digest": "c902a48019893ba19130b1b90d120851aac474d07c787a9ae1ed4cb47d6247da",
+   "the_pinned_substrate": null,
+   "the_probe_source_digest": "a29d89d9e3163509601fda0926275c71e8ada8cc7bbb5166fc91200fb7f4329f",
    "the_receipt_digest": "586e8c6f78c2897459fc62a751fa1ac639cc19af4ae6fc9ed2b41acf20f10edd",
-   "the_record_digest": "06d9d6eb341308c5f6eb85e4d996eb4299dc1f8887d91e5f5645b482e3809309",
-   "the_recorded_at_utc": "2026-12-11T22:44:33Z",
+   "the_record_digest": "c1c383dabea97c103f619fa42df2f0132048dbe7c7957ca9a6d995c315e99824",
+   "the_recorded_at_utc": "2026-12-12T04:28:31Z",
    "the_schema": "sir-next1-execution-identity-v1"
   },
   "the_schema": "docs/sir_next1/NEXT1_EXECUTION_IDENTITY.schema.json"
  },
  "the_inputs": {
   "docs/SIR_NEXT1_EXPERIMENTAL_PREREGISTRATION.md": {
-   "the_bytes": 56342,
-   "the_sha256": "9ffab223477534c2c4cedefa1f6f54d5683fb884eb7b439b79761805504c5072"
+   "the_bytes": 63632,
+   "the_sha256": "d9409b85713e2adf1ade91e70aa4c4d152177536f71128fdd78248cf07f3bf44"
   },
   "docs/SIR_NEXT1_INDEPENDENT_REVIEW_CHECKLIST.md": {
    "the_bytes": 8365,
    "the_sha256": "8ef11170931dcc95865d1d8f43ab94108a640f60e9a311c61276997bdd5974d0"
+  },
+  "docs/SIR_NEXT1_INDEPENDENT_REVIEW_REPORT.md": {
+   "the_bytes": 14761,
+   "the_sha256": "68ec8c3aba9d776705c12e8d063b52f55a372187161ec7f6649b20b89624c24c"
   },
   "docs/SIR_NEXT1_PROTOCOL_SPECIFICATION_2026-12-10.md": {
    "the_bytes": 14944,
    "the_sha256": "8ed4a14e435f349d554d1b433d52530578ef308e14ca17b44839de56953a9a75"
   },
   "docs/SIR_PROGRAMME_STATUS_2026-12-11.md": {
-   "the_bytes": 9895,
-   "the_sha256": "826c393f9f58c628cd38d9f2951840544a2dcb3cc06a8b15c79a2cfa5681f606"
+   "the_bytes": 10500,
+   "the_sha256": "3ccc5980d625da21864897495ecbc2f5b02d37d4eb486693292526fbe42e7697"
   },
   "docs/sir_next1/NEXT1_EXECUTION_IDENTITY.schema.json": {
    "the_bytes": 3547,
@@ -82,20 +87,28 @@
    "the_sha256": "5c9cfa654901d886a64b311467cd0ad4794cae3b6fcb779c64ab77536fed8b78"
   },
   "prototypes/sir_next1_execution_identity.py": {
-   "the_bytes": 14151,
-   "the_sha256": "c902a48019893ba19130b1b90d120851aac474d07c787a9ae1ed4cb47d6247da"
+   "the_bytes": 15950,
+   "the_sha256": "a29d89d9e3163509601fda0926275c71e8ada8cc7bbb5166fc91200fb7f4329f"
+  },
+  "prototypes/sir_next1_substrate_pinning.py": {
+   "the_bytes": 16317,
+   "the_sha256": "b16adf6c82c51913ef521b9a506d24fae5bac45f19af142b4bc5ba1a5908167d"
   },
   "results/sir_next1_design/NEXT1_POWER_ANALYSIS.json": {
    "the_bytes": 8704,
    "the_sha256": "7936480d3de6adf3a2914d817b0e4b3e051e453c9ad458f0a50480d610479e2e"
   },
+  "scripts/m1_repeatability.py": {
+   "the_bytes": 71194,
+   "the_sha256": "a2c0b3cba1cc5e6998218fb2ceb2e975dd302af4576979e7de7e0da59d12c8be"
+  },
   "scripts/sir_next1_build_preregistration_package.py": {
-   "the_bytes": 15363,
-   "the_sha256": "b84be1c6c5f700a4ce8d66ba1ab1b560366d9eded4ba24394351d32008395db9"
+   "the_bytes": 23019,
+   "the_sha256": "85015809297e58ef3bc4a973f748b47f42721735e0b5238e892aa2d06f2375fe"
   },
   "scripts/sir_next1_verify_preregistration_package.py": {
-   "the_bytes": 25154,
-   "the_sha256": "84e4fb445e043a5b33c34fff36cad139245e57a97a51d87e22786fb3aebff76a"
+   "the_bytes": 36454,
+   "the_sha256": "3f8f4e6fd9caf8ee5d3bdd23ff90b86c03b95b48e15ea2e5d5586c1d9f7e3c16"
   },
   "tests/test_sir_next1_execution_identity.py": {
    "the_bytes": 10195,
@@ -104,25 +117,34 @@
   "tests/test_sir_next1_substrate_compatibility.py": {
    "the_bytes": 11575,
    "the_sha256": "57aa4771bb9da7c864a50b2a4cf6b81257473e44de27a42602adc0ce057fd553"
+  },
+  "tests/test_sir_next1_substrate_pinning.py": {
+   "the_bytes": 16193,
+   "the_sha256": "87ac45697c0127f81b92d1984c34b651203cefb21c0ed666c8c4fc7c0178d18e"
   }
  },
  "the_inputs_are_committed": true,
  "the_matrix": {
-  "the_arm_units": 384,
-  "the_core_units": 192,
-  "the_dissociation_floor_units": 48,
-  "the_restarts": 2,
+  "the_arm_units": 192,
+  "the_core_units": 96,
+  "the_determinism_rule": "a unit's output is a deterministic function of (cell-condition, seed, pinned substrate, pinned code); all randomness is seeded from the unit seed",
+  "the_dissociation_floor_units": 24,
+  "the_main_units": 312,
+  "the_reproducibility_audit_units": 24,
+  "the_restart_dimension": "REMOVED FROM THE MAIN MATRIX ON THE MEASURED EVIDENCE: all 120 restart pairs in the 240 historical units are bit-identical on every endpoint and on the receipts, so a second run contributed no information to any preregistered contrast while doubling the cost. The determinism it implied is now a stated rule, verified by a 24-unit stratified audit",
+  "the_restarts": 1,
   "the_seeds": 24,
-  "the_total_units": 624
+  "the_total_units": 336
  },
  "the_open_decisions": {
-  "the_D1_the_unit_count_and_its_cost": "OWNER",
+  "the_D1_the_unit_count_and_its_cost": "OWNER. THE REVIEWED RECOMMENDATION IS 336 UNITS: 312 IN THE MAIN MATRIX (THE RESTART DIMENSION REMOVED ON THE MEASURED 120/120 BIT-IDENTICAL EVIDENCE) PLUS A 24-UNIT STRATIFIED REPRODUCIBILITY AUDIT. THE ALTERNATIVES ARE 312 (NO AUDIT) AND THE ORIGINAL 624 (PER-UNIT DETERMINISM EVIDENCE). NO SCIENTIFIC REQUIREMENT, CONDITION, ARM OR ACCEPTANCE CRITERION IS DROPPED IN ANY OF THEM",
   "the_D2_the_control_compliance_CI_bound": "REVIEWER",
   "the_D3_the_identity_dissociation_mapping_policy": "IMPLEMENTATION, RECORDED BEFORE EXECUTION",
   "the_D4_the_published_permutation_seed": "TO BE FIXED AT PACKAGE BUILD",
   "the_D5_the_outcome_blind_drive_derivation": "IMPLEMENTATION, CRITERION FIXED",
   "the_D6_the_combined_tree_equivalence_reproof": "OWNER'S SCHEDULING",
   "the_D7_the_register_entry": "OWNER",
+  "the_D8_the_substrate_pinning": "OWNER'S CONFIRMATION OF THE PINNING FORM. THE IMPLEMENTATION IS NOW IN PLACE: THE MANIFEST PINS BOTH SUBSTRATES BY BLOB DIGEST AT A COMMIT, THE EXECUTION PATH RESOLVES ITS ROOT FROM THE ENVIRONMENT, THE PIN GUARD PURGES ANY ALREADY-IMPORTED SUBSTRATE MODULES AND VERIFIES THE LOADED MODULES' PATHS AND DIGESTS, A MISMATCH FAILS THE UNIT CLOSED, AND THE EIGHT MODULES THE EXTERNAL ADVANCE BROKE ARE COLLECTED AGAINST THE PINNED WORKTREE AS A MECHANICAL CHECK",
   "the_ids": [
    "D1",
    "D2",
@@ -130,15 +152,56 @@
    "D4",
    "D5",
    "D6",
-   "D7"
+   "D7",
+   "D8"
   ]
+ },
+ "the_pinned_substrate": {
+  "ALS": {
+   "the_commit": "1f2a403590bdd19ead1f4ac42494b92a18c73c7c",
+   "the_digest_form": "the sha256 of the BLOB at the pinned commit - platform-independent",
+   "the_files": {
+    "configs/base.yaml": "b50bb4a144df3478714aea00c8c0e8ca585375f47b10ebfb903dbdc7c55f057c",
+    "src/artificial_system/environment/base.py": "938780683867507a4d482d86c5f85a2e8ba3ae3e033d2aa323ce5fe6b8e366d9",
+    "src/artificial_system/models/gnn_ssm.py": "7ede1f61077c8261de357845de3ad1e23c767b3a1090e7155b70aafab26b76ce",
+    "src/artificial_system/training/losses.py": "bdf2fadafdd1778008c10c7b72c9d64f5cfd43cab2056c26ffc37caacb15d49a",
+    "src/artificial_system/training/trainer.py": "a1bfa2b0812776dd43800e8161dfe0a54d51efc836022b0be3b5c0243f4dd403",
+    "src/artificial_system/utils/checkpoints.py": "60619a9893dd4569ecf6bc0e2a2211c55e04c512a954f0bc0e2d25f97569e039"
+   },
+   "the_modules": [
+    "artificial_system"
+   ],
+   "the_repository": "C:\\Users\\user\\Artificial Learning System\\artificial_cns",
+   "the_resolution_rule": "the execution path resolves the substrate root from the environment (SIR_NEXT1_PINNED_ICARUS_ROOT / SIR_NEXT1_PINNED_ALS_SRC), the pin guard purges any already-imported substrate modules, and the loaded modules' paths and digests are verified against this block before the unit is produced",
+   "the_root": "C:\\Users\\user\\.sir_next1_pins\\als-1f2a4035"
+  },
+  "ICARUS": {
+   "the_commit": "d403a39d430c2b3eede459d2b0c2596ef72b5e30",
+   "the_digest_form": "the sha256 of the BLOB at the pinned commit - platform-independent",
+   "the_files": {
+    "fly/api.py": "1da633f5b742184fb92ea429acadc89ef401f4d77b2dd18ca94e32140af27256",
+    "fly/dynamics/lif.py": "52a78b2c22c667356ea84bfc568b6ee320d5447bab01e1c58c160516a691f7d1",
+    "fly/plasticity.py": "9356f1053198a0a692e3a997528957657914bc1a0a4b93b1e66d556d88df61a5",
+    "fly/training.py": "26936c094dd4edc37b23f5e4c39293b73928cc97b448c588786789b59365ca8c"
+   },
+   "the_modules": [
+    "fly",
+    "fly.api",
+    "fly.plasticity",
+    "fly.training",
+    "fly.dynamics.lif"
+   ],
+   "the_repository": "C:\\Users\\user\\fly-cognition",
+   "the_resolution_rule": "the execution path resolves the substrate root from the environment (SIR_NEXT1_PINNED_ICARUS_ROOT / SIR_NEXT1_PINNED_ALS_SRC), the pin guard purges any already-imported substrate modules, and the loaded modules' paths and digests are verified against this block before the unit is produced",
+   "the_root": "C:\\Users\\user\\.sir_next1_pins\\icarus-d403a39d"
+  }
  },
  "the_power_analysis": {
   "the_path": "results/sir_next1_design/NEXT1_POWER_ANALYSIS.json",
   "the_recommended_seed_count": 24,
   "the_sha256": "7936480d3de6adf3a2914d817b0e4b3e051e453c9ad458f0a50480d610479e2e"
  },
- "the_protocol_digest": "9ffab223477534c2c4cedefa1f6f54d5683fb884eb7b439b79761805504c5072",
+ "the_protocol_digest": "d9409b85713e2adf1ade91e70aa4c4d152177536f71128fdd78248cf07f3bf44",
  "the_protocol_path": "docs/SIR_NEXT1_EXPERIMENTAL_PREREGISTRATION.md",
  "the_requirements": {
   "the_bound_files_touched": [
