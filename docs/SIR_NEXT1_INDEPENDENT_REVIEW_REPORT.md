@@ -164,14 +164,65 @@ WAY TO QUANTIFY WHAT PINNING BUYS: AGAINST THE LIVE TREE IT IS **8 COLLECTION ER
 PLUS 20 FAILURES**; AGAINST THE PINNED WORKTREE IT IS **0 COLLECTION ERRORS PLUS 13
 FAILURES**.
 
-**THE 13 DECOMPOSE AS THE SEVEN PRE-EXISTING FAILURES PLUS SIX THAT EXIST ONLY BECAUSE
-THE PINNED SUBSTRATE RESTORED THE MODULES THAT PREVIOUSLY COULD NOT EVEN BE COLLECTED,
-TOGETHER WITH THE TESTS THAT INSPECT THE **LIVE** REPOSITORIES ON PURPOSE.** **THE
-MEASUREMENT WAS TAKEN TWICE AND THE COUNT WAS 13 BOTH TIMES, BUT THE MEMBERSHIP
-DIFFERS BY ONE TEST - THE FIRST RUN WAS TAKEN WHILE THE WORKING TREE STILL HELD THE
-REVIEW's IN-FLIGHT EDITS, SO `test_the_working_tree_is_clean` FAILED IN IT, AND THE
-SECOND RUN CARRIED A CROSS-PROCESS DIGEST FAILURE INSTEAD. THE COUNT IS STABLE; THE
-COMPOSITION IS NOT, AND NEITHER VARIATION IS ATTRIBUTABLE TO THE PINNED SUBSTRATE.** **SO PINNING THE SUBSTRATE FIXES THE EIGHT COLLECTION ERRORS AND SEVEN OF
+### C.3 The per-test classification of the pinned-worktree failures
+
+**THE CLASSIFICATION IS PER TEST, WITH THE MEASURED FAILURE REASON FOR EACH, AND IT IS
+NOT ONE STABLE SET.** **THE TWO PINNED RUNS SHARE 12 MEMBERS AND DIFFER BY ONE EACH.**
+
+**Category 1 — PRE-EXISTING FAILURES (7).** **THE BASELINE IS THE CLEAN-TREE RUN
+RECORDED IN THE SESSION'S OWN HISTORY, NOT AN ESTIMATE:**
+
+| Test | The measured failure reason against the pinned worktree |
+|---|---|
+| `test_m1_stage3_v3_preflight::test_preflight_v3_passes_on_frozen_package` | the M1 v3 preflight's pinned digests mismatch (`audit/v2_audit_results.json`: expected `f2219b84…`, actual `543acd5e…`) — another workstream's frozen-package check |
+| `test_m1_stage3_v3_preflight::test_run_matrix_v3_dispatch_fail_closed` | `assert (2 == 0)` — the v3 matrix's two checks do not fail closed |
+| `test_m1_v6_analysis::test_the_analysis_consumes_the_REAL_executor_records` | `assert not True` — **THE ORIGINAL PRE-EXISTING FAILURE MODE, RESTORED** (see the note below) |
+| `test_m1_v6_execution_readiness::test_the_executor_writes_nothing_into_the_protocol_execution_dir` | `assert not True` — **LIKEWISE RESTORED** |
+| `test_slic_r5_b1::test_b18_the_b1_freeze_check_passes_and_reports_the_derived_readiness` | `R5_STAGE_B1_FREEZE checked 19 artefacts` |
+| `test_slic_r5_b1::test_b19_the_b2_gate_opens_on_the_construction_but_permission_is_still_required` | the same freeze check |
+| `test_slic_r5_b1::test_b21_the_stage_a_package_is_intact_despite_its_stage_scoped_assertion` | "the safeguard consistency check no longer passes" |
+
+**Category 2 — NEWLY COLLECTIBLE FAILURES (1).**
+
+| Test | The measured failure reason |
+|---|---|
+| `test_m1_repeatability::test_the_group_candidates_match_the_frozen_G2_spec` | **THE MODULE COULD NOT BE COLLECTED AT ALL BEFORE**, so its failure had never been visible. It now fails with `FileNotFoundError: C:\Users\user\fly-cognition\scripts\ica_g2_g3_spec.py` — **the live external repository has MOVED that file.** **THIS IS A LIVE-TREE DEPENDENCY, NOT A NEW SCIENTIFIC DEFECT** |
+
+**Category 3 — TESTS THAT INTENTIONALLY INSPECT THE LIVE TREE (4).**
+
+| Test | The measured failure reason |
+|---|---|
+| `test_reconnaissance::test_external_repositories_are_untouched` | **PASSES IN ISOLATION (exit 0)**; it fails in the suite context, where it inspects the external repositories' state |
+| `test_sir_ice_execution_gate::test_the_gate_status_generator_converges_to_pass_once_the_owner_grants` | the Section-4 gate does not converge: **G2 (the authorization-bound digests verify)** and G4 fail, because the live Icarus files no longer match the bindings |
+| `test_sir_ice_successor_package::test_every_bound_digest_verifies_against_the_live_file` | "3 mismatched: `ICARUS/fly/api.py`, `fly/plasticity.py`, `fly/training.py`" — **the test's stated purpose is the LIVE file** |
+| `test_sir_ice_successor_package::test_the_gate_status_agrees_with_the_live_gate` | the stored status and the live gate disagree; the live gate's G1/G2 checks fail |
+
+**Category 4 — NONDETERMINISTIC OR CROSS-PROCESS FAILURES (1).**
+
+| Test | The measured behaviour |
+|---|---|
+| `test_slic_s4::test_g4_cross_process_promotion_digest_is_stable` | the promotion digest differs across processes. **IT FAILED IN PINNED RUN B AND IN AN ISOLATED RE-RUN, AND DID NOT FAIL IN PINNED RUN A; AND THE SESSION's OWN HISTORY RECORDS THE SAME INSTABILITY WITH THE LIVE TREE — ONE FAILURE IN FOUR RUNS, AND 6/6 PASSES IN ISOLATION.** **IT IS A GENUINE CROSS-PROCESS FLAKE IN BOTH CONTEXTS, AND A SUBSTRATE INTERACTION CANNOT BE EXCLUDED** |
+
+**THE TWO RUNS ARE NOT ONE STABLE SET:**
+
+| | Pinned run A | Pinned run B |
+|---|---|---|
+| `test_sir_ice_successor_package::test_the_working_tree_is_clean` | **FAILED** (the working tree still held the review's in-flight edits) — **it passes in isolation now, exit 0** | absent |
+| `test_slic_s4::test_g4_cross_process_promotion_digest_is_stable` | absent | **FAILED** |
+| the count | 13 | 13 |
+| the shared membership | 12 | 12 |
+
+**A NOTE THAT THE CLASSIFICATION PRODUCED, AND A DEFECT IT FIXED.** **THE TWO
+`test_m1_v6_*` FAILURES WERE NOT FAILING FOR THEIR PRE-EXISTING REASON WHEN THE
+CLASSIFICATION WAS FIRST ATTEMPTED: `scripts/v6_executor.py` ALSO REACHED INTO
+THE **LIVE** EXTERNAL REPOSITORY, SO BOTH FAILED WITH AN `ImportError` FOR
+`WINDOW_HOPS_LEG1` INSTEAD OF THEIR OWN ASSERTION.** **THAT WAS A MASKING OF THE
+PRE-EXISTING FAILURE BY THE SAME COUPLING DEFECT THE REVIEW HAD ALREADY
+IDENTIFIED, IN A SECOND FILE.** **`scripts/v6_executor.py` IS NOT BOUND BY ANY
+FROZEN PACKAGE, SO IT WAS PARAMETERISED THE SAME WAY, AND BOTH TESTS NOW FAIL
+WITH `assert not True` — THEIR ORIGINAL, HONEST FAILURE MODE.** **THE
+CLASSIFICATION IS THEREFORE NOT A RE-LABELLING: IT CHANGED A FAILURE MODE BACK
+TO WHAT IT WAS.** **SO PINNING THE SUBSTRATE FIXES THE EIGHT COLLECTION ERRORS AND SEVEN OF
 THE FAILURES - FIFTEEN OF THE TWENTY-ONE AFFECTED MODULES - AND LEAVES THIRTEEN THAT
 ARE UNRELATED TO THE SUBSTRATE:** the pre-existing failures, **and THE TESTS THAT
 INSPECT THE **LIVE** REPOSITORIES ON PURPOSE** (`test_reconnaissance::

@@ -413,6 +413,33 @@ WHOLE EXPERIMENT.**
    INTERPRETED.** **THE AUDIT IS PRE-SPECIFIED, AND ITS ALLOCATION IS FIXED
    BEFORE ANY UNIT RUNS.**
 
+### 7.2b The audit is a genuine integrity gate, not a statistical term
+
+**THE OWNER's CONDITION ON THE 336-UNIT SCOPE IS BINDING, AND IT IS STATED AS A
+GATE BECAUSE A GATE CAN STOP AN EXECUTION AND A STATISTICAL TERM CANNOT.**
+
+1. **EVERY AUDITED UNIT MUST REPRODUCE ITS ORIGINAL'S ENDPOINTS AND RECEIPTS
+   BIT-FOR-BIT. ANY MISMATCH IS AN **INCIDENT**, AND IT IS NEVER ABSORBED INTO
+   STATISTICAL VARIATION** - **NOT AVERAGED, NOT TREATED AS A SEED-LEVEL
+   ANOMALY, NOT EXPLAINED AWAY BY THE STATISTICS, AND NEVER SILENTLY DROPPED.**
+2. **A MISMATCH **SUSPENDS THE AFFECTED EXECUTION** IMMEDIATELY: **THE
+   AFFECTED CELL-CONDITION's UNITS ARE QUARANTINED AND THE CONTRAST THEY WOULD
+   SUPPORT IS **NOT ANALYSED** UNTIL THE INCIDENT IS RESOLVED.** **THE ANALYSIS
+   IS BLOCKED, NOT DEGRADED.**
+3. **THE DETERMINISM ASSUMPTION IS **CONDITIONAL ON THE AUDIT PASSING**.** **IF
+   THE AUDIT FAILS, THE REMOVED RESTART DIMENSION IS **RESTORED** IN FULL FOR
+   THE AFFECTED CONDITIONS**, BECAUSE **A DESIGN THAT ASSUMES DETERMINISM
+   WITHOUT A WORKING DETERMINISM CHECK IS NOT A DESIGN THAT MAY BE RUN** - **AND
+   THAT RESTORATION IS A SCOPE CHANGE, SO IT REQUIRES A FRESH AUTHORIZATION
+   UNDER THE OWNER's RULE THAT AN AUTHORISATION-BOUND SCOPE MAY NOT BE CHANGED
+   SILENTLY.**
+4. **THE AUDIT'S ALLOCATION IS FIXED IN ADVANCE** (§7.2a) **AND ITS OUTCOME IS
+   RECORDED IN THE PACKAGE**, SO THE GATE CANNOT BE NARROWED AFTER THE FACT.
+5. **A NONDETERMINISM FOUND BY THE AUDIT IS A FINDING ABOUT THE HARNESS, NOT
+   ABOUT THE SUBSTRATE**, AND IT IS REPORTED AS SUCH - **a harness that is not
+   deterministic makes every preregistered per-seed contrast ill-defined, and
+   that is a more serious defect than a failed hypothesis.**
+
 **WHAT IS NOT GIVEN UP: NO CONDITION, NO ARM, NO F-REQUIREMENT, NO ACCEPTANCE
 CRITERION AND NO STATISTICAL TEST CHANGES.** **THE SEED COUNT STAYS AT 24, AND
 THE POWER ANALYSIS IS UNAFFECTED, BECAUSE THE POWER ANALYSIS WAS ABOUT SEEDS
@@ -568,8 +595,9 @@ The attribution claim is made **only if all seven of the following hold**
 | **A5** | Every delivered-channel receipt verifies, and the substituted arms' receipts differ from the intact arm's **in every unit** |
 | **A6** | Exposure equivalence holds **exactly** across all cells and arms, compared before any result is read |
 | **A7** | The S3 restoration check passes with zero cross-unit violations |
+| **A8** | **THE REPRODUCIBILITY AUDIT PASSES: EVERY AUDITED UNIT REPRODUCES ITS ORIGINAL's ENDPOINTS AND RECEIPTS BIT-FOR-BIT (§7.2b). A MISMATCH **SUSPENDS THE AFFECTED EXECUTION** AND IS AN INCIDENT, NEVER A STATISTICAL TERM** |
 
-**A failure of A1, A5, A6 or A7 is an instrument or integrity failure, and the
+**A failure of A1, A5, A6, A7 or A8 is an instrument or integrity failure, and the
 scientific criteria A2–A4 are then not evaluated at all.** A failure of A2, A3
 or A4 with A1, A5, A6, A7 satisfied is a **scientific** outcome, and §11
 governs what may be said.
@@ -591,6 +619,7 @@ standard:
 2. **A corrective repeat is a separate authorization.** It is separately granted, separately recorded in the ledger, and separately reported. **It is never folded into the original run's results.**
 3. **The original results stay in the record** as superseded, not erased.
 4. **No retroactive rewriting.** Nothing in SiR-ICE, and nothing in NEXT-1's original run, is amended by a later run's results.
+5. **A determinism-audit mismatch suspends the affected execution.** **WHEN AN AUDITED UNIT FAILS TO REPRODUCE ITS ORIGINAL BIT-FOR-BIT (§7.2b), THE AFFECTED CELL-CONDITION's UNITS ARE QUARANTINED, THE CONTRAST THEY WOULD SUPPORT IS **NOT ANALYSED**, AND THE EXECUTION IS SUSPENDED PENDING INVESTIGATION.** **THE MISMATCH IS NEVER ABSORBED INTO STATISTICAL VARIATION** - **NOT AVERAGED, NOT TREATED AS A SEED-LEVEL ANOMALY, AND NEVER SILENTLY DROPPED** - **AND IF THE DETERMINISM ASSUMPTION IS FOUND TO HAVE FAILED, THE REMOVED RESTART DIMENSION IS **RESTORED** FOR THE AFFECTED CONDITIONS, WHICH IS A SCOPE CHANGE AND THEREFORE REQUIRES A FRESH AUTHORIZATION.**
 
 ### 10.5 Exclusion rules
 
@@ -683,6 +712,11 @@ back to revision; it does not authorise execution.**
 
 ### 14.3 Required pre-execution integrity checks
 
+**AND THE AUDIT'S INTEGRITY GATE (§7.2b) IS BOTH A PRE-EXECUTION CONDITION AND
+AN IN-EXECUTION GATE: THE AUDIT's ALLOCATION MUST BE FIXED IN THE PACKAGE BEFORE
+ANY UNIT RUNS, AND ITS OUTCOME MUST BE PASSED BEFORE THE AFFECTED CONTRASTS ARE
+READ.**
+
 1. The full-length, combined-tree in-harness equivalence proof passes, with the path gate green and the mutation caught (§12.4).
 2. The bound exact-test implementation is proved equal to the reference enumeration on the validation set **and on every vector the final analysis will use** (F2).
 3. Every F1–F7 correction is **proved on the doubles** — the instrument's own deterministic harness — before any real unit is run.
@@ -722,14 +756,14 @@ COLLECTS ALL EIGHT MODULES AGAINST IT.** **MEASURED RESULT: ALL EIGHT COLLECT,
 
 | ID | Decision | Status |
 |---|---|---|
-| **D1** | **The unit count and its cost.** **THE REVIEWED RECOMMENDATION IS **336 UNITS** (§7.2a): **THE MAIN MATRIX OF 312, WITH THE RESTART DIMENSION REMOVED ON THE MEASURED 120/120 BIT-IDENTICAL EVIDENCE, PLUS A 24-UNIT STRATIFIED REPRODUCIBILITY AUDIT THAT PRESERVES THE DETERMINISM EVIDENCE AT 8% OF THE REMOVED COST. THE OPTIONS ARE 312 (NO AUDIT), 336 (RECOMMENDED), OR 624 (PER-UNIT DETERMINISM EVIDENCE).** **NO SCIENTIFIC REQUIREMENT, CONDITION, ARM OR ACCEPTANCE CRITERION IS DROPPED IN ANY OF THEM, AND NONE OF THEM ADDS A PROGRAMME-WIDE CLAIM: **THE DESIGN COVERS EXACTLY THE THREE PARTS OF THE CENTRAL QUESTION - WHICH INFORMATION REACHES THE PATHWAY, WHETHER THE INTENDED SIGNAL CAUSES THE EFFECTS, AND WHETHER THE CONTROLS ISOLATE IT - AND NOTHING ELSE.** **THE LEVEL-2 GAP ITEMS ARE EXPLICITLY OUT OF SCOPE.** | 624 units at the modelled reference cost is roughly 2,360 host-hours single-worker (§7.4), which is a large scope. The owner may prefer a reduced variant. **A reduced variant is a different protocol and requires its own preregistration and review; it is not a variation the agent may choose.** | **OPEN — owner's decision** |
+| **D1** | **The unit count and its cost.** **THE OWNER's DECISION: **336 UNITS** (§7.2a), ON THE REVIEWED RECOMMENDATION, **WITH THE BINDING CONDITION THAT THE 24-UNIT AUDIT IS A GENUINE INTEGRITY GATE (§7.2b): A MISMATCH TRIGGERS AN INCIDENT, SUSPENDS THE AFFECTED EXECUTION, AND IS NEVER ABSORBED INTO STATISTICAL VARIATION.** **THE REVIEWED RECOMMENDATION WAS **336 UNITS** (§7.2a): **THE MAIN MATRIX OF 312, WITH THE RESTART DIMENSION REMOVED ON THE MEASURED 120/120 BIT-IDENTICAL EVIDENCE, PLUS A 24-UNIT STRATIFIED REPRODUCIBILITY AUDIT THAT PRESERVES THE DETERMINISM EVIDENCE AT 8% OF THE REMOVED COST. THE OPTIONS ARE 312 (NO AUDIT), 336 (RECOMMENDED), OR 624 (PER-UNIT DETERMINISM EVIDENCE).** **NO SCIENTIFIC REQUIREMENT, CONDITION, ARM OR ACCEPTANCE CRITERION IS DROPPED IN ANY OF THEM, AND NONE OF THEM ADDS A PROGRAMME-WIDE CLAIM: **THE DESIGN COVERS EXACTLY THE THREE PARTS OF THE CENTRAL QUESTION - WHICH INFORMATION REACHES THE PATHWAY, WHETHER THE INTENDED SIGNAL CAUSES THE EFFECTS, AND WHETHER THE CONTROLS ISOLATE IT - AND NOTHING ELSE.** **THE LEVEL-2 GAP ITEMS ARE EXPLICITLY OUT OF SCOPE.** | 624 units at the modelled reference cost is roughly 2,360 host-hours single-worker (§7.4), which is a large scope. The owner may prefer a reduced variant. **A reduced variant is a different protocol and requires its own preregistration and review; it is not a variation the agent may choose.** | **OPEN — owner's decision** |
 | **D2** | **The control-compliance tolerance.** The magnitude criterion's +0.10 is inherited, but the CI upper bound of +0.25 is **new** and needs sign-off. | **OPEN — reviewer's decision** |
 | **D3** | **Whether the identity-dissociation mapping is regenerated per seed or fixed across the run.** The protocol requires independence of visible identity from true cue and a recorded mapping; the choice of regeneration policy is left to the implementation, provided the contingency is published. | **OPEN — implementation choice, to be recorded before execution** |
 | **D4** | **The published permutation seed** for the block order. The protocol fixes the *method*; the seed value must be published in the manifest before execution. | **OPEN — to be fixed at package build** |
 | **D5** | **The exact derivation of the outcome-blind drive** (F6): cue-matched and label-blind, with the contingency published as the acceptance test. The derivation itself is an implementation choice with the criterion fixed here. | **OPEN — implementation choice, criterion fixed** |
 | **D6** | **The cost of re-running the full-length combined-tree equivalence proof** against the corrected instrument, which the owner must schedule before execution. | **OPEN — owner's scheduling decision** |
 | **D7** | **Whether the NEXT-1 register entry is applied now** or folded into the NEXT-1 package rebuild. The recommendation remains to fold it in, since a rebuild is required anyway. | **OPEN — owner's decision** |
-| **D8** | **How the substrate is pinned for NEXT-1, and where the execution runs.** The closed package binds the two external substrates in **different forms** — ALS by blob bytes, Icarus by CRLF checkout bytes — so at least one binding is platform-dependent. The options are: bind **both** by blob digests at a pinned commit, plus the line-ending policy and a reconstruction proof (the recommendation); or execute against a committed tree with the policy asserted per unit. **The owner chooses the pinning form; the agent does not.** **AND THE EXECUTION MUST RUN FROM A WORKTREE AT THE PINNED COMMIT, NOT FROM THE LIVE REPOSITORY, BECAUSE THE LIVE TREE IS NOW MEASURED TO CHANGE THE EXPERIMENTAL BEHAVIOUR (GATE ITEM 9) — WHETHER THE WORKTREE IS CREATED PER RUN OR ONCE PER CAMPAIGN IS AN OPERATIONAL CHOICE THE OWNER MAY DIRECT.** | **OPEN — owner's decision** |
+| **D8** | **How the substrate is pinned for NEXT-1, and where the execution runs.** **THE OWNER **SUPPORTS THE IMPLEMENTED APPROACH** - IMMUTABLE COMMITS AND PER-FILE BLOB DIGESTS, CLEARING CACHED MODULES BEFORE RESOLVING IMPORTS, CHECKING THE ACTUAL ORIGIN AND DIGEST OF THE LOADED MODULES, THE RESOLVED PATHS IN THE IDENTITY RECORD, A HARD FAILURE WHEN SUBSTRATE IDENTITY CANNOT BE ESTABLISHED, THE EIGHT AFFECTED MODULES VERIFIED AGAINST THE PINNED WORKTREE, AND THE CLOSED PACKAGE AND ITS BOUND FILES PRESERVED - **AND THE OWNER **SUPPORTS THE CALL-SITE IMPLEMENTATION RATHER THAN THE MODIFICATION OF FROZEN LOADERS.** **BUT THE OWNER's POSITION IS EXPLICIT: **A MECHANICALLY IMPLEMENTED D8 IS NOT AN INDEPENDENTLY APPROVED D8**, SO **THE DECISION REMAINS **OPEN** PENDING THE INDEPENDENT REVIEW IN §14.2.** The closed package binds the two external substrates in **different forms** — ALS by blob bytes, Icarus by CRLF checkout bytes — so at least one binding is platform-dependent. The options are: bind **both** by blob digests at a pinned commit, plus the line-ending policy and a reconstruction proof (the recommendation); or execute against a committed tree with the policy asserted per unit. **The owner chooses the pinning form; the agent does not.** **AND THE EXECUTION MUST RUN FROM A WORKTREE AT THE PINNED COMMIT, NOT FROM THE LIVE REPOSITORY, BECAUSE THE LIVE TREE IS NOW MEASURED TO CHANGE THE EXPERIMENTAL BEHAVIOUR (GATE ITEM 9) — WHETHER THE WORKTREE IS CREATED PER RUN OR ONCE PER CAMPAIGN IS AN OPERATIONAL CHOICE THE OWNER MAY DIRECT.** | **OPEN — owner's decision** |
 
 ---
 

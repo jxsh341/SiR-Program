@@ -282,6 +282,39 @@ def verify_affected_module_coverage() -> tuple[list[str], list[str]]:
     return the_failures, the_notes
 
 
+def verify_the_owner_decisions_and_the_audit_gate(the_next1_manifest: dict) -> tuple[list[str], list[str]]:
+    """Verify the owner's decisions and the audit's integrity gate.
+
+    **THE AUDIT GATE IS CHECKED BECAUSE A GATE THAT CAN BE SOFTENED BY A LATER
+    EDIT IS NOT A GATE.** The protocol must carry the suspension rule, the
+    "never absorbed into statistical variation" rule, the A8 acceptance
+    criterion, and the owner's decision on D1; and the manifest must record D1
+    as decided and D8 as still open pending independent approval.
+    """
+    the_failures: list[str] = []
+    the_notes: list[str] = []
+    the_text = PROTOCOL.read_text(encoding="utf-8")
+    for the_marker, the_message in (
+            ("SUSPENDS THE AFFECTED EXECUTION",
+             "the protocol no longer requires an audit mismatch to suspend the affected execution"),
+            ("NEVER ABSORBED INTO\nSTATISTICAL VARIATION",
+             "the protocol no longer forbids absorbing an audit mismatch into statistical variation"),
+            ("**A8**",
+             "the protocol no longer carries the audit's acceptance criterion A8"),
+            ("OWNER's DECISION: **336 UNITS**",
+             "the protocol no longer records the owner's D1 decision of 336 units")):
+        if the_marker not in the_text:
+            the_failures.append(the_message)
+    the_decisions = the_next1_manifest.get("the_open_decisions", {})
+    if "DECIDED" not in str(the_decisions.get("the_D1_the_unit_count_and_its_cost", "")):
+        the_failures.append("the manifest does not record D1 as decided")
+    if "OPEN" not in str(the_decisions.get("the_D8_the_substrate_pinning", "")):
+        the_failures.append(
+            "the manifest does not record D8 as open pending independent approval - a mechanically implemented D8 is "
+            "not an independently approved D8")
+    return the_failures, the_notes
+
+
 def verify_d8_pinning(the_next1_manifest: dict) -> tuple[list[str], list[str]]:
     """Verify the five properties D8 requires.
 
@@ -642,6 +675,9 @@ def main() -> int:
             print(the_note)
     # **D8: THE FIVE PINNING PROPERTIES, PLUS THE COVERAGE OF THE EIGHT
     # **MODULES THE EXTERNAL ADVANCE BROKE.
+    the_decision_failures, _ = verify_the_owner_decisions_and_the_audit_gate(the_manifest)
+    for the_failure in the_decision_failures:
+        failures.append(the_failure)
     the_d8_failures, the_d8_notes = verify_d8_pinning(the_manifest)
     for the_failure in the_d8_failures:
         failures.append(the_failure)

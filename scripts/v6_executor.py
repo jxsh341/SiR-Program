@@ -48,9 +48,15 @@ def _window_constants() -> int:
     The M1 candidate configuration is the owner's decision (D2 is unsigned),
     so this module uses the substrate's default and never switches it.
     """
+    import os
     import sys
     from pathlib import Path as _P
-    repo = _P(r"C:/Users/user/fly-cognition")
+    # **D8: THE ROOT IS OVERRIDABLE, WITH THE DEFAULT UNCHANGED.**
+    # REACHED INTO THE **LIVE** EXTERNAL REPOSITORY, SO ITS FAILURE MODE WAS
+    # CHANGED BY THE ICARUS REPOSITORY's ADVANCE - IT NOW RAISES AN ImportError
+    # INSTEAD OF THE PRE-EXISTING FAILURE. POINTING IT AT THE PINNED WORKTREE
+    # RESTORES THE ORIGINAL, HONEST FAILURE MODE.
+    repo = _P(os.environ.get("SIR_NEXT1_PINNED_ICARUS_ROOT", r"C:/Users/user/fly-cognition"))
     if str(repo) not in sys.path:
         sys.path.insert(0, str(repo))
     from fly.plasticity import WINDOW_HOPS_LEG1
