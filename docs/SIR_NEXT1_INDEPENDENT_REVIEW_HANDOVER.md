@@ -4,7 +4,12 @@
 > VERIFICATION SCRIPT AND THE COMPANION DOCUMENTS ARE **NOT BOUND INPUTS** OF
 > THE PACKAGE UNDER REVIEW, **SO THAT PREPARING THE REVIEW CANNOT MOVE THE
 > REVIEW TARGET.**
-> **THE REVIEW TARGET IS THE TAG `next1-prereg-submitted` AND IT IS UNCHANGED.**
+> **THE REVIEW TARGET IS NOW THE TAG `next1-prereg-submitted-r2` — **THE PACKAGE AS REVISED
+> AFTER THE **SOURCE-LEVEL TECHNICAL REVIEW** OF 2026-12-12, WHICH RETURNED THE PREVIOUSLY
+> SUBMITTED PACKAGE FOR REVISION. **THE TWO PRESERVED IDENTITIES — `next1-prereg-18d787ff`
+> AND `next1-prereg-submitted` — ARE **UNCHANGED**, AND **THE REVIEW THAT PRODUCED THE
+> FINDINGS **CANNOT** BE THE REVIEW OF THIS PACKAGE: **A CORRECTION REQUIRES A NEW IDENTITY
+> AND A NEW REVIEW.**
 
 ---
 
@@ -12,8 +17,8 @@
 
 | | |
 |---|---|
-| **The protocol digest** | **`350c40fe66b8f3666ef193724f4dd1fb2383584f5efa9b8412c68f6c8fa95b33`** |
-| **The immutable tag** | **`next1-prereg-submitted`** |
+| **The protocol digest** | **`e4d79d40199ace6309e9f76dd792494626912830ef3f231a28055a81d4227443`** |
+| **The immutable tag** | **`next1-prereg-submitted-r2`** |
 | **The commit** | **`603bb09db186506cef8bafc4a3ee36824cccb1d4`** |
 | **The preserved earlier identity** | **`next1-prereg-18d787ff`** @ `c211003cceecb061554e88c87d814024a5376474`, digest `18d787ff…` — **PRESERVED, NOT REPLACED** |
 | **The repository** | `C:/Users/user/SIR program` |
@@ -67,13 +72,13 @@ DOES NOT ASK YOU TO TRUST ANYTHING THE BUILDER WROTE:**
 ### 2.1 The identity check, if you prefer to do it by hand
 
 ```bash
-git -C "C:/Users/user/SIR program" rev-parse next1-prereg-submitted^{commit}
-git -C "C:/Users/user/SIR program" show next1-prereg-submitted:docs/SIR_NEXT1_EXPERIMENTAL_PREREGISTRATION.md | sha256sum
+git -C "C:/Users/user/SIR program" rev-parse next1-prereg-submitted-r2^{commit}
+git -C "C:/Users/user/SIR program" show next1-prereg-submitted-r2:docs/SIR_NEXT1_EXPERIMENTAL_PREREGISTRATION.md | sha256sum
 git -C "C:/Users/user/SIR program" show next1-prereg-18d787ff:docs/SIR_NEXT1_EXPERIMENTAL_PREREGISTRATION.md | sha256sum
 ```
 
 **MUST PRINT: `603bb09db186506cef8bafc4a3ee36824cccb1d4`, THEN
-`350c40fe66b8f3666ef193724f4dd1fb2383584f5efa9b8412c68f6c8fa95b33`, THEN
+`e4d79d40199ace6309e9f76dd792494626912830ef3f231a28055a81d4227443`, THEN
 `18d787ff6682f1704b74d86faad5bd67f0071de37ecd3c3a5ea40c77d43310ad`.**
 **IF ANY DOES NOT, THE TARGET HAS MOVED AND THE REVIEW DOES NOT APPLY.**
 
@@ -221,7 +226,7 @@ AND IT RUNS THE COMPARISON ITSELF.**
 ## 8. One-line summary
 
 **THE SUBMITTED PACKAGE IS PRESERVED AND UNCHANGED AT
-`next1-prereg-submitted` / `350c40fe66b8f3666ef193724f4dd1fb2383584f5efa9b8412c68f6c8fa95b33`;
+`next1-prereg-submitted-r2` / `e4d79d40199ace6309e9f76dd792494626912830ef3f231a28055a81d4227443`;
 THE EARLIER IDENTITY IS PRESERVED AT `next1-prereg-18d787ff`; ONE COMMAND
 REPRODUCES THE IDENTITY, THE FRESH-CHECKOUT COMPARISON, THE CLASSIFICATION OF
 EVERY FAILURE, THE CHECKOUT-INDEPENDENT CHECKS, AND THE PACKAGE's OWN

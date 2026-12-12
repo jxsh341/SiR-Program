@@ -4,7 +4,7 @@
 NOT PART OF THE REVIEWED ARTEFACT.** **IT LIVES IN THE REPOSITORY SO THE
 REVIEWER CAN RUN IT, AND IT IS DELIBERATELY UNBOUND SO THAT ADDING IT CANNOT
 MOVE THE REVIEW TARGET.** **THE REVIEW TARGET IS THE TAG
-`next1-prereg-submitted`; SEE `docs/SIR_NEXT1_INDEPENDENT_REVIEW_HANDOVER.md`.**
+`next1-prereg-submitted-r2`; SEE `docs/SIR_NEXT1_INDEPENDENT_REVIEW_HANDOVER.md`.**
 
 WHAT IT DOES, AND WHY IT IS BUILT THIS WAY
 -------------------------------------------
@@ -66,9 +66,9 @@ PYTHON = r"C:\Users\user\AppData\Local\hermes\hermes-agent\venv\Scripts\python.e
 
 #: The review target and the preserved earlier identity. **These are the
 #: identities the reviewer must confirm before anything else.**
-THE_SUBMITTED_TAG = "next1-prereg-submitted"
-THE_SUBMITTED_COMMIT = "603bb09db186506cef8bafc4a3ee36824cccb1d4"
-THE_SUBMITTED_DIGEST = "350c40fe66b8f3666ef193724f4dd1fb2383584f5efa9b8412c68f6c8fa95b33"
+THE_SUBMITTED_TAG = "next1-prereg-submitted-r2"
+THE_SUBMITTED_COMMIT = "e0f7306f4f66fcfeb3a3df86b14dca0584472e6c"
+THE_SUBMITTED_DIGEST = "e4d79d40199ace6309e9f76dd792494626912830ef3f231a28055a81d4227443"
 THE_PRESERVED_TAG = "next1-prereg-18d787ff"
 THE_PRESERVED_COMMIT = "c211003cceecb061554e88c87d814024a5376474"
 THE_PRESERVED_DIGEST = "18d787ff6682f1704b74d86faad5bd67f0071de37ecd3c3a5ea40c77d43310ad"
@@ -305,23 +305,35 @@ def the_checkout_independent(the_fresh: Path) -> list[dict]:
               "D1-D9 all present" if not the_missing else f"the missing: {the_missing}")
 
     # **(iv) THE IDENTITY SCHEMA: A REAL PRODUCED RECORD VALIDATES.**
-    the_probe = {"the_backend_id": "icarus_reference", "the_implementation_version": "1",
-                 "the_implementation_commit": "a" * 40, "the_implementation_digest": "b" * 64,
-                 "the_probe_source_digest": "b" * 64, "the_last_dispatch_digest": "d" * 64,
-                 "the_participating_modules": ["fly.dynamics.lif"], "the_dispatch_count": 1,
-                 "the_receipts_digest": "e" * 64, "the_config_digest": "f" * 64,
-                 "the_recorded_at_utc": "2026-12-12T00:00:00Z"}
-    the_pin = {"the_schema": "sir-next1-pinned-substrate-v1", "the_commit": "f" * 40}
-    the_pin["the_record_digest"] = the_sha256(json.dumps(the_pin, sort_keys=True, separators=(",", ":"),
-                                                          default=str).encode("utf-8"))
+    # **THE SCHEMA CHECK MUST USE A **GENUINE** PIN — **A REAL TEMPORARY GIT
+    # REPOSITORY, A REAL PINNED WORKTREE, A REAL IMPORTED MODULE AND THE REAL
+    # VERIFICATION OPERATION. **THE FIRST VERSION OF THIS CHECK BUILT A
+    # **SYNTHETIC** PIN RECORD AND SUPPLIED A **FABRICATED** `PINNED` VERDICT,
+    # **WHICH IS THE VERY BYPASS THE TECHNICAL REVIEW NAMED — **AND WHEN THE
+    # RESOLVER CLOSED IT, **THIS PROCEDURE's OWN CHECK BROKE, WHICH IS THE
+    # STRONGEST POSSIBLE EVIDENCE THAT THE BYPASS WAS REAL.**
+    the_probe_literal = ('{"the_backend_id": "icarus_reference", "the_implementation_version": "1",'
+                         '"the_implementation_commit": "' + "a" * 40 + '", "the_implementation_digest": "'
+                         + "b" * 64 + '", "the_probe_source_digest": "' + "b" * 64 + '",'
+                         '"the_last_dispatch_digest": "' + "d" * 64 + '",'
+                         '"the_participating_modules": ["the_proc_pinned_package.the_proc_module"],'
+                         '"the_dispatch_count": 1, "the_receipts_digest": "' + "e" * 64 + '",'
+                         '"the_config_digest": "' + "f" * 64 + '",'
+                         '"the_recorded_at_utc": "2026-12-12T00:00:00Z"}')
     the_script = (
         "import json,sys;sys.path.insert(0,r'%s');import jsonschema;"
         "import sir_next1_execution_identity as i;"
-        "p=%s;pin=%s;"
-        "rec=i.resolve_execution_identity(lambda: p,receipt_digest='e'*64,config_digest='f'*64,"
-        "recorded_at_utc='2026-12-12T00:00:00Z',the_pin=pin,the_pin_verification={'the_verdict':'PINNED'})"
-        ".as_record();s=json.load(open(r'%s'));jsonschema.validate(rec,s);print('VALID')"
-        % (the_fresh / "prototypes", repr(the_probe), repr(the_pin),
+        "import sir_next1_substrate_pinning as p;"
+        "probe=json.loads('%s');"
+        "pin,worktree=p.make_temporary_pinned_substrate("
+        "the_package_name='the_proc_pinned_package',the_module_name='the_proc_module');"
+        "ev=p.verify_pinned_substrate(pin);"
+        "rec=i.resolve_execution_identity(lambda: probe,receipt_digest='e'*64,config_digest='f'*64,"
+        "recorded_at_utc='2026-12-12T00:00:00Z',"
+        "the_pin=p.pin_record(pin,p.verify_pinned_modules(pin)),"
+        "the_pin_verification=ev).as_record();"
+        "s=json.load(open(r'%s'));jsonschema.validate(rec,s);print('VALID')"
+        % (the_fresh / "prototypes", the_probe_literal,
            the_fresh / "docs/sir_next1/NEXT1_EXECUTION_IDENTITY.schema.json"))
     the_result = the_run([PYTHON, "-c", the_script], the_cwd=the_fresh)
     the_valid = "VALID" in the_result.stdout
