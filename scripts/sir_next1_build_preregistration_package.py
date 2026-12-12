@@ -395,6 +395,23 @@ def build_manifest(cost: dict) -> dict:
         "the_commit_containing_the_inputs": the_commit or None,
         "the_inputs_are_committed": not the_uncommitted,
         "the_uncommitted_inputs": the_uncommitted,
+        # **THE HISTORICAL INVENTORY IS **BOUND HERE: **THE 240 SiR-ICE ARTEFACTS
+        # **CANNOT** BE TRACKED (`.gitignore` EXCLUDES `results/*`), **SO **THE
+        # **TRACKED INVENTORY **IS **THE REPRESENTATION OF THAT SCOPE, **AND **ITS
+        # **DIGEST **AND **ITS COUNT **ARE **THE PACKAGE's BINDING OF IT.**
+        "the_historical_inventory": {
+            "the_path": "inventories/sir_ice_historical_inventory.json",
+            "the_sha256": sha256(SIR / "inventories/sir_ice_historical_inventory.json"),
+            "the_unit_count": json.loads(
+                (SIR / "inventories/sir_ice_historical_inventory.json").read_text(encoding="utf-8")
+            )["the_unit_count"],
+            "the_aggregate_sha256": json.loads(
+                (SIR / "inventories/sir_ice_historical_inventory.json").read_text(encoding="utf-8")
+            )["the_aggregate_sha256"],
+            "the_note": "the artefacts themselves are excluded by .gitignore and are never in a checkout; this "
+                        "tracked, digest-bound inventory is their representation, and it is what makes the "
+                        "verification result identical in a clean checkout",
+        },
         "the_requirements": {
             "the_ids": ["F1", "F2", "F3", "F4", "F5", "F6", "F7"],
             "the_correction": "F1-F7 are specified in the protocol's section 2 with acceptance criteria and fail-closed behaviour",

@@ -57,6 +57,18 @@ EXPECTED_PACKAGE = "c3aef3b87c6566fc76a397caf7ffe64d8ff2827ad4b50d58abcf40252c66
 NEXT1_RESULT_ROOT = SIR / "results/sir_next1_runs"
 
 
+def normalised_bytes(the_bytes: bytes) -> bytes:
+    """**THE NORMALISED FORM: **CRLF FOLDED TO LF.****
+
+    **THIS IS **THE REVIEWER's PROCEDURE's OWN RULE** (`sir_next1_reviewer_verification.py`'s
+    `the_normalised`), **AND IT IS **THE RULE THE PACKAGE's BLOB COMPARISON HAS
+    ALWAYS USED** — **THE LINE-ENDING FAILURES CAME FROM COMPARING **THE RAW
+    **WORKING-TREE BYTES** AGAINST **THE RAW BLOB BYTES**, **NOT** FROM THE
+    NORMALISATION ITSELF.**
+    """
+    return the_bytes.replace(b"\r\n", b"\n")
+
+
 def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -820,26 +832,50 @@ def main() -> int:
     # COLD REVIEW FOUND RESIDUAL SUPERSEDED COUNTS THAT NO CHECK CAUGHT.**
     verify_the_counts_agree_across_the_documents(failures)
 
-    # 2. THE INPUT DIGESTS.
+    # 2. THE INPUT DIGESTS — **AND **THIS IS **THE CHECKOUT-INDEPENDENT FORM**
+    # **THE INDEPENDENT REVIEW's FINDING 1 REQUIRED.**
+    #
+    # **THE REVIEWER's REQUIREMENT: "**USE GIT BLOB IDENTITIES FOR
+    # REPOSITORY-BOUND INPUTS [...]. **A CLEAN CHECKOUT SHOULD PRODUCE **THE SAME
+    # VERIFICATION RESULT** WITHOUT RELYING ON **THE ORIGINAL WORKING TREE.**"**
+    #
+    # **SO **THE AUTHORITY IS **THE BLOB**, **AND **THE COMPARISON IS **THE
+    # NORMALISED FORM** OF BOTH SIDES: **THE MATERIALISED FILE's NORMALISED
+    # DIGEST AGAINST **THE BLOB's NORMALISED DIGEST.**** **THE PREVIOUS CHECK
+    # COMPARED **THE RAW WORKING-TREE BYTES** AGAINST **THE RAW DIGEST OF **THE
+    # TREE THE MANIFEST WAS BUILT IN**, **WHICH **FAILED IN EVERY CHECKOUT THAT
+    # APPLIED A LINE-ENDING POLICY** — **27 OF THE 28 FRESH-CHECKOUT FAILURES.**
+    #
+    # **THE RAW WORKING-TREE FORM IS STILL RECORDED **AND **STILL CHECKED
+    # **WHERE IT IS AUTHORITATIVE** (A FILE WITH NO BLOB FORM), **BUT IT IS **NOT
+    # **THE AUTHORITY** FOR A COMMITTED INPUT.
     for the_relative, the_record in the_manifest["the_inputs"].items():
         the_path = SIR / the_relative
         check(the_path.exists(), f"a bound input is missing: {the_relative}")
-        if the_path.exists():
-            check(sha256(the_path) == the_record["the_sha256"],
-                  f"a bound input changed since the manifest was built: {the_relative}")
-        # **THE BLOB FORM IS CHECKED TOO, BECAUSE "THE INPUTS ARE COMMITTED" MUST
-        # BE TRUE AT BLOB LEVEL AND NOT ONLY AT PATH LEVEL.**
         the_expected_blob = the_record.get("the_blob_sha256")
         if the_expected_blob:
+            # **THE BLOB IS FETCHED **ONCE**, **AND **IT IS THE AUTHORITY.**
             the_blob = subprocess.run(
                 ["git", "-C", str(SIR), "show",
                  f"{the_manifest['the_commit_containing_the_inputs']}:{the_relative}"],
                 capture_output=True).stdout
             if not the_blob:
                 failures.append(f"a bound input is not in the inputs commit: {the_relative}")
-            elif hashlib.sha256(the_blob).hexdigest() != the_expected_blob:
-                failures.append(
-                    f"a bound input's blob at the inputs commit does not match its recorded blob digest: {the_relative}")
+            else:
+                check(hashlib.sha256(the_blob).hexdigest() == the_expected_blob,
+                      f"a bound input's blob at the inputs commit does not match its recorded blob digest: "
+                      f"{the_relative}")
+                # **AND **THE MATERIALISED FILE **MUST MATCH **THE BLOB's CONTENT,
+                # **COMPARED IN **THE NORMALISED FORM** — **SO **THE CHECKOUT's
+                # **LINE-ENDING POLICY CANNOT **CHANGE THE VERDICT.**
+                if the_path.exists():
+                    check(normalised_bytes(the_path.read_bytes()) == normalised_bytes(the_blob),
+                          f"a bound input does not match the blob at the inputs commit: {the_relative}")
+        elif the_path.exists():
+            # **A FILE WITH NO BLOB FORM **HAS NO COMMITED IDENTITY, **SO **THE
+            # WORKING-TREE FORM **IS **THE AUTHORITY **FOR IT.**
+            check(sha256(the_path) == the_record["the_sha256"],
+                  f"a bound input changed since the manifest was built: {the_relative}")
 
     # 3. THE PROTOCOL DIGEST.
     check(the_manifest["the_protocol_digest"] == sha256(PROTOCOL),
@@ -983,12 +1019,62 @@ def main() -> int:
           f"unexpected NEXT-1 artefacts under authorization/ungranted: {the_ungranted}")
 
     # 9. **THE HISTORICAL BOUNDARY IS PRESERVED - NOT RETROFITTED.**
-    the_historical = list((SIR / "results/sir_ice_runs").rglob("cell_run.json"))
-    check(len(the_historical) == 240, f"the SiR-ICE scope root holds {len(the_historical)} units, not 240")
-    the_with_identity = [p for p in the_historical
-                          if "the_execution_identity" in p.read_text(encoding="utf-8")]
-    check(not the_with_identity,
-          f"backend identity appears to have been retrofitted into {len(the_with_identity)} historical artefacts")
+    #
+    # **THE INDEPENDENT REVIEW's FINDING 1 / I9: "**THE HISTORICAL INVENTORY IS
+    # A SEPARATE PROBLEM. A VERIFIER THAT EXPECTS 240 HISTORICAL ARTEFACTS ON
+    # DISK CANNOT ESTABLISH THAT HISTORICAL SCOPE FROM A FRESH CHECKOUT IF THOSE
+    # ARTEFACTS ARE NOT TRACKED OR REPRESENTED BY A SEPARATELY BOUND INVENTORY.
+    # [...] **REQUIRED CORRECTION:** [...] **A TRACKED, DIGEST-BOUND HISTORICAL
+    # INVENTORY** FOR THE 240 SiR-ICE ARTEFACTS.****
+    #
+    # **SO: **THE INVENTORY **IS **THE TRACKED REPRESENTATION** (THE ARTEFACTS
+    # THEMSELVES **CANNOT** BE TRACKED — `.gitignore` EXCLUDES `results/*`), **AND
+    # **THE VERIFIER CHECKS **THE INVENTORY** — **ITS OWN INTEGRITY, **ITS COUNT,
+    # **ITS AGGREGATE, **AND, **WHEN THE ARTEFACTS ARE PRESENT, **THE ARTEFACTS'
+    # OWN DIGESTS AGAINST IT.**
+    the_inventory_path = SIR / "inventories/sir_ice_historical_inventory.json"
+    check(the_inventory_path.exists(),
+          "the tracked historical inventory does not exist: inventories/sir_ice_historical_inventory.json")
+    if the_inventory_path.exists():
+        check(sha256(the_inventory_path) == the_manifest.get("the_historical_inventory", {}).get("the_sha256"),
+              "the tracked historical inventory does not match the digest the manifest binds")
+        the_inventory = json.loads(the_inventory_path.read_text(encoding="utf-8"))
+        check(the_inventory.get("the_unit_count") == 240,
+              f"the tracked historical inventory holds {the_inventory.get('the_unit_count')} units, not 240")
+        # **AND **THE AGGREGATE, **RECOMPUTED FROM **THE INVENTORY ITSELF.**
+        the_aggregate = hashlib.sha256()
+        for the_record in the_inventory.get("the_artefacts", []):
+            the_aggregate.update(the_record["the_relative_path"].encode("utf-8"))
+            the_aggregate.update(b"\0")
+            the_aggregate.update(the_record["the_sha256"].encode("ascii"))
+            the_aggregate.update(b"\n")
+        check(the_aggregate.hexdigest() == the_inventory.get("the_aggregate_sha256"),
+              "the historical inventory's aggregate digest does not match a recomputation from its own inventory")
+        # **AND **THE RETROFITMENT BOUNDARY, **FROM **THE INVENTORY.
+        check(not the_inventory.get("the_artefacts_carrying_a_backend_execution_identity"),
+              f"backend identity appears to have been retrofitted into "
+              f"{len(the_inventory.get('the_artefacts_carrying_a_backend_execution_identity', []))} "
+              f"historical artefacts")
+        # **AND **WHEN THE ARTEFACTS **ARE** PRESENT, **THEIR OWN DIGESTS ARE
+        # **CHECKED AGAINST **THE INVENTORY — **SO **THE MAIN TREE STILL
+        # **VERIFIES **THE ARTEFACTS THEMSELVES, **AND **A FRESH CHECKOUT
+        # **VERIFIES **THE INVENTORY.
+        the_historical = list((SIR / "results/sir_ice_runs").rglob("cell_run.json"))
+        if the_historical:
+            check(len(the_historical) == the_inventory.get("the_unit_count"),
+                  f"the SiR-ICE scope root holds {len(the_historical)} units, but the tracked inventory records "
+                  f"{the_inventory.get('the_unit_count')}")
+            the_by_path = {p.relative_to(SIR / "results/sir_ice_runs").as_posix(): p
+                           for p in the_historical}
+            for the_record in the_inventory.get("the_artefacts", []):
+                the_artefact = the_by_path.get(the_record["the_relative_path"])
+                if the_artefact is None:
+                    failures.append(f"the historical artefact the inventory records is absent: "
+                                    f"{the_record['the_relative_path']}")
+                    continue
+                if sha256(the_artefact) != the_record["the_sha256"]:
+                    failures.append(f"the historical artefact does not match its inventory digest: "
+                                    f"{the_record['the_relative_path']}")
 
     # 10. THE FROZEN EVIDENCE AND THE PACKAGE ARE UNTOUCHED.
     check(sha256(PACKAGE) == EXPECTED_PACKAGE, "the authorization package digest changed")
