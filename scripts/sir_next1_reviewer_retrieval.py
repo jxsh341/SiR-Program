@@ -152,18 +152,33 @@ def the_verify(the_commit: str) -> int:
             capture_output=True, text=True, timeout=300).stdout.strip()
         for the_line in the_remote.splitlines():
             print(f"    {the_line}")
-        the_refs = dict(the_line.split("\t") for the_line in the_remote.splitlines() if "\t" in the_line)
-        # **AN ANNOTATED TAG'S `ls-remote` LINE IS **THE TAG OBJECT**, **NOT **THE
+        # **THE KEYS ARE **THE **REF NAMES, **AND **THEY **ARE **READ **AS
+        # **THEY **APPEAR** — **SO **THE PEELED LINE's KEY **IS
+        # `refs/tags/<tag>^{}` **WITH **THE **BRACES** — **AND **THE LOOKUP **MUST
+        # **MATCH **IT **EXACTLY.**
+        the_refs = {}
+        for the_line in the_remote.splitlines():
+            if "\t" not in the_line:
+                continue
+            the_ref, the_sha = the_line.split("\t", 1)
+            the_refs[the_ref] = the_sha
+        # **AN ANNOTATED TAG's `ls-remote` LINE IS **THE TAG OBJECT**, **NOT **THE
         # **COMMIT **IT **POINTS **TO** — **AND **THE FIRST VERSION OF **THIS CHECK
-        # **COMPARED **THE TAG OBJECT'S SHA AGAINST **THE COMMIT, **WHICH **FAILED
+        # **COMPARED **THE TAG OBJECT's SHA AGAINST **THE COMMIT, **WHICH **FAILED
         # **ON **A PERFECTLY **CORRECT **TAG.**** **THE `^{}` LINE **IS **THE
         # **COMMIT**, **AND **THE CHECK **MUST **USE IT.**
-        if the_refs.get(f"refs/tags/{THE_R2_TAG}^{{}}") != THE_R2_TAG_COMMIT:
-            the_failures.append("the R2 tag does not resolve to e0f7306…")
+        the_peeled = f"refs/tags/{THE_R2_TAG}^{{}}"
+        the_object = f"refs/tags/{THE_R2_TAG}"
+        print(f"    the R2 tag's object:  {the_refs.get(the_object)}")
+        print(f"    the R2 tag's COMMIT:  {the_refs.get(the_peeled)}")
+        if the_refs.get(the_peeled) != THE_R2_TAG_COMMIT:
+            the_failures.append(
+                f"the R2 tag does not resolve to e0f7306… (it resolves to "
+                f"{the_refs.get(the_peeled)})")
         if the_refs.get(f"refs/heads/{THE_R2_BRANCH}") != THE_R2_BRANCH_COMMIT:
-            the_failures.append("the R2 review branch does not resolve to cf7e934…")
-        print(f"    the R2 tag's object:  {the_refs.get(f'refs/tags/{THE_R2_TAG}')}")
-        print(f"    the R2 tag's COMMIT:  {the_refs.get(f'refs/tags/{THE_R2_TAG}^{{}}')}")
+            the_failures.append(
+                f"the R2 review branch does not resolve to cf7e934… (it resolves to "
+                f"{the_refs.get(f'refs/heads/{THE_R2_BRANCH}')})")
 
         print()
         if the_failures:
