@@ -1879,21 +1879,43 @@ class Harness:
         except AttributeError:
             pass
 
-    def capture_next1_independence_evidence(
-            self, cell: str, seed: int, restart: int,
-            the_capture_authority: Any, *,
+    def next1_independence_capture_spec(
+            self, cell: str, seed: int, restart: int, *,
             rewarded_cue: str = "A", control: Optional[str] = None,
             next1_master_seed: Optional[int] = None,
             next1_identity_set: Optional[Sequence[str]] = None,
             next1_cue_amplitudes: Optional[Mapping[str, float]] = None
             ) -> Dict[str, Any]:
-        """**RUN ONLY **THE P1 ACQUISITION AND RETURN **THE RUNNER-ATTESTED
-        EVIDENCE.****
+        """**THE CAPTURE SPEC **A PROVIDER MAY REQUEST. **IT CARRIES **NO EVIDENCE.****"""
+        if next1_master_seed is None:
+            raise ValueError(
+                "a NEXT-1 acquisition capture requires the D3 master seed")
+        return {
+            "the_schema": "sir-next1-p1-acquisition-capture-spec-v1",
+            "the_cell": str(cell),
+            "the_seed": int(seed),
+            "the_restart": int(restart),
+            "the_rewarded_cue": str(rewarded_cue),
+            "the_control": control,
+            "the_next1_master_seed": int(next1_master_seed),
+            "the_identity_set": tuple(next1_identity_set or ()),
+            "the_cue_amplitudes": None if next1_cue_amplitudes is None else {
+                str(key): float(value)
+                for key, value in next1_cue_amplitudes.items()},
+        }
 
-        **THIS IS **THE ACQUISITION-TO-RUNNER HANDOFF. **THE RUNNER ISSUES **THE
-        CAPTURE AUTHORITY; **THIS METHOD PERFORMS **THE ACTUAL P1 CAPTURE AND
-        ASKS **THAT AUTHORITY TO ATTEST **THE EVIDENCE IT PRODUCED. **IT DOES
-        NOT DISPATCH **THE UNIT, **WRITE **AN ARTEFACT, **OR **ANCHOR **A LEDGER.
+    def capture_next1_independence_evidence(
+            self, cell: str, seed: int, restart: int, *,
+            rewarded_cue: str = "A", control: Optional[str] = None,
+            next1_master_seed: Optional[int] = None,
+            next1_identity_set: Optional[Sequence[str]] = None,
+            next1_cue_amplitudes: Optional[Mapping[str, float]] = None
+            ) -> Dict[str, Any]:
+        """**RUN ONLY **THE P1 ACQUISITION AND RETURN **THE RAW REALISED EVIDENCE.****
+
+        **THIS METHOD IS **THE TRUSTED ACQUISITION COMPLETION PATH's WORKHORSE.
+        **IT DOES NOT ATTEST: **ATTESTATION BELONGS TO **THE RUNNER's CAPTURE
+        GATEWAY AFTER **THIS PATH RETURNS.
         """
         from prototypes.sir_next1_independence import (
             THE_DEFAULT_IDENTITY_SET, generate_dissociation_mapping,
@@ -1918,11 +1940,42 @@ class Harness:
             the_mapping, the_identity_set, len(the_p1_items))
         for _sequence_id, sequence_items in group_by_sequence(the_p1_items):
             self.driver.present_sequence(sequence_items, seed)
-        the_evidence = self.driver.next1_independence_evidence(
+        return self.driver.next1_independence_evidence(
             the_unit_id=the_next1_unit_id(cell, seed, restart),
             the_cell=cell, the_seed=seed, the_restart=restart,
             the_config_digest=self.config.config_digest())
-        return the_capture_authority.the_attested_evidence(the_evidence)
+
+    def next1_trusted_capture(
+            self, cell: str, seed: int, restart: int, *,
+            rewarded_cue: str = "A", control: Optional[str] = None,
+            next1_master_seed: Optional[int] = None,
+            next1_identity_set: Optional[Sequence[str]] = None,
+            next1_cue_amplitudes: Optional[Mapping[str, float]] = None
+            ) -> Callable[[Any, Mapping[str, Any]], Dict[str, Any]]:
+        """**THE TRUSTED ACQUISITION COMPLETION PATH **THE RUNNER BINDS.****
+
+        **IT ACCEPTS **ONLY **THE EXACT SPEC **THE HARNESS PREPARED. **IT RETURNS
+        RAW EVIDENCE; **THE RUNNER's GATEWAY, **NOT **THE PROVIDER, ATTESTS **IT.
+        """
+        the_expected_spec = self.next1_independence_capture_spec(
+            cell, seed, restart, rewarded_cue=rewarded_cue, control=control,
+            next1_master_seed=next1_master_seed,
+            next1_identity_set=next1_identity_set,
+            next1_cue_amplitudes=next1_cue_amplitudes)
+
+        def the_trusted_capture(the_context: Any,
+                                the_spec: Mapping[str, Any]) -> Dict[str, Any]:
+            if dict(the_spec) != the_expected_spec:
+                raise ValueError(
+                    "the capture provider requested a spec other than the unit's "
+                    "prepared acquisition capture")
+            return self.capture_next1_independence_evidence(
+                cell, seed, restart, rewarded_cue=rewarded_cue, control=control,
+                next1_master_seed=next1_master_seed,
+                next1_identity_set=next1_identity_set,
+                next1_cue_amplitudes=next1_cue_amplitudes)
+
+        return the_trusted_capture
 
     def next1_independence_evidence_provider(
             self, cell: str, seed: int, restart: int, *,
@@ -1931,19 +1984,20 @@ class Harness:
             next1_identity_set: Optional[Sequence[str]] = None,
             next1_cue_amplitudes: Optional[Mapping[str, float]] = None
             ) -> Callable[[Any], Dict[str, Any]]:
-        """**THE CALLABLE **THE RUNNER's CAPTURE AUTHORITY CAN INVOKE.****
+        """**THE PROVIDER **THE RUNNER CALLS. **IT CAN REQUEST, **NOT ATTEST.****
 
-        **THIS IS **THE EXACT SHAPE **THE RUNNER ACCEPTS: **A CAPTURE PROVIDER,
-        NOT **A PRE-BUILT MAPPING.
+        **THIS IS **THE EXACT CAPABILITY SPLIT: **THE PROVIDER RECEIVES **A
+        CONTEXT, ASKS **IT TO RUN **THE BOUND TRUSTED PATH, AND RETURNS **THE
+        GATEWAY's ATTESTED RESULT.
         """
+        the_spec = self.next1_independence_capture_spec(
+            cell, seed, restart, rewarded_cue=rewarded_cue, control=control,
+            next1_master_seed=next1_master_seed,
+            next1_identity_set=next1_identity_set,
+            next1_cue_amplitudes=next1_cue_amplitudes)
 
-        def the_capture(the_capture_authority: Any) -> Dict[str, Any]:
-            return self.capture_next1_independence_evidence(
-                cell, seed, restart, the_capture_authority,
-                rewarded_cue=rewarded_cue, control=control,
-                next1_master_seed=next1_master_seed,
-                next1_identity_set=next1_identity_set,
-                next1_cue_amplitudes=next1_cue_amplitudes)
+        def the_capture(the_capture_context: Any) -> Dict[str, Any]:
+            return the_capture_context.the_request_capture(the_spec)
 
         return the_capture
 

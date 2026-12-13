@@ -20,7 +20,7 @@ CHECKS.**"""
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from typing import Any, Dict
+from typing import Any, Callable, Dict
 
 from prototypes import sir_next1_independence_checks as the_checker
 
@@ -57,14 +57,60 @@ THE_REALISED_EVIDENCE_BINDING_SCHEMA = "sir-next1-realised-evidence-binding-v1"
 THE_REALISED_EVIDENCE_ORIGIN_SCHEMA = "sir-next1-realised-evidence-origin-v1"
 
 
+class Next1CaptureAttestationRefused(RuntimeError):
+    """**A CAPTURE CONTEXT CANNOT ATTEST ARBITRARY CONTENT.****
+
+    **THIS IS **THE CAPABILITY BOUNDARY: **ONLY **A TRUSTED ACQUISITION
+    COMPLETION PATH MAY PRODUCE ATTESTED EVIDENCE.**
+    """
+
+
+class Next1CaptureContext:
+    """**THE ONLY CAPABILITY **A PROVIDER RECEIVES.****
+
+    **IT CAN REQUEST **A CAPTURE FROM **THE RUNNER-BOUND TRUSTED ACQUISITION
+    PATH. **IT CANNOT ATTEST **A MAPPING, **AND **IT DOES NOT HAVE **THE
+    AUTHORITY's SECRET OR **ATTESTATION METHOD.
+    """
+
+    def __init__(self, the_gateway: "Next1CaptureGateway") -> None:
+        self._Next1CaptureContext__the_gateway = the_gateway
+
+    @property
+    def the_unit_id(self) -> str:
+        return self.__the_gateway.the_unit_id
+
+    @property
+    def the_config_digest(self) -> str:
+        return self.__the_gateway.the_config_digest
+
+    @property
+    def the_capture_id(self) -> str:
+        return self.__the_gateway.the_capture_id
+
+    def the_request_capture(self, the_spec: Mapping[str, Any]) -> Dict[str, Any]:
+        """**ASK **THE TRUSTED ACQUISITION PATH TO PERFORM **ONE CAPTURE.****
+
+        **THE PROVIDER SUPPLIES **A SPEC, **NOT EVIDENCE. **THE BOUND TRUSTED
+        ACQUISITION PERFORMS **THE CAPTURE AND **THE GATEWAY ATTESTS **WHAT THAT
+        PATH RETURNED.
+        """
+        return self.__the_gateway._the_completed_capture(self, the_spec)
+
+    def the_attest_evidence(self, the_evidence: Mapping[str, Any]) -> Dict[str, Any]:
+        """**ALWAYS REFUSE: **THIS CONTEXT HAS NO ATTESTATION CAPABILITY.****"""
+        raise Next1CaptureAttestationRefused(
+            "the capture context cannot attest arbitrary mappings; return "
+            "the_request_capture(...) from the trusted acquisition path instead")
+
+
 class Next1CaptureAuthority:
     """**THE RUNNER's ONE-TIME AUTHORITY TO ATTEST **A REAL CAPTURE.****
 
-    **THE RUNNER CREATES **THIS OBJECT INSIDE **THE PINNED EXECUTION AND HANDS IT
-    ONLY TO **THE ACQUISITION CAPTURE CALLABLE.** **THE CALLABLE RETURNS **THE
-    EVIDENCE IT ACTUALLY CAPTURED, **AND **THE AUTHORITY SIGNS **ITS CONTENT,
-    UNIT, CONFIGURATION AND CAPTURE ID WITH **A SECRET **THAT IS NEVER WRITTEN
-    INTO **THE EVIDENCE OR **THE ARTEFACT.**
+    **THE RUNNER CREATES **THIS OBJECT INSIDE **A `Next1CaptureGateway`. **THE
+    GATEWAY — **NOT **A PROVIDER — INVOKES **THE BOUND TRUSTED ACQUISITION
+    COMPLETION PATH AND ASKS **THIS AUTHORITY TO SIGN **WHAT THAT PATH RETURNED.
+    **THE SECRET IS NEVER WRITTEN INTO **THE EVIDENCE OR **THE ARTEFACT.**
 
     **A CALLER CAN COPY **THE EVIDENCE AND RECOMPUTE **ITS CONTENT DIGEST. **IT
     CANNOT RECOMPUTE **THE ORIGIN HMAC WITHOUT **THE CAPTURE AUTHORITY.**
@@ -164,6 +210,75 @@ class Next1CaptureAuthority:
             raise ValueError(
                 "the origin attestation does not verify against this unit's "
                 "runner-issued capture authority")
+
+
+class Next1CaptureGateway:
+    """**THE RUNNER's OWN CAPABILITY BOUNDARY.****
+
+    **THE RUNNER BINDS **ONE TRUSTED ACQUISITION COMPLETION PATH TO **THIS
+    GATEWAY. **A PROVIDER RECEIVES **ONLY `Next1CaptureContext`. **IT CAN ASK
+    THAT PATH TO PERFORM **A CAPTURE, **BUT IT CANNOT ASK **THE GATEWAY OR **THE
+    AUTHORITY TO ATTEST **AN ARBITRARY MAPPING.
+    """
+
+    def __init__(self, the_unit_id: str, the_config_digest: str) -> None:
+        self.__the_authority = Next1CaptureAuthority(
+            the_unit_id, the_config_digest)
+        self.__the_trusted_capture: Any = None
+
+    @property
+    def the_unit_id(self) -> str:
+        return self.__the_authority.the_unit_id
+
+    @property
+    def the_config_digest(self) -> str:
+        return self.__the_authority.the_config_digest
+
+    @property
+    def the_capture_id(self) -> str:
+        return self.__the_authority.the_capture_id
+
+    def the_bind_trusted_capture(
+            self, the_trusted_capture: Callable[[Next1CaptureContext, Mapping[str, Any]],
+                                                 Mapping[str, Any]]) -> None:
+        """**BIND **ONE TRUSTED ACQUISITION COMPLETION PATH, **ONCE.****
+
+        **THIS METHOD IS FOR **THE RUNNER's OWN WIRING, **NOT FOR **THE PROVIDER.
+        """
+        if self.__the_trusted_capture is not None:
+            raise RuntimeError(
+                "a capture gateway's trusted acquisition path is already bound")
+        if not callable(the_trusted_capture):
+            raise TypeError("the trusted acquisition completion path must be callable")
+        self.__the_trusted_capture = the_trusted_capture
+
+    def the_capture_context(self) -> Next1CaptureContext:
+        """**THE ONLY OBJECT HANDED TO **A CAPTURE PROVIDER.****"""
+        return Next1CaptureContext(self)
+
+    def _the_completed_capture(
+            self, the_context: Next1CaptureContext,
+            the_spec: Mapping[str, Any]) -> Dict[str, Any]:
+        """**RUN **THE BOUND TRUSTED PATH, THEN ATTEST **WHAT IT RETURNED.****
+
+        **THE PROVIDER CANNOT CALL **THIS METHOD THROUGH **THE CONTEXT; **THE
+        CONTEXT EXPOSES ONLY `the_request_capture`.
+        """
+        the_trusted_capture = self.__the_trusted_capture
+        if the_trusted_capture is None:
+            raise RuntimeError(
+                "the runner has not bound a trusted acquisition completion path")
+        if not isinstance(the_spec, Mapping):
+            raise TypeError("the capture spec must be a mapping")
+        the_evidence = the_trusted_capture(the_context, the_spec)
+        if not isinstance(the_evidence, Mapping):
+            raise TypeError(
+                "the trusted acquisition completion path did not return a mapping")
+        return self.__the_authority.the_attested_evidence(the_evidence)
+
+    def verify_origin(self, the_evidence: Mapping[str, Any]) -> None:
+        """**VERIFY **THE ORIGIN HMAC WITHOUT EXPOSING **THE AUTHORITY.****"""
+        self.__the_authority.verify_origin(the_evidence)
 
 
 def the_realised_evidence_capture_digest(the_evidence: Mapping[str, Any]) -> str:

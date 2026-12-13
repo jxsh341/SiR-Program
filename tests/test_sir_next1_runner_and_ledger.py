@@ -212,15 +212,28 @@ def an_independence_evidence():
     return the_evidence
 
 
-def a_capture_provider(the_build=None):
-    """**A CAPTURE PROVIDER **THE WAY **THE RUNNER NOW ACCEPTS EVIDENCE.****
+def a_capture_provider():
+    """**A PROVIDER THAT CAN ONLY REQUEST **A TRUSTED CAPTURE.****
 
-    **THE CALLABLE RECEIVES **THE RUNNER's ONE-TIME AUTHORITY. **A TEST FIXTURE
-    THAT HAS **NO AUTHORITY CANNOT PRODUCE **AN ACCEPTED EVIDENCE MAPPING.
+    **IT RECEIVES **A CONTEXT, NOT **AN AUTHORITY, AND **IT CANNOT ATTEST
+    ARBITRARY CONTENT.
     """
-    def the_capture(the_capture_authority):
-        the_evidence = the_build() if the_build is not None else an_independence_evidence()
-        return the_capture_authority.the_attested_evidence(the_evidence)
+    def the_capture(the_capture_context):
+        return the_capture_context.the_request_capture({"the_spec": "the_test_capture"})
+    return the_capture
+
+
+def a_trusted_capture(the_build=None):
+    """**THE TRUSTED ACQUISITION COMPLETION PATH **THE RUNNER BINDS.****"""
+    def the_capture(the_capture_context, the_spec):
+        return the_build() if the_build is not None else an_independence_evidence()
+    return the_capture
+
+
+def a_provider_that_tries_to_attest_arbitrary_content():
+    """**THE EXACT NEGATIVE CAPABILITY TEST.****"""
+    def the_capture(the_capture_context):
+        return the_capture_context.the_attest_evidence(an_independence_evidence())
     return the_capture
 
 
@@ -323,6 +336,7 @@ def test_the_runner_passes_the_pinned_roots_to_both_loaders(tmp_path):
         lambda: a_probe(f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}"),
         the_receipts={"the_probe_accuracy": 1.0},
         the_independence_evidence=a_capture_provider(),
+        the_trusted_capture=a_trusted_capture(),
         the_config_digest="the_test_config_digest",
         the_finaliser=lambda the_outcome: the_outcome)
     assert len(the_seen_icarus) == 1 and len(the_seen_als) == 1
@@ -366,6 +380,7 @@ def test_the_runner_verifies_the_loaded_modules_before_the_dispatch(tmp_path):
         lambda: a_probe(f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}"),
         the_receipts={"the_probe_accuracy": 1.0},
         the_independence_evidence=a_capture_provider(),
+        the_trusted_capture=a_trusted_capture(),
         the_config_digest="the_test_config_digest",
         the_finaliser=lambda the_outcome: the_outcome)
     assert the_dispatched == ["the experiment ran"]
@@ -389,6 +404,7 @@ def test_a_live_tree_substitution_fails_closed(tmp_path):
                 lambda: a_probe(f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}"),
                 the_receipts={"the_probe_accuracy": 1.0},
                 the_independence_evidence=a_capture_provider(),
+                the_trusted_capture=a_trusted_capture(),
                 the_config_digest="the_test_config_digest",
                 the_finaliser=lambda the_outcome: the_finalised.append("finalised"))
     finally:
@@ -424,21 +440,19 @@ def test_the_runner_refuses_a_unit_the_gate_rejects(tmp_path):
     the_seen_icarus: list[Path] = []
     the_seen_als: list[Path] = []
     the_runner, _ = a_runner(tmp_path, the_ledger, the_seen_icarus, the_seen_als)
-    def the_bad_capture(the_capture_authority):
+    def the_bad_trusted_capture(the_capture_context, the_spec):
         the_evidence = an_independence_evidence()
         the_evidence["the_records"][0]["the_drive"]["the_source_values"][
             "the_outcome_population_amplitude"] = 0.5
-        # Attesting after the mutation lets this mutant reach the D5 gate itself;
-        # the tampering tests below prove that post-capture mutation without a
-        # fresh capture attestation is refused earlier.
-        return the_capture_authority.the_attested_evidence(the_evidence)
+        return the_evidence
     the_dispatched: list[str] = []
     with pytest.raises(runner_mod.Next1RunnerError) as the_error:
         the_runner.run_unit(
             lambda: the_dispatched.append("dispatched"),
             lambda: a_probe(f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}"),
             the_receipts={"the_probe_accuracy": 1.0},
-            the_independence_evidence=the_bad_capture,
+            the_independence_evidence=a_capture_provider(),
+            the_trusted_capture=the_bad_trusted_capture,
             the_config_digest="the_test_config_digest",
             the_finaliser=lambda the_outcome: the_outcome)
     assert "the D3/D5 pre-dispatch gate refused unit" in str(the_error.value)
@@ -464,6 +478,7 @@ def test_the_gate_passes_before_the_dispatch_runs(tmp_path):
         lambda: a_probe(f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}"),
         the_receipts={"the_probe_accuracy": 1.0},
         the_independence_evidence=a_capture_provider(),
+        the_trusted_capture=a_trusted_capture(),
         the_config_digest="the_test_config_digest",
         the_finaliser=lambda the_outcome: the_outcome)
     assert the_observed["the_pin_evidence_was_established"] is True
@@ -499,11 +514,39 @@ def test_the_runner_refuses_independently_constructed_evidence(tmp_path):
             lambda: a_probe(f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}"),
             the_receipts={"the_probe_accuracy": 1.0},
             the_independence_evidence=the_evidence,
+            the_trusted_capture=a_trusted_capture(),
             the_config_digest="the_test_config_digest",
             the_finaliser=lambda the_outcome: the_outcome)
     assert "requires a capture-provider callable" in str(the_error.value)
     assert "not proof that the evidence came from this unit's acquisition" \
         in str(the_error.value)
+    assert the_dispatched == []
+    assert not the_ledger.exists()
+
+
+def test_the_provider_cannot_attest_arbitrary_content(tmp_path):
+    """**THE CAPABILITY BOUNDARY: **ASKING **THE CONTEXT TO ATTEST IS REFUSED.****
+
+    **THIS IS **THE REVIEW's REMAINING CASE: **A PROVIDER THAT CONSTRUCTS
+    VALID-LOOKING EVIDENCE AND EXPLICITLY ASKS **FOR ATTESTATION MUST NOT GET IT.
+    """
+    the_ledger = tmp_path / "the_ledger.jsonl"
+    the_seen_icarus: list[Path] = []
+    the_seen_als: list[Path] = []
+    the_runner, _ = a_runner(tmp_path, the_ledger, the_seen_icarus, the_seen_als)
+    the_dispatched: list[str] = []
+    with pytest.raises(runner_mod.Next1RunnerError) as the_error:
+        the_runner.run_unit(
+            lambda: the_dispatched.append("dispatched"),
+            lambda: a_probe(f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}"),
+            the_receipts={"the_probe_accuracy": 1.0},
+            the_independence_evidence=a_provider_that_tries_to_attest_arbitrary_content(),
+            the_trusted_capture=a_trusted_capture(),
+            the_config_digest="the_test_config_digest",
+            the_finaliser=lambda the_outcome: the_outcome)
+    assert "attest evidence outside the trusted acquisition completion path" \
+        in str(the_error.value)
+    assert "cannot attest arbitrary mappings" in str(the_error.value)
     assert the_dispatched == []
     assert not the_ledger.exists()
 
@@ -545,6 +588,9 @@ def test_the_runner_accepts_evidence_from_a_genuine_harness_capture(tmp_path):
             f"{THE_ISOLATED_ICARUS_PACKAGE}.{THE_ISOLATED_ICARUS_MODULE}"),
         the_receipts={"the_probe_accuracy": 1.0},
         the_independence_evidence=the_provider,
+        the_trusted_capture=the_run.next1_trusted_capture(
+            "C0", 0, 0, next1_master_seed=2026,
+            next1_cue_amplitudes={"A": 0.8, "B": 0.4}),
         the_config_digest=the_config.config_digest(),
         the_finaliser=lambda the_outcome: the_outcome)
     assert the_outcome["the_independence_gate"]["the_verdict"] == "PASS"
@@ -559,9 +605,9 @@ def test_the_runner_refuses_evidence_without_an_origin_attestation(tmp_path):
     the_seen_als: list[Path] = []
     the_runner, _ = a_runner(tmp_path, the_ledger, the_seen_icarus, the_seen_als)
 
-    def the_unattested_capture(the_capture_authority):
-        the_evidence = the_capture_authority.the_attested_evidence(
-            an_independence_evidence())
+    def the_unattested_provider(the_capture_context):
+        the_evidence = the_capture_context.the_request_capture(
+            {"the_spec": "the_test_capture"})
         the_evidence["the_binding"].pop("the_origin")
         return the_evidence
 
@@ -570,10 +616,11 @@ def test_the_runner_refuses_evidence_without_an_origin_attestation(tmp_path):
             lambda: None,
             lambda: a_probe(f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}"),
             the_receipts={"the_probe_accuracy": 1.0},
-            the_independence_evidence=the_unattested_capture,
+            the_independence_evidence=the_unattested_provider,
+            the_trusted_capture=a_trusted_capture(),
             the_config_digest="the_test_config_digest",
             the_finaliser=lambda the_outcome: the_outcome)
-    assert "origin was not attested" in str(the_error.value)
+    assert "trusted acquisition completion path" in str(the_error.value)
     assert not the_ledger.exists()
 
 
@@ -583,16 +630,17 @@ def test_the_runner_refuses_evidence_bound_to_another_unit(tmp_path):
     the_seen_icarus: list[Path] = []
     the_seen_als: list[Path] = []
     the_runner, _ = a_runner(tmp_path, the_ledger, the_seen_icarus, the_seen_als)
-    def the_other_unit_capture(the_capture_authority):
+    def the_other_unit_trusted_capture(the_capture_context, the_spec):
         the_evidence = an_independence_evidence()
         the_evidence["the_unit_id"] = "the_other_unit"
-        return the_capture_authority.the_attested_evidence(the_evidence)
+        return the_evidence
     with pytest.raises(runner_mod.Next1RunnerError) as the_error:
         the_runner.run_unit(
             lambda: None,
             lambda: a_probe(f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}"),
             the_receipts={"the_probe_accuracy": 1.0},
-            the_independence_evidence=the_other_unit_capture,
+            the_independence_evidence=a_capture_provider(),
+            the_trusted_capture=the_other_unit_trusted_capture,
             the_config_digest="the_test_config_digest",
             the_finaliser=lambda the_outcome: the_outcome)
     assert "did not produce attested evidence" in str(the_error.value)
@@ -606,9 +654,9 @@ def test_the_runner_refuses_post_capture_evidence_tampering(tmp_path):
     the_seen_icarus: list[Path] = []
     the_seen_als: list[Path] = []
     the_runner, _ = a_runner(tmp_path, the_ledger, the_seen_icarus, the_seen_als)
-    def the_tampered_capture(the_capture_authority):
-        the_evidence = the_capture_authority.the_attested_evidence(
-            an_independence_evidence())
+    def the_tampered_provider(the_capture_context):
+        the_evidence = the_capture_context.the_request_capture(
+            {"the_spec": "the_test_capture"})
         the_evidence["the_cue_magnitudes"]["A"] = 0.5
         return the_evidence
     with pytest.raises(runner_mod.Next1RunnerError) as the_error:
@@ -616,7 +664,8 @@ def test_the_runner_refuses_post_capture_evidence_tampering(tmp_path):
             lambda: None,
             lambda: a_probe(f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}"),
             the_receipts={"the_probe_accuracy": 1.0},
-            the_independence_evidence=the_tampered_capture,
+            the_independence_evidence=the_tampered_provider,
+            the_trusted_capture=a_trusted_capture(),
             the_config_digest="the_test_config_digest",
             the_finaliser=lambda the_outcome: the_outcome)
     assert "origin attestation does not verify" in str(the_error.value)
@@ -629,17 +678,17 @@ def test_the_runner_refuses_a_unit_bound_to_another_configuration(tmp_path):
     the_seen_icarus: list[Path] = []
     the_seen_als: list[Path] = []
     the_runner, _ = a_runner(tmp_path, the_ledger, the_seen_icarus, the_seen_als)
-    def the_attested_capture(the_capture_authority):
-        return the_capture_authority.the_attested_evidence(an_independence_evidence())
     with pytest.raises(runner_mod.Next1RunnerError) as the_error:
         the_runner.run_unit(
             lambda: None,
             lambda: a_probe(f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}"),
             the_receipts={"the_probe_accuracy": 1.0},
-            the_independence_evidence=the_attested_capture,
+            the_independence_evidence=a_capture_provider(),
+            the_trusted_capture=a_trusted_capture(),
             the_config_digest="the_other_config_digest",
             the_finaliser=lambda the_outcome: the_outcome)
-    assert "bound to configuration" in str(the_error.value)
+    assert "did not produce attested evidence" in str(the_error.value)
+    assert "bound to configuration 'the_test_config_digest'" in str(the_error.value)
     assert not the_ledger.exists()
 
 
@@ -667,6 +716,7 @@ def test_the_ledger_anchor_is_written_before_the_artefact_is_finalised(tmp_path)
         lambda: a_probe(f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}"),
         the_receipts={"the_probe_accuracy": 1.0},
         the_independence_evidence=a_capture_provider(),
+        the_trusted_capture=a_trusted_capture(),
         the_config_digest="the_test_config_digest",
         the_finaliser=the_finaliser)
     assert the_observed["the_anchors_at_finalisation"] == 1
@@ -749,6 +799,7 @@ def test_a_coordinated_post_hoc_rewrite_is_detected_by_the_external_ledger(tmp_p
         lambda: a_probe(f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}"),
         the_receipts={"the_probe_accuracy": 1.0},
         the_independence_evidence=a_capture_provider(),
+        the_trusted_capture=a_trusted_capture(),
         the_config_digest="the_test_config_digest",
         the_finaliser=lambda the_outcome: the_outcome)
     the_record = the_outcome["the_identity"]
