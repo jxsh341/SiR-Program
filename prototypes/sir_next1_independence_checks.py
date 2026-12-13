@@ -559,57 +559,96 @@ def check_realised_drives_across_outcome_classes(
     return the_report
 
 
+def _the_realised_outcome_stream(
+    the_records: Sequence[Mapping[str, Any]],
+) -> list[str]:
+    """**THE ACTUAL ORDERED OUTCOME LABELS FROM THE REALISED TRIAL RECORDS.****
+
+    **MISSING OR INCOMPLETE OUTCOMES FAIL CLOSED.** **THE STREAM IS THE
+    ACQUISITION's OWN ORDERED STREAM, NOT A SYNTHETIC TWO-LABEL SUBSTITUTE.**
+    """
+    if not the_records:
+        raise IndependenceCheckError(
+            "the permuted-label-stream test requires the realised trial records, "
+            "and the unit must not be dispatched without them")
+    the_stream: list[str] = []
+    for the_index, the_record in enumerate(the_records):
+        if not isinstance(the_record, Mapping):
+            raise IndependenceCheckError(
+                f"the realised trial record at index {the_index} is not a mapping")
+        the_outcome = the_record.get("the_outcome")
+        if the_outcome is None or not str(the_outcome).strip():
+            raise IndependenceCheckError(
+                f"the realised outcome stream is incomplete at trial index "
+                f"{the_index}, and the unit must not be dispatched")
+        the_stream.append(str(the_outcome))
+    return the_stream
+
+
 def check_drive_under_a_permuted_label_stream(
     the_derive: Any,
     the_cue: str,
     the_cue_magnitudes: Mapping[str, float],
-    the_outcomes: Sequence[str],
+    the_outcomes: Sequence[str] | None = None,
     the_permutation: Sequence[str] | None = None,
     the_source_values: Mapping[str, float] | None = None,
     the_records: Sequence[Mapping[str, Any]] = (),
 ) -> Dict[str, Any]:
-    """**THE REVIEWER's "**CHANGE THE WORLD**" TEST, AS **A CHECKER-SIDE
-    FUNCTION.****
+    """**THE REVIEWER's "**CHANGE THE WORLD**" TEST, BOUND TO THE REALISED
+    OUTCOME STREAM.****
 
-    **THE DERIVATION IS CALLED **TWICE** — **ONCE WITH **THE TRUE OUTCOME STREAM
-    **AND** ONCE WITH **A PERMUTED** ONE** — **AND **THE TWO RESULTS MUST BE
-    **BIT-IDENTICAL.****
-
-    **SO IF **THE DERIVATION LOOKED AT **THE LABEL AT ALL** — **EVEN TO COMPARE
-    TWO VALUES, **EVEN TO SKIP A TRIAL** — **THE PERMUTATION WOULD CHANGE **THE
-    RESULT, **AND **THIS CHECK FAILS.****
-
-    **`the_derive` IS PASSED IN **AS A CALLABLE** — **SO **THIS MODULE NEVER
-    IMPORTS **THE GENERATOR EITHER.**
+    **THE TRUE STREAM COMES FROM THE REALISED RECORDS. **AN EXPLICIT STREAM, IF
+    SUPPLIED, MUST MATCH THOSE RECORDS EXACTLY.** **THE PERMUTED STREAM MUST HAVE
+    THE SAME LENGTH AND ELEMENTS, AND MUST ACTUALLY CHANGE THE ORDER.** **ALL
+    STREAM VALIDATION HAPPENS BEFORE THE DERIVATION IS CALLED.**
     """
-    the_stream = list(the_outcomes)
-    # **THE PERMUTATION MUST **CHANGE **THE FIRST ELEMENT**, **OR **THE TEST IS
-    # VACUOUS FOR **A STREAM LIKE ["sugar","bitter","sugar"]** — **WHICH **IS
-    # **THE REAL STREAM's SHAPE, **AND **THE FIRST VERSION OF **THIS CHECK
-    # **WAS **DEFEATED BY EXACTLY THAT.** **SO **THE DEFAULT IS **A ROTATION BY
-    # ONE, **AND **THE COMPARISON COVERS **EVERY** ELEMENT, **NOT **JUST **THE
-    # FIRST.**
+    the_realised_stream = _the_realised_outcome_stream(the_records)
+    if the_outcomes is None:
+        the_stream = the_realised_stream
+    else:
+        the_stream = list(the_outcomes)
+        if the_stream != the_realised_stream:
+            raise IndependenceCheckError(
+                "the explicitly supplied outcome stream does not match the realised "
+                "trial records, so the permuted-label-stream test would not test "
+                "the acquisition's actual stream and the unit must not be dispatched")
+
     if the_permutation is not None:
         the_permuted_stream = list(the_permutation)
-    elif the_stream:
-        the_permuted_stream = the_stream[1:] + the_stream[:1]
     else:
-        the_permuted_stream = []
+        # **THE DEFAULT IS A ROTATION BY ONE, WHICH IS NON-TRIVIAL FOR ANY STREAM
+        # WITH AT LEAST ONE ADJACENT CHANGE.**
+        the_permuted_stream = the_stream[1:] + the_stream[:1]
+
+    the_stream_failures: list[str] = []
+    if len(the_permuted_stream) != len(the_stream):
+        the_stream_failures.append(
+            f"the permuted stream has length {len(the_permuted_stream)} and the "
+            f"realised stream has length {len(the_stream)}, so part of the intended "
+            f"comparison would be left unchecked")
+    if sorted(the_permuted_stream) != sorted(the_stream):
+        the_stream_failures.append(
+            "the permuted stream does not contain exactly the same elements as the "
+            "realised outcome stream")
+    if the_permuted_stream == the_stream:
+        the_stream_failures.append(
+            "the permuted stream is unchanged from the realised outcome stream, so "
+            "the required non-trivial permutation was not performed")
+    if the_stream_failures:
+        raise IndependenceCheckError(
+            "the permutation is not a valid non-trivial permutation of the realised "
+            "outcome stream and the unit must not be dispatched: "
+            + "; ".join(the_stream_failures))
+
     the_failures: list[str] = []
     the_true_magnitudes: list[str] = []
     the_permuted_magnitudes: list[str] = []
     the_true_digests: list[str] = []
     the_permuted_digests: list[str] = []
-    # **THE CALLABLE **IS **CALLED **WITH **THE OBSERVED AMPLITUDES, **AND **THE
-    # **SAME **OBSERVATIONS **ARE **USED **FOR **BOTH **CALLS** — **BECAUSE **THE
-    # **PERMUTATION **CHANGES **THE **LABEL **STREAM, **NOT **THE **PHYSICS** OF
-    # **THE **DRIVE.**** **THE OBSERVED AMPLITUDES **COME FROM **THE **RECORDED
-    # **TRIALS, **SO **THE TEST **IS **RUN **ON **THE **ACTUAL **EVIDENCE.**
+    # **THE SAME OBSERVATIONS ARE USED FOR BOTH CALLS: THE PERMUTATION CHANGES
+    # THE LABEL STREAM, NOT THE PHYSICS OF THE DRIVE.**
     the_observed = dict(the_source_values or {})
     if not the_observed:
-        # **THE OBSERVED AMPLITUDES **ARE **TAKEN **FROM **THE **RECORDED **TRIALS
-        # **WHEN **THE **CALLER **DOES **NOT **SUPPLY **THEM** — **SO **THE TEST
-        # **RUNS **ON **THE **ACTUAL **EVIDENCE **AND **NOT **ON **A **STUB.**
         for the_trial_record in the_records:
             the_drive = the_trial_record.get("the_drive")
             if isinstance(the_drive, Mapping) and \
@@ -620,11 +659,14 @@ def check_drive_under_a_permuted_label_stream(
         raise IndependenceCheckError(
             "the permuted-label-stream test has no observed amplitudes to derive "
             "from, so it would verify nothing, and the unit must not be dispatched")
-    for the_position, (the_true_outcome, the_permuted_outcome) in enumerate(
-            zip(the_stream, the_permuted_stream)):
-        the_true = the_derive(the_cue, the_cue_magnitudes, the_true_outcome,
+
+    # **INDEX-BASED COMPARISON, NOT zip(): THE LENGTHS ARE VALIDATED ABOVE AND
+    # EVERY POSITION IS COMPARED.**
+    for the_position in range(len(the_stream)):
+        the_true = the_derive(the_cue, the_cue_magnitudes, the_stream[the_position],
                               the_source_values=the_observed)
-        the_permuted = the_derive(the_cue, the_cue_magnitudes, the_permuted_outcome,
+        the_permuted = the_derive(the_cue, the_cue_magnitudes,
+                                  the_permuted_stream[the_position],
                                   the_source_values=the_observed)
         the_true_magnitudes.append(_the_float_key(the_true["the_magnitude"]))
         the_permuted_magnitudes.append(_the_float_key(the_permuted["the_magnitude"]))
@@ -643,16 +685,15 @@ def check_drive_under_a_permuted_label_stream(
                 f"at position {the_position} the drive's recorded input set differs "
                 f"between the true and the permuted label streams, so the derivation's "
                 f"inputs carry label information")
-    the_true = the_derive(the_cue, the_cue_magnitudes, the_stream[0] if the_stream else None,
+    the_true = the_derive(the_cue, the_cue_magnitudes, the_stream[0],
                           the_source_values=the_observed)
-    the_permuted = the_derive(the_cue, the_cue_magnitudes,
-                              the_permuted_stream[0] if the_permuted_stream else None,
+    the_permuted = the_derive(the_cue, the_cue_magnitudes, the_permuted_stream[0],
                               the_source_values=the_observed)
-    the_same = (not the_failures)
-    the_digests_match = (not the_failures)
     the_report = {
         "the_schema": THE_CHECKER_SCHEMA,
         "the_check": "the_drive_under_a_permuted_label_stream",
+        "the_outcome_stream_length": len(the_stream),
+        "the_permuted_stream_length": len(the_permuted_stream),
         "the_true_magnitude": the_true["the_magnitude"],
         "the_permuted_magnitude": the_permuted["the_magnitude"],
         "the_failures": the_failures,

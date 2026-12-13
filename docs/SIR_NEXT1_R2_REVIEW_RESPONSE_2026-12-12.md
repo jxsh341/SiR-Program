@@ -404,6 +404,33 @@ contract.
 
 **FIFTY-THREE TESTS PASS.** The harness remains unwired and no unit is authorised.
 
+### 8. The D5 permutation test's evidence binding — **CORRECTED**
+
+**THE REVIEWER (2026-12-13, R3): "**THE D5 PERMUTATION TEST IS NOT BOUND TO THE
+REALISED OUTCOME STREAM […] THE TEST CAN PASS BY TESTING THE DERIVATION AGAINST
+THE SYNTHETIC TWO-LABEL SEQUENCE `["sugar", "bitter"]`, RATHER THAN THE ACTUAL
+OUTCOME SEQUENCE USED BY THE ACQUISITION. […] IT COMPARES STREAMS USING `zip()`
+AND DOES NOT INDEPENDENTLY REJECT UNEQUAL STREAM LENGTHS.**"**
+
+**THE GATE NOW EXTRACTS THE ORDERED OUTCOME STREAM FROM THE REALISED TRIAL
+RECORDS AT ITS BOUNDARY**, before any D5 check runs. Missing or blank outcomes
+raise `PreDispatchGateError`. The checker independently re-extracts the same
+stream and, if an explicit stream is supplied, requires it to match the realised
+records exactly.
+
+**THE PERMUTED STREAM MUST HAVE THE SAME LENGTH AND ELEMENTS AND MUST ACTUALLY
+CHANGE THE ORDER.** Truncated permutations, changed elements and unchanged
+permutations all raise `IndependenceCheckError`. The comparison is now
+**index-based over the full validated length**, not `zip()`, so no position can
+be silently skipped.
+
+**NEW MUTANTS COVER:** missing outcomes, truncated permutations, unchanged
+permutations, changed elements, synthetic explicit streams and gate-boundary
+missing outcomes. A gate test also asserts that the permutation report's true
+and permuted stream lengths are **60**, not the synthetic two.
+
+**SIXTY TESTS PASS.** The harness remains unwired and no unit is authorised.
+
 ---
 
 ## 4. The requirements, and what each needs next

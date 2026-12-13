@@ -115,6 +115,24 @@ def _validate_evidence(the_evidence: Mapping[str, Any]) -> Dict[str, Any]:
     return dict(the_evidence)
 
 
+def _the_realised_outcome_stream(
+    the_records: Sequence[Mapping[str, Any]],
+) -> list[str]:
+    """**THE ACTUAL ORDERED OUTCOME STREAM FROM THE REALISED RECORDS.****
+
+    **MISSING OR INCOMPLETE OUTCOMES REFUSE THE UNIT BEFORE ANY CHECK RUNS.**
+    """
+    the_stream: list[str] = []
+    for the_index, the_record in enumerate(the_records):
+        the_outcome = the_record.get("the_outcome")
+        if the_outcome is None or not str(the_outcome).strip():
+            raise PreDispatchGateError(
+                f"the realised outcome stream is incomplete at trial index "
+                f"{the_index}, and the unit must not be dispatched")
+        the_stream.append(str(the_outcome))
+    return the_stream
+
+
 def the_dissociation_pre_dispatch_gate(
     the_evidence: Mapping[str, Any],
 ) -> Dict[str, Any]:
@@ -183,6 +201,9 @@ def the_drive_pre_dispatch_gate(
 
     the_reports: Dict[str, Any] = {}
     the_failures: list[str] = []
+    # **THE TRUE ORDERED OUTCOME STREAM IS EXTRACTED BEFORE ANY CHECK RUNS, SO A
+    # MISSING OR INCOMPLETE REALISED OUTCOME FAILS CLOSED AT THE GATE BOUNDARY.**
+    the_outcomes = _the_realised_outcome_stream(the_records)
     # **CAPTURE THE OBSERVED AMPLITUDES BEFORE ANY CHECK RUNS.**
     the_observed: Dict[str, float] = {}
     for the_trial_record in the_records:
@@ -208,12 +229,12 @@ def the_drive_pre_dispatch_gate(
     # **THE DERIVATION IS MANDATORY, SO THIS CHECK ALWAYS RUNS.**
     try:
         the_cue = next(iter(the_cue_magnitudes))
-        the_outcomes = list(the_permutation) if the_permutation else ["sugar", "bitter"]
         the_reports["the_drive_under_a_permuted_label_stream"] = \
             the_checker.check_drive_under_a_permuted_label_stream(
                 the_derive, the_cue, the_cue_magnitudes, the_outcomes,
                 the_permutation=the_permutation,
-                the_source_values=the_observed)
+                the_source_values=the_observed,
+                the_records=the_records)
     except the_checker.IndependenceCheckError as the_error:
         the_failures.append(f"the permuted-label-stream test failed: {the_error}")
         the_reports["the_drive_under_a_permuted_label_stream"] = {

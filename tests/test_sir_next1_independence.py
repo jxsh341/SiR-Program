@@ -534,12 +534,14 @@ def test_the_drive_is_identical_across_outcome_classes_for_the_same_cue():
 def test_the_drive_survives_a_permuted_label_stream():
     """**THE REVIEWER's "**CHANGE THE WORLD**" TEST: **THE DRIVE **DOES NOT
     CHANGE** WHEN **THE LABELS ARE PERMUTED.**"""
+    the_records = _the_outcome_records(["sugar", "bitter", "sugar"])
     the_report = the_checker.check_drive_under_a_permuted_label_stream(
         the_generator.derive_outcome_blind_drive,
         "A", {"A": 1.0}, ["sugar", "bitter", "sugar"],
         the_permutation=["bitter", "sugar", "sugar"],
         the_source_values={"the_cue_population_amplitude": 1.0,
-                           "the_outcome_population_amplitude": 1.0})
+                           "the_outcome_population_amplitude": 1.0},
+        the_records=the_records)
     assert the_report["the_verdict"] == "PASS"
 
 
@@ -562,7 +564,8 @@ def test_a_label_reading_derivation_is_caught_by_the_permutation_test():
             the_label_reading, "A", {"A": 1.0}, ["sugar", "bitter", "sugar"],
             the_permutation=["bitter", "sugar", "sugar"],
             the_source_values={"the_cue_population_amplitude": 1.0,
-                               "the_outcome_population_amplitude": 1.0})
+                               "the_outcome_population_amplitude": 1.0},
+            the_records=_the_outcome_records(["sugar", "bitter", "sugar"]))
     assert "looked at the label" in str(the_error.value)
 
 
@@ -647,12 +650,106 @@ def test_a_genuine_outcome_blind_record_passes_every_d5_check():
     assert the_checker.check_drive_provenance(the_records, the_magnitudes)["the_verdict"] == "PASS"
     assert the_checker.check_realised_drives_across_outcome_classes(
         the_records)["the_verdict"] == "PASS"
-    assert the_checker.check_drive_under_a_permuted_label_stream(
+    the_actual_stream = [the_record["the_outcome"] for the_record in the_records]
+    the_report = the_checker.check_drive_under_a_permuted_label_stream(
         the_generator.derive_outcome_blind_drive, "A", the_magnitudes,
-        ["sugar", "bitter"],
+        the_actual_stream,
         the_source_values={"the_cue_population_amplitude": 1.0,
                            "the_outcome_population_amplitude": 1.0},
-        the_records=the_records)["the_verdict"] == "PASS"
+        the_records=the_records)
+    assert the_report["the_verdict"] == "PASS"
+    assert the_report["the_outcome_stream_length"] == 8
+    assert the_report["the_permuted_stream_length"] == 8
+
+
+def _the_outcome_records(the_outcomes):
+    """**REALISED RECORDS FOR THE PERMUTATION TEST, WITH ACTUAL DRIVES.****"""
+    the_magnitudes = {"A": 1.0, "B": 1.0}
+    the_records = []
+    for the_index, the_outcome in enumerate(the_outcomes):
+        the_cue = "A" if the_index % 2 == 0 else "B"
+        the_records.append({
+            "the_trial_index": the_index,
+            "the_true_cue": the_cue,
+            "the_outcome": the_outcome,
+            "the_drive": the_generator.derive_outcome_blind_drive(
+                the_cue, the_magnitudes, the_outcome,
+                the_source_values={"the_cue_population_amplitude": 1.0,
+                                   "the_outcome_population_amplitude": 1.0}),
+        })
+    return the_records
+
+
+def test_missing_outcome_fails_closed_before_the_derivation_runs():
+    """**A MISSING REALISED OUTCOME FAILS CLOSED.****"""
+    the_records = _the_outcome_records(["sugar", "bitter", "sugar"])
+    del the_records[1]["the_outcome"]
+    with pytest.raises(the_checker.IndependenceCheckError) as the_error:
+        the_checker.check_drive_under_a_permuted_label_stream(
+            the_generator.derive_outcome_blind_drive, "A", {"A": 1.0},
+            the_records=the_records)
+    assert "incomplete at trial index 1" in str(the_error.value)
+
+
+def test_truncated_permutation_fails_closed():
+    """**A SHORTENED PERMUTATION CANNOT LEAVE PART OF THE COMPARISON UNCHECKED.****"""
+    the_records = _the_outcome_records(["sugar", "bitter", "sugar"])
+    with pytest.raises(the_checker.IndependenceCheckError) as the_error:
+        the_checker.check_drive_under_a_permuted_label_stream(
+            the_generator.derive_outcome_blind_drive, "A", {"A": 1.0},
+            the_permutation=["bitter", "sugar"], the_records=the_records)
+    assert "length" in str(the_error.value)
+    assert "unchecked" in str(the_error.value)
+
+
+def test_unchanged_permutation_fails_closed():
+    """**A NON-TRIVIAL PERMUTATION IS REQUIRED.****"""
+    the_records = _the_outcome_records(["sugar", "bitter", "sugar"])
+    with pytest.raises(the_checker.IndependenceCheckError) as the_error:
+        the_checker.check_drive_under_a_permuted_label_stream(
+            the_generator.derive_outcome_blind_drive, "A", {"A": 1.0},
+            the_permutation=["sugar", "bitter", "sugar"], the_records=the_records)
+    assert "unchanged" in str(the_error.value)
+
+
+def test_permutation_with_different_elements_fails_closed():
+    """**SAME LENGTH IS NOT ENOUGH: THE ELEMENTS MUST ALSO MATCH.****"""
+    the_records = _the_outcome_records(["sugar", "bitter", "sugar"])
+    with pytest.raises(the_checker.IndependenceCheckError) as the_error:
+        the_checker.check_drive_under_a_permuted_label_stream(
+            the_generator.derive_outcome_blind_drive, "A", {"A": 1.0},
+            the_permutation=["bitter", "bitter", "sugar"], the_records=the_records)
+    assert "same elements" in str(the_error.value)
+
+
+def test_explicit_stream_must_match_the_realised_records():
+    """**AN EXPLICIT SYNTHETIC STREAM CANNOT REPLACE THE REALISED STREAM.****"""
+    the_records = _the_outcome_records(["sugar", "bitter", "sugar"])
+    with pytest.raises(the_checker.IndependenceCheckError) as the_error:
+        the_checker.check_drive_under_a_permuted_label_stream(
+            the_generator.derive_outcome_blind_drive, "A", {"A": 1.0},
+            ["sugar", "bitter"], the_records=the_records)
+    assert "does not match the realised trial records" in str(the_error.value)
+
+
+def test_the_gate_uses_the_full_realised_outcome_stream():
+    """**THE GATE'S PERMUTATION TEST USES ALL 60 REALISED OUTCOMES, NOT TWO.****"""
+    from prototypes import sir_next1_independence_gate as the_gate
+    the_report = the_gate.the_drive_pre_dispatch_gate(_the_complete_gate_evidence())
+    the_permutation_report = the_report["the_reports"][
+        "the_drive_under_a_permuted_label_stream"]
+    assert the_permutation_report["the_outcome_stream_length"] == 60
+    assert the_permutation_report["the_permuted_stream_length"] == 60
+
+
+def test_the_gate_refuses_a_missing_realised_outcome_at_its_boundary():
+    """**A MISSING OUTCOME REFUSES THE UNIT AT THE GATE BOUNDARY.****"""
+    from prototypes import sir_next1_independence_gate as the_gate
+    the_evidence = _the_complete_gate_evidence()
+    del the_evidence["the_records"][0]["the_outcome"]
+    with pytest.raises(the_gate.PreDispatchGateError) as the_error:
+        the_gate.the_drive_pre_dispatch_gate(the_evidence)
+    assert "incomplete at trial index 0" in str(the_error.value)
 
 
 # ---------------------------------------------------------------------------
