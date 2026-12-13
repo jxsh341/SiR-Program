@@ -35,6 +35,7 @@ if str(SIR) not in sys.path:
     sys.path.insert(0, str(SIR))
 
 from prototypes import sir_next1_execution_identity as identity_mod  # noqa: E402
+from prototypes import sir_next1_independence as independence_mod  # noqa: E402
 from prototypes import sir_next1_run_ledger as run_ledger  # noqa: E402
 from prototypes import sir_next1_runner as runner_mod  # noqa: E402
 from prototypes import sir_next1_substrate_pinning as pinning  # noqa: E402
@@ -87,6 +88,25 @@ def the_fixtures(tmp_path):
     return THE_STATE["the_pins"], THE_STATE["the_manifest_path"]
 
 
+@pytest.fixture(autouse=True)
+def _the_runner_module_isolation():
+    """Remove any live `src` modules from other suites in this process.
+
+    The pinning verification correctly treats a same-top-level module loaded
+    from outside the pinned root as a shadow. Those tests use temporary fake
+    substrates whose package files sit under `src/`, so live `src` modules left
+    by the SIR-ICE suites would otherwise fail the runner tests on process order,
+    not on pinning.
+    """
+    for the_name in [n for n in list(sys.modules)
+                     if n == "src" or n.startswith("src.")]:
+        del sys.modules[the_name]
+    yield
+    for the_name in [n for n in list(sys.modules)
+                     if n == "src" or n.startswith("src.")]:
+        del sys.modules[the_name]
+
+
 @pytest.fixture(scope="module", autouse=True)
 def _the_lifetime():
     yield
@@ -129,6 +149,48 @@ def a_probe(the_module_name):
         "the_dispatch_count": 1,
         "the_last_dispatch_digest": "c" * 64,
         "the_participating_modules": [the_module_name],
+    }
+
+
+def an_independence_evidence():
+    """A complete synthetic gate object for runner-orchestration tests.
+
+    The checker mutants live in the independence suite; here the question is
+    solely whether the runner can dispatch without passing the accepted gate.
+    """
+    identities = ("I0", "I1", "I2", "I3", "I4")
+    records = []
+    for index in range(60):
+        cue = "A" if index < 30 else "B"
+        position = index if cue == "A" else index - 30
+        records.append({
+            "the_trial_index": index,
+            "the_true_cue": cue,
+            "the_visible_identity": identities[position % 5],
+            "the_outcome": "sugar" if cue == "A" else "bitter",
+            "the_drive": {
+                "the_magnitude": 1.0,
+                "the_inputs": {"the_cue": cue, "the_cue_magnitude": 1.0},
+                "the_source_values": {
+                    "the_cue_population_amplitude": 1.0,
+                    "the_outcome_population_amplitude": 1.0,
+                },
+                "the_rule": "the_cue_population_amplitude",
+                "the_provenance": {
+                    "the_source": "the_cue_population_drive_amplitude",
+                    "the_outcome_conditioned": False,
+                },
+            },
+        })
+    return {
+        "the_records": records,
+        "the_generated_mapping": {"the_mapping": {
+            str(record["the_trial_index"]): record["the_visible_identity"]
+            for record in records}},
+        "the_identity_set": identities,
+        "the_expected_trial_count": 60,
+        "the_cue_magnitudes": {"A": 1.0, "B": 1.0},
+        "the_derive": independence_mod.derive_outcome_blind_drive,
     }
 
 
@@ -175,6 +237,7 @@ def test_the_runner_passes_the_pinned_roots_to_both_loaders(tmp_path):
         lambda: None,
         lambda: a_probe(f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}"),
         the_receipts={"the_probe_accuracy": 1.0},
+        the_independence_evidence=an_independence_evidence(),
         the_finaliser=lambda the_outcome: the_outcome)
     assert len(the_seen_icarus) == 1 and len(the_seen_als) == 1
     assert the_seen_icarus[0] == Path(the_pins[0].the_root)
@@ -216,6 +279,7 @@ def test_the_runner_verifies_the_loaded_modules_before_the_dispatch(tmp_path):
         the_dispatch,
         lambda: a_probe(f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}"),
         the_receipts={"the_probe_accuracy": 1.0},
+        the_independence_evidence=an_independence_evidence(),
         the_finaliser=lambda the_outcome: the_outcome)
     assert the_dispatched == ["the experiment ran"]
 
@@ -237,11 +301,81 @@ def test_a_live_tree_substitution_fails_closed(tmp_path):
                 lambda: None,
                 lambda: a_probe(f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}"),
                 the_receipts={"the_probe_accuracy": 1.0},
+                the_independence_evidence=an_independence_evidence(),
                 the_finaliser=lambda the_outcome: the_finalised.append("finalised"))
     finally:
         the_module_file.write_bytes(the_original)
     assert the_finalised == [], "the unit was finalised despite the substitution"
     assert not the_ledger.exists(), "the ledger was written despite the substitution"
+
+
+# =============================================================================
+# THE MANDATORY D3/D5 PRE-DISPATCH GATE
+# =============================================================================
+
+
+def test_the_runner_cannot_dispatch_without_independence_evidence(tmp_path):
+    """**THE EVIDENCE OBJECT IS A MANDATORY KEYWORD, NOT AN OPTIONAL FEATURE.****"""
+    the_ledger = tmp_path / "the_ledger.jsonl"
+    the_seen_icarus: list[Path] = []
+    the_seen_als: list[Path] = []
+    the_runner, _ = a_runner(tmp_path, the_ledger, the_seen_icarus, the_seen_als)
+    with pytest.raises(TypeError) as the_error:
+        the_runner.run_unit(
+            lambda: None,
+            lambda: a_probe(f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}"),
+            the_receipts={"the_probe_accuracy": 1.0},
+            the_finaliser=lambda the_outcome: the_outcome)
+    assert "the_independence_evidence" in str(the_error.value)
+    assert not the_ledger.exists()
+
+
+def test_the_runner_refuses_a_unit_the_gate_rejects(tmp_path):
+    """**A BAD REALISED RECORD STOPS THE UNIT BEFORE THE DISPATCH CALL.****"""
+    the_ledger = tmp_path / "the_ledger.jsonl"
+    the_seen_icarus: list[Path] = []
+    the_seen_als: list[Path] = []
+    the_runner, _ = a_runner(tmp_path, the_ledger, the_seen_icarus, the_seen_als)
+    the_evidence = an_independence_evidence()
+    the_evidence["the_records"][0]["the_drive"]["the_source_values"][
+        "the_outcome_population_amplitude"] = 0.5
+    the_dispatched: list[str] = []
+    with pytest.raises(runner_mod.Next1RunnerError) as the_error:
+        the_runner.run_unit(
+            lambda: the_dispatched.append("dispatched"),
+            lambda: a_probe(f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}"),
+            the_receipts={"the_probe_accuracy": 1.0},
+            the_independence_evidence=the_evidence,
+            the_finaliser=lambda the_outcome: the_outcome)
+    assert "the D3/D5 pre-dispatch gate refused unit" in str(the_error.value)
+    assert the_dispatched == []
+    assert not the_ledger.exists()
+
+
+def test_the_gate_passes_before_the_dispatch_runs(tmp_path):
+    """**AT THE DISPATCH CALLABLE, THE ACCEPTED GATE HAS ALREADY PASSED.****"""
+    the_ledger = tmp_path / "the_ledger.jsonl"
+    the_seen_icarus: list[Path] = []
+    the_seen_als: list[Path] = []
+    the_runner, _ = a_runner(tmp_path, the_ledger, the_seen_icarus, the_seen_als)
+    the_observed: dict = {}
+
+    def the_dispatch():
+        the_observed["the_gate"] = the_runner.the_independence_gate_report
+        the_observed["the_pin_evidence_was_established"] = bool(the_runner.the_evidence)
+        return {"the_probe_accuracy": 1.0}
+
+    the_outcome = the_runner.run_unit(
+        the_dispatch,
+        lambda: a_probe(f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}"),
+        the_receipts={"the_probe_accuracy": 1.0},
+        the_independence_evidence=an_independence_evidence(),
+        the_finaliser=lambda the_outcome: the_outcome)
+    assert the_observed["the_pin_evidence_was_established"] is True
+    assert the_observed["the_gate"]["the_verdict"] == "PASS"
+    assert the_observed["the_gate"]["the_gates_that_ran"] == [
+        "the_identity_dissociation", "the_outcome_blind_drive"]
+    assert the_outcome["the_independence_gate"]["the_verdict"] == "PASS"
 
 
 # =============================================================================
@@ -267,6 +401,7 @@ def test_the_ledger_anchor_is_written_before_the_artefact_is_finalised(tmp_path)
         lambda: None,
         lambda: a_probe(f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}"),
         the_receipts={"the_probe_accuracy": 1.0},
+        the_independence_evidence=an_independence_evidence(),
         the_finaliser=the_finaliser)
     assert the_observed["the_anchors_at_finalisation"] == 1
     the_entries = run_ledger.ledger_entries(the_ledger)
@@ -347,6 +482,7 @@ def test_a_coordinated_post_hoc_rewrite_is_detected_by_the_external_ledger(tmp_p
         lambda: None,
         lambda: a_probe(f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}"),
         the_receipts={"the_probe_accuracy": 1.0},
+        the_independence_evidence=an_independence_evidence(),
         the_finaliser=lambda the_outcome: the_outcome)
     the_record = the_outcome["the_identity"]
     # **THE COORDINATED REWRITE.**

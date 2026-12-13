@@ -433,6 +433,51 @@ and permuted stream lengths are **60**, not the synthetic two.
 
 ---
 
+### 9. The D3/D5 harness integration — **WIRED (new review target)**
+
+**THE REVIEWER (2026-12-13, R3 stream review): "You can now proceed to the
+planned harness-integration work: replace the outcome-conditioned magnitude
+proxy with the actual cue-specific applied amplitude, capture both applied
+population amplitudes in the realised records, and wire the accepted D3/D5 gate
+into the pre-dispatch path."**
+
+**THE MAGNITUDE PROXY IS REMOVED FROM BOTH DRIVERS.** The outcome population
+receives the CURRENT CUE's amplitude, never a sugar/bitter constant. The outcome
+still selects the anatomical population; it no longer selects the magnitude.
+Cue-specific amplitudes may be bound explicitly for a NEXT-1 unit.
+
+**BOTH AMPLITUDES ARE READ BACK FROM THE EXACT DRIVE TENSOR** at the application
+point, after every drive-policy branch, on the real and double paths. Each
+realised acquisition trial records those readback values. The record builder
+does not default or infer a missing amplitude: it fails.
+
+**D3 WRITES ONLY THE ALS-VISIBLE IDENTITY.** The generated identity occupies the
+ALS's own cue-feature column; the substrate's reserved channel column is
+untouched, and the true substrate cue remains the task's cue.
+
+**THE ACCEPTED COMBINED GATE IS IN THE PRE-DISPATCH PATH TWICE.** In the harness,
+D3 is generated before the first acquisition dispatch and the gate runs after
+realised P1 capture, before validation selection, the retention gap, cue-only
+probes, interruption, P4 or any endpoint. In the runner, the gate runs after pin
+verification and immediately before the dispatch callable; a missing evidence
+object is a call error, an invalid one becomes `Next1RunnerError`, and neither
+reaches dispatch. The frozen P1 stream cannot be extended by P4: evidence capture
+ends when the evidence object is produced.
+
+**THE ARTEFACT CARRIES THE GATE REPORT AND THE REALISED EVIDENCE**, with the
+derivation callable replaced by its module path so the artefact stays serialisable.
+
+**The new tests cover both drivers' amplitude readback, D3 feature placement,
+realised-record provenance, a short realised record's refusal, and a full tiny
+double-driver cell run whose gate passes before P2/P3/P4.** The runner tests
+prove that dispatch cannot run without evidence and cannot run against a gate
+refusal.
+
+**No NEXT-1 unit is authorised and none has run. The successor package's
+identity is not established and no grant exists.**
+
+---
+
 ## 4. The requirements, and what each needs next
 
 | The requirement | The state | What it needs |

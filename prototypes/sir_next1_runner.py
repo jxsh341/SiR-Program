@@ -202,6 +202,7 @@ class Next1Runner:
         the_backend_probe: Callable[[], Mapping[str, Any]],
         *,
         the_receipts: Mapping[str, Any],
+        the_independence_evidence: Mapping[str, Any],
         the_config_digest: str = "",
         the_recorded_at_utc: str = "",
         the_intended_backend_id: str | None = None,
@@ -220,6 +221,18 @@ class Next1Runner:
         identity_module = _the_sibling("sir_next1_execution_identity")
 
         with self.the_pinned_execution() as the_execution:
+            # **THE ACCEPTED D3/D5 GATE IS MANDATORY AND RUNS IMMEDIATELY BEFORE
+            # DISPATCH. A missing evidence object is a call error; an invalid one
+            # becomes Next1RunnerError. Neither path can reach the dispatch callable.
+            independence_gate = _the_sibling("sir_next1_independence_gate")
+
+            try:
+                self.the_independence_gate_report = (
+                    independence_gate.the_pre_dispatch_gate(the_independence_evidence))
+            except independence_gate.PreDispatchGateError as the_error:
+                raise Next1RunnerError(
+                    f"the D3/D5 pre-dispatch gate refused unit {self.the_unit_id!r}: "
+                    f"{the_error}") from the_error
             # **6. THE DISPATCH — **THROUGH THE GUARD, WHICH RE-VERIFIES AT THE
             # **MOMENT** OF THE CALL.**
             the_execution.dispatch(the_dispatch)
@@ -256,8 +269,11 @@ class Next1Runner:
             )
             # **9. THE FINALISATION — **REFUSED IF THE POST-EXECUTION VERIFICATION
             # **FAILED.**
-            the_outcome: dict[str, Any] = {"the_identity": the_record,
-                                           "the_receipt_digest": the_digest}
+            the_outcome: dict[str, Any] = {
+                "the_identity": the_record,
+                "the_receipt_digest": the_digest,
+                "the_independence_gate": self.the_independence_gate_report,
+            }
             if the_finaliser is not None:
                 the_outcome["the_artefact"] = the_execution.finalise(
                     lambda: the_finaliser(the_outcome))

@@ -1025,6 +1025,114 @@ class SubstrateDriver:
         """Bind the FROZEN A5 erasure amount (readiness correction 4)."""
         self.erasure_amount = float(amount)
 
+    def set_next1_cue_drive_amplitudes(self, amplitudes: Mapping[str, float]) -> None:
+        """Bind the outcome-independent, cue-specific drive amplitudes.
+
+        The outcome population receives the SAME amplitude as the cue population
+        for the CURRENT cue. The values are applied to the drive tensor and then
+        read back from that tensor; they are never inferred from the outcome.
+        """
+        import math
+
+        bound = {str(cue): float(value) for cue, value in amplitudes.items()}
+        if not bound or any(not math.isfinite(value) or value <= 0.0
+                            for value in bound.values()):
+            raise ValueError("NEXT-1 cue drive amplitudes must be finite and positive")
+        self._next1_cue_drive_amplitudes = bound
+
+    def _next1_cue_amplitude(self, cue: str) -> float:
+        """The declared amplitude for this cue, independent of its outcome."""
+        return float(getattr(self, "_next1_cue_drive_amplitudes", {}).get(cue, 1.0))
+
+    def configure_next1_independence(
+            self, generated_mapping: Mapping[str, Any],
+            identity_set: Sequence[str], expected_trial_count: int) -> None:
+        """Arm D3/D5 evidence capture for ONE acquisition phase.
+
+        The mapping is generated before the first acquisition trial. The expected
+        count is the PLANNED count, not len(records), so an incomplete acquisition
+        cannot make the completeness check vacuous.
+        """
+        if not isinstance(expected_trial_count, int) or expected_trial_count <= 0:
+            raise ValueError("the NEXT-1 expected acquisition count must be positive")
+        if not identity_set or not isinstance(generated_mapping.get("the_mapping"), Mapping):
+            raise ValueError("the NEXT-1 mapping and identity set are required")
+        self._next1_generated_mapping = dict(generated_mapping)
+        self._next1_identity_set = tuple(str(v) for v in identity_set)
+        self._next1_identity_columns = {
+            identity: index for index, identity in enumerate(self._next1_identity_set)}
+        self._next1_expected_trial_count = expected_trial_count
+        self._next1_records: List[Dict[str, Any]] = []
+        self._next1_recording = True
+
+    def _next1_visible_identity(self, cue: str) -> str:
+        """The identity the ALS must see for the NEXT acquisition trial."""
+        if not getattr(self, "_next1_recording", False):
+            return cue
+        index = len(self._next1_records)
+        mapping = self._next1_generated_mapping["the_mapping"]
+        if str(index) not in mapping:
+            raise KeyError(f"the generated D3 mapping has no trial index {index}")
+        return str(mapping[str(index)])
+
+    def _record_next1_trial(self, item: "TaskItem") -> None:
+        """Capture ONE realised trial from the actual applied drive tensor.
+
+        This runs only after the graph was assembled and the substrate step was
+        invoked. Both amplitudes were read back in `_drive`, at the application
+        point; missing observations are not defaulted.
+        """
+        if not getattr(self, "_next1_recording", False):
+            return
+        from prototypes.sir_next1_independence import derive_outcome_blind_drive
+
+        index = len(self._next1_records)
+        visible_identity = self._next1_visible_identity(item.cue)
+        sources = dict(getattr(self, "_last_applied_amplitudes", {}))
+        # Deliberately index, rather than .get(): an absent applied amplitude is
+        # an instrument failure and must stop the acquisition.
+        cue_amplitude = sources["the_cue_population_amplitude"]
+        drive_record = derive_outcome_blind_drive(
+            item.cue, {item.cue: cue_amplitude}, item.outcome,
+            the_source_values=sources)
+        self._next1_records.append({
+            "the_trial_index": index,
+            "the_true_cue": item.cue,
+            "the_visible_identity": visible_identity,
+            "the_outcome": item.outcome,
+            "the_drive": drive_record,
+        })
+
+    def next1_independence_evidence(self) -> Dict[str, Any]:
+        """Freeze and return the gate's mandatory realised-evidence object.
+
+        Calling this ends P1 capture, so P4 trials cannot silently enter the P1
+        outcome stream. Cue magnitudes are re-derived from the realised records;
+        disagreement within a cue fails closed.
+        """
+        from prototypes.sir_next1_independence import derive_outcome_blind_drive
+
+        self._next1_recording = False
+        records = list(getattr(self, "_next1_records", []))
+        if not records:
+            raise RuntimeError("no realised NEXT-1 acquisition records were captured")
+        magnitudes: Dict[str, float] = {}
+        for record in records:
+            cue = str(record["the_true_cue"])
+            value = float(record["the_drive"]["the_source_values"][
+                "the_cue_population_amplitude"])
+            if cue in magnitudes and repr(magnitudes[cue]) != repr(value):
+                raise RuntimeError(f"cue {cue!r} has inconsistent applied amplitudes")
+            magnitudes[cue] = value
+        return {
+            "the_records": records,
+            "the_generated_mapping": dict(self._next1_generated_mapping),
+            "the_identity_set": tuple(self._next1_identity_set),
+            "the_expected_trial_count": int(self._next1_expected_trial_count),
+            "the_cue_magnitudes": magnitudes,
+            "the_derive": derive_outcome_blind_drive,
+        }
+
     def set_substrate_acquisition_allowed(self, allowed: bool) -> None:
         """Whether a sequence's presentation may ACQUIRE a substrate association.
 
@@ -1307,8 +1415,12 @@ class DoubleSubstrateDriver(SubstrateDriver):
         cue_cols = slice(0, self.icarus.num_neurons // 3)
         outcome_cols = slice(self.icarus.num_neurons // 3,
                              2 * self.icarus.num_neurons // 3)
-        drive[0, cue_cols] = 1.0
-        drive[0, outcome_cols] = 1.0 if outcome == "sugar" else 0.5
+        cue_amplitude = self._next1_cue_amplitude(cue)
+        drive[0, cue_cols] = cue_amplitude
+        # D5: the outcome population's amplitude is the CURRENT CUE's amplitude,
+        # never a function of sugar versus bitter. The outcome still selects the
+        # anatomical population; it no longer selects the magnitude.
+        drive[0, outcome_cols] = cue_amplitude
         # THE CUE AND DRIVEN POPULATION COLUMNS, RECORDED. The doubles have
         # no anatomy, so their populations are these explicit column ranges -
         # and the ranges are now RECORDED, so the cued and driven
@@ -1316,6 +1428,13 @@ class DoubleSubstrateDriver(SubstrateDriver):
         self._last_cue_cols = list(range(cue_cols.start, cue_cols.stop))
         self._last_outcome_cols = list(range(outcome_cols.start, outcome_cols.stop))
         self._last_drive = drive
+        # READBACK AT THE APPLICATION POINT. These are the realised tensor values,
+        # not the declared settings and not values invented by the record builder.
+        self._last_applied_amplitudes = {
+            "the_cue_population_amplitude": float(drive[0, cue_cols].mean().item()),
+            "the_outcome_population_amplitude": float(
+                drive[0, outcome_cols].mean().item()),
+        }
         return drive
 
     def present_sequence(self, items: Sequence[TaskItem], seed: int,
@@ -1386,12 +1505,17 @@ class DoubleSubstrateDriver(SubstrateDriver):
         import torch
 
         tel = self.telemetry
+        visible_identity = self._next1_visible_identity(item.cue)
         if tel is None:
             drive = self._drive(item.cue, item.outcome)
             frame, self._icarus_state = self.icarus.icarus_step(drive, self._icarus_state)
             self._accumulate_spikes(frame, self._last_cue_cols, self._last_outcome_cols)
-            # the ALS observes an AMBIGUOUS feature set plus the substrate's channel
-            return self._graph(torch.zeros((1, self.icarus.num_neurons)))
+            # D3 changes only the ALS-visible identity; the true substrate cue is
+            # still item.cue. The realised record is captured after graph assembly.
+            graph = self._graph(torch.zeros((1, self.icarus.num_neurons)),
+                                cue=visible_identity)
+            self._record_next1_trial(item)
+            return graph
         # THE INSTRUMENTED PATH. It performs EXACTLY the same operations in
         # EXACTLY the same order as the path above; the only difference is
         # that each block is timed. The `if tel is None` branch above exists
@@ -1404,7 +1528,10 @@ class DoubleSubstrateDriver(SubstrateDriver):
             self._accumulate_spikes(frame, self._last_cue_cols, self._last_outcome_cols)
         # the ALS observes an AMBIGUOUS feature set plus the substrate's channel
         with tel.stage("input_preparation"):
-            return self._graph(torch.zeros((1, self.icarus.num_neurons)))
+            graph = self._graph(torch.zeros((1, self.icarus.num_neurons)),
+                                cue=visible_identity)
+        self._record_next1_trial(item)
+        return graph
 
     def _batch_graphs(self, graphs: List[Any]):
         """Stack per-item observations into the double's batched graph."""
@@ -1442,10 +1569,17 @@ class DoubleSubstrateDriver(SubstrateDriver):
             return float(report.episode_losses[-1])
         return 0.0
 
-    def _graph(self, activity: Any) -> Any:
+    def _graph(self, activity: Any, cue: Optional[str] = None) -> Any:
         import torch
 
         features = torch.zeros((self._num_nodes, self._feature_dim))
+        # D3 writes the generated visible identity into the ALS's own cue-feature
+        # columns and leaves the reserved substrate-channel column untouched.
+        identity_column = getattr(self, "_next1_identity_columns", {}).get(str(cue))
+        if identity_column is not None:
+            if identity_column >= self._feature_dim - 1:
+                raise ValueError("the D3 identity column would overwrite the substrate channel")
+            features[:, identity_column] = 1.0
         features[:, -1] = activity[0, :self._num_nodes]
         return self._GraphData(node_features=features,
                                edge_index=torch.zeros((2, 0), dtype=torch.long),
@@ -1692,7 +1826,11 @@ class Harness:
 
     def run_cell_run(self, cell: str, seed: int, restart: int,
                      rewarded_cue: str = "A",
-                     control: Optional[str] = None) -> Dict[str, Any]:
+                     control: Optional[str] = None,
+                     next1_master_seed: Optional[int] = None,
+                     next1_identity_set: Optional[Sequence[str]] = None,
+                     next1_cue_amplitudes: Optional[Mapping[str, float]] = None
+                     ) -> Dict[str, Any]:
         # **THE COMPOUND CELL STRING IS HOW THE EXECUTION MANIFEST AND THE
         # SCHEDULER NAME A CONTROL UNIT: `C3/<arm>`. IT IS PARSED HERE, IN THE
         # ONE PLACE THAT OWNS THE CELL, AND THE ARM IS VALIDATED AGAINST THE
@@ -1713,6 +1851,28 @@ class Harness:
         self.driver.reset()
         self.driver.set_learning(*arms)
         self.driver.set_control(the_control)
+        self._next1_gate_report: Optional[Dict[str, Any]] = None
+        self._next1_evidence_record: Optional[Dict[str, Any]] = None
+        the_p1_items = build_task(self.config, seed, "P1_acquisition", rewarded_cue)
+        if next1_master_seed is not None:
+            from prototypes.sir_next1_independence import (
+                THE_DEFAULT_IDENTITY_SET, generate_dissociation_mapping,
+                the_true_cue_blocks)
+
+            if next1_cue_amplitudes is not None:
+                self.driver.set_next1_cue_drive_amplitudes(next1_cue_amplitudes)
+            # D3 IS GENERATED BEFORE THE FIRST ACQUISITION DISPATCH. The planned
+            # count is bound here so a short realised record cannot pass completeness.
+            the_shell_records = [{"the_true_cue": item.cue} for item in the_p1_items]
+            the_mapping = generate_dissociation_mapping(
+                int(next1_master_seed), int(seed),
+                the_true_cue_blocks(the_shell_records),
+                tuple(next1_identity_set or THE_DEFAULT_IDENTITY_SET))
+            self.driver.configure_next1_independence(
+                the_mapping, tuple(next1_identity_set or THE_DEFAULT_IDENTITY_SET),
+                len(the_p1_items))
+        elif next1_cue_amplitudes is not None or next1_identity_set is not None:
+            raise ValueError("NEXT-1 identity or amplitude configuration requires the master seed")
 
         # **THE LEDGER AND THE ARTEFACT RECORD THE UNIT's COMPOUND IDENTITY**,
         # so a control unit is distinguishable from the plain C3 unit it
@@ -1746,8 +1906,7 @@ class Harness:
         # acquisition episode is the 15 episodes of a sequence. The ALS's
         # recurrent state is therefore reset per sequence, as the
         # preregistration's §3.2 requires.
-        for sequence_id, sequence_items in group_by_sequence(
-                build_task(self.config, seed, "P1_acquisition", rewarded_cue)):
+        for sequence_id, sequence_items in group_by_sequence(the_p1_items):
             # the acquisition stage is timed around the SEQUENCE, which is the
             # unit the ALS's own Trainer works in
             # the ALS's WEIGHTS may only be updated on the TRAIN split: the
@@ -1772,6 +1931,18 @@ class Harness:
             ledger.labels_supplied += len(sequence_items)
             ledger.drives_delivered += len(sequence_items)
             ledger.acquisition_trials += len(sequence_items)
+        if next1_master_seed is not None:
+            # THE ACCEPTED COMBINED GATE IS IN FRONT OF EVERY POST-P1 DISPATCH:
+            # no validation probe, retention gap, cue-only probe, interruption,
+            # changed-contingency trial or endpoint is dispatched before it passes.
+            # P1 supplies the realised records the accepted gate requires.
+            from prototypes.sir_next1_independence_gate import the_pre_dispatch_gate
+
+            the_evidence = self.driver.next1_independence_evidence()
+            self._next1_gate_report = the_pre_dispatch_gate(the_evidence)
+            self._next1_evidence_record = dict(the_evidence)
+            self._next1_evidence_record["the_derive"] = (
+                "prototypes.sir_next1_independence.derive_outcome_blind_drive")
         # CHECKPOINT SELECTION ON VALIDATION (readiness correction 3), after the
         # acquisition phase: one selection point per phase, on the acquired
         # substrate, using the VALIDATION split only. The TEST split is never
@@ -2113,6 +2284,13 @@ class Harness:
             "restored_pristine": restored_pristine,
             "config_digest": self.config.config_digest(),
         }
+        if self._next1_gate_report is not None:
+            result["next1_independence"] = {
+                "the_pre_dispatch_gate": self._next1_gate_report,
+                "the_realised_evidence": self._next1_evidence_record,
+                "the_gate_position": (
+                    "after realised P1 capture; before every post-P1 phase and endpoint"),
+            }
         payload = json.dumps(result, indent=1, sort_keys=True, default=str) + "\n"
         with self.telemetry.stage("storage"):
             (self.outdir / "cell_run.json").write_text(payload, encoding="utf-8")
@@ -2665,10 +2843,12 @@ class RealSubstrateDriver(SubstrateDriver):
         # measurement at all, on the one path where it matters most.
         self._last_cue_cols = list(cue_columns)
         self._last_outcome_cols = list(outcome_columns)
+        cue_amplitude = self._next1_cue_amplitude(cue)
         if cue_columns:
-            drive[0, cue_columns] = 1.0
+            drive[0, cue_columns] = cue_amplitude
         if outcome_columns:
-            drive[0, outcome_columns] = 1.0 if outcome == "sugar" else 0.5
+            # D5: magnitude follows the CURRENT CUE, not the outcome label.
+            drive[0, outcome_columns] = cue_amplitude
         if self.control == "misaligned_drive":
             # the cue's drive is routed to the OTHER population
             other = "bitter" if outcome == "sugar" else "sugar"
@@ -2677,7 +2857,7 @@ class RealSubstrateDriver(SubstrateDriver):
                              if b in self.icarus.neuron_index]
             if cue_columns and other_columns:
                 drive[0, cue_columns] = 0.0
-                drive[0, other_columns] = 1.0
+                drive[0, other_columns] = cue_amplitude
         elif self.control == "ideal_drive":
             # the analytic upper bound of the drive's leverage: the cue and the
             # outcome population both at the maximum rate
@@ -2699,6 +2879,14 @@ class RealSubstrateDriver(SubstrateDriver):
                 float(drive[0, cue_columns].mean().item()) if cue_columns else 0.0,
                 float(drive[0, outcome_columns].mean().item()) if outcome_columns else 0.0,
             ]
+        # READBACK AFTER EVERY DRIVE POLICY BRANCH, at the exact tensor passed to
+        # the substrate. Both observations are mandatory for the D5 record.
+        self._last_applied_amplitudes = {
+            "the_cue_population_amplitude": (
+                float(drive[0, cue_columns].mean().item()) if cue_columns else 0.0),
+            "the_outcome_population_amplitude": (
+                float(drive[0, outcome_columns].mean().item()) if outcome_columns else 0.0),
+        }
         return drive
 
     def _graph(self, encoded: Any, cue: Optional[str] = None) -> Any:
@@ -2731,7 +2919,11 @@ class RealSubstrateDriver(SubstrateDriver):
         features = torch.zeros((self._num_nodes, self._feature_dim))
         # --- the ALS's own cue features (ambiguous: identity only) ---
         if cue is not None:
-            cue_index = {"A": 0, "B": 1}.get(str(cue).upper())
+            # D3 uses the generated visible identity's own feature column. The
+            # true A/B mapping remains the fallback for every non-D3 graph.
+            cue_index = getattr(self, "_next1_identity_columns", {}).get(str(cue))
+            if cue_index is None:
+                cue_index = {"A": 0, "B": 1}.get(str(cue).upper())
             if cue_index is not None and cue_index < self.cue_feature_dim:
                 features[:, cue_index] = 1.0
         # --- the substrate's channel, on the RESERVED columns ---
@@ -2807,6 +2999,7 @@ class RealSubstrateDriver(SubstrateDriver):
         # exposure is identical in every cell
         losses = []
         for item in sequence_items:
+            visible_identity = self._next1_visible_identity(item.cue)
             tel = self.telemetry
             if tel is None:
                 drive = self._drive(item.cue, item.outcome)
@@ -2815,7 +3008,7 @@ class RealSubstrateDriver(SubstrateDriver):
                     duration_ms=self.substrate_trial_duration_ms)
                 self._accumulate_spikes(frame, self._last_cue_cols,
                                        self._last_outcome_cols)
-                graph = self._graph(self._encoded(frame), cue=item.cue)
+                graph = self._graph(self._encoded(frame), cue=visible_identity)
                 als_frame, _ = self.als.als_step(graph, self._als_state)
             else:
                 # THE INSTRUMENTED PATH - the same operations, the same order.
@@ -2829,10 +3022,11 @@ class RealSubstrateDriver(SubstrateDriver):
                     self._accumulate_spikes(frame, self._last_cue_cols,
                                            self._last_outcome_cols)
                 with tel.stage("input_preparation"):
-                    graph = self._graph(self._encoded(frame), cue=item.cue)
+                    graph = self._graph(self._encoded(frame), cue=visible_identity)
                 with tel.stage("als_forward"):
                     als_frame, _ = self.als.als_step(graph, self._als_state)
             self._als_state = als_frame.continuous_state.detach()
+            self._record_next1_trial(item)
             losses.append(float(torch.nn.functional.cross_entropy(
                 self.als.last_logits, torch.tensor([item.label])).item()))
         loss_value = sum(losses) / len(losses) if losses else 0.0
@@ -2932,6 +3126,7 @@ class RealSubstrateDriver(SubstrateDriver):
         """
         import torch
 
+        visible_identity = self._next1_visible_identity(item.cue)
         drive = self._drive(item.cue, item.outcome)
         frame, self._icarus_state = self.icarus.icarus_step(
             drive, self._icarus_state, trial_seed=item.seed,
@@ -2941,7 +3136,9 @@ class RealSubstrateDriver(SubstrateDriver):
         # preregistered population-rate channel, so it must be read from the
         # substrate's contract, not from the frame's spike vector.
         self._probe_observation = getattr(self.icarus, "last_observation", None)
-        return self._graph(self._encoded(frame), cue=item.cue)
+        graph = self._graph(self._encoded(frame), cue=visible_identity)
+        self._record_next1_trial(item)
+        return graph
 
     def _acquire_association(self, item: TaskItem) -> Optional[Dict[str, Any]]:
         """Register the acquired association through the SUBSTRATE'S OWN contract.

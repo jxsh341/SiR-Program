@@ -45,7 +45,11 @@ THE_REVIEW_FILES = (
     "prototypes/sir_next1_independence.py",
     "prototypes/sir_next1_independence_checks.py",
     "prototypes/sir_next1_independence_gate.py",
+    "prototypes/sir_ice_harness.py",
+    "prototypes/sir_next1_runner.py",
     "tests/test_sir_next1_independence.py",
+    "tests/test_sir_next1_runner_and_ledger.py",
+    "tests/test_sir_next1_harness_integration.py",
     "docs/SIR_NEXT1_R2_REVIEW_RESPONSE_2026-12-12.md",
     "docs/SIR_NEXT1_CHANGE_CLASSIFICATION_REGISTER_2026-12-12.md",
 )
@@ -77,6 +81,8 @@ def print_the_instructions(the_commit: str) -> None:
         print(f"      the raw:  https://raw.githubusercontent.com/jxsh341/SiR-Program/{the_commit}/{the_file}")
     print("\n--- 3. THE VERIFICATION COMMANDS ---")
     print("    python -m pytest tests/test_sir_next1_independence.py -q")
+    print("    python -m pytest tests/test_sir_next1_runner_and_ledger.py -q")
+    print("    python -m pytest tests/test_sir_next1_harness_integration.py -q")
     print("    python infrastructure/check_r2_target_preserved.py")
     print("\n--- 4. WHAT THE VERIFICATION PROVES ---")
     print("    the D3/D5 suite includes the checker's runtime independence proof: the")
@@ -89,13 +95,19 @@ def print_the_instructions(the_commit: str) -> None:
     print("    the permutation test derives its true stream from the realised trial")
     print("    records, rejects synthetic or mismatched streams, requires a complete")
     print("    non-trivial permutation, and compares every position by index.")
+    print("    the harness integration replaces the outcome-conditioned magnitude")
+    print("    proxy: the outcome population's amplitude is the CURRENT CUE's")
+    print("    amplitude, read back from the exact drive tensor, and the realised")
+    print("    record carries that readback. D3 writes only the ALS-visible identity.")
+    print("    the combined gate runs after realised P1 capture and before every")
+    print("    post-P1 phase, and the runner refuses dispatch without a passing gate.")
     print("    the state check proves the R2 target is preserved exactly: the tag")
     print("    resolves to e0f7306..., the review branch to cf7e934..., the protocol")
     print("    digest is unchanged, and no unit and no grant exist.")
     print("\n--- 5. WHAT IS **NOT** CLAIMED ---")
-    print("    the D5 magnitude proxy is STILL IN THE HARNESS, so D5 is at PROTOTYPE")
-    print("    level and the harness stays unwired. The corrected gate is ready for")
-    print("    review, but no unit is authorised.")
+    print("    the D3/D5 harness integration is WIRED and is the new review target,")
+    print("    but no NEXT-1 unit is authorised and none has run. The successor")
+    print("    package's identity is not established, and no grant exists.")
 
 
 def the_verify(the_commit: str) -> int:
@@ -133,14 +145,18 @@ def the_verify(the_commit: str) -> int:
                 print(f"    MISSING  {the_file}")
                 the_failures.append(f"the file is missing from the clone: {the_file}")
 
-        print("\n--- THE D3/D5 TEST SUITE ---")
-        the_test = subprocess.run(
-            [sys.executable, "-m", "pytest", "tests/test_sir_next1_independence.py", "-q"],
-            cwd=str(the_clone), capture_output=True, text=True, timeout=1800)
-        print("    " + (the_test.stdout.strip().splitlines() or ["(no output)"])[-1])
-        if the_test.returncode != 0:
-            print(the_test.stdout[-3000:])
-            the_failures.append("the D3/D5 test suite failed in the fresh clone")
+        print("\n--- THE D3/D5, RUNNER AND HARNESS-INTEGRATION TESTS ---")
+        for the_suite in ("tests/test_sir_next1_independence.py",
+                          "tests/test_sir_next1_runner_and_ledger.py",
+                          "tests/test_sir_next1_harness_integration.py"):
+            the_test = subprocess.run(
+                [sys.executable, "-m", "pytest", the_suite, "-q"],
+                cwd=str(the_clone), capture_output=True, text=True, timeout=1800)
+            print(f"    {the_suite}: "
+                  + (the_test.stdout.strip().splitlines() or ["(no output)"])[-1])
+            if the_test.returncode != 0:
+                print(the_test.stdout[-3000:])
+                the_failures.append(f"the test suite failed in the fresh clone: {the_suite}")
 
         print("\n--- THE R2 TARGET's PRESERVATION ---")
         the_state = subprocess.run(
@@ -199,9 +215,9 @@ def the_verify(the_commit: str) -> int:
                 print(f"    FAIL: {the_failure}")
             print("    THE VERDICT: FAIL")
             return 1
-        print("    THE VERDICT: PASS — the branch carries the review files, the D3/D5")
-        print("    suite passes in a fresh clone, the R2 target is preserved, and the")
-        print("    remote's references are the expected ones")
+        print("    THE VERDICT: PASS — the branch carries the review files, the D3/D5,")
+        print("    runner and harness-integration suites pass in a fresh clone, the R2")
+        print("    target is preserved, and the remote's references are the expected ones")
         return 0
 
 
