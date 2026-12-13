@@ -202,7 +202,7 @@ class Next1Runner:
         the_backend_probe: Callable[[], Mapping[str, Any]],
         *,
         the_receipts: Mapping[str, Any],
-        the_independence_evidence: Mapping[str, Any],
+        the_independence_evidence: Callable[[Any], Mapping[str, Any]],
         the_config_digest: str = "",
         the_recorded_at_utc: str = "",
         the_intended_backend_id: str | None = None,
@@ -226,11 +226,42 @@ class Next1Runner:
             # becomes Next1RunnerError. Neither path can reach the dispatch callable.
             independence_gate = _the_sibling("sir_next1_independence_gate")
 
-            # **THE EVIDENCE MUST BE BOUND TO **THIS UNIT AND **THIS CAPTURE.
-            # **A CALLER-SUPPLIED MAPPING WITHOUT **A BINDING IS **NOT **THE
-            # HARNESS's EVIDENCE, **EVEN IF **ITS INTERNAL CHECKS WOULD PASS.
-            the_binding = getattr(the_independence_evidence, "get", None) and \
-                the_independence_evidence.get("the_binding")
+            # **THE ORIGIN BOUNDARY COMES FIRST. **THE RUNNER DOES NOT ACCEPT
+            # A CALLER-SUPPLIED MAPPING, **EVEN ONE WITH **A VALID RECOMPUTED
+            # CONTENT DIGEST. **IT ISSUES **A ONE-TIME CAPTURE AUTHORITY AND LETS
+            # THE ACTUAL ACQUISITION CAPTURE CALLABLE ATTEST **WHAT IT PRODUCED.
+            if not callable(the_independence_evidence):
+                raise Next1RunnerError(
+                    f"unit {self.the_unit_id!r} requires a capture-provider callable "
+                    f"that receives the runner's capture authority; a caller-supplied "
+                    f"mapping with a self-computed digest is not proof that the "
+                    f"evidence came from this unit's acquisition")
+            if not the_config_digest:
+                raise Next1RunnerError(
+                    f"unit {self.the_unit_id!r} has no configuration digest, so the "
+                    f"evidence cannot be bound to the configured unit")
+            the_capture_authority = \
+                independence_gate.Next1CaptureAuthority(
+                    self.the_unit_id, the_config_digest)
+            try:
+                the_independence_evidence = the_independence_evidence(
+                    the_capture_authority)
+            except Exception as the_error:
+                raise Next1RunnerError(
+                    f"the acquisition capture did not produce attested evidence for "
+                    f"unit {self.the_unit_id!r}: {the_error}") from the_error
+            if not isinstance(the_independence_evidence, Mapping):
+                raise Next1RunnerError(
+                    f"the capture provider for unit {self.the_unit_id!r} did not "
+                    f"return the realised evidence mapping")
+            try:
+                the_capture_authority.verify_origin(the_independence_evidence)
+            except ValueError as the_error:
+                raise Next1RunnerError(
+                    f"unit {self.the_unit_id!r} refused evidence whose origin was not "
+                    f"attested by this unit's runner-issued capture: {the_error}"
+                ) from the_error
+            the_binding = the_independence_evidence.get("the_binding")
             if not isinstance(the_binding, Mapping):
                 raise Next1RunnerError(
                     f"unit {self.the_unit_id!r} has no realised-evidence binding, so "

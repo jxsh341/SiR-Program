@@ -52,6 +52,119 @@ THE_MISALIGNED_CONTROL_ARM = "misaligned_drive"
 #: ALONE DOES NOT, **BECAUSE **OLDER TEST FIXTURES ARE UNBOUND.**
 THE_REALISED_EVIDENCE_BINDING_SCHEMA = "sir-next1-realised-evidence-binding-v1"
 
+#: **THE ORIGIN ATTESTATION's SCHEMA. **A CONTENT DIGEST SAYS **WHAT** THE
+#: EVIDENCE IS; **ONLY **THE CAPTURE AUTHORITY's HMAC SAYS **WHERE IT CAME FROM.**
+THE_REALISED_EVIDENCE_ORIGIN_SCHEMA = "sir-next1-realised-evidence-origin-v1"
+
+
+class Next1CaptureAuthority:
+    """**THE RUNNER's ONE-TIME AUTHORITY TO ATTEST **A REAL CAPTURE.****
+
+    **THE RUNNER CREATES **THIS OBJECT INSIDE **THE PINNED EXECUTION AND HANDS IT
+    ONLY TO **THE ACQUISITION CAPTURE CALLABLE.** **THE CALLABLE RETURNS **THE
+    EVIDENCE IT ACTUALLY CAPTURED, **AND **THE AUTHORITY SIGNS **ITS CONTENT,
+    UNIT, CONFIGURATION AND CAPTURE ID WITH **A SECRET **THAT IS NEVER WRITTEN
+    INTO **THE EVIDENCE OR **THE ARTEFACT.**
+
+    **A CALLER CAN COPY **THE EVIDENCE AND RECOMPUTE **ITS CONTENT DIGEST. **IT
+    CANNOT RECOMPUTE **THE ORIGIN HMAC WITHOUT **THE CAPTURE AUTHORITY.**
+    """
+
+    def __init__(self, the_unit_id: str, the_config_digest: str) -> None:
+        import hashlib
+        import secrets
+
+        if not the_unit_id or not the_config_digest:
+            raise ValueError(
+                "a capture authority requires the unit id and configuration digest")
+        self.the_unit_id = str(the_unit_id)
+        self.the_config_digest = str(the_config_digest)
+        self._the_secret = secrets.token_bytes(32)
+        self.the_capture_id = hashlib.sha256(
+            self._the_secret + self.the_unit_id.encode("utf-8") +
+            self.the_config_digest.encode("utf-8")).hexdigest()
+
+    def the_attested_evidence(
+            self, the_evidence: Mapping[str, Any]) -> Dict[str, Any]:
+        """**ATTEST **ONE CAPTURED EVIDENCE OBJECT FOR **THIS UNIT.****"""
+        import copy
+        import hashlib
+        import hmac
+        import json
+
+        if not isinstance(the_evidence, Mapping):
+            raise TypeError("the capture authority can attest only a mapping")
+        the_evidence = copy.deepcopy(dict(the_evidence))
+        the_declared_unit = the_evidence.get("the_unit_id")
+        if the_declared_unit is not None and str(the_declared_unit) != self.the_unit_id:
+            raise ValueError(
+                f"the capture is for unit {the_declared_unit!r}, but the authority "
+                f"was issued to {self.the_unit_id!r}")
+        the_evidence["the_unit_id"] = self.the_unit_id
+        the_binding = dict(the_evidence.get("the_binding") or {})
+        the_declared_config = the_binding.get("the_config_digest")
+        if the_declared_config is not None and \
+                str(the_declared_config) != self.the_config_digest:
+            raise ValueError(
+                f"the capture is bound to configuration {the_declared_config!r}, but "
+                f"the authority was issued for {self.the_config_digest!r}")
+        the_binding["the_schema"] = THE_REALISED_EVIDENCE_BINDING_SCHEMA
+        the_binding["the_unit_id"] = self.the_unit_id
+        the_binding["the_config_digest"] = self.the_config_digest
+        the_capture_digest = the_realised_evidence_capture_digest(the_evidence)
+        the_binding["the_capture_digest"] = the_capture_digest
+        the_origin_payload = json.dumps({
+            "the_schema": THE_REALISED_EVIDENCE_ORIGIN_SCHEMA,
+            "the_unit_id": self.the_unit_id,
+            "the_config_digest": self.the_config_digest,
+            "the_capture_id": self.the_capture_id,
+            "the_capture_digest": the_capture_digest,
+        }, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        the_binding["the_origin"] = {
+            "the_schema": THE_REALISED_EVIDENCE_ORIGIN_SCHEMA,
+            "the_capture_id": self.the_capture_id,
+            "the_origin_mac": hmac.new(
+                self._the_secret, the_origin_payload, hashlib.sha256).hexdigest(),
+        }
+        the_evidence["the_binding"] = the_binding
+        return the_evidence
+
+    def verify_origin(self, the_evidence: Mapping[str, Any]) -> None:
+        """**VERIFY **THE ORIGIN HMAC AGAINST **THIS AUTHORITY, OR REFUSE.****"""
+        import hashlib
+        import hmac
+        import json
+
+        the_binding = the_evidence.get("the_binding") if isinstance(
+            the_evidence, Mapping) else None
+        the_origin = the_binding.get("the_origin") if isinstance(
+            the_binding, Mapping) else None
+        if not isinstance(the_origin, Mapping):
+            raise ValueError(
+                "the evidence carries no origin attestation, so the runner cannot "
+                "establish that it came from this unit's capture")
+        if the_origin.get("the_schema") != THE_REALISED_EVIDENCE_ORIGIN_SCHEMA:
+            raise ValueError(
+                f"the origin attestation's schema is not "
+                f"{THE_REALISED_EVIDENCE_ORIGIN_SCHEMA!r}")
+        if the_origin.get("the_capture_id") != self.the_capture_id:
+            raise ValueError(
+                "the origin attestation names another capture, not this unit's "
+                "runner-issued capture")
+        the_origin_payload = json.dumps({
+            "the_schema": THE_REALISED_EVIDENCE_ORIGIN_SCHEMA,
+            "the_unit_id": self.the_unit_id,
+            "the_config_digest": self.the_config_digest,
+            "the_capture_id": self.the_capture_id,
+            "the_capture_digest": the_realised_evidence_capture_digest(the_evidence),
+        }, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        the_expected = hmac.new(
+            self._the_secret, the_origin_payload, hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(str(the_origin.get("the_origin_mac")), the_expected):
+            raise ValueError(
+                "the origin attestation does not verify against this unit's "
+                "runner-issued capture authority")
+
 
 def the_realised_evidence_capture_digest(the_evidence: Mapping[str, Any]) -> str:
     """**A CONTENT DIGEST OVER **THE EVIDENCE THE CAPTURE PRODUCED.****

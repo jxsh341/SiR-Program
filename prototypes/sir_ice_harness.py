@@ -75,7 +75,7 @@ import subprocess
 import sys
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
 #: THE SIX PREREGISTERED CONTROL ARMS. **THIS IS THE SINGLE DEFINITION, AND
 #: THE SCHEDULER IMPORTS IT FROM HERE** - so the execution manifest, the queue
@@ -1878,6 +1878,74 @@ class Harness:
             self.driver.telemetry = self.telemetry
         except AttributeError:
             pass
+
+    def capture_next1_independence_evidence(
+            self, cell: str, seed: int, restart: int,
+            the_capture_authority: Any, *,
+            rewarded_cue: str = "A", control: Optional[str] = None,
+            next1_master_seed: Optional[int] = None,
+            next1_identity_set: Optional[Sequence[str]] = None,
+            next1_cue_amplitudes: Optional[Mapping[str, float]] = None
+            ) -> Dict[str, Any]:
+        """**RUN ONLY **THE P1 ACQUISITION AND RETURN **THE RUNNER-ATTESTED
+        EVIDENCE.****
+
+        **THIS IS **THE ACQUISITION-TO-RUNNER HANDOFF. **THE RUNNER ISSUES **THE
+        CAPTURE AUTHORITY; **THIS METHOD PERFORMS **THE ACTUAL P1 CAPTURE AND
+        ASKS **THAT AUTHORITY TO ATTEST **THE EVIDENCE IT PRODUCED. **IT DOES
+        NOT DISPATCH **THE UNIT, **WRITE **AN ARTEFACT, **OR **ANCHOR **A LEDGER.
+        """
+        from prototypes.sir_next1_independence import (
+            THE_DEFAULT_IDENTITY_SET, generate_dissociation_mapping,
+            the_true_cue_blocks)
+
+        if next1_master_seed is None:
+            raise ValueError(
+                "a NEXT-1 acquisition capture requires the D3 master seed")
+        arms = self.config.arm(cell)
+        self.driver.reset()
+        self.driver.set_learning(*arms)
+        self.driver.set_control(control)
+        if next1_cue_amplitudes is not None:
+            self.driver.set_next1_cue_drive_amplitudes(next1_cue_amplitudes)
+        the_p1_items = build_task(self.config, seed, "P1_acquisition", rewarded_cue)
+        the_shell_records = [{"the_true_cue": item.cue} for item in the_p1_items]
+        the_identity_set = tuple(next1_identity_set or THE_DEFAULT_IDENTITY_SET)
+        the_mapping = generate_dissociation_mapping(
+            int(next1_master_seed), int(seed), the_true_cue_blocks(the_shell_records),
+            the_identity_set)
+        self.driver.configure_next1_independence(
+            the_mapping, the_identity_set, len(the_p1_items))
+        for _sequence_id, sequence_items in group_by_sequence(the_p1_items):
+            self.driver.present_sequence(sequence_items, seed)
+        the_evidence = self.driver.next1_independence_evidence(
+            the_unit_id=the_next1_unit_id(cell, seed, restart),
+            the_cell=cell, the_seed=seed, the_restart=restart,
+            the_config_digest=self.config.config_digest())
+        return the_capture_authority.the_attested_evidence(the_evidence)
+
+    def next1_independence_evidence_provider(
+            self, cell: str, seed: int, restart: int, *,
+            rewarded_cue: str = "A", control: Optional[str] = None,
+            next1_master_seed: Optional[int] = None,
+            next1_identity_set: Optional[Sequence[str]] = None,
+            next1_cue_amplitudes: Optional[Mapping[str, float]] = None
+            ) -> Callable[[Any], Dict[str, Any]]:
+        """**THE CALLABLE **THE RUNNER's CAPTURE AUTHORITY CAN INVOKE.****
+
+        **THIS IS **THE EXACT SHAPE **THE RUNNER ACCEPTS: **A CAPTURE PROVIDER,
+        NOT **A PRE-BUILT MAPPING.
+        """
+
+        def the_capture(the_capture_authority: Any) -> Dict[str, Any]:
+            return self.capture_next1_independence_evidence(
+                cell, seed, restart, the_capture_authority,
+                rewarded_cue=rewarded_cue, control=control,
+                next1_master_seed=next1_master_seed,
+                next1_identity_set=next1_identity_set,
+                next1_cue_amplitudes=next1_cue_amplitudes)
+
+        return the_capture
 
     def run_cell_run(self, cell: str, seed: int, restart: int,
                      rewarded_cue: str = "A",
