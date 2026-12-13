@@ -344,3 +344,89 @@ def derive_outcome_blind_drive(
         },
         "the_outcome_was_supplied_but_not_used": the_outcome is not None,
     }
+
+
+def derive_misaligned_drive(
+    the_cue: str,
+    the_cue_magnitudes: Mapping[str, float],
+    the_outcome: str | None = None,
+    *,
+    the_source_values: Mapping[str, float],
+    the_misrouted_population: str | None = None,
+) -> Dict[str, Any]:
+    """**THE MISALIGNED-CONTROL DERIVATION: **A DELIBERATE, PREREGISTERED ROUTING
+    MANIPULATION WITH **AN OUTCOME-FREE MAGNITUDE.****
+
+    **THIS IS NOT AN ALTERNATIVE ORDINARY D5 PATH.** The true cue and the true
+    outcome population are both driven at zero; the cue's amplitude is routed to
+    the OTHER outcome population. The record preserves all three actual tensor
+    amplitudes, so the checker can distinguish this intentional control from an
+    accidental outcome-conditioned magnitude.
+    """
+    if the_cue not in the_cue_magnitudes:
+        raise KeyError(f"no magnitude is recorded for the cue {the_cue!r}")
+    the_sources = dict(the_source_values)
+    the_required = ("the_cue_population_amplitude",
+                    "the_outcome_population_amplitude",
+                    "the_misrouted_population_amplitude")
+    the_missing = [the_name for the_name in the_required if the_name not in the_sources]
+    if the_missing:
+        raise ValueError(
+            f"the misaligned control's applied amplitudes {the_missing} were not "
+            f"captured, and the derivation will not invent them")
+    the_cue_amplitude = float(the_sources["the_cue_population_amplitude"])
+    the_outcome_amplitude = float(the_sources["the_outcome_population_amplitude"])
+    the_misrouted_amplitude = float(the_sources["the_misrouted_population_amplitude"])
+    if the_cue_amplitude != 0.0 or the_outcome_amplitude != 0.0:
+        raise ValueError(
+            f"the misaligned control must drive the true cue and true outcome "
+            f"populations at exactly zero, but it recorded "
+            f"{the_cue_amplitude!r} and {the_outcome_amplitude!r}")
+    if the_misrouted_amplitude <= 0.0:
+        raise ValueError(
+            f"the misaligned control routed no drive to the other population "
+            f"({the_misrouted_amplitude!r}), so the control is inert")
+    the_magnitude = the_misrouted_amplitude
+    if _the_float_key(the_magnitude) != _the_float_key(the_cue_magnitudes[the_cue]):
+        raise ValueError(
+            f"the misrouted amplitude {the_magnitude!r} is not the declared cue "
+            f"magnitude {the_cue_magnitudes[the_cue]!r} for the cue {the_cue!r}")
+    if the_misrouted_population is None:
+        if the_outcome not in ("sugar", "bitter"):
+            raise ValueError(
+                "the misrouted population was not supplied and cannot be inferred "
+                f"from the outcome {the_outcome!r}")
+        the_misrouted_population = "bitter" if the_outcome == "sugar" else "sugar"
+    if the_misrouted_population not in ("sugar", "bitter"):
+        raise ValueError(
+            f"the misrouted population {the_misrouted_population!r} is not an "
+            f"outcome population")
+    if the_outcome is not None and the_misrouted_population == the_outcome:
+        raise ValueError(
+            f"the drive was routed to the TRUE outcome population "
+            f"{the_outcome!r}, not to the misaligned control's other population")
+    return {
+        "the_schema": "sir-next1-misaligned-drive-control-v1",
+        "the_cue": the_cue,
+        "the_magnitude": the_magnitude,
+        "the_inputs": {"the_cue": the_cue, "the_cue_magnitude": the_magnitude},
+        "the_source_values": the_sources,
+        "the_rule": "the_misrouted_population_amplitude",
+        "the_provenance": {
+            "the_source": "the_misrouted_population_drive_amplitude",
+            "the_outcome_conditioned": False,
+            "the_control": "misaligned_drive",
+            "the_note": ("the magnitude is the cue's own amplitude after the "
+                          "preregistered routing manipulation; the outcome chooses "
+                          "the routing target, never the magnitude"),
+        },
+        "the_control": {
+            "the_name": "misaligned_drive",
+            "the_misrouted_population": the_misrouted_population,
+            "the_true_cue_population_amplitude": the_cue_amplitude,
+            "the_true_outcome_population_amplitude": the_outcome_amplitude,
+            "the_intentional": True,
+        },
+        "the_outcome_was_supplied_but_not_used_for_the_magnitude": (
+            the_outcome is not None),
+    }

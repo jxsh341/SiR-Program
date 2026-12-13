@@ -89,6 +89,16 @@ THE_ALLOWED_SOURCE_NAMES = frozenset({
     "the_outcome_population_amplitude",
 })
 
+#: **THE MISALIGNED CONTROL's OWN ACCEPTANCE SET.** **THIS IS NOT PART OF **THE
+#: ORDINARY D5 PATH.** **A MISALIGNED RECORD CARRIES THE THIRD ACTUAL AMPLITUDE —
+#: **THE POPULATION THAT RECEIVED THE MISROUTED DRIVE — **AND **THE ORDINARY
+#: CHECKER STILL REJECTS IT.**
+THE_MISALIGNED_DRIVE_RULE = "the_misrouted_population_amplitude"
+THE_MISALIGNED_CONTROL = "misaligned_drive"
+THE_MISALIGNED_ALLOWED_SOURCE_NAMES = THE_ALLOWED_SOURCE_NAMES | {
+    THE_MISALIGNED_DRIVE_RULE,
+}
+
 THE_OUTCOME_CONDITIONED_KEYS = frozenset({
     "the_outcome", "the_label", "the_outcome_class", "the_outcome_label",
     "outcome", "label", "the_reward", "the_rewarded_cue", "the_class",
@@ -704,3 +714,136 @@ def check_drive_under_a_permuted_label_stream(
             "the drive changed under a permuted label stream, so it is not outcome-blind "
             "and the unit must not be dispatched: " + "; ".join(the_failures))
     return the_report
+
+
+def check_misaligned_drive_provenance(
+    the_records: Sequence[Mapping[str, Any]],
+    the_cue_magnitudes: Mapping[str, float],
+) -> Dict[str, Any]:
+    """**THE MISALIGNED CONTROL's INDEPENDENT PROVENANCE CHECK.****
+
+    **THE ORDINARY D5 CHECK IS NOT WEAKENED AND IS NOT USED HERE.** **THIS CHECK
+    REQUIRES THE DELIBERATE ZEROS, THE MISROUTED POPULATION's ACTUAL AMPLITUDE,
+    AND **THE CONTROL's OWN MARKER — **SO **AN ACCIDENTAL OUTCOME-CONDITIONED
+    MAGNITUDE CANNOT PASS AS **THIS CONTROL.**
+    """
+    the_failures: list[str] = []
+    for the_index, the_record in enumerate(the_records):
+        the_drive = the_record.get("the_drive")
+        if not isinstance(the_drive, Mapping):
+            the_failures.append(
+                f"the misaligned-control record at index {the_index} carries no drive")
+            continue
+        the_control = the_drive.get("the_control")
+        if not isinstance(the_control, Mapping):
+            the_failures.append(
+                f"the misaligned-control record at index {the_index} carries no "
+                f"control marker, so it cannot be distinguished from an accidental "
+                f"outcome-conditioned magnitude")
+            continue
+        if the_control.get("the_name") != THE_MISALIGNED_CONTROL:
+            the_failures.append(
+                f"the record at index {the_index} names the control "
+                f"{the_control.get('the_name')!r}, not {THE_MISALIGNED_CONTROL!r}")
+        if the_control.get("the_intentional") is not True:
+            the_failures.append(
+                f"the record at index {the_index} does not attest that the "
+                f"misalignment was intentional")
+        the_sources = the_drive.get("the_source_values")
+        if not isinstance(the_sources, Mapping):
+            the_failures.append(
+                f"the misaligned-control record at index {the_index} carries no "
+                f"raw source values")
+            continue
+        for the_key in the_sources:
+            if str(the_key).lower() not in THE_MISALIGNED_ALLOWED_SOURCE_NAMES:
+                the_failures.append(
+                    f"the misaligned-control record at index {the_index} records the "
+                    f"source {the_key!r}, which is not one of the control's declared "
+                    f"sources {sorted(THE_MISALIGNED_ALLOWED_SOURCE_NAMES)}")
+        for the_name in ("the_cue_population_amplitude",
+                         "the_outcome_population_amplitude",
+                         THE_MISALIGNED_DRIVE_RULE):
+            if the_name not in the_sources:
+                the_failures.append(
+                    f"the misaligned-control record at index {the_index} is missing "
+                    f"the actual amplitude {the_name!r}")
+        if the_drive.get("the_rule") != THE_MISALIGNED_DRIVE_RULE:
+            the_failures.append(
+                f"the misaligned-control record at index {the_index} declares the "
+                f"rule {the_drive.get('the_rule')!r}, not {THE_MISALIGNED_DRIVE_RULE!r}")
+            continue
+        the_magnitude = the_drive.get("the_magnitude")
+        the_inputs = the_drive.get("the_inputs")
+        if not isinstance(the_inputs, Mapping) or \
+                the_inputs.get("the_cue_magnitude") is None:
+            the_failures.append(
+                f"the misaligned-control record at index {the_index} cannot "
+                f"reconstruct its magnitude")
+            continue
+        if _the_float_key(the_inputs["the_cue_magnitude"]) != _the_float_key(the_magnitude):
+            the_failures.append(
+                f"the misaligned-control record at index {the_index} does not "
+                f"reconstruct its magnitude from its inputs")
+        try:
+            the_cue_amplitude = float(the_sources["the_cue_population_amplitude"])
+            the_outcome_amplitude = float(the_sources["the_outcome_population_amplitude"])
+            the_misrouted_amplitude = float(the_sources[THE_MISALIGNED_DRIVE_RULE])
+        except (KeyError, TypeError, ValueError) as the_error:
+            the_failures.append(
+                f"the misaligned-control record at index {the_index} has an "
+                f"unreadable amplitude: {the_error}")
+            continue
+        if the_cue_amplitude != 0.0 or the_outcome_amplitude != 0.0:
+            the_failures.append(
+                f"the misaligned-control record at index {the_index} applied "
+                f"{the_cue_amplitude!r} to the true cue and {the_outcome_amplitude!r} "
+                f"to the true outcome; both must be exactly zero")
+        if the_misrouted_amplitude <= 0.0:
+            the_failures.append(
+                f"the misaligned-control record at index {the_index} routed "
+                f"{the_misrouted_amplitude!r} to the other population, so the "
+                f"control is inert")
+        elif _the_float_key(the_misrouted_amplitude) != _the_float_key(the_magnitude):
+            the_failures.append(
+                f"the misaligned-control record at index {the_index} routed "
+                f"{the_misrouted_amplitude!r} but declared the magnitude "
+                f"{the_magnitude!r}")
+        the_outcome = the_record.get("the_outcome")
+        the_expected_other = {"sugar": "bitter", "bitter": "sugar"}.get(the_outcome)
+        the_misrouted_population = the_control.get("the_misrouted_population")
+        if the_expected_other is None:
+            the_failures.append(
+                f"the misaligned-control record at index {the_index} has no outcome, "
+                f"so its routing target cannot be verified")
+        elif the_misrouted_population != the_expected_other:
+            the_failures.append(
+                f"the misaligned-control record at index {the_index} routed to "
+                f"{the_misrouted_population!r}, but the outcome {the_outcome!r} "
+                f"requires {the_expected_other!r}")
+        the_provenance = the_drive.get("the_provenance")
+        if not isinstance(the_provenance, Mapping) or \
+                the_provenance.get("the_control") != THE_MISALIGNED_CONTROL:
+            the_failures.append(
+                f"the misaligned-control record at index {the_index} does not attest "
+                f"its provenance as the misaligned control")
+        elif the_provenance.get("the_outcome_conditioned") is not False:
+            the_failures.append(
+                f"the misaligned-control record at index {the_index} does not attest "
+                f"that its magnitude is outcome-independent")
+        the_cue = the_record.get("the_true_cue")
+        if the_cue in the_cue_magnitudes and _the_float_key(
+                the_cue_magnitudes[the_cue]) != _the_float_key(the_magnitude):
+            the_failures.append(
+                f"the misaligned-control record at index {the_index} declares the cue "
+                f"magnitude {the_cue_magnitudes[the_cue]!r} but routed "
+                f"{the_magnitude!r}")
+    if the_failures:
+        raise IndependenceCheckError(
+            "the misaligned-drive control's provenance check failed and the unit must "
+            "not be dispatched: " + "; ".join(the_failures))
+    return {
+        "the_schema": THE_CHECKER_SCHEMA,
+        "the_check": "the_misaligned_drive_provenance",
+        "the_verdict": "PASS",
+    }

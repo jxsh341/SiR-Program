@@ -30,6 +30,7 @@ if str(SIR) not in sys.path:
 from prototypes import sir_ice_harness as harness  # noqa: E402
 from prototypes import sir_next1_independence as independence  # noqa: E402
 from prototypes import sir_next1_independence_gate as gate  # noqa: E402
+from prototypes import sir_next1_independence_checks as checker  # noqa: E402
 
 
 def a_task_item(cue: str = "A", outcome: str = "sugar",
@@ -146,6 +147,95 @@ def test_a_short_realised_record_fails_the_gate():
     with pytest.raises(gate.PreDispatchGateError) as the_error:
         gate.the_pre_dispatch_gate(evidence)
     assert "must not be dispatched" in str(the_error.value)
+
+
+def test_the_misaligned_control_records_the_actual_misrouted_amplitude():
+    """The control's evidence describes the real tensor, including the routing."""
+    class FakeIcarus:
+        num_neurons = 6
+        neuron_index = {101: 0, 301: 4, 302: 5}
+        populations = {"sugar": (301,), "bitter": (302,)}
+
+    driver = harness.RealSubstrateDriver.__new__(harness.RealSubstrateDriver)
+    driver.icarus = FakeIcarus()
+    driver._next1_cue_drive_amplitudes = {"A": 0.8, "B": 0.4}
+    driver.control = "misaligned_drive"
+    driver._receipts = harness.ParticipationReceipts()
+    driver._cue_bodies = (lambda cue="A": [101])
+    # Five trials per cue keep D3's exact five-identity balance satisfiable and
+    # give the permutation test a genuinely non-trivial outcome stream.
+    driver.configure_next1_independence(a_mapping_for(10),
+                                        independence.THE_DEFAULT_IDENTITY_SET, 10)
+    for index in range(10):
+        cue = "A" if index < 5 else "B"
+        outcome = "sugar" if cue == "A" else "bitter"
+        item = a_task_item(cue=cue, outcome=outcome, sequence_id=index)
+        driver._drive(item.cue, item.outcome)
+        assert driver._last_applied_amplitudes == {
+            "the_cue_population_amplitude": 0.0,
+            "the_outcome_population_amplitude": 0.0,
+        }
+        expected_other = "bitter" if outcome == "sugar" else "sugar"
+        expected_amplitude = 0.8 if cue == "A" else 0.4
+        assert driver._last_misrouted_drive == {
+            "the_population": expected_other,
+            "the_amplitude": pytest.approx(expected_amplitude),
+        }
+        driver._record_next1_trial(item)
+    evidence = driver.next1_independence_evidence()
+    assert evidence["the_control_arm"] == "misaligned_drive"
+    assert evidence["the_cue_magnitudes"] == {
+        "A": pytest.approx(0.8), "B": pytest.approx(0.4)}
+    record = evidence["the_records"][0]
+    assert record["the_drive"]["the_schema"] == \
+        "sir-next1-misaligned-drive-control-v1"
+    assert record["the_drive"]["the_rule"] == "the_misrouted_population_amplitude"
+    assert record["the_drive"]["the_source_values"] == {
+        "the_cue_population_amplitude": 0.0,
+        "the_outcome_population_amplitude": 0.0,
+        "the_misrouted_population_amplitude": pytest.approx(0.8),
+    }
+    assert record["the_drive"]["the_control"] == {
+        "the_name": "misaligned_drive",
+        "the_misrouted_population": "bitter",
+        "the_true_cue_population_amplitude": 0.0,
+        "the_true_outcome_population_amplitude": 0.0,
+        "the_intentional": True,
+    }
+    # The ordinary D5 checker must reject this control evidence.
+    with pytest.raises(checker.IndependenceCheckError):
+        checker.check_drive_provenance(
+            evidence["the_records"], evidence["the_cue_magnitudes"])
+    # The explicit control gate accepts it, and records that ordinary refusal.
+    report = gate.the_pre_dispatch_gate(evidence)
+    assert report["the_verdict"] == "PASS"
+    control_report = report["the_reports"]["the_misaligned_drive_control"]
+    assert control_report["the_reports"][
+        "the_ordinary_d5_check_refuses_this_control"]["the_verdict"] == "PASS"
+    assert control_report["the_reports"][
+        "the_misaligned_drive_provenance"]["the_verdict"] == "PASS"
+    # Removing the control marker returns the evidence to the ordinary path,
+    # where its third source name and zeroed amplitudes are refused.
+    the_ordinary_evidence = dict(evidence)
+    the_ordinary_evidence.pop("the_control_arm")
+    with pytest.raises(gate.PreDispatchGateError) as the_error:
+        gate.the_pre_dispatch_gate(the_ordinary_evidence)
+    assert "the outcome-blind-drive pre-dispatch gate refused" in str(the_error.value)
+
+
+def test_the_misaligned_control_cannot_route_to_the_true_outcome_population():
+    """A routing record that reaches the true outcome population is refused."""
+    from prototypes.sir_next1_independence import derive_misaligned_drive
+    with pytest.raises(ValueError) as the_error:
+        derive_misaligned_drive(
+            "A", {"A": 0.8}, "bitter",
+            the_source_values={
+                "the_cue_population_amplitude": 0.0,
+                "the_outcome_population_amplitude": 0.0,
+                "the_misrouted_population_amplitude": 0.8,
+            },
+            the_misrouted_population="bitter")
+    assert "TRUE outcome population" in str(the_error.value)
 
 
 def test_the_full_cell_run_gates_after_realised_p1_and_freezes_the_stream(tmp_path):

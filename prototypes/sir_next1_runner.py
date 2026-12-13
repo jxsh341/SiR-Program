@@ -226,6 +226,37 @@ class Next1Runner:
             # becomes Next1RunnerError. Neither path can reach the dispatch callable.
             independence_gate = _the_sibling("sir_next1_independence_gate")
 
+            # **THE EVIDENCE MUST BE BOUND TO **THIS UNIT AND **THIS CAPTURE.
+            # **A CALLER-SUPPLIED MAPPING WITHOUT **A BINDING IS **NOT **THE
+            # HARNESS's EVIDENCE, **EVEN IF **ITS INTERNAL CHECKS WOULD PASS.
+            the_binding = getattr(the_independence_evidence, "get", None) and \
+                the_independence_evidence.get("the_binding")
+            if not isinstance(the_binding, Mapping):
+                raise Next1RunnerError(
+                    f"unit {self.the_unit_id!r} has no realised-evidence binding, so "
+                    f"the runner cannot establish that the evidence came from this "
+                    f"unit's acquisition capture")
+            if the_binding.get("the_unit_id") != self.the_unit_id:
+                raise Next1RunnerError(
+                    f"the evidence is bound to unit {the_binding.get('the_unit_id')!r}, "
+                    f"not to {self.the_unit_id!r}")
+            if not the_config_digest:
+                raise Next1RunnerError(
+                    f"unit {self.the_unit_id!r} has no configuration digest, so the "
+                    f"evidence cannot be bound to the configured unit")
+            if the_binding.get("the_config_digest") != the_config_digest:
+                raise Next1RunnerError(
+                    f"the evidence is bound to configuration "
+                    f"{the_binding.get('the_config_digest')!r}, not to "
+                    f"{the_config_digest!r}")
+            the_capture_digest = \
+                independence_gate.the_realised_evidence_capture_digest(
+                    the_independence_evidence)
+            if the_binding.get("the_capture_digest") != the_capture_digest:
+                raise Next1RunnerError(
+                    f"the evidence binding's capture digest does not match unit "
+                    f"{self.the_unit_id!r}'s evidence")
+
             try:
                 self.the_independence_gate_report = (
                     independence_gate.the_pre_dispatch_gate(the_independence_evidence))

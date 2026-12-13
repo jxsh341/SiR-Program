@@ -778,6 +778,11 @@ def group_by_sequence(items: Sequence[TaskItem]) -> List[Tuple[int, List[TaskIte
     return [(sequence_id, grouped[sequence_id]) for sequence_id in sorted(grouped)]
 
 
+def the_next1_unit_id(cell: str, seed: int, restart: int) -> str:
+    """The canonical unit id shared by the harness's evidence binding and the runner."""
+    return f"{cell}_seed{int(seed):02d}_restart{int(restart):02d}"
+
+
 def sequence_split(config: ExperimentConfig, sequence_id: int) -> str:
     """The sequence-level split. Whole sequences move together."""
     if sequence_id < config.split["train"]:
@@ -1084,17 +1089,31 @@ class SubstrateDriver:
         """
         if not getattr(self, "_next1_recording", False):
             return
-        from prototypes.sir_next1_independence import derive_outcome_blind_drive
+        from prototypes.sir_next1_independence import (
+            derive_misaligned_drive, derive_outcome_blind_drive)
 
         index = len(self._next1_records)
         visible_identity = self._next1_visible_identity(item.cue)
         sources = dict(getattr(self, "_last_applied_amplitudes", {}))
         # Deliberately index, rather than .get(): an absent applied amplitude is
         # an instrument failure and must stop the acquisition.
-        cue_amplitude = sources["the_cue_population_amplitude"]
-        drive_record = derive_outcome_blind_drive(
-            item.cue, {item.cue: cue_amplitude}, item.outcome,
-            the_source_values=sources)
+        if getattr(self, "control", None) == "misaligned_drive":
+            the_misrouted = getattr(self, "_last_misrouted_drive", None)
+            if not isinstance(the_misrouted, dict) or not the_misrouted:
+                raise RuntimeError(
+                    "the misaligned-drive control left no misrouted-population "
+                    "observation, so its evidence cannot be captured")
+            sources["the_misrouted_population_amplitude"] = float(
+                the_misrouted["the_amplitude"])
+            drive_record = derive_misaligned_drive(
+                item.cue, {item.cue: float(the_misrouted["the_amplitude"])},
+                item.outcome, the_source_values=sources,
+                the_misrouted_population=str(the_misrouted["the_population"]))
+        else:
+            cue_amplitude = sources["the_cue_population_amplitude"]
+            drive_record = derive_outcome_blind_drive(
+                item.cue, {item.cue: cue_amplitude}, item.outcome,
+                the_source_values=sources)
         self._next1_records.append({
             "the_trial_index": index,
             "the_true_cue": item.cue,
@@ -1103,35 +1122,69 @@ class SubstrateDriver:
             "the_drive": drive_record,
         })
 
-    def next1_independence_evidence(self) -> Dict[str, Any]:
+    def next1_independence_evidence(
+            self, *, the_unit_id: Optional[str] = None,
+            the_cell: Optional[str] = None, the_seed: Optional[int] = None,
+            the_restart: Optional[int] = None,
+            the_config_digest: Optional[str] = None) -> Dict[str, Any]:
         """Freeze and return the gate's mandatory realised-evidence object.
 
         Calling this ends P1 capture, so P4 trials cannot silently enter the P1
         outcome stream. Cue magnitudes are re-derived from the realised records;
-        disagreement within a cue fails closed.
+        disagreement within a cue fails closed. When the unit identity is
+        supplied, the evidence is bound to that identity and to a content digest,
+        which the runner can verify before dispatch.
         """
-        from prototypes.sir_next1_independence import derive_outcome_blind_drive
+        from prototypes.sir_next1_independence import (
+            derive_misaligned_drive, derive_outcome_blind_drive)
 
         self._next1_recording = False
         records = list(getattr(self, "_next1_records", []))
         if not records:
             raise RuntimeError("no realised NEXT-1 acquisition records were captured")
+        the_control_arm = ("misaligned_drive"
+                           if getattr(self, "control", None) == "misaligned_drive"
+                           else None)
         magnitudes: Dict[str, float] = {}
         for record in records:
             cue = str(record["the_true_cue"])
-            value = float(record["the_drive"]["the_source_values"][
-                "the_cue_population_amplitude"])
+            if the_control_arm == "misaligned_drive":
+                value = float(record["the_drive"]["the_source_values"][
+                    "the_misrouted_population_amplitude"])
+            else:
+                value = float(record["the_drive"]["the_source_values"][
+                    "the_cue_population_amplitude"])
             if cue in magnitudes and repr(magnitudes[cue]) != repr(value):
                 raise RuntimeError(f"cue {cue!r} has inconsistent applied amplitudes")
             magnitudes[cue] = value
-        return {
+        the_evidence: Dict[str, Any] = {
             "the_records": records,
             "the_generated_mapping": dict(self._next1_generated_mapping),
             "the_identity_set": tuple(self._next1_identity_set),
             "the_expected_trial_count": int(self._next1_expected_trial_count),
             "the_cue_magnitudes": magnitudes,
-            "the_derive": derive_outcome_blind_drive,
+            "the_derive": (derive_misaligned_drive
+                           if the_control_arm == "misaligned_drive"
+                           else derive_outcome_blind_drive),
         }
+        if the_control_arm is not None:
+            the_evidence["the_control_arm"] = the_control_arm
+        if the_unit_id is not None:
+            from prototypes.sir_next1_independence_gate import (
+                the_realised_evidence_capture_digest,
+                THE_REALISED_EVIDENCE_BINDING_SCHEMA)
+
+            the_evidence["the_unit_id"] = str(the_unit_id)
+            the_evidence["the_binding"] = {
+                "the_schema": THE_REALISED_EVIDENCE_BINDING_SCHEMA,
+                "the_unit_id": str(the_unit_id),
+                "the_cell": None if the_cell is None else str(the_cell),
+                "the_seed": None if the_seed is None else int(the_seed),
+                "the_restart": None if the_restart is None else int(the_restart),
+                "the_config_digest": the_config_digest,
+                "the_capture_digest": the_realised_evidence_capture_digest(the_evidence),
+            }
+        return the_evidence
 
     def set_substrate_acquisition_allowed(self, allowed: bool) -> None:
         """Whether a sequence's presentation may ACQUIRE a substrate association.
@@ -1344,6 +1397,7 @@ class DoubleSubstrateDriver(SubstrateDriver):
         self._als_updates = 0
         self.control: Optional[str] = None
         self._pre_acquisition_gain = None
+        self._last_misrouted_drive: Optional[Dict[str, Any]] = None
         # THE SUBSTRATE'S LAST OBSERVATION - initialised to None, for the
         # SAME reason as in RealSubstrateDriver above: the encoder reads it on
         # every graph the ALS sees, and it is assigned only later. Without
@@ -1377,6 +1431,7 @@ class DoubleSubstrateDriver(SubstrateDriver):
         self._readout_columns = self._readout_neuron_columns()
         self._receipts = ParticipationReceipts()
         self._last_drive = torch.zeros((1, self.icarus.num_neurons))
+        self._last_misrouted_drive = None
 
     def set_learning(self, als_learning: bool, icarus_learning: bool) -> None:
         self.learning = (bool(als_learning), bool(icarus_learning))
@@ -1938,11 +1993,15 @@ class Harness:
             # P1 supplies the realised records the accepted gate requires.
             from prototypes.sir_next1_independence_gate import the_pre_dispatch_gate
 
-            the_evidence = self.driver.next1_independence_evidence()
+            the_evidence = self.driver.next1_independence_evidence(
+                the_unit_id=the_next1_unit_id(the_unit, seed, restart),
+                the_cell=the_unit, the_seed=seed, the_restart=restart,
+                the_config_digest=self.config.config_digest())
             self._next1_gate_report = the_pre_dispatch_gate(the_evidence)
             self._next1_evidence_record = dict(the_evidence)
             self._next1_evidence_record["the_derive"] = (
-                "prototypes.sir_next1_independence.derive_outcome_blind_drive")
+                f"{getattr(the_evidence['the_derive'], '__module__', '')}."
+                f"{getattr(the_evidence['the_derive'], '__qualname__', '')}")
         # CHECKPOINT SELECTION ON VALIDATION (readiness correction 3), after the
         # acquisition phase: one selection point per phase, on the acquired
         # substrate, using the VALIDATION split only. The TEST split is never
@@ -2773,6 +2832,7 @@ class RealSubstrateDriver(SubstrateDriver):
         self._als_training_report = None
         self._receipts = ParticipationReceipts()
         self.control = None
+        self._last_misrouted_drive = None
         # THE READOUT POPULATION'S NEURON COLUMNS, so the receipt's readout
         # rate is the readout's OWN and not the whole-brain mean. See
         # `_accumulate_spikes`.
@@ -2856,7 +2916,12 @@ class RealSubstrateDriver(SubstrateDriver):
                              for b in self.icarus.populations.get(other, ())
                              if b in self.icarus.neuron_index]
             if cue_columns and other_columns:
+                # THE DELIBERATE MANIPULATION: **THE TRUE CUE **AND **THE TRUE
+                # OUTCOME POPULATION ARE BOTH SILENT; **THE CUE's AMPLITUDE IS
+                # ROUTED TO **THE OTHER OUTCOME POPULATION. **THE THIRD READBACK
+                # BELOW PRESERVES **THAT **ACTUAL ROUTING.
                 drive[0, cue_columns] = 0.0
+                drive[0, outcome_columns] = 0.0
                 drive[0, other_columns] = cue_amplitude
         elif self.control == "ideal_drive":
             # the analytic upper bound of the drive's leverage: the cue and the
@@ -2887,6 +2952,22 @@ class RealSubstrateDriver(SubstrateDriver):
             "the_outcome_population_amplitude": (
                 float(drive[0, outcome_columns].mean().item()) if outcome_columns else 0.0),
         }
+        # THE MISALIGNED CONTROL's THIRD OBSERVATION: **THE POPULATION THAT
+        # ACTUALLY RECEIVED THE MISROUTED DRIVE. **WITHOUT IT, THE CONTROL's
+        # EVIDENCE WOULD LOOK LIKE A SILENT SUBSTRATE RATHER THAN A ROUTING
+        # MANIPULATION.
+        self._last_misrouted_drive = None
+        if self.control == "misaligned_drive":
+            other = "bitter" if outcome == "sugar" else "sugar"
+            other_columns = [self.icarus.neuron_index[b]
+                             for b in self.icarus.populations.get(other, ())
+                             if b in self.icarus.neuron_index]
+            self._last_misrouted_drive = {
+                "the_population": other,
+                "the_amplitude": (
+                    float(drive[0, other_columns].mean().item())
+                    if other_columns else 0.0),
+            }
         return drive
 
     def _graph(self, encoded: Any, cue: Optional[str] = None) -> Any:

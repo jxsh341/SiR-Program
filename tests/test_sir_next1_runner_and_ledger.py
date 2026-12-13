@@ -36,6 +36,7 @@ if str(SIR) not in sys.path:
 
 from prototypes import sir_next1_execution_identity as identity_mod  # noqa: E402
 from prototypes import sir_next1_independence as independence_mod  # noqa: E402
+from prototypes import sir_next1_independence_gate as gate_mod  # noqa: E402
 from prototypes import sir_next1_run_ledger as run_ledger  # noqa: E402
 from prototypes import sir_next1_runner as runner_mod  # noqa: E402
 from prototypes import sir_next1_substrate_pinning as pinning  # noqa: E402
@@ -182,7 +183,7 @@ def an_independence_evidence():
                 },
             },
         })
-    return {
+    the_evidence = {
         "the_records": records,
         "the_generated_mapping": {"the_mapping": {
             str(record["the_trial_index"]): record["the_visible_identity"]
@@ -192,6 +193,13 @@ def an_independence_evidence():
         "the_cue_magnitudes": {"A": 1.0, "B": 1.0},
         "the_derive": independence_mod.derive_outcome_blind_drive,
     }
+    the_evidence["the_binding"] = {
+        "the_schema": gate_mod.THE_REALISED_EVIDENCE_BINDING_SCHEMA,
+        "the_unit_id": "the_test_unit",
+        "the_config_digest": "the_test_config_digest",
+        "the_capture_digest": gate_mod.the_realised_evidence_capture_digest(the_evidence),
+    }
+    return the_evidence
 
 
 def a_runner(tmp_path, the_ledger_path, the_seen_icarus, the_seen_als):
@@ -238,6 +246,7 @@ def test_the_runner_passes_the_pinned_roots_to_both_loaders(tmp_path):
         lambda: a_probe(f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}"),
         the_receipts={"the_probe_accuracy": 1.0},
         the_independence_evidence=an_independence_evidence(),
+        the_config_digest="the_test_config_digest",
         the_finaliser=lambda the_outcome: the_outcome)
     assert len(the_seen_icarus) == 1 and len(the_seen_als) == 1
     assert the_seen_icarus[0] == Path(the_pins[0].the_root)
@@ -280,6 +289,7 @@ def test_the_runner_verifies_the_loaded_modules_before_the_dispatch(tmp_path):
         lambda: a_probe(f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}"),
         the_receipts={"the_probe_accuracy": 1.0},
         the_independence_evidence=an_independence_evidence(),
+        the_config_digest="the_test_config_digest",
         the_finaliser=lambda the_outcome: the_outcome)
     assert the_dispatched == ["the experiment ran"]
 
@@ -302,6 +312,7 @@ def test_a_live_tree_substitution_fails_closed(tmp_path):
                 lambda: a_probe(f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}"),
                 the_receipts={"the_probe_accuracy": 1.0},
                 the_independence_evidence=an_independence_evidence(),
+                the_config_digest="the_test_config_digest",
                 the_finaliser=lambda the_outcome: the_finalised.append("finalised"))
     finally:
         the_module_file.write_bytes(the_original)
@@ -339,6 +350,11 @@ def test_the_runner_refuses_a_unit_the_gate_rejects(tmp_path):
     the_evidence = an_independence_evidence()
     the_evidence["the_records"][0]["the_drive"]["the_source_values"][
         "the_outcome_population_amplitude"] = 0.5
+    # Recompute the binding so this mutant reaches the D5 gate itself; the
+    # tampering mutants above already prove that an unrecomputed digest is
+    # refused at the binding boundary.
+    the_evidence["the_binding"]["the_capture_digest"] = (
+        gate_mod.the_realised_evidence_capture_digest(the_evidence))
     the_dispatched: list[str] = []
     with pytest.raises(runner_mod.Next1RunnerError) as the_error:
         the_runner.run_unit(
@@ -346,6 +362,7 @@ def test_the_runner_refuses_a_unit_the_gate_rejects(tmp_path):
             lambda: a_probe(f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}"),
             the_receipts={"the_probe_accuracy": 1.0},
             the_independence_evidence=the_evidence,
+            the_config_digest="the_test_config_digest",
             the_finaliser=lambda the_outcome: the_outcome)
     assert "the D3/D5 pre-dispatch gate refused unit" in str(the_error.value)
     assert the_dispatched == []
@@ -370,12 +387,94 @@ def test_the_gate_passes_before_the_dispatch_runs(tmp_path):
         lambda: a_probe(f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}"),
         the_receipts={"the_probe_accuracy": 1.0},
         the_independence_evidence=an_independence_evidence(),
+        the_config_digest="the_test_config_digest",
         the_finaliser=lambda the_outcome: the_outcome)
     assert the_observed["the_pin_evidence_was_established"] is True
     assert the_observed["the_gate"]["the_verdict"] == "PASS"
     assert the_observed["the_gate"]["the_gates_that_ran"] == [
         "the_identity_dissociation", "the_outcome_blind_drive"]
     assert the_outcome["the_independence_gate"]["the_verdict"] == "PASS"
+
+
+def test_the_runner_refuses_evidence_without_a_unit_binding(tmp_path):
+    """**AN UNBOUND MAPPING CANNOT REACH THE DISPATCH, EVEN IF IT IS VALID.****"""
+    the_ledger = tmp_path / "the_ledger.jsonl"
+    the_seen_icarus: list[Path] = []
+    the_seen_als: list[Path] = []
+    the_runner, _ = a_runner(tmp_path, the_ledger, the_seen_icarus, the_seen_als)
+    the_evidence = an_independence_evidence()
+    the_evidence.pop("the_binding")
+    the_dispatched: list[str] = []
+    with pytest.raises(runner_mod.Next1RunnerError) as the_error:
+        the_runner.run_unit(
+            lambda: the_dispatched.append("dispatched"),
+            lambda: a_probe(f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}"),
+            the_receipts={"the_probe_accuracy": 1.0},
+            the_independence_evidence=the_evidence,
+            the_config_digest="the_test_config_digest",
+            the_finaliser=lambda the_outcome: the_outcome)
+    assert "no realised-evidence binding" in str(the_error.value)
+    assert the_dispatched == []
+    assert not the_ledger.exists()
+
+
+def test_the_runner_refuses_evidence_bound_to_another_unit(tmp_path):
+    """**THE BINDING IS TO **THE UNIT BEING DISPATCHED, NOT TO **A MATCHING SHAPE.****"""
+    the_ledger = tmp_path / "the_ledger.jsonl"
+    the_seen_icarus: list[Path] = []
+    the_seen_als: list[Path] = []
+    the_runner, _ = a_runner(tmp_path, the_ledger, the_seen_icarus, the_seen_als)
+    the_evidence = an_independence_evidence()
+    the_evidence["the_binding"]["the_unit_id"] = "the_other_unit"
+    with pytest.raises(runner_mod.Next1RunnerError) as the_error:
+        the_runner.run_unit(
+            lambda: None,
+            lambda: a_probe(f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}"),
+            the_receipts={"the_probe_accuracy": 1.0},
+            the_independence_evidence=the_evidence,
+            the_config_digest="the_test_config_digest",
+            the_finaliser=lambda the_outcome: the_outcome)
+    assert "bound to unit 'the_other_unit'" in str(the_error.value)
+    assert not the_ledger.exists()
+
+
+def test_the_runner_refuses_post_capture_evidence_tampering(tmp_path):
+    """**THE CAPTURE DIGEST IS RECOMPUTED FROM **THE CONTENT, **NOT TRUSTED.****"""
+    the_ledger = tmp_path / "the_ledger.jsonl"
+    the_seen_icarus: list[Path] = []
+    the_seen_als: list[Path] = []
+    the_runner, _ = a_runner(tmp_path, the_ledger, the_seen_icarus, the_seen_als)
+    the_evidence = an_independence_evidence()
+    the_evidence["the_cue_magnitudes"]["A"] = 0.5
+    with pytest.raises(runner_mod.Next1RunnerError) as the_error:
+        the_runner.run_unit(
+            lambda: None,
+            lambda: a_probe(f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}"),
+            the_receipts={"the_probe_accuracy": 1.0},
+            the_independence_evidence=the_evidence,
+            the_config_digest="the_test_config_digest",
+            the_finaliser=lambda the_outcome: the_outcome)
+    assert "capture digest does not match" in str(the_error.value)
+    assert not the_ledger.exists()
+
+
+def test_the_runner_refuses_a_unit_bound_to_another_configuration(tmp_path):
+    """**A UNIT ID ALONE IS NOT **A CONFIGURATION BINDING.****"""
+    the_ledger = tmp_path / "the_ledger.jsonl"
+    the_seen_icarus: list[Path] = []
+    the_seen_als: list[Path] = []
+    the_runner, _ = a_runner(tmp_path, the_ledger, the_seen_icarus, the_seen_als)
+    the_evidence = an_independence_evidence()
+    with pytest.raises(runner_mod.Next1RunnerError) as the_error:
+        the_runner.run_unit(
+            lambda: None,
+            lambda: a_probe(f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}"),
+            the_receipts={"the_probe_accuracy": 1.0},
+            the_independence_evidence=the_evidence,
+            the_config_digest="the_other_config_digest",
+            the_finaliser=lambda the_outcome: the_outcome)
+    assert "bound to configuration" in str(the_error.value)
+    assert not the_ledger.exists()
 
 
 # =============================================================================
@@ -402,6 +501,7 @@ def test_the_ledger_anchor_is_written_before_the_artefact_is_finalised(tmp_path)
         lambda: a_probe(f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}"),
         the_receipts={"the_probe_accuracy": 1.0},
         the_independence_evidence=an_independence_evidence(),
+        the_config_digest="the_test_config_digest",
         the_finaliser=the_finaliser)
     assert the_observed["the_anchors_at_finalisation"] == 1
     the_entries = run_ledger.ledger_entries(the_ledger)
@@ -483,6 +583,7 @@ def test_a_coordinated_post_hoc_rewrite_is_detected_by_the_external_ledger(tmp_p
         lambda: a_probe(f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}"),
         the_receipts={"the_probe_accuracy": 1.0},
         the_independence_evidence=an_independence_evidence(),
+        the_config_digest="the_test_config_digest",
         the_finaliser=lambda the_outcome: the_outcome)
     the_record = the_outcome["the_identity"]
     # **THE COORDINATED REWRITE.**

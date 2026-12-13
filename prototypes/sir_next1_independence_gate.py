@@ -43,6 +43,41 @@ THE_REQUIRED_EVIDENCE_FIELDS = (
     "the_derive",
 )
 
+#: **THE CONTROL ARMS **THE GATE ITSELF KNOWS.** **AN ORDINARY NEXT-1 UNIT HAS
+#: NO `the_control_arm` FIELD. **A DECLARED, PREREGISTERED MISALIGNED CONTROL IS
+#: ROUTED TO **ITS OWN D5 GATE**, **NOT THROUGH **THE ORDINARY D5 ACCEPTANCE SET.**
+THE_MISALIGNED_CONTROL_ARM = "misaligned_drive"
+
+#: **THE BINDING's OWN SCHEMA. **THE RUNNER REQUIRES **IT; **THE PROTOTYPE GATE
+#: ALONE DOES NOT, **BECAUSE **OLDER TEST FIXTURES ARE UNBOUND.**
+THE_REALISED_EVIDENCE_BINDING_SCHEMA = "sir-next1-realised-evidence-binding-v1"
+
+
+def the_realised_evidence_capture_digest(the_evidence: Mapping[str, Any]) -> str:
+    """**A CONTENT DIGEST OVER **THE EVIDENCE THE CAPTURE PRODUCED.****
+
+    **THE DERIVATION CALLABLE IS NAMED, NOT PICKLED: **THE DIGEST BINDS **WHICH
+    DERIVATION RULE **WAS **USED, **NOT **A PYTHON OBJECT's ADDRESS.**
+    """
+    import hashlib
+    import json
+
+    the_derive = the_evidence.get("the_derive")
+    the_payload = {
+        "the_records": the_evidence.get("the_records"),
+        "the_generated_mapping": the_evidence.get("the_generated_mapping"),
+        "the_identity_set": the_evidence.get("the_identity_set"),
+        "the_expected_trial_count": the_evidence.get("the_expected_trial_count"),
+        "the_cue_magnitudes": the_evidence.get("the_cue_magnitudes"),
+        "the_control_arm": the_evidence.get("the_control_arm"),
+        "the_derivation": (
+            f"{getattr(the_derive, '__module__', '')}."
+            f"{getattr(the_derive, '__qualname__', getattr(the_derive, '__name__', ''))}"),
+    }
+    return hashlib.sha256(json.dumps(
+        the_payload, sort_keys=True, separators=(",", ":"), default=str
+    ).encode("utf-8")).hexdigest()
+
 
 def _validate_evidence(the_evidence: Mapping[str, Any]) -> Dict[str, Any]:
     """**VALIDATE THE COMPLETE OBJECT BEFORE RUNNING ANY CHECK.****
@@ -103,6 +138,25 @@ def _validate_evidence(the_evidence: Mapping[str, Any]) -> Dict[str, Any]:
         raise PreDispatchGateError(
             "the pre-dispatch evidence object's `the_derive` field must be the "
             "derivation callable, so the permuted-label-stream test always runs")
+
+    the_binding = the_evidence.get("the_binding")
+    if the_binding is not None:
+        if not isinstance(the_binding, Mapping):
+            raise PreDispatchGateError(
+                "the evidence binding is present but is not a mapping")
+        for the_name in ("the_schema", "the_unit_id", "the_capture_digest"):
+            if not the_binding.get(the_name):
+                raise PreDispatchGateError(
+                    f"the evidence binding is missing {the_name!r}")
+        if the_binding.get("the_schema") != THE_REALISED_EVIDENCE_BINDING_SCHEMA:
+            raise PreDispatchGateError(
+                "the evidence binding's schema is not "
+                f"{THE_REALISED_EVIDENCE_BINDING_SCHEMA!r}")
+        the_digest = the_realised_evidence_capture_digest(the_evidence)
+        if the_binding.get("the_capture_digest") != the_digest:
+            raise PreDispatchGateError(
+                "the evidence binding's capture digest does not match the evidence, "
+                "so the evidence was changed or rebound after capture")
 
     the_permutation = the_evidence.get("the_permutation")
     if the_permutation is not None and (
@@ -257,15 +311,109 @@ def the_drive_pre_dispatch_gate(
     }
 
 
+def the_misaligned_drive_pre_dispatch_gate(
+    the_evidence: Mapping[str, Any],
+) -> Dict[str, Any]:
+    """**THE MISALIGNED CONTROL's OWN D5 GATE.****
+
+    **IT PROVES THREE THINGS:** the ordinary D5 checker **would refuse** this
+    evidence; the control's own checker **accepts** it; and the magnitude remains
+    outcome-blind under the permuted label stream. **AN ORDINARY DRIVE CANNOT
+    PASS HERE, AND **THIS CONTROL CANNOT PASS AS **AN ORDINARY DRIVE.**
+    """
+    the_validated = _validate_evidence(the_evidence)
+    if the_validated.get("the_control_arm") != THE_MISALIGNED_CONTROL_ARM:
+        raise PreDispatchGateError(
+            f"the misaligned gate requires the control arm "
+            f"{THE_MISALIGNED_CONTROL_ARM!r}")
+
+    the_reports: Dict[str, Any] = {}
+    the_failures: list[str] = []
+    # **FIRST, THE ORDINARY D5 CHECK MUST REFUSE THIS CONTROL.** **IF IT EVER
+    # ACCEPTS IT, THE CONTROL HAS BECOME INDISTINGUISHABLE FROM AN ORDINARY
+    # COMPLIANT DRIVE — **AND **THAT IS **A GATE FAILURE, NOT A PASS.**
+    try:
+        the_ordinary = the_checker.check_drive_provenance(
+            the_validated["the_records"], the_validated["the_cue_magnitudes"])
+    except the_checker.IndependenceCheckError as the_error:
+        the_reports["the_ordinary_d5_check_refuses_this_control"] = {
+            "the_verdict": "PASS",
+            "the_expected_refusal": str(the_error),
+        }
+    else:
+        the_reports["the_ordinary_d5_check_refuses_this_control"] = {
+            "the_verdict": "FAIL", "the_report": the_ordinary}
+        the_failures.append(
+            "the ordinary D5 checker accepted the misaligned-control evidence, so "
+            "the control is not distinguishable from an ordinary compliant drive")
+    try:
+        the_reports["the_misaligned_drive_provenance"] = \
+            the_checker.check_misaligned_drive_provenance(
+                the_validated["the_records"], the_validated["the_cue_magnitudes"])
+    except the_checker.IndependenceCheckError as the_error:
+        the_failures.append(f"the misaligned-drive check failed: {the_error}")
+        the_reports["the_misaligned_drive_provenance"] = {
+            "the_verdict": "FAIL", "the_failure": str(the_error)}
+    # **THE PERMUTATION TEST STILL RUNS, WITH THE CONTROL's OWN DERIVATION.**
+    the_outcomes = _the_realised_outcome_stream(the_validated["the_records"])
+    the_observed: Dict[str, float] = {}
+    for the_trial_record in the_validated["the_records"]:
+        the_drive = the_trial_record.get("the_drive")
+        if isinstance(the_drive, Mapping) and \
+                isinstance(the_drive.get("the_source_values"), Mapping):
+            the_observed = dict(the_drive["the_source_values"])
+            break
+    try:
+        the_cue = next(iter(the_validated["the_cue_magnitudes"]))
+        the_reports["the_drive_under_a_permuted_label_stream"] = \
+            the_checker.check_drive_under_a_permuted_label_stream(
+                the_validated["the_derive"], the_cue,
+                the_validated["the_cue_magnitudes"], the_outcomes,
+                the_permutation=the_validated.get("the_permutation"),
+                the_source_values=the_observed,
+                the_records=the_validated["the_records"])
+    except the_checker.IndependenceCheckError as the_error:
+        the_failures.append(f"the permuted-label-stream test failed: {the_error}")
+        the_reports["the_drive_under_a_permuted_label_stream"] = {
+            "the_verdict": "FAIL", "the_failure": str(the_error)}
+    except (ValueError, TypeError, KeyError) as the_error:
+        the_failures.append(
+            f"the permuted-label-stream test could not run because the "
+            f"derivation refused the call: {the_error}")
+        the_reports["the_drive_under_a_permuted_label_stream"] = {
+            "the_verdict": "FAIL", "the_failure": str(the_error)}
+    if the_failures:
+        raise PreDispatchGateError(
+            "the misaligned-drive control's pre-dispatch gate refused the unit and "
+            "it must not be dispatched: " + "; ".join(the_failures))
+    return {
+        "the_gate": "the_misaligned_drive_pre_dispatch_gate",
+        "the_verdict": "PASS",
+        "the_reports": the_reports,
+    }
+
+
 def the_pre_dispatch_gate(the_evidence: Mapping[str, Any]) -> Dict[str, Any]:
     """**THE WHOLE GATE: **VALIDATE THE COMPLETE OBJECT, THEN RUN D3 AND D5.****
 
-    **THERE ARE NO OPTIONAL ARGUMENTS AND NO CONDITIONAL GATES.**
+    **THERE ARE NO OPTIONAL ARGUMENTS AND NO CONDITIONAL VERIFICATIONS. **THE
+    ONLY ROUTING IS **BETWEEN **THE ORDINARY D5 GATE AND **THE PREREGISTERED
+    MISALIGNED CONTROL's OWN GATE — **AND **EITHER WAY, **A D5 GATE RUNS.
     """
     the_validated = _validate_evidence(the_evidence)
+    the_control_arm = the_validated.get("the_control_arm")
+    if the_control_arm is None:
+        the_d5_report = the_drive_pre_dispatch_gate(the_validated)
+        the_d5_name = "the_outcome_blind_drive"
+    elif the_control_arm == THE_MISALIGNED_CONTROL_ARM:
+        the_d5_report = the_misaligned_drive_pre_dispatch_gate(the_validated)
+        the_d5_name = "the_misaligned_drive_control"
+    else:
+        raise PreDispatchGateError(
+            f"the control arm {the_control_arm!r} has no declared D5 evidence path")
     the_reports = {
         "the_identity_dissociation": the_dissociation_pre_dispatch_gate(the_validated),
-        "the_outcome_blind_drive": the_drive_pre_dispatch_gate(the_validated),
+        the_d5_name: the_d5_report,
     }
     return {
         "the_gate": "the_next1_pre_dispatch_gate",

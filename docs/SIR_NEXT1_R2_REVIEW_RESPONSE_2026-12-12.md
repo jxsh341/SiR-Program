@@ -488,6 +488,46 @@ before execution.
 
 ---
 
+### 10. The misaligned control and evidence binding — **CORRECTED**
+
+**THE REVIEWER (2026-12-13, harness-integration review): "The misaligned-drive
+control cannot pass the D5 gate […] Define how D5 evidence is represented for
+the deliberately misaligned control […] The runner interface does not itself
+establish that the evidence passed to the runner is the exact evidence produced
+by the harness."**
+
+**THE MISALIGNED CONTROL NOW HAS ITS OWN EVIDENCE SCHEMA, DERIVATION, CHECKER
+AND GATE.** The real driver records all three actual amplitudes: the true cue
+population at zero, the true outcome population at zero, and the misrouted
+population at the cue's amplitude. `derive_misaligned_drive` refuses a record
+that is missing any actual amplitude, that drives either true population away
+from zero, that routes to the true outcome population, or whose misrouted
+amplitude is not the declared cue magnitude.
+
+**THE ORDINARY D5 ACCEPTANCE SET IS UNCHANGED.** The ordinary checker still
+rejects the control record. The misaligned gate requires that refusal before it
+runs the control's own provenance check and the full permutation test with the
+control derivation. Removing the control marker returns the evidence to the
+ordinary path, where it is refused. The correction also fixed a real defect the
+new test exposed: the misaligned branch had left the true outcome population
+driven; it is now explicitly zeroed.
+
+**RUNNER EVIDENCE IS BOUND TO THE UNIT AND CAPTURE.** The harness binds each
+evidence object to the canonical unit id, cell/seed/restart, configuration
+digest, and a content digest over the realised records, mapping, identity set,
+expected count, cue magnitudes, control arm and derivation rule. The runner
+requires the binding, the matching unit id, the matching configuration digest,
+and a recomputed content digest before it runs the gate. A missing binding,
+another unit, another configuration, or post-capture tampering is refused before
+dispatch.
+
+**New tests cover the real-driver misaligned tensor and routing readback, the
+ordinary checker's refusal, the explicit control gate, routing to the true
+outcome population, and the runner's four binding refusals.** No unit is
+authorised and none has run.
+
+---
+
 ## 4. The requirements, and what each needs next
 
 | The requirement | The state | What it needs |
