@@ -476,6 +476,16 @@ refusal.
 **No NEXT-1 unit is authorised and none has run. The successor package's
 identity is not established and no grant exists.**
 
+**THE PACKAGE BOUNDARY IS HANDLED EXPLICITLY.** The runner and its tests are
+package-bound inputs. Moving them is the integration's intended boundary move,
+so the old R2 scope check now fails **by design**; it has not been weakened.
+`infrastructure/check_next1_harness_integration_state.py` proves instead that
+the R2 tag and review branch are unchanged, the protocol digest is unchanged,
+the package-bound movement is confined to the declared runner and runner-test
+files plus the already-declared R3 verifier/builder changes, and no unit or
+grant exists. The successor package must be rebuilt and independently reviewed
+before execution.
+
 ---
 
 ## 4. The requirements, and what each needs next

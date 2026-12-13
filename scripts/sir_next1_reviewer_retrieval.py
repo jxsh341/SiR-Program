@@ -83,7 +83,10 @@ def print_the_instructions(the_commit: str) -> None:
     print("    python -m pytest tests/test_sir_next1_independence.py -q")
     print("    python -m pytest tests/test_sir_next1_runner_and_ledger.py -q")
     print("    python -m pytest tests/test_sir_next1_harness_integration.py -q")
-    print("    python infrastructure/check_r2_target_preserved.py")
+    print("    python infrastructure/check_next1_harness_integration_state.py")
+    print("    # The OLD R2 scope check now fails BY DESIGN: the runner and its")
+    print("    # tests are package-bound, and the integration target moves them.")
+    print("    python infrastructure/check_r2_target_preserved.py; echo $?")
     print("\n--- 4. WHAT THE VERIFICATION PROVES ---")
     print("    the D3/D5 suite includes the checker's runtime independence proof: the")
     print("    checker is executed in a subprocess where the generator module is")
@@ -101,9 +104,12 @@ def print_the_instructions(the_commit: str) -> None:
     print("    record carries that readback. D3 writes only the ALS-visible identity.")
     print("    the combined gate runs after realised P1 capture and before every")
     print("    post-P1 phase, and the runner refuses dispatch without a passing gate.")
-    print("    the state check proves the R2 target is preserved exactly: the tag")
-    print("    resolves to e0f7306..., the review branch to cf7e934..., the protocol")
-    print("    digest is unchanged, and no unit and no grant exist.")
+    print("    the integration state check proves the R2 target is preserved")
+    print("    exactly, the protocol digest is unchanged, the package-bound")
+    print("    movement is confined to the declared runner and runner-test files,")
+    print("    and no unit and no grant exist. The successor package's identity is")
+    print("    not established, so the OLD R2 scope check is expected to fail until")
+    print("    a successor package is rebuilt and independently reviewed.")
     print("\n--- 5. WHAT IS **NOT** CLAIMED ---")
     print("    the D3/D5 harness integration is WIRED and is the new review target,")
     print("    but no NEXT-1 unit is authorised and none has run. The successor")
@@ -158,15 +164,14 @@ def the_verify(the_commit: str) -> int:
                 print(the_test.stdout[-3000:])
                 the_failures.append(f"the test suite failed in the fresh clone: {the_suite}")
 
-        print("\n--- THE R2 TARGET's PRESERVATION ---")
+        print("\n--- THE INTEGRATION TARGET's STATE ---")
         the_state = subprocess.run(
-            [sys.executable, "infrastructure/check_r2_target_preserved.py"],
+            [sys.executable,
+             "infrastructure/check_next1_harness_integration_state.py"],
             cwd=str(the_clone), capture_output=True, text=True, timeout=900)
-        for the_line in the_state.stdout.splitlines():
-            if "THE VERDICT" in the_line or "FAIL:" in the_line:
-                print(f"    {the_line.strip()}")
+        print(the_state.stdout.strip())
         if the_state.returncode != 0:
-            the_failures.append("the R2 target's preservation check failed")
+            the_failures.append("the integration target's state check failed")
 
         print("\n--- THE REMOTE's REFERENCES ---")
         the_remote = subprocess.run(
@@ -217,7 +222,8 @@ def the_verify(the_commit: str) -> int:
             return 1
         print("    THE VERDICT: PASS — the branch carries the review files, the D3/D5,")
         print("    runner and harness-integration suites pass in a fresh clone, the R2")
-        print("    target is preserved, and the remote's references are the expected ones")
+        print("    target is preserved, the integration movement is confined to its")
+        print("    declared files, and the remote's references are the expected ones")
         return 0
 
 
