@@ -1018,89 +1018,137 @@ def test_d3_the_generated_mapping_must_cover_exactly_the_complete_trial_set():
 
 
 # ---------------------------------------------------------------------------
-# 5c. THE SINGLE PRE-DISPATCH GATE
+# 5c. THE SINGLE PRE-DISPATCH GATE — ONE MANDATORY EVIDENCE OBJECT
 # ---------------------------------------------------------------------------
 
-def test_the_gate_runs_all_three_d3_checks_and_refuses_on_any_failure():
-    """**THE GATE **IS **ONE **CALL **THAT **EITHER **PASSES **THE WHOLE **GATE
-    **OR **REFUSES **THE UNIT.****"""
-    from prototypes import sir_next1_independence_gate as the_gate
+def _the_complete_gate_evidence():
+    """**A COMPLETE OBJECT THAT PASSES BOTH THE D3 AND D5 GATES.****"""
+    the_identities = ("I0", "I1", "I2", "I3", "I4")
+    the_records = []
+    for the_index in range(60):
+        the_cue = "A" if the_index < 30 else "B"
+        the_position = the_index if the_cue == "A" else the_index - 30
+        the_outcome = "sugar" if the_cue == "A" else "bitter"
+        the_records.append({
+            "the_trial_index": the_index,
+            "the_true_cue": the_cue,
+            "the_visible_identity": the_identities[the_position % 5],
+            "the_outcome": the_outcome,
+            "the_drive": {
+                "the_magnitude": 1.0,
+                "the_inputs": {"the_cue": the_cue, "the_cue_magnitude": 1.0},
+                "the_source_values": {
+                    "the_cue_population_amplitude": 1.0,
+                    "the_outcome_population_amplitude": 1.0,
+                },
+                "the_rule": the_checker.THE_OUTCOME_FREE_AMPLITUDE_RULE,
+                "the_provenance": {
+                    "the_source": "the_cue_population_drive_amplitude",
+                    "the_outcome_conditioned": False,
+                },
+            },
+        })
+    return {
+        "the_records": the_records,
+        "the_generated_mapping": {
+            "the_mapping": {
+                str(the_record["the_trial_index"]): the_record["the_visible_identity"]
+                for the_record in the_records
+            }
+        },
+        "the_identity_set": the_identities,
+        "the_expected_trial_count": 60,
+        "the_cue_magnitudes": {"A": 1.0, "B": 1.0},
+        "the_derive": the_generator.derive_outcome_blind_drive,
+    }
 
-    the_records = [{
-        "the_trial_index": the_index,
-        "the_true_cue": "A" if the_index < 30 else "B",
-        "the_visible_identity": ("A" if (the_index % 2 == 0) else "B"),
-    } for the_index in range(60)]
-    the_generated = {"the_mapping": {str(the_record["the_trial_index"]):
-                                     the_record["the_visible_identity"]
-                                     for the_record in the_records}}
+
+def test_the_combined_gate_runs_both_conditions_from_one_complete_object():
+    """**THE COMBINED GATE RUNS D3 AND D5 UNCONDITIONALLY.****"""
+    from prototypes import sir_next1_independence_gate as the_gate
+    the_report = the_gate.the_pre_dispatch_gate(_the_complete_gate_evidence())
+    assert the_report["the_verdict"] == "PASS"
+    assert the_report["the_gates_that_ran"] == [
+        "the_identity_dissociation", "the_outcome_blind_drive"]
+
+
+def test_the_gate_runs_all_three_d3_checks_and_refuses_on_any_failure():
+    """**THE D3 GATE RUNS ALL THREE CHECKS.****"""
+    from prototypes import sir_next1_independence_gate as the_gate
     the_report = the_gate.the_dissociation_pre_dispatch_gate(
-        the_records, the_generated, ("A", "B"), 60)
+        _the_complete_gate_evidence())
     assert the_report["the_verdict"] == "PASS"
     assert set(the_report["the_reports"]) == {
         "the_realised_independence", "the_realised_equals_the_generated",
         "the_acquisition_completeness"}
 
-    # **AND **IT **REFUSES **ON **A **BREAK, **AND **THE **REFUSAL **NAMES **THE
-    # **GATE.**
+    the_evidence = _the_complete_gate_evidence()
+    the_evidence["the_expected_trial_count"] = 59
     with pytest.raises(the_gate.PreDispatchGateError) as the_error:
-        the_gate.the_dissociation_pre_dispatch_gate(
-            the_records, the_generated, ("A", "B"), 59)
+        the_gate.the_dissociation_pre_dispatch_gate(the_evidence)
     assert "must not be dispatched" in str(the_error.value)
 
 
 def test_the_gate_refuses_a_unit_with_no_verification_to_report():
-    """**A GATE **THAT **VERIFIED **NOTHING **MUST **NOT **PASS — **OR **IT **IS
-    **A GATE **THAT **CAN **BE **ENTERED **AND **FORGOTTEN.**"""
+    """**AN EMPTY EVIDENCE OBJECT IS REFUSED, NOT PASSED VACUOUSLY.****"""
     from prototypes import sir_next1_independence_gate as the_gate
-    with pytest.raises(the_gate.PreDispatchGateError):
-        the_gate.the_pre_dispatch_gate([], None, ("A", "B"), 0)
+    with pytest.raises(the_gate.PreDispatchGateError) as the_error:
+        the_gate.the_pre_dispatch_gate({})
+    assert "missing the required fields" in str(the_error.value)
+
+
+@pytest.mark.parametrize("the_field", [
+    "the_records",
+    "the_generated_mapping",
+    "the_identity_set",
+    "the_expected_trial_count",
+    "the_cue_magnitudes",
+    "the_derive",
+])
+def test_each_required_evidence_field_is_mandatory(the_field):
+    """**OMITTING EACH REQUIRED FIELD INDEPENDENTLY REFUSES THE UNIT.****
+
+    **THIS COVERS BOTH OPTIONAL-GATE BYPASSES: **NO D3-ONLY PASS AND NO
+    D5-ONLY PASS.**
+    """
+    from prototypes import sir_next1_independence_gate as the_gate
+    the_evidence = _the_complete_gate_evidence()
+    del the_evidence[the_field]
+    with pytest.raises(the_gate.PreDispatchGateError) as the_error:
+        the_gate.the_pre_dispatch_gate(the_evidence)
+    assert the_field in str(the_error.value)
+    assert "no check was run" in str(the_error.value)
+
+
+def test_the_d5_gate_rejects_a_missing_derivation_callable():
+    """**THE D5 PERMUTATION TEST CANNOT BE SKIPPED BY OMITTING THE DERIVATION.****"""
+    from prototypes import sir_next1_independence_gate as the_gate
+    the_evidence = _the_complete_gate_evidence()
+    the_evidence["the_derive"] = None
+    with pytest.raises(the_gate.PreDispatchGateError) as the_error:
+        the_gate.the_drive_pre_dispatch_gate(the_evidence)
+    assert "the_derive" in str(the_error.value)
+
+
+def test_the_d5_gate_rejects_a_non_callable_derivation():
+    """**A NON-CALLABLE DERIVATION IS NOT A DERIVATION.****"""
+    from prototypes import sir_next1_independence_gate as the_gate
+    the_evidence = _the_complete_gate_evidence()
+    the_evidence["the_derive"] = "not callable"
+    with pytest.raises(the_gate.PreDispatchGateError) as the_error:
+        the_gate.the_pre_dispatch_gate(the_evidence)
+    assert "derivation callable" in str(the_error.value)
 
 
 def test_the_d5_gate_refuses_a_fabricated_provenance():
-    """**THE D5 GATE **REFUSES **A RECORD **WHOSE **PROVENANCE **WAS
-    **MANUFACTURED.****"""
+    """**THE D5 GATE REFUSES A RECORD WITH A REMOVED OBSERVATION.****"""
     from prototypes import sir_next1_independence_gate as the_gate
-    # **THE **RECORDS **ARE **BUILT **BY **HAND, **BECAUSE **THE **TEST's **POINT
-    # **IS **THE **GATE's **REFUSAL **OF **A **RECORD **WHOSE **OBSERVATION **WAS
-    # **REMOVED** — **AND **THE **GENERATOR **NOW **REFUSES **TO **PRODUCE **SUCH
-    # **A **RECORD **AT ALL, **WHICH IS **THE **FIRST **HALF OF **THE **CORRECTION
-    # **AND **THIS **IS **THE **SECOND.**
-    def the_hand_built(the_cue, the_outcome, the_sources):
-        return {
-            "the_magnitude": 1.0,
-            "the_inputs": {"the_cue": the_cue, "the_cue_magnitude": 1.0},
-            "the_source_values": dict(the_sources),
-            "the_rule": the_checker.THE_OUTCOME_FREE_AMPLITUDE_RULE,
-            "the_provenance": {"the_source": "the_cue_population_drive_amplitude",
-                               "the_outcome_conditioned": False},
-        }
-
-    the_observed = {"the_cue_population_amplitude": 1.0,
-                    "the_outcome_population_amplitude": 1.0}
-    the_records = [{
-        "the_trial_index": the_index,
-        "the_true_cue": "A" if the_index % 2 == 0 else "B",
-        "the_outcome": "sugar" if the_index % 2 == 0 else "bitter",
-        "the_drive": the_hand_built("A" if the_index % 2 == 0 else "B",
-                                    "sugar" if the_index % 2 == 0 else "bitter",
-                                    the_observed),
-    } for the_index in range(8)]
-    the_report = the_gate.the_drive_pre_dispatch_gate(
-        the_records, {"A": 1.0, "B": 1.0},
-        the_derive=the_generator.derive_outcome_blind_drive)
-    assert the_report["the_verdict"] == "PASS"
-    # **AND **NOW **THE **OUTCOME AMPLITUDE **IS **REMOVED — **AND **THE GATE
-    # **REFUSES.**
-    the_records[0]["the_drive"]["the_source_values"].pop(
+    the_evidence = _the_complete_gate_evidence()
+    the_evidence["the_records"][0]["the_drive"]["the_source_values"].pop(
         "the_outcome_population_amplitude")
     with pytest.raises(the_gate.PreDispatchGateError) as the_error:
-        the_gate.the_drive_pre_dispatch_gate(
-            the_records, {"A": 1.0, "B": 1.0},
-            the_derive=the_generator.derive_outcome_blind_drive)
+        the_gate.the_drive_pre_dispatch_gate(the_evidence)
     assert "must not be dispatched" in str(the_error.value)
-    # **AND **THE **REFUSAL **MUST **NAME **THE **CHECK **THAT **FAILED** — **SO
-    # **THE **RECORD **SHOWS **WHICH **OBSERVATION **WAS **MISSING.**
     assert "drive provenance check failed" in str(the_error.value)
 
 

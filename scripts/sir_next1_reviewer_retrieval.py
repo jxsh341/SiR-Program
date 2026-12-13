@@ -44,6 +44,7 @@ THE_R2_BRANCH_COMMIT = "cf7e9346867fe250c4995e7ac6003a088804d6dd"
 THE_REVIEW_FILES = (
     "prototypes/sir_next1_independence.py",
     "prototypes/sir_next1_independence_checks.py",
+    "prototypes/sir_next1_independence_gate.py",
     "tests/test_sir_next1_independence.py",
     "docs/SIR_NEXT1_R2_REVIEW_RESPONSE_2026-12-12.md",
     "docs/SIR_NEXT1_CHANGE_CLASSIFICATION_REGISTER_2026-12-12.md",
@@ -82,12 +83,16 @@ def print_the_instructions(the_commit: str) -> None:
     print("    checker is executed in a subprocess where the generator module is")
     print("    UNIMPORTABLE, and it must still pass. A checker that reached the")
     print("    generator by any path would fail that test.")
+    print("    the combined gate accepts one mandatory evidence object and validates")
+    print("    every required field before running any check; D3 and D5 both run")
+    print("    unconditionally, and the D5 permutation test always runs.")
     print("    the state check proves the R2 target is preserved exactly: the tag")
     print("    resolves to e0f7306..., the review branch to cf7e934..., the protocol")
     print("    digest is unchanged, and no unit and no grant exist.")
     print("\n--- 5. WHAT IS **NOT** CLAIMED ---")
     print("    the D5 magnitude proxy is STILL IN THE HARNESS, so D5 is at PROTOTYPE")
-    print("    level and the harness stays unwired. No unit is authorised.")
+    print("    level and the harness stays unwired. The corrected gate is ready for")
+    print("    review, but no unit is authorised.")
 
 
 def the_verify(the_commit: str) -> int:

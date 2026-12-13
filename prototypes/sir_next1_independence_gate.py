@@ -1,38 +1,26 @@
 """NEXT-1 — **THE SINGLE PRE-DISPATCH GATE FOR **THE D3 AND **D5 CONDITIONS.****
 
-**THE REVIEWER (2026-12-12, R2): "**THE HARNESS MUST INVOKE ALL THREE CHECKS AS A
-SINGLE PRE-DISPATCH GATE: 1. REALISED CONTINGENCY-TABLE BALANCE. 2. REALISED
-MAPPING VERSUS GENERATED MAPPING. 3. ACQUISITION COMPLETENESS.**"****
+**THE GATE ACCEPTS EXACTLY ONE ARGUMENT: **A COMPLETE EVIDENCE OBJECT.****
 
-**SO **THIS MODULE **IS **THAT GATE.**** **IT RUNS **THE THREE D3 CHECKS **AND
-**THE D5 CHECKS, **AND **IT **FAILS **CLOSED: **IF **ANY **OF **THEM **FAILS,
-**THE GATE **RAISES **AND **THE UNIT **IS **NOT **DISPATCHED.****
+**THE OBJECT MUST CONTAIN **THE D3 GENERATED MAPPING, **THE D5 CUE MAGNITUDES,
+**THE DERIVATION CALLABLE **AND **THE REALISED TRIAL RECORDS, **TOGETHER WITH **THE
+D3 IDENTITY SET **AND **THE EXPECTED ACQUISITION TRIAL COUNT.** **THE WHOLE
+OBJECT IS VALIDATED BEFORE ANY CHECK RUNS.** **A MISSING FIELD RAISES
+`PreDispatchGateError`.**
 
-**AND **THE GATE **IS **THE **ORCHESTRATION BOUNDARY** AT WHICH **THE COVERAGE
-COMPLETENESS **IS ENFORCED** — **THE REVIEWER's ALTERNATIVE TO FIXING **THE
-COVERAGE CHECK **IN PLACE**, **AND **THE CHECK ITSELF **HAS **BEEN FIXED **AS
-WELL, **SO **BOTH **HOLD.****
+**THIS REMOVES THE REVIEWER's BLOCKING FINDING: **A CALLER CAN NO LONGER OBTAIN AN
+OVERALL PASS BY SUPPLYING ONLY THE D3 INPUTS, ONLY THE D5 INPUTS, OR NO
+DERIVATION CALLABLE.** **THE COMBINED GATE RUNS BOTH CONDITIONS UNCONDITIONALLY,
+AND THE D5 GATE ALWAYS RUNS THE PERMUTED-LABEL-STREAM TEST.**
 
----
-
-## WHY **A GATE **AND NOT **A SEQUENCE OF CHECKS
-
-**THE PROTOCOL's FAIL-CLOSED BEHAVIOUR **IS **ABOUT **THE UNIT**, **NOT **ABOUT
-**THE CHECKS** — **AND **A UNIT **IS **DISPATCHED **OR **IT **IS NOT**.** **SO
-**THE ONLY **CORRECT **SHAPE **IS **ONE **CALL **THAT **EITHER **PASSES **THE
-WHOLE **GATE **OR **REFUSES **THE **UNIT.**** **AND **A GATE **THAT **CAN **BE
-**ENTERED **PART-WAY **IS **A GATE **THAT **CAN **BE **FORGOTTEN **HALF-WAY**,
-**WHICH **IS **EXACTLY **THE **DEFECT **THE **HISTORICAL **FAILURES **HAD.**
-
-**SO: `the_pre_dispatch_gate` **RUNS **EVERYTHING, **COLLECTS **THE **REPORTS,
-**AND **RAISES **IF **ANY **CHECK **FAILED — **AND **IT **REPORTS **WHAT **RAN,
-**SO **THE **RECORD **SHOWS **THE **GATE **WAS **EXECUTED **AND **WHAT **IT
-**VERIFIED.**"""
+**THE GATE STILL COLLECTS EACH CHECK's REPORT, **BECAUSE **THE RECORD MUST SHOW
+WHAT WAS VERIFIED.** **BUT THE REPORT IS EVIDENCE, **NOT A SUBSTITUTE FOR THE
+CHECKS.**"""
 
 from __future__ import annotations
 
-import sys
-from typing import Any, Dict, Mapping, Sequence
+from collections.abc import Mapping, Sequence
+from typing import Any, Dict
 
 from prototypes import sir_next1_independence_checks as the_checker
 
@@ -41,23 +29,103 @@ class PreDispatchGateError(RuntimeError):
     """**THE GATE REFUSED **THE UNIT — **IT **MUST **NOT **BE **DISPATCHED.**"""
 
 
+#: THE REQUIRED FIELDS OF THE ONE MANDATORY EVIDENCE OBJECT.
+#:
+#: `the_identity_set` AND `the_expected_trial_count` ARE INCLUDED BECAUSE THE D3
+#: CHECKS CANNOT BE RUN WITHOUT THEM. `the_permutation` IS THE ONLY OPTIONAL
+#: FIELD; IT IS A TEST PARAMETER, NOT AN OPTIONAL VERIFICATION.
+THE_REQUIRED_EVIDENCE_FIELDS = (
+    "the_records",
+    "the_generated_mapping",
+    "the_identity_set",
+    "the_expected_trial_count",
+    "the_cue_magnitudes",
+    "the_derive",
+)
+
+
+def _validate_evidence(the_evidence: Mapping[str, Any]) -> Dict[str, Any]:
+    """**VALIDATE THE COMPLETE OBJECT BEFORE RUNNING ANY CHECK.****
+
+    **THIS IS STRUCTURAL VALIDATION: **REQUIRED FIELDS, TYPES AND NON-EMPTINESS.
+    **THE SCIENTIFIC CHECKS THEMSELVES DECIDE WHETHER THE EVIDENCE PASSES.**
+    """
+    if not isinstance(the_evidence, Mapping):
+        raise PreDispatchGateError(
+            "the pre-dispatch gate requires one complete evidence object, and it "
+            "must not be dispatched without one")
+
+    the_missing = [the_field for the_field in THE_REQUIRED_EVIDENCE_FIELDS
+                   if the_field not in the_evidence or the_evidence[the_field] is None]
+    if the_missing:
+        raise PreDispatchGateError(
+            "the pre-dispatch evidence object is missing the required fields "
+            f"{the_missing}, so no check was run and the unit must not be dispatched")
+
+    the_records = the_evidence["the_records"]
+    if (not isinstance(the_records, Sequence) or isinstance(the_records, (str, bytes))
+            or not the_records):
+        raise PreDispatchGateError(
+            "the pre-dispatch evidence object's `the_records` field must be a "
+            "non-empty sequence of realised trial records")
+    for the_index, the_record in enumerate(the_records):
+        if not isinstance(the_record, Mapping):
+            raise PreDispatchGateError(
+                f"the realised trial record at index {the_index} is not a mapping")
+
+    the_generated_mapping = the_evidence["the_generated_mapping"]
+    if not isinstance(the_generated_mapping, Mapping) or not the_generated_mapping:
+        raise PreDispatchGateError(
+            "the pre-dispatch evidence object's `the_generated_mapping` field "
+            "must be a non-empty mapping")
+
+    the_identity_set = the_evidence["the_identity_set"]
+    if (not isinstance(the_identity_set, Sequence)
+            or isinstance(the_identity_set, (str, bytes)) or len(the_identity_set) < 2):
+        raise PreDispatchGateError(
+            "the pre-dispatch evidence object's `the_identity_set` field must "
+            "contain at least two identities")
+
+    the_expected_trial_count = the_evidence["the_expected_trial_count"]
+    if (not isinstance(the_expected_trial_count, int)
+            or isinstance(the_expected_trial_count, bool) or the_expected_trial_count <= 0):
+        raise PreDispatchGateError(
+            "the pre-dispatch evidence object's `the_expected_trial_count` field "
+            "must be a positive integer")
+
+    the_cue_magnitudes = the_evidence["the_cue_magnitudes"]
+    if not isinstance(the_cue_magnitudes, Mapping) or not the_cue_magnitudes:
+        raise PreDispatchGateError(
+            "the pre-dispatch evidence object's `the_cue_magnitudes` field must "
+            "be a non-empty mapping")
+
+    if not callable(the_evidence["the_derive"]):
+        raise PreDispatchGateError(
+            "the pre-dispatch evidence object's `the_derive` field must be the "
+            "derivation callable, so the permuted-label-stream test always runs")
+
+    the_permutation = the_evidence.get("the_permutation")
+    if the_permutation is not None and (
+            not isinstance(the_permutation, Sequence)
+            or isinstance(the_permutation, (str, bytes)) or not the_permutation):
+        raise PreDispatchGateError(
+            "the optional `the_permutation` field, when supplied, must be a "
+            "non-empty sequence of outcome labels")
+
+    return dict(the_evidence)
+
+
 def the_dissociation_pre_dispatch_gate(
-    the_records: Sequence[Mapping[str, Any]],
-    the_generated_mapping: Mapping[str, Any],
-    the_identity_set: Sequence[str],
-    the_expected_trial_count: int,
+    the_evidence: Mapping[str, Any],
 ) -> Dict[str, Any]:
     """**THE D3 GATE: **ALL THREE CHECKS, **IN **ORDER, **AND **THE WHOLE **GATE
-    **FAILS **CLOSED.****
+    **FAILS **CLOSED.****"""
+    the_validated = _validate_evidence(the_evidence)
+    the_records = the_validated["the_records"]
+    the_generated_mapping = the_validated["the_generated_mapping"]
+    the_identity_set = the_validated["the_identity_set"]
+    the_expected_trial_count = the_validated["the_expected_trial_count"]
 
-    **1. **THE REALISED CONTINGENCY-TABLE BALANCE** (the maximum absolute
-    deviation must be zero, from **the realised record's own margins**).
-    **2. **THE REALISED MAPPING VERSUS **THE GENERATED MAPPING** (exactly, and
-    **the generated mapping must cover exactly **the complete set of trial
-    indices**).
-    **3. **THE ACQUISITION COMPLETENESS** (the record's trial count must equal
-    **the acquisition's** — **AND **THE COVERAGE CHECK **INHERITS **IT**).
-    """
     the_reports: Dict[str, Any] = {}
     the_failures: list[str] = []
 
@@ -103,31 +171,19 @@ def the_dissociation_pre_dispatch_gate(
 
 
 def the_drive_pre_dispatch_gate(
-    the_records: Sequence[Mapping[str, Any]],
-    the_cue_magnitudes: Mapping[str, float],
-    the_derive: Any = None,
-    the_permutation: Sequence[str] | None = None,
+    the_evidence: Mapping[str, Any],
 ) -> Dict[str, Any]:
-    """**THE D5 GATE: **THE PROVENANCE, **THE REALISED CROSS-CLASS COMPARISON,
-    **AND **THE PERMUTED-LABEL-STREAM TEST — **AND **THE WHOLE **GATE **FAILS
-    **CLOSED.****
+    """**THE D5 GATE: **PROVENANCE, REALISED CROSS-CLASS COMPARISON AND THE
+    PERMUTED-LABEL-STREAM TEST — **ALL MANDATORY.****"""
+    the_validated = _validate_evidence(the_evidence)
+    the_records = the_validated["the_records"]
+    the_cue_magnitudes = the_validated["the_cue_magnitudes"]
+    the_derive = the_validated["the_derive"]
+    the_permutation = the_validated.get("the_permutation")
 
-    **`the_derive` IS **THE CALLABLE **UNDER TEST — **AND **THE GATE **PASSES
-    **IT **TO **THE CHECKER, **WHICH **CALLS **IT **UNDER **A PERMUTED **LABEL
-    **STREAM.** **THE GATE ITSELF **NEVER **IMPORTS **THE GENERATOR**, **AND
-    **THE GATE **IS **AN **ORCHESTRATOR, **NOT **A **SOURCE **OF **THE
-    **EVIDENCE.**
-    """
     the_reports: Dict[str, Any] = {}
     the_failures: list[str] = []
-    # **THE OBSERVED AMPLITUDES **ARE **CAPTURED **HERE, **AT **THE **GATE's
-    # **ENTRY, **FROM **THE **RECORDED **TRIALS** — **BEFORE **ANY **CHECK
-    # **RUNS** — **AND **THEY **ARE **WHAT **THE **PERMUTATION **TEST **USES.**
-    # **THIS MATTERS: **IF **THE **GATE **READ **THE **AMPLITUDES **LAZILY **FROM
-    # **A **RECORD **THAT **A **LATER **CHECK **HAS **JUST **REJECTED**, **THE
-    # **PERMUTATION **CALL **COULD **FAIL **WITH **A **CONTRACT **ERROR **INSTEAD
-    # **OF **THE **GATE's **OWN **REFUSAL** — **AND **THE **UNIT's **REFUSAL
-    # **WOULD **BE **REPORTED **FOR **THE **WRONG **REASON.**
+    # **CAPTURE THE OBSERVED AMPLITUDES BEFORE ANY CHECK RUNS.**
     the_observed: Dict[str, float] = {}
     for the_trial_record in the_records:
         the_drive = the_trial_record.get("the_drive")
@@ -149,31 +205,26 @@ def the_drive_pre_dispatch_gate(
         the_failures.append(f"the realised-drive comparison failed: {the_error}")
         the_reports["the_realised_drives_across_outcome_classes"] = {
             "the_verdict": "FAIL", "the_failure": str(the_error)}
-    if the_derive is not None:
-        try:
-            the_cue = next(iter(the_cue_magnitudes))
-            the_outcomes = list(the_permutation) if the_permutation else ["sugar", "bitter"]
-            the_reports["the_drive_under_a_permuted_label_stream"] = \
-                the_checker.check_drive_under_a_permuted_label_stream(
-                    the_derive, the_cue, the_cue_magnitudes, the_outcomes,
-                    the_permutation=the_permutation,
-                    the_source_values=the_observed)
-        except the_checker.IndependenceCheckError as the_error:
-            the_failures.append(f"the permuted-label-stream test failed: {the_error}")
-            the_reports["the_drive_under_a_permuted_label_stream"] = {
-                "the_verdict": "FAIL", "the_failure": str(the_error)}
-        except (ValueError, TypeError, KeyError) as the_error:
-            # **THE **DERIVATION **MAY **REFUSE **THE **CALL **OUTRIGHT** — **AND
-            # **WHEN **IT **DOES, **THAT **IS **A **REFUSAL **OF **THE **UNIT**,
-            # **NOT **A **CRASH.**** **THE **GATE **MUST **REPORT **IT **AS **A
-            # **GATE **FAILURE **— **OR **THE **CALLER **SEES **A **TRACEBACK
-            # **INSTEAD OF **A **VERDICT, **AND **A **TRACEBACK **IS NOT **A
-            # **FAIL-CLOSED **DISPOSITION.**
-            the_failures.append(
-                f"the permuted-label-stream test could not run because the "
-                f"derivation refused the call: {the_error}")
-            the_reports["the_drive_under_a_permuted_label_stream"] = {
-                "the_verdict": "FAIL", "the_failure": str(the_error)}
+    # **THE DERIVATION IS MANDATORY, SO THIS CHECK ALWAYS RUNS.**
+    try:
+        the_cue = next(iter(the_cue_magnitudes))
+        the_outcomes = list(the_permutation) if the_permutation else ["sugar", "bitter"]
+        the_reports["the_drive_under_a_permuted_label_stream"] = \
+            the_checker.check_drive_under_a_permuted_label_stream(
+                the_derive, the_cue, the_cue_magnitudes, the_outcomes,
+                the_permutation=the_permutation,
+                the_source_values=the_observed)
+    except the_checker.IndependenceCheckError as the_error:
+        the_failures.append(f"the permuted-label-stream test failed: {the_error}")
+        the_reports["the_drive_under_a_permuted_label_stream"] = {
+            "the_verdict": "FAIL", "the_failure": str(the_error)}
+    except (ValueError, TypeError, KeyError) as the_error:
+        # **A REFUSING DERIVATION IS A GATE FAILURE, NOT A TRACEBACK.**
+        the_failures.append(
+            f"the permuted-label-stream test could not run because the "
+            f"derivation refused the call: {the_error}")
+        the_reports["the_drive_under_a_permuted_label_stream"] = {
+            "the_verdict": "FAIL", "the_failure": str(the_error)}
     if the_failures:
         raise PreDispatchGateError(
             "the outcome-blind-drive pre-dispatch gate refused the unit and it must "
@@ -185,36 +236,16 @@ def the_drive_pre_dispatch_gate(
     }
 
 
-def the_pre_dispatch_gate(
-    the_records: Sequence[Mapping[str, Any]],
-    the_generated_mapping: Mapping[str, Any] | None,
-    the_identity_set: Sequence[str],
-    the_expected_trial_count: int,
-    the_cue_magnitudes: Mapping[str, float] | None = None,
-    the_derive: Any = None,
-    the_permutation: Sequence[str] | None = None,
-) -> Dict[str, Any]:
-    """**THE WHOLE GATE: **BOTH CONDITIONS, **AND **THE UNIT **IS **DISPATCHED
-    **ONLY **IF **BOTH **PASS.****
+def the_pre_dispatch_gate(the_evidence: Mapping[str, Any]) -> Dict[str, Any]:
+    """**THE WHOLE GATE: **VALIDATE THE COMPLETE OBJECT, THEN RUN D3 AND D5.****
 
-    **THE D5 GATE **RUNS **ONLY **WHEN **THE **CUE MAGNITUDES **ARE **SUPPLIED** —
-    **AND **THE D3 GATE **ONLY **WHEN **THE GENERATED MAPPING **IS.** **WHICH
-    **GATES **APPLY **IS **THE **CALLER's DECISION, **AND **THE RECORD **SAYS
-    **WHICH **RAN.**
+    **THERE ARE NO OPTIONAL ARGUMENTS AND NO CONDITIONAL GATES.**
     """
-    the_reports: Dict[str, Any] = {}
-    if the_generated_mapping is not None:
-        the_reports["the_identity_dissociation"] = the_dissociation_pre_dispatch_gate(
-            the_records, the_generated_mapping, the_identity_set, the_expected_trial_count)
-    if the_cue_magnitudes is not None:
-        the_reports["the_outcome_blind_drive"] = the_drive_pre_dispatch_gate(
-            the_records, the_cue_magnitudes, the_derive=the_derive,
-            the_permutation=the_permutation)
-    if not the_reports:
-        raise PreDispatchGateError(
-            "the pre-dispatch gate was invoked with neither a generated mapping nor "
-            "cue magnitudes, so it verified nothing and the unit must not be "
-            "dispatched")
+    the_validated = _validate_evidence(the_evidence)
+    the_reports = {
+        "the_identity_dissociation": the_dissociation_pre_dispatch_gate(the_validated),
+        "the_outcome_blind_drive": the_drive_pre_dispatch_gate(the_validated),
+    }
     return {
         "the_gate": "the_next1_pre_dispatch_gate",
         "the_verdict": "PASS",

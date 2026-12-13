@@ -382,6 +382,28 @@ DECIDES WHETHER **THE PREREGISTERED CONDITION CAN RUN AT ALL FOR MOST SEEDS.**
 **IT IS **THE OWNER's AND **THE REVIEWER's DECISION, **AND **THE IMPLEMENTATION
 REQUIRES NEITHER **OF **THEM TO BE GUESSED.**
 
+### 7. The optional-gate bypass — **CORRECTED**
+
+**THE REVIEWER (2026-12-13, R3): "**THE COMBINED GATE CAN OMIT REQUIRED CHECKS.**
+**A CALLER CAN SUPPLY ONLY THE D3 INPUTS AND RECEIVE AN OVERALL PASS WITHOUT D5
+RUNNING […] OR ONLY THE D5 INPUTS AND RECEIVE AN OVERALL PASS WITHOUT D3
+RUNNING. […] THE D5 GATE RUNS THE PERMUTATION TEST ONLY IF THE DERIVATION
+CALLABLE IS SUPPLIED.**"**
+
+**THE GATE NOW ACCEPTS EXACTLY ONE MANDATORY EVIDENCE OBJECT** containing the D3
+mapping, the D5 cue magnitudes, the derivation callable and the realised trial
+records, together with the identity set and expected acquisition trial count.
+**THE COMPLETE OBJECT IS VALIDATED BEFORE ANY CHECK RUNS.** Missing or null
+required fields raise `PreDispatchGateError`; the combined gate then runs D3 and
+D5 unconditionally, and the D5 permutation test always runs.
+
+**MUTANTS OMIT EACH REQUIRED FIELD INDEPENDENTLY**, including the derivation
+callable, and prove refusal. A non-callable derivation is also refused. The
+retrieval helper now lists the gate module and describes the mandatory evidence
+contract.
+
+**FIFTY-THREE TESTS PASS.** The harness remains unwired and no unit is authorised.
+
 ---
 
 ## 4. The requirements, and what each needs next
