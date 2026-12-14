@@ -264,18 +264,25 @@ class Next1TrustedAcquisitionSource:
                            the_capture: Callable[[Next1CaptureContext, Mapping[str, Any]],
                                                    Mapping[str, Any]]
                            ) -> "Next1TrustedAcquisitionSource":
-        """**ISSUE **A SOURCE, **ONLY FROM **THE HARNESS's TRUSTED PATH.****
+        """**ISSUE **A SOURCE, **ONLY FROM **THE HARNESS's OWN `next1_trusted_capture`.**
 
-        **THE CALLER IS CHECKED AT **THE FRAME LEVEL, SO **THE GATE MODULE's OWN
-        FACTORY CANNOT BE USED AS **A PUBLIC BACK DOOR BY ARBITRARY CODE.
+        **THE ISSUANCE BOUNDARY IS **THE ACTUAL METHOD OBJECT, NOT **ITS NAME:
+        **THE CALLING FRAME MUST BE **THE REAL `Harness.next1_trusted_capture`
+        CODE OBJECT, **AND **THE SOURCE MUST BE **AN INSTANCE OF **THE REAL
+        HARNESS CLASS. **AN UNRELATED CLASS THAT COPIES **THE NAME CANNOT PASS.
         """
+        from prototypes import sir_ice_harness as harness
         the_caller = sys._getframe(1)
-        the_qualname = getattr(the_caller.f_code, "co_qualname",
-                               the_caller.f_code.co_name)
-        if the_qualname != THE_TRUSTED_SOURCE_ISSUER_QUALNAME:
+        the_real_method = harness.Harness.next1_trusted_capture
+        if the_caller.f_code is not the_real_method.__code__:
             raise Next1TrustedSourceRefused(
-                f"a trusted acquisition source may be issued only by "
-                f"{THE_TRUSTED_SOURCE_ISSUER_QUALNAME!r}, not by {the_qualname!r}")
+                "a trusted acquisition source may be issued only by the harness's "
+                f"own {THE_TRUSTED_SOURCE_ISSUER_QUALNAME!r}, not by "
+                f"{getattr(the_caller.f_code, 'co_qualname', the_caller.f_code.co_name)!r}")
+        if not isinstance(the_source, harness.Harness):
+            raise Next1TrustedSourceRefused(
+                "the trusted acquisition source must be issued by an instance of "
+                f"{type(harness.Harness).__module__}.{harness.Harness.__qualname__}")
         the_payload = json.dumps({
             "the_source_identity": cls._the_source_identity(the_source),
             "the_capture_identity": cls._the_capture_identity(the_capture),

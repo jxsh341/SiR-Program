@@ -223,7 +223,7 @@ def a_capture_provider():
     return the_capture
 
 
-class _TrustedHarness:
+class _TrustedHarness(__import__('prototypes.sir_ice_harness', fromlist=['Harness']).Harness):
     """**A TEST-ONLY HARNESS THAT ISSUES **A GENUINE TRUSTED SOURCE.****
 
     **THIS USES **THE HARNESS's OWN `next1_trusted_capture` PATH, SO **THE TEST
@@ -231,25 +231,14 @@ class _TrustedHarness:
     """
 
     def __init__(self, the_build=None):
+        from pathlib import Path
+        import tempfile
         from prototypes import sir_ice_harness as harness
         self._the_harness = harness
         self._the_build = the_build
-
-    def next1_independence_capture_spec(self, *args, **kwargs):
-        return {"the_spec": "the_test_capture"}
-
-    def capture_next1_independence_evidence(self, *args, **kwargs):
-        return self._the_build() if self._the_build is not None else an_independence_evidence()
-    """**A TEST-ONLY HARNESS THAT ISSUES **A GENUINE TRUSTED SOURCE.****
-
-    **THIS USES **THE HARNESS's OWN `next1_trusted_capture` PATH, SO **THE TEST
-    FIXTURE IS **A GENUINE ISSUED SOURCE AND NOT **A DIRECT CONSTRUCTION.
-    """
-
-    def __init__(self, the_build=None):
-        from prototypes import sir_ice_harness as harness
-        self._the_harness = harness
-        self._the_build = the_build
+        super().__init__(
+            harness.DEFAULT_CONFIG, None,
+            Path(tempfile.gettempdir()) / "sir-next1-test-trusted-harness")
 
     def next1_independence_capture_spec(self, *args, **kwargs):
         return {"the_spec": "the_test_capture"}
@@ -266,7 +255,7 @@ def a_trusted_capture(the_build=None):
     """
     from prototypes import sir_ice_harness as harness
     the_harness = _TrustedHarness(the_build)
-    return harness.Harness.next1_trusted_capture(the_harness, "C0", 0, 0)  # type: ignore[arg-type]
+    return harness.Harness.next1_trusted_capture(the_harness, "C0", 0, 0)
 
 
 def a_provider_that_tries_to_attest_arbitrary_content():
@@ -615,6 +604,48 @@ def test_the_runner_refuses_a_forged_trusted_capture_callable(tmp_path):
     assert "Next1TrustedAcquisitionSource" in str(the_error.value)
     assert "not a caller-supplied callable" in str(the_error.value)
     assert "would let the caller attest evidence" in str(the_error.value)
+    assert the_dispatched == []
+    assert not the_ledger.exists()
+
+
+class _UnrelatedHarnessWithTheSameMethodName:
+    """**AN UNRELATED CLASS THAT COPIES **THE REAL METHOD's NAME.****
+
+    **THIS IS **THE REVIEW's IMPERSONATION CASE: **A DIFFERENT CLASS MAY HAVE
+    THE SAME METHOD NAME, BUT **THE ISSUANCE BOUNDARY MUST REFUSE IT.
+    """
+
+    def next1_trusted_capture(self):
+        return gate_mod.Next1TrustedAcquisitionSource._the_issued_source(
+            self, lambda the_context, the_spec: an_independence_evidence())
+
+
+def test_the_runner_refuses_an_unrelated_class_with_the_same_method_name(tmp_path):
+    """**THE ISSUANCE BOUNDARY IS **THE ACTUAL METHOD, NOT **ITS NAME.****
+
+    **AN UNRELATED `Harness`-SHAPED CLASS CANNOT MINT **A VALID TRUSTED SOURCE,
+    AND **THE RUNNER MUST REFUSE **IT BEFORE DISPATCH.
+    """
+    the_ledger = tmp_path / "the_ledger.jsonl"
+    the_seen_icarus: list[Path] = []
+    the_seen_als: list[Path] = []
+    the_runner, _ = a_runner(tmp_path, the_ledger, the_seen_icarus, the_seen_als)
+    with pytest.raises(gate_mod.Next1TrustedSourceRefused) as the_error:
+        _UnrelatedHarnessWithTheSameMethodName().next1_trusted_capture()
+    assert "only by the harness's own" in str(the_error.value)
+    assert "_UnrelatedHarnessWithTheSameMethodName.next1_trusted_capture" \
+        in str(the_error.value)
+    the_dispatched: list[str] = []
+    with pytest.raises(runner_mod.Next1RunnerError) as the_error:
+        the_runner.run_unit(
+            lambda: the_dispatched.append("dispatched"),
+            lambda: a_probe(f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}"),
+            the_receipts={"the_probe_accuracy": 1.0},
+            the_independence_evidence=a_capture_provider(),
+            the_trusted_capture=lambda the_context, the_spec: an_independence_evidence(),
+            the_config_digest="the_test_config_digest",
+            the_finaliser=lambda the_outcome: the_outcome)
+    assert "Next1TrustedAcquisitionSource" in str(the_error.value)
     assert the_dispatched == []
     assert not the_ledger.exists()
 
