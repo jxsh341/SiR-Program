@@ -1,4 +1,4 @@
-# NEXT-1 Real-Workload Capacity Characterisation Protocol — R2
+# NEXT-1 Real-Workload Capacity Characterisation Protocol — R3
 
 **Status:** Draft for review — **not authorised to run.**
 **Boundary:** Engineering performance characterisation only. This protocol does **not** authorise, consume, or execute any part of the 336-unit NEXT-1 experiment, and it does **not** test any preregistered experimental outcome. Protocol approval and issuance of the separate performance-characterisation authority remain two independent decisions.
@@ -46,8 +46,37 @@ The following host facts were captured for this protocol revision:
 | Swap percent | 10.2% |
 | GPU | NVIDIA GeForce RTX 3050 6GB Laptop GPU |
 | GPU memory | 6144 MiB total, 0 MiB used at capture |
+| Host identity digest | `186833a1e7bb9bedb92692b1a573ac7e50de8cb8aa7084b93b04f0a402777ea2` |
+
+The host identity digest is the SHA-256 of the Windows machine product UUID. It is a machine-identity digest, not a personal machine identifier.
 
 These values are the pre-characterisation baseline only. They do not substitute for measurement under the staged protocol.
+
+## 3.1 Output root
+
+The resolved absolute output root is:
+
+`C:\Users\user\SIR program\results\sir_next1_real_capacity_characterisation`
+
+Every workload execution must write only inside this root, and each execution must have its own distinct subdirectory.
+
+### 3.2 Substrate identity
+
+The capacity workload depends on more than the harness commit. The following substrate identities are therefore bound as well.
+
+| Component | Identity |
+|---|---|
+| Icarus source commit | `0b912b6bc064704f6132c94f321c7fff5d1f9b5d` |
+| Icarus dataset | `run-007` snapshot directory digest `72da556ffa8a0e2ae9c4736813332a54fd187b8598279e8044f14704e85cfa50` |
+| Icarus connectivity matrix | `48d01c780b07d3dd8d5bc6e8d86cc8bd224d82e74cd026ec42e286aef639dfc1` |
+| Icarus connectivity nodes | `0728061da5c3f889ff1d40379b14652742b505af1269f872e55e0eca963f700e` |
+| ALS source | not under git; pinned by source digest `76cab3cc64f7d20358fe201621d199c15d96f6dee8b1c287ad0d807ca39874a7` over `C:\Users\user\Artificial Learning System\artificial_cns\src` |
+| ALS base checkpoint seed 0 | `results/sir_ice_als_base_checkpoints/seed_000.pt` — `8421acfcd7bdbcee79a2679dbbe6b61ca9f45ba820318d5ce78cbad84c8732d7` |
+| ALS base checkpoint seed 1 | `results/sir_ice_als_base_checkpoints/seed_001.pt` — `f5caee24ed20b89ee1c94363f23f9a970379bc1de942fde91a13fef47b2e9e95` |
+| ALS base checkpoint seed 2 | `results/sir_ice_als_base_checkpoints/seed_002.pt` — `3170af9bc9fa76fc96bc99b10995a6bc0105bbf1b684f72a127ea0fb02b03538` |
+| ALS base checkpoint seed 3 | `results/sir_ice_als_base_checkpoints/seed_003.pt` — `aa317f32d67fe6db702248c7951fbea2943703b444381e240cdb330f527fbd02` |
+
+The authority must record these identities. If any of them changes, the protocol must not proceed under the existing authority.
 
 ## 4. Workload boundary
 
@@ -145,6 +174,18 @@ Resource sampling must record its sampling interval and distinguish cumulative I
 
 The harness must be extended to record any of the above quantities that it does not already capture before the performance-characterisation authority is issued.
 
+### Baseline capture
+
+Immediately before each worker level, with no workload running, the harness must capture a baseline of **ten samples over two seconds**. That baseline must record the median of each of the following:
+
+- available system memory;
+- swap or pagefile utilisation;
+- page-fault rate;
+- GPU utilisation and VRAM usage;
+- storage I/O counters.
+
+The baseline is used to distinguish ordinary pagefile allocation from active paging pressure. It is not a substitute for the frozen stop thresholds.
+
 ## 8. Frozen stop and progression thresholds
 
 The following thresholds are frozen before the first run and must not be relaxed after results are seen.
@@ -152,7 +193,10 @@ The following thresholds are frozen before the first run and must not be relaxed
 ### 8.1 Definitions
 
 - **Safe headroom:** available system memory is at least **0.75 GiB** at every sample.
-- **Unsafe paging:** swap percent rises more than **5 percentage points** above the pre-run baseline and remains there for **30 seconds**, or swap percent exceeds **20%**.
+- **Pagefile or swap utilisation:** the recorded percentage of the pagefile or swap area in use. This is recorded at every sample, but it is **not**, on its own, evidence of instability.
+- **Hard page faults and their rate:** hard page faults per second, where the platform reports them separately. A sustained rate above **100 hard faults per second for 30 seconds** is a stop trigger. If the platform cannot report hard faults separately, the report must say so explicitly and the stop decision must rest on sustained memory-pressure evidence instead.
+- **Sustained memory-pressure evidence:** available system memory below **0.75 GiB for 30 seconds**, or below **0.5 GiB** at any sample.
+- **Unsafe paging:** the combination of a sustained swap-percent rise above **5 percentage points** over the pre-run baseline for **30 seconds** **and** sustained memory-pressure evidence, or a swap percent above **20%**.
 - **Instability:** any execution exception, returned failure, or hard-stop condition.
 - **Measurably improves:** throughput at the next worker level is at least **10%** higher than at the previous level.
 
@@ -234,14 +278,28 @@ A run under this protocol requires a separate performance-characterisation autho
     "the_successful_status": "COMPLETE"
   },
   "the_host": {
+    "the_identity_digest": "186833a1e7bb9bedb92692b1a573ac7e50de8cb8aa7084b93b04f0a402777ea2",
     "the_platform": "Windows-11-10.0.26300-SP0 AMD64",
     "the_cpu_physical": 8,
     "the_cpu_logical": 12,
     "the_gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU"
   },
+  "the_substrate_identity": {
+    "the_icarus_source_commit": "0b912b6bc064704f6132c94f321c7fff5d1f9b5d",
+    "the_icarus_dataset_digest": "72da556ffa8a0e2ae9c4736813332a54fd187b8598279e8044f14704e85cfa50",
+    "the_icarus_connectivity_matrix_digest": "48d01c780b07d3dd8d5bc6e8d86cc8bd224d82e74cd026ec42e286aef639dfc1",
+    "the_icarus_connectivity_nodes_digest": "0728061da5c3f889ff1d40379b14652742b505af1269f872e55e0eca963f700e",
+    "the_als_source_digest": "76cab3cc64f7d20358fe201621d199c15d96f6dee8b1c287ad0d807ca39874a7",
+    "the_als_base_checkpoint_digests": {
+      "seed_000": "8421acfcd7bdbcee79a2679dbbe6b61ca9f45ba820318d5ce78cbad84c8732d7",
+      "seed_001": "f5caee24ed20b89ee1c94363f23f9a970379bc1de942fde91a13fef47b2e9e95",
+      "seed_002": "3170af9bc9fa76fc96bc99b10995a6bc0105bbf1b684f72a127ea0fb02b03538",
+      "seed_003": "aa317f32d67fe6db702248c7951fbea2943703b444381e240cdb330f527fbd02"
+    }
+  },
   "the_permitted_worker_counts": [1, 2, 4],
   "the_maximum_workload_executions": 21,
-  "the_output_root": "results/sir_next1_real_capacity_characterisation/",
+  "the_output_root": "C:\\Users\\user\\SIR program\\results\\sir_next1_real_capacity_characterisation",
   "the_expiry": "<explicit expiry recorded by the authority>",
   "the_automatic_retry_prohibited": true,
   "the_additional_repetition_requires_renewed_authority": true,
