@@ -1,4 +1,4 @@
-# NEXT-1 Real-Workload Capacity Characterisation Protocol — R4
+# NEXT-1 Real-Workload Capacity Characterisation Protocol — R5
 
 **Status:** Draft for review — **not authorised to run.**
 **Boundary:** Engineering performance characterisation only. This protocol does **not** authorise, consume, or execute any part of the 336-unit NEXT-1 experiment, and it does **not** test any preregistered experimental outcome. Protocol approval and issuance of the separate performance-characterisation authority remain two independent decisions.
@@ -197,7 +197,7 @@ The following thresholds are frozen before the first run and must not be relaxed
 - **Hard page faults and their rate:** hard page faults per second, where the platform reports them separately. A sustained rate above **100 hard faults per second for 30 seconds** is a stop trigger. If the platform cannot report hard faults separately, the report must say so explicitly and the stop decision must rest on sustained memory-pressure evidence instead.
 - **Sustained memory-pressure evidence:** available system memory below **0.75 GiB for 30 seconds**, or below **0.5 GiB** at any sample.
 - **Unsafe paging:** sustained swap-percent rise above **5 percentage points** over the pre-run baseline for **30 seconds**, **only when accompanied by** sustained memory-pressure evidence or active paging evidence. A swap-percent value above **20%** is likewise a stop trigger **only when accompanied by** sustained memory-pressure evidence or active paging evidence; it is not a stop trigger on its own.
-- **Active paging evidence:** the hard page-fault rate is above **100 faults per second**, or the process-tree page-fault rate is rising while available memory is falling.
+- **Active paging evidence:** an independently measured indicator of actual paging activity, either process-attributed hard page faults or corresponding paging I/O. A process page-fault counter that includes soft faults is **not** sufficient on its own. If the platform cannot report either indicator reliably, the report must say so explicitly and the stop decision must rest on sustained memory-pressure evidence and the independently measurable hard-fault threshold.
 - **Instability:** any execution exception, returned failure, or hard-stop condition.
 - **Measurably improves:** throughput at the next worker level is at least **10%** higher than at the previous level.
 
