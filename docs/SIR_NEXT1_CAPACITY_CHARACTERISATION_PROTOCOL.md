@@ -206,7 +206,7 @@ The 8.69-day estimate remains provisional until this recalculation exists.
 
 ## 10. Required authority
 
-A run under this protocol requires a separate performance-characterisation authority. The authority must be explicit, bounded, immutable and must record at least the following fields:
+A run under this protocol requires a separate performance-characterisation authority. The authority must be explicit, bounded, immutable and must record the exact approved protocol revision, the protocol document digest, and at least the following fields:
 
 ```json
 {
@@ -215,6 +215,7 @@ A run under this protocol requires a separate performance-characterisation autho
   "the_real_substrate_workload": true,
   "the_next1_units_consumed": 0,
   "the_protocol_revision": "<exact commit hash of the approved protocol revision>",
+  "the_protocol_digest": "<sha256 of the approved protocol document at that revision>",
   "the_harness_revision": "c01d736",
   "the_workload_identity": {
     "the_entry_point": "scripts/sir_next1_real_capacity_characterisation.py",
@@ -250,6 +251,8 @@ A run under this protocol requires a separate performance-characterisation autho
 ```
 
 The authority must state an explicit expiry. This protocol proposes **7 days after issuance** as a default, but the authority itself must record the actual value. Any extension or additional repetition requires a new authority.
+
+The protocol digest is the SHA-256 of the approved protocol document at the recorded revision, computed over the exact document content. It must match the document at the recorded commit.
 
 No NEXT-1 experimental authority is implied by this protocol.
 
