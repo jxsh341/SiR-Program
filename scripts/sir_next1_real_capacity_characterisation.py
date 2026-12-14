@@ -37,6 +37,7 @@ if str(SIR) not in sys.path:
 
 THE_AUTHORITY_KIND = "sir-next1-performance-characterisation-authority-v1"
 THE_AUTHORITY_SCOPE = "performance-characterisation"
+THE_RESOURCE_SAMPLING_INTERVAL_S = 0.2
 
 
 def the_authority_is_valid(path: Path) -> tuple[bool, str]:
@@ -111,54 +112,145 @@ def _the_real_workload_unit(task: Mapping[str, Any]) -> Dict[str, Any]:
     }
 
 
-def _the_resource_snapshot() -> Dict[str, Any]:
-    """One snapshot of the current process tree's resource use."""
-    import psutil
+class _ResourceSampler:
+    """Sample the process tree with explicit CPU priming and cumulative I/O.
 
-    process = psutil.Process()
-    children = process.children(recursive=True)
-    rss_bytes = process.memory_info().rss
-    cpu_percent = process.cpu_percent()
-    read_bytes = 0
-    write_bytes = 0
-    try:
-        io = process.io_counters()
-        read_bytes = int(io.read_bytes)
-        write_bytes = int(io.write_bytes)
-    except Exception:
-        pass
-    for child in children:
+    `psutil.Process.cpu_percent(None)` returns the CPU use since the previous
+    call, so the first reading for a newly observed process is not meaningful.
+    A newly observed process is primed once and its first CPU value is recorded
+    as 0.0 and excluded from the peak.
+    """
+
+    def __init__(self) -> None:
+        import psutil
+
+        self._psutil = psutil
+        self._process = psutil.Process()
+        self._known_pids: set[int] = set()
+        self._prime_process(self._process)
+
+    def _prime_process(self, process: Any) -> None:
         try:
-            rss_bytes += child.memory_info().rss
-            cpu_percent += child.cpu_percent()
-            try:
-                io = child.io_counters()
-                read_bytes += int(io.read_bytes)
-                write_bytes += int(io.write_bytes)
-            except Exception:
-                pass
+            process.cpu_percent(None)
+            self._known_pids.add(process.pid)
         except Exception:
-            continue
-    return {
-        "at": time.time(),
-        "the_process_count": 1 + len(children),
-        "rss_bytes": int(rss_bytes),
-        "cpu_percent": float(cpu_percent),
-        "read_bytes": int(read_bytes),
-        "write_bytes": int(write_bytes),
-    }
+            pass
+
+    def snapshot(self) -> Dict[str, Any]:
+        import psutil
+
+        processes = [self._process]
+        processes.extend(self._process.children(recursive=True))
+        rss_bytes = 0
+        cpu_percent = 0.0
+        unprimed_processes = 0
+        read_bytes = 0
+        write_bytes = 0
+        for process in processes:
+            try:
+                if process.pid not in self._known_pids:
+                    self._prime_process(process)
+                    unprimed_processes += 1
+                    process_cpu_percent = 0.0
+                else:
+                    process_cpu_percent = float(process.cpu_percent(None))
+                cpu_percent += process_cpu_percent
+                rss_bytes += int(process.memory_info().rss)
+                try:
+                    io = process.io_counters()
+                    read_bytes += int(io.read_bytes)
+                    write_bytes += int(io.write_bytes)
+                except Exception:
+                    pass
+            except psutil.Error:
+                continue
+        vm = psutil.virtual_memory()
+        swap = psutil.swap_memory()
+        return {
+            "at": time.time(),
+            "the_process_count": len(processes),
+            "rss_bytes": int(rss_bytes),
+            "cpu_percent": float(cpu_percent),
+            "the_unprimed_process_count": int(unprimed_processes),
+            "read_bytes": int(read_bytes),
+            "write_bytes": int(write_bytes),
+            "the_available_memory_bytes": int(vm.available),
+            "the_total_memory_bytes": int(vm.total),
+            "the_memory_percent": float(vm.percent),
+            "the_swap_total_bytes": int(swap.total),
+            "the_swap_used_bytes": int(swap.used),
+            "the_swap_free_bytes": int(swap.free),
+            "the_swap_percent": float(swap.percent),
+        }
 
 
-def _the_resource_summary(samples: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
-    """Peak concurrent resource usage, not just the historical single-run peak."""
+def _the_resource_summary(samples: Sequence[Mapping[str, Any]],
+                          sampling_interval_s: float) -> Dict[str, Any]:
+    """Peak concurrent resource usage and derived I/O rates.
+
+    I/O counters are cumulative, so the peak values below are the largest
+    observed totals, not peak I/O rates. Rates are derived from consecutive
+    samples and are reported separately.
+    """
     if not samples:
-        return {"the_n_samples": 0}
+        return {
+            "the_n_samples": 0,
+            "the_sampling_interval_s": sampling_interval_s,
+            "the_io_rate_semantics": (
+                "the I/O counters are cumulative; rates are derived from "
+                "consecutive samples"),
+            "the_cpu_percent_semantics": (
+                "percent of one logical CPU since the previous sample; samples "
+                "with newly primed processes are excluded from the peak"),
+            "the_read_bytes_per_s_mean": None,
+            "the_write_bytes_per_s_mean": None,
+        }
+    primed_cpu_values = [
+        float(sample["cpu_percent"])
+        for sample in samples
+        if int(sample["the_unprimed_process_count"]) == 0
+    ]
+    read_rates: list[float] = []
+    write_rates: list[float] = []
+    for previous, current in zip(samples, samples[1:]):
+        delta_s = float(current["at"]) - float(previous["at"])
+        if delta_s <= 0.0:
+            continue
+        read_delta = int(current["read_bytes"]) - int(previous["read_bytes"])
+        write_delta = int(current["write_bytes"]) - int(previous["write_bytes"])
+        read_rates.append(max(0.0, read_delta / delta_s))
+        write_rates.append(max(0.0, write_delta / delta_s))
     return {
         "the_n_samples": len(samples),
+        "the_sampling_interval_s": sampling_interval_s,
+        "the_io_rate_semantics": (
+            "the I/O counters are cumulative; rates are derived from "
+            "consecutive samples"),
+        "the_cpu_percent_semantics": (
+            "percent of one logical CPU since the previous sample; samples "
+            "with newly primed processes are excluded from the peak"),
         "the_rss_bytes_peak": max(int(s["rss_bytes"]) for s in samples),
-        "the_cpu_percent_peak": max(float(s["cpu_percent"]) for s in samples),
+        "the_cpu_percent_peak": max(primed_cpu_values) if primed_cpu_values else None,
+        "the_unprimed_sample_count": sum(
+            1 for s in samples if int(s["the_unprimed_process_count"]) > 0),
         "the_read_bytes_max": max(int(s["read_bytes"]) for s in samples),
         "the_write_bytes_max": max(int(s["write_bytes"]) for s in samples),
+        "the_read_bytes_per_s_mean": (
+            statistics.mean(read_rates) if read_rates else None),
+        "the_write_bytes_per_s_mean": (
+            statistics.mean(write_rates) if write_rates else None),
+        "the_read_bytes_per_s_peak": (
+            max(read_rates) if read_rates else None),
+        "the_write_bytes_per_s_peak": (
+            max(write_rates) if write_rates else None),
+        "the_available_memory_bytes_min": min(
+            int(s["the_available_memory_bytes"]) for s in samples),
+        "the_memory_percent_peak": max(
+            float(s["the_memory_percent"]) for s in samples),
+        "the_swap_used_bytes_peak": max(
+            int(s["the_swap_used_bytes"]) for s in samples),
+        "the_swap_percent_peak": max(
+            float(s["the_swap_percent"]) for s in samples),
         "the_process_count_peak": max(int(s["the_process_count"]) for s in samples),
     }
 
@@ -183,19 +275,28 @@ def _the_real_capacity(workers: Sequence[int], runs_per_worker: int,
                 "the_outdir": str(outdir),
             })
         start = time.perf_counter()
+        sampler = _ResourceSampler()
         samples: list[Dict[str, Any]] = []
         with ProcessPoolExecutor(max_workers=worker_count) as pool:
-            future = pool.submit(list, pool.map(_the_real_workload_unit, tasks))
-            while not future.done():
-                samples.append(_the_resource_snapshot())
+            futures = [pool.submit(_the_real_workload_unit, task) for task in tasks]
+            while not all(future.done() for future in futures):
+                samples.append(sampler.snapshot())
                 time.sleep(0.2)
-            payloads = future.result()
-            samples.append(_the_resource_snapshot())
+            samples.append(sampler.snapshot())
+            payloads = []
+            failures = []
+            for future in futures:
+                try:
+                    payloads.append(future.result())
+                except Exception as the_error:
+                    failures.append({"the_error": repr(the_error)})
         elapsed = time.perf_counter() - start
         walls = [payload["the_wall_s"] for payload in payloads]
         results[str(worker_count)] = {
             "workers": worker_count,
-            "n_units": len(payloads),
+            "n_units_attempted": len(tasks),
+            "n_units_completed": len(payloads),
+            "n_units_failed": len(failures),
             "wall_s_total": elapsed,
             "wall_s_mean": statistics.mean(walls) if walls else None,
             "wall_s_sd": statistics.stdev(walls) if len(walls) > 1 else 0.0,
@@ -203,7 +304,9 @@ def _the_real_capacity(workers: Sequence[int], runs_per_worker: int,
             "throughput_units_per_hour": len(payloads) / (elapsed / 3600.0)
                 if elapsed else None,
             "pids": sorted({payload["the_pid"] for payload in payloads}),
-            "the_resource_summary": _the_resource_summary(samples),
+            "the_failures": failures,
+            "the_resource_summary": _the_resource_summary(
+                samples, THE_RESOURCE_SAMPLING_INTERVAL_S),
             "the_resource_samples": samples,
             "the_units": payloads,
         }
