@@ -1,5 +1,8 @@
 # NEXT-1 real-workload capacity characterisation protocol (draft for approval)
 
+> **Superseded by** `docs/SIR_NEXT1_CAPACITY_CHARACTERISATION_PROTOCOL.md`.
+> This file is retained only as the earlier draft. The current protocol is the later document.
+
 **Status:** DRAFT — awaiting reviewer approval.
 **Purpose:** establish safe, sustainable execution capacity for the NEXT-1 workload on the current Windows workstation.
 **Not authorised to run yet.** No NEXT-1 unit is consumed, no grant is issued, and no experimental execution authority is implied by this protocol.

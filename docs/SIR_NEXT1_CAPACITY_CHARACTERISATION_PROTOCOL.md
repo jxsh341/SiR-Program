@@ -1,7 +1,9 @@
-# NEXT-1 Real-Workload Capacity Characterisation Protocol — R1
+# NEXT-1 Real-Workload Capacity Characterisation Protocol — R2
 
-**Status:** Draft for approval — not yet authorised to run.  
-**Scope boundary:** Engineering performance characterisation only. This protocol does **not** authorise, consume, or execute any part of the 336-unit NEXT-1 experiment, and it does **not** test any preregistered experimental outcome.
+**Status:** Draft for review — **not authorised to run.**
+**Boundary:** Engineering performance characterisation only. This protocol does **not** authorise, consume, or execute any part of the 336-unit NEXT-1 experiment, and it does **not** test any preregistered experimental outcome. Protocol approval and issuance of the separate performance-characterisation authority remain two independent decisions.
+
+---
 
 ## 1. Purpose
 
@@ -21,29 +23,95 @@ Its only purpose is to establish safe, sustainable execution capacity.
 The following are out of scope and must not occur under this protocol:
 
 - consumption of any of the 336 NEXT-1 units;
+- running the NEXT-1 runner, D3/D5 acquisition capture, or the independence gate;
 - testing any preregistered experimental outcome;
-- granting NEXT-1 execution authority;
+- granting or implying any NEXT-1 experimental execution authority;
 - producing scientific evidence about the ALS–Icarus hypotheses;
 - interpreting any measured quantity as a NEXT-1 result.
 
-The separate performance-characterisation authority remains required before any run.
+## 3. Host baseline
 
-## 3. Current baseline
-
-The following values come from the earlier workstation evidence and are treated as the pre-characterisation baseline only:
+The following host facts were captured for this protocol revision:
 
 | Quantity | Value |
 |---|---:|
+| Platform | Windows-11-10.0.26300-SP0, AMD64 |
+| Physical CPUs | 8 |
 | Logical CPUs | 12 |
 | Total memory | 15.71 GiB |
-| Available memory at measurement time | 2.99 GiB |
-| Highest historical real-run RSS peak | 0.52 GiB |
-| Estimated four-worker RSS | 2.08 GiB |
-| Estimated four-worker headroom | 0.91 GiB |
+| Available memory at capture | 2.72 GiB |
+| Memory in use | 83.9% |
+| Swap total | 26.05 GiB |
+| Swap used | 2.65 GiB |
+| Swap percent | 10.2% |
+| GPU | NVIDIA GeForce RTX 3050 6GB Laptop GPU |
+| GPU memory | 6144 MiB total, 0 MiB used at capture |
 
-The estimated four-worker RSS fits the memory available at the time of that measurement, but the remaining headroom is small. The purpose of this protocol is to measure actual concurrent behaviour rather than rely on that estimate.
+These values are the pre-characterisation baseline only. They do not substitute for measurement under the staged protocol.
 
-## 4. Staged assessment
+## 4. Workload boundary
+
+### 4.1 Pinned implementation
+
+The capacity harness is pinned to the implementation present at commit `c01d736`. The only later commits touching the protocol are documentation commits. The authority must record the exact commit hash of the approved revision of this protocol document, not a branch or tag.
+
+### 4.2 Entry point and workload identity
+
+The characterisation uses the **real ALS–Icarus substrate workload** through the existing capacity harness:
+
+- script: `scripts/sir_next1_real_capacity_characterisation.py`;
+- harness entry point: `Harness.run_cell_run()` in `prototypes/sir_ice_harness.py`;
+- driver: `RealSubstrateDriver`;
+- real substrate loaders:
+  - `load_real_icarus(run="run-007", seed=0, trial_duration_ms=config.gap_trial_duration_ms)`;
+  - `load_real_als(node_feature_dim=ALS_BASE_NODE_FEATURE_DIM, seed=<task seed>, base_checkpoint=als_base_checkpoint_path(<task seed>), use_base_architecture=True)`.
+- cells: `C0`, `C1`, `C2`, `C3`;
+- seed pattern: the execution index modulo 4;
+- restart: `0`;
+- successful completion status: `COMPLETE`, as returned by `Harness.run_cell_run()`;
+- returned non-success: any other returned status, including the harness's explicit `STOPPED` path;
+- execution exception: any exception raised by the future itself.
+
+The workload is **not** the complete NEXT-1 execution path. It does **not** run the NEXT-1 runner, D3/D5 acquisition capture, or the independence gate.
+
+### 4.3 Configuration
+
+The harness uses `DEFAULT_CONFIG` from `prototypes.sir_ice_harness` with exactly these replacements:
+
+| Field | Value |
+|---|---:|
+| `sequences_per_seed` | 10 |
+| `split` | `{"train": 10, "validation": 0, "test": 0}` |
+| `acquisition_episodes` | 1 |
+| `probe_trials_per_sequence` | 1 |
+| `retention_gap_trials` | 0 |
+
+No other configuration change is permitted under this protocol.
+
+### 4.4 Data and state boundary
+
+The following must hold:
+
+- canonical experimental inputs, checkpoints and programme state are read-only;
+- the harness may write only inside the designated output root;
+- each workload execution has a distinct output directory;
+- no experimental outcome is collected or interpreted;
+- no canonical experimental artefact is overwritten or reused.
+
+## 5. Repetition accounting
+
+The protocol uses **three repetitions per worker level**. Each repetition is one concurrent batch. The individual workload executions inside that batch are counted separately.
+
+| Stage | Concurrent workers | Repetitions per stage | Workload executions per repetition | Workload executions per stage |
+|---|---:|---:|---:|---:|
+| 1 | 1 | 3 | 1 | 3 |
+| 2 | 2 | 3 | 2 | 6 |
+| 3 | 4 | 3 | 4 | 12 |
+| **Total** | | **9** | | **21** |
+
+The total is **21 individual workload executions**, not 21 independent repetitions.
+
+## 6. Staged assessment
 
 The measurement proceeds in stages. Each stage must complete and be reviewed before the next stage starts.
 
@@ -53,39 +121,68 @@ The measurement proceeds in stages. Each stage must complete and be reviewed bef
 | 2 | 2 | Does two-worker concurrency preserve isolation? | Measured contention, memory headroom and no cross-contamination |
 | 3 | 4 | Does four-worker concurrency improve wall-clock time safely? | Measured throughput, resource peaks and no unsafe paging |
 
-If a stage shows unsafe memory pressure, paging pressure, instability, or worker isolation failure, execution stops and the next stage is not attempted.
+If a stage fails a stop condition, execution stops and the next stage is not attempted.
 
-## 5. Required measurements
+## 7. Required measurements
 
 At each stage, capture:
 
 - wall-clock time per run and total;
 - CPU utilisation and process-level CPU time;
-- RSS and peak concurrent memory;
+- RSS and peak concurrent memory, both per process and aggregated over the process tree;
 - available system memory;
-- swap or paging pressure where reported by the OS;
+- page faults, including hard page faults where the platform reports them;
+- swap or paging pressure;
+- GPU utilisation and VRAM usage where the platform reports them;
 - storage I/O, including read and write totals and derived rates;
-- checkpoint behaviour and checkpoint I/O;
+- checkpoint behaviour, checkpoint I/O and any checkpoint recovery path exercised;
+- startup and shutdown overhead for the parent and each worker;
 - runtime variability across repeated runs;
 - completed units, returned failures and execution exceptions, separately;
 - worker process isolation and output identity.
 
-Resource sampling must record its sampling interval and distinguish cumulative I/O counters from derived rates.
+Resource sampling must record its sampling interval and distinguish cumulative I/O counters from derived rates. If the platform cannot report a quantity, the report must say so explicitly rather than omit it silently.
 
-## 6. Repetition
+The harness must be extended to record any of the above quantities that it does not already capture before the performance-characterisation authority is issued.
 
-The default harness configuration is three runs per worker level, giving:
+## 8. Frozen stop and progression thresholds
 
-| Workers | Runs |
-|---:|---:|
-| 1 | 3 |
-| 2 | 6 |
-| 4 | 12 |
-| **Total** | **21** |
+The following thresholds are frozen before the first run and must not be relaxed after results are seen.
 
-Three repetitions is sufficient for a first capacity characterisation, but the result should be treated as preliminary, not as a robust statistical scaling study.
+### 8.1 Definitions
 
-## 7. Duration recalculation
+- **Safe headroom:** available system memory is at least **0.75 GiB** at every sample.
+- **Unsafe paging:** swap percent rises more than **5 percentage points** above the pre-run baseline and remains there for **30 seconds**, or swap percent exceeds **20%**.
+- **Instability:** any execution exception, returned failure, or hard-stop condition.
+- **Measurably improves:** throughput at the next worker level is at least **10%** higher than at the previous level.
+
+### 8.2 Hard-stop conditions
+
+Execution must stop immediately if any of the following occurs:
+
+- available system memory falls below **0.5 GiB**;
+- swap percent exceeds **20%**;
+- aggregated process-tree RSS exceeds **3.0 GiB**;
+- GPU VRAM usage exceeds **5.5 GiB**;
+- worker isolation fails;
+- checkpoint output collides between workers;
+- the harness returns an unexpected fatal error.
+
+### 8.3 Progression rules
+
+The next worker level may start only if all of the following hold:
+
+- no hard-stop condition occurred;
+- no execution exception occurred;
+- no returned failure occurred;
+- safe headroom was maintained throughout the stage;
+- unsafe paging did not occur;
+- worker isolation held;
+- throughput at the current level was at least **10%** higher than the previous level.
+
+If any of these fail, the protocol stops and no further stage is attempted.
+
+## 9. Duration recalculation
 
 After the staged measurement, recalculate the projected execution duration using:
 
@@ -94,7 +191,8 @@ After the staged measurement, recalculate the projected execution duration using
 3. measured four-worker throughput and efficiency, if that stage is reached;
 4. observed resource contention and paging pressure;
 5. observed failure and recovery behaviour;
-6. measured checkpoint overhead.
+6. measured checkpoint overhead;
+7. measured startup and shutdown overhead.
 
 The revised duration must distinguish:
 
@@ -106,7 +204,56 @@ The revised duration must distinguish:
 
 The 8.69-day estimate remains provisional until this recalculation exists.
 
-## 8. Decision rules
+## 10. Required authority
+
+A run under this protocol requires a separate performance-characterisation authority. The authority must be explicit, bounded, immutable and must record at least the following fields:
+
+```json
+{
+  "the_kind": "sir-next1-performance-characterisation-authority-v1",
+  "the_scope": "performance-characterisation",
+  "the_real_substrate_workload": true,
+  "the_next1_units_consumed": 0,
+  "the_protocol_revision": "<exact commit hash of the approved protocol revision>",
+  "the_harness_revision": "c01d736",
+  "the_workload_identity": {
+    "the_entry_point": "scripts/sir_next1_real_capacity_characterisation.py",
+    "the_harness_entry_point": "prototypes.sir_ice_harness.Harness.run_cell_run",
+    "the_driver": "RealSubstrateDriver",
+    "the_cells": ["C0", "C1", "C2", "C3"],
+    "the_seed_pattern": "execution_index % 4",
+    "the_restart": 0,
+    "the_config": {
+      "sequences_per_seed": 10,
+      "split": {"train": 10, "validation": 0, "test": 0},
+      "acquisition_episodes": 1,
+      "probe_trials_per_sequence": 1,
+      "retention_gap_trials": 0
+    },
+    "the_successful_status": "COMPLETE"
+  },
+  "the_host": {
+    "the_platform": "Windows-11-10.0.26300-SP0 AMD64",
+    "the_cpu_physical": 8,
+    "the_cpu_logical": 12,
+    "the_gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU"
+  },
+  "the_permitted_worker_counts": [1, 2, 4],
+  "the_maximum_workload_executions": 21,
+  "the_output_root": "results/sir_next1_real_capacity_characterisation/",
+  "the_expiry": "<explicit expiry recorded by the authority>",
+  "the_automatic_retry_prohibited": true,
+  "the_additional_repetition_requires_renewed_authority": true,
+  "the_preregistered_outcomes_tested": false,
+  "the_next1_execution_authority_granted": false
+}
+```
+
+The authority must state an explicit expiry. This protocol proposes **7 days after issuance** as a default, but the authority itself must record the actual value. Any extension or additional repetition requires a new authority.
+
+No NEXT-1 experimental authority is implied by this protocol.
+
+## 11. Decision rules
 
 The workstation is considered suitable for four-worker execution only if all of the following hold:
 
@@ -120,18 +267,7 @@ The workstation is considered suitable for four-worker execution only if all of 
 
 If any of these fail, the protocol must recommend either a lower worker count, an alternative host, or a revised execution strategy.
 
-## 9. Required authority
-
-A run under this protocol requires a separate performance-characterisation authority. It must be explicit, bounded, and must state:
-
-- the authority kind;
-- the performance-characterisation scope;
-- that the real substrate workload is authorised;
-- that the NEXT-1 unit consumption is zero.
-
-No NEXT-1 experimental authority is implied by this protocol.
-
-## 10. Acceptance criteria
+## 12. Acceptance criteria
 
 This protocol is complete when:
 
