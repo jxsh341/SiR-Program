@@ -1,4 +1,4 @@
-# NEXT-1 Real-Workload Capacity Characterisation Protocol — R3
+# NEXT-1 Real-Workload Capacity Characterisation Protocol — R4
 
 **Status:** Draft for review — **not authorised to run.**
 **Boundary:** Engineering performance characterisation only. This protocol does **not** authorise, consume, or execute any part of the 336-unit NEXT-1 experiment, and it does **not** test any preregistered experimental outcome. Protocol approval and issuance of the separate performance-characterisation authority remain two independent decisions.
@@ -196,7 +196,8 @@ The following thresholds are frozen before the first run and must not be relaxed
 - **Pagefile or swap utilisation:** the recorded percentage of the pagefile or swap area in use. This is recorded at every sample, but it is **not**, on its own, evidence of instability.
 - **Hard page faults and their rate:** hard page faults per second, where the platform reports them separately. A sustained rate above **100 hard faults per second for 30 seconds** is a stop trigger. If the platform cannot report hard faults separately, the report must say so explicitly and the stop decision must rest on sustained memory-pressure evidence instead.
 - **Sustained memory-pressure evidence:** available system memory below **0.75 GiB for 30 seconds**, or below **0.5 GiB** at any sample.
-- **Unsafe paging:** the combination of a sustained swap-percent rise above **5 percentage points** over the pre-run baseline for **30 seconds** **and** sustained memory-pressure evidence, or a swap percent above **20%**.
+- **Unsafe paging:** sustained swap-percent rise above **5 percentage points** over the pre-run baseline for **30 seconds**, **only when accompanied by** sustained memory-pressure evidence or active paging evidence. A swap-percent value above **20%** is likewise a stop trigger **only when accompanied by** sustained memory-pressure evidence or active paging evidence; it is not a stop trigger on its own.
+- **Active paging evidence:** the hard page-fault rate is above **100 faults per second**, or the process-tree page-fault rate is rising while available memory is falling.
 - **Instability:** any execution exception, returned failure, or hard-stop condition.
 - **Measurably improves:** throughput at the next worker level is at least **10%** higher than at the previous level.
 
@@ -205,7 +206,7 @@ The following thresholds are frozen before the first run and must not be relaxed
 Execution must stop immediately if any of the following occurs:
 
 - available system memory falls below **0.5 GiB**;
-- swap percent exceeds **20%**;
+- swap percent exceeds **20%** **and** there is independent evidence of sustained memory pressure or active paging;
 - aggregated process-tree RSS exceeds **3.0 GiB**;
 - GPU VRAM usage exceeds **5.5 GiB**;
 - worker isolation fails;
@@ -311,6 +312,18 @@ A run under this protocol requires a separate performance-characterisation autho
 The authority must state an explicit expiry. This protocol proposes **7 days after issuance** as a default, but the authority itself must record the actual value. Any extension or additional repetition requires a new authority.
 
 The protocol digest is the SHA-256 of the approved protocol document at the recorded revision, computed over the exact document content. It must match the document at the recorded commit.
+
+## 10.1 Identity verification
+
+Before execution, the workstation must verify every bound identity recorded in the authority. A mismatch must invalidate the authority rather than silently update the workload. The verification must cover at least:
+
+- the approved protocol revision and protocol digest;
+- the harness revision;
+- the host identity digest;
+- the Icarus source commit;
+- the Icarus dataset, connectivity matrix and connectivity nodes digests;
+- the ALS source digest;
+- each bound ALS base checkpoint digest.
 
 No NEXT-1 experimental authority is implied by this protocol.
 
