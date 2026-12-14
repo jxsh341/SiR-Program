@@ -88,6 +88,11 @@ except ImportError:  # **AND THIS IS THE PATH-RELATIVE ONE, FOR A MODULE LOADED 
     pinning = _the_sibling("sir_next1_substrate_pinning")
     run_ledger = _the_sibling("sir_next1_run_ledger")
 
+try:  # **THE GATE CLASS MUST BE THE SAME OBJECT AS **THE PROVIDER's GATE CLASS.**
+    from . import sir_next1_independence_gate as independence_gate
+except ImportError:  # **AND THIS IS THE PATH-RELATIVE FALLBACK FOR THE SAME REASON.**
+    independence_gate = _the_sibling("sir_next1_independence_gate")
+
 
 class Next1RunnerError(RuntimeError):
     """Raised when a unit cannot be run safely. **This is the fail-closed
@@ -203,7 +208,7 @@ class Next1Runner:
         *,
         the_receipts: Mapping[str, Any],
         the_independence_evidence: Callable[[Any], Mapping[str, Any]],
-        the_trusted_capture: Callable[[Any, Mapping[str, Any]], Mapping[str, Any]],
+        the_trusted_capture: Any,
         the_config_digest: str = "",
         the_recorded_at_utc: str = "",
         the_intended_backend_id: str | None = None,
@@ -225,7 +230,6 @@ class Next1Runner:
             # **THE ACCEPTED D3/D5 GATE IS MANDATORY AND RUNS IMMEDIATELY BEFORE
             # DISPATCH. A missing evidence object is a call error; an invalid one
             # becomes Next1RunnerError. Neither path can reach the dispatch callable.
-            independence_gate = _the_sibling("sir_next1_independence_gate")
 
             # **THE CAPABILITY BOUNDARY COMES FIRST. **THE PROVIDER GETS **A
             # CONTEXT THAT CAN REQUEST **A CAPTURE, **NOT **AN AUTHORITY THAT CAN
@@ -238,11 +242,14 @@ class Next1Runner:
                     f"that receives the runner's capture context; a caller-supplied "
                     f"mapping with a self-computed digest is not proof that the "
                     f"evidence came from this unit's acquisition")
-            if not callable(the_trusted_capture):
+            if not isinstance(
+                    the_trusted_capture,
+                    independence_gate.Next1TrustedAcquisitionSource):
                 raise Next1RunnerError(
-                    f"unit {self.the_unit_id!r} requires the trusted acquisition "
-                    f"completion path; the capture provider cannot attest evidence "
-                    f"itself")
+                    f"unit {self.the_unit_id!r} requires a "
+                    f"Next1TrustedAcquisitionSource, not a caller-supplied callable: "
+                    f"a fabricated trusted path would let the caller attest evidence "
+                    f"that never came from this unit's acquisition")
             if not the_config_digest:
                 raise Next1RunnerError(
                     f"unit {self.the_unit_id!r} has no configuration digest, so the "

@@ -224,10 +224,13 @@ def a_capture_provider():
 
 
 def a_trusted_capture(the_build=None):
-    """**THE TRUSTED ACQUISITION COMPLETION PATH **THE RUNNER BINDS.****"""
+    """**THE STRUCTURED TRUSTED ACQUISITION SOURCE **THE RUNNER BINDS.****
+
+    **THE RUNNER DOES NOT ACCEPT **A BARE CALLABLE HERE.
+    """
     def the_capture(the_capture_context, the_spec):
         return the_build() if the_build is not None else an_independence_evidence()
-    return the_capture
+    return gate_mod.Next1TrustedAcquisitionSource(None, the_capture)
 
 
 def a_provider_that_tries_to_attest_arbitrary_content():
@@ -445,6 +448,8 @@ def test_the_runner_refuses_a_unit_the_gate_rejects(tmp_path):
         the_evidence["the_records"][0]["the_drive"]["the_source_values"][
             "the_outcome_population_amplitude"] = 0.5
         return the_evidence
+    the_bad_trusted_source = gate_mod.Next1TrustedAcquisitionSource(
+        None, the_bad_trusted_capture)
     the_dispatched: list[str] = []
     with pytest.raises(runner_mod.Next1RunnerError) as the_error:
         the_runner.run_unit(
@@ -452,7 +457,7 @@ def test_the_runner_refuses_a_unit_the_gate_rejects(tmp_path):
             lambda: a_probe(f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}"),
             the_receipts={"the_probe_accuracy": 1.0},
             the_independence_evidence=a_capture_provider(),
-            the_trusted_capture=the_bad_trusted_capture,
+            the_trusted_capture=the_bad_trusted_source,
             the_config_digest="the_test_config_digest",
             the_finaliser=lambda the_outcome: the_outcome)
     assert "the D3/D5 pre-dispatch gate refused unit" in str(the_error.value)
@@ -551,6 +556,33 @@ def test_the_provider_cannot_attest_arbitrary_content(tmp_path):
     assert not the_ledger.exists()
 
 
+def test_the_runner_refuses_a_forged_trusted_capture_callable(tmp_path):
+    """**THE CALLER CANNOT REPLACE **THE TRUSTED ACQUISITION PATH WITH **A CALLABLE.**
+
+    **THIS IS **THE REMAINING PROVENANCE CASE: **A FORGED PATH WOULD LET **A
+    FABRICATED OBJECT BE ATTESTED AS IF **IT CAME FROM **THE ACQUISITION.
+    """
+    the_ledger = tmp_path / "the_ledger.jsonl"
+    the_seen_icarus: list[Path] = []
+    the_seen_als: list[Path] = []
+    the_runner, _ = a_runner(tmp_path, the_ledger, the_seen_icarus, the_seen_als)
+    the_dispatched: list[str] = []
+    with pytest.raises(runner_mod.Next1RunnerError) as the_error:
+        the_runner.run_unit(
+            lambda: the_dispatched.append("dispatched"),
+            lambda: a_probe(f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}"),
+            the_receipts={"the_probe_accuracy": 1.0},
+            the_independence_evidence=a_capture_provider(),
+            the_trusted_capture=lambda the_context, the_spec: an_independence_evidence(),
+            the_config_digest="the_test_config_digest",
+            the_finaliser=lambda the_outcome: the_outcome)
+    assert "Next1TrustedAcquisitionSource" in str(the_error.value)
+    assert "not a caller-supplied callable" in str(the_error.value)
+    assert "would let the caller attest evidence" in str(the_error.value)
+    assert the_dispatched == []
+    assert not the_ledger.exists()
+
+
 def test_the_runner_accepts_evidence_from_a_genuine_harness_capture(tmp_path):
     """**THE ACTUAL P1 CAPTURE PATH, HANDED TO **THE ACTUAL RUNNER.****
 
@@ -634,13 +666,15 @@ def test_the_runner_refuses_evidence_bound_to_another_unit(tmp_path):
         the_evidence = an_independence_evidence()
         the_evidence["the_unit_id"] = "the_other_unit"
         return the_evidence
+    the_other_unit_source = gate_mod.Next1TrustedAcquisitionSource(
+        None, the_other_unit_trusted_capture)
     with pytest.raises(runner_mod.Next1RunnerError) as the_error:
         the_runner.run_unit(
             lambda: None,
             lambda: a_probe(f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}"),
             the_receipts={"the_probe_accuracy": 1.0},
             the_independence_evidence=a_capture_provider(),
-            the_trusted_capture=the_other_unit_trusted_capture,
+            the_trusted_capture=the_other_unit_source,
             the_config_digest="the_test_config_digest",
             the_finaliser=lambda the_outcome: the_outcome)
     assert "did not produce attested evidence" in str(the_error.value)

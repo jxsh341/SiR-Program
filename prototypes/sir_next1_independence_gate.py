@@ -212,6 +212,43 @@ class Next1CaptureAuthority:
                 "runner-issued capture authority")
 
 
+class Next1TrustedAcquisitionSource:
+    """**THE ONLY KIND OF OBJECT **THE RUNNER WILL BIND AS ITS TRUSTED PATH.****
+
+    **THIS IS **NOT **A CALLABLE HANDED IN BY **THE CALLER. **IT IS **A STRUCTURED
+    ACQUISITION SOURCE WITH **ONE FIXED METHOD. **THE RUNNER NEVER INVOKES **THE
+    UNDERLYING CAPTURE CLOSURE DIRECTLY AND **DOES NOT ACCEPT **A BARE FUNCTION,
+    LAMBDA OR METHOD AS **THE TRUSTED PATH.
+    """
+
+    def __init__(self, the_source: Any,
+                 the_capture: Callable[[Next1CaptureContext, Mapping[str, Any]],
+                                        Mapping[str, Any]]) -> None:
+        if not callable(the_capture):
+            raise TypeError(
+                "the trusted acquisition source's internal capture must be callable")
+        self.the_source = the_source
+        self.__the_capture = the_capture
+
+    @property
+    def the_capture_identity(self) -> str:
+        """**A SOURCE-LEVEL IDENTITY FOR **THE UNDERLYING CAPTURE, **NOT EVIDENCE.****"""
+        the_capture = self.__the_capture
+        return ".".join(filter(None, (
+            getattr(the_capture, "__module__", ""),
+            getattr(the_capture, "__qualname__", getattr(the_capture, "__name__", "")),
+        ))) or "<unnamed-capture>"
+
+    def the_capture_evidence(self, the_context: Next1CaptureContext,
+                             the_spec: Mapping[str, Any]) -> Mapping[str, Any]:
+        """**THE FIXED METHOD **THE RUNNER CALLS. **IT RETURNS **THE RAW EVIDENCE.****"""
+        the_evidence = self.__the_capture(the_context, the_spec)
+        if not isinstance(the_evidence, Mapping):
+            raise TypeError(
+                "the trusted acquisition source did not return a realised evidence mapping")
+        return the_evidence
+
+
 class Next1CaptureGateway:
     """**THE RUNNER's OWN CAPABILITY BOUNDARY.****
 
@@ -239,17 +276,19 @@ class Next1CaptureGateway:
         return self.__the_authority.the_capture_id
 
     def the_bind_trusted_capture(
-            self, the_trusted_capture: Callable[[Next1CaptureContext, Mapping[str, Any]],
-                                                 Mapping[str, Any]]) -> None:
-        """**BIND **ONE TRUSTED ACQUISITION COMPLETION PATH, **ONCE.****
+            self, the_trusted_capture: Next1TrustedAcquisitionSource) -> None:
+        """**BIND **ONE STRUCTURED TRUSTED ACQUISITION SOURCE, **ONCE.****
 
-        **THIS METHOD IS FOR **THE RUNNER's OWN WIRING, **NOT FOR **THE PROVIDER.
+        **THIS METHOD IS FOR **THE RUNNER's OWN WIRING, **NOT FOR **THE PROVIDER,
+        AND **IT NEVER ACCEPTS **A BARE CALLER-SUPPLIED CALLABLE.
         """
         if self.__the_trusted_capture is not None:
             raise RuntimeError(
                 "a capture gateway's trusted acquisition path is already bound")
-        if not callable(the_trusted_capture):
-            raise TypeError("the trusted acquisition completion path must be callable")
+        if not isinstance(the_trusted_capture, Next1TrustedAcquisitionSource):
+            raise TypeError(
+                "the trusted acquisition completion path must be a "
+                "Next1TrustedAcquisitionSource, not an arbitrary callable")
         self.__the_trusted_capture = the_trusted_capture
 
     def the_capture_context(self) -> Next1CaptureContext:
@@ -270,7 +309,8 @@ class Next1CaptureGateway:
                 "the runner has not bound a trusted acquisition completion path")
         if not isinstance(the_spec, Mapping):
             raise TypeError("the capture spec must be a mapping")
-        the_evidence = the_trusted_capture(the_context, the_spec)
+        the_evidence = the_trusted_capture.the_capture_evidence(
+            the_context, the_spec)
         if not isinstance(the_evidence, Mapping):
             raise TypeError(
                 "the trusted acquisition completion path did not return a mapping")

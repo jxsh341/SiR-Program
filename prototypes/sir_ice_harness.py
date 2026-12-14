@@ -1951,11 +1951,12 @@ class Harness:
             next1_master_seed: Optional[int] = None,
             next1_identity_set: Optional[Sequence[str]] = None,
             next1_cue_amplitudes: Optional[Mapping[str, float]] = None
-            ) -> Callable[[Any, Mapping[str, Any]], Dict[str, Any]]:
-        """**THE TRUSTED ACQUISITION COMPLETION PATH **THE RUNNER BINDS.****
+            ) -> Any:
+        """**THE STRUCTURED TRUSTED ACQUISITION SOURCE **THE RUNNER BINDS.****
 
-        **IT ACCEPTS **ONLY **THE EXACT SPEC **THE HARNESS PREPARED. **IT RETURNS
-        RAW EVIDENCE; **THE RUNNER's GATEWAY, **NOT **THE PROVIDER, ATTESTS **IT.
+        **THIS IS **NOT **A BARE CALLABLE. **IT ACCEPTS **ONLY **THE EXACT SPEC
+        THE HARNESS PREPARED AND RETURNS RAW EVIDENCE; **THE RUNNER's GATEWAY,
+        NOT **THE PROVIDER, ATTESTS **IT.
         """
         the_expected_spec = self.next1_independence_capture_spec(
             cell, seed, restart, rewarded_cue=rewarded_cue, control=control,
@@ -1975,7 +1976,9 @@ class Harness:
                 next1_identity_set=next1_identity_set,
                 next1_cue_amplitudes=next1_cue_amplitudes)
 
-        return the_trusted_capture
+        from prototypes.sir_next1_independence_gate import (
+            Next1TrustedAcquisitionSource)
+        return Next1TrustedAcquisitionSource(self, the_trusted_capture)
 
     def next1_independence_evidence_provider(
             self, cell: str, seed: int, restart: int, *,
