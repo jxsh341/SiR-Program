@@ -288,6 +288,8 @@ class Next1TrustedAcquisitionSource:
         # **AN EXACT INSTANCE IS STILL **NOT ENOUGH IF **THE ACQUISITION METHOD IS
         # SHADOWED ON **THE INSTANCE ITSELF. **THE TRUSTED PATH MUST USE **THE
         # CLASS's OWN IMPLEMENTATION, **NOT **A REPLACED INSTANCE ATTRIBUTE.
+        # **THIS IS **NOT **A GENERAL IN-PROCESS SECURITY BOUNDARY: **IT DOES NOT
+        # DEFEND AGAINST **A PROCESS THAT CAN MONKEYPATCH **THE HARNESS CLASS ITSELF.
         for the_method_name in ("capture_next1_independence_evidence",
                                 "next1_independence_capture_spec"):
             if the_method_name in vars(the_source):
