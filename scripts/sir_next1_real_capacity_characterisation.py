@@ -38,6 +38,7 @@ if str(SIR) not in sys.path:
 THE_AUTHORITY_KIND = "sir-next1-performance-characterisation-authority-v1"
 THE_AUTHORITY_SCOPE = "performance-characterisation"
 THE_RESOURCE_SAMPLING_INTERVAL_S = 0.2
+THE_SUCCESSFUL_STATUS = "COMPLETE"
 
 
 def the_authority_is_valid(path: Path) -> tuple[bool, str]:
@@ -283,32 +284,43 @@ def _the_real_capacity(workers: Sequence[int], runs_per_worker: int,
                 samples.append(sampler.snapshot())
                 time.sleep(0.2)
             samples.append(sampler.snapshot())
-            payloads = []
-            failures = []
+            successful_units = []
+            returned_failures = []
+            execution_exceptions = []
             for future in futures:
                 try:
-                    payloads.append(future.result())
+                    payload = future.result()
                 except Exception as the_error:
-                    failures.append({"the_error": repr(the_error)})
+                    execution_exceptions.append({"the_error": repr(the_error)})
+                    continue
+                if payload.get("the_status") == THE_SUCCESSFUL_STATUS:
+                    successful_units.append(payload)
+                else:
+                    returned_failures.append(payload)
         elapsed = time.perf_counter() - start
-        walls = [payload["the_wall_s"] for payload in payloads]
+        walls = [payload["the_wall_s"] for payload in successful_units]
+        all_payloads = successful_units + returned_failures
         results[str(worker_count)] = {
             "workers": worker_count,
             "n_units_attempted": len(tasks),
-            "n_units_completed": len(payloads),
-            "n_units_failed": len(failures),
+            "n_units_succeeded": len(successful_units),
+            "n_units_returned_failure": len(returned_failures),
+            "n_units_exception": len(execution_exceptions),
             "wall_s_total": elapsed,
             "wall_s_mean": statistics.mean(walls) if walls else None,
             "wall_s_sd": statistics.stdev(walls) if len(walls) > 1 else 0.0,
-            "throughput_units_per_s": len(payloads) / elapsed if elapsed else None,
-            "throughput_units_per_hour": len(payloads) / (elapsed / 3600.0)
-                if elapsed else None,
-            "pids": sorted({payload["the_pid"] for payload in payloads}),
-            "the_failures": failures,
+            "throughput_units_per_s": (
+                len(successful_units) / elapsed if elapsed else None),
+            "throughput_units_per_hour": (
+                len(successful_units) / (elapsed / 3600.0)
+                if elapsed else None),
+            "pids": sorted({payload["the_pid"] for payload in successful_units}),
+            "the_returned_failures": returned_failures,
+            "the_execution_exceptions": execution_exceptions,
             "the_resource_summary": _the_resource_summary(
                 samples, THE_RESOURCE_SAMPLING_INTERVAL_S),
             "the_resource_samples": samples,
-            "the_units": payloads,
+            "the_units": all_payloads,
         }
     return results
 
