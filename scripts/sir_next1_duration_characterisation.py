@@ -2,7 +2,8 @@
 
 THIS IS A BOUNDED PERFORMANCE-CHARACTERISATION TOOL, NOT A NEXT-1 EXECUTION.
 It reads the REAL historical telemetry, and it runs a small double-driver
-rehearsal at 1/2/4 workers to measure how the orchestration scales. It does
+rehearsal at 1/2/4 workers to measure orchestration scaling only. It does NOT
+establish that four REAL ALS-Icarus workloads scale the same way, and it does
 NOT authorise or run a NEXT-1 unit.
 
 Usage:
@@ -131,6 +132,43 @@ def the_existing_timing_evidence() -> Dict[str, Any]:
             "runs": sorted(runs, key=lambda run: (run["seed"], run["restart"])),
         }
     return summary
+
+
+def _the_host_memory() -> Dict[str, Any]:
+    """The host's actual memory, when psutil is available."""
+    try:
+        import psutil
+    except Exception:
+        return {"the_psutil_available": False}
+    memory = psutil.virtual_memory()
+    return {
+        "the_psutil_available": True,
+        "the_total_bytes": int(memory.total),
+        "the_available_bytes": int(memory.available),
+    }
+
+
+def _the_host_capacity_estimate(existing: Mapping[str, Any]) -> Dict[str, Any]:
+    """An estimate of concurrent real-worker capacity from historical peaks.
+
+    THIS IS NOT A CONCURRENT REAL-WORKLOAD MEASUREMENT. It is a conservative
+    bound derived from the highest real-run RSS peak already recorded. It is
+    not a substitute for an actual 1/2/4-worker real-run capacity test.
+    """
+    the_memory = _the_host_memory()
+    the_peaks = [float(v.get("rss_peak_bytes_max") or 0)
+                 for v in existing.values() if isinstance(v, Mapping)]
+    the_max_peak = max(the_peaks, default=0.0)
+    return {
+        "the_kind_of_evidence": "ESTIMATE FROM HISTORICAL PEAKS, NOT A CONCURRENT TEST",
+        "the_host_memory": the_memory,
+        "the_max_real_run_rss_peak_bytes": the_max_peak,
+        "the_estimated_2_worker_rss_bytes": the_max_peak * 2,
+        "the_estimated_4_worker_rss_bytes": the_max_peak * 4,
+        "the_estimated_4_worker_rss_fits_in_total_memory": (
+            the_memory.get("the_total_bytes") is not None
+            and the_max_peak * 4 <= the_memory["the_total_bytes"]),
+    }
 
 
 def _the_worker_scaling_measurement() -> Dict[str, Any]:
@@ -308,20 +346,28 @@ def _the_serial_forecast(existing: Mapping[str, Any],
         }
         total_wall_s += per_condition[condition]["wall_s_total"]
         total_cpu_s += per_condition[condition]["cpu_s_total"]
-    # The 24-unit reproducibility audit re-runs one unit from each of the 13
-    # cell-conditions, plus extra units for the four attribution-critical arms,
-    # two extra for C3 and one extra for the C1 dissociation floor. For the
-    # timing model, use the same mean wall time per condition as the main run.
-    audit_units = 0
+    # The 24-unit reproducibility audit, exactly as the protocol allocates it:
+    # one per cell-condition (13), two extra for each of the four
+    # attribution-critical arms (8), two extra for C3 intact (2), and one extra
+    # for the C1 dissociation floor (1). The timing model uses the same mean
+    # wall/CPU time per condition as the main run.
+    audit_counts = {condition: 1 for condition in conditions}
+    for condition in ("C3__full_content_shuffle", "C3__scale_matched_noise",
+                      "C3__identity_dissociation", "C3__outcome_blind_drive"):
+        audit_counts[condition] = audit_counts.get(condition, 0) + 2
+    audit_counts["C3"] = audit_counts.get("C3", 0) + 2
+    audit_counts["C1__identity_dissociation"] = \
+        audit_counts.get("C1__identity_dissociation", 0) + 1
+    audit_units = sum(audit_counts.values())
     audit_wall_s = 0.0
     audit_cpu_s = 0.0
     for condition in conditions:
         runtime = per_condition[condition]
         if runtime.get("wall_s_mean") is None:
             continue
-        audit_units += 1
-        audit_wall_s += runtime["wall_s_mean"]
-        audit_cpu_s += runtime["cpu_s_mean"]
+        n_audit_units = audit_counts.get(condition, 0)
+        audit_wall_s += runtime["wall_s_mean"] * n_audit_units
+        audit_cpu_s += runtime["cpu_s_mean"] * n_audit_units
     return {
         "schema": "sir-next1-duration-forecast-v1",
         "the_kind_of_evidence": "ENGINEERING FORECAST, NOT SCIENTIFIC EVIDENCE",
@@ -331,6 +377,7 @@ def _the_serial_forecast(existing: Mapping[str, Any],
         "the_conditions": per_condition,
         "the_main_units": 312,
         "the_audit_units": audit_units,
+        "the_audit_allocation": audit_counts,
         "the_total_units": 312 + audit_units,
         "the_serial_wall_s": total_wall_s + audit_wall_s,
         "the_serial_cpu_s": total_cpu_s + audit_cpu_s,
@@ -361,29 +408,29 @@ def _the_parallel_forecast(serial: Mapping[str, Any],
         "the_historical_3_worker_measurement": historical_worker,
         "the_cost_model_worker_measurements": cost_model,
     }
-    # The actual scaling efficiency is measured, not assumed. Use the
-    # orchestration's 1/2/4-worker throughput to derive an efficiency curve.
+    # The actual scaling efficiency is measured on the DOUBLE-DRIVER
+    # orchestration only. It is NOT demonstrated real-substrate efficiency.
     if "1" in orchestration and "4" in orchestration:
         t1 = orchestration["1"]["throughput_units_per_s"]
         t4 = orchestration["4"]["throughput_units_per_s"]
         if t1 and t4:
-            out["the_measured_4_worker_speedup"] = t4 / t1
-            out["the_measured_4_worker_efficiency"] = (t4 / t1) / 4.0
+            out["the_measured_double_driver_4_worker_speedup"] = t4 / t1
+            out["the_measured_double_driver_4_worker_efficiency"] = (t4 / t1) / 4.0
     if "1" in orchestration and "2" in orchestration:
         t1 = orchestration["1"]["throughput_units_per_s"]
         t2 = orchestration["2"]["throughput_units_per_s"]
         if t1 and t2:
-            out["the_measured_2_worker_speedup"] = t2 / t1
-            out["the_measured_2_worker_efficiency"] = (t2 / t1) / 2.0
-    # The forecast uses the measured 4-worker efficiency when available, and
-    # otherwise the measured 3-worker units/worker/hour from the historical
-    # control execution. It never assumes perfect scaling.
-    efficiency = out.get("the_measured_4_worker_efficiency")
+            out["the_measured_double_driver_2_worker_speedup"] = t2 / t1
+            out["the_measured_double_driver_2_worker_efficiency"] = (t2 / t1) / 2.0
+    # The forecast uses the measured double-driver 4-worker efficiency when
+    # available. That is a PROJECTION, not a validated real-substrate schedule.
+    efficiency = out.get("the_measured_double_driver_4_worker_efficiency")
     if efficiency:
         workers = 4
         serial_hours = serial.get("the_serial_wall_hours")
-        out["the_parallel_forecast"] = {
+        out["the_projected_parallel_forecast"] = {
             "workers": workers,
+            "the_efficiency_basis": "measured double-driver orchestration scaling",
             "efficiency": efficiency,
             "wall_hours": serial_hours / (workers * efficiency)
                 if serial_hours else None,
@@ -419,6 +466,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "the_host": {
             "the_platform": sys.platform,
             "the_logical_cpus": os.cpu_count(),
+            "the_host_capacity_estimate": _the_host_capacity_estimate(existing),
         },
         "the_existing_timing_evidence": existing,
         "the_historical_3_worker_measurement": historical_worker,
@@ -434,10 +482,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     print(json.dumps({
         "the_serial_wall_hours": serial.get("the_serial_wall_hours"),
         "the_serial_cpu_hours": serial.get("the_serial_cpu_hours"),
-        "the_measured_4_worker_efficiency":
-            parallel.get("the_measured_4_worker_efficiency"),
-        "the_parallel_wall_hours":
-            (parallel.get("the_parallel_forecast") or {}).get("wall_hours"),
+        "the_measured_double_driver_4_worker_efficiency":
+            parallel.get("the_measured_double_driver_4_worker_efficiency"),
+        "the_projected_parallel_wall_hours":
+            (parallel.get("the_projected_parallel_forecast") or {}).get("wall_hours"),
     }, indent=1, sort_keys=True))
     return 0
 

@@ -28,20 +28,32 @@ scales, not to substitute for the real path.
 
 | Workers | n units | units/h | mean run wall s | distinct worker pids |
 |---:|---:|---:|---:|---:|
-| 1 | 2 | 988.20 | 3.178 | 1 |
-| 2 | 4 | 2397.09 | 2.500 | 2 |
-| 4 | 8 | 3799.10 | 3.204 | 4 |
+| 1 | 4 | 2423.86 | 1.267 | 1 |
+| 2 | 8 | 4694.92 | 1.286 | 2 |
+| 4 | 16 | 8112.85 | 1.484 | 4 |
 
-## 3. The 336-unit forecast
+## 3. Host capacity estimate
+
+THIS IS NOT A CONCURRENT REAL-WORKLOAD MEASUREMENT. It is a conservative bound
+derived from the highest real-run RSS peak already recorded, and it does not
+replace an actual 1/2/4-worker real-run capacity test.
+
+- Host total memory: **15.71 GiB**
+- Host available memory: **2.99 GiB**
+- Highest real-run RSS peak: **0.52 GiB**
+- Estimated 4-worker RSS: **2.08 GiB**
+- Fits in total memory: **True**
+
+## 4. The 336-unit forecast
 
 The serial figure is built from the measured per-condition times above. The
 missing conditions use the closest measured analog, explicitly declared in the
 machine-readable report.
 
-- Serial wall: **27.87 days**
-- Serial CPU: **21.62 CPU-days**
-- Measured 4-worker efficiency: **0.961**
-- Projected 4-worker wall: **7.25 days**
+- Measured serial wall: **29.09 days**
+- Measured serial CPU: **22.54 CPU-days**
+- Measured double-driver 4-worker efficiency: **0.837**
+- Projected 4-worker wall: **8.69 days**
 
 The report and the full evidence file live at:
 `results/sir_next1_duration_characterisation/sir_next1_duration_characterisation.json`.
