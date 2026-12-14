@@ -1958,8 +1958,8 @@ class Harness:
         THE HARNESS PREPARED AND RETURNS RAW EVIDENCE; **THE RUNNER's GATEWAY,
         NOT **THE PROVIDER, ATTESTS **IT.
         """
-        the_expected_spec = self.next1_independence_capture_spec(
-            cell, seed, restart, rewarded_cue=rewarded_cue, control=control,
+        the_expected_spec = Harness.next1_independence_capture_spec(
+            self, cell, seed, restart, rewarded_cue=rewarded_cue, control=control,
             next1_master_seed=next1_master_seed,
             next1_identity_set=next1_identity_set,
             next1_cue_amplitudes=next1_cue_amplitudes)
@@ -1970,8 +1970,8 @@ class Harness:
                 raise ValueError(
                     "the capture provider requested a spec other than the unit's "
                     "prepared acquisition capture")
-            return self.capture_next1_independence_evidence(
-                cell, seed, restart, rewarded_cue=rewarded_cue, control=control,
+            return Harness.capture_next1_independence_evidence(
+                self, cell, seed, restart, rewarded_cue=rewarded_cue, control=control,
                 next1_master_seed=next1_master_seed,
                 next1_identity_set=next1_identity_set,
                 next1_cue_amplitudes=next1_cue_amplitudes)

@@ -285,6 +285,16 @@ class Next1TrustedAcquisitionSource:
                 f"{type(harness.Harness).__module__}.{harness.Harness.__qualname__} "
                 "instance, not by a subclass that can override its acquisition "
                 "completion path")
+        # **AN EXACT INSTANCE IS STILL **NOT ENOUGH IF **THE ACQUISITION METHOD IS
+        # SHADOWED ON **THE INSTANCE ITSELF. **THE TRUSTED PATH MUST USE **THE
+        # CLASS's OWN IMPLEMENTATION, **NOT **A REPLACED INSTANCE ATTRIBUTE.
+        for the_method_name in ("capture_next1_independence_evidence",
+                                "next1_independence_capture_spec"):
+            if the_method_name in vars(the_source):
+                raise Next1TrustedSourceRefused(
+                    f"the trusted acquisition source's {the_method_name!r} must be "
+                    "the Harness class implementation, not an instance-level "
+                    "shadowing of the acquisition path")
         the_payload = json.dumps({
             "the_source_identity": cls._the_source_identity(the_source),
             "the_capture_identity": cls._the_capture_identity(the_capture),

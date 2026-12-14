@@ -713,6 +713,38 @@ class _OverridingHarnessSubclass(__import__('prototypes.sir_ice_harness', fromli
         return an_independence_evidence()
 
 
+def test_the_runner_refuses_an_instance_shadowed_acquisition_method(tmp_path):
+    """**AN EXACT `Harness` INSTANCE CANNOT SHADOW **THE ACQUISITION PATH.****
+
+    **THIS IS **THE REVIEW's REMAINING CASE: **A DIRECT INSTANCE ATTRIBUTE
+    REPLACEMENT MUST NOT BE ABLE TO AUTHENTICATE FABRICATED EVIDENCE.
+    """
+    the_ledger = tmp_path / "the_ledger.jsonl"
+    the_seen_icarus: list[Path] = []
+    the_seen_als: list[Path] = []
+    the_runner, _ = a_runner(tmp_path, the_ledger, the_seen_icarus, the_seen_als)
+    from prototypes import sir_ice_harness as harness
+    from dataclasses import replace
+    from pathlib import Path
+    import tempfile
+    the_harness = harness.Harness(
+        replace(
+            harness.DEFAULT_CONFIG,
+            sequences_per_seed=10,
+            split={"train": 10, "validation": 0, "test": 0},
+            acquisition_episodes=1,
+            probe_trials_per_sequence=1,
+            retention_gap_trials=0),
+        _TestDoubleDriver(lambda: an_independence_evidence()),
+        Path(tempfile.gettempdir()) / "sir-next1-instance-shadowed-harness")
+    the_harness.capture_next1_independence_evidence = (
+        lambda *args, **kwargs: an_independence_evidence())
+    with pytest.raises(gate_mod.Next1TrustedSourceRefused) as the_error:
+        the_harness.next1_trusted_capture("C0", 0, 0, next1_master_seed=2026)
+    assert "must be the Harness class implementation" in str(the_error.value)
+    assert "instance-level shadowing" in str(the_error.value)
+
+
 def test_the_runner_refuses_a_harness_subclass_that_overrides_the_acquisition(tmp_path):
     """**THE EXACT `Harness` TYPE, NOT `isinstance`, IS **THE ISSUANCE BOUNDARY.**
 
