@@ -111,6 +111,58 @@ def _the_real_workload_unit(task: Mapping[str, Any]) -> Dict[str, Any]:
     }
 
 
+def _the_resource_snapshot() -> Dict[str, Any]:
+    """One snapshot of the current process tree's resource use."""
+    import psutil
+
+    process = psutil.Process()
+    children = process.children(recursive=True)
+    rss_bytes = process.memory_info().rss
+    cpu_percent = process.cpu_percent()
+    read_bytes = 0
+    write_bytes = 0
+    try:
+        io = process.io_counters()
+        read_bytes = int(io.read_bytes)
+        write_bytes = int(io.write_bytes)
+    except Exception:
+        pass
+    for child in children:
+        try:
+            rss_bytes += child.memory_info().rss
+            cpu_percent += child.cpu_percent()
+            try:
+                io = child.io_counters()
+                read_bytes += int(io.read_bytes)
+                write_bytes += int(io.write_bytes)
+            except Exception:
+                pass
+        except Exception:
+            continue
+    return {
+        "at": time.time(),
+        "the_process_count": 1 + len(children),
+        "rss_bytes": int(rss_bytes),
+        "cpu_percent": float(cpu_percent),
+        "read_bytes": int(read_bytes),
+        "write_bytes": int(write_bytes),
+    }
+
+
+def _the_resource_summary(samples: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
+    """Peak concurrent resource usage, not just the historical single-run peak."""
+    if not samples:
+        return {"the_n_samples": 0}
+    return {
+        "the_n_samples": len(samples),
+        "the_rss_bytes_peak": max(int(s["rss_bytes"]) for s in samples),
+        "the_cpu_percent_peak": max(float(s["cpu_percent"]) for s in samples),
+        "the_read_bytes_max": max(int(s["read_bytes"]) for s in samples),
+        "the_write_bytes_max": max(int(s["write_bytes"]) for s in samples),
+        "the_process_count_peak": max(int(s["the_process_count"]) for s in samples),
+    }
+
+
 def _the_real_capacity(workers: Sequence[int], runs_per_worker: int,
                        out_root: Path) -> Dict[str, Any]:
     """Measure the real workload's throughput at 1/2/4 workers."""
@@ -131,8 +183,14 @@ def _the_real_capacity(workers: Sequence[int], runs_per_worker: int,
                 "the_outdir": str(outdir),
             })
         start = time.perf_counter()
+        samples: list[Dict[str, Any]] = []
         with ProcessPoolExecutor(max_workers=worker_count) as pool:
-            payloads = list(pool.map(_the_real_workload_unit, tasks))
+            future = pool.submit(list, pool.map(_the_real_workload_unit, tasks))
+            while not future.done():
+                samples.append(_the_resource_snapshot())
+                time.sleep(0.2)
+            payloads = future.result()
+            samples.append(_the_resource_snapshot())
         elapsed = time.perf_counter() - start
         walls = [payload["the_wall_s"] for payload in payloads]
         results[str(worker_count)] = {
@@ -145,6 +203,8 @@ def _the_real_capacity(workers: Sequence[int], runs_per_worker: int,
             "throughput_units_per_hour": len(payloads) / (elapsed / 3600.0)
                 if elapsed else None,
             "pids": sorted({payload["the_pid"] for payload in payloads}),
+            "the_resource_summary": _the_resource_summary(samples),
+            "the_resource_samples": samples,
             "the_units": payloads,
         }
     return results
@@ -171,6 +231,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     report = {
         "the_schema": "sir-next1-real-capacity-characterisation-v1",
         "the_kind_of_evidence": "ENGINEERING EVIDENCE - NOT SCIENTIFIC EVIDENCE",
+        "the_workload": ("REAL ALS-Icarus substrate workload. THIS IS NOT THE "
+                         "COMPLETE NEXT-1 EXECUTION PATH: it does not run the "
+                         "NEXT-1 runner, D3/D5 acquisition capture or the "
+                         "independence gate."),
         "the_boundary": ("this is performance characterisation only; it runs no "
                          "NEXT-1 unit, grants nothing and consumes no "
                          "preregistered outcome"),
