@@ -317,7 +317,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--performance-characterisation-authority", required=True)
     parser.add_argument("--workers", type=int, nargs="+", default=[1, 2, 4])
-    parser.add_argument("--runs-per-worker", type=int, default=1)
+    parser.add_argument("--runs-per-worker", type=int, default=3)
     parser.add_argument("--out", default="results/sir_next1_real_capacity_characterisation")
     args = parser.parse_args(argv)
 
@@ -346,6 +346,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             "the_kind": THE_AUTHORITY_KIND,
             "the_scope": THE_AUTHORITY_SCOPE,
             "the_next1_units_consumed": 0,
+        },
+        "the_repetitions": {
+            "the_workers": list(args.workers),
+            "the_runs_per_worker": int(args.runs_per_worker),
         },
         "the_host": {
             "the_platform": sys.platform,
