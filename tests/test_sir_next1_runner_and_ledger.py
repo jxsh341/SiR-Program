@@ -223,14 +223,50 @@ def a_capture_provider():
     return the_capture
 
 
-def a_trusted_capture(the_build=None):
-    """**THE STRUCTURED TRUSTED ACQUISITION SOURCE **THE RUNNER BINDS.****
+class _TrustedHarness:
+    """**A TEST-ONLY HARNESS THAT ISSUES **A GENUINE TRUSTED SOURCE.****
 
-    **THE RUNNER DOES NOT ACCEPT **A BARE CALLABLE HERE.
+    **THIS USES **THE HARNESS's OWN `next1_trusted_capture` PATH, SO **THE TEST
+    FIXTURE IS **A GENUINE ISSUED SOURCE AND NOT **A DIRECT CONSTRUCTION.
     """
-    def the_capture(the_capture_context, the_spec):
-        return the_build() if the_build is not None else an_independence_evidence()
-    return gate_mod.Next1TrustedAcquisitionSource(None, the_capture)
+
+    def __init__(self, the_build=None):
+        from prototypes import sir_ice_harness as harness
+        self._the_harness = harness
+        self._the_build = the_build
+
+    def next1_independence_capture_spec(self, *args, **kwargs):
+        return {"the_spec": "the_test_capture"}
+
+    def capture_next1_independence_evidence(self, *args, **kwargs):
+        return self._the_build() if self._the_build is not None else an_independence_evidence()
+    """**A TEST-ONLY HARNESS THAT ISSUES **A GENUINE TRUSTED SOURCE.****
+
+    **THIS USES **THE HARNESS's OWN `next1_trusted_capture` PATH, SO **THE TEST
+    FIXTURE IS **A GENUINE ISSUED SOURCE AND NOT **A DIRECT CONSTRUCTION.
+    """
+
+    def __init__(self, the_build=None):
+        from prototypes import sir_ice_harness as harness
+        self._the_harness = harness
+        self._the_build = the_build
+
+    def next1_independence_capture_spec(self, *args, **kwargs):
+        return {"the_spec": "the_test_capture"}
+
+    def capture_next1_independence_evidence(self, *args, **kwargs):
+        return self._the_build() if self._the_build is not None else an_independence_evidence()
+
+
+def a_trusted_capture(the_build=None):
+    """**THE GENUINE HARNESS-ISSUED TRUSTED ACQUISITION SOURCE.****
+
+    **THE RUNNER DOES NOT ACCEPT **A BARE CALLABLE OR **A DIRECTLY-CONSTRUCTED
+    SOURCE HERE.
+    """
+    from prototypes import sir_ice_harness as harness
+    the_harness = _TrustedHarness(the_build)
+    return harness.Harness.next1_trusted_capture(the_harness, "C0", 0, 0)  # type: ignore[arg-type]
 
 
 def a_provider_that_tries_to_attest_arbitrary_content():
@@ -448,8 +484,8 @@ def test_the_runner_refuses_a_unit_the_gate_rejects(tmp_path):
         the_evidence["the_records"][0]["the_drive"]["the_source_values"][
             "the_outcome_population_amplitude"] = 0.5
         return the_evidence
-    the_bad_trusted_source = gate_mod.Next1TrustedAcquisitionSource(
-        None, the_bad_trusted_capture)
+    the_bad_trusted_source = a_trusted_capture(
+        lambda *args, **kwargs: the_bad_trusted_capture(None, None))
     the_dispatched: list[str] = []
     with pytest.raises(runner_mod.Next1RunnerError) as the_error:
         the_runner.run_unit(
@@ -583,6 +619,35 @@ def test_the_runner_refuses_a_forged_trusted_capture_callable(tmp_path):
     assert not the_ledger.exists()
 
 
+def test_the_runner_refuses_a_forged_trusted_source_instance(tmp_path):
+    """**A DIRECTLY-CONSTRUCTED SOURCE IS **NOT **A TRUSTED ACQUISITION PATH.****
+
+    **THIS IS **THE REVIEW's REMAINING CONSTRUCTION CASE: **A CALLER-CREATED
+    `Next1TrustedAcquisitionSource` WITH **A FABRICATED CAPTURE MUST BE REFUSED.
+    """
+    the_ledger = tmp_path / "the_ledger.jsonl"
+    the_seen_icarus: list[Path] = []
+    the_seen_als: list[Path] = []
+    the_runner, _ = a_runner(tmp_path, the_ledger, the_seen_icarus, the_seen_als)
+    the_forged_source = gate_mod.Next1TrustedAcquisitionSource(
+        None, lambda the_context, the_spec: an_independence_evidence())
+    the_dispatched: list[str] = []
+    with pytest.raises(runner_mod.Next1RunnerError) as the_error:
+        the_runner.run_unit(
+            lambda: the_dispatched.append("dispatched"),
+            lambda: a_probe(f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}"),
+            the_receipts={"the_probe_accuracy": 1.0},
+            the_independence_evidence=a_capture_provider(),
+            the_trusted_capture=the_forged_source,
+            the_config_digest="the_test_config_digest",
+            the_finaliser=lambda the_outcome: the_outcome)
+    assert "forged trusted acquisition source" in str(the_error.value)
+    assert "not issued by the harness's trusted acquisition path" \
+        in str(the_error.value)
+    assert the_dispatched == []
+    assert not the_ledger.exists()
+
+
 def test_the_runner_accepts_evidence_from_a_genuine_harness_capture(tmp_path):
     """**THE ACTUAL P1 CAPTURE PATH, HANDED TO **THE ACTUAL RUNNER.****
 
@@ -666,8 +731,8 @@ def test_the_runner_refuses_evidence_bound_to_another_unit(tmp_path):
         the_evidence = an_independence_evidence()
         the_evidence["the_unit_id"] = "the_other_unit"
         return the_evidence
-    the_other_unit_source = gate_mod.Next1TrustedAcquisitionSource(
-        None, the_other_unit_trusted_capture)
+    the_other_unit_source = a_trusted_capture(
+        lambda *args, **kwargs: the_other_unit_trusted_capture(None, None))
     with pytest.raises(runner_mod.Next1RunnerError) as the_error:
         the_runner.run_unit(
             lambda: None,

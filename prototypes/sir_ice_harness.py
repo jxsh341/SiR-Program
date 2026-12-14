@@ -1978,7 +1978,8 @@ class Harness:
 
         from prototypes.sir_next1_independence_gate import (
             Next1TrustedAcquisitionSource)
-        return Next1TrustedAcquisitionSource(self, the_trusted_capture)
+        return Next1TrustedAcquisitionSource._the_issued_source(
+            self, the_trusted_capture)
 
     def next1_independence_evidence_provider(
             self, cell: str, seed: int, restart: int, *,

@@ -250,6 +250,11 @@ class Next1Runner:
                     f"Next1TrustedAcquisitionSource, not a caller-supplied callable: "
                     f"a fabricated trusted path would let the caller attest evidence "
                     f"that never came from this unit's acquisition")
+            if not the_trusted_capture.the_issuer_mac_is_valid():
+                raise Next1RunnerError(
+                    f"unit {self.the_unit_id!r} refused a forged trusted acquisition "
+                    f"source: the source was not issued by the harness's trusted "
+                    f"acquisition path")
             if not the_config_digest:
                 raise Next1RunnerError(
                     f"unit {self.the_unit_id!r} has no configuration digest, so the "

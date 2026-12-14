@@ -19,6 +19,11 @@ CHECKS.**"""
 
 from __future__ import annotations
 
+import hashlib
+import hmac
+import json
+import secrets
+import sys
 from collections.abc import Mapping, Sequence
 from typing import Any, Callable, Dict
 
@@ -55,6 +60,19 @@ THE_REALISED_EVIDENCE_BINDING_SCHEMA = "sir-next1-realised-evidence-binding-v1"
 #: **THE ORIGIN ATTESTATION's SCHEMA. **A CONTENT DIGEST SAYS **WHAT** THE
 #: EVIDENCE IS; **ONLY **THE CAPTURE AUTHORITY's HMAC SAYS **WHERE IT CAME FROM.**
 THE_REALISED_EVIDENCE_ORIGIN_SCHEMA = "sir-next1-realised-evidence-origin-v1"
+
+
+#: **THE ONLY QUALIFIED CALL SITE THAT MAY ISSUE **A TRUSTED ACQUISITION SOURCE.**
+#: **THIS IS **THE CONSTRUCTION BOUNDARY: **A DIRECT `Next1TrustedAcquisitionSource(...)`
+#: CALL CREATES **AN UNISSUED OBJECT, AND **THE RUNNER REFUSES **AN UNISSUED SOURCE.
+THE_TRUSTED_SOURCE_ISSUER_QUALNAME = "Harness.next1_trusted_capture"
+
+#: **THE MODULE-PRIVATE ISSUANCE SECRET. **IT NEVER LEAVES **THIS MODULE.
+_THE_TRUSTED_SOURCE_ISSUER_SECRET = secrets.token_bytes(32)
+
+
+class Next1TrustedSourceRefused(RuntimeError):
+    """**THE RUNNER REFUSED **A SOURCE THAT **THE HARNESS DID NOT ISSUE.****"""
 
 
 class Next1CaptureAttestationRefused(RuntimeError):
@@ -219,25 +237,88 @@ class Next1TrustedAcquisitionSource:
     ACQUISITION SOURCE WITH **ONE FIXED METHOD. **THE RUNNER NEVER INVOKES **THE
     UNDERLYING CAPTURE CLOSURE DIRECTLY AND **DOES NOT ACCEPT **A BARE FUNCTION,
     LAMBDA OR METHOD AS **THE TRUSTED PATH.
+
+    **THE CONSTRUCTION BOUNDARY IS **THE HARNESS's `next1_trusted_capture`. **A
+    DIRECT CONSTRUCTOR CALL CREATES **AN UNISSUED OBJECT, AND **THE RUNNER
+    REFUSES **AN OBJECT WITHOUT **A VALID ISSUANCE MAC.
     """
 
     def __init__(self, the_source: Any,
                  the_capture: Callable[[Next1CaptureContext, Mapping[str, Any]],
-                                        Mapping[str, Any]]) -> None:
+                                        Mapping[str, Any]], *,
+                 the_issuer_mac: str | None = None) -> None:
         if not callable(the_capture):
             raise TypeError(
                 "the trusted acquisition source's internal capture must be callable")
         self.the_source = the_source
         self.__the_capture = the_capture
+        self.__the_issuer_mac = the_issuer_mac
 
     @property
-    def the_capture_identity(self) -> str:
+    def the_issuer_mac(self) -> str | None:
+        """**THE HARNESS's ISSUANCE MAC, **OR `None` FOR **A FORGED SOURCE.****"""
+        return self.__the_issuer_mac
+
+    @classmethod
+    def _the_issued_source(cls, the_source: Any,
+                           the_capture: Callable[[Next1CaptureContext, Mapping[str, Any]],
+                                                   Mapping[str, Any]]
+                           ) -> "Next1TrustedAcquisitionSource":
+        """**ISSUE **A SOURCE, **ONLY FROM **THE HARNESS's TRUSTED PATH.****
+
+        **THE CALLER IS CHECKED AT **THE FRAME LEVEL, SO **THE GATE MODULE's OWN
+        FACTORY CANNOT BE USED AS **A PUBLIC BACK DOOR BY ARBITRARY CODE.
+        """
+        the_caller = sys._getframe(1)
+        the_qualname = getattr(the_caller.f_code, "co_qualname",
+                               the_caller.f_code.co_name)
+        if the_qualname != THE_TRUSTED_SOURCE_ISSUER_QUALNAME:
+            raise Next1TrustedSourceRefused(
+                f"a trusted acquisition source may be issued only by "
+                f"{THE_TRUSTED_SOURCE_ISSUER_QUALNAME!r}, not by {the_qualname!r}")
+        the_payload = json.dumps({
+            "the_source_identity": cls._the_source_identity(the_source),
+            "the_capture_identity": cls._the_capture_identity(the_capture),
+        }, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        return cls(the_source, the_capture, the_issuer_mac=hmac.new(
+            _THE_TRUSTED_SOURCE_ISSUER_SECRET, the_payload,
+            hashlib.sha256).hexdigest())
+
+    def the_issuer_mac_is_valid(self) -> bool:
+        """**TRUE ONLY WHEN **THE HARNESS's ISSUANCE MAC VERIFIES.****"""
+        if not self.__the_issuer_mac:
+            return False
+        the_payload = json.dumps({
+            "the_source_identity": self._the_source_identity(self.the_source),
+            "the_capture_identity": self._the_capture_identity(self.__the_capture),
+        }, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        the_expected = hmac.new(
+            _THE_TRUSTED_SOURCE_ISSUER_SECRET, the_payload, hashlib.sha256).hexdigest()
+        return hmac.compare_digest(str(self.__the_issuer_mac), the_expected)
+
+    @staticmethod
+    def _the_source_identity(the_source: Any) -> str:
+        """**THE SOURCE OBJECT's IDENTITY, **NOT EVIDENCE.****"""
+        if the_source is None:
+            return "<no-source>"
+        return ".".join(filter(None, (
+            getattr(type(the_source), "__module__", ""),
+            getattr(type(the_source), "__qualname__",
+                    getattr(type(the_source), "__name__", "")),
+        ))) or "<unnamed-source>"
+
+    @staticmethod
+    def _the_capture_identity(the_capture: Any) -> str:
         """**A SOURCE-LEVEL IDENTITY FOR **THE UNDERLYING CAPTURE, **NOT EVIDENCE.****"""
-        the_capture = self.__the_capture
         return ".".join(filter(None, (
             getattr(the_capture, "__module__", ""),
             getattr(the_capture, "__qualname__", getattr(the_capture, "__name__", "")),
         ))) or "<unnamed-capture>"
+
+    @property
+    def the_capture_identity(self) -> str:
+        """**A SOURCE-LEVEL IDENTITY FOR **THE UNDERLYING CAPTURE, **NOT EVIDENCE.****"""
+        return self._the_capture_identity(self.__the_capture)
 
     def the_capture_evidence(self, the_context: Next1CaptureContext,
                              the_spec: Mapping[str, Any]) -> Mapping[str, Any]:
