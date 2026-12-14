@@ -279,10 +279,12 @@ class Next1TrustedAcquisitionSource:
                 "a trusted acquisition source may be issued only by the harness's "
                 f"own {THE_TRUSTED_SOURCE_ISSUER_QUALNAME!r}, not by "
                 f"{getattr(the_caller.f_code, 'co_qualname', the_caller.f_code.co_name)!r}")
-        if not isinstance(the_source, harness.Harness):
+        if type(the_source) is not harness.Harness:
             raise Next1TrustedSourceRefused(
-                "the trusted acquisition source must be issued by an instance of "
-                f"{type(harness.Harness).__module__}.{harness.Harness.__qualname__}")
+                "the trusted acquisition source must be issued by an exact "
+                f"{type(harness.Harness).__module__}.{harness.Harness.__qualname__} "
+                "instance, not by a subclass that can override its acquisition "
+                "completion path")
         the_payload = json.dumps({
             "the_source_identity": cls._the_source_identity(the_source),
             "the_capture_identity": cls._the_capture_identity(the_capture),

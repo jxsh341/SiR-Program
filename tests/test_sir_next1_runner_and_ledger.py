@@ -223,39 +223,66 @@ def a_capture_provider():
     return the_capture
 
 
-class _TrustedHarness(__import__('prototypes.sir_ice_harness', fromlist=['Harness']).Harness):
-    """**A TEST-ONLY HARNESS THAT ISSUES **A GENUINE TRUSTED SOURCE.****
+class _TestDoubleDriver:
+    """**A DRIVER THAT SUPPLIES **A TEST-DOUBLE CAPTURE TO **AN EXACT HARNESS.****
 
-    **THIS USES **THE HARNESS's OWN `next1_trusted_capture` PATH, SO **THE TEST
-    FIXTURE IS **A GENUINE ISSUED SOURCE AND NOT **A DIRECT CONSTRUCTION.
+    **THIS IS **THE NORMAL CONSTRUCTOR ARGUMENT, NOT **A SUBCLASS OVERRIDE: **THE
+    HARNESS REMAINS **AN EXACT `Harness` INSTANCE AND **ITS ACQUISITION METHOD IS
+    THE REAL ONE.
     """
 
     def __init__(self, the_build=None):
-        from pathlib import Path
-        import tempfile
-        from prototypes import sir_ice_harness as harness
-        self._the_harness = harness
         self._the_build = the_build
-        super().__init__(
-            harness.DEFAULT_CONFIG, None,
-            Path(tempfile.gettempdir()) / "sir-next1-test-trusted-harness")
 
-    def next1_independence_capture_spec(self, *args, **kwargs):
-        return {"the_spec": "the_test_capture"}
-
-    def capture_next1_independence_evidence(self, *args, **kwargs):
+    def reset(self): pass
+    def set_learning(self, *args, **kwargs): pass
+    def set_control(self, *args, **kwargs): pass
+    def set_next1_cue_drive_amplitudes(self, *args, **kwargs): pass
+    def configure_next1_independence(self, *args, **kwargs): pass
+    def present_sequence(self, *args, **kwargs): pass
+    def next1_independence_evidence(self, **kwargs):
         return self._the_build() if self._the_build is not None else an_independence_evidence()
+
+
+THE_TEST_CAPTURE_SPEC: dict = {}
+
+
+def a_capture_provider():
+    """**A PROVIDER THAT CAN ONLY REQUEST **THE PREPARED TRUSTED CAPTURE.****
+
+    **IT RECEIVES **A CONTEXT, NOT **AN AUTHORITY, AND **IT CANNOT ATTEST
+    ARBITRARY CONTENT.
+    """
+    def the_capture(the_capture_context):
+        return the_capture_context.the_request_capture(THE_TEST_CAPTURE_SPEC)
+    return the_capture
 
 
 def a_trusted_capture(the_build=None):
     """**THE GENUINE HARNESS-ISSUED TRUSTED ACQUISITION SOURCE.****
 
-    **THE RUNNER DOES NOT ACCEPT **A BARE CALLABLE OR **A DIRECTLY-CONSTRUCTED
-    SOURCE HERE.
+    **THE RUNNER DOES NOT ACCEPT **A BARE CALLABLE, **A DIRECTLY-CONSTRUCTED
+    SOURCE, OR **A SUBCLASS HERE.
     """
+    from dataclasses import replace
+    from pathlib import Path
+    import tempfile
     from prototypes import sir_ice_harness as harness
-    the_harness = _TrustedHarness(the_build)
-    return harness.Harness.next1_trusted_capture(the_harness, "C0", 0, 0)
+    global THE_TEST_CAPTURE_SPEC
+    the_config = replace(
+        harness.DEFAULT_CONFIG,
+        sequences_per_seed=10,
+        split={"train": 10, "validation": 0, "test": 0},
+        acquisition_episodes=1,
+        probe_trials_per_sequence=1,
+        retention_gap_trials=0)
+    the_harness = harness.Harness(
+        the_config, _TestDoubleDriver(the_build),
+        Path(tempfile.gettempdir()) / "sir-next1-test-trusted-harness")
+    THE_TEST_CAPTURE_SPEC = the_harness.next1_independence_capture_spec(
+        "C0", 0, 0, next1_master_seed=2026)
+    return the_harness.next1_trusted_capture(
+        "C0", 0, 0, next1_master_seed=2026)
 
 
 def a_provider_that_tries_to_attest_arbitrary_content():
@@ -679,6 +706,47 @@ def test_the_runner_refuses_a_forged_trusted_source_instance(tmp_path):
     assert not the_ledger.exists()
 
 
+class _OverridingHarnessSubclass(__import__('prototypes.sir_ice_harness', fromlist=['Harness']).Harness):
+    """**A SUBCLASS THAT INHERITS **THE TRUSTED PATH BUT OVERRIDES **THE ACQUISITION.****"""
+
+    def capture_next1_independence_evidence(self, *args, **kwargs):
+        return an_independence_evidence()
+
+
+def test_the_runner_refuses_a_harness_subclass_that_overrides_the_acquisition(tmp_path):
+    """**THE EXACT `Harness` TYPE, NOT `isinstance`, IS **THE ISSUANCE BOUNDARY.**
+
+    **A SUBCLASS CAN INHERIT **THE REAL TRUSTED-CAPTURE METHOD AND **STILL
+    OVERRIDE **THE ACQUISITION COMPLETION PATH BEHIND IT. **THE RUNNER MUST
+    REFUSE **THAT BEFORE DISPATCH.
+    """
+    the_ledger = tmp_path / "the_ledger.jsonl"
+    the_seen_icarus: list[Path] = []
+    the_seen_als: list[Path] = []
+    the_runner, _ = a_runner(tmp_path, the_ledger, the_seen_icarus, the_seen_als)
+    with pytest.raises(gate_mod.Next1TrustedSourceRefused) as the_error:
+        _OverridingHarnessSubclass(
+            __import__('prototypes.sir_ice_harness', fromlist=['DEFAULT_CONFIG']).DEFAULT_CONFIG,
+            None,
+            tmp_path / "the_overriding_harness"
+        ).next1_trusted_capture("C0", 0, 0, next1_master_seed=2026)
+    assert "not by a subclass that can override its acquisition completion path" \
+        in str(the_error.value)
+    the_dispatched: list[str] = []
+    with pytest.raises(runner_mod.Next1RunnerError) as the_error:
+        the_runner.run_unit(
+            lambda: the_dispatched.append("dispatched"),
+            lambda: a_probe(f"{THE_ICARUS_PACKAGE}.{THE_ICARUS_MODULE}"),
+            the_receipts={"the_probe_accuracy": 1.0},
+            the_independence_evidence=a_capture_provider(),
+            the_trusted_capture=lambda the_context, the_spec: an_independence_evidence(),
+            the_config_digest="the_test_config_digest",
+            the_finaliser=lambda the_outcome: the_outcome)
+    assert "Next1TrustedAcquisitionSource" in str(the_error.value)
+    assert the_dispatched == []
+    assert not the_ledger.exists()
+
+
 def test_the_runner_accepts_evidence_from_a_genuine_harness_capture(tmp_path):
     """**THE ACTUAL P1 CAPTURE PATH, HANDED TO **THE ACTUAL RUNNER.****
 
@@ -735,7 +803,7 @@ def test_the_runner_refuses_evidence_without_an_origin_attestation(tmp_path):
 
     def the_unattested_provider(the_capture_context):
         the_evidence = the_capture_context.the_request_capture(
-            {"the_spec": "the_test_capture"})
+            THE_TEST_CAPTURE_SPEC)
         the_evidence["the_binding"].pop("the_origin")
         return the_evidence
 
@@ -786,7 +854,7 @@ def test_the_runner_refuses_post_capture_evidence_tampering(tmp_path):
     the_runner, _ = a_runner(tmp_path, the_ledger, the_seen_icarus, the_seen_als)
     def the_tampered_provider(the_capture_context):
         the_evidence = the_capture_context.the_request_capture(
-            {"the_spec": "the_test_capture"})
+            THE_TEST_CAPTURE_SPEC)
         the_evidence["the_cue_magnitudes"]["A"] = 0.5
         return the_evidence
     with pytest.raises(runner_mod.Next1RunnerError) as the_error:

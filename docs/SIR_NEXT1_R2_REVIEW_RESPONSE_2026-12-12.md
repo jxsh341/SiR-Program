@@ -539,9 +539,9 @@ records […] Its creator can calculate the same content digest."**
 Before the gate, it creates a `Next1CaptureGateway` for the exact unit id and
 configuration digest and binds exactly one `Next1TrustedAcquisitionSource` to
 it. That source must be issued by the harness's **actual**
-`Harness.next1_trusted_capture` code object, and the source must be an instance
-of the **actual** `Harness` class; an unrelated class that copies the method's
-name cannot mint a valid source. A directly constructed source is refused
+`Harness.next1_trusted_capture` code object, and the source must be an **exact**
+`Harness` instance; a subclass that overrides the acquisition completion path is
+refused, as is an unrelated class that copies the method's name. A directly constructed source is refused
 before the gateway is built. The `the_independence_evidence` argument must be a
 capture-provider callable. The runner calls that callable with a
 `Next1CaptureContext` that can request a capture but cannot attest arbitrary
