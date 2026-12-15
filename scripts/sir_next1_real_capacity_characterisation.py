@@ -6,10 +6,17 @@ behaviour. It does NOT authorise or run a NEXT-1 unit, and it consumes no
 preregistered outcome.
 
 IT REFUSES TO RUN WITHOUT AN EXPLICIT PERFORMANCE-CHARACTERISATION AUTHORITY.
-The authority must be a JSON file whose `the_kind` is exactly
-`sir-next1-performance-characterisation-authority-v1`, whose
-`the_real_substrate_workload` is true, whose `the_scope` is
-`performance-characterisation`, and whose `the_next1_units_consumed` is 0.
+THE BOUNDARY IS ENFORCED **IN CODE**, NOT MERELY DESCRIBED IN DOCUMENTATION.
+See `scripts/sir_next1_capacity_authority.py`. The gate requires a COMPLETE
+authority schema, an explicit UNEXPIRED expiry, worker levels inside the
+authority's permitted set, a plan inside the authority's execution ceiling,
+and a live re-verification of EVERY bound identity — the protocol revision,
+the protocol digest, the harness digest, the host identity digest, the
+Icarus source commit, the Icarus dataset and connectivity digests, the ALS
+source digest and all four ALS base checkpoint digests.
+
+A MISMATCH INVALIDATES THE AUTHORITY. THE EXPECTED VALUE IS NEVER UPDATED
+TO MATCH THE OBSERVED VALUE.
 
 INSTRUMENTATION (R5-REQUIRED)
 - CPU and process CPU utilisation, with primed counters.
@@ -63,6 +70,8 @@ from typing import Any, Dict, List, Mapping, Sequence, Tuple
 SIR = Path(__file__).resolve().parent.parent
 if str(SIR) not in sys.path:
     sys.path.insert(0, str(SIR))
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 THE_AUTHORITY_KIND = "sir-next1-performance-characterisation-authority-v1"
 THE_AUTHORITY_SCOPE = "performance-characterisation"
@@ -70,6 +79,8 @@ THE_RESOURCE_SAMPLING_INTERVAL_S = 0.2
 THE_BASELINE_SAMPLE_COUNT = 10
 THE_BASELINE_INTERVAL_S = 0.2
 THE_SUCCESSFUL_STATUS = "COMPLETE"
+THE_TERMINATION_POLL_INTERVAL_S = 0.05
+THE_TERMINATION_TIMEOUT_S = 60.0
 THE_HARNESS_FILE = Path(__file__).resolve()
 
 #: THE WINDOWS PERFORMANCE COUNTERS THAT MEASURE **ACTUAL** PAGING ACTIVITY.
@@ -87,24 +98,11 @@ THE_PAGING_COUNTERS: Tuple[str, ...] = (
 
 # --------------------------------------------------------------------------
 # authority
+#
+# THE AUTHORITY GATE LIVES IN `scripts/sir_next1_capacity_authority.py`. IT
+# ENFORCES THE COMPLETE BOUNDARY: SCHEMA, EXPIRY, WORKER LEVELS, EXECUTION
+# CEILING AND EVERY BOUND IDENTITY.
 # --------------------------------------------------------------------------
-def the_authority_is_valid(path: Path) -> Tuple[bool, str]:
-    """Fail closed unless the authority is explicit, separate and bounded."""
-    if not path.exists():
-        return False, f"the performance-characterisation authority {path} does not exist"
-    try:
-        payload = json.loads(path.read_text(encoding="utf-8"))
-    except Exception as the_error:
-        return False, f"the authority is not readable JSON: {the_error}"
-    if payload.get("the_kind") != THE_AUTHORITY_KIND:
-        return False, f"the authority's kind is not {THE_AUTHORITY_KIND!r}"
-    if payload.get("the_real_substrate_workload") is not True:
-        return False, "the authority does not explicitly authorise the real substrate workload"
-    if payload.get("the_scope") != THE_AUTHORITY_SCOPE:
-        return False, f"the authority's scope is not {THE_AUTHORITY_SCOPE!r}"
-    if int(payload.get("the_next1_units_consumed", -1)) != 0:
-        return False, "the authority must consume zero NEXT-1 units"
-    return True, ""
 
 
 # --------------------------------------------------------------------------
@@ -173,7 +171,24 @@ def _the_checkpoint_inventory(outdir: Path) -> Dict[str, Any]:
 
 
 def _the_collision_report(inventories: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
-    """Detect cross-worker artefact collisions and writes outside an outdir."""
+    """Detect cross-worker artefact collisions and writes outside an outdir.
+
+    **WHAT THIS DETECTOR CAN ESTABLISH**
+    - Two workers claimed the SAME absolute artefact path.
+    - An inventory entry resolves OUTSIDE its own worker's output directory
+      (an absolute path, or a relative path that escapes it).
+
+    **WHAT THIS DETECTOR CANNOT ESTABLISH**
+    - It does NOT observe writes to arbitrary locations elsewhere on the
+      filesystem. It is an INVENTORY-BASED DETECTOR over the workers' own
+      output directories, not a system-wide write monitor. A write to a
+      location outside those directories is INVISIBLE to it.
+    - It does not prove that no other process wrote to the output root
+      between the inventory and the comparison.
+
+    The report states these limits in `the_observed_scope` so the output
+    cannot be read as comprehensive write-isolation verification.
+    """
     the_seen: Dict[str, List[str]] = {}
     the_outside: List[Dict[str, Any]] = []
     for the_inventory in inventories:
@@ -207,6 +222,14 @@ def _the_collision_report(inventories: Sequence[Mapping[str, Any]]) -> Dict[str,
         "the_out_of_bound_write_count": len(the_outside),
         "the_out_of_bound_writes": the_outside,
         "the_artefact_path_count": len(the_seen),
+        "the_observed_scope": (
+            "INVENTORY-BASED DETECTION over the workers' own output "
+            "directories. It establishes that no two workers claimed the "
+            "same absolute artefact path and that no inventory entry "
+            "resolved outside its own worker's output directory. It does "
+            "NOT observe writes to arbitrary locations elsewhere on the "
+            "filesystem and is NOT a comprehensive write-isolation "
+            "verification"),
     }
 
 
@@ -297,6 +320,9 @@ def _the_real_workload_unit(task: Mapping[str, Any]) -> Dict[str, Any]:
     the_inventory = _the_checkpoint_inventory(outdir)
     the_recovery = _the_checkpoint_recovery_observation(outdir)
     the_end = time.perf_counter()
+    # `the_post_run_processing_s` IS THE INVENTORY AND TELEMETRY WORK. IT IS
+    # NOT WORKER-PROCESS TERMINATION. TERMINATION IS OBSERVED BY THE PARENT,
+    # WHICH SEES THE WORKER PROCESS DISAPPEAR, AND IS REPORTED SEPARATELY.
     return {
         "the_cell": result.get("cell"),
         "the_seed": result.get("seed"),
@@ -306,10 +332,73 @@ def _the_real_workload_unit(task: Mapping[str, Any]) -> Dict[str, Any]:
         "the_wall_s": the_end - the_start,
         "the_startup_s": the_startup_s,
         "the_workload_s": the_workload_s,
-        "the_shutdown_s": the_end - the_workload_end,
+        "the_post_run_processing_s": the_end - the_workload_end,
         "the_outdir": str(outdir),
         "the_checkpoint_inventory": the_inventory,
         "the_checkpoint_recovery": the_recovery,
+    }
+
+
+def _the_worker_termination_observer(the_pids: Sequence[int]) -> Dict[str, Any]:
+    """Observe when the worker PROCESSES actually terminate.
+
+    THE C1 TIMING NAMED THE INTERVAL AFTER THE WORKLOAD FINISHED AS
+    "SHUTDOWN". THAT INTERVAL IS THE INVENTORY AND TELEMETRY WORK; IT IS NOT
+    PROCESS TERMINATION. TERMINATION IS OBSERVED HERE, IN THE PARENT, BY
+    WATCHING THE WORKER PROCESSES DISAPPEAR FROM THE PROCESS TABLE.
+
+    The observer polls at `THE_TERMINATION_POLL_INTERVAL_S` and records the
+    wall-clock instant at which EACH worker process was first seen to be
+    gone. The resolution of the measurement is that poll interval.
+    """
+    import psutil
+
+    the_watch: Dict[int, Any] = {}
+    for the_pid in the_pids:
+        try:
+            the_watch[int(the_pid)] = psutil.Process(int(the_pid))
+        except Exception:
+            the_watch[int(the_pid)] = None
+    the_start = time.perf_counter()
+    the_terminated: Dict[int, float] = {}
+    while len(the_terminated) < len(the_watch):
+        for the_pid, the_process in the_watch.items():
+            if the_pid in the_terminated:
+                continue
+            if the_process is None:
+                the_terminated[the_pid] = time.perf_counter() - the_start
+                continue
+            try:
+                if not the_process.is_running():
+                    the_terminated[the_pid] = time.perf_counter() - the_start
+            except Exception:
+                the_terminated[the_pid] = time.perf_counter() - the_start
+        if len(the_terminated) >= len(the_watch):
+            break
+        if time.perf_counter() - the_start > THE_TERMINATION_TIMEOUT_S:
+            break
+        time.sleep(THE_TERMINATION_POLL_INTERVAL_S)
+    the_end = time.perf_counter()
+    the_values = list(the_terminated.values())
+    return {
+        "the_pids_watched": list(the_pids),
+        "the_terminated_count": len(the_terminated),
+        "the_watched_count": len(the_watch),
+        "the_termination_s_by_pid": {
+            str(the_pid): the_seconds
+            for the_pid, the_seconds in the_terminated.items()},
+        "the_termination_s_max": max(the_values) if the_values else None,
+        "the_termination_s_mean": (
+            statistics.mean(the_values) if the_values else None),
+        "the_observer_elapsed_s": the_end - the_start,
+        "the_poll_interval_s": THE_TERMINATION_POLL_INTERVAL_S,
+        "the_timeout_s": THE_TERMINATION_TIMEOUT_S,
+        "the_semantics": (
+            "the wall-clock interval from the moment the last workload "
+            "result was collected until the worker PROCESS was no longer "
+            "present in the process table, observed by the parent. This is "
+            "ACTUAL WORKER-PROCESS TERMINATION, and it is distinct from the "
+            "worker's own post-run inventory and telemetry processing"),
     }
 
 
@@ -771,22 +860,37 @@ class _PagingIoRecorder:
             except Exception:
                 pass
 
-    def summary(self) -> Dict[str, Any]:
+    def summary(self, the_baseline_row_count: int = 0) -> Dict[str, Any]:
+        """Summarise the paging counters, SPLIT against the baseline window.
+
+        `the_baseline_row_count` is how many of the leading samples were
+        taken during the no-workload baseline. The remaining samples are the
+        WORKLOAD PERIOD. The report therefore states the workload-period
+        ELEVATION over the baseline, and how LONG an elevated level
+        persisted, rather than only a peak.
+        """
         the_rows = _the_paging_rows(self._text)
         if not the_rows:
             return {
                 "the_available": False,
                 "the_reason": self._error or "typeperf returned no usable rows",
                 "the_sample_count": 0,
+                "the_baseline_row_count": the_baseline_row_count,
+                "the_workload_row_count": 0,
                 "the_semantics": (
                     "SYSTEM-level paging I/O, not process-attributed. When the "
                     "workstation is otherwise idle, activity in the workload "
                     "window is attributable TO IT BY INFERENCE, not by direct "
                     "measurement"),
             }
-        return {
+        the_baseline_count = max(0, min(int(the_baseline_row_count), len(the_rows)))
+        the_baseline_rows = the_rows[:the_baseline_count]
+        the_workload_rows = the_rows[the_baseline_count:]
+        the_report: Dict[str, Any] = {
             "the_available": True,
             "the_sample_count": len(the_rows),
+            "the_baseline_row_count": the_baseline_count,
+            "the_workload_row_count": len(the_workload_rows),
             "the_page_reads_per_s_peak": max(
                 row["Page Reads/sec"] for row in the_rows),
             "the_page_writes_per_s_peak": max(
@@ -804,19 +908,125 @@ class _PagingIoRecorder:
                 "are the active-paging evidence. `Page Faults/sec` counts soft "
                 "AND hard faults and is NOT, by itself, paging evidence"),
         }
+        if not the_baseline_rows:
+            the_report["the_baseline_comparison"] = {
+                "the_available": False,
+                "the_reason": ("no paging sample was captured during the "
+                               "no-workload baseline, so no baseline "
+                               "comparison is possible"),
+            }
+            return the_report
+        the_baseline_median_reads = statistics.median(
+            row["Page Reads/sec"] for row in the_baseline_rows)
+        the_baseline_median_writes = statistics.median(
+            row["Page Writes/sec"] for row in the_baseline_rows)
+        the_report["the_baseline_comparison"] = {
+            "the_available": True,
+            "the_baseline_page_reads_per_s_median": the_baseline_median_reads,
+            "the_baseline_page_writes_per_s_median": the_baseline_median_writes,
+            "the_baseline_page_faults_per_s_median": statistics.median(
+                row["Page Faults/sec"] for row in the_baseline_rows),
+        }
+        if not the_workload_rows:
+            the_report["the_baseline_comparison"].update({
+                "the_workload_page_reads_per_s_peak": None,
+                "the_workload_page_writes_per_s_peak": None,
+                "the_page_reads_elevation_per_s": None,
+                "the_page_writes_elevation_per_s": None,
+                "the_elevated_sample_count": 0,
+                "the_elevated_duration_s": 0.0,
+                "the_reason": ("no paging sample was captured during the "
+                               "workload period"),
+            })
+            return the_report
+        the_workload_reads_peak = max(
+            row["Page Reads/sec"] for row in the_workload_rows)
+        the_workload_writes_peak = max(
+            row["Page Writes/sec"] for row in the_workload_rows)
+        # ELEVATED MEANS: THE ACTUAL DISK PAGING SIGNAL IS ABOVE THE
+        # BASELINE MEDIAN. THE THRESHOLD IS THE BASELINE ITSELF, NOT AN
+        # INVENTED CONSTANT.
+        the_elevated = [
+            row for row in the_workload_rows
+            if (row["Page Reads/sec"] > the_baseline_median_reads
+                or row["Page Writes/sec"] > the_baseline_median_writes)]
+        the_longest_run = 0
+        the_current_run = 0
+        for the_row in the_workload_rows:
+            if (the_row["Page Reads/sec"] > the_baseline_median_reads
+                    or the_row["Page Writes/sec"] > the_baseline_median_writes):
+                the_current_run += 1
+                the_longest_run = max(the_longest_run, the_current_run)
+            else:
+                the_current_run = 0
+        the_report["the_baseline_comparison"].update({
+            "the_workload_page_reads_per_s_peak": the_workload_reads_peak,
+            "the_workload_page_writes_per_s_peak": the_workload_writes_peak,
+            "the_page_reads_elevation_per_s": (
+                the_workload_reads_peak - the_baseline_median_reads),
+            "the_page_writes_elevation_per_s": (
+                the_workload_writes_peak - the_baseline_median_writes),
+            "the_elevated_sample_count": len(the_elevated),
+            "the_elevated_duration_s": len(the_elevated) * 1.0,
+            "the_longest_elevated_run_s": the_longest_run * 1.0,
+            "the_elevation_semantics": (
+                "elevated means the ACTUAL DISK PAGING SIGNAL (page reads/sec "
+                "or page writes/sec) EXCEEDED THE BASELINE MEDIAN during the "
+                "workload period; the duration is the count of elevated "
+                "1-second samples, so it is resolved to 1 second"),
+        })
+        return the_report
 
 
 # --------------------------------------------------------------------------
 # the staged measurement
 # --------------------------------------------------------------------------
 def _the_real_capacity(workers: Sequence[int], runs_per_worker: int,
-                       out_root: Path) -> Dict[str, Any]:
-    """Measure the real workload's throughput at 1/2/4 workers."""
+                       out_root: Path,
+                       the_plan: Any = None) -> Dict[str, Any]:
+    """Measure the real workload's throughput at the permitted worker levels.
+
+    THE PLAN IS ENFORCED **BEFORE** ANY WORKER IS CREATED. The caller
+    computes and validates the plan against the authority; this function
+    refuses to proceed if the plan it is given does not cover exactly the
+    requested worker levels, or if it exceeds the approved ceiling.
+    """
+    from sir_next1_capacity_authority import (AuthorityBoundError,
+                                              THE_APPROVED_MAXIMUM_EXECUTIONS,
+                                              the_execution_plan)
+
     cells = ("C0", "C1", "C2", "C3")
+    the_requested = tuple(sorted({int(the_level) for the_level in workers}))
+    if the_plan is None:
+        the_plan = the_execution_plan(the_requested, runs_per_worker)
+    else:
+        if tuple(the_plan.the_worker_levels) != the_requested:
+            raise AuthorityBoundError(
+                f"the validated plan covers worker levels "
+                f"{list(the_plan.the_worker_levels)}, but the run requested "
+                f"{list(the_requested)}")
+        if the_plan.the_total_executions > THE_APPROVED_MAXIMUM_EXECUTIONS:
+            raise AuthorityBoundError(
+                f"the validated plan would run "
+                f"{the_plan.the_total_executions} workload executions, which "
+                f"exceeds the approved maximum of "
+                f"{THE_APPROVED_MAXIMUM_EXECUTIONS}")
+        if the_plan.the_repetitions_per_level != int(runs_per_worker):
+            raise AuthorityBoundError(
+                f"the validated plan uses "
+                f"{the_plan.the_repetitions_per_level} repetitions per level, "
+                f"but the run requested {int(runs_per_worker)}")
+    the_execution_budget = the_plan.the_total_executions
+    the_executions_used = 0
     results: Dict[str, Any] = {}
-    for worker_count in workers:
+    for worker_count in the_requested:
         worker_count = int(worker_count)
-        n_runs = max(1, worker_count * int(runs_per_worker))
+        n_runs = worker_count * int(runs_per_worker)
+        if the_executions_used + n_runs > the_execution_budget:
+            raise AuthorityBoundError(
+                f"the stage at {worker_count} workers needs {n_runs} "
+                f"executions, which would take the total past the "
+                f"authorised budget of {the_execution_budget}")
         tasks: List[Dict[str, Any]] = []
         for index in range(n_runs):
             cell = cells[index % len(cells)]
@@ -837,6 +1047,14 @@ def _the_real_capacity(workers: Sequence[int], runs_per_worker: int,
         sampler = _ResourceSampler()
         the_baseline = _the_baseline(sampler, THE_BASELINE_SAMPLE_COUNT,
                                      THE_BASELINE_INTERVAL_S)
+        # THE PAGING RECORDER RUNS ACROSS BOTH WINDOWS. THE BASELINE
+        # OCCUPIES THE LEADING SAMPLES; THE WORKLOAD PERIOD IS THE REST.
+        # THE BOUNDARY IS ESTABLISHED BY COUNTING THE SAMPLES TAKEN DURING
+        # THE BASELINE, WHICH IS KNOWN EXACTLY: THE BASELINE IS TEN
+        # SAMPLES OVER TWO SECONDS AND THE RECORDER SAMPLES AT 1 Hz.
+        the_baseline_paging_seconds = int(
+            round(THE_BASELINE_SAMPLE_COUNT * THE_BASELINE_INTERVAL_S))
+        the_baseline_paging_rows = max(0, the_baseline_paging_seconds)
 
         start = time.perf_counter()
         samples: List[Dict[str, Any]] = []
@@ -856,9 +1074,15 @@ def _the_real_capacity(workers: Sequence[int], runs_per_worker: int,
             except Exception as the_error:
                 execution_exceptions.append({"the_error": repr(the_error)})
         the_tasks_done = time.perf_counter()
+        # THE WORKER PROCESSES ARE OBSERVED **BEFORE** THE POOL IS SHUT
+        # DOWN, SO THE MEASUREMENT IS THEIR ACTUAL TERMINATION AND NOT THE
+        # EXECUTOR'S OWN TEARDOWN BOOKKEEPING.
+        the_worker_pids = sorted({payload["the_pid"] for payload in payloads})
+        the_termination = _the_worker_termination_observer(the_worker_pids)
         pool.shutdown()
         the_executor_teardown_s = time.perf_counter() - the_tasks_done
         elapsed = time.perf_counter() - start
+        the_executions_used += n_runs
 
         the_gpu_recorder.stop()
         the_paging_recorder.stop()
@@ -889,22 +1113,34 @@ def _the_real_capacity(workers: Sequence[int], runs_per_worker: int,
             "pids": sorted({payload["the_pid"] for payload in successful_units}),
             "the_baseline": the_baseline,
             "the_gpu": the_gpu_recorder.summary(),
-            "the_paging_io": the_paging_recorder.summary(),
-            "the_startup_shutdown": {
+            "the_paging_io": the_paging_recorder.summary(
+                the_baseline_row_count=the_baseline_paging_rows),
+            "the_timing": {
                 "the_executor_setup_s": the_executor_setup_s,
                 "the_executor_teardown_s": the_executor_teardown_s,
                 "the_worker_startup_s_total": sum(
                     payload.get("the_startup_s", 0.0) for payload in payloads),
-                "the_worker_shutdown_s_total": sum(
-                    payload.get("the_shutdown_s", 0.0) for payload in payloads),
                 "the_worker_startup_s_mean": (
                     statistics.mean([payload.get("the_startup_s", 0.0)
                                      for payload in payloads]) if payloads else None),
-                "the_worker_shutdown_s_mean": (
-                    statistics.mean([payload.get("the_shutdown_s", 0.0)
+                "the_worker_post_run_processing_s_total": sum(
+                    payload.get("the_post_run_processing_s", 0.0)
+                    for payload in payloads),
+                "the_worker_post_run_processing_s_mean": (
+                    statistics.mean([payload.get("the_post_run_processing_s", 0.0)
                                      for payload in payloads]) if payloads else None),
+                "the_worker_termination": the_termination,
                 "the_workload_s_total": sum(
                     payload.get("the_workload_s", 0.0) for payload in payloads),
+                "the_timing_semantics": (
+                    "STARTUP is the substrate load and harness construction. "
+                    "WORKLOAD is the `run_cell_run` duration. POST-RUN "
+                    "PROCESSING is the worker's own checkpoint inventory and "
+                    "telemetry observation. WORKER TERMINATION is the parent-"
+                    "observed interval until the worker process left the "
+                    "process table. EXECUTOR SETUP AND TEARDOWN are the "
+                    "parent's pool bookkeeping. THESE ARE FIVE DISTINCT "
+                    "QUANTITIES AND ARE NOT INTERCHANGEABLE"),
             },
             "the_checkpoint_collision": the_collisions,
             "the_returned_failures": returned_failures,
@@ -997,6 +1233,50 @@ def _the_instrumentation_self_test(out_root: Path) -> Dict[str, Any]:
 
 
 # --------------------------------------------------------------------------
+# the identity paths and the authority gate
+# --------------------------------------------------------------------------
+def _the_identity_paths() -> Dict[str, Path]:
+    """Where each bound identity lives on THIS workstation.
+
+    The protocol binds these paths; the authority binds their digests. The
+    gate recomputes the digest at the bound path and compares it.
+    """
+    the_icarus_repo = Path(r"C:\Users\user\fly-cognition")
+    the_snapshot = the_icarus_repo / "data" / "processed" / \
+        "neuprint_snapshots" / "run-007"
+    the_als_source = Path(
+        r"C:\Users\user\Artificial Learning System\artificial_cns\src")
+    the_paths: Dict[str, Path] = {
+        "protocol": SIR / "docs" /
+                    "SIR_NEXT1_CAPACITY_CHARACTERISATION_PROTOCOL.md",
+        "harness": THE_HARNESS_FILE,
+        "icarus_repo": the_icarus_repo,
+        "icarus_dataset": the_snapshot,
+        "icarus_matrix": the_snapshot / "connectivity_matrix_signed.npz",
+        "icarus_nodes": the_snapshot / "connectivity_nodes.npy",
+        "als_source": the_als_source,
+    }
+    for the_seed in range(4):
+        the_paths[f"als_checkpoint_{the_seed}"] = (
+            SIR / "results" / "sir_ice_als_base_checkpoints" /
+            f"seed_{the_seed:03d}.pt")
+    return the_paths
+
+
+def _the_check_authority(the_authority_path: Path,
+                         the_paths: Dict[str, Path],
+                         the_workers: Sequence[int],
+                         the_runs_per_worker: int,
+                         verify_identities: bool = True) -> Any:
+    """The COMPLETE authority gate. See `sir_next1_capacity_authority`."""
+    from sir_next1_capacity_authority import the_check_authority
+
+    return the_check_authority(
+        the_authority_path, the_paths, the_workers, the_runs_per_worker,
+        verify_identities=verify_identities)
+
+
+# --------------------------------------------------------------------------
 # the report
 # --------------------------------------------------------------------------
 def _the_harness_identity() -> Dict[str, Any]:
@@ -1015,6 +1295,13 @@ def main(argv: Sequence[str] | None = None) -> int:
                              "running any workload")
     parser.add_argument("--workers", type=int, nargs="+", default=[1, 2, 4])
     parser.add_argument("--runs-per-worker", type=int, default=3)
+    parser.add_argument("--skip-identity-verification", action="store_true",
+                        help="DIAGNOSTIC ONLY: skip the live identity "
+                             "re-verification. The schema, expiry and execution "
+                             "bounds are STILL enforced. This flag exists so "
+                             "the gate itself can be exercised without a "
+                             "matching workstation; it is NOT an authorisation "
+                             "to run.")
     parser.add_argument("--out", default="results/sir_next1_real_capacity_characterisation")
     args = parser.parse_args(argv)
 
@@ -1036,13 +1323,24 @@ def main(argv: Sequence[str] | None = None) -> int:
         print("  - no authority was supplied")
         return 2
     the_authority_path = Path(args.performance_characterisation_authority)
-    the_valid, the_reason = the_authority_is_valid(the_authority_path)
-    if not the_valid:
-        print("REFUSED performance_characterisation_authority")
-        print(f"  - {the_reason}")
-        return 2
 
-    the_capacity = _the_real_capacity(args.workers, args.runs_per_worker, out_root)
+    # THE GATE. THE PLAN IS COMPUTED AND THE BOUNDARY IS CHECKED **BEFORE**
+    # ANY WORKER PROCESS IS CREATED AND BEFORE ANY TASK IS SUBMITTED.
+    the_check = _the_check_authority(
+        the_authority_path,
+        _the_identity_paths(),
+        args.workers,
+        args.runs_per_worker,
+        verify_identities=not args.skip_identity_verification)
+    if not the_check.the_valid:
+        print("REFUSED performance_characterisation_authority")
+        for the_line in str(the_check.the_reason).splitlines():
+            print(f"  - {the_line}")
+        return 2
+    the_plan = the_check.the_plan
+
+    the_capacity = _the_real_capacity(args.workers, args.runs_per_worker,
+                                       out_root, the_plan=the_plan)
     report = {
         "the_schema": "sir-next1-real-capacity-characterisation-v1",
         "the_kind_of_evidence": "ENGINEERING EVIDENCE - NOT SCIENTIFIC EVIDENCE",
@@ -1058,10 +1356,32 @@ def main(argv: Sequence[str] | None = None) -> int:
             "the_kind": THE_AUTHORITY_KIND,
             "the_scope": THE_AUTHORITY_SCOPE,
             "the_next1_units_consumed": 0,
+            "the_expiry": the_check.the_authority.get("the_expiry"),
+            "the_maximum_workload_executions": the_check.the_authority.get(
+                "the_maximum_workload_executions"),
+            "the_permitted_worker_counts": the_check.the_authority.get(
+                "the_permitted_worker_counts"),
         },
+        "the_identity_verification": {
+            "the_results": the_check.the_identity_results,
+            "the_all_identities_match": all(
+                the_result["the_matches"]
+                for the_result in the_check.the_identity_results)
+            if the_check.the_identity_results else None,
+            "the_verification_semantics": (
+                "every bound identity was RECOMPUTED on this workstation and "
+                "COMPARED against the authority's recorded value. A mismatch "
+                "INVALIDATES the authority; the expected value is never "
+                "updated to match the observed value"),
+        },
+        "the_execution_plan": the_plan.as_dict() if the_plan else None,
         "the_repetitions": {
             "the_workers": list(args.workers),
             "the_runs_per_worker": int(args.runs_per_worker),
+            "the_accounting_note": (
+                "ONE REPETITION IS ONE CONCURRENT BATCH. The individual "
+                "workload executions inside that batch are counted "
+                "separately. `the_execution_plan` states both counts"),
         },
         "the_host": {
             "the_platform": sys.platform,

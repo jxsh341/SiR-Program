@@ -26,8 +26,14 @@ import sir_next1_real_capacity_characterisation as harness  # noqa: E402
 
 # --------------------------------------------------------------------------
 # the authority gate
+#
+# C2 REPLACED THE C1 FOUR-FIELD GATE WITH THE COMPLETE GATE IN
+# `scripts/sir_next1_capacity_authority.py`. THE C2 GATE IS TESTED IN FULL IN
+# `tests/test_sir_next1_capacity_c2_authority.py`. THESE TESTS CONFIRM THE
+# HARNESS USES THAT GATE AND NO LONGER ACCEPTS THE WEAK FOUR-FIELD FORM.
 # --------------------------------------------------------------------------
-def _an_authority(tmp_path, **overrides):
+def _a_four_field_authority(tmp_path, **overrides):
+    """THE C1 FORM: ONLY FOUR FIELDS. IT IS NO LONGER AN AUTHORITY."""
     the_payload = {
         "the_kind": "sir-next1-performance-characterisation-authority-v1",
         "the_scope": "performance-characterisation",
@@ -40,10 +46,9 @@ def _an_authority(tmp_path, **overrides):
     return the_path
 
 
-def test_the_authority_gate_accepts_a_complete_authority(tmp_path):
-    the_valid, the_reason = harness.the_authority_is_valid(_an_authority(tmp_path))
-    assert the_valid is True
-    assert the_reason == ""
+def test_the_harness_no_longer_exposes_the_weak_four_field_gate():
+    """THE C1 GATE FUNCTION IS GONE. THE COMPLETE GATE IS THE ONLY PATH."""
+    assert not hasattr(harness, "the_authority_is_valid")
 
 
 @pytest.mark.parametrize("the_field,the_value", [
@@ -52,18 +57,20 @@ def test_the_authority_gate_accepts_a_complete_authority(tmp_path):
     ("the_real_substrate_workload", False),
     ("the_next1_units_consumed", 1),
 ])
-def test_the_authority_gate_refuses_an_unbounded_authority(tmp_path, the_field, the_value):
-    the_valid, the_reason = harness.the_authority_is_valid(
-        _an_authority(tmp_path, **{the_field: the_value}))
-    assert the_valid is False
-    assert the_reason
+def test_the_measurement_refuses_a_four_field_authority(tmp_path, the_field, the_value):
+    the_code = harness.main([
+        "--performance-characterisation-authority",
+        str(_a_four_field_authority(tmp_path, **{the_field: the_value})),
+        "--out", str(Path(tmp_path) / "the_out")])
+    assert the_code == 2
 
 
-def test_the_authority_gate_refuses_a_missing_authority(tmp_path):
-    the_valid, the_reason = harness.the_authority_is_valid(
-        Path(tmp_path) / "not-there.json")
-    assert the_valid is False
-    assert "does not exist" in the_reason
+def test_the_measurement_refuses_a_missing_authority(tmp_path):
+    the_code = harness.main([
+        "--performance-characterisation-authority",
+        str(Path(tmp_path) / "not-there.json"),
+        "--out", str(Path(tmp_path) / "the_out")])
+    assert the_code == 2
 
 
 # --------------------------------------------------------------------------
