@@ -157,6 +157,11 @@ The C2 and C3 suites were updated for the new required field, the new gate
 signature and the approved-binding argument. Their findings are unchanged and
 their assertions still hold.
 
+**Totals.** The four capacity suites (C2 62, C3 30, C4 20, C1 instrumentation
+28) give **140 passing**. The full NEXT-1 set is **308 tests, all passing**,
+executed in three batches against the pushed revision, and the C4 suite passes
+again from a fresh clone of the exact pushed head.
+
 ---
 
 ## 4b. Live revision probe on this workstation
