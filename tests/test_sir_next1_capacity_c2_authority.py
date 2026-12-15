@@ -48,6 +48,7 @@ def _a_complete_authority(tmp_path, **overrides):
         "the_protocol_digest": "1" * 64,
         "the_harness_revision": "abc1234",
         "the_harness_digest": "2" * 64,
+        "the_authority_module_digest": "d" * 64,
         "the_host": {
             "the_identity_digest": "3" * 64,
             "the_platform": "Windows-11-10.0.26300-SP0 AMD64",
@@ -97,11 +98,36 @@ def _the_paths_for(tmp_path):
         (the_dir / "two.txt").write_bytes(b"two")
         the_paths[the_key] = the_dir
     the_paths["icarus_repo"] = Path(tmp_path)
+    the_paths["authority_module"] = the_paths["harness"]
     for the_seed in range(4):
         the_file = Path(tmp_path) / f"seed_{the_seed:03d}.pt"
         the_file.write_bytes(f"seed{the_seed}".encode())
         the_paths[f"als_checkpoint_{the_seed}"] = the_file
     return the_paths
+
+
+def _a_permit(the_plan, tmp_path):
+    """A GENUINE PERMIT, minted the way the gate mints one.
+
+    THE TESTS NEED A PERMIT ONLY TO REACH THE HARNESS'S OWN REFUSALS. THE
+    PERMIT IS MINTED THROUGH THE SAME PRIVATE TOKEN THE GATE USES, SO IT IS
+    AUTHENTIC — BUT IT IS MINTED FOR A PLAN, NOT FOR AN AUTHORITY.
+    """
+    the_root = Path(tmp_path) / "the_output_root"
+    the_root.mkdir(parents=True, exist_ok=True)
+    return gate.ExecutionPermit(
+        the_plan=the_plan,
+        the_output_root=the_root.resolve(),
+        the_authority_path=Path(tmp_path) / "the_authority.json",
+        the_authority_digest="0" * 64,
+        the_identity_results=(),
+        the_revision_results=(),
+        the_token=gate._THE_PERMIT_TOKEN)
+
+
+def _the_requested_root(the_payload):
+    """The output root the authority binds, as the REQUESTED root."""
+    return Path(the_payload["the_output_root"])
 
 
 def _an_authority_matching(tmp_path, the_paths):
@@ -111,6 +137,8 @@ def _an_authority_matching(tmp_path, the_paths):
         the_paths["protocol"])
     the_payload["the_harness_digest"] = gate.the_sha256_file(
         the_paths["harness"])
+    the_payload["the_authority_module_digest"] = gate.the_sha256_file(
+        the_paths["authority_module"])
     the_payload["the_icarus_connectivity_matrix_digest"] = gate.the_sha256_file(
         the_paths["icarus_matrix"])
     the_payload["the_icarus_connectivity_nodes_digest"] = gate.the_sha256_file(
@@ -144,9 +172,8 @@ def test_the_old_four_field_authority_is_now_refused(tmp_path):
         "the_real_substrate_workload": True,
         "the_next1_units_consumed": 0,
     }), encoding="utf-8")
-    the_check = gate.the_check_authority(
-        the_path, _the_paths_for(tmp_path), [1, 2, 4], 3,
-        verify_identities=False)
+    the_check = gate.the_check_authority_schema_only(
+        the_path, [1, 2, 4], 3)
     assert the_check.the_valid is False
     assert "does not establish the complete boundary" in the_check.the_reason
 
@@ -170,9 +197,8 @@ def test_a_missing_required_field_is_refused(tmp_path, the_field):
     the_path, the_payload = _a_complete_authority(tmp_path)
     the_payload.pop(the_field)
     the_path.write_text(json.dumps(the_payload), encoding="utf-8")
-    the_check = gate.the_check_authority(
-        the_path, _the_paths_for(tmp_path), [1, 2, 4], 3,
-        verify_identities=False)
+    the_check = gate.the_check_authority_schema_only(
+        the_path, [1, 2, 4], 3)
     assert the_check.the_valid is False
     assert the_field in the_check.the_reason
 
@@ -180,18 +206,16 @@ def test_a_missing_required_field_is_refused(tmp_path, the_field):
 def test_a_non_exact_protocol_revision_is_refused(tmp_path):
     the_path, the_payload = _a_complete_authority(
         tmp_path, the_protocol_revision="next/next1-r3")
-    the_check = gate.the_check_authority(
-        the_path, _the_paths_for(tmp_path), [1, 2, 4], 3,
-        verify_identities=False)
+    the_check = gate.the_check_authority_schema_only(
+        the_path, [1, 2, 4], 3)
     assert the_check.the_valid is False
     assert "EXACT 40-character protocol commit hash" in the_check.the_reason
 
 
 def test_a_non_exact_protocol_digest_is_refused(tmp_path):
     the_path, the_payload = _a_complete_authority(tmp_path, the_protocol_digest="abc")
-    the_check = gate.the_check_authority(
-        the_path, _the_paths_for(tmp_path), [1, 2, 4], 3,
-        verify_identities=False)
+    the_check = gate.the_check_authority_schema_only(
+        the_path, [1, 2, 4], 3)
     assert the_check.the_valid is False
     assert "EXACT 64-character protocol document digest" in the_check.the_reason
 
@@ -199,9 +223,8 @@ def test_a_non_exact_protocol_digest_is_refused(tmp_path):
 def test_an_authority_permitting_more_than_the_protocol_allows_is_refused(tmp_path):
     the_path, _the_payload = _a_complete_authority(
         tmp_path, the_maximum_workload_executions=30)
-    the_check = gate.the_check_authority(
-        the_path, _the_paths_for(tmp_path), [1, 2, 4], 3,
-        verify_identities=False)
+    the_check = gate.the_check_authority_schema_only(
+        the_path, [1, 2, 4], 3)
     assert the_check.the_valid is False
     assert "exceeds the approved maximum" in the_check.the_reason
 
@@ -209,9 +232,8 @@ def test_an_authority_permitting_more_than_the_protocol_allows_is_refused(tmp_pa
 def test_an_authority_permitting_an_unapproved_worker_count_is_refused(tmp_path):
     the_path, _the_payload = _a_complete_authority(
         tmp_path, the_permitted_worker_counts=[1, 2, 4, 8])
-    the_check = gate.the_check_authority(
-        the_path, _the_paths_for(tmp_path), [1, 2, 4], 3,
-        verify_identities=False)
+    the_check = gate.the_check_authority_schema_only(
+        the_path, [1, 2, 4], 3)
     assert the_check.the_valid is False
     assert "does not permit" in the_check.the_reason
 
@@ -219,9 +241,8 @@ def test_an_authority_permitting_an_unapproved_worker_count_is_refused(tmp_path)
 def test_an_authority_that_grants_next1_execution_is_refused(tmp_path):
     the_path, _the_payload = _a_complete_authority(
         tmp_path, the_next1_execution_authority_granted=True)
-    the_check = gate.the_check_authority(
-        the_path, _the_paths_for(tmp_path), [1, 2, 4], 3,
-        verify_identities=False)
+    the_check = gate.the_check_authority_schema_only(
+        the_path, [1, 2, 4], 3)
     assert the_check.the_valid is False
     assert "no NEXT-1 execution authority" in the_check.the_reason
 
@@ -229,9 +250,8 @@ def test_an_authority_that_grants_next1_execution_is_refused(tmp_path):
 def test_an_authority_that_permits_automatic_retry_is_refused(tmp_path):
     the_path, _the_payload = _a_complete_authority(
         tmp_path, the_automatic_retry_prohibited=False)
-    the_check = gate.the_check_authority(
-        the_path, _the_paths_for(tmp_path), [1, 2, 4], 3,
-        verify_identities=False)
+    the_check = gate.the_check_authority_schema_only(
+        the_path, [1, 2, 4], 3)
     assert the_check.the_valid is False
     assert "prohibit automatic retries" in the_check.the_reason
 
@@ -239,9 +259,8 @@ def test_an_authority_that_permits_automatic_retry_is_refused(tmp_path):
 def test_a_relative_output_root_is_refused(tmp_path):
     the_path, _the_payload = _a_complete_authority(
         tmp_path, the_output_root="results/something")
-    the_check = gate.the_check_authority(
-        the_path, _the_paths_for(tmp_path), [1, 2, 4], 3,
-        verify_identities=False)
+    the_check = gate.the_check_authority_schema_only(
+        the_path, [1, 2, 4], 3)
     assert the_check.the_valid is False
     assert "absolute path" in the_check.the_reason
 
@@ -253,9 +272,8 @@ def test_an_expired_authority_is_refused(tmp_path):
     the_past = datetime.now(timezone.utc) - timedelta(days=1)
     the_path, _the_payload = _a_complete_authority(
         tmp_path, the_expiry=the_past.isoformat())
-    the_check = gate.the_check_authority(
-        the_path, _the_paths_for(tmp_path), [1, 2, 4], 3,
-        verify_identities=False)
+    the_check = gate.the_check_authority_schema_only(
+        the_path, [1, 2, 4], 3)
     assert the_check.the_valid is False
     assert "expired" in the_check.the_reason
 
@@ -265,9 +283,8 @@ def test_an_expiry_exactly_at_now_is_refused(tmp_path):
     the_now = datetime.now(timezone.utc)
     the_path, _the_payload = _a_complete_authority(
         tmp_path, the_expiry=the_now.isoformat())
-    the_check = gate.the_check_authority(
-        the_path, _the_paths_for(tmp_path), [1, 2, 4], 3,
-        verify_identities=False, now=the_now)
+    the_check = gate.the_check_authority_schema_only(
+        the_path, [1, 2, 4], 3, now=the_now)
     assert the_check.the_valid is False
     assert "expired" in the_check.the_reason
 
@@ -276,9 +293,8 @@ def test_a_future_expiry_is_accepted(tmp_path):
     the_future = datetime.now(timezone.utc) + timedelta(days=1)
     the_path, _the_payload = _a_complete_authority(
         tmp_path, the_expiry=the_future.isoformat())
-    the_check = gate.the_check_authority(
-        the_path, _the_paths_for(tmp_path), [1, 2, 4], 3,
-        verify_identities=False)
+    the_check = gate.the_check_authority_schema_only(
+        the_path, [1, 2, 4], 3)
     assert the_check.the_valid is True
     assert the_check.the_reason == ""
 
@@ -287,18 +303,16 @@ def test_a_naive_expiry_is_treated_as_utc(tmp_path):
     the_future = datetime.now(timezone.utc) + timedelta(days=1)
     the_path, _the_payload = _a_complete_authority(
         tmp_path, the_expiry=the_future.replace(tzinfo=None).isoformat())
-    the_check = gate.the_check_authority(
-        the_path, _the_paths_for(tmp_path), [1, 2, 4], 3,
-        verify_identities=False)
+    the_check = gate.the_check_authority_schema_only(
+        the_path, [1, 2, 4], 3)
     assert the_check.the_valid is True
 
 
 def test_an_unparseable_expiry_is_refused(tmp_path):
     the_path, _the_payload = _a_complete_authority(
         tmp_path, the_expiry="whenever")
-    the_check = gate.the_check_authority(
-        the_path, _the_paths_for(tmp_path), [1, 2, 4], 3,
-        verify_identities=False)
+    the_check = gate.the_check_authority_schema_only(
+        the_path, [1, 2, 4], 3)
     assert the_check.the_valid is False
     assert "expiry" in the_check.the_reason
 
@@ -308,9 +322,10 @@ def test_an_unparseable_expiry_is_refused(tmp_path):
 # ==========================================================================
 def test_matching_identities_are_accepted(tmp_path):
     the_paths = _the_paths_for(tmp_path)
-    the_path, _the_payload = _an_authority_matching(tmp_path, the_paths)
+    the_path, the_payload = _an_authority_matching(tmp_path, the_paths)
     the_check = gate.the_check_authority(
-        the_path, the_paths, [1, 2, 4], 3, verify_identities=True)
+        the_path, the_paths, [1, 2, 4], 3,
+        _the_requested_root(the_payload))
     # THE GIT AND HOST BINDINGS CANNOT MATCH A SYNTHETIC TREE, SO THE
     # CHECK MUST REPORT THEM EXPLICITLY RATHER THAN PASS SILENTLY.
     assert the_check.the_identity_results
@@ -329,7 +344,8 @@ def test_a_mismatched_protocol_digest_invalidates_the_authority(tmp_path):
     the_payload["the_protocol_digest"] = "f" * 64
     the_path.write_text(json.dumps(the_payload), encoding="utf-8")
     the_check = gate.the_check_authority(
-        the_path, the_paths, [1, 2, 4], 3, verify_identities=True)
+        the_path, the_paths, [1, 2, 4], 3,
+        _the_requested_root(the_payload))
     assert the_check.the_valid is False
     assert "INVALID" in the_check.the_reason
     assert "the_protocol_digest" in the_check.the_reason
@@ -342,7 +358,8 @@ def test_a_mismatched_checkpoint_digest_invalidates_the_authority(tmp_path):
         "the_als_base_checkpoint_digests"]["seed_002"] = "e" * 64
     the_path.write_text(json.dumps(the_payload), encoding="utf-8")
     the_check = gate.the_check_authority(
-        the_path, the_paths, [1, 2, 4], 3, verify_identities=True)
+        the_path, the_paths, [1, 2, 4], 3,
+        _the_requested_root(the_payload))
     assert the_check.the_valid is False
     assert "seed_002" in the_check.the_reason
 
@@ -354,7 +371,8 @@ def test_the_expected_digest_is_never_updated_to_the_observed_value(tmp_path):
     the_payload["the_substrate_identity"]["the_icarus_dataset_digest"] = "f" * 64
     the_path.write_text(json.dumps(the_payload), encoding="utf-8")
     the_check = gate.the_check_authority(
-        the_path, the_paths, [1, 2, 4], 3, verify_identities=True)
+        the_path, the_paths, [1, 2, 4], 3,
+        _the_requested_root(the_payload))
     assert the_check.the_valid is False
     # THE AUTHORITY FILE ITSELF IS UNCHANGED.
     the_on_disk = json.loads(the_path.read_text(encoding="utf-8"))
@@ -372,7 +390,8 @@ def test_a_missing_identity_file_invalidates_the_authority(tmp_path):
     the_path, the_payload = _an_authority_matching(tmp_path, the_paths)
     the_paths["icarus_matrix"].unlink()
     the_check = gate.the_check_authority(
-        the_path, the_paths, [1, 2, 4], 3, verify_identities=True)
+        the_path, the_paths, [1, 2, 4], 3,
+        _the_requested_root(the_payload))
     assert the_check.the_valid is False
     assert "the_icarus_connectivity_matrix_digest" in the_check.the_reason
 
@@ -416,33 +435,31 @@ def test_the_gate_refuses_a_run_whose_plan_exceeds_the_authority(tmp_path):
     """THE BYPASS ATTEMPT: ASK FOR MORE THAN THE AUTHORITY PERMITS."""
     the_path, _the_payload = _a_complete_authority(
         tmp_path, the_maximum_workload_executions=21)
-    the_check = gate.the_check_authority(
-        the_path, _the_paths_for(tmp_path), [1, 2, 4], 4,
-        verify_identities=False)
+    the_check = gate.the_check_authority_schema_only(
+        the_path, [1, 2, 4], 4)
     assert the_check.the_valid is False
     assert "exceeds the authority's maximum" in the_check.the_reason
 
 
 def test_the_gate_refuses_a_run_at_an_unpermitted_worker_level(tmp_path):
     the_path, _the_payload = _a_complete_authority(tmp_path)
-    the_check = gate.the_check_authority(
-        the_path, _the_paths_for(tmp_path), [1, 2, 4, 8], 3,
-        verify_identities=False)
+    the_check = gate.the_check_authority_schema_only(
+        the_path, [1, 2, 4, 8], 3)
     assert the_check.the_valid is False
     assert "not permitted" in the_check.the_reason
 
 
 def test_the_measurement_refuses_a_plan_that_does_not_match_the_request(tmp_path):
     """THE HARNESS ITSELF REFUSES A PLAN MISMATCHED AGAINST THE REQUEST."""
-    the_plan = gate.the_execution_plan([1, 2, 4], 3)
+    the_permit = _a_permit(gate.the_execution_plan([1, 2, 4], 3), tmp_path)
     with pytest.raises(gate.AuthorityBoundError):
-        harness._the_real_capacity([1, 2], 3, Path(tmp_path), the_plan=the_plan)
+        harness._the_real_capacity([1, 2], 3, Path(tmp_path), the_permit=the_permit)
 
 
 def test_the_measurement_refuses_a_repetition_count_mismatch(tmp_path):
-    the_plan = gate.the_execution_plan([1, 2, 4], 3)
+    the_permit = _a_permit(gate.the_execution_plan([1, 2, 4], 3), tmp_path)
     with pytest.raises(gate.AuthorityBoundError):
-        harness._the_real_capacity([1, 2, 4], 5, Path(tmp_path), the_plan=the_plan)
+        harness._the_real_capacity([1, 2, 4], 5, Path(tmp_path), the_permit=the_permit)
 
 
 # ==========================================================================

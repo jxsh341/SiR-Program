@@ -983,39 +983,58 @@ class _PagingIoRecorder:
 # --------------------------------------------------------------------------
 def _the_real_capacity(workers: Sequence[int], runs_per_worker: int,
                        out_root: Path,
-                       the_plan: Any = None) -> Dict[str, Any]:
+                       the_permit: Any = None) -> Dict[str, Any]:
     """Measure the real workload's throughput at the permitted worker levels.
 
-    THE PLAN IS ENFORCED **BEFORE** ANY WORKER IS CREATED. The caller
-    computes and validates the plan against the authority; this function
-    refuses to proceed if the plan it is given does not cover exactly the
-    requested worker levels, or if it exceeds the approved ceiling.
+    **THIS FUNCTION REQUIRES AN AUTHENTIC EXECUTION PERMIT.** The permit is
+    minted by the complete authority gate and is the ONLY way to reach the
+    real workload. There is no flag, no default and no fallback: without a
+    genuine permit this function REFUSES.
+
+    THE PERMIT ALSO BINDS THE PLAN AND THE OUTPUT ROOT, so the caller cannot
+    substitute a different plan or a different output location after the gate
+    has spoken.
     """
     from sir_next1_capacity_authority import (AuthorityBoundError,
-                                              THE_APPROVED_MAXIMUM_EXECUTIONS,
-                                              the_execution_plan)
+                                              THE_APPROVED_MAXIMUM_EXECUTIONS)
+
+    if the_permit is None:
+        raise AuthorityBoundError(
+            "the real workload requires an execution permit from the complete "
+            "authority gate; there is no path to the workload that skips the "
+            "gate")
+    if not getattr(the_permit, "the_is_authentic", lambda: False)():
+        raise AuthorityBoundError(
+            "the supplied execution permit is not authentic; it was not minted "
+            "by the complete authority gate")
 
     cells = ("C0", "C1", "C2", "C3")
     the_requested = tuple(sorted({int(the_level) for the_level in workers}))
-    if the_plan is None:
-        the_plan = the_execution_plan(the_requested, runs_per_worker)
-    else:
-        if tuple(the_plan.the_worker_levels) != the_requested:
-            raise AuthorityBoundError(
-                f"the validated plan covers worker levels "
-                f"{list(the_plan.the_worker_levels)}, but the run requested "
-                f"{list(the_requested)}")
-        if the_plan.the_total_executions > THE_APPROVED_MAXIMUM_EXECUTIONS:
-            raise AuthorityBoundError(
-                f"the validated plan would run "
-                f"{the_plan.the_total_executions} workload executions, which "
-                f"exceeds the approved maximum of "
-                f"{THE_APPROVED_MAXIMUM_EXECUTIONS}")
-        if the_plan.the_repetitions_per_level != int(runs_per_worker):
-            raise AuthorityBoundError(
-                f"the validated plan uses "
-                f"{the_plan.the_repetitions_per_level} repetitions per level, "
-                f"but the run requested {int(runs_per_worker)}")
+    the_plan = the_permit.the_plan
+    if tuple(the_plan.the_worker_levels) != the_requested:
+        raise AuthorityBoundError(
+            f"the validated plan covers worker levels "
+            f"{list(the_plan.the_worker_levels)}, but the run requested "
+            f"{list(the_requested)}")
+    if the_plan.the_total_executions > THE_APPROVED_MAXIMUM_EXECUTIONS:
+        raise AuthorityBoundError(
+            f"the validated plan would run "
+            f"{the_plan.the_total_executions} workload executions, which "
+            f"exceeds the approved maximum of "
+            f"{THE_APPROVED_MAXIMUM_EXECUTIONS}")
+    if the_plan.the_repetitions_per_level != int(runs_per_worker):
+        raise AuthorityBoundError(
+            f"the validated plan uses "
+            f"{the_plan.the_repetitions_per_level} repetitions per level, "
+            f"but the run requested {int(runs_per_worker)}")
+
+    # THE OUTPUT ROOT THE PERMIT BINDS IS THE OUTPUT ROOT THE WORKLOAD USES.
+    the_bound_root = Path(the_permit.the_output_root).resolve()
+    the_requested_root = Path(out_root).resolve()
+    if the_bound_root != the_requested_root:
+        raise AuthorityBoundError(
+            f"the permit binds the output root {the_bound_root}, but the run "
+            f"requested {the_requested_root}")
     the_execution_budget = the_plan.the_total_executions
     the_executions_used = 0
     results: Dict[str, Any] = {}
@@ -1247,6 +1266,9 @@ def _the_identity_paths() -> Dict[str, Path]:
     the_als_source = Path(
         r"C:\Users\user\Artificial Learning System\artificial_cns\src")
     the_paths: Dict[str, Path] = {
+        "repository": SIR,
+        "authority_module": SIR / "scripts" /
+                            "sir_next1_capacity_authority.py",
         "protocol": SIR / "docs" /
                     "SIR_NEXT1_CAPACITY_CHARACTERISATION_PROTOCOL.md",
         "harness": THE_HARNESS_FILE,
@@ -1267,13 +1289,17 @@ def _the_check_authority(the_authority_path: Path,
                          the_paths: Dict[str, Path],
                          the_workers: Sequence[int],
                          the_runs_per_worker: int,
-                         verify_identities: bool = True) -> Any:
-    """The COMPLETE authority gate. See `sir_next1_capacity_authority`."""
+                         the_output_root: Path) -> Any:
+    """The COMPLETE authority gate. See `sir_next1_capacity_authority`.
+
+    **THERE IS NO BYPASS PARAMETER.** Identity verification, the output-root
+    binding and the revision bindings are not optional on this path.
+    """
     from sir_next1_capacity_authority import the_check_authority
 
     return the_check_authority(
         the_authority_path, the_paths, the_workers, the_runs_per_worker,
-        verify_identities=verify_identities)
+        the_output_root)
 
 
 # --------------------------------------------------------------------------
@@ -1295,13 +1321,6 @@ def main(argv: Sequence[str] | None = None) -> int:
                              "running any workload")
     parser.add_argument("--workers", type=int, nargs="+", default=[1, 2, 4])
     parser.add_argument("--runs-per-worker", type=int, default=3)
-    parser.add_argument("--skip-identity-verification", action="store_true",
-                        help="DIAGNOSTIC ONLY: skip the live identity "
-                             "re-verification. The schema, expiry and execution "
-                             "bounds are STILL enforced. This flag exists so "
-                             "the gate itself can be exercised without a "
-                             "matching workstation; it is NOT an authorisation "
-                             "to run.")
     parser.add_argument("--out", default="results/sir_next1_real_capacity_characterisation")
     args = parser.parse_args(argv)
 
@@ -1326,21 +1345,32 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     # THE GATE. THE PLAN IS COMPUTED AND THE BOUNDARY IS CHECKED **BEFORE**
     # ANY WORKER PROCESS IS CREATED AND BEFORE ANY TASK IS SUBMITTED.
+    #
+    # THE REQUESTED OUTPUT ROOT IS PASSED TO THE GATE, WHICH REQUIRES IT TO
+    # RESOLVE TO EXACTLY THE ROOT THE AUTHORITY BINDS. THE AUTHORITY CANNOT
+    # BIND ONE LOCATION WHILE THE WORKLOAD WRITES TO ANOTHER.
     the_check = _the_check_authority(
         the_authority_path,
         _the_identity_paths(),
         args.workers,
         args.runs_per_worker,
-        verify_identities=not args.skip_identity_verification)
+        out_root)
     if not the_check.the_valid:
         print("REFUSED performance_characterisation_authority")
         for the_line in str(the_check.the_reason).splitlines():
             print(f"  - {the_line}")
         return 2
     the_plan = the_check.the_plan
+    the_permit = the_check.the_execution_permit
+    if the_permit is None:
+        # DEFENSIVE. THE GATE REFUSES WITHOUT A PERMIT, SO THIS IS
+        # UNREACHABLE — BUT THE WORKLOAD MUST NEVER RUN WITHOUT ONE.
+        print("REFUSED performance_characterisation_authority")
+        print("  - the authority gate issued no execution permit")
+        return 2
 
     the_capacity = _the_real_capacity(args.workers, args.runs_per_worker,
-                                       out_root, the_plan=the_plan)
+                                       out_root, the_permit=the_permit)
     report = {
         "the_schema": "sir-next1-real-capacity-characterisation-v1",
         "the_kind_of_evidence": "ENGINEERING EVIDENCE - NOT SCIENTIFIC EVIDENCE",
@@ -1361,6 +1391,11 @@ def main(argv: Sequence[str] | None = None) -> int:
                 "the_maximum_workload_executions"),
             "the_permitted_worker_counts": the_check.the_authority.get(
                 "the_permitted_worker_counts"),
+            "the_protocol_revision": the_check.the_authority.get(
+                "the_protocol_revision"),
+            "the_harness_revision": the_check.the_authority.get(
+                "the_harness_revision"),
+            "the_execution_permit_issued": True,
         },
         "the_identity_verification": {
             "the_results": the_check.the_identity_results,
@@ -1373,6 +1408,29 @@ def main(argv: Sequence[str] | None = None) -> int:
                 "COMPARED against the authority's recorded value. A mismatch "
                 "INVALIDATES the authority; the expected value is never "
                 "updated to match the observed value"),
+        },
+        "the_revision_bindings": {
+            "the_results": the_check.the_revision_results,
+            "the_all_bindings_match": all(
+                the_result["the_matches"]
+                for the_result in the_check.the_revision_results)
+            if the_check.the_revision_results else None,
+            "the_verification_semantics": (
+                "each bound revision was checked against the REPOSITORY, NOT "
+                "merely against a file digest: the revision must name a real "
+                "commit in this repository, it must be in the current history, "
+                "and the bound file AT that commit must hash to the recorded "
+                "digest. A matching digest does not substitute for a "
+                "mismatched commit identity"),
+        },
+        "the_output_root_binding": {
+            "the_bound_root": str(the_permit.the_output_root),
+            "the_requested_root": str(Path(args.out).resolve()),
+            "the_exact_match": True,
+            "the_semantics": (
+                "the authority binds ONE exact output location and the "
+                "workload writes only inside it; a requested root that "
+                "resolves differently is REFUSED before any worker is created"),
         },
         "the_execution_plan": the_plan.as_dict() if the_plan else None,
         "the_repetitions": {

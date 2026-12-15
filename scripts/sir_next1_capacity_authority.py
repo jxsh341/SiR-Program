@@ -13,6 +13,19 @@ WHAT THIS MODULE DOES
 3. Computes the execution plan and refuses any plan that exceeds the
    authority's ceiling **BEFORE** any worker process is created or any task
    is submitted.
+4. Verifies the REVISION IDENTITIES themselves, not merely the file digests:
+   each bound revision must be a real commit in this repository, part of its
+   current history, and the bound file AT that revision must hash to the
+   digest the authority recorded. **A MATCHING DIGEST MUST NOT SILENTLY
+   SUBSTITUTE FOR A MISMATCHED COMMIT IDENTITY.**
+5. Refuses a requested output root that is not EXACTLY the root the authority
+   binds, and issues an **EXECUTION PERMIT** that is the only way to reach the
+   real workload.
+
+THERE IS NO WAY TO REACH THE REAL WORKLOAD WITHOUT A PERMIT. There is no
+`verify_identities` switch, no `--skip-identity-verification` flag and no
+other bypass on an execution-capable path. Identity verification, the
+output-root binding and the revision bindings are not optional.
 
 IDENTITY DIGEST METHODS (resolved from the recorded preflight values)
 - **run-007 dataset**: `sha256sum * | sha256sum` over the ROOT-LEVEL files
@@ -52,6 +65,20 @@ THE_APPROVED_WORKER_LEVELS: Tuple[int, ...] = (1, 2, 4)
 THE_APPROVED_REPETITIONS_PER_LEVEL = 3
 THE_AUTHORITY_KIND = "sir-next1-performance-characterisation-authority-v1"
 THE_AUTHORITY_SCOPE = "performance-characterisation"
+
+#: THE REPOSITORY-RELATIVE PATHS OF THE TWO BOUND DOCUMENTS. THE REVISION
+#: BINDINGS READ THE FILE **AT THE BOUND COMMIT**, NOT FROM THE WORKING
+#: TREE, SO A DIGEST THAT MATCHES MUST ALSO BE THE CONTENT OF THAT COMMIT.
+THE_PROTOCOL_DOCUMENT_RELATIVE_PATH = (
+    "docs/SIR_NEXT1_CAPACITY_CHARACTERISATION_PROTOCOL.md")
+THE_HARNESS_RELATIVE_PATH = (
+    "scripts/sir_next1_real_capacity_characterisation.py")
+
+#: THE ENFORCEMENT CODE ITSELF. AN AUTHORITY THAT BINDS THE HARNESS BUT NOT
+#: THE MODULE THAT ENFORCES THE BOUNDARY WOULD LEAVE THE GATE ITSELF
+#: UNBOUND, SO A TAMPERED GATE WOULD GO UNDETECTED.
+THE_AUTHORITY_MODULE_RELATIVE_PATH = (
+    "scripts/sir_next1_capacity_authority.py")
 
 #: The host identity digest method: SHA-256 of the Windows machine product
 #: UUID. It is a machine-identity digest, not a personal machine identifier.
@@ -190,6 +217,70 @@ def the_git_revision(directory: Path) -> str:
     return ""
 
 
+def the_git_commit_exists(directory: Path, revision: str) -> bool:
+    """Does `revision` name a commit that EXISTS in this repository?
+
+    A 40-character hex string that is not a commit is NOT a revision. This is
+    what distinguishes a real commit identity from a string that merely looks
+    like one.
+    """
+    the_executable = the_git_executable()
+    if not the_executable or not revision:
+        return False
+    try:
+        the_result = subprocess.run(
+            [the_executable, "-C", str(directory), "cat-file", "-e",
+             f"{revision}^{{commit}}"],
+            capture_output=True, text=True, timeout=120)
+        return the_result.returncode == 0
+    except Exception:
+        return False
+
+
+def the_git_is_ancestor(directory: Path, revision: str,
+                         descendant: str = "HEAD") -> bool:
+    """Is `revision` an ancestor of `descendant`?
+
+    A revision that is not in the CURRENT history of the repository does not
+    describe the code that is running, so it cannot be the bound revision.
+    """
+    the_executable = the_git_executable()
+    if not the_executable:
+        return False
+    try:
+        the_result = subprocess.run(
+            [the_executable, "-C", str(directory), "merge-base", "--is-ancestor",
+             revision, descendant],
+            capture_output=True, text=True, timeout=120)
+        return the_result.returncode == 0
+    except Exception:
+        return False
+
+
+def the_git_blob_at_revision(directory: Path, revision: str,
+                             relative_path: str) -> Tuple[bytes, str]:
+    """The CONTENT of `relative_path` AT `revision`.
+
+    Returns `(the_bytes, the_error)`. This reads the file as it existed in
+    that commit, so the digest of this content IS the revision's identity.
+    """
+    the_executable = the_git_executable()
+    if not the_executable:
+        return b"", "no working git executable is available"
+    try:
+        the_result = subprocess.run(
+            [the_executable, "-C", str(directory), "show",
+             f"{revision}:{relative_path}"],
+            capture_output=True, timeout=120)
+    except Exception as the_error:
+        return b"", repr(the_error)
+    if the_result.returncode != 0:
+        the_message = the_result.stderr.decode("utf-8", "replace").strip()
+        return b"", the_message or (
+            f"{relative_path} does not exist at revision {revision}")
+    return the_result.stdout, ""
+
+
 # --------------------------------------------------------------------------
 # the execution plan
 # --------------------------------------------------------------------------
@@ -275,6 +366,8 @@ THE_REQUIRED_AUTHORITY_FIELDS: Tuple[str, ...] = (
     "the_protocol_revision",
     "the_protocol_digest",
     "the_harness_revision",
+    "the_harness_digest",
+    "the_authority_module_digest",
     "the_host",
     "the_substrate_identity",
     "the_permitted_worker_counts",
@@ -296,6 +389,40 @@ class AuthorityCheck:
     the_authority: Dict[str, Any] = field(default_factory=dict)
     the_identity_results: List[Dict[str, Any]] = field(default_factory=list)
     the_plan: Optional[ExecutionPlan] = None
+    the_revision_results: List[Dict[str, Any]] = field(default_factory=list)
+    #: THE EXECUTION PERMIT. IT IS ISSUED ONLY WHEN EVERY BOUNDARY CHECK
+    #: PASSED, AND IT IS THE ONLY WAY TO REACH THE REAL WORKLOAD.
+    the_execution_permit: Optional["ExecutionPermit"] = None
+
+
+#: THE PRIVATE TOKEN. AN EXECUTION PERMIT CANNOT BE FORGED WITHOUT IT.
+_THE_PERMIT_TOKEN = object()
+
+
+@dataclass(frozen=True)
+class ExecutionPermit:
+    """THE CAPABILITY THAT REACHES THE REAL WORKLOAD.
+
+    THE REAL WORKLOAD REFUSES TO RUN WITHOUT ONE. A PERMIT IS ISSUED ONLY BY
+    `the_check_authority`, AND ONLY WHEN THE SCHEMA, THE EXPIRY, THE PLAN,
+    THE OUTPUT ROOT, EVERY BOUND IDENTITY AND BOTH REVISION BINDINGS HAVE ALL
+    PASSED.
+
+    THE PERMIT ALSO CARRIES THE BOUNDARY IT WAS ISSUED UNDER, SO THE HARNESS
+    CANNOT SUBSTITUTE A DIFFERENT PLAN, A DIFFERENT OUTPUT ROOT OR A
+    DIFFERENT SET OF IDENTITIES AFTER THE GATE HAS SPOKEN.
+    """
+    the_plan: ExecutionPlan
+    the_output_root: Path
+    the_authority_path: Path
+    the_authority_digest: str
+    the_identity_results: Tuple[Dict[str, Any], ...]
+    the_revision_results: Tuple[Dict[str, Any], ...]
+    the_token: Any = None
+
+    def the_is_authentic(self) -> bool:
+        """Only the gate can mint a genuine permit."""
+        return self.the_token is _THE_PERMIT_TOKEN
 
 
 def _the_parse_expiry(the_raw: Any) -> Optional[datetime]:
@@ -355,6 +482,12 @@ def the_authority_schema_errors(payload: Mapping[str, Any]) -> List[str]:
     the_harness_revision = payload.get("the_harness_revision")
     if not (isinstance(the_harness_revision, str) and the_harness_revision.strip()):
         the_errors.append("the authority must record the harness revision")
+    the_authority_module_digest = payload.get("the_authority_module_digest")
+    if not (isinstance(the_authority_module_digest, str) and re.fullmatch(
+            r"[0-9a-f]{64}", the_authority_module_digest)):
+        the_errors.append(
+            "the authority must record the EXACT 64-character enforcement-module "
+            "digest")
 
     the_host = payload.get("the_host")
     if not isinstance(the_host, Mapping):
@@ -489,6 +622,9 @@ def the_identity_bindings(payload: Mapping[str, Any],
         IdentityBinding("the_harness_digest", "file",
                         the_paths.get("harness"),
                         str(payload.get("the_harness_digest", ""))),
+        IdentityBinding("the_authority_module_digest", "file",
+                        the_paths.get("authority_module"),
+                        str(payload.get("the_authority_module_digest", ""))),
         IdentityBinding("the_host_identity_digest", "host",
                         None,
                         str(the_host.get("the_identity_digest", ""))),
@@ -585,20 +721,132 @@ def the_verify_identities(payload: Mapping[str, Any],
 
 
 # --------------------------------------------------------------------------
+# the revision bindings
+# --------------------------------------------------------------------------
+def the_verify_revision_bindings(payload: Mapping[str, Any],
+                                 the_repository: Path,
+                                 the_specs: Optional[Sequence[Tuple[str, str, str]]] = None,
+                                 ) -> Tuple[bool, List[Dict[str, Any]]]:
+    """Verify the REVISION IDENTITIES themselves, not merely the digests.
+
+    A MATCHING DIGEST MUST NOT SILENTLY SUBSTITUTE FOR A MISMATCHED COMMIT
+    IDENTITY. Each bound revision must:
+
+    1. be a 40-character hex commit hash;
+    2. name a commit that EXISTS in this repository;
+    3. be an ancestor of the repository's HEAD, so it describes code in the
+       CURRENT history;
+    4. contain the bound file with EXACTLY the recorded digest.
+
+    A protocol revision that exists but whose protocol document differs from
+    the recorded digest is REFUSED. A harness revision that exists but whose
+    harness file differs is REFUSED.
+    """
+    the_results: List[Dict[str, Any]] = []
+    the_all_match = True
+
+    the_specs = the_specs or (
+        ("the_protocol_revision", "the_protocol_digest",
+         THE_PROTOCOL_DOCUMENT_RELATIVE_PATH),
+        ("the_harness_revision", "the_harness_digest",
+         THE_HARNESS_RELATIVE_PATH),
+        ("the_harness_revision", "the_authority_module_digest",
+         THE_AUTHORITY_MODULE_RELATIVE_PATH),
+    )
+    for the_revision_key, the_digest_key, the_relative_path in the_specs:
+        the_revision = payload.get(the_revision_key)
+        the_digest = payload.get(the_digest_key)
+        the_observed = ""
+        the_error = ""
+
+        if not (isinstance(the_revision, str) and
+                re.fullmatch(r"[0-9a-f]{40}", the_revision)):
+            the_error = "the recorded revision is not an exact 40-character commit hash"
+        elif not the_git_commit_exists(the_repository, the_revision):
+            the_error = "the recorded revision does not name a commit in this repository"
+        elif not the_git_is_ancestor(the_repository, the_revision):
+            the_error = ("the recorded revision is not in the current history of "
+                         "this repository")
+        else:
+            the_bytes, the_blob_error = the_git_blob_at_revision(
+                the_repository, the_revision, the_relative_path)
+            if the_blob_error:
+                the_error = the_blob_error
+            else:
+                the_observed = hashlib.sha256(the_bytes).hexdigest()
+                if the_observed != the_digest:
+                    the_error = (
+                        f"the file at that revision hashes to {the_observed}, not "
+                        f"to the recorded {the_digest}")
+
+        the_matches = not the_error
+        if not the_matches:
+            the_all_match = False
+        the_results.append({
+            "the_name": f"{the_revision_key}_binding",
+            "the_revision": the_revision,
+            "the_expected_digest": the_digest,
+            "the_observed_digest_at_revision": the_observed,
+            "the_relative_path": the_relative_path,
+            "the_matches": the_matches,
+            "the_error": the_error,
+        })
+    return the_all_match, the_results
+
+
+# --------------------------------------------------------------------------
+# the output-root binding
+# --------------------------------------------------------------------------
+def the_output_root_is_bound(payload: Mapping[str, Any],
+                             requested_root: Path) -> Tuple[bool, str]:
+    """Is the requested output root EXACTLY the root the authority binds?
+
+    BOTH PATHS ARE RESOLVED BEFORE COMPARISON. A relative path, a path with a
+    trailing separator, a path with a redundant `..` segment and a path with
+    a different case on a case-insensitive filesystem all resolve to the same
+    location; anything that resolves DIFFERENTLY is REFUSED.
+    """
+    the_bound = payload.get("the_output_root")
+    if not (isinstance(the_bound, str) and the_bound.strip()):
+        return False, "the authority does not record an output root"
+    try:
+        the_bound_resolved = Path(the_bound).resolve()
+    except Exception as the_error:
+        return False, f"the authority's output root could not be resolved: {the_error}"
+    try:
+        the_requested_resolved = Path(requested_root).resolve()
+    except Exception as the_error:
+        return False, f"the requested output root could not be resolved: {the_error}"
+    if the_bound_resolved != the_requested_resolved:
+        return False, (
+            f"the requested output root {the_requested_resolved} is not the root "
+            f"the authority binds ({the_bound_resolved}); the authority binds the "
+            f"exact location the workload may write to")
+    return True, ""
+
+
+# --------------------------------------------------------------------------
 # the full gate
 # --------------------------------------------------------------------------
 def the_check_authority(path: Path,
                         the_paths: Mapping[str, Path],
                         worker_levels: Sequence[int],
                         repetitions_per_level: int,
+                        the_output_root: Path,
                         now: Optional[datetime] = None,
-                        verify_identities: bool = True,
                         ) -> AuthorityCheck:
     """THE COMPLETE GATE.
 
     An authority is honoured only if its SCHEMA is complete, its EXPIRY has
-    not passed, its PLANNED EXECUTIONS are inside its own stated ceiling, and
-    every bound IDENTITY still matches this workstation.
+    not passed, its PLANNED EXECUTIONS are inside its own stated ceiling, its
+    OUTPUT ROOT is the exact root the authority binds, every bound IDENTITY
+    still matches this workstation, and BOTH REVISION IDENTITIES are real
+    commits whose bound files carry the recorded digests.
+
+    **THERE IS NO `verify_identities` SWITCH AND NO WAY TO SKIP ANY OF THIS.**
+    The ONLY concession to testing is `the_check_authority_schema_only`,
+    which is a SEPARATE function, returns a result that CANNOT carry an
+    execution permit, and therefore CANNOT reach the real workload.
     """
     the_authority_path = Path(path)
     if not the_authority_path.exists():
@@ -636,27 +884,125 @@ def the_check_authority(path: Path,
         return AuthorityCheck(False, the_within_reason, the_authority=dict(the_payload),
                               the_plan=the_plan)
 
-    if verify_identities:
-        the_identities_ok, the_identity_results = the_verify_identities(
-            the_payload, the_paths)
-        if not the_identities_ok:
-            the_mismatches = [
-                f"{the_result['the_name']}: expected "
-                f"{the_result['the_expected'] or '(none recorded)'}, observed "
-                f"{the_result['the_observed'] or '(unavailable)'} "
-                f"{the_result['the_error']}".rstrip()
-                for the_result in the_identity_results
-                if not the_result["the_matches"]]
-            return AuthorityCheck(
-                False,
-                "a bound identity does not match this workstation, so the "
-                "authority is INVALID:\n  - " + "\n  - ".join(the_mismatches),
-                the_authority=dict(the_payload),
-                the_identity_results=the_identity_results,
-                the_plan=the_plan)
-        return AuthorityCheck(True, "", the_authority=dict(the_payload),
-                              the_identity_results=the_identity_results,
+    # THE OUTPUT ROOT. THE AUTHORITY BINDS ONE EXACT LOCATION; THE REQUESTED
+    # LOCATION MUST RESOLVE TO EXACTLY THAT.
+    the_root_ok, the_root_reason = the_output_root_is_bound(
+        the_payload, the_output_root)
+    if not the_root_ok:
+        return AuthorityCheck(False, the_root_reason, the_authority=dict(the_payload),
                               the_plan=the_plan)
 
+    # EVERY BOUND IDENTITY. THERE IS NO WAY TO SKIP THIS.
+    the_identities_ok, the_identity_results = the_verify_identities(
+        the_payload, the_paths)
+    if not the_identities_ok:
+        the_mismatches = [
+            f"{the_result['the_name']}: expected "
+            f"{the_result['the_expected'] or '(none recorded)'}, observed "
+            f"{the_result['the_observed'] or '(unavailable)'} "
+            f"{the_result['the_error']}".rstrip()
+            for the_result in the_identity_results
+            if not the_result["the_matches"]]
+        return AuthorityCheck(
+            False,
+            "a bound identity does not match this workstation, so the "
+            "authority is INVALID:\n  - " + "\n  - ".join(the_mismatches),
+            the_authority=dict(the_payload),
+            the_identity_results=the_identity_results,
+            the_plan=the_plan)
+
+    # BOTH REVISION IDENTITIES. A MATCHING DIGEST MUST NOT SILENTLY
+    # SUBSTITUTE FOR A MISMATCHED COMMIT IDENTITY.
+    the_repository = Path(the_paths.get("repository", SIR))
+    the_revisions_ok, the_revision_results = the_verify_revision_bindings(
+        the_payload, the_repository)
+    if not the_revisions_ok:
+        the_mismatches = [
+            f"{the_result['the_name']}: revision "
+            f"{the_result['the_revision'] or '(none recorded)'}, expected "
+            f"digest {the_result['the_expected_digest'] or '(none recorded)'}, "
+            f"observed at that revision "
+            f"{the_result['the_observed_digest_at_revision'] or '(unavailable)'} "
+            f"{the_result['the_error']}".rstrip()
+            for the_result in the_revision_results
+            if not the_result["the_matches"]]
+        return AuthorityCheck(
+            False,
+            "a bound revision identity does not match this repository, so the "
+            "authority is INVALID:\n  - " + "\n  - ".join(the_mismatches),
+            the_authority=dict(the_payload),
+            the_identity_results=the_identity_results,
+            the_plan=the_plan,
+            the_revision_results=the_revision_results)
+
+    # EVERY BOUNDARY PASSED. MINT THE PERMIT.
+    the_permit = ExecutionPermit(
+        the_plan=the_plan,
+        the_output_root=Path(the_output_root).resolve(),
+        the_authority_path=the_authority_path.resolve(),
+        the_authority_digest=the_sha256_file(the_authority_path),
+        the_identity_results=tuple(the_identity_results),
+        the_revision_results=tuple(the_revision_results),
+        the_token=_THE_PERMIT_TOKEN)
     return AuthorityCheck(True, "", the_authority=dict(the_payload),
-                          the_identity_results=[], the_plan=the_plan)
+                          the_identity_results=the_identity_results,
+                          the_plan=the_plan,
+                          the_revision_results=the_revision_results,
+                          the_execution_permit=the_permit)
+
+
+def the_check_authority_schema_only(path: Path,
+                                    worker_levels: Sequence[int],
+                                    repetitions_per_level: int,
+                                    now: Optional[datetime] = None,
+                                    ) -> AuthorityCheck:
+    """A TEST-ONLY INSPECTION OF THE SCHEMA, EXPIRY AND PLAN.
+
+    **THIS FUNCTION CANNOT REACH THE REAL WORKLOAD.** IT NEVER VERIFIES
+    IDENTITIES AND IT NEVER ISSUES AN EXECUTION PERMIT: ITS RESULT ALWAYS
+    CARRIES `the_execution_permit = None`, AND `_the_real_capacity` REFUSES A
+    PERMIT THAT IS NOT AUTHENTIC.
+
+    IT EXISTS SO THE SCHEMA, EXPIRY AND PLAN RULES CAN BE EXERCISED WITHOUT
+    A MATCHING WORKSTATION. IT IS NOT AN AUTHORISATION PATH.
+    """
+    the_authority_path = Path(path)
+    if not the_authority_path.exists():
+        return AuthorityCheck(False, f"the performance-characterisation "
+                                     f"authority {the_authority_path} does not exist")
+    try:
+        the_payload = json.loads(the_authority_path.read_text(encoding="utf-8"))
+    except Exception as the_error:
+        return AuthorityCheck(False, f"the authority is not readable JSON: {the_error}")
+    if not isinstance(the_payload, Mapping):
+        return AuthorityCheck(False, "the authority is not a JSON object")
+
+    the_errors = the_authority_schema_errors(the_payload)
+    if the_errors:
+        return AuthorityCheck(
+            False, "the authority does not establish the complete boundary:\n  - "
+                   + "\n  - ".join(the_errors),
+            the_authority=dict(the_payload))
+
+    the_expiry_ok, the_expiry_reason = the_authority_expiry_is_valid(
+        the_payload, now=now)
+    if not the_expiry_ok:
+        return AuthorityCheck(False, the_expiry_reason, the_authority=dict(the_payload))
+
+    try:
+        the_plan = the_execution_plan(worker_levels, repetitions_per_level)
+    except AuthorityBoundError as the_error:
+        return AuthorityCheck(False, str(the_error), the_authority=dict(the_payload))
+
+    the_within, the_within_reason = the_plan_is_within_bounds(
+        the_plan,
+        the_payload["the_permitted_worker_counts"],
+        the_payload["the_maximum_workload_executions"])
+    if not the_within:
+        return AuthorityCheck(False, the_within_reason, the_authority=dict(the_payload),
+                              the_plan=the_plan)
+
+    # NO PERMIT. BY CONSTRUCTION THIS RESULT CANNOT REACH THE WORKLOAD.
+    return AuthorityCheck(True, "", the_authority=dict(the_payload),
+                          the_identity_results=[], the_plan=the_plan,
+                          the_execution_permit=None)
