@@ -11,25 +11,54 @@ The authority must be a JSON file whose `the_kind` is exactly
 `the_real_substrate_workload` is true, whose `the_scope` is
 `performance-characterisation`, and whose `the_next1_units_consumed` is 0.
 
+INSTRUMENTATION (R5-REQUIRED)
+- CPU and process CPU utilisation, with primed counters.
+- Per-process AND aggregate process-tree RSS.
+- Available system memory, pagefile/swap utilisation.
+- Per-process page-fault counters, explicitly labelled as soft+hard combined
+  and therefore NOT sufficient on their own to establish active paging.
+- SYSTEM-LEVEL paging I/O (page reads/sec, page writes/sec, pages in/sec,
+  pages out/sec) from the Windows performance counters, which IS an
+  independent indicator of actual disk-backed paging activity.
+- GPU utilisation and VRAM, sampled independently of the workload.
+- Storage I/O counters and derived rates.
+- A per-stage baseline: ten samples over two seconds with NO workload running.
+- Worker startup and shutdown overhead, and executor setup/teardown overhead.
+- Checkpoint I/O (artefact inventory with digests), the checkpoint recovery
+  path that actually ran (from the harness's own engineering telemetry), and
+  cross-worker checkpoint collision detection.
+
+NO WORKLOAD IS RUN BY `--instrumentation-self-test`. That mode exercises every
+instrumentation channel against the workstation WITHOUT launching a single
+workload execution.
+
 Usage:
     python scripts/sir_next1_real_capacity_characterisation.py \
         --performance-characterisation-authority PATH \
         --workers 1 2 4 \
-        --runs-per-worker 1 \
+        --runs-per-worker 3 \
+        --out results/sir_next1_real_capacity_characterisation
+
+    python scripts/sir_next1_real_capacity_characterisation.py \
+        --instrumentation-self-test \
         --out results/sir_next1_real_capacity_characterisation
 """
 from __future__ import annotations
 
 import argparse
+import csv
+import hashlib
+import io
 import json
 import os
 import statistics
+import subprocess
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
 from pathlib import Path
-from typing import Any, Dict, Mapping, Sequence
+from typing import Any, Dict, List, Mapping, Sequence, Tuple
 
 SIR = Path(__file__).resolve().parent.parent
 if str(SIR) not in sys.path:
@@ -38,10 +67,28 @@ if str(SIR) not in sys.path:
 THE_AUTHORITY_KIND = "sir-next1-performance-characterisation-authority-v1"
 THE_AUTHORITY_SCOPE = "performance-characterisation"
 THE_RESOURCE_SAMPLING_INTERVAL_S = 0.2
+THE_BASELINE_SAMPLE_COUNT = 10
+THE_BASELINE_INTERVAL_S = 0.2
 THE_SUCCESSFUL_STATUS = "COMPLETE"
+THE_HARNESS_FILE = Path(__file__).resolve()
+
+#: THE WINDOWS PERFORMANCE COUNTERS THAT MEASURE **ACTUAL** PAGING ACTIVITY.
+#: `Page Reads/sec` and `Page Writes/sec` count pages moved between RAM AND
+#: DISK. THAT IS THE HARD-PAGING SIGNAL. `Page Faults/sec` counts BOTH soft
+#: and hard faults and is therefore NOT, BY ITSELF, EVIDENCE OF PAGING.
+THE_PAGING_COUNTERS: Tuple[str, ...] = (
+    "Page Reads/sec",
+    "Page Writes/sec",
+    "Pages Input/sec",
+    "Pages Output/sec",
+    "Page Faults/sec",
+)
 
 
-def the_authority_is_valid(path: Path) -> tuple[bool, str]:
+# --------------------------------------------------------------------------
+# authority
+# --------------------------------------------------------------------------
+def the_authority_is_valid(path: Path) -> Tuple[bool, str]:
     """Fail closed unless the authority is explicit, separate and bounded."""
     if not path.exists():
         return False, f"the performance-characterisation authority {path} does not exist"
@@ -60,6 +107,146 @@ def the_authority_is_valid(path: Path) -> tuple[bool, str]:
     return True, ""
 
 
+# --------------------------------------------------------------------------
+# digests
+# --------------------------------------------------------------------------
+def _the_sha256_file(path: Path) -> str:
+    the_digest = hashlib.sha256()
+    with open(path, "rb") as the_handle:
+        for the_chunk in iter(lambda: the_handle.read(1024 * 1024), b""):
+            the_digest.update(the_chunk)
+    return the_digest.hexdigest()
+
+
+def _the_sha256_tree(root: Path) -> str:
+    """A directory digest: SHA-256 over the sorted `relative-path digest` lines."""
+    the_lines = []
+    for the_path in sorted(Path(root).rglob("*")):
+        if the_path.is_file():
+            the_relative = the_path.relative_to(root).as_posix()
+            the_lines.append(f"{the_relative} {_the_sha256_file(the_path)}")
+    return hashlib.sha256(("\n".join(the_lines) + "\n").encode("utf-8")).hexdigest()
+
+
+def _the_git_revision(directory: Path) -> str:
+    try:
+        the_result = subprocess.run(
+            ["git", "-C", str(directory), "rev-parse", "HEAD"],
+            capture_output=True, text=True, timeout=60)
+        if the_result.returncode == 0:
+            return the_result.stdout.strip()
+    except Exception:
+        pass
+    return ""
+
+
+# --------------------------------------------------------------------------
+# checkpoint observation
+# --------------------------------------------------------------------------
+def _the_checkpoint_inventory(outdir: Path) -> Dict[str, Any]:
+    """Every artefact the worker wrote, with sizes and digests.
+
+    This is an OBSERVATION of the engineering artefacts. It reads no
+    scientific endpoint.
+    """
+    the_outdir = Path(outdir)
+    the_files: List[Dict[str, Any]] = []
+    for the_path in sorted(the_outdir.rglob("*")):
+        if the_path.is_file():
+            the_files.append({
+                "the_relative_path": the_path.relative_to(the_outdir).as_posix(),
+                "the_bytes": int(the_path.stat().st_size),
+                "the_sha256": _the_sha256_file(the_path),
+            })
+    the_checkpoint_files = [
+        entry for entry in the_files
+        if entry["the_relative_path"].startswith(("checkpoint/", "pristine_checkpoint/"))
+    ]
+    return {
+        "the_outdir": str(the_outdir.resolve()),
+        "the_file_count": len(the_files),
+        "the_total_bytes": sum(entry["the_bytes"] for entry in the_files),
+        "the_checkpoint_file_count": len(the_checkpoint_files),
+        "the_checkpoint_bytes": sum(entry["the_bytes"] for entry in the_checkpoint_files),
+        "the_files": the_files,
+    }
+
+
+def _the_collision_report(inventories: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
+    """Detect cross-worker artefact collisions and writes outside an outdir."""
+    the_seen: Dict[str, List[str]] = {}
+    the_outside: List[Dict[str, Any]] = []
+    for the_inventory in inventories:
+        the_outdir = Path(str(the_inventory.get("the_outdir", "")))
+        for entry in the_inventory.get("the_files", []):
+            the_relative = str(entry.get("the_relative_path", ""))
+            the_absolute = str((the_outdir / the_relative).resolve())
+            the_seen.setdefault(the_absolute, []).append(str(the_inventory.get("the_outdir")))
+            # A FILE MUST RESOLVE **INSIDE** THE WORKER'S OWN OUTPUT
+            # DIRECTORY. AN ABSOLUTE PATH, **OR **A RELATIVE PATH THAT
+            # ESCAPES IT, IS AN OUT-OF-BOUND WRITE.
+            try:
+                the_resolved_outdir = the_outdir.resolve()
+                the_is_inside = (Path(the_absolute).is_relative_to(the_resolved_outdir)
+                                 if hasattr(Path, "is_relative_to")
+                                 else str(the_absolute).startswith(
+                                     str(the_resolved_outdir) + os.sep))
+            except Exception:
+                the_is_inside = False
+            if not the_is_inside:
+                the_outside.append({"the_path": the_absolute,
+                                     "the_outdir": str(the_outdir),
+                                     "the_relative_path": the_relative})
+    the_collisions = [
+        {"the_path": the_path, "the_outdirs": the_outdirs}
+        for the_path, the_outdirs in the_seen.items() if len(the_outdirs) > 1
+    ]
+    return {
+        "the_collision_count": len(the_collisions),
+        "the_collisions": the_collisions,
+        "the_out_of_bound_write_count": len(the_outside),
+        "the_out_of_bound_writes": the_outside,
+        "the_artefact_path_count": len(the_seen),
+    }
+
+
+def _the_checkpoint_recovery_observation(outdir: Path) -> Dict[str, Any]:
+    """The checkpoint recovery path that ACTUALLY RAN, from engineering telemetry.
+
+    `telemetry.json` is the harness's own ENGINEERING EVIDENCE: stage timings,
+    call counts and bytes written. It is not the scientific evidence and no
+    value here is an experimental endpoint.
+    """
+    the_path = Path(outdir) / "telemetry.json"
+    if not the_path.exists():
+        return {"the_available": False,
+                "the_reason": "telemetry.json was not written by this run"}
+    try:
+        the_payload = json.loads(the_path.read_text(encoding="utf-8"))
+    except Exception as the_error:
+        return {"the_available": False, "the_reason": repr(the_error)}
+    the_stages = the_payload.get("the_stages", {})
+    the_observation: Dict[str, Any] = {
+        "the_available": True,
+        "the_kind_of_evidence": the_payload.get("the_kind_of_evidence"),
+    }
+    for the_stage in ("checkpoint_serialise", "checkpoint_restore"):
+        the_entry = the_stages.get(the_stage)
+        the_observation[the_stage] = {
+            "the_ran": bool(the_entry),
+            "the_n_calls": int(the_entry.get("n_calls", 0)) if the_entry else 0,
+            "the_wall_s": the_entry.get("wall_s") if the_entry else None,
+            "the_cpu_s": the_entry.get("cpu_s") if the_entry else None,
+            "the_bytes_written": int(the_entry.get("bytes_written", 0)) if the_entry else 0,
+        }
+    the_observation["the_recovery_path_ran"] = bool(
+        the_observation["checkpoint_restore"]["the_ran"])
+    return the_observation
+
+
+# --------------------------------------------------------------------------
+# the real workload unit
+# --------------------------------------------------------------------------
 def _the_real_workload_unit(task: Mapping[str, Any]) -> Dict[str, Any]:
     """Run ONE real ALS-Icarus cell-run in its own worker process.
 
@@ -73,7 +260,7 @@ def _the_real_workload_unit(task: Mapping[str, Any]) -> Dict[str, Any]:
                                           load_real_als)
     from src.integration.icarus_real import load_real_icarus
 
-    start = time.perf_counter()
+    the_start = time.perf_counter()
     config = replace(
         DEFAULT_CONFIG,
         sequences_per_seed=10,
@@ -99,20 +286,58 @@ def _the_real_workload_unit(task: Mapping[str, Any]) -> Dict[str, Any]:
     outdir = Path(task["the_outdir"])
     outdir.mkdir(parents=True, exist_ok=True)
     run = Harness(config, driver, outdir)
+    the_startup_s = time.perf_counter() - the_start
+
+    the_workload_start = time.perf_counter()
     result = run.run_cell_run(str(task["the_cell"]), int(task["the_seed"]),
                               int(task["the_restart"]))
-    end = time.perf_counter()
+    the_workload_end = time.perf_counter()
+    the_workload_s = the_workload_end - the_workload_start
+
+    the_inventory = _the_checkpoint_inventory(outdir)
+    the_recovery = _the_checkpoint_recovery_observation(outdir)
+    the_end = time.perf_counter()
     return {
         "the_cell": result.get("cell"),
         "the_seed": result.get("seed"),
         "the_restart": result.get("restart"),
         "the_status": result.get("status"),
         "the_pid": os.getpid(),
-        "the_wall_s": end - start,
+        "the_wall_s": the_end - the_start,
+        "the_startup_s": the_startup_s,
+        "the_workload_s": the_workload_s,
+        "the_shutdown_s": the_end - the_workload_end,
         "the_outdir": str(outdir),
+        "the_checkpoint_inventory": the_inventory,
+        "the_checkpoint_recovery": the_recovery,
     }
 
 
+def _the_classify_payloads(payloads: Sequence[Mapping[str, Any]],
+                           execution_exceptions: Sequence[Mapping[str, Any]]
+                           ) -> Dict[str, List[Any]]:
+    """Successful completions, returned failures and execution exceptions.
+
+    ONLY a returned payload whose status is exactly `COMPLETE` counts as a
+    successful workload completion.
+    """
+    the_successful: List[Any] = []
+    the_returned_failures: List[Any] = []
+    for the_payload in payloads:
+        if the_payload.get("the_status") == THE_SUCCESSFUL_STATUS:
+            the_successful.append(the_payload)
+        else:
+            the_returned_failures.append(the_payload)
+    return {
+        "the_successful_units": the_successful,
+        "the_returned_failures": the_returned_failures,
+        "the_execution_exceptions": list(execution_exceptions),
+    }
+
+
+# --------------------------------------------------------------------------
+# resource sampler
+# --------------------------------------------------------------------------
 class _ResourceSampler:
     """Sample the process tree with explicit CPU priming and cumulative I/O.
 
@@ -147,6 +372,8 @@ class _ResourceSampler:
         unprimed_processes = 0
         read_bytes = 0
         write_bytes = 0
+        page_faults_total = 0
+        the_process_entries: List[Dict[str, Any]] = []
         for process in processes:
             try:
                 if process.pid not in self._known_pids:
@@ -156,13 +383,30 @@ class _ResourceSampler:
                 else:
                     process_cpu_percent = float(process.cpu_percent(None))
                 cpu_percent += process_cpu_percent
-                rss_bytes += int(process.memory_info().rss)
+                the_memory = process.memory_info()
+                the_rss = int(the_memory.rss)
+                rss_bytes += the_rss
+                the_faults = int(getattr(the_memory, "num_page_faults", 0) or 0)
+                page_faults_total += the_faults
+                the_process_read = 0
+                the_process_write = 0
                 try:
                     io = process.io_counters()
-                    read_bytes += int(io.read_bytes)
-                    write_bytes += int(io.write_bytes)
+                    the_process_read = int(io.read_bytes)
+                    the_process_write = int(io.write_bytes)
+                    read_bytes += the_process_read
+                    write_bytes += the_process_write
                 except Exception:
                     pass
+                the_process_entries.append({
+                    "the_pid": int(process.pid),
+                    "the_name": process.name(),
+                    "rss_bytes": the_rss,
+                    "cpu_percent": process_cpu_percent,
+                    "the_page_faults_total": the_faults,
+                    "read_bytes": the_process_read,
+                    "write_bytes": the_process_write,
+                })
             except psutil.Error:
                 continue
         vm = psutil.virtual_memory()
@@ -175,6 +419,7 @@ class _ResourceSampler:
             "the_unprimed_process_count": int(unprimed_processes),
             "read_bytes": int(read_bytes),
             "write_bytes": int(write_bytes),
+            "the_page_faults_total": int(page_faults_total),
             "the_available_memory_bytes": int(vm.available),
             "the_total_memory_bytes": int(vm.total),
             "the_memory_percent": float(vm.percent),
@@ -182,6 +427,7 @@ class _ResourceSampler:
             "the_swap_used_bytes": int(swap.used),
             "the_swap_free_bytes": int(swap.free),
             "the_swap_percent": float(swap.percent),
+            "the_processes": the_process_entries,
         }
 
 
@@ -203,6 +449,10 @@ def _the_resource_summary(samples: Sequence[Mapping[str, Any]],
             "the_cpu_percent_semantics": (
                 "percent of one logical CPU since the previous sample; samples "
                 "with newly primed processes are excluded from the peak"),
+            "the_page_fault_semantics": (
+                "per-process page-fault counters are CUMULATIVE and include "
+                "SOFT faults; they are NOT sufficient on their own to "
+                "establish active paging"),
             "the_read_bytes_per_s_mean": None,
             "the_write_bytes_per_s_mean": None,
         }
@@ -211,16 +461,32 @@ def _the_resource_summary(samples: Sequence[Mapping[str, Any]],
         for sample in samples
         if int(sample["the_unprimed_process_count"]) == 0
     ]
-    read_rates: list[float] = []
-    write_rates: list[float] = []
+    read_rates: List[float] = []
+    write_rates: List[float] = []
+    page_fault_rates: List[float] = []
     for previous, current in zip(samples, samples[1:]):
         delta_s = float(current["at"]) - float(previous["at"])
         if delta_s <= 0.0:
             continue
         read_delta = int(current["read_bytes"]) - int(previous["read_bytes"])
         write_delta = int(current["write_bytes"]) - int(previous["write_bytes"])
+        fault_delta = (int(current.get("the_page_faults_total", 0))
+                       - int(previous.get("the_page_faults_total", 0)))
         read_rates.append(max(0.0, read_delta / delta_s))
         write_rates.append(max(0.0, write_delta / delta_s))
+        page_fault_rates.append(max(0.0, fault_delta / delta_s))
+    the_per_process_peak: Dict[str, Dict[str, Any]] = {}
+    for the_sample in samples:
+        for the_entry in the_sample.get("the_processes", []):
+            the_key = str(the_entry.get("the_pid"))
+            the_current = the_per_process_peak.get(the_key)
+            if the_current is None or int(the_entry.get("rss_bytes", 0)) > int(the_current["rss_bytes"]):
+                the_per_process_peak[the_key] = {
+                    "the_pid": the_entry.get("the_pid"),
+                    "the_name": the_entry.get("the_name"),
+                    "rss_bytes": int(the_entry.get("rss_bytes", 0)),
+                    "the_page_faults_total": int(the_entry.get("the_page_faults_total", 0)),
+                }
     return {
         "the_n_samples": len(samples),
         "the_sampling_interval_s": sampling_interval_s,
@@ -230,7 +496,12 @@ def _the_resource_summary(samples: Sequence[Mapping[str, Any]],
         "the_cpu_percent_semantics": (
             "percent of one logical CPU since the previous sample; samples "
             "with newly primed processes are excluded from the peak"),
+        "the_page_fault_semantics": (
+            "per-process page-fault counters are CUMULATIVE and include SOFT "
+            "faults; they are NOT sufficient on their own to establish active "
+            "paging. The SYSTEM paging I/O counters are the paging evidence"),
         "the_rss_bytes_peak": max(int(s["rss_bytes"]) for s in samples),
+        "the_per_process_rss_peak": list(the_per_process_peak.values()),
         "the_cpu_percent_peak": max(primed_cpu_values) if primed_cpu_values else None,
         "the_unprimed_sample_count": sum(
             1 for s in samples if int(s["the_unprimed_process_count"]) > 0),
@@ -244,6 +515,10 @@ def _the_resource_summary(samples: Sequence[Mapping[str, Any]],
             max(read_rates) if read_rates else None),
         "the_write_bytes_per_s_peak": (
             max(write_rates) if write_rates else None),
+        "the_page_faults_total_max": max(
+            int(s.get("the_page_faults_total", 0)) for s in samples),
+        "the_page_faults_per_s_peak": (
+            max(page_fault_rates) if page_fault_rates else None),
         "the_available_memory_bytes_min": min(
             int(s["the_available_memory_bytes"]) for s in samples),
         "the_memory_percent_peak": max(
@@ -256,6 +531,284 @@ def _the_resource_summary(samples: Sequence[Mapping[str, Any]],
     }
 
 
+def _the_baseline(sampler: _ResourceSampler, the_sample_count: int,
+                  the_interval_s: float) -> Dict[str, Any]:
+    """Capture a baseline with NO workload running.
+
+    R5: ten samples over two seconds immediately before each worker level,
+    recording the median of each measured quantity.
+    """
+    the_samples: List[Dict[str, Any]] = []
+    for _ in range(the_sample_count):
+        the_samples.append(sampler.snapshot())
+        time.sleep(the_interval_s)
+    the_summary = _the_resource_summary(the_samples, the_interval_s)
+    the_baseline = {
+        "the_sample_count": len(the_samples),
+        "the_interval_s": the_interval_s,
+        "the_duration_s": len(the_samples) * the_interval_s,
+        "the_workload_running": False,
+        "the_available_memory_bytes_median": statistics.median(
+            int(s["the_available_memory_bytes"]) for s in the_samples),
+        "the_swap_percent_median": statistics.median(
+            float(s["the_swap_percent"]) for s in the_samples),
+        "the_swap_used_bytes_median": statistics.median(
+            int(s["the_swap_used_bytes"]) for s in the_samples),
+        "the_memory_percent_median": statistics.median(
+            float(s["the_memory_percent"]) for s in the_samples),
+        "the_page_faults_total_median": statistics.median(
+            int(s.get("the_page_faults_total", 0)) for s in the_samples),
+        "the_read_bytes_median": statistics.median(
+            int(s["read_bytes"]) for s in the_samples),
+        "the_write_bytes_median": statistics.median(
+            int(s["write_bytes"]) for s in the_samples),
+        "the_resource_summary": the_summary,
+        "the_samples": the_samples,
+    }
+    return the_baseline
+
+
+# --------------------------------------------------------------------------
+# GPU recorder
+# --------------------------------------------------------------------------
+def _the_gpu_command() -> List[str]:
+    return ["nvidia-smi",
+            "--query-gpu=index,name,utilization.gpu,memory.used,memory.total",
+            "--format=csv,noheader,nounits", "-l", "1"]
+
+
+def _the_gpu_rows(text: str) -> List[Dict[str, Any]]:
+    """Parse `nvidia-smi` CSV rows into structured records."""
+    the_rows: List[Dict[str, Any]] = []
+    for the_line in text.splitlines():
+        the_line = the_line.strip()
+        if not the_line:
+            continue
+        try:
+            the_fields = next(csv.reader(io.StringIO(the_line)))
+        except Exception:
+            continue
+        if len(the_fields) < 5:
+            continue
+        try:
+            the_rows.append({
+                "the_index": int(the_fields[0]),
+                "the_name": the_fields[1].strip(),
+                "the_utilisation_percent": float(the_fields[2]),
+                "the_memory_used_bytes": int(float(the_fields[3])) * 1024 * 1024,
+                "the_memory_total_bytes": int(float(the_fields[4])) * 1024 * 1024,
+            })
+        except Exception:
+            continue
+    return the_rows
+
+
+class _GpuRecorder:
+    """Sample GPU utilisation and VRAM INDEPENDENTLY of the workload."""
+
+    def __init__(self) -> None:
+        self._process: Any = None
+        self._text = ""
+        self._error = ""
+
+    def start(self) -> None:
+        try:
+            self._process = subprocess.Popen(
+                _the_gpu_command(), stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE, text=True,
+                creationflags=(getattr(subprocess, "CREATE_NO_WINDOW", 0)
+                               if os.name == "nt" else 0))
+        except Exception as the_error:
+            self._error = repr(the_error)
+
+    def stop(self) -> None:
+        if self._process is None:
+            return
+        try:
+            self._process.terminate()
+            the_stdout, the_stderr = self._process.communicate(timeout=30)
+            self._text = the_stdout or ""
+            if the_stderr:
+                self._error = the_stderr.strip()[-400:]
+        except Exception as the_error:
+            self._error = repr(the_error)
+        finally:
+            try:
+                if self._process.poll() is None:
+                    self._process.kill()
+            except Exception:
+                pass
+            self._process = None
+
+    def summary(self) -> Dict[str, Any]:
+        the_rows = _the_gpu_rows(self._text)
+        if not the_rows:
+            return {
+                "the_available": False,
+                "the_reason": self._error or "nvidia-smi returned no rows",
+                "the_sample_count": 0,
+            }
+        return {
+            "the_available": True,
+            "the_sample_count": len(the_rows),
+            "the_gpus": the_rows[0],
+            "the_utilisation_percent_peak": max(
+                row["the_utilisation_percent"] for row in the_rows),
+            "the_memory_used_bytes_peak": max(
+                row["the_memory_used_bytes"] for row in the_rows),
+            "the_memory_total_bytes": max(
+                row["the_memory_total_bytes"] for row in the_rows),
+            "the_sampling_interval_s": 1.0,
+            "the_semantics": (
+                "GPU utilisation and VRAM sampled once per second by "
+                "nvidia-smi, independently of the workload's own sampling"),
+        }
+
+
+# --------------------------------------------------------------------------
+# paging I/O recorder
+# --------------------------------------------------------------------------
+def _the_paging_command(the_output_file: Path) -> List[str]:
+    """`typeperf` writes CSV to a FILE, not to stdout.
+
+    When CSV is written to stdout, `typeperf` also writes its console
+    progress messages to stdout, which corrupts the CSV stream. The `-o`
+    form writes a clean CSV file.
+    """
+    return (["typeperf"]
+            + [f"\\Memory\\{counter}" for counter in THE_PAGING_COUNTERS]
+            + ["-si", "1", "-o", str(the_output_file), "-f", "CSV"])
+
+
+def _the_paging_rows(text: str) -> List[Dict[str, Any]]:
+    """Parse `typeperf` CSV output into structured records.
+
+    The first line is the counter header. Each later line is a timestamp
+    followed by one value per counter. Blank values (the first sample) are
+    skipped.
+    """
+    the_lines = [line for line in text.splitlines() if line.strip()]
+    if not the_lines:
+        return []
+    the_reader = csv.reader(io.StringIO("\n".join(the_lines)))
+    the_rows: List[Dict[str, Any]] = []
+    try:
+        next(the_reader)
+    except StopIteration:
+        return []
+    for the_fields in the_reader:
+        if len(the_fields) < 1 + len(THE_PAGING_COUNTERS):
+            continue
+        the_record: Dict[str, Any] = {"the_timestamp": the_fields[0]}
+        the_valid = True
+        for the_offset, the_counter in enumerate(THE_PAGING_COUNTERS):
+            the_raw = the_fields[1 + the_offset].strip()
+            if not the_raw:
+                the_valid = False
+                break
+            try:
+                the_record[the_counter] = float(the_raw)
+            except ValueError:
+                the_valid = False
+                break
+        if the_valid:
+            the_rows.append(the_record)
+    return the_rows
+
+
+class _PagingIoRecorder:
+    """Sample the SYSTEM paging I/O counters independently of the workload.
+
+    `Page Reads/sec` and `Page Writes/sec` count pages moved between RAM and
+    DISK: that is actual paging activity, and it is the paging evidence R5
+    requires. `Page Faults/sec` counts soft AND hard faults and is reported
+    separately so it is never mistaken for the hard-paging signal.
+    """
+
+    def __init__(self) -> None:
+        self._process: Any = None
+        self._text = ""
+        self._error = ""
+        self._output_file = Path(os.environ.get("TMPDIR", str(Path.home()))) / \
+            f"the_paging_io_{os.getpid()}_{int(time.time() * 1000)}.csv"
+
+    def start(self) -> None:
+        try:
+            self._process = subprocess.Popen(
+                _the_paging_command(self._output_file),
+                stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True,
+                creationflags=(getattr(subprocess, "CREATE_NO_WINDOW", 0)
+                               if os.name == "nt" else 0))
+        except Exception as the_error:
+            self._error = repr(the_error)
+
+    def stop(self) -> None:
+        if self._process is not None:
+            try:
+                self._process.terminate()
+                the_stdout, the_stderr = self._process.communicate(timeout=30)
+                if the_stderr:
+                    self._error = the_stderr.strip()[-400:]
+            except Exception as the_error:
+                self._error = repr(the_error)
+            finally:
+                try:
+                    if self._process.poll() is None:
+                        self._process.kill()
+                except Exception:
+                    pass
+                self._process = None
+        try:
+            if self._output_file.exists():
+                self._text = self._output_file.read_text(encoding="utf-8",
+                                                         errors="replace")
+        except Exception as the_error:
+            self._error = repr(the_error)
+        finally:
+            try:
+                if self._output_file.exists():
+                    self._output_file.unlink()
+            except Exception:
+                pass
+
+    def summary(self) -> Dict[str, Any]:
+        the_rows = _the_paging_rows(self._text)
+        if not the_rows:
+            return {
+                "the_available": False,
+                "the_reason": self._error or "typeperf returned no usable rows",
+                "the_sample_count": 0,
+                "the_semantics": (
+                    "SYSTEM-level paging I/O, not process-attributed. When the "
+                    "workstation is otherwise idle, activity in the workload "
+                    "window is attributable TO IT BY INFERENCE, not by direct "
+                    "measurement"),
+            }
+        return {
+            "the_available": True,
+            "the_sample_count": len(the_rows),
+            "the_page_reads_per_s_peak": max(
+                row["Page Reads/sec"] for row in the_rows),
+            "the_page_writes_per_s_peak": max(
+                row["Page Writes/sec"] for row in the_rows),
+            "the_pages_input_per_s_peak": max(
+                row["Pages Input/sec"] for row in the_rows),
+            "the_pages_output_per_s_peak": max(
+                row["Pages Output/sec"] for row in the_rows),
+            "the_page_faults_per_s_peak": max(
+                row["Page Faults/sec"] for row in the_rows),
+            "the_sampling_interval_s": 1.0,
+            "the_semantics": (
+                "SYSTEM-level paging I/O: `Page Reads/sec` and "
+                "`Page Writes/sec` count pages moved between RAM and DISK and "
+                "are the active-paging evidence. `Page Faults/sec` counts soft "
+                "AND hard faults and is NOT, by itself, paging evidence"),
+        }
+
+
+# --------------------------------------------------------------------------
+# the staged measurement
+# --------------------------------------------------------------------------
 def _the_real_capacity(workers: Sequence[int], runs_per_worker: int,
                        out_root: Path) -> Dict[str, Any]:
     """Measure the real workload's throughput at 1/2/4 workers."""
@@ -264,7 +817,7 @@ def _the_real_capacity(workers: Sequence[int], runs_per_worker: int,
     for worker_count in workers:
         worker_count = int(worker_count)
         n_runs = max(1, worker_count * int(runs_per_worker))
-        tasks: list[Dict[str, Any]] = []
+        tasks: List[Dict[str, Any]] = []
         for index in range(n_runs):
             cell = cells[index % len(cells)]
             outdir = out_root / f"real_capacity_w{worker_count:02d}" / \
@@ -275,30 +828,49 @@ def _the_real_capacity(workers: Sequence[int], runs_per_worker: int,
                 "the_restart": 0,
                 "the_outdir": str(outdir),
             })
-        start = time.perf_counter()
+
+        the_gpu_recorder = _GpuRecorder()
+        the_paging_recorder = _PagingIoRecorder()
+        the_gpu_recorder.start()
+        the_paging_recorder.start()
+
         sampler = _ResourceSampler()
-        samples: list[Dict[str, Any]] = []
-        with ProcessPoolExecutor(max_workers=worker_count) as pool:
-            futures = [pool.submit(_the_real_workload_unit, task) for task in tasks]
-            while not all(future.done() for future in futures):
-                samples.append(sampler.snapshot())
-                time.sleep(0.2)
+        the_baseline = _the_baseline(sampler, THE_BASELINE_SAMPLE_COUNT,
+                                     THE_BASELINE_INTERVAL_S)
+
+        start = time.perf_counter()
+        samples: List[Dict[str, Any]] = []
+        the_executor_setup_start = time.perf_counter()
+        pool = ProcessPoolExecutor(max_workers=worker_count)
+        futures = [pool.submit(_the_real_workload_unit, task) for task in tasks]
+        the_executor_setup_s = time.perf_counter() - the_executor_setup_start
+        while not all(future.done() for future in futures):
             samples.append(sampler.snapshot())
-            successful_units = []
-            returned_failures = []
-            execution_exceptions = []
-            for future in futures:
-                try:
-                    payload = future.result()
-                except Exception as the_error:
-                    execution_exceptions.append({"the_error": repr(the_error)})
-                    continue
-                if payload.get("the_status") == THE_SUCCESSFUL_STATUS:
-                    successful_units.append(payload)
-                else:
-                    returned_failures.append(payload)
+            time.sleep(THE_RESOURCE_SAMPLING_INTERVAL_S)
+        samples.append(sampler.snapshot())
+        payloads: List[Dict[str, Any]] = []
+        execution_exceptions: List[Dict[str, Any]] = []
+        for future in futures:
+            try:
+                payloads.append(future.result())
+            except Exception as the_error:
+                execution_exceptions.append({"the_error": repr(the_error)})
+        the_tasks_done = time.perf_counter()
+        pool.shutdown()
+        the_executor_teardown_s = time.perf_counter() - the_tasks_done
         elapsed = time.perf_counter() - start
+
+        the_gpu_recorder.stop()
+        the_paging_recorder.stop()
+
+        the_classified = _the_classify_payloads(payloads, execution_exceptions)
+        successful_units = the_classified["the_successful_units"]
+        returned_failures = the_classified["the_returned_failures"]
         walls = [payload["the_wall_s"] for payload in successful_units]
+        the_inventories = [payload["the_checkpoint_inventory"]
+                           for payload in payloads
+                           if "the_checkpoint_inventory" in payload]
+        the_collisions = _the_collision_report(the_inventories)
         all_payloads = successful_units + returned_failures
         results[str(worker_count)] = {
             "workers": worker_count,
@@ -315,6 +887,26 @@ def _the_real_capacity(workers: Sequence[int], runs_per_worker: int,
                 len(successful_units) / (elapsed / 3600.0)
                 if elapsed else None),
             "pids": sorted({payload["the_pid"] for payload in successful_units}),
+            "the_baseline": the_baseline,
+            "the_gpu": the_gpu_recorder.summary(),
+            "the_paging_io": the_paging_recorder.summary(),
+            "the_startup_shutdown": {
+                "the_executor_setup_s": the_executor_setup_s,
+                "the_executor_teardown_s": the_executor_teardown_s,
+                "the_worker_startup_s_total": sum(
+                    payload.get("the_startup_s", 0.0) for payload in payloads),
+                "the_worker_shutdown_s_total": sum(
+                    payload.get("the_shutdown_s", 0.0) for payload in payloads),
+                "the_worker_startup_s_mean": (
+                    statistics.mean([payload.get("the_startup_s", 0.0)
+                                     for payload in payloads]) if payloads else None),
+                "the_worker_shutdown_s_mean": (
+                    statistics.mean([payload.get("the_shutdown_s", 0.0)
+                                     for payload in payloads]) if payloads else None),
+                "the_workload_s_total": sum(
+                    payload.get("the_workload_s", 0.0) for payload in payloads),
+            },
+            "the_checkpoint_collision": the_collisions,
             "the_returned_failures": returned_failures,
             "the_execution_exceptions": execution_exceptions,
             "the_resource_summary": _the_resource_summary(
@@ -325,14 +917,124 @@ def _the_real_capacity(workers: Sequence[int], runs_per_worker: int,
     return results
 
 
+# --------------------------------------------------------------------------
+# the non-workload instrumentation self test
+# --------------------------------------------------------------------------
+def _the_instrumentation_self_test(out_root: Path) -> Dict[str, Any]:
+    """Exercise EVERY instrumentation channel WITHOUT running a workload."""
+    out_root = Path(out_root)
+    out_root.mkdir(parents=True, exist_ok=True)
+    the_scratch = out_root / "instrumentation_self_test"
+    the_scratch.mkdir(parents=True, exist_ok=True)
+
+    the_gpu = _GpuRecorder()
+    the_gpu.start()
+    the_paging = _PagingIoRecorder()
+    the_paging.start()
+
+    the_sampler = _ResourceSampler()
+    the_baseline = _the_baseline(the_sampler, 3, 0.2)
+    the_samples = [the_sampler.snapshot() for _ in range(3)]
+    time.sleep(0.5)
+    the_samples.append(the_sampler.snapshot())
+
+    time.sleep(1.5)
+    the_gpu.stop()
+    the_paging.stop()
+
+    # A SYNTHETIC ARTEfact TREE: NO WORKLOAD, NO SUBSTRATE, NO CHECKPOINT
+    # FROM A REAL RUN. IT EXERCISES THE INVENTORY AND COLLISION DETECTION.
+    the_worker_a = the_scratch / "worker_a"
+    the_worker_b = the_scratch / "worker_b"
+    (the_worker_a / "checkpoint").mkdir(parents=True, exist_ok=True)
+    (the_worker_b / "checkpoint").mkdir(parents=True, exist_ok=True)
+    (the_worker_a / "checkpoint" / "als.pt").write_bytes(b"synthetic-a")
+    (the_worker_b / "checkpoint" / "als.pt").write_bytes(b"synthetic-b")
+    the_inventory_a = _the_checkpoint_inventory(the_worker_a)
+    the_inventory_b = _the_checkpoint_inventory(the_worker_b)
+    the_collision = _the_collision_report([the_inventory_a, the_inventory_b])
+
+    # A COLLISION MUST BE DETECTED WHEN TWO WORKERS CLAIM THE SAME PATH.
+    the_colliding = _the_collision_report([the_inventory_a, {
+        "the_outdir": str(the_worker_a.resolve()),
+        "the_files": the_inventory_a["the_files"]}])
+
+    the_summary = _the_resource_summary(the_samples, THE_RESOURCE_SAMPLING_INTERVAL_S)
+    the_gpu_summary = the_gpu.summary()
+    the_paging_summary = the_paging.summary()
+
+    the_checks = {
+        "the_cpu_channel": the_summary["the_cpu_percent_peak"] is not None,
+        "the_per_process_rss_channel": bool(the_summary["the_per_process_rss_peak"]),
+        "the_available_memory_channel": (
+            the_summary["the_available_memory_bytes_min"] is not None),
+        "the_page_fault_channel": "the_page_faults_total_max" in the_summary,
+        "the_paging_io_channel": bool(the_paging_summary.get("the_available")),
+        "the_gpu_channel": bool(the_gpu_summary.get("the_available")),
+        "the_storage_io_channel": (
+            the_summary["the_read_bytes_max"] is not None
+            and the_summary["the_write_bytes_max"] is not None),
+        "the_baseline_channel": bool(the_baseline["the_samples"]),
+        "the_checkpoint_inventory_channel": (
+            the_inventory_a["the_checkpoint_file_count"] == 1),
+        "the_collision_detection_channel": (the_collision["the_collision_count"] == 0
+                                            and the_colliding["the_collision_count"] >= 1),
+    }
+    return {
+        "the_schema": "sir-next1-capacity-instrumentation-self-test-v1",
+        "the_workload_executions": 0,
+        "the_next1_units_consumed": 0,
+        "the_checks": the_checks,
+        "the_all_checks_passed": all(the_checks.values()),
+        "the_resource_summary": the_summary,
+        "the_baseline": the_baseline,
+        "the_gpu": the_gpu_summary,
+        "the_paging_io": the_paging_summary,
+        "the_checkpoint_inventory": the_inventory_a,
+        "the_collision_report": the_collision,
+        "the_deliberate_collision_report": the_colliding,
+    }
+
+
+# --------------------------------------------------------------------------
+# the report
+# --------------------------------------------------------------------------
+def _the_harness_identity() -> Dict[str, Any]:
+    return {
+        "the_harness_file": str(THE_HARNESS_FILE),
+        "the_harness_file_sha256": _the_sha256_file(THE_HARNESS_FILE),
+        "the_repository_revision": _the_git_revision(SIR),
+    }
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--performance-characterisation-authority", required=True)
+    parser.add_argument("--performance-characterisation-authority")
+    parser.add_argument("--instrumentation-self-test", action="store_true",
+                        help="exercise every instrumentation channel WITHOUT "
+                             "running any workload")
     parser.add_argument("--workers", type=int, nargs="+", default=[1, 2, 4])
     parser.add_argument("--runs-per-worker", type=int, default=3)
     parser.add_argument("--out", default="results/sir_next1_real_capacity_characterisation")
     args = parser.parse_args(argv)
 
+    out_root = Path(args.out).resolve()
+    out_root.mkdir(parents=True, exist_ok=True)
+
+    if args.instrumentation_self_test:
+        the_report = _the_instrumentation_self_test(out_root)
+        the_report["the_harness_identity"] = _the_harness_identity()
+        out_path = out_root / "sir_next1_capacity_instrumentation_self_test.json"
+        out_path.write_text(json.dumps(the_report, indent=1, sort_keys=True,
+                                       default=str) + "\n", encoding="utf-8")
+        print(f"the instrumentation self-test report: {out_path}")
+        print(json.dumps(the_report["the_checks"], indent=1, sort_keys=True))
+        return 0 if the_report["the_all_checks_passed"] else 1
+
+    if not args.performance_characterisation_authority:
+        print("REFUSED performance_characterisation_authority")
+        print("  - no authority was supplied")
+        return 2
     the_authority_path = Path(args.performance_characterisation_authority)
     the_valid, the_reason = the_authority_is_valid(the_authority_path)
     if not the_valid:
@@ -340,8 +1042,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"  - {the_reason}")
         return 2
 
-    out_root = Path(args.out)
-    out_root.mkdir(parents=True, exist_ok=True)
     the_capacity = _the_real_capacity(args.workers, args.runs_per_worker, out_root)
     report = {
         "the_schema": "sir-next1-real-capacity-characterisation-v1",
@@ -354,7 +1054,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                          "NEXT-1 unit, grants nothing and consumes no "
                          "preregistered outcome"),
         "the_performance_characterisation_authority": {
-            "the_path": str(the_authority_path),
+            "the_path": str(the_authority_path.resolve()),
             "the_kind": THE_AUTHORITY_KIND,
             "the_scope": THE_AUTHORITY_SCOPE,
             "the_next1_units_consumed": 0,
@@ -366,6 +1066,18 @@ def main(argv: Sequence[str] | None = None) -> int:
         "the_host": {
             "the_platform": sys.platform,
             "the_logical_cpus": os.cpu_count(),
+        },
+        "the_harness_identity": _the_harness_identity(),
+        "the_instrumentation": {
+            "the_resource_sampling_interval_s": THE_RESOURCE_SAMPLING_INTERVAL_S,
+            "the_baseline_sample_count": THE_BASELINE_SAMPLE_COUNT,
+            "the_baseline_interval_s": THE_BASELINE_INTERVAL_S,
+            "the_baseline_duration_s": THE_BASELINE_SAMPLE_COUNT * THE_BASELINE_INTERVAL_S,
+            "the_page_fault_semantics": (
+                "per-process page-fault counters include soft faults; the "
+                "SYSTEM paging I/O counters are the active-paging evidence"),
+            "the_gpu_sampling_interval_s": 1.0,
+            "the_paging_sampling_interval_s": 1.0,
         },
         "the_real_capacity": the_capacity,
     }
