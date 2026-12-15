@@ -9,6 +9,14 @@ the approved implementation predates the enforcement module. That is the
 correct state, and it is precisely what the reviewer's next step — the
 narrowly scoped protocol revision — must resolve.
 
+| Artefact | Identity |
+|---|---|
+| Implementation commit | `654ffd29fdda649418cb3cb48d724c7a063a787c` |
+| Approved-binding record | `docs/SIR_NEXT1_CAPACITY_APPROVED_BINDING.json` |
+| Harness (`scripts/sir_next1_real_capacity_characterisation.py`) | SHA-256 `41b22108fc23a8e5f533e41d15645a0149dc33476acab261bb66288c40df46ea` |
+| Enforcement module (`scripts/sir_next1_capacity_authority.py`) | SHA-256 `1c3b3683d943bd06f80e97eb6a5f7be9dac11302d0cb94923c1ec860f2e81f9c` |
+| Live revision probe | `docs/SIR_NEXT1_CAPACITY_C4_REVISION_PROBE.json` |
+
 ---
 
 ## 1. The approved protocol revision is enforced exactly
