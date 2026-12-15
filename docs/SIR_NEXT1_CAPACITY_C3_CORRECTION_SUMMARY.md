@@ -151,7 +151,7 @@ enforcement module at the harness revision.
 
 ## 4. Regression tests
 
-`tests/test_sir_next1_capacity_c3_authority.py` — **28 new non-workload
+`tests/test_sir_next1_capacity_c3_authority.py` — **30 new non-workload
 tests**, covering:
 
 - the CLI flag does not exist in the source;
@@ -175,6 +175,11 @@ tests**, covering:
 The C2 suite was updated for the new gate signature. Its `verify_identities=
 False` calls became `the_check_authority_schema_only` calls; the five
 identity-verification tests now call the real gate with the output root.
+
+**Totals.** The three capacity suites (C2 62, C3 30, C1 instrumentation 28)
+give **120 passing**. The full NEXT-1 set is **288 tests, all passing**, and
+the three capacity suites pass again from a fresh clone of the exact pushed
+revision.
 
 ---
 
