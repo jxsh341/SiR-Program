@@ -7,6 +7,14 @@ R5. No change to the Icarus or ALS inputs. No workload was executed.
 the protocol's pinned implementation (`c01d736`) is now further out of date
 and needs its narrowly scoped protocol revision before any authority is issued.
 
+| Artefact | Identity |
+|---|---|
+| Implementation commit | `54264fdd6b9139f60cd115e47dd16801eca6e42e` |
+| Gate-probe evidence commit | `04dc5129860c432ed6560ea1eabdc3bbbcebb3b3` |
+| Harness (`scripts/sir_next1_real_capacity_characterisation.py`) | SHA-256 `275a967d67e8e1e0b748156f8a34c923cbe6cfceb543a45dc65f96626de8e8d6` |
+| Enforcement module (`scripts/sir_next1_capacity_authority.py`) | SHA-256 `da90661ab416ce1a23d9bdce8b530d91459100d5abd0b5603dbb99e05b6b92eb` |
+| Live gate probe | `docs/SIR_NEXT1_CAPACITY_C3_GATE_PROBE.json` |
+
 ---
 
 ## 1. The identity-verification bypass is gone
@@ -167,6 +175,33 @@ tests**, covering:
 The C2 suite was updated for the new gate signature. Its `verify_identities=
 False` calls became `the_check_authority_schema_only` calls; the five
 identity-verification tests now call the real gate with the output root.
+
+---
+
+## 4b. Live gate probe on this workstation
+
+Seven cases against a complete, realistic authority built from this
+workstation's own state. Recorded in `docs/SIR_NEXT1_CAPACITY_C3_GATE_PROBE.json`.
+
+| Case | Result | Permit |
+|---|---|---|
+| A complete authority at the C3 commit, correct output root | ACCEPTED | issued |
+| A different output root | REFUSED | none |
+| A protocol revision that is not a commit | REFUSED | none |
+| A harness revision that is not a commit | REFUSED | none |
+| A branch name instead of a commit hash | REFUSED | none |
+| **A matching working-tree digest at the WRONG commit** | **REFUSED** | none |
+| A tampered enforcement-module digest | REFUSED | none |
+
+The accepted case matched **13 of 13** bound identities and **3 of 3**
+revision bindings, and the issued permit bound the output root and the
+21-execution plan.
+
+**The sixth row is the direct test of the third finding.** The recorded
+harness digest was the C3 file's digest, which matches the working tree, but
+the recorded harness revision was the C2 commit — whose harness file differs.
+The working-tree identity check passes; the revision binding still refuses,
+because the digest is read **at** the bound commit.
 
 ---
 
