@@ -1,0 +1,168 @@
+{
+ "the_cases": [
+  {
+   "the_case": "the_baseline_complete_authority_at_the_C3_commit",
+   "the_permit_issued": true,
+   "the_reason": "",
+   "the_refused": false,
+   "the_revision_results": [
+    {
+     "the_error": "",
+     "the_expected_digest": "bac5c87fe1d3f36899002ba14b14fd8a865f07a265ef634134522707b9267856",
+     "the_matches": true,
+     "the_name": "the_protocol_revision_binding",
+     "the_observed_digest_at_revision": "bac5c87fe1d3f36899002ba14b14fd8a865f07a265ef634134522707b9267856",
+     "the_relative_path": "docs/SIR_NEXT1_CAPACITY_CHARACTERISATION_PROTOCOL.md",
+     "the_revision": "54264fdd6b9139f60cd115e47dd16801eca6e42e"
+    },
+    {
+     "the_error": "",
+     "the_expected_digest": "275a967d67e8e1e0b748156f8a34c923cbe6cfceb543a45dc65f96626de8e8d6",
+     "the_matches": true,
+     "the_name": "the_harness_revision_binding",
+     "the_observed_digest_at_revision": "275a967d67e8e1e0b748156f8a34c923cbe6cfceb543a45dc65f96626de8e8d6",
+     "the_relative_path": "scripts/sir_next1_real_capacity_characterisation.py",
+     "the_revision": "54264fdd6b9139f60cd115e47dd16801eca6e42e"
+    },
+    {
+     "the_error": "",
+     "the_expected_digest": "da90661ab416ce1a23d9bdce8b530d91459100d5abd0b5603dbb99e05b6b92eb",
+     "the_matches": true,
+     "the_name": "the_harness_revision_binding",
+     "the_observed_digest_at_revision": "da90661ab416ce1a23d9bdce8b530d91459100d5abd0b5603dbb99e05b6b92eb",
+     "the_relative_path": "scripts/sir_next1_capacity_authority.py",
+     "the_revision": "54264fdd6b9139f60cd115e47dd16801eca6e42e"
+    }
+   ]
+  },
+  {
+   "the_case": "a_different_output_root",
+   "the_permit_issued": false,
+   "the_reason": "the requested output root C:\\Users\\user\\SIR program\\results\\sir_next1_real_capacity_characterisation is not the root the authority binds (C:\\Users\\user\\AppData\\Local\\hermes\\cache\\scratch\\elsewhere); the authority binds the exact location the workload may write to",
+   "the_refused": true,
+   "the_revision_results": []
+  },
+  {
+   "the_case": "a_protocol_revision_that_is_not_a_commit",
+   "the_permit_issued": false,
+   "the_reason": "a bound revision identity does not match this repository, so the authority is INVALID:",
+   "the_refused": true,
+   "the_revision_results": [
+    {
+     "the_error": "the recorded revision does not name a commit in this repository",
+     "the_expected_digest": "bac5c87fe1d3f36899002ba14b14fd8a865f07a265ef634134522707b9267856",
+     "the_matches": false,
+     "the_name": "the_protocol_revision_binding",
+     "the_observed_digest_at_revision": "",
+     "the_relative_path": "docs/SIR_NEXT1_CAPACITY_CHARACTERISATION_PROTOCOL.md",
+     "the_revision": "0000000000000000000000000000000000000000"
+    },
+    {
+     "the_error": "",
+     "the_expected_digest": "275a967d67e8e1e0b748156f8a34c923cbe6cfceb543a45dc65f96626de8e8d6",
+     "the_matches": true,
+     "the_name": "the_harness_revision_binding",
+     "the_observed_digest_at_revision": "275a967d67e8e1e0b748156f8a34c923cbe6cfceb543a45dc65f96626de8e8d6",
+     "the_relative_path": "scripts/sir_next1_real_capacity_characterisation.py",
+     "the_revision": "54264fdd6b9139f60cd115e47dd16801eca6e42e"
+    },
+    {
+     "the_error": "",
+     "the_expected_digest": "da90661ab416ce1a23d9bdce8b530d91459100d5abd0b5603dbb99e05b6b92eb",
+     "the_matches": true,
+     "the_name": "the_harness_revision_binding",
+     "the_observed_digest_at_revision": "da90661ab416ce1a23d9bdce8b530d91459100d5abd0b5603dbb99e05b6b92eb",
+     "the_relative_path": "scripts/sir_next1_capacity_authority.py",
+     "the_revision": "54264fdd6b9139f60cd115e47dd16801eca6e42e"
+    }
+   ]
+  },
+  {
+   "the_case": "a_harness_revision_that_is_not_a_commit",
+   "the_permit_issued": false,
+   "the_reason": "a bound revision identity does not match this repository, so the authority is INVALID:",
+   "the_refused": true,
+   "the_revision_results": [
+    {
+     "the_error": "",
+     "the_expected_digest": "bac5c87fe1d3f36899002ba14b14fd8a865f07a265ef634134522707b9267856",
+     "the_matches": true,
+     "the_name": "the_protocol_revision_binding",
+     "the_observed_digest_at_revision": "bac5c87fe1d3f36899002ba14b14fd8a865f07a265ef634134522707b9267856",
+     "the_relative_path": "docs/SIR_NEXT1_CAPACITY_CHARACTERISATION_PROTOCOL.md",
+     "the_revision": "54264fdd6b9139f60cd115e47dd16801eca6e42e"
+    },
+    {
+     "the_error": "the recorded revision does not name a commit in this repository",
+     "the_expected_digest": "275a967d67e8e1e0b748156f8a34c923cbe6cfceb543a45dc65f96626de8e8d6",
+     "the_matches": false,
+     "the_name": "the_harness_revision_binding",
+     "the_observed_digest_at_revision": "",
+     "the_relative_path": "scripts/sir_next1_real_capacity_characterisation.py",
+     "the_revision": "0000000000000000000000000000000000000000"
+    },
+    {
+     "the_error": "the recorded revision does not name a commit in this repository",
+     "the_expected_digest": "da90661ab416ce1a23d9bdce8b530d91459100d5abd0b5603dbb99e05b6b92eb",
+     "the_matches": false,
+     "the_name": "the_harness_revision_binding",
+     "the_observed_digest_at_revision": "",
+     "the_relative_path": "scripts/sir_next1_capacity_authority.py",
+     "the_revision": "0000000000000000000000000000000000000000"
+    }
+   ]
+  },
+  {
+   "the_case": "a_protocol_revision_that_is_a_branch_name",
+   "the_permit_issued": false,
+   "the_reason": "the authority does not establish the complete boundary:",
+   "the_refused": true,
+   "the_revision_results": []
+  },
+  {
+   "the_case": "a_matching_working_tree_digest_at_the_WRONG_commit",
+   "the_permit_issued": false,
+   "the_reason": "a bound revision identity does not match this repository, so the authority is INVALID:",
+   "the_refused": true,
+   "the_revision_results": [
+    {
+     "the_error": "",
+     "the_expected_digest": "bac5c87fe1d3f36899002ba14b14fd8a865f07a265ef634134522707b9267856",
+     "the_matches": true,
+     "the_name": "the_protocol_revision_binding",
+     "the_observed_digest_at_revision": "bac5c87fe1d3f36899002ba14b14fd8a865f07a265ef634134522707b9267856",
+     "the_relative_path": "docs/SIR_NEXT1_CAPACITY_CHARACTERISATION_PROTOCOL.md",
+     "the_revision": "54264fdd6b9139f60cd115e47dd16801eca6e42e"
+    },
+    {
+     "the_error": "the file at that revision hashes to c99f9404ce4bae5216129d437e8cfd34ce7437aaa7fd800172b4bc8559d5b4f5, not to the recorded 275a967d67e8e1e0b748156f8a34c923cbe6cfceb543a45dc65f96626de8e8d6",
+     "the_expected_digest": "275a967d67e8e1e0b748156f8a34c923cbe6cfceb543a45dc65f96626de8e8d6",
+     "the_matches": false,
+     "the_name": "the_harness_revision_binding",
+     "the_observed_digest_at_revision": "c99f9404ce4bae5216129d437e8cfd34ce7437aaa7fd800172b4bc8559d5b4f5",
+     "the_relative_path": "scripts/sir_next1_real_capacity_characterisation.py",
+     "the_revision": "4319f27a19e103ff715ff40136b4669950117408"
+    },
+    {
+     "the_error": "the file at that revision hashes to 5ee5e519f8cbeb8556aa74321d77d12d8c9ba29a6d987bdeeed884d844b43d50, not to the recorded da90661ab416ce1a23d9bdce8b530d91459100d5abd0b5603dbb99e05b6b92eb",
+     "the_expected_digest": "da90661ab416ce1a23d9bdce8b530d91459100d5abd0b5603dbb99e05b6b92eb",
+     "the_matches": false,
+     "the_name": "the_harness_revision_binding",
+     "the_observed_digest_at_revision": "5ee5e519f8cbeb8556aa74321d77d12d8c9ba29a6d987bdeeed884d844b43d50",
+     "the_relative_path": "scripts/sir_next1_capacity_authority.py",
+     "the_revision": "4319f27a19e103ff715ff40136b4669950117408"
+    }
+   ]
+  },
+  {
+   "the_case": "a_tampered_enforcement_module_digest",
+   "the_permit_issued": false,
+   "the_reason": "a bound identity does not match this workstation, so the authority is INVALID:",
+   "the_refused": true,
+   "the_revision_results": []
+  }
+ ],
+ "the_note": "a probe of the C3 gate on this workstation. No workload was executed, no NEXT-1 unit was consumed, no grant was issued and no authority is implied.",
+ "the_schema": "sir-next1-capacity-c3-gate-probe-v1",
+ "the_verified_at_revision": "54264fdd6b9139f60cd115e47dd16801eca6e42e"
+}
