@@ -208,6 +208,19 @@ the recorded harness revision was the C2 commit — whose harness file differs.
 The working-tree identity check passes; the revision binding still refuses,
 because the digest is read **at** the bound commit.
 
+### End-to-end through the harness's own CLI
+
+The workload function was replaced with a recorder, so nothing ran, and the
+real CLI was invoked with the live authority:
+
+| Invocation | Exit | Workload function reached |
+|---|---|---|
+| `--out` = the authority's bound root | reached | yes — with an authentic permit, the bound root and the 21-execution plan |
+| `--out` = a different root | 2 | **no** |
+
+The wrong-root invocation never reached the workload function at all: the
+gate refused before any worker could be created.
+
 ---
 
 ## 5. What did not change
