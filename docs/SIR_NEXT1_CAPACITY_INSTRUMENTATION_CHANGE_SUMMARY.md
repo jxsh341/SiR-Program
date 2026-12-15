@@ -28,7 +28,8 @@ The approved protocol R5 binds the capacity harness to revision **`c01d736`**. T
 | Item | Before | After |
 |---|---|---|
 | Harness file | `scripts/sir_next1_real_capacity_characterisation.py` | same file, new content |
-| Harness file SHA-256 | `46b4cddd0f3bbfcc27d4caf56f47831f841dd623bcb422c5dc4de99cbfdc8d65` | see the commit below |
+| Harness file SHA-256 | `46b4cddd0f3bbfcc27d4caf56f47831f841dd623bcb422c5dc4de99cbfdc8d65` | `07fcc83ce697fec794bc49e64ed83bdd51ab6195a0ec13a77ee8db3348c45fb2` |
+| New harness revision | — | `21be93e404a026945a20e6450ac296dc0e7037bd` |
 | Bound revision in R5 | `c01d736` | **superseded by this change** |
 
 The approved protocol therefore **no longer binds the harness that would actually run**. Under the agreed sequence, the correct next step after this review is a **narrowly scoped protocol revision** that binds the new exact harness revision, followed by re-running the affected identity and instrumentation checks. **That protocol revision has not been made.** R5 stands unchanged as the approved protocol, and its `c01d736` binding is now knowingly stale — it must be fixed before any authority is issued.
