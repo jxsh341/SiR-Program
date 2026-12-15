@@ -162,6 +162,13 @@ their assertions still hold.
 executed in three batches against the pushed revision, and the C4 suite passes
 again from a fresh clone of the exact pushed head.
 
+**One note on the C4 suite's live fixture.** It exercises the whole CLI path
+with the workload function replaced by a recorder, so the gate passes and the
+output directory is created. **No workload runs and no unit is consumed**, but
+a `results/sir_next1_real_capacity_characterisation` directory is left behind
+in whatever tree the suite runs in. It contains only the report the recorder
+path writes. The main repository has no such directory.
+
 ---
 
 ## 4b. Live revision probe on this workstation
