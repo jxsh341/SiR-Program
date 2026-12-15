@@ -80,6 +80,14 @@ THE_HARNESS_RELATIVE_PATH = (
 THE_AUTHORITY_MODULE_RELATIVE_PATH = (
     "scripts/sir_next1_capacity_authority.py")
 
+#: THE APPROVED-BINDING RECORD. IT NAMES THE EXACT APPROVED PROTOCOL
+#: REVISION. IT IS **NOT** ONE OF THE BOUND FILES, SO THE IMPLEMENTATION
+#: REVISION IT RESOLVES TO IS NOT SELF-REFERENTIAL: A BINDING RECORD MAY
+#: NAME A COMMIT THAT PRECEDES IT. THE AUTHORITY BINDS THIS RECORD'S DIGEST,
+#: SO IT CANNOT BE SWAPPED FOR ANOTHER.
+THE_APPROVED_BINDING_RELATIVE_PATH = (
+    "docs/SIR_NEXT1_CAPACITY_APPROVED_BINDING.json")
+
 #: The host identity digest method: SHA-256 of the Windows machine product
 #: UUID. It is a machine-identity digest, not a personal machine identifier.
 THE_UUID_COMMANDS: Tuple[Tuple[str, ...], ...] = (
@@ -257,6 +265,57 @@ def the_git_is_ancestor(directory: Path, revision: str,
         return False
 
 
+def the_git_resolve_revision(directory: Path, revision: str) -> Tuple[str, str]:
+    """Resolve a short or long revision to the EXACT 40-character commit.
+
+    An ambiguous or unknown revision resolves to an error, never to a guess.
+    """
+    the_executable = the_git_executable()
+    if not the_executable:
+        return "", "no working git executable is available"
+    if not re.fullmatch(r"[0-9a-f]{7,40}", revision or ""):
+        return "", f"{revision!r} is not a hexadecimal commit reference"
+    try:
+        the_result = subprocess.run(
+            [the_executable, "-C", str(directory), "rev-parse",
+             "--verify", f"{revision}^{{commit}}"],
+            capture_output=True, text=True, timeout=120)
+    except Exception as the_error:
+        return "", repr(the_error)
+    if the_result.returncode != 0:
+        the_message = (the_result.stderr or "").strip()
+        return "", the_message or f"{revision} does not resolve to a commit"
+    the_resolved = the_result.stdout.strip()
+    if not re.fullmatch(r"[0-9a-f]{40}", the_resolved):
+        return "", f"{revision} did not resolve to an exact commit hash"
+    return the_resolved, ""
+
+
+def the_protocol_pinned_implementation(the_protocol_bytes: bytes,
+                                       ) -> Tuple[str, str]:
+    """THE APPROVED IMPLEMENTATION REVISION, READ FROM THE PROTOCOL.
+
+    THE PROTOCOL DOCUMENT NAMES THE PINNED IMPLEMENTATION COMMIT. THE GATE
+    READS THAT NAME **FROM THE APPROVED PROTOCOL DOCUMENT AT THE APPROVED
+    PROTOCOL REVISION** AND REQUIRES THE AUTHORITY TO NAME EXACTLY THAT
+    COMMIT. A MATCHING DIGEST AT SOME OTHER ANCESTOR IS NOT ENOUGH.
+
+    EXACTLY ONE PIN MUST BE PRESENT. ZERO OR SEVERAL IS AN ERROR, NEVER A
+    GUESS.
+    """
+    the_text = the_protocol_bytes.decode("utf-8", "replace")
+    the_matches = re.findall(
+        r"pinned to the implementation present at commit\s+`([0-9a-f]{7,40})`",
+        the_text, flags=re.IGNORECASE)
+    if not the_matches:
+        return "", ("the approved protocol document does not name the pinned "
+                    "implementation commit")
+    if len(set(the_matches)) > 1:
+        return "", ("the approved protocol document names more than one pinned "
+                    f"implementation commit: {sorted(set(the_matches))}")
+    return the_matches[0], ""
+
+
 def the_git_blob_at_revision(directory: Path, revision: str,
                              relative_path: str) -> Tuple[bytes, str]:
     """The CONTENT of `relative_path` AT `revision`.
@@ -368,6 +427,7 @@ THE_REQUIRED_AUTHORITY_FIELDS: Tuple[str, ...] = (
     "the_harness_revision",
     "the_harness_digest",
     "the_authority_module_digest",
+    "the_approved_binding_digest",
     "the_host",
     "the_substrate_identity",
     "the_permitted_worker_counts",
@@ -488,6 +548,12 @@ def the_authority_schema_errors(payload: Mapping[str, Any]) -> List[str]:
         the_errors.append(
             "the authority must record the EXACT 64-character enforcement-module "
             "digest")
+    the_binding_digest = payload.get("the_approved_binding_digest")
+    if not (isinstance(the_binding_digest, str) and re.fullmatch(
+            r"[0-9a-f]{64}", the_binding_digest)):
+        the_errors.append(
+            "the authority must record the EXACT 64-character approved-binding "
+            "record digest")
 
     the_host = payload.get("the_host")
     if not isinstance(the_host, Mapping):
@@ -628,6 +694,9 @@ def the_identity_bindings(payload: Mapping[str, Any],
         IdentityBinding("the_host_identity_digest", "host",
                         None,
                         str(the_host.get("the_identity_digest", ""))),
+        IdentityBinding("the_approved_binding_digest", "file",
+                        the_paths.get("approved_binding"),
+                        str(payload.get("the_approved_binding_digest", ""))),
         IdentityBinding("the_icarus_source_commit", "git",
                         the_paths.get("icarus_repo"),
                         str(the_substrate.get("the_icarus_source_commit", ""))),
@@ -725,22 +794,30 @@ def the_verify_identities(payload: Mapping[str, Any],
 # --------------------------------------------------------------------------
 def the_verify_revision_bindings(payload: Mapping[str, Any],
                                  the_repository: Path,
+                                 the_approved: ApprovedBinding,
                                  the_specs: Optional[Sequence[Tuple[str, str, str]]] = None,
                                  ) -> Tuple[bool, List[Dict[str, Any]]]:
-    """Verify the REVISION IDENTITIES themselves, not merely the digests.
+    """Verify the EXACT APPROVED REVISION IDENTITIES.
 
-    A MATCHING DIGEST MUST NOT SILENTLY SUBSTITUTE FOR A MISMATCHED COMMIT
-    IDENTITY. Each bound revision must:
+    **SELF-CONSISTENCY IS NOT ENOUGH.** C3 accepted ANY qualifying ancestor
+    whose bound file happened to carry the recorded digest. THAT IS NOT THE
+    SAME THING AS BEING THE APPROVED REVISION.
 
-    1. be a 40-character hex commit hash;
-    2. name a commit that EXISTS in this repository;
-    3. be an ancestor of the repository's HEAD, so it describes code in the
-       CURRENT history;
-    4. contain the bound file with EXACTLY the recorded digest.
+    THE APPROVED REVISIONS ARE:
+    - the protocol revision: **EXACTLY** the revision named by the
+      approved-binding record;
+    - the implementation revision: **EXACTLY** the commit the APPROVED
+      PROTOCOL DOCUMENT names as its pinned implementation, read from that
+      document AT the approved protocol revision.
 
-    A protocol revision that exists but whose protocol document differs from
-    the recorded digest is REFUSED. A harness revision that exists but whose
-    harness file differs is REFUSED.
+    The authority must name those revisions EXACTLY. A different historical
+    commit whose protocol document or harness file carries the right digest
+    is REFUSED, because it is not the approved revision.
+
+    Each bound revision must additionally:
+    1. name a commit that EXISTS in this repository;
+    2. be an ancestor of the repository's HEAD;
+    3. contain the bound file with EXACTLY the recorded digest.
     """
     the_results: List[Dict[str, Any]] = []
     the_all_match = True
@@ -753,23 +830,81 @@ def the_verify_revision_bindings(payload: Mapping[str, Any],
         ("the_harness_revision", "the_authority_module_digest",
          THE_AUTHORITY_MODULE_RELATIVE_PATH),
     )
+
+    # THE APPROVED IMPLEMENTATION REVISION IS CROSS-CHECKED AGAINST THE
+    # APPROVED PROTOCOL DOCUMENT. THE PROTOCOL IS THE SINGLE SOURCE OF TRUTH
+    # FOR WHICH IMPLEMENTATION IS APPROVED; THE RECORD NAMES THE SAME
+    # REVISION. IF THEY DISAGREE, THE GATE REFUSES.
+    the_approved_implementation = the_approved.the_implementation_revision
+    the_implementation_error = ""
+    the_protocol_relative_path = THE_PROTOCOL_DOCUMENT_RELATIVE_PATH
+    for the_spec in the_specs:
+        if the_spec[0] == "the_protocol_revision":
+            the_protocol_relative_path = the_spec[2]
+            break
+    the_protocol_bytes, the_blob_error = the_git_blob_at_revision(
+        the_repository, the_approved.the_protocol_revision,
+        the_protocol_relative_path)
+    if the_blob_error:
+        the_implementation_error = (
+            f"the approved protocol document could not be read at the approved "
+            f"protocol revision: {the_blob_error}")
+    else:
+        the_pinned, the_pin_error = the_protocol_pinned_implementation(
+            the_protocol_bytes)
+        if the_pin_error:
+            the_implementation_error = the_pin_error
+        else:
+            the_resolved, the_resolve_error = the_git_resolve_revision(
+                the_repository, the_pinned)
+            if the_resolve_error:
+                the_implementation_error = (
+                    f"the approved protocol's pinned implementation "
+                    f"{the_pinned} does not resolve to a commit in this "
+                    f"repository: {the_resolve_error}")
+            elif the_resolved != the_approved_implementation:
+                the_implementation_error = (
+                    f"the approved protocol document at the approved protocol "
+                    f"revision names the pinned implementation {the_resolved}, "
+                    f"but the approved binding record names "
+                    f"{the_approved_implementation}; the record and the approved "
+                    f"protocol disagree")
+
+    # THE EXACT REVISION EACH AUTHORITY FIELD MUST NAME.
+    the_required = {
+        "the_protocol_revision": the_approved.the_protocol_revision,
+        "the_harness_revision": the_approved_implementation,
+    }
+
     for the_revision_key, the_digest_key, the_relative_path in the_specs:
         the_revision = payload.get(the_revision_key)
         the_digest = payload.get(the_digest_key)
         the_observed = ""
         the_error = ""
 
-        if not (isinstance(the_revision, str) and
-                re.fullmatch(r"[0-9a-f]{40}", the_revision)):
+        the_required_revision = the_required.get(the_revision_key, "")
+        if the_implementation_error and the_revision_key == "the_harness_revision":
+            the_error = the_implementation_error
+
+        the_checked_revision = the_revision if isinstance(the_revision, str) else ""
+        if not the_error and not re.fullmatch(r"[0-9a-f]{40}", the_checked_revision):
             the_error = "the recorded revision is not an exact 40-character commit hash"
-        elif not the_git_commit_exists(the_repository, the_revision):
+        elif not the_error and the_required_revision:
+            if the_checked_revision != the_required_revision:
+                the_error = (
+                    f"the recorded revision {the_revision} is not the APPROVED "
+                    f"revision {the_required_revision}; a matching digest at some "
+                    f"other commit does not substitute for the approved revision")
+        elif not the_error and not the_git_commit_exists(
+                the_repository, the_checked_revision):
             the_error = "the recorded revision does not name a commit in this repository"
-        elif not the_git_is_ancestor(the_repository, the_revision):
+        elif not the_error and not the_git_is_ancestor(
+                the_repository, the_checked_revision):
             the_error = ("the recorded revision is not in the current history of "
                          "this repository")
-        else:
+        elif not the_error:
             the_bytes, the_blob_error = the_git_blob_at_revision(
-                the_repository, the_revision, the_relative_path)
+                the_repository, the_checked_revision, the_relative_path)
             if the_blob_error:
                 the_error = the_blob_error
             else:
@@ -785,6 +920,7 @@ def the_verify_revision_bindings(payload: Mapping[str, Any],
         the_results.append({
             "the_name": f"{the_revision_key}_binding",
             "the_revision": the_revision,
+            "the_required_revision": the_required_revision,
             "the_expected_digest": the_digest,
             "the_observed_digest_at_revision": the_observed,
             "the_relative_path": the_relative_path,
@@ -792,6 +928,70 @@ def the_verify_revision_bindings(payload: Mapping[str, Any],
             "the_error": the_error,
         })
     return the_all_match, the_results
+
+
+# --------------------------------------------------------------------------
+# the approved binding record
+# --------------------------------------------------------------------------
+@dataclass(frozen=True)
+class ApprovedBinding:
+    """THE EXACT APPROVED REVISIONS, AS APPROVED.
+
+    THE RECORD NAMES:
+    - the exact approved PROTOCOL revision;
+    - the exact approved IMPLEMENTATION revision that protocol permits.
+
+    THE GATE REQUIRES THE AUTHORITY TO NAME **EXACTLY** THOSE REVISIONS — NOT
+    MERELY A COMMIT THAT CONTAINS A PROTOCOL DOCUMENT OR A HARNESS FILE WITH
+    MATCHING BYTES. **A MATCHING DIGEST AT SOME OTHER COMMIT IS NOT THE
+    APPROVED REVISION.**
+
+    THE TWO VALUES ARE CROSS-CHECKED AGAINST EACH OTHER: THE APPROVED
+    PROTOCOL DOCUMENT, READ AT THE APPROVED PROTOCOL REVISION, MUST ITSELF
+    NAME THE APPROVED IMPLEMENTATION REVISION. IF THE RECORD AND THE
+    APPROVED PROTOCOL DISAGREE, THE GATE REFUSES. THAT MAKES THE RECORD AND
+    THE PROTOCOL ONE BOUNDARY RATHER THAN TWO SOURCES OF TRUTH.
+
+    THE RECORD IS NOT ONE OF THE BOUND FILES, SO NAMING A COMMIT THAT
+    PRECEDES IT IS NOT SELF-REFERENTIAL.
+    """
+    the_protocol_revision: str
+    the_protocol_digest: str
+    the_implementation_revision: str
+    the_source_path: str
+
+
+def the_load_approved_binding(path: Path) -> Tuple[Optional[ApprovedBinding], str]:
+    """Read and validate the approved-binding record."""
+    the_path = Path(path)
+    if not the_path.exists():
+        return None, f"the approved binding record {the_path} does not exist"
+    try:
+        the_payload = json.loads(the_path.read_text(encoding="utf-8"))
+    except Exception as the_error:
+        return None, f"the approved binding record is not readable JSON: {the_error}"
+    if not isinstance(the_payload, Mapping):
+        return None, "the approved binding record is not a JSON object"
+
+    the_revision = the_payload.get("the_approved_protocol_revision")
+    if not (isinstance(the_revision, str) and
+            re.fullmatch(r"[0-9a-f]{40}", the_revision)):
+        return None, ("the approved binding record must name the EXACT "
+                      "40-character approved protocol revision")
+    the_digest = the_payload.get("the_approved_protocol_digest")
+    if not (isinstance(the_digest, str) and re.fullmatch(r"[0-9a-f]{64}", the_digest)):
+        return None, ("the approved binding record must record the EXACT "
+                      "64-character approved protocol document digest")
+    the_implementation = the_payload.get("the_approved_implementation_revision")
+    if not (isinstance(the_implementation, str) and
+            re.fullmatch(r"[0-9a-f]{40}", the_implementation)):
+        return None, ("the approved binding record must name the EXACT "
+                      "40-character approved implementation revision")
+    return ApprovedBinding(
+        the_protocol_revision=the_revision,
+        the_protocol_digest=the_digest,
+        the_implementation_revision=the_implementation,
+        the_source_path=str(the_path.resolve())), ""
 
 
 # --------------------------------------------------------------------------
@@ -911,11 +1111,36 @@ def the_check_authority(path: Path,
             the_identity_results=the_identity_results,
             the_plan=the_plan)
 
-    # BOTH REVISION IDENTITIES. A MATCHING DIGEST MUST NOT SILENTLY
-    # SUBSTITUTE FOR A MISMATCHED COMMIT IDENTITY.
+    # THE EXACT APPROVED REVISIONS. NOT SELF-CONSISTENCY.
     the_repository = Path(the_paths.get("repository", SIR))
+    the_binding_path = Path(the_paths.get(
+        "approved_binding", SIR / THE_APPROVED_BINDING_RELATIVE_PATH))
+    the_approved, the_binding_error = the_load_approved_binding(the_binding_path)
+    if the_approved is None:
+        return AuthorityCheck(False, the_binding_error,
+                              the_authority=dict(the_payload),
+                              the_identity_results=the_identity_results,
+                              the_plan=the_plan)
+    if the_approved.the_protocol_digest != the_payload.get("the_protocol_digest"):
+        return AuthorityCheck(
+            False,
+            "the authority's protocol digest does not match the APPROVED "
+            "protocol document digest recorded in the approved binding record",
+            the_authority=dict(the_payload),
+            the_identity_results=the_identity_results,
+            the_plan=the_plan)
+    if the_approved.the_protocol_revision != the_payload.get(
+            "the_protocol_revision"):
+        return AuthorityCheck(
+            False,
+            f"the authority names protocol revision "
+            f"{the_payload.get('the_protocol_revision')}, but the APPROVED "
+            f"protocol revision is {the_approved.the_protocol_revision}",
+            the_authority=dict(the_payload),
+            the_identity_results=the_identity_results,
+            the_plan=the_plan)
     the_revisions_ok, the_revision_results = the_verify_revision_bindings(
-        the_payload, the_repository)
+        the_payload, the_repository, the_approved)
     if not the_revisions_ok:
         the_mismatches = [
             f"{the_result['the_name']}: revision "

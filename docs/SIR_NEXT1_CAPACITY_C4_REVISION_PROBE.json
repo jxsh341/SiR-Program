@@ -1,0 +1,124 @@
+{
+ "the_approved_binding": {
+  "the_approved_implementation_revision": "c01d736a2388b55a015b6cf8cd952261bb45de41",
+  "the_approved_protocol_digest": "bac5c87fe1d3f36899002ba14b14fd8a865f07a265ef634134522707b9267856",
+  "the_approved_protocol_revision": "759cdc09f6140bdcd3a05137ade1679327f9dfab"
+ },
+ "the_cases": [
+  {
+   "the_accepted": true,
+   "the_case": "the_approved_protocol_and_implementation_revisions",
+   "the_results": [
+    {
+     "the_error": "",
+     "the_matches": true,
+     "the_name": "the_protocol_revision_binding",
+     "the_required_revision": "759cdc09f6140bdcd3a05137ade1679327f9dfab",
+     "the_revision": "759cdc09f6140bdcd3a05137ade1679327f9dfab"
+    },
+    {
+     "the_error": "",
+     "the_matches": true,
+     "the_name": "the_harness_revision_binding",
+     "the_required_revision": "c01d736a2388b55a015b6cf8cd952261bb45de41",
+     "the_revision": "c01d736a2388b55a015b6cf8cd952261bb45de41"
+    },
+    {
+     "the_error": "",
+     "the_matches": true,
+     "the_name": "the_harness_revision_binding",
+     "the_required_revision": "c01d736a2388b55a015b6cf8cd952261bb45de41",
+     "the_revision": "c01d736a2388b55a015b6cf8cd952261bb45de41"
+    }
+   ]
+  },
+  {
+   "the_accepted": false,
+   "the_case": "a_LATER_commit_whose_protocol_document_is_byte_identical",
+   "the_results": [
+    {
+     "the_error": "the recorded revision 0e2aa53c1c0fcf594f21a125e1c6066ad1b7103b is not the APPROVED revision 759cdc09f6140bdcd3a05137ade1679327f9dfab; a matching digest at some other commit does not substitute for the approved revision",
+     "the_matches": false,
+     "the_name": "the_protocol_revision_binding",
+     "the_required_revision": "759cdc09f6140bdcd3a05137ade1679327f9dfab",
+     "the_revision": "0e2aa53c1c0fcf594f21a125e1c6066ad1b7103b"
+    },
+    {
+     "the_error": "",
+     "the_matches": true,
+     "the_name": "the_harness_revision_binding",
+     "the_required_revision": "c01d736a2388b55a015b6cf8cd952261bb45de41",
+     "the_revision": "c01d736a2388b55a015b6cf8cd952261bb45de41"
+    },
+    {
+     "the_error": "",
+     "the_matches": true,
+     "the_name": "the_harness_revision_binding",
+     "the_required_revision": "c01d736a2388b55a015b6cf8cd952261bb45de41",
+     "the_revision": "c01d736a2388b55a015b6cf8cd952261bb45de41"
+    }
+   ]
+  },
+  {
+   "the_accepted": false,
+   "the_case": "a_protocol_revision_that_is_not_a_commit",
+   "the_results": [
+    {
+     "the_error": "the recorded revision 0000000000000000000000000000000000000000 is not the APPROVED revision 759cdc09f6140bdcd3a05137ade1679327f9dfab; a matching digest at some other commit does not substitute for the approved revision",
+     "the_matches": false,
+     "the_name": "the_protocol_revision_binding",
+     "the_required_revision": "759cdc09f6140bdcd3a05137ade1679327f9dfab",
+     "the_revision": "0000000000000000000000000000000000000000"
+    },
+    {
+     "the_error": "",
+     "the_matches": true,
+     "the_name": "the_harness_revision_binding",
+     "the_required_revision": "c01d736a2388b55a015b6cf8cd952261bb45de41",
+     "the_revision": "c01d736a2388b55a015b6cf8cd952261bb45de41"
+    },
+    {
+     "the_error": "",
+     "the_matches": true,
+     "the_name": "the_harness_revision_binding",
+     "the_required_revision": "c01d736a2388b55a015b6cf8cd952261bb45de41",
+     "the_revision": "c01d736a2388b55a015b6cf8cd952261bb45de41"
+    }
+   ]
+  },
+  {
+   "the_accepted": false,
+   "the_case": "a_branch_name_instead_of_a_commit_hash",
+   "the_results": [
+    {
+     "the_error": "the recorded revision is not an exact 40-character commit hash",
+     "the_matches": false,
+     "the_name": "the_protocol_revision_binding",
+     "the_required_revision": "759cdc09f6140bdcd3a05137ade1679327f9dfab",
+     "the_revision": "next/next1-r3"
+    },
+    {
+     "the_error": "",
+     "the_matches": true,
+     "the_name": "the_harness_revision_binding",
+     "the_required_revision": "c01d736a2388b55a015b6cf8cd952261bb45de41",
+     "the_revision": "c01d736a2388b55a015b6cf8cd952261bb45de41"
+    },
+    {
+     "the_error": "",
+     "the_matches": true,
+     "the_name": "the_harness_revision_binding",
+     "the_required_revision": "c01d736a2388b55a015b6cf8cd952261bb45de41",
+     "the_revision": "c01d736a2388b55a015b6cf8cd952261bb45de41"
+    }
+   ]
+  }
+ ],
+ "the_cross_check_agrees": true,
+ "the_later_commit_protocol_digest_equals_approved": true,
+ "the_later_commit_with_identical_protocol_bytes": "0e2aa53c1c0fcf594f21a125e1c6066ad1b7103b",
+ "the_note": "a probe of the C4 revision bindings on this workstation. No workload was executed, no NEXT-1 unit was consumed, no grant was issued and no authority is implied.",
+ "the_protocol_pin_resolves_to": "c01d736a2388b55a015b6cf8cd952261bb45de41",
+ "the_protocol_pins": "c01d736",
+ "the_schema": "sir-next1-capacity-c4-revision-probe-v1"
+}

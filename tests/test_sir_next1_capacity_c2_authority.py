@@ -49,6 +49,7 @@ def _a_complete_authority(tmp_path, **overrides):
         "the_harness_revision": "abc1234",
         "the_harness_digest": "2" * 64,
         "the_authority_module_digest": "d" * 64,
+        "the_approved_binding_digest": "f" * 64,
         "the_host": {
             "the_identity_digest": "3" * 64,
             "the_platform": "Windows-11-10.0.26300-SP0 AMD64",
@@ -99,6 +100,7 @@ def _the_paths_for(tmp_path):
         the_paths[the_key] = the_dir
     the_paths["icarus_repo"] = Path(tmp_path)
     the_paths["authority_module"] = the_paths["harness"]
+    the_paths["approved_binding"] = the_paths["harness"]
     for the_seed in range(4):
         the_file = Path(tmp_path) / f"seed_{the_seed:03d}.pt"
         the_file.write_bytes(f"seed{the_seed}".encode())
@@ -139,6 +141,8 @@ def _an_authority_matching(tmp_path, the_paths):
         the_paths["harness"])
     the_payload["the_authority_module_digest"] = gate.the_sha256_file(
         the_paths["authority_module"])
+    the_payload["the_approved_binding_digest"] = gate.the_sha256_file(
+        the_paths["approved_binding"])
     the_payload["the_icarus_connectivity_matrix_digest"] = gate.the_sha256_file(
         the_paths["icarus_matrix"])
     the_payload["the_icarus_connectivity_nodes_digest"] = gate.the_sha256_file(

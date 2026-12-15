@@ -1267,6 +1267,8 @@ def _the_identity_paths() -> Dict[str, Path]:
         r"C:\Users\user\Artificial Learning System\artificial_cns\src")
     the_paths: Dict[str, Path] = {
         "repository": SIR,
+        "approved_binding": SIR / "docs" /
+                            "SIR_NEXT1_CAPACITY_APPROVED_BINDING.json",
         "authority_module": SIR / "scripts" /
                             "sir_next1_capacity_authority.py",
         "protocol": SIR / "docs" /
@@ -1325,9 +1327,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     out_root = Path(args.out).resolve()
-    out_root.mkdir(parents=True, exist_ok=True)
 
+    # THE INSTRUMENTATION SELF-TEST IS A SEPARATE, EXPLICITLY NON-WORKLOAD
+    # PATH. IT CREATES ITS OWN DIRECTORY; IT RUNS NO WORKLOAD AND CONSUMES NO
+    # UNIT, SO IT NEEDS NO AUTHORITY.
     if args.instrumentation_self_test:
+        out_root.mkdir(parents=True, exist_ok=True)
         the_report = _the_instrumentation_self_test(out_root)
         the_report["the_harness_identity"] = _the_harness_identity()
         out_path = out_root / "sir_next1_capacity_instrumentation_self_test.json"
@@ -1368,6 +1373,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         print("REFUSED performance_characterisation_authority")
         print("  - the authority gate issued no execution permit")
         return 2
+
+    # THE OUTPUT DIRECTORY IS CREATED **ONLY NOW**, AFTER THE COMPLETE GATE
+    # HAS PASSED. A REFUSED INVOCATION MUST NOT LEAVE A DIRECTORY BEHIND
+    # OUTSIDE THE AUTHORITY-BOUND LOCATION.
+    out_root.mkdir(parents=True, exist_ok=True)
 
     the_capacity = _the_real_capacity(args.workers, args.runs_per_worker,
                                        out_root, the_permit=the_permit)

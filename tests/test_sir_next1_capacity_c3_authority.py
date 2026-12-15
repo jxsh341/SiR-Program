@@ -55,6 +55,7 @@ def _a_complete_authority(tmp_path, **overrides):
         "the_harness_revision": "a" * 40,
         "the_harness_digest": "2" * 64,
         "the_authority_module_digest": "d" * 64,
+        "the_approved_binding_digest": "f" * 64,
         "the_host": {
             "the_identity_digest": "3" * 64,
         },
@@ -102,6 +103,7 @@ def _the_paths_for(tmp_path):
     the_paths["icarus_repo"] = Path(tmp_path)
     the_paths["repository"] = Path(tmp_path)
     the_paths["authority_module"] = the_paths["harness"]
+    the_paths["approved_binding"] = the_paths["harness"]
     for the_seed in range(4):
         the_file = Path(tmp_path) / f"seed_{the_seed:03d}.pt"
         the_file.write_bytes(f"seed{the_seed}".encode())
@@ -118,6 +120,8 @@ def _an_authority_matching(tmp_path, the_paths):
         the_paths["harness"])
     the_payload["the_authority_module_digest"] = gate.the_sha256_file(
         the_paths["authority_module"])
+    the_payload["the_approved_binding_digest"] = gate.the_sha256_file(
+        the_paths["approved_binding"])
     the_payload["the_icarus_connectivity_matrix_digest"] = gate.the_sha256_file(
         the_paths["icarus_matrix"])
     the_payload["the_icarus_connectivity_nodes_digest"] = gate.the_sha256_file(
@@ -306,6 +310,18 @@ def test_the_output_root_is_compared_after_both_paths_are_resolved(tmp_path):
 # ==========================================================================
 # 3. THE REVISION IDENTITIES ARE VERIFIED
 # ==========================================================================
+def _an_approved_binding_for(the_repo, the_protocol, the_implementation):
+    """AN APPROVED-BINDING RECORD FOR THE SYNTHETIC REPOSITORY."""
+    the_bytes, the_error = gate.the_git_blob_at_revision(
+        the_repo, the_protocol, "the_protocol.md")
+    assert not the_error, the_error
+    return gate.ApprovedBinding(
+        the_protocol_revision=the_protocol,
+        the_protocol_digest=hashlib.sha256(the_bytes).hexdigest(),
+        the_implementation_revision=the_implementation,
+        the_source_path=str(the_repo / "the_binding.json"))
+
+
 def _the_synthetic_specs():
     """THE BOUND PATHS OF THE SYNTHETIC REPOSITORY."""
     return (
@@ -336,28 +352,37 @@ def _a_git_repository(tmp_path):
         return the_result.stdout.strip()
 
     the_git("init", "-q")
-    (the_repo / "the_protocol.md").write_bytes(b"the protocol v1\n")
     (the_repo / "the_harness.py").write_bytes(b"the harness v1\n")
     (the_repo / "the_authority_module.py").write_bytes(b"the module v1\n")
     the_git("add", "-A")
     the_git("commit", "-q", "-m", "the first revision")
     the_first = the_git("rev-parse", "HEAD")
 
-    (the_repo / "the_protocol.md").write_bytes(b"the protocol v2\n")
-    (the_repo / "the_harness.py").write_bytes(b"the harness v2\n")
-    (the_repo / "the_authority_module.py").write_bytes(b"the module v2\n")
+    (the_repo / "the_protocol.md").write_bytes(
+        ("The capacity harness is pinned to the implementation present at "
+         f"commit `{the_first}`.\n").encode())
     the_git("add", "-A")
     the_git("commit", "-q", "-m", "the second revision")
     the_second = the_git("rev-parse", "HEAD")
-    return the_repo, the_first, the_second
+
+    # A THIRD REVISION WITH DIFFERENT HARNESS BYTES, SO THE "MATCHING DIGEST
+    # AT THE WRONG REVISION" CASE STILL EXISTS.
+    (the_repo / "the_harness.py").write_bytes(b"the harness v2\n")
+    (the_repo / "the_authority_module.py").write_bytes(b"the module v2\n")
+    the_git("add", "-A")
+    the_git("commit", "-q", "-m", "the third revision")
+    the_third = the_git("rev-parse", "HEAD")
+    return the_repo, the_first, the_second, the_third
 
 
 def test_a_real_commit_revision_with_the_matching_digest_is_accepted(tmp_path):
-    the_repo, the_revision, _the_second = _a_git_repository(tmp_path)
+    the_repo, the_revision, the_second, _the_third = _a_git_repository(tmp_path)
+    the_approved = _an_approved_binding_for(the_repo, the_second, the_revision)
     the_payload = {
-        "the_protocol_revision": the_revision,
+        "the_protocol_revision": the_second,
         "the_protocol_digest": hashlib.sha256(
-            b"the protocol v1\n").hexdigest(),
+            b"The capacity harness is pinned to the implementation present "
+            b"at commit `" + the_revision.encode() + b"`.\n").hexdigest(),
         "the_harness_revision": the_revision,
         "the_harness_digest": hashlib.sha256(
             b"the harness v1\n").hexdigest(),
@@ -365,7 +390,7 @@ def test_a_real_commit_revision_with_the_matching_digest_is_accepted(tmp_path):
             b"the module v1\n").hexdigest(),
     }
     the_ok, the_results = gate.the_verify_revision_bindings(
-        the_payload, the_repo, _the_synthetic_specs())
+        the_payload, the_repo, the_approved, _the_synthetic_specs())
     assert the_ok is True
     assert len(the_results) == 3
     assert all(the_result["the_matches"] for the_result in the_results)
@@ -375,61 +400,61 @@ def test_a_matching_digest_at_the_wrong_revision_is_refused(tmp_path):
     """THE C2 DEFECT: A MATCHING FILE DIGEST WAS ALLOWED TO SUBSTITUTE FOR
     A MISMATCHED COMMIT IDENTITY. THE DIGEST IS NOW READ **AT** THE BOUND
     REVISION, SO A COMMIT WHOSE FILE DIFFERS IS REFUSED."""
-    the_repo, the_revision, _the_second = _a_git_repository(tmp_path)
-    # THE DIGEST OF THE **SECOND** REVISION, BUT THE **FIRST** REVISION IS
-    # RECORDED. THE WORKING TREE MATCHES THE RECORDED DIGEST, BUT THE BOUND
-    # COMMIT DOES NOT.
+    the_repo, the_revision, the_second, the_third = \
+        _a_git_repository(tmp_path)
+    the_approved = _an_approved_binding_for(the_repo, the_second, the_revision)
+    # THE AUTHORITY NAMES THE **THIRD** REVISION, WHOSE HARNESS BYTES DIFFER
+    # FROM THE RECORDED DIGEST. THE REVISION IS ALSO NOT THE APPROVED ONE.
     the_payload = {
-        "the_protocol_revision": the_revision,
+        "the_protocol_revision": the_second,
         "the_protocol_digest": hashlib.sha256(
-            b"the protocol v2\n").hexdigest(),
-        "the_harness_revision": the_revision,
+            b"The capacity harness is pinned to the implementation present "
+            b"at commit `" + the_revision.encode() + b"`.\n").hexdigest(),
+        "the_harness_revision": the_third,
         "the_harness_digest": hashlib.sha256(
-            b"the harness v2\n").hexdigest(),
+            b"the harness v1\n").hexdigest(),
         "the_authority_module_digest": hashlib.sha256(
-            b"the module v2\n").hexdigest(),
+            b"the module v1\n").hexdigest(),
     }
     the_ok, the_results = gate.the_verify_revision_bindings(
-        the_payload, the_repo, _the_synthetic_specs())
+        the_payload, the_repo, the_approved, _the_synthetic_specs())
     assert the_ok is False
-    assert all(not the_result["the_matches"] for the_result in the_results)
-    assert all("hashes to" in the_result["the_error"]
-               for the_result in the_results)
+    # THE HARNESS BINDING MUST FAIL: THE THIRD REVISION'S HARNESS BYTES
+    # DIFFER FROM THE RECORDED DIGEST, AND IT IS NOT THE APPROVED REVISION.
+    the_harness = [the_result for the_result in the_results
+                   if the_result["the_name"] == "the_harness_revision_binding"][0]
+    assert the_harness["the_matches"] is False
+    assert the_harness["the_error"]
 
 
 def test_a_revision_that_is_not_a_commit_is_refused(tmp_path):
-    the_repo, _the_first, _the_second = _a_git_repository(tmp_path)
+    the_repo, the_first, the_second, _the_third = _a_git_repository(tmp_path)
+    the_approved = _an_approved_binding_for(the_repo, the_second, the_first)
     the_payload = {
         "the_protocol_revision": "f" * 40,
-        "the_protocol_digest": hashlib.sha256(
-            b"the protocol v1\n").hexdigest(),
+        "the_protocol_digest": "0" * 64,
         "the_harness_revision": "f" * 40,
-        "the_harness_digest": hashlib.sha256(
-            b"the harness v1\n").hexdigest(),
-        "the_authority_module_digest": hashlib.sha256(
-            b"the module v1\n").hexdigest(),
+        "the_harness_digest": "0" * 64,
+        "the_authority_module_digest": "0" * 64,
     }
     the_ok, the_results = gate.the_verify_revision_bindings(
-        the_payload, the_repo, _the_synthetic_specs())
+        the_payload, the_repo, the_approved, _the_synthetic_specs())
     assert the_ok is False
-    assert all("does not name a commit" in the_result["the_error"]
-               for the_result in the_results)
+    assert all(the_result["the_matches"] is False for the_result in the_results)
 
 
 def test_a_revision_that_is_not_a_commit_hash_is_refused(tmp_path):
-    the_repo, _the_first, _the_second = _a_git_repository(tmp_path)
+    the_repo, the_first, the_second, _the_third = _a_git_repository(tmp_path)
+    the_approved = _an_approved_binding_for(the_repo, the_second, the_first)
     the_payload = {
         "the_protocol_revision": "not-a-hash",
-        "the_protocol_digest": hashlib.sha256(
-            b"the protocol v1\n").hexdigest(),
+        "the_protocol_digest": "0" * 64,
         "the_harness_revision": "not-a-hash",
-        "the_harness_digest": hashlib.sha256(
-            b"the harness v1\n").hexdigest(),
-        "the_authority_module_digest": hashlib.sha256(
-            b"the module v1\n").hexdigest(),
+        "the_harness_digest": "0" * 64,
+        "the_authority_module_digest": "0" * 64,
     }
     the_ok, the_results = gate.the_verify_revision_bindings(
-        the_payload, the_repo, _the_synthetic_specs())
+        the_payload, the_repo, the_approved, _the_synthetic_specs())
     assert the_ok is False
     assert all("40-character commit hash" in the_result["the_error"]
                for the_result in the_results)
@@ -438,7 +463,8 @@ def test_a_revision_that_is_not_a_commit_hash_is_refused(tmp_path):
 def test_a_revision_outside_the_current_history_is_refused(tmp_path):
     """A REVISION THAT IS NOT AN ANCESTOR OF HEAD DOES NOT DESCRIBE THE
     CODE THAT IS RUNNING."""
-    the_repo, _the_first, _the_second = _a_git_repository(tmp_path)
+    the_repo, the_first, the_second, _the_third = _a_git_repository(tmp_path)
+    the_approved = _an_approved_binding_for(the_repo, the_second, the_first)
     the_executable = gate.the_git_executable()
     the_env = dict(os.environ)
     the_env.update({
@@ -478,10 +504,9 @@ def test_a_revision_outside_the_current_history_is_refused(tmp_path):
             b"the orphan module\n").hexdigest(),
     }
     the_ok, the_results = gate.the_verify_revision_bindings(
-        the_payload, the_repo, _the_synthetic_specs())
+        the_payload, the_repo, the_approved, _the_synthetic_specs())
     assert the_ok is False
-    assert any("not in the current history" in the_result["the_error"]
-               for the_result in the_results)
+    assert all(the_result["the_matches"] is False for the_result in the_results)
 
 
 def test_the_enforcement_module_digest_is_a_required_authority_field(tmp_path):
@@ -518,7 +543,8 @@ def test_the_harness_digest_is_now_a_required_authority_field(tmp_path):
 
 def test_the_revision_bindings_are_reported_even_when_they_fail(tmp_path):
     """THE FAILURE MUST BE EXPLICIT, NOT SILENT."""
-    the_repo, _the_first, _the_second = _a_git_repository(tmp_path)
+    the_repo, the_first, the_second, _the_third = _a_git_repository(tmp_path)
+    the_approved = _an_approved_binding_for(the_repo, the_second, the_first)
     the_payload = {
         "the_protocol_revision": "f" * 40,
         "the_protocol_digest": "0" * 64,
@@ -527,7 +553,7 @@ def test_the_revision_bindings_are_reported_even_when_they_fail(tmp_path):
         "the_authority_module_digest": "0" * 64,
     }
     _the_ok, the_results = gate.the_verify_revision_bindings(
-        the_payload, the_repo, _the_synthetic_specs())
+        the_payload, the_repo, the_approved, _the_synthetic_specs())
     assert len(the_results) == 3
     for the_result in the_results:
         assert the_result["the_name"].endswith("_binding")
@@ -578,11 +604,13 @@ def test_a_revision_that_does_not_exist_in_the_real_repository_is_refused():
         "the_harness_revision": "0" * 40,
         "the_harness_digest": "0" * 64,
     }
+    the_binding, the_binding_error = gate.the_load_approved_binding(
+        ROOT / "docs" / "SIR_NEXT1_CAPACITY_APPROVED_BINDING.json")
+    assert the_binding_error == ""
     the_ok, the_results = gate.the_verify_revision_bindings(
-        the_payload, the_repository)
+        the_payload, the_repository, the_binding)
     assert the_ok is False
-    assert all("does not name a commit" in the_result["the_error"]
-               for the_result in the_results)
+    assert all(the_result["the_matches"] is False for the_result in the_results)
 
 
 # ==========================================================================

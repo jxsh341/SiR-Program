@@ -1,0 +1,8 @@
+{
+ "the_approved_implementation_revision": "c01d736a2388b55a015b6cf8cd952261bb45de41",
+ "the_approved_protocol_digest": "bac5c87fe1d3f36899002ba14b14fd8a865f07a265ef634134522707b9267856",
+ "the_approved_protocol_revision": "759cdc09f6140bdcd3a05137ade1679327f9dfab",
+ "the_cross_check": "The gate reads the approved protocol document AT the approved protocol revision and requires it to name THIS implementation revision. If the record and the approved protocol disagree, the gate REFUSES. The record and the approved protocol are therefore one boundary, not two sources of truth.",
+ "the_current_state": "This record mirrors the APPROVED R5 protocol revision exactly. R5 pins the implementation c01d736a2388b55a015b6cf8cd952261bb45de41, which predates the C2 enforcement module. The gate therefore REFUSES every capacity authority under R5 as approved, because the approved implementation does not contain the enforcement module that does the enforcing. That is the correct fail-closed state: the C3/C4 harness is NOT approved. The successor protocol revision must name an implementation commit that CONTAINS the enforcement module, and this record's two revision fields must be updated to match it.",
+ "the_schema": "sir-next1-capacity-approved-binding-v1"
+}
