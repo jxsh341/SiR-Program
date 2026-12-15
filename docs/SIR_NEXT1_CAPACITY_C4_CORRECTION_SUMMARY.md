@@ -71,6 +71,23 @@ substitute for the approved revision"*.
 The enforcement module is checked at the same revision, so the enforcement
 code itself is the approved code.
 
+### The fail-closed proof
+
+An authority was built against this workstation naming the **current HEAD** —
+`654ffd29fdda649418cb3cb48d724c7a063a787c` — with digests that match the
+working tree exactly. It was **REFUSED**, and **no output directory was
+created**:
+
+```
+a bound revision identity does not match this repository, so the authority is INVALID:
+  - the_harness_revision_binding: revision 654ffd29fdda649418cb3cb48d724c7a063a787c ...
+valid = False | permit issued = False
+output directory created: False
+```
+
+That is the whole point: the code that is running is not the code the
+approved protocol permits, so it cannot authorise itself.
+
 ### The non-circularity
 
 The binding record is **not** one of the bound files, so it can name a commit
