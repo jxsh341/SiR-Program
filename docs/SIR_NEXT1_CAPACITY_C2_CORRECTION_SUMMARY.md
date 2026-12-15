@@ -27,12 +27,18 @@ This document accompanies the C2 change, which corrects the six issues the indep
 
 | Artefact | Identity |
 |---|---|
-| Harness | `scripts/sir_next1_real_capacity_characterisation.py` (modified) |
-| Authority module (new) | `scripts/sir_next1_capacity_authority.py` |
+| Harness | `scripts/sir_next1_real_capacity_characterisation.py` (modified) — SHA-256 `c99f9404ce4bae5216129d437e8cfd34ce7437aaa7fd800172b4bc8559d5b4f5` |
+| Authority module (new) | `scripts/sir_next1_capacity_authority.py` — SHA-256 `5ee5e519f8cbeb8556aa74321d77d12d8c9ba29a6d987bdeeed884d844b43d50` |
 | C2 test suite (new) | `tests/test_sir_next1_capacity_c2_authority.py` |
 | C1 test suite (modified) | `tests/test_sir_next1_capacity_instrumentation.py` |
+| Identity evidence (new) | `docs/SIR_NEXT1_CAPACITY_C2_IDENTITY_VERIFICATION.json` |
 
-The exact commit and digests are recorded in the commit message and are verifiable with `git rev-parse HEAD` and `sha256sum`.
+| Commit | Contents |
+|---|---|
+| `47748e902f3fc2c98894d3f00078191be80abe68` | The C2 implementation, tests and this summary |
+| `de8961ad864cab10d41e4838fbafe8c8c49e2000` | The live identity-verification evidence artefact (head of the branch) |
+
+The digests are verifiable with `sha256sum` and the commits with `git rev-parse HEAD`.
 
 ## 3. Finding 1 — the authority gate now enforces the complete boundary
 
@@ -167,7 +173,7 @@ The C1 test file was updated: it no longer tests the removed weak gate. It now a
 | **NEXT-1 total** | **186 passed** |
 | SIR-ICE double/protocol suites (harness, readiness, telemetry, stateless control) | **51 passed, 6 skipped** |
 | Instrumentation self-test on this workstation | **10 of 10 channels pass**, 0 workload executions |
-| Live gate probe against a realistic authority | **11 of 11 real identities match** |
+| Live gate probe against a realistic authority | **12 of 12 real identities match** (recorded in `docs/SIR_NEXT1_CAPACITY_C2_IDENTITY_VERIFICATION.json`) |
 
 The self-test still records `the_workload_executions: 0` and `the_next1_units_consumed: 0`. The results directory `results/sir_next1_real_capacity_characterisation` **does not exist** — no workload has ever run.
 
