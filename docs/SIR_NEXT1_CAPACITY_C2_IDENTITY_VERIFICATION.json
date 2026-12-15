@@ -1,0 +1,103 @@
+{
+ "the_all_identities_match": true,
+ "the_results": [
+  {
+   "the_error": "",
+   "the_expected": "bac5c87fe1d3f36899002ba14b14fd8a865f07a265ef634134522707b9267856",
+   "the_kind": "file",
+   "the_matches": true,
+   "the_name": "the_protocol_digest",
+   "the_observed": "bac5c87fe1d3f36899002ba14b14fd8a865f07a265ef634134522707b9267856"
+  },
+  {
+   "the_error": "",
+   "the_expected": "c99f9404ce4bae5216129d437e8cfd34ce7437aaa7fd800172b4bc8559d5b4f5",
+   "the_kind": "file",
+   "the_matches": true,
+   "the_name": "the_harness_digest",
+   "the_observed": "c99f9404ce4bae5216129d437e8cfd34ce7437aaa7fd800172b4bc8559d5b4f5"
+  },
+  {
+   "the_error": "",
+   "the_expected": "186833a1e7bb9bedb92692b1a573ac7e50de8cb8aa7084b93b04f0a402777ea2",
+   "the_kind": "host",
+   "the_matches": true,
+   "the_name": "the_host_identity_digest",
+   "the_observed": "186833a1e7bb9bedb92692b1a573ac7e50de8cb8aa7084b93b04f0a402777ea2"
+  },
+  {
+   "the_error": "",
+   "the_expected": "0b912b6bc064704f6132c94f321c7fff5d1f9b5d",
+   "the_kind": "git",
+   "the_matches": true,
+   "the_name": "the_icarus_source_commit",
+   "the_observed": "0b912b6bc064704f6132c94f321c7fff5d1f9b5d"
+  },
+  {
+   "the_error": "",
+   "the_expected": "72da556ffa8a0e2ae9c4736813332a54fd187b8598279e8044f14704e85cfa50",
+   "the_kind": "glob",
+   "the_matches": true,
+   "the_name": "the_icarus_dataset_digest",
+   "the_observed": "72da556ffa8a0e2ae9c4736813332a54fd187b8598279e8044f14704e85cfa50"
+  },
+  {
+   "the_error": "",
+   "the_expected": "48d01c780b07d3dd8d5bc6e8d86cc8bd224d82e74cd026ec42e286aef639dfc1",
+   "the_kind": "file",
+   "the_matches": true,
+   "the_name": "the_icarus_connectivity_matrix_digest",
+   "the_observed": "48d01c780b07d3dd8d5bc6e8d86cc8bd224d82e74cd026ec42e286aef639dfc1"
+  },
+  {
+   "the_error": "",
+   "the_expected": "0728061da5c3f889ff1d40379b14652742b505af1269f872e55e0eca963f700e",
+   "the_kind": "file",
+   "the_matches": true,
+   "the_name": "the_icarus_connectivity_nodes_digest",
+   "the_observed": "0728061da5c3f889ff1d40379b14652742b505af1269f872e55e0eca963f700e"
+  },
+  {
+   "the_error": "",
+   "the_expected": "76cab3cc64f7d20358fe201621d199c15d96f6dee8b1c287ad0d807ca39874a7",
+   "the_kind": "find",
+   "the_matches": true,
+   "the_name": "the_als_source_digest",
+   "the_observed": "76cab3cc64f7d20358fe201621d199c15d96f6dee8b1c287ad0d807ca39874a7"
+  },
+  {
+   "the_error": "",
+   "the_expected": "8421acfcd7bdbcee79a2679dbbe6b61ca9f45ba820318d5ce78cbad84c8732d7",
+   "the_kind": "file",
+   "the_matches": true,
+   "the_name": "the_als_base_checkpoint_digest_seed_000",
+   "the_observed": "8421acfcd7bdbcee79a2679dbbe6b61ca9f45ba820318d5ce78cbad84c8732d7"
+  },
+  {
+   "the_error": "",
+   "the_expected": "f5caee24ed20b89ee1c94363f23f9a970379bc1de942fde91a13fef47b2e9e95",
+   "the_kind": "file",
+   "the_matches": true,
+   "the_name": "the_als_base_checkpoint_digest_seed_001",
+   "the_observed": "f5caee24ed20b89ee1c94363f23f9a970379bc1de942fde91a13fef47b2e9e95"
+  },
+  {
+   "the_error": "",
+   "the_expected": "3170af9bc9fa76fc96bc99b10995a6bc0105bbf1b684f72a127ea0fb02b03538",
+   "the_kind": "file",
+   "the_matches": true,
+   "the_name": "the_als_base_checkpoint_digest_seed_002",
+   "the_observed": "3170af9bc9fa76fc96bc99b10995a6bc0105bbf1b684f72a127ea0fb02b03538"
+  },
+  {
+   "the_error": "",
+   "the_expected": "aa317f32d67fe6db702248c7951fbea2943703b444381e240cdb330f527fbd02",
+   "the_kind": "file",
+   "the_matches": true,
+   "the_name": "the_als_base_checkpoint_digest_seed_003",
+   "the_observed": "aa317f32d67fe6db702248c7951fbea2943703b444381e240cdb330f527fbd02"
+  }
+ ],
+ "the_schema": "sir-next1-capacity-identity-verification-v1",
+ "the_verified_at_revision": "47748e902f3fc2c98894d3f00078191be80abe68"
+}
