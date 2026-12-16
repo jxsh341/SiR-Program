@@ -1,0 +1,39 @@
+{
+ "the_c9_correction": {
+  "the_ast_call_inspection": "the guard reads the pytest.<NAME> CALLS from the AST of that one definition, not the raw text -- so the word 'skip' in a comment or docstring is not mistaken for a call, and a call cannot hide in a comment.",
+  "the_ast_definition_count": "every TOP-LEVEL definition of the helper is found by ast, and the guard requires EXACTLY ONE. With exactly one, the binding is unambiguous.",
+  "the_binds_the_real_definition": "the guard inspects the function Python actually binds, not the first textual match",
+  "the_live_uniqueness_is_asserted": "a separate test asserts that each live test module has exactly one top-level helper definition, directly rather than only indirectly through the guard"
+ },
+ "the_defect": {
+  "the_bypass": "a safe, non-skipping first definition followed by a second definition that calls pytest.skip. Python binds the LAST definition, so the real helper skips while the textual guard inspects the one that is never called.",
+  "the_observed_against_the_c8_guard": "the C8 guard PASSED the bypassed source. The bypass was reproduced before this correction, not merely reasoned about.",
+  "the_where": "the C8 guard extracted the junction helper TEXTUALLY: the_source.split(the_marker)[1], which takes the FIRST matching definition"
+ },
+ "the_note": "A live probe of the C9 correction on this workstation. No workload was executed, no NEXT-1 unit was consumed, no grant was issued and no authority is implied.",
+ "the_probe_the_guards_can_see_their_defects": {
+  "the_c6_helper_skips_again": {
+   "the_tests_that_failed": 1
+  },
+  "the_c7_helper_skips_again": {
+   "the_tests_that_failed": 1
+  },
+  "the_c9_bypass_injected_into_the_live_module": {
+   "the_change": "a safe first definition and a skipping second definition were injected into the live C7 module",
+   "the_tests": [
+    "test_no_test_in_the_suite_skips",
+    "test_the_skip_guard_would_catch_a_reintroduced_skip_in_this_file",
+    "test_the_helper_has_exactly_one_definition_in_each_live_module"
+   ],
+   "the_tests_that_failed": 3
+  },
+  "the_note": "ALL WERE THEN RESTORED."
+ },
+ "the_probe_what_did_not_change": {
+  "the_c6_guard_coverage": "retained -- the C6 helper is still guarded",
+  "the_enforcement_module": "untouched",
+  "the_existing_tests": "the synthetic-skip proof and the copied-source regression are retained",
+  "the_signing_utility": "untouched"
+ },
+ "the_schema": "sir-next1-capacity-c9-probe-v1"
+}

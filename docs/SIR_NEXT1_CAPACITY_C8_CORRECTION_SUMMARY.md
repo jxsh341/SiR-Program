@@ -148,6 +148,11 @@ regression check), so the totals move from 365 to **367 NEXT-1 tests**, and
 from 197 to **199 capacity tests** — C1 28, C2 62, C3 30, C4 21, C5 23, C6 19,
 C7 16.
 
+**THESE COUNTS WERE MADE STALE BY C9**, WHICH ADDED TWO MORE TESTS TO THE C7
+SUITE (THE SYNTHETIC DUPLICATE-DEFINITION PROOF AND THE LIVE UNIQUENESS
+ASSERTION). **THE CURRENT TOTALS ARE 369 NEXT-1 TESTS AND 201 CAPACITY TESTS
+— C7 18.** SEE THE C9 SUMMARY.
+
 **THE C7 SUMMARY's COUNTS WERE CORRECTED IN PLACE**, because they were made
 stale by this correction rather than being wrong when written.
 

@@ -27,6 +27,7 @@ The C6 tests are preserved. The C6 summary's claim that the junction test
 "fails loudly if a junction cannot be made rather than passing vacuously" was
 **WRONG** -- it skipped. That claim is corrected here and in the C7 summary.
 """
+import ast
 import base64
 import hashlib
 import json
@@ -120,6 +121,8 @@ def _a_junction_into_the_repository(tmp_path, the_name="the_junction"):
             "TEST FAILS RATHER THAN SKIPS. "
             f"mklink output: {the_result.stdout} {the_result.stderr}")
     return the_junction
+
+
 
 
 class _the_resolution_broken:
@@ -393,41 +396,72 @@ def test_the_junction_case_refuses_the_trusted_key(tmp_path):
     assert "INSIDE the repository" in the_error
 
 
-def _the_junction_helper_source(the_source):
-    """THE SOURCE OF **THIS MODULE's** JUNCTION HELPER, EXTRACTED BY NAME.
+_THE_HELPER_NAME = "_a_junction_into_the_repository"
 
-    **THE HELPER MUST BE LOCATED IN THE MODULE THAT ACTUALLY DEFINES IT.**
-    A GUARD THAT READS A DIFFERENT FILE PROVES NOTHING ABOUT THE HELPER THE
-    JUNCTION TESTS CALL: THE SKIP COULD BE REINTRODUCED IN THE REAL ONE AND
-    THE GUARD WOULD STILL PASS.
+
+def _the_top_level_helper_definitions(the_source):
+    """**EVERY TOP-LEVEL DEFINITION** OF THE JUNCTION HELPER, FOUND BY AST.
+
+    **TEXTUAL SEARCH IS NOT ENOUGH.** A TEXTUAL EXTRACTOR THAT TAKES THE
+    FIRST MATCH IS DEFEATED BY A SAFE FIRST DEFINITION FOLLOWED BY A SKIPPING
+    SECOND ONE: **PYTHON BINDS THE LAST DEFINITION**, SO THE TEXTUAL GUARD
+    INSPECTS THE ONE THAT IS NEVER CALLED AND THE REAL ONE SKIPS.
     """
-    the_marker = "def _a_junction_into_the_repository"
-    assert the_marker in the_source, (
-        "the junction helper is not defined in this module")
-    the_rest = the_source.split(the_marker)[1]
-    the_next = the_rest.find("\ndef ")
-    if the_next == -1:
-        the_helper = the_rest
-    else:
-        the_helper = the_rest[:the_next]
-    return the_helper
+    the_tree = ast.parse(the_source)
+    return [the_node for the_node in the_tree.body
+            if isinstance(the_node, (ast.FunctionDef, ast.AsyncFunctionDef))
+            and the_node.name == _THE_HELPER_NAME]
+
+
+def _the_helper_calls(the_node):
+    """THE NAMES OF THE `pytest.<NAME>` CALLS **IN THE FUNCTION BODY**,
+    TAKEN FROM THE AST -- NOT FROM THE RAW TEXT.
+
+    A TEXTUAL SEARCH FOR "pytest.skip" ALSO MATCHES THE WORD INSIDE A
+    COMMENT OR A DOCSTRING, WHICH IS NOT A CALL. THE AST SEES THE CALLS.
+    """
+    the_called = set()
+    for the_node in ast.walk(the_node):
+        if not isinstance(the_node, ast.Call):
+            continue
+        the_func = the_node.func
+        if (isinstance(the_func, ast.Attribute)
+                and isinstance(the_func.value, ast.Name)
+                and the_func.value.id == "pytest"):
+            the_called.add(the_func.attr)
+    return the_called
 
 
 def _the_helper_cannot_skip(the_source):
     """**THE GUARD ITSELF, AS A FUNCTION**, SO THAT A TEST CAN PROVE THE GUARD
     IS ABLE TO FAIL.
 
-    IT EXTRACTS THE JUNCTION HELPER FROM THE GIVEN SOURCE AND REQUIRES THAT
-    THE HELPER CALLS `pytest.fail` AND NOT `pytest.skip`.
+    IT REQUIRES, **BY AST**:
+
+    1. **EXACTLY ONE** TOP-LEVEL DEFINITION OF THE HELPER IN THE MODULE --
+       SO A SAFE FIRST DEFINITION FOLLOWED BY A SKIPPING SECOND ONE IS
+       REJECTED RATHER THAN PASSED;
+    2. THAT SINGLE DEFINITION **CALLS `pytest.fail`**; AND
+    3. THAT SINGLE DEFINITION **DOES NOT CALL `pytest.skip`**.
+
+    **IT INSPECTS THE FUNCTION PYTHON ACTUALLY BINDS.** WITH EXACTLY ONE
+    TOP-LEVEL DEFINITION, THAT IS THE ONE; THE COUNT IS WHAT MAKES THE
+    BINDING UNAMBIGUOUS.
     """
-    the_helper = _the_junction_helper_source(the_source)
-    assert "pytest.skip" not in the_helper, (
+    the_defs = _the_top_level_helper_definitions(the_source)
+    assert len(the_defs) == 1, (
+        f"the junction helper must have EXACTLY ONE top-level definition, "
+        f"and {len(the_defs)} were found. Python binds the LAST one, so a "
+        f"safe first definition followed by a skipping second definition "
+        f"would defeat a guard that only reads the first.")
+    the_called = _the_helper_calls(the_defs[0])
+    assert "skip" not in the_called, (
         "the junction helper can SKIP, so a missing junction would be "
         "reported as a passing verification it did not establish")
-    assert "pytest.fail" in the_helper, (
+    assert "fail" in the_called, (
         "the junction helper does not fail loudly, so a missing junction "
         "would not be reported at all")
-    return the_helper
+    return the_defs[0]
 
 
 def test_no_test_in_the_suite_skips(tmp_path):
@@ -481,25 +515,68 @@ def test_the_skip_guard_would_catch_a_reintroduced_skip_in_this_file(tmp_path):
     CHANGED BACK TO SKIPPING, THIS TEST FAILS.**
     """
     the_source = Path(__file__).read_text(encoding="utf-8")
-    the_helper = _the_junction_helper_source(the_source)
+    # THE SINGLE DEFINITION, BY AST -- AND ITS EXACT SOURCE.
+    the_defs = _the_top_level_helper_definitions(the_source)
+    assert len(the_defs) == 1, (
+        "this module must have exactly one top-level helper definition")
+    the_helper = ast.get_source_segment(the_source, the_defs[0])
+    assert the_helper is not None
     # REINTRODUCE THE SKIP **IN THE HELPER**, HOWEVER IT IS CURRENTLY
-    # WRITTEN. IF THE HELPER ALREADY SKIPS, THE COPY IS ALREADY BROKEN AND
-    # THE COUNT BELOW IS ZERO -- WHICH THE ASSERTION CATCHES.
+    # WRITTEN.
     the_broken_helper, the_count = re.subn(
         r"pytest\.fail\(", "pytest.skip(", the_helper, count=1)
-    if the_count == 0 and "pytest.skip" not in the_broken_helper:
+    if the_count == 0:
         # THE HELPER NEITHER FAILS NOR SKIPS: MAKE THE SKIP EXPLICIT.
-        the_broken_helper = the_broken_helper.replace(
-            "def _a_junction_into_the_repository",
-            "def _a_junction_into_the_repository", 1)
-        the_broken_helper += "\n        pytest.skip('reintroduced')\n"
+        the_broken_helper = the_helper + "\n    pytest.skip('reintroduced')\n"
     assert "pytest.skip" in the_broken_helper, (
         "the broken copy was not actually broken, so this test proves nothing")
-    the_marker = "def _a_junction_into_the_repository"
-    the_prefix = the_source.split(the_marker)[0]
-    the_broken_source = the_prefix + the_marker + the_broken_helper
+    the_broken_source = the_source.replace(the_helper, the_broken_helper, 1)
+    assert the_broken_source != the_source, (
+        "the broken copy was not actually broken, so this test proves nothing")
     with pytest.raises(AssertionError):
         _the_helper_cannot_skip(the_broken_source)
+
+
+def test_the_skip_guard_would_catch_a_duplicate_definition(tmp_path):
+    """**THE C9 BYPASS, EXECUTED AGAINST THE GUARD.**
+
+    A TEXTUAL EXTRACTOR THAT TAKES THE FIRST MATCH IS DEFEATED BY A **SAFE
+    FIRST DEFINITION FOLLOWED BY A SKIPPING SECOND ONE**: **PYTHON BINDS THE
+    LAST DEFINITION**, SO THE TEXTUAL GUARD INSPECTS THE ONE THAT IS NEVER
+    CALLED, AND THE REAL HELPER SKIPS.
+
+    THIS PROVES THE AST GUARD REJECTS THAT SOURCE. **THE BYPASS WAS
+    REPRODUCED AGAINST THE C8 GUARD BEFORE THIS CORRECTION -- IT PASSED.**
+    """
+    the_synthetic = (
+        "def _a_junction_into_the_repository(tmp_path):\n"
+        "    if not tmp_path.exists():\n"
+        "        pytest.fail('safe first definition')\n"
+        "\n"
+        "\n"
+        "def _a_junction_into_the_repository(tmp_path):\n"
+        "    if not tmp_path.exists():\n"
+        "        pytest.skip('second definition -- Python binds THIS one')\n")
+    with pytest.raises(AssertionError):
+        _the_helper_cannot_skip(the_synthetic)
+
+
+def test_the_helper_has_exactly_one_definition_in_each_live_module(tmp_path):
+    """**THE LIVE MODULES MUST EACH HAVE EXACTLY ONE** TOP-LEVEL DEFINITION
+    OF THE JUNCTION HELPER.
+
+    THIS IS THE CONDITION THAT MAKES THE BINDING UNAMBIGUOUS, AND IT IS
+    ASSERTED DIRECTLY RATHER THAN ONLY INDIRECTLY THROUGH THE GUARD.
+    """
+    for the_module in (Path(__file__),
+                       ROOT / "tests" / "test_sir_next1_capacity_c6_authority.py"):
+        the_source = the_module.read_text(encoding="utf-8")
+        the_defs = _the_top_level_helper_definitions(the_source)
+        assert len(the_defs) == 1, (
+            f"{the_module.name} has {len(the_defs)} top-level definitions of "
+            f"{_THE_HELPER_NAME}; it must have exactly one, because Python "
+            f"binds the last and a safe first definition would defeat the "
+            f"guard")
 
 
 def test_the_repository_is_clean_of_key_material():

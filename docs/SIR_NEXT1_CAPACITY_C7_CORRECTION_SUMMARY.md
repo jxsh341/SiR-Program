@@ -139,10 +139,10 @@ Two further assertions close the loop:
 ## 4. Regression tests
 
 `tests/test_sir_next1_capacity_c7_authority.py` — **new non-workload tests**
-(**16 in the C7 suite after C8 added two; 367 NEXT-1 tests in all, including
-199 capacity tests — C1 28, C2 62, C3 30, C4 21, C5 23, C6 19, C7 16** — all
-passing in two batches against the pushed revision, and the C6 and C7 suites
-pass again from a fresh clone of the exact pushed head):
+**18 in the C7 suite after C8 added two and C9 added two more; 369 NEXT-1
+tests in all, including 201 capacity tests — C1 28, C2 62, C3 30, C4 21, C5 23,
+C6 19, **C7 18** — all passing in two batches against the pushed revision, and
+the C6 and C7 suites pass again from a fresh clone of the exact pushed head):
 
 - an unresolvable trusted key is refused, and the refusal says the boundary
   could not be established;
