@@ -1,0 +1,47 @@
+{
+ "the_schema": "sir-next1-capacity-c10-probe-v1",
+ "the_note": "A live probe of the C10 correction on this workstation. No workload was executed, no NEXT-1 unit was consumed, no grant was issued and no authority is implied.",
+ "the_defect": {
+  "the_where": "the C9 guard used ast.walk(), which RECURSIVELY DESCENDS INTO NESTED FUNCTION DEFINITIONS",
+  "the_bypass": "a helper whose only pytest.fail sits inside a nested def that is never called. The AST finds the call, finds no pytest.skip, and the guard accepts a helper that never fails and never skips.",
+  "the_observed_against_the_c9_guard": "the C9 guard PASSED the bypassed source. The bypass was REPRODUCED against the shipped C9 guard before this correction, not merely reasoned about.",
+  "the_evidence": "the bypassed helper was executed: calling it returned a path and neither failed nor skipped."
+ },
+ "the_c10_correction": {
+  "the_own_body_only": "the guard inspects the helper's OWN EXECUTABLE BODY, excluding nested function, async-function and class scopes entirely",
+  "the_direct_fail_required": "a DIRECT pytest.fail(...) call in the helper's own body is required",
+  "the_direct_skip_rejected": "a DIRECT pytest.skip(...) call in the helper's own body is rejected",
+  "the_positive_case": "a helper with a direct pytest.fail in its own body is still accepted"
+ },
+ "the_probe_the_guard_rejects_every_defect_class": {
+  "the C10 nested-scope fail": "rejected",
+  "the C10 nested-scope skip": "rejected",
+  "a nested class scope": "rejected",
+  "the C9 duplicate definition": "rejected",
+  "a direct skip": "rejected",
+  "no fail at all": "rejected",
+  "a direct pytest.fail in the helper's own body": "ACCEPTED (the positive case)"
+ },
+ "the_probe_the_guards_can_see_their_defects": {
+  "the C10 nested-scope bypass injected into the live C7 module": {
+   "the_tests_that_failed": 3,
+   "the_tests": [
+    "test_the_junction_case_is_mandatory_and_was_exercised",
+    "test_the_junction_case_refuses_the_trusted_key",
+    "test_no_test_in_the_suite_skips"
+   ],
+   "the_guard_message": "the junction helper does not fail loudly, so a missing junction would not be reported at all"
+  },
+  "the C9 duplicate definition": "rejected by the guard",
+  "the direct skip": "rejected by the guard",
+  "the note": "ALL WERE THEN RESTORED."
+ },
+ "the_probe_what_did_not_change": {
+  "the_enforcement_module": "untouched",
+  "the_signing_utility": "untouched",
+  "the_c9_duplicate_definition_check": "retained",
+  "the_synthetic_skip_proof": "retained",
+  "the_copied_source_regression": "retained",
+  "the_live_C6_and_C7_uniqueness_check": "retained"
+ }
+}

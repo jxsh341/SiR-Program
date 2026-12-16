@@ -413,18 +413,52 @@ def _the_top_level_helper_definitions(the_source):
             and the_node.name == _THE_HELPER_NAME]
 
 
+def _the_helper_body_nodes(the_node):
+    """**THE HELPER's OWN EXECUTABLE BODY**, EXCLUDING NESTED SCOPES.
+
+    **`ast.walk` DESCENDS INTO NESTED FUNCTION, ASYNC-FUNCTION AND CLASS
+    DEFINITIONS.** A `pytest.fail` INSIDE A NESTED `def` IS **NOT A CALL THE
+    HELPER MAKES**: THE NESTED FUNCTION IS NEVER CALLED, SO THE REQUIRED
+    SECURITY CASE WOULD BE REPORTED AS A PASSING VERIFICATION IT DID NOT
+    ESTABLISH.
+
+    THIS YIELDS THE NODES OF THE HELPER's OWN BODY ONLY.
+    """
+    the_kept = []
+    for the_statement in the_node.body:
+        for the_inner in ast.walk(the_statement):
+            if isinstance(the_inner, (ast.FunctionDef, ast.AsyncFunctionDef,
+                                      ast.ClassDef)):
+                # A NESTED SCOPE IS NOT THE HELPER's OWN BODY. EVERY NODE
+                # INSIDE IT IS EXCLUDED, INCLUDING ITS OWN NESTED NODES.
+                continue
+            the_kept.append(the_inner)
+    # EXCLUDE EVERYTHING THAT LIVES INSIDE A NESTED SCOPE.
+    the_excluded = set()
+    for the_statement in the_node.body:
+        for the_inner in ast.walk(the_statement):
+            if isinstance(the_inner, (ast.FunctionDef, ast.AsyncFunctionDef,
+                                      ast.ClassDef)):
+                for the_deep in ast.walk(the_inner):
+                    the_excluded.add(id(the_deep))
+    return [the_inner for the_inner in the_kept
+            if id(the_inner) not in the_excluded]
+
+
 def _the_helper_calls(the_node):
-    """THE NAMES OF THE `pytest.<NAME>` CALLS **IN THE FUNCTION BODY**,
-    TAKEN FROM THE AST -- NOT FROM THE RAW TEXT.
+    """THE NAMES OF THE `pytest.<NAME>` CALLS **THE HELPER ITSELF MAKES**,
+    TAKEN FROM ITS OWN EXECUTABLE BODY -- NOT FROM THE RAW TEXT, AND NOT
+    FROM NESTED SCOPES.
 
     A TEXTUAL SEARCH FOR "pytest.skip" ALSO MATCHES THE WORD INSIDE A
-    COMMENT OR A DOCSTRING, WHICH IS NOT A CALL. THE AST SEES THE CALLS.
+    COMMENT OR A DOCSTRING, WHICH IS NOT A CALL. THE AST SEES THE CALLS --
+    BUT **ONLY THE ONES THE HELPER ACTUALLY EXECUTES**.
     """
     the_called = set()
-    for the_node in ast.walk(the_node):
-        if not isinstance(the_node, ast.Call):
+    for the_inner in _the_helper_body_nodes(the_node):
+        if not isinstance(the_inner, ast.Call):
             continue
-        the_func = the_node.func
+        the_func = the_inner.func
         if (isinstance(the_func, ast.Attribute)
                 and isinstance(the_func.value, ast.Name)
                 and the_func.value.id == "pytest"):
@@ -559,6 +593,59 @@ def test_the_skip_guard_would_catch_a_duplicate_definition(tmp_path):
         "        pytest.skip('second definition -- Python binds THIS one')\n")
     with pytest.raises(AssertionError):
         _the_helper_cannot_skip(the_synthetic)
+
+
+def test_the_skip_guard_would_catch_a_nested_scope_fail(tmp_path):
+    """**THE C10 BYPASS, EXECUTED AGAINST THE GUARD.**
+
+    `ast.walk` DESCENDS INTO NESTED FUNCTION DEFINITIONS. A `pytest.fail`
+    INSIDE A NESTED `def` IS **NOT A CALL THE HELPER MAKES**: THE NESTED
+    FUNCTION IS NEVER CALLED, SO THE REQUIRED SECURITY CASE WOULD BE
+    REPORTED AS A PASSING VERIFICATION IT DID NOT ESTABLISH.
+
+    THIS PROVES THE GUARD REJECTS THAT SOURCE. **THE BYPASS WAS REPRODUCED
+    AGAINST THE C9 GUARD BEFORE THIS CORRECTION -- IT PASSED.**
+    """
+    # THE REVIEWER's SYNTHETIC HELPER, VERBATIM IN SUBSTANCE.
+    the_synthetic = (
+        "def _a_junction_into_the_repository(tmp_path):\n"
+        "    def unused():\n"
+        "        pytest.fail('This call is never reached')\n"
+        "    return tmp_path\n")
+    with pytest.raises(AssertionError):
+        _the_helper_cannot_skip(the_synthetic)
+
+
+def test_the_skip_guard_would_catch_a_nested_scope_skip(tmp_path):
+    """**THE SAME NESTED-SCOPE BYPASS, WITH A SKIP INSTEAD OF A FAIL.**
+
+    A NESTED `pytest.skip` IS ALSO NOT A CALL THE HELPER MAKES, AND IT MUST
+    NOT COUNT AS A SKIP EITHER -- THE HELPER MUST HAVE NO `pytest.skip` IN
+    ITS OWN BODY, AND A NESTED ONE DOES NOT SATISFY OR VIOLATE THAT RULE.
+    THE HELPER IN THIS SYNTHETIC SOURCE HAS NEITHER, SO IT MUST BE REJECTED
+    FOR THE MISSING DIRECT FAIL.
+    """
+    the_synthetic = (
+        "def _a_junction_into_the_repository(tmp_path):\n"
+        "    def unused():\n"
+        "        pytest.skip('This call is never reached')\n"
+        "    return tmp_path\n")
+    with pytest.raises(AssertionError):
+        _the_helper_cannot_skip(the_synthetic)
+
+
+def test_a_direct_fail_in_the_helpers_own_body_is_accepted(tmp_path):
+    """**THE POSITIVE CASE.** THE GUARD MUST STILL ACCEPT A HELPER THAT
+    CALLS `pytest.fail` **IN ITS OWN BODY**, SO THE RESTRICTION DOES NOT
+    REJECT A CORRECT HELPER.
+    """
+    the_synthetic = (
+        "def _a_junction_into_the_repository(tmp_path):\n"
+        "    if not tmp_path.exists():\n"
+        "        pytest.fail('a junction could not be created')\n"
+        "    return tmp_path\n")
+    the_node = _the_helper_cannot_skip(the_synthetic)
+    assert the_node is not None
 
 
 def test_the_helper_has_exactly_one_definition_in_each_live_module(tmp_path):

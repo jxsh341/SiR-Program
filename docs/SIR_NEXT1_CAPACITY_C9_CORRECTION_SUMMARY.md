@@ -129,6 +129,11 @@ and the live uniqueness assertion), so the totals move from 367 to **369
 NEXT-1 tests**, and from 199 to **201 capacity tests** — C1 28, C2 62, C3 30,
 C4 21, C5 23, C6 19, **C7 18**.
 
+**THESE COUNTS WERE MADE STALE BY C10**, WHICH ADDED THREE MORE TESTS TO THE
+C7 SUITE (THE NESTED-SCOPE FAIL PROOF, THE NESTED-SCOPE SKIP PROOF AND THE
+POSITIVE CASE). **THE CURRENT TOTALS ARE 372 NEXT-1 TESTS AND 204 CAPACITY
+TESTS — C7 21.** SEE THE C10 SUMMARY.
+
 **THE C8 AND C7 SUMMARIES' COUNTS WERE CORRECTED IN PLACE**, because they
 were made stale by this correction rather than being wrong when written.
 
