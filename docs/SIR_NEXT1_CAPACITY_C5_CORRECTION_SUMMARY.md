@@ -6,6 +6,16 @@ ALS inputs. No workload was executed.
 
 **Status:** submitted for review. The C5 gate is correct and **fails closed**.
 
+| Artefact | Identity |
+|---|---|
+| Implementation commit | `3bc68614d3d6013296600a126e79893ec0e563ea` |
+| Enforcement module (`scripts/sir_next1_capacity_authority.py`) | SHA-256 `8fd6126e3171fd7fe31a45652f6d5b424f405d5c3cd7bd8ad7a9494aefdab3b0` |
+| Capacity harness (`scripts/sir_next1_real_capacity_characterisation.py`) | SHA-256 `c2b1c27370d8d923bf6e60a4a55aa984d59ddc181fde41e0d556d364297a2c76` |
+| Approver signing tool (`scripts/sir_next1_capacity_sign_approved_binding.py`) | SHA-256 `5ad32ebb037fd3de08e0535ff065852e6ee627db109d7ecbc876b70eef7bfd95` |
+| Signed approved-binding record | SHA-256 `048a862266b6b5ff57b505dd191c8eade4cdebcfa1409a3cb4d42adb1aab1b5c` |
+| The approver's trusted public key fingerprint | `b111cd55d0be8e888eed1a037740d1e15433f852dae1fee49e602615e72a8090` — the key lives **outside** the repository, at `~/.sir/approver/approved_binding_public_key.pem` |
+| Live C5 probe | `docs/SIR_NEXT1_CAPACITY_C5_PROBE.json` |
+
 ---
 
 ## 1. The approved-binding record no longer approves itself
