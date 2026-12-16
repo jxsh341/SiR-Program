@@ -115,15 +115,34 @@ Two further assertions close the loop:
 - a test asserts **by source** that the helper contains `pytest.fail` and
   **not** `pytest.skip`, so the skip cannot be reintroduced silently.
 
+> **WITHDRAWN 2026-12-16 BY THE C8 REVIEW. THE CLAIM ABOVE WAS MISLEADING.**
+>
+> IT DID NOT SAY **WHICH** HELPER. IT WAS TRUE OF THE **C6** HELPER AND
+> **FALSE OF THE C7 ONE** -- THE HELPER THE C7 JUNCTION TESTS ACTUALLY CALL.
+> THE C7 REVIEW FOUND THAT THE GUARD READ
+> `test_sir_next1_capacity_c6_authority.py` WHILE THE C7 HELPER IS DEFINED IN
+> `test_sir_next1_capacity_c7_authority.py`.
+>
+> **THE EVIDENCE THAT OVERTURNED THE CLAIM IS THE C8 REVIEW's FINDING 3,
+> WHICH READ THE GUARD's SOURCE AND THE HELPER's LOCATION.**
+>
+> **THE CORRECTED CONCLUSION: THE GUARD MUST READ THE MODULE THAT DEFINES
+> THE HELPER IT PROTECTS.** THE C8 CORRECTION MAKES IT READ **THIS** MODULE
+> AND PROVES THE GUARD ITSELF CAN FAIL.
+>
+> **THE IMPLEMENTATION WAS NEVER THE PROBLEM.** THE C7 HELPER ALREADY CALLED
+> `pytest.fail`, AND THE C7 REVIEW CONFIRMED THAT AT SOURCE LEVEL. WHAT WAS
+> WRONG WAS THE EVIDENCE, NOT THE BEHAVIOUR.
+
 ---
 
 ## 4. Regression tests
 
-`tests/test_sir_next1_capacity_c7_authority.py` — **14 new non-workload tests**
-(365 NEXT-1 tests in all now, including 197 capacity tests — C1 28, C2 62,
-C3 30, C4 21, C5 23, C6 19, C7 14 — all passing in two batches against the
-pushed revision, and the C6 and C7 suites pass again from a fresh clone of the
-exact pushed head):
+`tests/test_sir_next1_capacity_c7_authority.py` — **new non-workload tests**
+(**16 in the C7 suite after C8 added two; 367 NEXT-1 tests in all, including
+199 capacity tests — C1 28, C2 62, C3 30, C4 21, C5 23, C6 19, C7 16** — all
+passing in two batches against the pushed revision, and the C6 and C7 suites
+pass again from a fresh clone of the exact pushed head):
 
 - an unresolvable trusted key is refused, and the refusal says the boundary
   could not be established;
@@ -204,7 +223,7 @@ issued.
 | **C6 resolution-error handling** | **Closed — resolution failure is an explicit refusal** |
 | **C6 private-key check ordering** | **Closed — location check precedes every read** |
 | **C6 public-key output destination** | **Closed — an in-repository destination is refused** |
-| **C6 junction test enforcement** | **Closed — it fails, and cannot skip** |
+| **C6 junction test enforcement** | **Closed — it fails, and cannot skip** (the C7 *helper's* guard was itself wrong — see the withdrawn claim above; corrected in C8) |
 | C7 overall | Submitted for review |
 | Successor protocol approval | Not issued |
 | Capacity authority | Not issued |

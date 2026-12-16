@@ -1,0 +1,31 @@
+{
+ "the_c8_correction": {
+  "the_c6_helper_is_still_guarded": "the C6 suite has its own live helper, so it is guarded too -- the old coverage is not lost",
+  "the_guard_can_be_proven_to_fail": "_the_helper_cannot_skip() is a function, so a test can feed it a synthetic skipping helper and require that it REJECTS it",
+  "the_guard_reads_its_own_module": "the guard extracts the junction helper from THIS MODULE's own source, by name, and requires pytest.fail and not pytest.skip",
+  "the_in_file_regression": "a second test replaces the helper's pytest.fail with pytest.skip in a copy of this file and requires the guard to reject that copy"
+ },
+ "the_defect": {
+  "the_where": "the C7 regression test test_no_test_in_the_suite_skips read tests/test_sir_next1_capacity_c6_authority.py, while the C7 junction helper it exists to protect is defined in tests/test_sir_next1_capacity_c7_authority.py",
+  "the_why_it_matters": "a guard that reads a different file proves nothing about the helper the C7 junction tests actually call, so the C7 helper could be changed back to pytest.skip and the evidence would still report success"
+ },
+ "the_note": "A live probe of the C8 correction on this workstation. No workload was executed, no NEXT-1 unit was consumed, no grant was issued and no authority is implied.",
+ "the_probe_the_guards_can_see_their_defects": {
+  "the_c6_helper_skips_again": {
+   "the_test": "test_no_test_in_the_suite_skips",
+   "the_tests_that_failed": 1
+  },
+  "the_c7_helper_skips_again": {
+   "the_test": "test_no_test_in_the_suite_skips",
+   "the_tests_that_failed": 1
+  },
+  "the_case": "each live helper was changed back to pytest.skip in turn, and the C8 guard suite was re-run",
+  "the_note": "BOTH LIVE HELPERS ARE NOW GUARDED. THE C7 DEFECT WAS THAT THE C7 HELPER WAS NOT GUARDED AT ALL; THE C6 HELPER WAS GUARDED ONLY AS A SIDE EFFECT OF READING THE WRONG FILE."
+ },
+ "the_probe_the_junction_tests_themselves": {
+  "the_case": "with the C7 helper skipping, the junction tests were run with -rs to see whether they SKIP",
+  "the_guard_result": "the guard test FAILED, so the suite reported a failure rather than a passing verification it did not establish",
+  "the_observed": "they did not skip on this machine, because a junction CAN be created here, so the skip branch is unreachable -- WHICH IS EXACTLY WHY THE GUARD MUST BE BY SOURCE: A TEST THAT DEPENDS ON THE ENVIRONMENT CANNOT CERTIFY THE HELPER ON EVERY MACHINE"
+ },
+ "the_schema": "sir-next1-capacity-c8-probe-v1"
+}

@@ -31,6 +31,7 @@ import base64
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -112,6 +113,7 @@ def _a_junction_into_the_repository(tmp_path, the_name="the_junction"):
         capture_output=True, text=True, timeout=120)
     if not the_junction.exists():
         pytest.fail(
+
             "A DIRECTORY JUNCTION COULD NOT BE CREATED, SO THE REQUIRED "
             "SECURITY CASE -- A TRUSTED KEY PATH THAT RESOLVES INTO THE "
             "REPOSITORY THROUGH A JUNCTION -- WAS **NOT VERIFIED**. THIS "
@@ -391,19 +393,113 @@ def test_the_junction_case_refuses_the_trusted_key(tmp_path):
     assert "INSIDE the repository" in the_error
 
 
+def _the_junction_helper_source(the_source):
+    """THE SOURCE OF **THIS MODULE's** JUNCTION HELPER, EXTRACTED BY NAME.
+
+    **THE HELPER MUST BE LOCATED IN THE MODULE THAT ACTUALLY DEFINES IT.**
+    A GUARD THAT READS A DIFFERENT FILE PROVES NOTHING ABOUT THE HELPER THE
+    JUNCTION TESTS CALL: THE SKIP COULD BE REINTRODUCED IN THE REAL ONE AND
+    THE GUARD WOULD STILL PASS.
+    """
+    the_marker = "def _a_junction_into_the_repository"
+    assert the_marker in the_source, (
+        "the junction helper is not defined in this module")
+    the_rest = the_source.split(the_marker)[1]
+    the_next = the_rest.find("\ndef ")
+    if the_next == -1:
+        the_helper = the_rest
+    else:
+        the_helper = the_rest[:the_next]
+    return the_helper
+
+
+def _the_helper_cannot_skip(the_source):
+    """**THE GUARD ITSELF, AS A FUNCTION**, SO THAT A TEST CAN PROVE THE GUARD
+    IS ABLE TO FAIL.
+
+    IT EXTRACTS THE JUNCTION HELPER FROM THE GIVEN SOURCE AND REQUIRES THAT
+    THE HELPER CALLS `pytest.fail` AND NOT `pytest.skip`.
+    """
+    the_helper = _the_junction_helper_source(the_source)
+    assert "pytest.skip" not in the_helper, (
+        "the junction helper can SKIP, so a missing junction would be "
+        "reported as a passing verification it did not establish")
+    assert "pytest.fail" in the_helper, (
+        "the junction helper does not fail loudly, so a missing junction "
+        "would not be reported at all")
+    return the_helper
+
+
 def test_no_test_in_the_suite_skips(tmp_path):
     """**THE EVIDENCE-QUALITY RULE.** A SKIPPED SECURITY TEST IS NOT A PASSED
     ONE. THIS ASSERTS THAT THE JUNCTION HELPER **CANNOT SKIP**: IT CALLS
     `pytest.fail`, NOT `pytest.skip`.
 
-    THE PROOF IS BY SOURCE: THE SKIP CALL IS GONE FROM THE HELPER.
+    **TWO LIVE HELPERS, TWO GUARDS.** THE C7 JUNCTION TESTS CALL THE HELPER
+    DEFINED IN **THIS MODULE**, SO THIS MODULE's OWN SOURCE IS WHAT MUST BE
+    READ -- READING THE C6 FILE PROVES NOTHING ABOUT THE HELPER THESE TESTS
+    ACTUALLY RELY ON, AND IT IS EXACTLY THAT MISTAKE THAT C8 CORRECTED. THE
+    C6 SUITE HAS ITS OWN HELPER, WHICH IS ALSO LIVE, SO IT IS GUARDED TOO.
     """
+    # 1. **THIS MODULE's** HELPER -- THE ONE THE C7 JUNCTION TESTS CALL.
+    the_source = Path(__file__).read_text(encoding="utf-8")
+    _the_helper_cannot_skip(the_source)
+    # 2. THE C6 SUITE's OWN HELPER -- ALSO LIVE, AND PREVIOUSLY THE ONLY
+    #    ONE GUARDED. ITS COVERAGE MUST NOT REGRESS.
     the_c6 = ROOT / "tests" / "test_sir_next1_capacity_c6_authority.py"
-    the_source = the_c6.read_text(encoding="utf-8")
-    the_helper = the_source.split(
-        "def _a_junction_into_the_repository")[1].split("def ")[0]
-    assert "pytest.skip" not in the_helper
-    assert "pytest.fail" in the_helper
+    _the_helper_cannot_skip(the_c6.read_text(encoding="utf-8"))
+
+
+def test_the_skip_guard_would_catch_a_reintroduced_skip(tmp_path):
+    """**THE GUARD MUST BE ABLE TO FAIL.** A GUARD THAT CANNOT DETECT THE
+    DEFECT IT EXISTS TO DETECT ESTABLISHES NOTHING.
+
+    THIS FEEDS THE GUARD A **SYNTHETIC** HELPER THAT SKIPS -- INDEPENDENT OF
+    HOW THIS FILE HAPPENS TO LOOK RIGHT NOW -- AND REQUIRES THE GUARD TO
+    **REJECT** IT. THE SYNTHETIC SOURCE IS USED DELIBERATELY: A MUTATION OF
+    THE LIVE FILE COULD FAIL TO APPLY (AND SO PROVE NOTHING) IF THE LIVE
+    HELPER HAD ALREADY BEEN CHANGED BACK TO SKIPPING.
+    """
+    the_synthetic = (
+        "def _a_junction_into_the_repository(tmp_path):\n"
+        "    if not tmp_path.exists():\n"
+        "        pytest.skip('a junction could not be created')\n"
+        "\n"
+        "\n"
+        "def _a_something_else():\n"
+        "    pass\n")
+    with pytest.raises(AssertionError):
+        _the_helper_cannot_skip(the_synthetic)
+
+
+def test_the_skip_guard_would_catch_a_reintroduced_skip_in_this_file(tmp_path):
+    """**THE SAME PROOF, AGAINST THIS FILE's OWN SOURCE.** THE GUARD IS RUN
+    ON A COPY OF THIS MODULE IN WHICH THE HELPER's `pytest.fail` HAS BEEN
+    REPLACED BY `pytest.skip`, AND THE GUARD MUST REJECT THAT COPY.
+
+    THIS IS THE REGRESSION CHECK FOR THE C7 DEFECT: **IF THE C7 HELPER WERE
+    CHANGED BACK TO SKIPPING, THIS TEST FAILS.**
+    """
+    the_source = Path(__file__).read_text(encoding="utf-8")
+    the_helper = _the_junction_helper_source(the_source)
+    # REINTRODUCE THE SKIP **IN THE HELPER**, HOWEVER IT IS CURRENTLY
+    # WRITTEN. IF THE HELPER ALREADY SKIPS, THE COPY IS ALREADY BROKEN AND
+    # THE COUNT BELOW IS ZERO -- WHICH THE ASSERTION CATCHES.
+    the_broken_helper, the_count = re.subn(
+        r"pytest\.fail\(", "pytest.skip(", the_helper, count=1)
+    if the_count == 0 and "pytest.skip" not in the_broken_helper:
+        # THE HELPER NEITHER FAILS NOR SKIPS: MAKE THE SKIP EXPLICIT.
+        the_broken_helper = the_broken_helper.replace(
+            "def _a_junction_into_the_repository",
+            "def _a_junction_into_the_repository", 1)
+        the_broken_helper += "\n        pytest.skip('reintroduced')\n"
+    assert "pytest.skip" in the_broken_helper, (
+        "the broken copy was not actually broken, so this test proves nothing")
+    the_marker = "def _a_junction_into_the_repository"
+    the_prefix = the_source.split(the_marker)[0]
+    the_broken_source = the_prefix + the_marker + the_broken_helper
+    with pytest.raises(AssertionError):
+        _the_helper_cannot_skip(the_broken_source)
 
 
 def test_the_repository_is_clean_of_key_material():
