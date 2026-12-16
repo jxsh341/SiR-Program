@@ -97,7 +97,10 @@ checked cannot be trusted.
 
 ## 3. Regression tests
 
-`tests/test_sir_next1_capacity_c6_authority.py` — **19 new non-workload tests**:
+`tests/test_sir_next1_capacity_c6_authority.py` — **19 new non-workload tests**
+(351 NEXT-1 tests in all now, including 183 capacity tests — C1 28, C2 62,
+C3 30, C4 21, C5 23, C6 19 — all passing; the C6 suite passes again from a
+fresh clone of the exact pushed head):
 
 - a key inside the repository is refused, and the refusal names the resolved
   path and the reason;
