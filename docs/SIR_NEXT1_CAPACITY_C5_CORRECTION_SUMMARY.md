@@ -154,8 +154,9 @@ The C2, C3 and C4 suites were updated for the new signature requirement and
 the new gate signature. Their findings are unchanged and their assertions
 still hold.
 
-**Totals.** The capacity suites are C1 instrumentation 28, C2 62, C3 30, C4 20,
-C5 23 — **163 passing**. The full NEXT-1 set is **331 tests, all passing**.
+**Totals.** The capacity suites are C1 instrumentation 28, C2 62, C3 30, C4 21,
+C5 23 — **164 passing**. The full NEXT-1 set is **332 tests, all passing**, executed in two batches against the pushed revision, and
+the C5 suite passes again from a fresh clone of the exact pushed head.
 
 ---
 
