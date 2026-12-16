@@ -322,6 +322,13 @@ def _an_approved_binding_for(the_repo, the_protocol, the_implementation):
         the_source_path=str(the_repo / "the_binding.json"))
 
 
+def _the_trusted_public_key():
+    """THE TRUSTED APPROVER PUBLIC KEY, PROVISIONED OUTSIDE THE REPOSITORY."""
+    the_path = Path.home() / ".sir" / "approver" / "approved_binding_public_key.pem"
+    if not the_path.exists():
+        pytest.skip("the approver public key is not provisioned on this machine")
+    return the_path.read_bytes()
+
 def _the_synthetic_specs():
     """THE BOUND PATHS OF THE SYNTHETIC REPOSITORY."""
     return (
@@ -605,7 +612,8 @@ def test_a_revision_that_does_not_exist_in_the_real_repository_is_refused():
         "the_harness_digest": "0" * 64,
     }
     the_binding, the_binding_error = gate.the_load_approved_binding(
-        ROOT / "docs" / "SIR_NEXT1_CAPACITY_APPROVED_BINDING.json")
+        ROOT / "docs" / "SIR_NEXT1_CAPACITY_APPROVED_BINDING.json",
+        _the_trusted_public_key())
     assert the_binding_error == ""
     the_ok, the_results = gate.the_verify_revision_bindings(
         the_payload, the_repository, the_binding)

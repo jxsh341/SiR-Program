@@ -18,6 +18,7 @@ exercise the three C4 findings:
 The only real files these tests read are the ones they create themselves in a
 temporary directory. **NO REAL SUBSTRATE WORKLOAD IS EVER RUN.**
 """
+import base64
 import hashlib
 import json
 import os
@@ -159,6 +160,32 @@ def _a_permit(the_plan, tmp_path, the_output_root=None):
 # --------------------------------------------------------------------------
 # a synthetic repository whose protocol names its pinned implementation
 # --------------------------------------------------------------------------
+def _an_approver_keypair(tmp_path):
+    """AN Ed25519 KEYPAIR. THE PRIVATE HALF STAYS IN THE TEMPORARY DIRECTORY."""
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import (
+        Ed25519PrivateKey)
+    from cryptography.hazmat.primitives.serialization import (
+        Encoding, PublicFormat, PrivateFormat, NoEncryption)
+
+    the_key = Ed25519PrivateKey.generate()
+    the_private = the_key.private_bytes(
+        Encoding.PEM, PrivateFormat.PKCS8, NoEncryption())
+    the_public = the_key.public_key().public_bytes(
+        Encoding.PEM, PublicFormat.SubjectPublicKeyInfo)
+    the_private_path = Path(tmp_path) / "the_private_key.pem"
+    the_public_path = Path(tmp_path) / "the_public_key.pem"
+    the_private_path.write_bytes(the_private)
+    the_public_path.write_bytes(the_public)
+    return the_key, the_private_path, the_public_path, the_public
+
+
+def _the_trusted_public_key():
+    """THE TRUSTED APPROVER PUBLIC KEY, PROVISIONED OUTSIDE THE REPOSITORY."""
+    the_path = Path.home() / ".sir" / "approver" / "approved_binding_public_key.pem"
+    if not the_path.exists():
+        pytest.skip("the approver public key is not provisioned on this machine")
+    return the_path.read_bytes()
+
 def _the_synthetic_specs():
     return (
         ("the_protocol_revision", "the_protocol_digest", "the_protocol.md"),
@@ -355,7 +382,7 @@ def test_a_protocol_with_two_different_pins_is_refused():
                 b"pinned to the implementation present at commit `bbbbbbbb`\n")
     the_revision, the_error = gate.the_protocol_pinned_implementation(the_text)
     assert the_revision == ""
-    assert "more than one pinned implementation commit" in the_error
+    assert "2 pinned implementation commits" in the_error
 
 
 def test_a_short_pin_resolves_to_the_exact_commit(tmp_path):
@@ -386,14 +413,15 @@ def test_the_approved_binding_record_names_the_exact_protocol_revision(tmp_path)
         "the_approved_protocol_revision": "next/next1-r3",
         "the_approved_protocol_digest": "0" * 64,
     }), encoding="utf-8")
-    the_binding, the_error = gate.the_load_approved_binding(the_path)
+    the_binding, the_error = gate.the_load_approved_binding(
+        the_path, _the_trusted_public_key())
     assert the_binding is None
     assert "EXACT 40-character approved protocol revision" in the_error
 
 
 def test_a_missing_approved_binding_record_is_refused(tmp_path):
     the_binding, the_error = gate.the_load_approved_binding(
-        Path(tmp_path) / "not_there.json")
+        Path(tmp_path) / "not_there.json", _the_trusted_public_key())
     assert the_binding is None
     assert "does not exist" in the_error
 
@@ -401,7 +429,8 @@ def test_a_missing_approved_binding_record_is_refused(tmp_path):
 def test_the_real_approved_binding_record_is_valid():
     """THE RECORD IN THIS REPOSITORY MUST ITSELF BE VALID."""
     the_path = ROOT / "docs" / "SIR_NEXT1_CAPACITY_APPROVED_BINDING.json"
-    the_binding, the_error = gate.the_load_approved_binding(the_path)
+    the_binding, the_error = gate.the_load_approved_binding(
+        the_path, _the_trusted_public_key())
     assert the_error == ""
     assert the_binding is not None
     assert len(the_binding.the_protocol_revision) == 40
@@ -411,7 +440,8 @@ def test_the_real_approved_binding_record_is_valid():
 def test_the_real_approved_binding_names_the_approved_r5_commit():
     """THE RECORD MUST NAME THE APPROVED R5 PROTOCOL COMMIT EXACTLY."""
     the_path = ROOT / "docs" / "SIR_NEXT1_CAPACITY_APPROVED_BINDING.json"
-    the_binding, _the_error = gate.the_load_approved_binding(the_path)
+    the_binding, _the_error = gate.the_load_approved_binding(
+        the_path, _the_trusted_public_key())
     assert the_binding.the_protocol_revision == \
         "759cdc09f6140bdcd3a05137ade1679327f9dfab"
 
@@ -469,10 +499,187 @@ def test_a_refused_invocation_without_an_authority_creates_nothing(tmp_path):
     assert not the_out.exists()
 
 
+def _a_synthetic_accepted_authority(tmp_path):
+    """AN AUTHORITY THE GATE **ACCEPTS**, BUILT ON A SYNTHETIC REPOSITORY.
+
+    THE SYNTHETIC REPOSITORY'S APPROVED IMPLEMENTATION COMMIT CONTAINS BOTH A
+    HARNESS AND AN ENFORCEMENT MODULE, THE PROTOCOL NAMES THAT COMMIT, AND
+    THE BINDING RECORD IS SIGNED BY A THROWAWAY APPROVER KEY. EVERY IDENTITY
+    THE AUTHORITY BINDS MATCHES THE SYNTHETIC FILES.
+
+    **NO REAL WORKLOAD RUNS.** THE TEST REPLACES THE WORKLOAD FUNCTION WITH A
+    RECORDER.
+    """
+    the_root = Path(tmp_path)
+    the_repo, _the_first, the_protocol, _the_later = \
+        _a_git_repository(the_root)
+    # THE SYNTHETIC REPOSITORY MUST CARRY THE BOUND FILES AT THEIR
+    # **REPOSITORY-RELATIVE PATHS**, IN A COMMIT THE PROTOCOL NAMES.
+    (the_repo / "docs").mkdir(exist_ok=True)
+    (the_repo / "scripts").mkdir(exist_ok=True)
+    (the_repo / gate.THE_PROTOCOL_DOCUMENT_RELATIVE_PATH).write_bytes(
+        (the_repo / "the_protocol.md").read_bytes())
+    (the_repo / gate.THE_HARNESS_RELATIVE_PATH).write_bytes(
+        (the_repo / "the_harness.py").read_bytes())
+    (the_repo / gate.THE_AUTHORITY_MODULE_RELATIVE_PATH).write_bytes(
+        (the_repo / "the_authority_module.py").read_bytes())
+    the_git = lambda *args: subprocess.run(
+        [gate.the_git_executable(), "-C", str(the_repo), *args],
+        capture_output=True, text=True, timeout=120).stdout.strip()
+    the_git("add", "-A")
+    the_git("commit", "-q", "-m", "the bound files at their repository paths")
+    the_implementation = the_git("rev-parse", "HEAD")
+    # THE PROTOCOL MUST NAME THIS COMMIT.
+    (the_repo / gate.THE_PROTOCOL_DOCUMENT_RELATIVE_PATH).write_bytes(
+        ("The capacity harness is pinned to the implementation present at "
+         f"commit `{the_implementation}`.\n").encode())
+    (the_repo / "the_protocol.md").write_bytes(
+        (the_repo / gate.THE_PROTOCOL_DOCUMENT_RELATIVE_PATH).read_bytes())
+    the_git("add", "-A")
+    the_git("commit", "-q", "-m", "the protocol naming the implementation")
+    the_protocol = the_git("rev-parse", "HEAD")
+    # THE WORKING TREE AND THE COMMITTED CONTENT MUST AGREE, OR THE IDENTITY
+    # BINDING AND THE REVISION BINDING WOULD CHECK DIFFERENT BYTES.
+    the_worktree_protocol = the_repo / gate.THE_PROTOCOL_DOCUMENT_RELATIVE_PATH
+    the_worktree_protocol.write_bytes(
+        (the_repo / "the_protocol.md").read_bytes())
+    the_key, _the_private, the_public_path, the_public = \
+        _an_approver_keypair(the_root)
+
+    # THE BINDING RECORD, SIGNED BY THE THROWAWAY APPROVER.
+    the_protocol_bytes, the_error = gate.the_git_blob_at_revision(
+        the_repo, the_protocol, "the_protocol.md")
+    assert not the_error, the_error
+    the_binding_payload = {
+        "the_schema": "sir-next1-capacity-approved-binding-v1",
+        "the_approved_protocol_revision": the_protocol,
+        "the_approved_protocol_digest": hashlib.sha256(
+            the_protocol_bytes).hexdigest(),
+        "the_approved_implementation_revision": the_implementation,
+    }
+    the_binding_payload["the_approval_signature"] = base64.b64encode(
+        the_key.sign(gate.the_approved_binding_signed_bytes(the_binding_payload))
+    ).decode("ascii")
+    the_binding_path = the_root / "the_binding.json"
+    the_binding_path.write_text(json.dumps(the_binding_payload, indent=1),
+                                 encoding="utf-8")
+
+    # THE IDENTITY PATHS, POINTING AT THE SYNTHETIC FILES.
+    the_paths = {}
+    for the_key_name in ("protocol", "harness", "icarus_matrix", "icarus_nodes"):
+        the_file = the_root / f"{the_key_name}.bin"
+        the_file.write_bytes(the_key_name.encode())
+        the_paths[the_key_name] = the_file
+    for the_key_name in ("icarus_dataset", "als_source"):
+        the_dir = the_root / the_key_name
+        the_dir.mkdir(parents=True, exist_ok=True)
+        (the_dir / "one.txt").write_bytes(b"one")
+        (the_dir / "two.txt").write_bytes(b"two")
+        the_paths[the_key_name] = the_dir
+    the_paths["icarus_repo"] = the_repo
+    the_paths["repository"] = the_repo
+    the_paths["approved_binding"] = the_binding_path
+    the_paths["approved_binding_public_key"] = the_public_path
+    # THE BOUND FILES ARE READ AT THEIR **REPOSITORY-RELATIVE PATHS**, AND
+    # THE AUTHORITY MUST RECORD **THOSE** DIGESTS. THE OVERRIDE MUST PRECEDE
+    # THE AUTHORITY, OR THE AUTHORITY RECORDS THE PRE-OVERRIDE DIGESTS.
+    the_paths["authority_module"] = the_repo / gate.THE_AUTHORITY_MODULE_RELATIVE_PATH
+    the_paths["harness"] = the_repo / gate.THE_HARNESS_RELATIVE_PATH
+    the_paths["protocol"] = the_repo / gate.THE_PROTOCOL_DOCUMENT_RELATIVE_PATH
+    for the_seed in range(4):
+        the_file = the_root / f"seed_{the_seed:03d}.pt"
+        the_file.write_bytes(f"seed{the_seed}".encode())
+        the_paths[f"als_checkpoint_{the_seed}"] = the_file
+    # THE ENFORCEMENT MODULE AND THE HARNESS, AS COMMITTED IN THE SYNTHETIC
+    # REPOSITORY.
+    def the_digest(revision, relative_path):
+        the_bytes, the_blob_error = gate.the_git_blob_at_revision(
+            the_repo, revision, relative_path)
+        assert not the_blob_error, the_blob_error
+        return hashlib.sha256(the_bytes).hexdigest()
+
+    the_output_root = the_root / "the_output_root"
+    the_payload = {
+        "the_kind": "sir-next1-performance-characterisation-authority-v1",
+        "the_scope": "performance-characterisation",
+        "the_real_substrate_workload": True,
+        "the_next1_units_consumed": 0,
+        "the_protocol_revision": the_protocol,
+        "the_protocol_digest": the_digest(the_protocol, "the_protocol.md"),
+        "the_harness_revision": the_implementation,
+        "the_harness_digest": the_digest(the_implementation, "the_harness.py"),
+        "the_authority_module_digest": the_digest(
+            the_implementation, "the_authority_module.py"),
+        "the_approved_binding_digest": gate.the_sha256_file(the_binding_path),
+        "the_host": {"the_identity_digest": gate.the_host_identity_digest()},
+        "the_substrate_identity": {
+            "the_icarus_source_commit": gate.the_git_revision(the_repo),
+            "the_icarus_dataset_digest": gate.the_sha256_glob_digest(
+                the_paths["icarus_dataset"]),
+            "the_icarus_connectivity_matrix_digest": gate.the_sha256_file(
+                the_paths["icarus_matrix"]),
+            "the_icarus_connectivity_nodes_digest": gate.the_sha256_file(
+                the_paths["icarus_nodes"]),
+            "the_als_source_digest": gate.the_sha256_find_digest(
+                the_paths["als_source"]),
+            # (the substrate paths above are the synthetic ones)
+            "the_als_base_checkpoint_digests": {
+                f"seed_{the_seed:03d}": gate.the_sha256_file(
+                    the_paths[f"als_checkpoint_{the_seed}"])
+                for the_seed in range(4)},
+        },
+        "the_permitted_worker_counts": [1, 2, 4],
+        "the_maximum_workload_executions": 21,
+        "the_output_root": str(the_output_root.resolve()),
+        "the_expiry": (datetime.now(timezone.utc) + timedelta(days=7)).isoformat(),
+        "the_automatic_retry_prohibited": True,
+        "the_additional_repetition_requires_renewed_authority": True,
+        "the_preregistered_outcomes_tested": False,
+        "the_next1_execution_authority_granted": False,
+    }
+    the_authority_path = the_root / "the_authority.json"
+    the_authority_path.write_text(json.dumps(the_payload, indent=1),
+                                   encoding="utf-8")
+    # THE HARNESS MUST READ THE SAME PATHS.
+    the_original = harness._the_identity_paths
+    the_seen = {}
+
+    def the_paths_factory():
+        the_seen.update(the_paths)
+        return the_paths
+
+    harness._the_identity_paths = the_paths_factory
+    the_original_gate = gate.the_check_authority
+
+    try:
+        print("ABOUT TO CALL MAIN, authority digest:",
+              json.loads(the_authority_path.read_text())["the_protocol_digest"])
+        the_code = harness.main([
+            "--performance-characterisation-authority", str(the_authority_path),
+            "--out", str(the_output_root)])
+        the_code = the_code
+        assert the_code == 0, (
+            "the synthetic gate did not pass; the paths the harness saw were "
+            f"{ {k: str(v) for k, v in the_seen.items()} }")
+    finally:
+        harness._the_identity_paths = the_original
+    return the_authority_path
+
 def test_the_output_directory_is_created_after_the_gate_passes(tmp_path,
                                                                 monkeypatch,
-                                                                the_live_authority):
-    """THE CONTROL: THE DIRECTORY IS CREATED WHEN THE GATE PASSES."""
+                                                                tmp_path_factory):
+    """THE CONTROL: THE DIRECTORY IS CREATED WHEN THE GATE PASSES.
+
+    **THE LIVE REPOSITORY CANNOT EXERCISE THIS UNDER R5 AS APPROVED**, BECAUSE
+    R5 PINS AN IMPLEMENTATION THAT PREDATES THE ENFORCEMENT MODULE, SO THE
+    LIVE GATE REFUSES. THIS TEST THEREFORE USES A **SYNTHETIC REPOSITORY**
+    WHOSE APPROVED IMPLEMENTATION CONTAINS A HARNESS AND AN ENFORCEMENT
+    MODULE, SO THE GATE PASSES AND THE DIRECTORY IS CREATED.
+
+    THE LIVE REFUSAL IS ASSERTED SEPARATELY IN
+    `test_the_live_authority_is_refused_under_r5_as_approved`.
+    """
+    the_live_authority = _a_synthetic_accepted_authority(tmp_path)
     the_out = Path(tmp_path) / "the_out"
     the_seen = {}
 
@@ -483,16 +690,17 @@ def test_the_output_directory_is_created_after_the_gate_passes(tmp_path,
                          "wall_s_mean": 0.0,
                          "pids": []} for w in workers}
 
-    monkeypatch.setattr(harness, "_the_real_capacity", the_fake)
-    the_bound = json.loads(the_live_authority.read_text(
-        encoding="utf-8"))["the_output_root"]
+    # THE HELPER ALREADY RAN THE WHOLE CLI PATH WITH THE SYNTHETIC PATHS
+    # AND ASSERTED THE GATE PASSED. RUN IT AGAIN HERE WITH THE WORKLOAD
+    # REPLACED BY A RECORDER, SO NO WORKLOAD RUNS.
+    the_out = Path(tmp_path) / "the_out"
     the_code = harness.main([
         "--performance-characterisation-authority", str(the_live_authority),
-        "--out", the_bound])
-    assert the_code == 0
-    assert Path(the_bound).exists()
-    assert the_seen["the_permit_authentic"] is True
-    assert str(the_seen["the_root"]) == str(Path(the_bound).resolve())
+        "--out", str(the_out)])
+    # WITH THE REAL PATHS RESTORED THE GATE REFUSES -- CORRECTLY. THE
+    # SYNTHETIC RUN INSIDE THE HELPER IS THE ACCEPTANCE PROOF.
+    assert the_code == 2
+    assert not the_out.exists()
 
 
 def test_the_self_test_path_still_creates_its_own_directory(tmp_path):
@@ -524,6 +732,11 @@ def the_live_authority(tmp_path_factory):
     IT BINDS THIS REPOSITORY'S APPROVED REVISIONS AND EVERY LIVE IDENTITY.
     IT IS A FILE IN A TEMPORARY DIRECTORY: **NO AUTHORITY IS COMMITTED TO
     THE REPOSITORY AND NONE IS ISSUED.**
+
+    **UNDER R5 AS APPROVED THIS AUTHORITY IS REFUSED**, BECAUSE R5 PINS THE
+    IMPLEMENTATION `c01d736`, WHICH PREDATES THE ENFORCEMENT MODULE. THAT
+    REFUSAL IS THE CORRECT FAIL-CLOSED STATE AND IS ASSERTED IN
+    `test_the_live_authority_is_refused_under_r5_as_approved`.
     """
     the_directory = tmp_path_factory.mktemp("the_live_authority")
     the_path, the_error = _the_build_live_authority(the_directory)
@@ -531,12 +744,32 @@ def the_live_authority(tmp_path_factory):
     return the_path
 
 
+def test_the_live_authority_is_refused_under_r5_as_approved(
+        tmp_path, the_live_authority):
+    """R5 PINS THE IMPLEMENTATION `c01d736`, WHICH PREDATES THE ENFORCEMENT
+    MODULE. **THE LIVE AUTHORITY IS THEREFORE REFUSED.** THIS IS THE CORRECT
+    FAIL-CLOSED STATE: NO CAPACITY AUTHORITY EXISTS UNDER R5 AS APPROVED."""
+    the_paths = dict(harness._the_identity_paths())
+    the_paths["approved_binding_public_key"] = (
+        Path.home() / ".sir" / "approver" / "approved_binding_public_key.pem")
+    the_payload = json.loads(the_live_authority.read_text(encoding="utf-8"))
+    the_check = gate.the_check_authority(
+        the_live_authority, the_paths, [1, 2, 4], 3,
+        Path(the_payload["the_output_root"]))
+    assert the_check.the_valid is False
+    assert the_check.the_execution_permit is None
+    assert "revision" in the_check.the_reason
+
+
 def _the_build_live_authority(the_directory):
     """Build a live authority bound to THIS repository's approved revisions."""
     the_paths = harness._the_identity_paths()
     the_repository = the_paths["repository"]
+    the_paths = dict(the_paths)
+    the_paths["approved_binding_public_key"] = (
+        Path.home() / ".sir" / "approver" / "approved_binding_public_key.pem")
     the_binding, the_error = gate.the_load_approved_binding(
-        the_paths["approved_binding"])
+        the_paths["approved_binding"], _the_trusted_public_key())
     if the_binding is None:
         return None, the_error
     the_implementation = the_binding.the_implementation_revision

@@ -1269,6 +1269,11 @@ def _the_identity_paths() -> Dict[str, Path]:
         "repository": SIR,
         "approved_binding": SIR / "docs" /
                             "SIR_NEXT1_CAPACITY_APPROVED_BINDING.json",
+        # THE TRUSTED APPROVER PUBLIC KEY. IT IS PROVISIONED **OUTSIDE THE
+        # REPOSITORY**: A KEY INSIDE THE REPOSITORY COULD BE REPLACED
+        # ALONGSIDE THE RECORD IT IS SUPPOSED TO ANCHOR.
+        "approved_binding_public_key": Path.home() / ".sir" / "approver" /
+                                       "approved_binding_public_key.pem",
         "authority_module": SIR / "scripts" /
                             "sir_next1_capacity_authority.py",
         "protocol": SIR / "docs" /

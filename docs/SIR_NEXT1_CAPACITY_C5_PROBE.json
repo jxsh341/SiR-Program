@@ -1,0 +1,24 @@
+{
+ "the_note": "A live probe of the C5 corrections on this workstation. No workload was executed, no NEXT-1 unit was consumed, no grant was issued and no authority is implied.",
+ "the_probe_1_the_dead_check": {
+  "the_c4_result": "the harness binding MATCHED (the bypass was live)",
+  "the_c5_result": "the harness binding REFUSED",
+  "the_case": "an authority naming the approved implementation c01d736a2388b55a015b6cf8cd952261bb45de41 with a recorded harness digest of TAMPERED bytes",
+  "the_observed_digest_at_the_revision_c4": "",
+  "the_observed_digest_at_the_revision_c5": "46b4cddd0f3bbfcc27d4caf56f47831f841dd623bcb422c5dc4de99cbfdc8d65",
+  "the_refusal": "the file at that revision hashes to 46b4cddd..., not to the recorded 6c39dcad..."
+ },
+ "the_probe_2_the_record_must_not_approve_itself": {
+  "the_attacker_updated_digest": "98b57dbdb942cd22...",
+  "the_case": "the attacker replaces the approved-binding record and updates the authority's recorded digest to match",
+  "the_forged_record_verifies": false,
+  "the_pristine_record_verifies": true,
+  "the_refusal": "the approved binding record's signature does not verify against the trusted approver public key; the record has been altered since it was approved"
+ },
+ "the_probe_3_no_trusted_key": {
+  "the_behaviour": "REFUSED -- there is no 'no key means trust everything' path",
+  "the_case": "no trusted approver public key is provisioned",
+  "the_key_found": null
+ },
+ "the_schema": "sir-next1-capacity-c5-probe-v1"
+}

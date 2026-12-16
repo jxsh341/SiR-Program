@@ -44,6 +44,7 @@ against the recorded digests by the non-workload test suite.
 """
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 import os
@@ -87,6 +88,30 @@ THE_AUTHORITY_MODULE_RELATIVE_PATH = (
 #: SO IT CANNOT BE SWAPPED FOR ANOTHER.
 THE_APPROVED_BINDING_RELATIVE_PATH = (
     "docs/SIR_NEXT1_CAPACITY_APPROVED_BINDING.json")
+
+#: THE TRUSTED APPROVER PUBLIC KEY. IT IS **PROVISIONED OUTSIDE THE
+#: REPOSITORY**, BECAUSE A KEY INSIDE THE REPOSITORY COULD BE REPLACED
+#: ALONGSIDE THE RECORD IT IS SUPPOSED TO ANCHOR -- WHICH IS EXACTLY THE
+#: DEFECT THE SIGNATURE IS HERE TO CLOSE.
+#:
+#: THE KEY IS FOUND, IN ORDER, AT:
+#:   1. the path in the environment variable
+#:      `SIR_NEXT1_APPROVED_BINDING_PUBLIC_KEY`;
+#:   2. the path in the identity paths as `approved_binding_public_key`.
+#:
+#: IF NEITHER IS PRESENT, **THE GATE REFUSES**. THERE IS NO "NO KEY MEANS
+#: TRUST EVERYTHING" PATH: AN UNANCHORED APPROVAL IS NOT AN APPROVAL.
+THE_APPROVED_BINDING_PUBLIC_KEY_ENVIRONMENT = (
+    "SIR_NEXT1_APPROVED_BINDING_PUBLIC_KEY")
+
+#: THE CANONICAL BYTES THAT ARE SIGNED. IT IS THE RECORD **WITHOUT** ITS
+#: SIGNATURE FIELD, SERIALISED WITH SORTED KEYS AND NO INSECURE WHITESPACE,
+#: SO THE SIGNATURE COVERS THE RECORD'S MEANING AND NOT ITS FORMATTING.
+THE_APPROVED_BINDING_SIGNED_FIELDS = (
+    "the_approved_protocol_revision",
+    "the_approved_protocol_digest",
+    "the_approved_implementation_revision",
+)
 
 #: The host identity digest method: SHA-256 of the Windows machine product
 #: UUID. It is a machine-identity digest, not a personal machine identifier.
@@ -301,7 +326,8 @@ def the_protocol_pinned_implementation(the_protocol_bytes: bytes,
     COMMIT. A MATCHING DIGEST AT SOME OTHER ANCESTOR IS NOT ENOUGH.
 
     EXACTLY ONE PIN MUST BE PRESENT. ZERO OR SEVERAL IS AN ERROR, NEVER A
-    GUESS.
+    GUESS. **REPEATED OCCURRENCES OF THE SAME PIN ARE ALSO AN ERROR**: THE
+    RULE IS ONE OCCURRENCE, NOT ONE DISTINCT VALUE.
     """
     the_text = the_protocol_bytes.decode("utf-8", "replace")
     the_matches = re.findall(
@@ -310,9 +336,10 @@ def the_protocol_pinned_implementation(the_protocol_bytes: bytes,
     if not the_matches:
         return "", ("the approved protocol document does not name the pinned "
                     "implementation commit")
-    if len(set(the_matches)) > 1:
-        return "", ("the approved protocol document names more than one pinned "
-                    f"implementation commit: {sorted(set(the_matches))}")
+    if len(the_matches) != 1:
+        return "", ("the approved protocol document names "
+                    f"{len(the_matches)} pinned implementation commits "
+                    f"({sorted(set(the_matches))}); it must name EXACTLY ONE")
     return the_matches[0], ""
 
 
@@ -887,33 +914,97 @@ def the_verify_revision_bindings(payload: Mapping[str, Any],
             the_error = the_implementation_error
 
         the_checked_revision = the_revision if isinstance(the_revision, str) else ""
-        if not the_error and not re.fullmatch(r"[0-9a-f]{40}", the_checked_revision):
-            the_error = "the recorded revision is not an exact 40-character commit hash"
-        elif not the_error and the_required_revision:
-            if the_checked_revision != the_required_revision:
-                the_error = (
-                    f"the recorded revision {the_revision} is not the APPROVED "
-                    f"revision {the_required_revision}; a matching digest at some "
-                    f"other commit does not substitute for the approved revision")
-        elif not the_error and not the_git_commit_exists(
-                the_repository, the_checked_revision):
-            the_error = "the recorded revision does not name a commit in this repository"
-        elif not the_error and not the_git_is_ancestor(
-                the_repository, the_checked_revision):
-            the_error = ("the recorded revision is not in the current history of "
-                         "this repository")
-        elif not the_error:
+
+        # **EVERY CHECK RUNS. NONE MAY SHORT-CIRCUIT THE NEXT.**
+        #
+        # C3 ORDERED THESE AS AN `elif` CHAIN, WHICH WAS CORRECT BECAUSE THE
+        # DIGEST CHECK WAS THE FINAL `else`. C4 INSERTED THE "IS THIS THE
+        # APPROVED REVISION?" TEST INTO THAT CHAIN, AND **WHEN THE RECORDED
+        # REVISION EQUALS THE APPROVED REVISION THE CHAIN STOPPED THERE** --
+        # SO THE DIGEST-AT-REVISION CHECK NEVER RAN IN EXACTLY THE CASE THAT
+        # IS SUPPOSED TO PASS. AN AUTHORITY COULD THEREFORE NAME THE APPROVED
+        # REVISION AND RECORD **ANY** DIGEST FOR THE BOUND FILES, INCLUDING
+        # THE DIGEST OF TAMPERED BYTES.
+        #
+        # EACH CHECK NOW RECORDS ITS OWN OUTCOME, AND THE BINDING MATCHES
+        # ONLY IF EVERY CHECK PASSED.
+        the_checks: List[Dict[str, Any]] = []
+
+        # 1. THE REVISION IS AN EXACT COMMIT HASH.
+        the_shape_ok = bool(re.fullmatch(r"[0-9a-f]{40}", the_checked_revision))
+        the_checks.append({
+            "the_name": "the_revision_is_an_exact_commit_hash",
+            "the_passed": the_shape_ok,
+            "the_detail": ("" if the_shape_ok else
+                           "the recorded revision is not an exact 40-character "
+                           "commit hash"),
+        })
+
+        # 2. THE REVISION IS **EXACTLY** THE APPROVED REVISION.
+        the_approved_ok = (not the_required_revision
+                           or the_checked_revision == the_required_revision)
+        the_checks.append({
+            "the_name": "the_revision_is_the_approved_revision",
+            "the_passed": the_approved_ok,
+            "the_detail": ("" if the_approved_ok else
+                           f"the recorded revision {the_checked_revision} is not "
+                           f"the APPROVED revision {the_required_revision}; a "
+                           f"matching digest at some other commit does not "
+                           f"substitute for the approved revision"),
+        })
+
+        # 3. THE REVISION IS A COMMIT IN THIS REPOSITORY.
+        the_exists_ok = the_shape_ok and the_git_commit_exists(
+            the_repository, the_checked_revision)
+        the_checks.append({
+            "the_name": "the_revision_is_a_commit_in_this_repository",
+            "the_passed": the_exists_ok,
+            "the_detail": ("" if the_exists_ok else
+                           "the recorded revision does not name a commit in "
+                           "this repository"),
+        })
+
+        # 4. THE REVISION IS IN THE CURRENT HISTORY.
+        the_history_ok = the_exists_ok and the_git_is_ancestor(
+            the_repository, the_checked_revision)
+        the_checks.append({
+            "the_name": "the_revision_is_in_the_current_history",
+            "the_passed": the_history_ok,
+            "the_detail": ("" if the_history_ok else
+                           "the recorded revision is not in the current history "
+                           "of this repository"),
+        })
+
+        # 5. **THE BOUND FILE AT THAT REVISION HASHES TO THE RECORDED
+        #    DIGEST.** THIS CHECK RUNS EVEN WHEN THE REVISION IS THE APPROVED
+        #    ONE. IT IS THE CHECK THAT PROVES THE APPROVED REVISION'S CONTENT
+        #    IS THE CONTENT THE AUTHORITY RECORDS.
+        the_digest_ok = False
+        the_digest_detail = "the revision could not be read"
+        if the_shape_ok and the_exists_ok:
             the_bytes, the_blob_error = the_git_blob_at_revision(
                 the_repository, the_checked_revision, the_relative_path)
             if the_blob_error:
-                the_error = the_blob_error
+                the_digest_detail = the_blob_error
             else:
                 the_observed = hashlib.sha256(the_bytes).hexdigest()
-                if the_observed != the_digest:
-                    the_error = (
-                        f"the file at that revision hashes to {the_observed}, not "
-                        f"to the recorded {the_digest}")
+                the_digest_ok = the_observed == the_digest
+                if not the_digest_ok:
+                    the_digest_detail = (
+                        f"the file at that revision hashes to {the_observed}, "
+                        f"not to the recorded {the_digest}")
+        the_checks.append({
+            "the_name": "the_bound_file_at_that_revision_carries_the_recorded_digest",
+            "the_passed": the_digest_ok,
+            "the_detail": the_digest_detail,
+        })
 
+        the_failed = [the_check for the_check in the_checks
+                      if not the_check["the_passed"]]
+        if the_failed:
+            the_error = "; ".join(the_check["the_detail"]
+                                  for the_check in the_failed
+                                  if the_check["the_detail"])
         the_matches = not the_error
         if not the_matches:
             the_all_match = False
@@ -961,8 +1052,133 @@ class ApprovedBinding:
     the_source_path: str
 
 
-def the_load_approved_binding(path: Path) -> Tuple[Optional[ApprovedBinding], str]:
-    """Read and validate the approved-binding record."""
+def the_trusted_approver_public_key(
+        the_paths: Mapping[str, Path]) -> Tuple[Optional[bytes], str]:
+    """THE TRUSTED APPROVER PUBLIC KEY, **PROVISIONED OUTSIDE THE REPOSITORY**.
+
+    THE KEY IS READ FROM, IN ORDER:
+      1. the environment variable `SIR_NEXT1_APPROVED_BINDING_PUBLIC_KEY`;
+      2. the identity path `approved_binding_public_key`.
+
+    IF NEITHER IS PRESENT OR READABLE, THE RETURNED KEY IS `None` AND THE
+    ERROR EXPLAINS WHY. **THE CALLER MUST REFUSE.** AN UNANCHORED APPROVAL
+    IS NOT AN APPROVAL.
+    """
+    the_candidates: List[Path] = []
+    the_from_environment = os.environ.get(
+        THE_APPROVED_BINDING_PUBLIC_KEY_ENVIRONMENT, "").strip()
+    if the_from_environment:
+        the_candidates.append(Path(the_from_environment))
+    the_from_paths = the_paths.get("approved_binding_public_key")
+    if the_from_paths is not None:
+        the_candidates.append(Path(the_from_paths))
+
+    if not the_candidates:
+        return None, (
+            "no trusted approver public key is provisioned, so the approved "
+            "binding record cannot be independently authenticated and the "
+            f"authority is REFUSED. Provision the key at the environment "
+            f"variable {THE_APPROVED_BINDING_PUBLIC_KEY_ENVIRONMENT} or at the "
+            f"identity path 'approved_binding_public_key'. THE KEY MUST LIVE "
+            f"OUTSIDE THE REPOSITORY, OR THE RECORD COULD BE REPLACED "
+            f"ALONGSIDE THE KEY THAT ANCHORS IT.")
+
+    the_attempts: List[str] = []
+    for the_candidate in the_candidates:
+        if not the_candidate.exists():
+            the_attempts.append(f"{the_candidate} does not exist")
+            continue
+        try:
+            the_bytes = the_candidate.read_bytes()
+        except Exception as the_error:
+            the_attempts.append(f"{the_candidate} could not be read: "
+                                f"{the_error!r}")
+            continue
+        if not the_bytes.strip():
+            the_attempts.append(f"{the_candidate} is empty")
+            continue
+        return the_bytes, ""
+    return None, ("no trusted approver public key could be read: "
+                  + "; ".join(the_attempts))
+
+
+def the_approved_binding_signed_bytes(payload: Mapping[str, Any]) -> bytes:
+    """THE CANONICAL BYTES THE APPROVER SIGNS.
+
+    THE RECORD'S APPROVAL FIELDS, SERIALISED WITH SORTED KEYS AND COMPACT
+    SEPARATORS. THE SIGNATURE FIELD ITSELF IS **NOT** PART OF IT, SO THE
+    SIGNATURE COVERS THE RECORD'S MEANING AND NOT ITS FORMATTING.
+    """
+    the_body = {the_field: payload.get(the_field)
+                for the_field in THE_APPROVED_BINDING_SIGNED_FIELDS}
+    return json.dumps(the_body, sort_keys=True, separators=(",", ":"),
+                      ensure_ascii=False).encode("utf-8")
+
+
+def the_verify_approved_binding_signature(payload: Mapping[str, Any],
+                                           the_public_key_pem: bytes,
+                                           ) -> Tuple[bool, str]:
+    """VERIFY THE APPROVER'S SIGNATURE OVER THE APPROVED-BINDING RECORD.
+
+    **THE RECORD MUST NOT APPROVE ITSELF.** THE SIGNATURE IS MADE BY A KEY
+    WHOSE PRIVATE HALF IS NOT IN THE REPOSITORY AND IS NOT REACHABLE BY
+    EDITING THE RECORD AND THE AUTHORITY TOGETHER.
+
+    THE VERIFICATION USES `cryptography`'s Ed25519, WHICH IS A **FAIL-CLOSED**
+    DEPENDENCY: IF THE LIBRARY OR THE KEY IS UNAVAILABLE, THE SIGNATURE CANNOT
+    BE VERIFIED AND THE BINDING IS **REFUSED**. THERE IS NO PATH THAT ACCEPTS
+    AN UNVERIFIED RECORD.
+    """
+    try:
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import (
+            Ed25519PublicKey)
+        from cryptography.exceptions import InvalidSignature
+        from cryptography.hazmat.primitives.serialization import (
+            load_pem_public_key)
+    except Exception as the_error:
+        return False, (f"the Ed25519 verification library is unavailable, so "
+                       f"the approved binding record cannot be authenticated "
+                       f"and is REFUSED: {the_error!r}")
+
+    the_signature = payload.get("the_approval_signature")
+    if not (isinstance(the_signature, str) and the_signature.strip()):
+        return False, ("the approved binding record carries no approval "
+                       "signature, so it is not independently approved")
+    try:
+        the_signature_bytes = base64.b64decode(the_signature, validate=True)
+    except Exception as the_error:
+        return False, (f"the approved binding record's signature is not valid "
+                       f"base64: {the_error!r}")
+    try:
+        the_key = load_pem_public_key(the_public_key_pem)
+    except Exception as the_error:
+        return False, (f"the trusted approver public key could not be loaded: "
+                       f"{the_error!r}")
+    if not isinstance(the_key, Ed25519PublicKey):
+        return False, ("the trusted approver public key is not an Ed25519 "
+                       "public key")
+    try:
+        the_key.verify(the_signature_bytes,
+                       the_approved_binding_signed_bytes(payload))
+    except InvalidSignature:
+        return False, ("the approved binding record's signature does not "
+                       "verify against the trusted approver public key; the "
+                       "record has been altered since it was approved")
+    except Exception as the_error:
+        return False, (f"the approved binding record's signature could not be "
+                       f"verified: {the_error!r}")
+    return True, ""
+
+
+def the_load_approved_binding(path: Path,
+                              the_public_key_pem: Optional[bytes] = None,
+                              ) -> Tuple[Optional[ApprovedBinding], str]:
+    """Read and validate the approved-binding record.
+
+    WHEN A TRUSTED PUBLIC KEY IS SUPPLIED, THE RECORD'S APPROVER SIGNATURE IS
+    VERIFIED AS WELL. THE SIGNATURE CHECK IS WHAT MAKES THE RECORD
+    INDEPENDENTLY APPROVED RATHER THAN SELF-APPROVED.
+    """
     the_path = Path(path)
     if not the_path.exists():
         return None, f"the approved binding record {the_path} does not exist"
@@ -987,6 +1203,12 @@ def the_load_approved_binding(path: Path) -> Tuple[Optional[ApprovedBinding], st
             re.fullmatch(r"[0-9a-f]{40}", the_implementation)):
         return None, ("the approved binding record must name the EXACT "
                       "40-character approved implementation revision")
+    if the_public_key_pem is not None:
+        the_signature_ok, the_signature_error = (
+            the_verify_approved_binding_signature(the_payload,
+                                                  the_public_key_pem))
+        if not the_signature_ok:
+            return None, the_signature_error
     return ApprovedBinding(
         the_protocol_revision=the_revision,
         the_protocol_digest=the_digest,
@@ -1115,7 +1337,19 @@ def the_check_authority(path: Path,
     the_repository = Path(the_paths.get("repository", SIR))
     the_binding_path = Path(the_paths.get(
         "approved_binding", SIR / THE_APPROVED_BINDING_RELATIVE_PATH))
-    the_approved, the_binding_error = the_load_approved_binding(the_binding_path)
+    # THE TRUSTED APPROVER PUBLIC KEY. IT IS PROVISIONED **OUTSIDE THE
+    # REPOSITORY**. IF IT IS ABSENT, THE BINDING IS **REFUSED**: AN
+    # UNANCHORED APPROVAL IS NOT AN APPROVAL, AND THERE IS NO "NO KEY MEANS
+    # TRUST EVERYTHING" PATH.
+    the_public_key_pem, the_key_error = the_trusted_approver_public_key(
+        the_paths)
+    if the_public_key_pem is None:
+        return AuthorityCheck(False, the_key_error,
+                              the_authority=dict(the_payload),
+                              the_identity_results=the_identity_results,
+                              the_plan=the_plan)
+    the_approved, the_binding_error = the_load_approved_binding(
+        the_binding_path, the_public_key_pem)
     if the_approved is None:
         return AuthorityCheck(False, the_binding_error,
                               the_authority=dict(the_payload),
