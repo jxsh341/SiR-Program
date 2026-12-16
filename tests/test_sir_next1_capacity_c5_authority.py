@@ -72,12 +72,17 @@ def _an_approver_keypair(tmp_path):
 
 
 def _a_signed_record(the_key, **fields):
-    """A BINDING RECORD WITH A VALID APPROVER SIGNATURE."""
+    """A BINDING RECORD WITH A VALID APPROVER SIGNATURE AND FINGERPRINT."""
+    from cryptography.hazmat.primitives.serialization import (
+        Encoding, PublicFormat)
+    the_der = the_key.public_key().public_bytes(
+        Encoding.DER, PublicFormat.SubjectPublicKeyInfo)
     the_payload = {
         "the_schema": "sir-next1-capacity-approved-binding-v1",
         "the_approved_protocol_revision": "0" * 40,
         "the_approved_protocol_digest": "1" * 64,
         "the_approved_implementation_revision": "2" * 40,
+        "the_approval_key_fingerprint": hashlib.sha256(the_der).hexdigest(),
     }
     the_payload.update(fields)
     the_payload["the_approval_signature"] = base64.b64encode(
@@ -359,16 +364,36 @@ def test_an_unsigned_record_is_refused(tmp_path):
 
 
 def test_a_record_signed_by_a_different_key_is_refused(tmp_path):
-    """A RECORD SIGNED BY SOMEONE ELSE'S KEY IS REFUSED."""
+    """A RECORD SIGNED BY SOMEONE ELSE'S KEY IS REFUSED.
+
+    **TWO REFUSALS ARE PROVEN HERE.** FIRST, THE FINGERPRINT CHECK: THE
+    RECORD NAMES THE SIGNER's FINGERPRINT, AND THE PROVISIONED KEY's
+    FINGERPRINT DIFFERS, SO THE PROVISIONED KEY IS NOT THE KEY THE APPROVER
+    NAMED. SECOND, THE SIGNATURE CHECK ITSELF: WITH THE FINGERPRINT SET TO
+    THE PROVISIONED KEY's, THE SIGNATURE IS THE ONLY THING LEFT AND IT STILL
+    REFUSES.
+    """
     the_key, _the_private, _the_public_path, _the_public = \
         _an_approver_keypair(tmp_path)
     _the_other_key, _the_other_private, _the_other_public_path, \
         the_other_public = _an_approver_keypair(tmp_path)
     the_payload = _a_signed_record(the_key)
+
+    # 1. THE FINGERPRINT CHECK REFUSES.
     the_ok, the_error = gate.the_verify_approved_binding_signature(
         the_payload, the_other_public)
     assert the_ok is False
-    assert "does not verify" in the_error
+    assert "PROVISIONED KEY IS NOT THE KEY THE APPROVER NAMED" in the_error
+
+    # 2. THE SIGNATURE CHECK REFUSES TOO: GIVE THE RECORD THE PROVISIONED
+    #    KEY's FINGERPRINT, SO ONLY THE SIGNATURE CAN REFUSE IT.
+    the_payload = dict(the_payload)
+    the_payload["the_approval_key_fingerprint"] = \
+        gate.the_public_key_fingerprint(the_other_public)[0]
+    the_ok2, the_error2 = gate.the_verify_approved_binding_signature(
+        the_payload, the_other_public)
+    assert the_ok2 is False
+    assert "does not verify" in the_error2
 
 
 def test_the_signature_covers_the_approval_fields_not_the_formatting(tmp_path):

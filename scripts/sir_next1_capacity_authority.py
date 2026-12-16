@@ -104,13 +104,26 @@ THE_APPROVED_BINDING_RELATIVE_PATH = (
 THE_APPROVED_BINDING_PUBLIC_KEY_ENVIRONMENT = (
     "SIR_NEXT1_APPROVED_BINDING_PUBLIC_KEY")
 
+#: THE ROOTS THE TRUST ANCHOR MUST NOT LIVE INSIDE. THE ENFORCEMENT MODULE
+#: KNOWS WHERE ITS OWN REPOSITORY IS (`SIR`), AND THE GATE IS ALSO TOLD THE
+#: REPOSITORY IT IS ENFORCING (`the_paths["repository"]`). BOTH ARE CHECKED,
+#: BECAUSE A KEY INSIDE **EITHER** IS ATTACKER-WRITABLE.
+THE_APPROVED_BINDING_FORBIDDEN_ROOTS = ("repository",)
+
 #: THE CANONICAL BYTES THAT ARE SIGNED. IT IS THE RECORD **WITHOUT** ITS
 #: SIGNATURE FIELD, SERIALISED WITH SORTED KEYS AND NO INSECURE WHITESPACE,
 #: SO THE SIGNATURE COVERS THE RECORD'S MEANING AND NOT ITS FORMATTING.
+#: THE FIELD IN THE RECORD THAT NAMES THE FINGERPRINT OF THE KEY THAT
+#: SIGNED IT. IT IS **SIGNED** (IT IS PART OF THE SIGNED FIELDS) AND IT IS
+#: **CHECKED** AGAINST THE PROVISIONED KEY. AN UNCHECKED FINGERPRINT IS
+#: DOCUMENTATION THAT LOOKS LIKE EVIDENCE, WHICH IS WORSE THAN NO FINGERPRINT.
+THE_APPROVED_BINDING_FINGERPRINT_FIELD = "the_approval_key_fingerprint"
+
 THE_APPROVED_BINDING_SIGNED_FIELDS = (
     "the_approved_protocol_revision",
     "the_approved_protocol_digest",
     "the_approved_implementation_revision",
+    THE_APPROVED_BINDING_FINGERPRINT_FIELD,
 )
 
 #: The host identity digest method: SHA-256 of the Windows machine product
@@ -1052,6 +1065,44 @@ class ApprovedBinding:
     the_source_path: str
 
 
+def the_path_is_inside_repository(the_path: Path,
+                                  the_paths: Mapping[str, Path],
+                                  ) -> Tuple[bool, str]:
+    """IS THIS PATH INSIDE THE REPOSITORY?
+
+    **THE PATH IS RESOLVED FIRST.** ON WINDOWS A DIRECTORY JUNCTION OR A
+    SYMLINK CAN POINT INTO THE REPOSITORY WHILE THE PATH ITSELF SITS
+    OUTSIDE IT, SO ONLY THE **RESOLVED** LOCATION IS AUTHORITATIVE.
+
+    EVERY ROOT IN `THE_APPROVED_BINDING_FORBIDDEN_ROOTS` IS CHECKED, PLUS THE
+    REPOSITORY THAT CONTAINS THIS ENFORCEMENT MODULE (`SIR`). A TRUST ANCHOR
+    INSIDE **ANY** OF THEM IS ATTACKER-WRITABLE AND THEREFORE REFUSED.
+    """
+    the_candidates: List[Path] = []
+    the_repository = the_paths.get("repository")
+    if the_repository is not None:
+        the_candidates.append(Path(the_repository))
+    the_candidates.append(SIR)
+
+    try:
+        the_resolved = Path(the_path).resolve()
+    except Exception:
+        the_resolved = Path(the_path).absolute()
+
+    for the_root in the_candidates:
+        try:
+            the_resolved_root = Path(the_root).resolve()
+        except Exception:
+            the_resolved_root = Path(the_root).absolute()
+        if the_resolved == the_resolved_root:
+            return True, (f"the resolved path {the_resolved} IS the "
+                          f"repository root {the_resolved_root}")
+        if the_resolved_root in the_resolved.parents:
+            return True, (f"the resolved path {the_resolved} is INSIDE the "
+                          f"repository {the_resolved_root}")
+    return False, ""
+
+
 def the_trusted_approver_public_key(
         the_paths: Mapping[str, Path]) -> Tuple[Optional[bytes], str]:
     """THE TRUSTED APPROVER PUBLIC KEY, **PROVISIONED OUTSIDE THE REPOSITORY**.
@@ -1060,9 +1111,18 @@ def the_trusted_approver_public_key(
       1. the environment variable `SIR_NEXT1_APPROVED_BINDING_PUBLIC_KEY`;
       2. the identity path `approved_binding_public_key`.
 
-    IF NEITHER IS PRESENT OR READABLE, THE RETURNED KEY IS `None` AND THE
-    ERROR EXPLAINS WHY. **THE CALLER MUST REFUSE.** AN UNANCHORED APPROVAL
-    IS NOT AN APPROVAL.
+    **EVERY CANDIDATE'S RESOLVED LOCATION IS CHECKED BEFORE IT IS READ.**
+    A CANDIDATE THAT RESOLVES INSIDE THE REPOSITORY IS **REFUSED**, AND THE
+    LOCATOR DOES NOT FALL THROUGH TO THE NEXT CANDIDATE FOR THAT REASON: A
+    KEY INSIDE THE REPOSITORY COULD BE REPLACED ALONGSIDE THE RECORD IT
+    ANCHORS, WHICH IS EXACTLY THE SELF-APPROVAL DEFECT THE SIGNATURE EXISTS
+    TO CLOSE. **A KEY INSIDE THE REPOSITORY IS NEVER ACCEPTED, WHICHEVER
+    SOURCE NAMED IT.**
+
+    IF NO CANDIDATE IS USABLE, THE RETURNED KEY IS `None` AND THE ERROR
+    EXPLAINS WHY, **NAMES THE RESOLVED PATH, AND GIVES THE REASON FOR THE
+    REFUSAL**. **THE CALLER MUST REFUSE.** AN UNANCHORED APPROVAL IS NOT AN
+    APPROVAL.
     """
     the_candidates: List[Path] = []
     the_from_environment = os.environ.get(
@@ -1085,21 +1145,73 @@ def the_trusted_approver_public_key(
 
     the_attempts: List[str] = []
     for the_candidate in the_candidates:
+        try:
+            the_resolved = the_candidate.resolve()
+        except Exception:
+            the_resolved = the_candidate.absolute()
+
+        # **THE LOCATION CHECK COMES BEFORE THE READ.** A KEY INSIDE THE
+        # REPOSITORY IS NEVER READ, NEVER ACCEPTED, AND NEVER FALLS THROUGH.
+        the_inside, the_inside_reason = the_path_is_inside_repository(
+            the_candidate, the_paths)
+        if the_inside:
+            return None, (
+                f"the trusted approver public key {the_candidate} RESOLVES TO "
+                f"{the_resolved}, which is {the_inside_reason}. A TRUSTED KEY "
+                f"INSIDE THE REPOSITORY IS REFUSED, WHICHEVER SOURCE NAMED "
+                f"IT: IT COULD BE REPLACED ALONGSIDE THE RECORD IT IS SUPPOSED "
+                f"TO ANCHOR, WHICH WOULD RESTORE THE SELF-APPROVAL DEFECT. "
+                f"PROVISION THE KEY OUTSIDE THE REPOSITORY -- "
+                f"${THE_APPROVED_BINDING_PUBLIC_KEY_ENVIRONMENT}, OR THE "
+                f"IDENTITY PATH 'approved_binding_public_key' POINTING OUTSIDE "
+                f"IT.")
+
         if not the_candidate.exists():
-            the_attempts.append(f"{the_candidate} does not exist")
+            the_attempts.append(f"{the_candidate} (resolved: {the_resolved}) "
+                                f"does not exist")
             continue
         try:
             the_bytes = the_candidate.read_bytes()
         except Exception as the_error:
-            the_attempts.append(f"{the_candidate} could not be read: "
-                                f"{the_error!r}")
+            the_attempts.append(f"{the_candidate} (resolved: {the_resolved}) "
+                                f"could not be read: {the_error!r}")
             continue
         if not the_bytes.strip():
-            the_attempts.append(f"{the_candidate} is empty")
+            the_attempts.append(f"{the_candidate} (resolved: {the_resolved}) "
+                                f"is empty")
             continue
         return the_bytes, ""
     return None, ("no trusted approver public key could be read: "
                   + "; ".join(the_attempts))
+
+
+def the_public_key_fingerprint(the_public_key_pem: bytes) -> Tuple[str, str]:
+    """THE CANONICAL FINGERPRINT OF AN APPROVER PUBLIC KEY.
+
+    **THE SHA-256 OF THE KEY's DER `SubjectPublicKeyInfo` ENCODING**, NOT OF
+    THE PEM TEXT. THE DER FORM IS THE KEY's CANONICAL BYTES, SO THE
+    FINGERPRINT IS THE SAME FOR ANY PEM WRAPPING OF THE SAME KEY, AND TWO
+    DIFFERENT KEYS CANNOT SHARE IT.
+    """
+    try:
+        from cryptography.hazmat.primitives.serialization import (
+            load_pem_public_key, Encoding, PublicFormat)
+    except Exception as the_error:
+        return "", (f"the Ed25519 verification library is unavailable, so the "
+                    f"public key's fingerprint cannot be computed: "
+                    f"{the_error!r}")
+    try:
+        the_key = load_pem_public_key(the_public_key_pem)
+    except Exception as the_error:
+        return "", (f"the trusted approver public key could not be loaded: "
+                    f"{the_error!r}")
+    try:
+        the_der = the_key.public_bytes(
+            Encoding.DER, PublicFormat.SubjectPublicKeyInfo)
+    except Exception as the_error:
+        return "", (f"the trusted approver public key could not be "
+                    f"re-encoded: {the_error!r}")
+    return hashlib.sha256(the_der).hexdigest(), ""
 
 
 def the_approved_binding_signed_bytes(payload: Mapping[str, Any]) -> bytes:
@@ -1157,6 +1269,30 @@ def the_verify_approved_binding_signature(payload: Mapping[str, Any],
     if not isinstance(the_key, Ed25519PublicKey):
         return False, ("the trusted approver public key is not an Ed25519 "
                        "public key")
+    # **THE FINGERPRINT IS CHECKED, NOT MERELY PUBLISHED.** THE RECORD NAMES
+    # THE FINGERPRINT OF THE KEY THAT SIGNED IT, AND THAT FIELD IS ITSELF
+    # SIGNED. THE PROVISIONED KEY's FINGERPRINT MUST MATCH IT, SO AN
+    # OPERATOR CAN TRUST THE PUBLISHED FINGERPRINT AS THE PROVENANCE OF THE
+    # APPROVAL RATHER THAN AS AN UNCHECKED ANNOTATION.
+    the_named_fingerprint = payload.get(THE_APPROVED_BINDING_FINGERPRINT_FIELD)
+    if not (isinstance(the_named_fingerprint, str) and
+            re.fullmatch(r"[0-9a-f]{64}", the_named_fingerprint)):
+        return False, (f"the approved binding record does not carry a valid "
+                       f"64-character {THE_APPROVED_BINDING_FINGERPRINT_FIELD}, "
+                       f"so the approver's key cannot be identified and the "
+                       f"record is REFUSED")
+    the_observed_fingerprint, the_fingerprint_error = \
+        the_public_key_fingerprint(the_public_key_pem)
+    if not the_observed_fingerprint:
+        return False, the_fingerprint_error
+    if the_observed_fingerprint != the_named_fingerprint:
+        return False, (
+            f"the provisioned trusted approver public key has fingerprint "
+            f"{the_observed_fingerprint}, but the approved binding record was "
+            f"signed by the key with fingerprint {the_named_fingerprint}. "
+            f"THE PROVISIONED KEY IS NOT THE KEY THE APPROVER NAMED, so the "
+            f"record is REFUSED.")
+
     try:
         the_key.verify(the_signature_bytes,
                        the_approved_binding_signed_bytes(payload))

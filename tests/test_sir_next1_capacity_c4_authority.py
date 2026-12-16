@@ -557,6 +557,8 @@ def _a_synthetic_accepted_authority(tmp_path):
             the_protocol_bytes).hexdigest(),
         "the_approved_implementation_revision": the_implementation,
     }
+    the_binding_payload["the_approval_key_fingerprint"] = \
+        gate.the_public_key_fingerprint(the_public)[0]
     the_binding_payload["the_approval_signature"] = base64.b64encode(
         the_key.sign(gate.the_approved_binding_signed_bytes(the_binding_payload))
     ).decode("ascii")
@@ -652,8 +654,6 @@ def _a_synthetic_accepted_authority(tmp_path):
     the_original_gate = gate.the_check_authority
 
     try:
-        print("ABOUT TO CALL MAIN, authority digest:",
-              json.loads(the_authority_path.read_text())["the_protocol_digest"])
         the_code = harness.main([
             "--performance-characterisation-authority", str(the_authority_path),
             "--out", str(the_output_root)])

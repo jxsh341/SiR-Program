@@ -79,8 +79,29 @@ def main(argv=None) -> int:
 
     the_public_pem = the_private_key.public_key().public_bytes(
         Encoding.PEM, PublicFormat.SubjectPublicKeyInfo)
-    the_private_out_pem = the_private_key.private_bytes(
-        Encoding.PEM, PrivateFormat.PKCS8, NoEncryption())
+
+    # **THE PRIVATE KEY MUST RESOLVE OUTSIDE THE REPOSITORY.** THE GATE
+    # ENFORCES THE SAME RULE FOR THE TRUSTED PUBLIC KEY, AND THE SIGNING
+    # UTILITY MUST NOT BE ABLE TO PRODUCE A KEY THAT THE GATE WOULD REFUSE.
+    #
+    # **THIS CALLS THE GATE MODULE's OWN CHECK**, SO THERE IS **ONE**
+    # IMPLEMENTATION OF THE RULE AND THE TWO CANNOT DRIFT. **THE PATH IS
+    # RESOLVED FIRST**, BECAUSE A JUNCTION OR SYMLINK CAN POINT INTO THE
+    # REPOSITORY WHILE THE PATH ITSELF SITS OUTSIDE IT.
+    the_inside, the_inside_reason = gate.the_path_is_inside_repository(
+        the_private_path, {"repository": SIR})
+    if the_inside:
+        try:
+            the_resolved_private = the_private_path.resolve()
+        except Exception:
+            the_resolved_private = the_private_path.absolute()
+        print(f"REFUSED: the private key {the_private_path} RESOLVES TO "
+              f"{the_resolved_private}, which is {the_inside_reason}. THE "
+              f"APPROVER's PRIVATE KEY MUST LIVE OUTSIDE THE REPOSITORY: A "
+              f"KEY INSIDE IT COULD BE REPLACED ALONGSIDE THE RECORD IT IS "
+              f"SUPPOSED TO ANCHOR, AND THE TRUSTED PUBLIC KEY IS REFUSED "
+              f"WHEN IT RESOLVES INSIDE THE REPOSITORY.")
+        return 2
 
     if not the_record_path.exists():
         print(f"REFUSED: the approved binding record {the_record_path} "
@@ -88,12 +109,21 @@ def main(argv=None) -> int:
         return 2
     the_payload = json.loads(the_record_path.read_text(encoding="utf-8"))
 
-    the_signature = the_private_key.sign(
-        gate.the_approved_binding_signed_bytes(the_payload))
+    # THE FINGERPRINT IS OF THE KEY's DER `SubjectPublicKeyInfo`**, THE
+    # CANONICAL FORM OF THE KEY, SO IT DOES NOT DEPEND ON THE PEM WRAPPING.
+    the_fingerprint, the_fingerprint_error = gate.the_public_key_fingerprint(
+        the_public_pem)
+    if not the_fingerprint:
+        print(f"REFUSED: the public key's fingerprint could not be computed: "
+              f"{the_fingerprint_error}")
+        return 2
+    the_payload["the_approval_key_fingerprint"] = the_fingerprint
+    # THE SIGNATURE COVERS THE FINGERPRINT, SO THE FINGERPRINT CANNOT BE
+    # SWAPPED WITHOUT INVALIDATING THE SIGNATURE.
     the_payload["the_approval_signature"] = base64.b64encode(
-        the_signature).decode("ascii")
-    the_payload["the_approval_key_fingerprint"] = gate.hashlib.sha256(
-        the_public_pem).hexdigest()
+        the_private_key.sign(
+            gate.the_approved_binding_signed_bytes(the_payload))
+    ).decode("ascii")
 
     # THE VERIFIER MUST ACCEPT WHAT IS WRITTEN. VERIFY BEFORE WRITING.
     the_ok, the_error = gate.the_verify_approved_binding_signature(
@@ -116,8 +146,8 @@ def main(argv=None) -> int:
             the_file.write(the_public_pem)
 
     print(f"the approved binding record {the_record_path} is signed")
-    print(f"  the trusted public key fingerprint is "
-          f"{gate.hashlib.sha256(the_public_pem).hexdigest()}")
+    print(f"  the trusted public key fingerprint is {the_fingerprint}")
+    print(f"  (SHA-256 over the key's DER SubjectPublicKeyInfo encoding)")
     print(f"  provision the public key OUTSIDE the repository, e.g. at "
           f"$SIR_NEXT1_APPROVED_BINDING_PUBLIC_KEY")
     print("  the private key was read from "

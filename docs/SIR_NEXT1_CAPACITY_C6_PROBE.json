@@ -1,0 +1,33 @@
+{
+ "the_note": "A live probe of the C6 corrections on this workstation. No workload was executed, no NEXT-1 unit was consumed, no grant was issued and no authority is implied.",
+ "the_probe_1_the_trusted_key_must_resolve_outside_the_repository": {
+  "the_c5_result": "ACCEPTED -- the location was never checked",
+  "the_c6_result": "REFUSED",
+  "the_case": "the trusted approver public key is placed INSIDE the repository, which C5 would have accepted",
+  "the_refusal_names_the_reason": true,
+  "the_refusal_names_the_resolved_path": true
+ },
+ "the_probe_2_a_junction_resolving_into_the_repository": {
+  "the_c5_result": "ACCEPTED -- the path was never resolved",
+  "the_c6_result": "REFUSED on the RESOLVED location",
+  "the_case": "the trusted key's path sits OUTSIDE the repository but resolves INTO it through a Windows directory junction, which is the symlink case the review asked for",
+  "the_note": "Windows symlinks need elevation on this box, but directory junctions do not, and Path.resolve() follows them."
+ },
+ "the_probe_3_the_environment_variable_is_not_a_loophole": {
+  "the_c5_result": "the in-repository key took precedence and was accepted",
+  "the_c6_result": "REFUSED, and the locator does NOT fall through to the legitimate key for this reason",
+  "the_case": "the environment variable names a key inside the repository while a legitimate key is configured"
+ },
+ "the_probe_4_the_published_fingerprint_is_checked": {
+  "the_c5_result": "the fingerprint was published and never checked, so it could not mislead because it was also not an asserted identity",
+  "the_c6_result": "REFUSED: the provisioned key is not the key the approver named, and both fingerprints are named in the refusal",
+  "the_case": "the record names the fingerprint of the key that signed it; the provisioned key has a different fingerprint",
+  "the_fingerprint_form": "SHA-256 over the key's DER SubjectPublicKeyInfo, so it does not depend on the PEM wrapping"
+ },
+ "the_probe_5_the_tests_can_see_their_defect": {
+  "the_note": "the location check was removed and the C6 suite was re-run: five tests failed, including the junction case. The fingerprint check was removed and its test failed. Both defects were then restored.",
+  "the_tests_failing_against_the_reintroduced_fingerprint_defect": 1,
+  "the_tests_failing_against_the_reintroduced_location_defect": 5
+ },
+ "the_schema": "sir-next1-capacity-c6-probe-v1"
+}
