@@ -49,6 +49,47 @@ def main(argv=None) -> int:
 
     the_record_path = Path(the_args.record)
     the_private_path = Path(the_args.private_key)
+
+    # **THE LOCATION CHECK COMES FIRST, BEFORE THE KEY IS READ OR PROCESSED.**
+    # IN C6 THE ORDER WAS EXISTS -> READ -> LOAD -> DERIVE -> LOCATION CHECK,
+    # SO THE UTILITY READ AND PROCESSED THE PRIVATE KEY BEFORE ENFORCING THE
+    # CONSTRAINT. **THE KEY MUST NOT BE TOUCHED UNTIL ITS LOCATION IS
+    # ESTABLISHED.**
+    #
+    # **THIS CALLS THE GATE MODULE's OWN CHECK**, SO THERE IS **ONE**
+    # IMPLEMENTATION OF THE RULE AND THE TWO CANNOT DRIFT. IT **FAILS CLOSED**:
+    # IF THE LOCATION CANNOT BE ESTABLISHED, THE ANSWER IS "INSIDE" AND THE
+    # KEY IS REFUSED.
+    the_inside, the_inside_reason = gate.the_path_is_inside_repository(
+        the_private_path, {"repository": SIR})
+    if the_inside:
+        the_resolved_private, the_resolve_error = \
+            gate.the_resolved_location(the_private_path)
+        the_where = (str(the_resolved_private) if the_resolved_private is not None
+                     else f"an UNRESOLVED location ({the_resolve_error})")
+        print(f"REFUSED: the private key {the_private_path} RESOLVES TO "
+              f"{the_where}, which is {the_inside_reason}. THE APPROVER's "
+              f"PRIVATE KEY MUST LIVE OUTSIDE THE REPOSITORY: A KEY INSIDE IT "
+              f"COULD BE REPLACED ALONGSIDE THE RECORD IT IS SUPPOSED TO "
+              f"ANCHOR, AND THE TRUSTED PUBLIC KEY IS REFUSED WHEN IT RESOLVES "
+              f"INSIDE THE REPOSITORY. **THE KEY WAS NOT READ.**")
+        return 2
+
+    # **THE PUBLIC KEY MUST NOT BE WRITTEN INSIDE THE REPOSITORY EITHER.**
+    # THE TRUSTED PUBLIC KEY IS REFUSED THERE BY THE GATE, SO WRITING IT
+    # THERE PRODUCES A KEY THAT CANNOT BE USED AND MISLEADS THE OPERATOR.
+    if the_args.public_key_out:
+        the_public_out = Path(the_args.public_key_out)
+        the_out_inside, the_out_reason = gate.the_path_is_inside_repository(
+            the_public_out, {"repository": SIR})
+        if the_out_inside:
+            print(f"REFUSED: the public key output destination {the_public_out} "
+                  f"is {the_out_reason}. THE TRUSTED PUBLIC KEY MUST BE "
+                  f"PROVISIONED OUTSIDE THE REPOSITORY: THE GATE REFUSES A KEY "
+                  f"THAT RESOLVES INSIDE IT, SO WRITING IT THERE WOULD "
+                  f"PRODUCE A KEY THAT CANNOT BE USED.")
+            return 2
+
     if not the_private_path.exists():
         print(f"REFUSED: the private key {the_private_path} does not exist")
         return 2
@@ -79,29 +120,6 @@ def main(argv=None) -> int:
 
     the_public_pem = the_private_key.public_key().public_bytes(
         Encoding.PEM, PublicFormat.SubjectPublicKeyInfo)
-
-    # **THE PRIVATE KEY MUST RESOLVE OUTSIDE THE REPOSITORY.** THE GATE
-    # ENFORCES THE SAME RULE FOR THE TRUSTED PUBLIC KEY, AND THE SIGNING
-    # UTILITY MUST NOT BE ABLE TO PRODUCE A KEY THAT THE GATE WOULD REFUSE.
-    #
-    # **THIS CALLS THE GATE MODULE's OWN CHECK**, SO THERE IS **ONE**
-    # IMPLEMENTATION OF THE RULE AND THE TWO CANNOT DRIFT. **THE PATH IS
-    # RESOLVED FIRST**, BECAUSE A JUNCTION OR SYMLINK CAN POINT INTO THE
-    # REPOSITORY WHILE THE PATH ITSELF SITS OUTSIDE IT.
-    the_inside, the_inside_reason = gate.the_path_is_inside_repository(
-        the_private_path, {"repository": SIR})
-    if the_inside:
-        try:
-            the_resolved_private = the_private_path.resolve()
-        except Exception:
-            the_resolved_private = the_private_path.absolute()
-        print(f"REFUSED: the private key {the_private_path} RESOLVES TO "
-              f"{the_resolved_private}, which is {the_inside_reason}. THE "
-              f"APPROVER's PRIVATE KEY MUST LIVE OUTSIDE THE REPOSITORY: A "
-              f"KEY INSIDE IT COULD BE REPLACED ALONGSIDE THE RECORD IT IS "
-              f"SUPPOSED TO ANCHOR, AND THE TRUSTED PUBLIC KEY IS REFUSED "
-              f"WHEN IT RESOLVES INSIDE THE REPOSITORY.")
-        return 2
 
     if not the_record_path.exists():
         print(f"REFUSED: the approved binding record {the_record_path} "

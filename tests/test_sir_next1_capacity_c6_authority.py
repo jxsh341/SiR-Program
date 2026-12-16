@@ -103,7 +103,10 @@ def _a_junction_into_the_repository(tmp_path, the_name="the_junction"):
     IS THE SAME ATTACK AS A SYMLINK: THE PATH SITS OUTSIDE THE REPOSITORY
     WHILE THE BYTES IT REACHES ARE INSIDE IT.
 
-    RETURNS THE JUNCTION PATH, OR `None` IF A JUNCTION COULD NOT BE MADE.
+    **THIS FAILS IF THE JUNCTION CANNOT BE MADE. IT NEVER SKIPS.** THE C6
+    VERSION SKIPPED, WHICH MEANT THE SUITE COULD REPORT SUCCESS WITHOUT
+    EXERCISING THE REQUIRED SECURITY CASE. A MISSING JUNCTION IS A MISSING
+    VERIFICATION, NOT A PASS.
     """
     the_root = Path(tmp_path)
     the_junction = the_root / the_name
@@ -118,10 +121,14 @@ def _a_junction_into_the_repository(tmp_path, the_name="the_junction"):
         ["cmd.exe", "/c", str(the_bat)],
         capture_output=True, text=True, timeout=120)
     if not the_junction.exists():
-        pytest.skip(
-            "a directory junction could not be created on this machine, so "
-            "the symlink-resolving-into-the-repository case cannot be "
-            f"exercised here: {the_result.stdout} {the_result.stderr}")
+        pytest.fail(
+            "A DIRECTORY JUNCTION COULD NOT BE CREATED, SO THE REQUIRED "
+            "SECURITY CASE -- A TRUSTED KEY PATH THAT RESOLVES INTO THE "
+            "REPOSITORY THROUGH A JUNCTION -- WAS **NOT VERIFIED**. THIS "
+            "TEST FAILS RATHER THAN SKIPS, BECAUSE A SUITE THAT COUNTS AN "
+            "UNEXERCISED SECURITY CASE AS A PASS REPORTS SUCCESS IT DID NOT "
+            "ESTABLISH. "
+            f"mklink output: {the_result.stdout} {the_result.stderr}")
     return the_junction
 
 

@@ -66,6 +66,27 @@ repository while the bytes it reaches are inside it. The C6 suite exercises
 exactly that case, and the test **fails loudly** if a junction cannot be made
 rather than passing vacuously.
 
+> **WITHDRAWN 2026-12-16 BY THE C7 REVIEW. THE CLAIM ABOVE WAS WRONG.**
+>
+> THE C6 IMPLEMENTATION OF THAT TEST CALLED `pytest.skip()` WHEN A JUNCTION
+> COULD NOT BE CREATED. IT DID **NOT** FAIL LOUDLY. **THE SUITE COULD THEREFORE
+> REPORT SUCCESS WITHOUT HAVING EXERCISED THE REQUIRED SECURITY CASE**, AND
+> THIS DOCUMENT CLAIMED THE OPPOSITE.
+>
+> THE EVIDENCE THAT OVERTURNED THE CLAIM IS THE C7 REVIEW'S FINDING 3, WHICH
+> READ THE HELPER's SOURCE AND FOUND THE `pytest.skip()` CALL. THE C7
+> CORRECTION REPLACES IT WITH `pytest.fail()` AND ADDS A TEST THAT ASSERTS THE
+> HELPER CANNOT SKIP.
+>
+> **THE CORRECTED CONCLUSION: THE JUNCTION CASE IS NOW MANDATORY.** A MISSING
+> JUNCTION IS A MISSING VERIFICATION OF A REQUIRED SECURITY CASE, AND A SUITE
+> THAT COUNTS IT AS A PASS REPORTS SUCCESS IT DID NOT ESTABLISH.
+>
+> **THIS IS A CORRECTION TO THE EVIDENCE, NOT TO THE IMPLEMENTATION.** THE C6
+> *CONTAINMENT LOGIC* WAS CORRECT IN NORMAL RESOLUTION, AND THE C7 REVIEW
+> CONFIRMED IT. WHAT WAS WRONG WAS THE TEST's FAILURE MODE, AND MY CLAIM
+> ABOUT IT.
+
 ---
 
 ## 2. The published fingerprint is now CHECKED
@@ -183,7 +204,7 @@ issued.
 | C5 signature design | Accepted in principle |
 | C5 digest-at-revision correction | PASS |
 | C5 exact-one-pin correction | PASS |
-| **External-key location enforcement** | **Closed — resolved location enforced, junction case tested** |
+| **External-key location enforcement** | **Closed — resolved location enforced; junction case exercised, but the test COULD SKIP — see the withdrawn claim above** |
 | **Published fingerprint** | **Closed — signed and checked against the provisioned key** |
 | C6 overall | Submitted for review |
 | Successor protocol approval | Not issued |

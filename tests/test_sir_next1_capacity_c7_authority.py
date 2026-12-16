@@ -1,0 +1,419 @@
+"""NON-WORKLOAD regression tests for the C7 capacity-characterisation corrections.
+
+**NOTHING IN THIS FILE RUNS THE REAL ALS-Icarus WORKLOAD.**
+
+C7 closes the THREE gaps the independent C6 review left open:
+
+1. **RESOLVED-PATH FAILURES FAILED OPEN.** C6 resolved the trusted key's path
+   and the repository roots with a `try: resolve() except: absolute()`
+   fallback. An absolute path does not follow a junction or a symlink, so the
+   containment comparison it fed **could not establish** whether the path
+   resolved inside the repository. Substituting it and continuing is failing
+   open. **RESOLUTION FAILURE IS NOW AN EXPLICIT REFUSAL**, for the candidate
+   AND for every repository root.
+
+2. **THE SIGNING UTILITY READ THE PRIVATE KEY BEFORE CHECKING ITS LOCATION.**
+   The C6 order was exists -> read -> load -> derive -> location check, so
+   the private key was read and processed before the constraint was enforced.
+   **THE LOCATION CHECK NOW COMES FIRST**, and it fails closed. The
+   `--public-key-out` destination is also refused when it resolves inside the
+   repository.
+
+3. **THE JUNCTION TEST COULD SKIP.** C6 called `pytest.skip()` when a
+   junction could not be created, so the suite could report success without
+   exercising the required security case. **IT NOW FAILS.**
+
+The C6 tests are preserved. The C6 summary's claim that the junction test
+"fails loudly if a junction cannot be made rather than passing vacuously" was
+**WRONG** -- it skipped. That claim is corrected here and in the C7 summary.
+"""
+import base64
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+if str(ROOT / "scripts") not in sys.path:
+    sys.path.insert(0, str(ROOT / "scripts"))
+
+import sir_next1_capacity_authority as gate  # noqa: E402
+import sir_next1_real_capacity_characterisation as harness  # noqa: E402
+
+
+# --------------------------------------------------------------------------
+# helpers
+# --------------------------------------------------------------------------
+def _an_approver_keypair(tmp_path):
+    """AN Ed25519 KEYPAIR. THE PRIVATE HALF STAYS IN THE TEMPORARY DIRECTORY."""
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import (
+        Ed25519PrivateKey)
+    from cryptography.hazmat.primitives.serialization import (
+        Encoding, PublicFormat, PrivateFormat, NoEncryption)
+
+    the_key = Ed25519PrivateKey.generate()
+    the_private = the_key.private_bytes(
+        Encoding.PEM, PrivateFormat.PKCS8, NoEncryption())
+    the_public = the_key.public_key().public_bytes(
+        Encoding.PEM, PublicFormat.SubjectPublicKeyInfo)
+    the_private_path = Path(tmp_path) / "the_private_key.pem"
+    the_public_path = Path(tmp_path) / "the_public_key.pem"
+    the_private_path.write_bytes(the_private)
+    the_public_path.write_bytes(the_public)
+    return the_key, the_private_path, the_public_path, the_public
+
+
+def _a_signed_record(the_key, **fields):
+    """A BINDING RECORD WITH A VALID APPROVER SIGNATURE AND FINGERPRINT."""
+    from cryptography.hazmat.primitives.serialization import (
+        Encoding, PublicFormat)
+    the_der = the_key.public_key().public_bytes(
+        Encoding.DER, PublicFormat.SubjectPublicKeyInfo)
+    the_payload = {
+        "the_schema": "sir-next1-capacity-approved-binding-v1",
+        "the_approved_protocol_revision": "0" * 40,
+        "the_approved_protocol_digest": "1" * 64,
+        "the_approved_implementation_revision": "2" * 40,
+        "the_approval_key_fingerprint": hashlib.sha256(the_der).hexdigest(),
+    }
+    the_payload.update(fields)
+    the_payload["the_approval_signature"] = base64.b64encode(
+        the_key.sign(gate.the_approved_binding_signed_bytes(the_payload))
+    ).decode("ascii")
+    return the_payload
+
+
+def _a_junction_into_the_repository(tmp_path, the_name="the_junction"):
+    """A WINDOWS DIRECTORY JUNCTION POINTING **INTO** THE REPOSITORY.
+
+    **THIS FAILS IF THE JUNCTION CANNOT BE MADE. IT NEVER SKIPS.** A MISSING
+    JUNCTION IS A MISSING VERIFICATION OF A REQUIRED SECURITY CASE, AND A
+    SUITE THAT COUNTS IT AS A PASS REPORTS SUCCESS IT DID NOT ESTABLISH.
+    """
+    the_root = Path(tmp_path)
+    the_junction = the_root / the_name
+    if the_junction.exists():
+        return the_junction
+    the_bat = the_root / "the_mklink.bat"
+    the_bat.write_text(
+        "@echo off\r\n"
+        f'mklink /J "{the_junction}" "{ROOT}"\r\n',
+        encoding="utf-8", newline="")
+    the_result = subprocess.run(
+        ["cmd.exe", "/c", str(the_bat)],
+        capture_output=True, text=True, timeout=120)
+    if not the_junction.exists():
+        pytest.fail(
+            "A DIRECTORY JUNCTION COULD NOT BE CREATED, SO THE REQUIRED "
+            "SECURITY CASE -- A TRUSTED KEY PATH THAT RESOLVES INTO THE "
+            "REPOSITORY THROUGH A JUNCTION -- WAS **NOT VERIFIED**. THIS "
+            "TEST FAILS RATHER THAN SKIPS. "
+            f"mklink output: {the_result.stdout} {the_result.stderr}")
+    return the_junction
+
+
+class _the_resolution_broken:
+    """MAKES `Path.resolve()` FAIL, TO PROVE THE BOUNDARY FAILS CLOSED.
+
+    THE FALLBACK THAT C6 USED -- `except: absolute()` -- WOULD HAVE SWALLOWED
+    THIS FAILURE AND CONTINUED. **THE FAILURE MUST SURFACE AS A REFUSAL.**
+    """
+
+    def __init__(self, the_target):
+        self.the_target = str(the_target)
+        self.the_original = None
+
+    def __enter__(self):
+        self.the_original = Path.resolve
+        the_original = self.the_original
+        the_target = self.the_target
+
+        def the_broken_resolve(self_path, *args, **kwargs):
+            if the_target in str(self_path):
+                raise OSError("the resolution was forced to fail for the test")
+            return the_original(self_path, *args, **kwargs)
+
+        Path.resolve = the_broken_resolve
+        return self
+
+    def __exit__(self, *_exc):
+        Path.resolve = self.the_original
+        return False
+
+
+# ==========================================================================
+# 1. RESOLUTION FAILURE MUST FAIL CLOSED
+# ==========================================================================
+def test_an_unresolvable_trusted_key_is_refused(tmp_path):
+    """**THE C6 DEFECT.** IF THE TRUSTED KEY's LOCATION CANNOT BE ESTABLISHED,
+    THE GATE MUST REFUSE. IT MUST NOT FALL BACK TO AN ABSOLUTE PATH AND
+    CONTINUE."""
+    _the_key, _the_private, the_public_path, _the_public = \
+        _an_approver_keypair(tmp_path)
+    the_paths = {"approved_binding_public_key": the_public_path,
+                 "repository": tmp_path / "the_repository"}
+    with _the_resolution_broken(the_public_path):
+        the_read, the_error = gate.the_trusted_approver_public_key(the_paths)
+    assert the_read is None
+    assert "COULD NOT BE RESOLVED" in the_error
+    # THE REFUSAL MUST SAY THE BOUNDARY COULD NOT BE ESTABLISHED.
+    assert "cannot be established" in the_error or \
+        "location cannot be established" in the_error
+
+
+def test_an_unresolvable_repository_root_is_refused(tmp_path):
+    """**THE OTHER SIDE OF THE BOUNDARY.** IF THE REPOSITORY ROOT's LOCATION
+    CANNOT BE ESTABLISHED, THE GATE MUST REFUSE. THE BOUNDARY CANNOT BE
+    PROVEN ABSENT WHEN IT CANNOT BE ESTABLISHED AT ALL."""
+    _the_key, _the_private, the_public_path, _the_public = \
+        _an_approver_keypair(tmp_path)
+    the_repository = tmp_path / "the_repository"
+    the_repository.mkdir()
+    the_paths = {"approved_binding_public_key": the_public_path,
+                 "repository": the_repository}
+    with _the_resolution_broken(the_repository):
+        the_read, the_error = gate.the_trusted_approver_public_key(the_paths)
+    assert the_read is None
+    assert "could not be resolved" in the_error
+
+
+def test_the_location_check_answers_inside_when_it_cannot_establish(tmp_path):
+    """THE LOCATION CHECK ITSELF ANSWERS "INSIDE" -- A REFUSAL -- WHEN THE
+    LOCATION CANNOT BE ESTABLISHED."""
+    the_paths = {"repository": tmp_path / "the_repository"}
+    with _the_resolution_broken(tmp_path / "the_repository"):
+        the_inside, the_reason = gate.the_path_is_inside_repository(
+            tmp_path / "the_key.pem", the_paths)
+    assert the_inside is True
+    assert "could not be resolved" in the_reason
+
+
+def test_the_resolution_helper_refuses_rather_than_falling_back(tmp_path):
+    """THE HELPER ITSELF: RESOLUTION FAILURE RETURNS `None` AND AN ERROR. IT
+    NEVER RETURNS AN ABSOLUTE PATH."""
+    with _the_resolution_broken(tmp_path / "the_key.pem"):
+        the_resolved, the_error = gate.the_resolved_location(
+            tmp_path / "the_key.pem")
+    assert the_resolved is None
+    assert "could not be resolved" in the_error
+
+
+def test_the_resolution_helper_still_resolves_a_good_path(tmp_path):
+    """THE CONTROL: THE HELPER RESOLVES A PATH THAT CAN BE RESOLVED."""
+    the_resolved, the_error = gate.the_resolved_location(tmp_path)
+    assert the_error == ""
+    assert the_resolved is not None
+    assert the_resolved == Path(tmp_path).resolve()
+
+
+# ==========================================================================
+# 2. THE SIGNING UTILITY CHECKS THE LOCATION BEFORE IT READS THE KEY
+# ==========================================================================
+def _the_signer():
+    import sir_next1_capacity_sign_approved_binding as signer
+    return signer
+
+
+def test_the_signer_refuses_an_in_repository_private_key_without_reading_it(
+        tmp_path, capsys):
+    """**THE C6 DEFECT.** THE PRIVATE KEY MUST NOT BE READ OR PROCESSED
+    BEFORE ITS LOCATION IS ENFORCED.
+
+    THE PROOF: THE KEY IS PLACED INSIDE THE REPOSITORY AND ITS CONTENT IS
+    **GARBAGE**, SO ANY READING OR LOADING OF IT WOULD PRODUCE A DIFFERENT
+    ERROR. THE REFUSAL MUST BE THE **LOCATION** REFUSAL, AND IT MUST SAY THE
+    KEY WAS NOT READ.
+    """
+    the_signer = _the_signer()
+    _the_key, _the_private, _the_public_path, _the_public = \
+        _an_approver_keypair(tmp_path)
+    the_private = ROOT / "the_private_key_for_the_c7_test.pem"
+    the_record = tmp_path / "the_binding.json"
+    the_record.write_text(json.dumps({
+        "the_approved_protocol_revision": "0" * 40,
+        "the_approved_protocol_digest": "1" * 64,
+        "the_approved_implementation_revision": "2" * 40,
+    }), encoding="utf-8")
+    try:
+        # **GARBAGE**: IF THE KEY WERE READ AND LOADED, THE ERROR WOULD BE
+        # "could not be loaded", NOT THE LOCATION REFUSAL.
+        the_private.write_bytes(b"NOT A PRIVATE KEY AT ALL")
+        the_code = the_signer.main([
+            "--record", str(the_record),
+            "--private-key", str(the_private)])
+        the_printed = capsys.readouterr().out
+        assert the_code == 2
+        assert "INSIDE the repository" in the_printed
+        # **THE KEY WAS NOT READ.** THE REFUSAL SAYS SO.
+        assert "THE KEY WAS NOT READ" in the_printed
+        # AND IT IS NOT A LOADING FAILURE.
+        assert "could not be loaded" not in the_printed
+    finally:
+        if the_private.exists():
+            the_private.unlink()
+    assert not the_private.exists()
+
+
+def test_the_signer_refuses_an_unresolvable_private_key(tmp_path, capsys):
+    """THE SIGNING UTILITY FAILS CLOSED TOO: IF THE LOCATION CANNOT BE
+    ESTABLISHED, THE KEY IS REFUSED WITHOUT BEING READ."""
+    the_signer = _the_signer()
+    _the_key, the_private_path, _the_public_path, _the_public = \
+        _an_approver_keypair(tmp_path)
+    the_record = tmp_path / "the_binding.json"
+    the_record.write_text(json.dumps({
+        "the_approved_protocol_revision": "0" * 40,
+        "the_approved_protocol_digest": "1" * 64,
+        "the_approved_implementation_revision": "2" * 40,
+    }), encoding="utf-8")
+    with _the_resolution_broken(the_private_path):
+        the_code = the_signer.main([
+            "--record", str(the_record),
+            "--private-key", str(the_private_path)])
+    the_printed = capsys.readouterr().out
+    assert the_code == 2
+    assert "UNRESOLVED location" in the_printed or \
+        "could not be resolved" in the_printed
+    assert "THE KEY WAS NOT READ" in the_printed
+
+
+def test_the_signer_refuses_an_in_repository_public_key_output(
+        tmp_path, capsys):
+    """**`--public-key-out` MUST NOT WRITE A TRUST ANCHOR INSIDE THE
+    REPOSITORY.** THE GATE REFUSES A KEY THERE, SO WRITING IT THERE PRODUCES
+    A KEY THAT CANNOT BE USED AND MISLEADS THE OPERATOR."""
+    the_signer = _the_signer()
+    _the_key, the_private_path, _the_public_path, _the_public = \
+        _an_approver_keypair(tmp_path)
+    the_record = tmp_path / "the_binding.json"
+    the_record.write_text(json.dumps({
+        "the_approved_protocol_revision": "0" * 40,
+        "the_approved_protocol_digest": "1" * 64,
+        "the_approved_implementation_revision": "2" * 40,
+    }), encoding="utf-8")
+    the_public_out = ROOT / "the_public_key_for_the_c7_test.pem"
+    try:
+        the_code = the_signer.main([
+            "--record", str(the_record),
+            "--private-key", str(the_private_path),
+            "--public-key-out", str(the_public_out)])
+        the_printed = capsys.readouterr().out
+        assert the_code == 2
+        assert "public key output destination" in the_printed
+        # **NOTHING WAS WRITTEN.**
+        assert not the_public_out.exists()
+    finally:
+        if the_public_out.exists():
+            the_public_out.unlink()
+    assert not the_public_out.exists()
+
+
+def test_the_signer_accepts_an_outside_public_key_output(tmp_path, capsys):
+    """THE CONTROL: A PUBLIC KEY OUTPUT OUTSIDE THE REPOSITORY IS WRITTEN."""
+    the_signer = _the_signer()
+    _the_key, the_private_path, _the_public_path, _the_public = \
+        _an_approver_keypair(tmp_path)
+    the_record = tmp_path / "the_binding.json"
+    the_record.write_text(json.dumps({
+        "the_approved_protocol_revision": "0" * 40,
+        "the_approved_protocol_digest": "1" * 64,
+        "the_approved_implementation_revision": "2" * 40,
+    }), encoding="utf-8")
+    the_public_out = Path(tmp_path) / "the_written_public_key.pem"
+    the_code = the_signer.main([
+        "--record", str(the_record),
+        "--private-key", str(the_private_path),
+        "--public-key-out", str(the_public_out)])
+    assert the_code == 0
+    assert the_public_out.exists()
+
+
+def test_the_signer_still_works_for_a_legitimate_key(tmp_path):
+    """THE CONTROL: THE SIGNING UTILITY STILL WORKS."""
+    the_signer = _the_signer()
+    _the_key, the_private_path, _the_public_path, the_public = \
+        _an_approver_keypair(tmp_path)
+    the_record = tmp_path / "the_binding.json"
+    the_record.write_text(json.dumps({
+        "the_approved_protocol_revision": "0" * 40,
+        "the_approved_protocol_digest": "1" * 64,
+        "the_approved_implementation_revision": "2" * 40,
+    }), encoding="utf-8")
+    the_code = the_signer.main([
+        "--record", str(the_record),
+        "--private-key", str(the_private_path)])
+    assert the_code == 0
+    the_payload = json.loads(the_record.read_text(encoding="utf-8"))
+    assert the_payload.get("the_approval_signature")
+    the_fingerprint, the_error = gate.the_public_key_fingerprint(the_public)
+    assert the_error == ""
+    assert the_payload["the_approval_key_fingerprint"] == the_fingerprint
+
+
+# ==========================================================================
+# 3. THE JUNCTION CASE IS MANDATORY, NOT SKIPPABLE
+# ==========================================================================
+def test_the_junction_case_is_mandatory_and_was_exercised(tmp_path):
+    """**THE C6 DEFECT.** THE JUNCTION CASE MUST BE EXERCISED, AND THE TEST
+    MUST NOT SKIP.
+
+    THIS TEST FAILS IF A JUNCTION CANNOT BE MADE, AND IT **ALSO ASSERTS THAT
+    THE JUNCTION WAS REALLY CREATED AND REALLY RESOLVES INTO THE
+    REPOSITORY** -- SO A JUNCTION THAT WAS CREATED BUT DOES NOT ACTUALLY
+    RESOLVE INSIDE CANNOT PASS EITHER.
+    """
+    the_junction = _a_junction_into_the_repository(tmp_path)
+    assert the_junction.exists()
+    the_probe = the_junction / "docs" / "SIR_NEXT1_CAPACITY_APPROVED_BINDING.json"
+    assert the_probe.exists()
+    the_resolved = the_probe.resolve()
+    # **THE JUNCTION MUST REALLY RESOLVE INTO THE REPOSITORY.**
+    assert ROOT.resolve() in the_resolved.parents
+
+
+def test_the_junction_case_refuses_the_trusted_key(tmp_path):
+    """THE JUNCTION CASE ITSELF: A TRUSTED KEY PATH THAT RESOLVES INTO THE
+    REPOSITORY THROUGH A JUNCTION IS REFUSED."""
+    the_junction = _a_junction_into_the_repository(tmp_path, "the_junction2")
+    the_key = the_junction / "docs" / "SIR_NEXT1_CAPACITY_APPROVED_BINDING.json"
+    the_paths = {"approved_binding_public_key": the_key,
+                 "repository": tmp_path / "the_repository"}
+    the_read, the_error = gate.the_trusted_approver_public_key(the_paths)
+    assert the_read is None
+    assert "INSIDE the repository" in the_error
+
+
+def test_no_test_in_the_suite_skips(tmp_path):
+    """**THE EVIDENCE-QUALITY RULE.** A SKIPPED SECURITY TEST IS NOT A PASSED
+    ONE. THIS ASSERTS THAT THE JUNCTION HELPER **CANNOT SKIP**: IT CALLS
+    `pytest.fail`, NOT `pytest.skip`.
+
+    THE PROOF IS BY SOURCE: THE SKIP CALL IS GONE FROM THE HELPER.
+    """
+    the_c6 = ROOT / "tests" / "test_sir_next1_capacity_c6_authority.py"
+    the_source = the_c6.read_text(encoding="utf-8")
+    the_helper = the_source.split(
+        "def _a_junction_into_the_repository")[1].split("def ")[0]
+    assert "pytest.skip" not in the_helper
+    assert "pytest.fail" in the_helper
+
+
+def test_the_repository_is_clean_of_key_material():
+    """NO KEY MATERIAL MAY BE LEFT IN THE REPOSITORY BY THE TEST SUITE."""
+    the_result = subprocess.run(
+        ["git", "-C", str(ROOT), "status", "--porcelain"],
+        capture_output=True, text=True, timeout=120)
+    assert "the_private_key_for_the_c7_test" not in the_result.stdout
+    assert "the_public_key_for_the_c7_test" not in the_result.stdout
+    for the_pem in ROOT.rglob("*.pem"):
+        the_relative = the_pem.relative_to(ROOT)
+        assert ".sir" not in str(the_relative), (
+            f"a PEM file is inside the repository: {the_relative}")

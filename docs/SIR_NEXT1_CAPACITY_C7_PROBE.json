@@ -1,0 +1,39 @@
+{
+ "the_note": "A live probe of the C7 corrections on this workstation. No workload was executed, no NEXT-1 unit was consumed, no grant was issued and no authority is implied.",
+ "the_probe_1_resolution_failure_failed_closed": {
+  "the_c6_result": "the code fell back to Path.absolute() and continued, so the containment comparison it fed could not establish the boundary",
+  "the_c7_result": "REFUSED, with an explicit resolution-failure reason",
+  "the_case": "the trusted key's path cannot be resolved, so its location cannot be established"
+ },
+ "the_probe_2_an_unresolvable_repository_root": {
+  "the_c6_result": "fell back to absolute() and continued",
+  "the_c7_result": "REFUSED -- the boundary cannot be proven absent when it cannot be established at all",
+  "the_case": "the repository root's location cannot be established"
+ },
+ "the_probe_3_the_signer_read_the_key_before_checking_its_location": {
+  "the_c6_order": "exists -> read -> load -> derive -> location check",
+  "the_c7_order": "location check (fail closed) -> exists -> read -> load -> derive",
+  "the_c7_result": "REFUSED before the key is read; the refusal says THE KEY WAS NOT READ",
+  "the_case": "the signing utility is given a private key inside the repository"
+ },
+ "the_probe_4_the_public_key_output_destination": {
+  "the_c6_result": "it was written, producing a key the gate refuses",
+  "the_c7_result": "REFUSED, and nothing is written",
+  "the_case": "--public-key-out names a destination inside the repository"
+ },
+ "the_probe_5_the_junction_test_could_skip": {
+  "the_c6_result": "pytest.skip() -- the suite could report success without exercising the required security case",
+  "the_c7_result": "pytest.fail() -- a missing verification is a failure, and a test asserts the helper cannot skip",
+  "the_case": "a junction cannot be created on the test machine",
+  "the_note": "THIS ALSO CORRECTS A CLAIM IN THE C6 SUMMARY, WHICH SAID THE TEST FAILED LOUDLY. IT DID NOT. THE CLAIM IS MARKED WITHDRAWN IN THE C6 SUMMARY ITSELF."
+ },
+ "the_probe_6_the_tests_can_see_their_defects": {
+  "the_absolute_path_fallback_in_the_containment_check": 1,
+  "the_absolute_path_fallback_in_the_locator": 1,
+  "the_junction_test_skipping_again": 1,
+  "the_note": "each C6 defect was reintroduced in turn and the C7 suite was re-run; every one produced a failure",
+  "the_public_key_output_destination_check_removed": 1,
+  "the_signer_checking_the_location_after_reading_the_key": 2
+ },
+ "the_schema": "sir-next1-capacity-c7-probe-v1"
+}

@@ -1065,6 +1065,25 @@ class ApprovedBinding:
     the_source_path: str
 
 
+def the_resolved_location(the_path: Path) -> Tuple[Optional[Path], str]:
+    """THE RESOLVED LOCATION OF A PATH, **OR AN EXPLICIT REFUSAL**.
+
+    **RESOLUTION FAILURE IS A REFUSAL, NEVER A FALLBACK.** AN ABSOLUTE PATH
+    IS NOT A RESOLVED PATH: IT DOES NOT FOLLOW A DIRECTORY JUNCTION OR A
+    SYMLINK, SO A CONTAINMENT COMPARISON AGAINST IT **CANNOT ESTABLISH**
+    WHETHER THE PATH RESOLVES INSIDE THE REPOSITORY. SUBSTITUTING IT AND
+    CONTINUING IS FAILING OPEN, AND A SECURITY GATE MUST NOT DO THAT.
+
+    THE RETURNED PATH IS `None` **ONLY** WHEN THE LOCATION COULD NOT BE
+    ESTABLISHED, AND THE ERROR SAYS WHY.
+    """
+    try:
+        return Path(the_path).resolve(), ""
+    except Exception as the_error:
+        return None, (f"the path {the_path} could not be resolved, so its "
+                      f"location cannot be established: {the_error!r}")
+
+
 def the_path_is_inside_repository(the_path: Path,
                                   the_paths: Mapping[str, Path],
                                   ) -> Tuple[bool, str]:
@@ -1077,6 +1096,11 @@ def the_path_is_inside_repository(the_path: Path,
     EVERY ROOT IN `THE_APPROVED_BINDING_FORBIDDEN_ROOTS` IS CHECKED, PLUS THE
     REPOSITORY THAT CONTAINS THIS ENFORCEMENT MODULE (`SIR`). A TRUST ANCHOR
     INSIDE **ANY** OF THEM IS ATTACKER-WRITABLE AND THEREFORE REFUSED.
+
+    **IF THE LOCATION OF THE CANDIDATE OR OF ANY ROOT CANNOT BE ESTABLISHED,
+    THE ANSWER IS "INSIDE" — A REFUSAL.** THE BOUNDARY CANNOT BE PROVEN
+    ABSENT WHEN IT CANNOT BE ESTABLISHED AT ALL, AND THE REASON SAYS SO
+    DISTINCTLY FROM A GENUINE CONTAINMENT.
     """
     the_candidates: List[Path] = []
     the_repository = the_paths.get("repository")
@@ -1084,16 +1108,15 @@ def the_path_is_inside_repository(the_path: Path,
         the_candidates.append(Path(the_repository))
     the_candidates.append(SIR)
 
-    try:
-        the_resolved = Path(the_path).resolve()
-    except Exception:
-        the_resolved = Path(the_path).absolute()
+    the_resolved, the_resolve_error = the_resolved_location(the_path)
+    if the_resolved is None:
+        return True, the_resolve_error
+
 
     for the_root in the_candidates:
-        try:
-            the_resolved_root = Path(the_root).resolve()
-        except Exception:
-            the_resolved_root = Path(the_root).absolute()
+        the_resolved_root, the_root_error = the_resolved_location(the_root)
+        if the_resolved_root is None:
+            return True, the_root_error
         if the_resolved == the_resolved_root:
             return True, (f"the resolved path {the_resolved} IS the "
                           f"repository root {the_resolved_root}")
@@ -1145,10 +1168,17 @@ def the_trusted_approver_public_key(
 
     the_attempts: List[str] = []
     for the_candidate in the_candidates:
-        try:
-            the_resolved = the_candidate.resolve()
-        except Exception:
-            the_resolved = the_candidate.absolute()
+        # **RESOLUTION FAILURE IS A REFUSAL.** NO ABSOLUTE-PATH FALLBACK: AN
+        # UNRESOLVED PATH CANNOT ESTABLISH THE BOUNDARY, AND A SECURITY GATE
+        # MUST NOT ACCEPT A KEY WHILE THE BOUNDARY IS UNKNOWN.
+        the_resolved, the_resolve_error = the_resolved_location(the_candidate)
+        if the_resolved is None:
+            return None, (
+                f"the trusted approver public key {the_candidate} COULD NOT BE "
+                f"RESOLVED, so its location cannot be established and the "
+                f"authority is REFUSED: {the_resolve_error}. THERE IS NO "
+                f"ABSOLUTE-PATH FALLBACK: AN UNRESOLVED PATH CANNOT PROVE "
+                f"THE KEY IS OUTSIDE THE REPOSITORY.")
 
         # **THE LOCATION CHECK COMES BEFORE THE READ.** A KEY INSIDE THE
         # REPOSITORY IS NEVER READ, NEVER ACCEPTED, AND NEVER FALLS THROUGH.
@@ -1164,7 +1194,9 @@ def the_trusted_approver_public_key(
                 f"PROVISION THE KEY OUTSIDE THE REPOSITORY -- "
                 f"${THE_APPROVED_BINDING_PUBLIC_KEY_ENVIRONMENT}, OR THE "
                 f"IDENTITY PATH 'approved_binding_public_key' POINTING OUTSIDE "
-                f"IT.")
+                f"IT. (IF THE REASON ABOVE IS THAT THE LOCATION COULD NOT BE "
+                f"ESTABLISHED, THE BOUNDARY IS UNKNOWN AND THE ANSWER IS THE "
+                f"SAME: REFUSE.)")
 
         if not the_candidate.exists():
             the_attempts.append(f"{the_candidate} (resolved: {the_resolved}) "
