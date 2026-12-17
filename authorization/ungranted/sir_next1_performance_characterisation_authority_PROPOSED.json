@@ -1,0 +1,161 @@
+{
+ "the_activation_state": "**PROPOSED. NOT ISSUED. NOT ACTIVE.** THIS FILE IS PREPARED FOR THE OWNER'S EXPLICIT APPROVAL. IT MUST NOT BE PASSED TO THE HARNESS UNTIL THAT APPROVAL IS GIVEN.",
+ "the_additional_repetition_requires_renewed_authority": true,
+ "the_approved_binding_digest": "0785c85ec1780bac39f6430477beef0e4c27c4067e7e70a16d570ac8e78fc86a",
+ "the_authority_module_digest": "c5963acbcaf6fd15f2fc9c4fc497502ce1ebeaa4ca0dce6bc2663195365cdc9d",
+ "the_automatic_retry_prohibited": true,
+ "the_capacity_executions_permitted": 21,
+ "the_does_not_authorise": {
+  "the_any_change_to_the_als_or_icarus_substrate": false,
+  "the_any_change_to_the_inference_or_learning_semantics": false,
+  "the_any_change_to_the_scientific_protocol": false,
+  "the_consumption_of_any_next1_unit": false,
+  "the_d3_d5_acquisition_capture": false,
+  "the_independence_gate": false,
+  "the_interpretation_of_any_measurement_as_a_next1_result": false,
+  "the_next1_experimental_execution": false,
+  "the_next1_runner": false,
+  "the_preregistered_endpoint_testing": false
+ },
+ "the_enforcement_implementation_note": "**THE ENFORCEMENT IMPLEMENTATION IS BOUND AT THE SAME REVISION AS THE HARNESS.** AN AUTHORITY THAT BINDS THE HARNESS BUT NOT THE MODULE THAT ENFORCES THE BOUNDARY WOULD LEAVE THE GATE ITSELF UNBOUND, SO A TAMPERED GATE WOULD GO UNDETECTED. THE GATE VERIFIES THAT scripts/sir_next1_capacity_authority.py AT THE BOUND REVISION CARRIES THE RECORDED the_authority_module_digest.",
+ "the_enforcement_implementation_revision": "0f9c56a96eef8765c12afdad774349f443768bd7",
+ "the_evidence_class": "ENGINEERING EVIDENCE. **NOT SCIENTIFIC EVIDENCE.** NO MEASURED QUANTITY UNDER THIS AUTHORITY IS A NEXT-1 RESULT, A PREREGISTERED ENDPOINT, OR A FINDING ABOUT THE ALS-ICARUS HYPOTHESES.",
+ "the_execution_plan": {
+  "the_executions_per_level": {
+   "1": 3,
+   "2": 6,
+   "4": 12
+  },
+  "the_note": "**ONE REPETITION IS ONE CONCURRENT BATCH. THE INDIVIDUAL WORKLOAD EXECUTIONS INSIDE THAT BATCH ARE COUNTED SEPARATELY.** THE TOTAL IS 21 INDIVIDUAL WORKLOAD EXECUTIONS ACROSS 9 CONCURRENT BATCHES, NOT 21 INDEPENDENT REPETITIONS.",
+  "the_repetitions_per_level": 3,
+  "the_total_batches": 9,
+  "the_total_executions": 21,
+  "the_worker_levels": [
+   1,
+   2,
+   4
+  ]
+ },
+ "the_expiry": "2026-12-24T16:20:17Z",
+ "the_expiry_note": "**AN EXPIRED AUTHORITY IS NOT PERMISSION.** THE PROPOSED VALIDITY PERIOD IS SEVEN DAYS FROM ISSUANCE, AND THE AUTHORITY MUST RECORD THE ACTUAL EXPIRY, WHICH IT DOES.",
+ "the_frozen_stop_thresholds": {
+  "the_enforcement_note": "**THESE THRESHOLDS ARE BOUND AND MEASURED, BUT THEY ARE NOT AUTO-ABORTED BY CODE.** THE HARNESS SAMPLES AND RECORDS THE QUANTITIES (AVAILABLE MEMORY, SWAP, PAGE FAULTS, AGGREGATED RSS, GPU VRAM, SYSTEM PAGING I/O) AT A 0.2-SECOND INTERVAL AND REPORTS THEM, BUT **NO CODE PATH ABORTS A RUN WHEN A HARD-STOP CONDITION OCCURS**. THEY ARE EVALUATED AT THE STAGE REVIEW. **THE OWNER'S APPROVAL MUST THEREFORE BE READ AS ACCEPTING A REVIEW-GATED STOP, NOT A CODE-GATED STOP.**",
+  "the_hard_page_faults_per_second": 100,
+  "the_hard_stop_aggregated_rss_bytes": 3221225472,
+  "the_hard_stop_gpu_vram_bytes": 5905580032,
+  "the_hard_stop_min_available_memory_bytes": 536870912,
+  "the_progression_minimum_throughput_improvement_ratio": 1.1,
+  "the_safe_headroom_min_available_memory_bytes": 805306368,
+  "the_source": "FROZEN IN THE APPROVED R6 PROTOCOL, WHICH THIS AUTHORITY BINDS BY EXACT REVISION AND DIGEST. THEY ARE **NOT RELAXED AFTER RESULTS ARE SEEN**.",
+  "the_sustained_window_seconds": 30,
+  "the_unsafe_paging_swap_percent_alone": 20,
+  "the_unsafe_paging_swap_rise_percentage_points": 5
+ },
+ "the_grants_issued_by_this_authority": 0,
+ "the_harness_digest": "c2b1c27370d8d923bf6e60a4a55aa984d59ddc181fde41e0d556d364297a2c76",
+ "the_harness_revision": "0f9c56a96eef8765c12afdad774349f443768bd7",
+ "the_host": {
+  "the_cpu_logical": 12,
+  "the_cpu_physical": 8,
+  "the_gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+  "the_identity_digest": "186833a1e7bb9bedb92692b1a573ac7e50de8cb8aa7084b93b04f0a402777ea2",
+  "the_platform": "Windows-10-10.0.26300-SP0 AMD64"
+ },
+ "the_instrumentation_requirements": {
+  "the_absence_note": "**A QUANTITY THE PLATFORM CANNOT REPORT IS SAID SO EXPLICITLY, NOT OMITTED SILENTLY.**",
+  "the_baseline_duration_seconds": 2,
+  "the_baseline_interval_seconds": 0.2,
+  "the_baseline_samples": 10,
+  "the_required_channels": [
+   "wall-clock time per run and total",
+   "CPU utilisation and process-level CPU time",
+   "RSS per process and aggregated over the process tree",
+   "available system memory",
+   "page faults, and hard page faults where the platform reports them",
+   "swap and paging pressure, plus system-level paging I/O",
+   "GPU utilisation and VRAM usage",
+   "storage I/O totals and derived rates",
+   "checkpoint behaviour, checkpoint I/O and the recovery path exercised",
+   "startup and shutdown overhead for the parent and each worker",
+   "runtime variability across repeated runs",
+   "completed units, returned failures and execution exceptions, separately",
+   "worker process isolation and output identity"
+  ],
+  "the_sampling_interval_seconds": 0.2,
+  "the_self_test": "**THE INSTRUMENTATION SELF-TEST IS A SEPARATE, EXPLICITLY NON-WORKLOAD PATH. IT EXERCISES EVERY CHANNEL WITHOUT RUNNING ANY WORKLOAD AND NEEDS NO AUTHORITY.**"
+ },
+ "the_kind": "sir-next1-performance-characterisation-authority-v1",
+ "the_maximum_workload_executions": 21,
+ "the_next1_execution_authority_granted": false,
+ "the_next1_units_consumed": 0,
+ "the_note_on_grants": "**THIS AUTHORITY GRANTS NO NEXT-1 EXPERIMENTAL EXECUTION AUTHORITY WHATSOEVER. IT CONSUMES ZERO NEXT-1 UNITS. IT IS AN ENGINEERING MEASUREMENT PERMIT AND NOTHING ELSE.**",
+ "the_output_root": "C:\\Users\\user\\SIR program\\results\\sir_next1_real_capacity_characterisation",
+ "the_output_root_binding": "**THE OUTPUT ROOT IS BOUND TO THIS EXACT LOCATION. THE GATE RESOLVES BOTH THE BOUND AND THE REQUESTED ROOT AND REFUSES ANY REQUEST THAT RESOLVES DIFFERENTLY.** EVERY WORKLOAD EXECUTION MUST WRITE ONLY INSIDE THIS ROOT, AND EACH EXECUTION MUST HAVE ITS OWN DISTINCT SUBDIRECTORY.",
+ "the_permitted_worker_counts": [
+  1,
+  2,
+  4
+ ],
+ "the_preregistered_outcomes_tested": false,
+ "the_protocol_digest": "a267b7534797c6d0c1df01d56ad3cc0c90090ba257f41a7c7d87d51d5ccd9979",
+ "the_protocol_revision": "876c826d368e2c666c95aafe886d476350a348ac",
+ "the_purpose": "ENGINEERING PERFORMANCE CHARACTERISATION ONLY. IT AUTHORISES THE MEASUREMENT OF THE REAL ALS-ICARUS WORKLOAD'S SUSTAINABLE EXECUTION CAPACITY AT 1, 2 AND 4 CONCURRENT WORKERS, SO THAT THE PROJECTED FULL-EXPERIMENT DURATION IS GROUNDED IN MEASURED BEHAVIOUR RATHER THAN IN TEST-DOUBLE PERFORMANCE.",
+ "the_real_substrate_workload": true,
+ "the_repetitions_per_level": 3,
+ "the_schema": "sir-next1-performance-characterisation-authority-v1",
+ "the_scope": "performance-characterisation",
+ "the_single_invocation_plan_is_the_authorised_shape": "**THE 21-EXECUTION PLAN IS THE PLAN OF A SINGLE INVOCATION AT `--workers 1 2 4 --runs-per-worker 3`.** THE GATE CHECKS THE PLAN OF EACH INVOCATION AGAINST THE CEILING, AND THERE IS **NO PERSISTENT EXECUTION LEDGER OR COUNTER ACROSS INVOCATIONS**: THE COUNTER `the_executions_used` IS A LOCAL VARIABLE THAT RESETS TO ZERO ON EVERY INVOCATION. **THE 21-EXECUTION TOTAL IS THEREFORE A PROPERTY OF THE SINGLE-INVOCATION PLAN, NOT A RUN-WIDE BUDGET.** THE OWNER'S APPROVAL MUST BE READ AS APPROVING **ONE** INVOCATION OF THAT PLAN. **RE-RUNNING THE SAME AUTHORITY IS NOT COVERED BY THIS APPROVAL, AND EACH ADDITIONAL REPETITION REQUIRES A RENEWED AUTHORITY.**",
+ "the_stage_progression_rules": {
+  "the_enforcement_note": "**THE STAGE PROGRESSION GATE IS A REVIEW GATE, NOT A CODE GATE.** THE HARNESS'S STAGE LOOP RUNS EVERY REQUESTED LEVEL BACK TO BACK WITH **NO CHECK BETWEEN LEVELS**. THE PROTOCOL'S 'EACH STAGE MUST COMPLETE AND BE REVIEWED BEFORE THE NEXT STAGE STARTS' IS THEREFORE A PROCEDURAL REQUIREMENT ON THE OPERATOR. **THE OWNER'S APPROVAL MUST THEREFORE BE READ AS ACCEPTING A PROCEDURAL PROGRESSION GATE.**",
+  "the_rules": [
+   "no hard-stop condition occurred",
+   "no execution exception occurred",
+   "no returned failure occurred",
+   "safe headroom was maintained throughout the stage",
+   "unsafe paging did not occur",
+   "worker isolation held",
+   "throughput at the current level was at least 10% higher than the previous level"
+  ],
+  "the_source": "R6 PROTOCOL SECTION 8.3"
+ },
+ "the_substrate_identity": {
+  "the_als_base_checkpoint_digests": {
+   "seed_000": "8421acfcd7bdbcee79a2679dbbe6b61ca9f45ba820318d5ce78cbad84c8732d7",
+   "seed_001": "f5caee24ed20b89ee1c94363f23f9a970379bc1de942fde91a13fef47b2e9e95",
+   "seed_002": "3170af9bc9fa76fc96bc99b10995a6bc0105bbf1b684f72a127ea0fb02b03538",
+   "seed_003": "aa317f32d67fe6db702248c7951fbea2943703b444381e240cdb330f527fbd02"
+  },
+  "the_als_source_digest": "76cab3cc64f7d20358fe201621d199c15d96f6dee8b1c287ad0d807ca39874a7",
+  "the_icarus_connectivity_matrix_digest": "48d01c780b07d3dd8d5bc6e8d86cc8bd224d82e74cd026ec42e286aef639dfc1",
+  "the_icarus_connectivity_nodes_digest": "0728061da5c3f889ff1d40379b14652742b505af1269f872e55e0eca963f700e",
+  "the_icarus_dataset_digest": "72da556ffa8a0e2ae9c4736813332a54fd187b8598279e8044f14704e85cfa50",
+  "the_icarus_source_commit": "0b912b6bc064704f6132c94f321c7fff5d1f9b5d"
+ },
+ "the_the_authority_is_separate_from_the_binding_signature": "**THE APPROVED-BINDING SIGNATURE AUTHENTICATES THE BINDING RECORD, NOT THIS AUTHORITY.** THE SIGNATURE OVER THE RECORD PROVES THAT THE APPROVER ENDORSED THE NAMED PROTOCOL REVISION, PROTOCOL DIGEST AND IMPLEMENTATION REVISION. **IT IS NOT EXECUTION AUTHORISATION, AND IT IS NOT COPIED, REUSED OR PRESENTED AS SUCH HERE.** THIS AUTHORITY IS A SEPARATE ARTEFACT WITH ITS OWN OWNER APPROVAL, WHICH IS THE ACT THAT GRANTS IT. UNTIL THE OWNER APPROVES IT, IT GRANTS NOTHING.",
+ "the_trusted_approver_public_key_fingerprint": "1df5d77a7aa9e81f7dea30ebb960554264f8384856fd1a46cedf03a19844bc87",
+ "the_workload_identity": {
+  "the_cells": [
+   "C0",
+   "C1",
+   "C2",
+   "C3"
+  ],
+  "the_config": {
+   "acquisition_episodes": 1,
+   "probe_trials_per_sequence": 1,
+   "retention_gap_trials": 0,
+   "sequences_per_seed": 10,
+   "split": {
+    "test": 0,
+    "train": 10,
+    "validation": 0
+   }
+  },
+  "the_driver": "RealSubstrateDriver",
+  "the_entry_point": "scripts/sir_next1_real_capacity_characterisation.py",
+  "the_harness_entry_point": "prototypes.sir_ice_harness.Harness.run_cell_run",
+  "the_restart": 0,
+  "the_seed_pattern": "execution_index % 4",
+  "the_successful_status": "COMPLETE"
+ }
+}
