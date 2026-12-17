@@ -97,7 +97,7 @@ RECOMPUTATION FUNCTIONS. ALL FOURTEEN BOUND IDENTITIES MATCHED.**
 
 **THIS IS THE ONE SUBSTANTIVE CHANGE FROM R5.**
 
-The capacity harness is pinned to the implementation present at commit `0f9c56a96eef8765c12afdad774349f443768bd7`. That revision **contains the enforcement module** (`scripts/sir_next1_capacity_authority.py`, SHA-256 `c5963acbcaf6fd15f2fc9c4fc497502ce1ebeaa4ca0dce6bc2663195365cdc9d`) and the capacity harness (`scripts/sir_next1_real_capacity_characterisation.py`, SHA-256 `c2b1c27370d8d923bf6e60a4a55aa984d59ddc181fde41e0d556d364297a2c76`).
+The capacity harness is pinned to the implementation present at commit `cf7d7a83a33ee8e21c5742893412c020b0e93dd9`. That revision **contains the enforcement module** (`scripts/sir_next1_capacity_authority.py`, SHA-256 `c5963acbcaf6fd15f2fc9c4fc497502ce1ebeaa4ca0dce6bc2663195365cdc9d`) and the capacity harness (`scripts/sir_next1_real_capacity_characterisation.py`, SHA-256 `c2b1c27370d8d923bf6e60a4a55aa984d59ddc181fde41e0d556d364297a2c76`).
 
 **R5 PINNED `c01d736a2388b55a015b6cf8cd952261bb45de41`, WHICH PREDATES THE
 ENFORCEMENT MODULE.** THE APPROVED PROTOCOL THEREFORE NAMED AN IMPLEMENTATION
@@ -110,6 +110,15 @@ THAT BINDS THE HARNESS BUT NOT THE MODULE THAT ENFORCES THE BOUNDARY WOULD
 LEAVE THE GATE ITSELF UNBOUND, SO A TAMPERED GATE WOULD GO UNDETECTED. THE
 AUTHORITY RECORDS `the_authority_module_digest`, AND THE GATE VERIFIES THAT
 THE FILE AT THE PINNED REVISION CARRIES THAT DIGEST.
+
+**R6 BINDS THE RUNTIME ENFORCEMENT MODULE AS WELL.** THE PINNED REVISION
+CONTAINS `scripts/sir_next1_capacity_enforcement.py` (SHA-256
+`cad5bd85e2547c9cfbc014d31bb1ecb2cec97a9e56aa5227b33f855fabce4ec4`), WHICH CARRIES THE AUTOMATIC HARD-STOP MONITOR, THE
+STAGE PROGRESSION GATE AND THE PERSISTENT SINGLE-USE EXECUTION LEDGER. THE
+AUTHORITY RECORDS `the_enforcement_module_digest`, AND THE GATE VERIFIES THAT
+THE FILE AT THE PINNED REVISION CARRIES THAT DIGEST. **A TAMPERED
+ENFORCEMENT MODULE WOULD MEAN THE LIMITS IN SECTION 8 ARE NOT ACTUALLY
+ENFORCED, AND THE GATE WOULD NOT DETECT IT.**
 
 The authority must record the exact commit hash of the approved revision of this protocol document, not a branch or tag.
 
@@ -145,6 +154,30 @@ The harness uses `DEFAULT_CONFIG` from `prototypes.sir_ice_harness` with exactly
 | `retention_gap_trials` | 0 |
 
 No other configuration change is permitted under this protocol.
+
+### 4.5 How the limits in section 8 are enforced
+
+**THE THRESHOLDS, THE PROGRESSION RULES AND THE EXECUTION ALLOWANCE ARE
+ENFORCED BY CODE, WHILE THE RUN HAPPENS. THEY ARE NOT REVIEW ITEMS.**
+
+| Limit | Enforced by | Where |
+|---|---|---|
+| The hard-stop thresholds of section 8.2 | **The automatic hard-stop monitor.** The resource sampling loop checks every snapshot against the frozen thresholds and **terminates the workload** when one fires. The running futures are cancelled and the pool is torn down before the stop propagates. | `sir_next1_capacity_enforcement.py` — `the_StopMonitor` |
+| The progression rules of section 8.3 | **The stage progression gate.** Each completed stage is evaluated against the frozen rules, and **the next worker level is not started unless the stage passed**. | `sir_next1_capacity_enforcement.py` — `the_evaluate_stage_progression` |
+| The 21-execution allowance | **The persistent single-use execution ledger.** One line per workload execution, appended atomically, chained by digest, and **counted across every invocation**. | `sir_next1_capacity_enforcement.py` — `the_ledger_append` |
+
+**THE EXECUTION LEDGER IS THE AUTHORITY's SPENDING RECORD.** It lives beside
+the output root rather than inside it, so deleting the output does not reset
+the allowance, and it is named by the authority's own digest, so a renewed
+authority gets its own allowance. Each line carries the previous line's
+digest, so **a crash, a partial run or a truncation cannot reset or duplicate
+the allowance**. A second invocation of an already-spent authority is
+refused before any worker is created. **A NEW INVOCATION REQUIRES A RENEWED
+AUTHORITY.**
+
+**THE FIRST STAGE HAS NO PREVIOUS LEVEL**, SO THE THROUGHPUT RULE OF SECTION
+8.3 IS REPORTED FOR IT AS NOT APPLICABLE RATHER THAN AS PASSED. IT IS
+ENFORCED FROM THE SECOND STAGE ONWARD.
 
 ### 4.4 Data and state boundary
 
@@ -201,7 +234,9 @@ At each stage, capture:
 
 Resource sampling must record its sampling interval and distinguish cumulative I/O counters from derived rates. If the platform cannot report a quantity, the report must say so explicitly rather than omit it silently.
 
-**THE HARNESS RECORDS EVERY QUANTITY LISTED ABOVE.** RSS, page faults, I/O
+**THE HARNESS RECORDS EVERY QUANTITY LISTED ABOVE, AND SECTION 8's
+THRESHOLDS ARE ENFORCED AGAINST THOSE SAMPLES WHILE THE RUN HAPPENS. SEE
+SECTION 4.5.** RSS, page faults, I/O
 counters, available memory, swap utilisation and GPU/VRAM are sampled
 directly; system-level paging I/O is captured as an independent indicator of
 actual disk-backed paging activity; and the checkpoint inventory and the
@@ -296,9 +331,10 @@ A run under this protocol requires a separate performance-characterisation autho
   "the_next1_units_consumed": 0,
   "the_protocol_revision": "<exact commit hash of the approved protocol revision>",
   "the_protocol_digest": "<sha256 of the approved protocol document at that revision>",
-  "the_harness_revision": "0f9c56a96eef8765c12afdad774349f443768bd7",
+  "the_harness_revision": "cf7d7a83a33ee8e21c5742893412c020b0e93dd9",
   "the_harness_digest": "c2b1c27370d8d923bf6e60a4a55aa984d59ddc181fde41e0d556d364297a2c76",
   "the_authority_module_digest": "c5963acbcaf6fd15f2fc9c4fc497502ce1ebeaa4ca0dce6bc2663195365cdc9d",
+  "the_enforcement_module_digest": "cad5bd85e2547c9cfbc014d31bb1ecb2cec97a9e56aa5227b33f855fabce4ec4",
   "the_approved_binding_digest": "<sha256 of the approved-binding record>",
   "the_workload_identity": {
     "the_entry_point": "scripts/sir_next1_real_capacity_characterisation.py",
@@ -363,6 +399,7 @@ Before execution, the workstation must verify every bound identity recorded in t
 - the approved protocol revision and protocol digest;
 - the harness revision and harness digest;
 - the enforcement-module digest;
+- the runtime enforcement-module digest;
 - the approved-binding record digest;
 - the host identity digest;
 - the Icarus source commit;
@@ -414,10 +451,28 @@ This protocol is complete when:
 
 ## 13. What changed from R5, and what did not
 
+**R6 IS THE APPROVED REVISION THAT BINDS THE ENFORCEMENT IMPLEMENTATION
+AND ITS RUNTIME ENFORCEMENT.** THE CHANGES FROM THE PREVIOUS R6 REVISION
+(`876c826d368e2c666c95aafe886d476350a348ac`) ARE:
+
+1. **§4.1's PIN MOVED** TO THE IMPLEMENTATION REVISION
+   `cf7d7a83a33ee8e21c5742893412c020b0e93dd9`, WHICH CONTAINS THE RUNTIME
+   ENFORCEMENT MODULE.
+2. **§4.5 IS NEW.** IT STATES HOW SECTION 8's LIMITS ARE ENFORCED: BY THE
+   AUTOMATIC HARD-STOP MONITOR, THE STAGE PROGRESSION GATE AND THE PERSISTENT
+   SINGLE-USE EXECUTION LEDGER — ALL IN CODE.
+3. **§10's AUTHORITY TEMPLATE RECORDS `the_enforcement_module_digest`**, AND
+   §10.1's VERIFICATION LIST COVERS IT.
+
+**THE LIMITS THEMSELVES ARE UNCHANGED.** THE THRESHOLDS, THE PROGRESSION
+RULES, THE 21-EXECUTION PLAN, THE MEASUREMENT REQUIREMENTS, THE OUTPUT-ROOT
+BINDING AND EVERY SUBSTRATE IDENTITY ARE THE SAME VALUES THIS REVISION
+ALREADY CARRIED.
+
 **CHANGED — §4.1 ONLY, AND ITS CONSEQUENCES IN §10:**
 
 1. the pinned implementation revision is now
-   `0f9c56a96eef8765c12afdad774349f443768bd7`, which **contains the
+   `cf7d7a83a33ee8e21c5742893412c020b0e93dd9`, which **contains the
    enforcement module**, instead of `c01d736a2388b55a015b6cf8cd952261bb45de41`,
    which **predates** it;
 2. §10's authority template now records `the_harness_digest`,
