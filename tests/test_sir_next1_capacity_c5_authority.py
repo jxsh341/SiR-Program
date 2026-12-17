@@ -542,12 +542,32 @@ def test_no_pin_is_refused():
 
 
 def test_the_real_approved_protocol_names_exactly_one_pin():
-    """THE REAL APPROVED PROTOCOL DOCUMENT MUST NAME EXACTLY ONE PIN."""
+    """THE REAL APPROVED PROTOCOL DOCUMENT MUST NAME EXACTLY ONE PIN.
+
+    **THE REVISION IS READ FROM THE APPROVED-BINDING RECORD**, NOT HARD-CODED,
+    SO THIS TEST KEEPITS MEANING WHEN THE PROTOCOL IS SUPERSEDED: IT ALWAYS
+    CHECKS WHATEVER DOCUMENT THE RECORD ACTUALLY APPROVES.
+
+    R5 (`759cdc09f6140bdcd3a05137ade1679327f9dfab`) NAMED `c01d736`, WHICH
+    PREDATES THE ENFORCEMENT MODULE. R6 NAMES AN IMPLEMENTATION THAT
+    CONTAINS IT.
+    """
+    the_record = json.loads(
+        (ROOT / "docs" / "SIR_NEXT1_CAPACITY_APPROVED_BINDING.json")
+        .read_text(encoding="utf-8"))
     the_bytes, the_error = gate.the_git_blob_at_revision(
-        ROOT, "759cdc09f6140bdcd3a05137ade1679327f9dfab",
+        ROOT, the_record["the_approved_protocol_revision"],
         gate.THE_PROTOCOL_DOCUMENT_RELATIVE_PATH)
     assert not the_error, the_error
     the_revision, the_pin_error = gate.the_protocol_pinned_implementation(
         the_bytes)
     assert the_pin_error == ""
-    assert the_revision == "c01d736"
+    assert the_revision == the_record["the_approved_implementation_revision"]
+    # THE PINNED IMPLEMENTATION MUST CONTAIN THE ENFORCEMENT MODULE. THIS IS
+    # THE PROPERTY R5 FAILED, AND THE REASON A SUCCESSOR PROTOCOL WAS NEEDED.
+    the_module, the_module_error = gate.the_git_blob_at_revision(
+        ROOT, the_revision, gate.THE_AUTHORITY_MODULE_RELATIVE_PATH)
+    assert not the_module_error, (
+        f"the approved protocol pins {the_revision}, which does not contain "
+        f"the enforcement module: {the_module_error}")
+    assert the_module

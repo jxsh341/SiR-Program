@@ -1,0 +1,129 @@
+{
+ "the_schema": "sir-next1-capacity-r6-preflight-v1",
+ "the_note": "The final non-workload preflight under successor protocol R6. No workload was executed, no NEXT-1 unit was consumed, no grant was issued and no capacity authority was issued. The authority examined here is a CANDIDATE, written outside the repository, and the permit it produced was not carried anywhere.",
+ "the_closure": {
+  "the_review": "the C1-C12 instrumentation and authority-gate review is CLOSED",
+  "the_document": "docs/SIR_NEXT1_CAPACITY_REVIEW_CLOSURE.md",
+  "the_boundary": "no further review layer will be opened absent a concrete defect in an identity, an authority check or a safety condition"
+ },
+ "the_successor_protocol": {
+  "the_revision": "9e51cd1c6f4db4d4cf90e783d78285b27a2a4aa7",
+  "the_digest_at_that_revision": "8ca0d69a046ba283f098a437e0cbee48e457696d0b3f8d2f9da7a06af061e6a6",
+  "the_working_tree_digest": "8ca0d69a046ba283f098a437e0cbee48e457696d0b3f8d2f9da7a06af061e6a6",
+  "the_digests_agree": true,
+  "the_pin_occurrences": 1,
+  "the_pinned_implementation": "0f9c56a96eef8765c12afdad774349f443768bd7",
+  "the_pin_resolves_to_a_commit": true,
+  "the_pin_is_an_ancestor_of_HEAD": true,
+  "the_pin_contains_the_enforcement_module": true,
+  "the_superseded_r5_pin": "c01d736a2388b55a015b6cf8cd952261bb45de41",
+  "the_why_the_successor_was_needed": "R5 pinned an implementation that PREDATES the enforcement module, so the approved protocol named an implementation that did not contain the code that does the enforcing. The gate refused every capacity authority under R5 as approved. That was the correct fail-closed state."
+ },
+ "the_approved_binding_record": {
+  "the_revision_recorded": "3dbd607d436b2e2c291833db7a66c881ca1a94cb",
+  "the_approved_protocol_revision": "9e51cd1c6f4db4d4cf90e783d78285b27a2a4aa7",
+  "the_approved_protocol_digest": "8ca0d69a046ba283f098a437e0cbee48e457696d0b3f8d2f9da7a06af061e6a6",
+  "the_approved_implementation_revision": "0f9c56a96eef8765c12afdad774349f443768bd7",
+  "the_approved_binding_digest": "f1702b3e202fe4235f2e9a0a58f41dcd58f198ab4c0b007e40ecb27b5c73ef64",
+  "the_signature_verifies_against_the_external_key": true,
+  "the_fingerprint": "1df5d77a7aa9e81f7dea30ebb960554264f8384856fd1a46cedf03a19844bc87",
+  "the_fingerprint_is_unchanged": true,
+  "the_record_and_the_protocol_agree_on_the_implementation": true,
+  "the_protocol_digest_at_the_revision_equals_the_records": true
+ },
+ "the_trusted_key_provisioning": {
+  "the_public_key": "C:\\Users\\user\\.sir\\approver\\approved_binding_public_key.pem",
+  "the_private_key": "C:\\Users\\user\\.sir\\approver\\approved_binding_private_key.pem",
+  "the_public_key_is_inside_the_repository": false,
+  "the_private_key_is_inside_the_repository": false,
+  "the_gate_locator_returns_the_key": true,
+  "the_environment_variable_route_also_returns_the_key": true,
+  "the_locator_refuses_a_copy_inside_the_repository": true,
+  "the_approver_key_material_inside_the_repository": "NONE"
+ },
+ "the_bound_identities": {
+  "the_count": 14,
+  "the_all_match": true,
+  "the_method": "recomputed with the gate's OWN recomputation functions, over the harness's OWN identity path map",
+  "the_names": [
+    "the_protocol_digest",
+    "the_harness_digest",
+    "the_authority_module_digest",
+    "the_host_identity_digest",
+    "the_approved_binding_digest",
+    "the_icarus_source_commit",
+    "the_icarus_dataset_digest",
+    "the_icarus_connectivity_matrix_digest",
+    "the_icarus_connectivity_nodes_digest",
+    "the_als_source_digest",
+    "the_als_base_checkpoint_digest_seed_000",
+    "the_als_base_checkpoint_digest_seed_001",
+    "the_als_base_checkpoint_digest_seed_002",
+    "the_als_base_checkpoint_digest_seed_003"
+  ]
+ },
+ "the_revision_bindings": {
+  "the_all_match": true,
+  "the_protocol_revision_binding": "9e51cd1c6f4db4d4cf90e783d78285b27a2a4aa7",
+  "the_harness_revision_binding": "0f9c56a96eef8765c12afdad774349f443768bd7",
+  "the_authority_module_binding": "0f9c56a96eef8765c12afdad774349f443768bd7",
+  "the_note": "the enforcement module is bound AT THE SAME REVISION AS THE HARNESS, so a tampered gate would be detected"
+ },
+ "the_complete_gate": {
+  "the_function": "the_check_authority -- the only function that can issue an execution permit",
+  "the_gate_says_valid": true,
+  "the_execution_permit_issued": true,
+  "the_plan": {
+    "the_worker_levels": [1, 2, 4],
+    "the_repetitions_per_level": 3,
+    "the_executions_per_level": {"1": 3, "2": 6, "4": 12},
+    "the_total_batches": 9,
+    "the_total_executions": 21
+  }
+ },
+ "the_refusal_directions": {
+  "the_all_refused_without_a_permit": true,
+  "a tampered harness digest": "refused",
+  "a protocol revision that does not exist": "refused",
+  "a tampered approved-binding digest": "refused",
+  "an authority over the 21-execution ceiling": "refused",
+  "an authority consuming a NEXT-1 unit": "refused",
+  "an expired authority": "refused",
+  "a request for a different output root": "refused",
+  "a plan over the ceiling (8 workers x 3)": "refused"
+ },
+ "the_instrumentation_self_test": {
+  "the_all_channels_passed": true,
+  "the_channels": [
+    "the_available_memory_channel",
+    "the_baseline_channel",
+    "the_checkpoint_inventory_channel",
+    "the_collision_detection_channel",
+    "the_cpu_channel",
+    "the_gpu_channel",
+    "the_page_fault_channel",
+    "the_paging_io_channel",
+    "the_per_process_rss_channel",
+    "the_storage_io_channel"
+  ]
+ },
+ "the_no_workload_evidence": {
+  "the_output_root_exists_after_the_preflight": false,
+  "the_worker_processes_created": 0,
+  "the_tasks_submitted": 0,
+  "the_next1_units_consumed": 0,
+  "the_capacity_executions": 0,
+  "the_grants_issued": 0,
+  "the_note": "the gate was called DIRECTLY, not through the harness's main(), so no worker process was created and nothing was written"
+ },
+ "the_governance_state": {
+  "the_protocol_R5": "approved, superseded by R6",
+  "the_protocol_R6": "prepared and bound",
+  "the_approved_binding_record": "re-signed against R6",
+  "the_trusted_key": "provisioned outside the repository and verified",
+  "the_capacity_authority": "NOT ISSUED -- a separate decision",
+  "the_next1_units_consumed": 0,
+  "the_capacity_executions": 0,
+  "the_grants": 0
+ }
+}

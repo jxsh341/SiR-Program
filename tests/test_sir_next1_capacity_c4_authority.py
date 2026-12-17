@@ -437,13 +437,38 @@ def test_the_real_approved_binding_record_is_valid():
     assert len(the_binding.the_protocol_digest) == 64
 
 
-def test_the_real_approved_binding_names_the_approved_r5_commit():
-    """THE RECORD MUST NAME THE APPROVED R5 PROTOCOL COMMIT EXACTLY."""
+def test_the_real_approved_binding_names_the_approved_r6_commit():
+    """THE RECORD MUST NAME THE APPROVED R6 PROTOCOL COMMIT EXACTLY.
+
+    **R6 SUPERSEDES R5.** R5 WAS `759cdc09f6140bdcd3a05137ade1679327f9dfab`
+    AND PINNED AN IMPLEMENTATION THAT **PREDATES THE ENFORCEMENT MODULE**,
+    WHICH IS WHY EVERY CAPACITY AUTHORITY WAS REFUSED UNDER IT. R6 IS
+    `9e51cd1c6f4db4d4cf90e783d78285b27a2a4aa7` AND PINS AN IMPLEMENTATION
+    THAT **CONTAINS** IT.
+    """
     the_path = ROOT / "docs" / "SIR_NEXT1_CAPACITY_APPROVED_BINDING.json"
     the_binding, _the_error = gate.the_load_approved_binding(
         the_path, _the_trusted_public_key())
     assert the_binding.the_protocol_revision == \
-        "759cdc09f6140bdcd3a05137ade1679327f9dfab"
+        "9e51cd1c6f4db4d4cf90e783d78285b27a2a4aa7"
+
+
+def test_the_approved_implementation_contains_the_enforcement_module():
+    """**THE IMPLEMENTATION THE RECORD NAMES MUST CONTAIN THE ENFORCEMENT
+    MODULE THAT DOES THE ENFORCING.**
+
+    THIS IS THE PROPERTY R5 FAILED, AND THE ONE THAT MADE A SUCCESSOR
+    PROTOCOL NECESSARY. IT IS NOW ASSERTED DIRECTLY RATHER THAN INFERRED.
+    """
+    the_path = ROOT / "docs" / "SIR_NEXT1_CAPACITY_APPROVED_BINDING.json"
+    the_binding, _the_error = gate.the_load_approved_binding(
+        the_path, _the_trusted_public_key())
+    the_bytes, the_error = gate.the_git_blob_at_revision(
+        ROOT, the_binding.the_implementation_revision,
+        gate.THE_AUTHORITY_MODULE_RELATIVE_PATH)
+    assert not the_error, (
+        f"the approved implementation {the_binding.the_implementation_revision} "
+        f"does not contain the enforcement module: {the_error}")
 
 
 def test_the_approved_binding_record_digest_is_a_required_authority_field(
@@ -670,14 +695,14 @@ def test_the_output_directory_is_created_after_the_gate_passes(tmp_path,
                                                                 tmp_path_factory):
     """THE CONTROL: THE DIRECTORY IS CREATED WHEN THE GATE PASSES.
 
-    **THE LIVE REPOSITORY CANNOT EXERCISE THIS UNDER R5 AS APPROVED**, BECAUSE
-    R5 PINS AN IMPLEMENTATION THAT PREDATES THE ENFORCEMENT MODULE, SO THE
-    LIVE GATE REFUSES. THIS TEST THEREFORE USES A **SYNTHETIC REPOSITORY**
-    WHOSE APPROVED IMPLEMENTATION CONTAINS A HARNESS AND AN ENFORCEMENT
-    MODULE, SO THE GATE PASSES AND THE DIRECTORY IS CREATED.
+    **THE LIVE REPOSITORY NOW PASSES THE GATE UNDER R6 AS APPROVED**, BECAUSE
+    R6 PINS AN IMPLEMENTATION THAT CONTAINS THE ENFORCEMENT MODULE. THIS TEST
+    THEREFORE STILL USES A **SYNTHETIC REPOSITORY** SO THAT IT EXERCISES THE
+    DIRECTORY-CREATION PATH **WITHOUT RUNNING A WORKLOAD** IN THE LIVE
+    REPOSITORY: THE WORKLOAD IS REPLACED BY A RECORDER.
 
-    THE LIVE REFUSAL IS ASSERTED SEPARATELY IN
-    `test_the_live_authority_is_refused_under_r5_as_approved`.
+    THE LIVE GATE'S ACCEPTANCE UNDER R6 IS ASSERTED SEPARATELY IN
+    `test_the_live_authority_is_accepted_under_r6_as_approved`.
     """
     the_live_authority = _a_synthetic_accepted_authority(tmp_path)
     the_out = Path(tmp_path) / "the_out"
@@ -729,14 +754,19 @@ def test_the_self_test_runs_no_workload(tmp_path, monkeypatch):
 def the_live_authority(tmp_path_factory):
     """A LIVE AUTHORITY BUILT FROM THIS WORKSTATION'S OWN STATE.
 
-    IT BINDS THIS REPOSITORY'S APPROVED REVISIONS AND EVERY LIVE IDENTITY.
+    IT BINDS THIS REPOSITORY's APPROVED REVISIONS AND EVERY LIVE IDENTITY.
     IT IS A FILE IN A TEMPORARY DIRECTORY: **NO AUTHORITY IS COMMITTED TO
     THE REPOSITORY AND NONE IS ISSUED.**
 
-    **UNDER R5 AS APPROVED THIS AUTHORITY IS REFUSED**, BECAUSE R5 PINS THE
-    IMPLEMENTATION `c01d736`, WHICH PREDATES THE ENFORCEMENT MODULE. THAT
-    REFUSAL IS THE CORRECT FAIL-CLOSED STATE AND IS ASSERTED IN
-    `test_the_live_authority_is_refused_under_r5_as_approved`.
+    **UNDER R6 AS APPROVED THIS AUTHORITY IS ACCEPTED BY THE GATE**, BECAUSE
+    R6 PINS AN IMPLEMENTATION THAT **CONTAINS** THE ENFORCEMENT MODULE. THAT
+    IS ASSERTED IN `test_the_live_authority_is_accepted_under_r6_as_approved`.
+
+    **THE FAIL-CLOSED PROPERTY IS NOT LOST.** IT IS NOW ASSERTED AS A
+    GENERAL INVARIANT IN
+    `test_an_authority_bound_to_a_pre_enforcement_implementation_is_refused`,
+    WHICH PROVES THE GATE STILL REFUSES AN AUTHORITY WHOSE PINNED
+    IMPLEMENTATION PREDATES THE ENFORCEMENT MODULE.
     """
     the_directory = tmp_path_factory.mktemp("the_live_authority")
     the_path, the_error = _the_build_live_authority(the_directory)
@@ -744,17 +774,55 @@ def the_live_authority(tmp_path_factory):
     return the_path
 
 
-def test_the_live_authority_is_refused_under_r5_as_approved(
+def test_the_live_authority_is_accepted_under_r6_as_approved(
         tmp_path, the_live_authority):
-    """R5 PINS THE IMPLEMENTATION `c01d736`, WHICH PREDATES THE ENFORCEMENT
-    MODULE. **THE LIVE AUTHORITY IS THEREFORE REFUSED.** THIS IS THE CORRECT
-    FAIL-CLOSED STATE: NO CAPACITY AUTHORITY EXISTS UNDER R5 AS APPROVED."""
+    """**R6 PINS AN IMPLEMENTATION THAT CONTAINS THE ENFORCEMENT MODULE, SO
+    THE LIVE AUTHORITY IS NOW ACCEPTED BY THE COMPLETE GATE.**
+
+    **R5 REFUSED IT, AND THAT REFUSAL WAS CORRECT.** R5 PINNED `c01d736`,
+    WHICH PREDATES THE ENFORCEMENT MODULE. R6 IS THE SUCCESSOR PROTOCOL THAT
+    EXPLICITLY BINDS THE ENFORCEMENT IMPLEMENTATION, SO THE SAME LIVE
+    AUTHORITY NOW PASSES.
+
+    **THE GATE STILL ISSUES NO PERMIT FOR ANYTHING ELSE.** THE REFUSAL
+    DIRECTIONS ARE ASSERTED ELSEWHERE, AND THE PRE-ENFORCEMENT FAIL-CLOSED
+    PROPERTY IS ASSERTED DIRECTLY BELOW.
+    """
     the_paths = dict(harness._the_identity_paths())
     the_paths["approved_binding_public_key"] = (
         Path.home() / ".sir" / "approver" / "approved_binding_public_key.pem")
     the_payload = json.loads(the_live_authority.read_text(encoding="utf-8"))
     the_check = gate.the_check_authority(
         the_live_authority, the_paths, [1, 2, 4], 3,
+        Path(the_payload["the_output_root"]))
+    assert the_check.the_valid is True, the_check.the_reason
+    assert the_check.the_execution_permit is not None
+    assert the_check.the_plan.the_total_executions == 21
+
+
+def test_an_authority_bound_to_a_pre_enforcement_implementation_is_refused(
+        tmp_path, the_live_authority):
+    """**THE FAIL-CLOSED PROPERTY, ASSERTED AS A GENERAL INVARIANT.**
+
+    **THE OBSOLETE R5 PIN IS STILL REFUSED.** AN AUTHORITY THAT NAMES THE
+    PRE-ENFORCEMENT IMPLEMENTATION `c01d736a2388b55a015b6cf8cd952261bb45de41`
+    IS REFUSED, WITH NO PERMIT, EVEN THOUGH R6 IS NOW THE APPROVED PROTOCOL.
+
+    **THIS IS THE PROPERTY THAT MATTERED UNDER R5**, AND R6'S SUCCESS MUST NOT
+    HAVE COST IT. THE GATE REFUSES BECAUSE THE BOUND FILE DOES NOT EXIST AT
+    THE PINNED REVISION, NOT BECAUSE THE RECORD HAPPENS TO NAME R6.
+    """
+    the_paths = dict(harness._the_identity_paths())
+    the_paths["approved_binding_public_key"] = (
+        Path.home() / ".sir" / "approver" / "approved_binding_public_key.pem")
+    the_payload = json.loads(the_live_authority.read_text(encoding="utf-8"))
+    the_payload["the_harness_revision"] = (
+        "c01d736a2388b55a015b6cf8cd952261bb45de41")
+    the_path = Path(tmp_path) / "the_pre_enforcement_authority.json"
+    the_path.write_text(json.dumps(the_payload, indent=1, sort_keys=True),
+                        encoding="utf-8")
+    the_check = gate.the_check_authority(
+        the_path, the_paths, [1, 2, 4], 3,
         Path(the_payload["the_output_root"]))
     assert the_check.the_valid is False
     assert the_check.the_execution_permit is None
