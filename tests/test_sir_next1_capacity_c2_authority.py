@@ -101,6 +101,7 @@ def _the_paths_for(tmp_path):
         the_paths[the_key] = the_dir
     the_paths["icarus_repo"] = Path(tmp_path)
     the_paths["authority_module"] = the_paths["harness"]
+    the_paths["enforcement_module"] = the_paths["harness"]
     the_paths["approved_binding"] = the_paths["harness"]
     for the_seed in range(4):
         the_file = Path(tmp_path) / f"seed_{the_seed:03d}.pt"

@@ -105,6 +105,10 @@ def _the_paths_for(tmp_path):
     the_paths["icarus_repo"] = Path(tmp_path)
     the_paths["repository"] = Path(tmp_path)
     the_paths["authority_module"] = the_paths["harness"]
+    the_paths["enforcement_module"] = the_paths["harness"]
+    # THE RUNTIME ENFORCEMENT MODULE IS A BOUND IDENTITY, SO THE SYNTHETIC
+    # PATH MAP MUST CARRY IT.
+    the_paths["enforcement_module"] = the_paths["harness"]
     the_paths["approved_binding"] = the_paths["harness"]
     for the_seed in range(4):
         the_file = Path(tmp_path) / f"seed_{the_seed:03d}.pt"
@@ -299,7 +303,7 @@ def test_the_exact_approved_revisions_are_accepted(tmp_path):
     the_ok, the_results = gate.the_verify_revision_bindings(
         the_payload, the_repo, the_approved, _the_synthetic_specs())
     assert the_ok is True
-    assert len(the_results) == 3
+    assert len(the_results) == 4
     assert all(the_result["the_matches"] for the_result in the_results)
     assert all(the_result["the_required_revision"]
                for the_result in the_results)
@@ -452,8 +456,10 @@ def test_the_real_approved_binding_names_the_approved_r6_commit():
     **R6 SUPERSEDES R5.** R5 WAS `759cdc09f6140bdcd3a05137ade1679327f9dfab`
     AND PINNED AN IMPLEMENTATION THAT **PREDATES THE ENFORCEMENT MODULE**,
     WHICH IS WHY EVERY CAPACITY AUTHORITY WAS REFUSED UNDER IT. R6 IS
-    `876c826d368e2c666c95aafe886d476350a348ac` AND PINS AN IMPLEMENTATION
-    THAT **CONTAINS** IT.
+    `0ad7dc215bdd9d44b3fc82a5b426a77fd1982742` AND PINS AN IMPLEMENTATION
+    THAT **CONTAINS THE RUNTIME ENFORCEMENT MODULE** — THE AUTOMATIC
+    HARD-STOP MONITOR, THE STAGE PROGRESSION GATE AND THE SINGLE-USE
+    EXECUTION LEDGER.
 
     **THE REVISION IS READ FROM THE PROTOCOL DOCUMENT'S OWN PIN RATHER THAN
     HARD-CODED HERE**, SO A FUTURE SUPERSESSION OF R6 DOES NOT REQUIRE
@@ -464,7 +470,7 @@ def test_the_real_approved_binding_names_the_approved_r6_commit():
     the_binding, _the_error = gate.the_load_approved_binding(
         the_path, _the_trusted_public_key())
     assert the_binding.the_protocol_revision == \
-        "876c826d368e2c666c95aafe886d476350a348ac"
+        "0ad7dc215bdd9d44b3fc82a5b426a77fd1982742"
     # THE APPROVED PROTOCOL DOCUMENT MUST BE THE ONE AT THAT REVISION, AND IT
     # MUST NAME THE APPROVED IMPLEMENTATION.
     the_bytes, the_blob_error = gate.the_git_blob_at_revision(
@@ -580,6 +586,10 @@ def _a_synthetic_accepted_authority(tmp_path):
         (the_repo / "the_harness.py").read_bytes())
     (the_repo / gate.THE_AUTHORITY_MODULE_RELATIVE_PATH).write_bytes(
         (the_repo / "the_authority_module.py").read_bytes())
+    # THE RUNTIME ENFORCEMENT MODULE MUST BE AT ITS BOUND PATH TOO, BECAUSE
+    # THE AUTHORITY BINDS IT AS AN IDENTITY AND A REVISION BINDING.
+    (the_repo / gate.THE_ENFORCEMENT_MODULE_RELATIVE_PATH).write_bytes(
+        (the_repo / "the_enforcement_module.py").read_bytes())
     the_git = lambda *args: subprocess.run(
         [gate.the_git_executable(), "-C", str(the_repo), *args],
         capture_output=True, text=True, timeout=120).stdout.strip()
@@ -643,6 +653,7 @@ def _a_synthetic_accepted_authority(tmp_path):
     # THE AUTHORITY MUST RECORD **THOSE** DIGESTS. THE OVERRIDE MUST PRECEDE
     # THE AUTHORITY, OR THE AUTHORITY RECORDS THE PRE-OVERRIDE DIGESTS.
     the_paths["authority_module"] = the_repo / gate.THE_AUTHORITY_MODULE_RELATIVE_PATH
+    the_paths["enforcement_module"] = the_repo / gate.THE_AUTHORITY_MODULE_RELATIVE_PATH
     the_paths["harness"] = the_repo / gate.THE_HARNESS_RELATIVE_PATH
     the_paths["protocol"] = the_repo / gate.THE_PROTOCOL_DOCUMENT_RELATIVE_PATH
     for the_seed in range(4):
