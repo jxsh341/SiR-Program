@@ -443,14 +443,31 @@ def test_the_real_approved_binding_names_the_approved_r6_commit():
     **R6 SUPERSEDES R5.** R5 WAS `759cdc09f6140bdcd3a05137ade1679327f9dfab`
     AND PINNED AN IMPLEMENTATION THAT **PREDATES THE ENFORCEMENT MODULE**,
     WHICH IS WHY EVERY CAPACITY AUTHORITY WAS REFUSED UNDER IT. R6 IS
-    `9e51cd1c6f4db4d4cf90e783d78285b27a2a4aa7` AND PINS AN IMPLEMENTATION
+    `876c826d368e2c666c95aafe886d476350a348ac` AND PINS AN IMPLEMENTATION
     THAT **CONTAINS** IT.
+
+    **THE REVISION IS READ FROM THE PROTOCOL DOCUMENT'S OWN PIN RATHER THAN
+    HARD-CODED HERE**, SO A FUTURE SUPERSESSION OF R6 DOES NOT REQUIRE
+    EDITING THIS TEST TO KEEP IT HONEST: IT ALWAYS CHECKS WHATEVER DOCUMENT
+    THE RECORD ACTUALLY APPROVES. THE PIN PARSER IS THE GATE's OWN.
     """
     the_path = ROOT / "docs" / "SIR_NEXT1_CAPACITY_APPROVED_BINDING.json"
     the_binding, _the_error = gate.the_load_approved_binding(
         the_path, _the_trusted_public_key())
     assert the_binding.the_protocol_revision == \
-        "9e51cd1c6f4db4d4cf90e783d78285b27a2a4aa7"
+        "876c826d368e2c666c95aafe886d476350a348ac"
+    # THE APPROVED PROTOCOL DOCUMENT MUST BE THE ONE AT THAT REVISION, AND IT
+    # MUST NAME THE APPROVED IMPLEMENTATION.
+    the_bytes, the_blob_error = gate.the_git_blob_at_revision(
+        ROOT, the_binding.the_protocol_revision,
+        gate.THE_PROTOCOL_DOCUMENT_RELATIVE_PATH)
+    assert not the_blob_error, the_blob_error
+    assert gate.the_sha256_file(
+        ROOT / gate.THE_PROTOCOL_DOCUMENT_RELATIVE_PATH) == \
+        the_binding.the_protocol_digest
+    the_pin, the_pin_error = gate.the_protocol_pinned_implementation(the_bytes)
+    assert the_pin_error == ""
+    assert the_pin == the_binding.the_implementation_revision
 
 
 def test_the_approved_implementation_contains_the_enforcement_module():

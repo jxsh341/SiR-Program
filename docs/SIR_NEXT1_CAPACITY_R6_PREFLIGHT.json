@@ -7,9 +7,9 @@
   "the_boundary": "no further review layer will be opened absent a concrete defect in an identity, an authority check or a safety condition"
  },
  "the_successor_protocol": {
-  "the_revision": "9e51cd1c6f4db4d4cf90e783d78285b27a2a4aa7",
-  "the_digest_at_that_revision": "8ca0d69a046ba283f098a437e0cbee48e457696d0b3f8d2f9da7a06af061e6a6",
-  "the_working_tree_digest": "8ca0d69a046ba283f098a437e0cbee48e457696d0b3f8d2f9da7a06af061e6a6",
+  "the_revision": "876c826d368e2c666c95aafe886d476350a348ac",
+  "the_digest_at_that_revision": "a267b7534797c6d0c1df01d56ad3cc0c90090ba257f41a7c7d87d51d5ccd9979",
+  "the_working_tree_digest": "a267b7534797c6d0c1df01d56ad3cc0c90090ba257f41a7c7d87d51d5ccd9979",
   "the_digests_agree": true,
   "the_pin_occurrences": 1,
   "the_pinned_implementation": "0f9c56a96eef8765c12afdad774349f443768bd7",
@@ -17,14 +17,25 @@
   "the_pin_is_an_ancestor_of_HEAD": true,
   "the_pin_contains_the_enforcement_module": true,
   "the_superseded_r5_pin": "c01d736a2388b55a015b6cf8cd952261bb45de41",
-  "the_why_the_successor_was_needed": "R5 pinned an implementation that PREDATES the enforcement module, so the approved protocol named an implementation that did not contain the code that does the enforcing. The gate refused every capacity authority under R5 as approved. That was the correct fail-closed state."
+  "the_why_the_successor_was_needed": "R5 pinned an implementation that PREDATES the enforcement module, so the approved protocol named an implementation that did not contain the code that does the enforcing. The gate refused every capacity authority under R5 as approved. That was the correct fail-closed state.",
+  "the_protocol_revision_history": [
+   {
+    "the_revision": "9e51cd1c6f4db4d4cf90e783d78285b27a2a4aa7",
+    "the_digest": "8ca0d69a046ba283f098a437e0cbee48e457696d0b3f8d2f9da7a06af061e6a6",
+    "the_note": "the first R6 revision. It was superseded because a later edit to R6 added the full-git-history requirement to section 10.1, which changed the protocol document's digest and therefore required a new approved protocol revision and a re-signed record."
+   },
+   {
+    "the_revision": "876c826d368e2c666c95aafe886d476350a348ac",
+    "the_digest": "a267b7534797c6d0c1df01d56ad3cc0c90090ba257f41a7c7d87d51d5ccd9979",
+    "the_note": "the APPROVED R6 revision. The protocol document is bound BOTH as the working-tree file and as the file AT this revision, so editing it required re-issuing and re-signing the record. THE BINDING IS LIVE, NOT DOCUMENTARY."
+   }
+  ]
  },
  "the_approved_binding_record": {
-  "the_revision_recorded": "3dbd607d436b2e2c291833db7a66c881ca1a94cb",
-  "the_approved_protocol_revision": "9e51cd1c6f4db4d4cf90e783d78285b27a2a4aa7",
-  "the_approved_protocol_digest": "8ca0d69a046ba283f098a437e0cbee48e457696d0b3f8d2f9da7a06af061e6a6",
+  "the_approved_protocol_revision": "876c826d368e2c666c95aafe886d476350a348ac",
+  "the_approved_protocol_digest": "a267b7534797c6d0c1df01d56ad3cc0c90090ba257f41a7c7d87d51d5ccd9979",
   "the_approved_implementation_revision": "0f9c56a96eef8765c12afdad774349f443768bd7",
-  "the_approved_binding_digest": "f1702b3e202fe4235f2e9a0a58f41dcd58f198ab4c0b007e40ecb27b5c73ef64",
+  "the_approved_binding_digest": "0785c85ec1780bac39f6430477beef0e4c27c4067e7e70a16d570ac8e78fc86a",
   "the_signature_verifies_against_the_external_key": true,
   "the_fingerprint": "1df5d77a7aa9e81f7dea30ebb960554264f8384856fd1a46cedf03a19844bc87",
   "the_fingerprint_is_unchanged": true,
@@ -64,7 +75,7 @@
  },
  "the_revision_bindings": {
   "the_all_match": true,
-  "the_protocol_revision_binding": "9e51cd1c6f4db4d4cf90e783d78285b27a2a4aa7",
+  "the_protocol_revision_binding": "876c826d368e2c666c95aafe886d476350a348ac",
   "the_harness_revision_binding": "0f9c56a96eef8765c12afdad774349f443768bd7",
   "the_authority_module_binding": "0f9c56a96eef8765c12afdad774349f443768bd7",
   "the_note": "the enforcement module is bound AT THE SAME REVISION AS THE HARNESS, so a tampered gate would be detected"
@@ -106,6 +117,11 @@
     "the_per_process_rss_channel",
     "the_storage_io_channel"
   ]
+ },
+ "the_full_history_requirement": {
+  "the_observation": "a --depth 1 clone of the pushed head FAILED the revision read: the approved protocol revision is not in a shallow clone's history, so the gate correctly refused. A FULL clone of the same head PASSED 14/14 identities and 3/3 revision bindings.",
+  "the_verdict": "this is the fail-closed property working, not a defect",
+  "the_action": "recorded in R6 section 10.1 so the operator does not discover it as a surprise"
  },
  "the_no_workload_evidence": {
   "the_output_root_exists_after_the_preflight": false,
