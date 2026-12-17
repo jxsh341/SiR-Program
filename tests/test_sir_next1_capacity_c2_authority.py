@@ -144,7 +144,7 @@ def _an_authority_matching(tmp_path, the_paths):
     the_payload["the_authority_module_digest"] = gate.the_sha256_file(
         the_paths["authority_module"])
     the_payload["the_enforcement_module_digest"] = gate.the_sha256_file(
-        the_paths["authority_module"])
+        the_paths["enforcement_module"])
     the_payload["the_approved_binding_digest"] = gate.the_sha256_file(
         the_paths["approved_binding"])
     the_payload["the_icarus_connectivity_matrix_digest"] = gate.the_sha256_file(

@@ -1,0 +1,96 @@
+{
+ "the_schema": "sir-next1-capacity-runtime-enforcement-verification-v1",
+ "the_note": "The non-workload verification of the three runtime enforcement mechanisms. **NO WORKLOAD WAS EXECUTED, NO WORKER WAS CREATED, NO TASK WAS SUBMITTED, NO NEXT-1 UNIT WAS CONSUMED, NO OUTPUT ROOT WAS CREATED AND NEITHER SUBSTRATE WAS MODIFIED.** Every check here exercises pure enforcement logic against synthetic samples and a temporary ledger.",
+ "the_three_gaps": {
+  "the_1": "the frozen resource thresholds were not enforced by code",
+  "the_2": "the stage progression gate was procedural, not a gate",
+  "the_3": "the execution allowance reset on every invocation"
+ },
+ "the_enforcement_module": {
+  "the_path": "scripts/sir_next1_capacity_enforcement.py",
+  "the_sha256_digest": "cad5bd85e2547c9cfbc014d31bb1ecb2cec97a9e56aa5227b33f855fabce4ec4",
+  "the_bound_by_the_authority": true,
+  "the_bound_as": ["a required authority field", "a bound identity", "a revision binding at the approved implementation revision"],
+  "the_note": "**A TAMPERED ENFORCEMENT MODULE WOULD MEAN THE LIMITS ARE NOT ACTUALLY ENFORCED, AND THE GATE WOULD NOT DETECT IT.**"
+ },
+ "the_1_the_automatic_hard_stop": {
+  "the_mechanism": "the resource sampling loop checks every snapshot against the frozen thresholds and TERMINATES THE WORKLOAD when one fires",
+  "the_monitor_raises_rather_than_records": true,
+  "the_condition_raised": "the_available_memory_below_the_hard_stop",
+  "the_harness_cancels_the_futures_and_tears_the_pool_down": true,
+  "the_immediate_hard_stops_all_fire": {
+   "the available memory below 0.5 GiB": true,
+   "the aggregated process-tree RSS above 3.0 GiB": true,
+   "the GPU VRAM above 5.5 GiB": true
+  },
+  "the_sustained_stop_fires_at_sample": 30,
+  "the_sustained_stop_note": "30 seconds of elapsed pressure, which is the frozen window",
+  "the_swap_above_twenty_percent_alone_does_not_fire": true,
+  "the_swap_corroboration_note": "unsafe paging requires sustained memory pressure OR active paging evidence; the process page-fault counter is NOT used, because it includes soft faults",
+  "the_unreadable_gpu_vram_is_not_a_trigger": true,
+  "the_frozen_thresholds": {
+   "the_safe_headroom_bytes": 805306368,
+   "the_hard_stop_min_available_memory_bytes": 536870912,
+   "the_hard_stop_aggregated_rss_bytes": 3221225472,
+   "the_hard_stop_gpu_vram_bytes": 5905580032,
+   "the_sustained_window_s": 30.0,
+   "the_hard_page_faults_per_second": 100,
+   "the_unsafe_paging_swap_rise_percentage_points": 5.0,
+   "the_unsafe_paging_swap_percent_alone": 20.0,
+   "the_progression_minimum_throughput_improvement_ratio": 1.10
+  }
+ },
+ "the_2_the_stage_progression_gate": {
+  "the_mechanism": "each completed stage is evaluated against the frozen rules, and the next worker level is NOT STARTED unless the stage passed",
+  "the_harness_refuses_to_start_the_next_level": true,
+  "the_verdicts": {
+   "a healthy stage": {"the_passed": true, "the_gate_is_satisfied": true},
+   "a hard stop": {"the_passed": false, "the_gate_is_satisfied": false},
+   "an execution exception": {"the_passed": false, "the_gate_is_satisfied": false},
+   "a returned failure": {"the_passed": false, "the_gate_is_satisfied": false},
+   "lost safe headroom": {"the_passed": false, "the_gate_is_satisfied": false},
+   "unsafe paging": {"the_passed": false, "the_gate_is_satisfied": false},
+   "lost worker isolation": {"the_passed": false, "the_gate_is_satisfied": false},
+   "insufficient throughput": {"the_passed": false, "the_gate_is_satisfied": false}
+  },
+  "the_first_stage_note": "**THE FIRST STAGE HAS NO PREVIOUS LEVEL, SO THE THROUGHPUT RULE IS REPORTED AS NOT APPLICABLE RATHER THAN AS PASSED. IT IS ENFORCED FROM THE SECOND STAGE ONWARD.**",
+  "the_ten_percent_boundary": "a ratio of exactly 1.10 PASSES; 1.05 FAILS"
+ },
+ "the_3_the_persistent_single_use_ledger": {
+  "the_mechanism": "an append-only, hash-chained ledger with one line per workload execution, and the allowance is counted from it ACROSS EVERY INVOCATION",
+  "the_remaining_after_12_executions": 9,
+  "the_second_invocation_finds_9_not_21": true,
+  "the_allowance_is_exhausted_after_21": true,
+  "the_chain_intact": true,
+  "the_remaining_after_a_crash": 14,
+  "the_crash_does_not_reset_the_allowance": true,
+  "the_truncated_ledger_entries": 3,
+  "the_altered_line_is_detected": true,
+  "the_harness_checks_the_ledger_before_creating_the_pool": true,
+  "the_ledger_lives_beside_the_output_root": true,
+  "the_ledger_is_named_by_the_authority_digest": true,
+  "the_atomicity_note": "**THE APPEND WRITES THE PRIOR CONTENT INTO A TEMPORARY FILE AND RENAMES IT INTO PLACE. A CRASH BEFORE THE RENAME LEAVES THE LEDGER UNCHANGED; A CRASH AFTER IT LEAVES THE ENTRY SPENT. THE ALLOWANCE IS NEVER HALF-SPENT AND NEVER DOUBLE-SPENT.**"
+ },
+ "the_revisions": {
+  "the_enforcement_implementation_revision": "cf7d7a83a33ee8e21c5742893412c020b0e93dd9",
+  "the_r6_protocol_revision": "0ad7dc215bdd9d44b3fc82a5b426a77fd1982742",
+  "the_r6_protocol_digest": "e7d2df41673ac16d972fa4e613f79d7bdcac71095a2a5ddf8badd1725c03c24c",
+  "the_approved_binding_digest": "7c2e23bd8fac587b9fc03ff05bed78cced9e6057d161244b55136bbad69ec2d0",
+  "the_trusted_approver_public_key_fingerprint": "1df5d77a7aa9e81f7dea30ebb960554264f8384856fd1a46cedf03a19844bc87"
+ },
+ "the_preserved": {
+  "the_plan": "1, 2 and 4 workers, three repetitions per level, 21 workload executions across 9 concurrent batches",
+  "the_validity": "seven days, explicit UTC expiry",
+  "the_thresholds": "unchanged",
+  "the_instrumentation": "unchanged",
+  "the_output_root_binding": "unchanged",
+  "the_substrate_identities": "unchanged",
+  "the_engineering_only_scope": "unchanged"
+ },
+ "the_governance_state": {
+  "the_performance_characterisation_authority": "PROPOSED -- NOT ISSUED, awaiting the owner's explicit approval",
+  "the_next1_units_consumed": 0,
+  "the_capacity_executions": 0,
+  "the_grants": 0
+ }
+}

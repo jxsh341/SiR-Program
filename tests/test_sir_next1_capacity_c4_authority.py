@@ -127,7 +127,7 @@ def _an_authority_matching(tmp_path, the_paths):
     the_payload["the_authority_module_digest"] = gate.the_sha256_file(
         the_paths["authority_module"])
     the_payload["the_enforcement_module_digest"] = gate.the_sha256_file(
-        the_paths["authority_module"])
+        the_paths["enforcement_module"])
     the_payload["the_approved_binding_digest"] = gate.the_sha256_file(
         the_paths["approved_binding"])
     the_payload["the_icarus_connectivity_matrix_digest"] = gate.the_sha256_file(
@@ -653,7 +653,7 @@ def _a_synthetic_accepted_authority(tmp_path):
     # THE AUTHORITY MUST RECORD **THOSE** DIGESTS. THE OVERRIDE MUST PRECEDE
     # THE AUTHORITY, OR THE AUTHORITY RECORDS THE PRE-OVERRIDE DIGESTS.
     the_paths["authority_module"] = the_repo / gate.THE_AUTHORITY_MODULE_RELATIVE_PATH
-    the_paths["enforcement_module"] = the_repo / gate.THE_AUTHORITY_MODULE_RELATIVE_PATH
+    the_paths["enforcement_module"] = the_repo / gate.THE_ENFORCEMENT_MODULE_RELATIVE_PATH
     the_paths["harness"] = the_repo / gate.THE_HARNESS_RELATIVE_PATH
     the_paths["protocol"] = the_repo / gate.THE_PROTOCOL_DOCUMENT_RELATIVE_PATH
     for the_seed in range(4):
@@ -680,8 +680,11 @@ def _a_synthetic_accepted_authority(tmp_path):
         "the_harness_digest": the_digest(the_implementation, "the_harness.py"),
         "the_authority_module_digest": the_digest(
             the_implementation, "the_authority_module.py"),
-        "the_enforcement_module_digest":  the_digest(
-            the_implementation, "the_authority_module.py"),
+        # THE RUNTIME ENFORCEMENT MODULE IS A **SEPARATE BOUND FILE**, SO ITS
+        # DIGEST MUST BE READ FROM THE ENFORCEMENT MODULE, NOT FROM THE
+        # AUTHORITY MODULE.
+        "the_enforcement_module_digest": the_digest(
+            the_implementation, "the_enforcement_module.py"),
         "the_approved_binding_digest": gate.the_sha256_file(the_binding_path),
         "the_host": {"the_identity_digest": gate.the_host_identity_digest()},
         "the_substrate_identity": {
@@ -722,6 +725,22 @@ def _a_synthetic_accepted_authority(tmp_path):
 
     harness._the_identity_paths = the_paths_factory
     the_original_gate = gate.the_check_authority
+    # **THE WORKLOAD MUST BE REPLACED BY A RECORDER IN THIS HELPER TOO.**
+    # THE HELPER CALLS THE WHOLE CLI PATH, AND THE HARNESS's REAL
+    # `_the_real_capacity` NOW ENFORCES THE HARD-STOP THRESHOLDS, THE STAGE
+    # PROGRESSION GATE AND THE SINGLE-USE LEDGER. WITHOUT THE RECORDER THE
+    # SYNTHETIC PATHS WOULD DRIVE A REAL STAGE, AND THE ENFORCEMENT WOULD
+    # (CORRECTLY) STOP IT. **NO WORKLOAD RUNS IN THIS TEST.**
+    the_original_capacity = harness._the_real_capacity
+
+    def the_recorder(workers, runs, out_root, the_permit=None):
+        the_seen["the_root"] = Path(out_root)
+        the_seen["the_permit_authentic"] = the_permit.the_is_authentic()
+        return {int(w): {"throughput_units_per_hour": 0.0,
+                         "wall_s_mean": 0.0,
+                         "pids": []} for w in workers}
+
+    harness._the_real_capacity = the_recorder
 
     try:
         the_code = harness.main([
@@ -733,6 +752,7 @@ def _a_synthetic_accepted_authority(tmp_path):
             f"{ {k: str(v) for k, v in the_seen.items()} }")
     finally:
         harness._the_identity_paths = the_original
+        harness._the_real_capacity = the_original_capacity
     return the_authority_path
 
 def test_the_output_directory_is_created_after_the_gate_passes(tmp_path,
@@ -897,8 +917,11 @@ def _the_build_live_authority(the_directory):
         "the_harness_digest": gate.the_sha256_file(the_paths["harness"]),
         "the_authority_module_digest": gate.the_sha256_file(
             the_paths["authority_module"]),
-        "the_enforcement_module_digest":  gate.the_sha256_file(
-            the_paths["authority_module"]),
+        # THE RUNTIME ENFORCEMENT MODULE IS A **SEPARATE BOUND FILE** FROM
+        # THE AUTHORITY MODULE, SO ITS DIGEST IS THE ENFORCEMENT MODULE's OWN
+        # DIGEST, NOT THE AUTHORITY MODULE's.
+        "the_enforcement_module_digest": gate.the_sha256_file(
+            the_paths["enforcement_module"]),
         "the_approved_binding_digest": gate.the_sha256_file(
             the_paths["approved_binding"]),
         "the_host": {"the_identity_digest": gate.the_host_identity_digest()},
