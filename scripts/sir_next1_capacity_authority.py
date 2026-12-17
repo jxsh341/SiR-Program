@@ -81,6 +81,14 @@ THE_HARNESS_RELATIVE_PATH = (
 THE_AUTHORITY_MODULE_RELATIVE_PATH = (
     "scripts/sir_next1_capacity_authority.py")
 
+#: THE RUNTIME ENFORCEMENT MODULE. IT CONTAINS THE AUTOMATIC HARD-STOP
+#: MONITOR, THE STAGE PROGRESSION GATE AND THE PERSISTENT SINGLE-USE
+#: EXECUTION LEDGER. **IT IS BOUND FOR THE SAME REASON THE AUTHORITY MODULE
+#: IS:** A TAMPERED ENFORCEMENT MODULE WOULD MEAN THE LIMITS ARE NOT
+#: ACTUALLY ENFORCED, AND THE GATE WOULD NOT DETECT IT.
+THE_ENFORCEMENT_MODULE_RELATIVE_PATH = (
+    "scripts/sir_next1_capacity_enforcement.py")
+
 #: THE APPROVED-BINDING RECORD. IT NAMES THE EXACT APPROVED PROTOCOL
 #: REVISION. IT IS **NOT** ONE OF THE BOUND FILES, SO THE IMPLEMENTATION
 #: REVISION IT RESOLVES TO IS NOT SELF-REFERENTIAL: A BINDING RECORD MAY
@@ -467,6 +475,7 @@ THE_REQUIRED_AUTHORITY_FIELDS: Tuple[str, ...] = (
     "the_harness_revision",
     "the_harness_digest",
     "the_authority_module_digest",
+    "the_enforcement_module_digest",
     "the_approved_binding_digest",
     "the_host",
     "the_substrate_identity",
@@ -588,6 +597,12 @@ def the_authority_schema_errors(payload: Mapping[str, Any]) -> List[str]:
         the_errors.append(
             "the authority must record the EXACT 64-character enforcement-module "
             "digest")
+    the_enforcement_module_digest = payload.get("the_enforcement_module_digest")
+    if not (isinstance(the_enforcement_module_digest, str) and re.fullmatch(
+            r"[0-9a-f]{64}", the_enforcement_module_digest)):
+        the_errors.append(
+            "the authority must record the EXACT 64-character runtime "
+            "enforcement-module digest")
     the_binding_digest = payload.get("the_approved_binding_digest")
     if not (isinstance(the_binding_digest, str) and re.fullmatch(
             r"[0-9a-f]{64}", the_binding_digest)):
@@ -731,6 +746,9 @@ def the_identity_bindings(payload: Mapping[str, Any],
         IdentityBinding("the_authority_module_digest", "file",
                         the_paths.get("authority_module"),
                         str(payload.get("the_authority_module_digest", ""))),
+        IdentityBinding("the_enforcement_module_digest", "file",
+                        the_paths.get("enforcement_module"),
+                        str(payload.get("the_enforcement_module_digest", ""))),
         IdentityBinding("the_host_identity_digest", "host",
                         None,
                         str(the_host.get("the_identity_digest", ""))),
@@ -869,6 +887,8 @@ def the_verify_revision_bindings(payload: Mapping[str, Any],
          THE_HARNESS_RELATIVE_PATH),
         ("the_harness_revision", "the_authority_module_digest",
          THE_AUTHORITY_MODULE_RELATIVE_PATH),
+        ("the_harness_revision", "the_enforcement_module_digest",
+         THE_ENFORCEMENT_MODULE_RELATIVE_PATH),
     )
 
     # THE APPROVED IMPLEMENTATION REVISION IS CROSS-CHECKED AGAINST THE

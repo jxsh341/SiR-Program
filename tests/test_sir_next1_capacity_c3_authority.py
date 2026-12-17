@@ -55,6 +55,7 @@ def _a_complete_authority(tmp_path, **overrides):
         "the_harness_revision": "a" * 40,
         "the_harness_digest": "2" * 64,
         "the_authority_module_digest": "d" * 64,
+        "the_enforcement_module_digest":  "d" * 64,
         "the_approved_binding_digest": "f" * 64,
         "the_host": {
             "the_identity_digest": "3" * 64,
@@ -119,6 +120,8 @@ def _an_authority_matching(tmp_path, the_paths):
     the_payload["the_harness_digest"] = gate.the_sha256_file(
         the_paths["harness"])
     the_payload["the_authority_module_digest"] = gate.the_sha256_file(
+        the_paths["authority_module"])
+    the_payload["the_enforcement_module_digest"] = gate.the_sha256_file(
         the_paths["authority_module"])
     the_payload["the_approved_binding_digest"] = gate.the_sha256_file(
         the_paths["approved_binding"])
@@ -395,6 +398,8 @@ def test_a_real_commit_revision_with_the_matching_digest_is_accepted(tmp_path):
             b"the harness v1\n").hexdigest(),
         "the_authority_module_digest": hashlib.sha256(
             b"the module v1\n").hexdigest(),
+        "the_enforcement_module_digest":  hashlib.sha256(
+            b"the module v1\n").hexdigest(),
     }
     the_ok, the_results = gate.the_verify_revision_bindings(
         the_payload, the_repo, the_approved, _the_synthetic_specs())
@@ -422,6 +427,8 @@ def test_a_matching_digest_at_the_wrong_revision_is_refused(tmp_path):
             b"the harness v1\n").hexdigest(),
         "the_authority_module_digest": hashlib.sha256(
             b"the module v1\n").hexdigest(),
+        "the_enforcement_module_digest":  hashlib.sha256(
+            b"the module v1\n").hexdigest(),
     }
     the_ok, the_results = gate.the_verify_revision_bindings(
         the_payload, the_repo, the_approved, _the_synthetic_specs())
@@ -443,6 +450,7 @@ def test_a_revision_that_is_not_a_commit_is_refused(tmp_path):
         "the_harness_revision": "f" * 40,
         "the_harness_digest": "0" * 64,
         "the_authority_module_digest": "0" * 64,
+        "the_enforcement_module_digest":  "0" * 64,
     }
     the_ok, the_results = gate.the_verify_revision_bindings(
         the_payload, the_repo, the_approved, _the_synthetic_specs())
@@ -459,6 +467,7 @@ def test_a_revision_that_is_not_a_commit_hash_is_refused(tmp_path):
         "the_harness_revision": "not-a-hash",
         "the_harness_digest": "0" * 64,
         "the_authority_module_digest": "0" * 64,
+        "the_enforcement_module_digest":  "0" * 64,
     }
     the_ok, the_results = gate.the_verify_revision_bindings(
         the_payload, the_repo, the_approved, _the_synthetic_specs())
@@ -509,6 +518,8 @@ def test_a_revision_outside_the_current_history_is_refused(tmp_path):
             b"the orphan harness\n").hexdigest(),
         "the_authority_module_digest": hashlib.sha256(
             b"the orphan module\n").hexdigest(),
+        "the_enforcement_module_digest":  hashlib.sha256(
+            b"the orphan module\n").hexdigest(),
     }
     the_ok, the_results = gate.the_verify_revision_bindings(
         the_payload, the_repo, the_approved, _the_synthetic_specs())
@@ -558,6 +569,7 @@ def test_the_revision_bindings_are_reported_even_when_they_fail(tmp_path):
         "the_harness_revision": "f" * 40,
         "the_harness_digest": "0" * 64,
         "the_authority_module_digest": "0" * 64,
+        "the_enforcement_module_digest":  "0" * 64,
     }
     _the_ok, the_results = gate.the_verify_revision_bindings(
         the_payload, the_repo, the_approved, _the_synthetic_specs())

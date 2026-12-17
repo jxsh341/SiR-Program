@@ -56,6 +56,7 @@ def _a_complete_authority(tmp_path, **overrides):
         "the_harness_revision": "b" * 40,
         "the_harness_digest": "2" * 64,
         "the_authority_module_digest": "d" * 64,
+        "the_enforcement_module_digest":  "d" * 64,
         "the_approved_binding_digest": "f" * 64,
         "the_host": {
             "the_identity_digest": "3" * 64,
@@ -120,6 +121,8 @@ def _an_authority_matching(tmp_path, the_paths):
     the_payload["the_harness_digest"] = gate.the_sha256_file(
         the_paths["harness"])
     the_payload["the_authority_module_digest"] = gate.the_sha256_file(
+        the_paths["authority_module"])
+    the_payload["the_enforcement_module_digest"] = gate.the_sha256_file(
         the_paths["authority_module"])
     the_payload["the_approved_binding_digest"] = gate.the_sha256_file(
         the_paths["approved_binding"])
@@ -192,6 +195,8 @@ def _the_synthetic_specs():
         ("the_harness_revision", "the_harness_digest", "the_harness.py"),
         ("the_harness_revision", "the_authority_module_digest",
          "the_authority_module.py"),
+        ("the_harness_revision", "the_enforcement_module_digest",
+         "the_enforcement_module.py"),
     )
 
 
@@ -225,6 +230,8 @@ def _a_git_repository(tmp_path):
     the_git("init", "-q")
     (the_repo / "the_harness.py").write_bytes(b"the harness v1\n")
     (the_repo / "the_authority_module.py").write_bytes(b"the module v1\n")
+    (the_repo / "the_enforcement_module.py").write_bytes(
+        b"the runtime enforcement module v1\n")
     the_git("add", "-A")
     the_git("commit", "-q", "-m", "the implementation revision")
     the_implementation = the_git("rev-parse", "HEAD")
@@ -271,6 +278,8 @@ def _the_payload_for(the_repo, the_implementation, the_protocol, **overrides):
         "the_harness_digest": the_digest(the_implementation, "the_harness.py"),
         "the_authority_module_digest": the_digest(
             the_implementation, "the_authority_module.py"),
+        "the_enforcement_module_digest": the_digest(
+            the_implementation, "the_enforcement_module.py"),
     }
     the_payload.update(overrides)
     return the_payload
@@ -476,16 +485,22 @@ def test_the_approved_implementation_contains_the_enforcement_module():
 
     THIS IS THE PROPERTY R5 FAILED, AND THE ONE THAT MADE A SUCCESSOR
     PROTOCOL NECESSARY. IT IS NOW ASSERTED DIRECTLY RATHER THAN INFERRED.
+
+    **BOTH MODULES ARE CHECKED:** THE AUTHORITY MODULE (WHICH MINTS THE
+    PERMIT) AND THE RUNTIME ENFORCEMENT MODULE (WHICH CARRIES THE HARD-STOP
+    MONITOR, THE STAGE PROGRESSION GATE AND THE PERSISTENT LEDGER).
     """
     the_path = ROOT / "docs" / "SIR_NEXT1_CAPACITY_APPROVED_BINDING.json"
     the_binding, _the_error = gate.the_load_approved_binding(
         the_path, _the_trusted_public_key())
-    the_bytes, the_error = gate.the_git_blob_at_revision(
-        ROOT, the_binding.the_implementation_revision,
-        gate.THE_AUTHORITY_MODULE_RELATIVE_PATH)
-    assert not the_error, (
-        f"the approved implementation {the_binding.the_implementation_revision} "
-        f"does not contain the enforcement module: {the_error}")
+    for the_relative_path in (gate.THE_AUTHORITY_MODULE_RELATIVE_PATH,
+                              gate.THE_ENFORCEMENT_MODULE_RELATIVE_PATH):
+        the_bytes, the_error = gate.the_git_blob_at_revision(
+            ROOT, the_binding.the_implementation_revision, the_relative_path)
+        assert not the_error, (
+            f"the approved implementation "
+            f"{the_binding.the_implementation_revision} does not contain "
+            f"{the_relative_path}: {the_error}")
 
 
 def test_the_approved_binding_record_digest_is_a_required_authority_field(
@@ -653,6 +668,8 @@ def _a_synthetic_accepted_authority(tmp_path):
         "the_harness_revision": the_implementation,
         "the_harness_digest": the_digest(the_implementation, "the_harness.py"),
         "the_authority_module_digest": the_digest(
+            the_implementation, "the_authority_module.py"),
+        "the_enforcement_module_digest":  the_digest(
             the_implementation, "the_authority_module.py"),
         "the_approved_binding_digest": gate.the_sha256_file(the_binding_path),
         "the_host": {"the_identity_digest": gate.the_host_identity_digest()},
@@ -868,6 +885,8 @@ def _the_build_live_authority(the_directory):
         "the_harness_revision": the_implementation,
         "the_harness_digest": gate.the_sha256_file(the_paths["harness"]),
         "the_authority_module_digest": gate.the_sha256_file(
+            the_paths["authority_module"]),
+        "the_enforcement_module_digest":  gate.the_sha256_file(
             the_paths["authority_module"]),
         "the_approved_binding_digest": gate.the_sha256_file(
             the_paths["approved_binding"]),

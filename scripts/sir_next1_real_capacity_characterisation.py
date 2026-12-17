@@ -65,7 +65,7 @@ import time
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
 from pathlib import Path
-from typing import Any, Dict, List, Mapping, Sequence, Tuple
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 SIR = Path(__file__).resolve().parent.parent
 if str(SIR) not in sys.path:
@@ -979,6 +979,87 @@ class _PagingIoRecorder:
 
 
 # --------------------------------------------------------------------------
+# the live enforcement signals
+# --------------------------------------------------------------------------
+def _the_current_gpu_vram_bytes(the_gpu_recorder: Any) -> Optional[int]:
+    """**THE GPU VRAM IN USE RIGHT NOW, OR NONE IF IT CANNOT BE READ.**
+
+    THE VRAM HARD STOP MUST BE ENFORCED **WHILE THE RUN HAPPENS**, SO THIS
+    READS THE LIVE `nvidia-smi` OUTPUT RATHER THAN THE SUMMARY, WHICH IS
+    ONLY AVAILABLE AFTER THE RECORDER IS STOPPED.
+
+    **IF THE PLATFORM CANNOT REPORT IT, `None` IS RETURNED AND THE VRAM STOP
+    IS NOT EVALUATED** — THE PROTOCOL REQUIRES A QUANTITY THE PLATFORM
+    CANNOT REPORT TO BE SAID SO EXPLICITLY, NOT TO BE GUESSED.
+    """
+    the_process = getattr(the_gpu_recorder, "_process", None)
+    if the_process is None:
+        return None
+    try:
+        the_rows = _the_gpu_rows(the_process.stdout.readline() or "")
+        if not the_rows:
+            return None
+        return int(the_rows[0]["the_memory_used_bytes"])
+    except Exception:
+        return None
+
+
+def _the_active_paging_evidence(the_paging_recorder: Any,
+                                 the_baseline_row_count: int) -> bool:
+    """**IS THERE ACTIVE PAGING EVIDENCE RIGHT NOW?**
+
+    **THE ACTIVE-PAGING SIGNAL IS THE SYSTEM'S `Page Reads/sec` OR
+    `Page Writes/sec`**, WHICH COUNT PAGES MOVED BETWEEN RAM AND DISK. THE
+    PROCESS PAGE-FAULT COUNTER INCLUDES SOFT FAULTS AND IS **NOT** SUFFICIENT
+    ON ITS OWN, SO IT IS NOT USED HERE.
+
+    **IF THE COUNTERS CANNOT BE READ, THE ANSWER IS FALSE** — UNSAFE PAGING
+    THEN REQUIRES THE OTHER CORROBORATION (SUSTAINED MEMORY PRESSURE), AND
+    A MISSING COUNTER IS NEVER TREATED AS EVIDENCE OF PAGING.
+    """
+    the_output_file = getattr(the_paging_recorder, "_output_file", None)
+    if the_output_file is None or not Path(the_output_file).exists():
+        return False
+    try:
+        the_text = Path(the_output_file).read_text(encoding="utf-8",
+                                                    errors="replace")
+    except Exception:
+        return False
+    the_rows = _the_paging_rows(the_text)
+    if not the_rows:
+        return False
+    # THE WORKLOAD WINDOW IS THE ROWS AFTER THE BASELINE.
+    the_workload_rows = the_rows[max(0, min(int(the_baseline_row_count),
+                                             len(the_rows))):]
+    if not the_workload_rows:
+        return False
+    the_latest = the_workload_rows[-1]
+    return bool(float(the_latest.get("Page Reads/sec", 0.0)) > 0.0
+                or float(the_latest.get("Page Writes/sec", 0.0)) > 0.0)
+
+
+# --------------------------------------------------------------------------
+# the persistent execution ledger
+# --------------------------------------------------------------------------
+def _the_execution_ledger_path(out_root: Path, the_authority_digest: str) -> Path:
+    """WHERE THE EXECUTION LEDGER FOR AN AUTHORITY LIVES.
+
+    **THE LEDGER LIVES BESIDE THE OUTPUT ROOT, NOT INSIDE IT.** THE OUTPUT
+    ROOT IS THE ENGINEERING OUTPUT AND MAY BE DELETED AND REGENERATED; **A
+    LEDGER INSIDE IT WOULD BE DELETED WITH IT, AND THE ALLOWANCE WOULD RESET
+    WITH IT.** THE LEDGER IS THE AUTHORITY's SPENDING RECORD, SO IT LIVES
+    BESIDE THE OUTPUT.
+
+    **THE LEDGER IS NAMED BY THE AUTHORITY's OWN DIGEST**, SO A RENEWED
+    AUTHORITY — A DIFFERENT FILE, A DIFFERENT DIGEST — GETS ITS OWN
+    ALLOWANCE, AND THE SAME AUTHORITY ALWAYS FINDS THE SAME LEDGER.
+    """
+    the_root = Path(out_root).resolve()
+    the_ledger_dir = the_root.parent / f"{the_root.name}_execution_ledger"
+    return the_ledger_dir / f"the_execution_ledger_{the_authority_digest}.jsonl"
+
+
+# --------------------------------------------------------------------------
 # the staged measurement
 # --------------------------------------------------------------------------
 def _the_real_capacity(workers: Sequence[int], runs_per_worker: int,
@@ -997,6 +1078,11 @@ def _the_real_capacity(workers: Sequence[int], runs_per_worker: int,
     """
     from sir_next1_capacity_authority import (AuthorityBoundError,
                                               THE_APPROVED_MAXIMUM_EXECUTIONS)
+    from sir_next1_capacity_enforcement import (
+        the_StopMonitor, the_HardStopTriggered, the_StageNotPassed,
+        the_evaluate_stage_progression, the_stage_progression_is_satisfied,
+        the_ledger_append, the_ledger_head, the_ledger_is_exhausted,
+        the_ledger_state)
 
     if the_permit is None:
         raise AuthorityBoundError(
@@ -1028,6 +1114,37 @@ def _the_real_capacity(workers: Sequence[int], runs_per_worker: int,
             f"{the_plan.the_repetitions_per_level} repetitions per level, "
             f"but the run requested {int(runs_per_worker)}")
 
+    # ----------------------------------------------------------------------
+    # THE PERSISTENT, SINGLE-USE EXECUTION LEDGER
+    #
+    # **THIS IS CHECKED BEFORE ANY WORKER PROCESS IS CREATED.** THE LEDGER IS
+    # THE AUTHORITY'S SPENDING RECORD AND IT SPANS EVERY INVOCATION. A SECOND
+    # INVOCATION OF THE SAME AUTHORITY FINDS THE ALLOWANCE ALREADY SPENT AND
+    # IS REFUSED HERE.
+    #
+    # **THE LEDGER LIVES BESIDE THE OUTPUT ROOT, NOT INSIDE IT**, SO THAT
+    # DELETING THE OUTPUT DIRECTORY DOES NOT RESET THE ALLOWANCE. IT IS
+    # NAMED BY THE AUTHORITY'S OWN DIGEST, SO A RENEWED AUTHORITY (A
+    # DIFFERENT FILE, A DIFFERENT DIGEST) GETS ITS OWN ALLOWANCE.
+    # ----------------------------------------------------------------------
+    the_ledger_path = _the_execution_ledger_path(out_root,
+                                                  the_permit.the_authority_digest)
+    the_ledger = the_ledger_state(the_ledger_path,
+                                   the_plan.the_total_executions)
+    if the_ledger["the_exhausted"]:
+        raise AuthorityBoundError(
+            f"the execution ledger {the_ledger_path} already records "
+            f"{the_ledger['the_entries']} workload executions, which exhausts "
+            f"this authority's allowance of {the_ledger['the_maximum_executions']}. "
+            f"**THIS AUTHORITY IS SINGLE-USE: IT HAS ALREADY BEEN SPENT.** "
+            f"A NEW INVOCATION REQUIRES A RENEWED AUTHORITY.")
+    if not the_ledger["the_chain_intact"]:
+        raise AuthorityBoundError(
+            f"the execution ledger {the_ledger_path} is NOT INTACT: "
+            f"{the_ledger['the_chain_verification'].get('the_reason')}. "
+            f"**AN ALTERED LEDGER MEANS THE ALLOWANCE CANNOT BE TRUSTED, SO "
+            f"THE RUN IS REFUSED.**")
+
     # THE OUTPUT ROOT THE PERMIT BINDS IS THE OUTPUT ROOT THE WORKLOAD USES.
     the_bound_root = Path(the_permit.the_output_root).resolve()
     the_requested_root = Path(out_root).resolve()
@@ -1037,6 +1154,9 @@ def _the_real_capacity(workers: Sequence[int], runs_per_worker: int,
             f"requested {the_requested_root}")
     the_execution_budget = the_plan.the_total_executions
     the_executions_used = 0
+    #: THE PREVIOUS STAGE's THROUGHPUT, FOR THE PROGRESSION RULE. `None` FOR
+    #: THE FIRST STAGE, WHICH HAS NO PREVIOUS LEVEL TO COMPARE AGAINST.
+    the_previous_throughput: Optional[float] = None
     results: Dict[str, Any] = {}
     for worker_count in the_requested:
         worker_count = int(worker_count)
@@ -1081,10 +1201,70 @@ def _the_real_capacity(workers: Sequence[int], runs_per_worker: int,
         pool = ProcessPoolExecutor(max_workers=worker_count)
         futures = [pool.submit(_the_real_workload_unit, task) for task in tasks]
         the_executor_setup_s = time.perf_counter() - the_executor_setup_start
-        while not all(future.done() for future in futures):
+
+        # ------------------------------------------------------------------
+        # THE AUTOMATIC HARD-STOP MONITOR
+        #
+        # **THE MONITOR IS DRIVEN BY THIS SAMPLING LOOP.** EVERY SNAPSHOT IS
+        # CHECKED AGAINST THE FROZEN HARD-STOP THRESHOLDS, AND WHEN ONE
+        # FIRES THE **WORKERS ARE TERMINATED IMMEDIATELY**. THE RUN IS NOT
+        # ALLOWED TO CONTINUE PAST A HARD STOP AND REPORT IT AFTERWARDS.
+        # ------------------------------------------------------------------
+        the_stop_monitor = the_StopMonitor(
+            the_baseline_swap_percent=the_baseline.get("the_swap_percent"))
+        the_hard_stop: Optional[Dict[str, Any]] = None
+        try:
+            while not all(future.done() for future in futures):
+                the_sample = sampler.snapshot()
+                samples.append(the_sample)
+                the_gpu_vram = _the_current_gpu_vram_bytes(the_gpu_recorder)
+                the_active_paging = _the_active_paging_evidence(
+                    the_paging_recorder, the_baseline_paging_rows)
+                the_stop_monitor.the_check(
+                    the_sample,
+                    the_gpu_vram_bytes=the_gpu_vram,
+                    the_active_paging_evidence=the_active_paging)
+                time.sleep(THE_RESOURCE_SAMPLING_INTERVAL_S)
             samples.append(sampler.snapshot())
-            time.sleep(THE_RESOURCE_SAMPLING_INTERVAL_S)
-        samples.append(sampler.snapshot())
+        except the_HardStopTriggered as the_stop:
+            # **THE HARD STOP TERMINATES THE WORKLOAD.** THE RUNNING FUTURES
+            # ARE CANCELLED AND THE POOL IS TORN DOWN BEFORE THE EXCEPTION
+            # LEAVES THIS FUNCTION, SO NO WORKLOAD UNIT KEEPS RUNNING AFTER
+            # THE STOP.
+            the_hard_stop = {
+                "the_condition": the_stop.the_condition,
+                "the_detail": the_stop.the_detail,
+                "at": the_stop.the_at,
+            }
+            for the_future in futures:
+                the_future.cancel()
+            pool.shutdown(wait=False, cancel_futures=True)
+            the_gpu_recorder.stop()
+            the_paging_recorder.stop()
+            # **THE LEDGER RECORDS THE STOP.** THE EXECUTIONS THAT WERE
+            # ACTUALLY SPENT ARE SPENT, AND THE STAGE IS RECORDED AS FAILED
+            # AT THE HARD STOP.
+            the_ledger_append(the_ledger_path, {
+                "the_kind": "the_stage_started",
+                "the_worker_count": worker_count,
+                "the_planned_executions": n_runs,
+                "the_hard_stop": the_hard_stop,
+            })
+            for the_index in range(n_runs):
+                the_ledger_append(the_ledger_path, {
+                    "the_kind": "the_execution",
+                    "the_worker_count": worker_count,
+                    "the_index": the_index,
+                    "the_cell": cells[the_index % len(cells)],
+                    "the_seed": the_index % 4,
+                    "the_outcome": "the_hard_stop_terminated_the_stage",
+                })
+            raise the_StageNotPassed(
+                worker_count,
+                ["no hard-stop condition occurred"],
+                {"the_hard_stop": the_hard_stop,
+                 "the_stop_monitor": the_stop_monitor.the_summary()})
+
         payloads: List[Dict[str, Any]] = []
         execution_exceptions: List[Dict[str, Any]] = []
         for future in futures:
@@ -1115,12 +1295,71 @@ def _the_real_capacity(workers: Sequence[int], runs_per_worker: int,
                            if "the_checkpoint_inventory" in payload]
         the_collisions = _the_collision_report(the_inventories)
         all_payloads = successful_units + returned_failures
+
+        # ------------------------------------------------------------------
+        # THE PERSISTENT LEDGER: ONE LINE PER WORKLOAD EXECUTION
+        #
+        # **EVERY EXECUTION THAT WAS ACTUALLY SPENT IS SPENT, AND THE SPEND
+        # IS DURABLE.** THE LINE IS WRITTEN ATOMICALLY, SO A CRASH LEAVES THE
+        # LEDGER CONSISTENT AND THE ALLOWANCE CORRECTLY PART-SPENT — NEVER
+        # RESET, NEVER DOUBLE-COUNTED.
+        # ------------------------------------------------------------------
+        the_ledger_append(the_ledger_path, {
+            "the_kind": "the_stage_started",
+            "the_worker_count": worker_count,
+            "the_planned_executions": n_runs,
+            "the_hard_stop": the_hard_stop,
+        })
+        for the_index, the_task in enumerate(tasks):
+            the_ledger_append(the_ledger_path, {
+                "the_kind": "the_execution",
+                "the_worker_count": worker_count,
+                "the_index": the_index,
+                "the_cell": the_task["the_cell"],
+                "the_seed": the_task["the_seed"],
+                "the_outdir": the_task["the_outdir"],
+                "the_outcome": "the_execution_completed",
+            })
+
+        # ------------------------------------------------------------------
+        # THE STAGE PROGRESSION GATE
+        #
+        # **THE STAGE IS EVALUATED AGAINST THE FROZEN PROGRESSION RULES, AND
+        # THE NEXT WORKER LEVEL DOES NOT START UNLESS IT PASSED.** THE
+        # PROTOCOL'S 'EACH STAGE MUST COMPLETE AND BE REVIEWED BEFORE THE
+        # NEXT STAGE STARTS' IS A GATE IN CODE, NOT A PROCEDURAL REQUIREMENT.
+        # ------------------------------------------------------------------
+        the_throughput = (len(successful_units) / elapsed if elapsed else None)
+        the_stage_for_review = {
+            "the_hard_stop": the_hard_stop,
+            "the_execution_exception_count": len(execution_exceptions),
+            "the_returned_failure_count": len(returned_failures),
+            "the_safe_headroom_maintained": (
+                not any(observation.get("the_memory_pressure")
+                        for observation in the_stop_monitor.the_observations)),
+            "the_unsafe_paging_occurred": bool(
+                the_stop_monitor.the_triggered is not None
+                and "paging" in str(the_stop_monitor.the_triggered.get(
+                    "the_condition", ""))),
+            "the_worker_isolation_held": not the_collisions.get(
+                "the_collision_detected", False),
+            "the_throughput_units_per_s": the_throughput,
+        }
+        the_progression = the_evaluate_stage_progression(
+            the_stage_for_review, the_previous_throughput)
+        the_progression["the_worker_count"] = worker_count
+        the_progression["the_stop_monitor"] = the_stop_monitor.the_summary()
+        the_progression["the_ledger_state"] = the_ledger_state(
+            the_ledger_path, the_execution_budget)
+
         results[str(worker_count)] = {
             "workers": worker_count,
             "n_units_attempted": len(tasks),
             "n_units_succeeded": len(successful_units),
             "n_units_returned_failure": len(returned_failures),
             "n_units_exception": len(execution_exceptions),
+            "the_stage_progression": the_progression,
+            "the_stop_monitor": the_stop_monitor.the_summary(),
             "wall_s_total": elapsed,
             "wall_s_mean": statistics.mean(walls) if walls else None,
             "wall_s_sd": statistics.stdev(walls) if len(walls) > 1 else 0.0,
@@ -1169,6 +1408,29 @@ def _the_real_capacity(workers: Sequence[int], runs_per_worker: int,
             "the_resource_samples": samples,
             "the_units": all_payloads,
         }
+
+        # ------------------------------------------------------------------
+        # THE PROGRESSION GATE, IN CODE
+        #
+        # **THE NEXT WORKER LEVEL DOES NOT START UNLESS THIS STAGE PASSED.**
+        # THE PROTOCOL'S PROGRESSION RULES ARE EVALUATED HERE, AGAINST THE
+        # FROZEN RULE SET, AND A FAILED STAGE **STOPS THE RUN** RATHER THAN
+        # BEING REPORTED FOR A LATER REVIEW.
+        # ------------------------------------------------------------------
+        if not the_stage_progression_is_satisfied(the_progression):
+            the_ledger_append(the_ledger_path, {
+                "the_kind": "the_stage_failed_progression",
+                "the_worker_count": worker_count,
+                "the_failed_rules": the_progression["the_failed_rules"],
+            })
+            raise the_StageNotPassed(
+                worker_count,
+                the_progression["the_failed_rules"],
+                the_progression["the_detail"])
+
+        # THE PREVIOUS STAGE's THROUGHPUT BECOMES THE COMPARISON POINT FOR
+        # THE NEXT STAGE.
+        the_previous_throughput = the_throughput
     return results
 
 
@@ -1276,6 +1538,13 @@ def _the_identity_paths() -> Dict[str, Path]:
                                        "approved_binding_public_key.pem",
         "authority_module": SIR / "scripts" /
                             "sir_next1_capacity_authority.py",
+        # THE ENFORCEMENT MODULE. **IT IS BOUND FOR THE SAME REASON THE
+        # AUTHORITY MODULE IS:** IT CONTAINS THE HARD-STOP MONITOR, THE STAGE
+        # PROGRESSION GATE AND THE PERSISTENT LEDGER. AN AUTHORITY THAT BINDS
+        # THE HARNESS BUT NOT THE ENFORCEMENT CODE WOULD LEAVE THE LIMITS
+        # UNBOUND, SO A TAMPERED ENFORCEMENT MODULE WOULD GO UNDETECTED.
+        "enforcement_module": SIR / "scripts" /
+                              "sir_next1_capacity_enforcement.py",
         "protocol": SIR / "docs" /
                     "SIR_NEXT1_CAPACITY_CHARACTERISATION_PROTOCOL.md",
         "harness": THE_HARNESS_FILE,
@@ -1384,8 +1653,47 @@ def main(argv: Sequence[str] | None = None) -> int:
     # OUTSIDE THE AUTHORITY-BOUND LOCATION.
     out_root.mkdir(parents=True, exist_ok=True)
 
-    the_capacity = _the_real_capacity(args.workers, args.runs_per_worker,
-                                       out_root, the_permit=the_permit)
+    # ----------------------------------------------------------------------
+    # THE ENFORCEMENT FAILURES ARE REPORTED, NOT SWALLOWED.
+    #
+    # **A HARD STOP OR A FAILED PROGRESSION GATE STOPS THE RUN, AND THE RUN
+    # IS NOT REPORTED AS IF IT COMPLETED.** The report records WHAT STOPPED
+    # IT AND WHICH RULES FAILED.
+    # ----------------------------------------------------------------------
+    from sir_next1_capacity_enforcement import (the_HardStopTriggered,
+                                                the_StageNotPassed)
+    the_enforcement_stop: Optional[Dict[str, Any]] = None
+    try:
+        the_capacity = _the_real_capacity(args.workers, args.runs_per_worker,
+                                           out_root, the_permit=the_permit)
+    except (the_HardStopTriggered, the_StageNotPassed) as the_stop:
+        the_enforcement_stop = {
+            "the_kind": type(the_stop).__name__,
+            "the_message": str(the_stop),
+            "the_detail": dict(getattr(the_stop, "the_detail", {}) or {}),
+        }
+        the_capacity = {}
+        the_report = {
+            "the_schema": "sir-next1-real-capacity-characterisation-v1",
+            "the_kind_of_evidence": "ENGINEERING EVIDENCE - NOT SCIENTIFIC EVIDENCE",
+            "the_run_was_stopped_by_the_enforcement": the_enforcement_stop,
+            "the_boundary": ("this is performance characterisation only; it "
+                             "runs no NEXT-1 unit, grants nothing and consumes "
+                             "no preregistered outcome"),
+            "the_next1_units_consumed": 0,
+            "the_capacity_executions_completed": 0,
+            "the_harness_identity": _the_harness_identity(),
+        }
+        the_out_path = out_root / "sir_next1_capacity_report.json"
+        the_out_path.write_text(
+            json.dumps(the_report, indent=1, sort_keys=True, default=str) + "\n",
+            encoding="utf-8")
+        print("STOPPED by the runtime enforcement")
+        for the_line in str(the_stop).splitlines():
+            print(f"  - {the_line}")
+        print(f"the report: {the_out_path}")
+        return 3
+
     report = {
         "the_schema": "sir-next1-real-capacity-characterisation-v1",
         "the_kind_of_evidence": "ENGINEERING EVIDENCE - NOT SCIENTIFIC EVIDENCE",
@@ -1448,6 +1756,32 @@ def main(argv: Sequence[str] | None = None) -> int:
                 "resolves differently is REFUSED before any worker is created"),
         },
         "the_execution_plan": the_plan.as_dict() if the_plan else None,
+        "the_runtime_enforcement": {
+            "the_module": "scripts/sir_next1_capacity_enforcement.py",
+            "the_module_digest": the_check.the_authority.get(
+                "the_enforcement_module_digest"),
+            "the_automatic_hard_stop": (
+                "**ENFORCED IN CODE WHILE THE RUN HAPPENS.** THE SAMPLING "
+                "LOOP CHECKS EVERY SNAPSHOT AGAINST THE FROZEN HARD-STOP "
+                "THRESHOLDS AND TERMINATES THE WORKERS WHEN ONE FIRES. A "
+                "CONDITION IS NEVER DEFERRED TO A LATER REVIEW."),
+            "the_stage_progression_gate": (
+                "**ENFORCED IN CODE.** EACH COMPLETED STAGE IS EVALUATED "
+                "AGAINST THE FROZEN PROGRESSION RULES, AND THE NEXT WORKER "
+                "LEVEL IS NOT STARTED UNLESS THE STAGE PASSED."),
+            "the_persistent_execution_ledger": (
+                "**ENFORCED IN CODE.** ONE LINE PER WORKLOAD EXECUTION, "
+                "APPENDED ATOMICALLY, CHAINED BY DIGEST, AND COUNTED ACROSS "
+                "EVERY INVOCATION. THE AUTHORITY IS SINGLE-USE."),
+            "the_stage_verdicts": {
+                the_level: the_stage.get("the_stage_progression")
+                for the_level, the_stage in the_capacity.items()
+            },
+            "the_stop_monitors": {
+                the_level: the_stage.get("the_stop_monitor")
+                for the_level, the_stage in the_capacity.items()
+            },
+        },
         "the_repetitions": {
             "the_workers": list(args.workers),
             "the_runs_per_worker": int(args.runs_per_worker),

@@ -97,6 +97,8 @@ def _the_synthetic_specs():
         ("the_harness_revision", "the_harness_digest", "the_harness.py"),
         ("the_harness_revision", "the_authority_module_digest",
          "the_authority_module.py"),
+        ("the_harness_revision", "the_enforcement_module_digest",
+         "the_enforcement_module.py"),
     )
 
 
@@ -130,6 +132,8 @@ def _a_git_repository(tmp_path):
     the_git("init", "-q")
     (the_repo / "the_harness.py").write_bytes(b"the harness v1\n")
     (the_repo / "the_authority_module.py").write_bytes(b"the module v1\n")
+    (the_repo / "the_enforcement_module.py").write_bytes(
+        b"the runtime enforcement module v1\n")
     the_git("add", "-A")
     the_git("commit", "-q", "-m", "the implementation revision")
     the_implementation = the_git("rev-parse", "HEAD")
@@ -173,6 +177,8 @@ def _the_payload_for(the_repo, the_implementation, the_protocol, **overrides):
         "the_harness_digest": the_digest(the_implementation, "the_harness.py"),
         "the_authority_module_digest": the_digest(
             the_implementation, "the_authority_module.py"),
+        "the_enforcement_module_digest": the_digest(
+            the_implementation, "the_enforcement_module.py"),
     }
     the_payload.update(overrides)
     return the_payload
@@ -251,7 +257,7 @@ def test_the_exact_approved_revisions_are_still_accepted(tmp_path):
     the_ok, the_results = gate.the_verify_revision_bindings(
         the_payload, the_repo, the_approved, _the_synthetic_specs())
     assert the_ok is True
-    assert len(the_results) == 3
+    assert len(the_results) == 4
     assert all(the_result["the_matches"] for the_result in the_results)
     # THE OBSERVED DIGEST IS POPULATED IN THE ACCEPTED CASE TOO.
     assert all(the_result["the_observed_digest_at_revision"]

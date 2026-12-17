@@ -49,6 +49,7 @@ def _a_complete_authority(tmp_path, **overrides):
         "the_harness_revision": "abc1234",
         "the_harness_digest": "2" * 64,
         "the_authority_module_digest": "d" * 64,
+        "the_enforcement_module_digest":  "d" * 64,
         "the_approved_binding_digest": "f" * 64,
         "the_host": {
             "the_identity_digest": "3" * 64,
@@ -140,6 +141,8 @@ def _an_authority_matching(tmp_path, the_paths):
     the_payload["the_harness_digest"] = gate.the_sha256_file(
         the_paths["harness"])
     the_payload["the_authority_module_digest"] = gate.the_sha256_file(
+        the_paths["authority_module"])
+    the_payload["the_enforcement_module_digest"] = gate.the_sha256_file(
         the_paths["authority_module"])
     the_payload["the_approved_binding_digest"] = gate.the_sha256_file(
         the_paths["approved_binding"])
