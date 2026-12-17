@@ -1,0 +1,115 @@
+{
+ "the_schema": "sir-next1-capacity-authority-proposal-verification-v1",
+ "the_note": "The verification of the PROPOSED NEXT-1 performance-characterisation authority, prepared for the owner's explicit approval. **THE AUTHORITY IS NOT ISSUED, NOT ACTIVE AND NOT SIGNED.** No workload was executed, no NEXT-1 unit was consumed, no output root was created and no worker was launched.",
+ "the_proposal": {
+  "the_path": "authorization/ungranted/sir_next1_performance_characterisation_authority_PROPOSED.json",
+  "the_sha256_digest": "e26ec6b0a1ba019ed3d8f21c3f162fdf72f443a2c134290325f14dda6c79d0e6",
+  "the_byte_size": 10596,
+  "the_line_endings": "LF",
+  "the_activation_state": "PROPOSED. NOT ISSUED. NOT ACTIVE.",
+  "the_filed_under": "authorization/ungranted/",
+  "the_signed": false
+ },
+ "the_bound_identities": {
+  "the_protocol_revision": "876c826d368e2c666c95aafe886d476350a348ac",
+  "the_protocol_digest": "a267b7534797c6d0c1df01d56ad3cc0c90090ba257f41a7c7d87d51d5ccd9979",
+  "the_enforcement_implementation_revision": "0f9c56a96eef8765c12afdad774349f443768bd7",
+  "the_harness_revision": "0f9c56a96eef8765c12afdad774349f443768bd7",
+  "the_harness_digest": "c2b1c27370d8d923bf6e60a4a55aa984d59ddc181fde41e0d556d364297a2c76",
+  "the_authority_module_digest": "c5963acbcaf6fd15f2fc9c4fc497502ce1ebeaa4ca0dce6bc2663195365cdc9d",
+  "the_approved_binding_digest": "0785c85ec1780bac39f6430477beef0e4c27c4067e7e70a16d570ac8e78fc86a",
+  "the_trusted_approver_public_key_fingerprint": "1df5d77a7aa9e81f7dea30ebb960554264f8384856fd1a46cedf03a19844bc87",
+  "the_host_identity_digest": "186833a1e7bb9bedb92692b1a573ac7e50de8cb8aa7084b93b04f0a402777ea2"
+ },
+ "the_execution_limits": {
+  "the_worker_counts": [1, 2, 4],
+  "the_repetitions_per_level": 3,
+  "the_executions_per_level": {"1": 3, "2": 6, "4": 12},
+  "the_total_batches": 9,
+  "the_total_executions": 21,
+  "the_next1_units_consumed": 0,
+  "the_output_root": "C:\\Users\\user\\SIR program\\results\\sir_next1_real_capacity_characterisation",
+  "the_expiry": "2026-12-24T16:20:17Z",
+  "the_validity_days": 7,
+  "the_expiry_is_utc": true
+ },
+ "the_gate_verification": {
+  "the_function": "the_check_authority -- called DIRECTLY, not through the harness's main()",
+  "the_gate_says_valid": true,
+  "the_execution_permit_issued": true,
+  "the_identities_matched": "14 / 14",
+  "the_revision_bindings_matched": "3 / 3",
+  "the_plan_verified": {
+    "the_worker_levels": [1, 2, 4],
+    "the_repetitions_per_level": 3,
+    "the_executions_per_level": {"1": 3, "2": 6, "4": 12},
+    "the_total_batches": 9,
+    "the_total_executions": 21
+  }
+ },
+ "the_refusal_directions": {
+  "the_all_refused_without_a_permit": true,
+  "the_count": 13,
+  "the_cases": [
+    "a tampered harness digest",
+    "a tampered protocol digest",
+    "a tampered approved-binding digest",
+    "a tampered enforcement-module digest",
+    "a protocol revision that does not exist",
+    "a harness revision that does not exist",
+    "an authority over the 21-execution ceiling",
+    "an authority consuming a NEXT-1 unit",
+    "an authority testing a preregistered outcome",
+    "an authority granting NEXT-1 execution",
+    "an expired authority",
+    "a request for a different output root",
+    "a plan over the ceiling (8 workers x 3)"
+  ]
+ },
+ "the_separation_from_the_binding_signature": {
+  "the_separate": true,
+  "the_binding_signature_authenticates": "the approved-binding record -- that is, the approver's endorsement of the named protocol revision, protocol digest and implementation revision",
+  "the_binding_signature_is_not": "execution authorisation, and it is not copied, reused or presented as such by the authority",
+  "the_granting_act": "the owner's explicit approval of this separate artefact"
+ },
+ "the_enforcement_facts_the_authority_records": {
+  "the_why": "**THE AUTHORITY RECORDS THESE RATHER THAN OVERCLAIMING THEM. AN AUTHORITY THAT NAMES A LIMIT MUST NOT IMPLY AN ENFORCEMENT THAT DOES NOT EXIST.**",
+  "the_stop_thresholds": {
+    "the_bound": true,
+    "the_measured": true,
+    "the_auto_aborted_by_code": false,
+    "the_evidence": "the stop thresholds appear ONLY in the protocol document. A search of the whole repository for the threshold constants (0.75/0.5/3.0/5.5 GiB in bytes) finds them in no code file. The harness samples and reports the quantities at a 0.2-second interval, but no code path aborts a run when a hard-stop condition occurs.",
+    "the_consequence": "a REVIEW-GATED stop, not a code-gated stop"
+  },
+  "the_stage_progression": {
+    "the_gated_in_code": false,
+    "the_evidence": "the harness's stage loop is `for worker_count in the_requested:` with no check between levels. The protocol's 'each stage must complete and be reviewed before the next stage starts' is a procedural requirement on the operator.",
+    "the_consequence": "a PROCEDURAL progression gate"
+  },
+  "the_execution_ceiling": {
+    "the_enforced_per_invocation": true,
+    "the_cumulative": false,
+    "the_evidence": "the counter `the_executions_used` is a LOCAL VARIABLE in `_the_real_capacity`, initialised to 0 on every call. There is no persistent ledger, counter or execution record. Three separate invocations of [4] x 3 were each accepted by the gate, totalling 36 executions against a 21-execution ceiling.",
+    "the_consequence": "the 21-execution total is a property of the SINGLE-INVOCATION plan [1,2,4] x 3, not a run-wide budget. The owner's approval must be read as approving ONE invocation of that plan. Re-running the same authority is NOT covered, and each additional repetition requires a renewed authority."
+  }
+ },
+ "the_no_workload_evidence": {
+  "the_bound_output_root_exists": false,
+  "the_worker_processes_created": 0,
+  "the_tasks_submitted": 0,
+  "the_next1_units_consumed": 0,
+  "the_capacity_executions": 0,
+  "the_grants_issued": 0,
+  "the_note": "the gate was called DIRECTLY, so the directory-creating path that follows a passing gate in the harness's main() never ran, and the permit was not carried anywhere"
+ },
+ "the_governance_state": {
+  "the_C1_C12_review": "CLOSED",
+  "the_protocol_R6": "approved and bound",
+  "the_approved_binding_record": "re-signed against R6",
+  "the_trusted_key": "provisioned outside the repository and verified",
+  "the_performance_characterisation_authority": "PROPOSED -- NOT ISSUED, awaiting the owner's explicit approval",
+  "the_next1_units_consumed": 0,
+  "the_capacity_executions": 0,
+  "the_grants": 0
+ }
+}
