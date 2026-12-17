@@ -1,10 +1,10 @@
 {
  "the_approval_key_fingerprint": "1df5d77a7aa9e81f7dea30ebb960554264f8384856fd1a46cedf03a19844bc87",
- "the_approval_signature": "KSF79rc+f787uCXOjF6a7f/d9onTThEj3k8BwGrQvnSCXmmKWOJ7g3LgUiezhmThIS2PRA2Itmhtg06v6tTrCQ==",
- "the_approved_implementation_revision": "c01d736a2388b55a015b6cf8cd952261bb45de41",
- "the_approved_protocol_digest": "bac5c87fe1d3f36899002ba14b14fd8a865f07a265ef634134522707b9267856",
- "the_approved_protocol_revision": "759cdc09f6140bdcd3a05137ade1679327f9dfab",
+ "the_approval_signature": "7D0nDN8AW/XAeK6U2WPez6cvyMIHqY5PX4IcIh3dhUnAwM1FKRGFAgmIljI14sf3jRuE9NN/S20WsTZGMcswCA==",
+ "the_approved_implementation_revision": "0f9c56a96eef8765c12afdad774349f443768bd7",
+ "the_approved_protocol_digest": "8ca0d69a046ba283f098a437e0cbee48e457696d0b3f8d2f9da7a06af061e6a6",
+ "the_approved_protocol_revision": "9e51cd1c6f4db4d4cf90e783d78285b27a2a4aa7",
  "the_cross_check": "The gate reads the approved protocol document AT the approved protocol revision and requires it to name THIS implementation revision. If the record and the approved protocol disagree, the gate REFUSES. The record and the approved protocol are therefore one boundary, not two sources of truth.",
- "the_current_state": "This record mirrors the APPROVED R5 protocol revision exactly. R5 pins the implementation c01d736a2388b55a015b6cf8cd952261bb45de41, which predates the C2 enforcement module. The gate therefore REFUSES every capacity authority under R5 as approved, because the approved implementation does not contain the enforcement module that does the enforcing. That is the correct fail-closed state: the C3/C4 harness is NOT approved. The successor protocol revision must name an implementation commit that CONTAINS the enforcement module, and this record's two revision fields must be updated to match it.",
+ "the_current_state": "This record mirrors the APPROVED R6 protocol revision exactly. R6 pins the implementation 0f9c56a96eef8765c12afdad774349f443768bd7, which CONTAINS the enforcement module scripts/sir_next1_capacity_authority.py (sha256 c5963acbcaf6fd15f2fc9c4fc497502ce1ebeaa4ca0dce6bc2663195365cdc9d) and the capacity harness (sha256 c2b1c27370d8d923bf6e60a4a55aa984d59ddc181fde41e0d556d364297a2c76). The obsolete R5 binding to c01d736a2388b55a015b6cf8cd952261bb45de41, which PREDATES the enforcement module, is superseded. The C1-C12 instrumentation and authority-gate review is CLOSED. No capacity authority is issued by this record: this record names the approved revisions, and issuing the performance-characterisation authority is a SEPARATE decision. No NEXT-1 unit has been consumed and no capacity execution has occurred.",
  "the_schema": "sir-next1-capacity-approved-binding-v1"
 }
