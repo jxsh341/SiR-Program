@@ -142,6 +142,11 @@ proof and the lambda-only `pytest.skip` proof), so the totals move from 372 to
 **374 NEXT-1 tests**, and from 204 to **206 capacity tests** — C1 28, C2 62,
 C3 30, C4 21, C5 23, C6 19, **C7 23**.
 
+**THESE COUNTS WERE MADE STALE BY C12**, WHICH ADDED THREE MORE TESTS TO THE
+C7 SUITE (THE UNREACHABLE-FAIL PROOF, THE DEAD-CODE-AFTER-A-RETURN PROOF AND
+THE WHILE-FALSE PROOF). **THE CURRENT TOTALS ARE 377 NEXT-1 TESTS AND 209
+CAPACITY TESTS — C7 26.** SEE THE C12 SUMMARY.
+
 **THE C10, C9 AND C8 SUMMARIES' COUNTS WERE CORRECTED IN PLACE**, because
 they were made stale by this correction rather than being wrong when written.
 

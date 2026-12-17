@@ -413,8 +413,165 @@ def _the_top_level_helper_definitions(the_source):
             and the_node.name == _THE_HELPER_NAME]
 
 
+_THE_NOT_CONSTANT = object()
+
+# `ast.TryStar` EXISTS ONLY ON NEWER PYTHONS, SO THE TUPLE IS BUILT HERE.
+_THE_TRY_NODES = (ast.Try,) + ((ast.TryStar,)
+                               if hasattr(ast, "TryStar") else ())
+
+
+def _the_constant_value(the_node):
+    """THE VALUE OF AN EXPRESSION BUILT ONLY FROM CONSTANTS, OR
+    `_THE_NOT_CONSTANT` WHEN IT DEPENDS ON RUNTIME STATE.
+
+    `if False:` IS A CONSTANT-FALSE CONDITION: ITS BODY **CAN NEVER
+    EXECUTE**. `if tmp_path.exists():` IS NOT A CONSTANT -- IT DEPENDS ON
+    THE FILESYSTEM, SO THE BRANCH MIGHT RUN.
+
+    ONLY CONSTANT-FOLDED EXPRESSIONS COUNT. A NAME OR A CALL IS RUNTIME
+    STATE, SO IT IS `_THE_NOT_CONSTANT`.
+    """
+    if isinstance(the_node, ast.Constant):
+        return the_node.value
+    if isinstance(the_node, ast.UnaryOp):
+        if isinstance(the_node.op, ast.Not):
+            the_inner = _the_constant_value(the_node.operand)
+            if the_inner is _THE_NOT_CONSTANT:
+                return _THE_NOT_CONSTANT
+            return not the_inner
+        if isinstance(the_node.op, (ast.UAdd, ast.USub)):
+            the_inner = _the_constant_value(the_node.operand)
+            if (the_inner is _THE_NOT_CONSTANT
+                    or not isinstance(the_inner, (int, float))):
+                return _THE_NOT_CONSTANT
+            return (+the_inner if isinstance(the_node.op, ast.UAdd)
+                    else -the_inner)
+        return _THE_NOT_CONSTANT
+    if isinstance(the_node, ast.BoolOp):
+        the_is_and = isinstance(the_node.op, ast.And)
+        for the_operand in the_node.values:
+            the_folded = _the_constant_value(the_operand)
+            if the_folded is _THE_NOT_CONSTANT:
+                return _THE_NOT_CONSTANT
+            if the_is_and and not the_folded:
+                # SHORT-CIRCUITS: THE REST OF THE OPERANDS IS IRRELEVANT.
+                return False
+            if not the_is_and and the_folded:
+                return True
+        return the_is_and
+    if isinstance(the_node, ast.Compare) and len(the_node.ops) == 1:
+        the_left = _the_constant_value(the_node.left)
+        if the_left is _THE_NOT_CONSTANT:
+            return _THE_NOT_CONSTANT
+        the_right = _the_constant_value(the_node.comparators[0])
+        if the_right is _THE_NOT_CONSTANT:
+            return _THE_NOT_CONSTANT
+        the_op = the_node.ops[0]
+        try:
+            if isinstance(the_op, ast.Eq):
+                return the_left == the_right
+            if isinstance(the_op, ast.NotEq):
+                return the_left != the_right
+            if isinstance(the_op, ast.Is):
+                return the_left is the_right
+            if isinstance(the_op, ast.IsNot):
+                return the_left is not the_right
+            if isinstance(the_op, ast.In):
+                return the_left in the_right
+            if isinstance(the_op, ast.NotIn):
+                return the_left not in the_right
+            if isinstance(the_op, ast.Lt):
+                return the_left < the_right
+            if isinstance(the_op, ast.LtE):
+                return the_left <= the_right
+            if isinstance(the_op, ast.Gt):
+                return the_left > the_right
+            if isinstance(the_op, ast.GtE):
+                return the_left >= the_right
+        except TypeError:
+            return _THE_NOT_CONSTANT
+        return _THE_NOT_CONSTANT
+    if isinstance(the_node, ast.IfExp):
+        the_test = _the_constant_value(the_node.test)
+        if the_test is _THE_NOT_CONSTANT:
+            return _THE_NOT_CONSTANT
+        return _the_constant_value(
+            the_node.body if the_test else the_node.orelse)
+    try:
+        return ast.literal_eval(the_node)
+    except (ValueError, TypeError, SyntaxError, MemoryError, RecursionError):
+        return _THE_NOT_CONSTANT
+
+
+def _the_unreachable_nodes(the_node):
+    """THE NODES THAT **CAN NEVER EXECUTE**.
+
+    A BRANCH WHOSE CONDITION IS A CONSTANT THAT IS ALWAYS FALSE NEVER RUNS,
+    AND SO NEITHER DOES ANYTHING INSIDE IT. NEITHER DOES ANY STATEMENT
+    AFTER A `return`, `raise`, `continue` OR `break` IN THE SAME BLOCK.
+
+    **A `pytest.fail` IN DEAD CODE IS NOT A CALL THE HELPER MAKES.** THE
+    REQUIRED SECURITY CASE WOULD BE REPORTED AS A PASSING VERIFICATION IT
+    DID NOT ESTABLISH.
+    """
+    the_dead = set()
+
+    def the_kill(the_statements):
+        for the_statement in the_statements:
+            for the_inner in ast.walk(the_statement):
+                the_dead.add(id(the_inner))
+
+    def the_block(the_statements, the_reachable):
+        """WALKS A BLOCK. RETURNS WHETHER IT CAN COMPLETE NORMALLY."""
+        the_live = the_reachable
+        for the_statement in the_statements:
+            if not the_live:
+                the_kill([the_statement])
+                continue
+            if isinstance(the_statement, ast.If):
+                the_test = _the_constant_value(the_statement.test)
+                if the_test is _THE_NOT_CONSTANT:
+                    the_body_live, the_else_live = True, True
+                else:
+                    the_body_live = bool(the_test)
+                    the_else_live = not the_test
+                the_block(the_statement.body, the_body_live)
+                the_block(the_statement.orelse, the_else_live)
+            elif isinstance(the_statement, ast.While):
+                the_test = _the_constant_value(the_statement.test)
+                the_body_live = ((the_test is _THE_NOT_CONSTANT)
+                                 or bool(the_test))
+                the_block(the_statement.body, the_body_live)
+            elif isinstance(the_statement, (ast.For, ast.AsyncFor)):
+                the_iter = _the_constant_value(the_statement.iter)
+                the_body_live = not (
+                    the_iter is not _THE_NOT_CONSTANT
+                    and hasattr(the_iter, "__len__") and len(the_iter) == 0)
+                the_block(the_statement.body, the_body_live)
+            elif isinstance(the_statement, _THE_TRY_NODES):
+                the_body_live = the_block(the_statement.body, True)
+                for the_handler in the_statement.handlers:
+                    the_block(the_handler.body, True)
+                # THE `else` RUNS ONLY IF THE `try` COMPLETED NORMALLY.
+                the_block(the_statement.orelse, the_body_live)
+                the_block(the_statement.finalbody, True)
+            elif isinstance(the_statement, (ast.With, ast.AsyncWith)):
+                the_block(the_statement.body, True)
+            elif isinstance(the_statement, ast.Match):
+                for the_case in the_statement.cases:
+                    the_block(the_case.body, True)
+            if isinstance(the_statement, (ast.Return, ast.Raise,
+                                          ast.Continue, ast.Break)):
+                the_live = False
+        return the_live
+
+    the_block(the_node.body, True)
+    return the_dead
+
+
 def _the_helper_body_nodes(the_node):
-    """**THE HELPER's OWN EXECUTABLE BODY**, EXCLUDING NESTED SCOPES.
+    """**THE HELPER's OWN EXECUTABLE BODY**, EXCLUDING NESTED SCOPES AND
+    STATICALLY UNREACHABLE CODE.
 
     **`ast.walk` DESCENDS INTO NESTED FUNCTION, ASYNC-FUNCTION, CLASS AND
     LAMBDA DEFINITIONS.** A `pytest.fail` INSIDE ANY OF THEM IS **NOT A CALL
@@ -427,8 +584,13 @@ def _the_helper_body_nodes(the_node):
     CALLED. A HELPER THAT **ASSIGNS** A LAMBDA AND NEVER CALLS IT MAKES NO
     `pytest.fail` CALL AT ALL.
 
-    THIS YIELDS THE NODES OF THE HELPER's OWN BODY ONLY.
+    **DEAD CODE IS NOT EXECUTED CODE.** A `pytest.fail` UNDER A BRANCH
+    WHOSE CONDITION IS A CONSTANT THAT IS ALWAYS FALSE (`if False:`) IS
+    PRESENT IN THE SOURCE BUT NEVER RUNS. **SYNTAX IS NOT BEHAVIOUR.**
+
+    THIS YIELDS THE NODES OF THE HELPER's OWN, REACHABLE BODY ONLY.
     """
+    the_dead = _the_unreachable_nodes(the_node)
     the_kept = []
     for the_statement in the_node.body:
         for the_inner in ast.walk(the_statement):
@@ -447,7 +609,8 @@ def _the_helper_body_nodes(the_node):
                 for the_deep in ast.walk(the_inner):
                     the_excluded.add(id(the_deep))
     return [the_inner for the_inner in the_kept
-            if id(the_inner) not in the_excluded]
+            if id(the_inner) not in the_excluded
+            and id(the_inner) not in the_dead]
 
 
 def _the_helper_calls(the_node):
@@ -673,6 +836,53 @@ def test_the_skip_guard_would_catch_a_lambda_scope_skip(tmp_path):
     the_synthetic = (
         "def _a_junction_into_the_repository(tmp_path):\n"
         "    unused = lambda: pytest.skip('This call is never reached')\n"
+        "    return tmp_path\n")
+    with pytest.raises(AssertionError):
+        _the_helper_cannot_skip(the_synthetic)
+
+
+def test_the_skip_guard_would_catch_an_unreachable_fail(tmp_path):
+    """**THE C12 BYPASS, EXECUTED AGAINST THE GUARD.**
+
+    **SYNTAX IS NOT BEHAVIOUR.** A `pytest.fail` UNDER A BRANCH WHOSE
+    CONDITION IS A CONSTANT THAT IS ALWAYS FALSE IS **PRESENT IN THE
+    SOURCE BUT NEVER EXECUTED**. THE AST SEES A DIRECT CALL, SO A GUARD
+    THAT ONLY ESTABLISHES SYNTACTIC PRESENCE ACCEPTS A HELPER THAT
+    NEITHER FAILS NOR SKIPS.
+
+    THIS PROVES THE GUARD REJECTS THAT SOURCE. **THE BYPASS WAS REPRODUCED
+    AGAINST THE SHIPPED C11 GUARD BEFORE THIS CORRECTION -- IT PASSED.**
+    """
+    # THE REVIEWER's SYNTHETIC HELPER, VERBATIM.
+    the_synthetic = (
+        "def _a_junction_into_the_repository(tmp_path):\n"
+        "    if False:\n"
+        "        pytest.fail('This call is never reached')\n"
+        "    return tmp_path\n")
+    with pytest.raises(AssertionError):
+        _the_helper_cannot_skip(the_synthetic)
+
+
+def test_the_skip_guard_would_catch_an_unreachable_fail_after_a_return(tmp_path):
+    """**THE SAME DEFECT, IN ITS OTHER FORM: DEAD CODE AFTER A RETURN.**
+
+    A STATEMENT AFTER `return` IN THE SAME BLOCK **CAN NEVER EXECUTE**, AND
+    THE GUARD MUST NOT COUNT A `pytest.fail` THERE EITHER.
+    """
+    the_synthetic = (
+        "def _a_junction_into_the_repository(tmp_path):\n"
+        "    return tmp_path\n"
+        "    pytest.fail('This call is never reached')\n")
+    with pytest.raises(AssertionError):
+        _the_helper_cannot_skip(the_synthetic)
+
+
+def test_the_skip_guard_would_catch_an_unreachable_fail_in_a_while_false(tmp_path):
+    """**AND IN A `while False:` LOOP BODY, WHICH NEVER RUNS EITHER.**"""
+    the_synthetic = (
+        "def _a_junction_into_the_repository(tmp_path):\n"
+        "    while False:\n"
+        "        pytest.fail('This call is never reached')\n"
         "    return tmp_path\n")
     with pytest.raises(AssertionError):
         _the_helper_cannot_skip(the_synthetic)

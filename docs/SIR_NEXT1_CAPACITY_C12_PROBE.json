@@ -1,0 +1,67 @@
+{
+ "the_schema": "sir-next1-capacity-c12-probe-v1",
+ "the_note": "A live probe of the C12 correction on this workstation. No workload was executed, no NEXT-1 unit was consumed, no grant was issued and no authority is implied.",
+ "the_defect": {
+  "the_where": "the C11 guard established SYNTACTIC PRESENCE of a direct pytest.fail in the helper's own body. It did not establish REACHABILITY.",
+  "the_bypass": "a helper whose only pytest.fail sits under `if False:`. The AST sees a direct call in the helper's own body, so the guard accepted a helper that never fails and never skips.",
+  "the_observed_against_the_c11_guard": "the C11 guard PASSED the bypassed source. The bypass was REPRODUCED against the shipped C11 guard before this correction, not merely reasoned about.",
+  "the_evidence": "the bypassed helper was executed: calling it returned a path and neither failed nor skipped.",
+  "the_why_the_scope_filter_could_not_see_it": "the `pytest.fail` IS a direct call in the helper's own body, so the nested-scope filter KEPT it. the branch condition is a CONSTANT that is always false, so the body is NEVER EXECUTED. the AST filter has no notion of that.",
+  "the_class": "this is a control-flow problem, not a scope problem: SYNTACTIC PRESENCE IS NOT PROOF OF EXECUTABLE BEHAVIOUR."
+ },
+ "the_c12_correction": {
+  "the_constant_folding": "_the_constant_value() folds an expression built only from constants, so `False`, `0`, `not True`, `False and True` and `1 == 2` are all resolved. A NAME OR A CALL IS RUNTIME STATE, so it is NOT_CONSTANT.",
+  "the_reachability_analysis": "_the_unreachable_nodes() walks the helper's body and marks every node that can never execute: a branch whose condition is a constant that is always false, and any statement after a return, raise, continue or break in the same block.",
+  "the_dead_code_excluded": "_the_helper_body_nodes() now excludes those unreachable nodes, so a pytest.fail in dead code is not counted as a call the helper makes.",
+  "the_direct_fail_required": "a DIRECT pytest.fail(...) call in the helper's own REACHABLE body is required",
+  "the_direct_skip_rejected": "a DIRECT pytest.skip(...) call in the helper's own REACHABLE body is rejected",
+  "the_positive_case": "a helper with a direct pytest.fail in its own body is still accepted"
+ },
+ "the_probe_the_guard_rejects_every_defect_class": {
+  "the C12 unreachable fail (if False)": "rejected",
+  "the C12 unreachable fail (after return)": "rejected",
+  "the C12 unreachable fail (while False)": "rejected",
+  "an unreachable fail (if 0)": "rejected",
+  "an unreachable fail (if not True)": "rejected",
+  "an unreachable fail (if False and True)": "rejected",
+  "an unreachable fail (if 1 == 2)": "rejected",
+  "an unreachable skip (if False)": "rejected",
+  "the C11 lambda-scope fail": "rejected",
+  "the C10 nested-scope fail": "rejected",
+  "a nested class scope": "rejected",
+  "the C9 duplicate definition": "rejected",
+  "a direct skip": "rejected",
+  "no fail at all": "rejected",
+  "a direct pytest.fail in the helper's own body": "ACCEPTED (the positive case)",
+  "a fail under a RUNTIME condition": "ACCEPTED (correct -- a runtime condition may hold, so the branch may run)"
+ },
+ "the_probe_the_guards_can_see_their_defects": {
+  "the C12 unreachable-fail bypass injected into the live C7 module": {
+   "the_tests_that_failed": 1,
+   "the_tests": [
+    "test_no_test_in_the_suite_skips"
+   ],
+   "the_guard_message": "the junction helper does not fail loudly, so a missing junction would not be reported at all",
+   "the_assertion": "assert 'fail' in set() -- the guard saw NO reachable fail",
+   "the_note": "the bypass REPLACED the direct pytest.fail with the `if False:` one, so the helper's own reachable body had no direct fail at all"
+  },
+  "the C12 unreachable fail": "rejected by the guard",
+  "the C11 lambda-scope bypass": "rejected by the guard",
+  "the C10 nested-scope bypass": "rejected by the guard",
+  "the C9 duplicate definition": "rejected by the guard",
+  "the note": "ALL WERE THEN RESTORED."
+ },
+ "the_probe_what_did_not_change": {
+  "the_enforcement_module": "untouched",
+  "the_signing_utility": "untouched",
+  "the_live_C7_junction_helper": "untouched -- the extracted helper body hashes identically to the pushed C11 (5df5ac64221af99b2a0ede9252116c2705b1716a62fc9b6c8d00d2de7abcc503)",
+  "the_C6_test_module": "untouched",
+  "the_C9_duplicate_definition_check": "retained",
+  "the_C10_nested_function_and_class_checks": "retained",
+  "the_C11_lambda_checks": "retained",
+  "the_synthetic_skip_proof": "retained",
+  "the_copied_source_regression": "retained",
+  "the_live_C6_and_C7_uniqueness_check": "retained",
+  "the_positive_control": "retained"
+ }
+}
