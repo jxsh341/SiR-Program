@@ -1,0 +1,54 @@
+{
+ "the_schema": "sir-next1-capacity-c11-probe-v1",
+ "the_note": "A live probe of the C11 correction on this workstation. No workload was executed, no NEXT-1 unit was consumed, no grant was issued and no authority is implied.",
+ "the_defect": {
+  "the_where": "the C10 guard excluded nested function, async-function and class scopes, but NOT ast.Lambda",
+  "the_bypass": "a helper that ASSIGNS a lambda whose body contains pytest.fail, and never calls it. ast.walk descends into the lambda's body, so the guard finds the call, finds no pytest.skip, and accepts a helper that never fails and never skips.",
+  "the_observed_against_the_c10_guard": "the C10 guard PASSED the bypassed source. The bypass was REPRODUCED against the shipped C10 guard before this correction, not merely reasoned about.",
+  "the_evidence": "the bypassed helper was executed: calling it returned a path and neither failed nor skipped.",
+  "the_why_a_lambda_is_deferred_execution": "a lambda is an EXPRESSION THAT PRODUCES A FUNCTION OBJECT; its body runs only when that object is called. Assigning one and never calling it makes no pytest.fail call at all."
+ },
+ "the_c11_correction": {
+  "the_lambda_excluded": "ast.Lambda is now in the exclusion tuple of _the_helper_body_nodes(), so a lambda's body is not the helper's own executable body",
+  "the_direct_fail_required": "a DIRECT pytest.fail(...) call in the helper's own body is still required",
+  "the_direct_skip_rejected": "a DIRECT pytest.skip(...) call in the helper's own body is still rejected",
+  "the_positive_case": "a helper with a direct pytest.fail in its own body is still accepted"
+ },
+ "the_probe_the_guard_rejects_every_defect_class": {
+  "the C11 lambda-scope fail": "rejected",
+  "the C11 lambda-scope skip": "rejected",
+  "a lambda as a call argument": "rejected",
+  "the C10 nested-scope fail": "rejected",
+  "a nested class scope": "rejected",
+  "the C9 duplicate definition": "rejected",
+  "a direct skip": "rejected",
+  "no fail at all": "rejected",
+  "a direct pytest.fail in the helper's own body": "ACCEPTED (the positive case)",
+  "an immediately-invoked lambda": "rejected (a DIRECT call is required, so this is correct)"
+ },
+ "the_probe_the_guards_can_see_their_defects": {
+  "the C11 lambda bypass injected into the live C7 module": {
+   "the_tests_that_failed": 1,
+   "the_tests": [
+    "test_no_test_in_the_suite_skips"
+   ],
+   "the_guard_message": "the junction helper does not fail loudly, so a missing junction would not be reported at all",
+   "the_note": "the bypass REPLACED the direct pytest.fail with the lambda, so the helper's own body had no direct fail at all"
+  },
+  "the C11 lambda-scope bypass": "rejected by the guard",
+  "the C10 nested-scope bypass": "rejected by the guard",
+  "the C9 duplicate definition": "rejected by the guard",
+  "the note": "ALL WERE THEN RESTORED."
+ },
+ "the_probe_what_did_not_change": {
+  "the_enforcement_module": "untouched",
+  "the_signing_utility": "untouched",
+  "the_live_C7_junction_helper": "untouched -- the diff shows only the filter and the new tests",
+  "the_C9_duplicate_definition_check": "retained",
+  "the_C10_nested_function_and_class_checks": "retained",
+  "the_synthetic_skip_proof": "retained",
+  "the_copied_source_regression": "retained",
+  "the_live_C6_and_C7_uniqueness_check": "retained",
+  "the_positive_control": "retained"
+ }
+}

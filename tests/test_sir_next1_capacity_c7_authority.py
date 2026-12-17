@@ -416,11 +416,16 @@ def _the_top_level_helper_definitions(the_source):
 def _the_helper_body_nodes(the_node):
     """**THE HELPER's OWN EXECUTABLE BODY**, EXCLUDING NESTED SCOPES.
 
-    **`ast.walk` DESCENDS INTO NESTED FUNCTION, ASYNC-FUNCTION AND CLASS
-    DEFINITIONS.** A `pytest.fail` INSIDE A NESTED `def` IS **NOT A CALL THE
-    HELPER MAKES**: THE NESTED FUNCTION IS NEVER CALLED, SO THE REQUIRED
+    **`ast.walk` DESCENDS INTO NESTED FUNCTION, ASYNC-FUNCTION, CLASS AND
+    LAMBDA DEFINITIONS.** A `pytest.fail` INSIDE ANY OF THEM IS **NOT A CALL
+    THE HELPER MAKES**: THE NESTED CODE IS NEVER CALLED, SO THE REQUIRED
     SECURITY CASE WOULD BE REPORTED AS A PASSING VERIFICATION IT DID NOT
     ESTABLISH.
+
+    **A LAMBDA IS DEFERRED EXECUTION.** A `lambda:` IS AN EXPRESSION THAT
+    PRODUCES A FUNCTION OBJECT; ITS BODY RUNS ONLY WHEN THAT OBJECT IS
+    CALLED. A HELPER THAT **ASSIGNS** A LAMBDA AND NEVER CALLS IT MAKES NO
+    `pytest.fail` CALL AT ALL.
 
     THIS YIELDS THE NODES OF THE HELPER's OWN BODY ONLY.
     """
@@ -428,7 +433,7 @@ def _the_helper_body_nodes(the_node):
     for the_statement in the_node.body:
         for the_inner in ast.walk(the_statement):
             if isinstance(the_inner, (ast.FunctionDef, ast.AsyncFunctionDef,
-                                      ast.ClassDef)):
+                                      ast.ClassDef, ast.Lambda)):
                 # A NESTED SCOPE IS NOT THE HELPER's OWN BODY. EVERY NODE
                 # INSIDE IT IS EXCLUDED, INCLUDING ITS OWN NESTED NODES.
                 continue
@@ -438,7 +443,7 @@ def _the_helper_body_nodes(the_node):
     for the_statement in the_node.body:
         for the_inner in ast.walk(the_statement):
             if isinstance(the_inner, (ast.FunctionDef, ast.AsyncFunctionDef,
-                                      ast.ClassDef)):
+                                      ast.ClassDef, ast.Lambda)):
                 for the_deep in ast.walk(the_inner):
                     the_excluded.add(id(the_deep))
     return [the_inner for the_inner in the_kept
@@ -629,6 +634,45 @@ def test_the_skip_guard_would_catch_a_nested_scope_skip(tmp_path):
         "def _a_junction_into_the_repository(tmp_path):\n"
         "    def unused():\n"
         "        pytest.skip('This call is never reached')\n"
+        "    return tmp_path\n")
+    with pytest.raises(AssertionError):
+        _the_helper_cannot_skip(the_synthetic)
+
+
+def test_the_skip_guard_would_catch_a_lambda_scope_fail(tmp_path):
+    """**THE C11 BYPASS, EXECUTED AGAINST THE GUARD.**
+
+    **A LAMBDA IS DEFERRED EXECUTION.** A `lambda:` IS AN EXPRESSION THAT
+    PRODUCES A FUNCTION OBJECT; ITS BODY RUNS ONLY WHEN THAT OBJECT IS
+    CALLED. A HELPER THAT **ASSIGNS** A LAMBDA AND NEVER CALLS IT MAKES NO
+    `pytest.fail` CALL AT ALL.
+
+    `ast.walk` DESCENDS INTO THE LAMBDA'S BODY, SO WITHOUT THE EXCLUSION
+    THE GUARD FINDS THE `pytest.fail` AND ACCEPTS A HELPER THAT NEITHER
+    FAILS NOR SKIPS.
+
+    THIS PROVES THE GUARD REJECTS THAT SOURCE. **THE BYPASS WAS REPRODUCED
+    AGAINST THE SHIPPED C10 GUARD BEFORE THIS CORRECTION -- IT PASSED.**
+    """
+    # THE REVIEWER's SYNTHETIC HELPER, VERBATIM.
+    the_synthetic = (
+        "def _a_junction_into_the_repository(tmp_path):\n"
+        "    unused = lambda: pytest.fail('This call is never reached')\n"
+        "    return tmp_path\n")
+    with pytest.raises(AssertionError):
+        _the_helper_cannot_skip(the_synthetic)
+
+
+def test_the_skip_guard_would_catch_a_lambda_scope_skip(tmp_path):
+    """**THE SAME LAMBDA BYPASS, WITH A SKIP INSTEAD OF A FAIL.**
+
+    A LAMBDA'S `pytest.skip` IS ALSO NOT A CALL THE HELPER MAKES. THE
+    HELPER IN THIS SYNTHETIC SOURCE HAS NEITHER, SO IT MUST BE REJECTED FOR
+    THE MISSING DIRECT FAIL.
+    """
+    the_synthetic = (
+        "def _a_junction_into_the_repository(tmp_path):\n"
+        "    unused = lambda: pytest.skip('This call is never reached')\n"
         "    return tmp_path\n")
     with pytest.raises(AssertionError):
         _the_helper_cannot_skip(the_synthetic)

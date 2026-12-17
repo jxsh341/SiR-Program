@@ -144,10 +144,11 @@ tests in all, including 201 capacity tests — C1 28, C2 62, C3 30, C4 21, C5 23
 C6 19, **C7 18** — all passing in two batches against the pushed revision, and
 the C6 and C7 suites pass again from a fresh clone of the exact pushed head):
 
-> **COUNTS UPDATED BY C10.** THE C7 SUITE GREW BY THREE MORE TESTS (THE
-> NESTED-SCOPE FAIL PROOF, THE NESTED-SCOPE SKIP PROOF AND THE POSITIVE CASE),
-> SO **THE CURRENT TOTALS ARE 372 NEXT-1 TESTS AND 204 CAPACITY TESTS — C7
-> 21.** SEE THE C10 SUMMARY.
+> **COUNTS UPDATED BY C10 AND C11.** THE C7 SUITE GREW BY THREE MORE TESTS
+> (THE NESTED-SCOPE FAIL PROOF, THE NESTED-SCOPE SKIP PROOF AND THE POSITIVE
+> CASE) AND THEN BY TWO MORE (THE LAMBDA-SCOPE FAIL PROOF AND THE LAMBDA-SCOPE
+> SKIP PROOF), SO **THE CURRENT TOTALS ARE 374 NEXT-1 TESTS AND 206 CAPACITY
+> TESTS — C7 23.** SEE THE C10 AND C11 SUMMARIES.
 
 - an unresolvable trusted key is refused, and the refusal says the boundary
   could not be established;
