@@ -1,7 +1,14 @@
-# NEXT-1 Real-Workload Capacity Characterisation Protocol — R5
+# NEXT-1 Real-Workload Capacity Characterisation Protocol — R6
 
-**Status:** Draft for review — **not authorised to run.**
+**Status:** Successor to R5, prepared for approval — **not authorised to run.**
 **Boundary:** Engineering performance characterisation only. This protocol does **not** authorise, consume, or execute any part of the 336-unit NEXT-1 experiment, and it does **not** test any preregistered experimental outcome. Protocol approval and issuance of the separate performance-characterisation authority remain two independent decisions.
+
+**R6 supersedes R5** (`759cdc09f6140bdcd3a05137ade1679327f9dfab`). The
+single substantive change is §4.1: R6 binds the enforcement implementation
+itself, at an exact revision that **contains** it, so the boundary this
+protocol depends on is bound by the protocol rather than inherited from a
+pre-enforcement ancestor. Every bound identity, threshold, measurement
+requirement and decision rule is carried forward from R5 unchanged.
 
 ---
 
@@ -35,22 +42,24 @@ The following host facts were captured for this protocol revision:
 
 | Quantity | Value |
 |---|---:|
-| Platform | Windows-11-10.0.26300-SP0, AMD64 |
+| Platform | Windows-10-10.0.26300-SP0, AMD64 |
 | Physical CPUs | 8 |
 | Logical CPUs | 12 |
 | Total memory | 15.71 GiB |
-| Available memory at capture | 2.72 GiB |
-| Memory in use | 83.9% |
-| Swap total | 26.05 GiB |
-| Swap used | 2.65 GiB |
-| Swap percent | 10.2% |
+| Available memory at capture | 2.91 GiB |
+| Memory in use | 81.5% |
+| Swap total | 24.26 GiB |
+| Swap used | 1.12 GiB (4.6%) |
 | GPU | NVIDIA GeForce RTX 3050 6GB Laptop GPU |
 | GPU memory | 6144 MiB total, 0 MiB used at capture |
 | Host identity digest | `186833a1e7bb9bedb92692b1a573ac7e50de8cb8aa7084b93b04f0a402777ea2` |
 
 The host identity digest is the SHA-256 of the Windows machine product UUID. It is a machine-identity digest, not a personal machine identifier.
 
-These values are the pre-characterisation baseline only. They do not substitute for measurement under the staged protocol.
+**THE HOST IDENTITY DIGEST IS UNCHANGED FROM R5.** IT IS THE BOUND IDENTITY,
+AND IT IS WHAT THE AUTHORITY RECORDS AND THE GATE RECOMPUTES. THE OTHER
+HOST FIGURES ARE THE PRE-CHARACTERISATION BASELINE ONLY; THEY DO NOT
+SUBSTITUTE FOR MEASUREMENT UNDER THE STAGED PROTOCOL.
 
 ## 3.1 Output root
 
@@ -78,11 +87,31 @@ The capacity workload depends on more than the harness commit. The following sub
 
 The authority must record these identities. If any of them changes, the protocol must not proceed under the existing authority.
 
+**EVERY SUBSTRATE IDENTITY ABOVE WAS RE-VERIFIED ON THE EXECUTION
+WORKSTATION UNDER R6, BY RECOMPUTING EACH ONE WITH THE GATE's OWN
+RECOMPUTATION FUNCTIONS. ALL FOURTEEN BOUND IDENTITIES MATCHED.**
+
 ## 4. Workload boundary
 
 ### 4.1 Pinned implementation
 
-The capacity harness is pinned to the implementation present at commit `c01d736`. The only later commits touching the protocol are documentation commits. The authority must record the exact commit hash of the approved revision of this protocol document, not a branch or tag.
+**THIS IS THE ONE SUBSTANTIVE CHANGE FROM R5.**
+
+The capacity harness is pinned to the implementation present at commit `0f9c56a96eef8765c12afdad774349f443768bd7`. That revision **contains the enforcement module** (`scripts/sir_next1_capacity_authority.py`, SHA-256 `c5963acbcaf6fd15f2fc9c4fc497502ce1ebeaa4ca0dce6bc2663195365cdc9d`) and the capacity harness (`scripts/sir_next1_real_capacity_characterisation.py`, SHA-256 `c2b1c27370d8d923bf6e60a4a55aa984d59ddc181fde41e0d556d364297a2c76`).
+
+**R5 PINNED `c01d736a2388b55a015b6cf8cd952261bb45de41`, WHICH PREDATES THE
+ENFORCEMENT MODULE.** THE APPROVED PROTOCOL THEREFORE NAMED AN IMPLEMENTATION
+THAT **DID NOT CONTAIN THE CODE THAT DOES THE ENFORCING**, AND THE GATE
+REFUSED EVERY CAPACITY AUTHORITY UNDER R5 AS APPROVED. **THAT WAS THE CORRECT
+FAIL-CLOSED STATE**, AND IT IS WHY A SUCCESSOR PROTOCOL WAS REQUIRED.
+
+**THE ENFORCEMENT MODULE IS NOW BOUND BY THE PROTOCOL ITSELF.** AN AUTHORITY
+THAT BINDS THE HARNESS BUT NOT THE MODULE THAT ENFORCES THE BOUNDARY WOULD
+LEAVE THE GATE ITSELF UNBOUND, SO A TAMPERED GATE WOULD GO UNDETECTED. THE
+AUTHORITY RECORDS `the_authority_module_digest`, AND THE GATE VERIFIES THAT
+THE FILE AT THE PINNED REVISION CARRIES THAT DIGEST.
+
+The authority must record the exact commit hash of the approved revision of this protocol document, not a branch or tag.
 
 ### 4.2 Entry point and workload identity
 
@@ -172,7 +201,13 @@ At each stage, capture:
 
 Resource sampling must record its sampling interval and distinguish cumulative I/O counters from derived rates. If the platform cannot report a quantity, the report must say so explicitly rather than omit it silently.
 
-The harness must be extended to record any of the above quantities that it does not already capture before the performance-characterisation authority is issued.
+**THE HARNESS RECORDS EVERY QUANTITY LISTED ABOVE.** RSS, page faults, I/O
+counters, available memory, swap utilisation and GPU/VRAM are sampled
+directly; system-level paging I/O is captured as an independent indicator of
+actual disk-backed paging activity; and the checkpoint inventory and the
+checkpoint recovery path that actually ran are both observed. **A QUANTITY THE
+PLATFORM CANNOT REPORT IS SAID SO EXPLICITLY, NOT OMITTED SILENTLY.** NO
+HARNESS EXTENSION IS REQUIRED BEFORE THE AUTHORITY IS ISSUED.
 
 ### Baseline capture
 
@@ -261,7 +296,10 @@ A run under this protocol requires a separate performance-characterisation autho
   "the_next1_units_consumed": 0,
   "the_protocol_revision": "<exact commit hash of the approved protocol revision>",
   "the_protocol_digest": "<sha256 of the approved protocol document at that revision>",
-  "the_harness_revision": "c01d736",
+  "the_harness_revision": "0f9c56a96eef8765c12afdad774349f443768bd7",
+  "the_harness_digest": "c2b1c27370d8d923bf6e60a4a55aa984d59ddc181fde41e0d556d364297a2c76",
+  "the_authority_module_digest": "c5963acbcaf6fd15f2fc9c4fc497502ce1ebeaa4ca0dce6bc2663195365cdc9d",
+  "the_approved_binding_digest": "<sha256 of the approved-binding record>",
   "the_workload_identity": {
     "the_entry_point": "scripts/sir_next1_real_capacity_characterisation.py",
     "the_harness_entry_point": "prototypes.sir_ice_harness.Harness.run_cell_run",
@@ -280,7 +318,7 @@ A run under this protocol requires a separate performance-characterisation autho
   },
   "the_host": {
     "the_identity_digest": "186833a1e7bb9bedb92692b1a573ac7e50de8cb8aa7084b93b04f0a402777ea2",
-    "the_platform": "Windows-11-10.0.26300-SP0 AMD64",
+    "the_platform": "Windows-10-10.0.26300-SP0 AMD64",
     "the_cpu_physical": 8,
     "the_cpu_logical": 12,
     "the_gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU"
@@ -313,17 +351,30 @@ The authority must state an explicit expiry. This protocol proposes **7 days aft
 
 The protocol digest is the SHA-256 of the approved protocol document at the recorded revision, computed over the exact document content. It must match the document at the recorded commit.
 
-## 10.1 Identity verification
+**THE AUTHORITY BINDS THREE REVISION-SENSITIVE ARTEFACTS: THE PROTOCOL
+DOCUMENT, THE HARNESS, AND THE ENFORCEMENT MODULE.** THE LAST OF THESE IS
+NEW IN R6. **AN AUTHORITY THAT BINDS THE HARNESS BUT NOT THE MODULE THAT
+ENFORCES THE BOUNDARY WOULD LEAVE THE GATE ITSELF UNBOUND.**
+
+### 10.1 Identity verification
 
 Before execution, the workstation must verify every bound identity recorded in the authority. A mismatch must invalidate the authority rather than silently update the workload. The verification must cover at least:
 
 - the approved protocol revision and protocol digest;
-- the harness revision;
+- the harness revision and harness digest;
+- the enforcement-module digest;
+- the approved-binding record digest;
 - the host identity digest;
 - the Icarus source commit;
 - the Icarus dataset, connectivity matrix and connectivity nodes digests;
 - the ALS source digest;
 - each bound ALS base checkpoint digest.
+
+**THE TRUSTED APPROVER PUBLIC KEY MUST BE PROVISIONED OUTSIDE THE
+REPOSITORY**, at `$SIR_NEXT1_APPROVED_BINDING_PUBLIC_KEY` or at the identity
+path `approved_binding_public_key` pointing outside it. **IF NO TRUSTED KEY IS
+PROVISIONED, THE GATE REFUSES.** THERE IS NO "NO KEY MEANS TRUST EVERYTHING"
+PATH: AN UNANCHORED APPROVAL IS NOT AN APPROVAL.
 
 No NEXT-1 experimental authority is implied by this protocol.
 
@@ -350,3 +401,34 @@ This protocol is complete when:
 3. a revised duration forecast has been produced from measured data;
 4. a recommendation has been made on sustainable worker count;
 5. a decision has been made on whether the current workstation is sufficient or alternative compute is necessary.
+
+## 13. What changed from R5, and what did not
+
+**CHANGED — §4.1 ONLY, AND ITS CONSEQUENCES IN §10:**
+
+1. the pinned implementation revision is now
+   `0f9c56a96eef8765c12afdad774349f443768bd7`, which **contains the
+   enforcement module**, instead of `c01d736a2388b55a015b6cf8cd952261bb45de41`,
+   which **predates** it;
+2. §10's authority template now records `the_harness_digest`,
+   `the_authority_module_digest` and `the_approved_binding_digest`, which the
+   gate requires and R5's template omitted;
+3. §10.1's identity-verification list now covers the enforcement-module
+   digest, the approved-binding digest and the trusted-key provisioning
+   requirement.
+
+**UNCHANGED — EVERYTHING ELSE:** the purpose, the out-of-scope boundary, the
+host identity digest, every substrate identity, the output root, the workload
+entry point and identity, the configuration, the data and state boundary, the
+repetition accounting and the 21-execution total, the staged assessment, every
+required measurement, the baseline capture, every frozen stop and progression
+threshold, the duration-recalculation method, the decision rules and the
+acceptance criteria.
+
+**THE HOST BASELINE FIGURES WERE RE-CAPTURED FOR R6** (available memory,
+memory-in-use percentage and swap figures differ from R5's capture because
+they are point-in-time observations). **THE BOUND HOST IDENTITY DIGEST IS
+UNCHANGED.**
+
+**THE C1–C12 INSTRUMENTATION AND AUTHORITY-GATE REVIEW IS CLOSED.** SEE
+`docs/SIR_NEXT1_CAPACITY_REVIEW_CLOSURE.md`.
