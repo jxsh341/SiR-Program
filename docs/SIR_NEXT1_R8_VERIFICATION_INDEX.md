@@ -158,3 +158,34 @@ git show e3886487b9c52ecc90f13bfebf83f8b23585fb17:scripts/sir_next1_capacity_aut
 
 - The authority is **PROPOSED and UNISSUED** — it lives in `authorization/ungranted/`, carries no approval signature, and grants no NEXT-1 execution authority.
 - **No NEXT-1 unit has been consumed. No workload, worker or task has been created. The output root does not exist. The Icarus substrate is unmodified.**
+
+## WHERE TO READ THIS FROM
+
+**THE COMMITTEE's REPOSITORY INTERFACE CAN NOW READ EVERYTHING BELOW.**
+THE BRANCH IS `next/next1-r3` IN `jxsh341/SiR-Program`, AND ITS HEAD IS
+`8b07b302709ce3a1b8253bda9ebeb3b41c7a3c0c`.
+
+| the artefact | the ref to read it at |
+|---|---|
+| `scripts/sir_next1_capacity_enforcement.py` | `e3886487b9c52ecc90f13bfebf83f8b23585fb17` |
+| `scripts/sir_next1_capacity_authority.py` | `e3886487b9c52ecc90f13bfebf83f8b23585fb17` |
+| `docs/SIR_NEXT1_CAPACITY_CHARACTERISATION_PROTOCOL.md` | `e3886487b9c52ecc90f13bfebf83f8b23585fb17` |
+| `docs/SIR_NEXT1_CAPACITY_APPROVED_BINDING.json` | `e3886487b9c52ecc90f13bfebf83f8b23585fb17` |
+| `docs/SIR_NEXT1_CAPACITY_C14_CORRECTION_VERIFICATION.json` | `8b07b302709ce3a1b8253bda9ebeb3b41c7a3c0c` |
+| `docs/SIR_NEXT1_R8_VERIFICATION_INDEX.md` (this file) | `8b07b302709ce3a1b8253bda9ebeb3b41c7a3c0c` |
+
+**THE FIRST FOUR ARE AT THE PIN BECAUSE THE PIN IS WHAT THE GATE RUNS. THE
+LAST TWO WERE ADDED AFTER THE PIN, SO THEY ARE READ AT THE BRANCH HEAD.**
+
+**EVERY LINE NUMBER IN THE PROPERTY TABLE ABOVE WAS RE-EXTRACTED FROM THE
+BLOB THE REMOTE SERVES, NOT ONLY FROM THE LOCAL WORKING TREE — AND ALL EIGHT
+MATCHED.** THE LINE REFERENCES ARE THEREFORE VALID FOR A READER WHO HAS ONLY
+THE REMOTE.
+
+**THE APPROVER's PRIVATE KEY IS NOT IN THE REPOSITORY AND WAS NOT IN THE
+PUSH.** IT IS PROVISIONED AT `C:\Users\user\.sir\approver\approved_binding_private_key.pem`,
+OUTSIDE THE REPOSITORY, AND `git ls-files` SHOWS **NO** TRACKED KEY FILE. THE
+COMMITTED RECORD CARRIES ONLY THE KEY's FINGERPRINT
+(`1df5d77a7aa9e81f7dea30ebb960554264f8384856fd1a46cedf03a19844bc87`) AND
+ITS SIGNATURE — **WHICH IS EXACTLY WHAT MAKES THE APPROVAL
+NON-SELF-APPROVED.**
