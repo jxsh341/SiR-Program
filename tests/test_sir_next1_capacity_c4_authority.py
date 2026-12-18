@@ -955,6 +955,10 @@ def _the_build_live_authority(the_directory):
     the_paths = dict(the_paths)
     the_paths["approved_binding_public_key"] = (
         Path.home() / ".sir" / "approver" / "approved_binding_public_key.pem")
+    # **THE PROTECTED TRUST STORE.** THE GATE RECOMPUTES THE STORE's IDENTITY
+    # LIVE FROM IT, AND THE AUTHORITY NAMES THE IDENTITY IT WAS APPROVED
+    # AGAINST.
+    the_paths["ledger_trust_store"] = enf.the_trust_store_root()
     the_binding, the_error = gate.the_load_approved_binding(
         the_paths["approved_binding"], _the_trusted_public_key())
     if the_binding is None:
@@ -978,6 +982,12 @@ def _the_build_live_authority(the_directory):
             the_paths["enforcement_module"]),
         "the_approved_binding_digest": gate.the_sha256_file(
             the_paths["approved_binding"]),
+        # **THE PROTECTED TRUST STORE's IDENTITY, AS THE GATE RECOMPUTES IT
+        # LIVE FROM THE LIVE STORE.** THE AUTHORITY BINDS IT, SO A STORE THAT
+        # IS DELETED AND RE-PROVISIONED INVALIDATES THE AUTHORITY RATHER
+        # THAN SILENTLY RESTORING A FRESH ALLOWANCE.
+        "the_ledger_trust_store_identity": enf.the_trust_root_identity(
+            enf.the_trust_store_root())[0],
         "the_host": {"the_identity_digest": gate.the_host_identity_digest()},
         "the_substrate_identity": {},
         "the_permitted_worker_counts": [1, 2, 4],
