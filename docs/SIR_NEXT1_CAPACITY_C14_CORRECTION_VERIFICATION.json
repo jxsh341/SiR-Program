@@ -91,6 +91,72 @@
   },
   "the_root": "C:\\Users\\user\\.sir\\next1-capacity\\ledger-trust"
  },
+ "the_protocol_threshold_cross_check": {
+  "the_every_threshold_matches": true,
+  "the_hard_page_fault_disclosure": {
+   "the_declared_threshold_per_second": 100,
+   "the_enforced_from_a_process_counter": false,
+   "the_operational_decision": "**THIS IS A FORMAL PROTOCOL INCONSISTENCY THAT NEEDS THE OWNER's DECISION.** EITHER THE PROTOCOL's DECLARED HARD-PAGE-FAULT STOP IS DROPPED, OR A RELIABLE HARD-FAULT MEASUREMENT IS NAMED AND IMPLEMENTED. UNTIL THEN IT IS **DECLARED BUT NOT ENFORCED AS A PROCESS COUNTER**, AND THIS REPORT SAYS SO.**",
+   "the_reason": "ON WINDOWS, `psutil`'s PER-PROCESS `num_page_faults` COUNTS SOFT AND HARD FAULTS TOGETHER, SO THE PLATFORM **CANNOT** REPORT HARD FAULTS SEPARATELY FOR A PROCESS. THE PROTOCOL'S SECTION 8.1 FALLBACK CLAUSE APPLIES: THE REPORT MUST SAY SO EXPLICITLY, AND THE STOP DECISION RESTS ON SUSTAINED MEMORY-PRESSURE EVIDENCE INSTEAD.",
+   "the_substitute_evidence_that_is_enforced": [
+    "the_sustained_memory_pressure (0.75 GiB for 30 s)",
+    "the_available_memory_below_the_hard_stop (0.5 GiB at any sample)",
+    "the_unsafe_paging_by_swap_rise (with corroboration)",
+    "the_unsafe_paging_by_swap_percent (with corroboration)"
+   ]
+  },
+  "the_note": "**EVERY FROZEN \u00a78 THRESHOLD IS COMPARED BY VALUE AGAINST THE PROTOCOL DOCUMENT'S OWN TEXT. THE DOCUMENT STATES THE THRESHOLDS IN HUMAN UNITS (GiB, PERCENT) AND THE CODE HOLDS BYTES AND PERCENT, SO THE COMPARISON CONVERTS FIRST \u2014 **A STRING MATCH BETWEEN THE DOCUMENT's '3.0 GiB' AND THE CODE's 3221225472 FINDS NOTHING AND PROVES NOTHING.**",
+  "the_thresholds": [
+   {
+    "the_code_matches_the_protocol": true,
+    "the_code_value": 3221225472,
+    "the_expected_value": 3221225472,
+    "the_protocol_text": "aggregated process-tree RSS exceeds **3.0 GiB**",
+    "the_text_is_present_in_the_protocol": true,
+    "the_threshold": "the aggregated RSS hard stop"
+   },
+   {
+    "the_code_matches_the_protocol": true,
+    "the_code_value": 536870912,
+    "the_expected_value": 536870912,
+    "the_protocol_text": "available system memory falls below **0.5 GiB**",
+    "the_text_is_present_in_the_protocol": true,
+    "the_threshold": "the minimum available memory hard stop"
+   },
+   {
+    "the_code_matches_the_protocol": true,
+    "the_code_value": 805306368.0,
+    "the_expected_value": 805306368.0,
+    "the_protocol_text": "available system memory is at least **0.75 GiB** at every sample",
+    "the_text_is_present_in_the_protocol": true,
+    "the_threshold": "the safe headroom floor"
+   },
+   {
+    "the_code_matches_the_protocol": true,
+    "the_code_value": 20.0,
+    "the_expected_value": 20.0,
+    "the_protocol_text": "A swap-percent value above **20%**",
+    "the_text_is_present_in_the_protocol": true,
+    "the_threshold": "the unsafe paging swap-percent-alone trigger"
+   },
+   {
+    "the_code_matches_the_protocol": true,
+    "the_code_value": 5.0,
+    "the_expected_value": 5.0,
+    "the_protocol_text": "sustained swap-percent rise above **5 percentage points**",
+    "the_text_is_present_in_the_protocol": true,
+    "the_threshold": "the unsafe paging swap-percent-rise trigger"
+   },
+   {
+    "the_code_matches_the_protocol": true,
+    "the_code_value": 100,
+    "the_expected_value": 100,
+    "the_protocol_text": "above **100 hard faults per second for 30 seconds**",
+    "the_text_is_present_in_the_protocol": true,
+    "the_threshold": "the declared hard page fault rate"
+   }
+  ]
+ },
  "the_revisions": {
   "the_authority_module_digest": "0489b11d64ecd87c68549e51015f35a9009f335fcad0b1c781a1ab5308b58e0a",
   "the_enforcement_module_digest": "14231153adc68f3641f9a0bed2a53c186105665b3ba327ea6d1eb91f40ee96a4",
