@@ -1,12 +1,26 @@
-# NEXT-1 Real-Workload Capacity Characterisation Protocol — R7
+# NEXT-1 Real-Workload Capacity Characterisation Protocol — R8
 
-**Status:** Successor to R6, prepared for approval — **not authorised to run.**
+**Status:** Successor to R7, prepared for approval — **not authorised to run.**
 **Boundary:** Engineering performance characterisation only. This protocol does **not** authorise, consume, or execute any part of the 336-unit NEXT-1 experiment, and it does **not** test any preregistered experimental outcome. Protocol approval and issuance of the separate performance-characterisation authority remain two independent decisions.
 
-**R7 supersedes R6** (`0ad7dc215bdd9d44b3fc82a5b426a77fd1982742`). R7 is a
+**R8 supersedes R7** (`47d9417714a0e66fffb04121ebd4d83dec819e5d`). R8 is a
 **NARROW ENFORCEMENT-CORRECTION REVISION**, NOT A NEW PROTOCOL DESIGN. An
-independent inspection of the R6 implementation at `21bd05c` found **FOUR
-ENFORCEMENT DEFECTS**, AND R7 CORRECTS THE IMPLEMENTATION TO FIX THEM:
+independent inspection of the R7 implementation found **ONE REMAINING
+ENFORCEMENT DEFECT**, AND R8 CORRECTS THE IMPLEMENTATION TO FIX IT:
+
+**THE ANCHOR AND THE LEDGER SHARED THE SAME STORAGE LOCATION.** THE ANCHOR
+LIVED AT `<ledger directory>/<ledger filename>.anchor.json`, SO **IF THE
+ENTIRE LEDGER DIRECTORY WAS DELETED, BOTH THE LEDGER AND ITS ANCHOR
+DISAPPEARED**, THE VERIFIER SAW AN EMPTY LEDGER WITH NO ANCHOR, AND IT
+**ACCEPTED THAT AS A FIRST INVOCATION**. **THE PROTECTED CLAIM AGAINST
+DELETING THE WHOLE LEDGER WAS THEREFORE INCOMPLETE.**
+
+**R8 MOVES THE ANCHOR INTO A SEPARATELY PROVISIONED, PERMISSION-PROTECTED
+TRUST STORE, OUTSIDE THE LEDGER DIRECTORY AND OUTSIDE THE REPOSITORY**, AND
+**MAKES THE INITIALIZATION EXPLICIT** SO THAT **A MISSING STORE IS A REFUSAL,
+NEVER A FRESH ALLOWANCE**. **§4.5 STATES BOTH.**
+
+**R7's FOUR CORRECTIONS ARE CARRIED FORWARD UNCHANGED:**
 
 1. **THE RSS FIELD CONTRACT WAS BROKEN.** THE RESOURCE SAMPLER EMITTED
    `rss_bytes` WHILE THE HARD-STOP MONITOR READ `the_rss_bytes`, SO THE
@@ -125,7 +139,11 @@ RECOMPUTATION FUNCTIONS. ALL FOURTEEN BOUND IDENTITIES MATCHED.**
 
 **THIS IS THE ONE SUBSTANTIVE CHANGE FROM R5.**
 
-The capacity harness is pinned to the implementation present at commit `01e21ffd0c53f1f09aab5fcb672a0b31d1bc5591`. That revision **contains the corrected enforcement** (`scripts/sir_next1_capacity_authority.py`, SHA-256 `49cc00ad925387deb35bed35128ae134c54d8255fc04f39fa095bb913eb0b8a9`), the **corrected runtime enforcement module** (`scripts/sir_next1_capacity_enforcement.py`, SHA-256 `aef906839f3cf712e705602c9ebac4b83976e678d7dbc7f748002363e6d7814b`) and the capacity harness (`scripts/sir_next1_real_capacity_characterisation.py`, SHA-256 `7984af2e2c6d1629520b9de553165aff62fe7d549b5629dfd1cafbc1b8ec5bd8`).
+The capacity harness is pinned to the implementation present at commit `e3886487b9c52ecc90f13bfebf83f8b23585fb17`. That revision **contains the corrected enforcement** (`scripts/sir_next1_capacity_authority.py`, SHA-256 `0489b11d64ecd87c68549e51015f35a9009f335fcad0b1c781a1ab5308b58e0a`), the **corrected runtime enforcement module** (`scripts/sir_next1_capacity_enforcement.py`, SHA-256 `14231153adc68f3641f9a0bed2a53c186105665b3ba327ea6d1eb91f40ee96a4`) and the capacity harness (`scripts/sir_next1_real_capacity_characterisation.py`, SHA-256 `9aab2ef5f1c0198a18729cc04c29e98f663519ba2e7514084576ef893b1279e6`).
+
+**THE PREVIOUS PIN'S ENFORCEMENT PLACED THE ANCHOR BESIDE THE LEDGER, SO A
+DELETION OF THE WHOLE LEDGER DIRECTORY ERASED BOTH AND LOOKED LIKE A FIRST
+INVOCATION. THE PINNED REVISION CORRECTS THAT.**
 
 **R5 PINNED `c01d736a2388b55a015b6cf8cd952261bb45de41`, WHICH PREDATES THE
 ENFORCEMENT MODULE.** THE APPROVED PROTOCOL THEREFORE NAMED AN IMPLEMENTATION
@@ -199,7 +217,7 @@ ENFORCED BY CODE, WHILE THE RUN HAPPENS. THEY ARE NOT REVIEW ITEMS.**
 |---|---|---|
 | The hard-stop thresholds of section 8.2 | **The automatic hard-stop monitor.** The resource sampling loop checks every snapshot against the frozen thresholds and **terminates the workload** when one fires. The running futures are cancelled and the pool is torn down before the stop propagates. | `sir_next1_capacity_enforcement.py` — `the_StopMonitor` |
 | The progression rules of section 8.3 | **The stage progression gate.** Each completed stage is evaluated against the frozen rules, and **the next worker level is not started unless the stage passed**. | `sir_next1_capacity_enforcement.py` — `the_evaluate_stage_progression` |
-| The 21-execution allowance | **The persistent single-use execution ledger.** One line per **reserved** workload execution, appended atomically under an exclusive cross-process lock, chained by digest, **verified against an independent anchor file**, and **counted across every invocation**. | `sir_next1_capacity_enforcement.py` — `the_ledger_append` |
+| The 21-execution allowance | **The persistent single-use execution ledger.** One line per **reserved** workload execution, appended atomically under an exclusive cross-process lock, chained by digest, **verified against the protected trust store**, and **counted across every invocation**. | `sir_next1_capacity_enforcement.py` — `the_ledger_append` |
 
 **THE SAMPLE FIELD CONTRACT IS EXPLICIT.** THE RESOURCE SAMPLER EMITS
 `rss_bytes`, `the_available_memory_bytes` AND `the_swap_percent`, AND **THE
@@ -215,6 +233,72 @@ the allowance, and it is named by the authority's own digest, so a renewed
 authority gets its own allowance. A second invocation of an already-spent
 authority is refused before any worker is created. **A NEW INVOCATION
 REQUIRES A RENEWED AUTHORITY.**
+
+**THE ANCHOR IS NOT BESIDE THE LEDGER.** A LEDGER DIRECTORY IS DELETABLE
+ENGINEERING OUTPUT, AND **AN ANCHOR BESIDE IT DIES WITH IT**: DELETING THE
+WHOLE LEDGER DIRECTORY WOULD DELETE BOTH, AND AN EMPTY LEDGER WITH NO ANCHOR
+IS INDISTINGUISHABLE FROM A FIRST INVOCATION. **THE ANCHOR IS THEREFORE AN
+APPEND-ONLY, HASH-CHAINED JOURNAL IN A SEPARATELY PROVISIONED,
+PERMISSION-PROTECTED TRUST STORE, OUTSIDE THE LEDGER DIRECTORY AND OUTSIDE
+THE REPOSITORY.** **DELETING THE WHOLE LEDGER DIRECTORY THEREFORE LEAVES THE
+ACCOUNTING EVIDENCE INTACT, AND THE VERIFIER REFUSES.**
+
+**THE PROTECTED STORE HAS THREE PARTS, AND ALL THREE ARE REQUIRED:**
+
+| Part | What it holds | What it detects |
+|---|---|---|
+| **The root record** | The store's **identity** — the digest of its immutable creation fields. | A store that is **deleted and re-provisioned** gets a **different identity**, and the authority names the identity it was approved against. |
+| **The anchor journal** | An **append-only, hash-chained** record of every anchor write. | An **altered** or **interiorly deleted** journal line. |
+| **The state record** | The journal's **exact length and head digest**, plus the **protection actually applied**. | A **valid suffix truncation** of the journal, which a hash chain alone cannot detect. |
+
+**THE INITIALIZATION IS EXPLICIT, AND THAT IS WHAT MAKES THE FIRST-USE PATH
+DISTINGUISHABLE FROM THE DELETION OF PREVIOUSLY ESTABLISHED ACCOUNTING
+STATE.** The store is created **only** by an explicit provisioning act, and
+**the runtime never creates it** — neither the anchor write nor the lock.
+**A MISSING STORE IS THEREFORE A REFUSAL, NEVER A FRESH ALLOWANCE**, and a
+run against an unprovisioned store is refused before any worker exists.
+**Re-provisioning over an existing store is refused**, so a re-provision is
+always deliberate and always **changes the store's identity**, invalidating
+every authority that named the old one.
+
+**THE ALLOWANCE IS COUNTED FROM THE PROTECTED ANCHOR, NOT FROM THE
+DELETABLE LEDGER.** The ledger is the deletable side and the anchor is the
+protected side, so **deleting the ledger directory cannot reset the spend to
+zero**. **THE CROSS-PROCESS LOCK LIVES IN THE PROTECTED STORE**, because a
+lock beside a deletable ledger is a lock that a deletion releases.
+
+**THE ANCHOR IS NOT BESIDE THE LEDGER.** A LEDGER DIRECTORY IS DELETABLE
+ENGINEERING OUTPUT, AND **AN ANCHOR BESIDE IT DIES WITH IT**: DELETING THE
+WHOLE LEDGER DIRECTORY WOULD DELETE BOTH, AND AN EMPTY LEDGER WITH NO ANCHOR
+IS INDISTINGUISHABLE FROM A FIRST INVOCATION. **THE ANCHOR IS THEREFORE AN
+APPEND-ONLY, HASH-CHAINED JOURNAL IN A SEPARATELY PROVISIONED,
+PERMISSION-PROTECTED TRUST STORE, OUTSIDE THE LEDGER DIRECTORY AND OUTSIDE
+THE REPOSITORY.** **DELETING THE WHOLE LEDGER DIRECTORY THEREFORE LEAVES THE
+ACCOUNTING EVIDENCE INTACT, AND THE VERIFIER REFUSES.**
+
+**THE PROTECTED STORE HAS THREE PARTS, AND ALL THREE ARE REQUIRED:**
+
+| Part | What it holds | What it detects |
+|---|---|---|
+| **The root record** | The store's **identity** — the digest of its immutable creation fields. | A store that is **deleted and re-provisioned** gets a **different identity**, and the authority names the identity it was approved against. |
+| **The anchor journal** | An **append-only, hash-chained** record of every anchor write. | An **altered** or **interiorly deleted** journal line. |
+| **The state record** | The journal's **exact length and head digest**, plus the **protection actually applied**. | A **valid suffix truncation** of the journal, which a hash chain alone cannot detect. |
+
+**THE INITIALIZATION IS EXPLICIT, AND THAT IS WHAT MAKES THE FIRST-USE PATH
+DISTINGUISHABLE FROM THE DELETION OF PREVIOUSLY ESTABLISHED ACCOUNTING
+STATE.** The store is created **only** by an explicit provisioning act, and
+**the runtime never creates it** — neither the anchor write nor the lock.
+**A MISSING STORE IS THEREFORE A REFUSAL, NEVER A FRESH ALLOWANCE**, and a
+run against an unprovisioned store is refused before any worker exists.
+**Re-provisioning over an existing store is refused**, so a re-provision is
+always deliberate and always **changes the store's identity**, invalidating
+every authority that named the old one.
+
+**THE ALLOWANCE IS COUNTED FROM THE PROTECTED ANCHOR, NOT FROM THE
+DELETABLE LEDGER.** The ledger is the deletable side and the anchor is the
+protected side, so **deleting the ledger directory cannot reset the spend to
+zero**. **THE CROSS-PROCESS LOCK LIVES IN THE PROTECTED STORE**, because a
+lock beside a deletable ledger is a lock that a deletion releases.
 
 **THE LEDGER USES A RESERVE / COMMIT PROTOCOL.** EVERY WORKLOAD EXECUTION IS
 **RESERVED IN THE LEDGER IMMEDIATELY BEFORE IT IS SUBMITTED**, AND COMMITTED
@@ -395,7 +479,7 @@ A run under this protocol requires a separate performance-characterisation autho
   "the_next1_units_consumed": 0,
   "the_protocol_revision": "<exact commit hash of the approved protocol revision>",
   "the_protocol_digest": "<sha256 of the approved protocol document at that revision>",
-  "the_harness_revision": "01e21ffd0c53f1f09aab5fcb672a0b31d1bc5591",
+  "the_harness_revision": "e3886487b9c52ecc90f13bfebf83f8b23585fb17",
   "the_harness_digest": "c2b1c27370d8d923bf6e60a4a55aa984d59ddc181fde41e0d556d364297a2c76",
   "the_authority_module_digest": "c5963acbcaf6fd15f2fc9c4fc497502ce1ebeaa4ca0dce6bc2663195365cdc9d",
   "the_enforcement_module_digest": "cad5bd85e2547c9cfbc014d31bb1ecb2cec97a9e56aa5227b33f855fabce4ec4",
@@ -513,62 +597,43 @@ This protocol is complete when:
 4. a recommendation has been made on sustainable worker count;
 5. a decision has been made on whether the current workstation is sufficient or alternative compute is necessary.
 
-## 13. What changed from R6, and what did not
+## 13. What changed from R7, and what did not
 
-**R7 IS A NARROW ENFORCEMENT-CORRECTION REVISION.** IT CHANGES THE PINNED
-IMPLEMENTATION AND THE STATEMENTS OF HOW THE LIMITS ARE ENFORCED. **IT DOES
-NOT CHANGE ANY LIMIT.** THE CHANGES FROM R6
-(`0ad7dc215bdd9d44b3fc82a5b426a77fd1982742`) ARE:
+**R8 IS A NARROW ENFORCEMENT-CORRECTION REVISION.** IT CHANGES THE PINNED
+IMPLEMENTATION AND §4.5's STATEMENT OF HOW THE ALLOWANCE IS ENFORCED. **IT
+DOES NOT CHANGE ANY LIMIT.** THE CHANGES FROM R7
+(`47d9417714a0e66fffb04121ebd4d83dec819e5d`) ARE:
 
 1. **§4.1's PIN MOVED** TO THE IMPLEMENTATION REVISION
-   `01e21ffd0c53f1f09aab5fcb672a0b31d1bc5591`, WHICH CONTAINS THE **CORRECTED** RUNTIME
-   ENFORCEMENT MODULE.
-2. **§4.5 STATES THE SAMPLE FIELD CONTRACT.** THE STOP MONITOR READS THE
-   RESOURCE SAMPLER's OWN FIELD NAME, AND A SAMPLE MISSING A REQUIRED FIELD
-   IS REFUSED RATHER THAN READ AS ZERO.
-3. **§4.5 STATES THE RESERVE / COMMIT ACCOUNTING.** EVERY EXECUTION IS
-   RESERVED BEFORE IT IS LAUNCHED, SO A CRASH CANNOT UNDERCOUNT.
-4. **§4.5 STATES THE INDEPENDENT ANCHOR AND THE CROSS-PROCESS LOCK.** A
-   HASH CHAIN ALONE CANNOT DETECT A VALID SUFFIX TRUNCATION OR THE DELETION
-   OF THE WHOLE LEDGER; THE ANCHOR CAN. **A MISSING, ALTERED, TRUNCATED OR
-   UNVERIFIABLE LEDGER IS REFUSED, NEVER TREATED AS A FRESH ALLOWANCE.**
-5. **§4.5 STATES THE ACCOUNTING SEMANTICS.** ONLY RESERVED AND COMMITTED
-   EXECUTION IDS COUNT; THE STAGE MARKERS ARE NOT SPENDS.
-6. **§8.1 MAKES ITS OWN HARD-PAGE-FAULT FALLBACK EXPLICIT** AND **RETURNS THE
-   FORMAL PROTOCOL INCONSISTENCY TO THE OWNER FOR DECISION**: EITHER THE
-   DECLARED 100-HARD-FAULTS-PER-SECOND STOP IS DROPPED, OR A RELIABLE
-   HARD-FAULT MEASUREMENT IS NAMED AND IMPLEMENTED.
+   `e3886487b9c52ecc90f13bfebf83f8b23585fb17`, WHICH CONTAINS THE
+   **CORRECTED** ENFORCEMENT.
+2. **§4.5 NOW STATES THAT THE ANCHOR IS NOT BESIDE THE LEDGER.** THE ANCHOR
+   IS AN **APPEND-ONLY, HASH-CHAINED JOURNAL IN A SEPARATELY PROVISIONED,
+   PERMISSION-PROTECTED TRUST STORE, OUTSIDE THE LEDGER DIRECTORY AND OUTSIDE
+   THE REPOSITORY**, BECAUSE **A LEDGER DIRECTORY IS DELETABLE ENGINEERING
+   OUTPUT AND AN ANCHOR BESIDE IT DIES WITH IT.** THE WHOLE-LEDGER-DIRECTORY
+   DELETION CASE IS NOW DETECTED.
+3. **§4.5 NOW STATES THE STORE's THREE PARTS** — THE ROOT RECORD (THE
+   IDENTITY), THE ANCHOR JOURNAL (THE HASH-CHAINED HISTORY) AND THE STATE
+   RECORD (THE INDEPENDENT WITNESS OF THE JOURNAL's LENGTH AND HEAD, PLUS THE
+   PROTECTION ACTUALLY APPLIED).
+4. **§4.5 NOW STATES THAT THE INITIALIZATION IS EXPLICIT.** THE STORE IS
+   CREATED ONLY BY AN EXPLICIT PROVISIONING ACT AND **THE RUNTIME NEVER
+   CREATES IT**, SO **A MISSING STORE IS A REFUSAL, NEVER A FRESH ALLOWANCE**
+   AND **THE FIRST-USE PATH IS NOT INDISTINGUISHABLE FROM THE DELETION OF
+   PREVIOUSLY ESTABLISHED ACCOUNTING STATE.** RE-PROVISIONING OVER AN
+   EXISTING STORE IS REFUSED, SO A RE-PROVISION IS ALWAYS DELIBERATE AND
+   ALWAYS CHANGES THE STORE's IDENTITY.
+5. **§4.5 NOW STATES THAT THE ALLOWANCE IS COUNTED FROM THE PROTECTED
+   ANCHOR** RATHER THAN FROM THE DELETABLE LEDGER, AND **THAT THE
+   CROSS-PROCESS LOCK LIVES IN THE PROTECTED STORE.**
+6. **THE AUTHORITY BINDS THE PROTECTED STORE's IDENTITY** AS A REQUIRED FIELD
+   AND A LIVE-RECOMPUTED BOUND IDENTITY, SO **A STORE THAT IS DELETED AND
+   RE-PROVISIONED INVALIDATES THE AUTHORITY** RATHER THAN SILENTLY RESTORING
+   A FRESH ALLOWANCE.
 
 **THE LIMITS THEMSELVES ARE UNCHANGED.** THE THRESHOLDS, THE PROGRESSION
 RULES, THE 21-EXECUTION PLAN, THE MEASUREMENT REQUIREMENTS, THE OUTPUT-ROOT
-BINDING AND EVERY SUBSTRATE IDENTITY ARE THE SAME VALUES THIS REVISION
-ALREADY CARRIED.
-
-**CHANGED — §4.1 ONLY, AND ITS CONSEQUENCES IN §10:**
-
-1. the pinned implementation revision is now
-   `01e21ffd0c53f1f09aab5fcb672a0b31d1bc5591`, which **contains the
-   enforcement module**, instead of `c01d736a2388b55a015b6cf8cd952261bb45de41`,
-   which **predates** it;
-2. §10's authority template now records `the_harness_digest`,
-   `the_authority_module_digest` and `the_approved_binding_digest`, which the
-   gate requires and R5's template omitted;
-3. §10.1's identity-verification list now covers the enforcement-module
-   digest, the approved-binding digest and the trusted-key provisioning
-   requirement.
-
-**UNCHANGED — EVERYTHING ELSE:** the purpose, the out-of-scope boundary, the
-host identity digest, every substrate identity, the output root, the workload
-entry point and identity, the configuration, the data and state boundary, the
-repetition accounting and the 21-execution total, the staged assessment, every
-required measurement, the baseline capture, every frozen stop and progression
-threshold, the duration-recalculation method, the decision rules and the
-acceptance criteria.
-
-**THE HOST BASELINE FIGURES WERE RE-CAPTURED FOR R6** (available memory,
-memory-in-use percentage and swap figures differ from R5's capture because
-they are point-in-time observations). **THE BOUND HOST IDENTITY DIGEST IS
-UNCHANGED.**
-
-**THE C1–C12 INSTRUMENTATION AND AUTHORITY-GATE REVIEW IS CLOSED.** SEE
-`docs/SIR_NEXT1_CAPACITY_REVIEW_CLOSURE.md`.
+BINDING, THE SUBSTRATE IDENTITIES, THE SEVEN-DAY VALIDITY AND THE
+ENGINEERING-ONLY SCOPE ARE CARRIED FORWARD UNCHANGED. R7's FOUR CORRECTIONS
+ARE CARRIED FORWARD UNCHANGED.
