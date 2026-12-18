@@ -1,0 +1,103 @@
+{
+ "the_carried_forward_from_r7": {
+  "the_cross_process_locking": "corrected; the lock now lives in the protected store",
+  "the_hard_page_fault_fallback": "explicitly disclosed; the owner accepts the protocol's own fallback",
+  "the_reserve_before_launch": "corrected; the reservation is the spend",
+  "the_reserve_commit_accounting": "corrected; a reservation and its commit count once",
+  "the_rss_field_contract": "corrected; a missing measurement is refused rather than read as zero",
+  "the_stage_markers_excluded": "corrected; only reserved and committed execution ids count"
+ },
+ "the_correction": {
+  "the_allowance_is_counted_from_the_protected_side": "**THE SPEND THE GATE ACTS ON COMES FROM THE PROTECTED ANCHOR, NOT FROM THE DELETABLE LEDGER**, SO DELETING THE LEDGER DIRECTORY CANNOT RESET THE SPEND TO ZERO.",
+  "the_anchor_location": "**THE ANCHOR IS AN APPEND-ONLY, HASH-CHAINED JOURNAL IN A SEPARATELY PROVISIONED, PERMISSION-PROTECTED TRUST STORE, OUTSIDE THE LEDGER DIRECTORY AND OUTSIDE THE REPOSITORY.** IT IS NO LONGER A FILE BESIDE THE LEDGER, SO **DELETING THE LEDGER DIRECTORY CANNOT ERASE THE ACCOUNTING EVIDENCE.**",
+  "the_explicit_initialization": "**THE STORE IS CREATED ONLY BY AN EXPLICIT PROVISIONING ACT, AND THE RUNTIME NEVER CREATES IT** \u2014 NEITHER THE ANCHOR WRITE NOR THE LOCK. **A MISSING STORE IS THEREFORE A REFUSAL, NEVER A FRESH ALLOWANCE**, AND **THE FIRST-USE PATH IS NOT INDISTINGUISHABLE FROM THE DELETION OF PREVIOUSLY ESTABLISHED ACCOUNTING STATE.** **RE-PROVISIONING OVER AN EXISTING STORE IS REFUSED**, SO A RE-PROVISION IS ALWAYS DELIBERATE AND ALWAYS CHANGES THE IDENTITY.",
+  "the_lock_lives_in_the_protected_store": "**THE CROSS-PROCESS LOCK LIVES IN THE PROTECTED STORE**, BECAUSE **A LOCK BESIDE A DELETABLE LEDGER IS A LOCK THAT A DELETION RELEASES.** THE STORE's LOCK IS TAKEN FIRST, THEN THE LEDGER's LOCK, AND THAT ORDER IS FIXED EVERYWHERE.",
+  "the_store_parts": {
+   "the_anchor_journal": "**AN APPEND-ONLY, HASH-CHAINED RECORD OF EVERY ANCHOR WRITE.** IT DETECTS AN ALTERED OR INTERIORLY DELETED LINE.",
+   "the_root_record": "**THE STORE's IDENTITY** \u2014 THE DIGEST OF ITS IMMUTABLE CREATION FIELDS. **THE AUTHORITY NAMES THIS IDENTITY**, SO A STORE THAT IS DELETED AND RE-PROVISIONED GETS A DIFFERENT IDENTITY AND INVALIDATES THE AUTHORITY.",
+   "the_state_record": "**THE INDEPENDENT WITNESS OF THE JOURNAL's EXACT LENGTH AND HEAD DIGEST, PLUS THE PROTECTION ACTUALLY APPLIED.** IT DETECTS A VALID SUFFIX TRUNCATION, WHICH A HASH CHAIN ALONE CANNOT DETECT."
+  }
+ },
+ "the_defect": {
+  "the_detected_case_that_did_not": "**THE ENTIRE LEDGER DIRECTORY WAS DELETED \u2014 WHICH DELETED THE ANCHOR WITH IT \u2014 AND THE VERIFIER ACCEPTED THE EMPTY LEDGER AS A FIRST INVOCATION.**",
+  "the_detected_cases_that_worked": [
+   "ledger deletion while the anchor survived",
+   "anchor deletion while the ledger survived",
+   "ledger suffix truncation",
+   "ledger alteration",
+   "mismatched head and spend counts"
+  ],
+  "the_summary": "**THE ANCHOR AND THE LEDGER SHARED THE SAME STORAGE LOCATION.** THE ANCHOR LIVED AT `<ledger directory>/<ledger filename>.anchor.json`, SO **IF THE ENTIRE LEDGER DIRECTORY WAS DELETED, BOTH THE LEDGER AND ITS ANCHOR DISAPPEARED**, THE VERIFIER SAW AN EMPTY LEDGER WITH NO ANCHOR, AND IT **ACCEPTED THAT AS A FIRST INVOCATION**. **THE PROTECTED CLAIM AGAINST DELETING THE WHOLE LEDGER WAS THEREFORE INCOMPLETE.**"
+ },
+ "the_defect_to_test_mapping": {
+  "the_anchor_is_bound_to_its_ledger": [
+   "test_the_anchor_is_bound_to_its_ledger",
+   "test_each_authority_has_its_own_allowance"
+  ],
+  "the_anchor_lives_outside_the_ledger_directory": [
+   "test_the_anchor_lives_outside_the_ledger_directory",
+   "test_the_store_is_outside_the_repository_and_the_output_tree",
+   "test_the_lock_lives_in_the_protected_store"
+  ],
+  "the_concurrency_is_preserved": [
+   "test_two_processes_cannot_write_the_ledger_at_once"
+  ],
+  "the_environment_resolution": [
+   "test_the_store_is_resolved_from_the_environment"
+  ],
+  "the_initialization_is_explicit": [
+   "test_a_missing_store_is_refused_not_a_fresh_allowance",
+   "test_the_runtime_never_creates_the_store",
+   "test_provisioning_is_refused_over_an_existing_store",
+   "test_a_deleted_and_reprovisioned_store_gets_a_different_identity",
+   "test_the_provisioning_creates_no_output_root_and_no_workload"
+  ],
+  "the_protected_store's_own_integrity": [
+   "test_truncating_the_protected_journal_is_detected",
+   "test_altering_the_protected_journal_is_detected",
+   "test_deleting_the_protected_state_is_detected",
+   "test_altering_the_protected_root_record_is_detected",
+   "test_the_store_is_permission_protected"
+  ],
+  "the_whole_ledger_directory_deletion_is_detected": [
+   "test_deleting_the_whole_ledger_directory_is_detected",
+   "test_the_spend_is_counted_from_the_protected_anchor_not_the_ledger",
+   "test_deleting_the_ledger_directory_does_not_reset_the_allowance"
+  ]
+ },
+ "the_governance_state": {
+  "the_capacity_executions": 0,
+  "the_grants": 0,
+  "the_next1_units_consumed": 0,
+  "the_performance_characterisation_authority": "PROPOSED -- NOT ISSUED, awaiting the owner's explicit approval"
+ },
+ "the_note": "**THE NON-WORKLOAD VERIFICATION OF THE ANCHOR-LOCATION CORRECTION FOUND BY THE INDEPENDENT INSPECTION OF R7, AND OF THE EXPLICIT INITIALIZATION THAT GOES WITH IT. NO WORKLOAD WAS EXECUTED, NO WORKER WAS CREATED, NO TASK WAS SUBMITTED, NO NEXT-1 UNIT WAS CONSUMED, NO OUTPUT ROOT WAS CREATED AND NEITHER SUBSTRATE WAS MODIFIED.**",
+ "the_preserved": {
+  "the_engineering_only_scope": "unchanged",
+  "the_instrumentation": "unchanged",
+  "the_output_root_binding": "unchanged",
+  "the_plan": "1, 2 and 4 workers, three repetitions per level, 21 workload executions across 9 concurrent batches",
+  "the_substrate_identities": "unchanged",
+  "the_thresholds": "unchanged \u2014 every section 8 value is asserted against the code by the test suite",
+  "the_validity": "seven days, explicit UTC expiry"
+ },
+ "the_protected_store": {
+  "the_identity": "9ab48e8940ad987fbcef61b1079c6c1f50bd706863e4b8c1f2225b1a100adfc4",
+  "the_identity_is_bound_by_the_authority": true,
+  "the_protection": {
+   "the_applied": true,
+   "the_detail": "processed file: C:\\Users\\user\\.sir\\next1-capacity\\ledger-trust\nSuccessfully processed 1 files; Failed processing 0 files",
+   "the_method": "the_windows_acl"
+  },
+  "the_root": "C:\\Users\\user\\.sir\\next1-capacity\\ledger-trust"
+ },
+ "the_revisions": {
+  "the_authority_module_digest": "0489b11d64ecd87c68549e51015f35a9009f335fcad0b1c781a1ab5308b58e0a",
+  "the_enforcement_module_digest": "14231153adc68f3641f9a0bed2a53c186105665b3ba327ea6d1eb91f40ee96a4",
+  "the_harness_digest": "9aab2ef5f1c0198a18729cc04c29e98f663519ba2e7514084576ef893b1279e6",
+  "the_implementation_revision": "e3886487b9c52ecc90f13bfebf83f8b23585fb17",
+  "the_protocol_digest": "574e07f4a20a6683844bf39ca09b23358fa4111a579f901f393e4fd90738d99c",
+  "the_protocol_revision": "12de50a9b11b7f3ac3dfa21c98da2a0a22db2c66"
+ },
+ "the_schema": "sir-next1-capacity-c14-correction-verification-v1"
+}
