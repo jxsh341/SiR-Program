@@ -1,14 +1,42 @@
-# NEXT-1 Real-Workload Capacity Characterisation Protocol — R6
+# NEXT-1 Real-Workload Capacity Characterisation Protocol — R7
 
-**Status:** Successor to R5, prepared for approval — **not authorised to run.**
+**Status:** Successor to R6, prepared for approval — **not authorised to run.**
 **Boundary:** Engineering performance characterisation only. This protocol does **not** authorise, consume, or execute any part of the 336-unit NEXT-1 experiment, and it does **not** test any preregistered experimental outcome. Protocol approval and issuance of the separate performance-characterisation authority remain two independent decisions.
 
-**R6 supersedes R5** (`759cdc09f6140bdcd3a05137ade1679327f9dfab`). The
-single substantive change is §4.1: R6 binds the enforcement implementation
-itself, at an exact revision that **contains** it, so the boundary this
-protocol depends on is bound by the protocol rather than inherited from a
-pre-enforcement ancestor. Every bound identity, threshold, measurement
-requirement and decision rule is carried forward from R5 unchanged.
+**R7 supersedes R6** (`0ad7dc215bdd9d44b3fc82a5b426a77fd1982742`). R7 is a
+**NARROW ENFORCEMENT-CORRECTION REVISION**, NOT A NEW PROTOCOL DESIGN. An
+independent inspection of the R6 implementation at `21bd05c` found **FOUR
+ENFORCEMENT DEFECTS**, AND R7 CORRECTS THE IMPLEMENTATION TO FIX THEM:
+
+1. **THE RSS FIELD CONTRACT WAS BROKEN.** THE RESOURCE SAMPLER EMITTED
+   `rss_bytes` WHILE THE HARD-STOP MONITOR READ `the_rss_bytes`, SO THE
+   LIVE 3.0 GiB AGGREGATE RSS HARD STOP RECEIVED ZERO AND **COULD NOT
+   FIRE**. §4.5 NOW SPECIFIES THE FIELD CONTRACT EXPLICITLY, AND A
+   MISSING MEASUREMENT IS AN ERROR RATHER THAN A SILENT ZERO.
+2. **THE EXECUTION ACCOUNTING WAS NOT DURABLE BEFORE THE WORKLOAD
+   STARTED.** THE HARNESS APPENDED EXECUTION ENTRIES ONLY AFTER **ALL**
+   FUTURES IN A STAGE HAD FINISHED, SO A CRASH DURING A STAGE LOST THE
+   ACCOUNTING FOR EXECUTIONS THAT HAD ALREADY LAUNCHED. §4.5 NOW
+   SPECIFIES A **RESERVE / COMMIT** PROTOCOL.
+3. **THE LEDGER HAD NO EXTERNAL TRUST ANCHOR AND NO CROSS-PROCESS
+   SERIALISATION.** A HASH CHAIN ALONE **CANNOT DETECT VALID SUFFIX
+   TRUNCATION** OR **THE DELETION OF THE ENTIRE LEDGER**. §4.5 NOW
+   SPECIFIES AN INDEPENDENTLY PERSISTED ANCHOR AND AN EXCLUSIVE
+   CROSS-PROCESS LOCK.
+4. **THE ACCOUNTING SEMANTICS WERE WRONG.** THE REMAINING COUNT INCLUDED
+   THE STAGE MARKERS AS WORKLOAD EXECUTIONS. §4.5 NOW SPECIFIES THAT ONLY
+   RESERVED AND COMMITTED EXECUTION IDS COUNT.
+
+**§8.1's HARD-PAGE-FAULT DEFINITION IS UNCHANGED IN ITS THRESHOLD AND ITS
+FALLBACK CLAUSE, AND R7 MAKES THE FALLBACK EXPLICIT IN THE REPORT AND THE
+CODE RATHER THAN LEAVING A DECLARED THRESHOLD SILENTLY UNENFORCED. THE
+DECISION THIS REQUIRES IS RETURNED TO THE OWNER IN §8.1.**
+
+**THE 1/2/4-WORKER PLAN, THE THREE REPETITIONS PER LEVEL, THE 21-EXECUTION
+ALLOWANCE, THE SEVEN-DAY VALIDITY, EVERY SECTION 8 THRESHOLD VALUE, EVERY
+INSTRUMENTATION REQUIREMENT, THE OUTPUT-ROOT BINDING, THE SUBSTRATE
+IDENTITIES AND THE ENGINEERING-ONLY SCOPE ARE ALL CARRIED FORWARD FROM R6
+UNCHANGED.**
 
 ---
 
@@ -97,7 +125,7 @@ RECOMPUTATION FUNCTIONS. ALL FOURTEEN BOUND IDENTITIES MATCHED.**
 
 **THIS IS THE ONE SUBSTANTIVE CHANGE FROM R5.**
 
-The capacity harness is pinned to the implementation present at commit `cf7d7a83a33ee8e21c5742893412c020b0e93dd9`. That revision **contains the enforcement module** (`scripts/sir_next1_capacity_authority.py`, SHA-256 `c5963acbcaf6fd15f2fc9c4fc497502ce1ebeaa4ca0dce6bc2663195365cdc9d`) and the capacity harness (`scripts/sir_next1_real_capacity_characterisation.py`, SHA-256 `c2b1c27370d8d923bf6e60a4a55aa984d59ddc181fde41e0d556d364297a2c76`).
+The capacity harness is pinned to the implementation present at commit `01e21ffd0c53f1f09aab5fcb672a0b31d1bc5591`. That revision **contains the corrected enforcement** (`scripts/sir_next1_capacity_authority.py`, SHA-256 `49cc00ad925387deb35bed35128ae134c54d8255fc04f39fa095bb913eb0b8a9`), the **corrected runtime enforcement module** (`scripts/sir_next1_capacity_enforcement.py`, SHA-256 `aef906839f3cf712e705602c9ebac4b83976e678d7dbc7f748002363e6d7814b`) and the capacity harness (`scripts/sir_next1_real_capacity_characterisation.py`, SHA-256 `7984af2e2c6d1629520b9de553165aff62fe7d549b5629dfd1cafbc1b8ec5bd8`).
 
 **R5 PINNED `c01d736a2388b55a015b6cf8cd952261bb45de41`, WHICH PREDATES THE
 ENFORCEMENT MODULE.** THE APPROVED PROTOCOL THEREFORE NAMED AN IMPLEMENTATION
@@ -111,14 +139,21 @@ LEAVE THE GATE ITSELF UNBOUND, SO A TAMPERED GATE WOULD GO UNDETECTED. THE
 AUTHORITY RECORDS `the_authority_module_digest`, AND THE GATE VERIFIES THAT
 THE FILE AT THE PINNED REVISION CARRIES THAT DIGEST.
 
-**R6 BINDS THE RUNTIME ENFORCEMENT MODULE AS WELL.** THE PINNED REVISION
+**R6 BINDS THE RUNTIME ENFORCEMENT MODULE AS WELL, AND R7 BINDS THE CORRECTED ONE.** THE PINNED REVISION
 CONTAINS `scripts/sir_next1_capacity_enforcement.py` (SHA-256
-`cad5bd85e2547c9cfbc014d31bb1ecb2cec97a9e56aa5227b33f855fabce4ec4`), WHICH CARRIES THE AUTOMATIC HARD-STOP MONITOR, THE
-STAGE PROGRESSION GATE AND THE PERSISTENT SINGLE-USE EXECUTION LEDGER. THE
+`aef906839f3cf712e705602c9ebac4b83976e678d7dbc7f748002363e6d7814b`), WHICH CARRIES THE AUTOMATIC HARD-STOP MONITOR,
+THE STAGE PROGRESSION GATE AND THE PERSISTENT SINGLE-USE EXECUTION LEDGER. THE
 AUTHORITY RECORDS `the_enforcement_module_digest`, AND THE GATE VERIFIES THAT
 THE FILE AT THE PINNED REVISION CARRIES THAT DIGEST. **A TAMPERED
 ENFORCEMENT MODULE WOULD MEAN THE LIMITS IN SECTION 8 ARE NOT ACTUALLY
 ENFORCED, AND THE GATE WOULD NOT DETECT IT.**
+
+**R7'S PINNED REVISION IS THE ONE THAT CORRECTS THE FOUR DEFECTS.** THE PREVIOUS
+PIN (`cf7d7a83a33ee8e21c5742893412c020b0e93dd9`) CONTAINED AN ENFORCEMENT MODULE WHOSE LIVE AGGREGATE RSS HARD STOP
+**COULD NOT FIRE**, WHOSE EXECUTION ACCOUNTING **WAS NOT DURABLE BEFORE THE WORKLOAD
+STARTED**, WHOSE LEDGER HAD **NO EXTERNAL TRUST ANCHOR AND NO CROSS-PROCESS SERIALISATION**,
+AND WHOSE REMAINING-EXECUTION COUNT **COUNTED THE STAGE MARKERS AS WORKLOAD EXECUTIONS**.
+**AN AUTHORITY BOUND TO THAT REVISION WOULD HAVE BOUND A DISARMED ENFORCEMENT.**
 
 The authority must record the exact commit hash of the approved revision of this protocol document, not a branch or tag.
 
@@ -164,16 +199,45 @@ ENFORCED BY CODE, WHILE THE RUN HAPPENS. THEY ARE NOT REVIEW ITEMS.**
 |---|---|---|
 | The hard-stop thresholds of section 8.2 | **The automatic hard-stop monitor.** The resource sampling loop checks every snapshot against the frozen thresholds and **terminates the workload** when one fires. The running futures are cancelled and the pool is torn down before the stop propagates. | `sir_next1_capacity_enforcement.py` — `the_StopMonitor` |
 | The progression rules of section 8.3 | **The stage progression gate.** Each completed stage is evaluated against the frozen rules, and **the next worker level is not started unless the stage passed**. | `sir_next1_capacity_enforcement.py` — `the_evaluate_stage_progression` |
-| The 21-execution allowance | **The persistent single-use execution ledger.** One line per workload execution, appended atomically, chained by digest, and **counted across every invocation**. | `sir_next1_capacity_enforcement.py` — `the_ledger_append` |
+| The 21-execution allowance | **The persistent single-use execution ledger.** One line per **reserved** workload execution, appended atomically under an exclusive cross-process lock, chained by digest, **verified against an independent anchor file**, and **counted across every invocation**. | `sir_next1_capacity_enforcement.py` — `the_ledger_append` |
+
+**THE SAMPLE FIELD CONTRACT IS EXPLICIT.** THE RESOURCE SAMPLER EMITS
+`rss_bytes`, `the_available_memory_bytes` AND `the_swap_percent`, AND **THE
+MONITOR READS EXACTLY THOSE NAMES.** A SAMPLE MISSING ANY OF THEM IS
+**REFUSED** WITH AN ERROR RATHER THAN READ AS ZERO, **BECAUSE A MISSING
+MEASUREMENT THAT READS AS ZERO IS INDISTINGUISHABLE FROM A GENUINE ZERO, AND
+A HARD STOP THAT READS ZERO CANNOT FIRE.** THE AGGREGATE RSS HARD STOP OF
+SECTION 8.2 IS THEREFORE ARMED AGAINST THE LIVE MEASUREMENT.
 
 **THE EXECUTION LEDGER IS THE AUTHORITY's SPENDING RECORD.** It lives beside
 the output root rather than inside it, so deleting the output does not reset
 the allowance, and it is named by the authority's own digest, so a renewed
-authority gets its own allowance. Each line carries the previous line's
-digest, so **a crash, a partial run or a truncation cannot reset or duplicate
-the allowance**. A second invocation of an already-spent authority is
-refused before any worker is created. **A NEW INVOCATION REQUIRES A RENEWED
-AUTHORITY.**
+authority gets its own allowance. A second invocation of an already-spent
+authority is refused before any worker is created. **A NEW INVOCATION
+REQUIRES A RENEWED AUTHORITY.**
+
+**THE LEDGER USES A RESERVE / COMMIT PROTOCOL.** EVERY WORKLOAD EXECUTION IS
+**RESERVED IN THE LEDGER IMMEDIATELY BEFORE IT IS SUBMITTED**, AND COMMITTED
+WHEN IT FINISHES. **THE RESERVATION IS THE SPEND.** A CRASH DURING A STAGE
+THEREFORE CANNOT UNDERCOUNT THE ALLOWANCE, BECAUSE THE LEDGER ALREADY
+RECORDS EVERY EXECUTION THAT WAS LAUNCHED.
+
+**ONLY RESERVED AND COMMITTED EXECUTION IDS COUNT AGAINST THE ALLOWANCE.**
+THE STAGE MARKERS (`the_stage_started`, `the_stage_failed_progression`,
+`the_stage_completed`, `the_stage_stopped_at_hard_stop`) ARE **NOT** SPENDS.
+A RESERVATION AND ITS COMMIT COUNT **ONCE**, NOT TWICE. THE EXACT
+21-EXECUTION CEILING IS THE SUM OF THE 3 + 6 + 12 EXECUTION IDS OF THE
+THREE STAGES.
+
+**THE LEDGER IS VERIFIED AGAINST AN INDEPENDENT ANCHOR FILE.** A HASH CHAIN
+ALONE **CANNOT DETECT A VALID SUFFIX TRUNCATION** — A PREFIX OF A VALID
+CHAIN IS A VALID CHAIN — **OR THE DELETION OF THE ENTIRE LEDGER.** THE
+ANCHOR FILE RECORDS THE MONOTONIC HEAD, THE ENTRY COUNT AND THE SPEND COUNT,
+SO **A TRUNCATED, DELETED OR ALTERED LEDGER IS DETECTED AGAINST IT.** A
+**MISSING, ALTERED, TRUNCATED OR UNVERIFIABLE LEDGER IS REFUSED, NEVER
+TREATED AS A FRESH ALLOWANCE.** LEDGER UPDATES ARE **SERIALISED ACROSS
+PROCESSES** BY AN EXCLUSIVE LOCK, SO TWO SIMULTANEOUS INVOCATIONS CANNOT
+OVERWRITE ONE ANOTHER'S SPEND.
 
 **THE FIRST STAGE HAS NO PREVIOUS LEVEL**, SO THE THROUGHPUT RULE OF SECTION
 8.3 IS REPORTED FOR IT AS NOT APPLICABLE RATHER THAN AS PASSED. IT IS
@@ -264,7 +328,7 @@ The following thresholds are frozen before the first run and must not be relaxed
 
 - **Safe headroom:** available system memory is at least **0.75 GiB** at every sample.
 - **Pagefile or swap utilisation:** the recorded percentage of the pagefile or swap area in use. This is recorded at every sample, but it is **not**, on its own, evidence of instability.
-- **Hard page faults and their rate:** hard page faults per second, where the platform reports them separately. A sustained rate above **100 hard faults per second for 30 seconds** is a stop trigger. If the platform cannot report hard faults separately, the report must say so explicitly and the stop decision must rest on sustained memory-pressure evidence instead.
+- **Hard page faults and their rate:** hard page faults per second, where the platform reports them separately. A sustained rate above **100 hard faults per second for 30 seconds** is a stop trigger. If the platform cannot report hard faults separately, the report must say so explicitly and the stop decision must rest on sustained memory-pressure evidence instead. **ON THIS WORKSTATION THE PER-PROCESS COUNTER (`psutil`'s `num_page_faults`) COUNTS SOFT AND HARD FAULTS TOGETHER, SO THE PLATFORM **CANNOT** REPORT HARD FAULTS SEPARATELY FOR A PROCESS. THE FALLBACK CLAUSE THEREFORE APPLIES, AND THE REPORT **MUST** STATE IT EXPLICITLY. **THIS IS A FORMAL PROTOCOL INCONSISTENCY THAT IS RETURNED TO THE OWNER FOR DECISION: EITHER THE DECLARED 100-HARD-FAULTS-PER-SECOND STOP IS DROPPED FROM THIS PROTOCOL, OR A RELIABLE HARD-FAULT MEASUREMENT IS NAMED AND IMPLEMENTED. UNTIL THAT DECISION IS MADE, THE THRESHOLD IS **DECLARED BUT NOT ENFORCED AS A PROCESS COUNTER**, AND THE ENFORCEMENT MODULE AND THE RUN REPORT BOTH SAY SO EXPLICITLY RATHER THAN LEAVING IT SILENTLY ABSENT.**
 - **Sustained memory-pressure evidence:** available system memory below **0.75 GiB for 30 seconds**, or below **0.5 GiB** at any sample.
 - **Unsafe paging:** sustained swap-percent rise above **5 percentage points** over the pre-run baseline for **30 seconds**, **only when accompanied by** sustained memory-pressure evidence or active paging evidence. A swap-percent value above **20%** is likewise a stop trigger **only when accompanied by** sustained memory-pressure evidence or active paging evidence; it is not a stop trigger on its own.
 - **Active paging evidence:** an independently measured indicator of actual paging activity, either process-attributed hard page faults or corresponding paging I/O. A process page-fault counter that includes soft faults is **not** sufficient on its own. If the platform cannot report either indicator reliably, the report must say so explicitly and the stop decision must rest on sustained memory-pressure evidence and the independently measurable hard-fault threshold.
@@ -331,7 +395,7 @@ A run under this protocol requires a separate performance-characterisation autho
   "the_next1_units_consumed": 0,
   "the_protocol_revision": "<exact commit hash of the approved protocol revision>",
   "the_protocol_digest": "<sha256 of the approved protocol document at that revision>",
-  "the_harness_revision": "cf7d7a83a33ee8e21c5742893412c020b0e93dd9",
+  "the_harness_revision": "01e21ffd0c53f1f09aab5fcb672a0b31d1bc5591",
   "the_harness_digest": "c2b1c27370d8d923bf6e60a4a55aa984d59ddc181fde41e0d556d364297a2c76",
   "the_authority_module_digest": "c5963acbcaf6fd15f2fc9c4fc497502ce1ebeaa4ca0dce6bc2663195365cdc9d",
   "the_enforcement_module_digest": "cad5bd85e2547c9cfbc014d31bb1ecb2cec97a9e56aa5227b33f855fabce4ec4",
@@ -449,20 +513,31 @@ This protocol is complete when:
 4. a recommendation has been made on sustainable worker count;
 5. a decision has been made on whether the current workstation is sufficient or alternative compute is necessary.
 
-## 13. What changed from R5, and what did not
+## 13. What changed from R6, and what did not
 
-**R6 IS THE APPROVED REVISION THAT BINDS THE ENFORCEMENT IMPLEMENTATION
-AND ITS RUNTIME ENFORCEMENT.** THE CHANGES FROM THE PREVIOUS R6 REVISION
-(`876c826d368e2c666c95aafe886d476350a348ac`) ARE:
+**R7 IS A NARROW ENFORCEMENT-CORRECTION REVISION.** IT CHANGES THE PINNED
+IMPLEMENTATION AND THE STATEMENTS OF HOW THE LIMITS ARE ENFORCED. **IT DOES
+NOT CHANGE ANY LIMIT.** THE CHANGES FROM R6
+(`0ad7dc215bdd9d44b3fc82a5b426a77fd1982742`) ARE:
 
 1. **§4.1's PIN MOVED** TO THE IMPLEMENTATION REVISION
-   `cf7d7a83a33ee8e21c5742893412c020b0e93dd9`, WHICH CONTAINS THE RUNTIME
+   `01e21ffd0c53f1f09aab5fcb672a0b31d1bc5591`, WHICH CONTAINS THE **CORRECTED** RUNTIME
    ENFORCEMENT MODULE.
-2. **§4.5 IS NEW.** IT STATES HOW SECTION 8's LIMITS ARE ENFORCED: BY THE
-   AUTOMATIC HARD-STOP MONITOR, THE STAGE PROGRESSION GATE AND THE PERSISTENT
-   SINGLE-USE EXECUTION LEDGER — ALL IN CODE.
-3. **§10's AUTHORITY TEMPLATE RECORDS `the_enforcement_module_digest`**, AND
-   §10.1's VERIFICATION LIST COVERS IT.
+2. **§4.5 STATES THE SAMPLE FIELD CONTRACT.** THE STOP MONITOR READS THE
+   RESOURCE SAMPLER's OWN FIELD NAME, AND A SAMPLE MISSING A REQUIRED FIELD
+   IS REFUSED RATHER THAN READ AS ZERO.
+3. **§4.5 STATES THE RESERVE / COMMIT ACCOUNTING.** EVERY EXECUTION IS
+   RESERVED BEFORE IT IS LAUNCHED, SO A CRASH CANNOT UNDERCOUNT.
+4. **§4.5 STATES THE INDEPENDENT ANCHOR AND THE CROSS-PROCESS LOCK.** A
+   HASH CHAIN ALONE CANNOT DETECT A VALID SUFFIX TRUNCATION OR THE DELETION
+   OF THE WHOLE LEDGER; THE ANCHOR CAN. **A MISSING, ALTERED, TRUNCATED OR
+   UNVERIFIABLE LEDGER IS REFUSED, NEVER TREATED AS A FRESH ALLOWANCE.**
+5. **§4.5 STATES THE ACCOUNTING SEMANTICS.** ONLY RESERVED AND COMMITTED
+   EXECUTION IDS COUNT; THE STAGE MARKERS ARE NOT SPENDS.
+6. **§8.1 MAKES ITS OWN HARD-PAGE-FAULT FALLBACK EXPLICIT** AND **RETURNS THE
+   FORMAL PROTOCOL INCONSISTENCY TO THE OWNER FOR DECISION**: EITHER THE
+   DECLARED 100-HARD-FAULTS-PER-SECOND STOP IS DROPPED, OR A RELIABLE
+   HARD-FAULT MEASUREMENT IS NAMED AND IMPLEMENTED.
 
 **THE LIMITS THEMSELVES ARE UNCHANGED.** THE THRESHOLDS, THE PROGRESSION
 RULES, THE 21-EXECUTION PLAN, THE MEASUREMENT REQUIREMENTS, THE OUTPUT-ROOT
@@ -472,7 +547,7 @@ ALREADY CARRIED.
 **CHANGED — §4.1 ONLY, AND ITS CONSEQUENCES IN §10:**
 
 1. the pinned implementation revision is now
-   `cf7d7a83a33ee8e21c5742893412c020b0e93dd9`, which **contains the
+   `01e21ffd0c53f1f09aab5fcb672a0b31d1bc5591`, which **contains the
    enforcement module**, instead of `c01d736a2388b55a015b6cf8cd952261bb45de41`,
    which **predates** it;
 2. §10's authority template now records `the_harness_digest`,
