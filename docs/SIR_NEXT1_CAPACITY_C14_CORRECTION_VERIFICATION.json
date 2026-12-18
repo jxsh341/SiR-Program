@@ -71,6 +71,36 @@
   "the_next1_units_consumed": 0,
   "the_performance_characterisation_authority": "PROPOSED -- NOT ISSUED, awaiting the owner's explicit approval"
  },
+ "the_governance_verification": {
+  "no_capacity_execution_results_exist": {
+   "sir_next1_performance_characterisation": false,
+   "sir_next1_real_capacity_characterisation": false
+  },
+  "no_issued_capacity_authority_exists": {
+   "the_count": 0,
+   "the_issued_authorities_found": []
+  },
+  "no_output_root_exists": {
+   "it_exists": false,
+   "the_output_root": "C:\\Users\\user\\SIR program\\results\\sir_next1_real_capacity_characterisation"
+  },
+  "no_worker_was_launched": "**NO WORKLOAD WAS EXECUTED, NO NEXT-1 UNIT WAS CONSUMED, NO OUTPUT ROOT WAS CREATED AND NEITHER SUBSTRATE WAS MODIFIED** \u2014 AND THE PROPOSAL REMAINS **UNISSUED, UNSIGNED AND UNACTIVATED**, AWAITING THE OWNER's EXPLICIT APPROVAL.",
+  "the_note": "**THE OWNER's SIX EXPLICIT NEGATIVES ARE CHECKED INDEPENDENTLY OF THE TEST SUITE, AGAINST THE LIVE STATE.**",
+  "the_proposal_is_still_a_proposal": {
+   "it_carries_an_approval_signature": false,
+   "it_is_in_the_ungranted_directory": true,
+   "the_maximum_workload_executions": 21,
+   "the_next1_execution_authority_granted": false,
+   "the_next1_units_consumed": 0,
+   "the_path": "authorization\\ungranted\\sir_next1_performance_characterisation_authority_PROPOSED.json"
+  },
+  "the_substrate_is_unmodified": {
+   "the_head": "0b912b6bc064704f6132c94f321c7fff5d1f9b5d",
+   "the_icarus_repo": "C:\\Users\\user\\fly-cognition",
+   "the_uncommitted_changes": "",
+   "the_working_tree_is_clean": true
+  }
+ },
  "the_note": "**THE NON-WORKLOAD VERIFICATION OF THE ANCHOR-LOCATION CORRECTION FOUND BY THE INDEPENDENT INSPECTION OF R7, AND OF THE EXPLICIT INITIALIZATION THAT GOES WITH IT. NO WORKLOAD WAS EXECUTED, NO WORKER WAS CREATED, NO TASK WAS SUBMITTED, NO NEXT-1 UNIT WAS CONSUMED, NO OUTPUT ROOT WAS CREATED AND NEITHER SUBSTRATE WAS MODIFIED.**",
  "the_preserved": {
   "the_engineering_only_scope": "unchanged",
