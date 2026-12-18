@@ -99,5 +99,34 @@
   "the_protocol_digest": "574e07f4a20a6683844bf39ca09b23358fa4111a579f901f393e4fd90738d99c",
   "the_protocol_revision": "12de50a9b11b7f3ac3dfa21c98da2a0a22db2c66"
  },
- "the_schema": "sir-next1-capacity-c14-correction-verification-v1"
+ "the_schema": "sir-next1-capacity-c14-correction-verification-v1",
+ "the_static_audit": {
+  "the_anchor_path_derivation_note": "**NO ANCHOR PATH IN THE CORRECTED MODULE IS DERIVED FROM A LEDGER PATH.** IN R7 THE DERIVATION WAS EXPLICIT AND WAS THE DEFECT ITSELF: `the_path.parent / f\"{the_path.name}.anchor.json\"`, ACCOMPANIED BY `the_anchor_path.parent.mkdir(parents=True, exist_ok=True)` \u2014 **SO THE OLD ANCHOR PATH WAS DERIVED FROM THE DELETABLE LEDGER PATH AND THE OLD ANCHOR WRITE CREATED THAT DIRECTORY.** THE CORRECTED MODULE DERIVES THE ANCHOR FROM THE PROTECTED STORE's ROOT INSTEAD.",
+  "the_anchor_path_is_not_derived_from_the_ledger_path": true,
+  "the_directory_creation_calls": [
+   {
+    "the_call": "mkdir(parents=True, exist_ok=True)",
+    "the_function": "the_provision_trust_store",
+    "the_line": 744,
+    "the_verdict": "PERMITTED \u2014 this is the explicit provisioning act"
+   },
+   {
+    "the_call": "mkdir(parents=True, exist_ok=True)",
+    "the_function": "the_LedgerLock.__enter__",
+    "the_line": 1110,
+    "the_verdict": "**CREATES THE LEDGER's OWN DIRECTORY, NOT THE STORE's.** THE LEDGER DIRECTORY IS DELETABLE ENGINEERING OUTPUT, SO CREATING IT IS CORRECT. **THE PROTECTED STORE's LOCK, `the_TrustStoreLock.__enter__`, CREATES NOTHING AND INSTEAD REFUSES WHEN THE STORE's DIRECTORY IS ABSENT.**"
+   },
+   {
+    "the_call": "mkdir(parents=True, exist_ok=True)",
+    "the_function": "the_ledger_append",
+    "the_line": 1298,
+    "the_verdict": "**CREATES THE LEDGER's OWN DIRECTORY, NOT THE STORE's.** AND IT IS REACHED ONLY **AFTER** `the_TrustStoreLock` HAS BEEN ACQUIRED, WHICH REFUSES IF THE STORE IS UNPROVISIONED \u2014 SO **THE LEDGER DIRECTORY IS NEVER EVEN CREATED AGAINST A MISSING STORE.**"
+   }
+  ],
+  "the_lock_order": "**THE STORE's LOCK IS TAKEN FIRST, THEN THE LEDGER's LOCK, AND THAT ORDER IS FIXED EVERYWHERE**, SO TWO PROCESSES CANNOT DEADLOCK.",
+  "the_note": "**THE RUNTIME-NEVER-CREATES-THE-STORE CLAIM IS AUDITED STATICALLY AS WELL AS BEHAVIOURALLY. THE MODULE's OWN AST IS PARSED AND EVERY DIRECTORY-CREATION CALL IS LOCATED WITH ITS ENCLOSING FUNCTION.**",
+  "the_provisioning_functions": [
+   "the_provision_trust_store"
+  ]
+ }
 }
