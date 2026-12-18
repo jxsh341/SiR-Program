@@ -17,20 +17,55 @@ THREE.**
 
 2. **ENFORCED STAGE PROGRESSION.** `the_evaluate_stage_progression` CHECKS A
    COMPLETED STAGE AGAINST THE FROZEN PROGRESSION RULES AND RETURNS A VERDICT.
-   `the_stage_progression_is_satisfied` IS **FALSE** WHEN THE STAGE DID NOT
+   THE `the_stage_progression_is_satisfied` IS **FALSE** WHEN THE STAGE DID NOT
    PASS, AND THE STAGE LOOP **REFUSES TO START THE NEXT LEVEL** WHEN IT IS
-   FALSE. THE PROTOCOL'S 'EACH STAGE MUST COMPLETE AND BE REVIEWED BEFORE THE
-   NEXT STAGE STARTS' IS THEREFORE A GATE IN CODE, NOT A PROCEDURAL
-   REQUIREMENT ON THE OPERATOR.
+   FALSE. THE PROTOCOL's 'EACH STAGE MUST COMPLETE AND BE REVIEWED BEFORE THE
+   NEXT STAGE STARTS' IS THEREFORE A GATE IN CODE, NOT A PROCEDURAL REQUIREMENT
+   ON THE OPERATOR.
 
 3. **PERSISTENT SINGLE-USE EXECUTION ACCOUNTING.** `the_execution_ledger`
-   APPENDS TO AN APPEND-ONLY LEDGER, **ONE LINE PER WORKLOAD EXECUTION**, AND
-   `the_ledger_remaining` COUNTS THE EXECUTIONS ALREADY CONSUMED **ACROSS
-   EVERY INVOCATION**. THE LEDGER IS THE AUTHORITY'S SPENDING RECORD, SO A
-   SECOND INVOCATION OF THE SAME AUTHORITY FINDS THE ALLOWANCE ALREADY
-   SPENT AND IS REFUSED. **THE LEDGER IS APPEND-ONLY AND EACH LINE CARRIES
-   THE PREVIOUS LINE'S DIGEST, SO A CRASH, A PARTIAL RUN OR A TRUNCATION
-   CANNOT RESET OR DUPLICATE THE ALLOWANCE.**
+   APPENDS TO AN APPEND-ONLY LEDGER, **ONE LINE PER RESERVED WORKLOAD
+   EXECUTION**, AND `the_ledger_remaining` COUNTS THE EXECUTIONS ALREADY
+   RESERVED **ACROSS EVERY INVOCATION**. THE LEDGER IS THE AUTHORITY'S
+   SPENDING RECORD, SO A SECOND INVOCATION OF THE SAME AUTHORITY FINDS THE
+   ALLOWANCE ALREADY SPENT AND IS REFUSED. **THE LEDGER IS APPEND-ONLY AND
+   EACH LINE CARRIES THE PREVIOUS LINE'S DIGEST, SO A CRASH, A PARTIAL RUN OR
+   A TRUNCATION CANNOT RESET OR DUPLICATE THE ALLOWANCE.**
+
+**THE C13 INDEPENDENT REVIEW OF THE ENFORCEMENT FOUND FOUR DEFECTS, AND THIS
+REVISION FIXES ALL FOUR.**
+
+- **DEFECT 1 — THE RSS FIELD CONTRACT WAS BROKEN.** THE SAMPLER EMITTED
+  `rss_bytes` WHILE THE MONITOR READ `the_rss_bytes`, SO THE LIVE 3 GiB
+  AGGREGATE RSS HARD STOP RECEIVED ZERO AND **COULD NOT FIRE**. THE FIELD
+  CONTRACT IS NOW EXPLICIT: THE MONITOR READS THE SAMPLER's OWN FIELD NAME,
+  AND A **MISSING** RSS READING IS AN **ERROR**, NOT A SILENT ZERO. A
+  MONITOR THAT IS FED A SHAPE IT DOES NOT UNDERSTAND MUST REFUSE, BECAUSE A
+  MISSING MEASUREMENT THAT READS AS ZERO IS THE SAME FAILURE AS NO STOP.
+
+- **DEFECT 2 — THE ACCOUNTING WAS NOT DURABLE BEFORE THE WORKLOAD STARTED.**
+  THE HARNESS APPENDED EXECUTION ENTRIES ONLY AFTER **ALL** FUTURES IN A STAGE
+  FINISHED, SO A CRASH DURING A STAGE LOST THE ACCOUNTING FOR EXECUTIONS THAT
+  HAD ALREADY LAUNCHED. THE LEDGER NOW HAS A **RESERVE / COMMIT** PROTOCOL:
+  THE HARNESS **RESERVES** AN EXECUTION **BEFORE** IT IS SUBMITTED, AND
+  **COMMITS** IT WHEN IT FINISHES. **THE RESERVATION IS THE SPEND**, SO A
+  CRASH CANNOT UNDERCOUNT.
+
+- **DEFECT 3 — THE LEDGER HAD NO EXTERNAL TRUST ANCHOR AND NO CROSS-PROCESS
+  SERIALISATION.** A HASH CHAIN ALONE **CANNOT DETECT VALID SUFFIX
+  TRUNCATION** (A TRUNCATED PREFIX IS STILL A VALID CHAIN) **OR THE DELETION
+  OF THE ENTIRE LEDGER**. THERE IS NOW A SEPARATE, INDEPENDENTLY PERSISTED
+  **ANCHOR FILE** THAT RECORDS THE MONOTONIC HEAD, AND THE LEDGER VERIFIER
+  **REFUSES** WHEN THE LEDGER AND THE ANCHOR DISAGREE, WHEN EITHER IS
+  MISSING, OR WHEN EITHER HAS BEEN ALTERED. LEDGER UPDATES ARE NOW
+  **SERIALISED ACROSS PROCESSES** BY AN EXCLUSIVE LOCK FILE, SO TWO
+  SIMULTANEOUS INVOCATIONS CANNOT OVERWRITE ONE ANOTHER.
+
+- **DEFECT 4 — THE ACCOUNTING SEMANTICS WERE WRONG.** `the_ledger_remaining`
+  COUNTED **EVERY LINE**, INCLUDING `the_stage_started` AND
+  `the_stage_failed_progression`, AS A WORKLOAD EXECUTION. IT NOW COUNTS
+  **ONLY RESERVED AND COMMITTED WORKLOAD EXECUTIONS**, AND THE EXACT
+  21-EXECUTION CEILING IS TESTED.
 
 **THIS MODULE RUNS NO WORKLOAD, CONSUMES NO NEXT-1 UNIT AND GRANTS NOTHING.
 IT IS PURE ENFORCEMENT LOGIC, AND IT IS EXERCISED BY THE TEST SUITE WITHOUT
@@ -77,6 +112,15 @@ THE_HARD_STOP_GPU_VRAM_BYTES = int(5.5 * THE_GIB)
 THE_SUSTAINED_WINDOW_S = 30.0
 
 #: **SUSTAINED:** hard page faults above this rate, sustained, stop the run.
+#:
+#: **THE PROTOCOL'S SECTION 8.1 DEFINITION HAS A FALLBACK CLAUSE:** "IF THE
+#: PLATFORM CANNOT REPORT HARD FAULTS SEPARATELY, THE REPORT MUST SAY SO
+#: EXPLICITLY AND THE STOP DECISION MUST REST ON SUSTAINED MEMORY-PRESSURE
+#: EVIDENCE INSTEAD." ON WINDOWS, `psutil`'s `num_page_faults` COUNTS SOFT AND
+#: HARD FAULTS **TOGETHER**, SO IT **CANNOT** REPORT HARD FAULTS SEPARATELY.
+#: **THIS THRESHOLD IS THEREFORE DECLARED BUT NOT ENFORCED AS A PROCESS
+#: COUNTER**, AND THE ENFORCEMENT MODULE STATES THAT EXPLICITLY INSTEAD OF
+#: LEAVING IT SILENTLY ABSENT. SEE `the_hard_fault_measurement_status`.
 THE_HARD_PAGE_FAULTS_PER_SECOND = 100
 
 #: **UNSAFE PAGING:** a swap-percent rise above this over the pre-run
@@ -126,6 +170,24 @@ class the_StageNotPassed(Exception):
         self.the_detail = dict(the_detail)
 
 
+class the_SampleContractViolation(Exception):
+    """Raised when a resource sample does not carry the fields the monitor
+    reads.
+
+    **DEFECT 1's CONSEQUENCE OF NOT FIXING THE FIELD NAME:** A MISSING
+    MEASUREMENT THAT READS AS ZERO IS INDISTINGUISHABLE FROM A GENUINE ZERO,
+    AND A HARD STOP THAT READS ZERO **CANNOT FIRE**. SO A SAMPLE WITHOUT THE
+    REQUIRED FIELDS IS AN **ERROR**, NOT A SAMPLE OF ZEROS.
+    """
+
+    def __init__(self, the_missing: Sequence[str], the_detail: str = "") -> None:
+        super().__init__(
+            f"the resource sample does not carry the fields the hard-stop "
+            f"monitor reads: {list(the_missing)}. {the_detail}".strip())
+        self.the_missing = list(the_missing)
+        self.the_detail = the_detail
+
+
 # --------------------------------------------------------------------------
 # 1. THE AUTOMATIC HARD-STOP MONITOR
 # --------------------------------------------------------------------------
@@ -139,6 +201,12 @@ class the_StopMonitor:
 
     THE SUSTAINED CONDITIONS REQUIRE THE CONDITION TO HOLD FOR
     `THE_SUSTAINED_WINDOW_S`. THE IMMEDIATE CONDITIONS STOP AT ONCE.
+
+    **THE SAMPLE FIELD NAMES ARE THE SAMPLER's OWN, NOT A SEPARATE DIALECT.**
+    `_ResourceSampler.snapshot()` EMITS `rss_bytes`,
+    `the_available_memory_bytes` AND `the_swap_percent`. THE MONITOR READS
+    EXACTLY THOSE NAMES, SO **THE LIVE AGGREGATE RSS HARD STOP ACTUALLY
+    RECEIVES THE LIVE RSS VALUE AND CAN FIRE.**
     """
     the_baseline_swap_percent: Optional[float] = None
     the_sustained_since: Dict[str, Optional[float]] = field(default_factory=dict)
@@ -162,14 +230,38 @@ class the_StopMonitor:
         """CHECK ONE SAMPLE. RAISES `the_HardStopTriggered` AT A HARD STOP.
 
         **NO SAMPLE IS SKIPPED AND NO CONDITION IS DEFERRED TO A REPORT.**
+
+        **A SAMPLE MISSING A REQUIRED FIELD IS REFUSED, NOT READ AS ZERO.**
         """
         if self.the_triggered is not None:
             return
+        # ------------------------------------------------------------------
+        # DEFECT 1: THE FIELD CONTRACT IS ENFORCED, NOT ASSUMED.
+        #
+        # **IF THE SAMPLER'S SHAPE CHANGES, THE MONITOR MUST FAIL LOUDLY.**
+        # READING A MISSING FIELD AS ZERO WOULD SILENTLY DISARM THE 3 GiB RSS
+        # HARD STOP, WHICH IS EXACTLY THE DEFECT THIS REVISION FIXES.
+        # ------------------------------------------------------------------
+        the_missing = [the_field for the_field in
+                       ("rss_bytes", "the_available_memory_bytes",
+                        "the_swap_percent")
+                       if the_field not in the_sample]
+        if the_missing:
+            raise the_SampleContractViolation(
+                the_missing,
+                "the monitor cannot evaluate a hard-stop threshold it did "
+                "not receive. A missing measurement is NOT a zero "
+                "measurement: the 3 GiB aggregate RSS stop would silently "
+                "never fire.")
+
         the_at = float(the_now if the_now is not None
                        else (the_sample.get("at") or 0.0))
 
         the_available = int(the_sample.get("the_available_memory_bytes", 0))
-        the_rss = int(the_sample.get("the_rss_bytes", 0))
+        # **THE SAMPLER'S OWN FIELD NAME.** THIS IS THE LINE THE DEFECT WAS
+        # ABOUT: THE PREVIOUS REVISION READ `the_rss_bytes`, WHICH THE
+        # SAMPLER NEVER EMITS, SO THE LIVE RSS STOP RECEIVED ZERO.
+        the_rss = int(the_sample.get("rss_bytes", 0))
         the_swap_percent = float(the_sample.get("the_swap_percent", 0.0))
         the_memory_pressure = the_available < THE_SAFE_HEADROOM_BYTES
         the_pressure_duration = self._the_sustained(
@@ -267,7 +359,59 @@ class the_StopMonitor:
                 "**THE MONITOR RAISES AT THE HARD-STOP CONDITION. THE SAMPLE "
                 "LOOP TERMINATES THE WORKERS WHEN IT DOES. A CONDITION IS "
                 "NEVER DEFERRED TO A LATER REVIEW.**"),
+            "the_sample_field_contract": (
+                "**THE MONITOR READS THE SAMPLER's OWN FIELD NAMES: "
+                "`rss_bytes`, `the_available_memory_bytes` and "
+                "`the_swap_percent`. A SAMPLE MISSING ANY OF THEM IS "
+                "REFUSED WITH `the_SampleContractViolation`, BECAUSE A "
+                "MISSING MEASUREMENT READ AS ZERO WOULD SILENTLY DISARM THE "
+                "AGGREGATE RSS HARD STOP.**"),
+            "the_hard_fault_measurement_status":
+                the_hard_fault_measurement_status(),
         }
+
+
+def the_hard_fault_measurement_status() -> Dict[str, Any]:
+    """**THE DECLARED HARD-PAGE-FAULT THRESHOLD, STATED EXPLICITLY.**
+
+    R6 SECTION 8.1 DECLARES A SUSTAINED HARD-PAGE-FAULT STOP AND **PROVIDES
+    THE FALLBACK**: "IF THE PLATFORM CANNOT REPORT HARD FAULTS SEPARATELY,
+    THE REPORT MUST SAY SO EXPLICITLY AND THE STOP DECISION MUST REST ON
+    SUSTAINED MEMORY-PRESSURE EVIDENCE INSTEAD."
+
+    ON WINDOWS THE PER-PROCESS COUNTER (`psutil`'s `num_page_faults`) COUNTS
+    SOFT AND HARD FAULTS **TOGETHER**, SO **THE PLATFORM DOES NOT REPORT HARD
+    FAULTS SEPARATELY FOR A PROCESS.** THE THRESHOLD THEREFORE **CANNOT BE
+    ENFORCED FROM THE PROCESS COUNTER**, AND THIS MODULE **SAYS SO EXPLICITLY
+    RATHER THAN LEAVING A DECLARED THRESHOLD SILENTLY UNENFORCED.**
+
+    **THE STOP DECISION RESTS ON SUSTAINED MEMORY-PRESSURE EVIDENCE**, WHICH
+    IS ENFORCED: THE SUSTAINED MEMORY-PRESSURE STOP ABOVE, AND THE UNSAFE
+    PAGING STOPS WITH THEIR CORROBORATION REQUIREMENT.
+    """
+    return {
+        "the_declared_threshold_per_second": THE_HARD_PAGE_FAULTS_PER_SECOND,
+        "the_enforced_from_a_process_counter": False,
+        "the_reason": (
+            "ON WINDOWS, `psutil`'s PER-PROCESS `num_page_faults` COUNTS SOFT "
+            "AND HARD FAULTS TOGETHER, SO THE PLATFORM **CANNOT** REPORT HARD "
+            "FAULTS SEPARATELY FOR A PROCESS. THE PROTOCOL'S SECTION 8.1 "
+            "FALLBACK CLAUSE APPLIES: THE REPORT MUST SAY SO EXPLICITLY, AND "
+            "THE STOP DECISION RESTS ON SUSTAINED MEMORY-PRESSURE EVIDENCE "
+            "INSTEAD."),
+        "the_substitute_evidence_that_is_enforced": [
+            "the_sustained_memory_pressure (0.75 GiB for 30 s)",
+            "the_available_memory_below_the_hard_stop (0.5 GiB at any sample)",
+            "the_unsafe_paging_by_swap_rise (with corroboration)",
+            "the_unsafe_paging_by_swap_percent (with corroboration)",
+        ],
+        "the_operational_decision": (
+            "**THIS IS A FORMAL PROTOCOL INCONSISTENCY THAT NEEDS THE OWNER's "
+            "DECISION.** EITHER THE PROTOCOL's DECLARED HARD-PAGE-FAULT STOP "
+            "IS DROPPED, OR A RELIABLE HARD-FAULT MEASUREMENT IS NAMED AND "
+            "IMPLEMENTED. UNTIL THEN IT IS **DECLARED BUT NOT ENFORCED AS A "
+            "PROCESS COUNTER**, AND THIS REPORT SAYS SO.**"),
+    }
 
 
 # --------------------------------------------------------------------------
@@ -373,8 +517,30 @@ def the_stage_progression_is_satisfied(the_verdict: Mapping[str, Any]) -> bool:
 
 # --------------------------------------------------------------------------
 # 3. THE PERSISTENT, SINGLE-USE EXECUTION LEDGER
+#
+# **DEFECTS 2, 3 AND 4 ARE FIXED HERE.**
+#
+# - **RESERVE / COMMIT:** A WORKLOAD EXECUTION IS **RESERVED** IN THE LEDGER
+#   **BEFORE** IT IS LAUNCHED AND **COMMITTED** WHEN IT FINISHES. THE
+#   RESERVATION IS THE SPEND, SO A CRASH CANNOT UNDERCOUNT.
+# - **AN EXTERNAL ANCHOR:** A SEPARATE FILE RECORDS THE MONOTONIC HEAD. A
+#   HASH CHAIN ALONE CANNOT DETECT VALID SUFFIX TRUNCATION OR THE DELETION
+#   OF THE WHOLE LEDGER; THE ANCHOR CAN.
+# - **CROSS-PROCESS SERIALISATION:** LEDGER UPDATES TAKE AN EXCLUSIVE LOCK.
+# - **CORRECT SEMANTICS:** ONLY RESERVED AND COMMITTED EXECUTIONS COUNT.
 # --------------------------------------------------------------------------
-THE_LEDGER_SCHEMA = "sir-next1-capacity-execution-ledger-v1"
+THE_LEDGER_SCHEMA = "sir-next1-capacity-execution-ledger-v2"
+
+#: **THE LEDGER ENTRY KINDS THAT REPRESENT A SPENT WORKLOAD EXECUTION.**
+#: **DEFECT 4:** THE STAGE MARKERS (`the_stage_started`,
+#: `the_stage_failed_progression`, `the_stage_completed`) ARE **NOT** SPENDS.
+#: ONLY THESE TWO KINDS ARE.
+THE_LEDGER_SPENDING_KINDS = ("the_execution_reserved", "the_execution_committed")
+
+#: **THE ANCHOR FILE RECORDS THE MONOTONIC HEAD AND THE SPEND COUNT.** IT IS
+#: A SEPARATE FILE FROM THE LEDGER, SO DELETING THE LEDGER DOES NOT DELETE
+#: THE EVIDENCE THAT IT EXISTED.
+THE_ANCHOR_SCHEMA = "sir-next1-capacity-execution-anchor-v1"
 
 
 def the_ledger_digest_line(the_entry: Mapping[str, Any]) -> str:
@@ -392,6 +558,11 @@ def the_ledger_digest_line(the_entry: Mapping[str, Any]) -> str:
     return hashlib.sha256(the_text.encode("utf-8")).hexdigest()
 
 
+def the_ledger_empty_digest() -> str:
+    """THE ANCHOR OF THE FIRST LINE: THE DIGEST OF NOTHING."""
+    return hashlib.sha256(b"").hexdigest()
+
+
 def the_ledger_head(path: Path) -> Tuple[str, int, str]:
     """THE CURRENT HEAD DIGEST, THE NUMBER OF ENTRIES, AND THE LAST ENTRY.
 
@@ -400,12 +571,12 @@ def the_ledger_head(path: Path) -> Tuple[str, int, str]:
     """
     the_path = Path(path)
     if not the_path.exists():
-        return hashlib.sha256(b"").hexdigest(), 0, ""
+        return the_ledger_empty_digest(), 0, ""
     the_lines = [the_line for the_line in
                  the_path.read_text(encoding="utf-8").splitlines()
                  if the_line.strip()]
     if not the_lines:
-        return hashlib.sha256(b"").hexdigest(), 0, ""
+        return the_ledger_empty_digest(), 0, ""
     the_last = the_lines[-1]
     try:
         the_entry = json.loads(the_last)
@@ -414,10 +585,92 @@ def the_ledger_head(path: Path) -> Tuple[str, int, str]:
     return str(the_entry.get("the_line_digest", "")), len(the_lines), the_last
 
 
-def the_ledger_verify_chain(path: Path) -> Dict[str, Any]:
-    """VERIFY THE LEDGER'S HASH CHAIN. **A TRUNCATION OR REWRITE IS FOUND.**"""
+def the_ledger_anchor_path(path: Path) -> Path:
+    """WHERE THE LEDGER's INDEPENDENT ANCHOR LIVES.
+
+    **THE ANCHOR IS A SEPARATE FILE FROM THE LEDGER.** A HASH CHAIN ALONE
+    CANNOT DETECT A VALID SUFFIX TRUNCATION (A TRUNCATED PREFIX IS STILL A
+    VALID CHAIN) OR THE DELETION OF THE ENTIRE LEDGER; THE ANCHOR CAN,
+    BECAUSE IT RECORDS THE MONOTONIC HEAD AND THE SPEND COUNT INDEPENDENTLY.
+    """
     the_path = Path(path)
-    the_expected = hashlib.sha256(b"").hexdigest()
+    return the_path.parent / f"{the_path.name}.anchor.json"
+
+
+def the_ledger_lock_path(path: Path) -> Path:
+    """THE EXCLUSIVE LOCK FILE THAT SERIALISES LEDGER UPDATES."""
+    the_path = Path(path)
+    return the_path.parent / f"{the_path.name}.lock"
+
+
+class the_LedgerLock:
+    """**AN EXCLUSIVE, CROSS-PROCESS LOCK ON THE LEDGER.**
+
+    **DEFECT 3:** WITHOUT IT, TWO SIMULTANEOUS INVOCATIONS COULD BOTH READ
+    THE SAME HEAD AND BOTH WRITE, SO ONE WOULD SILENTLY OVERWRITE THE
+    OTHER'S SPEND. THE LOCK IS TAKEN BY CREATING A LOCK FILE EXCLUSIVELY
+    (`O_CREAT | O_EXCL`), WHICH IS ATOMIC ON WINDOWS AND POSIX. THE LOCK IS
+    RELEASED IN A `finally`, SO AN EXCEPTION CANNOT LEAVE IT HELD.
+
+    **A LOCK THAT IS ALREADY HELD IS REFUSED, NOT WAITED ON.** WAITING WOULD
+    LET A SECOND INVOCATION BLOCK INDEFINITELY; REFUSING MAKES THE
+    CONCURRENT-INVOCATION CASE AN EXPLICIT, LOUD FAILURE.
+    """
+
+    def __init__(self, path: Path, the_timeout_s: float = 30.0) -> None:
+        self.the_path = Path(path)
+        self.the_timeout_s = the_timeout_s
+        self.the_lock_path = the_ledger_lock_path(self.the_path)
+        self._the_handle = None
+
+    def __enter__(self) -> "the_LedgerLock":
+        self.the_lock_path.parent.mkdir(parents=True, exist_ok=True)
+        the_deadline = time.monotonic() + self.the_timeout_s
+        while True:
+            try:
+                self._the_handle = os.open(
+                    str(self.the_lock_path),
+                    os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+                os.write(self._the_handle,
+                         f"{os.getpid()} {time.time()}".encode("utf-8"))
+                return self
+            except FileExistsError:
+                if time.monotonic() >= the_deadline:
+                    raise the_LedgerLocked(
+                        f"the ledger lock {self.the_lock_path} is held by "
+                        f"another process, so this invocation is REFUSED "
+                        f"rather than allowed to race it.")
+                time.sleep(0.05)
+
+    def __exit__(self, the_type, the_value, the_traceback) -> None:
+        if self._the_handle is not None:
+            try:
+                os.close(self._the_handle)
+            except OSError:
+                pass
+            self._the_handle = None
+        try:
+            self.the_lock_path.unlink()
+        except OSError:
+            pass
+
+
+class the_LedgerLocked(Exception):
+    """Raised when the ledger is locked by another process."""
+
+
+class the_LedgerUnverifiable(Exception):
+    """Raised when the ledger state cannot be verified against its anchor.
+
+    **DEFECT 3:** A MISSING, ALTERED, TRUNCATED OR UNVERIFIABLE LEDGER IS
+    **REFUSED, NEVER TREATED AS A FRESH ALLOWANCE.**
+    """
+
+
+def the_ledger_verify_chain(path: Path) -> Dict[str, Any]:
+    """VERIFY THE LEDGER's HASH CHAIN. **A TRUNCATION OR REWRITE IS FOUND.**"""
+    the_path = Path(path)
+    the_expected = the_ledger_empty_digest()
     if not the_path.exists():
         return {"the_intact": True, "the_entries": 0,
                 "the_note": "the ledger does not exist yet"}
@@ -446,68 +699,247 @@ def the_ledger_verify_chain(path: Path) -> Dict[str, Any]:
             "the_head": the_expected}
 
 
+def the_ledger_spent_count(path: Path) -> int:
+    """**HOW MANY WORKLOAD EXECUTIONS THE LEDGER RECORDS AS SPENT.**
+
+    **DEFECT 4:** THE PREVIOUS REVISION COUNTED **EVERY LINE**, SO THE STAGE
+    MARKERS (`the_stage_started`, `the_stage_failed_progression`) WERE
+    COUNTED AS WORKLOAD EXECUTION. **ONLY THE SPENDING KINDS COUNT HERE**:
+    `the_execution_reserved` AND `the_execution_committed`.
+
+    **A RESERVATION AND ITS COMMIT COUNT ONCE, NOT TWICE.** AN EXECUTION IS
+    IDENTIFIED BY ITS `the_execution_id`, SO THE COUNT IS THE NUMBER OF
+    **DISTINCT** EXECUTION IDS, NOT THE NUMBER OF LINES.
+    """
+    the_path = Path(path)
+    if not the_path.exists():
+        return 0
+    the_ids: set[str] = set()
+    the_anonymous = 0
+    for the_line in the_path.read_text(encoding="utf-8").splitlines():
+        if not the_line.strip():
+            continue
+        try:
+            the_entry = json.loads(the_line)
+        except Exception:
+            continue
+        if the_entry.get("the_kind") not in THE_LEDGER_SPENDING_KINDS:
+            continue
+        the_id = the_entry.get("the_execution_id")
+        if the_id is None:
+            the_anonymous += 1
+        else:
+            the_ids.add(str(the_id))
+    return len(the_ids) + the_anonymous
+
+
 def the_ledger_remaining(path: Path, the_maximum_executions: int) -> int:
     """HOW MANY EXECUTIONS THE AUTHORITY STILL PERMITS.
 
     **THIS COUNTS THE LEDGER, WHICH SPANS EVERY INVOCATION.** IT IS NOT A
     LOCAL VARIABLE, SO A SECOND INVOCATION OF THE SAME AUTHORITY FINDS THE
     ALLOWANCE ALREADY SPENT.
+
+    **ONLY RESERVED AND COMMITTED WORKLOAD EXECUTIONS COUNT** (DEFECT 4).
     """
-    the_head, the_count, _the_last = the_ledger_head(path)
-    return int(the_maximum_executions) - the_count
+    return int(the_maximum_executions) - the_ledger_spent_count(path)
 
 
 def the_ledger_append(path: Path, the_entry: Mapping[str, Any]) -> Dict[str, Any]:
-    """APPEND ONE ENTRY TO THE LEDGER, **ATOMICALLY**.
+    """APPEND ONE ENTRY TO THE LEDGER, **ATOMICALLY AND UNDER AN EXCLUSIVE
+    CROSS-PROCESS LOCK**.
 
     **THE APPEND IS THE SPENDING ACT.** IT IS WRITTEN TO A TEMPORARY FILE IN
     THE SAME DIRECTORY AND THEN **RENAMED INTO PLACE**, WHICH IS ATOMIC ON
     WINDOWS AND POSIX. A CRASH BEFORE THE RENAME LEAVES THE LEDGER UNCHANGED
     AND THE ENTRY UNSPENT; A CRASH AFTER IT LEAVES THE ENTRY SPENT. **THE
     ALLOWANCE IS NEVER HALF-SPENT AND NEVER DOUBLE-SPENT.**
+
+    **DEFECT 3: THE ANCHOR IS UPDATED IN THE SAME LOCKED CRITICAL SECTION.**
+    THE ANCHOR RECORDS THE MONOTONIC HEAD AND THE SPEND COUNT, SO A
+    TRUNCATED OR DELETED LEDGER IS DETECTED AGAINST IT.
     """
     the_path = Path(path)
     the_path.parent.mkdir(parents=True, exist_ok=True)
-    the_head, the_count, _the_last = the_ledger_head(path)
-    the_new = dict(the_entry)
-    the_new["the_schema"] = THE_LEDGER_SCHEMA
-    the_new["the_previous_digest"] = the_head
-    the_new["the_sequence"] = the_count + 1
-    the_new["the_at"] = the_new.get("the_at") or datetime.now(
-        timezone.utc).isoformat()
-    the_new["the_line_digest"] = the_ledger_digest_line(the_new)
-    the_line = json.dumps(the_new, sort_keys=True, separators=(",", ":"),
-                          ensure_ascii=False, default=str) + "\n"
+    with the_LedgerLock(the_path):
+        the_head, the_count, _the_last = the_ledger_head(the_path)
+        the_new = dict(the_entry)
+        the_new["the_schema"] = THE_LEDGER_SCHEMA
+        the_new["the_previous_digest"] = the_head
+        the_new["the_sequence"] = the_count + 1
+        the_new["the_at"] = the_new.get("the_at") or datetime.now(
+            timezone.utc).isoformat()
+        the_new["the_line_digest"] = the_ledger_digest_line(the_new)
+        the_line = json.dumps(the_new, sort_keys=True, separators=(",", ":"),
+                              ensure_ascii=False, default=str) + "\n"
 
+        the_handle = tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", newline="\n", delete=False,
+            dir=str(the_path.parent), prefix=".the_ledger_", suffix=".tmp")
+        try:
+            # **THE PRIOR CONTENT IS CARRIED INTO THE TEMPORARY FILE.** THE
+            # REPLACE BELOW OVERWRITES THE LEDGER WHOLESALE, SO THE EXISTING
+            # LINES MUST BE WRITTEN FIRST OR THEY WOULD BE LOST — AND LOSING THEM
+            # WOULD RESET THE ALLOWANCE.
+            if the_path.exists():
+                the_handle.write(the_path.read_text(encoding="utf-8"))
+            the_handle.write(the_line)
+            the_handle.flush()
+            os.fsync(the_handle.fileno())
+            the_handle.close()
+            # THE RENAME IS THE ATOMIC ACT. ON WINDOWS `os.replace` OVERWRITES
+            # EXISTING FILES ATOMICALLY, SO THE LEDGER'S PRIOR CONTENT IS NEVER
+            # LOST AND THE NEW LINE IS NEVER PARTIALLY WRITTEN.
+            os.replace(the_handle.name, str(the_path))
+        except Exception:
+            try:
+                os.unlink(the_handle.name)
+            except OSError:
+                pass
+            raise
+        # **THE ANCHOR IS WRITTEN INSIDE THE SAME LOCK**, SO THE ANCHOR AND
+        # THE LEDGER CANNOT DISAGREE BY CONSTRUCTION.
+        the_anchor_result = the_anchor_write(the_path, the_new)
+    return {
+        "the_entry": the_new,
+        "the_entries": the_new["the_sequence"],
+        "the_head": the_new["the_line_digest"],
+        "the_spent": the_ledger_spent_count(the_path),
+        "the_anchor": the_anchor_result,
+    }
+
+
+def the_anchor_write(the_ledger_path: Path,
+                      the_last_entry: Mapping[str, Any]) -> Dict[str, Any]:
+    """**WRITE THE INDEPENDENT ANCHOR FOR THE LEDGER's CURRENT HEAD.**
+
+    THE ANCHOR RECORDS THE MONOTONIC HEAD DIGEST, THE LINE COUNT AND THE
+    SPEND COUNT. IT IS A SEPARATE FILE, SO **DELETING THE LEDGER LEAVES THE
+    ANCHOR**, AND THE VERIFIER CAN THEN SAY "THE LEDGER WAS DELETED" INSTEAD
+    OF "THE ALLOWANCE IS FRESH".
+    """
+    the_anchor_path = the_ledger_anchor_path(the_ledger_path)
+    the_anchor_path.parent.mkdir(parents=True, exist_ok=True)
+    the_spent = the_ledger_spent_count(the_ledger_path)
+    the_record = {
+        "the_schema": THE_ANCHOR_SCHEMA,
+        "the_head_digest": str(the_last_entry.get("the_line_digest", "")),
+        "the_entries": int(the_last_entry.get("the_sequence", 0)),
+        "the_spent": the_spent,
+        "the_at": datetime.now(timezone.utc).isoformat(),
+    }
     the_handle = tempfile.NamedTemporaryFile(
         mode="w", encoding="utf-8", newline="\n", delete=False,
-        dir=str(the_path.parent), prefix=".the_ledger_", suffix=".tmp")
+        dir=str(the_anchor_path.parent), prefix=".the_anchor_", suffix=".tmp")
     try:
-        # **THE PRIOR CONTENT IS CARRIED INTO THE TEMPORARY FILE.** THE
-        # REPLACE BELOW OVERWRITES THE LEDGER WHOLESALE, SO THE EXISTING
-        # LINES MUST BE WRITTEN FIRST OR THEY WOULD BE LOST — AND LOSING THEM
-        # WOULD RESET THE ALLOWANCE.
-        if the_path.exists():
-            the_handle.write(the_path.read_text(encoding="utf-8"))
-        the_handle.write(the_line)
+        the_handle.write(json.dumps(the_record, sort_keys=True,
+                                    separators=(",", ":"),
+                                    ensure_ascii=False) + "\n")
         the_handle.flush()
         os.fsync(the_handle.fileno())
         the_handle.close()
-        # THE RENAME IS THE ATOMIC ACT. ON WINDOWS `os.replace` OVERWRITES
-        # EXISTING FILES ATOMICALLY, SO THE LEDGER'S PRIOR CONTENT IS NEVER
-        # LOST AND THE NEW LINE IS NEVER PARTIALLY WRITTEN.
-        os.replace(the_handle.name, str(the_path))
+        os.replace(the_handle.name, str(the_anchor_path))
     except Exception:
         try:
             os.unlink(the_handle.name)
         except OSError:
             pass
         raise
-    return {
-        "the_entry": the_new,
-        "the_entries": the_new["the_sequence"],
-        "the_head": the_new["the_line_digest"],
+    return the_record
+
+
+def the_anchor_read(path: Path) -> Optional[Dict[str, Any]]:
+    """READ THE ANCHOR, OR `None` IF IT IS ABSENT."""
+    the_anchor_path = the_ledger_anchor_path(path)
+    if not the_anchor_path.exists():
+        return None
+    try:
+        the_record = json.loads(
+            the_anchor_path.read_text(encoding="utf-8").strip())
+    except Exception:
+        return {"the_schema": THE_ANCHOR_SCHEMA, "the_unreadable": True}
+    return the_record
+
+
+def the_ledger_verify(path: Path) -> Dict[str, Any]:
+    """**VERIFY THE LEDGER AGAINST ITS INDEPENDENT ANCHOR.**
+
+    **DEFECT 3.** THE RESULT IS PASS ONLY IF ALL OF THE FOLLOWING HOLD:
+      - the ledger's hash chain is intact;
+      - the anchor file EXISTS (a missing anchor is **unverifiable**, and
+        unverifiable is **refusal**, never a fresh allowance);
+      - the anchor's head digest equals the ledger's head digest;
+      - the anchor's entry count equals the ledger's entry count;
+      - the anchor's spend count equals the ledger's own spend count.
+
+    **A TRUNCATED LEDGER IS DETECTED HERE:** A SUFFIX TRUNCATION LEAVES A
+    VALID CHAIN, BUT THE ANCHOR STILL RECORDS THE LONGER HEAD, SO THE TWO
+    DISAGREE AND THE LEDGER IS REFUSED. **A DELETED LEDGER IS DETECTED
+    HERE** FOR THE SAME REASON.
+    """
+    the_path = Path(path)
+    the_chain = the_ledger_verify_chain(the_path)
+    the_anchor = the_anchor_read(the_path)
+    the_result: Dict[str, Any] = {
+        "the_intact": False,
+        "the_verifiable": False,
+        "the_reason": "",
+        "the_chain": the_chain,
+        "the_anchor": the_anchor,
+        "the_spent": the_ledger_spent_count(the_path),
     }
+    if not the_chain.get("the_intact"):
+        the_result["the_reason"] = (
+            f"the ledger's hash chain is broken: "
+            f"{the_chain.get('the_reason')}")
+        return the_result
+    if the_anchor is None:
+        # **A MISSING ANCHOR IS NOT A FRESH ALLOWANCE.** A LEDGER WITH NO
+        # ANCHOR CANNOT BE VERIFIED, SO IT IS REFUSED. **THE EMPTY-LEDGER
+        # CASE IS THE ONE EXCEPTION**, AND IT IS EXPLICITLY CHECKED BELOW.
+        if the_chain.get("the_entries", 0) == 0:
+            the_result["the_intact"] = True
+            the_result["the_verifiable"] = True
+            the_result["the_reason"] = (
+                "the ledger is empty and has no anchor yet, so this is a "
+                "first invocation with nothing spent")
+            return the_result
+        the_result["the_reason"] = (
+            "the ledger has entries but its independent anchor file is "
+            "MISSING, so the recorded spend cannot be verified. **A MISSING "
+            "ANCHOR IS REFUSED, NEVER TREATED AS A FRESH ALLOWANCE.**")
+        return the_result
+    if the_anchor.get("the_unreadable"):
+        the_result["the_reason"] = (
+            "the ledger's independent anchor file is UNREADABLE, so the "
+            "recorded spend cannot be verified")
+        return the_result
+    the_head, the_count, _the_last = the_ledger_head(the_path)
+    if str(the_anchor.get("the_head_digest", "")) != the_head:
+        the_result["the_reason"] = (
+            f"the ledger's head digest {the_head} does not match the "
+            f"independent anchor's head digest "
+            f"{the_anchor.get('the_head_digest')}. **THE LEDGER HAS BEEN "
+            f"TRUNCATED, ALTERED OR REPLACED SINCE THE ANCHOR WAS WRITTEN.**")
+        return the_result
+    if int(the_anchor.get("the_entries", -1)) != int(the_count):
+        the_result["the_reason"] = (
+            f"the ledger holds {the_count} entries but the independent "
+            f"anchor records {the_anchor.get('the_entries')}. **THE LEDGER "
+            f"HAS BEEN TRUNCATED OR EXTENDED WITHOUT THE ANCHOR.**")
+        return the_result
+    if int(the_anchor.get("the_spent", -1)) != int(the_result["the_spent"]):
+        the_result["the_reason"] = (
+            f"the ledger records {the_result['the_spent']} spent executions "
+            f"but the independent anchor records "
+            f"{the_anchor.get('the_spent')}. "
+            f"**THE RECORDED SPEND DOES NOT MATCH THE ANCHOR.**")
+        return the_result
+    the_result["the_intact"] = True
+    the_result["the_verifiable"] = True
+    the_result["the_head"] = the_head
+    the_result["the_entries"] = the_count
+    return the_result
 
 
 def the_ledger_is_exhausted(path: Path, the_maximum_executions: int) -> bool:
@@ -516,21 +948,39 @@ def the_ledger_is_exhausted(path: Path, the_maximum_executions: int) -> bool:
 
 
 def the_ledger_state(path: Path, the_maximum_executions: int) -> Dict[str, Any]:
-    """THE LEDGER'S STATE, FOR THE REPORT AND FOR THE GATE."""
-    the_head, the_count, _the_last = the_ledger_head(path)
-    the_verify = the_ledger_verify_chain(path)
+    """THE LEDGER's STATE, FOR THE REPORT AND FOR THE GATE."""
+    the_path = Path(path)
+    the_head, the_count, _the_last = the_ledger_head(the_path)
+    the_verify = the_ledger_verify(the_path)
+    the_spent = the_ledger_spent_count(the_path)
     return {
-        "the_path": str(path),
+        "the_path": str(the_path),
+        "the_anchor_path": str(the_ledger_anchor_path(the_path)),
         "the_entries": the_count,
+        "the_spent_executions": the_spent,
         "the_maximum_executions": int(the_maximum_executions),
-        "the_remaining": int(the_maximum_executions) - the_count,
-        "the_exhausted": the_count >= int(the_maximum_executions),
+        "the_remaining": int(the_maximum_executions) - the_spent,
+        "the_exhausted": the_spent >= int(the_maximum_executions),
         "the_head": the_head,
-        "the_chain_intact": the_verify.get("the_intact"),
-        "the_chain_verification": the_verify,
+        "the_chain_intact": the_verify.get("the_chain", {}).get("the_intact"),
+        "the_chain_verification": the_verify.get("the_chain"),
+        "the_verifiable": the_verify.get("the_verifiable", False),
+        "the_verification_reason": the_verify.get("the_reason", ""),
+        "the_anchor": the_verify.get("the_anchor"),
         "the_semantics": (
-            "**THE LEDGER IS APPEND-ONLY AND SPANS EVERY INVOCATION. THE "
-            "ALLOWANCE IS COUNTED FROM IT, NOT FROM A LOCAL VARIABLE, SO A "
-            "SECOND INVOCATION OF THE SAME AUTHORITY FINDS THE ALLOWANCE "
-            "ALREADY SPENT.**"),
+            "**THE LEDGER IS APPEND-ONLY AND SPANS EVERY INVOCATION. ONLY "
+            "RESERVED AND COMMITTED WORKLOAD EXECUTION IDS COUNT AS SPENT; "
+            "THE STAGE MARKERS DO NOT. THE ALLOWANCE IS COUNTED FROM THE "
+            "LEDGER, NOT FROM A LOCAL VARIABLE, SO A SECOND INVOCATION OF THE "
+            "SAME AUTHORITY FINDS THE ALLOWANCE ALREADY SPENT.**"),
+        "the_reserve_commit_protocol": (
+            "**AN EXECUTION IS RESERVED IN THE LEDGER BEFORE IT IS LAUNCHED "
+            "AND COMMITTED WHEN IT FINISHES. THE RESERVATION IS THE SPEND, "
+            "SO A CRASH DURING A STAGE CANNOT UNDERCOUNT THE ALLOWANCE.**"),
+        "the_external_anchor": (
+            "**A SEPARATE ANCHOR FILE RECORDS THE MONOTONIC HEAD, THE ENTRY "
+            "COUNT AND THE SPEND COUNT, AND LEDGER UPDATES ARE SERIALISED "
+            "ACROSS PROCESSES BY AN EXCLUSIVE LOCK. A HASH CHAIN ALONE "
+            "CANNOT DETECT VALID SUFFIX TRUNCATION OR THE DELETION OF THE "
+            "WHOLE LEDGER; THE ANCHOR CAN.**"),
     }

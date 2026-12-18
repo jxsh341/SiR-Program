@@ -64,6 +64,7 @@ import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
@@ -1134,8 +1135,9 @@ def _the_real_capacity(workers: Sequence[int], runs_per_worker: int,
     if the_ledger["the_exhausted"]:
         raise AuthorityBoundError(
             f"the execution ledger {the_ledger_path} already records "
-            f"{the_ledger['the_entries']} workload executions, which exhausts "
-            f"this authority's allowance of {the_ledger['the_maximum_executions']}. "
+            f"{the_ledger['the_spent_executions']} spent workload executions, "
+            f"which exhausts this authority's allowance of "
+            f"{the_ledger['the_maximum_executions']}. "
             f"**THIS AUTHORITY IS SINGLE-USE: IT HAS ALREADY BEEN SPENT.** "
             f"A NEW INVOCATION REQUIRES A RENEWED AUTHORITY.")
     if not the_ledger["the_chain_intact"]:
@@ -1144,6 +1146,16 @@ def _the_real_capacity(workers: Sequence[int], runs_per_worker: int,
             f"{the_ledger['the_chain_verification'].get('the_reason')}. "
             f"**AN ALTERED LEDGER MEANS THE ALLOWANCE CANNOT BE TRUSTED, SO "
             f"THE RUN IS REFUSED.**")
+    # **DEFECT 3: A MISSING, ALTERED, TRUNCATED OR UNVERIFIABLE LEDGER IS
+    # REFUSED, NEVER TREATED AS A FRESH ALLOWANCE.** THE INDEPENDENT ANCHOR
+    # FILE IS WHAT DETECTS A VALID SUFFIX TRUNCATION AND THE DELETION OF THE
+    # WHOLE LEDGER, WHICH A HASH CHAIN ALONE CANNOT.
+    if not the_ledger["the_verifiable"]:
+        raise AuthorityBoundError(
+            f"the execution ledger {the_ledger_path} CANNOT BE VERIFIED: "
+            f"{the_ledger['the_verification_reason']}. "
+            f"**AN UNVERIFIABLE LEDGER IS REFUSED, NEVER TREATED AS A FRESH "
+            f"ALLOWANCE, SO THE RUN IS REFUSED.**")
 
     # THE OUTPUT ROOT THE PERMIT BINDS IS THE OUTPUT ROOT THE WORKLOAD USES.
     the_bound_root = Path(the_permit.the_output_root).resolve()
@@ -1199,7 +1211,48 @@ def _the_real_capacity(workers: Sequence[int], runs_per_worker: int,
         samples: List[Dict[str, Any]] = []
         the_executor_setup_start = time.perf_counter()
         pool = ProcessPoolExecutor(max_workers=worker_count)
-        futures = [pool.submit(_the_real_workload_unit, task) for task in tasks]
+
+        # ------------------------------------------------------------------
+        # DEFECT 2: THE SPEND IS RESERVED **BEFORE** THE EXECUTION IS LAUNCHED
+        #
+        # **THE PREVIOUS REVISION APPENDED THE EXECUTION ENTRIES ONLY AFTER
+        # EVERY FUTURE IN THE STAGE HAD FINISHED.** A CRASH DURING A STAGE
+        # THEREFORE LOST THE ACCOUNTING FOR EXECUTIONS THAT HAD ALREADY
+        # LAUNCHED, AND THE ALLOWANCE COULD BE UNDERCOUNTED.
+        #
+        # **NOW EVERY EXECUTION IS RESERVED IN THE LEDGER IMMEDIATELY BEFORE
+        # IT IS SUBMITTED.** THE RESERVATION IS THE SPEND. THE COMMIT FOLLOWS
+        # WHEN THE EXECUTION RETURNS. A CRASH CAN THEREFORE NEVER
+        # UNDERCOUNT: THE LEDGER SHOWS THE RESERVATIONS THAT WERE MADE,
+        # WHETHER OR NOT THE EXECUTION THAT FOLLOWED THEM COMPLETED.
+        #
+        # **THE RESERVATION IS IMMEDIATELY BEFORE THE `pool.submit` CALL**,
+        # SO THE LEDGER'S SPEND IS THE EXECUTION'S SPEND EVEN IF THE PROCESS
+        # DIES BETWEEN THE RESERVATION AND THE COMPLETION.
+        # ------------------------------------------------------------------
+        the_stage_started_at = datetime.now(timezone.utc).isoformat()
+        the_ledger_append(the_ledger_path, {
+            "the_kind": "the_stage_started",
+            "the_worker_count": worker_count,
+            "the_planned_executions": n_runs,
+            "the_at": the_stage_started_at,
+        })
+
+        futures = []
+        for the_index, the_task in enumerate(tasks):
+            # **RESERVE, THEN SUBMIT.** THE SPEND IS DURABLE BEFORE THE
+            # EXECUTION CAN POSSIBLY START.
+            the_ledger_append(the_ledger_path, {
+                "the_kind": "the_execution_reserved",
+                "the_execution_id": f"{worker_count:02d}-{the_index:03d}",
+                "the_worker_count": worker_count,
+                "the_index": the_index,
+                "the_cell": the_task["the_cell"],
+                "the_seed": the_task["the_seed"],
+                "the_outdir": the_task["the_outdir"],
+                "the_outcome": "the_execution_reserved_before_launch",
+            })
+            futures.append(pool.submit(_the_real_workload_unit, the_task))
         the_executor_setup_s = time.perf_counter() - the_executor_setup_start
 
         # ------------------------------------------------------------------
@@ -1241,24 +1294,18 @@ def _the_real_capacity(workers: Sequence[int], runs_per_worker: int,
             pool.shutdown(wait=False, cancel_futures=True)
             the_gpu_recorder.stop()
             the_paging_recorder.stop()
-            # **THE LEDGER RECORDS THE STOP.** THE EXECUTIONS THAT WERE
-            # ACTUALLY SPENT ARE SPENT, AND THE STAGE IS RECORDED AS FAILED
-            # AT THE HARD STOP.
+            # **THE LEDGER RECORDS THE STOP.** THE EXECUTION RESERVATIONS
+            # WERE **ALREADY WRITTEN BEFORE THE EXECUTIONS WERE LAUNCHED**
+            # (DEFECT 2), SO THE SPEND IS DURABLE AND **CANNOT BE
+            # UNDERCOUNTED BY THE CRASH THAT THE HARD STOP CAUSES.** **NO
+            # ADDITIONAL EXECUTION ENTRIES ARE WRITTEN HERE**, BECAUSE
+            # WRITING MORE WOULD DOUBLE-SPEND THE SAME EXECUTIONS.
             the_ledger_append(the_ledger_path, {
-                "the_kind": "the_stage_started",
+                "the_kind": "the_stage_stopped_at_hard_stop",
                 "the_worker_count": worker_count,
                 "the_planned_executions": n_runs,
                 "the_hard_stop": the_hard_stop,
             })
-            for the_index in range(n_runs):
-                the_ledger_append(the_ledger_path, {
-                    "the_kind": "the_execution",
-                    "the_worker_count": worker_count,
-                    "the_index": the_index,
-                    "the_cell": cells[the_index % len(cells)],
-                    "the_seed": the_index % 4,
-                    "the_outcome": "the_hard_stop_terminated_the_stage",
-                })
             raise the_StageNotPassed(
                 worker_count,
                 ["no hard-stop condition occurred"],
@@ -1297,22 +1344,22 @@ def _the_real_capacity(workers: Sequence[int], runs_per_worker: int,
         all_payloads = successful_units + returned_failures
 
         # ------------------------------------------------------------------
-        # THE PERSISTENT LEDGER: ONE LINE PER WORKLOAD EXECUTION
+        # THE COMMIT HALF OF THE RESERVE / COMMIT PROTOCOL
         #
-        # **EVERY EXECUTION THAT WAS ACTUALLY SPENT IS SPENT, AND THE SPEND
-        # IS DURABLE.** THE LINE IS WRITTEN ATOMICALLY, SO A CRASH LEAVES THE
-        # LEDGER CONSISTENT AND THE ALLOWANCE CORRECTLY PART-SPENT — NEVER
-        # RESET, NEVER DOUBLE-COUNTED.
+        # **DEFECT 2.** THE RESERVATIONS WERE WRITTEN **BEFORE** THE
+        # EXECUTIONS WERE LAUNCHED (ABOVE), SO THE SPEND IS ALREADY DURABLE.
+        # THE COMMIT RECORDS THE OUTCOME AND **DOES NOT COUNT AGAIN**:
+        # `the_ledger_spent_count` COUNTS **DISTINCT `the_execution_id`s**, SO
+        # A RESERVATION AND ITS COMMIT COUNT ONCE, NOT TWICE.
+        #
+        # **THE STAGE MARKERS ARE NOT SPENDS.** `the_stage_started` AND
+        # `the_stage_failed_progression` ARE NOT IN THE SPENDING KINDS, SO
+        # (DEFECT 4) THEY DO NOT COUNT AGAINST THE 21-EXECUTION ALLOWANCE.
         # ------------------------------------------------------------------
-        the_ledger_append(the_ledger_path, {
-            "the_kind": "the_stage_started",
-            "the_worker_count": worker_count,
-            "the_planned_executions": n_runs,
-            "the_hard_stop": the_hard_stop,
-        })
         for the_index, the_task in enumerate(tasks):
             the_ledger_append(the_ledger_path, {
-                "the_kind": "the_execution",
+                "the_kind": "the_execution_committed",
+                "the_execution_id": f"{worker_count:02d}-{the_index:03d}",
                 "the_worker_count": worker_count,
                 "the_index": the_index,
                 "the_cell": the_task["the_cell"],
@@ -1770,9 +1817,26 @@ def main(argv: Sequence[str] | None = None) -> int:
                 "AGAINST THE FROZEN PROGRESSION RULES, AND THE NEXT WORKER "
                 "LEVEL IS NOT STARTED UNLESS THE STAGE PASSED."),
             "the_persistent_execution_ledger": (
-                "**ENFORCED IN CODE.** ONE LINE PER WORKLOAD EXECUTION, "
-                "APPENDED ATOMICALLY, CHAINED BY DIGEST, AND COUNTED ACROSS "
-                "EVERY INVOCATION. THE AUTHORITY IS SINGLE-USE."),
+                "**ENFORCED IN CODE.** EVERY WORKLOAD EXECUTION IS **RESERVED** "
+                "IN AN APPEND-ONLY, DIGEST-CHAINED LEDGER **BEFORE IT IS "
+                "LAUNCHED** AND **COMMITTED** WHEN IT FINISHES, SO A CRASH "
+                "CANNOT UNDERCOUNT THE ALLOWANCE. ONLY RESERVED AND COMMITTED "
+                "EXECUTIONS COUNT; THE STAGE MARKERS DO NOT. THE LEDGER IS "
+                "COUNTED ACROSS EVERY INVOCATION, IS VERIFIED AGAINST AN "
+                "INDEPENDENT ANCHOR FILE, AND ITS UPDATES ARE SERIALISED "
+                "ACROSS PROCESSES. THE AUTHORITY IS SINGLE-USE."),
+            "the_hard_page_fault_measurement": (
+                "**THE DECLARED 100-HARD-FAULTS-PER-SECOND THRESHOLD IS NOT "
+                "ENFORCED FROM A PROCESS COUNTER, AND THIS REPORT SAYS SO "
+                "EXPLICITLY.** ON WINDOWS, `psutil`'s PER-PROCESS "
+                "`num_page_faults` COUNTS SOFT AND HARD FAULTS TOGETHER, SO "
+                "THE PLATFORM CANNOT REPORT HARD FAULTS SEPARATELY FOR A "
+                "PROCESS. R6 SECTION 8.1's FALLBACK CLAUSE THEREFORE APPLIES: "
+                "THE STOP DECISION RESTS ON SUSTAINED MEMORY-PRESSURE "
+                "EVIDENCE INSTEAD. **THIS IS A FORMAL PROTOCOL INCONSISTENCY "
+                "THAT NEEDS THE OWNER's DECISION: EITHER THE THRESHOLD IS "
+                "DROPPED OR A RELIABLE HARD-FAULT MEASUREMENT IS NAMED AND "
+                "IMPLEMENTED.**"),
             "the_stage_verdicts": {
                 the_level: the_stage.get("the_stage_progression")
                 for the_level, the_stage in the_capacity.items()

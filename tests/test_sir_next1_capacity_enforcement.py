@@ -34,7 +34,11 @@ def _the_sample(**the_overrides):
     the_sample = {
         "at": 1000.0,
         "the_available_memory_bytes": 8 * THE_GIB,
-        "the_rss_bytes": 100 * 1024 * 1024,
+        # **THE SAMPLER EMITS `rss_bytes`.** THE PREVIOUS REVISION OF THIS
+        # HELPER USED `the_rss_bytes`, WHICH THE SAMPLER NEVER EMITS, SO
+        # THESE TESTS FED THE MONITOR THE SAME WRONG NAME IT READ AND
+        # **COULD NOT CATCH THE LIVE RSS STOP BEING DISARMED.**
+        "rss_bytes": 100 * 1024 * 1024,
         "the_swap_percent": 5.0,
     }
     the_sample.update(the_overrides)
@@ -74,7 +78,7 @@ def test_aggregated_rss_above_the_hard_stop_triggers_immediately():
     the_monitor = enf.the_StopMonitor()
     with pytest.raises(enf.the_HardStopTriggered) as the_error:
         the_monitor.the_check(_the_sample(
-            the_rss_bytes=int(3.5 * THE_GIB)))
+            rss_bytes=int(3.5 * THE_GIB)))
     assert "rss" in the_error.value.the_condition
 
 
@@ -283,7 +287,9 @@ def test_an_empty_ledger_spends_nothing(tmp_path):
 def test_each_append_spends_one_execution(tmp_path):
     the_path = tmp_path / "the_ledger.jsonl"
     for the_index in range(21):
-        enf.the_ledger_append(the_path, {"the_kind": "the_execution",
+        enf.the_ledger_append(the_path, {"the_kind": "the_execution_reserved",
+                                          "the_execution_id":
+                                          f"01-{the_index:03d}",
                                           "the_index": the_index})
     assert enf.the_ledger_remaining(the_path, 21) == 0
     assert enf.the_ledger_is_exhausted(the_path, 21) is True
@@ -294,13 +300,17 @@ def test_the_allowance_is_counted_across_invocations(tmp_path):
     the_path = tmp_path / "the_ledger.jsonl"
     # THE FIRST "INVOCATION": 12 EXECUTIONS.
     for the_index in range(12):
-        enf.the_ledger_append(the_path, {"the_kind": "the_execution",
+        enf.the_ledger_append(the_path, {"the_kind": "the_execution_reserved",
+                                          "the_execution_id":
+                                          f"01-{the_index:03d}",
                                           "the_invocation": 1,
                                           "the_index": the_index})
     assert enf.the_ledger_remaining(the_path, 21) == 9
     # THE SECOND "INVOCATION": 9 MORE, AND THE ALLOWANCE IS EXHAUSTED.
     for the_index in range(9):
-        enf.the_ledger_append(the_path, {"the_kind": "the_execution",
+        enf.the_ledger_append(the_path, {"the_kind": "the_execution_reserved",
+                                          "the_execution_id":
+                                          f"02-{the_index:03d}",
                                           "the_invocation": 2,
                                           "the_index": the_index})
     assert enf.the_ledger_remaining(the_path, 21) == 0
@@ -310,18 +320,22 @@ def test_the_allowance_is_counted_across_invocations(tmp_path):
 def test_the_ledger_chain_is_intact_after_appends(tmp_path):
     the_path = tmp_path / "the_ledger.jsonl"
     for the_index in range(5):
-        enf.the_ledger_append(the_path, {"the_kind": "the_execution",
+        enf.the_ledger_append(the_path, {"the_kind": "the_execution_reserved",
+                                          "the_execution_id":
+                                          f"01-{the_index:03d}",
                                           "the_index": the_index})
     the_verify = enf.the_ledger_verify_chain(the_path)
     assert the_verify["the_intact"] is True
     assert the_verify["the_entries"] == 5
 
 
-def test_a_truncated_ledger_is_detected(tmp_path):
+def test_a_truncated_ledger_is_detected_by_the_anchor(tmp_path):
     """**A TRUNCATION BREAKS THE CHAIN AND IS FOUND.**"""
     the_path = tmp_path / "the_ledger.jsonl"
     for the_index in range(5):
-        enf.the_ledger_append(the_path, {"the_kind": "the_execution",
+        enf.the_ledger_append(the_path, {"the_kind": "the_execution_reserved",
+                                          "the_execution_id":
+                                          f"01-{the_index:03d}",
                                           "the_index": the_index})
     the_lines = the_path.read_text(encoding="utf-8").splitlines()
     the_path.write_text("\n".join(the_lines[:-2]) + "\n", encoding="utf-8")
@@ -337,30 +351,44 @@ def test_an_altered_ledger_line_is_detected(tmp_path):
     """**AN ALTERED LINE BREAKS ITS OWN DIGEST AND IS FOUND.**"""
     the_path = tmp_path / "the_ledger.jsonl"
     for the_index in range(3):
-        enf.the_ledger_append(the_path, {"the_kind": "the_execution",
+        enf.the_ledger_append(the_path, {"the_kind": "the_execution_reserved",
+                                          "the_execution_id":
+                                          f"01-{the_index:03d}",
                                           "the_index": the_index})
     the_lines = the_path.read_text(encoding="utf-8").splitlines()
     the_entry = json.loads(the_lines[1])
     the_entry["the_index"] = 999
     the_lines[1] = json.dumps(the_entry, sort_keys=True, separators=(",", ":"))
     the_path.write_text("\n".join(the_lines) + "\n", encoding="utf-8")
-    the_verify = enf.the_ledger_verify_chain(the_path)
+    # **AN ALTERED LINE BREAKS THE CHAIN.** (A SUFFIX *TRUNCATION* DOES NOT,
+    # BECAUSE A PREFIX OF A VALID CHAIN IS A VALID CHAIN — THAT IS THE CASE
+    # THE INDEPENDENT ANCHOR EXISTS FOR, AND IT IS TESTED SEPARATELY.)
+    the_chain = enf.the_ledger_verify_chain(the_path)
+    assert the_chain["the_intact"] is False
+    assert the_chain["the_broken_at"] == 1
+    the_verify = enf.the_ledger_verify(the_path)
     assert the_verify["the_intact"] is False
-    assert the_verify["the_broken_at"] == 1
+    assert the_verify["the_verifiable"] is False
+    # **THE ALTERED LINE BREAKS THE CHAIN AT LINE 1.**
+    assert the_verify["the_chain"]["the_broken_at"] == 1
 
 
 def test_a_crash_midway_leaves_the_allowance_part_spent(tmp_path):
     """**A PARTIAL RUN SPENDS WHAT IT SPENT. IT DOES NOT RESET.**"""
     the_path = tmp_path / "the_ledger.jsonl"
     for the_index in range(7):
-        enf.the_ledger_append(the_path, {"the_kind": "the_execution",
+        enf.the_ledger_append(the_path, {"the_kind": "the_execution_reserved",
+                                          "the_execution_id":
+                                          f"01-{the_index:03d}",
                                           "the_index": the_index})
     # THE "CRASH": NOTHING MORE IS APPENDED.
     assert enf.the_ledger_remaining(the_path, 21) == 14
     assert enf.the_ledger_verify_chain(the_path)["the_intact"] is True
     # A RESUMED INVOCATION FINDS 14 REMAINING, NOT 21.
     for the_index in range(14):
-        enf.the_ledger_append(the_path, {"the_kind": "the_execution",
+        enf.the_ledger_append(the_path, {"the_kind": "the_execution_reserved",
+                                          "the_execution_id":
+                                          f"02-{the_index:03d}",
                                           "the_index": 7 + the_index})
     assert enf.the_ledger_remaining(the_path, 21) == 0
 
@@ -368,19 +396,27 @@ def test_a_crash_midway_leaves_the_allowance_part_spent(tmp_path):
 def test_the_append_is_atomic_and_leaves_no_temporary_files(tmp_path):
     the_path = tmp_path / "the_ledger.jsonl"
     for the_index in range(3):
-        enf.the_ledger_append(the_path, {"the_kind": "the_execution",
+        enf.the_ledger_append(the_path, {"the_kind": "the_execution_reserved",
+                                          "the_execution_id":
+                                          f"01-{the_index:03d}",
                                           "the_index": the_index})
+    # **THE ANCHOR FILE IS A DELIBERATE SEPARATE ARTEFACT**, SO IT IS NOT
+    # A LEFTOVER. **THE TEMPORARY FILES STILL MUST NOT SURVIVE.**
+    the_allowed = {"the_ledger.jsonl",
+                   enf.the_ledger_anchor_path(the_path).name}
     the_leftovers = [the_name for the_name in
                      (the_entry.name for the_entry in tmp_path.iterdir())
-                     if the_name != "the_ledger.jsonl"]
+                     if the_name not in the_allowed]
     assert the_leftovers == []
 
 
 def test_the_ledger_records_the_sequence_and_chains_the_digests(tmp_path):
     the_path = tmp_path / "the_ledger.jsonl"
-    enf.the_ledger_append(the_path, {"the_kind": "the_execution",
+    enf.the_ledger_append(the_path, {"the_kind": "the_execution_reserved",
+                                      "the_execution_id": "01-000",
                                       "the_index": 0})
-    enf.the_ledger_append(the_path, {"the_kind": "the_execution",
+    enf.the_ledger_append(the_path, {"the_kind": "the_execution_reserved",
+                                      "the_execution_id": "01-001",
                                       "the_index": 1})
     the_entries = [json.loads(the_line) for the_line in
                    the_path.read_text(encoding="utf-8").splitlines() if the_line]
@@ -395,7 +431,9 @@ def test_the_ledger_records_the_sequence_and_chains_the_digests(tmp_path):
 def test_the_ledger_state_reports_the_allowance(tmp_path):
     the_path = tmp_path / "the_ledger.jsonl"
     for the_index in range(4):
-        enf.the_ledger_append(the_path, {"the_kind": "the_execution",
+        enf.the_ledger_append(the_path, {"the_kind": "the_execution_reserved",
+                                          "the_execution_id":
+                                          f"01-{the_index:03d}",
                                           "the_index": the_index})
     the_state = enf.the_ledger_state(the_path, 21)
     assert the_state["the_entries"] == 4
