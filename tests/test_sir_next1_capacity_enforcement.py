@@ -24,6 +24,36 @@ if str(ROOT / "scripts") not in sys.path:
 
 import sir_next1_capacity_enforcement as enf  # noqa: E402
 
+
+@pytest.fixture()
+def the_store(tmp_path, monkeypatch):
+    """**A PROVISIONED PROTECTED TRUST STORE, IN A TEMPORARY DIRECTORY.**
+
+    **THE ENV VARIABLE IS SET SO THE ENFORCEMENT MODULE RESOLVES THE STORE
+    THERE RATHER THAN AT THE WORKSTATION's REAL LOCATION**, SO THE TESTS
+    NEVER TOUCH THE REAL STORE AND NEVER INTERFERE WITH EACH OTHER.
+    """
+    the_root = tmp_path.parent / f"the_store_{tmp_path.name}"
+    the_result = enf.the_provision_trust_store(the_root)
+    assert the_result["the_provisioned"] is True, the_result
+    monkeypatch.setenv("SIR_NEXT1_CAPACITY_TRUST_STORE", str(the_root))
+    return the_root
+
+
+@pytest.fixture()
+def the_store(tmp_path, monkeypatch):
+    """**A PROVISIONED PROTECTED TRUST STORE, IN A TEMPORARY DIRECTORY.**
+
+    **THE ENV VARIABLE IS SET SO THE ENFORCEMENT MODULE RESOLVES THE STORE
+    THERE RATHER THAN AT THE WORKSTATION's REAL LOCATION**, SO THE TESTS
+    NEVER TOUCH THE REAL STORE AND NEVER INTERFERE WITH EACH OTHER.
+    """
+    the_root = tmp_path.parent / f"the_store_{tmp_path.name}"
+    the_result = enf.the_provision_trust_store(the_root)
+    assert the_result["the_provisioned"] is True, the_result
+    monkeypatch.setenv("SIR_NEXT1_CAPACITY_TRUST_STORE", str(the_root))
+    return the_root
+
 THE_GIB = 1024 ** 3
 
 
@@ -284,18 +314,18 @@ def test_an_empty_ledger_spends_nothing(tmp_path):
     assert enf.the_ledger_is_exhausted(the_path, 21) is False
 
 
-def test_each_append_spends_one_execution(tmp_path):
+def test_each_append_spends_one_execution(tmp_path, the_store):
     the_path = tmp_path / "the_ledger.jsonl"
     for the_index in range(21):
         enf.the_ledger_append(the_path, {"the_kind": "the_execution_reserved",
                                           "the_execution_id":
                                           f"01-{the_index:03d}",
-                                          "the_index": the_index})
+                                          "the_index": the_index}, the_store, "a" * 64)
     assert enf.the_ledger_remaining(the_path, 21) == 0
     assert enf.the_ledger_is_exhausted(the_path, 21) is True
 
 
-def test_the_allowance_is_counted_across_invocations(tmp_path):
+def test_the_allowance_is_counted_across_invocations(tmp_path, the_store):
     """**THE COUNT SPANS EVERY INVOCATION. THIS IS THE WHOLE POINT.**"""
     the_path = tmp_path / "the_ledger.jsonl"
     # THE FIRST "INVOCATION": 12 EXECUTIONS.
@@ -304,7 +334,7 @@ def test_the_allowance_is_counted_across_invocations(tmp_path):
                                           "the_execution_id":
                                           f"01-{the_index:03d}",
                                           "the_invocation": 1,
-                                          "the_index": the_index})
+                                          "the_index": the_index}, the_store, "a" * 64)
     assert enf.the_ledger_remaining(the_path, 21) == 9
     # THE SECOND "INVOCATION": 9 MORE, AND THE ALLOWANCE IS EXHAUSTED.
     for the_index in range(9):
@@ -312,31 +342,31 @@ def test_the_allowance_is_counted_across_invocations(tmp_path):
                                           "the_execution_id":
                                           f"02-{the_index:03d}",
                                           "the_invocation": 2,
-                                          "the_index": the_index})
+                                          "the_index": the_index}, the_store, "a" * 64)
     assert enf.the_ledger_remaining(the_path, 21) == 0
     assert enf.the_ledger_is_exhausted(the_path, 21) is True
 
 
-def test_the_ledger_chain_is_intact_after_appends(tmp_path):
+def test_the_ledger_chain_is_intact_after_appends(tmp_path, the_store):
     the_path = tmp_path / "the_ledger.jsonl"
     for the_index in range(5):
         enf.the_ledger_append(the_path, {"the_kind": "the_execution_reserved",
                                           "the_execution_id":
                                           f"01-{the_index:03d}",
-                                          "the_index": the_index})
+                                          "the_index": the_index}, the_store, "a" * 64)
     the_verify = enf.the_ledger_verify_chain(the_path)
     assert the_verify["the_intact"] is True
     assert the_verify["the_entries"] == 5
 
 
-def test_a_truncated_ledger_is_detected_by_the_anchor(tmp_path):
+def test_a_truncated_ledger_is_detected_by_the_anchor(tmp_path, the_store):
     """**A TRUNCATION BREAKS THE CHAIN AND IS FOUND.**"""
     the_path = tmp_path / "the_ledger.jsonl"
     for the_index in range(5):
         enf.the_ledger_append(the_path, {"the_kind": "the_execution_reserved",
                                           "the_execution_id":
                                           f"01-{the_index:03d}",
-                                          "the_index": the_index})
+                                          "the_index": the_index}, the_store, "a" * 64)
     the_lines = the_path.read_text(encoding="utf-8").splitlines()
     the_path.write_text("\n".join(the_lines[:-2]) + "\n", encoding="utf-8")
     the_verify = enf.the_ledger_verify_chain(the_path)
@@ -347,14 +377,14 @@ def test_a_truncated_ledger_is_detected_by_the_anchor(tmp_path):
     assert enf.the_ledger_remaining(the_path, 21) == 18
 
 
-def test_an_altered_ledger_line_is_detected(tmp_path):
+def test_an_altered_ledger_line_is_detected(tmp_path, the_store):
     """**AN ALTERED LINE BREAKS ITS OWN DIGEST AND IS FOUND.**"""
     the_path = tmp_path / "the_ledger.jsonl"
     for the_index in range(3):
         enf.the_ledger_append(the_path, {"the_kind": "the_execution_reserved",
                                           "the_execution_id":
                                           f"01-{the_index:03d}",
-                                          "the_index": the_index})
+                                          "the_index": the_index}, the_store, "a" * 64)
     the_lines = the_path.read_text(encoding="utf-8").splitlines()
     the_entry = json.loads(the_lines[1])
     the_entry["the_index"] = 999
@@ -373,14 +403,14 @@ def test_an_altered_ledger_line_is_detected(tmp_path):
     assert the_verify["the_chain"]["the_broken_at"] == 1
 
 
-def test_a_crash_midway_leaves_the_allowance_part_spent(tmp_path):
+def test_a_crash_midway_leaves_the_allowance_part_spent(tmp_path, the_store):
     """**A PARTIAL RUN SPENDS WHAT IT SPENT. IT DOES NOT RESET.**"""
     the_path = tmp_path / "the_ledger.jsonl"
     for the_index in range(7):
         enf.the_ledger_append(the_path, {"the_kind": "the_execution_reserved",
                                           "the_execution_id":
                                           f"01-{the_index:03d}",
-                                          "the_index": the_index})
+                                          "the_index": the_index}, the_store, "a" * 64)
     # THE "CRASH": NOTHING MORE IS APPENDED.
     assert enf.the_ledger_remaining(the_path, 21) == 14
     assert enf.the_ledger_verify_chain(the_path)["the_intact"] is True
@@ -393,24 +423,23 @@ def test_a_crash_midway_leaves_the_allowance_part_spent(tmp_path):
     assert enf.the_ledger_remaining(the_path, 21) == 0
 
 
-def test_the_append_is_atomic_and_leaves_no_temporary_files(tmp_path):
+def test_the_append_is_atomic_and_leaves_no_temporary_files(tmp_path, the_store):
     the_path = tmp_path / "the_ledger.jsonl"
     for the_index in range(3):
         enf.the_ledger_append(the_path, {"the_kind": "the_execution_reserved",
                                           "the_execution_id":
                                           f"01-{the_index:03d}",
-                                          "the_index": the_index})
-    # **THE ANCHOR FILE IS A DELIBERATE SEPARATE ARTEFACT**, SO IT IS NOT
-    # A LEFTOVER. **THE TEMPORARY FILES STILL MUST NOT SURVIVE.**
-    the_allowed = {"the_ledger.jsonl",
-                   enf.the_ledger_anchor_path(the_path).name}
+                                          "the_index": the_index}, the_store, "a" * 64)
+    # **THE ANCHOR IS NOW IN THE PROTECTED TRUST STORE, NOT BESIDE THE
+    # LEDGER, SO THE LEDGER's DIRECTORY HOLDS ONLY THE LEDGER.** THE
+    # TEMPORARY FILES STILL MUST NOT SURVIVE.
     the_leftovers = [the_name for the_name in
                      (the_entry.name for the_entry in tmp_path.iterdir())
-                     if the_name not in the_allowed]
+                     if the_name != "the_ledger.jsonl"]
     assert the_leftovers == []
 
 
-def test_the_ledger_records_the_sequence_and_chains_the_digests(tmp_path):
+def test_the_ledger_records_the_sequence_and_chains_the_digests(tmp_path, the_store):
     the_path = tmp_path / "the_ledger.jsonl"
     enf.the_ledger_append(the_path, {"the_kind": "the_execution_reserved",
                                       "the_execution_id": "01-000",
@@ -428,13 +457,13 @@ def test_the_ledger_records_the_sequence_and_chains_the_digests(tmp_path):
         hashlib.sha256(b"").hexdigest()
 
 
-def test_the_ledger_state_reports_the_allowance(tmp_path):
+def test_the_ledger_state_reports_the_allowance(tmp_path, the_store):
     the_path = tmp_path / "the_ledger.jsonl"
     for the_index in range(4):
         enf.the_ledger_append(the_path, {"the_kind": "the_execution_reserved",
                                           "the_execution_id":
                                           f"01-{the_index:03d}",
-                                          "the_index": the_index})
+                                          "the_index": the_index}, the_store, "a" * 64)
     the_state = enf.the_ledger_state(the_path, 21)
     assert the_state["the_entries"] == 4
     assert the_state["the_remaining"] == 17

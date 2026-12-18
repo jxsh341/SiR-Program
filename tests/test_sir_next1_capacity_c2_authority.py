@@ -30,12 +30,35 @@ if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 
 import sir_next1_capacity_authority as gate  # noqa: E402
+import sir_next1_capacity_enforcement as enf
 import sir_next1_real_capacity_characterisation as harness  # noqa: E402
 
 
 # --------------------------------------------------------------------------
 # helpers
 # --------------------------------------------------------------------------
+def _the_synthetic_store(tmp_path):
+    """**THE SYNTHETIC PROTECTED TRUST STORE, PROVISIONED ONCE PER TEST.**
+
+    **THE AUTHORITY BINDS THE STORE's IDENTITY AND THE GATE RECOMPUTS IT
+    LIVE, SO THE SYNTHETIC PAYLOAD MUST NAME THE SYNTHETIC STORE's REAL
+    IDENTITY RATHER THAN A FIXED STRING.**
+    """
+    the_root = Path(tmp_path) / "the_protected_store"
+    if not the_root.exists():
+        the_provisioned = enf.the_provision_trust_store(the_root)
+        assert the_provisioned["the_provisioned"] is True, the_provisioned
+    return the_root
+
+
+def _the_synthetic_store_identity(tmp_path):
+    """**THE IDENTITY OF THE SYNTHETIC PROTECTED TRUST STORE.**"""
+    the_root = _the_synthetic_store(tmp_path)
+    the_identity, the_error = enf.the_trust_root_identity(the_root)
+    assert the_identity, the_error
+    return the_identity
+
+
 def _a_complete_authority(tmp_path, **overrides):
     """A COMPLETE authority: every required field, all present."""
     the_now = datetime.now(timezone.utc)
@@ -51,6 +74,8 @@ def _a_complete_authority(tmp_path, **overrides):
         "the_authority_module_digest": "d" * 64,
         "the_enforcement_module_digest":  "d" * 64,
         "the_approved_binding_digest": "f" * 64,
+        "the_ledger_trust_store_identity":
+            _the_synthetic_store_identity(tmp_path),
         "the_host": {
             "the_identity_digest": "3" * 64,
             "the_platform": "Windows-11-10.0.26300-SP0 AMD64",
@@ -103,6 +128,9 @@ def _the_paths_for(tmp_path):
     the_paths["authority_module"] = the_paths["harness"]
     the_paths["enforcement_module"] = the_paths["harness"]
     the_paths["approved_binding"] = the_paths["harness"]
+    # **THE SYNTHETIC PROTECTED TRUST STORE.** THE AUTHORITY BINDS ITS
+    # IDENTITY, SO THE TEST MUST PROVIDE ONE.
+    the_paths["ledger_trust_store"] = _the_synthetic_store(tmp_path)
     for the_seed in range(4):
         the_file = Path(tmp_path) / f"seed_{the_seed:03d}.pt"
         the_file.write_bytes(f"seed{the_seed}".encode())

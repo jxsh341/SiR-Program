@@ -34,6 +34,39 @@ for the_dir in (SIR, SIR / "scripts"):
 
 import sir_next1_capacity_enforcement as enf  # noqa: E402
 
+
+@pytest.fixture()
+def the_store(tmp_path, monkeypatch):
+    """**A PROVISIONED PROTECTED TRUST STORE, IN A TEMPORARY DIRECTORY.**
+
+    **THE ENV VARIABLE IS SET SO THE ENFORCEMENT MODULE RESOLVES THE STORE
+    THERE RATHER THAN AT THE WORKSTATION's REAL LOCATION**, SO THE TESTS
+    NEVER TOUCH THE REAL STORE AND NEVER INTERFERE WITH EACH OTHER.
+    """
+    the_root = tmp_path.parent / f"the_store_{tmp_path.name}"
+    the_result = enf.the_provision_trust_store(the_root)
+    assert the_result["the_provisioned"] is True, the_result
+    monkeypatch.setenv("SIR_NEXT1_CAPACITY_TRUST_STORE", str(the_root))
+    return the_root
+
+#: **THE AUTHORITY DIGEST THE LEDGER IS BOUND TO.**
+THE_DIGEST = "a" * 64
+
+
+@pytest.fixture()
+def the_store(tmp_path, monkeypatch):
+    """**A PROVISIONED PROTECTED TRUST STORE, IN A TEMPORARY DIRECTORY.**
+
+    **THE ENV VARIABLE IS SET SO THE ENFORCEMENT MODULE RESOLVES THE STORE
+    THERE RATHER THAN AT THE WORKSTATION's REAL LOCATION**, SO THE TESTS
+    NEVER TOUCH THE REAL STORE AND NEVER INTERFERE WITH EACH OTHER.
+    """
+    the_root = tmp_path.parent / f"the_store_{tmp_path.name}"
+    the_result = enf.the_provision_trust_store(the_root)
+    assert the_result["the_provisioned"] is True, the_result
+    monkeypatch.setenv("SIR_NEXT1_CAPACITY_TRUST_STORE", str(the_root))
+    return the_root
+
 THE_GIB = 1024 ** 3
 
 
@@ -152,7 +185,7 @@ def test_the_rss_hard_stop_fires_on_a_real_sampler_snapshot():
 # ==========================================================================
 # DEFECT 2: THE SPEND IS RESERVED BEFORE THE EXECUTION IS LAUNCHED
 # ==========================================================================
-def test_a_crash_after_execution_seven_leaves_the_spend_durable(tmp_path):
+def test_a_crash_after_execution_seven_leaves_the_spend_durable(tmp_path, the_store):
     """**A CRASH AFTER EXECUTION 7 MUST LEAVE 7 EXECUTIONS SPENT.**
 
     **THIS IS THE REGRESSION FOR DEFECT 2.** THE PREVIOUS REVISION APPENDED
@@ -169,7 +202,7 @@ def test_a_crash_after_execution_seven_leaves_the_spend_durable(tmp_path):
             "the_kind": "the_execution_reserved",
             "the_execution_id": f"04-{the_index:03d}",
             "the_index": the_index,
-        })
+        }, the_store, "a" * 64)
     # **THE CRASH.** THE PROCESS DIES HERE. NOTHING AFTER THIS POINT RUNS.
     assert enf.the_ledger_spent_count(the_path) == 12
     assert enf.the_ledger_remaining(the_path, 21) == 9
@@ -183,7 +216,8 @@ def test_a_crash_after_execution_seven_leaves_the_spend_durable(tmp_path):
     assert enf.the_ledger_remaining(the_path, 21) == 9
 
 
-def test_the_harness_reserves_before_it_submits(tmp_path, monkeypatch):
+def test_the_harness_reserves_before_it_submits(tmp_path, monkeypatch,
+                                                  the_store):
     """**THE HARNESS MUST RESERVE AN EXECUTION BEFORE IT IS SUBMITTED.**
 
     **THIS IS THE INTEGRATION TEST FOR DEFECT 2.** IT DRIVES **THE ACTUAL
@@ -263,6 +297,10 @@ def test_the_harness_reserves_before_it_submits(tmp_path, monkeypatch):
     monkeypatch.setattr(
         harness, "_the_execution_ledger_path",
         lambda out_root, authority_digest: the_ledger_path)
+    # **THE HARNESS RESOLVES THE PROTECTED STORE FROM THE ENVIRONMENT**, AND
+    # **THE ANCHOR IS KEYED BY THE PERMIT's AUTHORITY DIGEST**, SO THE
+    # FIXTURE's STORE AND THE FAKE PERMIT's DIGEST MUST AGREE.
+    monkeypatch.setenv("SIR_NEXT1_CAPACITY_TRUST_STORE", str(the_store))
 
     # **A MINIMAL PERMIT.** THE HARNESS CHECKS THE PERMIT'S AUTHENTICITY,
     # ITS PLAN, ITS OUTPUT ROOT AND ITS AUTHORITY DIGEST BEFORE ANY WORKER
@@ -274,7 +312,7 @@ def test_the_harness_reserves_before_it_submits(tmp_path, monkeypatch):
             "the_total_executions": 12,
         })()
         the_output_root = tmp_path / "the_output"
-        the_authority_digest = "d" * 64
+        the_authority_digest = "a" * 64
         the_is_authentic = lambda self: True
 
     with pytest.raises(the_Crash):
@@ -309,10 +347,10 @@ def test_the_harness_reserves_before_it_submits(tmp_path, monkeypatch):
                for the_entry in the_entries)
     # **AND THE LEDGER MUST STILL VERIFY AGAINST ITS ANCHOR AFTER THE
     # CRASH**, SO THE PART-SPENT ALLOWANCE IS TRUSTWORTHY.
-    assert enf.the_ledger_verify(the_ledger_path)["the_intact"] is True
+    assert enf.the_ledger_verify(the_ledger_path, the_store, "a" * 64)["the_intact"] is True
 
 
-def test_a_committed_execution_is_not_counted_twice(tmp_path):
+def test_a_committed_execution_is_not_counted_twice(tmp_path, the_store):
     """**A RESERVATION AND ITS COMMIT COUNT ONCE.**"""
     the_path = tmp_path / "the_ledger.jsonl"
     enf.the_ledger_append(the_path, {
@@ -332,7 +370,7 @@ def test_a_committed_execution_is_not_counted_twice(tmp_path):
 # ==========================================================================
 # DEFECT 3: THE EXTERNAL ANCHOR AND THE CROSS-PROCESS LOCK
 # ==========================================================================
-def test_a_valid_suffix_truncation_is_detected_by_the_anchor(tmp_path):
+def test_a_valid_suffix_truncation_is_detected_by_the_anchor(tmp_path, the_store):
     """**A TRUNCATED PREFIX IS STILL A VALID CHAIN — THE ANCHOR CATCHES IT.**
 
     **THIS IS THE REGRESSION FOR DEFECT 3.** THE HASH CHAIN ALONE VERIFIES
@@ -344,107 +382,126 @@ def test_a_valid_suffix_truncation_is_detected_by_the_anchor(tmp_path):
         enf.the_ledger_append(the_path, {
             "the_kind": "the_execution_reserved",
             "the_execution_id": f"01-{the_index:03d}",
-        })
+        }, the_store, "a" * 64)
     # **THE CHAIN IS INTACT BEFORE THE TAMPERING.**
     assert enf.the_ledger_verify_chain(the_path)["the_intact"] is True
-    assert enf.the_ledger_verify(the_path)["the_intact"] is True
+    assert enf.the_ledger_verify(the_path, the_store, "a" * 64)["the_intact"] is True
     # **NOW TRUNCATE THE SUFFIX.** THE CHAIN IS STILL VALID...
     the_lines = the_path.read_text(encoding="utf-8").splitlines()
     the_path.write_text("\n".join(the_lines[:-2]) + "\n", encoding="utf-8")
     assert enf.the_ledger_verify_chain(the_path)["the_intact"] is True
     # **...BUT THE ANCHOR DISAGREES, SO THE LEDGER IS REFUSED.**
-    the_verify = enf.the_ledger_verify(the_path)
+    the_verify = enf.the_ledger_verify(the_path, the_store, "a" * 64)
     assert the_verify["the_intact"] is False
     assert the_verify["the_verifiable"] is False
     assert "anchor" in the_verify["the_reason"].lower()
 
 
-def test_deleting_the_whole_ledger_is_detected(tmp_path):
-    """**DELETING THE ENTIRE LEDGER MUST NOT RESET THE ALLOWANCE.**
-
-    **THIS IS THE OTHER HALF OF DEFECT 3.** WITH A HASH CHAIN ALONE, AN
-    EMPTY LEDGER IS A VALID EMPTY LEDGER, SO THE ALLOWANCE WOULD LOOK
-    FRESH. **THE ANCHOR REMAINS, AND THE DISAGREEMENT IS THE REFUSAL.**
-    """
+def test_deleting_the_whole_ledger_is_detected(tmp_path, the_store):
+    """**A DELETED LEDGER IS DETECTED AGAINST THE PROTECTED ANCHOR.**"""
     the_path = tmp_path / "the_ledger.jsonl"
     for the_index in range(3):
-        enf.the_ledger_append(the_path, {
-            "the_kind": "the_execution_reserved",
-            "the_execution_id": f"01-{the_index:03d}",
-        })
-    assert the_path.exists()
-    assert enf.the_ledger_anchor_path(the_path).exists()
-    # **DELETE THE LEDGER.** THE ANCHOR SURVIVES.
+        enf.the_ledger_append(the_path, {"the_kind": "the_execution_reserved",
+                                          "the_execution_id":
+                                          f"01-{the_index:03d}",
+                                          "the_index": the_index},
+                               the_store, "a" * 64)
     the_path.unlink()
-    the_verify = enf.the_ledger_verify(the_path)
-    assert the_verify["the_intact"] is False
-    assert the_verify["the_verifiable"] is False
-    assert "anchor" in the_verify["the_reason"].lower()
+    the_verify = enf.the_ledger_verify(the_path, the_store, "a" * 64)
+    assert the_verify["the_intact"] is False, the_verify
+    assert the_verify["the_verifiable"] is False, the_verify
+    # **THE PROTECTED ANCHOR STILL RECORDS THE SPEND.** THE EVIDENCE
+    # SURVIVED THE DELETION OF THE LEDGER.
+    the_anchor = enf.the_anchor_read(the_store, "a" * 64)
+    assert the_anchor is not None
+    assert the_anchor["the_spent"] == 3, the_anchor
 
 
-def test_a_missing_anchor_is_refused(tmp_path):
-    """**A LEDGER WITH ENTRIES BUT NO ANCHOR IS UNVERIFIABLE — REFUSED.**"""
+def test_a_missing_anchor_is_refused(tmp_path, the_store):
+    """**A DELETED PROTECTED ANCHOR IS REFUSED, NOT TREATED AS FRESH.**"""
     the_path = tmp_path / "the_ledger.jsonl"
-    enf.the_ledger_append(the_path, {
-        "the_kind": "the_execution_reserved",
-        "the_execution_id": "01-000",
-    })
-    enf.the_ledger_anchor_path(the_path).unlink()
-    the_verify = enf.the_ledger_verify(the_path)
-    assert the_verify["the_intact"] is False
-    assert the_verify["the_verifiable"] is False
-    assert "MISSING" in the_verify["the_reason"]
+    for the_index in range(2):
+        enf.the_ledger_append(the_path, {"the_kind": "the_execution_reserved",
+                                          "the_execution_id":
+                                          f"01-{the_index:03d}",
+                                          "the_index": the_index},
+                               the_store, "a" * 64)
+    # **THE PROTECTED ANCHOR'S JOURNAL IS DELETED.** THE STORE's STATE RECORD
+    # STILL WITNESSES ITS LENGTH, SO THE DELETION IS DETECTED.
+    enf.the_trust_journal_path(the_store).unlink()
+    the_verify = enf.the_ledger_verify(the_path, the_store, "a" * 64)
+    assert the_verify["the_intact"] is False, the_verify
+    assert the_verify["the_verifiable"] is False, the_verify
 
 
-def test_an_altered_anchor_is_refused(tmp_path):
-    """**AN ALTERED ANCHOR IS REFUSED.**"""
+def test_an_altered_anchor_is_refused(tmp_path, the_store):
+    """**AN ALTERED PROTECTED ANCHOR IS REFUSED.**"""
     the_path = tmp_path / "the_ledger.jsonl"
-    enf.the_ledger_append(the_path, {
-        "the_kind": "the_execution_reserved",
-        "the_execution_id": "01-000",
-    })
-    the_anchor_path = enf.the_ledger_anchor_path(the_path)
-    the_record = json.loads(the_anchor_path.read_text(encoding="utf-8"))
-    the_record["the_spent"] = 99
-    the_anchor_path.write_text(json.dumps(the_record), encoding="utf-8")
-    the_verify = enf.the_ledger_verify(the_path)
-    assert the_verify["the_intact"] is False
-    assert the_verify["the_verifiable"] is False
+    for the_index in range(3):
+        enf.the_ledger_append(the_path, {"the_kind": "the_execution_reserved",
+                                          "the_execution_id":
+                                          f"01-{the_index:03d}",
+                                          "the_index": the_index},
+                               the_store, "a" * 64)
+    the_journal = enf.the_trust_journal_path(the_store)
+    the_lines = the_journal.read_text(encoding="utf-8").splitlines()
+    the_entry = json.loads(the_lines[0])
+    the_entry["the_spent"] = 999
+    the_lines[0] = json.dumps(the_entry, sort_keys=True, separators=(",", ":"))
+    the_journal.write_text("\n".join(the_lines) + "\n", encoding="utf-8")
+    the_verify = enf.the_ledger_verify(the_path, the_store, "a" * 64)
+    assert the_verify["the_intact"] is False, the_verify
+    assert the_verify["the_verifiable"] is False, the_verify
 
 
-def test_an_empty_ledger_with_no_anchor_is_a_fresh_invocation(tmp_path):
-    """**THE FIRST INVOCATION IS NOT A REFUSAL.**"""
+def test_a_truncated_anchor_is_refused(tmp_path, the_store):
+    """**A SUFFIX-TRUNCATED PROTECTED ANCHOR IS REFUSED.**"""
     the_path = tmp_path / "the_ledger.jsonl"
-    the_verify = enf.the_ledger_verify(the_path)
-    assert the_verify["the_intact"] is True
-    assert the_verify["the_verifiable"] is True
-    assert enf.the_ledger_remaining(the_path, 21) == 21
+    for the_index in range(3):
+        enf.the_ledger_append(the_path, {"the_kind": "the_execution_reserved",
+                                          "the_execution_id":
+                                          f"01-{the_index:03d}",
+                                          "the_index": the_index},
+                               the_store, "a" * 64)
+    the_journal = enf.the_trust_journal_path(the_store)
+    the_lines = the_journal.read_text(encoding="utf-8").splitlines()
+    the_journal.write_text("\n".join(the_lines[:-1]) + "\n", encoding="utf-8")
+    the_verify = enf.the_ledger_verify(the_path, the_store, "a" * 64)
+    assert the_verify["the_intact"] is False, the_verify
+    assert the_verify["the_verifiable"] is False, the_verify
 
 
-def test_two_processes_cannot_write_the_ledger_at_once(tmp_path):
+def test_two_processes_cannot_write_the_ledger_at_once(tmp_path, the_store):
     """**LEDGER UPDATES ARE SERIALISED ACROSS PROCESSES.**
 
     **THIS IS THE CONCURRENCY HALF OF DEFECT 3.** TWO PROCESSES APPENDING AT
     ONCE WOULD BOTH READ THE SAME HEAD, AND ONE WOULD SILENTLY OVERWRITE THE
     OTHER'S SPEND. **THE EXCLUSIVE LOCK REFUSES THE SECOND WRITER.**
+
+    **THE PROTECTED STORE's LOCK IS THE ONE THAT IS TAKEN FIRST**, SO A
+    SECOND WRITER IS REFUSED THERE.
     """
     the_path = tmp_path / "the_ledger.jsonl"
     enf.the_ledger_append(the_path, {
         "the_kind": "the_execution_reserved",
         "the_execution_id": "01-000",
-    })
-    # **TAKE THE LOCK IN THIS PROCESS.** A SECOND PROCESS MUST BE REFUSED.
-    with enf.the_LedgerLock(the_path):
+    }, the_store, "a" * 64)
+    # **TAKE THE STORE's LOCK IN THIS PROCESS.** A SECOND PROCESS MUST BE
+    # REFUSED.
+    with enf.the_TrustStoreLock(the_store):
         the_child = subprocess.run(
             [sys.executable, "-c",
+             "import os\n"
              "import sys\n"
              f"sys.path.insert(0, {str(SIR / 'scripts')!r})\n"
              "import sir_next1_capacity_enforcement as enf\n"
              "from pathlib import Path\n"
+             f"os.environ['SIR_NEXT1_CAPACITY_TRUST_STORE'] = {str(the_store)!r}\n"
+             f"the_store = Path({str(the_store)!r})\n"
              f"the_path = Path({str(the_path)!r})\n"
              "try:\n"
              "    enf.the_ledger_append(the_path, {'the_kind': 'the_execution_reserved',"
-             " 'the_execution_id': '01-001'})\n"
+             " 'the_execution_id': '01-001'}, the_store, 'a' * 64)\n"
              "    print('WROTE')\n"
              "except Exception as the_error:\n"
              "    print('REFUSED', type(the_error).__name__)\n"],
@@ -457,34 +514,37 @@ def test_two_processes_cannot_write_the_ledger_at_once(tmp_path):
     assert enf.the_ledger_spent_count(the_path) == 1
 
 
-def test_a_concurrent_writer_is_refused_and_does_not_corrupt(tmp_path):
+def test_a_concurrent_writer_is_refused_and_does_not_corrupt(
+        tmp_path, the_store):
     """**A REFUSED CONCURRENT WRITER LEAVES THE LEDGER INTACT AND
     VERIFIABLE.**"""
     the_path = tmp_path / "the_ledger.jsonl"
     enf.the_ledger_append(the_path, {
         "the_kind": "the_execution_reserved",
         "the_execution_id": "01-000",
-    })
-    with enf.the_LedgerLock(the_path):
+    }, the_store, "a" * 64)
+    with enf.the_TrustStoreLock(the_store):
         subprocess.run(
             [sys.executable, "-c",
+             "import os\n"
              "import sys\n"
              f"sys.path.insert(0, {str(SIR / 'scripts')!r})\n"
              "import sir_next1_capacity_enforcement as enf\n"
              "from pathlib import Path\n"
-             f"enf.the_ledger_append(Path({str(the_path)!r}), "
-             "{'the_kind': 'the_execution_reserved', 'the_execution_id': '01-001'})"
-             ],
+             f"os.environ['SIR_NEXT1_CAPACITY_TRUST_STORE'] = {str(the_store)!r}\n"
+             f"the_store = Path({str(the_store)!r})\n"
+             f"the_path = Path({str(the_path)!r})\n"
+             "enf.the_ledger_append(the_path, "
+             "{'the_kind': 'the_execution_reserved', 'the_execution_id': '01-001'},"
+             " the_store, 'a' * 64)\n"],
             capture_output=True, text=True, timeout=60)
     assert enf.the_ledger_verify_chain(the_path)["the_intact"] is True
-    assert enf.the_ledger_verify(the_path)["the_intact"] is True
+    the_verify = enf.the_ledger_verify(the_path, the_store, "a" * 64)
+    assert the_verify["the_intact"] is True, the_verify
     assert enf.the_ledger_spent_count(the_path) == 1
 
 
-# ==========================================================================
-# DEFECT 4: THE ACCOUNTING SEMANTICS
-# ==========================================================================
-def test_only_reserved_and_committed_executions_count(tmp_path):
+def test_only_reserved_and_committed_executions_count(tmp_path, the_store):
     """**THE STAGE MARKERS ARE NOT SPENDS.**
 
     **THIS IS THE REGRESSION FOR DEFECT 4.** THE PREVIOUS REVISION COUNTED
@@ -517,7 +577,7 @@ def test_only_reserved_and_committed_executions_count(tmp_path):
     assert enf.the_ledger_remaining(the_path, 21) == 20
 
 
-def test_the_exact_twenty_one_execution_ceiling(tmp_path):
+def test_the_exact_twenty_one_execution_ceiling(tmp_path, the_store):
     """**THE EXACT 21-EXECUTION CEILING IS ENFORCED.**
 
     **THE PLAN IS 1, 2 AND 4 WORKERS WITH THREE REPETITIONS PER LEVEL, SO
@@ -532,7 +592,7 @@ def test_the_exact_twenty_one_execution_ceiling(tmp_path):
             "the_kind": "the_stage_started",
             "the_worker_count": the_worker_count,
             "the_planned_executions": the_executions,
-        })
+        }, the_store, "a" * 64)
         for the_index in range(the_executions):
             enf.the_ledger_append(the_path, {
                 "the_kind": "the_execution_reserved",
@@ -545,23 +605,25 @@ def test_the_exact_twenty_one_execution_ceiling(tmp_path):
         enf.the_ledger_append(the_path, {
             "the_kind": "the_stage_completed",
             "the_worker_count": the_worker_count,
-        })
+        }, the_store, "a" * 64)
     # **EXACTLY 21 SPENT — NOT 21 PLUS THE SIX STAGE MARKERS.**
     assert enf.the_ledger_spent_count(the_path) == 21
     assert enf.the_ledger_remaining(the_path, 21) == 0
     assert enf.the_ledger_is_exhausted(the_path, 21) is True
     # **AND THE LEDGER IS STILL VERIFIABLE AGAINST ITS ANCHOR.**
-    assert enf.the_ledger_verify(the_path)["the_intact"] is True
+    assert enf.the_ledger_verify(the_path, the_store, "a" * 64)["the_intact"] is True
 
 
-def test_the_ledger_state_reports_the_spend_not_the_line_count(tmp_path):
+def test_the_ledger_state_reports_the_spend_not_the_line_count(tmp_path, the_store):
     """**THE STATE MUST REPORT THE SPEND, NOT THE LINE COUNT.**"""
     the_path = tmp_path / "the_ledger.jsonl"
     enf.the_ledger_append(the_path, {
-        "the_kind": "the_stage_started", "the_worker_count": 1})
+        "the_kind": "the_stage_started", "the_worker_count": 1},
+        the_store, "a" * 64)
     enf.the_ledger_append(the_path, {
-        "the_kind": "the_execution_reserved", "the_execution_id": "01-000"})
-    the_state = enf.the_ledger_state(the_path, 21)
+        "the_kind": "the_execution_reserved", "the_execution_id": "01-000"},
+        the_store, "a" * 64)
+    the_state = enf.the_ledger_state(the_path, 21, the_store, "a" * 64)
     assert the_state["the_entries"] == 2
     assert the_state["the_spent_executions"] == 1
     assert the_state["the_remaining"] == 20

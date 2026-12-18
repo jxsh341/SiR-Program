@@ -77,6 +77,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import tempfile
 import time
 from dataclasses import dataclass, field
@@ -516,18 +517,25 @@ def the_stage_progression_is_satisfied(the_verdict: Mapping[str, Any]) -> bool:
 
 
 # --------------------------------------------------------------------------
-# 3. THE PERSISTENT, SINGLE-USE EXECUTION LEDGER
+# 4. THE PERSISTENT, SINGLE-USE EXECUTION LEDGER AND ITS PROTECTED ANCHOR
 #
-# **DEFECTS 2, 3 AND 4 ARE FIXED HERE.**
+# **THE LEDGER IS APPEND-ONLY AND SPANS EVERY INVOCATION. THE ANCHOR LIVES
+# IN A SEPARATELY PROVISIONED, PERMISSION-PROTECTED TRUST STORE OUTSIDE THE
+# LEDGER DIRECTORY AND OUTSIDE THE REPOSITORY.**
 #
-# - **RESERVE / COMMIT:** A WORKLOAD EXECUTION IS **RESERVED** IN THE LEDGER
-#   **BEFORE** IT IS LAUNCHED AND **COMMITTED** WHEN IT FINISHES. THE
+# - **RESERVE / COMMIT:** A WORKLOAD EXECUTION IS **RESERVED IN THE LEDGER
+#   BEFORE IT IS LAUNCHED** AND **COMMITTED** WHEN IT FINISHES. THE
 #   RESERVATION IS THE SPEND, SO A CRASH CANNOT UNDERCOUNT.
-# - **AN EXTERNAL ANCHOR:** A SEPARATE FILE RECORDS THE MONOTONIC HEAD. A
-#   HASH CHAIN ALONE CANNOT DETECT VALID SUFFIX TRUNCATION OR THE DELETION
-#   OF THE WHOLE LEDGER; THE ANCHOR CAN.
-# - **CROSS-PROCESS SERIALISATION:** LEDGER UPDATES TAKE AN EXCLUSIVE LOCK.
-# - **CORRECT SEMANTICS:** ONLY RESERVED AND COMMITTED EXECUTIONS COUNT.
+# - **A PROTECTED ANCHOR:** THE ANCHOR IS AN APPEND-ONLY, HASH-CHAINED
+#   JOURNAL IN THE PROTECTED STORE. A HASH CHAIN ALONE CANNOT DETECT VALID
+#   SUFFIX TRUNCATION (A TRUNCATED PREFIX IS STILL A VALID CHAIN) OR THE
+#   DELETION OF THE WHOLE LEDGER; THE PROTECTED STORE's STATE RECORD, WHICH
+#   WITNESSES THE JOURNAL's EXACT LENGTH AND HEAD, DETECTS BOTH. **AND
+#   BECAUSE THE ANCHOR IS NOT INSIDE THE LEDGER DIRECTORY, DELETING THAT
+#   WHOLE DIRECTORY IS DETECTED TOO.**
+# - **CROSS-PROCESS SERIALISATION:** LEDGER UPDATES TAKE AN EXCLUSIVE LOCK,
+#   AND THE PROTECTED STORE HAS ITS OWN, TAKEN FIRST.
+# - **CORRECT SEMANTICS:** ONLY RESERVED AND COMMITTED EXECUTION IDS COUNT.
 # --------------------------------------------------------------------------
 THE_LEDGER_SCHEMA = "sir-next1-capacity-execution-ledger-v2"
 
@@ -537,91 +545,566 @@ THE_LEDGER_SCHEMA = "sir-next1-capacity-execution-ledger-v2"
 #: ONLY THESE TWO KINDS ARE.
 THE_LEDGER_SPENDING_KINDS = ("the_execution_reserved", "the_execution_committed")
 
-#: **THE ANCHOR FILE RECORDS THE MONOTONIC HEAD AND THE SPEND COUNT.** IT IS
-#: A SEPARATE FILE FROM THE LEDGER, SO DELETING THE LEDGER DOES NOT DELETE
-#: THE EVIDENCE THAT IT EXISTED.
-THE_ANCHOR_SCHEMA = "sir-next1-capacity-execution-anchor-v1"
+THE_TRUST_STORE_SCHEMA = "sir-next1-capacity-trust-store-v1"
+THE_TRUST_ROOT_SCHEMA = "sir-next1-capacity-trust-root-v1"
+THE_TRUST_STATE_SCHEMA = "sir-next1-capacity-trust-state-v1"
+THE_TRUST_JOURNAL_SCHEMA = "sir-next1-capacity-trust-journal-v1"
+
+#: **THE ENVIRONMENT VARIABLE THAT NAMES THE PROTECTED TRUST STORE.** IT IS
+#: THE FIRST SOURCE THE GATE CONSULT, EXACTLY AS
+#: `SIR_NEXT1_APPROVED_BINDING_PUBLIC_KEY` IS FOR THE TRUSTED KEY. **THE
+#: STORE IS NEVER AUTO-CREATED BY THE RUNTIME**, SO A STORE THAT IS MISSING
+#: IS A **REFUSAL**, NOT A FRESH ALLOWANCE.
+THE_TRUST_STORE_ENVIRONMENT = "SIR_NEXT1_CAPACITY_TRUST_STORE"
+
+#: **THE DEFAULT PROTECTED TRUST STORE LOCATION.** IT IS **OUTSIDE THE
+#: REPOSITORY AND OUTSIDE THE OUTPUT TREE**, BESIDE THE APPROVER's TRUST
+#: MATERIAL, BECAUSE **A LEDGER DIRECTORY IS DELETABLE ENGINEERING OUTPUT AND
+#: AN ANCHOR BESIDE IT DIES WITH IT.**
+THE_TRUST_STORE_DEFAULT = (
+    Path.home() / ".sir" / "next1-capacity" / "ledger-trust")
 
 
-def the_ledger_digest_line(the_entry: Mapping[str, Any]) -> str:
-    """THE CANONICAL LINE FOR ONE LEDGER ENTRY.
+def the_trust_store_root(the_override: Optional[Path] = None) -> Path:
+    """WHERE THE PROTECTED TRUST STORE LIVES.
 
-    THE ENTRY'S OWN FIELDS, SERIALISED WITH SORTED KEYS, PLUS THE PREVIOUS
-    LINE'S DIGEST. **THE CHAIN IS WHAT MAKES A TRUNCATION OR A REWRITE
-    DETECTABLE**, AND IT IS WHAT MAKES THE ALLOWANCE NON-RESETTABLE: A LINE
-    CANNOT BE REMOVED OR ALTERED WITHOUT BREAKING EVERY LATER LINE.
+    **THE RESOLUTION ORDER IS: THE EXPLICIT OVERRIDE, THEN THE ENVIRONMENT
+    VARIABLE, THEN THE DEFAULT OUTSIDE THE REPOSITORY.**
+
+    **THE STORE IS NEVER CREATED BY THIS FUNCTION.** CREATION IS AN EXPLICIT,
+    SEPARATE, DELIBERATE ACT (`the_provision_trust_store`), BECAUSE **A
+    STORE THAT THE RUNTIME COULD SILENTLY RE-CREATE COULD NOT DISTINGUISH A
+    FIRST INVOCATION FROM THE DELETION OF PREVIOUSLY ESTABLISHED ACCOUNTING
+    STATE.**
     """
-    the_body = {the_key: the_value for the_key, the_value in the_entry.items()
-                if the_key not in ("the_line_digest",)}
+    if the_override is not None:
+        return Path(the_override).expanduser().resolve()
+    the_configured = os.environ.get(THE_TRUST_STORE_ENVIRONMENT, "").strip()
+    if the_configured:
+        return Path(the_configured).expanduser().resolve()
+    return THE_TRUST_STORE_DEFAULT.resolve()
+
+
+def the_trust_root_path(the_root: Optional[Path] = None) -> Path:
+    """THE STORE's IMMUTABLE ROOT RECORD. IT NAMES THE STORE's IDENTITY."""
+    return the_trust_store_root(the_root) / "the_trust_root.json"
+
+
+def the_trust_state_path(the_root: Optional[Path] = None) -> Path:
+    """THE STORE's MUTABLE STATE: THE JOURNAL's LENGTH AND HEAD DIGEST.
+
+    **THIS IS THE INDEPENDENT WITNESS OF THE JOURNAL's LENGTH.** THE JOURNAL
+    IS HASH-CHAINED, SO A SUFFIX TRUNCATION OF IT LEAVES A VALID CHAIN; THE
+    STATE FILE IS WHAT MAKES THAT TRUNCATION DETECTABLE.
+    """
+    return the_trust_store_root(the_root) / "the_trust_state.json"
+
+
+def the_trust_journal_path(the_root: Optional[Path] = None) -> Path:
+    """THE APPEND-ONLY, HASH-CHAINED JOURNAL OF ANCHOR WRITES.
+
+    **THE JOURNAL IS THE ANCHOR.** IT IS APPEND-ONLY, IT IS CHAINED, AND IT
+    LIVES IN THE PROTECTED STORE RATHER THAN BESIDE THE DELETABLE LEDGER.
+    """
+    return the_trust_store_root(the_root) / "the_anchor_journal.jsonl"
+
+
+def the_trust_lock_path(the_root: Optional[Path] = None) -> Path:
+    """THE EXCLUSIVE CROSS-PROCESS LOCK ON THE PROTECTED STORE."""
+    return the_trust_store_root(the_root) / "the_trust_store.lock"
+
+
+def the_trust_body_digest(the_body: Mapping[str, Any]) -> str:
+    """THE CANONICAL DIGEST OF A TRUST RECORD's BODY."""
     the_text = json.dumps(the_body, sort_keys=True, separators=(",", ":"),
                           ensure_ascii=False, default=str)
     return hashlib.sha256(the_text.encode("utf-8")).hexdigest()
 
 
-def the_ledger_empty_digest() -> str:
-    """THE ANCHOR OF THE FIRST LINE: THE DIGEST OF NOTHING."""
-    return hashlib.sha256(b"").hexdigest()
+def the_trust_root_body(the_record: Mapping[str, Any]) -> Dict[str, Any]:
+    """THE IMMUTABLE FIELDS OF THE ROOT RECORD. THEY DEFINE THE IDENTITY."""
+    return {
+        "the_schema": str(the_record.get("the_schema", "")),
+        "the_store_instance_id": str(the_record.get("the_store_instance_id", "")),
+        "the_created_at": str(the_record.get("the_created_at", "")),
+    }
 
 
-def the_ledger_head(path: Path) -> Tuple[str, int, str]:
-    """THE CURRENT HEAD DIGEST, THE NUMBER OF ENTRIES, AND THE LAST ENTRY.
+def the_trust_root_identity(the_root: Optional[Path] = None) -> Tuple[str, str]:
+    """THE STORE's IDENTITY: THE DIGEST OF ITS IMMUTABLE ROOT BODY.
 
-    **AN EMPTY OR MISSING LEDGER HAS A HEAD OF THE EMPTY-STRING DIGEST** —
-    THE DIGEST OF NOTHING, WHICH IS THE ANCHOR OF THE FIRST LINE.
+    **THE IDENTITY IS WHAT THE AUTHORITY BINDS.** A STORE THAT IS DELETED AND
+    RE-PROVISIONED GETS A **DIFFERENT IDENTITY**, SO **AN AUTHORITY THAT
+    NAMED THE OLD ONE IS REFUSED** RATHER THAN SILENTLY REGAINING A FRESH
+    ALLOWANCE.
     """
-    the_path = Path(path)
+    the_path = the_trust_root_path(the_root)
     if not the_path.exists():
-        return the_ledger_empty_digest(), 0, ""
+        return "", (f"the protected trust store's root record {the_path} does "
+                    f"not exist, so the store is NOT PROVISIONED. **THE "
+                    f"RUNTIME NEVER CREATES IT, BECAUSE A STORE THE RUNTIME "
+                    f"COULD SILENTLY RE-CREATE COULD NOT DISTINGUISH A FIRST "
+                    f"INVOCATION FROM THE DELETION OF PREVIOUSLY ESTABLISHED "
+                    f"ACCOUNTING STATE.**")
+    try:
+        the_record = json.loads(the_path.read_text(encoding="utf-8"))
+    except Exception as the_error:
+        return "", (f"the protected trust store's root record {the_path} is "
+                    f"not readable JSON: {the_error!r}")
+    if not isinstance(the_record, Mapping):
+        return "", (f"the protected trust store's root record {the_path} is "
+                    f"not a JSON object")
+    the_body = the_trust_root_body(the_record)
+    the_expected = the_trust_body_digest(the_body)
+    if str(the_record.get("the_root_digest", "")) != the_expected:
+        return "", (f"the protected trust store's root record {the_path} has "
+                    f"been ALTERED: its recorded digest does not match its "
+                    f"own body")
+    return the_expected, ""
+
+
+def the_protect_trust_store(the_root: Path) -> Dict[str, Any]:
+    """RESTRICT THE PROTECTED STORE TO THE OWNER AND THE SYSTEM.
+
+    **THE STORE HOLDS THE ACCOUNTING EVIDENCE THAT MUST NOT BE REWRITTEN BY
+    ANOTHER ACCOUNT ON THE WORKSTATION, OR BY A ROUTINE CLEANUP THAT SWEEPS
+    THE OUTPUT TREE.** ON WINDOWS THE ACL IS SET EXPLICITLY; ELSEWHERE THE
+    DIRECTORY MODE IS RESTRICTED. **THE RESULT IS RECORDED IN THE STATE
+    FILE** SO THE PROTECTION IS AUDITABLE RATHER THAN ASSUMED.
+    """
+    the_result: Dict[str, Any] = {
+        "the_applied": False,
+        "the_method": "",
+        "the_detail": "",
+    }
+    if os.name == "nt":
+        the_user = os.environ.get("USERNAME", "")
+        the_command = [
+            "icacls", str(the_root), "/inheritance:r",
+            "/grant:r", f"{the_user}:(OI)(CI)F",
+            "/grant:r", "*S-1-5-18:(OI)(CI)F",
+            "/grant:r", "*S-1-5-32-544:(OI)(CI)F",
+        ]
+        try:
+            the_completed = subprocess.run(
+                the_command, capture_output=True, text=True, timeout=60)
+            the_result["the_method"] = "the_windows_acl"
+            the_result["the_applied"] = the_completed.returncode == 0
+            the_result["the_detail"] = (
+                the_completed.stdout or the_completed.stderr or "").strip()[-400:]
+        except Exception as the_error:
+            the_result["the_method"] = "the_windows_acl"
+            the_result["the_detail"] = repr(the_error)
+    else:
+        try:
+            os.chmod(the_root, 0o700)
+            the_result["the_method"] = "the_posix_mode"
+            the_result["the_applied"] = True
+            the_result["the_detail"] = "0o700"
+        except Exception as the_error:
+            the_result["the_method"] = "the_posix_mode"
+            the_result["the_detail"] = repr(the_error)
+    return the_result
+
+
+def the_provision_trust_store(the_root: Optional[Path] = None) -> Dict[str, Any]:
+    """**EXPLICITLY PROVISION THE PROTECTED TRUST STORE.**
+
+    **THIS IS THE ONLY FUNCTION THAT CREATES THE STORE.** IT IS A DELIBERATE,
+    SEPARATE ACT, BECAUSE:
+
+    - **THE RUNTIME MUST NEVER CREATE IT.** A STORE THE RUNTIME COULD
+      SILENTLY RE-CREATE COULD NOT DISTINGUISH **A FIRST INVOCATION** FROM
+      **THE DELETION OF PREVIOUSLY ESTABLISHED ACCOUNTING STATE**, WHICH IS
+      EXACTLY THE CONFUSION THIS STORE EXISTS TO REMOVE.
+    - **PROVISIONING IS REFUSED OVER AN EXISTING STORE**, SO A RE-PROVISION
+      IS A DELIBERATE ACT THAT **CHANGES THE STORE's IDENTITY** AND THEREFORE
+      INVALIDATES EVERY AUTHORITY THAT NAMED THE OLD ONE.
+
+    **IT CREATES NO WORKLOAD, NO WORKER, NO OUTPUT ROOT, AND NO SUBSTRATE
+    CHANGE.** IT WRITES THE STORE's ROOT RECORD, ITS STATE FILE AND ITS
+    EMPTY JOURNAL, AND RESTRICTS THE DIRECTORY's PERMISSIONS.
+    """
+    the_path = the_trust_store_root(the_root)
+    the_root_path = the_trust_root_path(the_path)
+    if the_root_path.exists():
+        the_identity, the_error = the_trust_root_identity(the_path)
+        if the_error:
+            return {"the_provisioned": False, "the_identity": "",
+                    "the_reason": the_error}
+        return {
+            "the_provisioned": False,
+            "the_identity": the_identity,
+            "the_reason": (f"the protected trust store {the_path} is ALREADY "
+                           f"PROVISIONED, so it was NOT re-provisioned. **A "
+                           f"RE-PROVISION MUST BE A DELIBERATE ACT, BECAUSE "
+                           f"IT CHANGES THE STORE's IDENTITY AND INVALIDATES "
+                           f"EVERY AUTHORITY THAT NAMED THE OLD ONE.**"),
+        }
+    the_path.mkdir(parents=True, exist_ok=True)
+    the_protection = the_protect_trust_store(the_path)
+    the_body = {
+        "the_schema": THE_TRUST_ROOT_SCHEMA,
+        "the_store_instance_id": os.urandom(32).hex(),
+        "the_created_at": datetime.now(timezone.utc).isoformat(),
+    }
+    the_record = dict(the_body)
+    the_record["the_root_digest"] = the_trust_body_digest(the_body)
+    the_root_path.write_text(
+        json.dumps(the_record, indent=1, sort_keys=True) + "\n",
+        encoding="utf-8")
+    the_journal = the_trust_journal_path(the_path)
+    if not the_journal.exists():
+        the_journal.write_text("", encoding="utf-8")
+    the_state = {
+        "the_schema": THE_TRUST_STATE_SCHEMA,
+        "the_journal_length": 0,
+        "the_journal_head_digest": the_ledger_empty_digest(),
+        "the_anchor_writes": 0,
+        "the_protection": the_protection,
+        "the_updated_at": datetime.now(timezone.utc).isoformat(),
+    }
+    the_state["the_state_digest"] = the_trust_body_digest(the_state)
+    the_trust_state_path(the_path).write_text(
+        json.dumps(the_state, indent=1, sort_keys=True) + "\n",
+        encoding="utf-8")
+    the_identity, the_error = the_trust_root_identity(the_path)
+    return {
+        "the_provisioned": True,
+        "the_identity": the_identity,
+        "the_root": str(the_path),
+        "the_protection": the_protection,
+        "the_reason": the_error,
+    }
+
+
+class the_TrustStoreLock:
+    """**AN EXCLUSIVE, CROSS-PROCESS LOCK ON THE PROTECTED TRUST STORE.**
+
+    **IT LIVES IN THE PROTECTED STORE, NOT BESIDE THE LEDGER**, BECAUSE **A
+    LOCK BESIDE A DELETABLE LEDGER IS A LOCK THAT A DELETION RELEASES.**
+    """
+
+    def __init__(self, the_root: Optional[Path] = None,
+                 the_timeout_s: float = 30.0) -> None:
+        self.the_root = the_trust_store_root(the_root)
+        self.the_timeout_s = the_timeout_s
+        self.the_lock_path = the_trust_lock_path(self.the_root)
+        self._the_handle = None
+
+    def __enter__(self) -> "the_TrustStoreLock":
+        # **THE LOCK MUST NOT CREATE THE STORE.** CREATING THE STORE's
+        # DIRECTORY HERE WOULD MEAN **THE RUNTIME COULD SILENTLY BRING AN
+        # UNPROVISIONED STORE INTO EXISTENCE**, WHICH IS EXACTLY WHAT THE
+        # EXPLICIT INITIALIZATION REQUIREMENT FORBIDS. **IF THE STORE's
+        # DIRECTORY IS ABSENT, THE LOCK REFUSES.**
+        if not self.the_lock_path.parent.is_dir():
+            raise the_LedgerUnverifiable(
+                f"the protected trust store's directory "
+                f"{self.the_lock_path.parent} does not exist, so the store is "
+                f"NOT PROVISIONED. **THE RUNTIME NEVER CREATES IT, BECAUSE A "
+                f"STORE THE RUNTIME COULD SILENTLY RE-CREATE COULD NOT "
+                f"DISTINGUISH A FIRST INVOCATION FROM THE DELETION OF "
+                f"PREVIOUSLY ESTABLISHED ACCOUNTING STATE.**")
+        the_deadline = time.monotonic() + self.the_timeout_s
+        while True:
+            try:
+                self._the_handle = os.open(
+                    str(self.the_lock_path),
+                    os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+                os.write(self._the_handle,
+                         f"{os.getpid()} {time.time()}".encode("utf-8"))
+                return self
+            except FileExistsError:
+                if time.monotonic() >= the_deadline:
+                    raise the_LedgerLocked(
+                        f"the protected trust store's lock "
+                        f"{self.the_lock_path} is held by another process, so "
+                        f"this invocation is REFUSED rather than allowed to "
+                        f"race it.")
+                time.sleep(0.05)
+
+    def __exit__(self, the_type, the_value, the_traceback) -> None:
+        if self._the_handle is not None:
+            try:
+                os.close(self._the_handle)
+            except OSError:
+                pass
+            self._the_handle = None
+        try:
+            self.the_lock_path.unlink()
+        except OSError:
+            pass
+
+
+def the_trust_journal_read(the_root: Optional[Path] = None) -> Dict[str, Any]:
+    """READ AND VERIFY THE PROTECTED JOURNAL.
+
+    **A CHAIN BREAK IS A TAMPER, AND THE CHAIN IS WHAT MAKES AN INTERIOR
+    DELETION DETECTABLE.** A SUFFIX TRUNCATION IS DETECTED BY THE STATE
+    FILE, WHICH IS THE INDEPENDENT WITNESS OF THE JOURNAL's LENGTH.
+    """
+    the_path = the_trust_journal_path(the_root)
+    the_result: Dict[str, Any] = {
+        "the_present": the_path.exists(),
+        "the_intact": True,
+        "the_entries": [],
+        "the_length": 0,
+        "the_head": the_ledger_empty_digest(),
+        "the_reason": "",
+    }
+    if not the_path.exists():
+        the_result["the_reason"] = (
+            "the protected trust store's anchor journal does not exist, so "
+            "the store is NOT PROVISIONED")
+        return the_result
     the_lines = [the_line for the_line in
                  the_path.read_text(encoding="utf-8").splitlines()
                  if the_line.strip()]
-    if not the_lines:
-        return the_ledger_empty_digest(), 0, ""
-    the_last = the_lines[-1]
+    the_expected = the_ledger_empty_digest()
+    for the_index, the_line in enumerate(the_lines):
+        try:
+            the_entry = json.loads(the_line)
+        except Exception:
+            the_result["the_intact"] = False
+            the_result["the_reason"] = (
+                f"the protected anchor journal's line {the_index} is not "
+                f"readable JSON")
+            return the_result
+        if str(the_entry.get("the_previous_digest", "")) != the_expected:
+            the_result["the_intact"] = False
+            the_result["the_reason"] = (
+                f"the protected anchor journal's line {the_index} does not "
+                f"chain to the previous line's digest")
+            return the_result
+        if the_ledger_digest_line(the_entry) != the_entry.get("the_line_digest"):
+            the_result["the_intact"] = False
+            the_result["the_reason"] = (
+                f"the protected anchor journal's line {the_index} has been "
+                f"altered")
+            return the_result
+        the_expected = str(the_entry.get("the_line_digest", ""))
+        the_result["the_entries"].append(the_entry)
+    the_result["the_length"] = len(the_lines)
+    the_result["the_head"] = the_expected
+    return the_result
+
+
+def the_trust_state_read(the_root: Optional[Path] = None) -> Dict[str, Any]:
+    """READ THE STORE's STATE: THE INDEPENDENT WITNESS OF THE JOURNAL's
+    LENGTH."""
+    the_path = the_trust_state_path(the_root)
+    if not the_path.exists():
+        return {"the_present": False, "the_intact": False,
+                "the_reason": (f"the protected trust store's state file "
+                               f"{the_path} does not exist, so the store is "
+                               f"NOT PROVISIONED")}
     try:
-        the_entry = json.loads(the_last)
-    except Exception:
-        return "", len(the_lines), the_last
-    return str(the_entry.get("the_line_digest", "")), len(the_lines), the_last
+        the_record = json.loads(the_path.read_text(encoding="utf-8"))
+    except Exception as the_error:
+        return {"the_present": True, "the_intact": False,
+                "the_reason": (f"the protected trust store's state file is "
+                               f"not readable JSON: {the_error!r}")}
+    the_body = {the_key: the_value for the_key, the_value
+                in the_record.items() if the_key != "the_state_digest"}
+    if str(the_record.get("the_state_digest", "")) != the_trust_body_digest(
+            the_body):
+        return {"the_present": True, "the_intact": False,
+                "the_reason": ("the protected trust store's state file has "
+                               "been ALTERED")}
+    return {"the_present": True, "the_intact": True, "the_record": the_record,
+            "the_reason": ""}
 
 
-def the_ledger_anchor_path(path: Path) -> Path:
-    """WHERE THE LEDGER's INDEPENDENT ANCHOR LIVES.
+def the_trust_store_verify(the_root: Optional[Path] = None) -> Dict[str, Any]:
+    """VERIFY THE WHOLE PROTECTED TRUST STORE.
 
-    **THE ANCHOR IS A SEPARATE FILE FROM THE LEDGER.** A HASH CHAIN ALONE
-    CANNOT DETECT A VALID SUFFIX TRUNCATION (A TRUNCATED PREFIX IS STILL A
-    VALID CHAIN) OR THE DELETION OF THE ENTIRE LEDGER; THE ANCHOR CAN,
-    BECAUSE IT RECORDS THE MONOTONIC HEAD AND THE SPEND COUNT INDEPENDENTLY.
+    **THE STORE IS VERIFIABLE ONLY IF EVERY PART OF IT IS PRESENT AND
+    CONSISTENT:** THE ROOT RECORD (WHOSE DIGEST IS THE STORE's IDENTITY),
+    THE STATE FILE, AND THE JOURNAL, **AND THE STATE FILE MUST WITNESS THE
+    JOURNAL's EXACT LENGTH AND HEAD.** A MISSING, ALTERED, TRUNCATED OR
+    UNVERIFIABLE STORE IS **REFUSED, NEVER TREATED AS A FRESH ALLOWANCE.**
     """
-    the_path = Path(path)
-    return the_path.parent / f"{the_path.name}.anchor.json"
+    the_path = the_trust_store_root(the_root)
+    the_result: Dict[str, Any] = {
+        "the_root": str(the_path),
+        "the_intact": False,
+        "the_identity": "",
+        "the_reason": "",
+    }
+    the_identity, the_error = the_trust_root_identity(the_path)
+    if the_error:
+        the_result["the_reason"] = the_error
+        return the_result
+    the_result["the_identity"] = the_identity
+    the_state = the_trust_state_read(the_path)
+    if not the_state["the_intact"]:
+        the_result["the_reason"] = the_state["the_reason"]
+        return the_result
+    the_journal = the_trust_journal_read(the_path)
+    if not the_journal["the_intact"]:
+        the_result["the_reason"] = the_journal["the_reason"]
+        return the_result
+    the_record = the_state["the_record"]
+    if int(the_record.get("the_journal_length", -1)) != int(
+            the_journal["the_length"]):
+        the_result["the_reason"] = (
+            f"the protected anchor journal holds {the_journal['the_length']} "
+            f"entries but the store's state records "
+            f"{the_record.get('the_journal_length')}. **THE JOURNAL HAS BEEN "
+            f"TRUNCATED OR EXTENDED, SO THE ACCOUNTING STATE CANNOT BE "
+            f"TRUSTED.**")
+        return the_result
+    if str(the_record.get("the_journal_head_digest", "")) != str(
+            the_journal["the_head"]):
+        the_result["the_reason"] = (
+            "the protected anchor journal's head digest does not match the "
+            "store's state, so the accounting state cannot be trusted")
+        return the_result
+    the_result["the_intact"] = True
+    the_result["the_journal"] = the_journal
+    the_result["the_state"] = the_record
+    return the_result
 
 
-def the_ledger_lock_path(path: Path) -> Path:
-    """THE EXCLUSIVE LOCK FILE THAT SERIALISES LEDGER UPDATES."""
-    the_path = Path(path)
-    return the_path.parent / f"{the_path.name}.lock"
+def the_anchor_read(the_root: Optional[Path] = None,
+                    the_authority_digest: str = "") -> Optional[Dict[str, Any]]:
+    """THE ANCHOR FOR AN AUTHORITY: ITS LATEST JOURNAL ENTRY.
+
+    **THE ANCHOR IS DERIVED FROM THE PROTECTED JOURNAL RATHER THAN LIVING
+    IN A SEPARATE MUTABLE FILE**, SO **DELETING A FILE BESIDE THE LEDGER
+    CANNOT ERASE THE EVIDENCE.** THE ANCHOR IS `None` ONLY WHEN THE JOURNAL
+    HAS **NO** ENTRY FOR THAT AUTHORITY, WHICH IS THE GENUINE FIRST USE.
+    """
+    the_journal = the_trust_journal_read(the_root)
+    if not the_journal["the_intact"]:
+        return None
+    the_found: Optional[Dict[str, Any]] = None
+    for the_entry in the_journal["the_entries"]:
+        if str(the_entry.get("the_authority_digest", "")) == the_authority_digest:
+            the_found = the_entry
+    return the_found
+
+
+def the_anchor_write(the_root: Optional[Path] = None,
+                      the_authority_digest: str = "",
+                      the_ledger_path: str = "",
+                      the_head_digest: str = "",
+                      the_entries: int = 0,
+                      the_spent: int = 0) -> Dict[str, Any]:
+    """APPEND ONE ANCHOR RECORD TO THE PROTECTED JOURNAL.
+
+    **THE JOURNAL IS APPEND-ONLY AND HASH-CHAINED, AND THE STATE FILE IS
+    UPDATED IN THE SAME CRITICAL SECTION**, SO THE JOURNAL's LENGTH AND HEAD
+    ARE WITNESSED TOGETHER AND **A SUFFIX TRUNCATION IS DETECTED.**
+    """
+    the_path = the_trust_store_root(the_root)
+    # **THE STORE MUST ALREADY BE PROVISIONED.** THE ANCHOR WRITE MUST NEVER
+    # CREATE IT, BECAUSE **A STORE THE RUNTIME COULD SILENTLY RE-CREATE
+    # COULD NOT DISTINGUISH A FIRST INVOCATION FROM THE DELETION OF
+    # PREVIOUSLY ESTABLISHED ACCOUNTING STATE.**
+    the_identity, the_identity_error = the_trust_root_identity(the_path)
+    if the_identity_error:
+        raise the_LedgerUnverifiable(
+            f"the protected trust store is not provisioned: "
+            f"{the_identity_error} **THE ANCHOR WRITE REFUSED, BECAUSE THE "
+            f"RUNTIME MUST NEVER CREATE THE STORE.**")
+    the_journal_path = the_trust_journal_path(the_path)
+    the_journal = the_trust_journal_read(the_path)
+    if not the_journal["the_intact"] and the_journal["the_present"]:
+        raise the_LedgerUnverifiable(
+            f"the protected anchor journal cannot be verified: "
+            f"{the_journal['the_reason']}. **A BROKEN JOURNAL MEANS THE "
+            f"ACCOUNTING STATE CANNOT BE TRUSTED, SO THE WRITE IS REFUSED.**")
+    the_entry = {
+        "the_schema": THE_TRUST_JOURNAL_SCHEMA,
+        "the_authority_digest": str(the_authority_digest),
+        "the_ledger_path": str(the_ledger_path),
+        "the_head_digest": str(the_head_digest),
+        "the_entries": int(the_entries),
+        "the_spent": int(the_spent),
+        "the_at": datetime.now(timezone.utc).isoformat(),
+        "the_previous_digest": str(the_journal["the_head"]),
+        "the_sequence": int(the_journal["the_length"]) + 1,
+    }
+    the_entry["the_line_digest"] = the_ledger_digest_line(the_entry)
+    the_line = json.dumps(the_entry, sort_keys=True, separators=(",", ":"),
+                          ensure_ascii=False, default=str) + "\n"
+    the_handle = tempfile.NamedTemporaryFile(
+        mode="w", encoding="utf-8", newline="\n", delete=False,
+        dir=str(the_journal_path.parent), prefix=".the_journal_", suffix=".tmp")
+    try:
+        if the_journal_path.exists():
+            the_handle.write(the_journal_path.read_text(encoding="utf-8"))
+        the_handle.write(the_line)
+        the_handle.flush()
+        os.fsync(the_handle.fileno())
+        the_handle.close()
+        os.replace(the_handle.name, str(the_journal_path))
+    except Exception:
+        try:
+            os.unlink(the_handle.name)
+        except OSError:
+            pass
+        raise
+    the_state_path = the_trust_state_path(the_path)
+    the_state = {
+        "the_schema": THE_TRUST_STATE_SCHEMA,
+        "the_journal_length": int(the_journal["the_length"]) + 1,
+        "the_journal_head_digest": str(the_entry["the_line_digest"]),
+        "the_anchor_writes": int(the_journal["the_length"]) + 1,
+        "the_updated_at": datetime.now(timezone.utc).isoformat(),
+    }
+    the_state["the_state_digest"] = the_trust_body_digest(the_state)
+    the_state_handle = tempfile.NamedTemporaryFile(
+        mode="w", encoding="utf-8", newline="\n", delete=False,
+        dir=str(the_state_path.parent), prefix=".the_state_", suffix=".tmp")
+    try:
+        the_state_handle.write(
+            json.dumps(the_state, indent=1, sort_keys=True) + "\n")
+        the_state_handle.flush()
+        os.fsync(the_state_handle.fileno())
+        the_state_handle.close()
+        os.replace(the_state_handle.name, str(the_state_path))
+    except Exception:
+        try:
+            os.unlink(the_state_handle.name)
+        except OSError:
+            pass
+        raise
+    return the_entry
 
 
 class the_LedgerLock:
-    """**AN EXCLUSIVE, CROSS-PROCESS LOCK ON THE LEDGER.**
+    """**AN EXCLUSIVE, CROSS-PROCESS LOCK ON THE LEDGER FILE.**
 
-    **DEFECT 3:** WITHOUT IT, TWO SIMULTANEOUS INVOCATIONS COULD BOTH READ
-    THE SAME HEAD AND BOTH WRITE, SO ONE WOULD SILENTLY OVERWRITE THE
-    OTHER'S SPEND. THE LOCK IS TAKEN BY CREATING A LOCK FILE EXCLUSIVELY
+    **WITHOUT IT, TWO SIMULTANEOUS INVOCATIONS COULD BOTH READ THE SAME HEAD
+    AND BOTH WRITE, SO ONE WOULD SILENTLY OVERWRITE THE OTHER'S SPEND.**
+
+    **THE LOCK IS TAKEN BY CREATING A LOCK FILE EXCLUSIVELY**
     (`O_CREAT | O_EXCL`), WHICH IS ATOMIC ON WINDOWS AND POSIX. THE LOCK IS
     RELEASED IN A `finally`, SO AN EXCEPTION CANNOT LEAVE IT HELD.
 
     **A LOCK THAT IS ALREADY HELD IS REFUSED, NOT WAITED ON.** WAITING WOULD
     LET A SECOND INVOCATION BLOCK INDEFINITELY; REFUSING MAKES THE
     CONCURRENT-INVOCATION CASE AN EXPLICIT, LOUD FAILURE.
+
+    **THE LEDGER's LOCK SITS BESIDE THE LEDGER, AND THE PROTECTED STORE's LOCK
+    SITS IN THE STORE.** THE STORE's LOCK IS TAKEN FIRST, THEN THIS ONE, AND
+    THAT ORDER IS FIXED EVERYWHERE, SO TWO PROCESSES CANNOT DEADLOCK.
     """
 
     def __init__(self, path: Path, the_timeout_s: float = 30.0) -> None:
         self.the_path = Path(path)
         self.the_timeout_s = the_timeout_s
-        self.the_lock_path = the_ledger_lock_path(self.the_path)
+        self.the_lock_path = self.the_ledger_lock_path(self.the_path)
         self._the_handle = None
+
+    @staticmethod
+    def the_ledger_lock_path(path: Path) -> Path:
+        """THE LEDGER's OWN LOCK FILE."""
+        the_path = Path(path)
+        return the_path.parent / f"{the_path.name}.lock"
 
     def __enter__(self) -> "the_LedgerLock":
         self.the_lock_path.parent.mkdir(parents=True, exist_ok=True)
@@ -662,9 +1145,53 @@ class the_LedgerLocked(Exception):
 class the_LedgerUnverifiable(Exception):
     """Raised when the ledger state cannot be verified against its anchor.
 
-    **DEFECT 3:** A MISSING, ALTERED, TRUNCATED OR UNVERIFIABLE LEDGER IS
-    **REFUSED, NEVER TREATED AS A FRESH ALLOWANCE.**
+    **THE PROTECTED ANCHOR IS THE AUTHORITY ON THE SPEND.** A MISSING,
+    ALTERED, TRUNCATED OR UNVERIFIABLE LEDGER OR STORE IS **REFUSED, NEVER
+    TREATED AS A FRESH ALLOWANCE.**
     """
+
+
+def the_ledger_digest_line(the_entry: Mapping[str, Any]) -> str:
+    """THE CANONICAL LINE FOR ONE LEDGER ENTRY.
+
+    THE ENTRY's OWN FIELDS, SERIALISED WITH SORTED KEYS, PLUS THE PREVIOUS
+    LINE's DIGEST. **THE CHAIN IS WHAT MAKES A TRUNCATION OR A REWRITE
+    DETECTABLE**, AND IT IS WHAT MAKES THE ALLOWANCE NON-RESETTABLE: A LINE
+    CANNOT BE REMOVED OR ALTERED WITHOUT BREAKING EVERY LATER LINE.
+    """
+    the_body = {the_key: the_value for the_key, the_value in the_entry.items()
+                if the_key not in ("the_line_digest",)}
+    the_text = json.dumps(the_body, sort_keys=True, separators=(",", ":"),
+                          ensure_ascii=False, default=str)
+    return hashlib.sha256(the_text.encode("utf-8")).hexdigest()
+
+
+def the_ledger_empty_digest() -> str:
+    """THE ANCHOR OF THE FIRST LINE: THE DIGEST OF NOTHING."""
+    return hashlib.sha256(b"").hexdigest()
+
+
+def the_ledger_head(path: Path) -> Tuple[str, int, str]:
+    """THE CURRENT HEAD DIGEST, THE NUMBER OF ENTRIES, AND THE LAST ENTRY.
+
+    **AN EMPTY OR MISSING LEDGER HAS A HEAD OF THE EMPTY-STRING DIGEST** —
+    THE SAME DIGEST THE FIRST LINE CHAINS TO, SO A MISSING LEDGER AND AN
+    EMPTY ONE ARE THE SAME STATE TO THE CHAIN.
+    """
+    the_path = Path(path)
+    if not the_path.exists():
+        return the_ledger_empty_digest(), 0, ""
+    the_lines = [the_line for the_line in
+                 the_path.read_text(encoding="utf-8").splitlines()
+                 if the_line.strip()]
+    if not the_lines:
+        return the_ledger_empty_digest(), 0, ""
+    the_last = the_lines[-1]
+    try:
+        the_entry = json.loads(the_last)
+    except Exception:
+        return "", len(the_lines), the_last
+    return str(the_entry.get("the_line_digest", "")), len(the_lines), the_last
 
 
 def the_ledger_verify_chain(path: Path) -> Dict[str, Any]:
@@ -745,9 +1272,11 @@ def the_ledger_remaining(path: Path, the_maximum_executions: int) -> int:
     return int(the_maximum_executions) - the_ledger_spent_count(path)
 
 
-def the_ledger_append(path: Path, the_entry: Mapping[str, Any]) -> Dict[str, Any]:
+def the_ledger_append(path: Path, the_entry: Mapping[str, Any],
+                      the_trust_root: Optional[Path] = None,
+                      the_authority_digest: str = "") -> Dict[str, Any]:
     """APPEND ONE ENTRY TO THE LEDGER, **ATOMICALLY AND UNDER AN EXCLUSIVE
-    CROSS-PROCESS LOCK**.
+    CROSS-PROCESS LOCK**, **AND WITNESS IT IN THE PROTECTED TRUST STORE**.
 
     **THE APPEND IS THE SPENDING ACT.** IT IS WRITTEN TO A TEMPORARY FILE IN
     THE SAME DIRECTORY AND THEN **RENAMED INTO PLACE**, WHICH IS ATOMIC ON
@@ -755,51 +1284,61 @@ def the_ledger_append(path: Path, the_entry: Mapping[str, Any]) -> Dict[str, Any
     AND THE ENTRY UNSPENT; A CRASH AFTER IT LEAVES THE ENTRY SPENT. **THE
     ALLOWANCE IS NEVER HALF-SPENT AND NEVER DOUBLE-SPENT.**
 
-    **DEFECT 3: THE ANCHOR IS UPDATED IN THE SAME LOCKED CRITICAL SECTION.**
-    THE ANCHOR RECORDS THE MONOTONIC HEAD AND THE SPEND COUNT, SO A
-    TRUNCATED OR DELETED LEDGER IS DETECTED AGAINST IT.
+    **DEFECT 3, CORRECTED: THE ANCHOR LIVES IN THE PROTECTED TRUST STORE,
+    NOT BESIDE THE LEDGER.** THE ANCHOR WRITE AND THE LEDGER WRITE ARE IN
+    THE SAME LOCKED CRITICAL SECTION, SO **THE ANCHOR CANNOT LAG THE LEDGER
+    WITHOUT THE LEDGER'S OWN WRITE HAVING FAILED**, AND **THE ANCHOR
+    SURVIVES THE DELETION OF THE WHOLE LEDGER DIRECTORY.**
+
+    **THE STORE's LOCK IS TAKEN FIRST, THEN THE LEDGER's LOCK**, AND THAT
+    ORDER IS FIXED EVERYWHERE, SO TWO PROCESSES CANNOT DEADLOCK.
     """
     the_path = Path(path)
-    the_path.parent.mkdir(parents=True, exist_ok=True)
-    with the_LedgerLock(the_path):
-        the_head, the_count, _the_last = the_ledger_head(the_path)
-        the_new = dict(the_entry)
-        the_new["the_schema"] = THE_LEDGER_SCHEMA
-        the_new["the_previous_digest"] = the_head
-        the_new["the_sequence"] = the_count + 1
-        the_new["the_at"] = the_new.get("the_at") or datetime.now(
-            timezone.utc).isoformat()
-        the_new["the_line_digest"] = the_ledger_digest_line(the_new)
-        the_line = json.dumps(the_new, sort_keys=True, separators=(",", ":"),
-                              ensure_ascii=False, default=str) + "\n"
+    with the_TrustStoreLock(the_trust_root):
+        the_path.parent.mkdir(parents=True, exist_ok=True)
+        with the_LedgerLock(the_path):
+            the_head, the_count, _the_last = the_ledger_head(the_path)
+            the_new = dict(the_entry)
+            the_new["the_schema"] = THE_LEDGER_SCHEMA
+            the_new["the_previous_digest"] = the_head
+            the_new["the_sequence"] = the_count + 1
+            the_new["the_at"] = the_new.get("the_at") or datetime.now(
+                timezone.utc).isoformat()
+            the_new["the_line_digest"] = the_ledger_digest_line(the_new)
+            the_line = json.dumps(the_new, sort_keys=True, separators=(",", ":"),
+                                  ensure_ascii=False, default=str) + "\n"
 
-        the_handle = tempfile.NamedTemporaryFile(
-            mode="w", encoding="utf-8", newline="\n", delete=False,
-            dir=str(the_path.parent), prefix=".the_ledger_", suffix=".tmp")
-        try:
-            # **THE PRIOR CONTENT IS CARRIED INTO THE TEMPORARY FILE.** THE
-            # REPLACE BELOW OVERWRITES THE LEDGER WHOLESALE, SO THE EXISTING
-            # LINES MUST BE WRITTEN FIRST OR THEY WOULD BE LOST — AND LOSING THEM
-            # WOULD RESET THE ALLOWANCE.
-            if the_path.exists():
-                the_handle.write(the_path.read_text(encoding="utf-8"))
-            the_handle.write(the_line)
-            the_handle.flush()
-            os.fsync(the_handle.fileno())
-            the_handle.close()
-            # THE RENAME IS THE ATOMIC ACT. ON WINDOWS `os.replace` OVERWRITES
-            # EXISTING FILES ATOMICALLY, SO THE LEDGER'S PRIOR CONTENT IS NEVER
-            # LOST AND THE NEW LINE IS NEVER PARTIALLY WRITTEN.
-            os.replace(the_handle.name, str(the_path))
-        except Exception:
+            the_handle = tempfile.NamedTemporaryFile(
+                mode="w", encoding="utf-8", newline="\n", delete=False,
+                dir=str(the_path.parent), prefix=".the_ledger_", suffix=".tmp")
             try:
-                os.unlink(the_handle.name)
-            except OSError:
-                pass
-            raise
-        # **THE ANCHOR IS WRITTEN INSIDE THE SAME LOCK**, SO THE ANCHOR AND
-        # THE LEDGER CANNOT DISAGREE BY CONSTRUCTION.
-        the_anchor_result = the_anchor_write(the_path, the_new)
+                # **THE PRIOR CONTENT IS CARRIED INTO THE TEMPORARY FILE.**
+                # THE REPLACE BELOW OVERWRITES THE LEDGER WHOLESALE, SO THE
+                # EXISTING LINES MUST BE WRITTEN FIRST OR THEY WOULD BE LOST
+                # — AND LOSING THEM WOULD RESET THE ALLOWANCE.
+                if the_path.exists():
+                    the_handle.write(the_path.read_text(encoding="utf-8"))
+                the_handle.write(the_line)
+                the_handle.flush()
+                os.fsync(the_handle.fileno())
+                the_handle.close()
+                # THE RENAME IS THE ATOMIC ACT. ON WINDOWS `os.replace`
+                # OVERWRITES EXISTING FILES ATOMICALLY, SO THE LEDGER's PRIOR
+                # CONTENT IS NEVER LOST AND THE NEW LINE IS NEVER PARTIALLY
+                # WRITTEN.
+                os.replace(the_handle.name, str(the_path))
+            except Exception:
+                try:
+                    os.unlink(the_handle.name)
+                except OSError:
+                    pass
+                raise
+            # **THE ANCHOR IS WRITTEN INSIDE THE SAME CRITICAL SECTION**, SO
+            # THE ANCHOR AND THE LEDGER CANNOT DISAGREE BY CONSTRUCTION.
+            the_anchor_result = the_anchor_write(
+                the_trust_root, the_authority_digest, str(the_path),
+                str(the_new["the_line_digest"]), int(the_new["the_sequence"]),
+                the_ledger_spent_count(the_path))
     return {
         "the_entry": the_new,
         "the_entries": the_new["the_sequence"],
@@ -809,82 +1348,36 @@ def the_ledger_append(path: Path, the_entry: Mapping[str, Any]) -> Dict[str, Any
     }
 
 
-def the_anchor_write(the_ledger_path: Path,
-                      the_last_entry: Mapping[str, Any]) -> Dict[str, Any]:
-    """**WRITE THE INDEPENDENT ANCHOR FOR THE LEDGER's CURRENT HEAD.**
+def the_ledger_verify(path: Path,
+                      the_trust_root: Optional[Path] = None,
+                      the_authority_digest: str = "") -> Dict[str, Any]:
+    """**VERIFY THE LEDGER AGAINST THE PROTECTED TRUST STORE.**
 
-    THE ANCHOR RECORDS THE MONOTONIC HEAD DIGEST, THE LINE COUNT AND THE
-    SPEND COUNT. IT IS A SEPARATE FILE, SO **DELETING THE LEDGER LEAVES THE
-    ANCHOR**, AND THE VERIFIER CAN THEN SAY "THE LEDGER WAS DELETED" INSTEAD
-    OF "THE ALLOWANCE IS FRESH".
-    """
-    the_anchor_path = the_ledger_anchor_path(the_ledger_path)
-    the_anchor_path.parent.mkdir(parents=True, exist_ok=True)
-    the_spent = the_ledger_spent_count(the_ledger_path)
-    the_record = {
-        "the_schema": THE_ANCHOR_SCHEMA,
-        "the_head_digest": str(the_last_entry.get("the_line_digest", "")),
-        "the_entries": int(the_last_entry.get("the_sequence", 0)),
-        "the_spent": the_spent,
-        "the_at": datetime.now(timezone.utc).isoformat(),
-    }
-    the_handle = tempfile.NamedTemporaryFile(
-        mode="w", encoding="utf-8", newline="\n", delete=False,
-        dir=str(the_anchor_path.parent), prefix=".the_anchor_", suffix=".tmp")
-    try:
-        the_handle.write(json.dumps(the_record, sort_keys=True,
-                                    separators=(",", ":"),
-                                    ensure_ascii=False) + "\n")
-        the_handle.flush()
-        os.fsync(the_handle.fileno())
-        the_handle.close()
-        os.replace(the_handle.name, str(the_anchor_path))
-    except Exception:
-        try:
-            os.unlink(the_handle.name)
-        except OSError:
-            pass
-        raise
-    return the_record
-
-
-def the_anchor_read(path: Path) -> Optional[Dict[str, Any]]:
-    """READ THE ANCHOR, OR `None` IF IT IS ABSENT."""
-    the_anchor_path = the_ledger_anchor_path(path)
-    if not the_anchor_path.exists():
-        return None
-    try:
-        the_record = json.loads(
-            the_anchor_path.read_text(encoding="utf-8").strip())
-    except Exception:
-        return {"the_schema": THE_ANCHOR_SCHEMA, "the_unreadable": True}
-    return the_record
-
-
-def the_ledger_verify(path: Path) -> Dict[str, Any]:
-    """**VERIFY THE LEDGER AGAINST ITS INDEPENDENT ANCHOR.**
-
-    **DEFECT 3.** THE RESULT IS PASS ONLY IF ALL OF THE FOLLOWING HOLD:
+    **THE RESULT IS PASS ONLY IF ALL OF THE FOLLOWING HOLD:**
       - the ledger's hash chain is intact;
-      - the anchor file EXISTS (a missing anchor is **unverifiable**, and
-        unverifiable is **refusal**, never a fresh allowance);
-      - the anchor's head digest equals the ledger's head digest;
-      - the anchor's entry count equals the ledger's entry count;
-      - the anchor's spend count equals the ledger's own spend count.
+      - **the protected trust store is INTACT** — its root record, its state
+        file and its journal all present, and the state file witnesses the
+        journal's exact length and head;
+      - the anchor in the protected journal agrees with the ledger's head,
+        entry count and spend count.
 
     **A TRUNCATED LEDGER IS DETECTED HERE:** A SUFFIX TRUNCATION LEAVES A
-    VALID CHAIN, BUT THE ANCHOR STILL RECORDS THE LONGER HEAD, SO THE TWO
-    DISAGREE AND THE LEDGER IS REFUSED. **A DELETED LEDGER IS DETECTED
-    HERE** FOR THE SAME REASON.
+    VALID CHAIN, BUT THE PROTECTED ANCHOR STILL RECORDS THE LONGER HEAD, SO
+    THE TWO DISAGREE AND THE LEDGER IS REFUSED. **A DELETED LEDGER IS
+    DETECTED HERE** FOR THE SAME REASON. **AND — THE CASE THAT A CO-LOCATED
+    ANCHOR COULD NOT DETECT — A DELETED *LEDGER DIRECTORY* IS DETECTED HERE
+    TOO, BECAUSE THE ANCHOR DOES NOT LIVE INSIDE IT.**
     """
     the_path = Path(path)
     the_chain = the_ledger_verify_chain(the_path)
-    the_anchor = the_anchor_read(the_path)
+    the_store = the_trust_store_verify(the_trust_root)
+    the_anchor = the_anchor_read(the_trust_root, the_authority_digest)
     the_result: Dict[str, Any] = {
         "the_intact": False,
         "the_verifiable": False,
         "the_reason": "",
         "the_chain": the_chain,
+        "the_store": the_store,
         "the_anchor": the_anchor,
         "the_spent": the_ledger_spent_count(the_path),
     }
@@ -893,46 +1386,57 @@ def the_ledger_verify(path: Path) -> Dict[str, Any]:
             f"the ledger's hash chain is broken: "
             f"{the_chain.get('the_reason')}")
         return the_result
+    if not the_store.get("the_intact"):
+        the_result["the_reason"] = (
+            f"the protected trust store cannot be verified: "
+            f"{the_store.get('the_reason')}. **AN UNVERIFIABLE STORE IS "
+            f"REFUSED, NEVER TREATED AS A FRESH ALLOWANCE.**")
+        return the_result
     if the_anchor is None:
-        # **A MISSING ANCHOR IS NOT A FRESH ALLOWANCE.** A LEDGER WITH NO
-        # ANCHOR CANNOT BE VERIFIED, SO IT IS REFUSED. **THE EMPTY-LEDGER
-        # CASE IS THE ONE EXCEPTION**, AND IT IS EXPLICITLY CHECKED BELOW.
+        # **NO ANCHOR ENTRY FOR THIS AUTHORITY.** THIS IS THE GENUINE FIRST
+        # USE, AND IT IS ONLY REACHABLE BECAUSE THE PROTECTED STORE IS
+        # INTACT AND ITS JOURNAL HAS NO ENTRY FOR THIS AUTHORITY. **A
+        # DELETED LEDGER DIRECTORY PRODUCES THE SAME EMPTY LEDGER, BUT THE
+        # PROTECTED JOURNAL STILL HOLDS THE AUTHORITY's ENTRY, SO IT CANNOT
+        # REACH THIS BRANCH.**
         if the_chain.get("the_entries", 0) == 0:
             the_result["the_intact"] = True
             the_result["the_verifiable"] = True
             the_result["the_reason"] = (
-                "the ledger is empty and has no anchor yet, so this is a "
-                "first invocation with nothing spent")
+                "the protected trust store is intact and its journal holds no "
+                "entry for this authority, so this is a first invocation with "
+                "nothing spent")
             return the_result
         the_result["the_reason"] = (
-            "the ledger has entries but its independent anchor file is "
-            "MISSING, so the recorded spend cannot be verified. **A MISSING "
-            "ANCHOR IS REFUSED, NEVER TREATED AS A FRESH ALLOWANCE.**")
+            "the ledger has entries but the protected trust store's journal "
+            "holds no anchor for this authority, so the recorded spend cannot "
+            "be verified. **A MISSING ANCHOR IS REFUSED, NEVER TREATED AS A "
+            "FRESH ALLOWANCE.**")
         return the_result
-    if the_anchor.get("the_unreadable"):
+    if str(the_anchor.get("the_ledger_path", "")) != str(the_path):
         the_result["the_reason"] = (
-            "the ledger's independent anchor file is UNREADABLE, so the "
-            "recorded spend cannot be verified")
+            f"the protected anchor is bound to the ledger "
+            f"{the_anchor.get('the_ledger_path')}, not to {the_path}, so the "
+            f"accounting state cannot be trusted")
         return the_result
     the_head, the_count, _the_last = the_ledger_head(the_path)
     if str(the_anchor.get("the_head_digest", "")) != the_head:
         the_result["the_reason"] = (
             f"the ledger's head digest {the_head} does not match the "
-            f"independent anchor's head digest "
+            f"protected anchor's head digest "
             f"{the_anchor.get('the_head_digest')}. **THE LEDGER HAS BEEN "
             f"TRUNCATED, ALTERED OR REPLACED SINCE THE ANCHOR WAS WRITTEN.**")
         return the_result
     if int(the_anchor.get("the_entries", -1)) != int(the_count):
         the_result["the_reason"] = (
-            f"the ledger holds {the_count} entries but the independent "
-            f"anchor records {the_anchor.get('the_entries')}. **THE LEDGER "
-            f"HAS BEEN TRUNCATED OR EXTENDED WITHOUT THE ANCHOR.**")
+            f"the ledger holds {the_count} entries but the protected anchor "
+            f"records {the_anchor.get('the_entries')}. **THE LEDGER HAS BEEN "
+            f"TRUNCATED OR EXTENDED WITHOUT THE ANCHOR.**")
         return the_result
     if int(the_anchor.get("the_spent", -1)) != int(the_result["the_spent"]):
         the_result["the_reason"] = (
             f"the ledger records {the_result['the_spent']} spent executions "
-            f"but the independent anchor records "
-            f"{the_anchor.get('the_spent')}. "
+            f"but the protected anchor records {the_anchor.get('the_spent')}. "
             f"**THE RECORDED SPEND DOES NOT MATCH THE ANCHOR.**")
         return the_result
     the_result["the_intact"] = True
@@ -947,17 +1451,30 @@ def the_ledger_is_exhausted(path: Path, the_maximum_executions: int) -> bool:
     return the_ledger_remaining(path, the_maximum_executions) <= 0
 
 
-def the_ledger_state(path: Path, the_maximum_executions: int) -> Dict[str, Any]:
-    """THE LEDGER's STATE, FOR THE REPORT AND FOR THE GATE."""
+def the_ledger_state(path: Path, the_maximum_executions: int,
+                     the_trust_root: Optional[Path] = None,
+                     the_authority_digest: str = "") -> Dict[str, Any]:
+    """THE LEDGER's STATE, FOR THE REPORT AND FOR THE GATE.
+
+    **THE SPEND THAT THE GATE ACTS ON IS THE PROTECTED ANCHOR's SPEND, NOT
+    THE LEDGER's OWN COUNT**, BECAUSE **THE LEDGER IS THE DELETABLE SIDE AND
+    THE ANCHOR IS THE PROTECTED SIDE.** IF THEY DISAGREE, THE STATE IS
+    **UNVERIFIABLE** AND THE GATE REFUSES.
+    """
     the_path = Path(path)
     the_head, the_count, _the_last = the_ledger_head(the_path)
-    the_verify = the_ledger_verify(the_path)
-    the_spent = the_ledger_spent_count(the_path)
+    the_verify = the_ledger_verify(the_path, the_trust_root,
+                                    the_authority_digest)
+    the_anchor = the_verify.get("the_anchor")
+    the_ledger_spent = the_ledger_spent_count(the_path)
+    # **THE PROTECTED SPEND IS THE ONE THAT COUNTS**, AND WHEN THE ANCHOR IS
+    # ABSENT THE LEDGER's OWN COUNT IS THE ONLY FIGURE AVAILABLE.
+    the_spent = int(the_anchor["the_spent"]) if the_anchor else the_ledger_spent
     return {
         "the_path": str(the_path),
-        "the_anchor_path": str(the_ledger_anchor_path(the_path)),
         "the_entries": the_count,
         "the_spent_executions": the_spent,
+        "the_ledger_spent_executions": the_ledger_spent,
         "the_maximum_executions": int(the_maximum_executions),
         "the_remaining": int(the_maximum_executions) - the_spent,
         "the_exhausted": the_spent >= int(the_maximum_executions),
@@ -966,21 +1483,27 @@ def the_ledger_state(path: Path, the_maximum_executions: int) -> Dict[str, Any]:
         "the_chain_verification": the_verify.get("the_chain"),
         "the_verifiable": the_verify.get("the_verifiable", False),
         "the_verification_reason": the_verify.get("the_reason", ""),
-        "the_anchor": the_verify.get("the_anchor"),
+        "the_anchor": the_anchor,
+        "the_trust_store": the_verify.get("the_store"),
         "the_semantics": (
             "**THE LEDGER IS APPEND-ONLY AND SPANS EVERY INVOCATION. ONLY "
             "RESERVED AND COMMITTED WORKLOAD EXECUTION IDS COUNT AS SPENT; "
             "THE STAGE MARKERS DO NOT. THE ALLOWANCE IS COUNTED FROM THE "
-            "LEDGER, NOT FROM A LOCAL VARIABLE, SO A SECOND INVOCATION OF THE "
-            "SAME AUTHORITY FINDS THE ALLOWANCE ALREADY SPENT.**"),
+            "PROTECTED ANCHOR RATHER THAN FROM THE DELETABLE LEDGER, SO A "
+            "SECOND INVOCATION OF THE SAME AUTHORITY FINDS THE ALLOWANCE "
+            "ALREADY SPENT.**"),
         "the_reserve_commit_protocol": (
             "**AN EXECUTION IS RESERVED IN THE LEDGER BEFORE IT IS LAUNCHED "
             "AND COMMITTED WHEN IT FINISHES. THE RESERVATION IS THE SPEND, "
             "SO A CRASH DURING A STAGE CANNOT UNDERCOUNT THE ALLOWANCE.**"),
         "the_external_anchor": (
-            "**A SEPARATE ANCHOR FILE RECORDS THE MONOTONIC HEAD, THE ENTRY "
-            "COUNT AND THE SPEND COUNT, AND LEDGER UPDATES ARE SERIALISED "
-            "ACROSS PROCESSES BY AN EXCLUSIVE LOCK. A HASH CHAIN ALONE "
-            "CANNOT DETECT VALID SUFFIX TRUNCATION OR THE DELETION OF THE "
-            "WHOLE LEDGER; THE ANCHOR CAN.**"),
+            "**THE ANCHOR IS AN APPEND-ONLY, HASH-CHAINED JOURNAL IN A "
+            "SEPARATELY PROVISIONED, PERMISSION-PROTECTED TRUST STORE OUTSIDE "
+            "THE LEDGER DIRECTORY AND OUTSIDE THE REPOSITORY. THE STORE "
+            "HOLDS A MONOTONIC STATE RECORD THAT WITNESSES THE JOURNAL's "
+            "EXACT LENGTH AND HEAD, SO A SUFFIX TRUNCATION IS DETECTED. A "
+            "HASH CHAIN ALONE CANNOT DETECT VALID SUFFIX TRUNCATION OR THE "
+            "DELETION OF THE WHOLE LEDGER; THE PROTECTED STORE CAN DETECT "
+            "BOTH, AND THE DELETION OF THE WHOLE LEDGER *DIRECTORY* AS "
+            "WELL.**"),
     }

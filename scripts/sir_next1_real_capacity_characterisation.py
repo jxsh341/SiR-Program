@@ -1083,7 +1083,7 @@ def _the_real_capacity(workers: Sequence[int], runs_per_worker: int,
         the_StopMonitor, the_HardStopTriggered, the_StageNotPassed,
         the_evaluate_stage_progression, the_stage_progression_is_satisfied,
         the_ledger_append, the_ledger_head, the_ledger_is_exhausted,
-        the_ledger_state)
+        the_ledger_state, the_trust_store_root)
 
     if the_permit is None:
         raise AuthorityBoundError(
@@ -1130,8 +1130,15 @@ def _the_real_capacity(workers: Sequence[int], runs_per_worker: int,
     # ----------------------------------------------------------------------
     the_ledger_path = _the_execution_ledger_path(out_root,
                                                   the_permit.the_authority_digest)
+    # **THE PROTECTED TRUST STORE IS WHERE THE ANCHOR LIVES.** IT IS
+    # RESOLVED FROM THE ENVIRONMENT, NOT FROM THE OUTPUT TREE, SO **DELETING
+    # THE OUTPUT TREE OR THE LEDGER DIRECTORY CANNOT ERASE THE ACCOUNTING
+    # EVIDENCE.** THE STORE IS NEVER CREATED BY THE RUNTIME.
+    the_trust_root = the_trust_store_root()
     the_ledger = the_ledger_state(the_ledger_path,
-                                   the_plan.the_total_executions)
+                                   the_plan.the_total_executions,
+                                   the_trust_root,
+                                   the_permit.the_authority_digest)
     if the_ledger["the_exhausted"]:
         raise AuthorityBoundError(
             f"the execution ledger {the_ledger_path} already records "
@@ -1251,7 +1258,7 @@ def _the_real_capacity(workers: Sequence[int], runs_per_worker: int,
                 "the_seed": the_task["the_seed"],
                 "the_outdir": the_task["the_outdir"],
                 "the_outcome": "the_execution_reserved_before_launch",
-            })
+            }, the_trust_root, the_permit.the_authority_digest)
             futures.append(pool.submit(_the_real_workload_unit, the_task))
         the_executor_setup_s = time.perf_counter() - the_executor_setup_start
 
@@ -1305,7 +1312,7 @@ def _the_real_capacity(workers: Sequence[int], runs_per_worker: int,
                 "the_worker_count": worker_count,
                 "the_planned_executions": n_runs,
                 "the_hard_stop": the_hard_stop,
-            })
+            }, the_trust_root, the_permit.the_authority_digest)
             raise the_StageNotPassed(
                 worker_count,
                 ["no hard-stop condition occurred"],
@@ -1366,7 +1373,7 @@ def _the_real_capacity(workers: Sequence[int], runs_per_worker: int,
                 "the_seed": the_task["the_seed"],
                 "the_outdir": the_task["the_outdir"],
                 "the_outcome": "the_execution_completed",
-            })
+            }, the_trust_root, the_permit.the_authority_digest)
 
         # ------------------------------------------------------------------
         # THE STAGE PROGRESSION GATE
@@ -1397,7 +1404,8 @@ def _the_real_capacity(workers: Sequence[int], runs_per_worker: int,
         the_progression["the_worker_count"] = worker_count
         the_progression["the_stop_monitor"] = the_stop_monitor.the_summary()
         the_progression["the_ledger_state"] = the_ledger_state(
-            the_ledger_path, the_execution_budget)
+            the_ledger_path, the_execution_budget, the_trust_root,
+            the_permit.the_authority_digest)
 
         results[str(worker_count)] = {
             "workers": worker_count,
@@ -1469,7 +1477,7 @@ def _the_real_capacity(workers: Sequence[int], runs_per_worker: int,
                 "the_kind": "the_stage_failed_progression",
                 "the_worker_count": worker_count,
                 "the_failed_rules": the_progression["the_failed_rules"],
-            })
+            }, the_trust_root, the_permit.the_authority_digest)
             raise the_StageNotPassed(
                 worker_count,
                 the_progression["the_failed_rules"],
@@ -1563,6 +1571,21 @@ def _the_instrumentation_self_test(out_root: Path) -> Dict[str, Any]:
 # --------------------------------------------------------------------------
 # the identity paths and the authority gate
 # --------------------------------------------------------------------------
+def _the_trust_store_root() -> Path:
+    """WHERE THE PROTECTED TRUST STORE LIVES ON THIS WORKSTATION.
+
+    **IT IS OUTSIDE THE REPOSITORY AND OUTSIDE THE OUTPUT TREE**, BESIDE
+    THE APPROVER's TRUST MATERIAL, BECAUSE **A LEDGER DIRECTORY IS DELETABLE
+    ENGINEERING OUTPUT AND AN ANCHOR BESIDE IT DIES WITH IT.**
+    """
+    the_configured = os.environ.get(
+        "SIR_NEXT1_CAPACITY_TRUST_STORE", "").strip()
+    if the_configured:
+        return Path(the_configured).expanduser().resolve()
+    return (Path.home() / ".sir" / "next1-capacity" /
+            "ledger-trust").resolve()
+
+
 def _the_identity_paths() -> Dict[str, Path]:
     """Where each bound identity lives on THIS workstation.
 
@@ -1585,6 +1608,13 @@ def _the_identity_paths() -> Dict[str, Path]:
                                        "approved_binding_public_key.pem",
         "authority_module": SIR / "scripts" /
                             "sir_next1_capacity_authority.py",
+        # **THE PROTECTED TRUST STORE.** THE ANCHOR LIVES HERE, OUTSIDE THE
+        # LEDGER DIRECTORY AND OUTSIDE THE REPOSITORY, SO DELETING THE
+        # OUTPUT TREE OR THE LEDGER DIRECTORY CANNOT ERASE THE ACCOUNTING
+        # EVIDENCE. **ITS IDENTITY IS A BOUND IDENTITY OF THE AUTHORITY**, SO
+        # A STORE THAT IS DELETED AND RE-PROVISIONED INVALIDATES THE
+        # AUTHORITY INSTEAD OF SILENTLY RESTORING A FRESH ALLOWANCE.
+        "ledger_trust_store": _the_trust_store_root(),
         # THE ENFORCEMENT MODULE. **IT IS BOUND FOR THE SAME REASON THE
         # AUTHORITY MODULE IS:** IT CONTAINS THE HARD-STOP MONITOR, THE STAGE
         # PROGRESSION GATE AND THE PERSISTENT LEDGER. AN AUTHORITY THAT BINDS

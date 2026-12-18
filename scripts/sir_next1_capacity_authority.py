@@ -477,6 +477,7 @@ THE_REQUIRED_AUTHORITY_FIELDS: Tuple[str, ...] = (
     "the_authority_module_digest",
     "the_enforcement_module_digest",
     "the_approved_binding_digest",
+    "the_ledger_trust_store_identity",
     "the_host",
     "the_substrate_identity",
     "the_permitted_worker_counts",
@@ -591,6 +592,12 @@ def the_authority_schema_errors(payload: Mapping[str, Any]) -> List[str]:
     the_harness_revision = payload.get("the_harness_revision")
     if not (isinstance(the_harness_revision, str) and the_harness_revision.strip()):
         the_errors.append("the authority must record the harness revision")
+    the_trust_identity = payload.get("the_ledger_trust_store_identity")
+    if not (isinstance(the_trust_identity, str) and re.fullmatch(
+            r"[0-9a-f]{64}", the_trust_identity)):
+        the_errors.append(
+            "the authority must record the EXACT 64-character identity of the "
+            "protected trust store it was approved against")
     the_authority_module_digest = payload.get("the_authority_module_digest")
     if not (isinstance(the_authority_module_digest, str) and re.fullmatch(
             r"[0-9a-f]{64}", the_authority_module_digest)):
@@ -755,6 +762,18 @@ def the_identity_bindings(payload: Mapping[str, Any],
         IdentityBinding("the_approved_binding_digest", "file",
                         the_paths.get("approved_binding"),
                         str(payload.get("the_approved_binding_digest", ""))),
+        # **THE PROTECTED TRUST STORE's IDENTITY.** THE ANCHOR LIVES IN A
+        # SEPARATELY PROVISIONED, PERMISSION-PROTECTED STORE OUTSIDE THE
+        # LEDGER DIRECTORY, SO **DELETING THE LEDGER DIRECTORY CANNOT ERASE
+        # THE ACCOUNTING EVIDENCE.** THE STORE's IDENTITY IS ITS ROOT
+        # RECORD's DIGEST, AND **THE AUTHORITY NAMES THE IDENTITY IT WAS
+        # APPROVED AGAINST**, SO A STORE THAT IS DELETED AND RE-PROVISIONED
+        # GETS A DIFFERENT IDENTITY AND **INVALIDATES THE AUTHORITY** RATHER
+        # THAN SILENTLY RESTORING A FRESH ALLOWANCE.
+        IdentityBinding("the_ledger_trust_store_identity", "trust_store",
+                        the_paths.get("ledger_trust_store"),
+                        str(payload.get("the_ledger_trust_store_identity",
+                                        ""))),
         IdentityBinding("the_icarus_source_commit", "git",
                         the_paths.get("icarus_repo"),
                         str(the_substrate.get("the_icarus_source_commit", ""))),
@@ -812,6 +831,20 @@ def the_recompute_identity(binding: IdentityBinding) -> Tuple[str, str]:
             if not the_revision:
                 return "", "the git revision could not be retrieved"
             return the_revision, ""
+        if binding.the_kind == "trust_store":
+            # **THE PROTECTED TRUST STORE's IDENTITY IS COMPUTED BY THE
+            # ENFORCEMENT MODULE**, WHICH IS ITSELF A BOUND IDENTITY, SO A
+            # TAMPERED ENFORCEMENT MODULE — WHICH COULD FAKE THE IDENTITY —
+            # IS DETECTED BY ITS OWN DIGEST.
+            from sir_next1_capacity_enforcement import the_trust_root_identity
+            the_root = binding.the_path
+            if the_root is None:
+                return "", ("no protected trust store was bound for this "
+                            "identity")
+            the_digest, the_store_error = the_trust_root_identity(the_root)
+            if the_store_error:
+                return "", the_store_error
+            return the_digest, ""
         if binding.the_kind == "host":
             the_digest = the_host_identity_digest()
             if not the_digest:
