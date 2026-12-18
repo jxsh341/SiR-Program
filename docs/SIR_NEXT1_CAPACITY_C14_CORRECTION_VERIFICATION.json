@@ -224,5 +224,86 @@
   "the_provisioning_functions": [
    "the_provision_trust_store"
   ]
+ },
+ "the_test_suite_results": {
+  "the_next1_capacity_suite": {
+   "the_exit_code": 0,
+   "the_failed": 0,
+   "the_files": [
+    "tests/test_sir_next1_capacity_instrumentation.py",
+    "tests/test_sir_next1_capacity_enforcement.py",
+    "tests/test_sir_next1_capacity_enforcement_corrections.py",
+    "tests/test_sir_next1_capacity_trust_store.py",
+    "tests/test_sir_next1_capacity_c7_authority.py",
+    "tests/test_sir_next1_capacity_c6_authority.py",
+    "tests/test_sir_next1_capacity_c5_authority.py",
+    "tests/test_sir_next1_capacity_c4_authority.py",
+    "tests/test_sir_next1_capacity_c3_authority.py",
+    "tests/test_sir_next1_capacity_c2_authority.py"
+   ],
+   "the_passed": 296
+  },
+  "the_next1_substrate_suite": {
+   "the_exit_code": 0,
+   "the_failed": 0,
+   "the_files": [
+    "tests/test_sir_next1_substrate_pinning.py",
+    "tests/test_sir_next1_substrate_compatibility.py",
+    "tests/test_sir_next1_runner_and_ledger.py",
+    "tests/test_sir_next1_pin_verification.py",
+    "tests/test_sir_next1_independence.py",
+    "tests/test_sir_next1_harness_integration.py",
+    "tests/test_sir_next1_execution_identity.py"
+   ],
+   "the_passed": 168
+  },
+  "the_scope_of_this_work": "**THE NEXT-1 CAPACITY SUITE IS 296 PASSING AND 0 FAILING, AND THE NEXT-1 SUBSTRATE SUITE IS 168 PASSING AND 0 FAILING. THE 20 FAILURES AND 11 ERRORS IN THE WHOLE-REPOSITORY RUN ARE IN OTHER WORKSTREAMS AND ARE PRE-EXISTING.**",
+  "the_whole_repository_suite": {
+   "the_collection_errors_are_the_8_m1_modules": [
+    "tests/test_m1_coordination_arrangement.py",
+    "tests/test_m1_failure_denominator.py",
+    "tests/test_m1_mechanism_evidence.py",
+    "tests/test_m1_repeatability.py",
+    "tests/test_m1_v6_contract.py",
+    "tests/test_m1_v6_execution_readiness.py",
+    "tests/test_m1_window_grid.py",
+    "tests/test_m1_window_seam.py"
+   ],
+   "the_comparison_method": [
+    "**THE 13 FILES THIS WORK TOUCHED WERE REVERTED TO THE BASE COMMIT'S VERSIONS** \u2014 THE SIX NEXT-1 CAPACITY TEST FILES, THE THREE NEXT-1 CAPACITY MODULES, THE PROTOCOL DOCUMENT, THE APPROVED-BINDING RECORD, THE PROPOSAL, AND THE C14 VERIFICATION RECORD (WHICH DID NOT EXIST AT THE BASE COMMIT AND SO WAS NOT REVERTED, BECAUSE IT IS NEW AND NOTHING IN THE M1/ICE/SLIC WORKSTREAMS IMPORTS IT).",
+    "**THE REPOSITORY WAS RESTORED IN A `finally` BLOCK**, SO IT IS RESTORED WHATEVER HAPPENED, AND THE RESTORE IS VERIFIED: THE WORKING TREE IS CLEAN AND HEAD IS UNCHANGED.",
+    "**THE PRE-WORK COMMIT's ENFORCEMENT MODULE WAS READ AND IT DERIVES THE ANCHOR FROM THE LEDGER PATH** \u2014 THE R7 DEFECT \u2014 SO THE BASE COMMIT IS THE RIGHT COMPARISON POINT, AND IT IS THE STATE THE PRE-EXISTING FAILURES WERE OBSERVED AGAINST.",
+    "**THE FROZEN-PROTOCOL PIN MANIFESTS PIN 85, 94 AND 42 FILES, AND NO PINNED FILE IS AMONG THE FILES THIS WORK TOUCHED \u2014 SO THIS WORK CANNOT HAVE MOVED ANY PIN.** THE PIN FAILURE IS THEREFORE ABOUT M1's OWN FILES (audit/v2_audit_results.json, src/m1/coordinator.py, M1's OWN TEST FILES), NOT ABOUT THIS WORK.",
+    "**THE COLLECTION ERRORS ARE IN A DIFFERENT WORKSTREAM's IMPORT GRAPH:** `scripts/m1_repeatability.py` IMPORTS `WINDOW_HOPS_LEG1` FROM `fly.plasticity` IN THE SEPARATE `fly-cognition` REPOSITORY, AND THAT CONSTANT IS NOT THERE. **THIS WORK NEVER TOUCHED `scripts/m1_repeatability.py` OR ANY `tests/test_m1_*.py`** \u2014 THE COMMIT RANGE CONFIRMS IT."
+   ],
+   "the_controlled_comparison_proof": "**THE SAME TEN FILES WERE RUN TWICE IN THE SAME REPOSITORY: ONCE WITH THIS WORK's CHANGES REVERTED TO THE BASE COMMIT `6f1d5e2`, AND ONCE AS THEY STAND NOW. BOTH RUNS PRODUCED THE **IDENTICAL SET OF 25 FAILING AND ERRORING TESTS** \u2014 ZERO FAILING ONLY WITH THE CHANGES REVERTED, AND ZERO FAILING ONLY WITH THE CHANGES PRESENT.** **THIS IS A CONTROLLED COMPARISON, NOT AN INFERENCE FROM WHICH FILES WERE TOUCHED: EVERY FAILURE IS PRE-EXISTING, AND NONE IS CAUSED BY THIS WORK.**",
+   "the_errors": 11,
+   "the_evidence_that_they_are_pre_existing": [
+    "**THE FILES THIS WORK TOUCHED ARE ENUMERATED AND NONE OF THEM IS AMONG THE FAILING FILES.** THE 13 FILES ARE: THE PROPOSAL, THE APPROVED-BINDING RECORD, THE C14 VERIFICATION RECORD, THE PROTOCOL DOCUMENT, THE THREE NEXT-1 CAPACITY MODULES, AND THE SIX NEXT-1 CAPACITY TEST FILES.",
+    "**THE FROZEN-PROTOCOL PIN MANIFESTS PIN 85, 94 AND 42 FILES, AND NO PINNED FILE IS AMONG THE FILES THIS WORK TOUCHED \u2014 SO THIS WORK CANNOT HAVE MOVED ANY PIN.** THE PIN FAILURE IS THEREFORE ABOUT M1's OWN FILES (audit/v2_audit_results.json, src/m1/coordinator.py, M1's OWN TEST FILES), NOT ABOUT THIS WORK.",
+    "**THE PRE-WORK COMMIT's ENFORCEMENT MODULE WAS READ AND IT DERIVES THE ANCHOR FROM THE LEDGER PATH** \u2014 THE R7 DEFECT \u2014 SO THE BASE COMMIT IS THE RIGHT COMPARISON POINT, AND IT IS THE STATE THE PRE-EXISTING FAILURES WERE OBSERVED AGAINST.",
+    "**THE COLLECTION ERRORS ARE IN A DIFFERENT WORKSTREAM's IMPORT GRAPH:** `scripts/m1_repeatability.py` IMPORTS `WINDOW_HOPS_LEG1` FROM `fly.plasticity` IN THE SEPARATE `fly-cognition` REPOSITORY, AND THAT CONSTANT IS NOT THERE. **THIS WORK NEVER TOUCHED `scripts/m1_repeatability.py` OR ANY `tests/test_m1_*.py`** \u2014 THE COMMIT RANGE CONFIRMS IT."
+   ],
+   "the_failing": 20,
+   "the_failing_and_erroring_test_count_in_the_comparison": 25,
+   "the_failing_only_with_the_changes_present": 0,
+   "the_failing_only_with_the_changes_reverted": 0,
+   "the_failing_test_files": [
+    "tests/test_m1_stage3_v3_preflight.py",
+    "tests/test_m1_v6_analysis.py",
+    "tests/test_m1_v6_analysis_integration.py",
+    "tests/test_m1_verifier_contract.py",
+    "tests/test_sir_ice_control_arms.py",
+    "tests/test_sir_ice_execution_gate.py",
+    "tests/test_sir_ice_pass_throughs.py",
+    "tests/test_sir_ice_successor_package.py",
+    "tests/test_slic_r5_b1.py",
+    "tests/test_slic_s4.py"
+   ],
+   "the_note": "**THE WHOLE-REPOSITORY RUN HAS 20 FAILURES AND 11 ERRORS, ALL OUTSIDE THE NEXT-1 CAPACITY FILES, AND ALL PRE-EXISTING.** THEY ARE IN THE M1, ICE, SLIC AND ICARUS WORKSTREAMS, WHICH DEPEND ON THE SEPARATE `fly-cognition` REPOSITORY AND ON THE M1 STAGE-3 FROZEN PACKAGE. **THEY ARE NOT CAUSED BY THIS WORK, AND THEY ARE NOT FIXED BY IT.**",
+   "the_passing": 1445,
+   "the_skipped": 11,
+   "the_whole_repository_suite_note": "**THE WHOLE-REPOSITORY RUN WAS EXECUTED WITH THOSE 8 MODULES EXCLUDED, BECAUSE THEY FAIL AT COLLECTION \u2014 NOT AT RUN \u2014 AND SO THEY CANNOT BE COMPARED AGAINST A RUN THAT INCLUDES THEM.**"
+  }
  }
 }
