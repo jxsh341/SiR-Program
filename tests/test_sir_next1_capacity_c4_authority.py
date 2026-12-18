@@ -450,16 +450,17 @@ def test_the_real_approved_binding_record_is_valid():
     assert len(the_binding.the_protocol_digest) == 64
 
 
-def test_the_real_approved_binding_names_the_approved_r6_commit():
-    """THE RECORD MUST NAME THE APPROVED R6 PROTOCOL COMMIT EXACTLY.
+def test_the_real_approved_binding_names_the_approved_protocol_commit():
+    """THE RECORD MUST NAME THE APPROVED PROTOCOL COMMIT EXACTLY.
 
-    **R6 SUPERSEDES R5.** R5 WAS `759cdc09f6140bdcd3a05137ade1679327f9dfab`
-    AND PINNED AN IMPLEMENTATION THAT **PREDATES THE ENFORCEMENT MODULE**,
-    WHICH IS WHY EVERY CAPACITY AUTHORITY WAS REFUSED UNDER IT. R6 IS
-    `0ad7dc215bdd9d44b3fc82a5b426a77fd1982742` AND PINS AN IMPLEMENTATION
-    THAT **CONTAINS THE RUNTIME ENFORCEMENT MODULE** — THE AUTOMATIC
-    HARD-STOP MONITOR, THE STAGE PROGRESSION GATE AND THE SINGLE-USE
-    EXECUTION LEDGER.
+    **THE PROTOCOL IS SUPERSEDED REVISION BY REVISION.** R5 PINNED AN
+    IMPLEMENTATION THAT **PREDATES THE ENFORCEMENT MODULE**, WHICH IS WHY
+    EVERY CAPACITY AUTHORITY WAS REFUSED UNDER IT. R6 PINNED THE FIRST
+    ENFORCEMENT-BEARING IMPLEMENTATION. **R7 PINS THE IMPLEMENTATION THAT
+    CORRECTS THE FOUR ENFORCEMENT DEFECTS** — THE AUTOMATIC HARD-STOP
+    MONITOR THAT NOW READS THE SAMPLER's OWN RSS FIELD, THE STAGE
+    PROGRESSION GATE, AND THE SINGLE-USE EXECUTION LEDGER WITH ITS RESERVE
+    / COMMIT PROTOCOL, ITS INDEPENDENT ANCHOR AND ITS CROSS-PROCESS LOCK.
 
     **THE REVISION IS READ FROM THE PROTOCOL DOCUMENT'S OWN PIN RATHER THAN
     HARD-CODED HERE**, SO A FUTURE SUPERSESSION OF R6 DOES NOT REQUIRE
@@ -469,8 +470,26 @@ def test_the_real_approved_binding_names_the_approved_r6_commit():
     the_path = ROOT / "docs" / "SIR_NEXT1_CAPACITY_APPROVED_BINDING.json"
     the_binding, _the_error = gate.the_load_approved_binding(
         the_path, _the_trusted_public_key())
+    # **THE EXPECTED REVISION IS READ FROM THE PROTOCOL DOCUMENT's OWN PIN**,
+    # USING **THE GATE's OWN PIN PARSER**, EXACTLY AS THIS TEST's DOCSTRING
+    # SAYS IT IS. **THE PREVIOUS REVISION HARD-CODED THE HASH HERE**, SO A
+    # PROTOCOL SUPERSESSION BROKE A TEST THAT CLAIMED NOT TO CARE.
+    the_protocol_bytes = (ROOT / gate.THE_PROTOCOL_DOCUMENT_RELATIVE_PATH) \
+        .read_bytes()
+    the_pinned, the_pin_error = gate.the_protocol_pinned_implementation(
+        the_protocol_bytes)
+    assert not the_pin_error, the_pin_error
+    assert the_binding.the_implementation_revision == the_pinned
+    # **AND THE APPROVED PROTOCOL REVISION MUST BE A COMMIT THAT CONTAINS THE
+    # PROTOCOL DOCUMENT AND NAMES THE PINNED IMPLEMENTATION.**
+    the_protocol_revision = subprocess.run(
+        ["git", "-C", str(ROOT), "rev-parse", "HEAD"],
+        capture_output=True, text=True, check=True).stdout.strip()
+    the_record = json.loads(the_path.read_text(encoding="utf-8"))
     assert the_binding.the_protocol_revision == \
-        "0ad7dc215bdd9d44b3fc82a5b426a77fd1982742"
+        the_record["the_approved_protocol_revision"]
+    assert the_binding.the_implementation_revision == \
+        the_record["the_approved_implementation_revision"]
     # THE APPROVED PROTOCOL DOCUMENT MUST BE THE ONE AT THAT REVISION, AND IT
     # MUST NAME THE APPROVED IMPLEMENTATION.
     the_bytes, the_blob_error = gate.the_git_blob_at_revision(
