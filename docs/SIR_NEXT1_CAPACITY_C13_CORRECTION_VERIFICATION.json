@@ -1,0 +1,93 @@
+{
+ "the_corrections": {
+  "the_1": {
+   "the_change": "**THE MONITOR NOW READS THE SAMPLER's OWN FIELD NAME `rss_bytes`, AND A SAMPLE MISSING A REQUIRED FIELD IS **REFUSED** WITH `the_SampleContractViolation` RATHER THAN READ AS ZERO.**",
+   "the_tests": [
+    "test_the_monitor_reads_the_samplers_own_rss_field",
+    "test_the_live_rss_hard_stop_fires_from_a_sampler_shaped_snapshot",
+    "test_the_monitor_refuses_a_sample_that_is_missing_a_required_field",
+    "test_a_real_sampler_snapshot_flows_through_the_monitor",
+    "test_the_rss_hard_stop_fires_on_a_real_sampler_snapshot"
+   ],
+   "the_why_it_matters": "**A MISSING MEASUREMENT THAT READS AS ZERO IS INDISTINGUISHABLE FROM A GENUINE ZERO, AND A HARD STOP THAT READS ZERO CANNOT FIRE.** THE OLD TEST SUITE FED THE MONITOR THE SAME WRONG FIELD NAME IT READ, SO IT **COULD NOT CATCH THIS DEFECT.**"
+  },
+  "the_2": {
+   "the_change": "**EVERY WORKLOAD EXECUTION IS RESERVED IN THE LEDGER IMMEDIATELY BEFORE IT IS SUBMITTED, AND COMMITTED WHEN IT FINISHES. THE RESERVATION IS THE SPEND.**",
+   "the_crash_after_seven_evidence": "**THE ACTUAL HARNESS `_the_real_capacity` PATH WAS DRIVEN WITH A CRASH INJECTED ON THE EIGHTH LAUNCH. THE LEDGER SHOWED EIGHT SPENT, THE REMAINING ALLOWANCE WAS THIRTEEN, THE LEDGER STILL VERIFIED AGAINST ITS ANCHOR AFTER THE CRASH, AND THE FIRST EXECUTION OBSERVED ONE SPENT, THE SECOND TWO, AND SO ON \u2014 **SO THE LEDGER NEVER LAGGED BEHIND THE WORKLOAD.**",
+   "the_tests": [
+    "test_a_crash_after_execution_seven_leaves_the_spend_durable",
+    "test_the_harness_reserves_before_it_submits",
+    "test_a_committed_execution_is_not_counted_twice"
+   ],
+   "the_why_it_matters": "**A CRASH DURING A STAGE CANNOT UNDERCOUNT THE ALLOWANCE, BECAUSE THE LEDGER ALREADY RECORDS EVERY EXECUTION THAT WAS LAUNCHED.** THE HARD-STOP PATH NO LONGER APPENDS A SECOND SET OF EXECUTION ENTRIES, WHICH WOULD HAVE DOUBLE-SPENT THEM."
+  },
+  "the_3": {
+   "the_change": "**THE LEDGER IS NOW VERIFIED AGAINST A SEPARATE, INDEPENDENTLY PERSISTED ANCHOR FILE THAT RECORDS THE MONOTONIC HEAD, THE ENTRY COUNT AND THE SPEND COUNT. LEDGER UPDATES TAKE AN EXCLUSIVE CROSS-PROCESS LOCK. A MISSING, ALTERED, TRUNCATED OR UNVERIFIABLE LEDGER IS REFUSED, NEVER TREATED AS A FRESH ALLOWANCE.**",
+   "the_tests": [
+    "test_a_valid_suffix_truncation_is_detected_by_the_anchor",
+    "test_deleting_the_whole_ledger_is_detected",
+    "test_a_missing_anchor_is_refused",
+    "test_an_altered_anchor_is_refused",
+    "test_an_empty_ledger_with_no_anchor_is_a_fresh_invocation",
+    "test_two_processes_cannot_write_the_ledger_at_once",
+    "test_a_concurrent_writer_is_refused_and_does_not_corrupt"
+   ],
+   "the_why_it_matters": "**A HASH CHAIN ALONE CANNOT DETECT A VALID SUFFIX TRUNCATION, BECAUSE A PREFIX OF A VALID CHAIN IS A VALID CHAIN, NOR CAN IT DETECT THE DELETION OF THE WHOLE LEDGER.** THE ANCHOR IS A SEPARATE FILE, SO IT SURVIVES THE DELETION."
+  },
+  "the_4": {
+   "the_change": "**ONLY `the_execution_reserved` AND `the_execution_committed` ENTRIES COUNT, AND THE COUNT IS THE NUMBER OF **DISTINCT** `the_execution_id`s, SO A RESERVATION AND ITS COMMIT COUNT ONCE.**",
+   "the_tests": [
+    "test_only_reserved_and_committed_executions_count",
+    "test_the_exact_twenty_one_execution_ceiling",
+    "test_the_ledger_state_reports_the_spend_not_the_line_count"
+   ],
+   "the_why_it_matters": "**THE PREVIOUS COUNT INCLUDED `the_stage_started` AND `the_stage_failed_progression` AS WORKLOAD EXECUTIONS, SO THE ALLOWANCE WAS CONSUMED BY MARKERS.**"
+  }
+ },
+ "the_defects": {
+  "the_1": "the RSS field contract was broken, so the live 3 GiB aggregate RSS hard stop could not fire",
+  "the_2": "the execution accounting was appended only after every future in a stage finished, so a crash lost the accounting for executions already launched",
+  "the_3": "the ledger had no external trust anchor and no cross-process serialisation, so a valid suffix truncation or the deletion of the whole ledger was undetectable and concurrent invocations could overwrite one another",
+  "the_4": "the remaining-execution count included the stage markers as workload executions"
+ },
+ "the_governance_state": {
+  "the_capacity_executions": 0,
+  "the_grants": 0,
+  "the_next1_units_consumed": 0,
+  "the_performance_characterisation_authority": "PROPOSED -- NOT ISSUED, awaiting the owner's explicit approval"
+ },
+ "the_hard_page_fault_threshold": {
+  "the_declared_value": 100,
+  "the_declared_window_s": 30.0,
+  "the_evidence_that_is_enforced_instead": [
+   "the_sustained_memory_pressure (0.75 GiB for 30 s)",
+   "the_available_memory_below_the_hard_stop (0.5 GiB at any sample)",
+   "the_unsafe_paging_by_swap_rise (with corroboration)",
+   "the_unsafe_paging_by_swap_percent (with corroboration)"
+  ],
+  "the_owners_decision_required": "**EITHER THE DECLARED 100-HARD-FAULTS-PER-SECOND STOP IS DROPPED FROM THE PROTOCOL, OR A RELIABLE HARD-FAULT MEASUREMENT IS NAMED AND IMPLEMENTED. THIS IS A FORMAL PROTOCOL INCONSISTENCY, RETURNED FOR THE OWNER's DECISION, NOT A SILENT OMISSION.**",
+  "the_platform_finding": "**ON WINDOWS, `psutil`'s PER-PROCESS `num_page_faults` COUNTS SOFT AND HARD FAULTS TOGETHER, SO THE PLATFORM **CANNOT** REPORT HARD FAULTS SEPARATELY FOR A PROCESS.** THE PROTOCOL'S OWN FALLBACK CLAUSE THEREFORE APPLIES.",
+  "the_protocol_clause": "R6/R7 SECTION 8.1: A SUSTAINED RATE ABOVE 100 HARD FAULTS PER SECOND FOR 30 SECONDS IS A STOP TRIGGER. **IF THE PLATFORM CANNOT REPORT HARD FAULTS SEPARATELY, THE REPORT MUST SAY SO EXPLICITLY AND THE STOP DECISION MUST REST ON SUSTAINED MEMORY-PRESSURE EVIDENCE INSTEAD.**",
+  "the_resolution": "**THE THRESHOLD IS RESOLVED AS THE PROTOCOL ALREADY SPECIFIES, NOT SILENTLY LEFT ABSENT:** THE FALLBACK IS APPLIED, THE ENFORCEMENT MODULE STATES IT IN `the_hard_fault_measurement_status` AND IN EVERY STOP-MONITOR SUMMARY, AND THE RUN REPORT CARRIES IT IN `the_hard_page_fault_measurement`. **THE DECLARED THRESHOLD IS NOT ENFORCED FROM A PROCESS COUNTER, AND THAT IS SAID EXPLICITLY.**",
+  "the_tests": [
+   "test_the_hard_page_fault_threshold_is_declared_but_not_silently_unenforced",
+   "test_the_stop_monitor_summary_states_the_hard_fault_status"
+  ]
+ },
+ "the_note": "**THE NON-WORKLOAD VERIFICATION OF THE FOUR ENFORCEMENT DEFECTS FOUND BY THE INDEPENDENT INSPECTION OF `21bd05c`, AND OF THE DECLARED HARD-PAGE-FAULT THRESHOLD. NO WORKLOAD WAS EXECUTED, NO WORKER WAS CREATED, NO TASK WAS SUBMITTED, NO NEXT-1 UNIT WAS CONSUMED, NO OUTPUT ROOT WAS CREATED AND NEITHER SUBSTRATE WAS MODIFIED.**",
+ "the_preserved": {
+  "the_engineering_only_scope": "unchanged",
+  "the_instrumentation": "unchanged",
+  "the_output_root_binding": "unchanged",
+  "the_plan": "1, 2 and 4 workers, three repetitions per level, 21 workload executions across 9 concurrent batches",
+  "the_substrate_identities": "unchanged",
+  "the_thresholds": "unchanged \u2014 every section 8 value is asserted against the code by the test suite",
+  "the_validity": "seven days, explicit UTC expiry"
+ },
+ "the_revisions": {
+  "the_enforcement_module_digest": "aef906839f3cf712e705602c9ebac4b83976e678d7dbc7f748002363e6d7814b",
+  "the_harness_digest": "7984af2e2c6d1629520b9de553165aff62fe7d549b5629dfd1cafbc1b8ec5bd8",
+  "the_protocol_digest": "9092b9ea3f821234d3a1e5e7c62669b2a7a9b6180b1cca5f1bf0c12448a7844b"
+ },
+ "the_schema": "sir-next1-capacity-c13-correction-verification-v1"
+}
