@@ -707,6 +707,98 @@ def the_protect_trust_store(the_root: Path) -> Dict[str, Any]:
     return the_result
 
 
+def the_trust_store_protection_check(the_root: Path) -> Dict[str, Any]:
+    """**CHECK THE PROTECTION WITHOUT CHANGING IT.**
+
+    **THE VERIFIER MUST NOT MUTATE THE STORE IT IS VERIFYING.** A VERIFIER
+    THAT RE-APPLIES THE ACL CAN **NEVER DETECT THAT THE PROTECTION WAS
+    REMOVED** — IT SILENTLY RESTORES IT. **SO THIS CHECK READS.**
+
+    **THE PROPERTY THAT MATTERS IS: NO PRINCIPAL OTHER THAN THE OWNER, THE
+    SYSTEM AND THE ADMINISTRATORS MAY HAVE ACCESS TO THE STORE.** THAT IS
+    WHAT PROTECTS THE ACCOUNTING EVIDENCE FROM A ROUTINE CLEANUP OR FROM
+    ANOTHER ACCOUNT ON THE WORKSTATION.
+
+    **ON WINDOWS** `icacls <path>` WITH **NO** `/grant` ARGUMENT PRINTS THE
+    CURRENT ACL AND CHANGES NOTHING, SO THE PRINCIPALS ARE READ OUT OF IT.
+    **ELSEWHERE** THE DIRECTORY MODE IS READ AND MUST BE `0o700`.
+
+    **A READ THAT CANNOT BE UNDERTAKEN IS A REFUSAL, NEVER A PASS.**
+    """
+    the_result: Dict[str, Any] = {
+        "the_applied": False,
+        "the_method": "",
+        "the_detail": "",
+        "the_unapproved": [],
+    }
+    if os.name == "nt":
+        try:
+            the_completed = subprocess.run(
+                ["icacls", str(the_root)], capture_output=True, text=True,
+                timeout=60)
+        except Exception as the_error:
+            the_result["the_method"] = "the_windows_acl"
+            the_result["the_detail"] = repr(the_error)
+            return the_result
+        the_result["the_method"] = "the_windows_acl"
+        if the_completed.returncode != 0:
+            the_result["the_detail"] = (
+                the_completed.stdout or the_completed.stderr or "").strip()[-400:]
+            return the_result
+        the_output = the_completed.stdout or ""
+        # **THE FIRST LINE CARRIES THE PATH AND THE FIRST PRINCIPAL TOGETHER,
+        # AND THE PATH ITSELF CONTAINS A COLON, SO THE PATH IS STRIPPED FROM
+        # THE WHOLE OUTPUT — **NOT** THE FIRST LINE, WHICH CARRIES A
+        # PRINCIPAL OF ITS OWN.**
+        the_body = the_output.replace(str(the_root), " ")
+        # **EVERY PRINCIPAL IS `NAME:(PERMISSIONS)`. THE NAME MAY CONTAIN
+        # SPACES AND BACKSLASHES, BUT NOT A COLON.**
+        the_principals = []
+        for the_match in re.finditer(r"([^\n:]+?):\([^)\n]*\)", the_body):
+            the_principals.append(the_match.group(1).strip())
+        # **THE APPROVED PRINCIPALS ARE THE OWNER, THE SYSTEM AND THE
+        # ADMINISTRATORS, NAMED EITHER BY WELL-KNOWN NAME OR BY SID.**
+        the_user = os.environ.get("USERNAME", "").strip()
+        the_approved_names = {"NT AUTHORITY\\SYSTEM", "BUILTIN\\Administrators",
+                              "SYSTEM", "Administrators"}
+        the_approved_sids = {"*S-1-5-18", "*S-1-5-32-544"}
+        the_unapproved = []
+        for the_principal in the_principals:
+            the_key = the_principal.upper()
+            if the_principal in the_approved_sids:
+                continue
+            if the_key in {the_name.upper() for the_name in the_approved_names}:
+                continue
+            if the_user and the_key == the_user.upper():
+                continue
+            if the_user and the_key.endswith("\\" + the_user.upper()):
+                continue
+            the_unapproved.append(the_principal)
+        the_result["the_unapproved"] = the_unapproved
+        the_result["the_applied"] = not the_unapproved
+        the_result["the_detail"] = (
+            f"the store's ACL grants access to {len(the_principals)} "
+            f"principal(s): {the_principals}")
+        if the_unapproved:
+            the_result["the_detail"] += (
+                f". **UNAPPROVED PRINCIPALS HAVE ACCESS: {the_unapproved}.**")
+        return the_result
+    try:
+        the_mode = os.stat(the_root).st_mode & 0o777
+    except OSError as the_error:
+        the_result["the_method"] = "the_posix_mode"
+        the_result["the_detail"] = repr(the_error)
+        return the_result
+    the_result["the_method"] = "the_posix_mode"
+    the_result["the_applied"] = the_mode == 0o700
+    the_result["the_detail"] = f"the directory mode is {oct(the_mode)}"
+    if the_mode != 0o700:
+        the_result["the_detail"] += (
+            ". **THE STORE's MODE IS NOT 0o700, SO ANOTHER ACCOUNT MAY "
+            "REACH IT.**")
+    return the_result
+
+
 def the_provision_trust_store(the_root: Optional[Path] = None) -> Dict[str, Any]:
     """**EXPLICITLY PROVISION THE PROTECTED TRUST STORE.**
 
@@ -743,6 +835,45 @@ def the_provision_trust_store(the_root: Optional[Path] = None) -> Dict[str, Any]
         }
     the_path.mkdir(parents=True, exist_ok=True)
     the_protection = the_protect_trust_store(the_path)
+    # **IF THE PROTECTION COULD NOT BE APPLIED, THE PROVISIONING ABORTS.**
+    #
+    # **A STORE THAT IS NOT PERMISSION-PROTECTED IS NOT A TRUST STORE.** IT
+    # HOLDS THE ACCOUNTING EVIDENCE THAT MUST NOT BE REWRITTEN BY ANOTHER
+    # ACCOUNT OR BY A ROUTINE CLEANUP, SO **RECORDING A FAILED PROTECTION AND
+    # CARRYING ON PRODUCES A STORE THAT LOOKS PROVISIONED BUT IS NOT
+    # PROTECTED** — AND THE FAILURE WOULD BE DISCOVERED ONLY WHEN THE ACL WAS
+    # CHECKED AGAIN, WHICH MAY NEVER HAPPEN.
+    #
+    # **THE HALF-PROVISIONED STORE IS REMOVED**, SO A FAILED PROVISIONING
+    # LEAVES NO ROOT RECORD, NO STATE FILE AND NO JOURNAL — **AND THE STORE's
+    # IDENTITY IS NOT CONSUMED.** A LATER, CORRECTED PROVISIONING THEREFORE
+    # GETS A FRESH IDENTITY, WHICH IS THE CORRECT BEHAVIOUR: **NO AUTHORITY
+    # NAMED THE IDENTITY OF A STORE THAT WAS NEVER PROTECTED.**
+    if not the_protection["the_applied"]:
+        the_cleanup_error = ""
+        try:
+            for the_leftover in (the_root_path, the_trust_journal_path(the_path),
+                                 the_trust_state_path(the_path)):
+                if the_leftover.exists():
+                    the_leftover.unlink()
+            the_path.rmdir()
+        except OSError as the_error:
+            the_cleanup_error = repr(the_error)
+        return {
+            "the_provisioned": False,
+            "the_identity": "",
+            "the_root": str(the_path),
+            "the_protection": the_protection,
+            "the_reason": (
+                f"the protected trust store's permission protection could NOT "
+                f"be applied ({the_protection['the_method']}: "
+                f"{the_protection['the_detail']}), so the provisioning was "
+                f"ABORTED and the store was NOT created. **A STORE THAT IS NOT "
+                f"PERMISSION-PROTECTED IS NOT A TRUST STORE, SO IT IS REFUSED "
+                f"RATHER THAN PROVISIONED UNPROTECTED.**"
+                + (f" The cleanup reported: {the_cleanup_error}"
+                   if the_cleanup_error else "")),
+        }
     the_body = {
         "the_schema": THE_TRUST_ROOT_SCHEMA,
         "the_store_instance_id": os.urandom(32).hex(),
@@ -946,6 +1077,43 @@ def the_trust_store_verify(the_root: Optional[Path] = None) -> Dict[str, Any]:
         the_result["the_reason"] = the_journal["the_reason"]
         return the_result
     the_record = the_state["the_record"]
+    # **THE RECORDED PROTECTION REQUIREMENT IS ENFORCED, NOT MERELY HASHED.**
+    #
+    # **THE STATE's DIGEST PROVES THE RECORD WAS NOT ALTERED — IT PROVES
+    # NOTHING ABOUT WHETHER THE PROTECTION IS ACTUALLY IN PLACE.** SO THE
+    # VERIFIER RECOMPUTES THE PROTECTION AGAINST THE LIVE DIRECTORY AND
+    # COMPARES IT WITH WHAT THE STATE RECORDS. **A STORE THAT CLAIMS A
+    # PROTECTION IT DOES NOT HAVE IS REFUSED**, AND **A STATE WITH NO
+    # PROTECTION RECORD AT ALL IS REFUSED**, BECAUSE A STORE THAT WAS NEVER
+    # PROTECTED MUST NOT PASS AS ONE.
+    the_protection = the_record.get("the_protection")
+    if not isinstance(the_protection, Mapping):
+        the_result["the_reason"] = (
+            "the protected trust store's state records no protection "
+            "requirement, so it cannot be verified that the store is "
+            "permission-protected. **AN UNPROTECTED STORE IS REFUSED.**")
+        return the_result
+    if not the_protection.get("the_applied", False):
+        the_result["the_reason"] = (
+            "the protected trust store's state records that its permission "
+            "protection was NOT applied, so the store is not protected. "
+            "**AN UNPROTECTED STORE IS REFUSED.**")
+        return the_result
+    # **THE PROTECTION IS CHECKED READ-ONLY, AGAINST THE LIVE DIRECTORY.**
+    # **THE VERIFIER MUST NOT RE-APPLY IT** — A VERIFIER THAT WRITES CANNOT
+    # DETECT THAT THE PROTECTION WAS REMOVED, BECAUSE IT SILENTLY RESTORES
+    # IT. **SO THE CHECK READS THE CURRENT ACCESS AND REFUSES IF ANY
+    # UNAPPROVED PRINCIPAL CAN REACH THE STORE.**
+    the_live_protection = the_trust_store_protection_check(the_path)
+    if not the_live_protection["the_applied"]:
+        the_result["the_reason"] = (
+            f"the protected trust store's permission protection is not "
+            f"actually in place ({the_live_protection['the_method']}: "
+            f"{the_live_protection['the_detail']}), so the store cannot be "
+            f"relied upon. **THE RECORDED PROTECTION REQUIREMENT IS "
+            f"ENFORCED AGAINST THE LIVE DIRECTORY, NOT MERELY HASHED.**")
+        return the_result
+    the_result["the_protection"] = the_live_protection
     if int(the_record.get("the_journal_length", -1)) != int(
             the_journal["the_length"]):
         the_result["the_reason"] = (
@@ -1009,13 +1177,25 @@ def the_anchor_write(the_root: Optional[Path] = None,
             f"the protected trust store is not provisioned: "
             f"{the_identity_error} **THE ANCHOR WRITE REFUSED, BECAUSE THE "
             f"RUNTIME MUST NEVER CREATE THE STORE.**")
-    the_journal_path = the_trust_journal_path(the_path)
-    the_journal = the_trust_journal_read(the_path)
-    if not the_journal["the_intact"] and the_journal["the_present"]:
+    # **THE WHOLE PROTECTED STORE MUST VERIFY BEFORE ANY APPEND.**
+    #
+    # **A MISSING JOURNAL MUST BE REFUSED, NOT TREATED AS AN EMPTY JOURNAL.**
+    # `the_trust_journal_read` REPORTS `the_intact=True` FOR A MISSING
+    # JOURNAL, SO A GUARD THAT ONLY REFUSED AN **INVALID AND PRESENT**
+    # JOURNAL WOULD LET A DELETED JOURNAL THROUGH **AND REBUILD IT FROM
+    # EMPTY — RESETTING THE RECORDED LENGTH AND ERASING THE PREVIOUS SPEND
+    # FROM THE PROTECTED SIDE.** THE FULL VERIFIER IS WHAT CATCHES IT: IT
+    # COMPARES THE STATE RECORD's LENGTH AND HEAD AGAINST THE JOURNAL's, SO A
+    # DELETED JOURNAL DISAGREES WITH A STATE THAT WITNESSES PREVIOUS ENTRIES.
+    the_store = the_trust_store_verify(the_path)
+    if not the_store["the_intact"]:
         raise the_LedgerUnverifiable(
-            f"the protected anchor journal cannot be verified: "
-            f"{the_journal['the_reason']}. **A BROKEN JOURNAL MEANS THE "
-            f"ACCOUNTING STATE CANNOT BE TRUSTED, SO THE WRITE IS REFUSED.**")
+            f"the protected trust store cannot be verified: "
+            f"{the_store['the_reason']}. **THE ANCHOR WRITE IS REFUSED, "
+            f"BECAUSE APPENDING TO AN UNVERIFIED STORE WOULD RESET OR "
+            f"CONCEAL THE ACCOUNTING STATE.**")
+    the_journal_path = the_trust_journal_path(the_path)
+    the_journal = the_store["the_journal"]
     the_entry = {
         "the_schema": THE_TRUST_JOURNAL_SCHEMA,
         "the_authority_digest": str(the_authority_digest),
@@ -1048,11 +1228,18 @@ def the_anchor_write(the_root: Optional[Path] = None,
             pass
         raise
     the_state_path = the_trust_state_path(the_path)
+    # **THE PROTECTION RECORD IS CARRIED FORWARD, NOT DROPPED.**
+    # **THE PREVIOUS STATE REPLACED THE WHOLE DICT, SO THE PROTECTION RECORD
+    # WAS LOST ON THE FIRST ANCHOR WRITE — WHICH WOULD MAKE THE OWNER's
+    # REQUIRED "RUNTIME VERIFICATION ENFORCES THE RECORDED PROTECTION
+    # REQUIREMENT" IMPOSSIBLE, BECAUSE THERE WOULD BE NO RECORD TO ENFORCE.**
+    the_protection = dict(the_store["the_state"].get("the_protection", {}))
     the_state = {
         "the_schema": THE_TRUST_STATE_SCHEMA,
         "the_journal_length": int(the_journal["the_length"]) + 1,
         "the_journal_head_digest": str(the_entry["the_line_digest"]),
         "the_anchor_writes": int(the_journal["the_length"]) + 1,
+        "the_protection": the_protection,
         "the_updated_at": datetime.now(timezone.utc).isoformat(),
     }
     the_state["the_state_digest"] = the_trust_body_digest(the_state)
