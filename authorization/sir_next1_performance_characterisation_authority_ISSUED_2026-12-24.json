@@ -1,5 +1,5 @@
 {
- "the_activation_state": "**PROPOSED. NOT ISSUED. NOT ACTIVE.** THIS FILE IS PREPARED FOR THE OWNER's EXPLICIT APPROVAL. IT MUST NOT BE PASSED TO THE HARNESS UNTIL THAT APPROVAL IS GIVEN.",
+ "the_activation_state": "**ISSUED 2026-12-24 BY THE PROGRAMME OWNER's EXPLICIT AUTHORIZATION: the single-use NEXT-1 run of up to 21 executions under the approved protocol and binding as reported at commit 16e7269 (binding 51c4f42, protocol 55a34ec), with the protocol-reference alignment recorded in this file. ACTIVE FOR FIRST USE ONLY.** The persistent, append-only, hash-chained ledger makes the 21-execution allowance single-use across every invocation; a second invocation after the allowance is spent is REFUSED. **NO REPLACEMENT GRANT EXISTS** — any further run requires a renewed authority, and a hard stop or a failed check ends the run and is reported, never bypassed.",
  "the_additional_repetition_requires_renewed_authority": true,
  "the_allowance_is_single_use": "**THE 21-EXECUTION ALLOWANCE IS SINGLE-USE AND IT IS ENFORCED BY A PERSISTENT, APPEND-ONLY, HASH-CHAINED LEDGER.** THE LEDGER RECORDS ONE LINE PER WORKLOAD EXECUTION, AND THE ALLOWANCE IS COUNTED FROM IT **ACROSS EVERY INVOCATION**. A SECOND INVOCATION OF THIS AUTHORITY FINDS THE ALLOWANCE ALREADY SPENT AND IS REFUSED BEFORE ANY WORKER IS CREATED. **THE LEDGER LIVES BESIDE THE OUTPUT ROOT, NOT INSIDE IT**, SO DELETING THE OUTPUT DOES NOT RESET THE ALLOWANCE, AND IT IS NAMED BY THIS AUTHORITY's OWN DIGEST, SO A RENEWED AUTHORITY GETS ITS OWN ALLOWANCE. **A CRASH, A PARTIAL RUN OR A TRUNCATION CANNOT RESET OR DUPLICATE THE ALLOWANCE.** A NEW INVOCATION REQUIRES A RENEWED AUTHORITY.",
  "the_approved_binding_digest": "7cb588c5b82206e9b0403a8526cd988a01bb5064ae5cd2c63d9a823b124ccd29",
@@ -53,7 +53,7 @@
   "the_unsafe_paging_swap_percent_alone": 20,
   "the_unsafe_paging_swap_rise_percentage_points": 5
  },
- "the_grants_issued_by_this_authority": 0,
+ "the_grants_issued_by_this_authority": 1,
  "the_harness_digest": "9aab2ef5f1c0198a18729cc04c29e98f663519ba2e7514084576ef893b1279e6",
  "the_harness_revision": "1076af0d62a454875e41d6b60bb987e278a2ed37",
  "the_host": {
@@ -100,8 +100,8 @@
   4
  ],
  "the_preregistered_outcomes_tested": false,
- "the_protocol_digest": "574e07f4a20a6683844bf39ca09b23358fa4111a579f901f393e4fd90738d99c",
- "the_protocol_revision": "12de50a9b11b7f3ac3dfa21c98da2a0a22db2c66",
+ "the_protocol_digest": "3f31990f09b1a70b1308aed4bd277d29f4734f40c2ad0fa68c1713fe01ab463c",
+ "the_protocol_revision": "55a34ec49e52a07e23a6a7c9e9a057b0228dddfe",
  "the_purpose": "ENGINEERING PERFORMANCE CHARACTERISATION ONLY. IT AUTHORISES THE MEASUREMENT OF THE REAL ALS-ICARUS WORKLOAD's SUSTAINABLE EXECUTION CAPACITY AT 1, 2 AND 4 CONCURRENT WORKERS, SO THAT THE PROJECTED FULL-EXPERIMENT DURATION IS GROUNDED IN MEASURED BEHAVIOUR RATHER THAN IN TEST-DOUBLE PERFORMANCE.",
  "the_real_substrate_workload": true,
  "the_repetitions_per_level": 3,
