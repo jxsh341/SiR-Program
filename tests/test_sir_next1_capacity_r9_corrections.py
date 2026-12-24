@@ -388,6 +388,10 @@ def _the_fake_icacls(monkeypatch, the_stdout, the_returncode=0):
             returncode=the_returncode, stdout=the_stdout, stderr=""))
 
 
+@pytest.mark.skipif(
+    os.name != "nt",
+    reason="the synthetic icacls listings exercise the WINDOWS ACL branch; "
+           "the POSIX branch has its own counterparts below (F1, R9.2)")
 def test_an_empty_icacls_listing_is_refused(the_store, monkeypatch):
     """**icacls EXITS 0 WITH EMPTY OUTPUT: THE PARSE ESTABLISHES NOTHING.**
 
@@ -401,6 +405,9 @@ def test_an_empty_icacls_listing_is_refused(the_store, monkeypatch):
     assert "NO parseable principals" in the_check["the_detail"], the_check
 
 
+@pytest.mark.skipif(
+    os.name != "nt",
+    reason="the synthetic icacls listings exercise the WINDOWS ACL branch")
 def test_a_whitespace_only_icacls_listing_is_refused(the_store, monkeypatch):
     """**WHITESPACE-ONLY OUTPUT IS EQUALLY UNESTABLISHED.**"""
     _the_fake_icacls(monkeypatch, "   \n\t\n")
@@ -409,6 +416,9 @@ def test_a_whitespace_only_icacls_listing_is_refused(the_store, monkeypatch):
     assert "NO parseable principals" in the_check["the_detail"], the_check
 
 
+@pytest.mark.skipif(
+    os.name != "nt",
+    reason="the synthetic icacls listings exercise the WINDOWS ACL branch")
 def test_an_unrecognisable_icacls_listing_is_refused(the_store, monkeypatch):
     """**PROSE WITHOUT A SINGLE `PRINCIPAL:(PERMISSIONS)` LINE ESTABLISHES
     NO ACL, EVEN THOUGH icacls EXITED 0.**"""
@@ -419,6 +429,9 @@ def test_an_unrecognisable_icacls_listing_is_refused(the_store, monkeypatch):
     assert "NO parseable principals" in the_check["the_detail"], the_check
 
 
+@pytest.mark.skipif(
+    os.name != "nt",
+    reason="the synthetic icacls listings exercise the WINDOWS ACL branch")
 def test_an_acl_listing_with_no_trusted_principal_is_refused(the_store,
                                                               monkeypatch):
     """**A LISTING WHOSE PRINCIPALS ARE ALL UNAPPROVED ESTABLISHES NO
@@ -432,6 +445,9 @@ def test_an_acl_listing_with_no_trusted_principal_is_refused(the_store,
     assert the_check["the_unapproved"] == ["Everyone"], the_check
 
 
+@pytest.mark.skipif(
+    os.name != "nt",
+    reason="the synthetic icacls listings exercise the WINDOWS ACL branch")
 def test_a_legitimate_acl_listing_still_passes(the_store, monkeypatch):
     """**THE LEGITIMATE SHAPE — THE SYSTEM, THE ADMINISTRATORS AND THE
     OWNER, NO ONE ELSE — STILL PASSES.** A CORRECTION THAT REFUSES THE
@@ -443,6 +459,34 @@ def test_a_legitimate_acl_listing_still_passes(the_store, monkeypatch):
     the_check = enf.the_trust_store_protection_check(the_store)
     assert the_check["the_applied"] is True, the_check
     assert the_check["the_unapproved"] == [], the_check
+
+
+@pytest.mark.skipif(
+    os.name == "nt",
+    reason="the POSIX counterparts run only where the mode branch is taken")
+def test_the_posix_branch_refuses_an_unprotected_store(the_store,
+                                                        monkeypatch):
+    """**THE POSIX COUNTERPART OF THE WINDOWS REFUSALS (F1, R9.2).**
+
+    **ON POSIX THE BRANCH READS THE DIRECTORY MODE AND MUST ESTABLISH
+    `0o700` — A MODE THAT CANNOT BE ESTABLISHED IS A REFUSAL, NEVER A PASS.**
+    """
+    the_store.chmod(0o755)
+    the_check = enf.the_trust_store_protection_check(the_store)
+    assert the_check["the_method"] == "the_posix_mode", the_check
+    assert the_check["the_applied"] is False, the_check
+    assert "0o755" in the_check["the_detail"], the_check
+
+
+@pytest.mark.skipif(
+    os.name == "nt",
+    reason="the POSIX counterparts run only where the mode branch is taken")
+def test_the_posix_branch_accepts_a_protected_store(the_store, monkeypatch):
+    """**AND THE PROTECTED MODE STILL PASSES — THE POSITIVE COUNTERPART.**"""
+    the_store.chmod(0o700)
+    the_check = enf.the_trust_store_protection_check(the_store)
+    assert the_check["the_method"] == "the_posix_mode", the_check
+    assert the_check["the_applied"] is True, the_check
 
 
 def test_the_corrections_create_no_output_root_and_no_workload(tmp_path,
