@@ -139,7 +139,20 @@ RECOMPUTATION FUNCTIONS. ALL FOURTEEN BOUND IDENTITIES MATCHED.**
 
 **THIS IS THE ONE SUBSTANTIVE CHANGE FROM R5.**
 
-The capacity harness is pinned to the implementation present at commit `e3886487b9c52ecc90f13bfebf83f8b23585fb17`. That revision **contains the corrected enforcement** (`scripts/sir_next1_capacity_authority.py`, SHA-256 `0489b11d64ecd87c68549e51015f35a9009f335fcad0b1c781a1ab5308b58e0a`), the **corrected runtime enforcement module** (`scripts/sir_next1_capacity_enforcement.py`, SHA-256 `14231153adc68f3641f9a0bed2a53c186105665b3ba327ea6d1eb91f40ee96a4`) and the capacity harness (`scripts/sir_next1_real_capacity_characterisation.py`, SHA-256 `9aab2ef5f1c0198a18729cc04c29e98f663519ba2e7514084576ef893b1279e6`).
+The capacity harness is pinned to the implementation present at commit `1076af0d62a454875e41d6b60bb987e278a2ed37`. That revision **contains the corrected enforcement** (`scripts/sir_next1_capacity_authority.py`, SHA-256 `0489b11d64ecd87c68549e51015f35a9009f335fcad0b1c781a1ab5308b58e0a`), the **corrected runtime enforcement module** (`scripts/sir_next1_capacity_enforcement.py`, SHA-256 `9c40ea9ab03b141154487952546f7ecca2b6746e511e659706f0d499bb4df966`) and the capacity harness (`scripts/sir_next1_real_capacity_characterisation.py`, SHA-256 `9aab2ef5f1c0198a18729cc04c29e98f663519ba2e7514084576ef893b1279e6`).
+
+**THE IMPLEMENTATION PIN WAS SUPERSEDED (2026-12-24) BY FINAL SIGN-OFF.**
+The R8 pin `e3886487b9c52ecc90f13bfebf83f8b23585fb17` (enforcement module
+SHA-256 `14231153adc68f3641f9a0bed2a53c186105665b3ba327ea6d1eb91f40ee96a4`)
+is superseded by the implementation revision `1076af0d62a454875e41d6b60bb987e278a2ed37`,
+whose enforcement module (SHA-256 `9c40ea9ab03b141154487952546f7ecca2b6746e511e659706f0d499bb4df966`)
+carries the three R9 trust-boundary corrections, the R9.1 empty-parse
+fail-closed correction, and the F1 platform-explicit test correction — all
+reviewed PASS by an independent review. **THIS SUPERSESSION CHANGES NO
+SCOPE TEXT OF THIS PROTOCOL:** every threshold, progression rule, the
+21-execution allowance, the seven-day validity, the output-root binding
+and every substrate identity remain byte-identical to R8's, and both the
+authority module and the harness are unchanged from the R8 pin.
 
 **THE PREVIOUS PIN'S ENFORCEMENT PLACED THE ANCHOR BESIDE THE LEDGER, SO A
 DELETION OF THE WHOLE LEDGER DIRECTORY ERASED BOTH AND LOOKED LIKE A FIRST
