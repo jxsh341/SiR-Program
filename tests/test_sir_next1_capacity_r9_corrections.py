@@ -12,6 +12,7 @@ WAS EXPOSED BY CORRECTING THE SECOND:
 | 1. A missing journal can be silently recreated during an append, resetting the recorded length and erasing the previous spend | `test_a_deleted_journal_is_refused_on_append`, `test_a_deleted_journal_does_not_reset_the_recorded_spend`, `test_a_deleted_journal_fails_full_verification` |
 | 2. Provisioning does not fail if permission protection fails | `test_provisioning_aborts_when_the_protection_cannot_be_applied`, `test_a_failed_provisioning_leaves_no_store_behind` |
 | 3. The anchor write drops the `the_protection` record, so runtime enforcement of the recorded protection requirement is impossible | `test_the_protection_record_survives_an_anchor_write`, `test_the_verifier_refuses_a_store_whose_recorded_protection_failed`, `test_the_verifier_refuses_a_store_with_no_protection_record` |
+| 4. An empty or unrecognisable icacls listing is treated as protection verified — the parse establishes nothing, the unapproved list is empty, and the old code reported `the_applied=True` | `test_an_empty_icacls_listing_is_refused`, `test_a_whitespace_only_icacls_listing_is_refused`, `test_an_unrecognisable_icacls_listing_is_refused`, `test_an_acl_listing_with_no_trusted_principal_is_refused`, `test_a_legitimate_acl_listing_still_passes` |
 
 **THE FIRST DEFECT WAS A REAL RESET PATH.** `the_trust_journal_read` REPORTS
 `the_intact=True` FOR A MISSING JOURNAL, AND THE OLD GUARD REFUSED ONLY WHEN
@@ -356,6 +357,92 @@ def test_the_exact_twenty_one_execution_ceiling_still_holds(the_store,
     assert the_state["the_spent_executions"] == 21, the_state
     assert the_state["the_remaining"] == 0, the_state
     assert enf.the_ledger_is_exhausted(the_ledger, 21) is True
+
+
+# ==========================================================================
+# DEFECT 4: A PARSE THAT ESTABLISHES NOTHING IS A REFUSAL, NEVER A PASS.
+# ==========================================================================
+def _the_icacls_listing(the_path, *the_principals):
+    """**A SYNTHETIC icacls LISTING IN THE REAL OUTPUT's SHAPE.**
+
+    **THE REAL LISTING's FIRST LINE CARRIES THE PATH**, AND EACH FURTHER
+    LINE IS `PRINCIPAL:(PERMISSIONS)`.
+    """
+    the_lines = [str(the_path)] + [
+        f"{the_principal}:(OI)(CI)(F)" for the_principal in the_principals]
+    return "\n".join(the_lines) + "\n"
+
+
+def _the_fake_icacls(monkeypatch, the_stdout, the_returncode=0):
+    """**REPLACE `icacls` WITH A SUCCESSFUL CALL RETURNING `the_stdout`.
+
+    **THE FAIL-OPEN CASE IS EXACTLY THIS: `icacls` EXITS 0 WITH OUTPUT THAT
+    PARSES TO NOTHING.** THE REAL SPAWN IS REPLACED SO THE PARSE IS EXERCISED
+    AGAINST OUTPUT THE REAL TOOL WOULD NOT NORMALLY PRODUCE BUT MUST BE
+    SURVIVED.
+    """
+    import types
+    monkeypatch.setattr(
+        enf.subprocess, "run",
+        lambda *the_args, **the_kwargs: types.SimpleNamespace(
+            returncode=the_returncode, stdout=the_stdout, stderr=""))
+
+
+def test_an_empty_icacls_listing_is_refused(the_store, monkeypatch):
+    """**icacls EXITS 0 WITH EMPTY OUTPUT: THE PARSE ESTABLISHES NOTHING.**
+
+    **THE OLD CODE PARSED ZERO PRINCIPALS, SAW AN EMPTY UNAPPROVED LIST, AND
+    REPORTED `the_applied=True` — "NOTHING DETECTED" MISTAKEN FOR
+    "PROTECTION VERIFIED".**
+    """
+    _the_fake_icacls(monkeypatch, "")
+    the_check = enf.the_trust_store_protection_check(the_store)
+    assert the_check["the_applied"] is False, the_check
+    assert "NO parseable principals" in the_check["the_detail"], the_check
+
+
+def test_a_whitespace_only_icacls_listing_is_refused(the_store, monkeypatch):
+    """**WHITESPACE-ONLY OUTPUT IS EQUALLY UNESTABLISHED.**"""
+    _the_fake_icacls(monkeypatch, "   \n\t\n")
+    the_check = enf.the_trust_store_protection_check(the_store)
+    assert the_check["the_applied"] is False, the_check
+    assert "NO parseable principals" in the_check["the_detail"], the_check
+
+
+def test_an_unrecognisable_icacls_listing_is_refused(the_store, monkeypatch):
+    """**PROSE WITHOUT A SINGLE `PRINCIPAL:(PERMISSIONS)` LINE ESTABLISHES
+    NO ACL, EVEN THOUGH icacls EXITED 0.**"""
+    _the_fake_icacls(monkeypatch,
+                     "the requested information is not available\n")
+    the_check = enf.the_trust_store_protection_check(the_store)
+    assert the_check["the_applied"] is False, the_check
+    assert "NO parseable principals" in the_check["the_detail"], the_check
+
+
+def test_an_acl_listing_with_no_trusted_principal_is_refused(the_store,
+                                                              monkeypatch):
+    """**A LISTING WHOSE PRINCIPALS ARE ALL UNAPPROVED ESTABLISHES NO
+    TRUSTED PRINCIPAL — THE STORE's OWNERSHIP CANNOT BE ESTABLISHED, SO THE
+    PROTECTION IS NOT VERIFIED.**"""
+    _the_fake_icacls(monkeypatch, _the_icacls_listing(the_store, "Everyone"))
+    the_check = enf.the_trust_store_protection_check(the_store)
+    assert the_check["the_applied"] is False, the_check
+    assert "NONE of the trusted principals" in the_check["the_detail"], \
+        the_check
+    assert the_check["the_unapproved"] == ["Everyone"], the_check
+
+
+def test_a_legitimate_acl_listing_still_passes(the_store, monkeypatch):
+    """**THE LEGITIMATE SHAPE — THE SYSTEM, THE ADMINISTRATORS AND THE
+    OWNER, NO ONE ELSE — STILL PASSES.** A CORRECTION THAT REFUSES THE
+    HEALTHY ACL IS NOT A CORRECTION."""
+    the_user = os.environ.get("USERNAME", "the_owner")
+    _the_fake_icacls(monkeypatch, _the_icacls_listing(
+        the_store, "NT AUTHORITY\\SYSTEM", "BUILTIN\\Administrators",
+        f"DESKTOP\\{the_user}"))
+    the_check = enf.the_trust_store_protection_check(the_store)
+    assert the_check["the_applied"] is True, the_check
+    assert the_check["the_unapproved"] == [], the_check
 
 
 def test_the_corrections_create_no_output_root_and_no_workload(tmp_path,

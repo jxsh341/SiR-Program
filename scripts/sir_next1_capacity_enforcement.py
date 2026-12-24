@@ -723,7 +723,11 @@ def the_trust_store_protection_check(the_root: Path) -> Dict[str, Any]:
     CURRENT ACL AND CHANGES NOTHING, SO THE PRINCIPALS ARE READ OUT OF IT.
     **ELSEWHERE** THE DIRECTORY MODE IS READ AND MUST BE `0o700`.
 
-    **A READ THAT CANNOT BE UNDERTAKEN IS A REFUSAL, NEVER A PASS.**
+    **A READ THAT CANNOT BE UNDERTAKEN IS A REFUSAL, NEVER A PASS — AND SO
+    IS A LISTING THAT ESTABLISHES NOTHING.** `icacls` CAN EXIT SUCCESSFULLY
+    WITH OUTPUT THAT PARSES TO NO PRINCIPALS AT ALL; THE CHECK THEN REFUSES
+    RATHER THAN REPORTING THE PROTECTION AS APPLIED, BECAUSE **"NOTHING
+    DETECTED" IS NOT "PROTECTION VERIFIED".**
     """
     the_result: Dict[str, Any] = {
         "the_applied": False,
@@ -762,19 +766,48 @@ def the_trust_store_protection_check(the_root: Path) -> Dict[str, Any]:
         the_approved_names = {"NT AUTHORITY\\SYSTEM", "BUILTIN\\Administrators",
                               "SYSTEM", "Administrators"}
         the_approved_sids = {"*S-1-5-18", "*S-1-5-32-544"}
-        the_unapproved = []
-        for the_principal in the_principals:
+
+        def the_is_approved(the_principal: str) -> bool:
             the_key = the_principal.upper()
             if the_principal in the_approved_sids:
-                continue
-            if the_key in {the_name.upper() for the_name in the_approved_names}:
-                continue
-            if the_user and the_key == the_user.upper():
-                continue
-            if the_user and the_key.endswith("\\" + the_user.upper()):
-                continue
-            the_unapproved.append(the_principal)
+                return True
+            if the_key in {the_name.upper()
+                           for the_name in the_approved_names}:
+                return True
+            if the_user and (the_key == the_user.upper()
+                             or the_key.endswith("\\" + the_user.upper())):
+                return True
+            return False
+
+        # **A PARSE THAT ESTABLISHES NOTHING IS A REFUSAL, NEVER A PASS.**
+        # `icacls` CAN EXIT SUCCESSFULLY WITH OUTPUT THAT PARSES TO NO
+        # PRINCIPALS AT ALL — AN EMPTY OR UNRECOGNISABLE LISTING. THE OLD
+        # CODE THEN SAW AN EMPTY UNAPPROVED LIST AND REPORTED THE PROTECTION
+        # AS APPLIED. **"NOTHING DETECTED" IS NOT "PROTECTION VERIFIED":**
+        # THE PARSE MUST ESTABLISH BOTH HALVES OF THE PROPERTY — A LISTING
+        # WITH PRINCIPALS IN IT, **AND A TRUSTED PRINCIPAL (THE OWNER, THE
+        # SYSTEM OR THE ADMINISTRATORS) STILL HOLDING ACCESS.**
+        if not the_principals:
+            the_result["the_detail"] = (
+                "icacls exited successfully but its output contained NO "
+                "parseable principals, so the ACL could not be established "
+                f"(the raw output was: {the_output.strip()[:200]!r}). "
+                "**A LISTING THAT ESTABLISHES NOTHING IS A REFUSAL, NEVER "
+                "A PASS.**")
+            return the_result
+        the_unapproved = [the_principal for the_principal in the_principals
+                          if not the_is_approved(the_principal)]
+        the_approved_present = any(the_is_approved(the_principal)
+                                   for the_principal in the_principals)
         the_result["the_unapproved"] = the_unapproved
+        if not the_approved_present:
+            the_result["the_detail"] = (
+                f"the store's ACL lists {the_principals}, but NONE of the "
+                "trusted principals (the owner, the SYSTEM or the "
+                "Administrators) could be established in it. **PROTECTION "
+                "THAT ESTABLISHES NO TRUSTED PRINCIPAL IS A REFUSAL, NEVER "
+                "A PASS.**")
+            return the_result
         the_result["the_applied"] = not the_unapproved
         the_result["the_detail"] = (
             f"the store's ACL grants access to {len(the_principals)} "
