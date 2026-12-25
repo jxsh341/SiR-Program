@@ -165,6 +165,26 @@ and failure report remain untouched (digests pinned in the stop record).
 | **D3** | Approve and issue the successor authority (the draft; the seven-day expiry set at issuance; the single-use 21 in its own ledger) | The run's permission; the ledger's name |
 | **D4** (standing, non-blocking) | Rule on the psutil hard-faults formal inconsistency | The protocol's formal completeness; documented in the enforcement module and every run report |
 
+## 8a. Amendment after Decision A (2026-12-24, the merge commit `db113d9`)
+
+Decision A is **executed**: `fix/icarus-backend-handoff` at `1fee518` is
+merged into `next/next1-r3` at `db113d96705560624b909db0071736231d43fe50`,
+with no digest-bound file change (the three module digests re-read
+identical at the merge commit) and the full capacity-related sweep green.
+The binding is **not** re-signed; the successor authority remains
+ungranted.
+
+**Decision B's package now carries the hard-fault disposition
+explicitly.** The draft authority gains
+`the_hard_fault_threshold_disposition`: the inconsistency stated, three
+options — **HF-CARRY** (carry the documented deviation; recommended; zero
+scope change, full comparability), **HF-AMEND** (remove the unenforceable
+threshold by protocol revision; a scope change, breaking comparability),
+**HF-PROXY** (a calibrated combined-fault rate; requires calibration data
+that does not exist yet) — and the recommendation. **Decision B cannot be
+taken without the disposition chosen**, and the choice is recorded in the
+successor authority at issuance.
+
 ## 9. Unresolved blockers
 
 **One formal item, non-blocking for the engineering run:** the

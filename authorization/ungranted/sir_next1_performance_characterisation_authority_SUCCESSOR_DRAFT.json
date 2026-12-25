@@ -172,5 +172,27 @@
  "the_expiry_resolution": {
   "the_status": "UNRESOLVED",
   "the_reason": "set at issuance: seven days from the owner's grant date"
+ },
+ "the_hard_fault_threshold_disposition": {
+  "the_status": "OPEN - THE OWNER's EXPLICIT DISPOSITION IS PART OF DECISION B",
+  "the_inconsistency": "the declared 100-hard-faults-per-second threshold is NOT enforced from a process counter: psutil's per-process counter mixes soft and hard faults, so a counter-based stop would fire on the wrong quantity; both the enforcement module and every run report return this inconsistency to the owner explicitly",
+  "the_options": [
+   {
+    "the_id": "HF-CARRY",
+    "the_label": "carry the documented deviation (RECOMMENDED)",
+    "the_consequence": "the run proceeds with the threshold unenforced from a process counter; the inconsistency is stated in every run report; zero scope change, zero code change, full comparability with the original plan; revisited at the protocol's next revision"
+   },
+   {
+    "the_id": "HF-AMEND",
+    "the_label": "amend the protocol to remove the unenforceable threshold",
+    "the_consequence": "a protocol revision with a scope change requiring re-approval, and the successor's threshold set diverges from the original plan's, breaking comparability"
+   },
+   {
+    "the_id": "HF-PROXY",
+    "the_label": "substitute a measurable proxy (a calibrated combined-fault rate)",
+    "the_consequence": "requires calibration data that does not exist yet - a measurement task before the run; not recommended for this successor"
+   }
+  ],
+  "the_recommendation": "HF-CARRY"
  }
-}
+ }
