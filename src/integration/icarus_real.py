@@ -746,7 +746,27 @@ def load_real_icarus(repo: Path = ICARUS_REPO,
     if backend not in ("reference", "compiled"):
         raise ValueError(
             "the backend %r is not one of ('reference', 'compiled')" % (backend,))
-    substrate = FlySubstrate.from_snapshot(snap, backend=backend)
+    # **THE LIVE FLY API AT THE BOUND SUBSTRATE REVISION ACCEPTS NO
+    # `backend` PARAMETER.** `from_snapshot` FORWARDS `**kw` INTO
+    # `FlySubstrate.__init__`, WHICH REJECTS IT - PROVEN BY THE FIRST
+    # CAPACITY RUN's STOP (2026-12-24: ALL THREE EXECUTIONS OF THE FIRST
+    # STAGE RAISED `TypeError` HERE, AND THE STAGE-PROGRESSION GATE
+    # STOPPED THE RUN). **THE COMPILED PATHWAY EXISTS ONLY IN THE
+    # EQUIVALENCE PROOF's SHADOW TREE, WHERE `fly/api.py` IS PATCHED** -
+    # THE LIVE FLY TREE AT THE PINNED COMMIT HAS NEVER CARRIED IT, AND
+    # MOVING THAT COMMIT WOULD BREAK THE BOUND SUBSTRATE IDENTITY.
+    # **A SILENT DOWNGRADE WOULD MAKE A FAILED ACCELERATION LOOK LIKE A
+    # SUCCESSFUL ONE**, SO THE SHIM CONSTRUCTS THE REFERENCE SUBSTRATE
+    # PLAINLY AND REFUSES, LOUDLY, ANY REQUEST FOR THE COMPILED PATHWAY
+    # ON THE LIVE TREE.
+    if backend != "reference":
+        raise RuntimeError(
+            "the backend %r is not available on the live fly tree at the "
+            "bound substrate revision: the compiled pathway exists only in "
+            "the equivalence proof's shadow tree, where fly/api.py is "
+            "patched. REFUSING rather than silently running the reference."
+            % (backend,))
+    substrate = FlySubstrate.from_snapshot(snap)
     populations = _load_populations(repo)
     return RealIcarusSubstrate(
         substrate, substrate.node_ids, populations,
