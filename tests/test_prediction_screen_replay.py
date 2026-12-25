@@ -149,6 +149,29 @@ def test_v3_s5_the_reset_after_restore_in_a_viable_config_is_ruled_out():
     assert the_s5["the_verdict"] == the_screen.RULED_OUT
 
 
+def test_v3_s7_an_undeclared_arm_is_ruled_out():
+    """THE DEDICATED S7 MUTATION, completed before any stage-2 proposal
+    (the owner's direction of 2026-12-24): a control arm absent from the
+    bound verifier's declared contract must be RULED-OUT with the
+    declared-arms citation, while the un-mutated manifest stays PASS."""
+    the_manifest = _the_manifest("manifest_v_ice137.json")
+    the_mutant = copy.deepcopy(the_manifest)
+    the_mutant["the_name"] = "V3-S7 — a control arm the verifier never declared"
+    the_mutant["the_control_arms"] = ["shuffled_response", "random_channel",
+                                      "pristine_restore", "ideal_drive",
+                                      "misaligned_drive", "noisy_channel"]
+    the_record = _the_record(the_mutant)
+    the_s7 = next(c for c in the_record["the_checks"]
+                  if c["the_check"] == "S7")
+    assert the_s7["the_verdict"] == the_screen.RULED_OUT
+    assert "'noisy_channel'" in the_s7["the_evidence"]
+    assert "declared arms" in the_s7["the_evidence"]
+    the_unmutated = _the_record(the_manifest)
+    the_s7_clean = next(c for c in the_unmutated["the_checks"]
+                        if c["the_check"] == "S7")
+    assert the_s7_clean["the_verdict"] == the_screen.PASS
+
+
 def test_v3_s6_the_inflated_plan_is_ruled_out():
     the_manifest = _the_manifest("manifest_v_ice137.json")
     the_mutant = copy.deepcopy(the_manifest)
