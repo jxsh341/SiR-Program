@@ -139,7 +139,19 @@ RECOMPUTATION FUNCTIONS. ALL FOURTEEN BOUND IDENTITIES MATCHED.**
 
 **THIS IS THE ONE SUBSTANTIVE CHANGE FROM R5.**
 
-The capacity harness is pinned to the implementation present at commit `1076af0d62a454875e41d6b60bb987e278a2ed37`. That revision **contains the corrected enforcement** (`scripts/sir_next1_capacity_authority.py`, SHA-256 `0489b11d64ecd87c68549e51015f35a9009f335fcad0b1c781a1ab5308b58e0a`), the **corrected runtime enforcement module** (`scripts/sir_next1_capacity_enforcement.py`, SHA-256 `9c40ea9ab03b141154487952546f7ecca2b6746e511e659706f0d499bb4df966`) and the capacity harness (`scripts/sir_next1_real_capacity_characterisation.py`, SHA-256 `9aab2ef5f1c0198a18729cc04c29e98f663519ba2e7514084576ef893b1279e6`).
+The capacity harness is pinned to the implementation present at commit `db113d96705560624b909db0071736231d43fe50`. That revision **contains the corrected enforcement** (`scripts/sir_next1_capacity_authority.py`, SHA-256 `0489b11d64ecd87c68549e51015f35a9009f335fcad0b1c781a1ab5308b58e0a`), the **corrected runtime enforcement module** (`scripts/sir_next1_capacity_enforcement.py`, SHA-256 `9c40ea9ab03b141154487952546f7ecca2b6746e511e659706f0d499bb4df966`) and the capacity harness (`scripts/sir_next1_real_capacity_characterisation.py`, SHA-256 `9aab2ef5f1c0198a18729cc04c29e98f663519ba2e7514084576ef893b1279e6`).
+
+**THE PIN MOVES AGAIN (2026-12-24, DECISION B, HF-CARRY DISPOSITION RECORDED):**
+from `1076af0d62a454875e41d6b60bb987e278a2ed37` to
+`db113d96705560624b909db0071736231d43fe50` — the merge of the backend
+hand-off correction (`1fee518`) approved as Decision A. **THE MODULE
+DIGESTS ARE UNCHANGED** (the merge touches only the integration shim and
+tests) **AND THE SCOPE TEXT IS UNCHANGED.** The declared
+100-hard-faults-per-second threshold is recorded in this protocol as NOT
+enforceable from psutil's combined per-process counter (it mixes soft and
+hard faults); the disposition HF-CARRY carries the deviation visibly in
+the enforcement module's reports and in every run report, and no run may
+claim that threshold was enforced.
 
 **THE IMPLEMENTATION PIN WAS SUPERSEDED (2026-12-24) BY FINAL SIGN-OFF.**
 The R8 pin `e3886487b9c52ecc90f13bfebf83f8b23585fb17` (enforcement module
