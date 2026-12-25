@@ -1,8 +1,8 @@
 {
- "the_activation_state": "**PROPOSED \u2014 THE SUCCESSOR DRAFT. NOT ISSUED. NOT ACTIVE.** Prepared for the owner's separate decision per the successor proposal (docs/SIR_NEXT1_CHARACTERISATION_SUCCESSOR_PROPOSAL.md). It must not be passed to the harness until issued, and issuance requires the three decisions D1-D3 of that proposal. **IT CARRIES ITS OWN SINGLE-USE 21-EXECUTION ALLOWANCE IN ITS OWN LEDGER**, named by this authority's own digest at issuance \u2014 the original authority's spent 3 of 21 are neither inherited, reset, nor extended.",
+ "the_activation_state": "**PROPOSED - THE FINAL SUCCESSOR PACKAGE. NOT ISSUED. NOT ACTIVE.** Every field is RESOLVED against the merge commit db113d96705560624b909db0071736231d43fe50 except the two issuance-dependent ones (the grant count and the expiry). It must not be passed to the harness until the owner approves issuance, at which point the_expiry is set (seven days from the grant timestamp), the_grants_issued_by_this_authority becomes 1, and the ledger opens under this authority's own digest. **IT CARRIES ITS OWN SINGLE-USE 21-EXECUTION ALLOWANCE IN ITS OWN LEDGER** - the predecessor's spent 3 of 21 are neither inherited, reset, nor extended, and its remaining 18 are extinguished, not transferred.",
  "the_additional_repetition_requires_renewed_authority": true,
  "the_allowance_is_single_use": "**THE 21-EXECUTION ALLOWANCE IS SINGLE-USE AND IT IS ENFORCED BY A PERSISTENT, APPEND-ONLY, HASH-CHAINED LEDGER.** THE LEDGER RECORDS ONE LINE PER WORKLOAD EXECUTION, AND THE ALLOWANCE IS COUNTED FROM IT **ACROSS EVERY INVOCATION**. A SECOND INVOCATION OF THIS AUTHORITY FINDS THE ALLOWANCE ALREADY SPENT AND IS REFUSED BEFORE ANY WORKER IS CREATED. **THE LEDGER LIVES BESIDE THE OUTPUT ROOT, NOT INSIDE IT**, SO DELETING THE OUTPUT DOES NOT RESET THE ALLOWANCE, AND IT IS NAMED BY THIS AUTHORITY's OWN DIGEST, SO A RENEWED AUTHORITY GETS ITS OWN ALLOWANCE. **A CRASH, A PARTIAL RUN OR A TRUNCATION CANNOT RESET OR DUPLICATE THE ALLOWANCE.** A NEW INVOCATION REQUIRES A RENEWED AUTHORITY.",
- "the_approved_binding_digest": null,
+ "the_approved_binding_digest": "fbaa8569615729f5aa91d832fb37ca5faabcf6d62f749fdf4444b249b85055c4",
  "the_authority_module_digest": "0489b11d64ecd87c68549e51015f35a9009f335fcad0b1c781a1ab5308b58e0a",
  "the_automatic_retry_prohibited": true,
  "the_capacity_executions_permitted": 21,
@@ -19,7 +19,7 @@
   "the_preregistered_endpoint_testing": false
  },
  "the_enforcement_implementation_note": "**THE ENFORCEMENT IMPLEMENTATION IS BOUND AT THE SAME REVISION AS THE HARNESS, AND IT IS THE REVISION THAT MAKES THE LIMITS REAL.** IT CONTAINS THE AUTHORITY MODULE (WHICH MINTS THE PERMIT), THE RUNTIME ENFORCEMENT MODULE (WHICH ENFORCES THE HARD-STOP THRESHOLDS, THE STAGE PROGRESSION GATE AND THE SINGLE-USE EXECUTION LEDGER), AND THE HARNESS ITSELF. ALL THREE ARE BOUND BY DIGEST AND VERIFIED AT THE BOUND REVISION, SO A TAMPERED GATE OR A TAMPERED ENFORCEMENT MODULE WOULD BE DETECTED.",
- "the_enforcement_implementation_revision": null,
+ "the_enforcement_implementation_revision": "db113d96705560624b909db0071736231d43fe50",
  "the_enforcement_module_digest": "9c40ea9ab03b141154487952546f7ecca2b6746e511e659706f0d499bb4df966",
  "the_evidence_class": "ENGINEERING EVIDENCE. **NOT SCIENTIFIC EVIDENCE.** NO MEASURED QUANTITY UNDER THIS AUTHORITY IS A NEXT-1 RESULT, A PREREGISTERED ENDPOINT, OR A FINDING ABOUT THE ALS-ICARUS HYPOTHESES.",
  "the_execution_plan": {
@@ -100,8 +100,8 @@
   4
  ],
  "the_preregistered_outcomes_tested": false,
- "the_protocol_digest": "3f31990f09b1a70b1308aed4bd277d29f4734f40c2ad0fa68c1713fe01ab463c",
- "the_protocol_revision": "55a34ec49e52a07e23a6a7c9e9a057b0228dddfe",
+ "the_protocol_digest": "a7fa51efee3df332a4176b2b70e219467ebbc5e966744f339c5afda108f5d156",
+ "the_protocol_revision": "1b5b5a25111838697dbb84f240c5d100a57ea154",
  "the_purpose": "ENGINEERING PERFORMANCE CHARACTERISATION ONLY. IT AUTHORISES THE MEASUREMENT OF THE REAL ALS-ICARUS WORKLOAD's SUSTAINABLE EXECUTION CAPACITY AT 1, 2 AND 4 CONCURRENT WORKERS, SO THAT THE PROJECTED FULL-EXPERIMENT DURATION IS GROUNDED IN MEASURED BEHAVIOUR RATHER THAN IN TEST-DOUBLE PERFORMANCE.",
  "the_real_substrate_workload": true,
  "the_repetitions_per_level": 3,
@@ -160,21 +160,12 @@
   "the_seed_pattern": "execution_index % 4",
   "the_successful_status": "COMPLETE"
  },
- "the_binding_resolution": {
-  "the_status": "UNRESOLVED",
-  "the_reason": "the approved binding must be re-signed against the post-merge implementation revision (decision D2) before this field can be computed; it is never written without being computed"
- },
- "the_implementation_resolution": {
-  "the_status": "UNRESOLVED",
-  "the_reason": "the implementation revision is the merge commit of fix/icarus-backend-handoff (1fee518), which exists only after decision D1"
- },
- "the_protocol_note": "the protocol revision is expected to move to the post-merge implementation revision by decision D2 (the one-boundary supersession, scope text unchanged), after which the digest is recomputed and the expiry set at issuance (the seven-day window)",
  "the_expiry_resolution": {
-  "the_status": "UNRESOLVED",
-  "the_reason": "set at issuance: seven days from the owner's grant date"
+  "the_rule": "FIXED: at issuance the_expiry is set to the owner's grant timestamp plus exactly seven days, and recorded here; an expired authority is not permission",
+  "the_deliberate_gap": "the_expiry is NULL in this proposed package BECAUSE the grant timestamp does not exist yet - writing a proposed date would be a value that was never computed. THE CONSEQUENCE IS DECLARED: the gate's schema check reports exactly one error (an explicit ISO-8601 expiry is required) and the permit is refused UNTIL ISSUANCE sets the field; every OTHER check verifies now. The expiry is the only field standing between this package and a permit."
  },
  "the_hard_fault_threshold_disposition": {
-  "the_status": "OPEN - THE OWNER's EXPLICIT DISPOSITION IS PART OF DECISION B",
+  "the_status": "CHOSEN BY THE OWNER (2026-12-24): HF-CARRY - the deviation is carried visibly in the enforcement module's reports and in every run report, and NO RUN MAY CLAIM THAT THRESHOLD WAS ENFORCED",
   "the_inconsistency": "the declared 100-hard-faults-per-second threshold is NOT enforced from a process counter: psutil's per-process counter mixes soft and hard faults, so a counter-based stop would fire on the wrong quantity; both the enforcement module and every run report return this inconsistency to the owner explicitly",
   "the_options": [
    {
@@ -193,6 +184,7 @@
     "the_consequence": "requires calibration data that does not exist yet - a measurement task before the run; not recommended for this successor"
    }
   ],
-  "the_recommendation": "HF-CARRY"
+  "the_recommendation": "HF-CARRY",
+  "the_chosen": "HF-CARRY"
  }
- }
+}
