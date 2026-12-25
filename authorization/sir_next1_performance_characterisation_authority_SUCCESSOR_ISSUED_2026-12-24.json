@@ -1,5 +1,5 @@
 {
- "the_activation_state": "**PROPOSED - THE FINAL SUCCESSOR PACKAGE. NOT ISSUED. NOT ACTIVE.** Every field is RESOLVED against the merge commit db113d96705560624b909db0071736231d43fe50 except the two issuance-dependent ones (the grant count and the expiry). It must not be passed to the harness until the owner approves issuance, at which point the_expiry is set (seven days from the grant timestamp), the_grants_issued_by_this_authority becomes 1, and the ledger opens under this authority's own digest. **IT CARRIES ITS OWN SINGLE-USE 21-EXECUTION ALLOWANCE IN ITS OWN LEDGER** - the predecessor's spent 3 of 21 are neither inherited, reset, nor extended, and its remaining 18 are extinguished, not transferred.",
+ "the_activation_state": "**ISSUED (2026-12-24) BY THE OWNER's EXPLICIT AUTHORIZATION:** 'I approve issuance of the successor authority at proposed digest 2a59dfecd462a3d4b13a9b6cffe913ded61a4d849d76c668a269908e93a65102, bound to implementation db113d9...fe50, with HF-CARRY as documented. The hard-fault threshold is not enforceable from the combined counter and must not be reported as enforced.' The expiry is the grant timestamp plus exactly seven days. **IT CARRIES ITS OWN SINGLE-USE 21-EXECUTION ALLOWANCE IN ITS OWN LEDGER** (3 at 1 worker, 6 at 2, 12 at 4; three repetitions per level) - the predecessor's spent 3 of 21 are neither inherited, reset, nor extended, and its remaining 18 are extinguished, not transferred. The grant count is now 1. DECISION C (the workload launch) REMAINS SEPARATE AND UNAPPROVED. The hard-fault threshold is NOT enforceable from psutil's combined per-process counter and MUST NOT be reported as enforced; the HF-CARRY deviation is stated in every run report.",
  "the_additional_repetition_requires_renewed_authority": true,
  "the_allowance_is_single_use": "**THE 21-EXECUTION ALLOWANCE IS SINGLE-USE AND IT IS ENFORCED BY A PERSISTENT, APPEND-ONLY, HASH-CHAINED LEDGER.** THE LEDGER RECORDS ONE LINE PER WORKLOAD EXECUTION, AND THE ALLOWANCE IS COUNTED FROM IT **ACROSS EVERY INVOCATION**. A SECOND INVOCATION OF THIS AUTHORITY FINDS THE ALLOWANCE ALREADY SPENT AND IS REFUSED BEFORE ANY WORKER IS CREATED. **THE LEDGER LIVES BESIDE THE OUTPUT ROOT, NOT INSIDE IT**, SO DELETING THE OUTPUT DOES NOT RESET THE ALLOWANCE, AND IT IS NAMED BY THIS AUTHORITY's OWN DIGEST, SO A RENEWED AUTHORITY GETS ITS OWN ALLOWANCE. **A CRASH, A PARTIAL RUN OR A TRUNCATION CANNOT RESET OR DUPLICATE THE ALLOWANCE.** A NEW INVOCATION REQUIRES A RENEWED AUTHORITY.",
  "the_approved_binding_digest": "fbaa8569615729f5aa91d832fb37ca5faabcf6d62f749fdf4444b249b85055c4",
@@ -38,7 +38,7 @@
    4
   ]
  },
- "the_expiry": null,
+ "the_expiry": "2027-01-01T20:29:32Z",
  "the_expiry_note": "**AN EXPIRED AUTHORITY IS NOT PERMISSION.** THE PROPOSED VALIDITY PERIOD IS SEVEN DAYS FROM ISSUANCE, AND THE AUTHORITY MUST RECORD THE ACTUAL EXPIRY, WHICH IT DOES.",
  "the_frozen_stop_thresholds": {
   "the_enforcement": "**ENFORCED IN CODE WHILE THE RUN HAPPENS.** THE RESOURCE SAMPLING LOOP CHECKS EVERY SNAPSHOT AGAINST THESE FROZEN THRESHOLDS AND **TERMINATES THE WORKLOAD** WHEN ONE FIRES: THE RUNNING FUTURES ARE CANCELLED AND THE POOL IS TORN DOWN BEFORE THE STOP PROPAGATES. **A CONDITION IS NEVER DEFERRED TO A LATER REVIEW.** THE IMMEDIATE STOPS ARE AVAILABLE MEMORY, AGGREGATED RSS AND GPU VRAM; THE SUSTAINED STOPS ARE MEMORY PRESSURE OVER 30 SECONDS AND UNSAFE PAGING, WHICH REQUIRES CORROBORATION.",
@@ -53,9 +53,9 @@
   "the_unsafe_paging_swap_percent_alone": 20,
   "the_unsafe_paging_swap_rise_percentage_points": 5
  },
- "the_grants_issued_by_this_authority": 0,
+ "the_grants_issued_by_this_authority": 1,
  "the_harness_digest": "9aab2ef5f1c0198a18729cc04c29e98f663519ba2e7514084576ef893b1279e6",
- "the_harness_revision": "1076af0d62a454875e41d6b60bb987e278a2ed37",
+ "the_harness_revision": "db113d96705560624b909db0071736231d43fe50",
  "the_host": {
   "the_cpu_logical": 12,
   "the_cpu_physical": 8,
@@ -186,5 +186,9 @@
   ],
   "the_recommendation": "HF-CARRY",
   "the_chosen": "HF-CARRY"
- }
+ },
+ "the_grant_timestamp": "2026-12-25T20:29:32Z",
+ "the_issuance_corrections": [
+  "THE HARNESS REVISION POINTER WAS CORRECTED AT THE GATE RE-CHECK (2026-12-25): the proposed package (digest 2a59dfec...) carried the predecessor's pointer to 1076af0 byte-identical; the gate refused the issuance because the bound implementation is the merge commit db113d9. The pointer now names db113d9; THE HARNESS FILE ITSELF IS UNCHANGED (sha256 9aab2ef5f1c0198a18729cc04c29e98f663519ba2e7514084576ef893b1279e6). The correction is the merge-commit binding the owner's approval already names; no other field moved, no execution occurred, and the ledger has no entries."
+ ]
 }
