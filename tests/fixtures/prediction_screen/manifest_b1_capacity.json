@@ -1,0 +1,21 @@
+{
+ "the_name": "B1 — the stopped capacity characterisation run (2026-12-24, 3/21 executions consumed)",
+ "the_bindings": [
+  {"the_role": "harness", "the_repo": "sir", "the_path": "scripts/sir_next1_real_capacity_characterisation.py", "the_revision": "1076af0d62a454875e41d6b60bb987e278a2ed37"},
+  {"the_role": "icarus_shim", "the_repo": "sir", "the_path": "src/integration/icarus_real.py", "the_revision": "1076af0d62a454875e41d6b60bb987e278a2ed37"},
+  {"the_role": "fly_api", "the_repo": "fly", "the_path": "fly/api.py", "the_revision": "0b912b6bc064704f6132c94f321c7fff5d1f9b5d"}
+ ],
+ "the_fly_revision": "0b912b6bc064704f6132c94f321c7fff5d1f9b5d",
+ "the_snapshot": {"the_run": "run-007"},
+ "the_required_populations": ["cue", "sugar", "bitter", "MN9_L"],
+ "the_declared_pathways": [{"the_source_population": "cue", "the_target_neuron": "MN9_L"}],
+ "the_construction_chains": [
+  {"the_repo": "sir", "the_file": "src/integration/icarus_real.py", "the_revision": "1076af0d62a454875e41d6b60bb987e278a2ed37", "the_caller_function": "load_real_icarus", "the_callee": "FlySubstrate.from_snapshot", "the_method": "from_snapshot", "the_api_file": "fly/api.py"}
+ ],
+ "the_ops": ["construct", "trials"],
+ "the_lifecycle_contract": "tests/fixtures/prediction_screen/lifecycle_contract.json",
+ "the_plan": {"the_total": 21, "the_schedule_claim": null},
+ "the_allowance": {"the_reference": "sir_next1_performance_characterisation_authority_ISSUED_2026-12-24 (72ed1079…)", "the_n": 21},
+ "the_cells": ["C0", "C1", "C2", "C3"],
+ "the_control_arms": []
+}

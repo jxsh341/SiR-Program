@@ -1,0 +1,11 @@
+{
+ "the_schema": "sir-hybrid-lifecycle-contract-prototype-v1",
+ "the_status": "PROTOTYPE-DECLARED — a stand-in pending the substrate owner's formal declaration (the framework's minimal change 3)",
+ "the_invariants": [
+  {
+   "the_id": "INV-PRISTINE-RESET",
+   "the_statement": "reset() restores the unlearned matrix from the substrate's pristine reference. A substrate constructed fresh holds its pristine reference from birth; a substrate restored from a checkpoint carries NO pristine reference until the loader re-institutes one. Therefore a protocol step that resets after a checkpoint restore is admissible only when the bound loader re-institutes the pristine reference on restore.",
+   "the_source": "commit 529d07d — MEASURED: the stateless_substrate arm failed 8 times out of 8 at ~55 minutes of three-worker compute each because reset() raised on a checkpoint-restored substrate; the correction captures the pristine matrix at construction and re-institutes it on the loaded substrate inside _ensure_running()."
+  }
+ ]
+}

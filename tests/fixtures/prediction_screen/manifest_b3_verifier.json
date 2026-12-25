@@ -1,0 +1,20 @@
+{
+ "the_name": "B3 — the verifier's pre-fix membership and parser (103 false failures; 144 control units would have failed for the wrong reason)",
+ "the_bindings": [
+  {"the_role": "harness", "the_repo": "sir", "the_path": "prototypes/sir_ice_harness.py", "the_revision": "529d07d^"},
+  {"the_role": "icarus_shim", "the_repo": "sir", "the_path": "src/integration/icarus_real.py", "the_revision": "529d07d^"},
+  {"the_role": "cell_run_verifier", "the_repo": "sir", "the_path": "scripts/sir_ice_verify_cell_run.py", "the_revision": "529d07d^"},
+  {"the_role": "fly_api", "the_repo": "fly", "the_path": "fly/api.py", "the_revision": "135a8d661acc59f6f2f487e1827c493d36dd18b1"}
+ ],
+ "the_fly_revision": "135a8d661acc59f6f2f487e1827c493d36dd18b1",
+ "the_snapshot": {"the_run": "run-007"},
+ "the_required_populations": ["cue", "sugar", "bitter", "MN9_L"],
+ "the_declared_pathways": [{"the_source_population": "cue", "the_target_neuron": "MN9_L"}],
+ "the_construction_chains": [],
+ "the_ops": ["construct", "trials", "probe"],
+ "the_lifecycle_contract": "tests/fixtures/prediction_screen/lifecycle_contract.json",
+ "the_plan": {"the_total": 240, "the_schedule_claim": null},
+ "the_allowance": {"the_reference": "SIR-INTEGRATED-COGNITIVE-EXECUTION-SUCCESSOR-01", "the_n": 240},
+ "the_cells": ["C0", "C1", "C2", "C3/shuffled_response"],
+ "the_control_arms": ["shuffled_response", "random_channel", "pristine_restore", "ideal_drive", "misaligned_drive"]
+}
