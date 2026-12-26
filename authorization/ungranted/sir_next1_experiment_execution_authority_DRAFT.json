@@ -1,0 +1,82 @@
+{
+ "the_schema": "sir-next1-experiment-execution-grant-v1",
+ "the_lineage": "the descendant of sir-icarus-integrated-cognitive-experiment-execution-grant-v1 (the eleven spent grants of 2026-11/12), bound to the NEXT-1 experimental preregistration rather than the SiR-ICE package",
+ "status": "PROPOSED - NOT GRANTED. NOT ACTIVE. NOTHING MAY RUN UNDER THIS RECORD.",
+ "the_grants_issued_by_this_authority": 0,
+ "the_activation_state": "**PROPOSED DRAFT (2026-12-26), PREPARED AT THE OWNER's DIRECTION FROM THE COMPLETED CHARACTERISATION. It returns the proposed scope, the runtime estimate, the stop conditions and this draft for the OWNER's DECISION. It does not grant, bind, or launch anything.**",
+ "the_owner_is_asked_to_grant": "a single-use execution authority for the FULL NEXT-1 experiment - the 336 preregistered units - executed at exactly 2 workers, under the stop conditions below, in this authority's own ledger, with the runtime estimate recorded as an ESTIMATE AND NOT A GUARANTEE",
+ "execution_scope_if_granted": {
+  "n_core_units": 96,
+  "n_arms_units": 192,
+  "n_dissociation_floor_units": 24,
+  "n_main_matrix_units": 312,
+  "n_reproducibility_audit_units": 24,
+  "n_planned_units": 336,
+  "the_blocks": {
+   "core": "4 cells x 24 seeds x 1 run = 96",
+   "arms": "8 C3 arms x 24 seeds x 1 run = 192",
+   "main_matrix": "13 cell-conditions x 24 seeds x 1 run = 312 (the core, the arms and the dissociation floor are its blocks)",
+   "reproducibility_audit": "24 stratified re-runs: one per cell-condition (13) + two extra for each of the four attribution-critical arms (8) + two extra for the C3 intact cell (2) + one extra for the C1 floor (1)"
+  },
+  "the_source": "docs/SIR_NEXT1_EXPERIMENTAL_PREREGISTRATION.md - the preregistered block table; the count is NOT chosen by this draft",
+  "the_worker_count": 2,
+  "the_worker_count_reason": "THE MEASURED OPTIMUM from the completed successor characterisation (2026-12-25): 2 workers delivered 0.004909 units/s, the best of the measured ladder; 4 workers measured 0.88x the 2-worker throughput and the frozen progression rule stopped the run on that regression. The ladder is CLOSED and is not rerun.",
+  "the_seed_policy": "exactly as preregistered: all randomness seeded from the unit seed",
+  "the_checkpoint_policy": "exactly as preregistered: the pristine/interrupted checkpoint discipline the capacity harness already exercised"
+ },
+ "the_duration_estimate": {
+  "the_point_estimate_hours": 19.0,
+  "the_point_estimate_seconds": 68446,
+  "the_derivation": "336 units divided by the MEASURED 2-worker throughput of the completed successor characterisation (0.004909 units/s, from the 1222.3 s stage span over 6 completed executions, ledger-verified)",
+  "the_status": "**AN ESTIMATE - NOT A GUARANTEE, NOT AN SLA, NOT A BUDGET, AND NOT AN INPUT TO ANY STOP CONDITION.** It is engineering evidence from a 21-execution ladder whose cells ran the real ALS-Icarus workload but NOT the full NEXT-1 runner path.",
+  "the_named_uncertainties": [
+   "the cell-condition mix: the ladder's mix (C0-C3 in the capacity configuration) is not the experiment's 13-condition mix; the C3-family conditions dominate the experiment and are the long cells, so the true duration may exceed the estimate",
+   "the runner overhead: the NEXT-1 runner's D3/D5 acquisition capture, the experiment ledger and the receipts are NOT part of the measured cell path and are additive and unmeasured",
+   "the contention stability: the ladder measured 84 minutes of 4-way contention; this run proposes ~19 hours of 2-way execution, and drift in the host's background load is unmeasured"
+  ],
+  "what_the_estimate_may_be_used_for": "scheduling and expectation-setting only",
+  "what_the_estimate_must_never_be_used_for": "justifying an extension, a resumption, or a scope change - those require a fresh owner decision and a fresh authority, exactly as the characterisation lineage required"
+ },
+ "the_stop_conditions": {
+  "the_resource_hard_stops": "THE FROZEN CONSTANTS, UNCHANGED from the enforcement module the characterisation ran under: the 3 GiB aggregate process-tree RSS stop, the 0.5 GiB available-memory stop, the GPU VRAM stop, the sustained memory pressure (0.75 GiB for 30 s), and unsafe paging measured ONLY by the system-level paging counters",
+  "the_worker_isolation": "required at all times; its loss is a stop",
+  "the_unit_accounting": "reserve before submit, commit on completion - one ledger line each; a failed or excepted unit is RECORDED, never retried automatically, and never silent",
+  "the_allowance": "single-use, exactly 336 units, in THIS authority's own ledger (named by this authority's own digest); the hash chain plus the protected anchor outside the repository; a crash cannot undercount; exhaustion ends the run",
+  "the_progression_rules": "NO throughput progression rule applies - this is a fixed-level execution; the ladder's 10% rule governed the characterisation only",
+  "the_termination": "a hard stop or allowance exhaustion ends the run and is reported; the run is never reported as completed when it stopped",
+  "no_automatic_retry": true,
+  "resumption": "only by a fresh owner decision and a fresh authority - never by re-reading an expired or spent record"
+ },
+ "the_hard_fault_threshold_disposition": {
+  "the_status": "HF-CARRY - CHOSEN BY THE OWNER (2026-12-24) AND CARRIED EXPLICITLY",
+  "the_rule": "the declared 100-hard-faults-per-second threshold is NOT enforceable from psutil's combined per-process counter (it mixes soft and hard faults); it MUST NOT be reported as enforced - not in this authority, not in any run report, not in any summary. The paging evidence is the system-level paging counter set, labelled as such everywhere it appears"
+ },
+ "the_preservation": {
+  "the_closed_ledgers": "BOTH closed ledgers are preserved untouched: the predecessor characterisation ledger (72ed1079..., 3 spent executions) and the successor characterisation ledger (3280c4f4..., 21 spent executions, chain intact, tail 54337961...)",
+  "the_stop_records": "all three stop records preserved untouched: the predecessor's (2026-12-24), the successor's (2026-12-25, commit dd52385), and the recovery/incident record (199a9ce, corrected)",
+  "the_prediction_screen": "remains OBSERVATIONAL; it screens nothing as justification and counts nothing as prospective evidence unless the standing eligibility rule is met under an existing authority",
+  "wp_gcd01": "UNTOUCHED"
+ },
+ "the_unresolved_fields": [
+  {
+   "the_field": "the_owner_grant_verbatim",
+   "the_reason": "unresolved until the owner grants; it is never written without being said"
+  },
+  {
+   "the_field": "the_expiry",
+   "the_reason": "set at issuance from the grant timestamp; the proposed rule is the grant timestamp plus a duration the owner sets, long enough to cover the estimate with the stated uncertainties (a proposed 14 days is recorded here as the RECOMMENDATION, not the value)"
+  },
+  {
+   "the_field": "the_bound_files_commit_and_the_config_sha256_and_the_package_sha256",
+   "the_reason": "computed only after the instrument verification below, because the digests must bind the VERIFIED instrument, not a proposed one"
+  }
+ ],
+ "the_remaining_steps_before_any_launch": [
+  "(1) THE OWNER's DECISION on this draft",
+  "(2) THE INSTRUMENT VERIFICATION: the full-experiment runner path (the NEXT-1 runner, the D3/D5 capture, the experiment ledger) verified against the November lineage's gate requirements for the 336-unit matrix - NOT yet verified, and the characterisation expressly did not exercise it",
+  "(3) the package/config binding computation and the digests",
+  "(4) issuance: the expiry set, grants 0 -> 1, the activation state -> ISSUED, the gate re-check",
+  "(5) the pre-flight construction probe (no trial)",
+  "(6) launch - a separate decision, gated on all of the above"
+ ]
+}
