@@ -52,8 +52,15 @@ from prototypes import sir_next1_execution_identity as identity_mod  # noqa: E40
 
 MANIFEST = SIR / "authorization/ungranted/sir_next1_preregistration_manifest.json"
 PROTOCOL = SIR / "docs/SIR_NEXT1_EXPERIMENTAL_PREREGISTRATION.md"
-PACKAGE = SIR / "authorization/ungranted/sir_integrated_cognitive_experiment_execution_successor_2026-11-27.json"
-EXPECTED_PACKAGE = "c3aef3b87c6566fc76a397caf7ffe64d8ff2827ad4b50d58abcf40252c664e20"
+PACKAGE = SIR / "authorization/ungranted/sir_integrated_cognitive_experiment_execution_successor_2026-12-26.json"
+EXPECTED_PACKAGE = "4e3f8ceaf7d814f443101f9fa316c905aa88a7470c256ead21013641f7dc62cb"
+#: **THE NOVEMBER PACKAGE IS THE HISTORICAL SiR-ICE RECORD AND MUST STAY
+#: BYTE-UNTOUCHED.** The 2026-12-26 binding refresh (the owner-authorized)
+#: created the fresh package above as the gate's binding reference; this pin
+#: guarantees the predecessor was not modified, retrofitted, or quietly
+#: replaced by the refresh.
+NOVEMBER_PACKAGE = SIR / "authorization/ungranted/sir_integrated_cognitive_experiment_execution_successor_2026-11-27.json"
+EXPECTED_NOVEMBER_PACKAGE = "c3aef3b87c6566fc76a397caf7ffe64d8ff2827ad4b50d58abcf40252c664e20"
 NEXT1_RESULT_ROOT = SIR / "results/sir_next1_runs"
 
 
@@ -1086,6 +1093,8 @@ def main() -> int:
 
     # 10. THE FROZEN EVIDENCE AND THE PACKAGE ARE UNTOUCHED.
     check(sha256(PACKAGE) == EXPECTED_PACKAGE, "the authorization package digest changed")
+    check(sha256(NOVEMBER_PACKAGE) == EXPECTED_NOVEMBER_PACKAGE,
+          "the November package (the historical SiR-ICE record) was modified")
     the_package = json.loads(PACKAGE.read_text(encoding="utf-8"))
     for the_relative, the_expected in the_package["bindings_resolved"].items():
         if the_relative.startswith(("ALS/", "ICARUS/")):
