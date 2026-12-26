@@ -2,8 +2,8 @@
  "the_schema": "sir-next1-experiment-execution-grant-v1",
  "the_lineage": "the descendant of sir-icarus-integrated-cognitive-experiment-execution-grant-v1 (the eleven spent grants of 2026-11/12), bound to the NEXT-1 experimental preregistration rather than the SiR-ICE package",
  "status": "PROPOSED - NOT GRANTED. NOT ACTIVE. NOTHING MAY RUN UNDER THIS RECORD.",
- "the_grants_issued_by_this_authority": 0,
- "the_activation_state": "**PROPOSED DRAFT (2026-12-26), PREPARED AT THE OWNER's DIRECTION FROM THE COMPLETED CHARACTERISATION. It returns the proposed scope, the runtime estimate, the stop conditions and this draft for the OWNER's DECISION. It does not grant, bind, or launch anything.**",
+ "the_grants_issued_by_this_authority": 1,
+ "the_activation_state": "**ISSUED (2026-12-26) BY THE OWNER's EXPLICIT AUTHORIZATION**, recorded verbatim above. The preconditions were verified before issuance: the draft (digest 58d9fd24e7333c2a125846a7eb5c1f277d2404a171ec25b32d6ce97207f61a58) matched the gate-accepted package and bindings (the manifest commit, the package digest and the config digest all cross-checked True), and the lineage gate accepted at 4e7c518. The expiry is the grant timestamp plus exactly 14 days. **IT CARRIES A SINGLE-USE 336-UNIT ALLOWANCE IN ITS OWN LEDGER** (13 cell-conditions x 24 seeds + the 24-unit audit), executed at exactly 2 workers, with the frozen resource stops, the per-unit reserve/commit accounting, no automatic retry, and the HF-CARRY disclosure: the 100-hard-faults/s threshold is not enforceable from the combined counter and must not be reported as enforced. The 19-hour estimate is scheduling guidance only and is not a stop condition. The draft at authorization/drafts/ is superseded by this issued record. LAUNCH REQUIRES THE OWNER's SEPARATE DECISION.",
  "the_owner_is_asked_to_grant": "a single-use execution authority for the FULL NEXT-1 experiment - the 336 preregistered units - executed at exactly 2 workers, under the stop conditions below, in this authority's own ledger, with the runtime estimate recorded as an ESTIMATE AND NOT A GUARANTEE",
  "execution_scope_if_granted": {
   "n_core_units": 96,
@@ -87,5 +87,8 @@
  "the_verification_history": [
   "2026-12-26, first pass: the instrument's suites 147/147; the lineage gate FAILED on 5 binding-staleness checks - reported and stopped per the owner's instruction",
   "2026-12-26, the binding refresh (the owner-authorized): the manifest re-frozen by its builder, the fresh package created (both external repositories in the same platform-independent blob form), the November package pinned untouched, the gate re-pointed and re-run - ACCEPTED (exit 0)"
- ]
+ ],
+ "the_owner_grant_verbatim": "I approve issuance of the 336-unit NEXT-1 authority at exactly two workers, using the completed package at 4e7c518, provided the draft matches the gate-accepted package and bindings. Record this grant verbatim, set expiry to the grant timestamp plus exactly 14 days, and re-check the gate. Keep the frozen resource stops, per-unit accounting, no-auto-retry rule, and HF-CARRY disclosure unchanged. The 19-hour estimate is for scheduling only. After gate acceptance, run only the no-trial construction probe. Return the issued authority digest, expiry, gate result, and probe result, then stop. Launch requires my separate decision. Preserve both closed ledgers and stop records. Keep the shadow screen observational and WP-GCD01 untouched.",
+ "the_grant_timestamp": "2026-12-26T22:33:26Z",
+ "the_expiry": "2027-01-09T22:33:26Z"
 }
