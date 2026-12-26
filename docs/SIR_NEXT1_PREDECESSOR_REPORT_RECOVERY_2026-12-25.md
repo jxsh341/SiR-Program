@@ -39,8 +39,14 @@ digest on disk is the pinned digest.
 
 A results directory that belongs to a closed, digest-pinned record is
 part of that record even when it is untracked by git. It is not
-housekeeping. The successor run writes to the same tree under its own
-authority; the predecessor's restored file now sits beside it and is
-listed in the successor's checkpoint inventory boundaries — the
-successor's run must not overwrite it (the harness writes its own report
-only at completion, and the restored file's name is the predecessor's).
+housekeeping. **CORRECTION (2026-12-26): the successor's stop report DID overwrite the
+restored copy at the canonical path** — the prediction in the paragraph
+above was wrong: the harness's stop path writes to the same file name
+under the same output root. The predecessor's copy was re-restored
+byte-exact (the same pinned digest, verified again) at the archived name
+`results/sir_next1_real_capacity_characterisation_execution_ledger/
+sir_next1_capacity_report_PREDECESSOR_2026-12-24.json`, which is now the
+canonical predecessor location; the successor's stop report holds the
+canonical path. The successor run's own stop record
+(`docs/SIR_NEXT1_SUCCESSOR_RUN_STOP_RECORD_2026-12-25.md`) carries the
+full deviation account.
