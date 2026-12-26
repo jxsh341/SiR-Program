@@ -64,19 +64,28 @@
   },
   {
    "the_field": "the_expiry",
-   "the_reason": "set at issuance from the grant timestamp; the proposed rule is the grant timestamp plus a duration the owner sets, long enough to cover the estimate with the stated uncertainties (a proposed 14 days is recorded here as the RECOMMENDATION, not the value)"
-  },
-  {
-   "the_field": "the_bound_files_commit_and_the_config_sha256_and_the_package_sha256",
-   "the_reason": "computed only after the instrument verification below, because the digests must bind the VERIFIED instrument, not a proposed one"
+   "the_reason": "set at issuance; THE RULE IS NOW FIXED BY THE OWNER (2026-12-26): the grant timestamp plus exactly 14 days"
   }
  ],
+ "the_binding_digests": {
+  "the_status": "COMPUTED 2026-12-26, AFTER THE INSTRUMENT VERIFICATION AND THE BINDING REFRESH - THE LINEAGE GATE ACCEPTED (exit 0)",
+  "the_bound_files_commit": "1cb0428e3f8723f72ad8235c70382f3a10cabf1f",
+  "the_bound_files_commit_source": "the re-frozen manifest's the_commit_containing_the_inputs (the commit that contains every bound input, resolved by git log -1 over the input paths; the gate verified it live)",
+  "the_package_sha256": "4e3f8ceaf7d814f443101f9fa316c905aa88a7470c256ead21013641f7dc62cb",
+  "the_package": "authorization/ungranted/sir_integrated_cognitive_experiment_execution_successor_2026-12-26.json - the fresh binding-reference package: all 10 external-repository files bound in the SAME platform-independent form (the sha256 of the GIT BLOB at the pinned commits), the two advanced instrument files re-bound at their HEAD blob digests, the November package byte-untouched and explicitly pinned by the gate as the historical record",
+  "the_config_sha256": "1f70dfb2345c07c2fe1f369c7071fbce73874e787e944f790500bf0bbc459ec4",
+  "the_config_recipe": "sha256 of the sorted-JSON dump of every ExperimentConfig field of DEFAULT_CONFIG (prototypes/sir_ice_harness.py), utf-8 - 26 fields; the runner's D3/D5 gate verifies this digest per unit at run time and refuses a mismatch, so the binding is self-enforcing",
+  "the_manifest": "authorization/ungranted/sir_next1_preregistration_manifest.json, re-frozen by its own builder; the review state and the open decisions unchanged",
+  "the_gate_acceptance": "scripts/sir_next1_verify_preregistration_package.py exit 0: F1-F7 with acceptance criteria; the identity instrumentation accepts the attested, rejects the tampered, fails closed; NO NEXT-1 unit executed, no grant exists, the historical backend limitation stands; 48 bound files intact; the ledger verifies; both package digests (the fresh reference and the untouched November predecessor) verified"
+ },
  "the_remaining_steps_before_any_launch": [
-  "(1) THE OWNER's DECISION on this draft",
-  "(2) THE INSTRUMENT VERIFICATION: the full-experiment runner path (the NEXT-1 runner, the D3/D5 capture, the experiment ledger) verified against the November lineage's gate requirements for the 336-unit matrix - NOT yet verified, and the characterisation expressly did not exercise it",
-  "(3) the package/config binding computation and the digests",
-  "(4) issuance: the expiry set, grants 0 -> 1, the activation state -> ISSUED, the gate re-check",
-  "(5) the pre-flight construction probe (no trial)",
-  "(6) launch - a separate decision, gated on all of the above"
+  "(1) THE OWNER's ISSUANCE DECISION on this completed package",
+  "(2) issuance: the_owner_grant_verbatim recorded, the_expiry set (grant + exactly 14 days), grants 0 -> 1, the activation state -> ISSUED",
+  "(3) the pre-flight construction probe (no trial)",
+  "(4) launch - a separate decision, gated on all of the above"
+ ],
+ "the_verification_history": [
+  "2026-12-26, first pass: the instrument's suites 147/147; the lineage gate FAILED on 5 binding-staleness checks - reported and stopped per the owner's instruction",
+  "2026-12-26, the binding refresh (the owner-authorized): the manifest re-frozen by its builder, the fresh package created (both external repositories in the same platform-independent blob form), the November package pinned untouched, the gate re-pointed and re-run - ACCEPTED (exit 0)"
  ]
 }
