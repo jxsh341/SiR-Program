@@ -593,7 +593,7 @@ def verify_d8_pinning(the_next1_manifest: dict) -> tuple[list[str], list[str]]:
             the_failures.append(
                 f"the {the_name} pin declares coexisting tops without a compensating binding (or vice versa)")
         for the_module, the_expected in sorted(the_bindings.items()):
-            the_relative = ".".join(the_module.split("."))
+            the_relative = "/".join(the_module.split("."))
             the_candidate = None
             for the_suffix in (".py", "/__init__.py"):
                 the_test = the_relative + the_suffix
