@@ -118,6 +118,14 @@ def _run_one_unit(task: dict) -> dict:
     the_cell, the_seed, the_restart = task["the_cell"], task["the_seed"], task["the_restart"]
     the_unit_id = f"NEXT1::{the_cell}::{the_seed}::{the_restart}"
     the_outdir = RESULT_ROOT / f"{the_cell.replace('/', '__')}_seed{the_seed}_r{the_restart}"
+    # **THE COMPOUND CELL STRING ("C3/<arm>") MUST BE PARSED FOR THE CAPTURE
+    # PATH, EXACTLY AS run_cell_run PARSES IT FOR THE DISPATCH — the capture
+    # spec and the trusted capture take the BASE cell and the control
+    # separately, and config.arm() refuses the compound form. (The first live
+    # unit failed here: the capture raised KeyError 'C3/misaligned_drive'.)**
+    the_capture_cell, the_control = the_cell, None
+    if "/" in the_cell:
+        the_capture_cell, the_control = the_cell.split("/", 1)
     the_config = DEFAULT_CONFIG
     the_runner = Next1Runner(
         MANIFEST, the_unit_id,
@@ -144,9 +152,11 @@ def _run_one_unit(task: dict) -> dict:
             return the_harness_holder["the_harness"]
 
         the_provider = the_harness().next1_independence_evidence_provider(
-            the_cell, the_seed, the_restart, next1_master_seed=MASTER_SEED)
+            the_capture_cell, the_seed, the_restart, control=the_control,
+            next1_master_seed=MASTER_SEED)
         the_source = the_harness().next1_trusted_capture(
-            the_cell, the_seed, the_restart, next1_master_seed=MASTER_SEED)
+            the_capture_cell, the_seed, the_restart, control=the_control,
+            next1_master_seed=MASTER_SEED)
         the_holder: dict = {}
         the_pins = {p.the_name: p for p in the_runner.the_pins}
 
@@ -205,13 +215,15 @@ def main() -> int:
     the_auth = the_authority_gate()
     the_plan = the_units()
     RESULT_ROOT.mkdir(parents=True, exist_ok=True)
+    # **THE COMPLETION AUTHORITY IS THE LEDGER, NOT THE PROGRESS FILE: a unit
+    # with a ledger anchor is done; everything else — reserved-but-killed,
+    # failed on an instrument defect, or never started — re-runs. (The first
+    # live start was killed mid-flight; its reserved units were never
+    # dispatched and must not become holes in the matrix.)**
     the_existing = set()
-    if PROGRESS.exists():
-        for the_line in PROGRESS.read_text(encoding="utf-8").splitlines():
-            if the_line.strip():
-                the_entry = json.loads(the_line)
-                if the_entry.get("the_status") in ("RESERVED", "COMPLETED"):
-                    the_existing.add(the_entry["the_unit_id"])
+    if run_ledger.NEXT1_LEDGER.exists():
+        for the_entry in run_ledger.ledger_entries():
+            the_existing.add(the_entry.get("the_unit_id", ""))
     the_pending = [u for u in the_plan
                    if f"NEXT1::{u['the_cell']}::{u['the_seed']}::{u['the_restart']}"
                    not in the_existing]
