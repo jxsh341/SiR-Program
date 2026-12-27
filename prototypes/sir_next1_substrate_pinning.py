@@ -85,6 +85,16 @@ class PinnedSubstrate:
     the_files: Mapping[str, str]
     #: the module names that must resolve inside the pinned root
     the_modules: tuple[str, ...]
+    #: **THE DECLARED COEXISTENCE (the independent review's Option C, with the
+    #: review's MOD-A..G): top-level package names that are shared between SIR's
+    #: own tree and this repository's layout (the ALS's `src`), so step (ii)
+    #: skips them - DIGEST-CHECKED AND RECORDED, NEVER SILENTLY.**
+    the_coexisting_tops: tuple[str, ...] = ()
+    #: **THE COMPENSATING BINDING (MOD-B/MOD-C): module name -> the normalised
+    #: sha256 the outside file must match AT EVERY VERIFICATION. A loaded
+    #: module under a coexisting top not covered here is a hard failure; a
+    #: covered module whose digest drifted is a hard failure.**
+    the_coexisting_bindings: Mapping[str, str] = field(default_factory=dict)
 
 
 def _run_git(repo: Path, *args: str) -> subprocess.CompletedProcess[str]:
@@ -262,6 +272,12 @@ def pinned_substrate_from_manifest(manifest_path: Path, name: str) -> PinnedSubs
         the_root=str(the_block["the_root"]),
         the_files={str(k): str(v) for k, v in dict(the_block["the_files"]).items()},
         the_modules=tuple(str(m) for m in the_block["the_modules"]),
+        # **MOD-F: THE DECLARATION AND ITS BINDING MUST ROUND-TRIP FROM THE
+        # MANIFEST - THE PREVIOUS READER DROPPED UNKNOWN KEYS, WHICH WOULD HAVE
+        # MADE THE WHOLE COEXISTENCE DESIGN INERT WHILE LOOKING DECLARED.**
+        the_coexisting_tops=tuple(str(m) for m in the_block.get("the_coexisting_tops", ())),
+        the_coexisting_bindings={
+            str(k): str(v) for k, v in dict(the_block.get("the_coexisting_bindings", {})).items()},
     )
 
 
@@ -380,18 +396,49 @@ def verify_pinned_modules(pin: PinnedSubstrate) -> dict[str, Any]:
             the_loaded_from_the_root[the_name] = str(the_path)
     # **(ii) A MODULE UNDER A PINNED PACKAGE NAME THAT CAME FROM **OUTSIDE** THE
     # **PINNED ROOT IS A SHADOW THAT WON, AND IT FAILS CLOSED.**
+    #
+    # **THE DECLARED COEXISTENCE (the independent review's Option C + MOD-A /
+    # MOD-C): a top-level name the pin DECLARES as coexisting with SIR's own
+    # tree (the ALS's `src` against SIR's `src`) is skipped - BUT ONLY UNDER
+    # THREE FAIL-CLOSED CONDITIONS, EVALUATED HERE AT **EVERY** VERIFICATION:
+    # (1) the module is covered by the compensating binding (an uncovered
+    # loaded module under a coexisting top is a hard failure - this closes the
+    # unit-time lazy-import hole); (2) the outside file's NORMALISED digest
+    # matches the binding (a path-only inventory would leave the post-gate,
+    # pre-dispatch and during-execution tamper windows open); (3) the skip is
+    # RECORDED - name, resolved path and digest - into the inventory that
+    # `pin_record` hashes, so it is never silent and a post-hoc edit is
+    # detected. A top NOT declared still fails closed exactly as before.**
+    the_skipped: dict[str, dict[str, str]] = {}
     for the_name, the_module in list(sys.modules.items()):
-        if the_name.split(".")[0] not in the_pinned_tops:
+        the_top = the_name.split(".")[0]
+        if the_top not in the_pinned_tops:
             continue
         the_file = getattr(the_module, "__file__", None)
         if not the_file:
             continue
         the_path = Path(the_file)
-        if not _is_inside(the_path, the_root):
-            raise SubstratePinningError(
-                f"the module {the_name} is under a pinned package name but was loaded from {the_path}, "
-                f"which is OUTSIDE the pinned root {the_root}: a live path has overridden the pinned "
-                f"implementation")
+        if _is_inside(the_path, the_root):
+            continue
+        if the_top in pin.the_coexisting_tops:
+            if the_name not in pin.the_coexisting_bindings:
+                raise SubstratePinningError(
+                    f"the module {the_name} is under the DECLARED coexisting top {the_top!r} but is not "
+                    f"covered by the compensating binding, so it flows in unbound - refusing closed "
+                    f"(loaded from {the_path})")
+            the_expected = pin.the_coexisting_bindings[the_name]
+            the_actual = normalised_file_sha256(the_path)
+            if the_actual != the_expected:
+                raise SubstratePinningError(
+                    f"the coexisting module {the_name} was loaded from {the_path}, whose normalised digest "
+                    f"{the_actual[:16]} does not match its compensating binding {the_expected[:16]}: the file "
+                    f"was tampered with after binding, or the binding is stale - refusing closed")
+            the_skipped[the_name] = {"the_path": str(the_path), "the_sha256": the_actual}
+            continue
+        raise SubstratePinningError(
+            f"the module {the_name} is under a pinned package name but was loaded from {the_path}, "
+            f"which is OUTSIDE the pinned root {the_root}: a live path has overridden the pinned "
+            f"implementation")
     # **(iii) EACH LOADED FILE IS COMPARED WITH **ITS OWN BLOB AT THE PINNED
     # **COMMIT** - **THE FILE'S CONTENT, NOT ITS NAME ON A LIST.**
     the_checked: set[str] = set()
@@ -434,6 +481,7 @@ def verify_pinned_modules(pin: PinnedSubstrate) -> dict[str, Any]:
         "the_resolved_module_paths": the_resolved,
         "the_verified_digests": the_digests,
         "the_shadowing_candidates": sorted(set(the_shadowing)),
+        "the_skipped_outside_modules": the_skipped,
     }
 
 
@@ -466,6 +514,9 @@ class PinVerification:
     the_verified_digests: Mapping[str, str]
     the_shadowing_candidates: tuple[str, ...]
     the_verdict: str
+    #: **M1/MOD-A: THE COEXISTENCE SKIPS SEALED WITH THE EVIDENCE - NAME ->
+    #: {the_path, the_sha256}.**
+    the_skipped_outside_modules: Mapping[str, Mapping[str, str]] = field(default_factory=dict)
     the_seal: str = field(repr=False, compare=False, default=SEAL_VALUE)
 
     def as_mapping(self) -> dict[str, Any]:
@@ -478,6 +529,7 @@ class PinVerification:
             "the_verified_digests": dict(self.the_verified_digests),
             "the_shadowing_candidates": list(self.the_shadowing_candidates),
             "the_verdict": self.the_verdict,
+            "the_skipped_outside_modules": dict(self.the_skipped_outside_modules),
         }
 
 
@@ -498,6 +550,7 @@ def verify_pinned_substrate(pin: PinnedSubstrate) -> PinVerification:
         the_verified_digests=dict(the_verification["the_verified_digests"]),
         the_shadowing_candidates=tuple(the_verification["the_shadowing_candidates"]),
         the_verdict="PINNED",
+        the_skipped_outside_modules=dict(the_verification["the_skipped_outside_modules"]),
         the_seal=SEAL_VALUE,
     )
 
@@ -535,7 +588,44 @@ def assert_verification_is_current(pin: PinnedSubstrate, evidence: Any) -> dict[
     if dict(evidence.the_verified_digests) != dict(the_fresh["the_verified_digests"]):
         raise SubstratePinningError(
             "the substrate verification evidence is STALE: the verified digests changed")
-    the_record = pin_record(pin, the_fresh)
+    # **MOD-D: THE COEXISTENCE SKIPS ARE COMPARED PER MODULE, NOT AS A WHOLE
+    # SET. WHOLE-SET EQUALITY IS SUBSUMED BY THE RECORD-DIGEST CHECK ABOVE AND
+    # WOULD FALSELY REFUSE FINALISATION OF ANY UNIT WHOSE LAZY IMPORTS GROW
+    # SIR's `src` - NORMAL, EXPECTED BEHAVIOUR, NOT AN ANOMALY. THE SURVIVING
+    # SEMANTICS: EVERY MODULE IN THE SEALED INVENTORY MUST STILL RESOLVE TO
+    # THE SAME OUTSIDE PATH WITH THE SAME DIGEST (a change is tampering or
+    # re-resolution, and the fresh verification has ALREADY digest-checked
+    # every loaded coexisting module against its binding, fail-closed); NEW
+    # covered additions are tolerated - they were digest-checked in the fresh
+    # verification, and an UNCOVERED addition raises there.**
+    the_sealed_skips = dict(evidence.the_skipped_outside_modules)
+    the_fresh_skips = dict(the_fresh["the_skipped_outside_modules"])
+    for the_name, the_entry in sorted(the_sealed_skips.items()):
+        the_now = the_fresh_skips.get(the_name)
+        if the_now is None:
+            raise SubstratePinningError(
+                f"the substrate verification evidence is STALE: the coexisting module {the_name} was "
+                f"sealed in the pre-dispatch inventory but is no longer loaded, so its state cannot "
+                f"be re-established")
+        if (the_now.get("the_path") != the_entry.get("the_path")
+                or the_now.get("the_sha256") != the_entry.get("the_sha256")):
+            raise SubstratePinningError(
+                f"the substrate verification evidence is STALE: the coexisting module {the_name} now "
+                f"resolves to {the_now.get('the_path')} with digest {str(the_now.get('the_sha256'))[:16]}, "
+                f"but the sealed evidence has {the_entry.get('the_path')} with "
+                f"{str(the_entry.get('the_sha256'))[:16]}")
+    # **THE RECORD COMPARISON USES THE FRESH INVENTORY RESTRICTED TO THE
+    # SEALED ENTRIES: growth of covered coexisting modules between the seal
+    # and now is tolerated (MOD-D) and must not masquerade as "the pin has
+    # changed". The declaration and the binding are still compared exactly;
+    # each sealed entry is compared explicitly above; and every loaded
+    # coexisting module - sealed or newly grown - was digest-checked against
+    # the binding by the fresh verification, fail-closed.**
+    the_fresh_for_record = dict(the_fresh)
+    the_fresh_for_record["the_skipped_outside_modules"] = {
+        the_name: the_entry for the_name, the_entry in the_fresh_skips.items()
+        if the_name in the_sealed_skips}
+    the_record = pin_record(pin, the_fresh_for_record)
     if evidence.the_pin_record_digest != the_record["the_record_digest"]:
         raise SubstratePinningError(
             "the substrate verification evidence is not bound to THIS pin record: the pin has changed")
@@ -717,6 +807,16 @@ def pin_record(pin: PinnedSubstrate, verification: Mapping[str, Any]) -> dict[st
         "the_root": pin.the_root,
         "the_files": dict(pin.the_files),
         "the_modules": list(pin.the_modules),
+        # **M1 + MOD-A: THE DECLARATION, THE BINDING AND THE ACTUAL SKIPS ARE
+        # ALL INSIDE THE HASHED BODY, SO verify_pin_record RECOMPUTES OVER
+        # THEM AND A POST-HOC EDIT OF ANY IS DETECTED. A SKIP THAT IS NOT IN
+        # THE INVENTORY CANNOT EXIST: step (ii) BUILDS THE INVENTORY AS IT
+        # SKIPS.**
+        "the_coexisting_tops": list(pin.the_coexisting_tops),
+        "the_coexisting_bindings": dict(pin.the_coexisting_bindings),
+        # **`.get` FOR BACKWARD COMPATIBILITY WITH A CALLER SUPPLYING A
+        # PRE-COEXISTENCE VERIFICATION MAPPING (the existing suite does).**
+        "the_skipped_outside_modules": dict(verification.get("the_skipped_outside_modules", {})),
         "the_resolved_module_paths": dict(verification["the_resolved_module_paths"]),
         "the_verified_digests": dict(verification["the_verified_digests"]),
         "the_shadowing_candidates": list(verification["the_shadowing_candidates"]),

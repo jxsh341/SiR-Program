@@ -67,6 +67,103 @@ INPUTS = (
     "results/sir_next1_design/NEXT1_POWER_ANALYSIS.json",
 )
 
+
+def derive_coexisting_inventory() -> tuple[str, ...]:
+    """**MOD-E: THE COEXISTING `src` INVENTORY, ENUMERATED AT MANIFEST-BUILD
+    TIME - PRE-GATE.**
+
+    **THE INDEPENDENT REVIEW's SEQUENCE CONTRADICTION:** the compensating
+    binding (M3) is derived FROM the execution's coexisting imports, but the
+    gate runs BEFORE the probe in the proposal's own sequence, so the manifest
+    cannot contain a probe-derived inventory. **THE RESOLUTION: the builder
+    performs its own enumeration here, at build time**, by a transitive AST
+    scan of the intra-`src` import graph, starting from the two integration
+    entry files the harness chain loads. **UNDER-BINDING IS STILL FAIL-CLOSED
+    AT RUN TIME** (an uncovered loaded module under a coexisting top is a hard
+    failure per MOD-C), so an incomplete scan cannot open a silent hole - it
+    can only make the run fail loudly. **A scan that finds NOTHING is a
+    misdeclaration and is refused here.**
+    """
+    import ast
+
+    the_entries = ["src/__init__.py", "src/integration/icarus_real.py", "src/integration/als_real.py"]
+    the_seen: set[str] = set()
+    the_queue = list(the_entries)
+    while the_queue:
+        the_relative = the_queue.pop()
+        if the_relative in the_seen:
+            continue
+        the_seen.add(the_relative)
+        the_path = SIR / the_relative
+        if not the_path.exists():
+            raise SystemExit(
+                f"the coexisting inventory scan could not read {the_relative}, which the "
+                f"coexisting binding requires")
+        try:
+            the_tree = ast.parse(the_path.read_text(encoding="utf-8", errors="replace"))
+        except (SyntaxError, ValueError) as the_error:
+            raise SystemExit(f"{the_relative} does not parse: {the_error}") from the_error
+        the_here = Path(the_relative).parent.as_posix()
+        for the_node in ast.walk(the_tree):
+            the_mods: list[tuple[str, int]] = []
+            if isinstance(the_node, ast.Import):
+                the_mods = [(the_alias.name, 0) for the_alias in the_node.names]
+            elif isinstance(the_node, ast.ImportFrom):
+                the_mods = [(the_node.module or "", the_node.level)]
+            for the_module, the_level in the_mods:
+                if the_level:
+                    # **A RELATIVE IMPORT INSIDE THE `src` TREE.**
+                    if not the_here.startswith("src"):
+                        continue
+                    the_base_parts = the_here.split("/")[: len(the_here.split("/")) - (the_level - 1)]
+                    if the_module:
+                        the_parts = the_base_parts + the_module.split(".")
+                    else:
+                        the_parts = the_base_parts
+                    if the_parts and the_parts[0] != "src":
+                        continue
+                    for the_candidate in ("/".join(the_parts) + ".py",
+                                          "/".join(the_parts) + "/__init__.py"):
+                        if (SIR / the_candidate).exists() and the_candidate.startswith("src/"):
+                            the_queue.append(the_candidate)
+                    continue
+                if not the_module or the_module.split(".")[0] != "src":
+                    continue
+                the_parts = the_module.split(".")
+                # **EITHER form resolves the import; only when NEITHER exists
+                # is the coexistence partially bound, and that is the refusal.**
+                if (SIR / ("/".join(the_parts) + ".py")).exists():
+                    the_queue.append("/".join(the_parts) + ".py")
+                elif (SIR / ("/".join(the_parts) + "/__init__.py")).exists():
+                    the_queue.append("/".join(the_parts) + "/__init__.py")
+                else:
+                    raise SystemExit(
+                        f"the coexisting import '{the_module}' (in {the_relative}) does not resolve "
+                        f"to a file under src/, so the coexisting binding cannot be completed - "
+                        f"refusing to build a manifest whose coexistence is partially bound")
+    the_inventory = tuple(sorted(the_seen))
+    if not the_inventory:
+        raise SystemExit(
+            "the coexisting inventory scan found NOTHING under src/, so the declared coexistence "
+            "would be a misdeclaration - refusing to build the manifest")
+    return the_inventory
+
+
+#: **THE COEXISTING INVENTORY, DERIVED - AND ITS FILES ARE BOUND AS INPUTS**
+#: **(M3 / MOD-B): the gate re-hashes every input against its blob at the
+#: inputs commit, so a coexisting module that is listed but tampered FAILS
+#: THE GATE - a presence check would not.**
+COEXISTING_INVENTORY = derive_coexisting_inventory()
+COEXISTING_BY_MODULE = {}
+for _the_relative in COEXISTING_INVENTORY:
+    _the_parts = _the_relative[:-3].split("/")  # strip .py
+    if _the_parts[-1] == "__init__":
+        _the_parts = _the_parts[:-1]
+    COEXISTING_BY_MODULE[".".join(_the_parts)] = _the_relative
+
+#: **THE EFFECTIVE INPUTS: the declared inputs PLUS the coexisting inventory.**
+INPUTS_EFFECTIVE = tuple(dict.fromkeys(INPUTS + COEXISTING_INVENTORY))
+
 #: The measured per-unit medians from the SiR-ICE live run (the engineer's
 #: dossier, section 1.5). **These are measurements.**
 MEASURED_PER_UNIT_MIN = {"C0": 113.0, "C1": 121.3, "C2": 264.7, "C3": 258.8}
@@ -280,7 +377,7 @@ def the_builder_pin() -> dict:
     supply one. **The builder does not run against an external substrate, so its
     pin is the repository's own committed state**, recorded in the same form.
     """
-    the_commit = git("log", "-1", "--format=%H", "--", *INPUTS) or ("0" * 40)
+    the_commit = git("log", "-1", "--format=%H", "--", *INPUTS_EFFECTIVE) or ("0" * 40)
     the_body = {
         "the_schema": "sir-next1-pinned-substrate-v1",
         "the_name": "SIR_REPOSITORY",
@@ -299,7 +396,7 @@ def the_builder_pin() -> dict:
                     capture_output=True).stdout.replace(b"\r\n", b"\n")).hexdigest()
                 if subprocess.run(["git", "-C", str(SIR), "show", f"{the_commit}:{the_relative}"],
                                   capture_output=True).stdout else sha256(SIR / the_relative))
-            for the_relative in INPUTS},
+            for the_relative in INPUTS_EFFECTIVE},
         # **THE BUILDER's PIN NAMES **THE MODULE IT ACTUALLY LOADED**, SO THE
         # **VERIFICATION IS A REAL ONE: **THE MODULE MUST HAVE BEEN IMPORTED
         # FROM INSIDE THE PINNED ROOT, AND ITS FILE MUST MATCH ITS OWN BLOB AT
@@ -335,9 +432,9 @@ def the_builder_evidence(the_pin_body: dict):
 
 def build_manifest(cost: dict) -> dict:
     the_protocol = SIR / "docs/SIR_NEXT1_EXPERIMENTAL_PREREGISTRATION.md"
-    the_commit = git("log", "-1", "--format=%H", "--", *INPUTS) or ""
+    the_commit = git("log", "-1", "--format=%H", "--", *INPUTS_EFFECTIVE) or ""
     the_inputs = {}
-    for the_relative in INPUTS:
+    for the_relative in INPUTS_EFFECTIVE:
         the_path = SIR / the_relative
         # **THE BLOB DIGEST AT THE INPUTS COMMIT IS RECORDED AS WELL AS THE
         # WORKING-TREE DIGEST.** THE COLD REVIEW FOUND THAT THE "INPUTS ARE
@@ -359,7 +456,7 @@ def build_manifest(cost: dict) -> dict:
                 "the BLOB at the inputs commit. They differ when the checkout applies a line-ending policy, and both "
                 "are recorded so that neither form can be mistaken for the other"),
         }
-    the_uncommitted = [the_relative for the_relative in INPUTS
+    the_uncommitted = [the_relative for the_relative in INPUTS_EFFECTIVE
                        if not git("ls-files", "--error-unmatch", the_relative)]
     the_record = identity_mod.resolve_execution_identity(
         backend_probe=lambda: {
@@ -575,6 +672,25 @@ def build_pinned_substrate() -> dict:
             "the_root": the_spec["the_root"],
             "the_files": the_files,
             "the_modules": list(the_spec["the_modules"]),
+            # **M3 / MOD-A / MOD-B / MOD-C: THE DECLARED COEXISTENCE AND ITS
+            # COMPENSATING BINDING, FOR THE ALS (whose `src` layout collides
+            # with SIR's own `src` package). THE BINDING DIGESTS ARE THE
+            # NORMALISED WORKING-TREE FORM - the same form
+            # `normalised_file_sha256` compares at every verification - AND
+            # THE FILES THEMSELVES ARE BOUND AS MANIFEST INPUTS, so the gate
+            # re-hashes them against their blobs at the inputs commit.**
+            "the_coexisting_tops": ["src"] if the_name == "ALS" and COEXISTING_INVENTORY else [],
+            "the_coexisting_bindings": (
+                {the_module: hashlib.sha256(
+                    (SIR / the_relative).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+                 for the_module, the_relative in sorted(COEXISTING_BY_MODULE.items())}
+                if the_name == "ALS" and COEXISTING_INVENTORY else {}),
+            "the_coexistence_note": (
+                "the ALS repository's src/ layout collides with SIR's own src package; the coexistence "
+                "is DECLARED, digest-verified at every verification, recorded in every pin record, and "
+                "compensated by binding every coexisting module as a manifest input (the independent "
+                "review's Option C with MOD-A..G)"
+            ) if the_name == "ALS" and COEXISTING_INVENTORY else "",
             "the_digest_form": "the sha256 of the BLOB at the pinned commit - platform-independent",
             "the_resolution_rule": (
                 "the execution path resolves the substrate root from the environment "

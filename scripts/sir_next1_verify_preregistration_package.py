@@ -577,6 +577,44 @@ def verify_d8_pinning(the_next1_manifest: dict) -> tuple[list[str], list[str]]:
             elif hashlib.sha256(the_blob).hexdigest() != the_expected:
                 the_failures.append(
                     f"the pinned {the_name} file's blob digest does not re-derive: {the_relative}")
+    # **THE COEXISTENCE (the independent review's Option C with MOD-A..G):
+    # THE DECLARED COEXISTING TOPS AND THEIR COMPENSATING BINDINGS MUST
+    # RE-DERIVE, AND EVERY BOUND COEXISTING FILE MUST ALSO BE A MANIFEST
+    # INPUT - so the gate re-hashes it against its blob at the inputs commit
+    # (MOD-B: a digest check, not a presence check), and an uncovered loaded
+    # coexisting module fails closed at every verification (MOD-C).**
+    for the_name in ("ICARUS", "ALS"):
+        the_block = the_pins.get(the_name)
+        if not isinstance(the_block, dict):
+            continue
+        the_tops = the_block.get("the_coexisting_tops") or []
+        the_bindings = dict(the_block.get("the_coexisting_bindings") or {})
+        if bool(the_tops) != bool(the_bindings):
+            the_failures.append(
+                f"the {the_name} pin declares coexisting tops without a compensating binding (or vice versa)")
+        for the_module, the_expected in sorted(the_bindings.items()):
+            the_relative = ".".join(the_module.split("."))
+            the_candidate = None
+            for the_suffix in (".py", "/__init__.py"):
+                the_test = the_relative + the_suffix
+                if (SIR / the_test).exists():
+                    the_candidate = the_test
+                    break
+            if the_candidate is None:
+                the_failures.append(
+                    f"the {the_name} pin's coexisting binding names a module that does not resolve to a "
+                    f"file under the SIR tree: {the_module}")
+                continue
+            the_actual = hashlib.sha256(
+                (SIR / the_candidate).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+            if the_actual != the_expected:
+                the_failures.append(
+                    f"the {the_name} pin's coexisting binding does not re-derive (the file changed, or the "
+                    f"binding is stale): {the_module}")
+            if the_candidate not in the_manifest.get("the_inputs", {}):
+                the_failures.append(
+                    f"a bound coexisting module is NOT a manifest input, so the gate cannot digest it: "
+                    f"{the_candidate}")
     # **PROPERTY 2: **THE FROZEN BOUND FILES ARE **NOT EDITED** TO CARRY THE
     # PIN - **THE RUNNER PASSES THE PINNED ROOT TO THEM**, BECAUSE THEY ARE
     # ALREADY PARAMETERISABLE.
