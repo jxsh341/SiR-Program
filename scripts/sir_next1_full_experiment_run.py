@@ -203,7 +203,7 @@ def _run_one_unit(task: dict) -> dict:
 
 def main() -> int:
     the_auth = the_authority_gate()
-    the_units = the_units()
+    the_plan = the_units()
     RESULT_ROOT.mkdir(parents=True, exist_ok=True)
     the_existing = set()
     if PROGRESS.exists():
@@ -212,7 +212,7 @@ def main() -> int:
                 the_entry = json.loads(the_line)
                 if the_entry.get("the_status") in ("RESERVED", "COMPLETED"):
                     the_existing.add(the_entry["the_unit_id"])
-    the_pending = [u for u in the_units
+    the_pending = [u for u in the_plan
                    if f"NEXT1::{u['the_cell']}::{u['the_seed']}::{u['the_restart']}"
                    not in the_existing]
     print(f"LAUNCH: {len(the_pending)} of 336 units to run at 2 workers "
