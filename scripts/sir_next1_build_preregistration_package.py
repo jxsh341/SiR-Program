@@ -130,6 +130,15 @@ def derive_coexisting_inventory() -> tuple[str, ...]:
                 if not the_module or the_module.split(".")[0] != "src":
                     continue
                 the_parts = the_module.split(".")
+                # **EVERY ANCESTOR PACKAGE'S __init__ IS IMPORTED TOO** — Python
+                # imports src/integration/__init__.py when anything imports
+                # src.integration.<anything>, and that __init__ may itself
+                # import (src/integration/__init__.py does: `from .state
+                # import ...`). A scan that skips the ancestors under-binds.**
+                for the_depth in range(1, len(the_parts)):
+                    the_ancestor = "/".join(the_parts[:the_depth]) + "/__init__.py"
+                    if (SIR / the_ancestor).exists():
+                        the_queue.append(the_ancestor)
                 # **EITHER form resolves the import; only when NEITHER exists
                 # is the coexistence partially bound, and that is the refusal.**
                 if (SIR / ("/".join(the_parts) + ".py")).exists():
