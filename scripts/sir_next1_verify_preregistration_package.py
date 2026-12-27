@@ -611,7 +611,7 @@ def verify_d8_pinning(the_next1_manifest: dict) -> tuple[list[str], list[str]]:
                 the_failures.append(
                     f"the {the_name} pin's coexisting binding does not re-derive (the file changed, or the "
                     f"binding is stale): {the_module}")
-            if the_candidate not in the_manifest.get("the_inputs", {}):
+            if the_candidate not in the_next1_manifest.get("the_inputs", {}):
                 the_failures.append(
                     f"a bound coexisting module is NOT a manifest input, so the gate cannot digest it: "
                     f"{the_candidate}")
