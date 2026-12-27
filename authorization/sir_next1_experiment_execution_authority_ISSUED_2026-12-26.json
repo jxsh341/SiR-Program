@@ -68,9 +68,10 @@
   }
  ],
  "the_binding_digests": {
-  "the_status": "COMPUTED 2026-12-26, AFTER THE INSTRUMENT VERIFICATION AND THE BINDING REFRESH - THE LINEAGE GATE ACCEPTED (exit 0)",
-  "the_bound_files_commit": "1cb0428e3f8723f72ad8235c70382f3a10cabf1f",
-  "the_bound_files_commit_source": "the re-frozen manifest's the_commit_containing_the_inputs (the commit that contains every bound input, resolved by git log -1 over the input paths; the gate verified it live)",
+  "the_status": "COMPUTED 2026-12-26, AFTER THE INSTRUMENT VERIFICATION AND THE BINDING REFRESH - THE LINEAGE GATE ACCEPTED (exit 0); **THE BOUND-FILES COMMIT IS AMENDED 2026-12-27 BY THE OWNER's EXPLICIT ORDER - SEE the_amendments - THE ONLY FIELD THIS AMENDMENT CHANGES**",
+  "the_bound_files_commit": "410b4494ff6427f3b3ceafa9e3b0b138489a5cb6",
+  "the_bound_files_commit_amended_from": "1cb0428e3f8723f72ad8235c70382f3a10cabf1f",
+  "the_bound_files_commit_source": "the re-frozen manifest's the_commit_containing_the_inputs (the commit that contains every bound input, resolved by git log -1 over the input paths; the gate verified it live). The re-freezes of 2026-12-27 (the digest-verified data materialisation, then the declared coexistence with the independent review's MOD-A..G) moved the inputs commit; this amendment records the move - it changes NOTHING ELSE",
   "the_package_sha256": "4e3f8ceaf7d814f443101f9fa316c905aa88a7470c256ead21013641f7dc62cb",
   "the_package": "authorization/ungranted/sir_integrated_cognitive_experiment_execution_successor_2026-12-26.json - the fresh binding-reference package: all 10 external-repository files bound in the SAME platform-independent form (the sha256 of the GIT BLOB at the pinned commits), the two advanced instrument files re-bound at their HEAD blob digests, the November package byte-untouched and explicitly pinned by the gate as the historical record",
   "the_config_sha256": "1f70dfb2345c07c2fe1f369c7071fbce73874e787e944f790500bf0bbc459ec4",
@@ -90,5 +91,29 @@
  ],
  "the_owner_grant_verbatim": "I approve issuance of the 336-unit NEXT-1 authority at exactly two workers, using the completed package at 4e7c518, provided the draft matches the gate-accepted package and bindings. Record this grant verbatim, set expiry to the grant timestamp plus exactly 14 days, and re-check the gate. Keep the frozen resource stops, per-unit accounting, no-auto-retry rule, and HF-CARRY disclosure unchanged. The 19-hour estimate is for scheduling only. After gate acceptance, run only the no-trial construction probe. Return the issued authority digest, expiry, gate result, and probe result, then stop. Launch requires my separate decision. Preserve both closed ledgers and stop records. Keep the shadow screen observational and WP-GCD01 untouched.",
  "the_grant_timestamp": "2026-12-26T22:33:26Z",
- "the_expiry": "2027-01-09T22:33:26Z"
+ "the_expiry": "2027-01-09T22:33:26Z",
+ "the_amendments": [
+  {
+   "the_amendment": "1 - THE BOUND-FILES COMMIT (the only field changed)",
+   "the_recorded": "2026-12-27",
+   "the_owner_order_verbatim": "Order the formal authority amendment: record the dated addendum changing the_bound_files_commit from 1cb0428e…abf1f to 410b4494…5cb6, with the grant, the 336-unit allowance, the two-worker scope, the expiry, the stop conditions and HF-CARRY unchanged — no launch.",
+   "the_change": {
+    "the_field": "the_binding_digests.the_bound_files_commit",
+    "from": "1cb0428e3f8723f72ad8235c70382f3a10cabf1f",
+    "to": "410b4494ff6427f3b3ceafa9e3b0b138489a5cb6",
+    "the_reason": "the owner-authorized instrument changes of 2026-12-27 moved the manifest's inputs commit: (1) the digest-verified data materialisation at the pin (the run-007 blocker, 1078 files verified against the pinned checksum manifest); (2) the declared coexistence for the src name collision, implemented with the completed independent review's modifications MOD-A..G (the skip inventory digest-verified at every verification, the coexisting modules bound as manifest inputs, the binding fail-closed as a minimum set, the per-module freshness semantics, the builder's pre-gate enumeration). The gate re-accepted after each re-freeze."
+   },
+   "the_verification_at_amendment": {
+    "the_lineage_gate": "scripts/sir_next1_verify_preregistration_package.py exit 0 at the re-frozen manifest (39 bound inputs, the commit containing them 410b4494...5cb6); 48 bound package files intact; both package digests unchanged; no NEXT-1 unit executed; no grant exists beyond this authority",
+    "the_no_trial_construction_probe": "PASSED through the runner's real path: prepare() verified the pins and materialised the run-007 data (1078 files, 212.0 MiB, every digest verified against the pinned checksum manifest); both substrates loaded AT THE PINS (the Icarus, 40,290 nodes at d403a39d; the ALS at 1f2a4035); the PRE-DISPATCH VERIFICATION PASSED for both pins - no trial, no unit, no experiment",
+    "the_tests": "57/57 green across the coexistence, runner and pinning suites"
+   },
+   "what_is_unchanged": "the grant, the single-use 336-unit allowance (all unspent), the two-worker scope, the expiry (2027-01-09T22:33:26Z), the frozen resource stops, the per-unit accounting, the no-auto-retry rule, the HF-CARRY disclosure, both closed ledgers, all stop records, the shadow screen's observational status, WP-GCD01",
+   "the_authority_file_digest": {
+    "the_pre_amendment_sha256": "dfaee96800ee6e6889065734f7de5705d9883aad02f5bdf9b594a86312bdd641",
+    "the_note": "this authorized amendment necessarily changes this file's own digest; the pre-amendment digest is recorded here so the change is traceable to THIS order and cannot be mistaken for a tamper. The post-amendment digest is computed at commit time and recorded in the commit message"
+   },
+   "launch_status": "NOT LAUNCHED - the launch remains the owner's separate decision"
+  }
+ ]
 }
