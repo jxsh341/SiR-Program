@@ -152,7 +152,7 @@
    "the_units": 24
   }
  ],
- "the_date": "2026-12-26",
+ "the_date": "2026-12-27",
  "the_matrix": {
   "the_arm_units": 192,
   "the_audit_allocation": "one re-run per cell-condition (13), plus two extra for each of the four attribution-critical arms (8), plus two extra for the C3 intact cell (2), plus one extra for the C1 dissociation floor (1) = 24",

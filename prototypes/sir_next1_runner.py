@@ -133,6 +133,7 @@ class Next1Runner:
             else run_ledger.NEXT1_LEDGER
         self.the_substrate_names = tuple(the_substrate_names)
         self.the_pins: tuple[pinning.PinnedSubstrate, ...] = ()
+        self.the_data_materialisation: dict[str, Any] | None = None
         self.the_loaded: dict[str, Any] = {}
         self.the_pin_records: dict[str, dict[str, Any]] = {}
         self.the_evidence: dict[str, pinning.PinVerification] = {}
@@ -156,6 +157,28 @@ class Next1Runner:
             # COMMIT WITH AN EDIT IN IT, IS A HARD FAILURE.**
             pinning.prepare_pinned_worktree(
                 Path(the_pin.the_repository), the_pin.the_commit, the_root)
+            if the_pin.the_name == "ICARUS":
+                # **THE RUN-007 SNAPSHOT IS GITIGNORED IN THE ICARUS
+                # REPOSITORY, SO A WORKTREE CANNOT CARRY IT. **WHEN THE PIN
+                # DECLARES A DATA CHECKSUM MANIFEST, THE MATERIALISATION COPIES
+                # THE DATA FROM THE LIVE TREE - READ-ONLY TOWARD THE LIVE TREE -
+                # AND VERIFIES EVERY BYTE AGAINST THAT PINNED MANIFEST. **A
+                # MISSING SOURCE, A DIGEST MISMATCH OR A SHORT COPY IS A HARD
+                # FAILURE, **BEFORE** ANY UNIT EXISTS. **A PIN THAT DECLARES NO
+                # DATA MANIFEST SKIPS THE STEP, RECORDED - WHICH IS WHAT THE
+                # TEST FIXTURES' TEMPORARY PINS DO.**
+                try:
+                    pinning.blob_sha256(Path(the_pin.the_repository),
+                                        the_pin.the_commit,
+                                        pinning.ICARUS_RUN007_DATA_CHECKSUM)
+                except pinning.SubstratePinningError:
+                    self.the_data_materialisation = {
+                        "the_status": "skipped - the pinned commit declares no "
+                                      "data checksum manifest"}
+                else:
+                    self.the_data_materialisation = pinning.materialise_pinned_data(
+                        the_pin, pinning.ICARUS_RUN007_DATA_CHECKSUM,
+                        Path(the_pin.the_repository))
             the_pins.append(the_pin)
         self.the_pins = tuple(the_pins)
         for the_pin in self.the_pins:

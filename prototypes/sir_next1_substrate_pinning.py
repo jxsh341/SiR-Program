@@ -155,6 +155,92 @@ def prepare_pinned_worktree(repository: Path, commit: str, destination: Path) ->
     return destination
 
 
+#: The tracked, pinned checksum manifest that names the run-007 snapshot's
+#: files. **THE SNAPSHOT ITSELF IS GITIGNORED** (`data/processed/`), so a
+#: pinned worktree cannot carry it and a worktree-only pin cannot construct
+#: the substrate. The checksum manifest IS tracked, which is what makes a
+#: digest-verified materialisation possible: the data is copied from the live
+#: working tree and every copy is verified against the pinned manifest.
+ICARUS_RUN007_DATA_CHECKSUM = "data/checksums/run-007_raw_sha256.json"
+#: The snapshot directory's base, relative to a repository root. The
+#: checksum manifest's `snapshot` field is relative to THIS base.
+SNAPSHOTS_BASE = "data/processed/neuprint_snapshots"
+
+
+def materialise_pinned_data(pin: PinnedSubstrate, the_checksum_relative: str,
+                            the_live_root: Path) -> dict[str, Any]:
+    """**Materialise the gitignored data files that a pinned worktree cannot
+    carry, verifying every byte against the checksum manifest tracked at the
+    pinned commit.**
+
+    **THE LIVE TREE IS READ-ONLY HERE**: files are copied FROM it, never
+    written to it. The checksum manifest is read **from the pinned commit**
+    (its tracked, pinned form), so the verification anchor is the pin's own,
+    not the live tree's. A file already present in the worktree with the
+    recorded digest is left alone (idempotent); a missing source, a digest
+    mismatch or a short copy is a hard failure. The report records what was
+    copied, what was already verified, and the total bytes.
+    """
+    the_blob = _run_git(Path(pin.the_repository), "show",
+                        f"{pin.the_commit}:{the_checksum_relative}").stdout
+    if not the_blob:
+        raise SubstratePinningError(
+            f"the checksum manifest {the_checksum_relative} is not present at the "
+            f"pinned commit {pin.the_commit}, so the pinned data cannot be verified")
+    the_manifest = json.loads(the_blob)
+    the_snapshot = the_manifest.get("snapshot")
+    if not the_snapshot:
+        raise SubstratePinningError(
+            f"the checksum manifest {the_checksum_relative} does not name its snapshot")
+    the_files = the_manifest.get("files") or {}
+    if not the_files:
+        raise SubstratePinningError(
+            f"the checksum manifest {the_checksum_relative} names no files")
+    the_root = Path(pin.the_root)
+    the_snapshot_dir = the_root / SNAPSHOTS_BASE / the_snapshot
+    the_copied: list[str] = []
+    the_already: list[str] = []
+    the_bytes = 0
+    for the_name, the_record in sorted(the_files.items()):
+        the_expected = the_record["sha256"]
+        the_expected_bytes = int(the_record.get("bytes", 0))
+        the_destination = the_snapshot_dir / the_name
+        if the_destination.exists():
+            the_hash = hashlib.sha256(the_destination.read_bytes()).hexdigest()
+            if the_hash == the_expected:
+                the_already.append(the_name)
+                the_bytes += the_expected_bytes
+                continue
+            the_destination.unlink()
+        the_source = Path(the_live_root) / SNAPSHOTS_BASE / the_snapshot / the_name
+        if not the_source.exists():
+            raise SubstratePinningError(
+                f"the pinned data file {the_snapshot}/{the_name} does not exist in the "
+                f"live tree {the_live_root}, so it cannot be materialised at the pin")
+        the_data = the_source.read_bytes()
+        if len(the_data) != the_expected_bytes:
+            raise SubstratePinningError(
+                f"the live data file {the_snapshot}/{the_name} is {len(the_data)} bytes; "
+                f"the pinned manifest records {the_expected_bytes}")
+        if hashlib.sha256(the_data).hexdigest() != the_expected:
+            raise SubstratePinningError(
+                f"the live data file {the_snapshot}/{the_name} does not match the "
+                f"pinned checksum manifest's sha256 - the materialisation is refused")
+        the_destination.parent.mkdir(parents=True, exist_ok=True)
+        the_destination.write_bytes(the_data)
+        the_copied.append(the_name)
+        the_bytes += len(the_data)
+    return {
+        "the_checksum_manifest": the_checksum_relative,
+        "the_snapshot": the_snapshot,
+        "the_files_copied": len(the_copied),
+        "the_files_already_verified": len(the_already),
+        "the_total_files": len(the_files),
+        "the_bytes": the_bytes,
+        "the_live_root_read_only": str(the_live_root),
+    }
+
+
 def pinned_substrate_from_manifest(manifest_path: Path, name: str) -> PinnedSubstrate:
     """Read one substrate's pin out of the package manifest.
 
