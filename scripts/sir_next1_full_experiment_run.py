@@ -107,13 +107,42 @@ def _the_frozen_stops() -> None:
         raise RuntimeError(f"THE HARD STOP: the available memory is {the_available:.2f} GiB < 0.5 GiB")
 
 
+def _scrub_live_substrate_paths() -> None:
+    """**THE WORKER'S IMPORT HYGIENE BETWEEN UNITS.** The first live unit's
+    loader work left the LIVE ALS repository's src ahead of the pin in
+    sys.path; the next unit's verification refused it closed (the guarantee
+    working). Between units, the worker strips every sys.path entry pointing
+    into a live substrate repository and purges the cached substrate
+    modules, so every unit's import resolves from its pins or fails loudly."""
+    import os
+    the_live_markers = ("Artificial Learning System", "fly-cognition")
+    sys.path[:] = [p for p in sys.path
+                   if not any(m in p for m in the_live_markers)]
+    for the_name in [n for n in list(sys.modules)
+                     if n.split(".")[0] in ("artificial_system", "fly")]:
+        del sys.modules[the_name]
+
+
 def _run_one_unit(task: dict) -> dict:
+    try:
+        return _run_one_unit_inner(task)
+    except BaseException as the_error:  # noqa: BLE001 — RECORDED, NEVER RETRIED
+        return {"the_unit_id": f"NEXT1::{task['the_cell']}::{task['the_seed']}::{task['the_restart']}",
+                "the_status": "FAILED", "the_cell": task["the_cell"],
+                "the_seed": task["the_seed"], "the_restart": task["the_restart"],
+                "the_kind": task["the_kind"],
+                "the_error": f"{type(the_error).__name__}: {the_error}"[:500]}
+
+
+def _run_one_unit_inner(task: dict) -> dict:
     the_started = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     from dataclasses import replace  # noqa: F401  (the config stays DEFAULT)
     from prototypes.sir_ice_harness import Harness, RealSubstrateDriver, DEFAULT_CONFIG
     from src.integration.als_real import (ALS_BASE_NODE_FEATURE_DIM,
                                           als_base_checkpoint_path, load_real_als)
     from src.integration.icarus_real import load_real_icarus
+
+    _scrub_live_substrate_paths()
 
     the_cell, the_seed, the_restart = task["the_cell"], task["the_seed"], task["the_restart"]
     the_unit_id = f"NEXT1::{the_cell}::{the_seed}::{the_restart}"
